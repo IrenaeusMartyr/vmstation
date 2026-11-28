@@ -59,7 +59,8 @@ perma prisoners cannot use perma vending machines issue
 runechat text delay too long (probably fixed)
 port the plsamaman qol updates
 off center observer/ghost when observing an object and spinning around it (probably fixed?)
-
+-end of issues-
+ss13.live UI (see website)
 - Sign in should be discord only. Add in the settings an admin list for discord users that have gamemaster, admin, etc...name them spessmanmaster, spessmansuperadmin, spessmandev, etc...
 -   covid 19 virus called the china virus in the virus container from cargo. talks about an ancient virus that locked down the entire world
 -   revamp admin panel and looking up logs, etc... better admin and debug interface. right click on people to open up menus. can select players, then select what to do, character customization menu, etc... current admin menu SUCKSSSS. maybe look at how /tg/ fixed it?
