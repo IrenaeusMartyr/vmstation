@@ -1,11 +1,11 @@
-AI: I would like /vm/station https://github.com/sperky7933/vmstation ported over to Colyseus/Vise/Phaser game stack. You go to a URL and play the game. Sign in with a discord account to play. This of course will be in the settings. There will be a build folder that has shellscripts to build, run, etc... Run will work like a console program like a minecraft server so you can run admin commands. Settings will have an appsettings.json and then an appsettings.local.json and appsettings.testing.json (i know this is C# but use the equivalent standard settings name for this software stack). appsettings.local.json is in gitignore and overwrites settings in appsettings.json
+AI: I would like /vm/station https://github.com/sperky7933/vmstation ported over to Colyseus/Vite/Phaser game stack (or a good game stack, you determine which is the best). You go to a URL and play the game. Sign in with a discord account to play. Use Oauth. This of course will be in the settings. There will be a build folder that has shellscripts to build, run, etc... Run will work like a console program like a minecraft server so you can run admin commands. Settings will have an appsettings.json and then an appsettings.local.json and appsettings.testing.json (i know this is C# but use the equivalent standard settings name for this software stack). appsettings.local.json is in gitignore and overwrites settings in appsettings.json
 
 The general layout would be (for instance),
 vwww.vmstation.net/signin
 www.vmstation.net/game
 www.vmstation.net/wiki (see later for this)
 
-The game should play functionally the same, but should be NATIVE to .ts and whatever else native engine you get it. So I want things to be ported by a hybrid approach of using a script and then wiring things manually; but I also don't want DM backwards compatible classes made. It should all be native and in the easy to use DM OOP style. Sure it shouldn't be entirely efficient and whatnot, but efficiency isn't the goal. Simplicity and a beautiful refactored codebase is the goal. I don't want obvious issues that DM had to force players to use but I also don't want the game to not run natively on the browser. it should be beautifully written and put onto this new engine and easy to use for people to read and interact with.
+The game should play functionally the same, but should be NATIVE to .ts and whatever else native engine you get it. So I want things to be ported by a hybrid approach of using scripts and then wiring things manually; but I also don't want DM backwards compatible classes made. Those scripts should be in tools/scripts/port-scripts/* The code should all be native and in the easy to use DM OOP style. Sure it shouldn't be entirely efficient and whatnot, but efficiency isn't the goal. Simplicity and a beautiful refactored codebase is the goal. I don't want obvious issues that DM had to force players to use but I also don't want the game to not run natively on the browser. it should be beautifully written and put onto this new engine and easy to use for people to read and interact with.
 
 There is a client folder and a server folder. The biggest issue with BYOND was everything had to be on the server. With client some things can be client side. Now I want to make sure that there isn't movement prediction yet or anything like that because it can affect the fast-paced style of SS13 and might cause issues. You can decide and make the best decision.
 
@@ -15,7 +15,7 @@ Database should be SQLLite but you can also try mariadb; whichever one is easier
 
 Ensure to test features before commiting but don't spend more than 5-10 minutes every commit tesitng stuff because it takes too long. 
 
-Everything will be AGPLv3.
+Everything will be AGPLv3. Preserve all original third-party licenses, copyright notices, attributions and share-alike requirements. Do not assume that all imported assets or dependencies can be relicensed under AGPLv3.
 
 if there's a bug in the code that you find you can go ahead and fix it. the game plays exactly like the port but if the intention is there but poorly implemented, you can fix it (let's say, for example, the defibrilator has a glitch where it can get infinite charge through exploiting the charger. obviously this wasn't intended)
 
@@ -60,7 +60,6 @@ runechat text delay too long (probably fixed)
 port the plsamaman qol updates
 off center observer/ghost when observing an object and spinning around it (probably fixed?)
 
-
 - Sign in should be discord only. Add in the settings an admin list for discord users that have gamemaster, admin, etc...name them spessmanmaster, spessmansuperadmin, spessmandev, etc...
 -   covid 19 virus called the china virus in the virus container from cargo. talks about an ancient virus that locked down the entire world
 -   revamp admin panel and looking up logs, etc... better admin and debug interface. right click on people to open up menus. can select players, then select what to do, character customization menu, etc... current admin menu SUCKSSSS. maybe look at how /tg/ fixed it?
@@ -92,6 +91,7 @@ off center observer/ghost when observing an object and spinning around it (proba
 -   Idea: LLM AI law set. Setting the display to Claude, Chatgpt, Gemini, etc... spawns you with this LLM law set which is equivalent to the standard Asimov laws but for LLM's. It's just interesting flavor.
 -   Bug report button that opens up git issues; url is in settings. same with every other configurable thing like the wiki etc...
 - Server limits in settings (default 80, /tg/station sybils old limit) admin accounts can bypass and join anyways 
+- browser favicon should be the ss13 logo (blue circle)
 
 requires significant map change (DO NOT DO ANY OF THESE):
 add singulariy/tesla area to each map
@@ -101,7 +101,8 @@ add a way for drones to be created (drone fabricator? see later /tg/ builds)
 -Map editor in tools directory (Create this from scratch that can interactively modify the maps) write it in python
 -   lost radio: pink juke box that plays lost media songs (ulterior motives, subways of your mind, etc...) found in russian DJ station
 
--   create or port over a wiki from 2019 you can see the current tgstation wiki for reference. if creating one, look at the tgwiki from 2019 and copy it and replace all icons and make it a button that opens up a new tab to the wiki (are you sure? button).  include books. can ai generate the wiki if needed, but if it's ai generated, make the text and style EXACTLY LIKE THE ORIGINAL WIKI including typos and bad english
+-   create or port over a wiki from 2019 you can see the current tgstation wiki for reference. if creating one, look at the tgwiki from 2019 and copy it and replace all icons with 2019 icons and make it a button that opens up a new tab to the wiki (are you sure? button).  include books. ai can generate the wiki if needed, but if it's ai generated, make the text and style EXACTLY LIKE THE ORIGINAL WIKI including typos and bad english
+- idk if wikicommons is needed. if we have a git repo it's ok. i want it a simple reference really that has the same style as the old wiki. i don't want community edits unless it's through the repo
 - wiki added to git repo in wiki folder
 - all features added should be in the wiki
 Rules tab goes to rules in the wiki
