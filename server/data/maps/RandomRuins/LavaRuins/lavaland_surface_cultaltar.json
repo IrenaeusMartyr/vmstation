@@ -1,0 +1,102 @@
+{
+  "name": "lavaland_surface_cultaltar",
+  "size": [15, 15, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/open/floor/engine/cult", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "c": [
+      {"type": "/turf/open/lava/smooth/lava_land_surface"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "d": [
+      {"type": "/turf/closed/wall/mineral/cult"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "e": [
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "f": [
+      {"type": "/obj/structure/destructible/cult/pylon"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "g": [
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/turf/open/floor/engine/cult", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "i": [
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/turf/open/floor/engine/cult", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "k": [
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/obj/item/melee/cultblade"},
+      {"type": "/turf/open/floor/engine/cult", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "l": [
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/obj/item/clothing/shoes/cult"},
+      {"type": "/obj/item/clothing/suit/hooded/cultrobes"},
+      {"type": "/turf/open/floor/engine/cult", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "m": [
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/turf/open/floor/engine/cult", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "o": [
+      {"type": "/obj/effect/rune/narsie", "vars": {"color": "#ff0000", "used": 1}},
+      {"type": "/obj/item/cult_shift"},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/obj/item/melee/cultblade/dagger"},
+      {"type": "/obj/effect/step_trigger/sound_effect", "vars": {"happensOnce": 1, "name": "a grave mistake", "sound": "sound/hallucinations/i_see_you1.ogg", "triggererOnly": 1}},
+      {"type": "/obj/effect/step_trigger/message", "vars": {"message": "<span class='cult italic'><b><span class='big'>You've made a grave mistake, haven't you?</span></b></span>", "name": "ohfuck"}},
+      {"type": "/turf/open/floor/engine/cult", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "q": [
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/obj/item/clothing/shoes/cult"},
+      {"type": "/obj/item/clothing/suit/hooded/cultrobes"},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/turf/open/floor/engine/cult", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "s": [
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a b c b a a a a a a",
+      "a d e c s c b b b c s c e d a",
+      "a e f s d c c g c c d s f e a",
+      "a c s c c c c b c c c c s c a",
+      "a s d c c b g b b g c c d s a",
+      "a c c c b b i d k b b c c c a",
+      "b b c c b l b b b m b c c b b",
+      "c b g b b d b o b d b b g b c",
+      "b b c c b k b b b q b c c b b",
+      "a c c c b b l d m b b c c c a",
+      "a s d c c b b b b b c c d s a",
+      "a c e c c c c b c c c c e c a",
+      "a s f e d c c g c c d e f s a",
+      "a d s c s c b b b c s c s d a",
+      "a a a a a a b c b a a a a a a"
+    ]
+  ]
+}

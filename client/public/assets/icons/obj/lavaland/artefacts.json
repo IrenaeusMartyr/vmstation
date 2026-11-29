@@ -1,0 +1,250 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 10,
+ "states": {
+  "red_cube": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blue_cube": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chain": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hook": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "talisman": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ship_bottle": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "potionflask": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "potionflask_empty": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blackbox": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "anomaly_crystal": {
+   "offset": 11,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hierophant_club": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hierophant_club_beacon": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hierophant_club_ready": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "hierophant_club_ready_beacon": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "hierophant_tele_off": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    0.8,
+    0.6,
+    0.4,
+    0.2
+   ],
+   "rewind": 1
+  },
+  "hierophant_tele_on": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    0.8,
+    0.6,
+    0.4,
+    0.2,
+    3.0,
+    1.5,
+    1.0
+   ]
+  },
+  "goliath_tentacle": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "watcher_wing": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ice_wing": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "magma_wing": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "legion_skull": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hunter_eye": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tail_spike": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blaster_tubes": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "demon_claws": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vortex_talisman": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 20,
+   "delay": [
+    20.0,
+    2.5,
+    2.25,
+    2.0,
+    1.75,
+    1.5,
+    1.25,
+    1.0,
+    0.75,
+    0.5,
+    2.5,
+    0.9,
+    0.8,
+    0.7,
+    0.6,
+    0.5,
+    0.4,
+    0.3,
+    0.2,
+    0.1
+   ]
+  },
+  "cleaving_saw": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cleaving_saw_open": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "asclepius_dormant": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "asclepius_active": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 14,
+   "delay": [
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    50.0
+   ]
+  },
+  "memento_mori_active": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "memento_mori": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "puzzle_pillar": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prison_cube": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

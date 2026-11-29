@@ -1,0 +1,62 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "lavarocks3": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lavarocks1": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lavarocks2": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Basalt Sand": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Basalt Floor Color Palette": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Basalt Wall, Rocks, & Bones Color Palette": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "basalt1": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "basalt2": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "basalt3": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lavarocks": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "basalt": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

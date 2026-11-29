@@ -1,0 +1,391 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 10,
+ "states": {
+  "mw": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mwo": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mw1": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mw0": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mw-o": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mwb": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mwbloody": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mwbloody0": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mwbloodyo": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mwbloody1": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spike": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spikebloodyalien": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spikebloodymonkey": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rolling_pin": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spoon": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fork": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "knife": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cleaver": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grinder": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grbloody": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grjam": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gruse": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gridle": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fridge": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fridgeopen": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fridgeg": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fridger": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "processor": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "processor1": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "forkloaded": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blender_d": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blender_e": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blender_jug_e": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blender_h": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blender_f": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blender_jug_h": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blender_jug_f": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blender_h_tan": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blender_f_tan": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blender_jug_h_tan": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blender_jug_f_tan": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blender_jug_f_red": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blender_h_red": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blender_f_red": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blender_jug_h_red": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "juicer0": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "juicer1": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "butch": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "butchblood": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icecream_vat": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icecream_cone_waffle": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icecream_cone_chocolate": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icecream_vanilla": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icecream_strawberry": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icecream_blue": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icecream_chocolate": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icecream_mob": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icecream_custom": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "foodcart": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spikebloodybear": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grinder_open": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spikebloodycorgi": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spikeframe": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "carrotshiv": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "survivalknife": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bone_dagger": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sharpener": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fryer_off": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fryer_on": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "cult_sharpener": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 11,
+   "delay": [
+    5.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "cult_sharpener_used": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "buckknife": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

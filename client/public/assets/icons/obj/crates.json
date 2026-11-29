@@ -1,0 +1,387 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 10,
+ "states": {
+  "secure0": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "secureb": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    15.0,
+    15.0
+   ]
+  },
+  "securespark": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "securecrateemag": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "securecratesparks": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "securecrater": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "securecrateg": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "largebino": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "largebing": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "largebinr": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "largebinemag": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "largebinsparks": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "crate": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crateopen": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medicalcrate": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medicalcrateopen": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radiation": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radiationopen": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engi_e_crate": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engi_e_crateopen": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engi_crate": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engi_crateopen": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engi_secure_crate": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engi_secure_crateopen": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "secgearcrate": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "secgearcrateopen": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "o2crate": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "o2crateopen": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "securecrate": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "securecrateopen": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "freezer": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "freezeropen": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "weaponcrate": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "weaponcrateopen": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmacrate": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmacrateopen": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hydrocrate": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hydrocrateopen": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hydrosecurecrate": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hydrosecurecrateopen": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "miningcar": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "miningcaropen": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trashcart": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trashcartopen": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trashcartweld": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "largecrate": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "largebins": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "largebin": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "largebinopenfs": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "largebinopenf": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "largebinopenb": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "animate_largebins": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    10.0,
+    1.0
+   ]
+  },
+  "largebinsopen": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "largebinopen": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "manifest": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crittercrate": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crittercrate_door": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crittercrate_door_open": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "necrocrate": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "necrocrateopen": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scicrate": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scicrateopen": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scisecurecrate": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scisecurecrateopen": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wooden": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "woodenopen": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coffin": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coffinopen": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "privatecrate": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "privatecrateopen": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

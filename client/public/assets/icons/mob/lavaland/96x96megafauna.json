@@ -1,0 +1,40 @@
+{
+ "width": 96,
+ "height": 96,
+ "columns": 6,
+ "states": {
+  "bubblegum": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "eva": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mega_legion": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

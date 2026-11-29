@@ -1,0 +1,228 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "coldchili": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hotchili": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "meatballsoup": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nettlesoup": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wishsoup": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vegetablesoup": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wingfangchu": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "monkeysdelight": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tomatosoup": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slimesoup": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beetsoup": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mushroomsoup": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clownstears": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stew": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mysterysoup": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "milosoup": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ambrosiavulgariscrushed": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "herbsalad": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "aesirsalad": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "validsalad": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wishsoup_filling": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bowl_filling": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacylibertyduff": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "amanitajelly": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    50.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ],
+   "rewind": 1
+  },
+  "mammi": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sweetpotatosoup": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "riceporkbowl": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "redbeetsoup": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "citrusdelight": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "junglesalad": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fruitsalad": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggbowl": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ricebowl": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ricepudding": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "boiledrice": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oatmeal": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fullbowl": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bowl": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eyeballsoup": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "onionsoup": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

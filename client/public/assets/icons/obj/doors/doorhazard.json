@@ -1,0 +1,71 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "door_closed": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_locked": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_opening": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "loop": 1
+  },
+  "door_closing": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "loop": 1
+  },
+  "door_open": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_deny": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "welded": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "welded_open": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

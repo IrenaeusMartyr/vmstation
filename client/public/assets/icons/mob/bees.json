@@ -1,0 +1,107 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "bee_base": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "bee_grey": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "bee_wings": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "queen_base": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "queen_grey": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "queen_wings": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "queen_item": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  }
+ }
+}

@@ -1,0 +1,150 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 12,
+ "states": {
+  "repairbot": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "repairbot:move": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "repairbot_rest": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "repairbot_dead": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cat": {
+   "offset": 17,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cat_rest": {
+   "offset": 21,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "cat_dead": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mouse": {
+   "offset": 38,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mouse_rest": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mouse_dead": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "monkey": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "monkey_rest": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "monkey_dead": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "corgi": {
+   "offset": 53,
+   "dirs": 4,
+   "frames": 1
+  },
+  "corgi_rest": {
+   "offset": 57,
+   "dirs": 4,
+   "frames": 1
+  },
+  "corgi_dead": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fox": {
+   "offset": 62,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "fox_rest": {
+   "offset": 78,
+   "dirs": 4,
+   "frames": 14,
+   "delay": [
+    1.0,
+    2.0,
+    1.0,
+    5.0,
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0,
+    1.0,
+    2.0,
+    1.0
+   ]
+  },
+  "fox_dead": {
+   "offset": 134,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rabbit": {
+   "offset": 135,
+   "dirs": 4,
+   "frames": 1
+  },
+  "rabbit_rest": {
+   "offset": 139,
+   "dirs": 4,
+   "frames": 1
+  },
+  "rabbit_dead": {
+   "offset": 143,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

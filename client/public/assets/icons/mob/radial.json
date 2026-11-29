@@ -1,0 +1,367 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 9,
+ "states": {
+  "radial_slice": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radial_slice_focus": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radial_center": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radial_center_focus": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radial_down": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radial_up": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radial_right": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radial_left": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radial_highlight": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radial_pull": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radial_pickup": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radial_examine": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radial_examine2": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radial_lookat": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radial_use": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radial_point": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radial_eject": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radial_next_noicon": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radial_next": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radial_grind": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radial_juice": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radial_mix": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wallfloor": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grillewindow": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "airlock": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "delete": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "access": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "airlocktype": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "windowtype": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "machine": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "computer_dir": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cnorth": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ceast": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "csouth": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cwest": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_0-1": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_0-2": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_0-4": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_0-5": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_0-6": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_0-8": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_0-9": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_0-10": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_invalid": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_1-2": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_1-4": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_1-5": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_1-6": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_1-8": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_1-9": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_1-10": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_2-4": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_2-5": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_2-6": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_2-8": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_2-9": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_2-10": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_4-5": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_4-6": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_4-8": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_4-9": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_4-10": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_5-6": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_5-8": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_5-9": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_5-10": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_6-8": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_6-9": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_6-10": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_8-9": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_8-10": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_9-10": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

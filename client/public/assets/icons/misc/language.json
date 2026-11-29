@@ -1,0 +1,122 @@
+{
+ "width": 16,
+ "height": 16,
+ "columns": 5,
+ "states": {
+  "eal": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xeno": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "animal": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ratvar": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slime": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swarmer": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drone": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "codespeak": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "popcorn": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "galcom": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "galuncom": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lizard": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "narsie": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beach": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "aphasia": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "moth": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pirate": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "volt": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plant": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "golem": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "buzz": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shadow": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "calcic": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,376 @@
+{
+  "name": "hilbertshotellore",
+  "size": [16, 15, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/open/space/bluespace"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "ab": [
+      {"type": "/turf/closed/indestructible/hotelwall"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "ac": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/structure/mirror", "vars": {"broken": 1, "desc": "Oh no, seven years of bad luck!", "iconState": "mirror_broke", "pixelY": 24}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "ad": [
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "ae": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "af": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/structure/showcase/machinery/tv"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "ag": [
+      {"type": "/obj/structure/dresser"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "ah": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "ai": [
+      {"type": "/obj/structure/table/wood/poker"},
+      {"type": "/obj/item/toy/cards/deck"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aj": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/flashlight/lamp/green"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "ak": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "al": [
+      {"type": "/obj/structure/table/wood/poker"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "am": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "an": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "ap": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/random"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aq": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "ar": [
+      {"type": "/obj/structure/mineral_door/wood"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "as": [
+      {"type": "/turf/closed/indestructible/hoteldoor"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "at": [
+      {"type": "/obj/effect/decal/cleanable/cobweb"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "au": [
+      {"type": "/obj/machinery/light_switch", "vars": {"pixelX": -32}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "av": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aw": [
+      {"type": "/obj/structure/closet/cabinet", "vars": {"anchored": 1}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "ax": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/cobweb/cobweb2"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "ay": [
+      {"type": "/obj/structure/closet/crate/bin"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "az": [
+      {"type": "/obj/structure/mineral_door/paperframe"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aA": [
+      {"type": "/obj/structure/chair/stool/bar"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aB": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelX": 32}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aC": [
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aD": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aE": [
+      {"type": "/obj/structure/curtain"},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aF": [
+      {"type": "/obj/machinery/door/window/northleft"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aG": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aH": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/pen"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aI": [
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": -32}},
+      {"type": "/obj/structure/sink", "vars": {"dir": 8, "pixelX": -12, "pixelY": 2}},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aJ": [
+      {"type": "/obj/structure/window/reinforced/tinted", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced/tinted", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aK": [
+      {"type": "/obj/machinery/shower", "vars": {"dir": 8}},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aL": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aM": [
+      {"type": "/obj/structure/table/wood/poker"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aN": [
+      {"type": "/obj/structure/toilet", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced/tinted", "vars": {"dir": 1}},
+      {"type": "/obj/structure/window/reinforced/tinted", "vars": {"dir": 8}},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aO": [
+      {"type": "/obj/structure/window/reinforced/tinted", "vars": {"dir": 8}},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aP": [
+      {"type": "/obj/item/bikehorn/rubberducky"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aQ": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/machinery/microwave"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aR": [
+      {"type": "/obj/machinery/smartfridge/food"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aS": [
+      {"type": "/obj/structure/window/reinforced/tinted", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced/tinted"},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aT": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/structure/sink/kitchen"},
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aU": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/random"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aV": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aW": [
+      {"type": "/obj/machinery/jukebox", "vars": {"reqAccess": null}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aX": [
+      {"type": "/obj/machinery/light_switch", "vars": {"pixelX": 32}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aY": [
+      {"type": "/obj/structure/chair/stool/bar"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/effect/decal/cleanable/vomit"},
+      {"type": "/obj/effect/mob_spawn/human/doctorhilbert"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "aZ": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "ba": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/cobweb/cobweb2"},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "bb": [
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": -32}},
+      {"type": "/obj/structure/sink", "vars": {"dir": 8, "pixelX": -12, "pixelY": 2}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "bc": [
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "bd": [
+      {"type": "/obj/machinery/shower", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "be": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "bf": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "bg": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "bh": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/obj/item/soap/homemade", "vars": {"name": "used soap"}},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "bi": [
+      {"type": "/obj/effect/decal/cleanable/vomit"},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "bj": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/soap/homemade", "vars": {"name": "used soap"}},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "bk": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/analyzer/hilbertsanalyzer"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "bl": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/paper/crumpled/bloody/docsdeathnote"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ]
+  },
+  "levels": [
+    [
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa",
+      "aa ab at ae af ae aW ab ag ah ac ah ad ax ab aa",
+      "aa ab aL ad ad ad aL ab ad ad ad ad ad aj ab aa",
+      "aa ab ak al ai aM am ab an aL ad aL aL ap ab aa",
+      "aa ab ad aq aq aq ad ar ad aL aL ad ad aU ab aa",
+      "aa as aL ad aL ad aX ab au ad av aw ad ah ab aa",
+      "aa ab an ad ad ad ay ab az ab ab ab ab ab ab aa",
+      "aa ab ad aA aY aA aB ab aC aZ aD aE aC ba ab aa",
+      "aa ab aF aH bl bk aG ab bb aZ aC aJ bc bd ab aa",
+      "aa ab be ad ad bf bg ab bh aC aN aO aZ aP ab aa",
+      "aa ab aQ aL aL bf aR ab aI aZ bi aS aZ aK ab aa",
+      "aa ab aG aG aT aG aG ab bj aZ aV aE aC aC ab aa",
+      "aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa"
+    ]
+  ]
+}

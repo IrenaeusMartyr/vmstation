@@ -1,0 +1,383 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 15,
+ "states": {
+  "doorc0": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "door1": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "doorc1": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "door0": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "propulsion_old": {
+   "offset": 18,
+   "dirs": 4,
+   "frames": 1
+  },
+  "burst_l_old": {
+   "offset": 22,
+   "dirs": 4,
+   "frames": 1
+  },
+  "burst_r_old": {
+   "offset": 26,
+   "dirs": 4,
+   "frames": 1
+  },
+  "router_old": {
+   "offset": 30,
+   "dirs": 4,
+   "frames": 1
+  },
+  "platform": {
+   "offset": 34,
+   "dirs": 8,
+   "frames": 1
+  },
+  "heater_old": {
+   "offset": 42,
+   "dirs": 4,
+   "frames": 1
+  },
+  "diagonalWall": {
+   "offset": 46,
+   "dirs": 8,
+   "frames": 1
+  },
+  "wall1": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wall2": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wall": {
+   "offset": 56,
+   "dirs": 8,
+   "frames": 1
+  },
+  "diagonalWall2": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pwall": {
+   "offset": 65,
+   "dirs": 8,
+   "frames": 1
+  },
+  "wall3": {
+   "offset": 73,
+   "dirs": 8,
+   "frames": 1
+  },
+  "diagonalWall3": {
+   "offset": 81,
+   "dirs": 8,
+   "frames": 1
+  },
+  "wall_floor": {
+   "offset": 89,
+   "dirs": 8,
+   "frames": 1
+  },
+  "wall_space": {
+   "offset": 97,
+   "dirs": 8,
+   "frames": 1
+  },
+  "propulsion_r_old": {
+   "offset": 105,
+   "dirs": 4,
+   "frames": 1
+  },
+  "burst_s_old": {
+   "offset": 109,
+   "dirs": 4,
+   "frames": 1
+  },
+  "propulsion_l_old": {
+   "offset": 113,
+   "dirs": 4,
+   "frames": 1
+  },
+  "swall0": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall1": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall2": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall3": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall4": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall7": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall8": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall11": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall12": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall13": {
+   "offset": 126,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall14": {
+   "offset": 127,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall15": {
+   "offset": 128,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall_f5": {
+   "offset": 129,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall_f6": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall_f9": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall_f10": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall_s5": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall_s6": {
+   "offset": 134,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall_s9": {
+   "offset": 135,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall_s10": {
+   "offset": 136,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gwall_space": {
+   "offset": 137,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gwall_floor": {
+   "offset": 141,
+   "dirs": 4,
+   "frames": 1
+  },
+  "swallc1": {
+   "offset": 145,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swallc2": {
+   "offset": 146,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swallc3": {
+   "offset": 147,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swallc4": {
+   "offset": 148,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall_f11": {
+   "offset": 149,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall_f12": {
+   "offset": 150,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall_f13": {
+   "offset": 151,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall_f14": {
+   "offset": 152,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall_f15": {
+   "offset": 153,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall_f16": {
+   "offset": 154,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall_f17": {
+   "offset": 155,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swall_f18": {
+   "offset": 156,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fwall_open": {
+   "offset": 157,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fwall_opening": {
+   "offset": 158,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "fwall_closing": {
+   "offset": 163,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "burst_l": {
+   "offset": 168,
+   "dirs": 4,
+   "frames": 1
+  },
+  "burst_s": {
+   "offset": 172,
+   "dirs": 4,
+   "frames": 1
+  },
+  "burst_r": {
+   "offset": 176,
+   "dirs": 4,
+   "frames": 1
+  },
+  "propulsion_l": {
+   "offset": 180,
+   "dirs": 4,
+   "frames": 1
+  },
+  "propulsion": {
+   "offset": 184,
+   "dirs": 4,
+   "frames": 1
+  },
+  "propulsion_r": {
+   "offset": 188,
+   "dirs": 4,
+   "frames": 1
+  },
+  "router": {
+   "offset": 192,
+   "dirs": 4,
+   "frames": 1
+  },
+  "heater": {
+   "offset": 196,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

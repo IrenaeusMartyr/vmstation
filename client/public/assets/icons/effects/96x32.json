@@ -1,0 +1,22 @@
+{
+ "width": 96,
+ "height": 32,
+ "columns": 1,
+ "states": {
+  "yiffhell": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "secborg": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "paint": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

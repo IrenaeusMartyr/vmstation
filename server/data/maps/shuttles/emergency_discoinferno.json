@@ -1,0 +1,248 @@
+{
+  "name": "emergency_discoinferno",
+  "size": [11, 22, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/wall/mineral/plastitanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "c": [
+      {"type": "/obj/effect/spawner/structure/window/plasma/reinforced"},
+      {"type": "/turf/open/floor/plasteel/elevatorshaft"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "d": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/flashlight/lamp/green"},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "e": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "f": [
+      {"type": "/obj/machinery/computer/emergency_shuttle"},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "g": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/storage/fancy/cigarettes/cigars/havana"},
+      {"type": "/obj/item/lighter", "vars": {"pixelX": -4, "pixelY": 6}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "h": [
+      {"type": "/obj/machinery/computer/atmos_alert", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "i": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "j": [
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "k": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "l": [
+      {"type": "/obj/machinery/computer/security", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "m": [
+      {"type": "/obj/machinery/computer/crew", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "n": [
+      {"type": "/obj/structure/table/wood/poker"},
+      {"type": "/obj/item/storage/box/drinkingglasses"},
+      {"type": "/obj/item/reagent_containers/food/drinks/bottle/whiskey"},
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "o": [
+      {"type": "/obj/machinery/computer/communications", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "p": [
+      {"type": "/obj/machinery/door/airlock/gold", "vars": {"reqAccessTxt": "19"}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "q": [
+      {"type": "/obj/structure/statue/plasma/scientist", "vars": {"anchored": 1, "oreAmount": 50}},
+      {"type": "/turf/open/floor/light/colour_cycle"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "r": [
+      {"type": "/turf/open/floor/mineral/plasma"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "s": [
+      {"type": "/turf/open/floor/mineral/silver"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "t": [
+      {"type": "/turf/open/floor/light/colour_cycle"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "u": [
+      {"type": "/obj/docking_port/mobile/emergency", "vars": {"name": "Disco Inferno"}},
+      {"type": "/obj/machinery/door/airlock/gold", "vars": {"armor": {"melee": 30, "bullet": 30, "laser": 20, "energy": 20, "bomb": 10, "bio": 100, "rad": 100, "fire": 100, "acid": 100}, "heatProof": 1, "resistanceFlags": 2}},
+      {"type": "/turf/open/floor/mineral/plasma"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "v": [
+      {"type": "/obj/machinery/jukebox/disco/indestructible"},
+      {"type": "/turf/open/floor/light/colour_cycle"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "w": [
+      {"type": "/obj/machinery/door/airlock/gold"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "x": [
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "y": [
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "z": [
+      {"type": "/obj/structure/chair/comfy/brown"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "A": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/drinks/bottle/cognac"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "B": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/drinks/bottle/vodka/badminka"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "C": [
+      {"type": "/obj/machinery/computer/slot_machine"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "D": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "E": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "F": [
+      {"type": "/obj/structure/table/wood/poker"},
+      {"type": "/obj/item/toy/cards/deck"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "G": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "H": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/drinks/drinkingglass/shotglass"},
+      {"type": "/obj/item/reagent_containers/food/drinks/drinkingglass/shotglass"},
+      {"type": "/obj/item/reagent_containers/food/drinks/drinkingglass/shotglass"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/obj/item/coin/plasma"},
+      {"type": "/obj/item/coin/plasma"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "I": [
+      {"type": "/obj/machinery/computer/slot_machine", "vars": {"dir": 3}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "J": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "K": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/drinks/bottle/absinthe"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "L": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/drinks/bottle/lizardwine"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "M": [
+      {"type": "/obj/structure/shuttle/engine/heater"},
+      {"type": "/obj/structure/window/plasma/reinforced", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "N": [
+      {"type": "/obj/structure/shuttle/engine/propulsion"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "O": [
+      {"type": "/turf/closed/wall/mineral/plastitanium/nodiagonal"},
+      {"type": "/area/shuttle/escape"}
+    ]
+  },
+  "levels": [
+    [
+      "a a b c c c c c b a a",
+      "a b b d e f e g b b a",
+      "a b h i j j j k l b a",
+      "a b m i j n j k o b a",
+      "b O c c c c p c c O b",
+      "b q r r r r r r r q b",
+      "b r r r r j r r r r b",
+      "c r r r s j s r r r c",
+      "b r r j j t j j r r b",
+      "u r s j t t t j s r b",
+      "b j j t t v t t j j b",
+      "c r s j t t t j s r c",
+      "c r r j j t j j r r c",
+      "c r r r s j s r r r c",
+      "b r r r r j r r r r b",
+      "O q r r r r r r r q b",
+      "b c c c c c c c c c b",
+      "w x x x y z y x A B c",
+      "b C D x E F G x x H b",
+      "c I D x y J y x K L c",
+      "b b M M M M M M M b b",
+      "a b N N N N N N N b a"
+    ]
+  ]
+}

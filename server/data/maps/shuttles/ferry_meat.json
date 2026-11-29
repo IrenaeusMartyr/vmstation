@@ -1,0 +1,129 @@
+{
+  "name": "ferry_meat",
+  "size": [12, 5, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 4}},
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "c": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "e": [
+      {"type": "/turf/closed/wall/mineral/titanium/interior"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "f": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "g": [
+      {"type": "/obj/machinery/computer/shuttle/ferry/request", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "h": [
+      {"type": "/obj/structure/closet/secure_closet/freezer/meat/open", "vars": {"name": "\"meat\" fridge"}},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/bear"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/corgi"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/goliath"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/killertomato"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/pug"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/spider"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/xeno"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human", "vars": {"name": "human meat"}},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/fly", "vars": {"name": "flyman meat"}},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/golem/adamantine", "vars": {"name": "golem meat"}},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard", "vars": {"name": "lizard meat"}},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/plant", "vars": {"name": "podperson meat"}},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/shadow", "vars": {"name": "shadowling meat"}},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/slime", "vars": {"name": "slimeperson meat"}},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/zombie", "vars": {"name": "rotten meat"}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "i": [
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "j": [
+      {"type": "/obj/machinery/gibber"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "k": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": 30}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "l": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "m": [
+      {"type": "/obj/structure/sink/kitchen", "vars": {"desc": "A sink used for washing one's hands and face. It looks rusty and home-made", "name": "old sink", "pixelY": 28}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "n": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/chair/comfy/shuttle"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "o": [
+      {"type": "/obj/structure/window/shuttle"},
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "p": [
+      {"type": "/obj/machinery/door/airlock/titanium"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "q": [
+      {"type": "/obj/machinery/door/airlock/titanium"},
+      {"type": "/obj/docking_port/mobile", "vars": {"dir": 8, "dwidth": 2, "height": 12, "id": "ferry", "name": "ferry shuttle", "portDirection": 2, "width": 5}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "t": [
+      {"type": "/obj/structure/closet/chefcloset"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "u": [
+      {"type": "/obj/structure/kitchenspike"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "v": [
+      {"type": "/obj/machinery/door/airlock/freezer", "vars": {"name": "Meat Tradeship Backroom", "reqAccessTxt": "28"}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "w": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/transport"}
+    ]
+  },
+  "levels": [
+    [
+      "a b c c c c c c c c c c",
+      "b e f g h i j k l m n o",
+      "p i i i i i i i l i i q",
+      "b e t u u u i i v i w o",
+      "a b c c c c c c c c c c"
+    ]
+  ]
+}

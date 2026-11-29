@@ -1,0 +1,168 @@
+{
+  "name": "crashedclownship",
+  "size": [28, 17, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/mineral/random"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "c": [
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "d": [
+      {"type": "/turf/closed/wall/mineral/bananium"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "e": [
+      {"type": "/obj/machinery/door/airlock/bananium"},
+      {"type": "/turf/open/floor/mineral/bananium/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "f": [
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "g": [
+      {"type": "/obj/effect/mob_spawn/human/clown"},
+      {"type": "/turf/open/floor/mineral/bananium/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "h": [
+      {"type": "/turf/open/floor/mineral/bananium/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "i": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/stack/ore/bananium"},
+      {"type": "/obj/item/stack/ore/bananium"},
+      {"type": "/obj/item/stack/ore/bananium"},
+      {"type": "/obj/item/stack/ore/bananium"},
+      {"type": "/obj/item/stack/ore/bananium"},
+      {"type": "/turf/open/floor/mineral/bananium/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "j": [
+      {"type": "/obj/structure/closet/crate", "vars": {"iconState": "crateopen"}},
+      {"type": "/obj/item/stack/ore/bananium"},
+      {"type": "/turf/open/floor/mineral/bananium/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "k": [
+      {"type": "/obj/structure/closet/secure_closet", "vars": {"name": "clown locker", "reqAccessTxt": "46"}},
+      {"type": "/obj/item/clothing/shoes/clown_shoes/banana_shoes"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance", "vars": {"lootcount": 2, "name": "2maintenance loot spawner"}},
+      {"type": "/turf/open/floor/mineral/bananium/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "l": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"color": "#FFFF00", "dir": 4}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"color": "#FFFF00", "dir": 8}},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"color": "#FFFF00"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "m": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/left", "vars": {"color": "#FFFF00", "dir": 4}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "n": [
+      {"type": "/turf/closed/mineral/random"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "o": [
+      {"type": "/obj/item/shard", "vars": {"iconState": "small"}},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "p": [
+      {"type": "/obj/item/stack/ore/bananium"},
+      {"type": "/turf/open/floor/mineral/bananium/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "q": [
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/obj/structure/chair", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "r": [
+      {"type": "/obj/effect/mob_spawn/human/clown", "vars": {"name": "Clown Pilot"}},
+      {"type": "/turf/open/floor/mineral/bananium/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "s": [
+      {"type": "/obj/item/paper/fluff/ruins/crashedclownship/true_nation"},
+      {"type": "/turf/open/floor/mineral/bananium/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "t": [
+      {"type": "/obj/structure/grille", "vars": {"color": "#FFFF00"}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"color": "#FFFF00"}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"color": "#FFFF00", "dir": 4}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"color": "#FFFF00", "dir": 8}},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"color": "#FFFF00"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "u": [
+      {"type": "/obj/item/shard"},
+      {"type": "/obj/structure/chair", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/bananium/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "v": [
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/open/floor/mineral/bananium/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "w": [
+      {"type": "/obj/item/storage/bag/ore"},
+      {"type": "/turf/open/floor/mineral/bananium/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "x": [
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/turf/open/floor/mineral/bananium/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "y": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/stack/ore/bananium"},
+      {"type": "/obj/item/stack/ore/bananium"},
+      {"type": "/obj/item/stack/ore/bananium"},
+      {"type": "/obj/item/stack/ore/bananium"},
+      {"type": "/turf/open/floor/mineral/bananium/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "z": [
+      {"type": "/obj/item/shovel"},
+      {"type": "/turf/open/floor/mineral/bananium/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ]
+  },
+  "levels": [
+    [
+      "a b b a a a a c c c c c c a a a a a a a a a a a a a a a",
+      "b b b b a a b b b b b c c b b b a a a a a a a a a a a a",
+      "b b b b b b b b b b b c c b b a a a a a a a a a a a a a",
+      "a b b b b b b b b b b b b b b a a a a a a a a a a a a a",
+      "a b b b b b b b b b b b b c c a a d d d e e d d d d d a",
+      "a a b b b b b b b b b b b b c d d d f g h h i i j k l m",
+      "a a a b b b b b b b b b b b b n n n o h h h h h p h l m",
+      "a a b b b b b b b b b b b b b n n q r h s p h p h p l m",
+      "a a b b b b b b b b b b b b b t h u h v h g h h h p l m",
+      "a a b b b b b b b b b b b b b d d d w x h h y y i z l m",
+      "a a b b b b b b b b b b b b b b b d d d e e d d d d d a",
+      "a b b b b b b b b b b b b b b b b b b b b b b b b a a a",
+      "a b b a b b b b b c c b b b b b b b b b b b a a a a a a",
+      "a a a a b b b b c c c b b b b b b b b b a a a a a a a a",
+      "a a a a b b a a a a c c b c b b c c c a a a a a a a a a",
+      "a a a a b a a a a a a c b b b b b b c a a a a a a a a a",
+      "a a a a a a a a a a a a a a b b b b c a a a a a a a a a"
+    ]
+  ]
+}

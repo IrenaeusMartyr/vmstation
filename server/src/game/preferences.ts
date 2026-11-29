@@ -1,0 +1,127 @@
+// character setup. the client sends a prefs object, we validate EVERYTHING cuz players
+import type { Player, Preferences } from "../net/player";
+import { defaultPreferences } from "../net/player";
+import type { Human } from "./mobs/human";
+import { randomName } from "./mobs/human";
+import { SKIN_TONES, accessories } from "./mobs/appearance_data";
+import { allSpecies } from "./mobs/species";
+import { jobList } from "./jobs";
+import { db } from "../database/db";
+import { S2C } from "@vmstation/shared";
+
+const HEX = /^#[0-9a-f]{6}$/i;
+const BACKPACKS = ["Backpack", "Satchel", "Duffel Bag"];
+
+/** cleans a name like the og reject_bad_name(). letters, spaces, a few symbols, 2-42 chars */
+export function cleanName(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const n = raw.replace(/[^A-Za-z \-'.]/g, "").replace(/\s+/g, " ").trim();
+  if (n.length < 2 || n.length > 42) return null;
+  return n
+    .split(" ")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
+export function updatePrefs(p: Player, raw: Record<string, unknown>) {
+  const prefs = p.prefs;
+  const str = (k: string) => (typeof raw[k] === "string" ? (raw[k] as string) : undefined);
+  const name = cleanName(raw.realName);
+  if (name) prefs.realName = name;
+  if (["male", "female", "plural"].includes(String(raw.gender))) prefs.gender = raw.gender as Preferences["gender"];
+  if (typeof raw.age === "number") prefs.age = Math.max(17, Math.min(85, Math.round(raw.age)));
+  const sp = allSpecies().find((s) => s.id === str("species") && s.roundstart);
+  if (sp) prefs.species = sp.id;
+  if (str("skinTone") && SKIN_TONES[str("skinTone")!]) prefs.skinTone = str("skinTone")!;
+  for (const [k, kind] of [["hairStyle", "hair"], ["facialHairStyle", "facial_hair"], ["underwear", "underwear"], ["undershirt", "undershirt"], ["socks", "socks"]] as const) {
+    const v = str(k);
+    if (v && (v === "Nude" || v === "Bald" || v === "Shaved" || accessories(kind).some((a) => a.name === v))) (prefs as any)[k] = v;
+  }
+  for (const k of ["hairColor", "facialHairColor", "eyeColor", "ooccolor"] as const) {
+    const v = str(k);
+    if (v && HEX.test(v)) prefs[k] = v;
+  }
+  if (str("backpack") && BACKPACKS.includes(str("backpack")!)) prefs.backpack = str("backpack")!;
+  if (raw.jobPrefs && typeof raw.jobPrefs === "object") {
+    const titles = new Set(jobList().map((j) => j.title));
+    const jp: Preferences["jobPrefs"] = {};
+    let highs = 0;
+    for (const [t, lvl] of Object.entries(raw.jobPrefs as Record<string, string>)) {
+      if (!titles.has(t) || !["high", "medium", "low"].includes(lvl)) continue;
+      // only one job can be on high, like the og
+      if (lvl === "high" && highs++ > 0) continue;
+      jp[t] = lvl as "high" | "medium" | "low";
+    }
+    prefs.jobPrefs = jp;
+  }
+  if (typeof raw.joinAsAssistant === "boolean") prefs.joinAsAssistant = raw.joinAsAssistant;
+  if (typeof raw.randomName === "boolean") prefs.randomName = raw.randomName;
+  if (Array.isArray(raw.beSpecial)) prefs.beSpecial = (raw.beSpecial as unknown[]).filter((x) => typeof x === "string").slice(0, 30) as string[];
+  if (typeof raw.chatFontSize === "number") prefs.chatFontSize = Math.max(8, Math.min(28, raw.chatFontSize));
+  if (raw.theme === "dark" || raw.theme === "light") prefs.theme = raw.theme;
+  if (Array.isArray(raw.quirks)) prefs.quirks = (raw.quirks as unknown[]).filter((x) => typeof x === "string").slice(0, 10) as string[];
+  if (raw.keybinds && typeof raw.keybinds === "object") {
+    const kb: Record<string, string> = {};
+    for (const [k, v] of Object.entries(raw.keybinds as Record<string, unknown>)) if (typeof v === "string" && k.length < 40 && v.length < 30) kb[k] = v;
+    prefs.keybinds = kb;
+  }
+  if (["ai", "claude", "chatgpt", "gemini", "grok"].includes(String(raw.aiCore))) prefs.aiCore = String(raw.aiCore);
+  if (typeof raw.ghostForm === "string" && raw.ghostForm.length < 30) prefs.ghostForm = raw.ghostForm;
+  void db.savePrefs(p.ckey, prefs);
+  p.send(S2C.uiUpdate, { id: "prefs", data: prefsWindowData(p) });
+}
+
+export async function loadPrefs(p: Player) {
+  const saved = await db.loadPrefs(p.ckey);
+  p.prefs = { ...defaultPreferences(p.key), ...(saved ?? {}) } as Preferences;
+}
+
+/** everything the character setup window needs */
+export function prefsWindowData(p: Player) {
+  return {
+    prefs: p.prefs,
+    species: allSpecies().filter((s) => s.roundstart).map((s) => ({ id: s.id, name: s.name, blurb: s.blurb })),
+    skinTones: Object.keys(SKIN_TONES),
+    hair: ["Bald", ...accessories("hair").map((a) => a.name)],
+    facialHair: ["Shaved", ...accessories("facial_hair").map((a) => a.name)],
+    underwear: ["Nude", ...accessories("underwear").map((a) => a.name)],
+    undershirt: ["Nude", ...accessories("undershirt").map((a) => a.name)],
+    socks: ["Nude", ...accessories("socks").map((a) => a.name)],
+    backpacks: BACKPACKS,
+    jobs: jobList().map((j) => ({ title: j.title, department: j.department, color: j.selectionColor, ban: banText(p, j.title, j.department) })),
+    quirks: ["Light Drinker", "Nearsighted", "Night Vision", "Prosthetic Limb", "Social Anxiety", "Alcohol Tolerance", "Freerunning", "Skittish", "Voracious", "Nyctophobia", "Heavy Sleeper", "Pacifist", "Blind", "Deaf", "Mute"],
+    antagRoles: ["traitor", "changeling", "wizard", "cultist", "revolutionary", "operative", "gangster", "blob", "abductor", "alien", "monkey"],
+  };
+}
+
+function banText(p: Player, job: string, dept: string): string | null {
+  const b = p.roleBans.get(job) ?? p.roleBans.get(dept);
+  if (!b) return null;
+  if (b.until && b.until < Date.now()) return null;
+  if (!b.until) return "BANNED (permanent)";
+  const ms = b.until - Date.now();
+  const hours = ms / 3600000;
+  return hours >= 48 ? `BANNED (${Math.ceil(hours / 24)} days left)` : `BANNED (${Math.ceil(hours)} hours left)`;
+}
+
+/** make a fresh human look like the player's character */
+export function applyPrefsToHuman(h: Human, p: Player) {
+  const pr = p.prefs;
+  h.gender = pr.gender;
+  h.age = pr.age;
+  h.realName = pr.randomName && !pr.realName ? randomName(pr.gender) : pr.realName || randomName(pr.gender);
+  h.name = h.realName;
+  h.setSpecies(pr.species);
+  h.skinTone = pr.skinTone;
+  h.hairStyle = pr.hairStyle;
+  h.hairColor = pr.hairColor;
+  h.facialHairStyle = pr.facialHairStyle;
+  h.facialHairColor = pr.facialHairColor;
+  h.eyeColor = pr.eyeColor;
+  h.underwear = pr.underwear;
+  h.undershirt = pr.undershirt;
+  h.socks = pr.socks;
+  h.quirks = [...pr.quirks];
+  (h as any).applyQuirks?.();
+  h.updateIcon();
+}

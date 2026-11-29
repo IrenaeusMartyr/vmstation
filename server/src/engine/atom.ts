@@ -1,0 +1,257 @@
+// /atom - anything that exists on the map. turfs, areas, objs, mobs.
+// the visual vars are getters/setters so when u go `door.iconState = "open"` the
+// network layer notices and tells everyone who can see it. just like byond did by magic
+import type { Appearance, Overlay } from "@vmstation/shared";
+import { Datum } from "./datum";
+import type { Movable } from "./movable";
+import type { Turf } from "./turf";
+import type { Mob } from "./mob";
+import type { Item } from "./item";
+import { world } from "./world";
+
+export class Atom extends Datum {
+  override type = "/atom";
+
+  /** where we are. turf for things on the floor, a mob/obj for things inside stuff, null for nullspace */
+  loc: Atom | null = null;
+  /** stuff inside us */
+  contents: Movable[] = [];
+
+  desc: string | null = null;
+  density = false;
+  /** blocks vision */
+  opacity = false;
+  invisibility = 0;
+  /** flags for what this atom can do. see engine/flags.ts */
+  flags1 = 0;
+  /** for stuff like windows that only block one side */
+  flagsBorder = false;
+  /** reqAccess on doors/lockers etc is per type, but lots of atoms use it so it lives here */
+  resistanceFlags = 0;
+
+  /** bumped every time something visual changes. the netcode compares this */
+  appearanceVersion = 0;
+
+  // ---- visual stuff (the netcode watches these) ----
+  private _name = "";
+  private _icon = "";
+  private _iconState = "";
+  private _dir = 2;
+  private _layer = 2;
+  private _plane = 0;
+  private _color: string | null = null;
+  private _alpha = 255;
+  private _pixelX = 0;
+  private _pixelY = 0;
+  private _overlays: Overlay[] = [];
+  private _turn = 0;
+  private _mouseOpacity = 1;
+  private _maptext: string | null = null;
+  private _lightRange = 0;
+  private _lightPower = 1;
+  private _lightColor = "#ffffff";
+
+  get name() { return this._name; }
+  set name(v: string) { if (v !== this._name) { this._name = v ?? ""; this.changed(); } }
+  get icon() { return this._icon; }
+  set icon(v: string) {
+    // map/typetree data has the .dmi on the end, client dont want it
+    const clean = typeof v === "string" ? v.replace(/\.dmi$/, "") : "";
+    if (clean !== this._icon) { this._icon = clean; this.changed(); }
+  }
+  get iconState() { return this._iconState; }
+  set iconState(v: string) { if (v !== this._iconState) { this._iconState = v ?? ""; this.changed(); } }
+  get dir() { return this._dir; }
+  set dir(v: number) { if (v !== this._dir && v) { this._dir = v; this.changed(); } }
+  get layer() { return this._layer; }
+  set layer(v: number) { if (v !== this._layer) { this._layer = v; this.changed(); } }
+  get plane() { return this._plane; }
+  set plane(v: number) { if (v !== this._plane) { this._plane = v; this.changed(); } }
+  get color() { return this._color; }
+  set color(v: string | null) { if (v !== this._color) { this._color = typeof v === "string" ? v : null; this.changed(); } }
+  get alpha() { return this._alpha; }
+  set alpha(v: number) { if (v !== this._alpha) { this._alpha = v; this.changed(); } }
+  get pixelX() { return this._pixelX; }
+  set pixelX(v: number) { if (v !== this._pixelX) { this._pixelX = v || 0; this.changed(); } }
+  get pixelY() { return this._pixelY; }
+  set pixelY(v: number) { if (v !== this._pixelY) { this._pixelY = v || 0; this.changed(); } }
+  get turn() { return this._turn; }
+  set turn(v: number) { if (v !== this._turn) { this._turn = v; this.changed(); } }
+  get mouseOpacity() { return this._mouseOpacity; }
+  set mouseOpacity(v: number) { if (v !== this._mouseOpacity) { this._mouseOpacity = v; this.changed(); } }
+  get maptext() { return this._maptext; }
+  set maptext(v: string | null) { if (v !== this._maptext) { this._maptext = v; this.changed(); } }
+  get lightRange() { return this._lightRange; }
+  set lightRange(v: number) { if (v !== this._lightRange) { this._lightRange = v || 0; this.changed(); } }
+  get lightPower() { return this._lightPower; }
+  set lightPower(v: number) { if (v !== this._lightPower) { this._lightPower = v; this.changed(); } }
+  get lightColor() { return this._lightColor; }
+  set lightColor(v: string) { if (v !== this._lightColor) { this._lightColor = v || "#ffffff"; this.changed(); } }
+  get overlays() { return this._overlays; }
+
+  /** something visual changed, tell the netcode */
+  changed() {
+    this.appearanceVersion++;
+  }
+
+  /** like tg's update_icon(). override updateIconState and buildOverlays, call this */
+  updateIcon() {
+    this.updateIconState();
+    this._overlays = this.buildOverlays();
+    this.changed();
+  }
+  /** set iconState based on whatever state ur in */
+  updateIconState() {}
+  /** return the overlays this atom should have right now */
+  buildOverlays(): Overlay[] {
+    return [];
+  }
+
+  /** the thing the client actually draws */
+  appearance(): Appearance {
+    const a: Appearance = {
+      name: this.name,
+      icon: this.icon,
+      state: this.iconState,
+      dir: this.dir,
+      layer: this.layer,
+      plane: this.plane,
+    };
+    if (this.color) a.color = this.color;
+    if (this.alpha !== 255) a.alpha = this.alpha;
+    if (this.pixelX) a.px = this.pixelX;
+    if (this.pixelY) a.py = this.pixelY;
+    if (this._overlays.length) a.overlays = this._overlays;
+    if (this.turn) a.turn = this.turn;
+    if (this.mouseOpacity !== 1) a.mouseOpacity = this.mouseOpacity;
+    if (this.invisibility > 0) a.invisible = true;
+    if (this.maptext) a.maptext = this.maptext;
+    if (this.lightRange > 0) a.light = { range: this.lightRange, power: this.lightPower, color: this.lightColor };
+    return a;
+  }
+
+  // ---- where am i ----
+  /** the turf we're on, even if we're inside a backpack inside a locker inside a mech */
+  getTurf(): Turf | null {
+    let cur: Atom | null = this;
+    while (cur && !cur.isTurf()) cur = cur.loc;
+    return cur as Turf | null;
+  }
+  isTurf(): this is Turf {
+    return false;
+  }
+  get x() { return this.getTurf()?.x ?? 0; }
+  get y() { return this.getTurf()?.y ?? 0; }
+  get z() { return this.getTurf()?.z ?? 0; }
+
+  /** is `thing` somewhere inside us, however deep */
+  holds(thing: Atom): boolean {
+    let cur: Atom | null = thing.loc;
+    while (cur) {
+      if (cur === this) return true;
+      cur = cur.loc;
+    }
+    return false;
+  }
+
+  // ---- interactions. override these! ----
+  /** what u see when u shift click */
+  examine(user: Mob): string[] {
+    const article = /^[aeiou]/i.test(this.name) ? "an" : "a";
+    const lines = [`That's ${this.properName ? "" : article + " "}<b>${escapeHtml(this.name)}</b>.`];
+    if (this.desc) lines.push(escapeHtml(this.desc));
+    return lines;
+  }
+  /** set true for named things like "Ian" so we dont say "a Ian" lol */
+  properName = false;
+
+  /** empty hand click */
+  attackHand(user: Mob): boolean {
+    return false;
+  }
+  /** clicked by a mob holding `item`. return true if u handled it */
+  attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean {
+    return false;
+  }
+  /** ghosts clicking stuff */
+  attackGhost(user: Mob): boolean {
+    return false;
+  }
+  /** silicons clicking from afar */
+  attackAI(user: Mob): boolean {
+    return this.attackHand(user);
+  }
+  /** emag'd. return true if something happened */
+  emagAct(user: Mob | null): boolean {
+    return false;
+  }
+  /** explosion. severity 1 = devastation, 2 = heavy, 3 = light */
+  exAct(severity: number, target?: Atom): void {}
+  /** getting shot. return true if it hit */
+  bulletAct(proj: Atom): boolean {
+    return true;
+  }
+  /** fire touching u */
+  fireAct(temp: number, volume: number): void {}
+  /** emp pulse. severity 1 = heavy, 2 = light */
+  empAct(severity: number): void {}
+  /** acid lol */
+  acidAct(power: number, volume: number): boolean {
+    return false;
+  }
+  /** something got thrown at us */
+  hitByThrown(thing: Movable, speed: number): void {}
+  /** mob bumped into us */
+  bumpedBy(thing: Movable): void {}
+
+  /** clicking this atom while adjacent is allowed? override for things like reach-over tables */
+  canReach(user: Mob): boolean {
+    return true;
+  }
+
+  /** can `mover` pass through us going from `from`? */
+  canPass(mover: Movable, target: Turf, from: Turf | null): boolean {
+    return !this.density;
+  }
+  /** can `mover` leave our tile in that direction? (border objects like windoors) */
+  checkExit(mover: Movable, target: Turf): boolean {
+    return true;
+  }
+
+  // ---- contents ----
+  /** something entered us */
+  entered(thing: Movable, oldLoc: Atom | null) {}
+  /** something left us */
+  exited(thing: Movable, newLoc: Atom | null) {}
+
+  /** called when a mob tries to put something in us via clicking with it */
+  allowDrop(): boolean {
+    return false;
+  }
+
+  // ---- telling people about stuff ----
+  /** "Bob hits the window!" to everyone who can see. selfMsg goes to `self` instead */
+  visibleMessage(msg: string, selfMsg?: string, blindMsg?: string, self?: Mob | null, range = 7) {
+    world.visibleMessage(this, msg, selfMsg, blindMsg, self, range);
+  }
+  audibleMessage(msg: string, range = 7) {
+    world.audibleMessage(this, msg, range);
+  }
+  playSound(file: string | null | undefined, volume = 50, vary = false, extraRange = 0) {
+    if (file) world.playSound(this, file, volume, vary, extraRange);
+  }
+
+  override destroy() {
+    for (const c of [...this.contents]) c.qdel();
+    world.forget(this);
+    super.destroy();
+  }
+}
+
+export function escapeHtml(s: string): string {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}

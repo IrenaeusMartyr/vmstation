@@ -1,0 +1,32 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "mister": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "misterjani": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "misteratmos": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "rainbowmister": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "nozzleatmos": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

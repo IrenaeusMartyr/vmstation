@@ -1,0 +1,137 @@
+{
+  "name": "lavaland_surface_gluttony",
+  "size": [20, 20, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "b": [
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "c": [
+      {"type": "/turf/open/lava/smooth/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "e": [
+      {"type": "/turf/open/lava/smooth"},
+      {"type": "/area/ruin/powered/gluttony"}
+    ],
+    "f": [
+      {"type": "/obj/item/reagent_containers/syringe/gluttony"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/gluttony"}
+    ],
+    "g": [
+      {"type": "/obj/effect/gluttony"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/gluttony"}
+    ],
+    "h": [
+      {"type": "/obj/item/veilrender/vealrender"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/gluttony"}
+    ],
+    "i": [
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/gluttony"}
+    ],
+    "j": [
+      {"type": "/obj/item/trash/plate"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/gluttony"}
+    ],
+    "l": [
+      {"type": "/obj/item/trash/candy"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/gluttony"}
+    ],
+    "m": [
+      {"type": "/obj/item/trash/raisins"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/gluttony"}
+    ],
+    "n": [
+      {"type": "/obj/item/trash/pistachios"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/gluttony"}
+    ],
+    "o": [
+      {"type": "/obj/item/trash/popcorn"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/gluttony"}
+    ],
+    "p": [
+      {"type": "/obj/item/trash/semki"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/gluttony"}
+    ],
+    "q": [
+      {"type": "/obj/item/trash/syndi_cakes"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/gluttony"}
+    ],
+    "r": [
+      {"type": "/obj/effect/gluttony"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/gluttony"}
+    ],
+    "t": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/gluttony"}
+    ],
+    "v": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/gluttony"}
+    ],
+    "z": [
+      {"type": "/obj/item/trash/plate"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/gluttony"}
+    ],
+    "A": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/gluttony"}
+    ],
+    "R": [
+      {"type": "/turf/closed/indestructible/riveted/uranium"},
+      {"type": "/area/ruin/powered/gluttony"}
+    ],
+    "S": [
+      {"type": "/obj/machinery/door/airlock/uranium"},
+      {"type": "/obj/structure/fans/tiny/invisible"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/gluttony"}
+    ]
+  },
+  "levels": [
+    [
+      "a a b b b a a a b a a a a a a b b a a a",
+      "a a a a b a b b b b b b b b b b b a a a",
+      "a a a a a a b c c c c c c c b b b a a a",
+      "b b a a a a b c R R R R R c b a a a a a",
+      "b b b b a a b c R e f e R c b b b b a a",
+      "a b b b b b b c R R g R R c b b b b a a",
+      "a b b b b b b c R r g r R c b b b b a a",
+      "b b c c c c c c R g g g R c c c c c c b",
+      "a b c R R R R R R g g g R R R R R R c b",
+      "b b c R h i i t g g g g g r i j i R c b",
+      "b b b S i i l i m g n i i i g i n S b b",
+      "b b c R o v i m v i i g v i i v i R c b",
+      "b b c R R R R R R p i i R R R R R R c b",
+      "b b c c c c c c R i i l R c c c c c c b",
+      "b b b b b b b c R z i A R c b b b b b a",
+      "b b b a a b b c R l i i R c b b b b b a",
+      "a a a a a b b c R i i q R c b b b b a b",
+      "a a a a a b b c R R S R R c b a a a a a",
+      "a a a a a b b c c c b c c c b a a a a a",
+      "a a a a a a a b b b b b b b b a a a a a"
+    ]
+  ]
+}

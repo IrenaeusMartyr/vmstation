@@ -1,0 +1,154 @@
+{
+  "name": "emergency_cramped",
+  "size": [5, 14, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "b": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "c": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Emergency Shuttle Airlock", "reqAccessTxt": "2"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "d": [
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "e": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "f": [
+      {"type": "/obj/machinery/computer/emergency_shuttle", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "g": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/storage/firstaid/regular"},
+      {"type": "/obj/item/book/manual/random"},
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelX": -30}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "h": [
+      {"type": "/obj/machinery/door/window/southleft"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "i": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/item/gps", "vars": {"gpstag": "STV5"}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "j": [
+      {"type": "/obj/machinery/status_display/evac"},
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "k": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Emergency Shuttle Airlock"}},
+      {"type": "/obj/docking_port/mobile/emergency", "vars": {"dwidth": 3, "height": 5, "name": "Secure Transport Vessel 5", "width": 14}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "l": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "m": [
+      {"type": "/obj/structure/closet/emcloset"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "n": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "o": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance", "vars": {"lootcount": 8, "name": "8maintenance loot spawner"}},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "p": [
+      {"type": "/obj/structure/closet/crate/secure/loot"},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "q": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Emergency Shuttle Airlock"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "r": [
+      {"type": "/obj/structure/closet/crate/secure/weapon"},
+      {"type": "/obj/effect/spawner/lootdrop/armory_contraband"},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "s": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelX": -30}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "t": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/shuttle/engine/heater"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "u": [
+      {"type": "/obj/structure/shuttle/engine/propulsion"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "v": [
+      {"type": "/obj/structure/closet/emcloset"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "w": [
+      {"type": "/obj/structure/closet/crate/secure/weapon"},
+      {"type": "/obj/effect/spawner/lootdrop/armory_contraband"},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ]
+  },
+  "levels": [
+    [
+      "a b b b a",
+      "c d e f a",
+      "a g h i j",
+      "k l l v a",
+      "a n l o a",
+      "b n l o b",
+      "b n l o b",
+      "b n l p b",
+      "a n l p a",
+      "q l l r a",
+      "a s l w a",
+      "q l l m a",
+      "a t t t a",
+      "a u u u a"
+    ]
+  ]
+}

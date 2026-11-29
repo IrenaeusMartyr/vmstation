@@ -1,0 +1,131 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 12,
+ "states": {
+  "pipe11-1": {
+   "offset": 0,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe11-2": {
+   "offset": 8,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe11-3": {
+   "offset": 16,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe10-1": {
+   "offset": 24,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe10-2": {
+   "offset": 32,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe10-3": {
+   "offset": 40,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe01-1": {
+   "offset": 48,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe01-2": {
+   "offset": 56,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe01-3": {
+   "offset": 64,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe00-1": {
+   "offset": 72,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe00-2": {
+   "offset": 80,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe00-3": {
+   "offset": 88,
+   "dirs": 8,
+   "frames": 1
+  },
+  "compressor": {
+   "offset": 96,
+   "dirs": 4,
+   "frames": 1
+  },
+  "turbine": {
+   "offset": 100,
+   "dirs": 4,
+   "frames": 1
+  },
+  "comp-o1": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "comp-o2": {
+   "offset": 112,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "comp-o3": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "comp-o4": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "turb-o": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    2.0
+   ]
+  }
+ }
+}

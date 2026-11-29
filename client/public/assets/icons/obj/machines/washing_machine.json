@@ -1,0 +1,68 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "wm_1_0": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wm_0_0": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wm_1_1": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wm_0_1": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wm_running_0": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "wm_1_blood": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wm_0_blood": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wm_running_1": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "wm_panel": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

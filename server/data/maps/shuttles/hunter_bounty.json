@@ -1,0 +1,233 @@
+{
+  "name": "hunter_bounty",
+  "size": [17, 13, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/wall/mineral/plastitanium"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "c": [
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper"},
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "d": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "e": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "f": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"iconState": "heater", "dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "g": [
+      {"type": "/obj/structure/sign/warning/vacuum/external"},
+      {"type": "/turf/closed/wall/mineral/plastitanium"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "h": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "i": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/obj/structure/window/plastitanium"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "j": [
+      {"type": "/obj/effect/turf_decal/stripes/line"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "k": [
+      {"type": "/obj/structure/sign/poster/contraband/bountyhunters"},
+      {"type": "/turf/closed/wall/mineral/plastitanium"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "l": [
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "m": [
+      {"type": "/obj/structure/chair/office", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/pod/light"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "n": [
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/pod/light"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "o": [
+      {"type": "/obj/structure/chair/office", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/pod/light"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "p": [
+      {"type": "/obj/effect/mob_spawn/human/fugitive/bounty/hook"},
+      {"type": "/turf/open/floor/pod/light"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "q": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"iconState": "heater", "dir": 8}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "r": [
+      {"type": "/obj/machinery/computer/launchpad", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "s": [
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "t": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 9}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "u": [
+      {"type": "/obj/structure/curtain/bounty"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "v": [
+      {"type": "/obj/structure/chair/office", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "w": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/phone"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "x": [
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "y": [
+      {"type": "/obj/structure/chair/office", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "z": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "A": [
+      {"type": "/obj/machinery/computer/shuttle/hunter", "vars": {"iconState": "computer", "dir": 8}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "B": [
+      {"type": "/obj/machinery/launchpad"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "C": [
+      {"type": "/obj/item/multitool"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "D": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "E": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/twohanded/binoculars"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "F": [
+      {"type": "/obj/machinery/power/smes"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "G": [
+      {"type": "/obj/machinery/fugitive_capture"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "H": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "I": [
+      {"type": "/obj/machinery/computer/camera_advanced/shuttle_docker/syndicate/hunter", "vars": {"iconState": "computer", "dir": 8}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "J": [
+      {"type": "/obj/machinery/suit_storage_unit/standard_unit"},
+      {"type": "/turf/open/floor/pod/light"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "K": [
+      {"type": "/obj/machinery/suit_storage_unit/open"},
+      {"type": "/turf/open/floor/pod/light"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "M": [
+      {"type": "/obj/effect/mob_spawn/human/fugitive/bounty/armor", "vars": {"iconState": "sleeper", "dir": 1}},
+      {"type": "/turf/open/floor/pod/light"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "N": [
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/docking_port/stationary", "vars": {"dwidth": 11, "height": 16, "id": "pirateship_home", "name": "Deep Space", "width": 17}},
+      {"type": "/obj/docking_port/mobile", "vars": {"dheight": 3, "dwidth": 3, "height": 13, "id": "huntership", "movementForce": {"KNOCKDOWN": 0, "THROW": 0}, "name": "hunter shuttle", "rechargeTime": 1800, "width": 15}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "P": [
+      {"type": "/obj/structure/fluff/empty_sleeper", "vars": {"iconState": "sleeper-open", "dir": 1}},
+      {"type": "/turf/open/floor/pod/light"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "Z": [
+      {"type": "/obj/effect/mob_spawn/human/fugitive/bounty/synth"},
+      {"type": "/turf/open/floor/pod/light"},
+      {"type": "/area/shuttle/hunter"}
+    ]
+  },
+  "levels": [
+    [
+      "a a b b b b c b a a a a a a a a a",
+      "a a a a b b d b b a a a a a a a a",
+      "a a a e f g h i i i a a a a a a a",
+      "b b b b b b j b b k b b i i i b a",
+      "a a a b b b l b m n n o b p Z i i",
+      "a a e q r s t u v w x y u s z A i",
+      "a a a i B C D u s x E s u s s n i",
+      "a a e q F G H u s s s s u s z I i",
+      "a a a b b b c b J J K J b P M i i",
+      "b b b b b b d b b b b b i i i b a",
+      "a a a e f g h i i i a a a a a a a",
+      "a a a a b b j b b a a a a a a a a",
+      "a a b b b b N b a a a a a a a a a"
+    ]
+  ]
+}

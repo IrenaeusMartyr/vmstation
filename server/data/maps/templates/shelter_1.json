@@ -1,0 +1,91 @@
+{
+  "name": "shelter_1",
+  "size": [5, 5, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/closed/wall/mineral/titanium/survival/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "b": [
+      {"type": "/obj/structure/sign/mining/survival", "vars": {"dir": 1}},
+      {"type": "/turf/closed/wall/mineral/titanium/survival/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "c": [
+      {"type": "/obj/structure/fans"},
+      {"type": "/turf/open/floor/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "d": [
+      {"type": "/obj/machinery/smartfridge/survival_pod"},
+      {"type": "/turf/open/floor/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "e": [
+      {"type": "/obj/item/gps/computer"},
+      {"type": "/turf/open/floor/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "f": [
+      {"type": "/obj/structure/sign/mining/survival", "vars": {"dir": 8}},
+      {"type": "/turf/closed/wall/mineral/titanium/survival/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "g": [
+      {"type": "/obj/machinery/sleeper/survival_pod"},
+      {"type": "/turf/open/floor/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "h": [
+      {"type": "/turf/open/floor/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "i": [
+      {"type": "/obj/structure/bed/pod"},
+      {"type": "/obj/item/bedsheet/black"},
+      {"type": "/turf/open/floor/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "j": [
+      {"type": "/obj/structure/sign/mining/survival", "vars": {"dir": 4}},
+      {"type": "/turf/closed/wall/mineral/titanium/survival/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "k": [
+      {"type": "/obj/structure/table/survival_pod"},
+      {"type": "/turf/open/floor/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "l": [
+      {"type": "/obj/structure/tubes"},
+      {"type": "/obj/structure/chair/comfy/black", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "m": [
+      {"type": "/obj/structure/sign/mining/survival"},
+      {"type": "/turf/closed/wall/mineral/titanium/survival/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "n": [
+      {"type": "/obj/structure/fans/tiny"},
+      {"type": "/obj/machinery/door/airlock/survival_pod/glass"},
+      {"type": "/turf/open/floor/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "o": [
+      {"type": "/obj/structure/sign/mining"},
+      {"type": "/turf/closed/wall/mineral/titanium/survival/pod"},
+      {"type": "/area/survivalpod"}
+    ]
+  },
+  "levels": [
+    [
+      "a a b a a",
+      "a c d e a",
+      "f g h i j",
+      "a k h l a",
+      "a m n o a"
+    ]
+  ]
+}

@@ -1,0 +1,47 @@
+{
+ "width": 64,
+ "height": 96,
+ "columns": 4,
+ "states": {
+  "pine_1": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pine_2": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pine_3": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pine_c": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "festivus_pole": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tree_stump": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pinepresents": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "anchored_rod": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

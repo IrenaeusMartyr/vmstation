@@ -1,0 +1,149 @@
+{
+  "name": "gondolaasteroid",
+  "size": [35, 35, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/mineral/random"},
+      {"type": "/area/ruin/space/has_grav"}
+    ],
+    "c": [
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/has_grav"}
+    ],
+    "d": [
+      {"type": "/obj/structure/marker_beacon", "vars": {"lightColor": "#FFE8AA", "lightRange": 20}},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/has_grav"}
+    ],
+    "e": [
+      {"type": "/obj/structure/flora/ausbushes/fullgrass"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/has_grav"}
+    ],
+    "f": [
+      {"type": "/obj/structure/flora/ausbushes/ywflowers"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/has_grav"}
+    ],
+    "h": [
+      {"type": "/mob/living/simple_animal/pet/gondola"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/has_grav"}
+    ],
+    "i": [
+      {"type": "/obj/structure/flora/ausbushes/sparsegrass"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/has_grav"}
+    ],
+    "j": [
+      {"type": "/obj/effect/overlay/coconut"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/has_grav"}
+    ],
+    "k": [
+      {"type": "/obj/effect/overlay/palmtree_l"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/has_grav"}
+    ],
+    "l": [
+      {"type": "/obj/structure/flora/ausbushes/stalkybush"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/has_grav"}
+    ],
+    "m": [
+      {"type": "/obj/structure/flora/ausbushes/grassybush"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/has_grav"}
+    ],
+    "n": [
+      {"type": "/obj/structure/flora/ausbushes/reedbush"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/has_grav"}
+    ],
+    "o": [
+      {"type": "/obj/structure/flora/ausbushes/lavendergrass"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/has_grav"}
+    ],
+    "p": [
+      {"type": "/obj/structure/flora/ausbushes/brflowers"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/has_grav"}
+    ],
+    "q": [
+      {"type": "/obj/structure/flora/ausbushes/fernybush"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/has_grav"}
+    ],
+    "r": [
+      {"type": "/obj/effect/overlay/palmtree_r"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/has_grav"}
+    ],
+    "s": [
+      {"type": "/obj/structure/flora/junglebush/large"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/has_grav"}
+    ],
+    "t": [
+      {"type": "/obj/structure/flora/ausbushes/sunnybush"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/has_grav"}
+    ],
+    "u": [
+      {"type": "/obj/machinery/door/airlock/survival_pod/glass", "vars": {"dir": 4}},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/has_grav"}
+    ],
+    "T": [
+      {"type": "/obj/machinery/door/airlock/survival_pod/glass", "vars": {"dir": 4}},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/has_grav"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a b b a a a a a a a b b b b b b b c c c c a a a a a a a a a a a a",
+      "a a b b b a a a a a b b b b b b b b b b c c c c c c c a a a a a a a a",
+      "a a b b b a a a a b b b b b b b b b b b b b b c c c c c c c b b b b a",
+      "a b b b a a a a a b b b b b b b b b b b b b b b b b b c c b b b b b b",
+      "a b b a a a a a b b b b b b b b b b b b b b b b b b b b b b b b c b b",
+      "a a b a a a a b b b b b b b b b b b b b b b b b b b b b b c b c c b b",
+      "a a a a a a a b b b b b b b b b b b b b b b b b c c b b c d c c c b b",
+      "a a a a a a b b b b b b b b b b b b b b b b b e c c c c c f c c c b b",
+      "a a a a a b b b b b b b b b b b b b c h c c c c c c c c c c c c b b b",
+      "a a a a a b b b b b b b b b b b b c c c c c c c c c c c e i c c b b b",
+      "a a a a a b b b b b b b b h b b b e c c c c j c c c c c c c c c b b b",
+      "a a a a a b b b b b b c c c b b b c c d k c c c c c c c c c c b b b b",
+      "a a a a a b b b c b b c c c b b b b c c c c c c c c c e c c b b b b a",
+      "a a a a b b b b k b c c c c b b b b c c i c c h c c c c c b b b b c a",
+      "a a a b b b b b c c i c c c c b b b b c i l c c c m c c c c b b b c a",
+      "a a a b b b b c c c n o i l c b b b b c c c c c i p c c c c c b b c a",
+      "a a a b b b b b q c f o c c c c b b b c c c c c l i c c c c c b b c a",
+      "a a a b b b b c c c c c q c c c c c b c q c c c c c c c c c c b b c a",
+      "a a b b b b b c c c c h c c c c e c c c c c c c c f d c c c r b b b a",
+      "a a b b b b b c j s d c c m i o n c r c c c c c c c m i c j c b b b a",
+      "a a b b b b c c c c c c c i o p c c j c c c h c c c i l c c c b b b a",
+      "a a b b b b c c c c c c c c c c c c c c c c s c c c c p c c c b b b a",
+      "a a b b b c c c k c j c c c c c c c c c c c c c c c c c c c c b b b a",
+      "a b b b b c c c c c c c c c c c c i c c d c c m n c c c c c c b b a a",
+      "a b b b c c o c c c h c s c c c c t f c c c c c m c c c i c c b b a a",
+      "b b b b c c c j c c c c c c c r c c c c h c s c c k c c c c b b b a a",
+      "b b b b c f r c c i l i c c c c c c c c c c c c c c c c c c b b b a a",
+      "b b b b c c c c m c c o c c c c c c c c c c c c c c c c c b b b b a a",
+      "b b b c c c b c c c d c c b c c c i c c c r c c c j c b b b b b a a a",
+      "b b b b c c b c c c c c b b b c c c c c c c c c c c b b b b c c a a a",
+      "b b b b c h b b b b b b b b b b c c c b c c c c b b b b b c c c b b a",
+      "a b b b b c b b b b b b b b b b b b u b b b b b b b b b c c c b b b a",
+      "a a b b b b b b b b b b b b b b b b c b b b b b b b a a c c b b b b a",
+      "a a c b b b c c c c c c c c c c c b T b b b b b a a a a a a b b a a a"
+    ]
+  ]
+}

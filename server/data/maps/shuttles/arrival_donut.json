@@ -1,0 +1,97 @@
+{
+  "name": "arrival_donut",
+  "size": [7, 13, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "c": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "d": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 1}},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "e": [
+      {"type": "/obj/structure/closet/emcloset"},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "f": [
+      {"type": "/obj/machinery/computer/arcade"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "g": [
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "h": [
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "i": [
+      {"type": "/obj/structure/chair/comfy/shuttle"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "k": [
+      {"type": "/obj/machinery/door/airlock/titanium"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "l": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "m": [
+      {"type": "/obj/structure/chair/comfy/shuttle"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "n": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "o": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "p": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 1}},
+      {"type": "/obj/docking_port/mobile/arrivals", "vars": {"dir": 2, "height": 13, "name": "donut arrivals shuttle"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/arrival"}
+    ]
+  },
+  "levels": [
+    [
+      "a b c p c b a",
+      "b b d d d b b",
+      "b e f g f e b",
+      "b h i i i h b",
+      "b h h h h h k",
+      "b l m m m n b",
+      "o h h h h h o",
+      "o h m m m h o",
+      "b l h h h n b",
+      "b h m m m h k",
+      "b h h h h h b",
+      "b b g i g b b",
+      "a b o o o b a"
+    ]
+  ]
+}

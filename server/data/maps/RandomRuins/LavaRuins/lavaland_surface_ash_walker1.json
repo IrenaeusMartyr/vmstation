@@ -1,0 +1,1147 @@
+{
+  "name": "lavaland_surface_ash_walker1",
+  "size": [20, 20, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ab": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile", "vars": {"dir": 4}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "ac": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 1}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "ad": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "ae": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 1}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "af": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "ag": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "ah": [
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "ai": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "aj": [
+      {"type": "/obj/structure/stone_tile/slab"},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "ak": [
+      {"type": "/turf/closed/indestructible/riveted/boss"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "al": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile", "vars": {"dir": 1}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "aq": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "ar": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "as": [
+      {"type": "/turf/closed/wall/mineral/wood"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "at": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 4}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "au": [
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/item/flashlight/lantern"},
+      {"type": "/turf/open/indestructible/boss/air"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "av": [
+      {"type": "/obj/structure/stone_tile/block"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/boss/air"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "aw": [
+      {"type": "/obj/structure/stone_tile/block"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/turf/open/indestructible/boss/air"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "ax": [
+      {"type": "/obj/structure/stone_tile/block"},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/boss/air"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "ay": [
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/item/flashlight/lantern"},
+      {"type": "/turf/open/indestructible/boss/air"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "az": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 4}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "aA": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/item/malf_upgrade"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "aB": [
+      {"type": "/obj/structure/stone_tile/block/cracked"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "aC": [
+      {"type": "/obj/structure/stone_tile/block/cracked"},
+      {"type": "/obj/item/storage/toolbox/syndicate"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "aE": [
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/obj/structure/closet/crate/medical"},
+      {"type": "/obj/item/storage/firstaid/regular"},
+      {"type": "/obj/item/reagent_containers/blood/random"},
+      {"type": "/obj/item/reagent_containers/blood/lizard"},
+      {"type": "/obj/item/reagent_containers/blood/lizard"},
+      {"type": "/obj/item/stack/sheet/cloth/ten"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "aF": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 8}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "aG": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/turf/open/indestructible/boss/air"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "aH": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked"},
+      {"type": "/obj/structure/stone_tile/center"},
+      {"type": "/obj/structure/stone_tile/surrounding_tile", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/surrounding_tile", "vars": {"dir": 8}},
+      {"type": "/turf/open/lava/smooth"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "aI": [
+      {"type": "/obj/structure/stone_tile/block/cracked"},
+      {"type": "/turf/open/lava/smooth"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "aJ": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked"},
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/center"},
+      {"type": "/obj/structure/stone_tile/surrounding_tile", "vars": {"dir": 8}},
+      {"type": "/turf/open/lava/smooth"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "aK": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck"},
+      {"type": "/turf/open/indestructible/boss/air"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "aM": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "aN": [
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/obj/item/weldingtool/experimental"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "aO": [
+      {"type": "/obj/structure/stone_tile/surrounding/cracked", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "aP": [
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "aQ": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/iv_drip"},
+      {"type": "/obj/item/reagent_containers/glass/beaker/waterbottle/large"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "aR": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 4}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "aS": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/turf/open/indestructible/boss/air"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "aT": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 4}},
+      {"type": "/turf/open/lava/smooth"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "aU": [
+      {"type": "/obj/structure/lavaland/ash_walker"},
+      {"type": "/turf/open/lava/smooth"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "aV": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 8}},
+      {"type": "/turf/open/lava/smooth"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "aW": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/boss/air"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "aY": [
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/boss"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "aZ": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "ba": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bc": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/mob/living/simple_animal/hostile/asteroid/gutlunch/guthen"},
+      {"type": "/turf/open/indestructible/boss/air"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bd": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/center/cracked"},
+      {"type": "/obj/structure/stone_tile/surrounding_tile"},
+      {"type": "/obj/structure/stone_tile/surrounding_tile", "vars": {"dir": 1}},
+      {"type": "/turf/open/lava/smooth"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "be": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 1}},
+      {"type": "/turf/open/lava/smooth"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bf": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/center"},
+      {"type": "/obj/structure/stone_tile/surrounding_tile", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/surrounding_tile", "vars": {"dir": 4}},
+      {"type": "/turf/open/lava/smooth"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bg": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/turf/open/indestructible/boss/air"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bh": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bi": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 8}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bj": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/item/storage/bag/plants/portaseeder"},
+      {"type": "/turf/open/indestructible/boss"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bk": [
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/item/stack/marker_beacon/ten"},
+      {"type": "/turf/open/indestructible/boss"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bl": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bm": [
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/item/construction/rcd/loaded"},
+      {"type": "/turf/open/indestructible/boss"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bn": [
+      {"type": "/obj/structure/closet/crate/radiation"},
+      {"type": "/obj/item/flashlight/lantern"},
+      {"type": "/obj/item/flashlight/lantern"},
+      {"type": "/obj/item/flashlight/lantern"},
+      {"type": "/obj/item/flashlight/flare"},
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bo": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 8}},
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bp": [
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/obj/item/flashlight/lantern"},
+      {"type": "/turf/open/indestructible/boss/air"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bq": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/cracked"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/turf/open/indestructible/boss/air"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "br": [
+      {"type": "/obj/structure/stone_tile/slab/cracked"},
+      {"type": "/turf/open/indestructible/boss/air"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bs": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/turf/open/indestructible/boss/air"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bt": [
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/item/flashlight/lantern"},
+      {"type": "/turf/open/indestructible/boss/air"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bv": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/flashlight/lantern"},
+      {"type": "/obj/item/flashlight/lantern"},
+      {"type": "/obj/item/flashlight/lantern"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bw": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/item/stack/sheet/mineral/wood"},
+      {"type": "/obj/item/stack/sheet/mineral/wood"},
+      {"type": "/obj/item/stack/sheet/mineral/wood"},
+      {"type": "/obj/item/stack/sheet/mineral/wood"},
+      {"type": "/obj/item/seeds/tower"},
+      {"type": "/turf/open/indestructible/boss"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bx": [
+      {"type": "/obj/structure/stone_tile/slab/cracked"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/turf/open/indestructible/boss"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "by": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/cracked"},
+      {"type": "/obj/item/flashlight/lantern"},
+      {"type": "/obj/item/flashlight/lantern"},
+      {"type": "/obj/item/flashlight/lantern"},
+      {"type": "/turf/open/indestructible/boss"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bz": [
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/cracked"},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/the_singularitygen"},
+      {"type": "/turf/open/indestructible/boss"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bA": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 8}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bB": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 8}},
+      {"type": "/turf/open/indestructible/boss/air"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bC": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 4}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bD": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bE": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile", "vars": {"dir": 8}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bF": [
+      {"type": "/obj/structure/stone_tile/slab"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bG": [
+      {"type": "/turf/closed/indestructible/riveted/boss/see_through"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bH": [
+      {"type": "/obj/structure/necropolis_gate"},
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/structure/fans/tiny/invisible"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/turf/open/indestructible/boss/air"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "bI": [
+      {"type": "/obj/structure/stone_tile/slab/cracked"},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bJ": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile"},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bL": [
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bM": [
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bN": [
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bO": [
+      {"type": "/obj/structure/stone_tile/cracked"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bP": [
+      {"type": "/obj/structure/stone_tile/block"},
+      {"type": "/obj/item/twohanded/spear"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bQ": [
+      {"type": "/obj/structure/stone_tile/block"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bR": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile"},
+      {"type": "/obj/structure/stone_tile/surrounding_tile", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/center"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bS": [
+      {"type": "/obj/structure/stone_tile/slab"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bT": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/surrounding_tile", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/center"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bU": [
+      {"type": "/obj/structure/stone_tile/block/cracked"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bV": [
+      {"type": "/obj/structure/stone_tile/block/cracked"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bW": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked"},
+      {"type": "/obj/structure/ore_box"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bX": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bY": [
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "bZ": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cb": [
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cd": [
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "ce": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cf": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/structure/closet/crate/internals"},
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cg": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "ch": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile"},
+      {"type": "/obj/structure/stone_tile/center/cracked"},
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "ci": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/surrounding_tile"},
+      {"type": "/obj/structure/stone_tile/center/cracked"},
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cj": [
+      {"type": "/obj/effect/mob_spawn/human/corpse/damaged"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "ck": [
+      {"type": "/obj/item/twohanded/spear"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cl": [
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/item/twohanded/spear"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cm": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 4}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cn": [
+      {"type": "/obj/structure/stone_tile/block"},
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "co": [
+      {"type": "/obj/structure/stone_tile/block/cracked"},
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 1}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cp": [
+      {"type": "/obj/structure/stone_tile/cracked"},
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 1}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cq": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cr": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/center/cracked"},
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked"},
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cs": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "ct": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/center"},
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cu": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cv": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "cy": [
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/cracked"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cz": [
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/item/twohanded/spear"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "cA": [
+      {"type": "/obj/structure/stone_tile/slab/cracked", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "cB": [
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "cD": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/item/flashlight/lantern"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "cE": [
+      {"type": "/obj/structure/stone_tile/surrounding/cracked"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "cF": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/twohanded/spear"},
+      {"type": "/obj/item/storage/belt"},
+      {"type": "/turf/open/indestructible/boss"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "cI": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cJ": [
+      {"type": "/obj/item/shovel"},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cK": [
+      {"type": "/obj/machinery/hydroponics/soil"},
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/item/cultivator/rake"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cL": [
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/twohanded/spear"},
+      {"type": "/obj/item/scythe"},
+      {"type": "/turf/open/indestructible/boss"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "cM": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/cracked"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/twohanded/spear"},
+      {"type": "/turf/open/indestructible/boss"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "cN": [
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/twohanded/spear"},
+      {"type": "/obj/item/clothing/head/helmet/roman/legionnaire"},
+      {"type": "/turf/open/indestructible/boss"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "cO": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cP": [
+      {"type": "/obj/structure/stone_tile/block"},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cQ": [
+      {"type": "/obj/structure/stone_tile/block/cracked"},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cR": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked"},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cT": [
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 1}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cV": [
+      {"type": "/obj/structure/stone_tile/cracked"},
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 8}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "cW": [
+      {"type": "/obj/structure/table/optable"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "cX": [
+      {"type": "/obj/item/storage/box/rxglasses"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "cY": [
+      {"type": "/obj/item/seeds/glowshroom"},
+      {"type": "/obj/item/seeds/glowshroom"},
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/ash_walkers"}
+    ],
+    "cZ": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 4}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "dd": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "de": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 8}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "df": [
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "dg": [
+      {"type": "/obj/structure/bonfire/dense"},
+      {"type": "/obj/structure/stone_tile/center"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "di": [
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/structure/stone_tile/block"},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "dj": [
+      {"type": "/obj/structure/stone_tile/block"},
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 1}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "dk": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/block"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "dl": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/cracked"},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "dn": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "do": [
+      {"type": "/obj/structure/sink/puddle", "vars": {"pixelX": -3, "pixelY": 1}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "dp": [
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "dq": [
+      {"type": "/obj/item/stack/sheet/mineral/wood"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "dr": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked"},
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/surrounding_tile", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/center"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "ds": [
+      {"type": "/obj/structure/stone_tile/block"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "dt": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked"},
+      {"type": "/obj/structure/stone_tile/surrounding_tile", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/center"},
+      {"type": "/obj/item/hatchet/wooden"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "du": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "dv": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/effect/mob_spawn/human/corpse/damaged"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "dw": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/item/reagent_containers/glass/bucket/wooden"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "dx": [
+      {"type": "/obj/item/flashlight/lantern"},
+      {"type": "/obj/structure/stone_tile/center"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "dy": [
+      {"type": "/obj/machinery/hydroponics/soil"},
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 8}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "dz": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/cracked"},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "dA": [
+      {"type": "/obj/machinery/hydroponics/soil"},
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/surrounding_tile"},
+      {"type": "/obj/structure/stone_tile/surrounding_tile", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/center"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "dB": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/center/cracked"},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "dC": [
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "dD": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "dE": [
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ]
+  },
+  "levels": [
+    [
+      "aa aa aa aa aa aa aa aa aa aa ab ac ad ae ac ac af ac ag aa",
+      "aa ah aa aa aa aa aa aa ah ai aj ak ak ak ak ak ak ak aj al",
+      "aa ab ah ah ac cT ae ae ah aq ak ak ak ak ak ak ak ak ak ar",
+      "aa aF as ak as ak as as as at ak ak au av aw ax ay ak ak az",
+      "ah cV as aA aB aC cW aE ak aF ak ak aG aH aI aJ aK ak ak az",
+      "ah ah as aM aN cX aP aQ as aR ak ak aS aT aU aV aW ak ak az",
+      "ah ah as cY aY aO aZ ba as aR ak ak bc bd be bf bg ak ak bh",
+      "ah bi ak bj bk bl bm bn as bo ak ak bp bq br bs bt ak ak az",
+      "ah ah as bv bw bx by bz ak bA ak ak ak ak bB ak ak ak ak bC",
+      "ah bi as ak ak bD ak ak ak cZ bF ak ak bG bH bG ak ak bI bJ",
+      "ah cO cP cP cb bS bV cb cg dd bE bP bQ bR bS bT bU bV bW ah",
+      "aa ah ah bN bZ de cb df cb cg cb bL bM cd ce cd cg bX cf ah",
+      "aa ah ah cg ch bV ci bX cg cb bL bX cj cg dn bX ck bN ah ah",
+      "ah ah bN cl cm dg bA co cn di co co dj dk dl dj bS ah cp al",
+      "ah ah bY cq cr cs ct bO bL dn cb do ah cu ak as cv as as ah",
+      "ah ah dp cq bY cy bN dq dr ds dt du ah ah ak cz cA cB as ah",
+      "ah ah ah dv bL bY bL bZ dw dx dy dz ah bi as cD cE cF as bC",
+      "aa ah ah ah cb cq cI cJ dA cK dB dC ah bi ak cL cM cN ak ah",
+      "aa aa ah ah ah ah ah ah dD dE dC ah ah bi ak as as ak ak ah",
+      "aa aa aa aa ah ah ah ah ah ah aa aa ah cO ah ah ah cP cQ cR"
+    ]
+  ]
+}

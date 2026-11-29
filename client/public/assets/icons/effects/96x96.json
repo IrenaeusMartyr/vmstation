@@ -1,0 +1,537 @@
+{
+ "width": 96,
+ "height": 96,
+ "columns": 18,
+ "states": {
+  "explosion": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "explosionfast": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6
+   ],
+   "loop": 1
+  },
+  "smoke2": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "rewind": 1
+  },
+  "smoke": {
+   "offset": 18,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    2.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "singularity_s3": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "gate_full": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gate_bottom": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gate_dais": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gate_top": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gate_blocker": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_opening": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 25,
+   "delay": [
+    2.5,
+    7.0,
+    2.0,
+    1.75,
+    1.5,
+    1.25,
+    1.0,
+    1.0,
+    1.5,
+    1.0,
+    1.25,
+    1.0,
+    1.0,
+    1.5,
+    2.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "door_closing": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 24,
+   "delay": [
+    1.0,
+    0.85,
+    0.7,
+    0.55,
+    0.4,
+    0.25,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ],
+   "loop": 1
+  },
+  "old_gate": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune_large": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clockwork_gateway_components": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clockwork_gateway_charging": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 22,
+   "delay": [
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "clockwork_gateway_active": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 24,
+   "delay": [
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.3,
+    0.3
+   ]
+  },
+  "clockwork_gateway_closing": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 16,
+   "delay": [
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "clockwork_gateway_disrupted": {
+   "offset": 158,
+   "dirs": 1,
+   "frames": 16,
+   "delay": [
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ]
+  },
+  "clockwork_gateway_damaged": {
+   "offset": 174,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "judicial_markerORIGINAL": {
+   "offset": 176,
+   "dirs": 1,
+   "frames": 21,
+   "delay": [
+    1.0,
+    0.7,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1,
+   "rewind": 1
+  },
+  "judicial_marker": {
+   "offset": 197,
+   "dirs": 1,
+   "frames": 16,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "judicial_explosion": {
+   "offset": 213,
+   "dirs": 1,
+   "frames": 18,
+   "delay": [
+    0.7,
+    0.7,
+    0.7,
+    2.0,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    1.5,
+    0.7,
+    0.7,
+    0.7,
+    0.7
+   ],
+   "loop": 1
+  },
+  "landing": {
+   "offset": 231,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hierophant_telegraph_cardinal": {
+   "offset": 232,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    0.4,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.4,
+    1.0
+   ],
+   "loop": 1
+  },
+  "hierophant_telegraph_diagonal": {
+   "offset": 239,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    0.4,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.4,
+    1.0
+   ],
+   "loop": 1
+  },
+  "hierophant_telegraph_edge": {
+   "offset": 246,
+   "dirs": 1,
+   "frames": 30,
+   "delay": [
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25
+   ],
+   "loop": 1
+  },
+  "hierophant_telegraph": {
+   "offset": 276,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    0.4,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.4,
+    1.0
+   ],
+   "loop": 1
+  },
+  "hierophant_telegraph_teleport": {
+   "offset": 283,
+   "dirs": 1,
+   "frames": 14,
+   "delay": [
+    1.0,
+    0.8,
+    0.6,
+    0.4,
+    0.2,
+    1.25,
+    1.75,
+    1.5,
+    1.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "communist": {
+   "offset": 297,
+   "dirs": 4,
+   "frames": 1
+  },
+  "apoc": {
+   "offset": 301,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lily_pad": {
+   "offset": 302,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holoray": {
+   "offset": 303,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "boh_tear": {
+   "offset": 311,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "": {
+   "offset": 316,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,95 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "iv_drip": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "injecting": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "donating": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "injectidle": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "donateidle": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beakeridle": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beakeractive": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beakerlarge100": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reagent100": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reagent80": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reagent75": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reagent50": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reagent25": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reagent10": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reagent0": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "saline": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

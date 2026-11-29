@@ -1,0 +1,481 @@
+{
+  "name": "derelict6",
+  "size": [25, 21, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ab": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"dir": 1, "iconState": "singular"}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "ac": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "ad": [
+      {"type": "/obj/structure/girder"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg2"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "ae": [
+      {"type": "/obj/item/stack/sheet/metal"},
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "af": [
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"dir": 8, "iconState": "pile"}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ag": [
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "ah": [
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg1"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "ai": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aj": [
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"dir": 4, "iconState": "pile"}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ak": [
+      {"type": "/obj/item/stack/rods"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg2"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "al": [
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"dir": 4, "iconState": "singular"}},
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "am": [
+      {"type": "/obj/item/stack/rods"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "an": [
+      {"type": "/obj/machinery/light/broken", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "ao": [
+      {"type": "/obj/structure/closet/emcloset"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg3"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "ap": [
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg3"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aq": [
+      {"type": "/obj/structure/girder"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg3"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "ar": [
+      {"type": "/obj/structure/girder"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "as": [
+      {"type": "/obj/item/stack/sheet/metal"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg2"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "at": [
+      {"type": "/obj/item/stack/rods"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "au": [
+      {"type": "/obj/item/stack/sheet/metal"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg3"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "av": [
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aw": [
+      {"type": "/obj/item/stack/sheet/metal"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "ax": [
+      {"type": "/mob/living/simple_animal/hostile/retaliate/ghost"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "ay": [
+      {"type": "/obj/item/stack/tile/plasteel"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg2"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "az": [
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"dir": 8, "iconState": "plating", "name": "broken plating"}},
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aA": [
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"dir": 1, "iconState": "pile"}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "aB": [
+      {"type": "/obj/item/stack/tile/plasteel"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg1"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aC": [
+      {"type": "/obj/machinery/light/broken"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aD": [
+      {"type": "/obj/item/stack/sheet/metal"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg2"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aE": [
+      {"type": "/obj/structure/door_assembly/door_assembly_mhatch", "vars": {"name": "broken airlock"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aF": [
+      {"type": "/obj/machinery/door/airlock/public/glass"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aG": [
+      {"type": "/obj/structure/door_assembly/door_assembly_public", "vars": {"name": "broken airlock"}},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aH": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aI": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/microwave"},
+      {"type": "/turf/open/floor/plasteel/airless/cafeteria"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aJ": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/box/drinkingglasses"},
+      {"type": "/turf/open/floor/plasteel/airless/cafeteria"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aK": [
+      {"type": "/obj/structure/closet/secure_closet/freezer/fridge/open"},
+      {"type": "/obj/machinery/light/broken", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless/cafeteria"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aL": [
+      {"type": "/obj/structure/closet/secure_closet/freezer/kitchen"},
+      {"type": "/turf/open/floor/plasteel/airless/cafeteria"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aM": [
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aN": [
+      {"type": "/obj/item/trash/plate"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aO": [
+      {"type": "/obj/item/chair"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aP": [
+      {"type": "/obj/machinery/light/broken", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg3"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aQ": [
+      {"type": "/obj/item/stack/tile/plasteel"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aR": [
+      {"type": "/turf/open/floor/plasteel/airless/cafeteria"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aS": [
+      {"type": "/obj/structure/table_frame"},
+      {"type": "/turf/open/floor/plasteel/airless/cafeteria"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aT": [
+      {"type": "/obj/item/kitchen/fork"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aU": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/shard"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg3"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aV": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/trash/plate"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg3"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aW": [
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/plasteel/airless/cafeteria"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aX": [
+      {"type": "/obj/item/chair/stool/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "aY": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/item/stack/sheet/metal"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "aZ": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/item/shard"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "ba": [
+      {"type": "/mob/living/simple_animal/hostile/retaliate/ghost"},
+      {"type": "/turf/open/floor/plasteel/airless/cafeteria"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bb": [
+      {"type": "/obj/item/reagent_containers/food/snacks/donkpocket"},
+      {"type": "/turf/open/floor/plasteel/airless/cafeteria"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bc": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/shard"},
+      {"type": "/turf/open/floor/plasteel/airless/cafeteria"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bd": [
+      {"type": "/obj/structure/chair/stool/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "be": [
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg2"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bg": [
+      {"type": "/obj/item/stack/sheet/metal"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg1"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bh": [
+      {"type": "/obj/machinery/light/broken", "vars": {"dir": 8}},
+      {"type": "/obj/structure/table_frame"},
+      {"type": "/turf/open/floor/plasteel/airless/cafeteria"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bi": [
+      {"type": "/obj/item/stack/sheet/metal"},
+      {"type": "/obj/item/clothing/head/chefhat"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg3"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bj": [
+      {"type": "/obj/item/trash/plate"},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/turf/open/floor/plasteel/airless/cafeteria"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bk": [
+      {"type": "/obj/structure/table_frame/wood"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg3"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bl": [
+      {"type": "/obj/structure/girder"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg1"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bm": [
+      {"type": "/obj/item/chair"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg3"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bo": [
+      {"type": "/obj/item/stack/rods"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "bp": [
+      {"type": "/obj/item/stack/sheet/metal"},
+      {"type": "/obj/structure/girder"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg1"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bq": [
+      {"type": "/obj/item/stack/tile/plasteel"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg3"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "br": [
+      {"type": "/obj/structure/girder"},
+      {"type": "/obj/item/stack/sheet/metal"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg1"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bt": [
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"dir": 1, "iconState": "side"}},
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bu": [
+      {"type": "/obj/structure/fluff/broken_flooring"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bv": [
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"iconState": "pile"}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "bw": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"dir": 1, "iconState": "plating", "name": "broken plating"}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bx": [
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"dir": 4, "iconState": "plating", "name": "broken plating"}},
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "by": [
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"dir": 4, "iconState": "pile"}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bz": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"dir": 4, "iconState": "plating", "name": "broken plating"}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bA": [
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"iconState": "singular"}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "bC": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"dir": 1}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bD": [
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"dir": 4, "iconState": "singular"}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bE": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"dir": 8}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bF": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"dir": 4, "iconState": "side"}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bG": [
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"dir": 4, "iconState": "singular"}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "bH": [
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"iconState": "plating", "name": "broken plating"}},
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "bI": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"dir": 8, "iconState": "plating", "name": "broken plating"}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered"}
+    ]
+  },
+  "levels": [
+    [
+      "aa aa aa aa aa aa aa aa aa aa aa ab ac aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa ac ac ac aa aa ac bt bu aa ac ac aa aa aa aa aa bv aa aa",
+      "aa aa aa aa aa aa ac ac ac aa bw ag ag ag ad ap bx ae aa aa aa aa aa aa aa",
+      "aa aa aa aa aa ac ac ap ap ap as ag by ag ai ap ak ap bz ac aa aa aa aa aa",
+      "aa aa ac ac bw ap be am ah ah ai an ag ag ai ao ap ap ap ap as ac aa aa aa",
+      "aa bA aa ap ad ap ai ai ai aq ai ag ag ag ai ai ai aq ai ai ar ap aa aa aa",
+      "aa aa ac aw ag at aw ag av ag ag ag ag ag ag ag ag ag ag ag ag aw al aa aa",
+      "ac ac bC ag ag bD ag ag ag aw ax ag ag ag ag ag ag ag ag ag ag at ac ac aa",
+      "aa ac bE ag ag ag ag ag aC ag ag ag ag ag ag ag ag aC ag ag ag ag bF ac bG",
+      "aa aa aa be ah ai aE ai ai ai ai ai ai ai aF aG ai ai ai ai ai ai ai aa aa",
+      "aa aa aa bH be ai aH ai aI aJ aK aL ai aM aN aO aM aM aP ap au ai ac aa aa",
+      "aa aa aa aa be ai aQ ai aR aR aR aR aS aM aT bI aU ap ap aV ap ai ac aa aa",
+      "aa aj ac ac be aq aH ai aW aR aR aR aW aX ah ac aB ap ac aD ap aq aa aa aa",
+      "aa aa ac ac be ah ap ai aW aR ba bb bc bd aM be ap ap be ap aY ac aa aa aa",
+      "aa aa aa aa be bg ap ai bh bi bj aR aR aM aT ap bk ac ap ac ac aa aa aa aa",
+      "aa aa ac ac be bl ah aq ap ap au aR aS aX au ac bm ap aZ ac ac bo aa aa aa",
+      "aa aa ac ac be ah ah bp ap bq ap aR ai aM be au az ac aa aa aa aa aa aa aa",
+      "aa aa aa ac be ay be ah br bl aq ai ai ai ai aq ac aa aa aa aa aa aa aa aa",
+      "aa aa aa aa bH be be as ac ac ac ac ac ac ac aa bo aa aa aa aa aa aa aa aa",
+      "aa aa af aa aa ac aa ac ac ac ac ac ac ac aa aa aa aa aa aA aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa ab ac ac ac aa aa aa aa aa aa aa aa aa aa aa"
+    ]
+  ]
+}

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.log
+# local settings override everything and stay on ur machine. secrets go here!!
+config/appsettings.local.json
+server/data/runtime/
+logs/
+.env
+.DS_Store
+*.tsbuildinfo

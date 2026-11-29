@@ -1,0 +1,313 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 11,
+ "states": {
+  "lights_opening": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lights_closing": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lights_bolts": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lights_denied": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "sparks": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "lights_emergency": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    12.0,
+    12.0
+   ]
+  },
+  "panel_closed": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_closed_protected": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_open": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_open_protected": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_opening": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "panel_opening_protected": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "panel_closing": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "panel_closing_protected": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "panel_c1": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_c2": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_c3": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "welded": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass_closed": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass_open": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass_construction": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass_opening": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "glass_closing": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "sparks_damaged": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    17.0
+   ]
+  },
+  "sparks_open": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "sparks_broken": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "note": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "note_opening": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "note_open": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "note_closing": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "photo": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "photo_opening": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "photo_open": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "photo_closing": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  }
+ }
+}

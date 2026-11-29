@@ -1,0 +1,119 @@
+{
+  "name": "shuttlerelic",
+  "size": [19, 15, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/indestructible/oldshuttle/corner", "vars": {"dir": 8}},
+      {"type": "/area/ruin/powered"}
+    ],
+    "c": [
+      {"type": "/turf/closed/indestructible/oldshuttle"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "d": [
+      {"type": "/obj/machinery/door/airlock/public/glass"},
+      {"type": "/turf/open/floor/oldshuttle"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "e": [
+      {"type": "/turf/closed/indestructible/oldshuttle/corner"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "f": [
+      {"type": "/turf/closed/indestructible/oldshuttle/corner", "vars": {"dir": 1}},
+      {"type": "/area/ruin/powered"}
+    ],
+    "g": [
+      {"type": "/turf/open/floor/oldshuttle"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "h": [
+      {"type": "/turf/closed/indestructible/oldshuttle/corner", "vars": {"dir": 4}},
+      {"type": "/area/ruin/powered"}
+    ],
+    "i": [
+      {"type": "/obj/structure/closet", "vars": {"iconState": "oldcloset", "name": "strange closet"}},
+      {"type": "/turf/open/floor/oldshuttle"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "j": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst", "vars": {"dir": 1}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "k": [
+      {"type": "/mob/living/simple_animal/hostile/retaliate/spaceman"},
+      {"type": "/turf/open/floor/oldshuttle"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "l": [
+      {"type": "/turf/closed/indestructible/oldshuttle", "vars": {"iconState": "orange"}},
+      {"type": "/area/ruin/powered"}
+    ],
+    "m": [
+      {"type": "/obj/structure/chair/old", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/oldshuttle"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "n": [
+      {"type": "/obj/structure/chair/old", "vars": {"dir": 1}},
+      {"type": "/obj/item/crowbar/large", "vars": {"desc": "It's a big crowbar. It doesn't fit in your pockets, because it's big. It feels oddly heavy..", "force": 20, "name": "heavy crowbar"}},
+      {"type": "/turf/open/floor/oldshuttle"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "o": [
+      {"type": "/obj/structure/chair/old", "vars": {"dir": 1}},
+      {"type": "/mob/living/simple_animal/hostile/retaliate/spaceman"},
+      {"type": "/turf/open/floor/oldshuttle"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "t": [
+      {"type": "/obj/machinery/power/generator"},
+      {"type": "/turf/open/floor/oldshuttle"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "u": [
+      {"type": "/obj/machinery/power/smes"},
+      {"type": "/turf/open/floor/oldshuttle"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "v": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst/left"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "w": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst/right"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "x": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/powered"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a a b c d c e a a a a a a a",
+      "a a a a a a b f g g g h e a a a a a a",
+      "a a a a a b f i g g g i h e a a a a a",
+      "a a a a a c i i g g g i i c a a a a a",
+      "a a a j b c c c g k g c c c e j a a a",
+      "a a b l c c i m m g m n i c c l e a a",
+      "a a d g g c i m m g m m i c g g d a a",
+      "a b f g g c i m m g m m i c g g h e a",
+      "a c g g g c i o m g m o i c g g g c a",
+      "a c g g b c i m m g m m i c e g g c a",
+      "b f g b f c i m b c e m i c h e g h e",
+      "c g g d a c c c c t c c c c a d g g c",
+      "l l l l a c u g g g g g u c a l l l l",
+      "v l l w a h c e g g g b c f a v l l w",
+      "a x x a a a h c c d c c f a a a x x a"
+    ]
+  ]
+}

@@ -1,0 +1,915 @@
+{
+  "name": "oldAIsat",
+  "size": [53, 57, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ab": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "ac": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "ad": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/structure/grille/broken"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "ae": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "af": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "ag": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "ah": [
+      {"type": "/obj/structure/girder"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "ai": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "aj": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "ak": [
+      {"type": "/obj/machinery/power/apc", "vars": {"dir": 1, "name": "Worn-out APC", "pixelX": 1, "pixelY": 23}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "al": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "am": [
+      {"type": "/obj/item/stock_parts/cell"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "an": [
+      {"type": "/obj/machinery/portable_atmospherics/canister/air"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "ao": [
+      {"type": "/obj/item/coin/bananium"},
+      {"type": "/turf/open/floor/engine"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "ap": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aq": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "ar": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "as": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "at": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "au": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "av": [
+      {"type": "/obj/item/wrench"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aw": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/portable_atmospherics/canister/air"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "ax": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "ay": [
+      {"type": "/obj/effect/spawner/lootdrop/crate_spawner"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "az": [
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aA": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/paper"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aB": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/paper_bin"},
+      {"type": "/obj/item/pen/blue"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aC": [
+      {"type": "/obj/structure/frame/computer"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aD": [
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aE": [
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/synthmeat", "vars": {"name": "Cuban Pete-Meat"}},
+      {"type": "/turf/open/floor/engine"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aF": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aG": [
+      {"type": "/obj/structure/grille/broken"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aH": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aI": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aJ": [
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aK": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/closet"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aL": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "aM": [
+      {"type": "/obj/item/folder/yellow"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aN": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aO": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "aP": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "aQ": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aR": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "aS": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "aT": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "aU": [
+      {"type": "/obj/structure/sign/warning/securearea"},
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aV": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aW": [
+      {"type": "/obj/item/paper/crumpled"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aX": [
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/synthmeat", "vars": {"name": "Cuban Pete-Meat"}},
+      {"type": "/obj/item/stack/spacecash"},
+      {"type": "/turf/open/floor/engine"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aY": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "aZ": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/fancy/cigarettes"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "ba": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bb": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bc": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bd": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "be": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/item/electronics/airlock"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bf": [
+      {"type": "/obj/structure/door_assembly/door_assembly_hatch"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bg": [
+      {"type": "/obj/item/cigbutt"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bh": [
+      {"type": "/obj/machinery/vending/snack"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bi": [
+      {"type": "/obj/machinery/vending/cola"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bj": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bk": [
+      {"type": "/obj/machinery/disposal/bin"},
+      {"type": "/obj/structure/disposalpipe/trunk", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bl": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 4}},
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bm": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 4}},
+      {"type": "/obj/structure/grille/broken"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bn": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bo": [
+      {"type": "/obj/structure/disposaloutlet", "vars": {"dir": 4}},
+      {"type": "/obj/structure/disposalpipe/trunk", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bp": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bq": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "br": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "bs": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "bt": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/radio/off"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bu": [
+      {"type": "/obj/structure/chair"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bv": [
+      {"type": "/obj/machinery/door/airlock/maintenance_hatch"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bw": [
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bx": [
+      {"type": "/obj/machinery/door/airlock/hatch"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "by": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "bz": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bA": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/end", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bB": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/directional", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bC": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/middle"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bD": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/end", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bE": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bF": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "bG": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/item/stack/rods"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bH": [
+      {"type": "/obj/item/stack/rods"},
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bI": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bJ": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bK": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/directional", "vars": {"dir": 9}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bL": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/middle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bM": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/end", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bN": [
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/item/scalpel", "vars": {"pixelY": 12}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bO": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bP": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/middle", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bQ": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/circuitboard/computer/teleporter"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bR": [
+      {"type": "/obj/item/radio/off"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bS": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/middle", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bT": [
+      {"type": "/obj/effect/decal/cleanable/oil"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bU": [
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/structure/chair"},
+      {"type": "/obj/item/clothing/under/rank/centcom/officer"},
+      {"type": "/obj/item/restraints/handcuffs"},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bV": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/flashlight/lamp"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bW": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bX": [
+      {"type": "/obj/structure/door_assembly/door_assembly_mhatch"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bY": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "bZ": [
+      {"type": "/obj/item/cigbutt"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "ca": [
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/item/assembly/signaler"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cb": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/reagent_containers/syringe/lethal/choral"},
+      {"type": "/obj/item/reagent_containers/syringe/lethal", "vars": {"pixelY": 4}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cc": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/end", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cd": [
+      {"type": "/obj/item/storage/toolbox/syndicate"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "ce": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/electropack"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cf": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/hemostat"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cg": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/circular_saw"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "ch": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/directional", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "ci": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/item/stack/rods"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cj": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ck": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "cl": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 9}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cm": [
+      {"type": "/obj/effect/turf_decal/stripes/corner", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cn": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "co": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 5}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cp": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "cq": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cr": [
+      {"type": "/obj/item/paper/crumpled"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cs": [
+      {"type": "/obj/item/stack/rods"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "ct": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cu": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cv": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cw": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/item/paper"},
+      {"type": "/obj/effect/turf_decal/stripes/corner", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cx": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 6}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cy": [
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "cz": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/item/stack/rods"},
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "cB": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cC": [
+      {"type": "/obj/structure/grille/broken"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "cD": [
+      {"type": "/obj/machinery/door/airlock/hatch"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cE": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 9}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cF": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cG": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 5}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cH": [
+      {"type": "/obj/effect/turf_decal/stripes/corner", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cI": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cJ": [
+      {"type": "/obj/effect/turf_decal/stripes/corner", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cK": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cL": [
+      {"type": "/obj/structure/sign/warning/vacuum"},
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cM": [
+      {"type": "/obj/structure/closet/emcloset"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 9}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cN": [
+      {"type": "/obj/item/paper/crumpled"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cO": [
+      {"type": "/obj/structure/closet/malf/suits"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cP": [
+      {"type": "/obj/structure/door_assembly/door_assembly_ext"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cQ": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cR": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cS": [
+      {"type": "/obj/item/crowbar"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cT": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/clothing/glasses/night"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cU": [
+      {"type": "/obj/effect/turf_decal/stripes/corner", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cV": [
+      {"type": "/obj/item/storage/toolbox/electrical", "vars": {"pixelX": 1, "pixelY": -1}},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cW": [
+      {"type": "/obj/effect/turf_decal/stripes/line"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cX": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 6}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cY": [
+      {"type": "/obj/structure/frame/computer"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "cZ": [
+      {"type": "/obj/machinery/teleport/station"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ],
+    "da": [
+      {"type": "/obj/machinery/teleport/hub"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/tcommsat/oldaisat"}
+    ]
+  },
+  "levels": [
+    [
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa aa aa aa ab ab aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab ab aa aa aa ab ab aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab ac ab aa aa aa ac ab aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa ab ac aa aa aa aa ac ac ab aa ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa ab ac aa aa aa aa ab ac ab aa ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ad aa aa ab aa aa aa aa ab ab ab aa ad aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ae ab ab ac ac ac ac ac ac ac ab ab ae aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa aa ae aa aa ab aa aa ac aa aa ab aa aa ae aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ae ad ad aa aa ab ad ae ae ae ae ae ae ae af ae ad ae ae ae ae ae ae ad ab aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa ae ae ag ah ah ac ah ag ag ag ag ag ag ag ag ag ag ag ag ag ag ag ag ag ag ah ac ab ab aa ab aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa ad ae ag ag ag ag ag ag ag ag ag ag ag ag ag ag ag ag ag ag ag ag ag ag ag ah ac ab ab ab ab ab aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa ae ag ag ag ab aa ai aj ak al am an ag ag ag ag ag ag ag ag ag ao ag ap aq ar as ac ac ab ac ah ad aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa ae ag ag ab ab ab at aj ac au av aw ax ag ay az aA aB aC aD ag aE ag aF aG az ar as as ac ah ag ae aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa ae ag ag aa ab aa ai aH aI aJ aI aK aL ag az aM az az az aC ag aE ag aN aF az az ar ar ag ag ag ae aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa ad ag ag aa ab aa aa aO aP aQ aR aS aT aU aV az aW az az aC ag aX ag aF aF az aY aZ ba ag ag ag ae aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa ae ag ag aa ab aa ai bb bc bd bc bd be bf az az bg az az ag ag ag ag bh bi az bg bj bk bl bl bl bm bn bo aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa ab ab ad ae ae ae ag ag aa ab aa ai bp bq br bs bs bs ag az bt bu az az bv bw ag ag ag ag bx ag ag ag ag ag ag ae ae ad ab aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa ab ae ag ag ab ab ab by bz ax ag ag ag ag ag bA bB bC bC bD ag bv ag ag ag by bE bF ab ab ab ag ag ae ae ae aa aa aa aa aa",
+      "aa aa aa ab ab ac ac ac ac ac ab ab aa ae ag ag aa ab aa ai bG bF ag ac ac ac ac ac bH ac ac ac ac bw bw ac ag by bE aa aa ab aa ag ag ae ae aa ab aa aa aa aa",
+      "ab ab ab ab ab ab ab ab ac ac ac ac aa ae ag ag aa ab aa ai bI bF ag ac ac bw bw ac bw bw bw bw bw bw ac ac ag by bJ aL bK bL bM ag ag ag ae ab ac ab ab aa aa",
+      "aa aa aa aa aa ab ab ab ab ac ac ac aa ae ag ag aa ab aa aa bp bF ag ac bw bw bw bw bw ac bw bN bw bw bw ac ag by bO aL bP az az bQ ag ag ae aa ab aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa ac aa ae ag ag aa ab aa ai bE aL ag ac bw bw bw bw bw ac bw bR bw bw bw ac ag by bE aT bS az az aD ag ag ae aa ab aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa ac ac af ag ag ab ab ab by bp ax ag ac bw bw bw ac bT bU ac bV bw bw bw ac ag by bI bW bX az az bY ag ag af ac ab aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa ac aa ae ag ag aa ab aa ai bp aL ag ac bw bw ac bw bw bZ ca cb bw bw bw ac ag ai bE bs cc az cd az ag ag ae aa ab aa aa aa aa",
+      "aa aa aa aa aa aa ab ab ab ac ac ac aa ae ag ag aa ab aa aa bE aa ag ac bw bw bw bw bw ce cf cg bw bw ac ac ag aa bE aL bP az az aD ag ag ae aa ac aa aa aa aa",
+      "aa aa aa aa aa ab ab ab ac ac ac ac aa ae ag ag aa ab aa ai bp aL ag ac bw ac bw bw bw bw bw bw bw bw bw ac ag ai bE aL ch bL bM ag ag ag ae ab ac ab ab ab ab",
+      "aa aa aa ab ab ab ab ab ab ab ab ab aa ae ag ag aa ab aa aa ci aL ag ac ac ac ac ac ac ac ac ac ac ac ac ac ag ai bJ aL aa ab aa ag ag ae ae aa ab ab ab aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa ae ae ag ag ab ab ab by bO ax ag ag ag ag ag ag ag ag ag ag ag ag ag ag ag by bE ax ab ab ab ag ah ae ae ae aa aa aa aa aa",
+      "aa aa aa aa aa aa ab ab ab ab ab ad ae ae ah ag aa aa aa ai bE cj ck aT aa ag cl cm ar cn cm as co ag aT aT aT cp bE aL aa ab aa ah ab ae ae ae ad ab ab ab aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa ad ac ah aa aa aa ai cq bd bc bc bc bx cr az az az az cs ct bx bc bd bc bc cu aL aa ab aa ac ab ad aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa ab ac ab aa aa aa aa bs bs br bs bs ag cv cw ar ar az ar cx ag bs bs bs cy bs aa aa ab aa ab aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab ab aa aa aa aa aa aa ab aa ag ag ag ag ag as ah ag ag ag ag aa aa aa aa aa aa ab aa aa aa aa ab aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa aa aa aa ab ab ab ab cz bC ar az ag az ar az ag az aC cB ab ab ab ab aa aa aa aa aa aa aa ab cC aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ag ag az az az az az az aq az az ag ag aa aa aa aa aa aa aa aa aa ab ac ae aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab ac ah ag ag ag ag ag ag ag ag ag ag cD ag ag ag ag ag ag ag ah ac ab ab aa aa aa aa ac ah ae aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab ac ah ag ag ag ag ag ag ag ag ag ag cE cF cG ag ag ag ag ac ab ab ab aa aa aa ab ab ab ah ag ad aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ad ae ad ae ae ae ae ae ae ae ag ag cU cI cH ag ag ae ae ae ad aa aa aa aa aa aa ab ag ag ag ae aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ad ac ac ae ae ag ag cK cI cI cI cI ag ag ae ae aa aa aa aa ab ac ac ah ag ag ae ae aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ac ac ac ag ag cL cM cI cI cI cI cN cO ag ae ad aa aa aa aa aa ab ab ac ag ae ae aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ac ac ac cP ac cQ cR cI cI cI cI cI cI ag ae ae aa aa aa aa aa ab ad ae ae ae aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa cS ac ac ag ag cL cT cJ cI cI cI cI cO ag ae ae aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab ac ac ae ae ag ag cV cW cW cW cX ag ag ae ae aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab ad ad ae ae ae ag ag cY cZ da ag ag ae ae ae aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ad ae ae ae ag ag ag ag ag ae ae ae ad aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ae ae aa ae ae ae af ae ae ae aa ae ae aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ae aa aa ab aa aa ac aa aa ab aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ae aa ab ac ab ac ac ac ab ab ab aa ae aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa aa ab aa aa aa aa ab ab ab aa ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa aa ab aa aa aa aa ab ab aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa aa ac aa aa aa aa aa ab aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ac aa aa aa aa aa ab aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa aa aa aa aa aa aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa"
+    ]
+  ]
+}

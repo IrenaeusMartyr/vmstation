@@ -1,0 +1,127 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "mech_lights_off": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mech_lights_on": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mech_view_stats": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mech_eject": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mech_internals_off": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mech_internals_on": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mech_cycle_equip_off": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mech_cycle_equip_on": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mech_defense_mode_off": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mech_defense_mode_on": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mech_thrusters_off": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mech_thrusters_on": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mech_smoke": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mech_zoom_off": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mech_zoom_on": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mech_phasing_off": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mech_phasing_on": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mech_damtype_brute": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mech_damtype_fire": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mech_damtype_tox": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mech_overload_off": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mech_overload_on": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "strafe": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "meson": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

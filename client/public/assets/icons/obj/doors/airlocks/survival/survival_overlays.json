@@ -1,0 +1,194 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 17,
+ "states": {
+  "lights_bolts": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lights_denied": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "welded": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lights_emergency": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    12.0,
+    12.0
+   ]
+  },
+  "sparks": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "panel_closed": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  },
+  "panel_closed_protected": {
+   "offset": 68,
+   "dirs": 4,
+   "frames": 1
+  },
+  "panel_open": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_open_protected": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_closing": {
+   "offset": 74,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.5,
+    0.5,
+    1.0
+   ],
+   "loop": 1
+  },
+  "panel_closing_protected": {
+   "offset": 102,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.5,
+    0.5,
+    1.0
+   ],
+   "loop": 1
+  },
+  "panel_opening": {
+   "offset": 130,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    1.0,
+    0.5,
+    0.5,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "panel_opening_protected": {
+   "offset": 158,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    1.0,
+    0.5,
+    0.5,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "panel_c1": {
+   "offset": 186,
+   "dirs": 4,
+   "frames": 1
+  },
+  "panel_c2": {
+   "offset": 190,
+   "dirs": 4,
+   "frames": 1
+  },
+  "panel_c3": {
+   "offset": 194,
+   "dirs": 4,
+   "frames": 1
+  },
+  "glass_closed": {
+   "offset": 198,
+   "dirs": 4,
+   "frames": 1
+  },
+  "glass_open": {
+   "offset": 202,
+   "dirs": 4,
+   "frames": 1
+  },
+  "glass_opening": {
+   "offset": 206,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    1.0,
+    0.5,
+    0.5,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "glass_closing": {
+   "offset": 234,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.5,
+    0.5,
+    1.0
+   ],
+   "loop": 1
+  },
+  "glass_construction": {
+   "offset": 262,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,65 @@
+// loads config/appsettings.json, then appsettings.<env>.json, then appsettings.local.json on top.
+// later files win. objects get merged deep, arrays get replaced (merging arrays is cursed)
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+export const DATA = path.join(ROOT, "server/data");
+
+export type AdminRank = "spessmanmaster" | "spessmandev" | "spessmansuperadmin" | "spessmanadmin" | "spessmanmod" | "spessmanmentor";
+
+export interface AppSettings {
+  server: {
+    name: string; port: number; publicUrl: string; tabTitle: string; maxPlayers: number;
+    tickRate: number; map: string; mapRotation: string[]; lobbyCountdownSeconds: number; motd: string;
+  };
+  auth: { discord: { clientId: string; clientSecret: string; redirectPath: string }; sessionSecret: string; devLogin: boolean };
+  admins: { users: Record<string, AdminRank> };
+  database: { enabled: boolean; host: string; port: number; user: string; password: string; database: string; prefix: string };
+  links: Record<string, string>;
+  game: { bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean };
+}
+
+function deepMerge(base: any, over: any): any {
+  if (over === undefined) return base;
+  if (typeof base !== "object" || base === null || Array.isArray(base) || typeof over !== "object" || over === null || Array.isArray(over)) return over;
+  const out: any = { ...base };
+  for (const [k, v] of Object.entries(over)) {
+    if (k.startsWith("_comment")) continue;
+    out[k] = deepMerge(base[k], v);
+  }
+  return out;
+}
+
+function readJson(file: string): any {
+  if (!fs.existsSync(file)) return undefined;
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (e) {
+    throw new Error(`ur config file ${file} is busted json: ${(e as Error).message}`);
+  }
+}
+
+export const ENVIRONMENT = process.env.VMSTATION_ENV ?? (process.env.NODE_ENV === "production" ? "production" : "development");
+export const IS_PRODUCTION = process.env.NODE_ENV === "production" || ENVIRONMENT === "production";
+
+export function loadSettings(): AppSettings {
+  const dir = path.join(ROOT, "config");
+  let cfg = readJson(path.join(dir, "appsettings.json"));
+  cfg = deepMerge(cfg, readJson(path.join(dir, `appsettings.${ENVIRONMENT}.json`)));
+  cfg = deepMerge(cfg, readJson(path.join(dir, "appsettings.local.json")));
+  if (process.env.VMSTATION_PORT) cfg.server.port = Number(process.env.VMSTATION_PORT);
+  // NO dev login in prod. not even if u ask nicely. not even if ur config says so
+  if (IS_PRODUCTION && cfg.auth.devLogin) {
+    console.warn("[config] devLogin is on but we're in production. turning it off, nice try");
+    cfg.auth.devLogin = false;
+  }
+  return cfg as AppSettings;
+}
+
+export let settings = loadSettings();
+export function reloadSettings() {
+  settings = loadSettings();
+  return settings;
+}

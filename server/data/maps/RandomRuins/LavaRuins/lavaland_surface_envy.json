@@ -1,0 +1,113 @@
+{
+  "name": "lavaland_surface_envy",
+  "size": [10, 20, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "b": [
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "c": [
+      {"type": "/turf/open/lava/smooth/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "d": [
+      {"type": "/turf/closed/wall/rust"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "e": [
+      {"type": "/obj/structure/mirror", "vars": {"broken": 1, "desc": "This mirror has been shattered. It looks like the bad luck energies spilling from it are taking immediate effect on your surroundings!", "iconState": "mirror_broke", "pixelX": -28}},
+      {"type": "/obj/item/clothing/suit/hooded/bloated_human"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "f": [
+      {"type": "/obj/structure/mirror", "vars": {"broken": 1, "desc": "This mirror has been shattered. It looks like the bad luck energies spilling from it are taking immediate effect on your surroundings!", "iconState": "mirror_broke", "pixelX": 28}},
+      {"type": "/turf/open/floor/plating", "vars": {"iconState": "panelscorched"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "g": [
+      {"type": "/obj/effect/decal/cleanable/blood/tracks"},
+      {"type": "/obj/structure/mirror", "vars": {"broken": 1, "desc": "This mirror has been shattered. It looks like the bad luck energies spilling from it are taking immediate effect on your surroundings!", "iconState": "mirror_broke", "pixelX": -28}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "h": [
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "i": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "j": [
+      {"type": "/obj/effect/decal/cleanable/blood/splatter"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "k": [
+      {"type": "/obj/structure/mirror", "vars": {"broken": 1, "desc": "This mirror has been shattered. It looks like the bad luck energies spilling from it are taking immediate effect on your surroundings!", "iconState": "mirror_broke", "pixelY": 28}},
+      {"type": "/obj/item/kitchen/knife/envy"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "l": [
+      {"type": "/obj/structure/mirror", "vars": {"broken": 1, "desc": "This mirror has been shattered. It looks like the bad luck energies spilling from it are taking immediate effect on your surroundings!", "iconState": "mirror_broke", "pixelX": 28}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "m": [
+      {"type": "/obj/structure/mirror", "vars": {"broken": 1, "desc": "This mirror has been shattered. It looks like the bad luck energies spilling from it are taking immediate effect on your surroundings!", "iconState": "mirror_broke", "pixelX": -28}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "n": [
+      {"type": "/turf/open/floor/plating", "vars": {"iconState": "platingdmg2"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "o": [
+      {"type": "/obj/structure/mirror", "vars": {"broken": 1, "desc": "This mirror has been shattered. It looks like the bad luck energies spilling from it are taking immediate effect on your surroundings!", "iconState": "mirror_broke", "pixelX": -28}},
+      {"type": "/turf/open/floor/plating", "vars": {"iconState": "platingdmg1"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "p": [
+      {"type": "/obj/machinery/door/airlock/hatch"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "A": [
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ]
+  },
+  "levels": [
+    [
+      "a a b c c c c c b b",
+      "a a c c d d d c c b",
+      "a c c d d d d d c c",
+      "a c d d d d d d d c",
+      "a c d d d d d d d c",
+      "a c d e d d d f d c",
+      "a c d g h d i j d c",
+      "a c d g h k i l d c",
+      "a c d g i i i l d c",
+      "a c d m i i j l d c",
+      "a c d m i i i l d c",
+      "a c d m i i n l d c",
+      "a c d m i i i l d c",
+      "a c d m h i i l d c",
+      "a c d o i i i l d c",
+      "a c d m i i i l d c",
+      "a c d j i i i j d c",
+      "a c d d d p d d d c",
+      "a c c c A A c c c c",
+      "a a a a a a a a a a"
+    ]
+  ]
+}

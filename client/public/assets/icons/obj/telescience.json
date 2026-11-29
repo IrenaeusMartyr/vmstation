@@ -1,0 +1,265 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 9,
+ "states": {
+  "pad-beam": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "pad-idle": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "qpad-idle": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "qpad-beam": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    4.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "gps-c": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "broken": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gps-s": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emp": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "gps-e": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "working": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "rcs": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluespace_crystal": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pad-idle-o": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gps-m": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gps-b": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "polycrystal": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "telecrystal": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "briefcase": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blpad-idle": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "blpad-beam": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    3.0,
+    3.0,
+    3.0,
+    6.0
+   ]
+  },
+  "blpad-remote": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lpad-idle": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    6.0,
+    6.0,
+    1.0,
+    1.0,
+    1.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "lpad-beam": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    4.0,
+    4.0,
+    8.0,
+    15.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "lpad-idle-o": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

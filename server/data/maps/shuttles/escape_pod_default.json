@@ -1,0 +1,49 @@
+{
+  "name": "escape_pod_default",
+  "size": [3, 4, 1],
+  "keys": {
+    "B": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/pod_1"}
+    ],
+    "G": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/status_display/evac", "vars": {"pixelX": 32}},
+      {"type": "/obj/machinery/computer/shuttle/pod", "vars": {"pixelX": -32}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/pod_1"}
+    ],
+    "N": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Escape Pod Airlock"}},
+      {"type": "/obj/docking_port/mobile/pod", "vars": {"portDirection": 2}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/pod_1"}
+    ],
+    "Q": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/pod_1"}
+    ],
+    "U": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/obj/item/radio/intercom", "vars": {"pixelX": 25}},
+      {"type": "/obj/item/storage/pod", "vars": {"pixelX": -26}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/pod_1"}
+    ],
+    "Z": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst"},
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/pod_1"}
+    ]
+  },
+  "levels": [
+    [
+      "B Q B",
+      "B G B",
+      "B U B",
+      "Z N Z"
+    ]
+  ]
+}

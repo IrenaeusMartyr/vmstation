@@ -1,0 +1,523 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 17,
+ "states": {
+  "circuit_imprinter": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "circuit_imprinter_t": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "circuit_imprinter_ani": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 25,
+   "delay": [
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8
+   ],
+   "loop": 1
+  },
+  "protolathe": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "protolathe_t": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "protolathe_n": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 13,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "rewind": 1
+  },
+  "protolathe_glass": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88
+   ],
+   "loop": 1
+  },
+  "protolathe_metal": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88
+   ],
+   "loop": 1
+  },
+  "protolathe_gold": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88
+   ],
+   "loop": 1
+  },
+  "protolathe_silver": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88
+   ],
+   "loop": 1
+  },
+  "protolathe_diamond": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88
+   ],
+   "loop": 1
+  },
+  "protolathe_bluespace": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88
+   ],
+   "loop": 1
+  },
+  "protolathe_uranium": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88
+   ],
+   "loop": 1
+  },
+  "protolathe_solid plasma": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88
+   ],
+   "loop": 1
+  },
+  "protolathe_bananium": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88
+   ],
+   "loop": 1
+  },
+  "protolathe_adamantine": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88,
+    0.88
+   ],
+   "loop": 1
+  },
+  "d_analyzer_la": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "d_analyzer_l": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 1
+  },
+  "d_analyzer": {
+   "offset": 143,
+   "dirs": 1,
+   "frames": 1
+  },
+  "d_analyzer_t": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 1
+  },
+  "d_analyzer_process": {
+   "offset": 145,
+   "dirs": 1,
+   "frames": 27,
+   "delay": [
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9
+   ]
+  },
+  "tdoppler-off": {
+   "offset": 172,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tdoppler-broken": {
+   "offset": 173,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "tdoppler": {
+   "offset": 176,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    8.0,
+    2.0
+   ]
+  },
+  "doppler": {
+   "offset": 184,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    8.0,
+    2.0
+   ]
+  },
+  "doppler-off": {
+   "offset": 186,
+   "dirs": 1,
+   "frames": 1
+  },
+  "doppler_open": {
+   "offset": 187,
+   "dirs": 1,
+   "frames": 1
+  },
+  "server": {
+   "offset": 188,
+   "dirs": 1,
+   "frames": 1
+  },
+  "RD-server-on": {
+   "offset": 189,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "RD-server-halt": {
+   "offset": 198,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "RD-server-off": {
+   "offset": 206,
+   "dirs": 1,
+   "frames": 1
+  },
+  "server_t": {
+   "offset": 207,
+   "dirs": 1,
+   "frames": 1
+  },
+  "server-nopower": {
+   "offset": 208,
+   "dirs": 1,
+   "frames": 1
+  },
+  "server-on": {
+   "offset": 209,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    8.0
+   ]
+  },
+  "server-off": {
+   "offset": 217,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    8.0
+   ]
+  },
+  "nanite_programmer": {
+   "offset": 225,
+   "dirs": 1,
+   "frames": 32,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "nanite_cloud_controller": {
+   "offset": 257,
+   "dirs": 1,
+   "frames": 16,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "nanite_program_hub": {
+   "offset": 273,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluespace-prison": {
+   "offset": 274,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  }
+ }
+}

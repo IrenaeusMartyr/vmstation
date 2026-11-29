@@ -1,0 +1,467 @@
+// the world. holds every z-level, every atom by id, and the helpers that need to see
+// the whole map (line of sight, hearing, spawning). there is only one world. obviously
+import fs from "node:fs";
+import { EventEmitter } from "node:events";
+import path from "node:path";
+import type { FxPacket, SoundPacket } from "@vmstation/shared";
+import { DATA } from "../config";
+import { info, warn, log } from "../log";
+import { create, applyVars } from "./registry";
+import type { Atom } from "./atom";
+import type { Turf } from "./turf";
+import type { Area } from "./area";
+import type { Movable } from "./movable";
+import type { Mob } from "./mob";
+import type { Player } from "../net/player";
+import { typeExists, isSubtype } from "./typetree";
+
+export interface Level {
+  z: number;
+  name: string;
+  /** "station", "centcom", "mining", "space", "away", "reserved" */
+  trait: string;
+  width: number;
+  height: number;
+  turfs: (Turf | null)[];
+}
+
+interface MapAtom {
+  type: string;
+  vars?: Record<string, unknown>;
+}
+interface MapJson {
+  name: string;
+  size: [number, number, number];
+  keys: Record<string, MapAtom[]>;
+  levels: string[][];
+}
+
+/** the speech and emote systems plug in here (see game/speech.ts) so the engine doesnt import game code */
+export interface SpeechSystem {
+  say(speaker: Mob, message: string): void;
+  deadchat(speaker: Mob, message: string): void;
+}
+export interface EmoteSystem {
+  run(mob: Mob, act: string, intentional: boolean): void;
+}
+
+class World {
+  levels: Level[] = [];
+  atoms = new Map<number, Atom>();
+  areas = new Map<string, Area>();
+  players = new Set<Player>();
+  mobs = new Set<Mob>();
+  doAfters = new Set<Mob>();
+  /** stuff currently flying thru the air. SSthrowing moves it */
+  flying = new Set<Movable>();
+  /** deciseconds since the server started. like world.time */
+  time = 0;
+  tick = 0;
+  startedAt = Date.now();
+  /** game wide events: "mobDeath", "roundStart", "roundEnd", "playerJoined" etc */
+  events = new EventEmitter();
+  speech!: SpeechSystem;
+  emotes!: EmoteSystem;
+  /** hooks the game layer fills in */
+  ghostizeHook: ((mob: Mob, canReenter: boolean) => Mob | null) | null = null;
+  /** atoms that want process() called. machines etc register here via subsystems */
+  pendingInit: Atom[] = [];
+  loading = false;
+
+  get now() {
+    return Date.now();
+  }
+
+  // ---- levels ----
+  addLevel(name: string, trait: string, width: number, height: number): Level {
+    const z = this.levels.length + 1;
+    const level: Level = { z, name, trait, width, height, turfs: new Array(width * height).fill(null) };
+    this.levels.push(level);
+    return level;
+  }
+
+  level(z: number): Level | undefined {
+    return this.levels[z - 1];
+  }
+
+  levelsWithTrait(trait: string) {
+    return this.levels.filter((l) => l.trait === trait);
+  }
+
+  get stationZ(): number {
+    return this.levelsWithTrait("station")[0]?.z ?? 1;
+  }
+
+  turfAt(x: number, y: number, z: number): Turf | null {
+    const lvl = this.levels[z - 1];
+    if (!lvl || x < 1 || y < 1 || x > lvl.width || y > lvl.height) return null;
+    return lvl.turfs[(y - 1) * lvl.width + (x - 1)];
+  }
+
+  // ---- atoms ----
+  register(a: Atom) {
+    this.atoms.set(a.id, a);
+  }
+  forget(a: Atom) {
+    this.atoms.delete(a.id);
+  }
+  get<T extends Atom = Atom>(id: number): T | undefined {
+    return this.atoms.get(id) as T | undefined;
+  }
+
+  /** make a thing at a place. like new /obj/foo(loc). vars override typetree defaults */
+  spawn<T extends Atom = Atom>(type: string, loc: Atom | null, vars?: Record<string, unknown>): T {
+    if (!typeExists(type)) warn(`spawning unknown type ${type}, it'll just be a generic whatever`);
+    if (isSubtype(type, "/turf")) {
+      const t = loc?.getTurf();
+      if (!t) throw new Error("cant spawn a turf in nullspace");
+      return this.changeTurf(t, type, vars) as unknown as T;
+    }
+    if (isSubtype(type, "/area")) return this.getArea(type) as unknown as T;
+    const thing = create<T>(type, vars);
+    this.register(thing);
+    if (loc) (thing as unknown as Movable).setLoc(loc, false);
+    if (this.loading) this.pendingInit.push(thing);
+    else thing.initialize();
+    return thing;
+  }
+
+  /** areas are singletons per type */
+  getArea(type: string, vars?: Record<string, unknown>): Area {
+    let a = this.areas.get(type);
+    if (!a) {
+      a = create<Area>(type, vars);
+      this.register(a);
+      this.areas.set(type, a);
+      if (this.loading) this.pendingInit.push(a);
+      else a.initialize();
+    }
+    return a;
+  }
+
+  /** swap a turf for a different type. contents stay, the old turf is gone forever. rip */
+  changeTurf(old: Turf, newType: string, vars?: Record<string, unknown>): Turf {
+    const lvl = this.level(old.z)!;
+    const fresh = create<Turf>(newType, vars);
+    fresh.setCoords(old.x, old.y, old.z);
+    fresh.area = old.area;
+    this.register(fresh);
+    lvl.turfs[(old.y - 1) * lvl.width + (old.x - 1)] = fresh;
+    const ai = old.area.turfs.indexOf(old);
+    if (ai >= 0) old.area.turfs[ai] = fresh;
+    for (const c of [...old.contents]) {
+      c.loc = fresh;
+      fresh.contents.push(c);
+    }
+    old.contents = [];
+    (old as { destroyed: boolean }).destroyed = true;
+    this.forget(old);
+    fresh.initialize();
+    (fresh as any).afterChangeTurf?.(old);
+    // wake up neighbours so smoothing walls and atmos notice
+    for (const n of this.neighbours(fresh)) (n as any).neighbourChanged?.(fresh);
+    return fresh;
+  }
+
+  neighbours(t: Turf, diagonals = false): Turf[] {
+    const out: Turf[] = [];
+    for (let dx = -1; dx <= 1; dx++)
+      for (let dy = -1; dy <= 1; dy++) {
+        if (!dx && !dy) continue;
+        if (!diagonals && dx && dy) continue;
+        const n = this.turfAt(t.x + dx, t.y + dy, t.z);
+        if (n) out.push(n);
+      }
+    return out;
+  }
+
+  // ---- map loading ----
+  /** loads a converted map json as a new z-level (or levels, if the map has more than one) */
+  loadMap(file: string, trait: string): Level[] {
+    const full = path.isAbsolute(file) ? file : path.join(DATA, "maps", file);
+    const map = JSON.parse(fs.readFileSync(full, "utf8")) as MapJson;
+    const [w, h] = map.size;
+    const out: Level[] = [];
+    const started = Date.now();
+    this.loading = true;
+    let atoms = 0;
+    for (const rows of map.levels) {
+      const lvl = this.addLevel(map.name, trait, w, h);
+      out.push(lvl);
+      const z = lvl.z;
+      for (let r = 0; r < rows.length; r++) {
+        const y = h - r; // first row is the top of the map
+        const keys = rows[r].split(" ");
+        for (let xi = 0; xi < keys.length; xi++) {
+          const x = xi + 1;
+          const cell = map.keys[keys[xi]];
+          if (!cell) continue;
+          let turfDef: MapAtom | undefined;
+          let areaDef: MapAtom | undefined;
+          for (const a of cell) {
+            if (a.type.startsWith("/turf")) turfDef = a;
+            else if (a.type.startsWith("/area")) areaDef = a;
+          }
+          const area = this.getArea(areaDef?.type ?? "/area/space", areaDef?.vars);
+          const turf = create<Turf>(turfDef?.type ?? "/turf/open/space", turfDef?.vars);
+          turf.setCoords(x, y, z);
+          turf.area = area;
+          area.turfs.push(turf);
+          this.register(turf);
+          lvl.turfs[(y - 1) * w + (x - 1)] = turf;
+          this.pendingInit.push(turf);
+          atoms++;
+          for (const a of cell) {
+            if (a.type.startsWith("/turf") || a.type.startsWith("/area")) continue;
+            if (!typeExists(a.type)) continue; // stuff that was deleted from the codebase but left in maps. classic
+            this.spawn(a.type, turf, a.vars);
+            atoms++;
+          }
+        }
+      }
+    }
+    this.loading = false;
+    const pending = this.pendingInit;
+    this.pendingInit = [];
+    for (const a of pending) {
+      try {
+        a.initialize();
+      } catch (e) {
+        warn(`initialize() blew up for ${a.type}: ${(e as Error).stack}`);
+      }
+    }
+    // a second pass for things that need all their neighbours to exist (smoothing, cables, pipes)
+    for (const a of pending) (a as any).lateInitialize?.();
+    info(`loaded map ${map.name} (${w}x${h}x${map.levels.length}, ${atoms} atoms) in ${Date.now() - started}ms`);
+    return out;
+  }
+
+  // ---- vision ----
+  /**
+   * which turfs can be seen from (cx,cy) within a box of halfW x halfH. uses recursive
+   * shadowcasting. opaque turfs are visible themselves, they just hide whats behind them.
+   * returns a Uint8Array mask, row major, (2*halfW+1) wide, top row = highest y
+   */
+  visibleMask(cx: number, cy: number, z: number, halfW: number, halfH: number, xray = false): Uint8Array {
+    const w = halfW * 2 + 1;
+    const h = halfH * 2 + 1;
+    const mask = new Uint8Array(w * h);
+    const mark = (x: number, y: number) => {
+      const mx = x - cx + halfW;
+      const my = cy - y + halfH;
+      if (mx >= 0 && my >= 0 && mx < w && my < h) mask[my * w + mx] = 1;
+    };
+    if (xray) {
+      mask.fill(1);
+      return mask;
+    }
+    mark(cx, cy);
+    const radius = Math.max(halfW, halfH) + 1;
+    const opaque = (x: number, y: number) => {
+      const t = this.turfAt(x, y, z);
+      return !t || t.blocksVision;
+    };
+    // the 8 octants. (xx, xy, yx, yy) transforms
+    const mult = [
+      [1, 0, 0, -1, -1, 0, 0, 1],
+      [0, 1, -1, 0, 0, -1, 1, 0],
+      [0, 1, 1, 0, 0, -1, -1, 0],
+      [1, 0, 0, 1, -1, 0, 0, -1],
+    ];
+    const cast = (row: number, start: number, end: number, xx: number, xy: number, yx: number, yy: number) => {
+      if (start < end) return;
+      let newStart = 0;
+      for (let j = row; j <= radius; j++) {
+        let dx = -j - 1;
+        const dy = -j;
+        let blocked = false;
+        while (dx <= 0) {
+          dx++;
+          const X = cx + dx * xx + dy * xy;
+          const Y = cy + dx * yx + dy * yy;
+          const lSlope = (dx - 0.5) / (dy + 0.5);
+          const rSlope = (dx + 0.5) / (dy - 0.5);
+          if (start < rSlope) continue;
+          if (end > lSlope) break;
+          if (Math.abs(X - cx) <= halfW && Math.abs(Y - cy) <= halfH) mark(X, Y);
+          if (blocked) {
+            if (opaque(X, Y)) {
+              newStart = rSlope;
+              continue;
+            }
+            blocked = false;
+            start = newStart;
+          } else if (opaque(X, Y) && j < radius) {
+            blocked = true;
+            cast(j + 1, start, lSlope, xx, xy, yx, yy);
+            newStart = rSlope;
+          }
+        }
+        if (blocked) break;
+      }
+    };
+    for (let oct = 0; oct < 8; oct++) cast(1, 1.0, 0.0, mult[0][oct], mult[1][oct], mult[2][oct], mult[3][oct]);
+    return mask;
+  }
+
+  /** can `viewer` see `target`? (in range and not behind a wall) */
+  inView(viewer: Atom, target: Atom, range = 7): boolean {
+    const a = viewer.getTurf();
+    const b = target.getTurf();
+    if (!a || !b || a.z !== b.z) return false;
+    if (Math.abs(a.x - b.x) > range || Math.abs(a.y - b.y) > range) return false;
+    if (target.holds?.(viewer) || viewer.holds?.(target)) return true;
+    return this.lineOfSight(a, b);
+  }
+
+  /** simple bresenham line check. the last tile can be opaque (u can see a wall) */
+  lineOfSight(a: Turf, b: Turf): boolean {
+    let x0 = a.x, y0 = a.y;
+    const x1 = b.x, y1 = b.y;
+    const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+    const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    let err = dx - dy;
+    while (!(x0 === x1 && y0 === y1)) {
+      const e2 = err * 2;
+      if (e2 > -dy) { err -= dy; x0 += sx; }
+      if (e2 < dx) { err += dx; y0 += sy; }
+      if (x0 === x1 && y0 === y1) break;
+      const t = this.turfAt(x0, y0, a.z);
+      if (!t || t.blocksVision) return false;
+    }
+    return true;
+  }
+
+  /** everything that can see this turf from within range. hearers(), viewers() etc */
+  mobsInView(center: Atom, range = 7): Mob[] {
+    const c = center.getTurf();
+    if (!c) return [];
+    const out: Mob[] = [];
+    for (const m of this.mobs) {
+      const t = m.getTurf();
+      if (!t || t.z !== c.z) continue;
+      if (Math.abs(t.x - c.x) > range || Math.abs(t.y - c.y) > range) continue;
+      if (m.holds(center) || center === m || this.lineOfSight(t, c)) out.push(m);
+    }
+    return out;
+  }
+
+  /** all atoms within range of a turf (a square, like range() in dm) */
+  *inRange(center: Atom, range: number): Generator<Atom> {
+    const c = center.getTurf();
+    if (!c) return;
+    for (let x = c.x - range; x <= c.x + range; x++)
+      for (let y = c.y - range; y <= c.y + range; y++) {
+        const t = this.turfAt(x, y, c.z);
+        if (!t) continue;
+        yield t;
+        for (const thing of t.contents) yield thing;
+      }
+  }
+
+  *turfsInRange(center: Atom, range: number): Generator<Turf> {
+    const c = center.getTurf();
+    if (!c) return;
+    for (let x = c.x - range; x <= c.x + range; x++)
+      for (let y = c.y - range; y <= c.y + range; y++) {
+        const t = this.turfAt(x, y, c.z);
+        if (t) yield t;
+      }
+  }
+
+  /** byond's Adjacent(). inside each other counts, diagonals need a free corner */
+  adjacent(a: Atom, b: Atom): boolean {
+    if (a === b) return true;
+    if (a.holds(b) || b.holds(a)) {
+      // stuff in ur backpack is adjacent but stuff in a box in ur backpack isnt. tg rules
+      let depth = 0;
+      let cur: Atom | null = b.loc;
+      while (cur && cur !== a) {
+        depth++;
+        cur = cur.loc;
+      }
+      return depth <= 1;
+    }
+    const ta = a.getTurf();
+    const tb = b.getTurf();
+    if (!ta || !tb || ta.z !== tb.z) return false;
+    // b must be on a turf (or in something on a turf thats directly on the turf)
+    if (b.loc && !b.loc.isTurf() && !b.isTurf()) {
+      if (!b.loc.loc?.isTurf()) return false;
+    }
+    const dx = tb.x - ta.x;
+    const dy = tb.y - ta.y;
+    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) return false;
+    if (!dx || !dy) return true;
+    // diagonal: at least one of the two corners has to be open, so u cant reach thru a wall corner
+    const c1 = this.turfAt(ta.x + dx, ta.y, ta.z);
+    const c2 = this.turfAt(ta.x, ta.y + dy, ta.z);
+    const clear = (t: Turf | null) => !!t && !t.density && !t.contents.some((x) => x.density && x.opacity);
+    return clear(c1) || clear(c2);
+  }
+
+  // ---- messages, sounds & fx ----
+  /** everyone who can see `source` gets a message. selfMsg goes to `self` instead */
+  visibleMessage(source: Atom, msg: string, selfMsg?: string, blindMsg?: string, self?: Mob | null, range = 7) {
+    for (const m of this.mobsInView(source, range)) {
+      if (!m.client) continue;
+      if (self && m === self && selfMsg) m.toChat(selfMsg, "emote");
+      else if (m.isBlind()) {
+        if (blindMsg) m.toChat(blindMsg, "emote");
+      } else m.toChat(msg, "emote");
+    }
+  }
+
+  /** everyone in hearing range (walls dont block sound much in ss13 lol) */
+  audibleMessage(source: Atom, msg: string, range = 7) {
+    const c = source.getTurf();
+    if (!c) return;
+    for (const m of this.mobs) {
+      if (!m.client) continue;
+      const t = m.getTurf();
+      if (t && t.z === c.z && Math.abs(t.x - c.x) <= range && Math.abs(t.y - c.y) <= range) m.toChat(msg, "emote");
+    }
+  }
+
+  /** play a sound at a place. falls off with distance. client handles panning */
+  playSound(source: Atom, file: string, volume: number, vary = false, extraRange = 0) {
+    const c = source.getTurf();
+    if (!c || !file) return;
+    const range = 17 + extraRange;
+    const pkt: SoundPacket = { file: file.replace(/\.(ogg|wav|mid)$/, ""), volume, vary, x: c.x, y: c.y };
+    for (const p of this.players) {
+      const t = p.eyeTurf();
+      if (!t || t.z !== c.z) continue;
+      if (Math.abs(t.x - c.x) > range || Math.abs(t.y - c.y) > range) continue;
+      // no sound in space. well, kinda. tg muffles it based on pressure, we'll do that in atmos
+      p.sendSound(pkt);
+    }
+  }
+
+  fx(pkt: FxPacket, near: Atom) {
+    const c = near.getTurf();
+    if (!c) return;
+    for (const p of this.players) {
+      const t = p.eyeTurf();
+      if (t && t.z === c.z && Math.abs(t.x - c.x) <= 12 && Math.abs(t.y - c.y) <= 10) p.sendFx(pkt);
+    }
+  }
+
+  /** message to every connected player */
+  broadcast(html: string, type = "info") {
+    for (const p of this.players) p.toChat(html, type);
+  }
+
+  ghostize(mob: Mob, canReenter: boolean): Mob | null {
+    return this.ghostizeHook ? this.ghostizeHook(mob, canReenter) : null;
+  }
+
+  /** for the console and admin tools */
+  stats() {
+    return { atoms: this.atoms.size, mobs: this.mobs.size, players: this.players.size, levels: this.levels.length, time: this.time };
+  }
+}
+
+export const world = new World();
+export { applyVars };
+void log;

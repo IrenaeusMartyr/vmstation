@@ -1,0 +1,169 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "spaghetti": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spaghettiboiled": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pastatomato": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "copypasta": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    5.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "meatballspaghetti": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spesslaw": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pizzamargherita": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pizzamargheritaslice": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "meatpizza": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "meatpizzaslice": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mushroompizza": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mushroompizzaslice": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vegetablepizza": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vegetablepizzaslice": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pizzamargherita_filling": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spaghettiboiled_filling": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pizzamargheritaslice_filling": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "donkpocketpizza": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dankpizza": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sassysagepizza": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "donkpocketpizzaslice": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dankpizzaslice": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sassysagepizzaslice": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pineapplepizza": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pineapplepizzaslice": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chowmein": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beefnoodle": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "butternoodles": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arnoldpizza": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arnoldpizzaslice": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

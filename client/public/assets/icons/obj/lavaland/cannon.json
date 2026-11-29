@@ -1,0 +1,27 @@
+{
+ "width": 355,
+ "height": 76,
+ "columns": 1,
+ "states": {
+  "cannon_east": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cannon_west": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "top_east": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "top_west": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

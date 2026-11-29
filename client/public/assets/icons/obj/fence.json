@@ -1,0 +1,52 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "straight": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "end": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "post": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "corner": {
+   "offset": 12,
+   "dirs": 8,
+   "frames": 1
+  },
+  "door_closed": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "door_opened": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "straight_cut1": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "straight_cut2": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "straight_cut3": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

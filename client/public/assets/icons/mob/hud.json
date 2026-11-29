@@ -1,0 +1,958 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 15,
+ "states": {
+  "hudhealthy": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudill0": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudill1": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudill2": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudill3": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudill4": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudill5": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    6.0,
+    6.0
+   ]
+  },
+  "hudbuff": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "huddead": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudxeno": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudhealth100": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudhealth93.75": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudhealth87.5": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudhealth81.25": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudhealth75": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudhealth68.75": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudhealth62.5": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudhealth56.25": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudhealth50": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudhealth43.75": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudhealth37.5": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudhealth31.25": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudhealth25": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudhealth18.75": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudhealth12.5": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudhealth6.25": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudhealth0": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    7.0
+   ]
+  },
+  "hudhealth-50": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "hudhealth-85": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "hudhealth-100": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudcaptain": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudheadofpersonnel": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudchiefengineer": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudresearchdirector": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudchiefmedicalofficer": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudheadofsecurityOld": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudheadofsecurity": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudchemist": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudscientist": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudroboticist": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudvirologist": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudgeneticist": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudmedicaldoctor": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudatmospherictechnician": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudstationengineer": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudshaftminer": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudsecurityofficerOld": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudsecurityofficer": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "huddetective": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudwarden": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudbotanist": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudcurator": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudlawyer": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudchaplain": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudbartender": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudcook": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudchef": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudjanitor": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudclown": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudmime": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudquartermaster": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudcargotechnician": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudassistant": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudcentcom": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudprisoner": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudunknown": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudno_id": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudninja": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudalien": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudchangeling": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "huddeathsquad": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudoperative": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudwizard": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudmalborg": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudmalai": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudcultist": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudtraitor": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudrevolutionary": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudunknown1": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hud_imp_loyal": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "hud_imp_unknown": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hud_imp_tracking": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "hudwanted": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudincarcerated": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudparolled": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudreleased": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 1
+  },
+  "huddischarged": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hud_imp_chem": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "rev": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rev_head": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1
+  },
+  "synd": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cult": {
+   "offset": 98,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gangster": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gang_boss": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wizard": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "apprentice": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 1
+  },
+  "thrall": {
+   "offset": 103,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shadowling": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudstat": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudstat-red": {
+   "offset": 106,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudoffline": {
+   "offset": 107,
+   "dirs": 1,
+   "frames": 1
+  },
+  "huddead2": {
+   "offset": 108,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudwarn": {
+   "offset": 109,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudtrackingai": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudtracking": {
+   "offset": 111,
+   "dirs": 1,
+   "frames": 1
+  },
+  "huddiagmax": {
+   "offset": 112,
+   "dirs": 1,
+   "frames": 1
+  },
+  "huddiaggood": {
+   "offset": 113,
+   "dirs": 1,
+   "frames": 1
+  },
+  "huddiaghigh": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 1
+  },
+  "huddiagmed": {
+   "offset": 115,
+   "dirs": 1,
+   "frames": 1
+  },
+  "huddiaglow": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 1
+  },
+  "huddiagcrit": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "huddiagdead": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudbattmax": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudbattgood": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudbatthigh": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudbattmed": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudbattlow": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudbattcrit": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "hudnobatt": {
+   "offset": 127,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    10.0,
+    10.0
+   ]
+  },
+  "hudbattdead": {
+   "offset": 129,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hog-blue-0": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hog-blue-1": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hog-blue-2": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hog-red-0": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hog-red-1": {
+   "offset": 134,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hog-red-2": {
+   "offset": 135,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudworking": {
+   "offset": 136,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudpatrol": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudcalled": {
+   "offset": 138,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudsentient": {
+   "offset": 139,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudalert": {
+   "offset": 140,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudalert-red": {
+   "offset": 141,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudmove": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudmove-red": {
+   "offset": 143,
+   "dirs": 1,
+   "frames": 1
+  },
+  "traitor": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brother": {
+   "offset": 145,
+   "dirs": 1,
+   "frames": 1
+  },
+  "obsessed": {
+   "offset": 146,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ninja": {
+   "offset": 147,
+   "dirs": 1,
+   "frames": 1
+  },
+  "abductor": {
+   "offset": 148,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hivemind": {
+   "offset": 149,
+   "dirs": 1,
+   "frames": 1
+  },
+  "abductee": {
+   "offset": 150,
+   "dirs": 1,
+   "frames": 1
+  },
+  "changeling": {
+   "offset": 151,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "devil": {
+   "offset": 157,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sintouched": {
+   "offset": 158,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clockwork": {
+   "offset": 159,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudbrainworm": {
+   "offset": 160,
+   "dirs": 1,
+   "frames": 1
+  },
+  "electrified": {
+   "offset": 161,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    6.0,
+    6.0
+   ]
+  },
+  "cultmaster": {
+   "offset": 163,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    10.0,
+    10.0
+   ]
+  },
+  "hudgland_ready": {
+   "offset": 165,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudgland_spent": {
+   "offset": 166,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudgland_active": {
+   "offset": 167,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "virus_infected": {
+   "offset": 169,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudworkingleft": {
+   "offset": 170,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudworkingleft-red": {
+   "offset": 171,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudpatrolleft": {
+   "offset": 172,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudpatrolleft-red": {
+   "offset": 173,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudcalledleft": {
+   "offset": 174,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudcalledleft-red": {
+   "offset": 175,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudsentientleft": {
+   "offset": 176,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudsentientleft-red": {
+   "offset": 177,
+   "dirs": 1,
+   "frames": 1
+  },
+  "huddefib": {
+   "offset": 178,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "nanites100": {
+   "offset": 184,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanites90": {
+   "offset": 185,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanites80": {
+   "offset": 186,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanites70": {
+   "offset": 187,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanites60": {
+   "offset": 188,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanites50": {
+   "offset": 189,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanites40": {
+   "offset": 190,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanites30": {
+   "offset": 191,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanites20": {
+   "offset": 192,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanites10": {
+   "offset": 193,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanite_ping": {
+   "offset": 194,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    8.0,
+    8.0
+   ]
+  },
+  "hivevessel": {
+   "offset": 196,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fugitive_hunter": {
+   "offset": 197,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    4.0,
+    4.0
+   ]
+  },
+  "fugitive": {
+   "offset": 199,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

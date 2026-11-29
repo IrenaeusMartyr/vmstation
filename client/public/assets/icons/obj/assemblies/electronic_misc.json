@@ -1,0 +1,178 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 9,
+ "states": {
+  "circuit_kit": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "box_template": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "box_arithmetic": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "box_trig": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "box_time": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "box_input": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "box_output": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "box_memory": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "box_ai": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "box_logic": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "box_transfer": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "box_reagents": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "box_converter": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "box_manipulation": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "box_power": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "box_arithmetic_all": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

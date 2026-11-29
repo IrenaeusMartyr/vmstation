@@ -1,0 +1,336 @@
+{
+  "name": "bus",
+  "size": [21, 18, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ab": [
+      {"type": "/turf/closed/mineral/ash_rock"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "ac": [
+      {"type": "/obj/item/trash/sosjerky"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ad": [
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "ae": [
+      {"type": "/mob/living/simple_animal/hostile/lizard"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "af": [
+      {"type": "/obj/structure/reagent_dispensers/fueltank"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "ag": [
+      {"type": "/obj/item/stack/rods/fifty"},
+      {"type": "/obj/item/stock_parts/manipulator/femto"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "ah": [
+      {"type": "/obj/item/stack/cable_coil", "vars": {"amount": 5}},
+      {"type": "/obj/item/shard", "vars": {"iconState": "small"}},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "ai": [
+      {"type": "/obj/item/book/random"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aj": [
+      {"type": "/obj/structure/fluff/bus/dense"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "ak": [
+      {"type": "/obj/structure/fluff/bus/passable", "vars": {"iconState": "wheredahoodat"}},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "al": [
+      {"type": "/obj/effect/decal/cleanable/food/salt"},
+      {"type": "/obj/item/reagent_containers/food/condiment/saltshaker"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "am": [
+      {"type": "/obj/structure/fluff/bus/passable/seat"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "an": [
+      {"type": "/obj/structure/fluff/bus/passable/seat"},
+      {"type": "/obj/item/reagent_containers/food/snacks/faggot"},
+      {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "ao": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "ap": [
+      {"type": "/obj/structure/fluff/bus/passable/seat", "vars": {"pixelY": 15}},
+      {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aq": [
+      {"type": "/obj/structure/fluff/bus/passable/seat"},
+      {"type": "/obj/item/reagent_containers/food/snacks/faggot"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "ar": [
+      {"type": "/obj/structure/fluff/bus/passable/seat"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/cherry_bomb"},
+      {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "as": [
+      {"type": "/obj/structure/fluff/bus/passable/seat/driver"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/citrus/orange"},
+      {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "at": [
+      {"type": "/obj/structure/fluff/bus/dense", "vars": {"iconState": "hoodtop"}},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "au": [
+      {"type": "/obj/item/clothing/head/cone"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "av": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/paicard"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aw": [
+      {"type": "/obj/effect/decal/cleanable/oil"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "ax": [
+      {"type": "/obj/structure/fluff/bus/passable"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "ay": [
+      {"type": "/obj/structure/fluff/bus/passable"},
+      {"type": "/obj/item/storage/firstaid/regular"},
+      {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "az": [
+      {"type": "/obj/structure/fluff/bus/passable"},
+      {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aA": [
+      {"type": "/obj/structure/fluff/bus/passable"},
+      {"type": "/obj/structure/closet/crate/freezer"},
+      {"type": "/obj/item/reagent_containers/food/snacks/faggot"},
+      {"type": "/obj/item/reagent_containers/food/snacks/faggot"},
+      {"type": "/obj/item/reagent_containers/food/snacks/faggot"},
+      {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aB": [
+      {"type": "/obj/structure/fluff/bus/passable"},
+      {"type": "/obj/effect/mine/sound/bwoink"},
+      {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aC": [
+      {"type": "/obj/structure/fluff/bus/passable"},
+      {"type": "/obj/item/reagent_containers/food/condiment/saltshaker"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aD": [
+      {"type": "/obj/structure/fluff/bus/passable"},
+      {"type": "/obj/item/reagent_containers/food/snacks/faggot"},
+      {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aE": [
+      {"type": "/obj/structure/fluff/bus/passable", "vars": {"iconState": "topdoor"}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aF": [
+      {"type": "/obj/structure/fluff/bus/dense", "vars": {"iconState": "hoodbottom"}},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aG": [
+      {"type": "/obj/structure/fluff/bus/passable/seat"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aH": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/reagent_containers/food/drinks/coffee"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aI": [
+      {"type": "/obj/structure/fluff/bus/dense", "vars": {"iconState": "frontwallbottomrear"}},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aJ": [
+      {"type": "/obj/structure/fluff/bus/dense", "vars": {"iconState": "frontwallbottom"}},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aK": [
+      {"type": "/obj/structure/fluff/bus/dense", "vars": {"iconState": "reartire"}},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aL": [
+      {"type": "/obj/structure/fluff/bus/dense", "vars": {"iconState": "frontwallbottom"}},
+      {"type": "/obj/effect/decal/cleanable/oil"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aM": [
+      {"type": "/obj/structure/fluff/bus/passable", "vars": {"iconState": "bottomdoor", "layer": 3}},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aN": [
+      {"type": "/obj/structure/fluff/bus/dense", "vars": {"iconState": "fronttire"}},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aO": [
+      {"type": "/obj/effect/decal/cleanable/robot_debris/old"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aP": [
+      {"type": "/obj/item/reagent_containers/food/snacks/faggot"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aQ": [
+      {"type": "/obj/item/reagent_containers/glass/rag"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aR": [
+      {"type": "/obj/item/storage/toolbox/mechanical"},
+      {"type": "/obj/effect/decal/cleanable/oil"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aS": [
+      {"type": "/obj/item/clothing/head/helmet/space"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aT": [
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/obj/item/clothing/head/helmet/space"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aU": [
+      {"type": "/obj/structure/fluff/bus/passable/seat"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/item/reagent_containers/food/snacks/faggot"},
+      {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aV": [
+      {"type": "/obj/structure/fluff/bus/passable/seat"},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aW": [
+      {"type": "/obj/structure/fluff/bus/passable/seat/driver"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aX": [
+      {"type": "/obj/effect/decal/cleanable/shreds"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aY": [
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/obj/item/clothing/suit/space"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aZ": [
+      {"type": "/obj/structure/fluff/bus/passable"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/item/reagent_containers/food/snacks/faggot"},
+      {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "ba": [
+      {"type": "/obj/structure/fluff/bus/passable"},
+      {"type": "/obj/item/banhammer"},
+      {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "bb": [
+      {"type": "/obj/item/stack/sheet/metal/fifty"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "XA": [
+      {"type": "/obj/structure/fluff/bus/passable/seat"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/item/toy/plush/awakenedplushie"},
+      {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ]
+  },
+  "levels": [
+    [
+      "aa aa aa aa aa aa aa aa ab ab ab aa ab ab ab aa aa aa aa aa aa",
+      "aa aa aa aa aa aa ab ab ab ab ab ab ab ab ab ab aa aa aa aa ac",
+      "aa aa aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa aa",
+      "aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "ab ab ab ab ab ad ad ae ab ab ab af ag ah ab ab ab ab ab ab aa",
+      "ab ab ab ab ad ad ad ad ad ad ad ad ad ad ai ab ab ab ab ab aa",
+      "ab ab ab ad ad aj aj aj aj aj aj aj aj aj ak ad ab ab ab ab ad",
+      "ad ad ad al ad am an XA ao ap aq ar am as at au ad ab ab ad av",
+      "ad ad aw ad ad ax ay az aA aB aC ax aD aE aF ad ad ad ab aG aH",
+      "ad aw ad ad aw aI aJ aK aJ aJ aL aJ aJ aM aN ad aO ad ad ad ad",
+      "au ad aP ad ad ad ad ad aQ ad ad ad ad ad ad au ad ad ad ad ad",
+      "aa ad aj aj aj aj aj ak ad aR ad aS aO ad ad ad ad aT ad ad aa",
+      "ad ad aU am aV aU aW at aX ad aY ad ad aP ad ad ad ad ad ad aa",
+      "ad ad az aZ ba az aE aF ad ad ad bb ad ad ad ad ad ad aa aa aa",
+      "ad ad aI aK aL aJ aM aN ad au ad ad ad aa aa aa aa aa aa aa aa",
+      "aa ad ad ad ad ad ad ad ad ad aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa ad ad ad ad ad ad aa aa aa aa aa aa aa aa aa aa aa aa aa"
+    ]
+  ]
+}

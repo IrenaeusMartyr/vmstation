@@ -1,0 +1,193 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 13,
+ "states": {
+  "sun": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "captain": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tophat": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "kitty": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "sheriff": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "detective": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sombrero": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "nursehat": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "beret": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pirate": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "wizard": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "wizard-fake": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  },
+  "santahat": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bunny": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ushankadown": {
+   "offset": 68,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ushankaup": {
+   "offset": 72,
+   "dirs": 4,
+   "frames": 1
+  },
+  "chef": {
+   "offset": 76,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hardhat0_white": {
+   "offset": 80,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hardhat1_white": {
+   "offset": 84,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hardhat0_yellow": {
+   "offset": 88,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hardhat1_yellow": {
+   "offset": 92,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheet": {
+   "offset": 96,
+   "dirs": 4,
+   "frames": 1
+  },
+  "policehelm": {
+   "offset": 100,
+   "dirs": 4,
+   "frames": 1
+  },
+  "paper": {
+   "offset": 104,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cargosoft": {
+   "offset": 108,
+   "dirs": 4,
+   "frames": 1
+  },
+  "paper_words": {
+   "offset": 112,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cardborg_h": {
+   "offset": 116,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hardhat0_reindeer": {
+   "offset": 120,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hopcap": {
+   "offset": 124,
+   "dirs": 4,
+   "frames": 1
+  },
+  "helmet": {
+   "offset": 128,
+   "dirs": 4,
+   "frames": 1
+  },
+  "scarf": {
+   "offset": 132,
+   "dirs": 4,
+   "frames": 1
+  },
+  "blackscarf": {
+   "offset": 136,
+   "dirs": 4,
+   "frames": 1
+  },
+  "zebrascarf": {
+   "offset": 140,
+   "dirs": 4,
+   "frames": 1
+  },
+  "christmasscarf": {
+   "offset": 144,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clown": {
+   "offset": 148,
+   "dirs": 4,
+   "frames": 1
+  },
+  "redwizard": {
+   "offset": 152,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

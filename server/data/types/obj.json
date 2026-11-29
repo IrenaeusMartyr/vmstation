@@ -1,0 +1,3571 @@
+{
+ "/obj": {
+  "vars": {
+   "layer": 3,
+   "animateMovement": 2,
+   "speechSpan": "robot",
+   "objFlags": 4,
+   "damtype": "brute",
+   "force": 0,
+   "maxIntegrity": 500,
+   "integrityFailure": 0,
+   "resistanceFlags": 0,
+   "acidLevel": 0,
+   "reqAccessTxt": "0",
+   "reqOneAccessTxt": "0",
+   "renamedByPlayer": false
+  },
+  "parent": "/atom/movable"
+ },
+ "/obj/docking_port": {
+  "vars": {
+   "invisibility": 101,
+   "icon": "icons/obj/device.dmi",
+   "iconState": "pinonfar",
+   "resistanceFlags": 115,
+   "anchored": true,
+   "dir": 1,
+   "width": 0,
+   "height": 0,
+   "dwidth": 0,
+   "dheight": 0,
+   "hidden": false,
+   "deleteAfter": false
+  },
+  "parent": "/obj"
+ },
+ "/obj/docking_port/mobile": {
+  "vars": {
+   "name": "shuttle",
+   "iconState": "pinonclose",
+   "areaType": {
+    "$type": "/area/shuttle"
+   },
+   "mode": "idle",
+   "callTime": 100,
+   "ignitionTime": 55,
+   "rechargeTime": 0,
+   "prearrivalTime": 0,
+   "preferredDirection": 1,
+   "portDirection": 1,
+   "launchStatus": -1,
+   "movementForce": {
+    "KNOCKDOWN": 3,
+    "THROW": 0
+   },
+   "ripples": [],
+   "engineCoeff": 1,
+   "currentEngines": 0,
+   "initialEngines": 0,
+   "engineList": [],
+   "canMoveDockingPorts": false,
+   "hiddenTurfs": []
+  },
+  "parent": "/obj/docking_port"
+ },
+ "/obj/docking_port/mobile/arrivals": {
+  "vars": {
+   "name": "arrivals shuttle",
+   "id": "arrivals",
+   "dwidth": 3,
+   "width": 7,
+   "height": 15,
+   "dir": 8,
+   "portDirection": 2,
+   "callTime": 1e+31,
+   "ignitionTime": 50,
+   "movementForce": {
+    "KNOCKDOWN": 3,
+    "THROW": 0
+   },
+   "forceDepart": false,
+   "permaDocked": false
+  },
+  "parent": "/obj/docking_port/mobile"
+ },
+ "/obj/docking_port/mobile/assault_pod": {
+  "vars": {
+   "name": "assault pod",
+   "id": "steel_rain",
+   "dwidth": 3,
+   "width": 7,
+   "height": 7
+  },
+  "parent": "/obj/docking_port/mobile"
+ },
+ "/obj/docking_port/mobile/auxillary_base": {
+  "vars": {
+   "name": "auxillary base",
+   "id": "colony_drop",
+   "dheight": 4,
+   "dwidth": 4,
+   "width": 9,
+   "height": 9
+  },
+  "parent": "/obj/docking_port/mobile"
+ },
+ "/obj/docking_port/mobile/elevator": {
+  "vars": {
+   "name": "elevator",
+   "id": "elevator",
+   "dwidth": 3,
+   "width": 7,
+   "height": 7,
+   "movementForce": {
+    "KNOCKDOWN": 0,
+    "THROW": 0
+   }
+  },
+  "parent": "/obj/docking_port/mobile"
+ },
+ "/obj/docking_port/mobile/emergency": {
+  "vars": {
+   "name": "emergency shuttle",
+   "id": "emergency",
+   "dwidth": 9,
+   "width": 22,
+   "height": 11,
+   "dir": 4,
+   "portDirection": 8,
+   "soundPlayed": 0
+  },
+  "parent": "/obj/docking_port/mobile"
+ },
+ "/obj/docking_port/mobile/emergency/backup": {
+  "vars": {
+   "name": "backup shuttle",
+   "id": "backup",
+   "dwidth": 2,
+   "width": 8,
+   "height": 8,
+   "dir": 4
+  },
+  "parent": "/obj/docking_port/mobile/emergency"
+ },
+ "/obj/docking_port/mobile/pirate": {
+  "vars": {
+   "name": "pirate shuttle",
+   "id": "pirateship",
+   "rechargeTime": {
+    "$raw": "3 MINUTES"
+   }
+  },
+  "parent": "/obj/docking_port/mobile"
+ },
+ "/obj/docking_port/mobile/pod": {
+  "vars": {
+   "name": "escape pod",
+   "id": "pod",
+   "dwidth": 1,
+   "width": 3,
+   "height": 4,
+   "launchStatus": 0
+  },
+  "parent": "/obj/docking_port/mobile"
+ },
+ "/obj/docking_port/mobile/supply": {
+  "vars": {
+   "name": "supply shuttle",
+   "id": "supply",
+   "callTime": 600,
+   "dir": 8,
+   "portDirection": 4,
+   "width": 12,
+   "dwidth": 5,
+   "height": 7,
+   "movementForce": {
+    "KNOCKDOWN": 0,
+    "THROW": 0
+   },
+   "exportCategories": 1
+  },
+  "parent": "/obj/docking_port/mobile"
+ },
+ "/obj/docking_port/stationary": {
+  "vars": {
+   "name": "dock"
+  },
+  "parent": "/obj/docking_port"
+ },
+ "/obj/docking_port/stationary/public_mining_dock": {
+  "vars": {
+   "name": "public mining base dock",
+   "id": "disabled",
+   "dwidth": 3,
+   "width": 7,
+   "height": 5,
+   "areaType": {
+    "$type": "/area/construction/mining/aux_base"
+   }
+  },
+  "parent": "/obj/docking_port/stationary"
+ },
+ "/obj/docking_port/stationary/random": {
+  "vars": {
+   "name": "escape pod",
+   "id": "pod",
+   "dwidth": 1,
+   "width": 3,
+   "height": 4,
+   "targetArea": {
+    "$type": "/area/lavaland/surface/outdoors"
+   },
+   "edgeDistance": 16
+  },
+  "parent": "/obj/docking_port/stationary"
+ },
+ "/obj/docking_port/stationary/transit": {
+  "vars": {
+   "name": "In Transit"
+  },
+  "parent": "/obj/docking_port/stationary"
+ },
+ "/obj/durand_shield": {
+  "vars": {
+   "name": "defense grid",
+   "icon": "icons/mecha/durand_shield.dmi",
+   "iconState": "shield_null",
+   "invisibility": 100,
+   "pixelY": 4,
+   "maxIntegrity": 10000,
+   "objIntegrity": 10000,
+   "switching": false
+  },
+  "parent": "/obj"
+ },
+ "/obj/mecha": {
+  "vars": {
+   "name": "mecha",
+   "desc": "Exosuit",
+   "icon": "icons/mecha/mecha.dmi",
+   "density": true,
+   "opacity": 1,
+   "anchored": true,
+   "resistanceFlags": 34,
+   "layer": 3.7,
+   "infraLuminosity": 15,
+   "force": 5,
+   "flags1": 8,
+   "ruinMecha": false,
+   "canMove": 0,
+   "occupant": null,
+   "stepIn": 10,
+   "dirIn": 2,
+   "normalStepEnergyDrain": 10,
+   "stepEnergyDrain": 10,
+   "meleeEnergyDrain": 15,
+   "overloadStepEnergyDrainMin": 100,
+   "maxIntegrity": 300,
+   "deflectChance": 10,
+   "armor": {
+    "melee": 20,
+    "bullet": 10,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 100
+   },
+   "facingModifiers": {
+    "1": 1.5,
+    "2": 1,
+    "3": 0.5
+   },
+   "equipmentDisabled": 0,
+   "state": 0,
+   "lastMessage": 0,
+   "addReqAccess": 1,
+   "maintAccess": 0,
+   "procRes": [],
+   "sparkSystem": {
+    "$raw": "new"
+   },
+   "lights": false,
+   "lightsPower": 6,
+   "lastUserHud": 1,
+   "completelyDisabled": false,
+   "bumpsmash": 0,
+   "useInternalTank": 0,
+   "internalTankValve": 101.325,
+   "connectedPort": null,
+   "trackers": [],
+   "maxTemperature": 25000,
+   "internalDamageThreshold": 50,
+   "internalDamage": 0,
+   "operationReqAccess": [],
+   "internalsReqAccess": [
+    304,
+    303
+   ],
+   "equipment": {
+    "$raw": "new"
+   },
+   "maxEquip": 3,
+   "stepsound": "sound/mecha/mechstep.ogg",
+   "turnsound": "sound/mecha/mechturn.ogg",
+   "meleeCooldown": 10,
+   "meleeCanHit": 1,
+   "siliconPilot": false,
+   "enterDelay": 40,
+   "exitDelay": 20,
+   "destructionSleepDuration": 20,
+   "enclosed": true,
+   "siliconIconState": null,
+   "isCurrentlyEjecting": false,
+   "ejectAction": {
+    "$raw": "new"
+   },
+   "internalsAction": {
+    "$raw": "new"
+   },
+   "cycleAction": {
+    "$raw": "new"
+   },
+   "lightsAction": {
+    "$raw": "new"
+   },
+   "statsAction": {
+    "$raw": "new"
+   },
+   "thrustersAction": {
+    "$raw": "new"
+   },
+   "defenseAction": {
+    "$raw": "new"
+   },
+   "overloadAction": {
+    "$raw": "new"
+   },
+   "smokeSystem": {
+    "$raw": "new"
+   },
+   "smokeAction": {
+    "$raw": "new"
+   },
+   "zoomAction": {
+    "$raw": "new"
+   },
+   "switchDamtypeAction": {
+    "$raw": "new"
+   },
+   "phasingAction": {
+    "$raw": "new"
+   },
+   "strafingAction": {
+    "$raw": "new"
+   },
+   "thrustersActive": false,
+   "defenseMode": false,
+   "legOverloadMode": false,
+   "legOverloadCoeff": 100,
+   "zoomMode": false,
+   "smoke": 5,
+   "smokeReady": 1,
+   "smokeCooldown": 100,
+   "phasing": false,
+   "phasingEnergyDrain": 200,
+   "phaseState": "",
+   "strafe": false,
+   "nextsmash": 0,
+   "smashcooldown": 3,
+   "occupantSightFlags": 0,
+   "hudPossible": {
+    "$raw": "list (DIAG_STAT_HUD, DIAG_BATT_HUD, DIAG_MECH_HUD, DIAG_TRACK_HUD)"
+   }
+  },
+  "parent": "/obj"
+ },
+ "/obj/mecha/combat": {
+  "vars": {
+   "force": 30,
+   "internalsReqAccess": [
+    303,
+    302
+   ],
+   "internalDamageThreshold": 50,
+   "armor": {
+    "melee": 30,
+    "bullet": 30,
+    "laser": 15,
+    "energy": 20,
+    "bomb": 20,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 100
+   },
+   "mousePointer": "icons/mecha/mecha_mouse.dmi",
+   "destructionSleepDuration": 40,
+   "exitDelay": 40
+  },
+  "parent": "/obj/mecha"
+ },
+ "/obj/mecha/combat/durand": {
+  "vars": {
+   "desc": "An aging combat exosuit utilized by the Nanotrasen corporation. Originally developed to combat hostile alien lifeforms.",
+   "name": " Durand",
+   "iconState": "durand",
+   "stepIn": 4,
+   "dirIn": 1,
+   "maxIntegrity": 400,
+   "deflectChance": 20,
+   "armor": {
+    "melee": 40,
+    "bullet": 35,
+    "laser": 15,
+    "energy": 10,
+    "bomb": 20,
+    "bio": 0,
+    "rad": 50,
+    "fire": 100,
+    "acid": 100
+   },
+   "maxTemperature": 30000,
+   "infraLuminosity": 8,
+   "force": 40,
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/durand"
+   }
+  },
+  "parent": "/obj/mecha/combat"
+ },
+ "/obj/mecha/combat/gygax": {
+  "vars": {
+   "desc": "A lightweight, security exosuit. Popular among private and corporate security.",
+   "name": " Gygax",
+   "iconState": "gygax",
+   "stepIn": 3,
+   "dirIn": 1,
+   "maxIntegrity": 250,
+   "deflectChance": 5,
+   "armor": {
+    "melee": 25,
+    "bullet": 20,
+    "laser": 30,
+    "energy": 15,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 100
+   },
+   "maxTemperature": 25000,
+   "infraLuminosity": 6,
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/gygax"
+   },
+   "internalDamageThreshold": 35,
+   "maxEquip": 3,
+   "stepEnergyDrain": 3
+  },
+  "parent": "/obj/mecha/combat"
+ },
+ "/obj/mecha/combat/gygax/dark": {
+  "vars": {
+   "desc": "A lightweight exosuit, painted in a dark scheme. This model appears to have some modifications.",
+   "name": " Dark Gygax",
+   "iconState": "darkgygax",
+   "maxIntegrity": 300,
+   "deflectChance": 15,
+   "armor": {
+    "melee": 40,
+    "bullet": 40,
+    "laser": 50,
+    "energy": 35,
+    "bomb": 20,
+    "bio": 0,
+    "rad": 20,
+    "fire": 100,
+    "acid": 100
+   },
+   "maxTemperature": 35000,
+   "legOverloadCoeff": 100,
+   "operationReqAccess": [
+    150
+   ],
+   "internalsReqAccess": [
+    150
+   ],
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/gygax/dark"
+   },
+   "maxEquip": 4,
+   "destructionSleepDuration": 20
+  },
+  "parent": "/obj/mecha/combat/gygax"
+ },
+ "/obj/mecha/combat/honker": {
+  "vars": {
+   "desc": "Produced by \"Tyranny of Honk, INC\", this exosuit is designed as heavy clown-support. Used to spread the fun and joy of life. HONK!",
+   "name": " H.O.N.K",
+   "iconState": "honker",
+   "stepIn": 3,
+   "maxIntegrity": 140,
+   "deflectChance": 60,
+   "internalDamageThreshold": 60,
+   "armor": {
+    "melee": -20,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 100
+   },
+   "maxTemperature": 25000,
+   "infraLuminosity": 5,
+   "operationReqAccess": [
+    46
+   ],
+   "internalsReqAccess": [
+    303,
+    46
+   ],
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/honker"
+   },
+   "addReqAccess": 0,
+   "maxEquip": 3,
+   "squeak": 0
+  },
+  "parent": "/obj/mecha/combat"
+ },
+ "/obj/mecha/combat/honker/dark": {
+  "vars": {
+   "desc": "Produced by \"Tyranny of Honk, INC\", this exosuit is designed as heavy clown-support. This one has been painted black for maximum fun. HONK!",
+   "name": " Dark H.O.N.K",
+   "iconState": "darkhonker",
+   "maxIntegrity": 300,
+   "deflectChance": 15,
+   "armor": {
+    "melee": 40,
+    "bullet": 40,
+    "laser": 50,
+    "energy": 35,
+    "bomb": 20,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 100
+   },
+   "maxTemperature": 35000,
+   "operationReqAccess": [
+    150
+   ],
+   "internalsReqAccess": [
+    150
+   ],
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/honker/dark"
+   },
+   "maxEquip": 3
+  },
+  "parent": "/obj/mecha/combat/honker"
+ },
+ "/obj/mecha/combat/marauder": {
+  "vars": {
+   "desc": "Heavy-duty, combat exosuit, developed after the Durand model. Rarely found among civilian populations.",
+   "name": " Marauder",
+   "iconState": "marauder",
+   "stepIn": 5,
+   "maxIntegrity": 500,
+   "deflectChance": 25,
+   "armor": {
+    "melee": 50,
+    "bullet": 55,
+    "laser": 40,
+    "energy": 30,
+    "bomb": 30,
+    "bio": 0,
+    "rad": 60,
+    "fire": 100,
+    "acid": 100
+   },
+   "maxTemperature": 60000,
+   "resistanceFlags": 35,
+   "infraLuminosity": 3,
+   "operationReqAccess": [
+    103
+   ],
+   "internalsReqAccess": [
+    103
+   ],
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/marauder"
+   },
+   "addReqAccess": 0,
+   "internalDamageThreshold": 25,
+   "force": 45,
+   "maxEquip": 4,
+   "bumpsmash": 1
+  },
+  "parent": "/obj/mecha/combat"
+ },
+ "/obj/mecha/combat/marauder/mauler": {
+  "vars": {
+   "desc": "Heavy-duty, combat exosuit, developed off of the existing Marauder model.",
+   "name": " Mauler",
+   "iconState": "mauler",
+   "operationReqAccess": [
+    150
+   ],
+   "internalsReqAccess": [
+    150
+   ],
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/mauler"
+   },
+   "maxEquip": 5,
+   "destructionSleepDuration": 20
+  },
+  "parent": "/obj/mecha/combat/marauder"
+ },
+ "/obj/mecha/combat/marauder/seraph": {
+  "vars": {
+   "desc": "Heavy-duty, command-type exosuit. This is a custom model, utilized only by high-ranking military personnel.",
+   "name": " Seraph",
+   "iconState": "seraph",
+   "operationReqAccess": [
+    103
+   ],
+   "internalsReqAccess": [
+    103
+   ],
+   "stepIn": 3,
+   "maxIntegrity": 550,
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/seraph"
+   },
+   "internalDamageThreshold": 20,
+   "force": 55,
+   "maxEquip": 5
+  },
+  "parent": "/obj/mecha/combat/marauder"
+ },
+ "/obj/mecha/combat/phazon": {
+  "vars": {
+   "desc": "This is a Phazon exosuit. The pinnacle of scientific research and pride of Nanotrasen, it uses cutting edge bluespace technology and expensive materials.",
+   "name": " Phazon",
+   "iconState": "phazon",
+   "stepIn": 2,
+   "dirIn": 2,
+   "stepEnergyDrain": 3,
+   "maxIntegrity": 200,
+   "deflectChance": 30,
+   "armor": {
+    "melee": 30,
+    "bullet": 30,
+    "laser": 30,
+    "energy": 30,
+    "bomb": 30,
+    "bio": 0,
+    "rad": 50,
+    "fire": 100,
+    "acid": 100
+   },
+   "maxTemperature": 25000,
+   "infraLuminosity": 3,
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/phazon"
+   },
+   "addReqAccess": 1,
+   "internalDamageThreshold": 25,
+   "force": 15,
+   "maxEquip": 3,
+   "phaseState": "phazon-phase"
+  },
+  "parent": "/obj/mecha/combat"
+ },
+ "/obj/mecha/combat/reticence": {
+  "vars": {
+   "desc": "A silent, fast, and nigh-invisible miming exosuit. Popular among mimes and mime assassins.",
+   "name": " reticence",
+   "iconState": "reticence",
+   "stepIn": 2,
+   "dirIn": 1,
+   "maxIntegrity": 100,
+   "deflectChance": 3,
+   "armor": {
+    "melee": 25,
+    "bullet": 20,
+    "laser": 30,
+    "energy": 15,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 100
+   },
+   "maxTemperature": 15000,
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/reticence"
+   },
+   "operationReqAccess": [
+    46
+   ],
+   "internalsReqAccess": [
+    303,
+    46
+   ],
+   "addReqAccess": 0,
+   "internalDamageThreshold": 25,
+   "maxEquip": 2,
+   "stepEnergyDrain": 3,
+   "color": "#87878715",
+   "stepsound": null,
+   "turnsound": null,
+   "opacity": 0
+  },
+  "parent": "/obj/mecha/combat"
+ },
+ "/obj/mecha/medical": {
+  "vars": {
+   "internalsReqAccess": [
+    303,
+    301
+   ]
+  },
+  "parent": "/obj/mecha"
+ },
+ "/obj/mecha/medical/odysseus": {
+  "vars": {
+   "desc": "These exosuits are developed and produced by Vey-Med. (&copy; All rights reserved).",
+   "name": " Odysseus",
+   "iconState": "odysseus",
+   "stepIn": 2,
+   "maxTemperature": 15000,
+   "maxIntegrity": 120,
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/odysseus"
+   },
+   "internalDamageThreshold": 35,
+   "deflectChance": 15,
+   "stepEnergyDrain": 6
+  },
+  "parent": "/obj/mecha/medical"
+ },
+ "/obj/mecha/working": {
+  "vars": {
+   "internalDamageThreshold": 60
+  },
+  "parent": "/obj/mecha"
+ },
+ "/obj/mecha/working/ripley": {
+  "vars": {
+   "desc": "Autonomous Power Loader Unit MK-I. Designed primarily around heavy lifting, the Ripley can be outfitted with utility equipment to fill a number of roles.",
+   "name": " APLU MK-I \"Ripley\"",
+   "iconState": "ripley",
+   "siliconIconState": "ripley-empty",
+   "stepIn": 1.5,
+   "fastPressureStepIn": 1.5,
+   "slowPressureStepIn": 2.0,
+   "maxTemperature": 20000,
+   "maxIntegrity": 200,
+   "lightsPower": 7,
+   "deflectChance": 15,
+   "armor": {
+    "melee": 40,
+    "bullet": 20,
+    "laser": 10,
+    "energy": 20,
+    "bomb": 40,
+    "bio": 0,
+    "rad": 20,
+    "fire": 100,
+    "acid": 100
+   },
+   "maxEquip": 6,
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/ripley"
+   },
+   "internalsReqAccess": [
+    304,
+    303,
+    300
+   ],
+   "cargo": {
+    "$raw": "new"
+   },
+   "cargoCapacity": 15,
+   "hides": 0,
+   "enclosed": false,
+   "enterDelay": 10,
+   "exitDelay": 10,
+   "opacity": false
+  },
+  "parent": "/obj/mecha/working"
+ },
+ "/obj/mecha/working/ripley/deathripley": {
+  "vars": {
+   "desc": "OH SHIT IT'S THE DEATHSQUAD WE'RE ALL GONNA DIE",
+   "name": " DEATH-RIPLEY",
+   "iconState": "deathripley",
+   "fastPressureStepIn": 2,
+   "slowPressureStepIn": 3,
+   "stepIn": 4,
+   "opacity": true,
+   "lightsPower": 7,
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/ripley/deathripley"
+   },
+   "stepEnergyDrain": 0,
+   "enclosed": true,
+   "enterDelay": 40,
+   "siliconIconState": null
+  },
+  "parent": "/obj/mecha/working/ripley"
+ },
+ "/obj/mecha/working/ripley/deathripley/real": {
+  "vars": {
+   "desc": "OH SHIT IT'S THE DEATHSQUAD WE'RE ALL GONNA DIE. FOR REAL"
+  },
+  "parent": "/obj/mecha/working/ripley/deathripley"
+ },
+ "/obj/mecha/working/ripley/firefighter": {
+  "vars": {
+   "desc": "Autonomous Power Loader Unit MK-III. This model is refitted with a pressurized cabin and additional thermal protection.",
+   "name": " APLU MK-III \"Firefighter\"",
+   "iconState": "firefighter",
+   "maxTemperature": 65000,
+   "maxIntegrity": 250,
+   "fastPressureStepIn": 2,
+   "slowPressureStepIn": 4,
+   "stepIn": 4,
+   "resistanceFlags": 35,
+   "lightsPower": 7,
+   "armor": {
+    "melee": 40,
+    "bullet": 30,
+    "laser": 30,
+    "energy": 30,
+    "bomb": 60,
+    "bio": 0,
+    "rad": 70,
+    "fire": 100,
+    "acid": 100
+   },
+   "maxEquip": 5,
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/ripley/firefighter"
+   },
+   "enclosed": true,
+   "enterDelay": 40,
+   "siliconIconState": null,
+   "opacity": true
+  },
+  "parent": "/obj/mecha/working/ripley"
+ },
+ "/obj/mecha/working/ripley/mining": {
+  "vars": {
+   "desc": "An old, dusty mining Ripley.",
+   "name": " APLU \"Miner\"",
+   "objIntegrity": 75
+  },
+  "parent": "/obj/mecha/working/ripley"
+ },
+ "/obj/mecha/working/ripley/mkii": {
+  "vars": {
+   "desc": "Autonomous Power Loader Unit MK-II. This prototype Ripley is refitted with a pressurized cabin, trading its prior speed for atmospheric protection",
+   "name": " APLU MK-II \"Ripley\"",
+   "iconState": "ripleymkii",
+   "fastPressureStepIn": 2,
+   "slowPressureStepIn": 4,
+   "stepIn": 4,
+   "armor": {
+    "melee": 40,
+    "bullet": 20,
+    "laser": 10,
+    "energy": 20,
+    "bomb": 40,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 100
+   },
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/ripley/mkii"
+   },
+   "enclosed": true,
+   "enterDelay": 40,
+   "siliconIconState": null,
+   "opacity": true
+  },
+  "parent": "/obj/mecha/working/ripley"
+ },
+ "/obj/screen": {
+  "vars": {
+   "name": "",
+   "icon": "icons/mob/screen_gen.dmi",
+   "layer": 21,
+   "plane": 21,
+   "resistanceFlags": 115,
+   "appearanceFlags": 538,
+   "master": null,
+   "hud": null
+  },
+  "parent": "/obj"
+ },
+ "/obj/screen/act_intent": {
+  "vars": {
+   "name": "intent",
+   "iconState": "help",
+   "screenLoc": "EAST-3:24,SOUTH:5"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/act_intent/alien": {
+  "vars": {
+   "icon": "icons/mob/screen_alien.dmi",
+   "screenLoc": "EAST-2:26,SOUTH:5"
+  },
+  "parent": "/obj/screen/act_intent"
+ },
+ "/obj/screen/act_intent/robot": {
+  "vars": {
+   "icon": "icons/mob/screen_cyborg.dmi",
+   "screenLoc": "EAST-2:26,SOUTH:5"
+  },
+  "parent": "/obj/screen/act_intent"
+ },
+ "/obj/screen/ai": {
+  "vars": {
+   "icon": "icons/mob/screen_ai.dmi"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/ai/add_multicam": {
+  "vars": {
+   "name": "New Camera",
+   "iconState": "new_cam"
+  },
+  "parent": "/obj/screen/ai"
+ },
+ "/obj/screen/ai/aicore": {
+  "vars": {
+   "name": "AI core",
+   "iconState": "ai_core"
+  },
+  "parent": "/obj/screen/ai"
+ },
+ "/obj/screen/ai/alerts": {
+  "vars": {
+   "name": "Show Alerts",
+   "iconState": "alerts"
+  },
+  "parent": "/obj/screen/ai"
+ },
+ "/obj/screen/ai/announcement": {
+  "vars": {
+   "name": "Make Vox Announcement",
+   "iconState": "announcement"
+  },
+  "parent": "/obj/screen/ai"
+ },
+ "/obj/screen/ai/call_shuttle": {
+  "vars": {
+   "name": "Call Emergency Shuttle",
+   "iconState": "call_shuttle"
+  },
+  "parent": "/obj/screen/ai"
+ },
+ "/obj/screen/ai/camera_light": {
+  "vars": {
+   "name": "Toggle Camera Light",
+   "iconState": "camera_light"
+  },
+  "parent": "/obj/screen/ai"
+ },
+ "/obj/screen/ai/camera_list": {
+  "vars": {
+   "name": "Show Camera List",
+   "iconState": "camera"
+  },
+  "parent": "/obj/screen/ai"
+ },
+ "/obj/screen/ai/camera_track": {
+  "vars": {
+   "name": "Track With Camera",
+   "iconState": "track"
+  },
+  "parent": "/obj/screen/ai"
+ },
+ "/obj/screen/ai/crew_manifest": {
+  "vars": {
+   "name": "Crew Manifest",
+   "iconState": "manifest"
+  },
+  "parent": "/obj/screen/ai"
+ },
+ "/obj/screen/ai/crew_monitor": {
+  "vars": {
+   "name": "Crew Monitoring Console",
+   "iconState": "crew_monitor"
+  },
+  "parent": "/obj/screen/ai"
+ },
+ "/obj/screen/ai/image_take": {
+  "vars": {
+   "name": "Take Image",
+   "iconState": "take_picture"
+  },
+  "parent": "/obj/screen/ai"
+ },
+ "/obj/screen/ai/image_view": {
+  "vars": {
+   "name": "View Images",
+   "iconState": "view_images"
+  },
+  "parent": "/obj/screen/ai"
+ },
+ "/obj/screen/ai/multicam": {
+  "vars": {
+   "name": "Multicamera Mode",
+   "iconState": "multicam"
+  },
+  "parent": "/obj/screen/ai"
+ },
+ "/obj/screen/ai/pda_msg_send": {
+  "vars": {
+   "name": "PDA - Send Message",
+   "iconState": "pda_send"
+  },
+  "parent": "/obj/screen/ai"
+ },
+ "/obj/screen/ai/pda_msg_show": {
+  "vars": {
+   "name": "PDA - Show Message Log",
+   "iconState": "pda_receive"
+  },
+  "parent": "/obj/screen/ai"
+ },
+ "/obj/screen/ai/sensors": {
+  "vars": {
+   "name": "Sensor Augmentation",
+   "iconState": "ai_sensor"
+  },
+  "parent": "/obj/screen/ai"
+ },
+ "/obj/screen/ai/state_laws": {
+  "vars": {
+   "name": "State Laws",
+   "iconState": "state_laws"
+  },
+  "parent": "/obj/screen/ai"
+ },
+ "/obj/screen/alert": {
+  "vars": {
+   "icon": "icons/mob/screen_alert.dmi",
+   "iconState": "default",
+   "name": "Alert",
+   "desc": "Something seems to have gone wrong with this alert, so report this bug please",
+   "mouseOpacity": 1,
+   "timeout": 0,
+   "severity": 0,
+   "alerttooltipstyle": "",
+   "overrideAlerts": false
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/alert/alien_fire": {
+  "vars": {
+   "name": "Too Hot",
+   "desc": "It's too hot! Flee to space or at least away from the flames. Standing on weeds will heal you.",
+   "iconState": "alien_fire",
+   "alerttooltipstyle": "alien"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/alien_tox": {
+  "vars": {
+   "name": "Plasma",
+   "desc": "There's flammable plasma in the air. If it lights up, you'll be toast.",
+   "iconState": "alien_tox",
+   "alerttooltipstyle": "alien"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/alien_vulnerable": {
+  "vars": {
+   "name": "Severed Matriarchy",
+   "desc": "Your queen has been killed, you will suffer movement penalties and loss of hivemind. A new queen cannot be made until you recover.",
+   "iconState": "alien_noqueen",
+   "alerttooltipstyle": "alien"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/blind": {
+  "vars": {
+   "name": "Blind",
+   "desc": {
+    "$raw": "\"You can't see! This may be caused by a genetic defect, eye trauma, being unconscious,"
+   }
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/bloodsense": {
+  "vars": {
+   "name": "Blood Sense",
+   "desc": "Allows you to sense blood that is manipulated by dark magicks.",
+   "iconState": "cult_sense",
+   "alerttooltipstyle": "cult",
+   "angle": 0
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/cancharge": {
+  "vars": {
+   "name": "Charge Ready",
+   "desc": "You are ready to charge at a location!",
+   "iconState": "guardian_charge",
+   "alerttooltipstyle": "parasite"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/canstealth": {
+  "vars": {
+   "name": "Stealth Ready",
+   "desc": "You are ready to enter stealth!",
+   "iconState": "guardian_canstealth",
+   "alerttooltipstyle": "parasite"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/clockwork": {
+  "vars": {
+   "alerttooltipstyle": "clockcult"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/clockwork/infodump": {
+  "vars": {
+   "name": "Global Records",
+   "desc": "You shouldn't be seeing this description, because it should be dynamically generated.",
+   "iconState": "clockinfo"
+  },
+  "parent": "/obj/screen/alert/clockwork"
+ },
+ "/obj/screen/alert/cold": {
+  "vars": {
+   "name": "Too Cold",
+   "desc": "You're freezing cold! Get somewhere warmer and take off any insulating clothing like a space suit.",
+   "iconState": "cold"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/disgusted": {
+  "vars": {
+   "name": "DISGUSTED",
+   "desc": "ABSOLUTELY DISGUSTIN'",
+   "iconState": "gross3"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/drunk": {
+  "vars": {
+   "name": "Drunk",
+   "desc": "All that alcohol you've been drinking is impairing your speech, motor skills, and mental cognition. Make sure to act like it.",
+   "iconState": "drunk"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/embeddedobject": {
+  "vars": {
+   "name": "Embedded Object",
+   "desc": {
+    "$raw": "\"Something got lodged into your flesh and is causing major bleeding. It might fall out with time, but surgery is the safest way."
+   }
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/emptycell": {
+  "vars": {
+   "name": "Out of Power",
+   "desc": {
+    "$raw": "\"Unit's power cell has no charge remaining. No modules available until power cell is recharged."
+   }
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/etherealcharge": {
+  "vars": {
+   "name": "Low Blood Charge",
+   "desc": "Your blood's electric charge is running low, find a source of charge for your blood. Use a recharging station found in robotics or the dormitory bathrooms, or eat some Ethereal-friendly food.",
+   "iconState": "etherealcharge"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/fat": {
+  "vars": {
+   "name": "Fat",
+   "desc": "You ate too much food, lardass. Run around the station and lose some weight.",
+   "iconState": "fat"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/fire": {
+  "vars": {
+   "name": "On Fire",
+   "desc": "You're on fire. Stop, drop and roll to put the fire out or move to a vacuum area.",
+   "iconState": "fire"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/gross": {
+  "vars": {
+   "name": "Grossed out.",
+   "desc": "That was kind of gross...",
+   "iconState": "gross"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/hacked": {
+  "vars": {
+   "name": "Hacked",
+   "desc": "Hazardous non-standard equipment detected. Please ensure any usage of this equipment is in line with unit's laws, if any.",
+   "iconState": "hacked"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/hackingapc": {
+  "vars": {
+   "name": "Hacking APC",
+   "desc": {
+    "$raw": "\"An Area Power Controller is being hacked. When the process is"
+   },
+   "iconState": "hackingapc",
+   "timeout": 600,
+   "target": null
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/high": {
+  "vars": {
+   "name": "High",
+   "desc": "Whoa man, you're tripping balls! Careful you don't get addicted... if you aren't already.",
+   "iconState": "high"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/highgravity": {
+  "vars": {
+   "name": "High Gravity",
+   "desc": "You're getting crushed by high gravity, picking up items and movement will be slowed.",
+   "iconState": "paralysis"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/highpressure": {
+  "vars": {
+   "name": "High Pressure",
+   "desc": "The air around you is hazardously thick. A fire suit would protect you.",
+   "iconState": "highpressure"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/hot": {
+  "vars": {
+   "name": "Too Hot",
+   "desc": "You're flaming hot! Get somewhere cooler and take off any insulating clothing like a fire suit.",
+   "iconState": "hot"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/hungry": {
+  "vars": {
+   "name": "Hungry",
+   "desc": "Some food would be good right about now.",
+   "iconState": "hungry"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/hypnosis": {
+  "vars": {
+   "name": "Hypnosis",
+   "desc": "Something's hypnotizing you, but you're not really sure about what.",
+   "iconState": "hypnosis"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/instealth": {
+  "vars": {
+   "name": "In Stealth",
+   "desc": "You are in stealth and your next attack will do bonus damage!",
+   "iconState": "guardian_instealth",
+   "alerttooltipstyle": "parasite"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/locked": {
+  "vars": {
+   "name": "Locked Down",
+   "desc": {
+    "$raw": "\"Unit has been remotely locked down. Usage of a Robotics Control Console like the one in the Research Director's"
+   }
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/low_mech_integrity": {
+  "vars": {
+   "name": "Mech Damaged",
+   "desc": "Mech integrity is low.",
+   "iconState": "low_mech_integrity"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/lowcell": {
+  "vars": {
+   "name": "Low Charge",
+   "desc": "Unit's power cell is running low. Recharging stations are available in robotics, the dormitory bathrooms, and the AI satellite.",
+   "iconState": "lowcell"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/lowpressure": {
+  "vars": {
+   "name": "Low Pressure",
+   "desc": "The air around you is hazardously thin. A space suit would protect you.",
+   "iconState": "lowpressure"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/mind_control": {
+  "vars": {
+   "name": "Mind Control",
+   "desc": "Your mind has been hijacked! Click to view the mind control command.",
+   "iconState": "mind_control"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/newlaw": {
+  "vars": {
+   "name": "Law Update",
+   "desc": {
+    "$raw": "\"Laws have potentially been uploaded to or removed from this unit. Please be aware of any changes"
+   }
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/nocell": {
+  "vars": {
+   "name": "Missing Power Cell",
+   "desc": "Unit has no power cell. No modules available until a power cell is reinstalled. Robotics may provide assistance.",
+   "iconState": "nocell"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/nofactory": {
+  "vars": {
+   "name": "No Factory",
+   "desc": "You have no factory, and are slowly dying!",
+   "iconState": "blobbernaut_nofactory",
+   "alerttooltipstyle": "blob"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/not_enough_co2": {
+  "vars": {
+   "name": "Choking (No CO2)",
+   "desc": "You're not getting enough carbon dioxide. Find some good air before you pass out!",
+   "iconState": "not_enough_co2"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/not_enough_nitro": {
+  "vars": {
+   "name": "Choking (No N2)",
+   "desc": "You're not getting enough nitrogen. Find some good air before you pass out!",
+   "iconState": "not_enough_nitro"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/not_enough_oxy": {
+  "vars": {
+   "name": "Choking (No O2)",
+   "desc": "You're not getting enough oxygen. Find some good air before you pass out! The box in your backpack has an oxygen tank and breath mask in it.",
+   "iconState": "not_enough_oxy"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/not_enough_tox": {
+  "vars": {
+   "name": "Choking (No Plasma)",
+   "desc": "You're not getting enough plasma. Find some good air before you pass out!",
+   "iconState": "not_enough_tox"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/notify_action": {
+  "vars": {
+   "name": "Body created",
+   "desc": "A body was created. You can enter it.",
+   "iconState": "template",
+   "timeout": 300,
+   "target": null,
+   "action": "jump"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/notify_cloning": {
+  "vars": {
+   "name": "Revival",
+   "desc": "Someone is trying to revive you. Re-enter your corpse if you want to be revived!",
+   "iconState": "template",
+   "timeout": 300
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/restrained": {
+  "vars": {},
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/restrained/buckled": {
+  "vars": {
+   "name": "Buckled",
+   "desc": "You've been buckled to something. Click the alert to unbuckle unless you're handcuffed.",
+   "iconState": "buckled"
+  },
+  "parent": "/obj/screen/alert/restrained"
+ },
+ "/obj/screen/alert/restrained/handcuffed": {
+  "vars": {
+   "name": "Handcuffed",
+   "desc": "You're handcuffed and can't act. If anyone drags you, you won't be able to move. Click the alert to free yourself."
+  },
+  "parent": "/obj/screen/alert/restrained"
+ },
+ "/obj/screen/alert/restrained/legcuffed": {
+  "vars": {
+   "name": "Legcuffed",
+   "desc": "You're legcuffed, which slows you down considerably. Click the alert to free yourself."
+  },
+  "parent": "/obj/screen/alert/restrained"
+ },
+ "/obj/screen/alert/starving": {
+  "vars": {
+   "name": "Starving",
+   "desc": "You're severely malnourished. The hunger pains make moving around a chore.",
+   "iconState": "starving"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/status_effect": {
+  "vars": {
+   "name": "Curse of Mundanity",
+   "desc": "You don't feel any different..."
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/status_effect/agent_pinpointer": {
+  "vars": {
+   "name": "Internal Affairs Integrated Pinpointer",
+   "desc": "Even stealthier than a normal implant.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "pinon"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/agent_pinpointer/changeling": {
+  "vars": {
+   "name": "Pheromone Scent",
+   "desc": "The nose always knows."
+  },
+  "parent": "/obj/screen/alert/status_effect/agent_pinpointer"
+ },
+ "/obj/screen/alert/status_effect/asleep": {
+  "vars": {
+   "name": "Asleep",
+   "desc": "You've fallen asleep. Wait a bit and you should wake up. Unless you don't, considering how helpless you are.",
+   "iconState": "asleep"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/belligerent": {
+  "vars": {
+   "name": "Belligerent",
+   "desc": "<b><font color=#880020>Kneel, her-eti'c.</font></b>",
+   "iconState": "belligerent",
+   "alerttooltipstyle": "clockcult"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/bloodchill": {
+  "vars": {
+   "name": "Bloodchilled",
+   "desc": "You feel a shiver down your spine after getting hit with a glob of cold blood. You'll move slower and get frostbite for a while!",
+   "iconState": "bloodchill"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/blooddrunk": {
+  "vars": {
+   "name": "Blood-Drunk",
+   "desc": "You are drunk on blood! Your pulse thunders in your ears! Nothing can harm you!",
+   "iconState": "blooddrunk"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/bluespaceslime": {
+  "vars": {
+   "name": "Stabilized Bluespace Extract",
+   "desc": "You shouldn't see this, since we set it to change automatically!",
+   "iconState": "slime_bluespace_on"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/bonechill": {
+  "vars": {
+   "name": "Bonechilled",
+   "desc": "You feel a shiver down your spine after hearing the haunting noise of bone rattling. You'll move slower and get frostbite for a while!",
+   "iconState": "bloodchill"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/clone_decay": {
+  "vars": {
+   "name": "Clone Decay",
+   "desc": "You are simply a construct, and cannot maintain this form forever. You will be returned to your original body if you should fall.",
+   "iconState": "slime_clonedecay"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/dna_melt": {
+  "vars": {
+   "name": "Genetic Breakdown",
+   "desc": "I don't feel so good. Your body can't handle the mutations! You have one minute to remove your mutations, or you will be met with a horrible fate.",
+   "iconState": "dna_melt"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/fleshmend": {
+  "vars": {
+   "name": "Fleshmend",
+   "desc": "Our wounds are rapidly healing. <i>This effect is prevented if we are on fire.</i>",
+   "iconState": "fleshmend"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/freon": {
+  "vars": {
+   "name": "Frozen Solid",
+   "desc": "You're frozen inside an ice cube, and cannot move! You can still do stuff, like shooting. Resist out of the cube!",
+   "iconState": "frozen"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/freon/stasis": {
+  "vars": {
+   "desc": "You're frozen inside of a protective ice cube! While inside, you can't do anything, but are immune to harm! Resist to get out."
+  },
+  "parent": "/obj/screen/alert/status_effect/freon"
+ },
+ "/obj/screen/alert/status_effect/go_away": {
+  "vars": {
+   "name": "TO THE STARS AND BEYOND!",
+   "desc": "I must go, my people need me!",
+   "iconState": "high"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/his_grace": {
+  "vars": {
+   "name": "His Grace",
+   "desc": "His Grace hungers, and you must feed Him.",
+   "iconState": "his_grace",
+   "alerttooltipstyle": "hisgrace"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/his_wrath": {
+  "vars": {
+   "name": "His Wrath",
+   "desc": "You fled from His Grace instead of feeding Him, and now you suffer.",
+   "iconState": "his_grace",
+   "alerttooltipstyle": "hisgrace"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/ichorial_stain": {
+  "vars": {
+   "name": "Ichorial Stain",
+   "desc": "Your body is covered in blue ichor! You can't be revived by vitality matrices.",
+   "iconState": "ichorial_stain",
+   "alerttooltipstyle": "clockcult"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/in_love": {
+  "vars": {
+   "name": "In Love",
+   "desc": "You feel so wonderfully in love!",
+   "iconState": "in_love"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/inathneqs_endowment": {
+  "vars": {
+   "name": "Inath-neq's Endowment",
+   "desc": "Adrenaline courses through you as the Resonant Cogwheel's energy shields you from all harm!",
+   "iconState": "inathneqs_endowment",
+   "alerttooltipstyle": "clockcult"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/kindle": {
+  "vars": {
+   "name": "Dazzling Lights",
+   "desc": "Blinding light dances in your vision, stunning and silencing you. <i>Any damage taken will shorten the light's effects!</i>",
+   "iconState": "kindle",
+   "alerttooltipstyle": "clockcult"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/power_regen": {
+  "vars": {
+   "name": "Power Regeneration",
+   "desc": "You are quickly regenerating power!",
+   "iconState": "power_regen"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/rainbow_protection": {
+  "vars": {
+   "name": "Rainbow Protection",
+   "desc": "You are defended from harm, but so are those you might seek to injure!",
+   "iconState": "slime_rainbowshield"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/regenerative_core": {
+  "vars": {
+   "name": "Regenerative Core Tendrils",
+   "desc": "You can move faster than your broken body could normally handle!",
+   "iconState": "regenerative_core"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/shadow_mend": {
+  "vars": {
+   "name": "Shadow Mend",
+   "desc": "Shadowy energies wrap around your wounds, sealing them at a price. After healing, you will slowly lose health every three seconds for thirty seconds.",
+   "iconState": "shadow_mend"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/slimeskin": {
+  "vars": {
+   "name": "Adamantine Slimeskin",
+   "desc": "You are covered in a thick, non-neutonian gel.",
+   "iconState": "slime_stoneskin"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/stasis": {
+  "vars": {
+   "name": "Stasis",
+   "desc": "Your biological functions have halted. You could live forever this way, but it's pretty boring.",
+   "iconState": "stasis"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/strandling": {
+  "vars": {
+   "name": "Choking strand",
+   "desc": "A magical strand of Durathread is wrapped around your neck, preventing you from breathing! Click this icon to remove the strand.",
+   "iconState": "his_grace",
+   "alerttooltipstyle": "hisgrace"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/trance": {
+  "vars": {
+   "name": "Trance",
+   "desc": "Everything feels so distant, and you can feel your thoughts forming loops inside your head...",
+   "iconState": "high"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/vanguard": {
+  "vars": {
+   "name": "Vanguard",
+   "desc": "You're absorbing stuns! 25% of all stuns taken will affect you after this effect ends.",
+   "iconState": "vanguard",
+   "alerttooltipstyle": "clockcult"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/void_price": {
+  "vars": {
+   "name": "Void Price",
+   "desc": "Black tendrils cinch tightly against you, digging wicked barbs into your flesh.",
+   "iconState": "shadow_mend"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/wish_granters_gift": {
+  "vars": {
+   "name": "Wish Granter's Immortality",
+   "desc": "You are being resurrected!",
+   "iconState": "wish_granter"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/status_effect/wraith_spectacles": {
+  "vars": {
+   "name": "Wraith Spectacles",
+   "desc": "You shouldn't actually see this, as it should be procedurally generated.",
+   "iconState": "wraithspecs",
+   "alerttooltipstyle": "clockcult"
+  },
+  "parent": "/obj/screen/alert/status_effect"
+ },
+ "/obj/screen/alert/too_much_co2": {
+  "vars": {
+   "name": "Choking (CO2)",
+   "desc": "There's too much carbon dioxide in the air, and you're breathing it in! Find some good air before you pass out!",
+   "iconState": "too_much_co2"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/too_much_nitro": {
+  "vars": {
+   "name": "Choking (N2)",
+   "desc": "There's too much nitrogen in the air, and you're breathing it in! Find some good air before you pass out!",
+   "iconState": "too_much_nitro"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/too_much_oxy": {
+  "vars": {
+   "name": "Choking (O2)",
+   "desc": "There's too much oxygen in the air, and you're breathing it in! Find some good air before you pass out!",
+   "iconState": "too_much_oxy"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/too_much_tox": {
+  "vars": {
+   "name": "Choking (Plasma)",
+   "desc": "There's highly flammable, toxic plasma in the air and you're breathing it in. Find some fresh air. The box in your backpack has an oxygen tank and gas mask in it.",
+   "iconState": "too_much_tox"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/verygross": {
+  "vars": {
+   "name": "Very grossed out.",
+   "desc": "You're not feeling very well...",
+   "iconState": "gross2"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/veryhighgravity": {
+  "vars": {
+   "name": "Crushing Gravity",
+   "desc": "You're getting crushed by high gravity, picking up items and movement will be slowed. You'll also accumulate brute damage!",
+   "iconState": "paralysis"
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alert/weightless": {
+  "vars": {
+   "name": "Weightless",
+   "desc": {
+    "$raw": "\"Gravity has ceased affecting you, and you're floating around aimlessly. You'll need something large and heavy, like a"
+   }
+  },
+  "parent": "/obj/screen/alert"
+ },
+ "/obj/screen/alien": {
+  "vars": {
+   "icon": "icons/mob/screen_alien.dmi"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/alien/alien_queen_finder": {
+  "vars": {
+   "icon": "icons/mob/screen_alien.dmi",
+   "iconState": "queen_finder",
+   "name": "queen sense",
+   "desc": "Allows you to sense the general direction of your Queen.",
+   "screenLoc": "EAST,CENTER-3:15"
+  },
+  "parent": "/obj/screen/alien"
+ },
+ "/obj/screen/alien/leap": {
+  "vars": {
+   "name": "toggle leap",
+   "iconState": "leap_off"
+  },
+  "parent": "/obj/screen/alien"
+ },
+ "/obj/screen/alien/plasma_display": {
+  "vars": {
+   "icon": "icons/mob/screen_gen.dmi",
+   "iconState": "power_display2",
+   "name": "plasma stored",
+   "screenLoc": "EAST,CENTER-2:15"
+  },
+  "parent": "/obj/screen/alien"
+ },
+ "/obj/screen/area_creator": {
+  "vars": {
+   "name": "create new area",
+   "icon": "icons/mob/screen_midnight.dmi",
+   "iconState": "area_edit",
+   "screenLoc": "EAST-4:22,SOUTH:21"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/blob": {
+  "vars": {
+   "icon": "icons/mob/blob.dmi"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/blob/BlobHelp": {
+  "vars": {
+   "iconState": "ui_help",
+   "name": "Blob Help",
+   "desc": "Help on playing blob!"
+  },
+  "parent": "/obj/screen/blob"
+ },
+ "/obj/screen/blob/Blobbernaut": {
+  "vars": {
+   "iconState": "ui_blobbernaut",
+   "name": "Produce Blobbernaut (40)",
+   "desc": "Produces a strong, smart blobbernaut from a factory blob for 40 resources.<br>The factory blob used will become fragile and unable to produce spores."
+  },
+  "parent": "/obj/screen/blob"
+ },
+ "/obj/screen/blob/FactoryBlob": {
+  "vars": {
+   "iconState": "ui_factory",
+   "name": "Produce Factory Blob (60)",
+   "desc": "Produces a factory blob for 60 resources.<br>Factory blobs will produce spores every few seconds."
+  },
+  "parent": "/obj/screen/blob"
+ },
+ "/obj/screen/blob/JumpToCore": {
+  "vars": {
+   "iconState": "ui_tocore",
+   "name": "Jump to Core",
+   "desc": "Moves your camera to your blob core."
+  },
+  "parent": "/obj/screen/blob"
+ },
+ "/obj/screen/blob/JumpToNode": {
+  "vars": {
+   "iconState": "ui_tonode",
+   "name": "Jump to Node",
+   "desc": "Moves your camera to a selected blob node."
+  },
+  "parent": "/obj/screen/blob"
+ },
+ "/obj/screen/blob/NodeBlob": {
+  "vars": {
+   "iconState": "ui_node",
+   "name": "Produce Node Blob (50)",
+   "desc": "Produces a node blob for 50 resources.<br>Node blobs will expand and activate nearby resource and factory blobs."
+  },
+  "parent": "/obj/screen/blob"
+ },
+ "/obj/screen/blob/ReadaptStrain": {
+  "vars": {
+   "iconState": "ui_chemswap",
+   "name": "Readapt Strain (40)",
+   "desc": "Allows you to choose a new strain from 4 random choices for 40 resources."
+  },
+  "parent": "/obj/screen/blob"
+ },
+ "/obj/screen/blob/RelocateCore": {
+  "vars": {
+   "iconState": "ui_swap",
+   "name": "Relocate Core (80)",
+   "desc": "Swaps a node and your core for 80 resources."
+  },
+  "parent": "/obj/screen/blob"
+ },
+ "/obj/screen/blob/ResourceBlob": {
+  "vars": {
+   "iconState": "ui_resource",
+   "name": "Produce Resource Blob (40)",
+   "desc": "Produces a resource blob for 40 resources.<br>Resource blobs will give you resources every few seconds."
+  },
+  "parent": "/obj/screen/blob"
+ },
+ "/obj/screen/buildmode": {
+  "vars": {
+   "icon": "icons/misc/buildmode.dmi",
+   "layer": 22
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/buildmode/bdir": {
+  "vars": {
+   "iconState": "build",
+   "screenLoc": "NORTH,WEST+2",
+   "name": "Change Dir"
+  },
+  "parent": "/obj/screen/buildmode"
+ },
+ "/obj/screen/buildmode/dirswitch": {
+  "vars": {
+   "iconState": "build"
+  },
+  "parent": "/obj/screen/buildmode"
+ },
+ "/obj/screen/buildmode/help": {
+  "vars": {
+   "iconState": "buildhelp",
+   "screenLoc": "NORTH,WEST+1",
+   "name": "Buildmode Help"
+  },
+  "parent": "/obj/screen/buildmode"
+ },
+ "/obj/screen/buildmode/mode": {
+  "vars": {
+   "name": "Toggle Mode",
+   "iconState": "buildmode_basic",
+   "screenLoc": "NORTH,WEST"
+  },
+  "parent": "/obj/screen/buildmode"
+ },
+ "/obj/screen/buildmode/modeswitch": {
+  "vars": {},
+  "parent": "/obj/screen/buildmode"
+ },
+ "/obj/screen/buildmode/quit": {
+  "vars": {
+   "iconState": "buildquit",
+   "screenLoc": "NORTH,WEST+3",
+   "name": "Quit Buildmode"
+  },
+  "parent": "/obj/screen/buildmode"
+ },
+ "/obj/screen/chronos_target": {
+  "vars": {
+   "name": "target display",
+   "screenLoc": "CENTER,CENTER",
+   "color": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0.8,
+    0,
+    0,
+    1,
+    0.933,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "appearanceFlags": 800
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/cinematic": {
+  "vars": {
+   "icon": "icons/effects/station_explosion.dmi",
+   "iconState": "station_intact",
+   "plane": 23,
+   "layer": 23,
+   "mouseOpacity": 0,
+   "screenLoc": "1,1"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/click_catcher": {
+  "vars": {
+   "icon": "icons/mob/screen_gen.dmi",
+   "iconState": "catcher",
+   "plane": -99,
+   "mouseOpacity": 2,
+   "screenLoc": "CENTER"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/close": {
+  "vars": {
+   "name": "close",
+   "layer": 22,
+   "plane": 22,
+   "iconState": "backpack_close"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/component_button": {
+  "vars": {},
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/craft": {
+  "vars": {
+   "name": "crafting menu",
+   "icon": "icons/mob/screen_midnight.dmi",
+   "iconState": "craft",
+   "screenLoc": "EAST-4:22,SOUTH:5"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/credit": {
+  "vars": {
+   "mouseOpacity": 0,
+   "alpha": 0,
+   "screenLoc": "12,1",
+   "layer": 23
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/damageoverlay": {
+  "vars": {
+   "icon": "icons/mob/screen_full.dmi",
+   "iconState": "oxydamageoverlay0",
+   "name": "dmg",
+   "blendMode": 4,
+   "screenLoc": "CENTER-7,CENTER-7",
+   "mouseOpacity": 0,
+   "layer": 20.2,
+   "plane": 20
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/devil": {
+  "vars": {
+   "invisibility": 101
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/devil/soul_counter": {
+  "vars": {
+   "icon": "icons/mob/screen_gen.dmi",
+   "name": "souls owned",
+   "iconState": "Devil-6",
+   "screenLoc": "WEST:6,CENTER-1:15"
+  },
+  "parent": "/obj/screen/devil"
+ },
+ "/obj/screen/drop": {
+  "vars": {
+   "name": "drop",
+   "icon": "icons/mob/screen_midnight.dmi",
+   "iconState": "act_drop",
+   "layer": 21,
+   "plane": 21
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/flash": {
+  "vars": {
+   "name": "flash",
+   "iconState": "blank",
+   "blendMode": 2,
+   "screenLoc": "WEST,SOUTH to EAST,NORTH",
+   "layer": 20,
+   "plane": 20
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/fullscreen": {
+  "vars": {
+   "icon": "icons/mob/screen_full.dmi",
+   "iconState": "default",
+   "screenLoc": "CENTER-7,CENTER-7",
+   "layer": 20.1,
+   "plane": 20,
+   "mouseOpacity": 0,
+   "view": 7,
+   "severity": 0,
+   "showWhenDead": false
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/fullscreen/blind": {
+  "vars": {
+   "iconState": "blackimageoverlay",
+   "layer": 20.3,
+   "plane": 20
+  },
+  "parent": "/obj/screen/fullscreen"
+ },
+ "/obj/screen/fullscreen/brute": {
+  "vars": {
+   "iconState": "brutedamageoverlay",
+   "layer": 20.2,
+   "plane": 20
+  },
+  "parent": "/obj/screen/fullscreen"
+ },
+ "/obj/screen/fullscreen/color_vision": {
+  "vars": {
+   "icon": "icons/mob/screen_gen.dmi",
+   "screenLoc": "WEST,SOUTH to EAST,NORTH",
+   "iconState": "flash",
+   "alpha": 80
+  },
+  "parent": "/obj/screen/fullscreen"
+ },
+ "/obj/screen/fullscreen/color_vision/blue": {
+  "vars": {
+   "color": "#0000ff"
+  },
+  "parent": "/obj/screen/fullscreen/color_vision"
+ },
+ "/obj/screen/fullscreen/color_vision/green": {
+  "vars": {
+   "color": "#00ff00"
+  },
+  "parent": "/obj/screen/fullscreen/color_vision"
+ },
+ "/obj/screen/fullscreen/color_vision/red": {
+  "vars": {
+   "color": "#ff0000"
+  },
+  "parent": "/obj/screen/fullscreen/color_vision"
+ },
+ "/obj/screen/fullscreen/crit": {
+  "vars": {
+   "iconState": "passage",
+   "layer": 20.4,
+   "plane": 20
+  },
+  "parent": "/obj/screen/fullscreen"
+ },
+ "/obj/screen/fullscreen/crit/vision": {
+  "vars": {
+   "iconState": "oxydamageoverlay",
+   "layer": 20.3
+  },
+  "parent": "/obj/screen/fullscreen/crit"
+ },
+ "/obj/screen/fullscreen/curse": {
+  "vars": {
+   "iconState": "curse",
+   "layer": 20.5,
+   "plane": 20
+  },
+  "parent": "/obj/screen/fullscreen"
+ },
+ "/obj/screen/fullscreen/flash": {
+  "vars": {
+   "icon": "icons/mob/screen_gen.dmi",
+   "screenLoc": "WEST,SOUTH to EAST,NORTH",
+   "iconState": "flash"
+  },
+  "parent": "/obj/screen/fullscreen"
+ },
+ "/obj/screen/fullscreen/flash/static": {
+  "vars": {
+   "icon": "icons/mob/screen_gen.dmi",
+   "screenLoc": "WEST,SOUTH to EAST,NORTH",
+   "iconState": "noise"
+  },
+  "parent": "/obj/screen/fullscreen/flash"
+ },
+ "/obj/screen/fullscreen/high": {
+  "vars": {
+   "icon": "icons/mob/screen_gen.dmi",
+   "screenLoc": "WEST,SOUTH to EAST,NORTH",
+   "iconState": "druggy"
+  },
+  "parent": "/obj/screen/fullscreen"
+ },
+ "/obj/screen/fullscreen/impaired": {
+  "vars": {
+   "iconState": "impairedoverlay"
+  },
+  "parent": "/obj/screen/fullscreen"
+ },
+ "/obj/screen/fullscreen/lighting_backdrop": {
+  "vars": {
+   "icon": "icons/mob/screen_gen.dmi",
+   "iconState": "flash",
+   "transform": {
+    "$raw": "matrix(200, 0, 0, 0, 200, 0)"
+   },
+   "plane": 15,
+   "blendMode": 1,
+   "showWhenDead": true
+  },
+  "parent": "/obj/screen/fullscreen"
+ },
+ "/obj/screen/fullscreen/lighting_backdrop/lit": {
+  "vars": {
+   "invisibility": 20,
+   "layer": {
+    "$raw": "BACKGROUND_LAYER+21"
+   },
+   "color": "#000",
+   "showWhenDead": true
+  },
+  "parent": "/obj/screen/fullscreen/lighting_backdrop"
+ },
+ "/obj/screen/fullscreen/lighting_backdrop/unlit": {
+  "vars": {
+   "layer": {
+    "$raw": "BACKGROUND_LAYER+20"
+   },
+   "showWhenDead": true
+  },
+  "parent": "/obj/screen/fullscreen/lighting_backdrop"
+ },
+ "/obj/screen/fullscreen/oxy": {
+  "vars": {
+   "iconState": "oxydamageoverlay",
+   "layer": 20.2,
+   "plane": 20
+  },
+  "parent": "/obj/screen/fullscreen"
+ },
+ "/obj/screen/fullscreen/see_through_darkness": {
+  "vars": {
+   "iconState": "nightvision",
+   "plane": 15,
+   "layer": 15,
+   "blendMode": 2,
+   "showWhenDead": true
+  },
+  "parent": "/obj/screen/fullscreen"
+ },
+ "/obj/screen/ghost": {
+  "vars": {
+   "icon": "icons/mob/screen_ghost.dmi"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/ghost/jumptomob": {
+  "vars": {
+   "name": "Jump to mob",
+   "iconState": "jumptomob"
+  },
+  "parent": "/obj/screen/ghost"
+ },
+ "/obj/screen/ghost/orbit": {
+  "vars": {
+   "name": "Orbit",
+   "iconState": "orbit"
+  },
+  "parent": "/obj/screen/ghost"
+ },
+ "/obj/screen/ghost/pai": {
+  "vars": {
+   "name": "pAI Candidate",
+   "iconState": "pai"
+  },
+  "parent": "/obj/screen/ghost"
+ },
+ "/obj/screen/ghost/reenter_corpse": {
+  "vars": {
+   "name": "Reenter corpse",
+   "iconState": "reenter_corpse"
+  },
+  "parent": "/obj/screen/ghost"
+ },
+ "/obj/screen/ghost/teleport": {
+  "vars": {
+   "name": "Teleport",
+   "iconState": "teleport"
+  },
+  "parent": "/obj/screen/ghost"
+ },
+ "/obj/screen/guardian": {
+  "vars": {
+   "icon": "icons/mob/guardian.dmi"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/guardian/Communicate": {
+  "vars": {
+   "iconState": "communicate",
+   "name": "Communicate",
+   "desc": "Communicate telepathically with your user."
+  },
+  "parent": "/obj/screen/guardian"
+ },
+ "/obj/screen/guardian/Manifest": {
+  "vars": {
+   "iconState": "manifest",
+   "name": "Manifest",
+   "desc": "Spring forth into battle!"
+  },
+  "parent": "/obj/screen/guardian"
+ },
+ "/obj/screen/guardian/Recall": {
+  "vars": {
+   "iconState": "recall",
+   "name": "Recall",
+   "desc": "Return to your user."
+  },
+  "parent": "/obj/screen/guardian"
+ },
+ "/obj/screen/guardian/ToggleLight": {
+  "vars": {
+   "iconState": "light",
+   "name": "Toggle Light",
+   "desc": "Glow like star dust."
+  },
+  "parent": "/obj/screen/guardian"
+ },
+ "/obj/screen/guardian/ToggleMode": {
+  "vars": {
+   "iconState": "toggle",
+   "name": "Toggle Mode",
+   "desc": "Switch between ability modes."
+  },
+  "parent": "/obj/screen/guardian"
+ },
+ "/obj/screen/guardian/ToggleMode/Assassin": {
+  "vars": {
+   "iconState": "stealth",
+   "name": "Toggle Stealth",
+   "desc": "Enter or exit stealth."
+  },
+  "parent": "/obj/screen/guardian/ToggleMode"
+ },
+ "/obj/screen/guardian/ToggleMode/Inactive": {
+  "vars": {
+   "iconState": "notoggle"
+  },
+  "parent": "/obj/screen/guardian/ToggleMode"
+ },
+ "/obj/screen/healthdoll": {
+  "vars": {
+   "name": "health doll",
+   "screenLoc": "EAST-1:28,CENTER-2:13"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/healths": {
+  "vars": {
+   "name": "health",
+   "iconState": "health0",
+   "screenLoc": "EAST-1:28,CENTER-1:15"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/healths/alien": {
+  "vars": {
+   "icon": "icons/mob/screen_alien.dmi",
+   "screenLoc": "EAST,CENTER-1:15"
+  },
+  "parent": "/obj/screen/healths"
+ },
+ "/obj/screen/healths/blob": {
+  "vars": {
+   "name": "blob health",
+   "iconState": "block",
+   "screenLoc": "EAST-1:28,CENTER:17",
+   "mouseOpacity": 0
+  },
+  "parent": "/obj/screen/healths"
+ },
+ "/obj/screen/healths/blob/naut": {
+  "vars": {
+   "name": "health",
+   "icon": "icons/mob/blob.dmi",
+   "iconState": "nauthealth"
+  },
+  "parent": "/obj/screen/healths/blob"
+ },
+ "/obj/screen/healths/blob/naut/core": {
+  "vars": {
+   "name": "overmind health",
+   "screenLoc": "EAST-1:28,CENTER-1:15",
+   "iconState": "corehealth"
+  },
+  "parent": "/obj/screen/healths/blob/naut"
+ },
+ "/obj/screen/healths/clock": {
+  "vars": {
+   "icon": "icons/mob/actions.dmi",
+   "iconState": "bg_clock",
+   "screenLoc": "EAST-1:28,CENTER-1:15",
+   "mouseOpacity": 0
+  },
+  "parent": "/obj/screen/healths"
+ },
+ "/obj/screen/healths/clock/gear": {
+  "vars": {
+   "icon": "icons/mob/clockwork_mobs.dmi",
+   "iconState": "bg_gear",
+   "screenLoc": "EAST-1:28,CENTER:17"
+  },
+  "parent": "/obj/screen/healths/clock"
+ },
+ "/obj/screen/healths/construct": {
+  "vars": {
+   "icon": "icons/mob/screen_construct.dmi",
+   "iconState": "artificer_health0",
+   "screenLoc": "EAST,CENTER:15",
+   "mouseOpacity": 0
+  },
+  "parent": "/obj/screen/healths"
+ },
+ "/obj/screen/healths/guardian": {
+  "vars": {
+   "name": "summoner health",
+   "icon": "icons/mob/guardian.dmi",
+   "iconState": "base",
+   "screenLoc": "EAST-1:28,CENTER-1:15",
+   "mouseOpacity": 0
+  },
+  "parent": "/obj/screen/healths"
+ },
+ "/obj/screen/healths/revenant": {
+  "vars": {
+   "name": "essence",
+   "icon": "icons/mob/actions.dmi",
+   "iconState": "bg_revenant",
+   "screenLoc": "EAST-1:28,CENTER-1:15",
+   "mouseOpacity": 0
+  },
+  "parent": "/obj/screen/healths"
+ },
+ "/obj/screen/healths/robot": {
+  "vars": {
+   "icon": "icons/mob/screen_cyborg.dmi",
+   "screenLoc": "EAST-1:28,CENTER-1:15"
+  },
+  "parent": "/obj/screen/healths"
+ },
+ "/obj/screen/healths/slime": {
+  "vars": {
+   "icon": "icons/mob/screen_slime.dmi",
+   "iconState": "slime_health0",
+   "screenLoc": "EAST,CENTER:15",
+   "mouseOpacity": 0
+  },
+  "parent": "/obj/screen/healths"
+ },
+ "/obj/screen/human": {
+  "vars": {
+   "icon": "icons/mob/screen_midnight.dmi"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/human/equip": {
+  "vars": {
+   "name": "equip",
+   "iconState": "act_equip"
+  },
+  "parent": "/obj/screen/human"
+ },
+ "/obj/screen/human/toggle": {
+  "vars": {
+   "name": "toggle",
+   "iconState": "toggle"
+  },
+  "parent": "/obj/screen/human"
+ },
+ "/obj/screen/internals": {
+  "vars": {
+   "name": "toggle internals",
+   "iconState": "internal0",
+   "screenLoc": "EAST-1:28,CENTER:17"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/inventory": {
+  "vars": {
+   "objectOverlays": [],
+   "layer": 21,
+   "plane": 21
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/inventory/hand": {
+  "vars": {
+   "heldIndex": 0
+  },
+  "parent": "/obj/screen/inventory"
+ },
+ "/obj/screen/language_menu": {
+  "vars": {
+   "name": "language menu",
+   "icon": "icons/mob/screen_midnight.dmi",
+   "iconState": "talk_wheel",
+   "screenLoc": "EAST-4:6,SOUTH:21"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/ling": {
+  "vars": {
+   "invisibility": 101
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/ling/chems": {
+  "vars": {
+   "name": "chemical storage",
+   "iconState": "power_display",
+   "screenLoc": "WEST,CENTER-1:15"
+  },
+  "parent": "/obj/screen/ling"
+ },
+ "/obj/screen/ling/sting": {
+  "vars": {
+   "name": "current sting",
+   "screenLoc": "WEST:6,CENTER-3:11"
+  },
+  "parent": "/obj/screen/ling"
+ },
+ "/obj/screen/mood": {
+  "vars": {
+   "name": "mood",
+   "iconState": "mood5",
+   "screenLoc": "EAST-1:28,CENTER-3:10"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/mov_intent": {
+  "vars": {
+   "name": "run/walk toggle",
+   "icon": "icons/mob/screen_midnight.dmi",
+   "iconState": "running"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/movable": {
+  "vars": {
+   "snap2grid": false,
+   "moved": false,
+   "locked": false,
+   "xOff": -16,
+   "yOff": -16
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/movable/action_button": {
+  "vars": {
+   "actiontooltipstyle": "",
+   "screenLoc": null,
+   "ordered": true
+  },
+  "parent": "/obj/screen/movable"
+ },
+ "/obj/screen/movable/action_button/hide_toggle": {
+  "vars": {
+   "name": "Hide Buttons",
+   "desc": "Shift-click any button to reset its position, and Control-click it to lock it in place. Alt-click this button to reset all buttons to their default positions.",
+   "icon": "icons/mob/actions.dmi",
+   "iconState": "bg_default",
+   "hidden": 0,
+   "hideIcon": "icons/mob/actions.dmi",
+   "hideState": "hide",
+   "showState": "show"
+  },
+  "parent": "/obj/screen/movable/action_button"
+ },
+ "/obj/screen/movable/pic_in_pic": {
+  "vars": {
+   "name": "Picture-in-picture",
+   "screenLoc": "CENTER",
+   "plane": -2,
+   "width": 0,
+   "height": 0,
+   "shownTo": [],
+   "viewingTurfs": []
+  },
+  "parent": "/obj/screen/movable"
+ },
+ "/obj/screen/movable/pic_in_pic/ai": {
+  "vars": {
+   "highlighted": false
+  },
+  "parent": "/obj/screen/movable/pic_in_pic"
+ },
+ "/obj/screen/movable/snap": {
+  "vars": {
+   "snap2grid": true
+  },
+  "parent": "/obj/screen/movable"
+ },
+ "/obj/screen/pai": {
+  "vars": {
+   "icon": "icons/mob/screen_pai.dmi"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/pai/chassis": {
+  "vars": {
+   "name": "Holochassis Appearance Composite",
+   "iconState": "pai_chassis"
+  },
+  "parent": "/obj/screen/pai"
+ },
+ "/obj/screen/pai/crew_manifest": {
+  "vars": {
+   "name": "Crew Manifest",
+   "iconState": "manifest",
+   "requiredSoftware": "crew manifest"
+  },
+  "parent": "/obj/screen/pai"
+ },
+ "/obj/screen/pai/host_monitor": {
+  "vars": {
+   "name": "Host Health Scan",
+   "iconState": "host_monitor",
+   "requiredSoftware": "host scan"
+  },
+  "parent": "/obj/screen/pai"
+ },
+ "/obj/screen/pai/image_take": {
+  "vars": {
+   "name": "Take Image",
+   "iconState": "take_picture",
+   "requiredSoftware": "photography module"
+  },
+  "parent": "/obj/screen/pai"
+ },
+ "/obj/screen/pai/image_view": {
+  "vars": {
+   "name": "View Images",
+   "iconState": "view_images",
+   "requiredSoftware": "photography module"
+  },
+  "parent": "/obj/screen/pai"
+ },
+ "/obj/screen/pai/light": {
+  "vars": {
+   "name": "Toggle Integrated Lights",
+   "iconState": "light"
+  },
+  "parent": "/obj/screen/pai"
+ },
+ "/obj/screen/pai/newscaster": {
+  "vars": {
+   "name": "pAI Newscaster",
+   "iconState": "newscaster",
+   "requiredSoftware": "newscaster"
+  },
+  "parent": "/obj/screen/pai"
+ },
+ "/obj/screen/pai/pda_msg_send": {
+  "vars": {
+   "name": "PDA - Send Message",
+   "iconState": "pda_send",
+   "requiredSoftware": "digital messenger"
+  },
+  "parent": "/obj/screen/pai"
+ },
+ "/obj/screen/pai/pda_msg_show": {
+  "vars": {
+   "name": "PDA - Show Message Log",
+   "iconState": "pda_receive",
+   "requiredSoftware": "digital messenger"
+  },
+  "parent": "/obj/screen/pai"
+ },
+ "/obj/screen/pai/radio": {
+  "vars": {
+   "name": "radio",
+   "icon": "icons/mob/screen_cyborg.dmi",
+   "iconState": "radio"
+  },
+  "parent": "/obj/screen/pai"
+ },
+ "/obj/screen/pai/rest": {
+  "vars": {
+   "name": "Rest",
+   "iconState": "pai_rest"
+  },
+  "parent": "/obj/screen/pai"
+ },
+ "/obj/screen/pai/shell": {
+  "vars": {
+   "name": "Toggle Holoform",
+   "iconState": "pai_holoform"
+  },
+  "parent": "/obj/screen/pai"
+ },
+ "/obj/screen/pai/software": {
+  "vars": {
+   "name": "Software Interface",
+   "iconState": "pai"
+  },
+  "parent": "/obj/screen/pai"
+ },
+ "/obj/screen/pai/state_laws": {
+  "vars": {
+   "name": "State Laws",
+   "iconState": "state_laws"
+  },
+  "parent": "/obj/screen/pai"
+ },
+ "/obj/screen/parallax_layer": {
+  "vars": {
+   "icon": "icons/effects/parallax.dmi",
+   "speed": 1,
+   "offsetX": 0,
+   "offsetY": 0,
+   "absolute": false,
+   "blendMode": 2,
+   "plane": -90,
+   "screenLoc": "CENTER-7,CENTER-7",
+   "mouseOpacity": 0
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/parallax_layer/layer_1": {
+  "vars": {
+   "iconState": "layer1",
+   "speed": 0.6,
+   "layer": 1
+  },
+  "parent": "/obj/screen/parallax_layer"
+ },
+ "/obj/screen/parallax_layer/layer_2": {
+  "vars": {
+   "iconState": "layer2",
+   "speed": 1,
+   "layer": 2
+  },
+  "parent": "/obj/screen/parallax_layer"
+ },
+ "/obj/screen/parallax_layer/layer_3": {
+  "vars": {
+   "iconState": "layer3",
+   "speed": 1.4,
+   "layer": 3
+  },
+  "parent": "/obj/screen/parallax_layer"
+ },
+ "/obj/screen/parallax_layer/planet": {
+  "vars": {
+   "iconState": "planet",
+   "blendMode": 1,
+   "absolute": true,
+   "speed": 3,
+   "layer": 30
+  },
+  "parent": "/obj/screen/parallax_layer"
+ },
+ "/obj/screen/plane_master": {
+  "vars": {
+   "screenLoc": "CENTER",
+   "iconState": "blank",
+   "appearanceFlags": 144,
+   "blendMode": 1,
+   "showAlpha": 255,
+   "hideAlpha": 0
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/plane_master/camera_static": {
+  "vars": {
+   "name": "camera static plane master",
+   "plane": 19,
+   "appearanceFlags": 128,
+   "blendMode": 1
+  },
+  "parent": "/obj/screen/plane_master"
+ },
+ "/obj/screen/plane_master/floor": {
+  "vars": {
+   "name": "floor plane master",
+   "plane": -2,
+   "appearanceFlags": 128,
+   "blendMode": 1
+  },
+  "parent": "/obj/screen/plane_master"
+ },
+ "/obj/screen/plane_master/game_world": {
+  "vars": {
+   "name": "game world plane master",
+   "plane": -1,
+   "appearanceFlags": 128,
+   "blendMode": 1
+  },
+  "parent": "/obj/screen/plane_master"
+ },
+ "/obj/screen/plane_master/lighting": {
+  "vars": {
+   "name": "lighting plane master",
+   "plane": 15,
+   "blendMode": 4,
+   "mouseOpacity": 0
+  },
+  "parent": "/obj/screen/plane_master"
+ },
+ "/obj/screen/plane_master/openspace": {
+  "vars": {
+   "name": "open space plane master",
+   "plane": 17,
+   "appearanceFlags": 128,
+   "blendMode": 4,
+   "alpha": 255
+  },
+  "parent": "/obj/screen/plane_master"
+ },
+ "/obj/screen/plane_master/parallax": {
+  "vars": {
+   "name": "parallax plane master",
+   "plane": -90,
+   "blendMode": 4,
+   "mouseOpacity": 0
+  },
+  "parent": "/obj/screen/plane_master"
+ },
+ "/obj/screen/plane_master/parallax_white": {
+  "vars": {
+   "name": "parallax whitifier plane master",
+   "plane": -95
+  },
+  "parent": "/obj/screen/plane_master"
+ },
+ "/obj/screen/plane_master/runechat": {
+  "vars": {
+   "name": "runechat plane master",
+   "plane": 20,
+   "appearanceFlags": 128,
+   "blendMode": 1
+  },
+  "parent": "/obj/screen/plane_master"
+ },
+ "/obj/screen/pull": {
+  "vars": {
+   "name": "stop pulling",
+   "icon": "icons/mob/screen_midnight.dmi",
+   "iconState": "pull"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/radial": {
+  "vars": {
+   "icon": "icons/mob/radial.dmi",
+   "layer": 22,
+   "plane": 22
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/radial/center": {
+  "vars": {
+   "name": "Close Menu",
+   "iconState": "radial_center"
+  },
+  "parent": "/obj/screen/radial"
+ },
+ "/obj/screen/radial/persistent": {
+  "vars": {},
+  "parent": "/obj/screen/radial"
+ },
+ "/obj/screen/radial/persistent/center": {
+  "vars": {
+   "name": "Close Menu",
+   "iconState": "radial_center"
+  },
+  "parent": "/obj/screen/radial/persistent"
+ },
+ "/obj/screen/radial/slice": {
+  "vars": {
+   "iconState": "radial_slice",
+   "nextPage": false,
+   "tooltips": false
+  },
+  "parent": "/obj/screen/radial"
+ },
+ "/obj/screen/resist": {
+  "vars": {
+   "name": "resist",
+   "icon": "icons/mob/screen_midnight.dmi",
+   "iconState": "act_resist",
+   "layer": 21,
+   "plane": 21
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/rest": {
+  "vars": {
+   "name": "rest",
+   "icon": "icons/mob/screen_midnight.dmi",
+   "iconState": "act_rest",
+   "layer": 21,
+   "plane": 21
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/robot": {
+  "vars": {
+   "icon": "icons/mob/screen_cyborg.dmi"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/robot/lamp": {
+  "vars": {
+   "name": "headlamp",
+   "iconState": "lamp0"
+  },
+  "parent": "/obj/screen/robot"
+ },
+ "/obj/screen/robot/module": {
+  "vars": {
+   "name": "cyborg module",
+   "iconState": "nomod"
+  },
+  "parent": "/obj/screen/robot"
+ },
+ "/obj/screen/robot/module1": {
+  "vars": {
+   "name": "module1",
+   "iconState": "inv1"
+  },
+  "parent": "/obj/screen/robot"
+ },
+ "/obj/screen/robot/module2": {
+  "vars": {
+   "name": "module2",
+   "iconState": "inv2"
+  },
+  "parent": "/obj/screen/robot"
+ },
+ "/obj/screen/robot/module3": {
+  "vars": {
+   "name": "module3",
+   "iconState": "inv3"
+  },
+  "parent": "/obj/screen/robot"
+ },
+ "/obj/screen/robot/radio": {
+  "vars": {
+   "name": "radio",
+   "iconState": "radio"
+  },
+  "parent": "/obj/screen/robot"
+ },
+ "/obj/screen/robot/store": {
+  "vars": {
+   "name": "store",
+   "iconState": "store"
+  },
+  "parent": "/obj/screen/robot"
+ },
+ "/obj/screen/robot/thrusters": {
+  "vars": {
+   "name": "ion thrusters",
+   "iconState": "ionpulse0"
+  },
+  "parent": "/obj/screen/robot"
+ },
+ "/obj/screen/sanity": {
+  "vars": {
+   "name": "sanity",
+   "iconState": "sanity3",
+   "screenLoc": "EAST-1:28,CENTER-3:10"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/seedling": {
+  "vars": {
+   "icon": "icons/mob/jungle/arachnid.dmi",
+   "iconState": "seedling_beam_indicator",
+   "screenLoc": "CENTER:-16,CENTER:-16"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/splash": {
+  "vars": {
+   "icon": "icons/blank_title.png",
+   "iconState": "",
+   "screenLoc": "1,1",
+   "layer": 23,
+   "plane": 23
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/storage": {
+  "vars": {
+   "name": "storage",
+   "iconState": "block",
+   "screenLoc": "7,7 to 10,8",
+   "layer": 21,
+   "plane": 21
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/swap_hand": {
+  "vars": {
+   "layer": 21,
+   "plane": 21,
+   "name": "swap hand"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/swarmer": {
+  "vars": {
+   "icon": "icons/mob/swarmer.dmi"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/swarmer/Barricade": {
+  "vars": {
+   "iconState": "ui_barricade",
+   "name": "Create barricade (Costs 5 Resources)",
+   "desc": "Creates a destructible barricade that will stop any non swarmer from passing it. Also allows disabler beams to pass through. (Costs 5 resources)"
+  },
+  "parent": "/obj/screen/swarmer"
+ },
+ "/obj/screen/swarmer/ContactSwarmers": {
+  "vars": {
+   "iconState": "ui_contact_swarmers",
+   "name": "Contact swarmers",
+   "desc": "Sends a message to all other swarmers, should they exist."
+  },
+  "parent": "/obj/screen/swarmer"
+ },
+ "/obj/screen/swarmer/FabricateTrap": {
+  "vars": {
+   "iconState": "ui_trap",
+   "name": "Create trap (Costs 5 Resources)",
+   "desc": "Creates a trap that will nonlethally shock any non-swarmer that attempts to cross it. (Costs 5 resources)"
+  },
+  "parent": "/obj/screen/swarmer"
+ },
+ "/obj/screen/swarmer/RepairSelf": {
+  "vars": {
+   "iconState": "ui_self_repair",
+   "name": "Repair self",
+   "desc": "Repairs damage to our body."
+  },
+  "parent": "/obj/screen/swarmer"
+ },
+ "/obj/screen/swarmer/Replicate": {
+  "vars": {
+   "iconState": "ui_replicate",
+   "name": "Replicate (Costs 50 Resources)",
+   "desc": "Creates another of our kind."
+  },
+  "parent": "/obj/screen/swarmer"
+ },
+ "/obj/screen/swarmer/ToggleLight": {
+  "vars": {
+   "iconState": "ui_light",
+   "name": "Toggle light",
+   "desc": "Toggles our inbuilt light on or off."
+  },
+  "parent": "/obj/screen/swarmer"
+ },
+ "/obj/screen/text": {
+  "vars": {
+   "icon": null,
+   "iconState": null,
+   "mouseOpacity": 0,
+   "screenLoc": "CENTER-7,CENTER-7",
+   "maptextHeight": 480,
+   "maptextWidth": 480
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/throw_catch": {
+  "vars": {
+   "name": "throw/catch",
+   "icon": "icons/mob/screen_midnight.dmi",
+   "iconState": "act_throw_off"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/zone_sel": {
+  "vars": {
+   "name": "damage zone",
+   "iconState": "zone_sel",
+   "screenLoc": "EAST-1:28,SOUTH:5",
+   "selecting": "chest"
+  },
+  "parent": "/obj/screen"
+ },
+ "/obj/screen/zone_sel/alien": {
+  "vars": {
+   "icon": "icons/mob/screen_alien.dmi"
+  },
+  "parent": "/obj/screen/zone_sel"
+ },
+ "/obj/screen/zone_sel/robot": {
+  "vars": {
+   "icon": "icons/mob/screen_cyborg.dmi"
+  },
+  "parent": "/obj/screen/zone_sel"
+ },
+ "/obj/shapeshift_holder": {
+  "vars": {
+   "name": "Shapeshift holder",
+   "resistanceFlags": 123,
+   "restoring": false
+  },
+  "parent": "/obj"
+ },
+ "/obj/singularity": {
+  "vars": {
+   "name": "gravitational singularity",
+   "desc": "A gravitational singularity.",
+   "icon": "icons/obj/singularity.dmi",
+   "iconState": "singularity_s1",
+   "anchored": true,
+   "density": true,
+   "moveResist": 1e+31,
+   "layer": 11,
+   "lightRange": 6,
+   "appearanceFlags": 0,
+   "currentSize": 1,
+   "allowedSize": 1,
+   "contained": 1,
+   "energy": 100,
+   "dissipate": 1,
+   "dissipateDelay": 10,
+   "dissipateTrack": 0,
+   "dissipateStrength": 1,
+   "moveSelf": 1,
+   "gravPull": 4,
+   "consumeRange": 0,
+   "eventChance": 10,
+   "target": null,
+   "lastFailedMovement": 0,
+   "consumedSupermatter": 0,
+   "resistanceFlags": 243,
+   "objFlags": 20
+  },
+  "parent": "/obj"
+ },
+ "/obj/singularity/academy": {
+  "vars": {
+   "dissipate": 0,
+   "moveSelf": 0,
+   "gravPull": 1
+  },
+  "parent": "/obj/singularity"
+ },
+ "/obj/singularity/boh_tear": {
+  "vars": {
+   "name": "tear in the fabric of reality",
+   "desc": "Your own comprehension of reality starts bending as you stare this.",
+   "icon": "icons/effects/96x96.dmi",
+   "iconState": "boh_tear",
+   "pixelX": -32,
+   "pixelY": -32,
+   "dissipate": 0,
+   "moveSelf": 0,
+   "consumeRange": 1,
+   "gravPull": 25,
+   "currentSize": 11,
+   "allowedSize": 11,
+   "ghosts": []
+  },
+  "parent": "/obj/singularity"
+ },
+ "/obj/singularity/energy_ball": {
+  "vars": {
+   "name": "energy ball",
+   "desc": "An energy ball.",
+   "icon": "icons/obj/tesla_engine/energy_ball.dmi",
+   "iconState": "energy_ball",
+   "pixelX": -32,
+   "pixelY": -32,
+   "currentSize": 3,
+   "moveSelf": 1,
+   "gravPull": 0,
+   "contained": 0,
+   "density": true,
+   "energy": 0,
+   "dissipate": 1,
+   "dissipateDelay": 5,
+   "dissipateStrength": 1,
+   "orbitingBalls": [],
+   "miniball": false,
+   "energyToRaise": 32,
+   "energyToLower": -20
+  },
+  "parent": "/obj/singularity"
+ },
+ "/obj/singularity/narsie": {
+  "vars": {
+   "name": "Nar'Sie's Avatar",
+   "desc": "Your mind begins to bubble and ooze as it tries to comprehend what it sees.",
+   "icon": "icons/obj/magic_terror.dmi",
+   "pixelX": -89,
+   "pixelY": -85,
+   "density": false,
+   "currentSize": 9,
+   "contained": 0,
+   "dissipate": 0,
+   "moveSelf": 1,
+   "gravPull": 5,
+   "consumeRange": 6,
+   "lightPower": 0.7,
+   "lightRange": 15,
+   "lightColor": {
+    "$raw": "rgb(255, 0, 0)"
+   },
+   "gender": {
+    "$raw": "FEMALE"
+   },
+   "clashing": false
+  },
+  "parent": "/obj/singularity"
+ },
+ "/obj/singularity/narsie/large": {
+  "vars": {
+   "name": "Nar'Sie",
+   "icon": "icons/obj/narsie.dmi",
+   "pixelX": -236,
+   "pixelY": -256,
+   "currentSize": 12,
+   "gravPull": 10,
+   "consumeRange": 12
+  },
+  "parent": "/obj/singularity/narsie"
+ },
+ "/obj/singularity/narsie/large/cult": {
+  "vars": {
+   "soulsNeeded": [],
+   "soulGoal": 0,
+   "souls": 0,
+   "resolved": false
+  },
+  "parent": "/obj/singularity/narsie/large"
+ },
+ "/obj/singularity/narsie/mini": {
+  "vars": {
+   "desc": "Your body becomes weak and your feel your mind slipping away as you try to comprehend what you know can't be possible.",
+   "moveSelf": 0,
+   "gravPull": 0
+  },
+  "parent": "/obj/singularity/narsie"
+ },
+ "/obj/singularity/narsie/wizard": {
+  "vars": {
+   "gravPull": 0
+  },
+  "parent": "/obj/singularity/narsie"
+ },
+ "/obj/singularity/wizard": {
+  "vars": {
+   "name": "tear in the fabric of reality",
+   "desc": "This isn't right.",
+   "icon": "icons/effects/224x224.dmi",
+   "iconState": "reality",
+   "pixelX": -96,
+   "pixelY": -96,
+   "dissipate": 0,
+   "moveSelf": 0,
+   "consumeRange": 3,
+   "gravPull": 4,
+   "currentSize": 7,
+   "allowedSize": 7
+  },
+  "parent": "/obj/singularity"
+ },
+ "/obj/vehicle": {
+  "vars": {
+   "name": "generic vehicle",
+   "desc": "Yell at coderbus.",
+   "icon": "icons/obj/vehicles.dmi",
+   "iconState": "fuckyou",
+   "maxIntegrity": 300,
+   "armor": {
+    "melee": 30,
+    "bullet": 30,
+    "laser": 30,
+    "energy": 0,
+    "bomb": 30,
+    "bio": 0,
+    "rad": 0,
+    "fire": 60,
+    "acid": 60
+   },
+   "density": true,
+   "anchored": false,
+   "maxOccupants": 1,
+   "maxDrivers": 1,
+   "movedelay": 2,
+   "lastmove": 0,
+   "keyTypeExact": true,
+   "canmove": true,
+   "emulateDoorBumps": true,
+   "defaultDriverMove": true,
+   "areLegsExposed": false
+  },
+  "parent": "/obj"
+ },
+ "/obj/vehicle/ridden": {
+  "vars": {
+   "name": "ridden vehicle",
+   "canBuckle": true,
+   "maxBuckledMobs": 1,
+   "buckleLying": false,
+   "defaultDriverMove": false,
+   "legsRequired": 2,
+   "armsRequired": 1,
+   "fallOffIfMissingArms": false,
+   "messageCooldown": 0
+  },
+  "parent": "/obj/vehicle"
+ },
+ "/obj/vehicle/ridden/atv": {
+  "vars": {
+   "name": "all-terrain vehicle",
+   "desc": "An all-terrain vehicle built for traversing rough terrain with ease. One of the few old-Earth technologies that are still relevant on most planet-bound outposts.",
+   "iconState": "atv",
+   "maxIntegrity": 150,
+   "armor": {
+    "melee": 50,
+    "bullet": 25,
+    "laser": 20,
+    "energy": 0,
+    "bomb": 50,
+    "bio": 0,
+    "rad": 0,
+    "fire": 60,
+    "acid": 60
+   },
+   "keyType": {
+    "$type": "/obj/item/key"
+   },
+   "integrityFailure": 70
+  },
+  "parent": "/obj/vehicle/ridden"
+ },
+ "/obj/vehicle/ridden/atv/turret": {
+  "vars": {
+   "turret": null
+  },
+  "parent": "/obj/vehicle/ridden/atv"
+ },
+ "/obj/vehicle/ridden/bicycle": {
+  "vars": {
+   "name": "bicycle",
+   "desc": "Keep away from electricity.",
+   "iconState": "bicycle",
+   "fallOffIfMissingArms": true
+  },
+  "parent": "/obj/vehicle/ridden"
+ },
+ "/obj/vehicle/ridden/janicart": {
+  "vars": {
+   "name": "janicart (pimpin' ride)",
+   "desc": "A brave janitor cyborg gave its life to produce such an amazing combination of speed and utility.",
+   "iconState": "pussywagon",
+   "keyType": {
+    "$type": "/obj/item/key/janitor"
+   },
+   "mybag": null,
+   "floorbuffer": false
+  },
+  "parent": "/obj/vehicle/ridden"
+ },
+ "/obj/vehicle/ridden/janicart/upgraded": {
+  "vars": {
+   "floorbuffer": true
+  },
+  "parent": "/obj/vehicle/ridden/janicart"
+ },
+ "/obj/vehicle/ridden/lavaboat": {
+  "vars": {
+   "name": "lava boat",
+   "desc": "A boat used for traversing lava.",
+   "iconState": "goliath_boat",
+   "icon": "icons/obj/lavaland/dragonboat.dmi",
+   "resistanceFlags": 3,
+   "canBuckle": true,
+   "legsRequired": 0,
+   "armsRequired": 0
+  },
+  "parent": "/obj/vehicle/ridden"
+ },
+ "/obj/vehicle/ridden/lavaboat/dragon": {
+  "vars": {
+   "name": "mysterious boat",
+   "desc": "This boat moves where you will it, without the need for an oar.",
+   "iconState": "dragon_boat"
+  },
+  "parent": "/obj/vehicle/ridden/lavaboat"
+ },
+ "/obj/vehicle/ridden/lavaboat/plasma": {
+  "vars": {
+   "name": "plasma boat",
+   "desc": "A boat used for traversing the streams of plasma without turning into an icecube.",
+   "iconState": "goliath_boat",
+   "icon": "icons/obj/lavaland/dragonboat.dmi",
+   "resistanceFlags": 128,
+   "canBuckle": true
+  },
+  "parent": "/obj/vehicle/ridden/lavaboat"
+ },
+ "/obj/vehicle/ridden/scooter": {
+  "vars": {
+   "name": "scooter",
+   "desc": "A fun way to get around.",
+   "iconState": "scooter",
+   "areLegsExposed": true,
+   "fallOffIfMissingArms": true
+  },
+  "parent": "/obj/vehicle/ridden"
+ },
+ "/obj/vehicle/ridden/scooter/skateboard": {
+  "vars": {
+   "name": "skateboard",
+   "desc": "An unfinished scooter which can only barely be called a skateboard. It's still rideable, but probably unsafe. Looks like you'll need to add a few rods to make handlebars. Alt-click to adjust speed.",
+   "iconState": "skateboard",
+   "density": false,
+   "armsRequired": 0,
+   "fallOffIfMissingArms": false,
+   "adjustedSpeed": false
+  },
+  "parent": "/obj/vehicle/ridden/scooter"
+ },
+ "/obj/vehicle/ridden/scooter/wheelys": {
+  "vars": {
+   "name": "Wheely-Heels",
+   "desc": "Uses patented retractable wheel technology. Never sacrifice speed for style - not that this provides much of either.",
+   "icon": null,
+   "density": false
+  },
+  "parent": "/obj/vehicle/ridden/scooter"
+ },
+ "/obj/vehicle/ridden/secway": {
+  "vars": {
+   "name": "secway",
+   "desc": "A brave security cyborg gave its life to help you look like a complete tool.",
+   "iconState": "secway",
+   "maxIntegrity": 100,
+   "armor": {
+    "melee": 20,
+    "bullet": 15,
+    "laser": 10,
+    "energy": 0,
+    "bomb": 30,
+    "bio": 0,
+    "rad": 0,
+    "fire": 60,
+    "acid": 60
+   },
+   "keyType": {
+    "$type": "/obj/item/key/security"
+   },
+   "integrityFailure": 50
+  },
+  "parent": "/obj/vehicle/ridden"
+ },
+ "/obj/vehicle/ridden/space": {
+  "vars": {
+   "name": "Generic Space Vehicle!"
+  },
+  "parent": "/obj/vehicle/ridden"
+ },
+ "/obj/vehicle/ridden/space/speedbike": {
+  "vars": {
+   "name": "Speedbike",
+   "icon": "icons/obj/bike.dmi",
+   "iconState": "speedbike_blue",
+   "layer": 3.8,
+   "overlayState": "cover_blue"
+  },
+  "parent": "/obj/vehicle/ridden/space"
+ },
+ "/obj/vehicle/ridden/space/speedbike/red": {
+  "vars": {
+   "iconState": "speedbike_red",
+   "overlayState": "cover_red"
+  },
+  "parent": "/obj/vehicle/ridden/space/speedbike"
+ },
+ "/obj/vehicle/ridden/space/speedwagon": {
+  "vars": {
+   "name": "BM Speedwagon",
+   "desc": "Push it to the limit, walk along the razor's edge.",
+   "icon": "icons/obj/car.dmi",
+   "iconState": "speedwagon",
+   "layer": 3.8,
+   "maxBuckledMobs": 4,
+   "crashAll": false,
+   "pixelY": -48,
+   "pixelX": -48
+  },
+  "parent": "/obj/vehicle/ridden/space"
+ },
+ "/obj/vehicle/ridden/wheelchair": {
+  "vars": {
+   "name": "wheelchair",
+   "desc": "A chair with big wheels. It looks like you can move in this on your own.",
+   "icon": "icons/obj/vehicles.dmi",
+   "iconState": "wheelchair",
+   "layer": 3,
+   "maxIntegrity": 100,
+   "armor": {
+    "melee": 10,
+    "bullet": 10,
+    "laser": 10,
+    "energy": 0,
+    "bomb": 10,
+    "bio": 0,
+    "rad": 0,
+    "fire": 20,
+    "acid": 30
+   },
+   "legsRequired": 0,
+   "canmove": true,
+   "density": false
+  },
+  "parent": "/obj/vehicle/ridden"
+ },
+ "/obj/vehicle/sealed": {
+  "vars": {
+   "enterDelay": 20
+  },
+  "parent": "/obj/vehicle"
+ },
+ "/obj/vehicle/sealed/car": {
+  "vars": {
+   "layer": 4.1,
+   "anchored": true,
+   "defaultDriverMove": false,
+   "carTraits": 0,
+   "engineSound": "sound/vehicles/carrev.ogg",
+   "engineSoundLength": 20,
+   "escapeTime": 60
+  },
+  "parent": "/obj/vehicle/sealed"
+ },
+ "/obj/vehicle/sealed/car/clowncar": {
+  "vars": {
+   "name": "clown car",
+   "desc": "How someone could even fit in there is byond me.",
+   "iconState": "clowncar",
+   "maxIntegrity": 150,
+   "armor": {
+    "melee": 70,
+    "bullet": 40,
+    "laser": 40,
+    "energy": 0,
+    "bomb": 30,
+    "bio": 0,
+    "rad": 0,
+    "fire": 80,
+    "acid": 80
+   },
+   "enterDelay": 20,
+   "maxOccupants": 50,
+   "movedelay": 0.6,
+   "carTraits": 1,
+   "keyType": {
+    "$type": "/obj/item/bikehorn"
+   },
+   "keyTypeExact": false,
+   "droppingoil": false,
+   "RTDcooldown": 150,
+   "lastRTDtime": 0,
+   "cannonmode": false,
+   "cannonbusy": false
+  },
+  "parent": "/obj/vehicle/sealed/car"
+ }
+}

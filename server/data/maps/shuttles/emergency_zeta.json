@@ -1,0 +1,330 @@
+{
+  "name": "emergency_zeta",
+  "size": [21, 21, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space"}
+    ],
+    "b": [
+      {"type": "/turf/closed/wall/mineral/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "c": [
+      {"type": "/obj/effect/spawner/structure/window/plastitanium"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "d": [
+      {"type": "/obj/structure/table/abductor"},
+      {"type": "/obj/item/abductor/mind_device", "vars": {"desc": "Just holding this makes your head ache."}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "e": [
+      {"type": "/obj/structure/table/abductor"},
+      {"type": "/obj/item/anomaly_neutralizer", "vars": {"pixelX": -15}},
+      {"type": "/obj/item/reagent_containers/food/snacks/soylentgreen"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "f": [
+      {"type": "/obj/machinery/abductor/console"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "g": [
+      {"type": "/obj/machinery/computer/emergency_shuttle"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "h": [
+      {"type": "/obj/structure/table/abductor"},
+      {"type": "/obj/machinery/recharger"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "i": [
+      {"type": "/obj/structure/table/abductor"},
+      {"type": "/obj/item/gun/energy/alien"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "j": [
+      {"type": "/obj/item/twohanded/required/kirbyplants/photosynthetic"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "k": [
+      {"type": "/obj/structure/chair/office", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "l": [
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "m": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "n": [
+      {"type": "/obj/structure/table/abductor"},
+      {"type": "/obj/machinery/recharger"},
+      {"type": "/obj/item/abductor/baton", "vars": {"desc": "Even aliens can see the use of a good old fashioned beating stick."}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "o": [
+      {"type": "/obj/structure/chair/comfy/shuttle"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "p": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "q": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "r": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "s": [
+      {"type": "/obj/item/twohanded/required/kirbyplants/photosynthetic"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "t": [
+      {"type": "/obj/machinery/door/airlock/abductor", "vars": {"name": "Command Center", "reqAccessTxt": "19"}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "u": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "v": [
+      {"type": "/obj/machinery/door/airlock/abductor", "vars": {"name": "Transport Ship Theta"}},
+      {"type": "/obj/docking_port/mobile/emergency", "vars": {"name": "Zeta emergency shuttle"}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "w": [
+      {"type": "/obj/structure/table/abductor"},
+      {"type": "/obj/item/storage/box/alienhandcuffs"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "x": [
+      {"type": "/obj/machinery/door/airlock/abductor", "vars": {"name": "Holding Facility", "reqAccessTxt": "2"}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "y": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/obj/item/twohanded/required/kirbyplants/photosynthetic"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "z": [
+      {"type": "/obj/machinery/door/airlock/abductor", "vars": {"name": "Repair Bay"}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "A": [
+      {"type": "/obj/machinery/door/airlock/abductor", "vars": {"name": "Transport Ship Theta"}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "B": [
+      {"type": "/obj/machinery/abductor/experiment"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "C": [
+      {"type": "/obj/structure/chair/office"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "D": [
+      {"type": "/obj/structure/table/abductor"},
+      {"type": "/obj/item/screwdriver/abductor", "vars": {"pixelY": -5}},
+      {"type": "/obj/item/weldingtool/abductor", "vars": {"pixelY": 3}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "E": [
+      {"type": "/obj/structure/table/abductor"},
+      {"type": "/obj/item/crowbar/abductor", "vars": {"pixelX": -13, "pixelY": 0}},
+      {"type": "/obj/item/multitool/abductor"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "F": [
+      {"type": "/obj/machinery/door/airlock/abductor", "vars": {"name": "Experimentation Lab"}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "G": [
+      {"type": "/obj/structure/table/abductor"},
+      {"type": "/obj/item/stock_parts/subspace/crystal", "vars": {"pixelX": -8}},
+      {"type": "/obj/item/stock_parts/subspace/amplifier", "vars": {"pixelX": -10, "pixelY": 6}},
+      {"type": "/obj/item/stock_parts/cell/infinite/abductor", "vars": {"pixelX": 5}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "H": [
+      {"type": "/obj/structure/chair/office", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "I": [
+      {"type": "/obj/structure/table/abductor"},
+      {"type": "/obj/item/abductor/gizmo"},
+      {"type": "/obj/item/wirecutters/abductor", "vars": {"pixelY": 13}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "J": [
+      {"type": "/obj/machinery/sleeper/survival_pod"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "K": [
+      {"type": "/obj/machinery/dna_scannernew"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "L": [
+      {"type": "/obj/machinery/computer/prototype_cloning"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "M": [
+      {"type": "/obj/machinery/clonepod/experimental"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "N": [
+      {"type": "/obj/machinery/abductor/pad", "vars": {"desc": "A funky looking disc, built into the floor."}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "O": [
+      {"type": "/obj/machinery/shower", "vars": {"dir": 8, "name": "emergency shower"}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "P": [
+      {"type": "/obj/structure/closet/abductor"},
+      {"type": "/obj/item/stack/sheet/mineral/abductor", "vars": {"amount": 50}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "Q": [
+      {"type": "/obj/item/twohanded/required/kirbyplants/photosynthetic"},
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "R": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/obj/structure/closet/abductor"},
+      {"type": "/obj/item/clothing/under/misc/pj/blue"},
+      {"type": "/obj/item/clothing/under/misc/pj"},
+      {"type": "/obj/item/clothing/shoes/sneakers/white"},
+      {"type": "/obj/item/clothing/shoes/jackboots"},
+      {"type": "/obj/item/clothing/glasses/eyepatch"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "S": [
+      {"type": "/obj/item/lazarus_injector"},
+      {"type": "/obj/structure/table/abductor"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "T": [
+      {"type": "/obj/machinery/recharge_station"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "U": [
+      {"type": "/obj/machinery/abductor/gland_dispenser", "vars": {"desc": "A tank filled with grotesque bits of flesh."}},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "V": [
+      {"type": "/obj/structure/table/optable/abductor"},
+      {"type": "/obj/item/surgical_drapes"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "W": [
+      {"type": "/obj/structure/table/abductor"},
+      {"type": "/obj/item/scalpel/alien"},
+      {"type": "/obj/item/cautery/alien"},
+      {"type": "/obj/item/retractor/alien"},
+      {"type": "/obj/item/hemostat/alien"},
+      {"type": "/obj/item/circular_saw/alien"},
+      {"type": "/obj/item/surgicaldrill/alien"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "X": [
+      {"type": "/obj/structure/table/abductor"},
+      {"type": "/obj/item/organ/heart/gland/access", "vars": {"pixelX": 10}},
+      {"type": "/obj/item/organ/heart/gland/egg"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "Y": [
+      {"type": "/obj/machinery/fat_sucker"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "Z": [
+      {"type": "/obj/structure/bed/abductor"},
+      {"type": "/obj/machinery/iv_drip"},
+      {"type": "/turf/open/floor/plating/abductor"},
+      {"type": "/area/shuttle/escape"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a b b b c c c c c b b b a a a a a",
+      "a a a a b b b d e f g f h i b b b a a a a",
+      "a a a b b j b k l k m k l k b n b b a a a",
+      "a a b b o l b p l l l l l q b l o b b a a",
+      "a b b o l r b s l l l l l s b p l o b b a",
+      "b b o l l r b b b b t b b b b u l l r b b",
+      "b l l l l r b s l l l l l s b u l l l r b",
+      "v l l l l l l l l l l l l l b u l l l w b",
+      "c l l r b u l l l l l l l l b c c x c c b",
+      "b y l r b u l l m m m m m l l l l l l r c",
+      "c l l r c u l q b b c b b p l l l l l r c",
+      "b y l r b u l l o o o o o l l l l l l r c",
+      "c l l r b u l l l l l l l l b c c z c c b",
+      "A l l l l l l l l l l l l q b B l l l C b",
+      "b l l l l r b s l l l l l s b l l l D E b",
+      "b b m l l r b b c c F c c b b G l H I b b",
+      "a b b m l r b J l l l K L M b p l N b b a",
+      "a a b b m l b J l l l l l O b l P b b a a",
+      "a a a b b Q b R l l l l l S b T b b a a a",
+      "a a a a b b b U V W X Y l Z b b b a a a a",
+      "a a a a a b b b c c c c c b b b a a a a a"
+    ]
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "name": "shelter_2",
+  "size": [7, 7, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/closed/wall/mineral/titanium/survival/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "b": [
+      {"type": "/obj/structure/sign/mining/survival", "vars": {"dir": 1}},
+      {"type": "/turf/closed/wall/mineral/titanium/survival/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "c": [
+      {"type": "/obj/machinery/shower"},
+      {"type": "/obj/item/soap/deluxe"},
+      {"type": "/obj/structure/curtain", "vars": {"alpha": 240, "color": "#454545", "iconState": "bathroom-closed", "open": 0}},
+      {"type": "/turf/open/floor/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "d": [
+      {"type": "/obj/structure/sign/mining/survival", "vars": {"dir": 8}},
+      {"type": "/turf/closed/wall/mineral/titanium/survival/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "e": [
+      {"type": "/obj/structure/fans"},
+      {"type": "/turf/open/floor/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "f": [
+      {"type": "/obj/machinery/smartfridge/survival_pod"},
+      {"type": "/turf/open/floor/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "g": [
+      {"type": "/obj/item/gps/computer"},
+      {"type": "/turf/open/floor/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "i": [
+      {"type": "/obj/structure/toilet/secret", "vars": {"secretType": {"$type": "/obj/item/kitchen/knife/combat/survival"}}},
+      {"type": "/turf/open/floor/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "j": [
+      {"type": "/obj/structure/sign/mining/survival", "vars": {"dir": 4}},
+      {"type": "/turf/closed/wall/mineral/titanium/survival/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "k": [
+      {"type": "/obj/machinery/sleeper/survival_pod"},
+      {"type": "/turf/open/floor/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "l": [
+      {"type": "/turf/open/floor/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "m": [
+      {"type": "/obj/structure/bed/pod"},
+      {"type": "/obj/item/bedsheet/black"},
+      {"type": "/turf/open/floor/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "n": [
+      {"type": "/obj/structure/window/reinforced/survival_pod", "vars": {"dir": 8, "layer": 3}},
+      {"type": "/obj/machinery/door/window/survival_pod", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/carpet/black"},
+      {"type": "/area/survivalpod"}
+    ],
+    "o": [
+      {"type": "/obj/structure/chair/comfy/black"},
+      {"type": "/obj/item/cardboard_cutout", "vars": {"desc": "A cardboard cutout of a xenomorph maid.", "iconState": "cutout_lusty", "name": "lusty xenomorph maid"}},
+      {"type": "/obj/structure/window/reinforced/survival_pod", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/carpet/black"},
+      {"type": "/area/survivalpod"}
+    ],
+    "p": [
+      {"type": "/obj/structure/table/survival_pod"},
+      {"type": "/obj/item/storage/firstaid/regular"},
+      {"type": "/obj/item/storage/firstaid/brute", "vars": {"pixelX": 5}},
+      {"type": "/turf/open/floor/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "q": [
+      {"type": "/obj/structure/tubes"},
+      {"type": "/obj/item/twohanded/required/kirbyplants/random"},
+      {"type": "/turf/open/floor/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "r": [
+      {"type": "/obj/structure/window/reinforced/survival_pod", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/carpet/black"},
+      {"type": "/area/survivalpod"}
+    ],
+    "s": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4, "lightColor": "#DDFFD3"}},
+      {"type": "/obj/structure/table/wood/fancy/black"},
+      {"type": "/obj/item/reagent_containers/food/drinks/drinkingglass", "vars": {"pixelX": 7, "pixelY": 2}},
+      {"type": "/obj/item/reagent_containers/food/drinks/bottle/wine", "vars": {"pixelX": -6, "pixelY": 10}},
+      {"type": "/turf/open/floor/carpet/black"},
+      {"type": "/area/survivalpod"}
+    ],
+    "t": [
+      {"type": "/obj/machinery/microwave", "vars": {"pixelY": -2}},
+      {"type": "/obj/structure/window/reinforced/survival_pod", "vars": {"dir": 1}},
+      {"type": "/obj/structure/table/wood/fancy/black", "vars": {"pixelY": -9}},
+      {"type": "/turf/open/floor/carpet/black"},
+      {"type": "/area/survivalpod"}
+    ],
+    "u": [
+      {"type": "/obj/machinery/door/window/survival_pod", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/carpet/black"},
+      {"type": "/area/survivalpod"}
+    ],
+    "v": [
+      {"type": "/obj/structure/window/reinforced/survival_pod", "vars": {"dir": 1}},
+      {"type": "/obj/structure/displaycase", "vars": {"alert": 0, "desc": "A display case containing an expensive forgery, probably.", "pixelY": -4, "reqAccessTxt": "48", "startShowpieceType": {"$type": "/obj/item/fakeartefact"}}},
+      {"type": "/turf/open/floor/carpet/black"},
+      {"type": "/area/survivalpod"}
+    ],
+    "w": [
+      {"type": "/obj/structure/window/reinforced/survival_pod", "vars": {"density": 0, "dir": 9}},
+      {"type": "/turf/open/floor/carpet/black"},
+      {"type": "/area/survivalpod"}
+    ],
+    "x": [
+      {"type": "/obj/structure/table/wood/fancy/black"},
+      {"type": "/obj/item/reagent_containers/food/drinks/drinkingglass", "vars": {"pixelX": 7, "pixelY": 2}},
+      {"type": "/obj/effect/spawner/lootdrop/three_course_meal"},
+      {"type": "/turf/open/floor/carpet/black"},
+      {"type": "/area/survivalpod"}
+    ],
+    "y": [
+      {"type": "/obj/structure/sink/kitchen", "vars": {"dir": 4, "pixelX": -13}},
+      {"type": "/turf/open/floor/carpet/black"},
+      {"type": "/area/survivalpod"}
+    ],
+    "z": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/carpet/black"},
+      {"type": "/area/survivalpod"}
+    ],
+    "A": [
+      {"type": "/turf/open/floor/carpet/black"},
+      {"type": "/area/survivalpod"}
+    ],
+    "B": [
+      {"type": "/obj/structure/chair/comfy/black", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/carpet/black"},
+      {"type": "/area/survivalpod"}
+    ],
+    "C": [
+      {"type": "/obj/structure/sign/mining/survival"},
+      {"type": "/turf/closed/wall/mineral/titanium/survival/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "D": [
+      {"type": "/obj/structure/fans/tiny"},
+      {"type": "/obj/machinery/door/airlock/survival_pod/glass"},
+      {"type": "/turf/open/floor/pod"},
+      {"type": "/area/survivalpod"}
+    ],
+    "E": [
+      {"type": "/obj/structure/sign/mining"},
+      {"type": "/turf/closed/wall/mineral/titanium/survival/pod"},
+      {"type": "/area/survivalpod"}
+    ]
+  },
+  "levels": [
+    [
+      "a b a b a b a",
+      "d e f g c i j",
+      "a k l m n o a",
+      "d p l q r s j",
+      "a t u v w x a",
+      "d y z A A B j",
+      "a C a D a E a"
+    ]
+  ]
+}

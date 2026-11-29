@@ -1,0 +1,672 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 12,
+ "states": {
+  "rune1": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune2": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune3": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune4": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune5": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune6": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engie": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "guy": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "end": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "amyjon": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "matt": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "revolution": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "face": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "body": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "a": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "b": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "c": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "d": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "e": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "f": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "g": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "h": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "i": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "j": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "k": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "m": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "n": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "o": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "p": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "q": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "r": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "s": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "t": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "u": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "v": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "w": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "x": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "y": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "z": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dwarf": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "uboa": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cyka": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prolizard": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "antilizard": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arrow": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Omni": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Newton": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Clandestine": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Prima": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Zero-G": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Osiron": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Psyke": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Diablo": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Blasto": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "North": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Donk": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Sleeping Carp": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Gene": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Cyber": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Tunnel": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Sirius": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Waffle": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Max": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Gib": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "1": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "2": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "3": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "4": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "5": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "6": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "7": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "8": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "9": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "0": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "star": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "+": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "-": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "!": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "?": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "=": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "%": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "&": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  ",": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  ".": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "#": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "/": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "biohazard": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radiation": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firedanger": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "evac": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "space": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trade": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1
+  },
+  "danger": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  },
+  "electricdanger": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "safe": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  },
+  "med": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shop": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 1
+  },
+  "food": {
+   "offset": 98,
+   "dirs": 1,
+   "frames": 1
+  },
+  "peace": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "like": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "skull": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "splatter": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clawprint": {
+   "offset": 103,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pawprint": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1
+  },
+  "footprint": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snake": {
+   "offset": 106,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nay": {
+   "offset": 107,
+   "dirs": 1,
+   "frames": 1
+  },
+  "heart": {
+   "offset": 108,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toilet": {
+   "offset": 109,
+   "dirs": 1,
+   "frames": 1
+  },
+  "carp": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost": {
+   "offset": 111,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clown": {
+   "offset": 112,
+   "dirs": 1,
+   "frames": 1
+  },
+  "taser": {
+   "offset": 113,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stickman": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 1
+  },
+  "disk": {
+   "offset": 115,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fireaxe": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toolbox": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 1
+  },
+  "corgi": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cat": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blueprint": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beepsky": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scroll": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shotgun": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 1
+  },
+  "line": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 1
+  },
+  "thinline": {
+   "offset": 126,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shortline": {
+   "offset": 127,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chevron": {
+   "offset": 128,
+   "dirs": 1,
+   "frames": 1
+  },
+  "credit": {
+   "offset": 129,
+   "dirs": 1,
+   "frames": 1
+  },
+  "smallbrush": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brush": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  },
+  "largebrush": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

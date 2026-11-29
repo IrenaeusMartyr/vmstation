@@ -1,0 +1,55 @@
+{
+ "width": 54,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "watcher": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "watcher_dead": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "watcher_magmawing": {
+   "offset": 17,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "watcher_magmawing_dead": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "watcher_icewing": {
+   "offset": 34,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "watcher_icewing_dead": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

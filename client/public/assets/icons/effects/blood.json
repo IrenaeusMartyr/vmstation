@@ -1,0 +1,767 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 20,
+ "states": {
+  "itemblood": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "handblood": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "uniformblood": {
+   "offset": 2,
+   "dirs": 4,
+   "frames": 1
+  },
+  "armorblood": {
+   "offset": 6,
+   "dirs": 4,
+   "frames": 1
+  },
+  "helmetblood": {
+   "offset": 10,
+   "dirs": 4,
+   "frames": 1
+  },
+  "suitblood": {
+   "offset": 14,
+   "dirs": 4,
+   "frames": 1
+  },
+  "maskblood": {
+   "offset": 18,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shoeblood": {
+   "offset": 22,
+   "dirs": 4,
+   "frames": 1
+  },
+  "coatblood": {
+   "offset": 26,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bloodyhands": {
+   "offset": 30,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gibarm": {
+   "offset": 34,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gibmid2": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gibhead": {
+   "offset": 39,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gibleg": {
+   "offset": 43,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gibtorso": {
+   "offset": 47,
+   "dirs": 4,
+   "frames": 1
+  },
+  "floor1": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floor2": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floor3": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floor4": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floor5": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floor6": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floor7": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "splatter1": {
+   "offset": 58,
+   "dirs": 8,
+   "frames": 1
+  },
+  "splatter2": {
+   "offset": 66,
+   "dirs": 8,
+   "frames": 1
+  },
+  "splatter3": {
+   "offset": 74,
+   "dirs": 4,
+   "frames": 1
+  },
+  "splatter4": {
+   "offset": 78,
+   "dirs": 4,
+   "frames": 1
+  },
+  "splatter5": {
+   "offset": 82,
+   "dirs": 4,
+   "frames": 1
+  },
+  "splatter6": {
+   "offset": 86,
+   "dirs": 8,
+   "frames": 1
+  },
+  "gibmid1": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gib1": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gib2": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gib3": {
+   "offset": 97,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gib4": {
+   "offset": 101,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gib5": {
+   "offset": 105,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gib6": {
+   "offset": 109,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gibup1": {
+   "offset": 113,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gibdown1": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gibmid3": {
+   "offset": 115,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gibbl1": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gibbl2": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gibbl3": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gibbl4": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gibbl5": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "u_ketchup": {
+   "offset": 121,
+   "dirs": 4,
+   "frames": 1
+  },
+  "u_guilty": {
+   "offset": 125,
+   "dirs": 4,
+   "frames": 1
+  },
+  "u_madman": {
+   "offset": 129,
+   "dirs": 4,
+   "frames": 1
+  },
+  "u_psycopath": {
+   "offset": 133,
+   "dirs": 4,
+   "frames": 1
+  },
+  "u_ketchup_l": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 1
+  },
+  "u_guilty_l": {
+   "offset": 138,
+   "dirs": 1,
+   "frames": 1
+  },
+  "u_dangerous_l": {
+   "offset": 139,
+   "dirs": 1,
+   "frames": 1
+  },
+  "u_madman_l": {
+   "offset": 140,
+   "dirs": 1,
+   "frames": 1
+  },
+  "u_psycopath_l": {
+   "offset": 141,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tracks": {
+   "offset": 142,
+   "dirs": 8,
+   "frames": 1
+  },
+  "clown": {
+   "offset": 150,
+   "dirs": 1,
+   "frames": 1
+  },
+  "remains": {
+   "offset": 151,
+   "dirs": 1,
+   "frames": 1
+  },
+  "remainsxeno": {
+   "offset": 152,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gibbearcore": {
+   "offset": 153,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gibbear1": {
+   "offset": 154,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gibbear2": {
+   "offset": 155,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gibbear3": {
+   "offset": 156,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gibbear4": {
+   "offset": 157,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gibbear5": {
+   "offset": 158,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gibbearhead": {
+   "offset": 159,
+   "dirs": 4,
+   "frames": 1
+  },
+  "vomitpurp_1": {
+   "offset": 163,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vomitpurp_2": {
+   "offset": 164,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vomitpurp_3": {
+   "offset": 165,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vomitpurp_4": {
+   "offset": 166,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vomit_1": {
+   "offset": 167,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vomit_2": {
+   "offset": 168,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vomit_3": {
+   "offset": 169,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vomit_4": {
+   "offset": 170,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vomittox_1": {
+   "offset": 171,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vomittox_2": {
+   "offset": 172,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vomittox_3": {
+   "offset": 173,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vomittox_4": {
+   "offset": 174,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vomit_1-old": {
+   "offset": 175,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vomit_2-old": {
+   "offset": 176,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vomit_3-old": {
+   "offset": 177,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vomit_4-old": {
+   "offset": 178,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floor1-old": {
+   "offset": 179,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floor2-old": {
+   "offset": 180,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floor3-old": {
+   "offset": 181,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floor4-old": {
+   "offset": 182,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floor5-old": {
+   "offset": 183,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floor6-old": {
+   "offset": 184,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floor7-old": {
+   "offset": 185,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gib1-old": {
+   "offset": 186,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gib2-old": {
+   "offset": 187,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gib3-old": {
+   "offset": 188,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gib4-old": {
+   "offset": 192,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gib5-old": {
+   "offset": 196,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gib6-old": {
+   "offset": 200,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ltrails_1": {
+   "offset": 204,
+   "dirs": 8,
+   "frames": 1
+  },
+  "trails_1": {
+   "offset": 212,
+   "dirs": 8,
+   "frames": 1
+  },
+  "trails_2": {
+   "offset": 220,
+   "dirs": 8,
+   "frames": 1
+  },
+  "ltrails_2": {
+   "offset": 228,
+   "dirs": 8,
+   "frames": 1
+  },
+  "bloodhand_left": {
+   "offset": 236,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bloodhand_right": {
+   "offset": 237,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xfloor1": {
+   "offset": 238,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xfloor2": {
+   "offset": 239,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xfloor3": {
+   "offset": 240,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xfloor4": {
+   "offset": 241,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xfloor5": {
+   "offset": 242,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xfloor6": {
+   "offset": 243,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xfloor7": {
+   "offset": 244,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xgibhead": {
+   "offset": 245,
+   "dirs": 4,
+   "frames": 1
+  },
+  "xgibtorso": {
+   "offset": 249,
+   "dirs": 4,
+   "frames": 1
+  },
+  "xgibup1": {
+   "offset": 253,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xgibdown1": {
+   "offset": 254,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xgibmid1": {
+   "offset": 255,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xgibmid2": {
+   "offset": 256,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xgibmid3": {
+   "offset": 257,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xgibarm": {
+   "offset": 258,
+   "dirs": 4,
+   "frames": 1
+  },
+  "xgibleg": {
+   "offset": 262,
+   "dirs": 4,
+   "frames": 1
+  },
+  "xtracks": {
+   "offset": 266,
+   "dirs": 8,
+   "frames": 1
+  },
+  "xgib1": {
+   "offset": 274,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xgib2": {
+   "offset": 275,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xgib3": {
+   "offset": 276,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xgib4": {
+   "offset": 277,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xgib5": {
+   "offset": 278,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xgib6": {
+   "offset": 279,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xgibbl1": {
+   "offset": 280,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xgibbl2": {
+   "offset": 281,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xgibbl3": {
+   "offset": 282,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xgibbl4": {
+   "offset": 283,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xgibbl5": {
+   "offset": 284,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xltrails_1": {
+   "offset": 285,
+   "dirs": 8,
+   "frames": 1
+  },
+  "xltrails_2": {
+   "offset": 293,
+   "dirs": 8,
+   "frames": 1
+  },
+  "xttrails_1": {
+   "offset": 301,
+   "dirs": 8,
+   "frames": 1
+  },
+  "xttrails_2": {
+   "offset": 309,
+   "dirs": 8,
+   "frames": 1
+  },
+  "drip1": {
+   "offset": 317,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drip2": {
+   "offset": 318,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drip3": {
+   "offset": 319,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drip4": {
+   "offset": 320,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drip5": {
+   "offset": 321,
+   "dirs": 1,
+   "frames": 1
+  },
+  "remainslarva": {
+   "offset": 322,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xgiblarva1": {
+   "offset": 323,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xgiblarva2": {
+   "offset": 324,
+   "dirs": 1,
+   "frames": 1
+  },
+  "larva_chest_s": {
+   "offset": 325,
+   "dirs": 4,
+   "frames": 1
+  },
+  "larva_head_s": {
+   "offset": 329,
+   "dirs": 4,
+   "frames": 1
+  },
+  "xgiblarvatorso": {
+   "offset": 333,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xgiblarvahead": {
+   "offset": 334,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bloodyhands_right": {
+   "offset": 335,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bloodyhands_left": {
+   "offset": 339,
+   "dirs": 4,
+   "frames": 1
+  },
+  "xsplatter1": {
+   "offset": 343,
+   "dirs": 8,
+   "frames": 1
+  },
+  "xsplatter2": {
+   "offset": 351,
+   "dirs": 8,
+   "frames": 1
+  },
+  "xsplatter3": {
+   "offset": 359,
+   "dirs": 4,
+   "frames": 1
+  },
+  "xsplatter4": {
+   "offset": 363,
+   "dirs": 4,
+   "frames": 1
+  },
+  "xsplatter5": {
+   "offset": 367,
+   "dirs": 4,
+   "frames": 1
+  },
+  "xsplatter6": {
+   "offset": 371,
+   "dirs": 8,
+   "frames": 1
+  },
+  "remainsplasma": {
+   "offset": 379,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bubblegumfoot": {
+   "offset": 380,
+   "dirs": 8,
+   "frames": 1
+  }
+ }
+}

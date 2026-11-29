@@ -1,0 +1,81 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 9,
+ "states": {
+  "fireplace": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fireplace_fire0": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fireplace_fire1": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "fireplace_fire2": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "fireplace_fire3": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "fireplace_fire4": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "fireplace_glow": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    4.0,
+    1.0
+   ]
+  },
+  "firepit-active": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "firepit": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,287 @@
+{
+  "name": "lavaland_surface_golem_ship",
+  "size": [20, 16, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "c": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/shovel"},
+      {"type": "/obj/item/shovel"},
+      {"type": "/obj/item/shovel"},
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/obj/item/storage/bag/ore"},
+      {"type": "/obj/item/storage/bag/ore"},
+      {"type": "/obj/item/mining_scanner"},
+      {"type": "/obj/item/flashlight/lantern"},
+      {"type": "/obj/item/card/id/mining"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "d": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/shovel"},
+      {"type": "/obj/item/shovel"},
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/obj/item/storage/bag/ore"},
+      {"type": "/obj/item/storage/bag/ore"},
+      {"type": "/obj/item/mining_scanner"},
+      {"type": "/obj/item/flashlight/lantern"},
+      {"type": "/obj/item/card/id/mining"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "e": [
+      {"type": "/obj/item/storage/toolbox/mechanical"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "f": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "g": [
+      {"type": "/obj/structure/reagent_dispensers/watertank"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "h": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "i": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "j": [
+      {"type": "/obj/machinery/door/airlock/titanium"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "k": [
+      {"type": "/obj/machinery/computer/arcade/battle"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "l": [
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "m": [
+      {"type": "/obj/effect/mob_spawn/human/golem/adamantine"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "n": [
+      {"type": "/obj/machinery/mineral/equipment_vendor/golem"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "o": [
+      {"type": "/obj/item/resonator"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "p": [
+      {"type": "/obj/machinery/mineral/ore_redemption"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "q": [
+      {"type": "/obj/structure/statue/gold/rd"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4, "name": "shrine of the liberator"}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "r": [
+      {"type": "/obj/machinery/computer/shuttle"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "t": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": 30}},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "u": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/bedsheet/rd/royal_cape", "vars": {"layer": 3, "pixelX": 5, "pixelY": 9}},
+      {"type": "/obj/item/book/manual/wiki/research_and_development", "vars": {"name": "Sacred Text of the Liberator", "pixelX": -4, "pixelY": 3}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4, "name": "shrine of the liberator"}},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "v": [
+      {"type": "/obj/item/resonator/upgraded"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "w": [
+      {"type": "/obj/machinery/autolathe"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "x": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/machinery/reagentgrinder"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "y": [
+      {"type": "/obj/machinery/computer/arcade/orion_trail"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "z": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": -30}},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "A": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/surgical_drapes", "vars": {"pixelX": 15}},
+      {"type": "/obj/item/storage/firstaid/fire"},
+      {"type": "/obj/item/storage/firstaid/fire"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "B": [
+      {"type": "/obj/item/storage/firstaid/fire"},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/storage/firstaid/fire"},
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "C": [
+      {"type": "/obj/item/storage/firstaid/brute"},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/storage/firstaid/brute"},
+      {"type": "/obj/item/areaeditor/blueprints", "vars": {"desc": "Use to build new structures in the wastes.", "name": "land claim"}},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "D": [
+      {"type": "/obj/item/storage/firstaid/brute"},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/storage/firstaid/brute"},
+      {"type": "/obj/item/disk/design_disk/golem_shell"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "E": [
+      {"type": "/obj/structure/reagent_dispensers/fueltank"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "F": [
+      {"type": "/obj/structure/ore_box"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "G": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "H": [
+      {"type": "/obj/machinery/door/airlock/titanium"},
+      {"type": "/obj/structure/fans/tiny"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "I": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "K": [
+      {"type": "/obj/machinery/door/airlock/titanium"},
+      {"type": "/obj/structure/fans/tiny"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "L": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "M": [
+      {"type": "/obj/effect/mob_spawn/human/golem/adamantine"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "N": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "O": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "Q": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "T": [
+      {"type": "/obj/structure/fans/tiny"},
+      {"type": "/obj/machinery/door/airlock/titanium"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "U": [
+      {"type": "/obj/effect/mob_spawn/human/golem/adamantine"},
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "V": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ],
+    "Y": [
+      {"type": "/obj/machinery/door/airlock/titanium"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/powered/golem_ship"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a b b b b b b b b b b T T b b b",
+      "a a a a a b c c c c c c d d d e f g h i",
+      "a a a a a b f f I f f I f f f I f g h i",
+      "a a b b b b j j b b b b j j b b b b b b",
+      "a a b k L l l l M m b l l l l N l n h i",
+      "a a H l l l l l o o j l l l l l l l h i",
+      "b b b j j b b b b b b O l l l l p b b b",
+      "b q r l l l l L l l j l l l l l l Y t K",
+      "b u l l l Q l l l l j l l l l l l Y Q K",
+      "b G G j j G G G G G G O l l l v w b b b",
+      "a a T l l l l l o o j l l l l l l x h i",
+      "a a b y l Q l l U m b z l l A B C D h i",
+      "a a b b b b j j b b b b j j b b b b b b",
+      "a a a a a b f f V f f V f f f V f E h i",
+      "a a a a a b F F F F F F F e f f f E h i",
+      "a a a a a b b b b b b b b b b T T b b b"
+    ]
+  ]
+}

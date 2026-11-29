@@ -1,0 +1,130 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 11,
+ "states": {
+  "simple": {
+   "offset": 0,
+   "dirs": 8,
+   "frames": 1
+  },
+  "he": {
+   "offset": 8,
+   "dirs": 8,
+   "frames": 1
+  },
+  "connector": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "manifold": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "junction": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mvalve": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "injector": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "meter": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "filter_control": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "filter": {
+   "offset": 38,
+   "dirs": 8,
+   "frames": 1
+  },
+  "mixer": {
+   "offset": 46,
+   "dirs": 8,
+   "frames": 1
+  },
+  "passivegate": {
+   "offset": 54,
+   "dirs": 4,
+   "frames": 1
+  },
+  "heunary": {
+   "offset": 58,
+   "dirs": 4,
+   "frames": 1
+  },
+  "dvalve": {
+   "offset": 62,
+   "dirs": 4,
+   "frames": 1
+  },
+  "manifold4w": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pump": {
+   "offset": 67,
+   "dirs": 4,
+   "frames": 1
+  },
+  "volumepump": {
+   "offset": 71,
+   "dirs": 4,
+   "frames": 1
+  },
+  "he_manifold4w": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "he_manifold": {
+   "offset": 76,
+   "dirs": 4,
+   "frames": 1
+  },
+  "manifoldlayer": {
+   "offset": 80,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bluespace": {
+   "offset": 84,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "scrubber": {
+   "offset": 108,
+   "dirs": 4,
+   "frames": 1
+  },
+  "uvent": {
+   "offset": 112,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

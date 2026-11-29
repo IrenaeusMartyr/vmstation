@@ -1,0 +1,12 @@
+{
+ "width": 237,
+ "height": 321,
+ "columns": 1,
+ "states": {
+  "nezbere": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

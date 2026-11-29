@@ -1,0 +1,77 @@
+{
+  "name": "assault_pod_default",
+  "size": [7, 7, 1],
+  "keys": {
+    "b": [
+      {"type": "/obj/machinery/porta_turret/syndicate/pod"},
+      {"type": "/turf/closed/wall/mineral/plastitanium"},
+      {"type": "/area/shuttle/assault_pod"}
+    ],
+    "c": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/assault_pod"}
+    ],
+    "d": [
+      {"type": "/turf/closed/wall/mineral/plastitanium"},
+      {"type": "/area/shuttle/assault_pod"}
+    ],
+    "e": [
+      {"type": "/obj/machinery/door/airlock/centcom", "vars": {"aiControlDisabled": 1, "name": "Assault Pod", "reqAccessTxt": "150"}},
+      {"type": "/obj/docking_port/mobile/assault_pod", "vars": {"name": "steel rain", "portDirection": 4, "preferredDirection": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/assault_pod"}
+    ],
+    "h": [
+      {"type": "/obj/machinery/computer/shuttle/syndicate/drop_pod"},
+      {"type": "/turf/closed/wall/mineral/plastitanium"},
+      {"type": "/area/shuttle/assault_pod"}
+    ],
+    "p": [
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/assault_pod"}
+    ],
+    "t": [
+      {"type": "/obj/machinery/door/airlock/centcom", "vars": {"aiControlDisabled": 1, "name": "Assault Pod", "reqAccessTxt": "150"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/assault_pod"}
+    ],
+    "D": [
+      {"type": "/obj/structure/chair/comfy/shuttle"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/assault_pod"}
+    ],
+    "H": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/assault_pod"}
+    ],
+    "L": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/assault_pod"}
+    ],
+    "R": [
+      {"type": "/obj/machinery/door/airlock/centcom", "vars": {"name": "Assault Pod", "reqAccessTxt": "150"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/assault_pod"}
+    ],
+    "V": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ]
+  },
+  "levels": [
+    [
+      "V b d R d b V",
+      "b d c p H d b",
+      "d c p L p H d",
+      "t p H h c p t",
+      "d c p D p H d",
+      "b d c p H d b",
+      "V b d e d b V"
+    ]
+  ]
+}

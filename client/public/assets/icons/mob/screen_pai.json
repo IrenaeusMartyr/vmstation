@@ -1,0 +1,105 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "pai": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pai_holoform": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    10.0,
+    10.0,
+    10.0,
+    10.0
+   ]
+  },
+  "pai_chassis": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    10.0,
+    10.0,
+    10.0,
+    10.0
+   ]
+  },
+  "pai_rest": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    10.0,
+    10.0,
+    10.0,
+    10.0
+   ]
+  },
+  "view_images": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "take_picture": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "announcement": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda_receive": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda_send": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "state_laws": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "manifest": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "newscaster": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "host_monitor": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "light": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "template": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "slimesplit": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slimeswap": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slimegrow": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slimeeat": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slimeheal": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slimeconsume": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slimeeject": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slimeuse1": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slimeuse2": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "send_mind": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mindlink": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "link_speech": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

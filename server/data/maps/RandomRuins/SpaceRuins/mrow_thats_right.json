@@ -1,0 +1,853 @@
+{
+  "name": "mrow_thats_right",
+  "size": [33, 30, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ab": [
+      {"type": "/turf/closed/mineral"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "ac": [
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "ad": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "ae": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/storage/toolbox"},
+      {"type": "/obj/item/storage/toolbox/mechanical"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "af": [
+      {"type": "/obj/machinery/space_heater"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "ag": [
+      {"type": "/obj/structure/reagent_dispensers/watertank"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "ah": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "ai": [
+      {"type": "/obj/structure/janitorialcart"},
+      {"type": "/obj/item/mop"},
+      {"type": "/obj/item/reagent_containers/glass/bucket"},
+      {"type": "/obj/effect/decal/cleanable/cobweb/cobweb2"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aj": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/reagent_containers/spray/cleaner"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "ak": [
+      {"type": "/obj/structure/mopbucket"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "al": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/green/hidden", "vars": {"dir": 6}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/cobweb"},
+      {"type": "/obj/structure/closet/emcloset"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "am": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/green/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "an": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/green/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "ao": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/green/hidden", "vars": {"dir": 1}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "ap": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/green/hidden", "vars": {"dir": 10}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aq": [
+      {"type": "/obj/machinery/door/airlock/maintenance_hatch", "vars": {"name": "Misc Supplies", "reqAccessTxt": "201"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "ar": [
+      {"type": "/obj/machinery/door/airlock/maintenance_hatch", "vars": {"name": "Custodial Supplies", "reqAccessTxt": "201"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "as": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/green/hidden"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "at": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/green/hidden"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "au": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "av": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aw": [
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "ax": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "ay": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "az": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aA": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/bed/dogbed", "vars": {"name": "kitty bed"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aB": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aC": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aD": [
+      {"type": "/obj/structure/bed/dogbed", "vars": {"name": "kitty bed"}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aE": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/green/hidden"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aF": [
+      {"type": "/obj/item/twohanded/required/kirbyplants/random"},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aG": [
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aH": [
+      {"type": "/obj/machinery/firealarm", "vars": {"dir": 1, "pixelY": -24}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aI": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aJ": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aK": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/item/reagent_containers/glass/bowl"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aL": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/item/reagent_containers/glass/bowl"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aM": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/green/hidden", "vars": {"dir": 5}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aN": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Private Quarters"}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aO": [
+      {"type": "/obj/machinery/door/firedoor/border_only", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aP": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/obj/machinery/door/poddoor/preopen", "vars": {"id": "meow", "name": "kitty protection door"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aQ": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/door/poddoor/preopen", "vars": {"id": "meow", "name": "kitty protection door"}},
+      {"type": "/obj/machinery/door/window", "vars": {"name": "kitty door", "reqAccessTxt": "200"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aR": [
+      {"type": "/obj/structure/bed/dogbed", "vars": {"name": "kitty bed"}},
+      {"type": "/mob/living/simple_animal/pet/cat/space"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aS": [
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aT": [
+      {"type": "/obj/structure/dresser"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aU": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aV": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/item/twohanded/required/kirbyplants/random"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aW": [
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aX": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/item/reagent_containers/glass/bowl"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/synthmeat", "vars": {"desc": "A slab of cat meat. Tastes like furball.", "name": "cat meat"}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aY": [
+      {"type": "/obj/structure/bed/dogbed", "vars": {"name": "kitty bed"}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/mob_spawn/human/corpse/damaged", "vars": {"head": {"$type": "/obj/item/clothing/head/kitty"}}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "aZ": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "ba": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/flashlight/lamp"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bb": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/obj/structure/closet/cabinet"},
+      {"type": "/obj/item/gps", "vars": {"gpstag": "kitty"}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bc": [
+      {"type": "/obj/machinery/button/door", "vars": {"id": "meow", "name": "Emergency Kitty Lockdown", "pixelX": -24}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bd": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/hemostat"},
+      {"type": "/obj/item/cautery", "vars": {"pixelX": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "be": [
+      {"type": "/obj/item/organ/tail/cat"},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/turf/open/floor/plasteel/white/corner"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bf": [
+      {"type": "/turf/open/floor/plasteel/white/side"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bg": [
+      {"type": "/turf/open/floor/plasteel/white/corner", "vars": {"dir": 8}},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bh": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bi": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/door/poddoor/preopen", "vars": {"id": "meow", "name": "kitty protection door"}},
+      {"type": "/obj/machinery/door/window/westleft", "vars": {"name": "kitty door", "reqAccessTxt": "200"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bj": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/item/toy/cattoy"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bk": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bl": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/vomit/old"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/green/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bm": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/green/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bn": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/green/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bo": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bp": [
+      {"type": "/obj/structure/chair/wood/wings", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bq": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "br": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/scalpel", "vars": {"pixelY": 12}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bs": [
+      {"type": "/mob/living/simple_animal/hostile/cat_butcherer"},
+      {"type": "/turf/open/floor/plasteel/white/side", "vars": {"dir": 4}},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bt": [
+      {"type": "/obj/structure/table/optable"},
+      {"type": "/obj/effect/mob_spawn/human/corpse/damaged"},
+      {"type": "/obj/item/organ/ears/cat"},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bu": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/clothing/gloves/color/latex"},
+      {"type": "/obj/item/surgical_drapes"},
+      {"type": "/turf/open/floor/plasteel/white/side", "vars": {"dir": 8}},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bv": [
+      {"type": "/obj/machinery/firealarm", "vars": {"dir": 4, "pixelX": 24}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bw": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/paper_bin"},
+      {"type": "/obj/item/pen"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bx": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/melee/baton/cattleprod"},
+      {"type": "/obj/item/melee/baton/cattleprod"},
+      {"type": "/obj/item/restraints/handcuffs"},
+      {"type": "/obj/item/restraints/handcuffs"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "by": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bz": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/retractor"},
+      {"type": "/obj/item/razor"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bA": [
+      {"type": "/turf/open/floor/plasteel/white/corner", "vars": {"dir": 4}},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bB": [
+      {"type": "/turf/open/floor/plasteel/white/side", "vars": {"dir": 1}},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bC": [
+      {"type": "/turf/open/floor/plasteel/white/corner", "vars": {"dir": 1}},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bD": [
+      {"type": "/obj/structure/bed/dogbed", "vars": {"name": "kitty bed"}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bE": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bF": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/item/twohanded/required/kirbyplants/random"},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bG": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bH": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bI": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/green/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bJ": [
+      {"type": "/obj/structure/closet/crate/bin"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bK": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bL": [
+      {"type": "/obj/structure/chair"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bM": [
+      {"type": "/obj/structure/reagent_dispensers/water_cooler"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bN": [
+      {"type": "/obj/machinery/door/firedoor/border_only"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bO": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/door/poddoor/preopen", "vars": {"id": "meow", "name": "kitty protection door"}},
+      {"type": "/obj/machinery/door/window/northleft", "vars": {"name": "kitty door", "reqAccessTxt": "200"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bP": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bQ": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/item/toy/cattoy"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bR": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/green/hidden", "vars": {"dir": 6}},
+      {"type": "/obj/effect/decal/cleanable/cobweb"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bS": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/green/hidden", "vars": {"dir": 9}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bT": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bU": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/green/hidden", "vars": {"dir": 6}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bV": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bW": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/bed/dogbed", "vars": {"name": "kitty bed"}},
+      {"type": "/obj/effect/mob_spawn/human/corpse/damaged", "vars": {"head": {"$type": "/obj/item/clothing/head/kitty"}}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bX": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/synthmeat", "vars": {"desc": "A slab of cat meat. Tastes like furball.", "name": "cat meat"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/green/hidden", "vars": {"dir": 6}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bY": [
+      {"type": "/obj/machinery/door/airlock/maintenance_hatch", "vars": {"reqAccessTxt": "201"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "bZ": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/green/hidden", "vars": {"dir": 5}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "ca": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/green/hidden", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "cb": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/green/hidden"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "cc": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/green/hidden", "vars": {"dir": 9}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "cd": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/atmospherics/components/unary/portables_connector/visible", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/portable_atmospherics/canister/oxygen"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "ce": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/dark/hidden", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "cf": [
+      {"type": "/obj/machinery/atmospherics/components/binary/valve", "vars": {"name": "kitty sleep gas"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "cg": [
+      {"type": "/obj/machinery/door/airlock/maintenance_hatch", "vars": {"name": "Portable Atmos Equipment", "reqAccessTxt": "201"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "ch": [
+      {"type": "/obj/machinery/atmospherics/components/unary/thermomachine/freezer", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "ci": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/dark/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "cj": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/green/hidden", "vars": {"dir": 5}},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/toolbox/mechanical"},
+      {"type": "/obj/item/wrench"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "ck": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/green/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "cl": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/atmos", "vars": {"dir": 8, "idTag": "n2o_out_cat", "name": "n2o out"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "cm": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "cn": [
+      {"type": "/obj/machinery/portable_atmospherics/pump"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "co": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/dark/hidden"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "cp": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Limb Storage", "reqAccessTxt": "200"}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "cq": [
+      {"type": "/obj/machinery/atmospherics/miner/n2o"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "cr": [
+      {"type": "/obj/machinery/portable_atmospherics/scrubber"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "cs": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/atmos", "vars": {"dir": 1, "idTag": "o2_out_cat", "name": "freezer vent"}},
+      {"type": "/obj/structure/closet/crate/freezer", "vars": {"name": "cat hide"}},
+      {"type": "/obj/item/stack/sheet/animalhide/human"},
+      {"type": "/obj/item/stack/sheet/animalhide/human"},
+      {"type": "/obj/item/stack/sheet/animalhide/human"},
+      {"type": "/obj/item/stack/sheet/animalhide/human"},
+      {"type": "/obj/item/stack/sheet/animalhide/human"},
+      {"type": "/obj/item/stack/sheet/animalhide/human"},
+      {"type": "/obj/item/stack/sheet/animalhide/human"},
+      {"type": "/obj/item/stack/sheet/animalhide/human"},
+      {"type": "/obj/item/stack/sheet/animalhide/human"},
+      {"type": "/obj/item/stack/sheet/animalhide/human"},
+      {"type": "/obj/item/stack/sheet/animalhide/human"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "ct": [
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "cu": [
+      {"type": "/obj/structure/closet/crate/freezer", "vars": {"name": "cat ears"}},
+      {"type": "/obj/item/organ/ears/cat"},
+      {"type": "/obj/item/organ/ears/cat"},
+      {"type": "/obj/item/organ/ears/cat"},
+      {"type": "/obj/item/organ/ears/cat"},
+      {"type": "/obj/item/organ/ears/cat"},
+      {"type": "/obj/item/organ/ears/cat"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "cv": [
+      {"type": "/obj/structure/closet/crate/freezer", "vars": {"name": "cat meat"}},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/synthmeat", "vars": {"desc": "A slab of cat meat. Tastes like furball.", "name": "cat meat"}},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/synthmeat", "vars": {"desc": "A slab of cat meat. Tastes like furball.", "name": "cat meat"}},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/synthmeat", "vars": {"desc": "A slab of cat meat. Tastes like furball.", "name": "cat meat"}},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/synthmeat", "vars": {"desc": "A slab of cat meat. Tastes like furball.", "name": "cat meat"}},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/synthmeat", "vars": {"desc": "A slab of cat meat. Tastes like furball.", "name": "cat meat"}},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/synthmeat", "vars": {"desc": "A slab of cat meat. Tastes like furball.", "name": "cat meat"}},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/synthmeat", "vars": {"desc": "A slab of cat meat. Tastes like furball.", "name": "cat meat"}},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/synthmeat", "vars": {"desc": "A slab of cat meat. Tastes like furball.", "name": "cat meat"}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "cw": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "cx": [
+      {"type": "/obj/structure/closet/crate/freezer", "vars": {"name": "cat tails"}},
+      {"type": "/obj/item/organ/tail/cat"},
+      {"type": "/obj/item/organ/tail/cat"},
+      {"type": "/obj/item/organ/tail/cat"},
+      {"type": "/obj/item/organ/tail/cat"},
+      {"type": "/obj/item/organ/tail/cat"},
+      {"type": "/obj/item/organ/tail/cat"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "Bl": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "RT": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ],
+    "Sl": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/cat_man"}
+    ]
+  },
+  "levels": [
+    [
+      "aa aa aa aa aa aa aa aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa ab ab ab aa aa ab ab ab ab ab ab ab ab ab aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa ab ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa ab ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa aa aa aa aa aa aa aa",
+      "aa aa aa ab ab ac ab ad ad ad ad ad ad ad ad ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa aa aa",
+      "aa aa aa ab ab ac ab ad ae af ad ag ah ai ad ad ad ad ad ad ad ad ad ad ab ab ab ab ab aa aa aa aa",
+      "aa aa ab ab ac ac ab ad ah ah ad aj ah ak ad al am an ao an an am ap ad ab ab ab ab ab aa aa aa aa",
+      "aa ab ab ab ac ad ad ad ad aq ad ad ar ad ad as ad ad as ad ad ad at ad ab ab ab ab ab ab ab aa aa",
+      "aa ab ab ab ac au av Sl aw aw ax aw aw ad ay az aA ad aB aC aD ad aE ad ad ad ab ab ab ab ab aa aa",
+      "aa ab ab ab ab ad ad ad aF aG aH aG aI ad ay aJ aK ad ay aJ aL ad aM am ap ad ab ab ab ab ab ab ab",
+      "aa ab ac ab ab ab ab ad ad aN ad ad aO ad aP aP aQ ad aQ ad ad ad ad ad at ad ab ab ab ab ab ab ab",
+      "aa ac ac ac ac ab ad ad aR aS aT ad aI aw aw aw aU aV aW aP ay aX aY ad aE ad ab ab ab ab ab ab ab",
+      "aa ac ac ac ac ac aZ ba aS aS bb ad bc bd be bf bg aI bh bi bj bk bl bm bn ad ab ab ab ab ab aa aa",
+      "aa ac ac ac ac ac aZ bo bp aS aS ad bq br bs bt bu aI bv ad ad ad ad ad aE ad ab ab ab ab ab aa aa",
+      "aa ac ac ac ac ac aZ bw bx aS by ad aI bz bA bB bC aI bh bi ay aL bD ad at ad ab ab ab ab ab aa aa",
+      "aa ac ac ac ab ab ad ad ad ad ad ad aI aG aG bE aG bF bG aP ay bH bI bm bn ad ab ab ab ab aa aa aa",
+      "ab ab ab ab ab ab ad bJ bK bL bM ad bN ad aP aP bO ad bO ad ad ad ad ad aE ad ab ab ab ab aa aa aa",
+      "ab ab ab ab ab ab ad aI aI aI aI aI aI ad bP bQ aK ad ay aJ aK ad bR am bS ad ab ab ab ab aa aa aa",
+      "ab ab ab ab ab ab ad aF aG aH bT aG aG ad bU bV bW ad bX bV aD ad aE ad ad ad ab ab ab ab aa aa aa",
+      "ab ab ab ab ab ab ad ad RT ad ad ad bY ad as ad ad ad as ad ad ad aE ad ab ab ab ab ab ab aa aa aa",
+      "ab ab ab ab ab ab ac aZ ah aZ ac ad ay ah bZ ca an an cb an am an cc ad ab ab ab ab ab ab aa aa aa",
+      "ab ab ab ab ab ab ac ad Bl ad ac ad cd ce ay cf ad ad ad ad cg ad ad ad ab ab ab ab ab aa aa aa aa",
+      "ab ab ab ab ab ab ac ac ac ac ac ad ch ci ah cj ck cl cm ad cm cn ad ab ab ab ab ab ab aa aa aa aa",
+      "aa aa ab ab ab ab ac ac ac ac ac ad ad co cp ad ad cm cq ad cr cr ad ab ab ab ab ab ab aa aa aa aa",
+      "aa aa ab ab ab ab ac ac ac ac ac ab ad cs ct cu ad ad ad ad ad ad ad ab ab ab ab ab ab aa aa aa aa",
+      "aa aa aa ab ab ac ac ac ac ac ac ab ad cv cw cx ad ab ab ab ab ab ab ab ab ab aa aa aa aa aa aa aa",
+      "aa aa aa ab ab ac ac ac ac ac ac ac ad ad ad ad ad ab ab ab ab ab ab ab ab ab aa aa aa aa aa aa aa",
+      "aa aa aa ab ab ab ac ac ac ac ac ab ab ab ab ab ab ab ab ab ab ab aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa ab ab ab ab aa aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa"
+    ]
+  ]
+}

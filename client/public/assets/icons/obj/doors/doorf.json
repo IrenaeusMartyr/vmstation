@@ -1,0 +1,106 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 44,
+ "states": {
+  "door1": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door0": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "doorc0": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ],
+   "loop": 1
+  },
+  "doorc1": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ],
+   "loop": 1
+  },
+  "rdoor1": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rdoor0": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rdoorc0": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ],
+   "loop": 1
+  },
+  "rdoorc1": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ],
+   "loop": 1
+  },
+  "burning": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 16,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

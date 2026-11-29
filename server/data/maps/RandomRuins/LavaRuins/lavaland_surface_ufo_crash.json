@@ -1,0 +1,106 @@
+{
+  "name": "lavaland_surface_ufo_crash",
+  "size": [30, 10, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "b": [
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "c": [
+      {"type": "/turf/closed/wall/mineral/abductor"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "d": [
+      {"type": "/turf/closed/wall/mineral/abductor"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "j": [
+      {"type": "/obj/machinery/abductor/experiment", "vars": {"teamNumber": 100}},
+      {"type": "/turf/open/floor/plating/abductor", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "k": [
+      {"type": "/turf/open/floor/plating/abductor", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "l": [
+      {"type": "/obj/machinery/abductor/pad", "vars": {"teamNumber": 100}},
+      {"type": "/turf/open/floor/plating/abductor", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "o": [
+      {"type": "/obj/item/hemostat/alien"},
+      {"type": "/turf/open/floor/plating/abductor", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "p": [
+      {"type": "/obj/effect/mob_spawn/human/abductor"},
+      {"type": "/turf/open/floor/plating/abductor", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "q": [
+      {"type": "/obj/structure/closet/abductor"},
+      {"type": "/turf/open/floor/plating/abductor", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "s": [
+      {"type": "/obj/structure/table/optable/abductor"},
+      {"type": "/obj/item/cautery/alien"},
+      {"type": "/turf/open/floor/plating/abductor", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "t": [
+      {"type": "/obj/structure/table/abductor"},
+      {"type": "/obj/item/storage/box/alienhandcuffs"},
+      {"type": "/turf/open/floor/plating/abductor", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "v": [
+      {"type": "/obj/item/scalpel/alien"},
+      {"type": "/obj/item/surgical_drapes"},
+      {"type": "/turf/open/floor/plating/abductor", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "w": [
+      {"type": "/obj/item/retractor/alien"},
+      {"type": "/obj/item/paper/guides/antag/abductor"},
+      {"type": "/turf/open/floor/plating/abductor", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "y": [
+      {"type": "/obj/machinery/abductor/gland_dispenser"},
+      {"type": "/turf/open/floor/plating/abductor", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "z": [
+      {"type": "/obj/structure/table/abductor"},
+      {"type": "/obj/item/surgicaldrill/alien"},
+      {"type": "/obj/item/circular_saw/alien"},
+      {"type": "/turf/open/floor/plating/abductor", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "A": [
+      {"type": "/obj/structure/bed/abductor"},
+      {"type": "/turf/open/floor/plating/abductor", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a b a a a b b a a a a a b b b",
+      "a a a c d d d c b b b b b b b b b b b b b b b b b b b b b b",
+      "a a c d j k l d c b b b b b b b b b b b b b b b b b b b b b",
+      "a a a a k o p q d b b b b b b b b b b b b b b b b b b b b b",
+      "a a a a k s k t d b b b b b b b b b b b b b b b b b b b b b",
+      "a a a a a v w q d b b b b b b b b b b b b b b b b b b b b b",
+      "a a a a y z A d c b b b b b b b b b b b b b b b b b b b b b",
+      "a a a a d d d c b a a a a a a a a a b a a a a a a a a a a b",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a"
+    ]
+  ]
+}

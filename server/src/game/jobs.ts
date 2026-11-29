@@ -1,0 +1,226 @@
+// jobs and outfits. the job list, slots, access and outfits come from the og /datum/job and
+// /datum/outfit vars in the typetree. the "who gets what job" logic is ported from SSjob
+import { subtypesOf, resolvedVars, typeExists } from "../engine/typetree";
+import { world } from "../engine/world";
+import type { Turf } from "../engine/turf";
+import type { Item } from "../engine/item";
+import { Human, type SlotName } from "./mobs/human";
+import type { Player } from "../net/player";
+import { log } from "../log";
+import { shuffle, pick } from "./util";
+import { allStationAccess, ACCESS } from "./access";
+
+export interface Job {
+  id: string;
+  title: string;
+  department: string;
+  departmentFlag: number;
+  flag: number;
+  faction: string;
+  totalPositions: number;
+  spawnPositions: number;
+  currentPositions: number;
+  supervisors: string;
+  selectionColor: string;
+  outfit: string | null;
+  access: number[];
+  minimalAccess: number[];
+  /** hours of playtime needed */
+  expRequirements: number;
+  minimalPlayerAge: number;
+  displayOrder: number;
+  paycheck: number;
+  isHead: boolean;
+  silicon: boolean;
+}
+
+export const JOBS = new Map<string, Job>();
+
+const DEPARTMENTS: Record<string, string[]> = {
+  Command: ["Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer", "Quartermaster"],
+  Security: ["Head of Security", "Warden", "Detective", "Security Officer"],
+  Engineering: ["Chief Engineer", "Station Engineer", "Atmospheric Technician"],
+  Medical: ["Chief Medical Officer", "Medical Doctor", "Geneticist", "Virologist", "Chemist"],
+  Science: ["Research Director", "Scientist", "Roboticist"],
+  Supply: ["Head of Personnel", "Quartermaster", "Cargo Technician", "Shaft Miner"],
+  Service: ["Head of Personnel", "Bartender", "Botanist", "Cook", "Janitor", "Curator", "Lawyer", "Chaplain", "Clown", "Mime", "Assistant"],
+  Silicon: ["AI", "Cyborg"],
+};
+
+export function departmentOf(title: string): string {
+  for (const [d, list] of Object.entries(DEPARTMENTS)) if (list.includes(title) && d !== "Command") return d;
+  return "Service";
+}
+
+export function loadJobs() {
+  for (const p of subtypesOf("/datum/job")) {
+    const v = resolvedVars(p);
+    const title = String(v.title ?? "");
+    if (!title || title === "NOPE") continue;
+    const num = (x: unknown) => (Array.isArray(x) ? x.filter((n) => typeof n === "number") as number[] : []);
+    const job: Job = {
+      id: p.split("/").pop()!,
+      title,
+      department: departmentOf(title),
+      departmentFlag: Number(v.departmentFlag ?? 0),
+      flag: Number(v.flag ?? 0),
+      faction: String(v.faction ?? "Station"),
+      totalPositions: Number(v.totalPositions ?? 0),
+      spawnPositions: Number(v.spawnPositions ?? 0),
+      currentPositions: 0,
+      supervisors: String(v.supervisors ?? ""),
+      selectionColor: String(v.selectionColor ?? "#ffffff"),
+      outfit: (v.outfit as any)?.$type ?? null,
+      access: num(v.access),
+      minimalAccess: num(v.minimalAccess),
+      expRequirements: Number(v.expRequirements ?? 0),
+      minimalPlayerAge: Number(v.minimalPlayerAge ?? 0),
+      displayOrder: Number(v.displayOrder ?? 0),
+      paycheck: Number(v.paycheck ?? 5),
+      isHead: DEPARTMENTS.Command.includes(title),
+      silicon: title === "AI" || title === "Cyborg",
+    };
+    // the captain's access was a proc call (get_all_accesses) so the typetree couldnt see it
+    if (title === "Captain") job.access = job.minimalAccess = allStationAccess();
+    if (title === "Head of Personnel" && !job.access.length) job.access = job.minimalAccess = allStationAccess().filter((a) => a !== ACCESS.captain);
+    // assistants have infinite slots in the og config (-1)
+    if (title === "Assistant") job.totalPositions = job.spawnPositions = -1;
+    JOBS.set(title, job);
+  }
+  return JOBS.size;
+}
+
+export function jobList(): Job[] {
+  return [...JOBS.values()].sort((a, b) => a.displayOrder - b.displayOrder);
+}
+
+export function resetJobs() {
+  for (const j of JOBS.values()) j.currentPositions = 0;
+}
+
+function hasOpenSlot(job: Job, roundstart: boolean) {
+  const limit = roundstart ? job.spawnPositions : job.totalPositions;
+  return limit < 0 || job.currentPositions < limit;
+}
+
+/** is this player allowed to be this job (bans, playtime) */
+export function jobAvailableTo(job: Job, p: Player): string | null {
+  const ban = p.roleBans.get(job.title) ?? p.roleBans.get(job.department);
+  if (ban && (ban.until === 0 || ban.until > Date.now())) return ban.until ? `BANNED (${Math.ceil((ban.until - Date.now()) / 3600000)}h left)` : "BANNED";
+  if (job.expRequirements && p.livingMinutes < job.expRequirements && !p.isAdmin()) return `${job.expRequirements - p.livingMinutes} more minutes`;
+  return null;
+}
+
+/**
+ * SSjob's DivideOccupations. heads first, then high/medium/low prefs in passes, then assistants.
+ * returns player -> job title
+ */
+export function divideOccupations(players: Player[]): Map<Player, string> {
+  resetJobs();
+  const out = new Map<Player, string>();
+  const unassigned = shuffle([...players]);
+  const assign = (p: Player, job: Job) => {
+    out.set(p, job.title);
+    job.currentPositions++;
+    unassigned.splice(unassigned.indexOf(p), 1);
+  };
+  const levels: ("high" | "medium" | "low")[] = ["high", "medium", "low"];
+  // pass 1: heads of staff, so the station always has someone in charge if anyone wants it
+  for (const level of levels) {
+    for (const job of jobList().filter((j) => j.isHead)) {
+      const candidates = unassigned.filter((p) => p.prefs.jobPrefs[job.title] === level && !jobAvailableTo(job, p));
+      if (candidates.length && hasOpenSlot(job, true)) assign(pick(candidates), job);
+    }
+  }
+  // pass 2: everyone else
+  for (const level of levels) {
+    for (const job of shuffle(jobList().filter((j) => !j.isHead && j.title !== "Assistant"))) {
+      for (const p of [...unassigned]) {
+        if (!hasOpenSlot(job, true)) break;
+        if (p.prefs.jobPrefs[job.title] === level && !jobAvailableTo(job, p)) assign(p, job);
+      }
+    }
+  }
+  // leftovers become assistants (or go back to the lobby if they said so)
+  const asst = JOBS.get("Assistant")!;
+  for (const p of [...unassigned]) {
+    if (p.prefs.joinAsAssistant || p.prefs.jobPrefs.Assistant) assign(p, asst);
+  }
+  return out;
+}
+
+/** where should a job spawn at roundstart. the "start" landmarks, or the latejoin shuttle */
+export function spawnPointFor(title: string, latejoin: boolean): Turf | null {
+  if (!latejoin) {
+    const marks = landmarks("/obj/effect/landmark/start").filter((l) => l.name === title && !(l as any).used);
+    if (marks.length) {
+      const m = pick(marks);
+      (m as any).used = true;
+      return m.getTurf();
+    }
+  }
+  const late = landmarks("/obj/effect/landmark/latejoin");
+  if (late.length) return pick(late).getTurf();
+  const arrivals = [...world.areas.values()].find((a) => a.type.startsWith("/area/shuttle/arrival"));
+  const t = arrivals?.turfs.find((x) => !x.density);
+  return t ?? world.turfAt(128, 128, world.stationZ);
+}
+
+export function landmarks(type: string) {
+  const out: import("../engine/atom").Atom[] = [];
+  for (const a of world.atoms.values()) if (a.isType(type) && a.loc) out.push(a);
+  return out;
+}
+
+const OUTFIT_SLOTS: [string, SlotName | "l_hand" | "r_hand"][] = [
+  ["uniform", "w_uniform"], ["suit", "wear_suit"], ["back", "back"], ["belt", "belt"], ["gloves", "gloves"], ["shoes", "shoes"],
+  ["head", "head"], ["mask", "wear_mask"], ["neck", "neck"], ["ears", "ears"], ["glasses", "glasses"], ["id", "wear_id"],
+  ["suitStore", "s_store"], ["lPocket", "l_store"], ["rPocket", "r_store"], ["lHand", "l_hand"], ["rHand", "r_hand"],
+];
+
+/** dress a human in an outfit datum from the typetree. used for jobs and admin "select equipment" */
+export function equipOutfit(h: Human, outfitPath: string, opts: { backpack?: string; jobTitle?: string } = {}) {
+  if (!typeExists(outfitPath)) return false;
+  const v = resolvedVars(outfitPath);
+  const path = (x: unknown) => (typeof x === "string" ? x : (x as any)?.$type ?? null) as string | null;
+  // backpack pref
+  let back = path(v.back);
+  if (back && opts.backpack === "Satchel" && path(v.satchel)) back = path(v.satchel);
+  if (back && opts.backpack === "Duffel Bag" && path(v.duffelbag)) back = path(v.duffelbag);
+  if (back && back === "/obj/item/storage/backpack" && path(v.backpack)) back = path(v.backpack);
+  for (const [key, slot] of OUTFIT_SLOTS) {
+    const t = key === "back" ? back : path(v[key]);
+    if (!t || !typeExists(t)) continue;
+    const item = world.spawn<Item>(t, null);
+    if (slot === "l_hand" || slot === "r_hand") h.putInHand(item, slot === "l_hand" ? 0 : 1);
+    else if (!h.equipToSlot(item, slot, true)) item.forceMove(h.getTurf());
+  }
+  // the survival box + backpack contents
+  const bag = h.slots.back as any;
+  const box = path(v.box);
+  if (bag?.storageInsert && box && typeExists(box)) bag.storageInsert(world.spawn(box, null), null, true);
+  const contents = v.backpackContents;
+  if (bag?.storageInsert && contents && typeof contents === "object") {
+    for (const [t, n] of Object.entries(contents as Record<string, number>)) {
+      if (!typeExists(t)) continue;
+      for (let i = 0; i < (Number(n) || 1); i++) bag.storageInsert(world.spawn(t, null), null, true);
+    }
+  }
+  return true;
+}
+
+/** gives a fresh human their job: outfit, id card with access, pda name */
+export function equipForJob(h: Human, job: Job, p: Player | null) {
+  h.job = job.title;
+  if (job.outfit) equipOutfit(h, job.outfit, { backpack: p?.prefs.backpack, jobTitle: job.title });
+  const card = h.getIdCard();
+  if (card) {
+    card.access = [...(job.access.length ? job.access : job.minimalAccess)];
+    card.registeredName = h.realName;
+    card.assignment = job.title;
+    card.updateLabel?.();
+  }
+  const pda = h.slots.belt as any;
+  if (pda?.setOwner) pda.setOwner(h.realName, job.title);
+  log("GAME", `${p?.ckey ?? "?"} spawned as ${h.realName}, the ${job.title}`);
+}

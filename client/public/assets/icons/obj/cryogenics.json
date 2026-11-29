@@ -1,0 +1,104 @@
+{
+ "width": 32,
+ "height": 64,
+ "columns": 13,
+ "states": {
+  "cell-off": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cell-on": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 5,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "cell-occupied": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 5,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "cell-o": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cell-open": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pod-off": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pod-open": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pod-on": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pod-panel": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cover-off": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cover-on": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "pod-open-anim": {
+   "offset": 74,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "pod-close-anim": {
+   "offset": 82,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

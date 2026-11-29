@@ -1,0 +1,3599 @@
+{
+  "name": "TheDerelict",
+  "size": [83, 111, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ab": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ac": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "ad": [
+      {"type": "/obj/machinery/power/tracker"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/solar/derelict_starboard"}
+    ],
+    "af": [
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg2"}},
+      {"type": "/area/solar/derelict_starboard"}
+    ],
+    "ag": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged5"}},
+      {"type": "/area/solar/derelict_starboard"}
+    ],
+    "ap": [
+      {"type": "/obj/machinery/power/solar", "vars": {"id": "derelictsolar", "name": "Derelict Solar Array"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/solar/derelict_starboard"}
+    ],
+    "aq": [
+      {"type": "/obj/structure/lattice/catwalk"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/solar/derelict_starboard"}
+    ],
+    "as": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "at": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/middle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "au": [
+      {"type": "/obj/machinery/door/airlock/external", "vars": {"name": "External Engineering"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "ax": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "ay": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "az": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "aA": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "aB": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "aC": [
+      {"type": "/obj/machinery/power/smes"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "aF": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/end", "vars": {"dir": 1}},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "aK": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "aL": [
+      {"type": "/obj/machinery/door/airlock/external", "vars": {"name": "Air Bridge Access"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "aM": [
+      {"type": "/obj/machinery/door/airlock/external", "vars": {"name": "Air Bridge Access"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "aO": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "aP": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "aQ": [
+      {"type": "/obj/machinery/door/window"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "aR": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "aS": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "aT": [
+      {"type": "/obj/machinery/power/apc/unlocked", "vars": {"dir": 8, "environ": 0, "equipment": 0, "lighting": 0, "name": "Starboard Solar APC", "pixelX": -25}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "aV": [
+      {"type": "/obj/machinery/door/airlock/external", "vars": {"name": "External Engineering"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "aW": [
+      {"type": "/obj/machinery/door/airlock/highsecurity"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "aX": [
+      {"type": "/obj/structure/frame/computer"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "aY": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aZ": [
+      {"type": "/obj/machinery/computer/monitor/secret", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "ba": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "bc": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/middle", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "bd": [
+      {"type": "/obj/structure/grille/broken"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "be": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bf": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/porta_turret_cover"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bg": [
+      {"type": "/obj/machinery/porta_turret_cover"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bh": [
+      {"type": "/obj/machinery/door/airlock/engineering", "vars": {"name": "Starboard Solar Access", "reqAccessTxt": "10"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "bi": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "bj": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bk": [
+      {"type": "/obj/structure/closet"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "bl": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bn": [
+      {"type": "/obj/machinery/computer/atmos_alert"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bo": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bp": [
+      {"type": "/obj/machinery/door/window", "vars": {"baseState": "right", "dir": 4, "iconState": "right"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bq": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "br": [
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "bs": [
+      {"type": "/turf/open/floor/plasteel", "vars": {"iconState": "damaged1"}},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "bt": [
+      {"type": "/obj/machinery/door/window"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bu": [
+      {"type": "/turf/open/floor/plasteel", "vars": {"iconState": "damaged5"}},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "bv": [
+      {"type": "/obj/item/stock_parts/matter_bin"},
+      {"type": "/turf/open/floor/plasteel", "vars": {"iconState": "damaged4"}},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "bw": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/circuitboard/machine/smes"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bx": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/circuitboard/machine/microwave"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "by": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bz": [
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bA": [
+      {"type": "/obj/structure/closet"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance", "vars": {"lootcount": 3, "name": "3maintenance loot spawner"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "bB": [
+      {"type": "/turf/open/floor/plasteel", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "bC": [
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plasteel", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "bD": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/circuitboard/machine/cryo_tube"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bE": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged4"}},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bF": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bG": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bH": [
+      {"type": "/obj/structure/closet"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance", "vars": {"lootcount": 2, "name": "2maintenance loot spawner"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "bI": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bJ": [
+      {"type": "/obj/machinery/door/window", "vars": {"baseState": "right", "dir": 4, "iconState": "right"}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bK": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bL": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bM": [
+      {"type": "/obj/item/stack/sheet/glass"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bO": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bP": [
+      {"type": "/obj/machinery/porta_turret_cover"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bQ": [
+      {"type": "/obj/item/aicard"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bR": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bS": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "bT": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/circuitboard/computer/solar_control"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bU": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/circuitboard/machine/autolathe"},
+      {"type": "/obj/item/circuitboard/machine/protolathe", "vars": {"pixelX": -5, "pixelY": -3}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bV": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/circuitboard/machine/circuit_imprinter"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bW": [
+      {"type": "/obj/machinery/power/apc", "vars": {"dir": 8, "name": "Worn-out APC", "pixelX": -25}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bX": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bY": [
+      {"type": "/obj/structure/frame/computer", "vars": {"dir": 1}},
+      {"type": "/obj/item/circuitboard/computer/rdconsole"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "bZ": [
+      {"type": "/obj/structure/frame/computer", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "ca": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "cb": [
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged4"}},
+      {"type": "/area/space/nearstation"}
+    ],
+    "cd": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "ce": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/derelict/bridge/ai_upload"}
+    ],
+    "ch": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "ci": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/template_noop"}
+    ],
+    "cl": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "cm": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "cn": [
+      {"type": "/obj/item/stack/ore/iron"},
+      {"type": "/obj/item/stack/ore/iron"},
+      {"type": "/obj/item/stack/ore/iron"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "co": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "cp": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged5"}},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "cq": [
+      {"type": "/obj/item/stock_parts/manipulator"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "cr": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "cs": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "ct": [
+      {"type": "/obj/machinery/door/airlock/maintenance"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "cu": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged4"}},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "cv": [
+      {"type": "/obj/item/stack/ore/slag"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged4"}},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "cw": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged5"}},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "cx": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "cy": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/melee/classic_baton"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "cz": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "cA": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/clothing/head/helmet/swat"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "cB": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "cC": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/electronics/apc"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "cD": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/circuitboard/machine/smes"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "cE": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/stock_parts/capacitor"},
+      {"type": "/obj/item/stock_parts/manipulator"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "cF": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "cG": [
+      {"type": "/obj/item/screwdriver"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged5"}},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "cH": [
+      {"type": "/obj/machinery/gravity_generator/main/station", "vars": {"on": 0}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "cI": [
+      {"type": "/obj/item/stack/ore/slag"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "cO": [
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "cP": [
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged4"}},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "cQ": [
+      {"type": "/obj/machinery/power/apc", "vars": {"name": "Worn-out APC", "pixelY": -24}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "cR": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/stock_parts/cell/high"},
+      {"type": "/obj/item/stock_parts/cell/high"},
+      {"type": "/obj/item/stock_parts/cell/high"},
+      {"type": "/obj/item/stock_parts/cell/high"},
+      {"type": "/obj/item/stock_parts/cell/high"},
+      {"type": "/obj/item/stock_parts/cell/high"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "cS": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "cT": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/middle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "cU": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/end", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "cV": [
+      {"type": "/obj/machinery/door/airlock/command", "vars": {"name": "E.V.A.", "reqAccessTxt": "18"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "cW": [
+      {"type": "/obj/machinery/door/airlock/engineering", "vars": {"name": "Engineering Secure Storage", "reqAccessTxt": "10"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "cX": [
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "cY": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/directional", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "cZ": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/end", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "da": [
+      {"type": "/obj/machinery/door/airlock/engineering", "vars": {"name": "Engineering Access", "reqAccessTxt": "10"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "db": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/directional", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "dc": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/directional", "vars": {"dir": 5}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "dd": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "de": [
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel/airless/solarpanel"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "df": [
+      {"type": "/obj/item/wallframe/apc"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "dg": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "di": [
+      {"type": "/obj/structure/frame/machine"},
+      {"type": "/obj/item/stack/sheet/glass"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "dj": [
+      {"type": "/turf/open/floor/plasteel/airless/solarpanel"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "dk": [
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "dl": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "dm": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "dp": [
+      {"type": "/obj/machinery/door/airlock/public/glass"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "dq": [
+      {"type": "/obj/item/reagent_containers/food/drinks/beer"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "dr": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "ds": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/paper/fluff/ruins/thederelict/equipment"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "du": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/obj/item/stock_parts/matter_bin", "vars": {"pixelX": -10, "pixelY": 5}},
+      {"type": "/obj/item/stock_parts/matter_bin", "vars": {"pixelX": 5, "pixelY": 5}},
+      {"type": "/obj/item/stock_parts/matter_bin"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "dv": [
+      {"type": "/obj/item/stock_parts/matter_bin"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "dw": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "dx": [
+      {"type": "/obj/machinery/door/window"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "dy": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "dz": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "dA": [
+      {"type": "/obj/structure/sign/warning/electricshock"},
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "dB": [
+      {"type": "/obj/structure/sign/warning/securearea"},
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "dC": [
+      {"type": "/obj/machinery/door/airlock/engineering", "vars": {"name": "Engineering Access", "reqAccessTxt": "10"}},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "dD": [
+      {"type": "/obj/structure/sign/warning/securearea", "vars": {"name": "ENGINEERING ACCESS"}},
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "dE": [
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "dF": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "dG": [
+      {"type": "/obj/structure/frame/computer"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "dI": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance", "vars": {"lootcount": 2, "name": "2maintenance loot spawner"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "dJ": [
+      {"type": "/obj/machinery/computer/security"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "dK": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/stack/cable_coil", "vars": {"pixelX": 3, "pixelY": -7}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "dL": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "dM": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/paper_bin", "vars": {"pixelX": -3, "pixelY": 7}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "dN": [
+      {"type": "/obj/item/grenade/empgrenade"},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "dO": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "dP": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged4"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "dQ": [
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged5"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "dR": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "dV": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "dW": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "dX": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged5"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "dZ": [
+      {"type": "/obj/item/reagent_containers/food/drinks/beer"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "ea": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "eb": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "ec": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/paper/crumpled"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "ed": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "ee": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/machinery/portable_atmospherics/canister/toxins"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "ef": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged5"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "eg": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged4"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "eh": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged4"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "ei": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "ej": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "ek": [
+      {"type": "/obj/structure/closet/radiation"},
+      {"type": "/obj/structure/sign/warning/radiation/rad_area", "vars": {"pixelX": 32}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "el": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "em": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "en": [
+      {"type": "/obj/machinery/power/emitter", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "eo": [
+      {"type": "/obj/machinery/field/generator"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "eq": [
+      {"type": "/obj/structure/window/reinforced/fulltile"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "et": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "eu": [
+      {"type": "/obj/item/stack/rods"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "ev": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/directional"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "ew": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/directional", "vars": {"dir": 6}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "ex": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/directional", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "ey": [
+      {"type": "/obj/structure/noticeboard"},
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "ez": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "eB": [
+      {"type": "/obj/machinery/door/window/eastleft", "vars": {"name": "Heads of Staff", "reqAccessTxt": "19"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "eC": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/paicard"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "eD": [
+      {"type": "/obj/structure/chair/stool"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "eE": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/stock_parts/cell"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "eF": [
+      {"type": "/obj/item/storage/toolbox/syndicate"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "eG": [
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged4"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "eJ": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "eK": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "eL": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "eN": [
+      {"type": "/obj/item/paper/fluff/ruins/thederelict/nukie_objectives"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "eO": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "eP": [
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "eQ": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "eS": [
+      {"type": "/obj/structure/chair"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "eT": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/screwdriver"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "eU": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/reagent_containers/food/drinks/beer"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "eV": [
+      {"type": "/obj/item/stack/rods"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "eW": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/directional", "vars": {"dir": 9}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "eX": [
+      {"type": "/obj/item/shard"},
+      {"type": "/obj/structure/grille/broken"},
+      {"type": "/obj/effect/decal/remains/human", "vars": {"desc": "This guy seemed to have died in terrible way! Half his remains are dust.", "name": "Syndicate agent remains"}},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "eY": [
+      {"type": "/obj/item/clothing/suit/space/syndicate/black/engie"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "eZ": [
+      {"type": "/obj/item/stack/rods"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fa": [
+      {"type": "/obj/item/shard"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged5"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fb": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fc": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/directional", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fd": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/directional", "vars": {"dir": 5}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fe": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/rack_parts"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "ff": [
+      {"type": "/obj/structure/window/fulltile"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "fg": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/power/apc", "vars": {"name": "Worn-out APC", "pixelY": -24}},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "fh": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "fi": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "fj": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fk": [
+      {"type": "/obj/item/clothing/head/helmet/space/syndicate/black/engie"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fl": [
+      {"type": "/obj/item/shard", "vars": {"iconState": "small"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fm": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fn": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fo": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "fp": [
+      {"type": "/obj/machinery/door/window", "vars": {"name": "Captain's Quarters", "reqAccessTxt": "20"}},
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "fq": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/directional", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fr": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fs": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "ft": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/directional", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fu": [
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged5"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fv": [
+      {"type": "/obj/effect/spawner/lootdrop/crate_spawner"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "fw": [
+      {"type": "/obj/item/drone_shell/dusty"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "fx": [
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "fy": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/assembly/flash/handheld"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "fz": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/obj/item/electronics/airlock"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "fA": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/stack/cable_coil", "vars": {"pixelX": 3, "pixelY": -7}},
+      {"type": "/obj/item/stock_parts/matter_bin"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "fB": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/stock_parts/cell", "vars": {"charge": 100, "maxcharge": 15000}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "fC": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "fD": [
+      {"type": "/obj/structure/girder"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "fE": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fF": [
+      {"type": "/obj/item/storage/toolbox/electrical", "vars": {"pixelX": 1, "pixelY": -1}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "fG": [
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fI": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/directional", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fJ": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fK": [
+      {"type": "/obj/machinery/door/window"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "fL": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fN": [
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fO": [
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged5"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fP": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fQ": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged4"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fR": [
+      {"type": "/obj/machinery/door/airlock/maintenance", "vars": {"name": "Tech Storage", "reqAccessTxt": "23"}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "fS": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/middle"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "fT": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "fU": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fV": [
+      {"type": "/obj/item/screwdriver"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fW": [
+      {"type": "/obj/item/stack/rods"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fX": [
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fY": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "fZ": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "ga": [
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "gb": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "gc": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "gd": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "gg": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "gh": [
+      {"type": "/obj/item/stack/ore/slag"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "gi": [
+      {"type": "/obj/item/shard"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "gj": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "gk": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "gl": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "gm": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "gn": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "go": [
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "gp": [
+      {"type": "/obj/structure/window/fulltile"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "gq": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "gr": [
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "gs": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "gt": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/directional", "vars": {"dir": 9}},
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "gw": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/end", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "gz": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "floorscorched2"}},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "gA": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "gB": [
+      {"type": "/obj/machinery/power/apc", "vars": {"name": "Worn-out APC", "pixelY": -24}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "gC": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "floorscorched2"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "gD": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "gE": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/middle", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "gF": [
+      {"type": "/obj/machinery/door/window"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "gG": [
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "gH": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "floorscorched1"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "gI": [
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "gJ": [
+      {"type": "/obj/structure/grille/broken"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "gK": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "gL": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "gM": [
+      {"type": "/obj/item/crowbar"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "gN": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "gO": [
+      {"type": "/obj/structure/girder"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "gP": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "gQ": [
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "gR": [
+      {"type": "/obj/item/shard", "vars": {"iconState": "small"}},
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "gS": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "gT": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/end"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "gV": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "gW": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "gX": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "gY": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "gZ": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/directional", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "hb": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "hc": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/structure/window/fulltile"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "hd": [
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "he": [
+      {"type": "/obj/structure/chair"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "hf": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "hg": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "hh": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 8}},
+      {"type": "/obj/item/pen"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "hi": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "hj": [
+      {"type": "/obj/structure/closet/crate/coffin"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "hk": [
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "hl": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "hm": [
+      {"type": "/obj/item/shard"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "hn": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "ho": [
+      {"type": "/obj/item/shard"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "hp": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "floorscorched2"}},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "hq": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "hr": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "hs": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "ht": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "hu": [
+      {"type": "/obj/machinery/door/airlock/medical", "vars": {"name": "Morgue", "reqAccessTxt": "6"}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "hv": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "hw": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/middle"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "hx": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/directional", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "hy": [
+      {"type": "/obj/item/shard"},
+      {"type": "/obj/structure/grille/broken"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "hz": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "hA": [
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "hB": [
+      {"type": "/obj/machinery/door/airlock/external", "vars": {"name": "External Engineering"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "hD": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged4"}},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "hE": [
+      {"type": "/obj/machinery/door/window", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "hF": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/computer/pod/old", "vars": {"id": "derelict_gun", "name": "ProComp IIe", "pixelY": 7}},
+      {"type": "/turf/open/floor/plasteel/chapel"},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "hG": [
+      {"type": "/obj/machinery/door/morgue", "vars": {"name": "coffin storage", "reqAccessTxt": "22"}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "hH": [
+      {"type": "/obj/structure/bodycontainer/morgue"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "hI": [
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "hJ": [
+      {"type": "/obj/item/bot_assembly/medbot"},
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "hK": [
+      {"type": "/obj/structure/closet"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "hL": [
+      {"type": "/obj/structure/frame/computer"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "hM": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/item/shard", "vars": {"iconState": "small"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "hN": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged4"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "hP": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "hQ": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "hR": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel/chapel", "vars": {"dir": 1}},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "hS": [
+      {"type": "/turf/open/floor/plasteel/chapel", "vars": {"dir": 4}},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "hT": [
+      {"type": "/turf/open/floor/plasteel/chapel", "vars": {"dir": 1}},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "hU": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/chapel", "vars": {"dir": 1}},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "hV": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "hW": [
+      {"type": "/obj/item/stack/medical/bruise_pack"},
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "hX": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "hY": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "hZ": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "ia": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged5"}},
+      {"type": "/area/space/nearstation"}
+    ],
+    "ib": [
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "ic": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "id": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "ie": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel/chapel", "vars": {"dir": 8}},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "if": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/chapel"},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "ig": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel/chapel", "vars": {"dir": 8}},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "ii": [
+      {"type": "/turf/open/floor/plasteel/chapel", "vars": {"dir": 8}},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "ij": [
+      {"type": "/turf/open/floor/plasteel/chapel"},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "ik": [
+      {"type": "/obj/structure/chair"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "il": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "im": [
+      {"type": "/obj/item/storage/box/lights/mixed"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "in": [
+      {"type": "/obj/item/drone_shell/dusty"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "io": [
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "ip": [
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "iq": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged4"}},
+      {"type": "/area/space/nearstation"}
+    ],
+    "ir": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "is": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 1}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "it": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "iu": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/directional", "vars": {"dir": 6}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "iv": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel/chapel", "vars": {"dir": 1}},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "iw": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plasteel/chapel", "vars": {"dir": 4}},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "ix": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plasteel/chapel", "vars": {"dir": 1}},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "iA": [
+      {"type": "/obj/machinery/sleeper", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "iB": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/item/reagent_containers/glass/beaker"},
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "iC": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "iD": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "iE": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "iG": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "iH": [
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "derelict_gun", "name": "Derelict Mass Driver"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "iI": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "iJ": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "iK": [
+      {"type": "/obj/machinery/mass_driver", "vars": {"dir": 8, "id": "derelict_gun"}},
+      {"type": "/obj/machinery/door/window", "vars": {"dir": 4, "reqAccessTxt": "25"}},
+      {"type": "/obj/structure/closet/crate/coffin"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "iL": [
+      {"type": "/obj/item/shard", "vars": {"iconState": "small"}},
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "iM": [
+      {"type": "/obj/item/stack/medical/bruise_pack"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "iN": [
+      {"type": "/obj/item/stack/medical/ointment"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "iO": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "iP": [
+      {"type": "/obj/structure/closet/l3closet"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "iQ": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "iR": [
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "iS": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "iT": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "iU": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel/chapel", "vars": {"dir": 1}},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "iV": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/chapel", "vars": {"dir": 4}},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "iW": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/chapel", "vars": {"dir": 1}},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "iX": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/chapel", "vars": {"dir": 4}},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "iY": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "iZ": [
+      {"type": "/obj/item/cigbutt"},
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "ja": [
+      {"type": "/obj/machinery/door/airlock/public/glass", "vars": {"name": "Med-Sci", "reqAccessTxt": "9"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "jb": [
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "jd": [
+      {"type": "/obj/structure/closet/emcloset"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "jf": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "jg": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "ji": [
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "jj": [
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "jk": [
+      {"type": "/obj/item/reagent_containers/glass/beaker"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "jl": [
+      {"type": "/obj/structure/closet/wardrobe/genetics_white"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance", "vars": {"lootcount": 2, "name": "2maintenance loot spawner"}},
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "jm": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "jn": [
+      {"type": "/obj/item/shard"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "jo": [
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "jp": [
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "jr": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "js": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "jt": [
+      {"type": "/obj/item/pen"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "ju": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/plasteel/chapel", "vars": {"dir": 4}},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "jv": [
+      {"type": "/obj/machinery/door/window", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "jw": [
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "jx": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "jy": [
+      {"type": "/obj/machinery/power/apc", "vars": {"dir": 4, "name": "Worn-out APC", "pixelX": 24}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "jz": [
+      {"type": "/obj/machinery/power/apc", "vars": {"name": "Worn-out APC", "pixelY": -24}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "jA": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/structure/bed"},
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "jB": [
+      {"type": "/obj/item/stack/medical/ointment"},
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "jC": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "jD": [
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "jE": [
+      {"type": "/obj/machinery/door/airlock/medical", "vars": {"name": "Medical"}},
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "jF": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "jG": [
+      {"type": "/obj/structure/window/fulltile"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "jH": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "jI": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "jJ": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/middle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "jK": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/end", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "jL": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "jM": [
+      {"type": "/obj/machinery/door/window"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "jN": [
+      {"type": "/obj/machinery/door/window/southleft"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "jO": [
+      {"type": "/obj/machinery/door/window/southright"},
+      {"type": "/turf/open/floor/plasteel/airless/white"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "jQ": [
+      {"type": "/obj/machinery/door/airlock/research", "vars": {"name": "Toxins Research", "reqAccessTxt": "7"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "jR": [
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "jS": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "jT": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "jU": [
+      {"type": "/obj/machinery/door/airlock/external", "vars": {"name": "Arrivals Docking Bay 1"}},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "jV": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "jW": [
+      {"type": "/obj/structure/closet"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance", "vars": {"lootcount": 2, "name": "2maintenance loot spawner"}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "jX": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "floorscorched1"}},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "jY": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "floorscorched1"}},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "jZ": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "ka": [
+      {"type": "/obj/structure/frame/computer"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "kb": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "kd": [
+      {"type": "/obj/structure/window/fulltile"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "ke": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance", "vars": {"lootcount": 2, "name": "2maintenance loot spawner"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "kf": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "kg": [
+      {"type": "/obj/structure/window/fulltile"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "kh": [
+      {"type": "/obj/machinery/door/airlock/research", "vars": {"name": "Toxins Research", "reqAccessTxt": "7"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "ki": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "kj": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "kl": [
+      {"type": "/obj/machinery/door/airlock/command", "vars": {"name": "Teleporter Room"}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/medical/chapel"}
+    ],
+    "km": [
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "floorscorched1"}},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "ko": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "kp": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "kq": [
+      {"type": "/obj/item/assembly/prox_sensor", "vars": {"pixelX": -8, "pixelY": 4}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "kr": [
+      {"type": "/obj/machinery/power/apc", "vars": {"name": "Worn-out APC", "pixelY": -24}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "ks": [
+      {"type": "/obj/machinery/portable_atmospherics/scrubber"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "kw": [
+      {"type": "/obj/machinery/door/window", "vars": {"baseState": "right", "dir": 4, "iconState": "right"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "kB": [
+      {"type": "/obj/structure/window/fulltile"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "kC": [
+      {"type": "/obj/machinery/portable_atmospherics/pump"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "kD": [
+      {"type": "/obj/machinery/door/window"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "kI": [
+      {"type": "/obj/machinery/vending/hydronutrients"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "kJ": [
+      {"type": "/obj/structure/girder"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "kK": [
+      {"type": "/obj/structure/girder"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "kL": [
+      {"type": "/obj/structure/window/fulltile"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "kM": [
+      {"type": "/obj/structure/girder"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "kN": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "kO": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/middle"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "kP": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/end", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "kQ": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/end", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "kR": [
+      {"type": "/obj/machinery/door/airlock/security", "vars": {"name": "Security", "reqAccessTxt": "1"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "kS": [
+      {"type": "/obj/machinery/door/window"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "kT": [
+      {"type": "/obj/machinery/vending/hydroseeds"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "kU": [
+      {"type": "/obj/item/cigbutt"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "kV": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "kW": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "kX": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/stock_parts/cell"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "kY": [
+      {"type": "/obj/machinery/vending/sovietsoda"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "kZ": [
+      {"type": "/obj/effect/decal/cleanable/blood/gibs/old"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "la": [
+      {"type": "/obj/machinery/power/apc", "vars": {"name": "Worn-out APC", "pixelY": -24}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "lb": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "lc": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "ld": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "le": [
+      {"type": "/obj/effect/decal/cleanable/blood/splatter"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "lf": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on"},
+      {"type": "/obj/effect/decal/cleanable/blood/splatter"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "lg": [
+      {"type": "/obj/structure/chair/stool"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "lh": [
+      {"type": "/obj/machinery/door/airlock/maintenance", "vars": {"name": "Atmospherics Access", "reqAccessTxt": "24"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "li": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "lj": [
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "lk": [
+      {"type": "/obj/structure/closet/wardrobe/orange"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance", "vars": {"lootcount": 2, "name": "2maintenance loot spawner"}},
+      {"type": "/obj/item/shovel/spade"},
+      {"type": "/obj/item/cultivator"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "ll": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "lm": [
+      {"type": "/obj/structure/closet/wardrobe"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance", "vars": {"lootcount": 3, "name": "3maintenance loot spawner"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "ln": [
+      {"type": "/obj/item/stock_parts/manipulator", "vars": {"pixelX": -15, "pixelY": 10}},
+      {"type": "/obj/item/stock_parts/manipulator"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "lo": [
+      {"type": "/obj/structure/closet"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance", "vars": {"lootcount": 3, "name": "3maintenance loot spawner"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "lp": [
+      {"type": "/obj/structure/chair/stool"},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "lq": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/reagent_containers/glass/beaker", "vars": {"listReagents": {"/datum/reagent/toxin/acid": 50}}},
+      {"type": "/obj/item/paper/crumpled/bloody/ruins/thederelict/unfinished"},
+      {"type": "/obj/item/pen"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "lr": [
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "ls": [
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "lt": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "lu": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "lv": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "lw": [
+      {"type": "/obj/machinery/atmospherics/components/unary/tank/air"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "lx": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "ly": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "lz": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "lA": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "lB": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "lC": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "lD": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/middle", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "lE": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "lF": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "lG": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged5"}},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "lH": [
+      {"type": "/obj/item/ammo_casing/a357"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "lI": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/healthanalyzer"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "lJ": [
+      {"type": "/obj/machinery/atmospherics/components/unary/portables_connector/visible", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "lK": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "lL": [
+      {"type": "/obj/machinery/atmospherics/components/unary/portables_connector/visible", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "lM": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/cyan/visible", "vars": {"dir": 6}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "lN": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/cyan/hidden"},
+      {"type": "/obj/machinery/meter"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "lO": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/cyan/hidden", "vars": {"dir": 9}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "lP": [
+      {"type": "/obj/machinery/door/airlock/maintenance", "vars": {"name": "Atmospherics Access", "reqAccessTxt": "24"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "lQ": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "lS": [
+      {"type": "/obj/structure/closet/wardrobe/mixed"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance", "vars": {"lootcount": 2, "name": "2maintenance loot spawner"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "lT": [
+      {"type": "/obj/machinery/atmospherics/components/unary/portables_connector/visible", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "lU": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 9}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "lV": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 5}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "lW": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/atmospherics/components/binary/valve"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "lX": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/end"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "lY": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "lZ": [
+      {"type": "/obj/machinery/door/airlock/external", "vars": {"name": "Escape Airlock"}},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "ma": [
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "mb": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "mc": [
+      {"type": "/obj/machinery/door/window", "vars": {"dir": 8}},
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "md": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "me": [
+      {"type": "/obj/structure/girder"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "mf": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "mg": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "mh": [
+      {"type": "/obj/machinery/door/window", "vars": {"baseState": "right", "dir": 4, "iconState": "right"}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "mi": [
+      {"type": "/obj/item/ammo_casing/a357", "vars": {"pixelX": -5}},
+      {"type": "/obj/item/ammo_casing/a357", "vars": {"pixelX": 5, "pixelY": 6}},
+      {"type": "/obj/item/ammo_casing/a357"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "mj": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "mk": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "floorscorched1"}},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "ml": [
+      {"type": "/obj/structure/window/fulltile"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "mm": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/obj/item/shard"},
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "mn": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "mo": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "mp": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged5"}},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "mq": [
+      {"type": "/turf/open/floor/plasteel", "vars": {"iconState": "damaged2", "initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "mr": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "ms": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged4"}},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "mt": [
+      {"type": "/obj/structure/window/fulltile"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "mu": [
+      {"type": "/obj/item/stack/rods"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "mv": [
+      {"type": "/obj/item/shard", "vars": {"iconState": "small"}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "mw": [
+      {"type": "/obj/structure/frame/computer"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "mx": [
+      {"type": "/obj/machinery/portable_atmospherics/canister"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "my": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged5"}},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "mz": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "mA": [
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "mB": [
+      {"type": "/obj/structure/door_assembly/door_assembly_mai", "vars": {"name": "airlock assembly"}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "mC": [
+      {"type": "/obj/item/wirecutters"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "mD": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/middle", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "mF": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "mG": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "mH": [
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "mI": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "mJ": [
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "mL": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "mM": [
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "mN": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged1"}},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "mO": [
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "mP": [
+      {"type": "/obj/machinery/portable_atmospherics/pump"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "mQ": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance", "vars": {"lootcount": 8, "name": "8maintenance loot spawner"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "mR": [
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary"}
+    ],
+    "mT": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/atmospherics"}
+    ],
+    "mU": [
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "mV": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "mW": [
+      {"type": "/obj/machinery/door/airlock/maintenance", "vars": {"name": "Aux Storage", "reqAccessTxt": "23"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "mX": [
+      {"type": "/obj/machinery/power/apc", "vars": {"dir": 8, "name": "Worn-out APC", "pixelX": -25}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "mY": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/end", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "mZ": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "na": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "nc": [
+      {"type": "/obj/machinery/power/apc", "vars": {"areastring": "/area/ruin/space/derelict/atmospherics", "dir": 1, "name": "Worn-out APC", "pixelY": 23}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "ne": [
+      {"type": "/obj/effect/turf_decal/plaque", "vars": {"iconState": "derelict9"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "nf": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/plaque", "vars": {"iconState": "derelict10"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "ng": [
+      {"type": "/obj/effect/turf_decal/plaque", "vars": {"iconState": "derelict11"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "nh": [
+      {"type": "/obj/effect/turf_decal/plaque", "vars": {"iconState": "derelict12"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "ni": [
+      {"type": "/obj/effect/turf_decal/plaque", "vars": {"iconState": "derelict13"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "nj": [
+      {"type": "/obj/effect/turf_decal/plaque", "vars": {"iconState": "derelict14"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "nk": [
+      {"type": "/obj/effect/turf_decal/plaque", "vars": {"iconState": "derelict15"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "nl": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/plaque", "vars": {"iconState": "derelict16"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "no": [
+      {"type": "/obj/effect/turf_decal/plaque", "vars": {"iconState": "derelict1"}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "np": [
+      {"type": "/obj/effect/turf_decal/plaque", "vars": {"iconState": "derelict2"}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "nq": [
+      {"type": "/obj/effect/turf_decal/plaque", "vars": {"iconState": "derelict3"}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "nr": [
+      {"type": "/obj/effect/turf_decal/plaque", "vars": {"iconState": "derelict4"}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "ns": [
+      {"type": "/obj/effect/turf_decal/plaque", "vars": {"iconState": "derelict5"}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "nt": [
+      {"type": "/obj/effect/turf_decal/plaque", "vars": {"iconState": "derelict6"}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "nu": [
+      {"type": "/obj/effect/turf_decal/plaque", "vars": {"iconState": "derelict7"}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "nv": [
+      {"type": "/obj/effect/turf_decal/plaque", "vars": {"iconState": "derelict8"}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "ny": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/directional"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "nz": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/middle"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "nA": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/end"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "nB": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "nC": [
+      {"type": "/obj/machinery/door/airlock/engineering", "vars": {"name": "Aft Solar Access", "reqAccessTxt": "10"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "nD": [
+      {"type": "/obj/machinery/door/airlock/external", "vars": {"name": "Escape Airlock"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "nE": [
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "nF": [
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "nG": [
+      {"type": "/obj/structure/closet/emcloset"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "nH": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/directional", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "nI": [
+      {"type": "/obj/structure/girder/reinforced"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "nJ": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "nM": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/middle"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "nN": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "nO": [
+      {"type": "/obj/machinery/power/smes"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "nQ": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged4"}},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "nR": [
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "nS": [
+      {"type": "/obj/structure/reagent_dispensers/fueltank"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "nT": [
+      {"type": "/obj/docking_port/stationary", "vars": {"dir": 2, "dwidth": 11, "height": 22, "id": "whiteship_z4", "name": "KSS13: Derelict", "width": 35}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "nU": [
+      {"type": "/obj/machinery/power/terminal", "vars": {"dir": 1}},
+      {"type": "/obj/item/drone_shell/dusty"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "nV": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "nX": [
+      {"type": "/obj/item/storage/toolbox/syndicate"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "nY": [
+      {"type": "/obj/machinery/power/solar_control", "vars": {"dir": 1, "id": "derelictsolar", "name": "Primary Solar Control"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "nZ": [
+      {"type": "/obj/machinery/power/apc/unlocked", "vars": {"dir": 8, "environ": 0, "equipment": 0, "lighting": 0, "name": "Worn-out APC", "pixelX": -25}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "oa": [
+      {"type": "/obj/item/paper/fluff/ruins/thederelict/syndie_mission"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "ob": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/obj/item/clothing/head/helmet/space/syndicate/black/red"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "oc": [
+      {"type": "/obj/item/stack/rods"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/secondary"}
+    ],
+    "oe": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "of": [
+      {"type": "/obj/machinery/door/window", "vars": {"baseState": "right", "dir": 4, "iconState": "right"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "og": [
+      {"type": "/obj/machinery/door/window", "vars": {"baseState": "right", "dir": 4, "iconState": "right"}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "oh": [
+      {"type": "/obj/item/clothing/suit/space/syndicate/black/red"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "oi": [
+      {"type": "/obj/effect/decal/remains/human", "vars": {"desc": "This guy seemed to have died in terrible way! Half his remains are dust.", "name": "Syndicate agent remains"}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "ok": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "ol": [
+      {"type": "/obj/structure/lattice/catwalk"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/solar/derelict_aft"}
+    ],
+    "on": [
+      {"type": "/obj/machinery/power/solar", "vars": {"id": "derelictsolar", "name": "Derelict Solar Array"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/solar/derelict_aft"}
+    ],
+    "op": [
+      {"type": "/obj/machinery/power/solar", "vars": {"id": "derelictsolar", "name": "Derelict Solar Array"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg3"}},
+      {"type": "/area/solar/derelict_aft"}
+    ],
+    "oq": [
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg2"}},
+      {"type": "/area/solar/derelict_aft"}
+    ],
+    "oy": [
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg1"}},
+      {"type": "/area/solar/derelict_aft"}
+    ],
+    "oz": [
+      {"type": "/obj/structure/lattice/catwalk"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/solar/derelict_aft"}
+    ],
+    "oD": [
+      {"type": "/obj/machinery/power/tracker"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/solar/derelict_aft"}
+    ],
+    "oE": [
+      {"type": "/obj/structure/frame/computer", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/bridge"}
+    ],
+    "rK": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/space/derelict/medical"}
+    ],
+    "tS": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "vf": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "vC": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "wK": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "xi": [
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "Av": [
+      {"type": "/obj/item/stack/rods"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "Bx": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/space/nearstation"}
+    ],
+    "DE": [
+      {"type": "/obj/machinery/door/airlock/external", "vars": {"name": "Escape Airlock"}},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "Ev": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/space/nearstation"}
+    ],
+    "Gu": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "GM": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "Ih": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "IA": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "floorscorched2"}},
+      {"type": "/area/space/nearstation"}
+    ],
+    "KN": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "KT": [
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "Le": [
+      {"type": "/obj/machinery/door/airlock/external", "vars": {"name": "Arrivals Docking Bay 1"}},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/derelict/arrival"}
+    ],
+    "Lv": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "MQ": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/se_solar"}
+    ],
+    "Oj": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/derelict/bridge/access"}
+    ],
+    "OT": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "Pi": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/solar_control"}
+    ],
+    "Rd": [
+      {"type": "/obj/item/stack/cable_coil"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged4"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "RF": [
+      {"type": "/obj/machinery/door/airlock/engineering", "vars": {"name": "Engineering Access", "reqAccessTxt": "10"}},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/derelict/gravity_generator"}
+    ],
+    "Sv": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "Tm": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "Uz": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "Vz": [
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/derelict/hallway/primary/port"}
+    ],
+    "Xq": [
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/derelict/singularity_engine"}
+    ],
+    "ZB": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ]
+  },
+  "levels": [
+    [
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB vf vf vf vf vf aa ad aa ZB ZB vf vf vf vf vf vf aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aq aa aa aa aa aa aa aa aa vf aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa af ag ap aa ap ap ap aq ap ap ap aa ap ap ap aa vf aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB aa aq aq aq aq aq aq aq aq aq aq aq aq aq aq aq aa vf aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa vf ZB ap ap ap aa ap ap ap aq ap ap ap aa ap ap ap ZB ZB aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa vf aa ZB aa aa aa aa aa aa aq aa aa aa aa aa aa ZB aa vf aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa vf aa ZB aa aa aa aa aa aa aq aa aa aa aa aa aa ZB aa vf aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa vf vf vf vf vf vf as at at au at at as vf vf vf vf ZB vf aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ax aa ax aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa Uz as az Pi aB aC aB as vf ZB aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ax ax ax aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa Uz aF az aA az az aB as vf vf aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ax aK aL aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa Uz aM az aO aP aP aQ as as vf aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ax aR ax ax ax aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa Uz aS aT az az az aB az aV aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ax aW ax aX ax ax ax ax ax ax ax ax ax ax ax ax ax ax ax ax ax Uz Uz Uz Uz Uz Uz Sv Uz Uz Uz Uz Uz Uz Sv Uz Uz Uz Uz Uz Uz aS aZ ba aB aB aB az bc bd aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ax aR aR be aW aR bf bg ax ax ax bg ax ax ax ax ax ax ax ax ax ax ax ax ax ax ax ax ax ax ax ax ax ax ax ax ax ax ax ax ax aS as as as as bh as as Gu aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ax ax ax ax ax aR ax aR aR aR ax aR aR aR ax ax ax ax ax ax ax bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj as bk aB az as Gu aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa bl vf bl aR ax aR ax aR ax aR ax aR ax ax ax bg ax bg ax ax ax ax ax bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj as as aQ as as aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa bl vf bl aR ax aR ax aR ax aR ax aR ax ax aR aR bn aR bo bp aW aR ax bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj as as bq br bs as aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa bl vf bl aR ax aR ax aR ax aR ax aR ax ax aR aR aR aR aR ax ax bt ax bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj bj as bk az bu bv as aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa bl vf bl aR ax aR ax aR ax aR ax aR ax ax bw aR bx aR by ax ax bz bj bj ax ax ax ax ax ax ax ax ax ax ax ax ax bj bj bj bj as bA az bB bC as aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa bl vf bl aR ax aR ax aR ax aR ax aR ax ax by aR bD aR by ax ax bz bj bj ax ax bz bz bz bE bz bz bF bG bz ax ax bj bj bj bj as bH az br bs as Gu aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa bl vf bl aR bo aR ax aR bo aR ax aR bp bp aR be aR bt bg ax ax bI bz bz bz bJ bz bK bE bE bL bM bK bz bO ax ax bj bj bj bj as az az aB az as Gu aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa bl Uz bl bg ax ax ax bg ax ax ax bg aR ax aR ax ax aW ax ax ax bP bj bj ax ax bO bO bK bQ bR bL bK bO bO ax ax bj bj bj bj as az az aB bS as as as aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa bl Uz bl ax ax ax ax ax ax ax ax ax ax ax bT ax bU be bV ax ax bj bj bj ax ax bW bX bY bK bF bE bZ bO bz ax ax bj bj bj bj as az az aB az az az ca aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa bl cb ZB ZB aa aa aa aa aa aa aa aa ax ax ax ax ax ax ax ax ax bj bj bj ax ax bP bX cd bO bE bO bz bO bz ax ax bj bj bj bj as bH az aB az as as as aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa bl aa aa ZB ZB aa aa aa aa Uz vf vf vf ZB Uz aa aa aa aa aa ax ax ax ax ax ax ax ce ce ce ce ce ce ax ax ax ax bj bj bj bj as az az aB az as bi aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB aa aa aa aa aa aa aa ZB ZB Lv Lv Lv ZB aa aa aa aa aa aa aa aa aa aa aa aa aa aa ci aa aa aa ce bj bj bj bj bj bj bj bj as az az aB aB as bi aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB ZB aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ci aa aa aa ce bj bj bj bj bj bj bj bj as bH az az aB as ch aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB aa aa aa aa aa aa aa ZB cl cl cl cl aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ci aa aa aa ce bj bj bj bj bj bj bj bj as as az cm aB as aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB aa aa aa aa aa aa cn co cp co cq cl aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ci aa aa aa cr cs cs cs cs cs cs cs cs cs cs cs cs ct cs aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB aa aa aa aa aa ZB cu cv cw cu cu ZB aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa cr cx cx cy cz cA cB cs cC cD cE cs cx cF cs aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB cu cG cH cu cI aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa cr cF cF cF cF cF cx cs cx cx cx cs cs ct cs aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa cl cw cO cO cP co aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa cs cx cx cx cx cF cQ cs cR cx cS cs cx cF cs aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB aa aa aa aa cl cO cO cO cO cu ZB aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa cs cT cT cT cU cV cs cs cT cW cT cs cs cX cs aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB ZB ZB Sv aa aa cl cY cZ RF db dc cl ZB aa Sv ZB ZB aa aa aa aa aa aa aa aa aa aa aa aa aa aa cs cx cx cx cx cF cs cs dd cx cx cx cx cF cs aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB ZB Sv de ZB ZB cl df dg dg dg di cl ZB ZB dj Sv ZB ZB ZB aa aa aa aa aa aa aa dk dk Oj Oj Oj cs dl cx dm cF cF cX dp cF cF cF cF cF dq cs ac aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB ZB ZB ZB dr dr dr dr ds cO dg cO du dr dr dr dr ZB ZB ZB ZB ZB aa aa aa aa aa aa aa dv dk Oj Oj cs dw dx dy dw dw cs cs cs cs cs cs cs cs cs dz ch aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB dr dr dr dr dA dr dB cl dC cl dD dr dr dr dr dr dr ZB ZB aa aa aa aa aa dk aa dE aa Oj Oj Oj cs cx cx cF cx cx dF dG dG dI dJ dK dL dI dM dN aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa dr dr dr dO dP dQ dR dW da ej dV cl dW dO dX dO dr dr dr ZB aa aa aa aa aa aa aa dk aa aa aa aa cs dl cx dm cx cx dF dZ ea eb ea ea ea ea ec ed ac aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa dr dr ee ef eg eh eh dO ei da ej ek el em dO dO dO en eo dr dr aa aa aa aa aa aa aa aa aa aa aa aa cs dw dx dy dw dw eq ea ea eb ea ea ea eb ea et eu aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa dr dr ev ev ev ev ew dW ex dr dr ey dr dW ez dX Xq ez dW dr dr aa aa aa aa aa aa aa aa aa aa aa aa cs cx dd cF cx cx eB ea ea ea ea eC ea ea eD eE ac aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa dr dr dW ez ez ez eF dP dO eG ez dW ez ez dO dP Rd ez ez dr dr aa aa aa aa aa aa aa aa aa aa aa ZB cs cx cx cF cF dm eJ eK eK eK eK eb ea ea ea et ac aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB dr dr ez dP dX dO eN dO dX dO dW dW ez dO dO dO dO dX dO dr dr aa aa aa aa aa aa aa aa aa aa ZB ZB cs cx cx cF cx cx eO eP eQ ea eK eS ea eS eT eU ay eV aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB ZB dr dr dO dX dO eW eX eY eZ dW fa dW dW fb fc fd ez dP dX dr dr ZB aa aa aa aa aa dk aa aa ZB ZB ZB cs cs cs cF cs cx dF fe eP ff fg fh oE oE eQ fi eu aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB ZB dr dr ez dO eW fj fk fl dW dW dW dW dW fm fm fn fd dO dP dr dr ZB ZB aa Oj cs cs cs cs cs cs cs cs cs cs cx cF cs cs cs fo fo fp fo fo fo dz dz dz ac aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB dr dr dr ez ez fq fr dP dW dW dW dW dW dW dW dW fs ft ez fu dr dr dr ZB ZB Oj cs fv fw fx fy fz fA fB cs cs cx cF cs fC fC aY ZB ay ay aa aY fD ay ch ac aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa dr dr dr dr dr ez ez fq fj dP dW dW dW dW dW dW dW dW fE ft dW ez dr dr dr dr dr aa cs fF fx fx fx fx fx fx cs cs cx cF cs fC fC ZB aa aa aa aa ZB ZB aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB dr dr ez fG Xq ez ez fI fJ dW eZ aa aa aa aa aa dW dW fE ew dW ez dO ez dW dr dr ZB cs fx fx fx fx fx fx fx cs cs cs fK cs cs cs ZB aa aa aa aa ZB aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa dr dr fL dO fE fd ez dP ez dW dW dW aa aa aa aa aa dW dW fN dW ez fO fP fQ dO ez dr dr cs cs fR cs fS fS fS fS cs fx fx fT fx fx cs dk aa aa aa aa aa aa aa aa ay ay aY ch ay ch ay aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa dr dr em dX fU ft dP dP dP dX dW dW aa aa aa aa aa dW dW fV dW ez fW fX fQ dO fY dr dr fZ ga gb gb gc gc gc gc gd fT fT fT fx gg cs ZB ZB aa aa aa aa aa aa aa ay ay aY ch ay fD ay aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa dr dr ez ez fU ft ez dX eZ gh dW dW aa aa aa aa aa dW dW dW gi dW ez dO gj dX ez gk gk fZ gl gm gn go go go gp cs gq fx fT fx fx cs aa aa aa aa aa aa aa ay ay ay gr aY ch ay ch ay aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB dr dr ez gs ew dO dP gt gj dW dW aa aa aa aa aa dW dW dW gw ez ez fb fJ ez dr gk gl gl ga gz gn go gA go gp cs fx fx gB fx fx cs aa aa aa aa aa aa ay ay ay ay gC aY ch gD ch ay aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB dr dr dr dr dr ez ez fq dW dW dO dW dW dW dW dW dW dW dW gE dP dP dr dr dr dr gk gl fZ fZ fZ gF fZ fZ fZ fZ fZ fZ fZ cs cs cs cs aa aa ay ay ch ay ay gD gG gH gr aY ch gr fD ay aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB ZB dr dr dr dO gI gJ dW dO dX dW dW dW dP dO dW dW gK gE dX ez dr dr dr GM GM gl fZ gn gL gL fZ go gM gN fZ gO gL cs cs aa ZB ZB ay ay gC ch ay aY gr gC gD gP aY ch gQ ch ay aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB ZB dr dr dX dP gR dW dW dO gS dO dP dX eh ei eh gS gT dP dP dr dr tS tS gl mJ fZ gn gL gn gn go go go fZ fZ aa ZB ZB ay aa aa ay gr gr ch ay gV gV gV gV gV gV gW gW gW ay aa",
+      "aa aa gX gX gX gX gX gX gX gX gX gX gX gX gX aa aa aa aa aa aa aa aa aa aa aa aa gY dW gY eL eL gJ fb ft ez ez ez gZ ev ev ew dO dO ez dr dr tS gL gl gm fZ go go go gn hb go fZ fZ fZ ZB hc ch ch ch hc gW gW gW gW gW gW hd he hf hg hf hh hi gW aa aa",
+      "aa aa gX hj hj hj hj hk hk hk hk hk hl hj gX aa aa aa aa aa aa aa aa aa aa hm aa dW dW hn eL eL dW ho ez dO dO fW ez ez dO dP dX ez ez dr dr tS gL gL gm fZ fZ fZ go fZ fZ fZ fZ fZ fZ ch gC ay ay gC gC hp hp hq hq hr gW hs hd hs hf hf hi hf gW aa aa",
+      "aa aa gX gX gX hj ht hk hk hk gX gX hu gX gX gX gX gX hv hw hw hw hv hx hy hz hA hv hB eL hn eL ez ez dO dP dP dP dO ez ez dO dP dr dr dr dr tS gl gm gn fZ go gz gn gz fZ gz gz hD gz ay gC gC gC ay gC hq hp hr hr hq hE hf hf hf hf hf hf hf gW aa aa",
+      "aa Gu gX hF gX gX gX gX gX hG gX hH hk hl hk hk hk gX hI hI hI hJ hI hK hL hz hz hM eL eL eL eL dr dr ez hN dX dO ez dr dr dr dr dr dr GM GM gL gl gm gn go go gn gL gz gz hD gz gL gL ch ch hc hc hc hc gV gV gV gV gV gV hf hf hP hf hf hf hf gW aa aa",
+      "aa hQ hR hS hT hS hU hS hT hS gX hH hk hH hk hH hk gX hV hI hI hI hI hW hX hY hz hZ hz hz eL eL dr dr dr dr dW dr dr dr dr dr dr GM tS ay fZ mJ gm gn gn fZ go gn gn gL gk gk gk gk gk ZB ZB ZB aa aa aa ia Ev ia Uz ib gV hd hd hf hd ic hf id gW aa aa",
+      "aa hQ ie if ig ij ii ij ii ij gX hH hk hH hk hH hk hu hI hI hI hI hI hI hX ik il hz hz hz rK eL eL dr dr im in io dr dr GM GM GM tS tS ay fZ gm gm ip gn fZ fZ fZ fZ gz gk Bx IA Bx iq aa ZB aa aa aa aa aa aa ia ZB iq gV ir ir hf ir is hf hf gW aa aa",
+      "it iu iv iw ix iw hT hS hT hS gX hH hk hH hk hH hk gX iA hI hI hI hI iB iC hX hY hz hz hz rK rK eL eL dr dr dr dr dr GM GM tS tS iD iD iE fZ gn gb gn go fZ go gz gn gz gk IA iq IA IA aa ZB aa aa dk aa aa aa aa iq ZB gV hf hf hf hf iG hd hs gW aa aa",
+      "iH iI iJ iJ iJ iK ii ij ii ij gX hH hk hH hk hH hk hu hI hI hI hI hI iL hI iM hX iN hY hz hz iO hv hv hv hv iP iQ GM tS GM tS xi tS tS ay fZ fZ ip gn fZ fZ gL go gL gz gk IA ia aa aa aa ZB aa aa aa aa aa aa aa aa Bx gV gW hf hf gW gW gW gW gW aa aa",
+      "iS iT iU iV iW iV hT iX hU hS gX hH hk hk hk ht hk gX hI hI hI hI hI iY hI iZ hI hX hX hY hz hz ja hz ja iD ay ay ay tS GM GM GM GM tS jb fZ go gc go go fZ go go go go gk iq IA aa aa aa ZB aa aa aa aa aa aa aa aa gV gV gV hf hf gW jd jd jd gW aa aa",
+      "aa hQ ie ij ii ij ii ij ii ij gX gX gX gX gX gX gX gX hV hI hI hI jf jg jf ji jf ji hX hY jj jk hv jl hv gP ay ay ay jm jn ay ay ay jo jp fZ go gc go go fZ go jr go js gk gk gk Uz ZB ZB Uz ZB Uz ZB ZB ZB Uz ZB ZB Uz Uz gV hf hf hf hf hf jt gW aa aa",
+      "aa hQ hR hS hT ju hT hS hT hS jv jw jw jw jx jw jy gX iA hI hI hI jz jA jB jC hI hv jD jE hv hv hv hv hv jp jp gP gD jF ay gD ay ay gP jp fZ go gc go js fZ go go go gL go go gk fZ jG jG ch jG aa aa aa aa ZB aa aa aa ZB gV jH hf hf hf hf jI gW jJ jK",
+      "aa Gu jL jL jL jL jL jL jL jL jL jL jL jL gX gX jM gX fZ fZ fZ fZ fZ fZ fZ fZ fZ fZ jN jO fZ fZ fZ fZ fZ fZ fZ fZ fZ fZ gD jp jp jp gD jb fZ go gc gc gc gc gc gc gb gc gc gc jQ gc jR jS jR jG jG jG ch ch jT ch ch ch hc gV gW hf hf hf hf hf jU hP Le",
+      "aa aa aY gP ay ZB aa aa aa ZB ZB dE jV jL fZ jW jX jY go go jZ go jW go go fZ ka go gc go go go fZ go go go go go fZ fZ fZ fZ fZ fZ fZ fZ fZ go gc go go fZ go gn go go gL go gk fZ jG ch kb ay kb kd ke kf kg kb jR kb kb kh ki kj ki hP hf hf gW jJ jK",
+      "aa aa aY gH dE aa aa aa aa aa ZB ay gP kl go gL gL km go go go go go go go fZ kp go gc go go js fZ kp go go go go fZ fZ fZ fZ go go go go go go gc go go fZ go ko gn gn go kq gk fD ZB aa jG jG jG ay fD ch aa jG jG jG jG gV gW hf kr hf hf ks gW aa aa",
+      "aa aa ZB ay aa aa aa aa aa aa ay ZB ay jL fZ mJ gn gl jX gc gc gc gc gc gc kw gc gc gc go go go fZ go go go go go go go jZ go gc gc gc gc gc gc gc gc gk gk gk go go go go go gk fD ZB aa aa aa aa aa aa aa aa aa aa aa aa kB gW hf gW hf hf kC gW aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aY jL fZ gn gL fZ fZ fZ go fZ fZ fZ kD fZ go go gc gc gc gc kw gc gc gc gc gc gc gc gc gc gc go go go go go go gc gk kI gk gk kJ gn fZ kK ch ZB aa aa aa aa aa aa aa aa aa aa aa aa kL kM gW hf gW gW gW gW gW gV aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa fZ gL gm fZ kN jZ go fZ kN jZ go fZ kO kO kO kP kD kQ fZ kp go gc go go go go go go go gk gk gk gk gk gk kR gk kS kT gk fZ fZ fZ aa aa aa aa aa aa aa aa kU aa aa ZB aa ZB ZB gW hP kV hf hf jt kV hf gV gV ac",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB gn fZ kW go kX fZ kW go kW fZ kY kZ kZ go go go fZ go go la go go go go go go go gk Vz Vz lb Vz Vz lc Vz Vz OT OT KN KN ch gD aa aa eV aa aa aa aa aa aa ZB ld ld ZB ZB gW kM hf hf hP hf hf hf hf gV ac",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB ZB fZ fZ fZ fZ fZ fZ fZ fZ fZ go le lf lg go go fZ fZ fZ fZ fZ fZ fZ fZ fZ lh fZ gk Tm Tm Tm Tm Vz li lj Vz OT lb Vz lk ch ay ZB aa ZB ZB ZB aa aa aa ZB ZB ZB aa ZB aa kL ll hf hf hf hf hP hf lm gV ac",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB gL gL gL ln ka jY lo jY fZ go lp lq lr lg go fZ ls lt lu lt lv lw lw lx lt lx ly lz lz lA Av Tm Vz lB lC lD Vz Vz lE ch ZB ch ZB ZB dk ZB ZB ZB ZB ZB aa ZB aa aa aa kL ll kM hf hf hf hf hf hf gV ac",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa ZB ZB ZB ZB ZB ZB gL gL jY lF go lG fZ kp lH lI lr go js fZ lJ lK lt lL lM lN lO lx lP lx ly lz lA lA lA lA Tm lQ Vz lD Vz lE lE ch ZB aa aa aa aa ZB ZB ZB aa ZB aa aa ZB aa aa kL ll hf hf hf hf hf hf lS gV ac",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB ZB gL gL gL jY go fZ go go lr lr go go fZ lT lU lV lL lW lt ls lx ls lx ly lz lA lz lz lz Tm lj Vz lX Vz lE lE ch ZB ZB aa aa ZB ZB aa aa aa aa aa aa aa aa aa aa lY lZ lY jJ jJ jJ jJ jJ gV ac",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa gL gL gL fZ go go lg lg go go fZ lt ls lt ma ma ls ls lx lP lx ly lz lA lA lA mb Tm Tm Vz mc Vz Vz Vz md me mf aY aY ZB aa aa aa aa aa aa aa aa aa aa aa mg hP jF ay ay ay ay aa aY ac",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB ZB ZB ZB gL mh mi go go go go go fZ mj lt lt lt ls lt mk lx lP lx ly OT OT OT OT lz lz KT OT OT OT OT OT mf ml mf aa ay aa aa aa aa aa aa aa aa eV aa aa aa mm DE mn ch aa aa ch aa aY ac",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB fZ fZ fZ fZ fZ fZ kD fZ gO mo lt lt lt lt mp mq mr mr ms mt lz lA lz lA lz lz lz lA Tm Vz Vz Vz mf mu mf aa ch aa aa aa aa aa aa aa aa aa aa aa aa mv aa aa aa aa aa ac ay aY ac",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB ZB aa gL gL hD gn go lG fZ mw mx lt lt lt ls my lt lt mt mz lA lA Ih OT mA lz lz lA Tm KT Tm lj mB mC mD aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ac aa aY ac",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB ZB aa aa gL gm gL go go fZ mF ls lt lt lt ls lt lt mr mG mt lA lA lA mH lA lA lA lA lz Tm Tm Vz mf mI mD aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ac ay aY ac",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB aa gL mJ gL gn gL go fZ mL mM ls lt ls lt lt lt mr mG lx lz lz lA lA lz lz lz lA lz lz Tm Vz mf mI mD aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ac aa aY ac",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB aa ZB aa gL gL gL go go gm fZ lt ls lt lt mN ls lt lt mG mp lx Ih lz lA OT OT lz lz lA lA lA OT OT mf mI mD aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ac ay aY ac",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB aa aa ZB ZB ZB fZ gL fZ fZ fZ fZ ls lt ls lt mG mN lt ms mN mp mt Ih mO lA Tm Tm lz lz lA lz lz lz Tm md mI mD aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ac aa aY ac",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB aa gL gL gL gn gm go fZ lt mP ma lt lt lt mQ lt mp mt ab lz lz lA KN lz lz lz lA lz lz Tm Vz md mI mD aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ay ac ay aY ac",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB ZB aa aa ZB gL gL mR gn fZ lx lx ls mG lt ls lt lt lx lx ab lA lA KN KN lA lA lA lA Tm Tm Vz Vz md mI mf md aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ac ac aa aY ac",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB aa aa gL gL gL gm go fZ aa aa lx mT mG mG lt lt lx aa aa lz lz lz KN lz lz lz Tm Vz Vz Vz Vz md mI mU mV md aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ac aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB ZB ZB ch md me md md md md mW md md md md md md md md md md md md md md md md md md md md md md md md md mX mU mU mU mY aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB ZB mZ mU mU mU na mU mU mU mU nc mI ne nf ng nh ni nj nk nl mI mI mI mI mI mI mI mI mI mI mI mI mI mI mZ mU mU mD aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB mZ mZ mZ mU mU mU mU mU mU mU mU no np nq nr ns nt nu nv mU mU mU mU mU mU mU mU mU mU mU mI mU mU mU mU mU mD aa aa aa aa aa mv aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB ZB ZB ZB ny nz nz nz md nz nz nz nz nz md nz nz nz nz nz md nz nz nz nz nz md nz nz nz nz md mI mZ mZ mU mU mU nA it it it aa aa aa iR aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ay ac ac ac ac ac ac ac ac ac ac ch ac ac ac ac ac eu eu eu ac ac ac aY ac ac ac ac nB nC nB mZ mU mU mZ nD nE ml ml mZ aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa nB aa aa aa aa nB nF nB nG nG mf nH mf nH mf vC vC vC aa aa aa mv aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa nI nV nV nB nJ nJ nC nB nM nM mf nN mf nN mf aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB ZB nV nB nO nB MQ nQ nR nS mf nN mf nN mf aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa nT aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB nV nV nB nU nV MQ nR nX nR mf nN mf nN mf aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB ld nV wK nB nY nB nZ nR oa ob mf oc mf nN mf aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB nV wK og oe of og nR oh oi nR mf nN mf nN mf aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB nV nR nR nB MQ nB nR nR nV nR mf nN mf oc mf aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa nB nB nB aa nB nB ok nB nB nB nB nB mf nN mf oc mf aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa vf aa aa aa aa ZB ol ZB aa aa aa aa vf aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa vf aa aa aa aa aa ol aa aa aa aa aa vf aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa vf aa on on on aa ol aa on op oq aa vf aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa vf aa ol ol ol ol ol ol ol ol dk aa vf aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa vf aa on on on aa ol aa on oy aa aa ZB aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa vf aa aa aa aa aa oz aa aa aa dk aa vf aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ZB aa on on on aa ol aa on on on aa vf aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa vf ZB ol ol ol ol ol ol ol ol ol ZB ZB aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa vf aa on on on aa ol aa on on on aa ZB aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa vf aa aa aa aa aa oD aa aa aa aa aa vf aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa vf vf vf vf vf vf vf ZB vf vf ZB ZB aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa"
+    ]
+  ]
+}

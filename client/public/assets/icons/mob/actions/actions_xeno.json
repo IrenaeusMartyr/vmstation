@@ -1,0 +1,107 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "alien_neurotoxin_0": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_neurotoxin_1": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_neurotoxin": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_egg": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_resin": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_plant": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_whisper": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_transfer": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_acid": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_barf": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_evolve_larva": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_evolve_drone": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_evolve_praetorian": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_queen_promote": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_hide": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tailsweep": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_sneak": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_sneak_on": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_queen_maidify": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "smallqueen": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

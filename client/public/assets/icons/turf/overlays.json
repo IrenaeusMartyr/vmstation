@@ -1,0 +1,72 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "snowairlock": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowfloor_e": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowfloor": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowfloor_n": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowfloor_s": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowfloor_w": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowwall_e": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowwall_n": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowwall_s": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowwall_w": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "greenOverlay": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "redOverlay": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blueOverlay": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

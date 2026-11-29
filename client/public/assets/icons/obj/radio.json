@@ -1,0 +1,253 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "radio": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "walkietalkie": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "signaller": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "headset": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "com_headset": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sci_headset": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "med_headset": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medsci_headset": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "srv_headset": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "srvsec_headset": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eng_headset": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sec_headset": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "intercom": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "intercom-p": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "intercom_ratvar": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cent_headset": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rob_headset": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mine_headset": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cargo_headset": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "electropack0": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "electropack1": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    3.0,
+    3.0,
+    3.0
+   ],
+   "rewind": 1
+  },
+  "cypherkey": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "med_cypherkey": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sci_cypherkey": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medsci_cypherkey": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "srv_cypherkey": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "srvsec_cypherkey": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sec_cypherkey": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cargo_cypherkey": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mine_cypherkey": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "qm_cypherkey": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eng_cypherkey": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rob_cypherkey": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "com_cypherkey": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hop_cypherkey": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cap_cypherkey": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rd_cypherkey": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hos_cypherkey": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ce_cypherkey": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cmo_cypherkey": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bin_cypherkey": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syn_cypherkey": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cent_cypherkey": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndie_headset": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sec_headset_alt": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "com_headset_alt": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "med_headset_alt": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cent_headset_alt": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

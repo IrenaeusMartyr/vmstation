@@ -1,0 +1,17 @@
+{
+ "width": 128,
+ "height": 128,
+ "columns": 3,
+ "states": {
+  "speedwagon": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "speedwagon_cover": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

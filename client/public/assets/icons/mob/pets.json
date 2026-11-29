@@ -1,0 +1,493 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 15,
+ "states": {
+  "petcollar": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "petcollar-overlay": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "corgitag": {
+   "offset": 2,
+   "dirs": 4,
+   "frames": 1
+  },
+  "corgicollar": {
+   "offset": 6,
+   "dirs": 4,
+   "frames": 1
+  },
+  "corgi_deadtag": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "corgi_deadcollar": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "puppytag": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "puppycollar": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "puppy_deadtag": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "puppy_deadcollar": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cattag": {
+   "offset": 22,
+   "dirs": 4,
+   "frames": 1
+  },
+  "catcollar": {
+   "offset": 26,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cat_deadtag": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cat_deadcollar": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cat_resttag": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cat_restcollar": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kittentag": {
+   "offset": 34,
+   "dirs": 4,
+   "frames": 1
+  },
+  "kittencollar": {
+   "offset": 38,
+   "dirs": 4,
+   "frames": 1
+  },
+  "kitten_deadtag": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kitten_deadcollar": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kitten_resttag": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kitten_restcollar": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pugtag": {
+   "offset": 46,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pugcollar": {
+   "offset": 50,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pug_deadtag": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pug_deadcollar": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "foxtag": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  },
+  "foxcollar": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fox_deadtag": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fox_deadcollar": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "corgi": {
+   "offset": 66,
+   "dirs": 4,
+   "frames": 1
+  },
+  "corgi_dead": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "corgi_shaved": {
+   "offset": 71,
+   "dirs": 4,
+   "frames": 1
+  },
+  "corgi_shaved_dead": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lisa": {
+   "offset": 76,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lisa_dead": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lisa_shaved": {
+   "offset": 81,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lisa_shaved_dead": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "puppy": {
+   "offset": 86,
+   "dirs": 4,
+   "frames": 1
+  },
+  "puppy_dead": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "puppy_shaved": {
+   "offset": 91,
+   "dirs": 4,
+   "frames": 1
+  },
+  "puppy_shaved_dead": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pug": {
+   "offset": 96,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pug_dead": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fox": {
+   "offset": 101,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fox_dead": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cat": {
+   "offset": 106,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cat_dead": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cat_rest": {
+   "offset": 111,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    2.0,
+    1.0,
+    2.0
+   ],
+   "rewind": 1
+  },
+  "cat_sit": {
+   "offset": 115,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cat2": {
+   "offset": 116,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cat2_dead": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cat2_rest": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    2.0,
+    1.0,
+    2.0
+   ],
+   "rewind": 1
+  },
+  "cat2_sit": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cak": {
+   "offset": 126,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cak_dead": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cak_rest": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cak_sit": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kitten": {
+   "offset": 133,
+   "dirs": 4,
+   "frames": 1
+  },
+  "kitten_dead": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kitten_rest": {
+   "offset": 138,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    2.0,
+    1.0,
+    2.0
+   ],
+   "rewind": 1
+  },
+  "kitten_sit": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 1
+  },
+  "void_puppy": {
+   "offset": 143,
+   "dirs": 4,
+   "frames": 1
+  },
+  "void_puppy_dead": {
+   "offset": 147,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecat": {
+   "offset": 148,
+   "dirs": 4,
+   "frames": 1
+  },
+  "spacecat_dead": {
+   "offset": 152,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecat_rest": {
+   "offset": 153,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    2.0,
+    1.0,
+    2.0
+   ],
+   "rewind": 1
+  },
+  "spacecat_sit": {
+   "offset": 157,
+   "dirs": 1,
+   "frames": 1
+  },
+  "old_corgi": {
+   "offset": 158,
+   "dirs": 4,
+   "frames": 1
+  },
+  "old_corgi:move": {
+   "offset": 162,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "old_corgi_shaved": {
+   "offset": 170,
+   "dirs": 4,
+   "frames": 1
+  },
+  "old_corgi_shaved:move": {
+   "offset": 174,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "old_corgi_dead": {
+   "offset": 182,
+   "dirs": 1,
+   "frames": 1
+  },
+  "old_corgi_shaved_dead": {
+   "offset": 183,
+   "dirs": 1,
+   "frames": 1
+  },
+  "original": {
+   "offset": 184,
+   "dirs": 4,
+   "frames": 1
+  },
+  "original_sit": {
+   "offset": 188,
+   "dirs": 1,
+   "frames": 1
+  },
+  "original_rest": {
+   "offset": 189,
+   "dirs": 1,
+   "frames": 1
+  },
+  "original_dead": {
+   "offset": 190,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sloth": {
+   "offset": 191,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sloth_dead": {
+   "offset": 195,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cool_sloth": {
+   "offset": 196,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cool_sloth_dead": {
+   "offset": 200,
+   "dirs": 1,
+   "frames": 1
+  },
+  "narsian": {
+   "offset": 201,
+   "dirs": 4,
+   "frames": 1
+  },
+  "narsian_dead": {
+   "offset": 205,
+   "dirs": 1,
+   "frames": 1
+  },
+  "corgigrey": {
+   "offset": 206,
+   "dirs": 4,
+   "frames": 1
+  },
+  "corgigrey_dead": {
+   "offset": 210,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lisagrey": {
+   "offset": 211,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lisagrey_dead": {
+   "offset": 215,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slime_puppy": {
+   "offset": 216,
+   "dirs": 4,
+   "frames": 1
+  },
+  "slime_puppy_dead": {
+   "offset": 220,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

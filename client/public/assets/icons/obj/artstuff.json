@@ -1,0 +1,32 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 3,
+ "states": {
+  "easel": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "23x23": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "23x19": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "19x19": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "11x11": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

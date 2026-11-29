@@ -1,0 +1,140 @@
+// in-game windows (our tgui). NO extra browser windows, everything is a draggable resizable
+// panel inside the game page. an atom that wants a window implements UIHost
+import type { Player } from "../net/player";
+import type { Atom } from "../engine/atom";
+import type { Mob } from "../engine/mob";
+import { Subsystem, Master } from "../controllers/master";
+import { world } from "../engine/world";
+
+export interface UIHost {
+  /** the client side window component, like "airlock" or "vendor" or "generic" */
+  uiKind: string;
+  uiTitle?(user: Mob): string;
+  uiSize?: [number, number];
+  uiData(user: Mob): unknown;
+  /** return true if something changed and the window should refresh */
+  uiAct(user: Mob, action: string, params: Record<string, unknown>): boolean | void | Promise<boolean | void>;
+  /** can this user keep the window open (range checks). default: adjacent or holding */
+  uiCanUse?(user: Mob): boolean;
+}
+
+interface Open {
+  id: string;
+  host: (Atom & UIHost) | null;
+  lastJson: string;
+}
+
+const openByPlayer = new WeakMap<Player, Map<string, Open>>();
+const playersWithUI = new Set<Player>();
+
+/** player-level windows that arent tied to an atom (prefs, polls, admin panels) */
+const globalHandlers = new Map<string, (p: Player, action: string, params: Record<string, unknown>) => void | Promise<void>>();
+export function registerUI(id: string, fn: (p: Player, action: string, params: Record<string, unknown>) => void | Promise<void>) {
+  globalHandlers.set(id, fn);
+}
+
+function windowId(host: Atom) {
+  return `atom-${host.id}`;
+}
+
+export function canUseUI(user: Mob, host: Atom & UIHost): boolean {
+  if (host.destroyed || user.destroyed) return false;
+  if (host.uiCanUse) return host.uiCanUse(user);
+  if (user.hasUnlimitedAccess() && (user.isType("/mob/living/silicon") || user.isType("/mob/dead"))) return true;
+  if (user.isType("/mob/dead")) return false;
+  if (user.incapacitated()) return false;
+  return user.adjacent(host);
+}
+
+/** open (or refresh) an atom's window for a user */
+export function openUI(user: Mob, host: Atom & UIHost) {
+  const p = user.client;
+  if (!p || !canUseUI(user, host)) return;
+  const id = windowId(host);
+  const data = host.uiData(user);
+  const json = JSON.stringify(data);
+  let map = openByPlayer.get(p);
+  if (!map) {
+    map = new Map();
+    openByPlayer.set(p, map);
+  }
+  map.set(id, { id, host, lastJson: json });
+  playersWithUI.add(p);
+  p.openWindow({ id, kind: host.uiKind, title: host.uiTitle?.(user) ?? host.name, width: host.uiSize?.[0], height: host.uiSize?.[1], data });
+}
+
+/** push fresh data to everyone looking at this host right now */
+export function updateUIs(host: Atom & UIHost) {
+  const id = windowId(host);
+  for (const p of playersWithUI) {
+    const o = openByPlayer.get(p)?.get(id);
+    if (!o || !p.mob) continue;
+    const data = host.uiData(p.mob);
+    const json = JSON.stringify(data);
+    if (json !== o.lastJson) {
+      o.lastJson = json;
+      p.updateWindow(id, data);
+    }
+  }
+}
+
+export function closeUI(p: Player, id: string) {
+  openByPlayer.get(p)?.delete(id);
+}
+
+export function closeAllFor(host: Atom) {
+  const id = windowId(host);
+  for (const p of playersWithUI) {
+    if (openByPlayer.get(p)?.delete(id)) p.closeWindow(id);
+  }
+}
+
+export async function handleUIAction(p: Player, id: string, action: string, params: Record<string, unknown>) {
+  const g = globalHandlers.get(id.split(":")[0]);
+  if (g) {
+    await g(p, action, params);
+    return;
+  }
+  const o = openByPlayer.get(p)?.get(id);
+  const mob = p.mob;
+  if (!o?.host || !mob) return;
+  if (!canUseUI(mob, o.host)) {
+    closeUI(p, id);
+    p.closeWindow(id);
+    return;
+  }
+  const changed = await o.host.uiAct(mob, action, params);
+  if (changed !== false) updateUIs(o.host);
+}
+
+/** every second: refresh open windows and close the ones u walked away from */
+class UISubsystem extends Subsystem {
+  name = "tgui";
+  wait = 10;
+  priority = 900;
+  fire() {
+    for (const p of [...playersWithUI]) {
+      const map = openByPlayer.get(p);
+      if (!map || !map.size || !p.connected) {
+        playersWithUI.delete(p);
+        continue;
+      }
+      for (const o of [...map.values()]) {
+        if (!o.host) continue;
+        if (!p.mob || !canUseUI(p.mob, o.host)) {
+          map.delete(o.id);
+          p.closeWindow(o.id);
+          continue;
+        }
+        const data = o.host.uiData(p.mob);
+        const json = JSON.stringify(data);
+        if (json !== o.lastJson) {
+          o.lastJson = json;
+          p.updateWindow(o.id, data);
+        }
+      }
+    }
+  }
+}
+export const SSui = Master.add(new UISubsystem());
+void world;

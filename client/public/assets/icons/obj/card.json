@@ -1,0 +1,372 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 9,
+ "states": {
+  "data_1": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "data_1-color": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "data_2": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "data_2-color": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "data_3": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "data_3-color": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fingerprint0": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fingerprint1": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emag_alt": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hack_o_lantern": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "id": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "assigned": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idassistant": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idbotanist": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idcurator": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idlawyer": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idchaplain": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idbartender": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idcook": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idjanitor": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idclown": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idmime": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idquartermaster": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idcargotechnician": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idshaftminer": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idatmospherictechnician": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idstationengineer": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idvirologist": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idchemist": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idmedicaldoctor": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idgeneticist": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idscientist": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idroboticist": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idwarden": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "iddetective": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idsecurityofficer": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "silver": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idheadofsecurity": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idheadofpersonnel": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idchiefengineer": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idresearchdirector": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idchiefmedicalofficer": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gold": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idcaptain": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "orange": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "centcom": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ert_commander": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ert_security": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ert_engineer": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ert_medic": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ert_janitor": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ert_chaplain": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "budgetcard": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "car_budget": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "srv_budget": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "civ_budget": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sec_budget": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "med_budget": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sci_budget": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eng_budget": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prisoner_001": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prisoner_002": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prisoner_003": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prisoner_004": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prisoner_005": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prisoner_006": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prisoner_007": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndie": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "retro": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emag": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idcentcom": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idprisoner": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idunknown": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

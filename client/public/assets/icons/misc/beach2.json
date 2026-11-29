@@ -1,0 +1,17 @@
+{
+ "width": 32,
+ "height": 64,
+ "columns": 2,
+ "states": {
+  "palm1": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "palm2": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

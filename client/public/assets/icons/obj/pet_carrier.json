@@ -1,0 +1,32 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 3,
+ "states": {
+  "pet_carrier_closed": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pet_carrier_open": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pet_carrier_occupied": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "unlocked": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "locked": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,353 @@
+{
+  "name": "gasthelizards",
+  "size": [19, 14, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "c": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "d": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "e": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "f": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "g": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "h": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "i": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "j": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/atmospherics/components/unary/outlet_injector"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "k": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "l": [
+      {"type": "/obj/machinery/atmospherics/components/unary/outlet_injector"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "m": [
+      {"type": "/obj/structure/closet/crate/freezer"},
+      {"type": "/obj/item/stack/sheet/animalhide/lizard"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "n": [
+      {"type": "/obj/structure/closet/crate/freezer"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "o": [
+      {"type": "/obj/structure/closet/crate/freezer"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/obj/item/clothing/under/rank/prisoner"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "p": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1, "layer": 2.9}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "q": [
+      {"type": "/obj/machinery/door/window/brigdoor/northleft"},
+      {"type": "/obj/machinery/atmospherics/components/binary/pump", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "r": [
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "s": [
+      {"type": "/obj/machinery/atmospherics/components/unary/portables_connector/visible", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/portable_atmospherics/canister/nitrous_oxide"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "t": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/general/visible", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/power/apc", "vars": {"dir": 1, "name": "Worn-out APC", "pixelX": 1, "pixelY": 23}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "u": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/general/visible", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "v": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/general/visible"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "w": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/general/visible", "vars": {"dir": 9}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "x": [
+      {"type": "/obj/structure/kitchenspike"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "y": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/kitchen/knife/butcher"},
+      {"type": "/obj/item/restraints/handcuffs"},
+      {"type": "/obj/item/reagent_containers/spray/pepper"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "z": [
+      {"type": "/obj/machinery/atmospherics/components/unary/portables_connector/visible", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/portable_atmospherics/canister/carbon_dioxide"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "A": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/general/visible", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "B": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "C": [
+      {"type": "/obj/machinery/gibber"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "D": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/clothing/suit/straight_jacket"},
+      {"type": "/obj/item/reagent_containers/syringe/lethal"},
+      {"type": "/obj/item/reagent_containers/syringe/lethal/choral"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "E": [
+      {"type": "/obj/machinery/atmospherics/components/unary/portables_connector/visible", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/portable_atmospherics/canister/toxins"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "F": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/general/visible", "vars": {"dir": 9}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "G": [
+      {"type": "/obj/structure/chair/office"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "H": [
+      {"type": "/obj/machinery/door/airlock/security"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "I": [
+      {"type": "/obj/item/reagent_containers/glass/bottle/morphine", "vars": {"pixelX": -4, "pixelY": 1}},
+      {"type": "/obj/item/reagent_containers/glass/bottle/chloralhydrate"},
+      {"type": "/obj/item/reagent_containers/glass/bottle/toxin", "vars": {"pixelX": 6, "pixelY": 8}},
+      {"type": "/obj/item/reagent_containers/glass/bottle/morphine", "vars": {"pixelX": 5, "pixelY": 1}},
+      {"type": "/obj/item/reagent_containers/glass/bottle/facid", "vars": {"name": "fluorosulfuric acid bottle", "pixelX": -3, "pixelY": 6}},
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "J": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/storage/toolbox/drone"},
+      {"type": "/obj/item/melee/baton/cattleprod"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "K": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/pen/red"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "L": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/paper_bin"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "M": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/box/prisoner"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "N": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/light"},
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "O": [
+      {"type": "/obj/machinery/portable_atmospherics/scrubber"},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "P": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/surgicaldrill"},
+      {"type": "/obj/item/hemostat"},
+      {"type": "/obj/item/scalpel"},
+      {"type": "/obj/item/surgical_drapes"},
+      {"type": "/obj/item/retractor"},
+      {"type": "/obj/item/cautery"},
+      {"type": "/obj/item/circular_saw"},
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "Q": [
+      {"type": "/obj/structure/table/optable"},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "R": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/reagent_containers/syringe"},
+      {"type": "/obj/item/reagent_containers/dropper"},
+      {"type": "/obj/item/reagent_containers/glass/bottle/mutagen"},
+      {"type": "/obj/item/reagent_containers/glass/bottle/mutagen"},
+      {"type": "/obj/item/razor"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "S": [
+      {"type": "/obj/machinery/suit_storage_unit/security"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "T": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "U": [
+      {"type": "/obj/structure/closet/emcloset"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "V": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "W": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ],
+    "Z": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/gasthelizard"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a b a b a b a b b a a a a a a a",
+      "a a a b a b b b b a b a b b b b a a a",
+      "a a a b c c c c c c c c c c b b b b a",
+      "a b b b c d e f e g e f h c c c c c a",
+      "a b b b c i j k j k j k l c m n o c b",
+      "a b c c c p q p q p q p q c r r r c b",
+      "a b c s t u v u v u v u w c x r y c a",
+      "a a c z A B B B B B B B B c C r D c a",
+      "b b c E F B B B G B B B B H r r I c b",
+      "a b c J B B B K L M N O O c P Q R c b",
+      "a b c S T B U c c c c c c c c c c c b",
+      "a a c c c V c c b b b b b b a a b b a",
+      "a a b b c W c b b a a a a a a a b a a",
+      "a a a b c Z c b a a a a a a a a a a a"
+    ]
+  ]
+}

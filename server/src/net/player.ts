@@ -1,0 +1,345 @@
+// a Player is one connected person. what byond called a /client.
+// it owns the "what has this person seen" bookkeeping so we only send them what changed.
+import type { Client as ColyseusClient } from "@colyseus/core";
+import {
+  S2C,
+  type AtomSnapshot,
+  type AtomMove,
+  type ChatMessage,
+  type FramePacket,
+  type FxPacket,
+  type HudPacket,
+  type SoundPacket,
+  type UIWindowPacket,
+  type StatTab,
+} from "@vmstation/shared";
+import { world } from "../engine/world";
+import type { Mob } from "../engine/mob";
+import type { Atom } from "../engine/atom";
+import type { Turf } from "../engine/turf";
+import type { Movable } from "../engine/movable";
+import type { AdminRank } from "../config";
+import { log } from "../log";
+
+export const VIEW_HALF_W = 7; // 15x15 like the og config. DEFAULT_VIEW 15x15
+export const VIEW_HALF_H = 7;
+
+interface Known {
+  v: number;
+  mv: number;
+  x: number;
+  y: number;
+}
+
+export interface Preferences {
+  realName: string;
+  gender: "male" | "female" | "plural";
+  age: number;
+  species: string;
+  skinTone: string;
+  hairStyle: string;
+  hairColor: string;
+  facialHairStyle: string;
+  facialHairColor: string;
+  eyeColor: string;
+  underwear: string;
+  undershirt: string;
+  socks: string;
+  backpack: string;
+  jobPrefs: Record<string, "high" | "medium" | "low" | "never">;
+  /** become an assistant if no job pref is available */
+  joinAsAssistant: boolean;
+  beSpecial: string[];
+  ghostForm: string;
+  ghostOrbit: string;
+  ooccolor: string;
+  chatFontSize: number;
+  theme: "dark" | "light";
+  quirks: string[];
+  keybinds: Record<string, string>;
+  /** AI display skin ("claude", "chatgpt", "gemini", "grok" or the og ones) */
+  aiCore: string;
+  randomName: boolean;
+  [k: string]: unknown;
+}
+
+export function defaultPreferences(name: string): Preferences {
+  return {
+    realName: name,
+    gender: "male",
+    age: 30,
+    species: "human",
+    skinTone: "caucasian1",
+    hairStyle: "Bald",
+    hairColor: "#000000",
+    facialHairStyle: "Shaved",
+    facialHairColor: "#000000",
+    eyeColor: "#000000",
+    underwear: "Nude",
+    undershirt: "Nude",
+    socks: "Nude",
+    backpack: "Backpack",
+    jobPrefs: { Assistant: "high" },
+    joinAsAssistant: true,
+    beSpecial: [],
+    ghostForm: "ghost",
+    ghostOrbit: "circle",
+    ooccolor: "#c43b23",
+    chatFontSize: 13,
+    theme: "dark",
+    quirks: [],
+    keybinds: {},
+    aiCore: "ai",
+    randomName: true,
+  };
+}
+
+export class Player {
+  /** unique-ish name used for logs, bans, ownership. like byond's ckey */
+  ckey: string;
+  /** "Bob" or whatever they typed */
+  key: string;
+  discordId: string;
+  avatar: string | null;
+  rank: AdminRank | null;
+  /** colyseus connection. swapped on reconnect */
+  conn: ColyseusClient | null = null;
+  mob: Mob | null = null;
+  prefs: Preferences;
+  connectedAt = Date.now();
+  /** minutes played total, loaded from db */
+  livingMinutes = 0;
+  ghostMinutes = 0;
+  /** deadminned admins keep the rank here but rank becomes null */
+  holdRank: AdminRank | null = null;
+  /** muted from ooc etc. bitflags like the og */
+  muted = 0;
+  /** last time they said something in ooc, for spam checks */
+  lastOOC = 0;
+  /** they're in the lobby (not in a mob on the map) */
+  inLobby = true;
+  ready = false;
+  /** active cluwne ban, if any (forced to be a cluwne til this time) */
+  cluwneUntil = 0;
+  /** role bans: role -> expiry ms (0 = forever) */
+  roleBans = new Map<string, { until: number; reason: string }>();
+  ip = "";
+
+  private known = new Map<number, Known>();
+  private lastEye = "";
+  private chatQueue: ChatMessage[] = [];
+  private hudDirty = true;
+  private lastStat = "";
+  private lastMaskKey = "";
+  statTick = 0;
+
+  constructor(ckey: string, key: string, discordId: string, avatar: string | null, rank: AdminRank | null) {
+    this.ckey = ckey;
+    this.key = key;
+    this.discordId = discordId;
+    this.avatar = avatar;
+    this.rank = rank;
+    this.prefs = defaultPreferences(key);
+  }
+
+  get connected() {
+    return !!this.conn;
+  }
+
+  send(type: string, payload: unknown) {
+    try {
+      this.conn?.send(type, payload);
+    } catch {
+      // socket died mid send. it happens, the leave handler cleans up
+    }
+  }
+
+  // ---- chat ----
+  toChat(html: string, type = "info", speaker?: number, bubble?: string) {
+    this.chatQueue.push({ html, type, speaker, bubble });
+    if (this.chatQueue.length > 500) this.chatQueue.shift();
+  }
+
+  sendSound(pkt: SoundPacket) {
+    this.send(S2C.sound, pkt);
+  }
+
+  sendFx(pkt: FxPacket) {
+    this.send(S2C.fx, pkt);
+  }
+
+  sendProgress(target: number, ms: number) {
+    this.send(S2C.fx, { kind: "flick", target, state: "progress", duration: ms });
+  }
+
+  notify(title: string, body: string) {
+    // browser tab notification. ahelps, defibs, cloning etc
+    this.send(S2C.notify, { title, body });
+  }
+
+  queueHud() {
+    this.hudDirty = true;
+  }
+
+  openWindow(pkt: UIWindowPacket) {
+    this.send(S2C.uiOpen, pkt);
+  }
+  updateWindow(id: string, data: unknown) {
+    this.send(S2C.uiUpdate, { id, data });
+  }
+  closeWindow(id: string) {
+    this.send(S2C.uiClose, { id });
+  }
+
+  /** where the camera is */
+  eyeTurf(): Turf | null {
+    if (!this.mob) return null;
+    return (this.mob.eye ?? this.mob).getTurf();
+  }
+
+  isAdmin(min: AdminRank = "spessmanmod"): boolean {
+    return hasRank(this.rank, min);
+  }
+
+  /** forget everything we've sent, used after a reconnect */
+  resetView() {
+    this.known.clear();
+    this.lastEye = "";
+    this.lastMaskKey = "";
+    this.hudDirty = true;
+    this.lastStat = "";
+  }
+
+  // ---- the big sync. runs every tick ----
+  flush() {
+    if (!this.conn) return;
+    if (this.chatQueue.length) {
+      this.send(S2C.chat, this.chatQueue);
+      this.chatQueue = [];
+    }
+    const frame = this.buildFrame();
+    if (frame) this.send(S2C.frame, frame);
+    if (this.hudDirty && this.mob) {
+      this.hudDirty = false;
+      this.send(S2C.hud, this.mob.hudData() satisfies HudPacket);
+    }
+    // stat panel every second-ish
+    if (++this.statTick % 20 === 0 && this.mob) {
+      const tabs: StatTab[] = this.mob.statTabs();
+      const json = JSON.stringify(tabs);
+      if (json !== this.lastStat) {
+        this.lastStat = json;
+        this.send(S2C.stat, tabs);
+      }
+    }
+  }
+
+  private buildFrame(): FramePacket | null {
+    const eye = this.eyeTurf();
+    const frame: FramePacket = {};
+    const add: AtomSnapshot[] = [];
+    const update: FramePacket["update"] = [];
+    const move: AtomMove[] = [];
+    const remove: number[] = [];
+    const seen = new Set<number>();
+    const mob = this.mob;
+
+    if (eye && mob) {
+      const xray = (mob.sight & 16) !== 0 || (mob.sight & 4) !== 0; // SEE_TURFS / SEE_MOBS, close enough for ghosts
+      const mask = world.visibleMask(eye.x, eye.y, eye.z, VIEW_HALF_W, VIEW_HALF_H, xray);
+      const w = VIEW_HALF_W * 2 + 1;
+      const x0 = eye.x - VIEW_HALF_W;
+      const yTop = eye.y + VIEW_HALF_H;
+      const seeInvis = mob.seeInvisible;
+      const consider = (a: Atom) => {
+        if (a.invisibility > seeInvis) return;
+        seen.add(a.id);
+        const k = this.known.get(a.id);
+        if (!k) {
+          const snap = a.appearance() as AtomSnapshot;
+          snap.id = a.id;
+          const t = a.getTurf()!;
+          snap.x = t.x;
+          snap.y = t.y;
+          snap.z = t.z;
+          if (a.isTurf()) snap.turf = true;
+          add.push(snap);
+          this.known.set(a.id, { v: a.appearanceVersion, mv: (a as Movable).moveVersion ?? 0, x: t.x, y: t.y });
+          return;
+        }
+        if (k.v !== a.appearanceVersion) {
+          k.v = a.appearanceVersion;
+          update.push({ id: a.id, ...a.appearance() });
+        }
+        const mv = (a as Movable).moveVersion;
+        if (mv !== undefined && mv !== k.mv) {
+          k.mv = mv;
+          const t = a.getTurf()!;
+          if (t.x !== k.x || t.y !== k.y) {
+            k.x = t.x;
+            k.y = t.y;
+            move.push({ id: a.id, x: t.x, y: t.y, glide: (a as Movable).glideMs, dir: a.dir });
+          }
+        }
+      };
+      let maskStr = "";
+      for (let my = 0; my < w; my++) {
+        const y = yTop - my;
+        for (let mx = 0; mx < w; mx++) {
+          const vis = mask[my * w + mx];
+          maskStr += vis ? "1" : "0";
+          if (!vis) continue;
+          const t = world.turfAt(x0 + mx, y, eye.z);
+          if (!t) continue;
+          consider(t);
+          for (const c of t.contents) consider(c);
+        }
+      }
+      const maskKey = `${x0},${yTop},${maskStr}`;
+      if (maskKey !== this.lastMaskKey) {
+        this.lastMaskKey = maskKey;
+        frame.visible = { x0, y0: yTop, w, h: w, mask: maskStr };
+      }
+      const eyeKey = `${eye.x},${eye.y},${eye.z},${mob.eye?.id ?? mob.id}`;
+      if (eyeKey !== this.lastEye) {
+        this.lastEye = eyeKey;
+        frame.eye = { x: eye.x, y: eye.y, z: eye.z, follow: (mob.eye ?? mob).isTurf() ? undefined : (mob.eye ?? mob).id };
+      }
+    }
+    for (const id of this.known.keys()) {
+      if (!seen.has(id)) {
+        remove.push(id);
+        this.known.delete(id);
+      }
+    }
+    if (add.length) frame.add = add;
+    if (update.length) frame.update = update;
+    if (move.length) frame.move = move;
+    if (remove.length) frame.remove = remove;
+    return Object.keys(frame).length ? frame : null;
+  }
+
+  /** stick this player into a mob */
+  setMob(mob: Mob | null) {
+    if (this.mob && this.mob.client === this) this.mob.client = null;
+    this.mob = mob;
+    if (mob) {
+      if (mob.client && mob.client !== this) mob.client.setMob(null);
+      mob.client = this;
+      mob.ckey = this.ckey;
+      this.inLobby = false;
+      mob.possessedBy(this);
+      log("GAME", `${this.ckey} took control of ${mob.name} (${mob.type})`);
+    }
+    this.resetView();
+  }
+}
+
+const RANK_ORDER: AdminRank[] = ["spessmanmentor", "spessmanmod", "spessmanadmin", "spessmansuperadmin", "spessmandev", "spessmanmaster"];
+export function hasRank(rank: AdminRank | null, min: AdminRank) {
+  if (!rank) return false;
+  return RANK_ORDER.indexOf(rank) >= RANK_ORDER.indexOf(min);
+}
+export function rankLevel(rank: AdminRank | null) {
+  return rank ? RANK_ORDER.indexOf(rank) : -1;
+}

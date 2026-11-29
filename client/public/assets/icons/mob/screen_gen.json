@@ -1,0 +1,1190 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 23,
+ "states": {
+  "internal0": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "internal1": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "internal2": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "black": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "x": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "x2": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "x3": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arrow": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0
+   ],
+   "rewind": 1
+  },
+  "blank": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "catcher": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flash": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "selector": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blurry": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reinforce": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "disarm/kill": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "disarm/kill1": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "rewind": 1
+  },
+  "dark128": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dark64": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dark32": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "druggy": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 27,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "noise": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 40,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "markus": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gabrielle": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "help": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  },
+  "disarm": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grab": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 1
+  },
+  "harm": {
+   "offset": 98,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chest": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "groin": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "r_arm": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l_arm": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 1
+  },
+  "r_leg": {
+   "offset": 103,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l_leg": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eyes": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mouth": {
+   "offset": 106,
+   "dirs": 1,
+   "frames": 1
+  },
+  "head": {
+   "offset": 107,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blocked": {
+   "offset": 108,
+   "dirs": 1,
+   "frames": 1
+  },
+  "block": {
+   "offset": 109,
+   "dirs": 1,
+   "frames": 1
+  },
+  "!reinforce": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 1
+  },
+  "power_display": {
+   "offset": 111,
+   "dirs": 1,
+   "frames": 1
+  },
+  "power_display2": {
+   "offset": 112,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sting_lsd": {
+   "offset": 113,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sting_cryo": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sting_mute": {
+   "offset": 115,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sting_extract": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sting_transform": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sting_armblade": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sting_blind": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sting_poison": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deity_power": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deity_followers": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deity_nexus": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pulse": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 28,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "health0": {
+   "offset": 152,
+   "dirs": 1,
+   "frames": 28,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "health1": {
+   "offset": 180,
+   "dirs": 1,
+   "frames": 28,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "health2": {
+   "offset": 208,
+   "dirs": 1,
+   "frames": 28,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "health3": {
+   "offset": 236,
+   "dirs": 1,
+   "frames": 28,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "health4": {
+   "offset": 264,
+   "dirs": 1,
+   "frames": 28,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "health5": {
+   "offset": 292,
+   "dirs": 1,
+   "frames": 28,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "health6": {
+   "offset": 320,
+   "dirs": 1,
+   "frames": 28,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "health7": {
+   "offset": 348,
+   "dirs": 1,
+   "frames": 28,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "healthdoll_DEAD": {
+   "offset": 376,
+   "dirs": 1,
+   "frames": 1
+  },
+  "healthdoll_OVERLAY": {
+   "offset": 377,
+   "dirs": 1,
+   "frames": 1
+  },
+  "head1": {
+   "offset": 378,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chest1": {
+   "offset": 379,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l_arm1": {
+   "offset": 380,
+   "dirs": 1,
+   "frames": 1
+  },
+  "r_arm1": {
+   "offset": 381,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l_leg1": {
+   "offset": 382,
+   "dirs": 1,
+   "frames": 1
+  },
+  "r_leg1": {
+   "offset": 383,
+   "dirs": 1,
+   "frames": 1
+  },
+  "head2": {
+   "offset": 384,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chest2": {
+   "offset": 385,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l_arm2": {
+   "offset": 386,
+   "dirs": 1,
+   "frames": 1
+  },
+  "r_arm2": {
+   "offset": 387,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l_leg2": {
+   "offset": 388,
+   "dirs": 1,
+   "frames": 1
+  },
+  "r_leg2": {
+   "offset": 389,
+   "dirs": 1,
+   "frames": 1
+  },
+  "head3": {
+   "offset": 390,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chest3": {
+   "offset": 391,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l_arm3": {
+   "offset": 392,
+   "dirs": 1,
+   "frames": 1
+  },
+  "r_arm3": {
+   "offset": 393,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l_leg3": {
+   "offset": 394,
+   "dirs": 1,
+   "frames": 1
+  },
+  "r_leg3": {
+   "offset": 395,
+   "dirs": 1,
+   "frames": 1
+  },
+  "head4": {
+   "offset": 396,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chest4": {
+   "offset": 397,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l_arm4": {
+   "offset": 398,
+   "dirs": 1,
+   "frames": 1
+  },
+  "r_arm4": {
+   "offset": 399,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l_leg4": {
+   "offset": 400,
+   "dirs": 1,
+   "frames": 1
+  },
+  "r_leg4": {
+   "offset": 401,
+   "dirs": 1,
+   "frames": 1
+  },
+  "head5": {
+   "offset": 402,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "chest5": {
+   "offset": 404,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "l_arm5": {
+   "offset": 406,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "r_arm5": {
+   "offset": 408,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "l_leg5": {
+   "offset": 410,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "r_leg5": {
+   "offset": 412,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "head6": {
+   "offset": 414,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "chest6": {
+   "offset": 416,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "l_arm6": {
+   "offset": 418,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "r_arm6": {
+   "offset": 420,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "l_leg6": {
+   "offset": 422,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "r_leg6": {
+   "offset": 424,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "head7": {
+   "offset": 426,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "chest7": {
+   "offset": 428,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "l_arm7": {
+   "offset": 430,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "r_arm7": {
+   "offset": 432,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "l_leg7": {
+   "offset": 434,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "r_leg7": {
+   "offset": 436,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "arm_blade": {
+   "offset": 438,
+   "dirs": 4,
+   "frames": 1
+  },
+  "x4": {
+   "offset": 442,
+   "dirs": 1,
+   "frames": 1
+  },
+  "backpack_close": {
+   "offset": 443,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Devil-1": {
+   "offset": 444,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Devil-4": {
+   "offset": 445,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Devil-2": {
+   "offset": 448,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Devil-6": {
+   "offset": 451,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Devil-3": {
+   "offset": 452,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Devil-5": {
+   "offset": 455,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "talk_help": {
+   "offset": 458,
+   "dirs": 1,
+   "frames": 1
+  },
+  "talk_hello": {
+   "offset": 459,
+   "dirs": 1,
+   "frames": 1
+  },
+  "talk_stop": {
+   "offset": 460,
+   "dirs": 1,
+   "frames": 1
+  },
+  "talk_bye": {
+   "offset": 461,
+   "dirs": 1,
+   "frames": 1
+  },
+  "talk_come": {
+   "offset": 462,
+   "dirs": 1,
+   "frames": 1
+  },
+  "talk_thanks": {
+   "offset": 463,
+   "dirs": 1,
+   "frames": 1
+  },
+  "talk_out": {
+   "offset": 464,
+   "dirs": 1,
+   "frames": 1
+  },
+  "talk_yes": {
+   "offset": 465,
+   "dirs": 1,
+   "frames": 1
+  },
+  "talk_no": {
+   "offset": 466,
+   "dirs": 1,
+   "frames": 1
+  },
+  "talk_wheel": {
+   "offset": 467,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mapfixmarker": {
+   "offset": 468,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mood1": {
+   "offset": 469,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mood2": {
+   "offset": 470,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mood3": {
+   "offset": 471,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mood4": {
+   "offset": 472,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mood5": {
+   "offset": 473,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mood6": {
+   "offset": 474,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mood7": {
+   "offset": 475,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mood8": {
+   "offset": 476,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mood9": {
+   "offset": 477,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mood_insane": {
+   "offset": 478,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7
+   ],
+   "rewind": 1
+  },
+  "mood_happiness_good": {
+   "offset": 487,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mood_happiness_bad": {
+   "offset": 488,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sanity6": {
+   "offset": 489,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sanity5": {
+   "offset": 490,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sanity4": {
+   "offset": 491,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sanity2": {
+   "offset": 492,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sanity1": {
+   "offset": 493,
+   "dirs": 1,
+   "frames": 1
+  },
+  "badass_sun": {
+   "offset": 494,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honked_nose": {
+   "offset": 495,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

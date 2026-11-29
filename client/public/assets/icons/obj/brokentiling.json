@@ -1,0 +1,32 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "corner": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "side": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "singular": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pile": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "plating": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,320 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 15,
+ "states": {
+  "drone_maint_hat": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drone_maint_dead": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drone_maint_grey": {
+   "offset": 2,
+   "dirs": 4,
+   "frames": 1
+  },
+  "drone_maint_grey:move": {
+   "offset": 6,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "drone_maint_blue": {
+   "offset": 14,
+   "dirs": 4,
+   "frames": 1
+  },
+  "drone_maint_blue:move": {
+   "offset": 18,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "drone_maint_red": {
+   "offset": 26,
+   "dirs": 4,
+   "frames": 1
+  },
+  "drone_maint_red:move": {
+   "offset": 30,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "drone_maint_green": {
+   "offset": 38,
+   "dirs": 4,
+   "frames": 1
+  },
+  "drone_maint_green:move": {
+   "offset": 42,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "drone_maint_pink": {
+   "offset": 50,
+   "dirs": 4,
+   "frames": 1
+  },
+  "drone_maint_pink:move": {
+   "offset": 54,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "drone_maint_orange": {
+   "offset": 62,
+   "dirs": 4,
+   "frames": 1
+  },
+  "drone_maint_orange:move": {
+   "offset": 66,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "syndrone_item": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drone_synd": {
+   "offset": 75,
+   "dirs": 4,
+   "frames": 1
+  },
+  "drone_synd:move": {
+   "offset": 79,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "drone_repair_dead": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drone_repair": {
+   "offset": 88,
+   "dirs": 4,
+   "frames": 1
+  },
+  "drone_repair:move": {
+   "offset": 92,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "drone_repair_hat": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drone_scout_dead": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drone_scout": {
+   "offset": 102,
+   "dirs": 4,
+   "frames": 1
+  },
+  "drone_scout:move": {
+   "offset": 106,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "drone_scout_hat": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drone_repair_hacked": {
+   "offset": 115,
+   "dirs": 4,
+   "frames": 1
+  },
+  "drone_repair_hacked:move": {
+   "offset": 119,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "drone_repair_hacked_hat": {
+   "offset": 127,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drone_repair_hacked_dead": {
+   "offset": 128,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    60.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "drone_scout_hacked_dead": {
+   "offset": 135,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    60.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "drone_scout_hacked": {
+   "offset": 142,
+   "dirs": 4,
+   "frames": 1
+  },
+  "drone_scout_hacked:move": {
+   "offset": 146,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "drone_scout_hacked_hat": {
+   "offset": 154,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drone_supermatter_item": {
+   "offset": 155,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drone_supermatter": {
+   "offset": 156,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "drone_supermatter:move": {
+   "offset": 172,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "drone_gem:move": {
+   "offset": 188,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "drone_gem": {
+   "offset": 196,
+   "dirs": 4,
+   "frames": 1
+  },
+  "drone_gem_hat": {
+   "offset": 200,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drone_gem_hat_standby": {
+   "offset": 201,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drone_clock_dead": {
+   "offset": 202,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drone_clock": {
+   "offset": 203,
+   "dirs": 4,
+   "frames": 1
+  },
+  "drone_clock:move": {
+   "offset": 207,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "drone_clock_hat": {
+   "offset": 215,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drone_clock_flipped": {
+   "offset": 216,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    0.65,
+    0.65,
+    0.65,
+    0.65
+   ]
+  }
+ }
+}

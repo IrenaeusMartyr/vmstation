@@ -1,0 +1,129 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "ore_redemption": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    50.0
+   ]
+  },
+  "mining": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mining-deny": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "mining-off": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ore_redemption-open": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mining-open": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ore_redemption-off": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stacker": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    15.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "console": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "unloader-corner": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "furnace": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "unloader-corner2": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "unloader": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

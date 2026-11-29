@@ -1,0 +1,205 @@
+// clicking on stuff. ported from _onclick/click.dm, which was 400 lines of if statements.
+// this is fewer if statements. still a lot of if statements tho
+//
+// left click    = use whats in ur hand on it (or ur hand)
+// shift click   = examine
+// ctrl click    = pull
+// alt click     = alt action / look at tile contents
+// middle click  = changeling stings (and drones swap hands), shift+middle = point
+// right click   = context menu (client side) -> sends a verb
+import type { Atom } from "../engine/atom";
+import { escapeHtml } from "../engine/atom";
+import type { Mob } from "../engine/mob";
+import { Item } from "../engine/item";
+import { Movable } from "../engine/movable";
+import { world } from "../engine/world";
+import { Living } from "./mobs/living";
+import { Observer } from "./mobs/observer";
+import { log } from "../log";
+
+export interface ClickParams {
+  button: "left" | "right" | "middle";
+  shift: boolean;
+  ctrl: boolean;
+  alt: boolean;
+  px: number;
+  py: number;
+}
+
+export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
+  // clicking stuff we cant even see is how wallhacks work. nope
+  if (!canSeeForClick(mob, target)) return;
+
+  if (params.button === "middle") {
+    if (params.shift) return pointAt(mob, target);
+    if (params.alt) return;
+    // same as the og: humans do nothing unless they're a changeling with a sting ready
+    (mob as any).middleClickOn?.(target);
+    return;
+  }
+  if (params.shift && params.ctrl) return; // reserved (tg used it for an obscure thing nobody knew about)
+  if (params.shift) {
+    mob.examinate(target);
+    return;
+  }
+  if (params.ctrl) return ctrlClick(mob, target);
+  if (params.alt) return altClick(mob, target);
+
+  if (mob instanceof Observer) return ghostClick(mob, target);
+  if (mob.stat !== 0) return;
+  if (mob.incapacitated(true)) return;
+
+  mob.faceAtom(target);
+  if (!mob.canClick()) return;
+
+  if (mob.restrained()) {
+    mob.changeNextMove(8);
+    (target as any).restrainedClick?.(mob);
+    return;
+  }
+
+  if (mob.throwMode) return throwItem(mob, target);
+
+  const held = mob.getActiveHeld();
+  if (held && held === target) {
+    held.attackSelf(mob);
+    mob.updateInhands();
+    return;
+  }
+
+  // stuff inside us (backpack contents, held items) or right next to us = melee range
+  if (mob.adjacent(target) && target.canReach(mob)) {
+    if (held) meleeAttackChain(held, mob, target, params);
+    else unarmedAttack(mob, target, params);
+    return;
+  }
+  // too far
+  if (held) held.afterAttack(target, mob, false, params as unknown as Record<string, unknown>);
+  else rangedAttack(mob, target, params);
+}
+
+/** byond only lets u click what's on ur screen. we check view too so ppl cant click stuff behind walls */
+function canSeeForClick(mob: Mob, target: Atom) {
+  if (target.holds(mob) || mob.holds(target) || target === mob) return true;
+  const t = target.getTurf();
+  const eye = (mob.eye ?? mob).getTurf();
+  if (!t || !eye || t.z !== eye.z) return false;
+  if (Math.abs(t.x - eye.x) > 8 || Math.abs(t.y - eye.y) > 8) return false;
+  if (mob instanceof Observer) return true;
+  // the target needs to be on a turf u can see (u can click walls themselves tho)
+  return world.lineOfSight(eye, t) || (Math.abs(t.x - eye.x) <= 1 && Math.abs(t.y - eye.y) <= 1);
+}
+
+/** tg's melee_attack_chain(): tool acts, attackby, then afterattack if nothing handled it */
+export function meleeAttackChain(item: Item, user: Mob, target: Atom, params: ClickParams) {
+  const p = params as unknown as Record<string, unknown>;
+  if (item.preAttack(target, user, p)) return;
+  let resolved = false;
+  if (item.toolBehaviour) resolved = toolAct(item, user, target);
+  if (!resolved) resolved = target.attackBy(item, user, p);
+  if (!resolved && !item.destroyed && !target.destroyed) item.afterAttack(target, user, true, p);
+  user.updateInhands();
+}
+
+/** screwdrivers, crowbars, wrenches... atoms implement screwdriverAct(user, tool) etc */
+function toolAct(item: Item, user: Mob, target: Atom): boolean {
+  const fn = `${item.toolBehaviour}Act` as const;
+  const handler = (target as any)[fn];
+  if (typeof handler === "function") {
+    const r = handler.call(target, user, item);
+    return r === true || r instanceof Promise;
+  }
+  return false;
+}
+
+/** clicking something next to u with an empty hand */
+function unarmedAttack(mob: Mob, target: Atom, params: ClickParams) {
+  if (!mob.hasHands() && !(mob instanceof Living && (mob as any).unarmedAttackSpecial)) {
+    (mob as any).unarmedAttackSpecial?.(target);
+    return;
+  }
+  if ((mob as any).unarmedAttackSpecial?.(target)) return;
+  target.attackHand(mob);
+}
+
+/** clicking something far away with an empty hand. telekinesis, lasers eyes, etc go here */
+function rangedAttack(mob: Mob, target: Atom, params: ClickParams) {
+  (mob as any).rangedAttack?.(target, params);
+}
+
+function ghostClick(ghost: Observer, target: Atom) {
+  if (ghost.adminGhost) {
+    // admin ghosts can poke stuff like the old aghost
+    const held = ghost.getActiveHeld();
+    if (!held) target.attackHand(ghost);
+    return;
+  }
+  if (target.attackGhost(ghost)) return;
+  // clicking a mob = follow them, clicking a turf = teleport there
+  if (target instanceof Movable && target !== ghost) {
+    ghost.orbit(target);
+    return;
+  }
+  const t = target.getTurf();
+  if (t) ghost.forceMove(t);
+}
+
+function ctrlClick(mob: Mob, target: Atom) {
+  if ((target as any).ctrlClick?.(mob)) return;
+  if (!(mob instanceof Living)) return;
+  if (!(target instanceof Movable) || target.anchored) return;
+  if (!mob.adjacent(target)) return;
+  if (target === mob) return;
+  if (mob.holds(target)) return;
+  mob.startPulling(target);
+}
+
+function altClick(mob: Mob, target: Atom) {
+  if ((target as any).altClick?.(mob)) return;
+  // default: show the stuff on that tile, like the old "turf contents" stat tab
+  const t = target.getTurf();
+  if (!t || !mob.canSee(t)) return;
+  const names = t.contents.filter((c) => c.invisibility <= mob.seeInvisible && c.name).map((c) => escapeHtml(c.name));
+  mob.toChat(`<span class='notice'>On ${escapeHtml(t.name)}: ${names.length ? names.join(", ") : "nothing"}.</span>`);
+}
+
+export function pointAt(mob: Mob, target: Atom) {
+  if (mob.incapacitated() || !mob.canClick()) return;
+  const t = target.getTurf();
+  if (!t) return;
+  mob.changeNextMove(20);
+  world.fx({ kind: "flick", target: target.id, icon: "icons/mob/screen_gen", state: "arrow", duration: 2000, x: t.x, y: t.y }, mob);
+  mob.visibleMessage(`<b>${escapeHtml(mob.name)}</b> points at ${escapeHtml(target.name)}.`);
+}
+
+function throwItem(mob: Mob, target: Atom) {
+  mob.throwMode = false;
+  mob.updateHud();
+  const item = mob.getActiveHeld();
+  if (!item) return;
+  const t = target.getTurf();
+  const from = mob.getTurf();
+  if (!t || !from) return;
+  // throwing someone ur aggressively grabbing is also a thing. later
+  if (!mob.dropItem(item)) return;
+  mob.changeNextMove(8);
+  item.throwAt(t, item.throwRange, item.throwSpeed, mob);
+  mob.visibleMessage(`<span class='danger'>${escapeHtml(mob.name)} has thrown ${escapeHtml(item.name)}.</span>`);
+  log("ATTACK", `${mob.ckey}/${mob.name} threw ${item.name}`);
+}
+
+/** drag and drop: dragging stuff onto u (pick up), onto tables, onto hud slots, mobs into machines */
+export function dragDrop(mob: Mob, from: Atom, to: Atom | null, slot?: string) {
+  if (mob.incapacitated()) return;
+  if (slot && from instanceof Item) {
+    (mob as any).equipFromDrag?.(from, slot);
+    return;
+  }
+  if (!to) return;
+  if ((to as any).mouseDrop?.(from, mob)) return;
+  if ((from as any).mouseDragTo?.(to, mob)) return;
+  // dragging an item onto urself picks it up
+  if (to === mob && from instanceof Item && mob.adjacent(from) && !from.anchored) {
+    mob.putInActiveHand(from);
+  }
+}

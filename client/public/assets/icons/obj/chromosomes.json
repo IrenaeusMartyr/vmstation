@@ -1,0 +1,37 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 3,
+ "states": {
+  "": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stabilizer": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "synchronizer": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "power": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "energy": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reinforcer": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

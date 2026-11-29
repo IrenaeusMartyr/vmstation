@@ -1,0 +1,12 @@
+{
+ "width": 480,
+ "height": 480,
+ "columns": 1,
+ "states": {
+  "25percent": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

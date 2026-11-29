@@ -1,0 +1,37 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 3,
+ "states": {
+  "palette": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arachnid": {
+   "offset": 1,
+   "dirs": 4,
+   "frames": 1
+  },
+  "arachnid_sleeping": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arachnid_stunned": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arachnid_dead": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dead_green": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

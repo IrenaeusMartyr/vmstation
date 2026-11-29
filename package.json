@@ -1,0 +1,16 @@
+{
+  "name": "vmstation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "/vm/station - Space Station 13, freed from BYOND. runs in ur browser now",
+  "license": "AGPL-3.0-only",
+  "workspaces": ["shared", "server", "client"],
+  "scripts": {
+    "build": "npm run build -w client && npm run build -w server",
+    "dev": "bash build/dev.sh",
+    "start": "bash build/run.sh",
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w server && npm run typecheck -w client",
+    "test": "npm test -w server"
+  },
+  "engines": { "node": ">=20" }
+}

@@ -1,0 +1,86 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "doomsday_device": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "lockdown": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "detonate_rcds": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "break_fire_alarms": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "break_air_alarms": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "overload_machine": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "override_machine": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "robotic_factory": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "blackout": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emergency_lights": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reactivate_cameras": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ai_last_shell": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ai_core": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ai_shell": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

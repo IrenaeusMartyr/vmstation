@@ -1,0 +1,191 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "oxygen": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "anesthetic": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "air": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasma": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emergency": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emergency_engi": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emergency_double": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emergency_tst": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oxygen_f": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oxygen_fr": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "canister": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jetpack": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jetpack-on": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "jetpack-mini": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jetpack-mini-on": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    5.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "jetpack-void": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jetpack-void-on": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "jetpack-black": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jetpack-black-on": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "bomb_assembly": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jetpack-mining": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jetpack-mining-on": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "plasmaman_tank": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmaman_tank_belt": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jetpack-captain": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jetpack-captain-on": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "jetpack-sec": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jetpack-sec-on": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "jetpack-improvised": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jetpack-improvised-on": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  }
+ }
+}

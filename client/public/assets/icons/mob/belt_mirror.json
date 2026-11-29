@@ -1,0 +1,192 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 10,
+ "states": {
+  "template": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gun": {
+   "offset": 1,
+   "dirs": 4,
+   "frames": 1
+  },
+  "handcuff": {
+   "offset": 5,
+   "dirs": 4,
+   "frames": 1
+  },
+  "healthanalyzer": {
+   "offset": 9,
+   "dirs": 4,
+   "frames": 1
+  },
+  "electronic": {
+   "offset": 13,
+   "dirs": 4,
+   "frames": 1
+  },
+  "classic_baton": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pen": {
+   "offset": 18,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gun_1": {
+   "offset": 22,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gun_2": {
+   "offset": 26,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gun_3": {
+   "offset": 30,
+   "dirs": 4,
+   "frames": 1
+  },
+  "handcuff_1": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "handcuff_5": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "handcuff_2": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "handcuff_4": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "handcuff_3": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "electronic_1": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "electronic_5": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "electronic_2": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "electronic_4": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "electronic_3": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "healthanalyzer_1": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "healthanalyzer_5": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "healthanalyzer_2": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "healthanalyzer_4": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "healthanalyzer_3": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pen_1": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pen_5": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pen_2": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pen_4": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pen_3": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emergency": {
+   "offset": 54,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emergency_engi": {
+   "offset": 58,
+   "dirs": 4,
+   "frames": 1
+  },
+  "utility": {
+   "offset": 62,
+   "dirs": 4,
+   "frames": 1
+  },
+  "injector": {
+   "offset": 66,
+   "dirs": 4,
+   "frames": 1
+  },
+  "suspenders": {
+   "offset": 70,
+   "dirs": 4,
+   "frames": 1
+  },
+  "baton": {
+   "offset": 74,
+   "dirs": 4,
+   "frames": 1
+  },
+  "dread_ipad": {
+   "offset": 78,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

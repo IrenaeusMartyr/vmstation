@@ -1,0 +1,133 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 9,
+ "states": {
+  "urinal": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "toilet00": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "toilet10": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "toilet01": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "toilet11": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shower": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "water": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "mist": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rubberducky": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sink": {
+   "offset": 42,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sink_alt": {
+   "offset": 46,
+   "dirs": 4,
+   "frames": 1
+  },
+  "puddle": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "puddle-splash": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "mirror": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mirror_broke": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "magic_mirror": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    4.0,
+    1.0,
+    2.0,
+    1.0
+   ]
+  },
+  "plunger": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reinforced_plunger": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bathroom-closed": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bathroom-open": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bounty-closed": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bounty-open": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

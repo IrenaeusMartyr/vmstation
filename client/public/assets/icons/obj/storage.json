@@ -1,0 +1,1080 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 16,
+ "states": {
+  "backpack": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "box": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alienbox": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hugbox": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "secbox": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndiebox": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clown": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "writing": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "writing_syndie": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "heart": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mousetrap": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glasses": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flashbang": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "handcuff": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syringe": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "latex": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sterile": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "implant": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beaker": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bodybags": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pillbox": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "disk_kit": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "light": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lighttube": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lightmixed": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "id": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fruit": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "briefcase": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idOld": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oldifrstaid": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oldbrute": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oldointment": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oldantitoxin": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oldradfirstaid": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oldpurplefirstaid": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oldo2": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oldbezerk": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "secure": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "safe": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "safe0": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "safeb": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    15.0,
+    15.0
+   ]
+  },
+  "safespark": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "clownpack": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medicalpack": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "securitypack": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "captainpack": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "moneybag": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deliverycrate": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deliverycloset": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deliverypackage5": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deliverypackage4": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deliverypackage3": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deliverypackage2": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deliverypackage1": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deliverybox": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "giftdeliverybox": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "giftdeliverycrate": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "giftdeliverycloset": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "giftdeliverypackage5": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "giftdeliverypackage4": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "giftdeliverypackage3": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "giftdeliverypackage2": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "giftdeliverypackage1": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holdingpack": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "brokenpack": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engiepack": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "satchel": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trashbag_empty": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trashbag_small": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trashbag_mid": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trashbag_full": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lockbox+l": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lockbox": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lockbox+b": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cultpack": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trashbag": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "giftbag0": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "giftbag1": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "giftbag2": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "random_wallet": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wallet_overlay": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wallet": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 1
+  },
+  "evidence": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1
+  },
+  "evidenceobj": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medbriefcase": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "welderpack": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  },
+  "satchel-eng": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1
+  },
+  "satchel-med": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 1
+  },
+  "satchel-chem": {
+   "offset": 98,
+   "dirs": 1,
+   "frames": 1
+  },
+  "satchel-gen": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "satchel-tox": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "satchel-vir": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "satchel-sec": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 1
+  },
+  "satchel-cap": {
+   "offset": 103,
+   "dirs": 1,
+   "frames": 1
+  },
+  "satchel-hyd": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1
+  },
+  "satchel-norm": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 1
+  },
+  "satchel-flat": {
+   "offset": 106,
+   "dirs": 1,
+   "frames": 1
+  },
+  "satchel-flat2": {
+   "offset": 107,
+   "dirs": 1,
+   "frames": 1
+  },
+  "circuit": {
+   "offset": 108,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medalbox+l": {
+   "offset": 109,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medalbox": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medalboxopen": {
+   "offset": 111,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medalboxopen+b": {
+   "offset": 112,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medalbox+b": {
+   "offset": 113,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medal-gold": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medal-plasma": {
+   "offset": 115,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medal-silver": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medal": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 1
+  },
+  "RPED": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mimepack": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1
+  },
+  "duffel": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "duffel-syndie": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "duffel-syndiemed": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "duffel-syndieammo": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 1
+  },
+  "duffel-captain": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 1
+  },
+  "duffel-sec": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 1
+  },
+  "duffel-med": {
+   "offset": 126,
+   "dirs": 1,
+   "frames": 1
+  },
+  "duffel-eng": {
+   "offset": 127,
+   "dirs": 1,
+   "frames": 1
+  },
+  "duffel-clown": {
+   "offset": 128,
+   "dirs": 1,
+   "frames": 1
+  },
+  "duffel-drone": {
+   "offset": 129,
+   "dirs": 1,
+   "frames": 1
+  },
+  "botpack": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chempack": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  },
+  "genepack": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toxpack": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 1
+  },
+  "viropack": {
+   "offset": 134,
+   "dirs": 1,
+   "frames": 1
+  },
+  "BS_RPED": {
+   "offset": 135,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "cyber_implants": {
+   "offset": 143,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rubbershot_box": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lethalshot_box": {
+   "offset": 145,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bannerpack": {
+   "offset": 146,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bannerpack-red": {
+   "offset": 147,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bannerpack-blue": {
+   "offset": 148,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bible": {
+   "offset": 149,
+   "dirs": 1,
+   "frames": 1
+  },
+  "koran": {
+   "offset": 150,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scrapbook": {
+   "offset": 151,
+   "dirs": 1,
+   "frames": 1
+  },
+  "creeper": {
+   "offset": 152,
+   "dirs": 1,
+   "frames": 1
+  },
+  "white": {
+   "offset": 153,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holylight": {
+   "offset": 154,
+   "dirs": 1,
+   "frames": 1
+  },
+  "atheist": {
+   "offset": 155,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tome": {
+   "offset": 156,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kingyellow": {
+   "offset": 157,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ithaqua": {
+   "offset": 158,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scientology": {
+   "offset": 159,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    10.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0,
+    1.0
+   ]
+  },
+  "melted": {
+   "offset": 165,
+   "dirs": 1,
+   "frames": 1
+  },
+  "necronomicon": {
+   "offset": 166,
+   "dirs": 1,
+   "frames": 1
+  },
+  "burning": {
+   "offset": 167,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "honk1": {
+   "offset": 172,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honk2": {
+   "offset": 173,
+   "dirs": 1,
+   "frames": 1
+  },
+  "paperbag_None": {
+   "offset": 174,
+   "dirs": 1,
+   "frames": 1
+  },
+  "paperbag_None_closed": {
+   "offset": 175,
+   "dirs": 1,
+   "frames": 1
+  },
+  "paperbag_NanotrasenStandard": {
+   "offset": 176,
+   "dirs": 1,
+   "frames": 1
+  },
+  "paperbag_NanotrasenStandard_closed": {
+   "offset": 177,
+   "dirs": 1,
+   "frames": 1
+  },
+  "paperbag_SyndiSnacks": {
+   "offset": 178,
+   "dirs": 1,
+   "frames": 1
+  },
+  "paperbag_SyndiSnacks_closed": {
+   "offset": 179,
+   "dirs": 1,
+   "frames": 1
+  },
+  "paperbag_Heart": {
+   "offset": 180,
+   "dirs": 1,
+   "frames": 1
+  },
+  "paperbag_Heart_closed": {
+   "offset": 181,
+   "dirs": 1,
+   "frames": 1
+  },
+  "paperbag_SmileyFace": {
+   "offset": 182,
+   "dirs": 1,
+   "frames": 1
+  },
+  "paperbag_SmileyFace_closed": {
+   "offset": 183,
+   "dirs": 1,
+   "frames": 1
+  },
+  "satchel-explorer": {
+   "offset": 184,
+   "dirs": 1,
+   "frames": 1
+  },
+  "explorerpack": {
+   "offset": 185,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brassbox": {
+   "offset": 186,
+   "dirs": 1,
+   "frames": 1
+  },
+  "quiver": {
+   "offset": 187,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hlquiver0": {
+   "offset": 188,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hlquiver1": {
+   "offset": 189,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hlquiver2": {
+   "offset": 190,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hlquiver3": {
+   "offset": 191,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toolbox_red_old": {
+   "offset": 192,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toolbox_blue_old": {
+   "offset": 193,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gold": {
+   "offset": 194,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    10.0,
+    10.0,
+    10.0
+   ]
+  },
+  "syndicate": {
+   "offset": 197,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red": {
+   "offset": 198,
+   "dirs": 1,
+   "frames": 1
+  },
+  "yellow": {
+   "offset": 199,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blue": {
+   "offset": 200,
+   "dirs": 1,
+   "frames": 1
+  },
+  "green": {
+   "offset": 201,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toolbox_default": {
+   "offset": 202,
+   "dirs": 1,
+   "frames": 1
+  },
+  "single_latch": {
+   "offset": 203,
+   "dirs": 1,
+   "frames": 1
+  },
+  "double_latch": {
+   "offset": 204,
+   "dirs": 1,
+   "frames": 1
+  },
+  "triple_latch": {
+   "offset": 205,
+   "dirs": 1,
+   "frames": 1
+  },
+  "monkeycubebox": {
+   "offset": 206,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ebook": {
+   "offset": 207,
+   "dirs": 1,
+   "frames": 1
+  },
+  "borgrped": {
+   "offset": 208,
+   "dirs": 1,
+   "frames": 1
+  },
+  "donkpocketbox": {
+   "offset": 209,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ert_commander": {
+   "offset": 210,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ert_security": {
+   "offset": 211,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ert_medical": {
+   "offset": 212,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ert_engineering": {
+   "offset": 213,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oldtoolboxclean": {
+   "offset": 214,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snailshell": {
+   "offset": 215,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ammobox": {
+   "offset": 216,
+   "dirs": 1,
+   "frames": 1
+  },
+  "insuls": {
+   "offset": 217,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firstaid": {
+   "offset": 218,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brute": {
+   "offset": 219,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brute2": {
+   "offset": 220,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ointment": {
+   "offset": 221,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firefirstaid": {
+   "offset": 222,
+   "dirs": 1,
+   "frames": 1
+  },
+  "antitoxin": {
+   "offset": 223,
+   "dirs": 1,
+   "frames": 1
+  },
+  "antitoxfirstaid": {
+   "offset": 224,
+   "dirs": 1,
+   "frames": 1
+  },
+  "antitoxfirstaid2": {
+   "offset": 225,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radfirstaid": {
+   "offset": 226,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radfirstaid2": {
+   "offset": 227,
+   "dirs": 1,
+   "frames": 1
+  },
+  "purplefirstaid": {
+   "offset": 228,
+   "dirs": 1,
+   "frames": 1
+  },
+  "o2": {
+   "offset": 229,
+   "dirs": 1,
+   "frames": 1
+  },
+  "o2second": {
+   "offset": 230,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bezerk": {
+   "offset": 231,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

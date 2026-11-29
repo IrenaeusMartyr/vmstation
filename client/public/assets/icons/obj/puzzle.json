@@ -1,0 +1,12 @@
+{
+ "width": 96,
+ "height": 96,
+ "columns": 1,
+ "states": {
+  "example": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

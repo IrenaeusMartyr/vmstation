@@ -1,0 +1,154 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 11,
+ "states": {
+  "stool": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chair": {
+   "offset": 1,
+   "dirs": 4,
+   "frames": 1
+  },
+  "echair0": {
+   "offset": 5,
+   "dirs": 4,
+   "frames": 1
+  },
+  "echair1": {
+   "offset": 9,
+   "dirs": 4,
+   "frames": 1
+  },
+  "echair_over": {
+   "offset": 13,
+   "dirs": 4,
+   "frames": 1
+  },
+  "echair_shock": {
+   "offset": 17,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "officechair_white": {
+   "offset": 41,
+   "dirs": 4,
+   "frames": 1
+  },
+  "officechair_dark": {
+   "offset": 45,
+   "dirs": 4,
+   "frames": 1
+  },
+  "wooden_chair": {
+   "offset": 49,
+   "dirs": 4,
+   "frames": 1
+  },
+  "wooden_chair_toppled": {
+   "offset": 53,
+   "dirs": 4,
+   "frames": 1
+  },
+  "wooden_chair_wings": {
+   "offset": 57,
+   "dirs": 4,
+   "frames": 1
+  },
+  "wooden_chair_wings_toppled": {
+   "offset": 61,
+   "dirs": 4,
+   "frames": 1
+  },
+  "comfychair": {
+   "offset": 65,
+   "dirs": 4,
+   "frames": 1
+  },
+  "comfychair_armrest": {
+   "offset": 69,
+   "dirs": 4,
+   "frames": 1
+  },
+  "chair_toppled": {
+   "offset": 73,
+   "dirs": 4,
+   "frames": 1
+  },
+  "stool_toppled": {
+   "offset": 77,
+   "dirs": 4,
+   "frames": 1
+  },
+  "chairold": {
+   "offset": 81,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bar": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bar_toppled": {
+   "offset": 86,
+   "dirs": 4,
+   "frames": 1
+  },
+  "chair_hades": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chair_hades_slide": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 16,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "brass_chair": {
+   "offset": 107,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shuttle_chair": {
+   "offset": 111,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shuttle_chair_armrest": {
+   "offset": 115,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,112 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 9,
+ "states": {
+  "honkhulk": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "banana tree": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "long face": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pie spewer": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lube": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "honkmunculus": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "giggles": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "chlown": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "scary_clown": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fleshclown": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1,
+   "rewind": 1
+  },
+  "destroyer": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clowns": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mutant": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "blob": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  },
+  "honkling": {
+   "offset": 68,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clown": {
+   "offset": 72,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

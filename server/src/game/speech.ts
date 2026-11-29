@@ -1,0 +1,238 @@
+// talking. say, radio, ooc, looc, deadchat, adminhelp, asay. all the ways to yell at each other
+import { world } from "../engine/world";
+import { escapeHtml } from "../engine/atom";
+import type { Atom } from "../engine/atom";
+import { Mob, DEAD, CONSCIOUS } from "../engine/mob";
+import type { Player } from "../net/player";
+import { log } from "../log";
+import { settings } from "../config";
+import { Living } from "./mobs/living";
+import { Observer } from "./mobs/observer";
+import { pick, prob } from "./util";
+import { LANGUAGES, scramble } from "./languages";
+import { runEmote } from "./emotes";
+import { adminHelp } from "../admin/ahelp";
+
+/** radio channel prefixes, same keys as the og (:e engineering, :s security...) */
+export const RADIO_KEYS: Record<string, string> = {
+  h: "department", r: "right ear", l: "left ear", i: "intercom", c: "Command", s: "Security", e: "Engineering",
+  m: "Medical", n: "Science", u: "Supply", v: "Service", y: "CentCom", t: "Syndicate", x: "Centcom", b: "binary", g: "changeling",
+  o: "AI Private", p: "Entertainment",
+};
+
+export const MUTE_IC = 1;
+export const MUTE_OOC = 2;
+export const MUTE_PRAY = 4;
+export const MUTE_ADMINHELP = 8;
+export const MUTE_DEADCHAT = 16;
+
+export const chatState = { oocEnabled: true, loocEnabled: true, deadchatEnabled: true };
+
+/** entry point from the network */
+export function handleSay(p: Player, raw: string, mode: string) {
+  const text = raw.replace(/[\r\n\t]+/g, " ").trim();
+  if (!text) return;
+  const mob = p.mob;
+  switch (mode) {
+    case "ooc":
+      return ooc(p, text);
+    case "looc":
+      return looc(p, text);
+    case "adminhelp":
+      return adminHelp(p, text);
+    case "asay":
+      return asay(p, text);
+    case "msay":
+      return msay(p, text);
+    case "dsay":
+      if (p.isAdmin("spessmanmod")) return deadchatFrom(p.key, text, "ADMIN", p);
+      return;
+    case "me":
+      if (mob) return customEmote(mob, text);
+      return;
+    case "whisper":
+      if (mob) return speak(mob, text, "whisper");
+      return;
+    default:
+      if (!mob) return ooc(p, text); // lobby people typing in the say bar get ooc. the og did this too
+      if (text.startsWith("*")) return mob.emote(text.slice(1));
+      mob.say(text);
+  }
+}
+
+function isMuted(p: Player, flag: number) {
+  if (p.muted & flag) {
+    p.toChat("<span class='danger'>You are muted.</span>", "warning");
+    return true;
+  }
+  return false;
+}
+
+export function ooc(p: Player, text: string) {
+  if (isMuted(p, MUTE_OOC)) return;
+  if (!chatState.oocEnabled && !p.isAdmin()) {
+    p.toChat("<span class='danger'>OOC is globally muted.</span>", "warning");
+    return;
+  }
+  if (Date.now() - p.lastOOC < 500 && !p.isAdmin()) return;
+  p.lastOOC = Date.now();
+  text = text.slice(0, 1024);
+  log("OOC", `${p.ckey}: ${text}`);
+  const color = p.isAdmin() ? "#c43b23" : p.prefs.ooccolor || "#002eb8";
+  const tag = p.rank ? `<span class='prefix'>[${escapeHtml(rankTag(p.rank))}]</span> ` : "";
+  const html = `<span class='ooc'><span class='prefix'>OOC:</span> ${tag}<span class='name' style='color:${p.isAdmin() ? color : "inherit"}'>${escapeHtml(p.key)}</span>: <span class='message linkify'>${escapeHtml(text)}</span></span>`;
+  world.broadcast(html, "ooc");
+}
+
+function rankTag(rank: string) {
+  return rank.replace("spessman", "").toUpperCase();
+}
+
+export function looc(p: Player, text: string) {
+  if (isMuted(p, MUTE_OOC)) return;
+  if (!chatState.loocEnabled && !p.isAdmin()) return;
+  const mob = p.mob;
+  if (!mob) return ooc(p, text);
+  text = text.slice(0, 512);
+  log("LOOC", `${p.ckey}: ${text}`);
+  const html = `<span class='looc'><span class='prefix'>LOOC:</span> <span class='name'>${escapeHtml(mob.name)}</span>: <span class='message'>${escapeHtml(text)}</span></span>`;
+  const sent = new Set<Player>();
+  for (const m of world.mobsInView(mob, 7)) {
+    if (m.client && !sent.has(m.client)) {
+      sent.add(m.client);
+      m.client.toChat(html, "looc");
+    }
+  }
+  for (const a of world.players) if (a.isAdmin() && !sent.has(a)) a.toChat(html.replace("LOOC:", `LOOC (${escapeHtml(p.ckey)}):`), "looc");
+}
+
+export function asay(p: Player, text: string) {
+  if (!p.isAdmin()) return;
+  log("ADMINPRIVATE", `ASAY ${p.ckey}: ${text}`);
+  const html = `<span class='admin_channel'>ADMIN: <span class='name'>${escapeHtml(p.key)}</span>: <span class='message linkify'>${escapeHtml(text)}</span></span>`;
+  for (const a of world.players) if (a.isAdmin()) a.toChat(html, "adminchat");
+}
+
+export function msay(p: Player, text: string) {
+  if (!p.isAdmin("spessmanmentor")) return;
+  log("MENTOR", `MSAY ${p.ckey}: ${text}`);
+  const html = `<span class='mentor_channel'>MENTOR: <span class='name'>${escapeHtml(p.key)}</span>: <span class='message'>${escapeHtml(text)}</span></span>`;
+  for (const a of world.players) if (a.isAdmin("spessmanmentor")) a.toChat(html, "adminchat");
+}
+
+/** deadchat. ghosts and the dead can always hear it. admins too */
+export function deadchatFrom(name: string, text: string, rankLabel: string | null, from: Player | null) {
+  if (from && isMuted(from, MUTE_DEADCHAT)) return;
+  if (!chatState.deadchatEnabled && !from?.isAdmin()) return;
+  log("DSAY", `${from?.ckey ?? "?"} (${name}): ${text}`);
+  const html = `<span class='game deadsay'><span class='prefix'>DEAD:</span> <span class='name'>${escapeHtml(name)}</span>${rankLabel ? ` (${rankLabel})` : ""} <span class='message'>says, "${escapeHtml(text)}"</span></span>`;
+  for (const pl of world.players) {
+    const m = pl.mob;
+    if (pl.isAdmin() || (m && (m.stat === DEAD || m instanceof Observer))) pl.toChat(html, "deadchat");
+  }
+}
+
+/** says, asks, exclaims, yells. same verbs as the og */
+function sayVerb(text: string, whisper: boolean) {
+  if (whisper) return "whispers";
+  if (text.endsWith("!!")) return "yells";
+  if (text.endsWith("!")) return "exclaims";
+  if (text.endsWith("?")) return "asks";
+  return "says";
+}
+
+/** stutters, slurs, cluwne honks, etc */
+function applyAccents(mob: Mob, text: string): string {
+  if (!(mob instanceof Living)) return text;
+  if (mob.stuttering) text = text.replace(/\b([b-df-hj-np-tv-z])/gi, (m) => (prob(40) ? `${m}-${m}` : m));
+  if (mob.slurring || mob.drunkenness > 30) text = text.replace(/[aeiou]/gi, (m) => (prob(25) ? m + m : m)).replace(/s/g, () => (prob(30) ? "sh" : "s"));
+  if (mob.brainLoss >= 60 && prob(20)) text = text.toUpperCase() + pick(["", " LOL", " XD", " WHAT"]);
+  return text;
+}
+
+/** the actual say. handles radio prefixes, languages, hearing */
+export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say") {
+  const p = mob.client;
+  if (p && isMuted(p, MUTE_IC)) return;
+  if (mob.stat === DEAD) return deadchatFrom(mob.realName || mob.name, message, null, p);
+  if (mob.stat !== CONSCIOUS) {
+    // crit whisper, ur last words
+    if (mob.stat === 1) mode = "whisper";
+    else return;
+  }
+  if (!mob.canSpeak() || (mob instanceof Living && mob.silent)) {
+    mob.toChat("<span class='warning'>You find yourself unable to speak!</span>");
+    return;
+  }
+  let radio: string | null = null;
+  let text = message;
+  if (text.startsWith(";")) {
+    radio = "Common";
+    text = text.slice(1).trim();
+  } else if (text.startsWith(":") || text.startsWith(".") || text.startsWith("#")) {
+    const key = text.charAt(1).toLowerCase();
+    if (RADIO_KEYS[key]) {
+      radio = RADIO_KEYS[key];
+      text = text.slice(2).trim();
+    }
+  }
+  // language prefix ,x like the og
+  let language = mob.languages[0] ?? "galactic_common";
+  const lm = text.match(/^,(\w)\s*/);
+  if (lm) {
+    const lang = Object.values(LANGUAGES).find((l) => l.key === lm[1]);
+    if (lang && (mob.languages.includes(lang.id) || mob.languages.includes("*"))) {
+      language = lang.id;
+      text = text.slice(lm[0].length);
+    }
+  }
+  if (!text) return;
+  text = applyAccents(mob, text.slice(0, 1024));
+  text = text.charAt(0).toUpperCase() + text.slice(1);
+  if (!/[.!?~]$/.test(text)) text += ".";
+  log(mode === "whisper" ? "WHISPER" : "SAY", `${mob.ckey ?? "npc"}/${mob.name}: ${radio ? `[${radio}] ` : ""}${text}`);
+
+  if (radio) {
+    const sent = (mob as any).talkIntoRadio?.(text, radio, language);
+    if (sent) mode = "whisper"; // people next to u still hear u mumble into ur headset
+  }
+  const range = mode === "whisper" ? 1 : 7;
+  hearSay(mob, text, language, mode, range);
+}
+
+/** everyone in range hears it. whispers are garbled further than 1 tile away */
+export function hearSay(speaker: Atom, text: string, language: string, mode: "say" | "whisper", range: number) {
+  const verb = sayVerb(text, mode === "whisper");
+  const listeners = world.mobsInView(speaker, mode === "whisper" ? 2 : range);
+  for (const m of listeners) {
+    if (m instanceof Living && m.earDeaf && m !== speaker) continue;
+    const dist = Math.max(Math.abs(m.x - speaker.x), Math.abs(m.y - speaker.y));
+    let heard = text;
+    if (mode === "whisper" && dist > 1) heard = heard.replace(/\S/g, (c) => (prob(60) ? "." : c));
+    const understood = m.understands(language) || m.languages.includes("*");
+    if (!understood) heard = scramble(heard, language);
+    const langIcon = language !== "galactic_common" ? `<span class='langicon' title='${escapeHtml(LANGUAGES[language]?.name ?? language)}'>[${escapeHtml(LANGUAGES[language]?.icon ?? "?")}]</span> ` : "";
+    const html = `<span class='game say'><span class='name'>${escapeHtml(speaker.name)}</span> ${langIcon}<span class='message'>${verb}, "${escapeHtml(heard)}"</span></span>`;
+    m.hearMessage(html, mode === "whisper" ? "whisper" : "say", speaker, heard);
+    (m as any).heardSpeech?.(speaker, text, language);
+  }
+  // things like voice analyzers, parrots and pAIs listen too
+  world.events.emit("hear", speaker, text, language, mode);
+}
+
+export function customEmote(mob: Mob, text: string) {
+  const p = mob.client;
+  if (p && isMuted(p, MUTE_IC)) return;
+  if (mob.stat === DEAD) return;
+  text = escapeHtml(text.slice(0, 512));
+  log("EMOTE", `${mob.ckey}/${mob.name}: ${text}`);
+  mob.visibleMessage(`<span class='emote'><b>${escapeHtml(mob.name)}</b> ${text}</span>`);
+}
+
+// plug into the world so engine code (mob.say, mob.emote) can find us
+world.speech = {
+  say: (m, msg) => speak(m, msg),
+  deadchat: (m, msg) => deadchatFrom(m.realName || m.name, msg, null, m.client),
+};
+world.emotes = { run: runEmote };
+void settings;

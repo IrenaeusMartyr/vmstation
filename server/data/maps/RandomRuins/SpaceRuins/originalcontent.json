@@ -1,0 +1,816 @@
+{
+  "name": "originalcontent",
+  "size": [45, 43, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ab": [
+      {"type": "/obj/structure/fluff/paper/corner"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ac": [
+      {"type": "/obj/structure/fluff/paper"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ad": [
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 8}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ae": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 4}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "af": [
+      {"type": "/turf/closed/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "ag": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 10}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ah": [
+      {"type": "/obj/structure/fluff/paper/corner"},
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 8}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ai": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 6}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "aj": [
+      {"type": "/obj/machinery/door/airlock/freezer", "vars": {"name": "airlock", "opacity": 0}},
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 8}},
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 4}},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "ak": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 9}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "al": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "am": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 5}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "an": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 4}},
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 8}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "ao": [
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "ap": [
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aq": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "ar": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 8}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "as": [
+      {"type": "/obj/item/paper/crumpled/ruins/originalcontent"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "at": [
+      {"type": "/mob/living/simple_animal/hostile/stickman"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "au": [
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 4}},
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "av": [
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 1}},
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aw": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 8}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ax": [
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "ay": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 10}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "az": [
+      {"type": "/obj/structure/fluff/paper"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aA": [
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 8}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aB": [
+      {"type": "/obj/structure/fluff/paper/stack"},
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aC": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 5}},
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 9}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aD": [
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 8}},
+      {"type": "/obj/structure/fluff/paper/corner"},
+      {"type": "/mob/living/simple_animal/hostile/stickman"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aE": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 8}},
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aF": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 8}},
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 4}},
+      {"type": "/obj/structure/barricade/wooden"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aG": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 10}},
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 1}},
+      {"type": "/obj/structure/barricade/wooden"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aH": [
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 8}},
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 5}},
+      {"type": "/obj/structure/barricade/wooden"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aI": [
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aJ": [
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 1}},
+      {"type": "/obj/structure/fluff/paper/corner"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aK": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 1}},
+      {"type": "/obj/structure/fluff/paper"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aL": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 1}},
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 8}},
+      {"type": "/mob/living/simple_animal/hostile/stickman"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aM": [
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 10}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aN": [
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 8}},
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aO": [
+      {"type": "/obj/structure/fluff/paper"},
+      {"type": "/mob/living/simple_animal/hostile/stickman/dog"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aP": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 8}},
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aQ": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 10}},
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aR": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 1}},
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 8}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aS": [
+      {"type": "/obj/structure/fluff/paper/corner"},
+      {"type": "/mob/living/simple_animal/hostile/stickman/dog"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aT": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 6}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aU": [
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 1}},
+      {"type": "/obj/structure/fluff/paper"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aV": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 6}},
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aW": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 1}},
+      {"type": "/obj/structure/fluff/paper/stack"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aX": [
+      {"type": "/obj/structure/fluff/paper/stack"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aY": [
+      {"type": "/obj/structure/fluff/paper/corner"},
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "aZ": [
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 8}},
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "ba": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 1}},
+      {"type": "/mob/living/simple_animal/hostile/stickman/dog"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bb": [
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 1}},
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 8}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bc": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 9}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "bd": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 1}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "be": [
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 4}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "bf": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 4}},
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 9}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bg": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 8}},
+      {"type": "/obj/item/toy/crayon/yellow"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bh": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 1}},
+      {"type": "/obj/item/toy/crayon/red"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bi": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 1}},
+      {"type": "/obj/structure/fluff/paper/corner"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bj": [
+      {"type": "/obj/structure/fluff/paper"},
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bk": [
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 8}},
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 1}},
+      {"type": "/mob/living/simple_animal/hostile/stickman"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bl": [
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 9}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bm": [
+      {"type": "/obj/structure/fluff/paper"},
+      {"type": "/mob/living/simple_animal/hostile/stickman"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bn": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 9}},
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 10}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "bo": [
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 4}},
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 8}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "bp": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 8}},
+      {"type": "/obj/item/toy/crayon/rainbow"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bq": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 4}},
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "br": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 8}},
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bs": [
+      {"type": "/obj/item/toy/crayon/spraycan"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bt": [
+      {"type": "/obj/item/storage/crayons"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bu": [
+      {"type": "/mob/living/simple_animal/hostile/stickman/ranged"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bv": [
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 8}},
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 4}},
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bw": [
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 1}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "bx": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 5}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "by": [
+      {"type": "/obj/structure/fluff/paper/corner"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bz": [
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 9}},
+      {"type": "/obj/structure/fluff/paper"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bA": [
+      {"type": "/obj/item/toner"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bB": [
+      {"type": "/obj/structure/easel"},
+      {"type": "/obj/item/paper/pamphlet/ruin/originalcontent/stickman"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bC": [
+      {"type": "/obj/item/toy/crayon/yellow"},
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 8}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bD": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 4}},
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 8}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bE": [
+      {"type": "/mob/living/simple_animal/hostile/stickman/dog"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bF": [
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 1}},
+      {"type": "/obj/structure/fluff/paper/stack"},
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bG": [
+      {"type": "/obj/item/toy/crayon/blue"},
+      {"type": "/mob/living/simple_animal/hostile/stickman/ranged"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bH": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 4}},
+      {"type": "/obj/item/toy/crayon/yellow"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bI": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 9}},
+      {"type": "/obj/structure/closet/crate/bin"},
+      {"type": "/obj/item/paper/crumpled/ruins/originalcontent"},
+      {"type": "/obj/item/paper/crumpled/ruins/originalcontent"},
+      {"type": "/obj/item/paper/crumpled/ruins/originalcontent"},
+      {"type": "/obj/item/gps", "vars": {"gpstag": "Pulpy Signal"}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bJ": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 1}},
+      {"type": "/obj/structure/easel"},
+      {"type": "/obj/item/paper/pamphlet/ruin/originalcontent/treeside"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bK": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 5}},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/storage/crayons"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bL": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 4}},
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 6}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bM": [
+      {"type": "/obj/item/toy/crayon/purple"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bN": [
+      {"type": "/obj/structure/fluff/paper/corner"},
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bO": [
+      {"type": "/obj/machinery/door/airlock/freezer", "vars": {"name": "airlock", "opacity": 0}},
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 1}},
+      {"type": "/obj/structure/fluff/paper"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bP": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 1}},
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 8}},
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bQ": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 1}},
+      {"type": "/obj/structure/fluff/paper/stack"},
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bR": [
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bS": [
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 1}},
+      {"type": "/obj/structure/fluff/paper/stack"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bT": [
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 1}},
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 6}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bU": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 4}},
+      {"type": "/mob/living/simple_animal/hostile/stickman"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bV": [
+      {"type": "/obj/item/toy/crayon/yellow"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bW": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 8}},
+      {"type": "/obj/structure/easel"},
+      {"type": "/obj/item/paper/pamphlet/ruin/originalcontent/pennywise"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bX": [
+      {"type": "/obj/item/toy/crayon/blue"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bY": [
+      {"type": "/obj/item/toy/crayon/red"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "bZ": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 4}},
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/rainbow"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "ca": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 10}},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/storage/crayons"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "cb": [
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 9}},
+      {"type": "/obj/item/toy/crayon/purple"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "cc": [
+      {"type": "/mob/living/simple_animal/hostile/boss/paper_wizard"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "cd": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 4}},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/toy/crayon/rainbow"},
+      {"type": "/obj/item/toy/crayon/spraycan"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "ce": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 4}},
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "cf": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 8}},
+      {"type": "/obj/structure/fluff/paper/stack"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "cg": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 4}},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/paper_bin"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "ch": [
+      {"type": "/obj/structure/fluff/paper"},
+      {"type": "/obj/item/paper/crumpled/ruins/originalcontent"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "ci": [
+      {"type": "/obj/structure/fluff/paper"},
+      {"type": "/obj/structure/fluff/paper/corner", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "cj": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 1}},
+      {"type": "/mob/living/simple_animal/hostile/stickman"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "ck": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 6}},
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 5}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "cl": [
+      {"type": "/obj/structure/fluff/paper/corner"},
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "cm": [
+      {"type": "/obj/structure/fluff/paper"},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/storage/crayons"},
+      {"type": "/obj/item/storage/crayons"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "cn": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 6}},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/canvas/twentythreeXtwentythree"},
+      {"type": "/obj/item/canvas"},
+      {"type": "/obj/item/canvas/nineteenXnineteen"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "co": [
+      {"type": "/obj/structure/fluff/paper"},
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 9}},
+      {"type": "/obj/item/toy/crayon/blue"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "cp": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 10}},
+      {"type": "/obj/machinery/photocopier"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "cq": [
+      {"type": "/obj/structure/fluff/paper"},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/storage/crayons"},
+      {"type": "/obj/item/pen/fourcolor"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "cr": [
+      {"type": "/obj/structure/fluff/paper"},
+      {"type": "/obj/structure/easel"},
+      {"type": "/obj/item/paper/pamphlet/ruin/originalcontent/yelling"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "cs": [
+      {"type": "/obj/structure/fluff/paper"},
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 1}},
+      {"type": "/mob/living/simple_animal/hostile/stickman/dog"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "ct": [
+      {"type": "/obj/structure/fluff/paper"},
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "cu": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 8}},
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 6}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "cv": [
+      {"type": "/obj/structure/fluff/paper"},
+      {"type": "/obj/structure/fluff/paper/stack", "vars": {"dir": 6}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "cw": [
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 1}},
+      {"type": "/mob/living/simple_animal/hostile/stickman/ranged"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "wr": [
+      {"type": "/obj/machinery/door/airlock/freezer", "vars": {"name": "airlock", "opacity": 0}},
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 8}},
+      {"type": "/obj/structure/fluff/paper", "vars": {"dir": 4}},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "Ns": [
+      {"type": "/obj/item/paper/secretrecipe"},
+      {"type": "/turf/open/indestructible/paper"},
+      {"type": "/area/ruin/powered"}
+    ]
+  },
+  "levels": [
+    [
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab ac ac ac ac ac ac ac ac ac ad aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ae af af af af af af af af af ag ac ac ac ac ah ac ad aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab ac ai af af af af af af af af af af af af af af aj af ag ad aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab ac ac ai af af af af af af af af af ak al al al al am af an af af ag ad aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ae af af af af af af af af ak al al al ao ap ap ap ap aq af wr af af af ag ad aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab ac ai af af af af af af af af ar ap as ap ap ap at ap ap au al av am af af af aw aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa ae af af af af af af af af af af ar ap ap ap ap ap ap ap ap ap ap ap ax am af af ag ac ad aa",
+      "aa aa aa aa aa aa aa aa aa aa aa ab ac ac ai af af af af af af af af af af ay az az aA aB ap ap ap ap ap ap ap ap aq af af af af aw aa",
+      "aa aa aa aa aa aa aa aa aa ab ac ai af af af af af af af af aC af af af af af af af ay aD az az aA ap ap at ap ap aq af af af af aw aa",
+      "aa aa aa aa aa aa aa aa aa ae af af af af af af af af af af aE am af af af af af af af aF af af ay aA ap as ap ap ax am af af af ag ad",
+      "aa aa aa aa aa aa aa ab ac ai af af af af af af af ak al al ao aq af af af af af af af aG aH af af ar ap ap ap ap ap aq af af af af aw",
+      "aa aa aa aa aa aa aa ae af af af af af af af af af ay az aA aI aJ aK aL al al am af af af an af af ay az aA ap aM ap aq af af af af aw",
+      "aa aa aa aa aa aa aa ae af af af af af af af af af af af ay az aN af ay az aO aN af af af an af af af af ay aA ap ap ax am af af af aw",
+      "aa aa aa aa aa aa aa ae af af af af af af af af af af af af af aP af af af af aQ aR am af an af af af af af ar ap aS az aT af af af aw",
+      "aa aa aa aa aa aa ab ai af af af af af af af af af af af af af aE al am af af af ay aU aK aV af af af af af ay az aT af af af af af aw",
+      "aa aa aa aa ab ac ai af af af af ak al aW al am af af af af af ar aX aq af af af af af af af af af af af af af af af af af af af af aw",
+      "aa aa aa aa ae af af af af af ak aY az az az aZ al ba am af af ay az bb al am af af af af af af af af af af af af af af af af bc bd be",
+      "aa aa aa aa ae af af af af af ar aq af af af ay az aA aq af af af af ar ap bf af af af ak al al al am af af af af af af af af aw aa aa",
+      "aa aa ab ac ai af af af af af ar aq af af af af af bg ax al am af af ay az aZ bh al bi bj az az az bb al am af af af af af af aw aa aa",
+      "ab ac ai af af af af af af af ay bk am af af af af ar ap bl ax am af af af ay az bm aT af af af af ay az bb al am af af af bn bo aa aa",
+      "ae af af af af af af af af af af bp bq af af af ak ao ap ap ap ax am af af af af af af af af af af af af br bs aq af af af af aw aa aa",
+      "ae af af af af af af af af af ak aY aT af ak al ao bl ap bt ap bu ax al al al al al al al am af af af af ay az bv af af af af aw aa aa",
+      "bw bd bx af af af af af af af ar aq af af ar ap ap ap ap ap ap by az bz aA ap ap ap aX ap aq af af af af af af aE al am af af aw aa aa",
+      "aa aa bw bd bd bd bx af af af ar aq af af ar ap ap bu ap ap ap aq af af ar ap aI ap ap ap aq af af af af af af ar bu aq af af ag aa aa",
+      "aa aa aa aa aa aa ae af af af ar aq af af ar ap ap ap bA ap bB aq af af bC ap by az az az aT af af af af af af ay az bD af af af aw aa",
+      "aa aa aa aa aa aa ae af af af ar aq af af ay aA ap ap bE ap ap bF al al ao bG bH af af af af af bI bJ bK af af af af an af af af aw aa",
+      "aa aa aa aa aa aa bw bx af af ar bL af af af ar ap aM ap ap ap ap as bM ap ap bN bO bP al bQ al ao bA aq af af af af an af af af aw aa",
+      "aa aa aa aa aa aa aa ae af af ar aq af af af ay az az aA ap ap ap bR ap ap bM aq af ay Ns ap bS bM ap bT am af af af an af af af aw aa",
+      "aa aa aa aa aa aa aa ae af af ar bU af af af af af af ar ap bu bt ap ap bV ap aq af af bW ap bX bt bY ap bZ af af af an af af af aw aa",
+      "aa aa aa aa aa aa aa ae af af ar ax am af af af af af ay az az az az aA ap ap ax am af ca aA ap cb cc ap cd af af ak ce af af af aw aa",
+      "aa aa aa aa aa aa aa ae af af ar ap aq af af af af af af af af af af ay az az az aN af af cf bR ap ap ap cg af af ar bq af af af aw aa",
+      "aa aa aa aa aa aa aa ae af af ay ch ci aR cj al am af af af af af af af af af af aQ ck af ar ap ap cl cm cn af af ar aq af af af aw aa",
+      "aa aa aa aa aa aa aa bw bx af af af af ay co az aZ al al am af af af af af af af af af af cp cq cr aT af af af ak aY aT af af af aw aa",
+      "aa aa aa aa aa aa aa aa ae af af af af af af af ay az az aZ al al al bi cs ct ct aR am af af af af af af af af cu aq af af af af aw aa",
+      "aa aa aa aa aa aa aa aa bw bx af af af af af af af af af ay az az cv aT af af af ay ci aR al am af af ak al cw aY aT af af af af aw aa",
+      "aa aa aa aa aa aa aa aa aa ae af af af af af af af af af af af af af af af af af af af ay az aZ al al ao ap ap aq af af af af bc be aa",
+      "aa aa aa aa aa aa aa aa aa ae af af af af bc bd bd bd bd bx af af af af af af af af af af af ay az az az az az aT af af af af aw aa aa",
+      "aa aa aa aa aa aa aa aa aa ae af af af af aw aa aa aa aa ae af af af af af af af af af af af af af af af af af af af af af af aw aa aa",
+      "aa aa aa aa aa aa aa aa aa ae af af af af aw aa aa aa aa bw bd bd bd bd bd bd bd bd bd bd bd bd bx af af af af af af bc bd bd be aa aa",
+      "aa aa aa aa aa aa aa aa aa bw bx af af bc be aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa bw bd bd bd bd bd bd be aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa ae af af aw aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa ae af af aw aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa bw bd bd be aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa"
+    ]
+  ]
+}

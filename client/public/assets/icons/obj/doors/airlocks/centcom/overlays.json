@@ -1,0 +1,205 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 9,
+ "states": {
+  "lights_opening": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "lights_closing": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "lights_bolts": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lights_denied": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "sparks": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "lights_emergency": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    12.0,
+    12.0
+   ]
+  },
+  "panel_closed": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_open": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_opening": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "panel_opening_protected": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "panel_closing": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "panel_closing_protected": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "panel_c1": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_c2": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_c3": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "welded": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sparks_damaged": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "sparks_open": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "sparks_broken": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    17.0
+   ]
+  },
+  "panel_closed_protected": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

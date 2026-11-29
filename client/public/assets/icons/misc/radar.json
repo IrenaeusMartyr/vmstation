@@ -1,0 +1,66 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "secblip": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "civblip": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "roboblip": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "headblip": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "unknownblip": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "radar(1,1)": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "radar(2,1)": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "radar(1,2)": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "radar(2,2)": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "radarclosed": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

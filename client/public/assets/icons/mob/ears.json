@@ -1,0 +1,71 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 9,
+ "states": {
+  "headset": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "earmuffs": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "earset": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sec_headset_alt": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "syndie_headset": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "com_headset_alt": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cent_headset_alt": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "med_headset_alt": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "abductor_headset": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "headphones_on": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "headphones_off": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

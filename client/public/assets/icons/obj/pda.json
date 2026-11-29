@@ -1,0 +1,346 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 9,
+ "states": {
+  "": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-r": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    8.0,
+    8.0
+   ]
+  },
+  "pda": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-medical": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-virology": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-security": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-captain": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-syndi": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-chaplain": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-clown": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-engineer": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-janitor": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-science": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-qm": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-mime": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-hop": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-ce": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-cmo": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-rd": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-hos": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-lawyer": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-hydro": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-roboticist": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-miner": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-library": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "pda-atmos": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-genetics": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-chemistry": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-warden": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-bartender": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-cargo": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-cook": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-detective": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-clear": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart-e": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart-m": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart-chem": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart-c": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart-h": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart-s": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart-clown": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart-a": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart-j": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart-q": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart-tox": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart-tear": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart-b": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart-lib": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart-eye": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart-mi": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart-hos": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart-ce": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart-cmo": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart-rd": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pdapainter": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pdapainter-off": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pdapainter-broken": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pdapainter-closed": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda-r-library": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    8.0,
+    8.0
+   ]
+  },
+  "id_overlay": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "insert_overlay": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pai_overlay": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "light_overlay": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pai_off_overlay": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

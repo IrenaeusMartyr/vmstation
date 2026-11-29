@@ -1,0 +1,623 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 17,
+ "states": {
+  "tube": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tube_emergency": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tube-empty": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tube-burned": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tube-broken": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bulb": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bulb_emergency": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "bulb-broken": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bulb-empty": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bulb-burned": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ltube": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ltube-burned": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ltube-broken": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lbulb": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lbulb-burned": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lbulb-broken": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glowshroom": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glowshroom1": {
+   "offset": 75,
+   "dirs": 4,
+   "frames": 1
+  },
+  "glowshroom2": {
+   "offset": 79,
+   "dirs": 4,
+   "frames": 1
+  },
+  "glowshroom3": {
+   "offset": 83,
+   "dirs": 4,
+   "frames": 1
+  },
+  "glowshroomfold": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floor": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floor-empty": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floor-burned": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floor-broken": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firelight1": {
+   "offset": 92,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "firelight0": {
+   "offset": 124,
+   "dirs": 4,
+   "frames": 1
+  },
+  "firelight-broken": {
+   "offset": 128,
+   "dirs": 4,
+   "frames": 1
+  },
+  "flight": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flight-broken": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tube-construct-stage1": {
+   "offset": 134,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bulb-construct-stage1": {
+   "offset": 138,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tube-construct-stage2": {
+   "offset": 142,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bulb-construct-stage2": {
+   "offset": 146,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tube-construct-item": {
+   "offset": 150,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bulb-construct-item": {
+   "offset": 154,
+   "dirs": 4,
+   "frames": 1
+  },
+  "flashlight": {
+   "offset": 158,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flashlight-on": {
+   "offset": 159,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lamp": {
+   "offset": 160,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lamp-on": {
+   "offset": 161,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lampgreen": {
+   "offset": 162,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lampgreen-on": {
+   "offset": 163,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lantern": {
+   "offset": 164,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lantern-on": {
+   "offset": 165,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flare-on": {
+   "offset": 166,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "flare-empty": {
+   "offset": 170,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flare": {
+   "offset": 171,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slime": {
+   "offset": 172,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slime-on": {
+   "offset": 173,
+   "dirs": 1,
+   "frames": 1
+  },
+  "penlight": {
+   "offset": 174,
+   "dirs": 1,
+   "frames": 1
+  },
+  "penlight-on": {
+   "offset": 175,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bananalamp": {
+   "offset": 176,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bananalamp-on": {
+   "offset": 177,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seclite": {
+   "offset": 178,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seclite-on": {
+   "offset": 179,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bulb2": {
+   "offset": 180,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.5,
+    2.5
+   ]
+  },
+  "tube2": {
+   "offset": 188,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.5,
+    2.5
+   ]
+  },
+  "glowcap": {
+   "offset": 196,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glowcap1": {
+   "offset": 197,
+   "dirs": 4,
+   "frames": 1
+  },
+  "glowcap2": {
+   "offset": 201,
+   "dirs": 4,
+   "frames": 1
+  },
+  "glowcap3": {
+   "offset": 205,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lantern-blue": {
+   "offset": 209,
+   "dirs": 1,
+   "frames": 1
+  },
+  "orb": {
+   "offset": 210,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "flashlight_eyes": {
+   "offset": 218,
+   "dirs": 1,
+   "frames": 1
+  },
+  "random_glowstick": {
+   "offset": 219,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glowstick": {
+   "offset": 220,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glowstick-empty": {
+   "offset": 221,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glowstick-on": {
+   "offset": 222,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "glowstick-glow": {
+   "offset": 224,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shadowshroom": {
+   "offset": 225,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shadowshroom1": {
+   "offset": 226,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shadowshroom2": {
+   "offset": 230,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shadowshroom3": {
+   "offset": 234,
+   "dirs": 4,
+   "frames": 1
+  },
+  "flashdark": {
+   "offset": 238,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flashdark-on": {
+   "offset": 239,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floodlight_on": {
+   "offset": 240,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floodlight": {
+   "offset": 241,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Floodlight Burned": {
+   "offset": 242,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Floodlight Broken": {
+   "offset": 243,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floodlight_c3": {
+   "offset": 244,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floodlight_c1": {
+   "offset": 245,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floodlight_c2": {
+   "offset": 246,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markerrandom": {
+   "offset": 247,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markerburgundy-on": {
+   "offset": 248,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markerburgundy": {
+   "offset": 249,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markerbronze-on": {
+   "offset": 250,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markerbronze": {
+   "offset": 251,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markeryellow-on": {
+   "offset": 252,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markeryellow": {
+   "offset": 253,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markerlime-on": {
+   "offset": 254,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markerlime": {
+   "offset": 255,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markerolive-on": {
+   "offset": 256,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markerolive": {
+   "offset": 257,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markerjade-on": {
+   "offset": 258,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markerjade": {
+   "offset": 259,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markerteal-on": {
+   "offset": 260,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markerteal": {
+   "offset": 261,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markercerulean-on": {
+   "offset": 262,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markercerulean": {
+   "offset": 263,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markerindigo-on": {
+   "offset": 264,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markerindigo": {
+   "offset": 265,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markerpurple-on": {
+   "offset": 266,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markerpurple": {
+   "offset": 267,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markerviolet-on": {
+   "offset": 268,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markerviolet": {
+   "offset": 269,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markerfuchsia-on": {
+   "offset": 270,
+   "dirs": 1,
+   "frames": 1
+  },
+  "markerfuchsia": {
+   "offset": 271,
+   "dirs": 1,
+   "frames": 1
+  },
+  "torch-on": {
+   "offset": 272,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "torch-empty": {
+   "offset": 278,
+   "dirs": 1,
+   "frames": 1
+  },
+  "torch": {
+   "offset": 279,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndilantern": {
+   "offset": 280,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndilantern-on": {
+   "offset": 281,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

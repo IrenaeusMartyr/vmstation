@@ -1,0 +1,67 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 37,
+ "states": {
+  "": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "one": {
+   "offset": 1,
+   "dirs": 4,
+   "frames": 1
+  },
+  "two": {
+   "offset": 5,
+   "dirs": 8,
+   "frames": 1
+  },
+  "three": {
+   "offset": 13,
+   "dirs": 4,
+   "frames": 1
+  },
+  "four": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gate": {
+   "offset": 18,
+   "dirs": 4,
+   "frames": 1
+  },
+  "booster": {
+   "offset": 22,
+   "dirs": 4,
+   "frames": 1
+  },
+  "inout": {
+   "offset": 26,
+   "dirs": 4,
+   "frames": 1
+  },
+  "out": {
+   "offset": 30,
+   "dirs": 4,
+   "frames": 1
+  },
+  "self": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "other": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "empty": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,486 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 26,
+ "states": {
+  "blob_spore_temp": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "blobpod": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    10.0,
+    3.0,
+    5.0,
+    3.0
+   ]
+  },
+  "blob_head": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blob": {
+   "offset": 9,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "blob_damaged": {
+   "offset": 57,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "blob_shield": {
+   "offset": 105,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "blob_shield_damaged": {
+   "offset": 153,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "blob_core": {
+   "offset": 201,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "blob_node": {
+   "offset": 213,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "blob_factory": {
+   "offset": 225,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "blob_resource": {
+   "offset": 273,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "blob_glow": {
+   "offset": 321,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ],
+   "loop": 1
+  },
+  "blob_glow_damaged": {
+   "offset": 333,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ],
+   "loop": 1
+  },
+  "blob_idle_glow": {
+   "offset": 345,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ],
+   "loop": 1
+  },
+  "blob_core_glow": {
+   "offset": 357,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "loop": 1
+  },
+  "blob_node_glow": {
+   "offset": 369,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ],
+   "loop": 1
+  },
+  "blob_factory_glow": {
+   "offset": 381,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ],
+   "loop": 1
+  },
+  "blob_resource_glow": {
+   "offset": 429,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ],
+   "loop": 1
+  },
+  "blobbernaut_produce": {
+   "offset": 477,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.5,
+    1.5,
+    1.5,
+    1.5
+   ],
+   "loop": 1
+  },
+  "blobbernaut": {
+   "offset": 485,
+   "dirs": 4,
+   "frames": 1
+  },
+  "blobbernaut_death": {
+   "offset": 489,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    1.5,
+    1.5,
+    1.5,
+    1.0
+   ],
+   "loop": 1
+  },
+  "blobbernaut_dead": {
+   "offset": 496,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nautdamage": {
+   "offset": 497,
+   "dirs": 4,
+   "frames": 9,
+   "delay": [
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    2.0,
+    0.75,
+    0.75,
+    0.75,
+    0.75
+   ],
+   "loop": 1
+  },
+  "blob_core_overlay": {
+   "offset": 533,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "blob_node_overlay": {
+   "offset": 581,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "blank_blob": {
+   "offset": 629,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ui_help": {
+   "offset": 630,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ui_tocore": {
+   "offset": 631,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ui_tonode": {
+   "offset": 632,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ui_node": {
+   "offset": 633,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ui_factory": {
+   "offset": 634,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ui_resource": {
+   "offset": 635,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ui_chemswap": {
+   "offset": 636,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ui_swap": {
+   "offset": 637,
+   "dirs": 1,
+   "frames": 1
+  },
+  "block": {
+   "offset": 638,
+   "dirs": 1,
+   "frames": 1
+  },
+  "block2": {
+   "offset": 639,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ui_blobbernaut": {
+   "offset": 640,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nauthealth": {
+   "offset": 641,
+   "dirs": 1,
+   "frames": 1
+  },
+  "corehealth": {
+   "offset": 642,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

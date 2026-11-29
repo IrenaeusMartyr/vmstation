@@ -1,0 +1,63 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "implantchair": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "implantchair_occupied": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "implantchair_open": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "implantchair_maintenance": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "implantchair_open_maintenance": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "implantchair_unpowered": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "implantchair_unpowered_maintenance": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "implantchair_open_unpowered": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "implantchair_open_unpowered_maintenance": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ready": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

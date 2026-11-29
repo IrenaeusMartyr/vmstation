@@ -1,0 +1,62 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "Field_Gen": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "+on": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "+a1": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "+a2": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "+a3": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "+p1": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "+p2": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "+p3": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "+p4": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "+p5": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "+p6": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

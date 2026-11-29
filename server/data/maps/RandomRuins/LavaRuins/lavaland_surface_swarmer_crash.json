@@ -1,0 +1,50 @@
+{
+  "name": "lavaland_surface_swarmer_crash",
+  "size": [14, 14, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/template_noop"}
+    ],
+    "c": [
+      {"type": "/turf/closed/wall/mineral/plastitanium"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "d": [
+      {"type": "/turf/open/floor/mineral/plastitanium/red", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "e": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 4}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "f": [
+      {"type": "/mob/living/simple_animal/hostile/megafauna/swarmer_swarm_beacon"},
+      {"type": "/turf/open/floor/mineral/plastitanium/red", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a b b a a a a a a a a a",
+      "a a a b b b b b a a a a a a",
+      "a a b b b b b b b b b a a a",
+      "a b b b b b b a a a b b a a",
+      "b b b b b b c c c a a a c c",
+      "a b b b b c d d d d d d c e",
+      "a c d a a a d d d d d c e a",
+      "a a d d a a d d f d d c e a",
+      "a c d d a d d d d d d c e a",
+      "a a c b b c d d d d d a c e",
+      "a b b b b a c c c c c a c c",
+      "a b b b b b b b b b b a a a",
+      "a a a a b b b b b b b a a a",
+      "a a a a a a a a b b a a a a"
+    ]
+  ]
+}

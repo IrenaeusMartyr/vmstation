@@ -1,0 +1,62 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "smashed_egg1": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "smashed_egg2": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "smashed_egg3": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "smashed_egg4": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tomato_floor1": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tomato_floor2": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tomato_floor3": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "smashed_pie": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "smashed_plant": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "salt_pile": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flour": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

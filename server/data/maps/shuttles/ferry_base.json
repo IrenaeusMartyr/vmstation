@@ -1,0 +1,83 @@
+{
+  "name": "ferry_base",
+  "size": [12, 5, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 4}},
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "c": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "d": [
+      {"type": "/obj/structure/window/shuttle"},
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "e": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "g": [
+      {"type": "/turf/closed/wall/mineral/titanium/interior"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "h": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "i": [
+      {"type": "/obj/machinery/computer/shuttle/ferry/request", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "j": [
+      {"type": "/obj/structure/chair/comfy/shuttle"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "k": [
+      {"type": "/obj/machinery/door/airlock/titanium"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "l": [
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "m": [
+      {"type": "/obj/machinery/door/airlock/titanium"},
+      {"type": "/obj/docking_port/mobile", "vars": {"dir": 8, "dwidth": 2, "height": 12, "id": "ferry", "name": "ferry shuttle", "portDirection": 2, "width": 5}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "p": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "q": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ]
+  },
+  "levels": [
+    [
+      "a b c c d c c c e c c c",
+      "b g h i j j j j j j j d",
+      "k l l l l l l l l l l m",
+      "b g p p q q q q q q q d",
+      "a b c c d c c c e c c c"
+    ]
+  ]
+}

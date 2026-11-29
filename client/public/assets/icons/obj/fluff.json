@@ -1,0 +1,92 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "gelmound": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "paper": {
+   "offset": 1,
+   "dirs": 8,
+   "frames": 1
+  },
+  "papercorner": {
+   "offset": 9,
+   "dirs": 4,
+   "frames": 1
+  },
+  "paperstack": {
+   "offset": 13,
+   "dirs": 8,
+   "frames": 1
+  },
+  "painting1": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "painting2": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "painting3": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "painting4": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fokof": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "railing_corner": {
+   "offset": 26,
+   "dirs": 4,
+   "frames": 1
+  },
+  "railing": {
+   "offset": 30,
+   "dirs": 8,
+   "frames": 1
+  },
+  "brella": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rd_brella": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hos_brella": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cap_brella": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ce_brella": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndi_brella": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

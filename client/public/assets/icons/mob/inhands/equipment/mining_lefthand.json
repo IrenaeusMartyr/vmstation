@@ -1,0 +1,62 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "pickaxe": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "spickaxe": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "upickaxe": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ppickaxe": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gpickaxe": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "dpickaxe": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shovel": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "jackhammer": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "resonator": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "resonator_u": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lantern": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

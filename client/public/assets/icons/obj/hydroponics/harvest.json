@@ -1,0 +1,632 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 13,
+ "states": {
+  "berrypile": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chilipepper": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggplant": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icepepper": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "soybeansOld": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "soybeans": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "koibeans": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "amanita": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "angel": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "libertycap": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plumphelmet": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chanterelle": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "carrot": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "potato": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "corn": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cornBig": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "poppy": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "potato_battery": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "sunflower": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "moonflower": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "novaflower": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "logs": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glowshroom": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glowcap": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shadowshroom": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tomato": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ambrosiavulgaris": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "whitebeet": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grass": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "watermelon": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "apple": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "goldapple": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    10.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "lime": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lemon": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "orange": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "poisonberrypile": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sugarcane": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bloodtomato": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cocoapod": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_grass": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deathberrypile": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluetomato": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glowberrypile": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "walkingmushroom": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grapes": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cabbage": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pumpkin": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "greengrapes": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "killertomato": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "corncob": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "berrypilefarart": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wheat": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "meatwheat": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ambrosiadeus": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ambrosia_gaia": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spawner": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluespacetomato": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    25.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "rewind": 1
+  },
+  "harebell": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reishi": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cherry": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cherry_bomb": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cherry_bomb_lit": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "kudzupod": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "carpetclump": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slippery": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crunchy": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mushy": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rubbery": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glassy": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghostchilipepper": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gatfruit": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tobacco_leaves": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stobacco_leaves": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coffee_arabica": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coffee_robusta": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tea_aspera_leaves": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tea_astra_leaves": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggyplant": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grassclump": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oat": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rice": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blumpkin": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluecherry": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sweetpotato": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "parsnip": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  },
+  "redbeet": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snapcorn": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holymelon": {
+   "offset": 98,
+   "dirs": 1,
+   "frames": 1
+  },
+  "geranium": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vanillapod": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lily": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bamboo": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 1
+  },
+  "steellogs": {
+   "offset": 103,
+   "dirs": 1,
+   "frames": 1
+  },
+  "banana": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1
+  },
+  "banana_peel": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mimana": {
+   "offset": 106,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mimana_peel": {
+   "offset": 107,
+   "dirs": 1,
+   "frames": 1
+  },
+  "banana_blue": {
+   "offset": 108,
+   "dirs": 1,
+   "frames": 1
+  },
+  "banana_peel_blue": {
+   "offset": 109,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honey": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honeycomb": {
+   "offset": 111,
+   "dirs": 1,
+   "frames": 1
+  },
+  "greyscale_honey": {
+   "offset": 112,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firelemon": {
+   "offset": 113,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firelemon_active": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "potato_wedges": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 1
+  },
+  "onion": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 1
+  },
+  "onion_red": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pineapple": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1
+  },
+  "potato_active": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "cotton": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "durathread": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rainbow_flower": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 1
+  },
+  "garlic": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 1
+  },
+  "orang": {
+   "offset": 126,
+   "dirs": 1,
+   "frames": 23,
+   "delay": [
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8
+   ]
+  }
+ }
+}

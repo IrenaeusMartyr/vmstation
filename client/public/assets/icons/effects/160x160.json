@@ -1,0 +1,60 @@
+{
+ "width": 160,
+ "height": 160,
+ "columns": 5,
+ "states": {
+  "singularity_s5": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "new-year-tree": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "time": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "arch_full": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arch_bottom": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arch_top": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

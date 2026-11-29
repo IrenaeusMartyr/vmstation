@@ -1,0 +1,73 @@
+{
+  "name": "emergency_backup",
+  "size": [8, 8, 1],
+  "keys": {
+    "a": [
+      {"type": "/obj/machinery/computer/emergency_shuttle", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape/backup"}
+    ],
+    "c": [
+      {"type": "/obj/machinery/door/airlock/titanium"},
+      {"type": "/obj/docking_port/mobile/emergency/backup"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape/backup"}
+    ],
+    "f": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/book/manual/random"},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape/backup"}
+    ],
+    "g": [
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape/backup"}
+    ],
+    "m": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/escape/backup"}
+    ],
+    "p": [
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/escape/backup"}
+    ],
+    "q": [
+      {"type": "/obj/machinery/status_display/evac"},
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/escape/backup"}
+    ],
+    "u": [
+      {"type": "/obj/structure/chair/office/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape/backup"}
+    ],
+    "x": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape/backup"}
+    ],
+    "F": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/paper/fluff/stations/centcom/broken_evac"},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape/backup"}
+    ],
+    "P": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape/backup"}
+    ]
+  },
+  "levels": [
+    [
+      "m q m m m m q m",
+      "m g g p p g a m",
+      "c g g p p u F m",
+      "m g g p p g f m",
+      "m x g p p g P m",
+      "m g g g g g g m",
+      "m g g p p g g m",
+      "m q m m m m q m"
+    ]
+  ]
+}

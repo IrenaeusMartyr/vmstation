@@ -1,0 +1,50 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 36,
+ "states": {
+  "seed_off": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "seed_on": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "synch_off": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "synch_on": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "amp1": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "amp2": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "amp2_power": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

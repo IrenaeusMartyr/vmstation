@@ -1,0 +1,673 @@
+// /mob/living/carbon and /mob/living/carbon/human. the main character of ss13.
+// a fleshy bag of organs in a jumpsuit, holding a toolbox, about to make poor decisions
+import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
+import { Living, HEALTH_THRESHOLD_CRIT, GRAB_AGGRESSIVE } from "./living";
+import { CONSCIOUS, DEAD, UNCONSCIOUS, SOFT_CRIT, type Mob } from "../../engine/mob";
+import { Item, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY } from "../../engine/item";
+import { escapeHtml } from "../../engine/atom";
+import { registerType } from "../../engine/registry";
+import { world } from "../../engine/world";
+import { log } from "../../log";
+import { pick, prob, rand } from "../util";
+import { skinToneHex, hairState, facialHairState, underwearState } from "./appearance_data";
+import { getSpecies, type Species } from "./species";
+import { namesFile } from "../strings";
+
+export type SlotName =
+  | "back" | "wear_mask" | "neck" | "handcuffed" | "belt" | "wear_id" | "ears" | "glasses" | "gloves"
+  | "head" | "shoes" | "wear_suit" | "w_uniform" | "l_store" | "r_store" | "s_store" | "legcuffed";
+
+/** slot -> which item slot_flags bit lets u put stuff there */
+export const SLOT_FLAG: Partial<Record<SlotName, number>> = {
+  back: SLOT_BACK, wear_mask: SLOT_MASK, neck: SLOT_NECK, belt: SLOT_BELT, wear_id: SLOT_ID, ears: SLOT_EARS,
+  glasses: SLOT_EYES, gloves: SLOT_GLOVES, head: SLOT_HEAD, shoes: SLOT_FEET, wear_suit: SLOT_OCLOTHING, w_uniform: SLOT_ICLOTHING,
+};
+
+/** where worn sprites come from by default. items can override with alternateWornIcon */
+const WORN_ICON: Partial<Record<SlotName, string>> = {
+  back: "icons/mob/back", wear_mask: "icons/mob/mask", neck: "icons/mob/neck", belt: "icons/mob/belt", wear_id: "icons/mob/mob",
+  ears: "icons/mob/ears", glasses: "icons/mob/eyes", gloves: "icons/mob/hands", head: "icons/mob/head", shoes: "icons/mob/feet",
+  wear_suit: "icons/mob/suit", w_uniform: "icons/mob/uniform", s_store: "icons/mob/belt_mirror",
+  handcuffed: "icons/mob/mob", legcuffed: "icons/mob/mob",
+};
+
+/** draw order of worn stuff, low = under */
+const WORN_LAYER: Partial<Record<SlotName, number>> = {
+  w_uniform: 4, wear_id: 5, gloves: 6, shoes: 7, ears: 8, wear_suit: 9, glasses: 10, belt: 11, s_store: 12,
+  back: 13, neck: 13.5, wear_mask: 15, head: 16, handcuffed: 17, legcuffed: 17,
+};
+
+export const ALL_SLOTS: SlotName[] = ["w_uniform", "wear_suit", "shoes", "gloves", "ears", "glasses", "wear_mask", "head", "neck", "back", "belt", "wear_id", "l_store", "r_store", "s_store", "handcuffed", "legcuffed"];
+
+// ---- carbon ----
+export class Carbon extends Living {
+  override type = "/mob/living/carbon";
+  override dextrous = true;
+  handcuffed: Item | null = null;
+  legcuffed: Item | null = null;
+  /** breath stuff */
+  losebreath = 0;
+  /** the internals tank we're breathing from */
+  internal: Item | null = null;
+
+  override hasHands() {
+    return true;
+  }
+  override restrained() {
+    return !!this.handcuffed;
+  }
+
+  /** puke. used by nasty food, prison tofu, nuka cola etc */
+  vomit(lostNutrition = 10, blood = false, stun = true) {
+    if (this.stat === DEAD) return;
+    this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} throws up!</span>`, "<span class='userdanger'>You throw up!</span>", undefined, this);
+    this.playSound("sound/effects/splat.ogg", 50, true);
+    if (stun) this.stun(40);
+    const t = this.getTurf();
+    if (t) world.spawn(blood ? "/obj/effect/decal/cleanable/blood" : "/obj/effect/decal/cleanable/vomit", t);
+    (this as any).nutrition = Math.max(0, ((this as any).nutrition ?? 400) - lostNutrition);
+    this.adjustToxLoss(-3);
+  }
+}
+
+// ---- human ----
+export class Human extends Carbon {
+  override type = "/mob/living/carbon/human";
+
+  gender: "male" | "female" | "plural" = "male";
+  age = 30;
+  speciesId = "human";
+  species: Species = getSpecies("human");
+  skinTone = "caucasian1";
+  hairStyle = "Bald";
+  hairColor = "#000000";
+  facialHairStyle = "Shaved";
+  facialHairColor = "#000000";
+  eyeColor = "#000000";
+  underwear = "Nude";
+  undershirt = "Nude";
+  socks = "Nude";
+  /** hunger. 400 = fed, 0 = starving */
+  nutrition = 400;
+  /** blood in cl. 560 is normal */
+  bloodVolume = 560;
+  /** job title, set by SSjob */
+  job: string | null = null;
+  mindRole: string | null = null;
+  /** antag datums or whatever, id -> data */
+  antags = new Map<string, unknown>();
+  /** the stuff we're wearing */
+  slots: Partial<Record<SlotName, Item | null>> = {};
+  /** dna unique enzymes, for forensics and cloning */
+  dnaUE = "";
+  fingerprint = "";
+  /** quirks picked in prefs */
+  quirks: string[] = [];
+  /** for the "Unknown" thing when ur face is covered */
+  faceHidden = false;
+  /** humans who are husked/disfigured */
+  husked = false;
+  /** language spoken by default */
+  override languages = ["galactic_common", "sol_common"];
+
+  override initialize() {
+    super.initialize();
+    if (!this.realName || this.realName === "Unknown") this.realName = this.name === "Unknown" ? randomName(this.gender) : this.name;
+    this.name = this.realName;
+    if (!this.dnaUE) this.dnaUE = randomHex(32);
+    if (!this.fingerprint) this.fingerprint = randomHex(32);
+    this.updateIcon();
+  }
+
+  setSpecies(id: string) {
+    this.speciesId = id;
+    this.species = getSpecies(id);
+    this.species.onGain?.(this);
+    this.languages = [...this.species.languages];
+    this.updateIcon();
+  }
+
+  /** get whatever's in a slot (hands included) */
+  getSlot(slot: string): Item | null {
+    if (slot === "l_hand") return this.held[0];
+    if (slot === "r_hand") return this.held[1];
+    return this.slots[slot as SlotName] ?? null;
+  }
+
+  slotOf(item: Item): string | null {
+    const hi = this.held.indexOf(item);
+    if (hi >= 0) return this.handSlotName(hi);
+    for (const s of ALL_SLOTS) if (this.slots[s] === item) return s;
+    return null;
+  }
+
+  /** all worn + held items */
+  allItems(): Item[] {
+    const out: Item[] = [];
+    for (const h of this.held) if (h) out.push(h);
+    for (const s of ALL_SLOTS) {
+      const i = this.slots[s];
+      if (i) out.push(i);
+    }
+    return out;
+  }
+
+  /** can this item go in that slot right now? checks flags, sizes and dependencies */
+  canEquip(item: Item, slot: SlotName, silent = false): boolean {
+    if (this.slots[slot]) return false;
+    const flag = SLOT_FLAG[slot];
+    if (!this.species.canWear(slot, item)) return false;
+    switch (slot) {
+      case "l_store":
+      case "r_store":
+        if (!this.slots.w_uniform) {
+          if (!silent) this.toChat("<span class='warning'>You need a jumpsuit before you can attach this pocket!</span>");
+          return false;
+        }
+        if (item.slotFlags & SLOT_DENYPOCKET) return false;
+        return item.wClass <= WEIGHT_CLASS_SMALL || (item.slotFlags & SLOT_POCKET) !== 0;
+      case "s_store": {
+        const suit = this.slots.wear_suit;
+        if (!suit) {
+          if (!silent) this.toChat("<span class='warning'>You need a suit before you can attach this item!</span>");
+          return false;
+        }
+        if (item.wClass > WEIGHT_CLASS_BULKY) return false;
+        return !!suit.allowed?.some((t) => item.isType(t));
+      }
+      case "wear_id":
+      case "belt":
+        if (!this.slots.w_uniform && !this.species.noUniformNeeded) {
+          if (!silent) this.toChat(`<span class='warning'>You need a jumpsuit before you can attach this ${escapeHtml(item.name)}!</span>`);
+          return false;
+        }
+        return !!flag && (item.slotFlags & flag) !== 0;
+      case "handcuffed":
+      case "legcuffed":
+        return false;
+      default:
+        return !!flag && (item.slotFlags & flag) !== 0 && item.mobCanEquip(this, slot);
+    }
+  }
+
+  /** put an item into a slot. it has to be in our hands or nowhere. returns success */
+  equipToSlot(item: Item, slot: SlotName, force = false): boolean {
+    if (!force && !this.canEquip(item, slot)) return false;
+    if (this.slots[slot]) return false;
+    if (this.isHolding(item)) this.unequip(item, true);
+    else if (item.holder === this) this.unequip(item, true);
+    item.forceMove(this);
+    this.slots[slot] = item;
+    item.layer = 20;
+    item.equipped(this, slot);
+    if (slot === "handcuffed") this.handcuffed = item;
+    if (slot === "legcuffed") this.legcuffed = item;
+    this.updateIcon();
+    this.updateHud();
+    return true;
+  }
+
+  /** tries every slot until one works. used by outfits and "equip" hotkey */
+  equipToAppropriateSlot(item: Item): boolean {
+    const order: SlotName[] = ["back", "wear_id", "w_uniform", "wear_suit", "wear_mask", "head", "neck", "shoes", "gloves", "ears", "glasses", "belt", "s_store", "l_store", "r_store"];
+    for (const s of order) if (this.canEquip(item, s, true) && this.equipToSlot(item, s)) return true;
+    return false;
+  }
+
+  override unequip(item: Item, silent = false): string | null {
+    const handSlot = super.unequip(item, silent);
+    if (handSlot) return handSlot;
+    for (const s of ALL_SLOTS) {
+      if (this.slots[s] === item) {
+        this.slots[s] = null;
+        if (s === "handcuffed") this.handcuffed = null;
+        if (s === "legcuffed") this.legcuffed = null;
+        if (!silent) item.dropped(this);
+        // taking off ur jumpsuit drops the stuff that clips onto it. tg did this too
+        if (s === "w_uniform") {
+          for (const dep of ["l_store", "r_store", "wear_id", "belt"] as SlotName[]) {
+            const d = this.slots[dep];
+            if (d) {
+              this.unequip(d);
+              d.forceMove(this.getTurf());
+            }
+          }
+        }
+        if (s === "wear_suit" && this.slots.s_store) {
+          const d = this.slots.s_store;
+          this.unequip(d);
+          d.forceMove(this.getTurf());
+        }
+        this.updateIcon();
+        this.updateHud();
+        return s;
+      }
+    }
+    return null;
+  }
+
+  /** take something off and drop it at our feet */
+  dropFromSlot(slot: SlotName) {
+    const item = this.slots[slot];
+    if (!item) return;
+    this.unequip(item);
+    const t = this.getTurf();
+    if (t) item.forceMove(t);
+    item.layer = 3;
+  }
+
+  // ---- id and access ----
+  getIdCard(): any | null {
+    for (const i of [this.slots.wear_id, this.getActiveHeld(), this.getInactiveHeld()]) {
+      const id = (i as any)?.getId?.();
+      if (id) return id;
+    }
+    return null;
+  }
+
+  override getAccess(): number[] {
+    return this.getIdCard()?.access ?? [];
+  }
+
+  /** what name shows up when someone looks at u. id name if face is hidden */
+  visibleName(): string {
+    const face = this.isFaceVisible();
+    const id = this.slots.wear_id ? (this.slots.wear_id as any).getId?.() : null;
+    if (face) {
+      if (id && id.registeredName && id.registeredName !== this.realName) return `${this.realName} (as ${id.registeredName})`;
+      return this.realName;
+    }
+    if (id?.registeredName) return id.registeredName;
+    return "Unknown";
+  }
+
+  isFaceVisible(): boolean {
+    const HIDEFACE = 1 << 3;
+    if (this.husked) return false;
+    if (this.slots.wear_mask && this.slots.wear_mask.flagsInv & HIDEFACE) return false;
+    if (this.slots.head && this.slots.head.flagsInv & HIDEFACE) return false;
+    return true;
+  }
+
+  /** update the name label people see */
+  updateName() {
+    this.name = this.visibleName();
+  }
+
+  override isBlind() {
+    return this.eyeBlind > 0 || this.hasTrait("blind");
+  }
+
+  // ---- appearance ----
+  override buildOverlays(): Overlay[] {
+    const o: Overlay[] = [];
+    const sp = this.species;
+    const skin = sp.useSkinTone ? skinToneHex(this.skinTone) : (sp.fixedColor ?? undefined);
+    const g = this.gender === "female" && sp.sexes ? "f" : "m";
+    if (this.husked) {
+      o.push({ icon: "icons/mob/human", state: "husk", layer: 1 });
+    } else {
+      const parts = ["chest", "head", "l_arm", "r_arm", "l_leg", "r_leg", "l_hand", "r_hand"];
+      for (const part of parts) {
+        const gendered = part === "chest" || part === "head";
+        const state = `${sp.limbsId}_${part}${gendered ? (sp.sexes ? `_${g}` : "") : ""}`;
+        o.push({ icon: sp.greyscale ? "icons/mob/human_parts_greyscale" : "icons/mob/human_parts", state, layer: 1, color: sp.greyscale ? skin : undefined });
+      }
+    }
+    // underwear goes under clothes
+    const uw = underwearState(this.underwear);
+    if (uw) o.push({ icon: "icons/mob/underwear", state: uw, layer: 2 });
+    const us = underwearState(this.undershirt);
+    if (us) o.push({ icon: "icons/mob/underwear", state: us, layer: 2.1 });
+    const so = underwearState(this.socks);
+    if (so) o.push({ icon: "icons/mob/underwear", state: so, layer: 2.2 });
+    if (!this.husked && sp.hasEyes) o.push({ icon: "icons/mob/human_face", state: "eyes", layer: 3, color: this.eyeColor });
+    for (const extra of sp.extraOverlays?.(this) ?? []) o.push(extra);
+
+    // worn stuff
+    for (const slot of ALL_SLOTS) {
+      const item = this.slots[slot];
+      if (!item || slot === "l_store" || slot === "r_store") continue;
+      const layer = WORN_LAYER[slot] ?? 10;
+      if (slot === "handcuffed") {
+        o.push({ icon: "icons/mob/mob", state: "handcuff1", layer });
+        continue;
+      }
+      if (slot === "legcuffed") {
+        o.push({ icon: "icons/mob/mob", state: "legcuff1", layer });
+        continue;
+      }
+      if (slot === "wear_id") {
+        o.push({ icon: "icons/mob/mob", state: "id", layer });
+        continue;
+      }
+      const worn = item.wornOverlay((item as any).alternateWornIcon || WORN_ICON[slot] || "icons/mob/mob", layer);
+      if (slot === "w_uniform" && (item as any).itemColor) worn.state = (item as any).wornIconState ?? (item as any).itemColor;
+      o.push(worn);
+    }
+
+    // hair, unless a hat eats it. HIDEHAIR = 1<<4, HIDEFACIALHAIR = 1<<5 in tg flags_inv
+    const hidesHair = [this.slots.head, this.slots.wear_mask, this.slots.wear_suit].some((i) => i && i.flagsInv & (1 << 4));
+    const hidesFacial = [this.slots.head, this.slots.wear_mask].some((i) => i && i.flagsInv & (1 << 5));
+    if (!this.husked && sp.hasHair) {
+      const fh = facialHairState(this.facialHairStyle);
+      if (fh && !hidesFacial) o.push({ icon: "icons/mob/human_face", state: fh, layer: 14, color: this.facialHairColor });
+      const h = hairState(this.hairStyle);
+      if (h && !hidesHair) o.push({ icon: "icons/mob/human_face", state: h, layer: 14.1, color: this.hairColor });
+    }
+
+    // stuff in hands
+    const l = this.held[0]?.inhandOverlay("l");
+    if (l) o.push({ ...l, layer: 20 });
+    const r = this.held[1]?.inhandOverlay("r");
+    if (r) o.push({ ...r, layer: 20.1 });
+    if (this.onFire) o.push({ icon: "icons/mob/onfire", state: "Standing", layer: 25 });
+    if (this.typing && this.stat === CONSCIOUS) o.push({ icon: "icons/mob/talk", state: "default0", layer: 30, dir: 2 });
+    return o;
+  }
+
+  override updateIconState() {
+    this.icon = "icons/mob/human";
+    this.iconState = "";
+  }
+
+  // ---- interaction (being clicked by someone with an empty hand) ----
+  override attackHand(user: Mob): boolean {
+    if (!(user instanceof Living)) return false;
+    if (user === this) {
+      this.checkSelf();
+      return true;
+    }
+    switch (user.intent) {
+      case "help":
+        return this.helpedBy(user);
+      case "grab":
+        user.startPulling(this);
+        return true;
+      case "disarm":
+        return this.disarmedBy(user);
+      case "harm":
+        return this.punchedBy(user);
+    }
+    return false;
+  }
+
+  /** clicking urself on help intent: check for injuries */
+  checkSelf() {
+    const lines = [`<span class='notice'>You check yourself for injuries.</span>`];
+    const describe = (amt: number, what: string) => (amt > 40 ? `<span class='danger'>${what} heavily</span>` : amt > 10 ? `<span class='warning'>${what}</span>` : amt > 0 ? `<span class='notice'>${what} slightly</span>` : "");
+    const b = describe(this.bruteLoss, "bruised");
+    const f = describe(this.fireLoss, "burned");
+    if (!b && !f) lines.push("<span class='notice'>You feel fine.</span>");
+    if (b) lines.push(`Your body is ${b}.`);
+    if (f) lines.push(`Your body is ${f}.`);
+    if (this.bloodVolume < 500) lines.push("<span class='warning'>You feel lightheaded.</span>");
+    this.toChat(lines.join("<br>"));
+  }
+
+  helpedBy(user: Living): boolean {
+    if (this.stat === DEAD) {
+      user.toChat(`<span class='warning'>${escapeHtml(this.name)} is dead. Shaking them won't help.</span>`);
+      return true;
+    }
+    if (this.health <= HEALTH_THRESHOLD_CRIT && this.stat !== CONSCIOUS) {
+      this.performCPR(user);
+      return true;
+    }
+    if (this.onFire) {
+      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} tries to put out the fire on ${escapeHtml(this.name)}!</span>`);
+      if (prob(30)) this.adjustFireStacks(-0.5);
+      return true;
+    }
+    if (this.lying) {
+      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} shakes ${escapeHtml(this.name)} trying to get them up!</span>`);
+      this.knockdownUntil = Math.max(Date.now(), this.knockdownUntil - 3000);
+      if (this.resting) this.setResting(false, true);
+      this.updateMobility();
+    } else if (user.zoneSelected === "head") {
+      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} gives ${escapeHtml(this.name)} a pat on the head to make them feel better!</span>`);
+    } else {
+      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} hugs ${escapeHtml(this.name)} to make them feel better!</span>`);
+    }
+    this.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
+    return true;
+  }
+
+  async performCPR(user: Living) {
+    if (user.doAfters.length) return;
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} is trying to perform CPR on ${escapeHtml(this.name)}!</span>`);
+    if (!(await user.doAfter(30, this, { needHands: false }))) return;
+    if (this.stat === DEAD) return;
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} performs CPR on ${escapeHtml(this.name)}!</span>`);
+    this.adjustOxyLoss(-Math.min(this.oxyLoss, 7));
+    this.toChat("<span class='unconscious'>You feel a breath of fresh air enter your lungs... It feels good...</span>");
+    log("ATTACK", `${user.ckey} did CPR on ${this.ckey ?? "npc"}/${this.name}`);
+  }
+
+  disarmedBy(user: Living): boolean {
+    user.doAttackAnimation(this);
+    user.changeNextMove(8);
+    log("ATTACK", `${user.ckey}/${user.name} disarmed ${this.ckey ?? "npc"}/${this.name}`);
+    // 2019 tg disarm: 25% (well, randn <= 25) to shove them over, otherwise knock stuff out of their hand
+    const randn = rand(1, 100);
+    if (randn <= 25) {
+      this.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
+      this.knockdown(40);
+      this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} has pushed ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} has pushed you!</span>`, undefined, this);
+      return true;
+    }
+    if (randn <= 60) {
+      const item = this.getActiveHeld();
+      if (item && this.dropItem(item)) {
+        this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} has disarmed ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} has disarmed you!</span>`, undefined, this);
+        this.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
+        return true;
+      }
+    }
+    this.playSound("sound/weapons/punchmiss.ogg", 25, true, -1);
+    this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} attempted to disarm ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} attempted to disarm you!</span>`, undefined, this);
+    return true;
+  }
+
+  punchedBy(user: Living): boolean {
+    if (user.hasTrait("pacifism")) {
+      user.toChat("<span class='warning'>You don't want to hurt anyone!</span>");
+      return true;
+    }
+    const sp = user instanceof Human ? user.species : this.species;
+    const verb = sp.attackVerb;
+    let damage = rand(sp.punchDamageLow, sp.punchDamageHigh);
+    // missing a punch. lying targets are easier to hit
+    const missChance = this.lying ? 0 : sp.punchDamageLow > 0 ? 10 : 100;
+    if (!damage || prob(missChance)) {
+      user.doAttackAnimation(this);
+      user.changeNextMove(8);
+      this.playSound(sp.missSound, 25, true, -1);
+      this.visibleMessage(`<span class='warning'>${escapeHtml(user.name)}'s ${verb} misses ${escapeHtml(this.name)}!</span>`);
+      log("ATTACK", `${user.ckey}/${user.name} missed a punch on ${this.ckey ?? "npc"}/${this.name}`);
+      return true;
+    }
+    if (user.hasTrait("hulk")) damage += 15;
+    this.attackedUnarmed(user, damage, `has ${verb}ed`, pick(sp.attackSounds));
+    if (damage >= sp.punchStunThreshold && this.stat !== DEAD) {
+      this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} has knocked ${escapeHtml(this.name)} down!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} has knocked you down!</span>`, undefined, this);
+      this.knockdown(damage * 10);
+    }
+    return true;
+  }
+
+  override getArmor(zone: string, kind: string): number {
+    // add up armor from everything covering that zone. close enough to tg's checkarmor
+    const COVER: Record<string, number> = { head: 1, eyes: 1, mouth: 1, chest: 2, groin: 4, l_leg: 8, r_leg: 16, l_arm: 32, r_arm: 64, l_hand: 128, r_hand: 256, l_foot: 512, r_foot: 1024 };
+    const bit = COVER[zone] ?? 2;
+    let total = 0;
+    for (const s of ["head", "wear_mask", "wear_suit", "w_uniform", "gloves", "shoes", "neck"] as SlotName[]) {
+      const i = this.slots[s];
+      if (i && i.bodyPartsCovered & bit) total += (i.armor as any)?.[kind] ?? 0;
+    }
+    return total;
+  }
+
+  override movementDelay() {
+    let d = super.movementDelay();
+    for (const i of this.allItems()) d += i.slowdown;
+    if (this.legcuffed) d += 7;
+    d += this.species.speedMod;
+    if (this.nutrition < 50) d += 1;
+    if (this.hasTrait("cluwne")) d += 2;
+    return d;
+  }
+
+  override theyAre() {
+    return this.gender === "female" ? "She is" : this.gender === "male" ? "He is" : "They are";
+  }
+
+  override examine(user: Mob): string[] {
+    const he = this.gender === "female" ? "She" : this.gender === "male" ? "He" : "They";
+    const plural = he === "They";
+    const is = plural ? "are" : "is";
+    const has = plural ? "have" : "has";
+    const their = this.gender === "female" ? "her" : this.gender === "male" ? "his" : "their";
+    const lines: string[] = [`This is <b>${escapeHtml(this.visibleName())}</b>!`];
+    const worn: [SlotName, string][] = [
+      ["w_uniform", `${he} ${is} wearing`], ["head", `${he} ${is} wearing`], ["wear_suit", `${he} ${is} wearing`],
+      ["back", `${he} ${has} on ${their} back`], ["gloves", `${he} ${has} on ${their} hands`], ["belt", `${he} ${has} on ${their} belt`],
+      ["shoes", `${he} ${is} wearing`], ["wear_mask", `${he} ${has} on ${their} face`], ["neck", `${he} ${is} wearing around ${their} neck`],
+      ["glasses", `${he} ${has} covering ${their} eyes`], ["ears", `${he} ${has} on ${their} ears`], ["wear_id", `${he} ${is} wearing`],
+    ];
+    for (const [slot, prefix] of worn) {
+      const i = this.slots[slot];
+      if (i) lines.push(`${prefix} ${escapeHtml(i.name)}.`);
+    }
+    for (let h = 0; h < 2; h++) {
+      const i = this.held[h];
+      if (i) lines.push(`${he} ${is} holding ${escapeHtml(i.name)} in ${their} ${h === 0 ? "left" : "right"} hand.`);
+    }
+    if (this.handcuffed) lines.push(`<span class='warning'>${he} ${is} handcuffed!</span>`);
+    if (this.stat === DEAD) {
+      lines.push(`<span class='deadsay'>${he} ${is} limp and unresponsive; there are no signs of life${this.client || !this.ckey ? "" : " and their soul has departed"}...</span>`);
+    } else {
+      if (this.bruteLoss >= 25) lines.push(`<span class='warning'>${he} ${is} ${this.bruteLoss >= 50 ? "<b>severely</b> " : ""}bruised.</span>`);
+      if (this.fireLoss >= 25) lines.push(`<span class='warning'>${he} ${is} ${this.fireLoss >= 50 ? "<b>severely</b> " : ""}burned.</span>`);
+      if (this.onFire) lines.push(`<span class='warning'>${he} ${is} on fire!</span>`);
+      if (this.stat === UNCONSCIOUS || this.stat === SOFT_CRIT) lines.push(`${he} ${is}n't responding to anything around ${plural ? "them" : this.gender === "female" ? "her" : "him"} and seems to be asleep.`);
+      if (!this.client && this.ckey) lines.push(`${he} ${has} a blank, absent-minded stare and appears completely unresponsive to anything. ${he} may snap out of it soon.`);
+    }
+    if (this.quirks.length && (user as any).hasMedHud?.()) lines.push(`<span class='notice'>Medical record: ${escapeHtml(this.quirks.join(", "))}</span>`);
+    return lines;
+  }
+
+  // ---- hud ----
+  override hudData(): HudPacket {
+    const slots: HudSlot[] = [];
+    const add = (slot: string, item: Item | null | undefined) => {
+      slots.push({ slot, item: item ? { id: item.id, name: item.name, icon: item.icon, state: item.iconState, overlays: item.overlays.length ? item.overlays : undefined } : undefined });
+    };
+    add("l_hand", this.held[0]);
+    add("r_hand", this.held[1]);
+    for (const s of ALL_SLOTS) if (s !== "handcuffed" && s !== "legcuffed") add(s, this.slots[s]);
+    return {
+      kind: "human",
+      slots,
+      activeHand: this.activeHand === 0 ? "l" : "r",
+      intent: this.intent,
+      health: this.healthHud(),
+      pulling: !!this.pulling,
+      resting: this.resting,
+      zone: this.zoneSelected,
+      moveIntent: this.moveIntent,
+      throwMode: this.throwMode,
+      internals: !!this.internal,
+      alerts: this.alerts(),
+      screens: this.screens(),
+    };
+  }
+
+  alerts() {
+    const out: NonNullable<HudPacket["alerts"]> = [];
+    if (this.nutrition < 150) out.push({ id: "nutrition", icon: "icons/mob/screen_alert", state: this.nutrition < 50 ? "starving" : "hungry", name: this.nutrition < 50 ? "Starving" : "Hungry", desc: "Some food would be good right about now." });
+    if (this.onFire) out.push({ id: "fire", icon: "icons/mob/screen_alert", state: "fire", name: "On Fire", desc: "You're on fire. Stop, drop and roll (click resist)." });
+    if (this.handcuffed) out.push({ id: "handcuffed", icon: "icons/mob/screen_alert", state: "handcuffed", name: "Handcuffed", desc: "You're handcuffed and can't act. Click to resist." });
+    if (this.buckledTo) out.push({ id: "buckled", icon: "icons/mob/screen_alert", state: "buckled", name: "Buckled", desc: "You've been buckled to something. Click to unbuckle." });
+    for (const a of (this as any).extraAlerts ?? []) out.push(a);
+    return out;
+  }
+
+  screens(): string[] {
+    const out: string[] = [];
+    if (this.stat === UNCONSCIOUS || this.stat === DEAD) out.push("blind");
+    else if (this.stat === SOFT_CRIT) out.push("crit");
+    if (this.isBlind()) out.push("blind");
+    if (this.eyeBlurry) out.push("blurry");
+    if (this.drunkenness > 20) out.push("drunk");
+    return out;
+  }
+
+  override statTabs() {
+    const tabs = super.statTabs();
+    const status: [string, string][] = [];
+    status.push(["Intent", this.intent.toUpperCase()]);
+    status.push(["Move Mode", this.moveIntent.toUpperCase()]);
+    if (this.internal) status.push(["Internal Atmosphere Info", this.internal.name]);
+    for (const [k, v] of (world as any).statusLines?.(this) ?? []) status.push([k, v]);
+    tabs.unshift({ name: "Status", lines: status });
+    return tabs;
+  }
+
+  override say(message: string) {
+    if (this.hasTrait("cluwne")) {
+      // cluwnes cant talk. only honk. forever (or until the ban expires)
+      message = message.replace(/[^\s]+/g, () => pick(["HONK", "HOOOONK", "HONK!", "HOOOOOOONK!!"]));
+    }
+    super.say(message);
+  }
+
+  override possessedBy() {
+    this.updateHud();
+  }
+
+  override death(gibbed = false) {
+    super.death(gibbed);
+    world.events.emit("humanDeath", this);
+  }
+
+  override life(seconds: number) {
+    super.life(seconds);
+    if (this.stat === DEAD) return;
+    // hunger. HUNGER_FACTOR 0.1 per tick in tg, life ticks every 2s
+    this.nutrition = Math.max(0, this.nutrition - 0.1 * seconds * (this.hasTrait("fasting") ? 0 : 1));
+    if (this.nutrition <= 0 && prob(5)) this.adjustToxLoss(1);
+    // blood regen
+    if (this.bloodVolume < 560 && this.nutrition > 100) this.bloodVolume = Math.min(560, this.bloodVolume + 0.1 * seconds);
+    if (this.bloodVolume < 336) this.adjustOxyLoss(1);
+    if (this.bloodVolume < 224 && prob(10)) this.unconscious(rand(20, 60));
+    if (this.bloodVolume < 122) this.death();
+    this.species.life?.(this, seconds);
+  }
+
+  override canSpeak() {
+    if (this.slots.wear_mask && (this.slots.wear_mask as any).muzzle) return false;
+    return super.canSpeak();
+  }
+
+  /** u start pulling with ctrl click, upgrading needs the grab intent */
+  override startPulling(target: any, silent = false) {
+    const ok = super.startPulling(target, silent);
+    if (ok && this.pulling === target && this.grabState >= GRAB_AGGRESSIVE) this.stun(0);
+    return ok;
+  }
+}
+
+export function randomName(gender: string) {
+  const first = gender === "female" ? namesFile("first_female") : namesFile("first_male");
+  return `${pick(first)} ${pick(namesFile("last"))}`;
+}
+
+export function randomHex(n: number) {
+  let s = "";
+  for (let i = 0; i < n; i++) s += "0123456789ABCDEF"[Math.floor(Math.random() * 16)];
+  return s;
+}
+
+registerType("/mob/living/carbon", Carbon);
+registerType("/mob/living/carbon/human", Human);

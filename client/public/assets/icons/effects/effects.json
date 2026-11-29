@@ -1,0 +1,1660 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 38,
+ "states": {
+  "sparks": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "quantum_sparks": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "shieldsparkles": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "smoke": {
+   "offset": 80,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "mustard": {
+   "offset": 96,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "extinguish": {
+   "offset": 112,
+   "dirs": 8,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "loop": 1
+  },
+  "ion_fade": {
+   "offset": 144,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    3.0,
+    3.0,
+    3.0
+   ],
+   "loop": 1
+  },
+  "ion_trails": {
+   "offset": 156,
+   "dirs": 4,
+   "frames": 1
+  },
+  "empdisable": {
+   "offset": 160,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "emppulse": {
+   "offset": 176,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "greenshatter": {
+   "offset": 184,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "loop": 1
+  },
+  "greenshatter2": {
+   "offset": 189,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "loop": 1
+  },
+  "blueshatter": {
+   "offset": 194,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "loop": 1
+  },
+  "blueshatter2": {
+   "offset": 198,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "light": {
+   "offset": 202,
+   "dirs": 1,
+   "frames": 1
+  },
+  "explosionOLD": {
+   "offset": 203,
+   "dirs": 1,
+   "frames": 14,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "nothing": {
+   "offset": 217,
+   "dirs": 1,
+   "frames": 1
+  },
+  "explosion": {
+   "offset": 218,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "thermite": {
+   "offset": 227,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mfoam": {
+   "offset": 228,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mfoam-disolve": {
+   "offset": 229,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "metalfoam": {
+   "offset": 235,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ironfoam": {
+   "offset": 236,
+   "dirs": 1,
+   "frames": 1
+  },
+  "greenglow": {
+   "offset": 237,
+   "dirs": 1,
+   "frames": 1
+  },
+  "explosion_particle": {
+   "offset": 238,
+   "dirs": 8,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "shieldwall": {
+   "offset": 270,
+   "dirs": 8,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "rewind": 1
+  },
+  "dirt": {
+   "offset": 294,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cobweb1": {
+   "offset": 295,
+   "dirs": 1,
+   "frames": 15,
+   "delay": [
+    255.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0,
+    3.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "cobweb2": {
+   "offset": 310,
+   "dirs": 1,
+   "frames": 35,
+   "delay": [
+    150.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    50.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    150.0
+   ]
+  },
+  "stickyweb1": {
+   "offset": 345,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stickyweb2": {
+   "offset": 346,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cocoon_large1": {
+   "offset": 347,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cocoon_large2": {
+   "offset": 348,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cocoon_large3": {
+   "offset": 349,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cocoon1": {
+   "offset": 350,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cocoon2": {
+   "offset": 351,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cocoon3": {
+   "offset": 352,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spidereggUnused": {
+   "offset": 353,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggs": {
+   "offset": 354,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spiderling": {
+   "offset": 355,
+   "dirs": 1,
+   "frames": 1
+  },
+  "energynet": {
+   "offset": 356,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    3.0,
+    3.0
+   ],
+   "rewind": 1
+  },
+  "electricity": {
+   "offset": 360,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    15.0,
+    1.0,
+    1.0,
+    15.0,
+    1.0,
+    1.0,
+    15.0,
+    1.0,
+    1.0,
+    15.0
+   ]
+  },
+  "electricity2": {
+   "offset": 372,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    15.0,
+    1.0,
+    1.0,
+    15.0,
+    1.0,
+    1.0,
+    15.0,
+    1.0,
+    1.0,
+    15.0
+   ]
+  },
+  "anom": {
+   "offset": 384,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "bhole3": {
+   "offset": 392,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "wave1": {
+   "offset": 396,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "wave2": {
+   "offset": 400,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "wave3": {
+   "offset": 408,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "wave4": {
+   "offset": 415,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "scanline": {
+   "offset": 419,
+   "dirs": 4,
+   "frames": 16,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "shield-old": {
+   "offset": 483,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "shield": {
+   "offset": 490,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "m_shield": {
+   "offset": 499,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    3.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "shield1": {
+   "offset": 507,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    3.0
+   ],
+   "rewind": 1
+  },
+  "shield2": {
+   "offset": 514,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "at_shield1": {
+   "offset": 521,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0,
+    1.0,
+    1.0
+   ]
+  },
+  "at_shield2": {
+   "offset": 528,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0,
+    1.0,
+    1.0
+   ]
+  },
+  "scorch": {
+   "offset": 535,
+   "dirs": 4,
+   "frames": 1
+  },
+  "light_scorch": {
+   "offset": 539,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dent": {
+   "offset": 540,
+   "dirs": 1,
+   "frames": 1
+  },
+  "frozen_smoke_capsule": {
+   "offset": 541,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medi_holo": {
+   "offset": 542,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "chronofield": {
+   "offset": 550,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "static_base": {
+   "offset": 553,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7
+   ]
+  },
+  "static": {
+   "offset": 559,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7
+   ]
+  },
+  "blank_base": {
+   "offset": 583,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blank": {
+   "offset": 584,
+   "dirs": 4,
+   "frames": 1
+  },
+  "dragnetfield": {
+   "offset": 588,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    10.0,
+    10.0,
+    10.0
+   ]
+  },
+  "shreds": {
+   "offset": 591,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blip": {
+   "offset": 592,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "purplesparkles": {
+   "offset": 598,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "purplecrack": {
+   "offset": 622,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    3.0,
+    2.0,
+    1.0
+   ]
+  },
+  "phasein": {
+   "offset": 625,
+   "dirs": 1,
+   "frames": 11,
+   "delay": [
+    0.5,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    1.0,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ],
+   "loop": 1
+  },
+  "phaseout": {
+   "offset": 636,
+   "dirs": 1,
+   "frames": 11,
+   "delay": [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    1.0,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.5
+   ],
+   "loop": 1
+  },
+  "foam": {
+   "offset": 647,
+   "dirs": 1,
+   "frames": 1
+  },
+  "foam-disolve": {
+   "offset": 648,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "blob_attack": {
+   "offset": 654,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ],
+   "loop": 1
+  },
+  "shield-red": {
+   "offset": 702,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "holosign": {
+   "offset": 709,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "holosign_sec": {
+   "offset": 721,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    1.0,
+    7.0
+   ]
+  },
+  "holosign_engi": {
+   "offset": 725,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    1.0,
+    7.0
+   ]
+  },
+  "heal": {
+   "offset": 729,
+   "dirs": 1,
+   "frames": 14,
+   "delay": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1.0,
+    1.5,
+    2.0,
+    2.5,
+    3.0
+   ],
+   "loop": 1
+  },
+  "shield-grey": {
+   "offset": 743,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "shield-flash": {
+   "offset": 750,
+   "dirs": 4,
+   "frames": 9,
+   "delay": [
+    0.3,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.3,
+    1.0
+   ],
+   "loop": 1
+  },
+  "barriershimmer": {
+   "offset": 786,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "legiondoor": {
+   "offset": 794,
+   "dirs": 1,
+   "frames": 1
+  },
+  "molten": {
+   "offset": 795,
+   "dirs": 1,
+   "frames": 1
+  },
+  "big_molten": {
+   "offset": 796,
+   "dirs": 1,
+   "frames": 1
+  },
+  "acid": {
+   "offset": 797,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    2.0,
+    1.0,
+    2.0,
+    1.0,
+    2.0
+   ]
+  },
+  "tendril_bite": {
+   "offset": 803,
+   "dirs": 1,
+   "frames": 16,
+   "delay": [
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.5,
+    0.5,
+    0.5,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "paperwiz_poof": {
+   "offset": 819,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "paper_scatter": {
+   "offset": 827,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "loop": 1
+  },
+  "revenantEctoplasm": {
+   "offset": 832,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hierophant_blast": {
+   "offset": 833,
+   "dirs": 4,
+   "frames": 14,
+   "delay": [
+    1.0,
+    0.8,
+    0.6,
+    0.4,
+    0.2,
+    1.25,
+    1.75,
+    1.5,
+    1.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "hierophant_squares": {
+   "offset": 889,
+   "dirs": 4,
+   "frames": 5,
+   "delay": [
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "lavastaff_warn": {
+   "offset": 909,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firing_effect": {
+   "offset": 910,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "impact_bullet": {
+   "offset": 918,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "firing_effect_energy": {
+   "offset": 923,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "impact_energy": {
+   "offset": 931,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "impact_laser": {
+   "offset": 937,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "impact_laser_green": {
+   "offset": 941,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "impact_laser_blue": {
+   "offset": 945,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "impact_laser_purple": {
+   "offset": 949,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "smash": {
+   "offset": 953,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "punch": {
+   "offset": 956,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "bite": {
+   "offset": 961,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "claw": {
+   "offset": 965,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "boop": {
+   "offset": 969,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    2.0
+   ]
+  },
+  "mech_fire": {
+   "offset": 973,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "mech_toxin": {
+   "offset": 977,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "kick": {
+   "offset": 980,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "disarm": {
+   "offset": 984,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "ion_fade_flight": {
+   "offset": 989,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    3.0,
+    3.0,
+    3.0
+   ],
+   "loop": 1
+  },
+  "ion_trails_flight": {
+   "offset": 1001,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tailsweep": {
+   "offset": 1005,
+   "dirs": 8,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "impact_laser_wall": {
+   "offset": 1029,
+   "dirs": 1,
+   "frames": 11,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "forcefield": {
+   "offset": 1040,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "medi_holo_no_anim": {
+   "offset": 1042,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "atmos_resin": {
+   "offset": 1043,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holo_fan": {
+   "offset": 1044,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "holo_firelock": {
+   "offset": 1048,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    20.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "miner_death": {
+   "offset": 1056,
+   "dirs": 4,
+   "frames": 1
+  },
+  "curse": {
+   "offset": 1060,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "cursehand0": {
+   "offset": 1092,
+   "dirs": 4,
+   "frames": 15,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "cursehand1": {
+   "offset": 1152,
+   "dirs": 4,
+   "frames": 15,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "curseblob": {
+   "offset": 1212,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "bullet_hole": {
+   "offset": 1260,
+   "dirs": 1,
+   "frames": 1
+  },
+  "impact1": {
+   "offset": 1261,
+   "dirs": 1,
+   "frames": 1
+  },
+  "impact2": {
+   "offset": 1262,
+   "dirs": 1,
+   "frames": 1
+  },
+  "impact3": {
+   "offset": 1263,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rift": {
+   "offset": 1264,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluestream": {
+   "offset": 1265,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluestream_fade": {
+   "offset": 1266,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "blessed": {
+   "offset": 1275,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "explosion_indef": {
+   "offset": 1281,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "heart": {
+   "offset": 1290,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holo_medical": {
+   "offset": 1291,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holo_medical-deny": {
+   "offset": 1292,
+   "dirs": 1,
+   "frames": 1
+  },
+  "supplypod_selector": {
+   "offset": 1293,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hierophant_squares_indefinite": {
+   "offset": 1294,
+   "dirs": 4,
+   "frames": 5,
+   "delay": [
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.0
+   ]
+  },
+  "hierophant_blast_indefinite": {
+   "offset": 1314,
+   "dirs": 4,
+   "frames": 14,
+   "delay": [
+    1.0,
+    0.8,
+    0.6,
+    0.4,
+    0.2,
+    1.25,
+    1.75,
+    1.5,
+    1.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.0
+   ]
+  },
+  "launchpad_target": {
+   "offset": 1370,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "launchpad_pull": {
+   "offset": 1377,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    4.0,
+    4.0
+   ],
+   "rewind": 1
+  },
+  "launchpad_launch": {
+   "offset": 1379,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    4.0,
+    4.0
+   ],
+   "rewind": 1
+  }
+ }
+}

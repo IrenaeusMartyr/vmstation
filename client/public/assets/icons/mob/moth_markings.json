@@ -1,0 +1,62 @@
+{
+ "width": 45,
+ "height": 34,
+ "columns": 6,
+ "states": {
+  "m_moth_markings_reddish_ADJ": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_markings_royal_ADJ": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_markings_gothic_ADJ": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_markings_whitefly_ADJ": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_markings_lovers_ADJ": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_markings_punished_ADJ": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_markings_firewatch_ADJ": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_markings_deathhead_ADJ": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_markings_poison_ADJ": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_markings_ragged_ADJ": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_markings_moonfly_ADJ": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

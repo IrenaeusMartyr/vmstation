@@ -1,0 +1,33 @@
+{
+ "width": 32,
+ "height": 36,
+ "columns": 3,
+ "states": {
+  "terrarium": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    10.0,
+    10.0,
+    10.0
+   ],
+   "rewind": 1
+  },
+  "terrarium_open": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cryostasis_sleeper": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cryostasis_sleeper_open": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

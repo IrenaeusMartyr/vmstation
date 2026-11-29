@@ -1,0 +1,44 @@
+{
+  "name": "asteroid2",
+  "size": [20, 18, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "c": [
+      {"type": "/turf/closed/mineral"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "d": [
+      {"type": "/turf/closed/mineral/random/high_chance"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a b b b b a a a a a a a a a a b",
+      "a a a b b b b b b b b a a a a a b b a a",
+      "a a b b b b b c b b b b b b a a a b a a",
+      "a b b b b b c c c b b b b b a a a a a a",
+      "a b b b c c c c c c c d d b b a a a a a",
+      "a b b b c c c c c c c d d b b a a a a a",
+      "a b b b c c c d d d c c d b b b b a a a",
+      "a a a b c c c c c d d d c c c b b a a a",
+      "a a b b b d d c c c d d c c d b b b b a",
+      "a a b b b d d c c c d d c c c c b b b a",
+      "a a b b b d d c c d d d c c c c b b b a",
+      "a a b b b d d c d d d c c c d d b b b a",
+      "a a a b b d d c d c c c c c d d b b b a",
+      "a a a a b b b b d c c c c d d d b b b a",
+      "a a a a a a b b c c c d c c c b b b b a",
+      "a a a b a a b b b b b c c c c b b a a a",
+      "b a a a a a a a b b b b b c c b a a a a",
+      "a a a a a a a a a a a a b b b b a a a a"
+    ]
+  ]
+}

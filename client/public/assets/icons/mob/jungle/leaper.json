@@ -1,0 +1,22 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 3,
+ "states": {
+  "leaper": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "leaper_alert": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "leaper_dead": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

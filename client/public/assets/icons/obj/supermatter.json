@@ -1,0 +1,78 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "darkmatter": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    2.0,
+    2.0
+   ],
+   "rewind": 1
+  },
+  "darkmatter_glow": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    8.0,
+    4.0,
+    8.0,
+    4.0
+   ]
+  },
+  "darkmatter_shard": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "darkmatter_shard_glow": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 14,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "causality_field": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

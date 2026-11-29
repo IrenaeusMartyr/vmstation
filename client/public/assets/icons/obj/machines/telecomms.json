@@ -1,0 +1,424 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 14,
+ "states": {
+  "broadcast receiver": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    10.0,
+    2.0,
+    2.0,
+    4.0
+   ],
+   "rewind": 1
+  },
+  "broadcast receiver_off": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "broadcast receiver_o": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    10.0,
+    2.0,
+    2.0,
+    4.0
+   ],
+   "rewind": 1
+  },
+  "broadcast receiver_o_off": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "broadcaster": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "broadcaster_off": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "broadcaster_send": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    10.0,
+    1.0,
+    3.0,
+    1.0,
+    5.0,
+    1.0
+   ]
+  },
+  "broadcaster_o": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "broadcaster_o_off": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "relay_off": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "relay": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 16,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "relay_o": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 16,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "relay_o_off": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "processor": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "processor_off": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "processor_o": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "processor_o_off": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bus": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "bus_off": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bus_o": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "bus_o_off": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hub": {
+   "offset": 98,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "hub_off": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hub_o": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "hub_o_off": {
+   "offset": 111,
+   "dirs": 1,
+   "frames": 1
+  },
+  "AAS_On": {
+   "offset": 112,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "AAS_Off": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "AAS_On_Open": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "AAS_Off_Open": {
+   "offset": 129,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Light_Green": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Error_Red": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Light_Pink": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  },
+  "comm_server": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "comm_server_off": {
+   "offset": 143,
+   "dirs": 1,
+   "frames": 1
+  },
+  "comm_server_o": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "comm_server_o_off": {
+   "offset": 154,
+   "dirs": 1,
+   "frames": 1
+  },
+  "message_server_off": {
+   "offset": 155,
+   "dirs": 1,
+   "frames": 1
+  },
+  "message_server_o_off": {
+   "offset": 156,
+   "dirs": 1,
+   "frames": 1
+  },
+  "message_server": {
+   "offset": 157,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    8.0
+   ]
+  },
+  "message_server_o": {
+   "offset": 165,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    8.0
+   ]
+  },
+  "message_server_calibrate": {
+   "offset": 173,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    8.0
+   ]
+  },
+  "server-off": {
+   "offset": 181,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    8.0
+   ]
+  }
+ }
+}

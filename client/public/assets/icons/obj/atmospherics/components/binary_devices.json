@@ -1,0 +1,318 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 20,
+ "states": {
+  "pipe_intact": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe_exposed": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mvalve_map-1": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mvalve_map-2": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mvalve_map-3": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mvalve_off": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mvalve_on": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mvalve_01": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "mvalve_10": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "dvalve_map-1": {
+   "offset": 84,
+   "dirs": 4,
+   "frames": 1
+  },
+  "dvalve_map-2": {
+   "offset": 88,
+   "dirs": 4,
+   "frames": 1
+  },
+  "dvalve_map-3": {
+   "offset": 92,
+   "dirs": 4,
+   "frames": 1
+  },
+  "dvalve_off": {
+   "offset": 96,
+   "dirs": 4,
+   "frames": 1
+  },
+  "dvalve_on": {
+   "offset": 100,
+   "dirs": 4,
+   "frames": 1
+  },
+  "dvalve_01": {
+   "offset": 104,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "loop": 1
+  },
+  "dvalve_10": {
+   "offset": 132,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "loop": 1
+  },
+  "dvalve_nopower": {
+   "offset": 160,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pump_map-1": {
+   "offset": 164,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pump_map-2": {
+   "offset": 168,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pump_map-3": {
+   "offset": 172,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pump_on_map-1": {
+   "offset": 176,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pump_on_map-2": {
+   "offset": 180,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pump_on_map-3": {
+   "offset": 184,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pump_off": {
+   "offset": 188,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pump_on": {
+   "offset": 192,
+   "dirs": 4,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "volpump_map-1": {
+   "offset": 212,
+   "dirs": 4,
+   "frames": 1
+  },
+  "volpump_map-2": {
+   "offset": 216,
+   "dirs": 4,
+   "frames": 1
+  },
+  "volpump_map-3": {
+   "offset": 220,
+   "dirs": 4,
+   "frames": 1
+  },
+  "volpump_on_map-1": {
+   "offset": 224,
+   "dirs": 4,
+   "frames": 1
+  },
+  "volpump_on_map-2": {
+   "offset": 228,
+   "dirs": 4,
+   "frames": 1
+  },
+  "volpump_on_map-3": {
+   "offset": 232,
+   "dirs": 4,
+   "frames": 1
+  },
+  "volpump_off": {
+   "offset": 236,
+   "dirs": 4,
+   "frames": 1
+  },
+  "volpump_on": {
+   "offset": 240,
+   "dirs": 4,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "passgate_map-1": {
+   "offset": 280,
+   "dirs": 4,
+   "frames": 1
+  },
+  "passgate_map-2": {
+   "offset": 284,
+   "dirs": 4,
+   "frames": 1
+  },
+  "passgate_map-3": {
+   "offset": 288,
+   "dirs": 4,
+   "frames": 1
+  },
+  "passgate_off": {
+   "offset": 292,
+   "dirs": 4,
+   "frames": 1
+  },
+  "passgate_on": {
+   "offset": 296,
+   "dirs": 4,
+   "frames": 1
+  },
+  "circ-run-0": {
+   "offset": 300,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "circ-slow-0": {
+   "offset": 316,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "circ-off-0": {
+   "offset": 332,
+   "dirs": 4,
+   "frames": 1
+  },
+  "circ-p-0": {
+   "offset": 336,
+   "dirs": 4,
+   "frames": 1
+  },
+  "circ-run-1": {
+   "offset": 340,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "circ-slow-1": {
+   "offset": 356,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "circ-off-1": {
+   "offset": 372,
+   "dirs": 4,
+   "frames": 1
+  },
+  "circ-p-1": {
+   "offset": 376,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

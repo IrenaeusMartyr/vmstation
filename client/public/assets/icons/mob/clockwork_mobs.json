@@ -1,0 +1,167 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 15,
+ "states": {
+  "anime_fragment": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7
+   ]
+  },
+  "clockwork_marauder": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7
+   ]
+  },
+  "marauder_emerge": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bg_gear": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bg_clock": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "aiframe": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eye1": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "eye2": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "eye3": {
+   "offset": 76,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "eye4": {
+   "offset": 92,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "eye5": {
+   "offset": 108,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "eye6": {
+   "offset": 124,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "eye7": {
+   "offset": 140,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    7.0,
+    7.0,
+    7.0,
+    7.0
+   ]
+  },
+  "eye8": {
+   "offset": 156,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    8.0,
+    8.0,
+    8.0,
+    8.0
+   ]
+  },
+  "eye9": {
+   "offset": 172,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    9.0,
+    9.0,
+    9.0,
+    9.0
+   ]
+  },
+  "eye10": {
+   "offset": 188,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    10.0,
+    10.0,
+    10.0,
+    10.0
+   ]
+  }
+ }
+}

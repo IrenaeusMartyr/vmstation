@@ -1,0 +1,585 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 17,
+ "states": {
+  "laptop-closed": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "laptop": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "laptop-off": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "broken": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "__MASK__": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "command": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "ai-fixer-empty": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ai-fixer-full": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "upload": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "alert-green": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alert-red": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "comm": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "generic": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "crew": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 20,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "medical": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "dna": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 22,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    8.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "engine": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "id": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "medcomp": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "operating": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "shuttle": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "solar": {
+   "offset": 78,
+   "dirs": 8,
+   "frames": 1
+  },
+  "teleport": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "security": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cameras": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    18.0,
+    1.0,
+    18.0,
+    1.0,
+    18.0,
+    1.0,
+    18.0,
+    1.0
+   ]
+  },
+  "supply": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "request": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "explosive": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    10.0,
+    1.0,
+    1.0,
+    10.0,
+    1.0,
+    1.0,
+    10.0,
+    1.0,
+    1.0
+   ]
+  },
+  "hostile": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 1
+  },
+  "research": {
+   "offset": 111,
+   "dirs": 1,
+   "frames": 1
+  },
+  "robot": {
+   "offset": 112,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dummy": {
+   "offset": 113,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "mecha": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "comm_monitor": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    4.0,
+    4.0,
+    4.0
+   ],
+   "rewind": 1
+  },
+  "comm_logs": {
+   "offset": 127,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    2.0,
+    1.0,
+    2.0,
+    1.0,
+    2.0,
+    1.0,
+    2.0
+   ]
+  },
+  "forensic": {
+   "offset": 135,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "holocontrol": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 1
+  },
+  "entertainment": {
+   "offset": 145,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "game": {
+   "offset": 147,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "menu": {
+   "offset": 156,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    4.0,
+    2.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "power_monitor": {
+   "offset": 159,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "power_monitor_warn": {
+   "offset": 163,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "alarm_monitor": {
+   "offset": 165,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    10.0,
+    10.0
+   ]
+  },
+  "atmos_control": {
+   "offset": 167,
+   "dirs": 1,
+   "frames": 1
+  },
+  "standby": {
+   "offset": 168,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    60.0
+   ]
+  },
+  "bsod": {
+   "offset": 175,
+   "dirs": 1,
+   "frames": 1
+  },
+  "startup": {
+   "offset": 176,
+   "dirs": 1,
+   "frames": 47,
+   "delay": [
+    2.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    1.0,
+    2.0,
+    2.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "loop": 1
+  },
+  "load": {
+   "offset": 223,
+   "dirs": 1,
+   "frames": 11,
+   "delay": [
+    1.0,
+    8.0,
+    1.0,
+    4.0,
+    1.0,
+    2.0,
+    1.0,
+    8.0,
+    1.0,
+    1.0,
+    100.0
+   ],
+   "loop": 1
+  },
+  "smmon_0": {
+   "offset": 234,
+   "dirs": 1,
+   "frames": 1
+  },
+  "smmon_1": {
+   "offset": 235,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "smmon_2": {
+   "offset": 239,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "smmon_3": {
+   "offset": 243,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "smmon_4": {
+   "offset": 247,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "smmon_5": {
+   "offset": 251,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "smmon_6": {
+   "offset": 255,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

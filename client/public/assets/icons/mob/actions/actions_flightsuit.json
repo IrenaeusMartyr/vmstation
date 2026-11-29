@@ -1,0 +1,52 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "flightpack_power": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flightsuit_pack": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flightsuit_helmet": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flightsuit_shoes": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flightpack_stabilizer": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flightsuit_lock": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flightpack_fly": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flightpack_boost": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flightpack_airbrake": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

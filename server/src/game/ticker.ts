@@ -1,0 +1,230 @@
+// SSticker. the round lifecycle: lobby countdown -> setup -> playing -> round end -> reboot
+import { S2C, type LobbyPacket } from "@vmstation/shared";
+import { Subsystem, Master } from "../controllers/master";
+import { world } from "../engine/world";
+import { escapeHtml } from "../engine/atom";
+import { settings } from "../config";
+import { log, info, setRoundLog } from "../log";
+import type { Player } from "../net/player";
+import { divideOccupations, JOBS, jobList, jobAvailableTo, spawnPointFor, equipForJob, resetJobs } from "./jobs";
+import { Human } from "./mobs/human";
+import { ghostize } from "./mobs/observer";
+import { applyPrefsToHuman } from "./preferences";
+import { pick, timeText } from "./util";
+import { stringsFile } from "./strings";
+import { modes, type GameMode, pickMode } from "./gamemodes/modes";
+import { db } from "../database/db";
+
+export type Phase = "lobby" | "setup" | "playing" | "ending";
+
+class TickerSubsystem extends Subsystem {
+  name = "ticker";
+  wait = 10;
+  priority = 10;
+  phase: Phase = "lobby";
+  /** ms when the round starts (lobby) */
+  startAt = 0;
+  roundId = 0;
+  roundStartedAt = 0;
+  mode: GameMode | null = null;
+  /** what admins forced, or "secret" */
+  modeChoice = "secret";
+  delayed = false;
+  /** the title screen image url (admins can swap it) */
+  titleScreen: string | null = null;
+  tip = "";
+  endedAt = 0;
+  rebootAt = 0;
+  manifest: { name: string; job: string; department: string }[] = [];
+
+  override init() {
+    this.startAt = Date.now() + settings.server.lobbyCountdownSeconds * 1000;
+    this.tip = randomTip();
+  }
+
+  fire() {
+    const now = Date.now();
+    switch (this.phase) {
+      case "lobby":
+        if (!this.delayed && now >= this.startAt) this.setupRound();
+        this.broadcastLobby();
+        break;
+      case "playing":
+        this.mode?.process?.();
+        if (this.mode?.checkFinished?.()) this.endRound(this.mode.finishedReason ?? "The round has ended.");
+        if (Master.tick % 200 === 0) this.broadcastLobby();
+        break;
+      case "ending":
+        if (now >= this.rebootAt && !this.delayed) reboot("Round ended");
+        break;
+    }
+  }
+
+  lobbyPacket(p: Player): LobbyPacket {
+    return {
+      phase: this.phase,
+      timeLeft: this.phase === "lobby" ? Math.max(0, Math.round((this.startAt - Date.now()) / 1000)) : 0,
+      players: [...world.players].filter((x) => x.connected).length,
+      ready: p.ready,
+      roundId: this.roundId,
+      map: world.levelsWithTrait("station")[0]?.name ?? "?",
+      mode: this.phase === "lobby" ? "secret" : this.mode?.publicName ?? "secret",
+      titleScreen: this.titleScreen ?? undefined,
+      canJoinLate: this.phase === "playing",
+      tip: this.tip,
+      jobs: this.phase === "playing"
+        ? jobList().filter((j) => !j.silicon || j.title === "Cyborg").map((j) => ({
+            id: j.title, title: j.title, slots: j.totalPositions, filled: j.currentPositions, department: j.department, banned: jobAvailableTo(j, p) ?? undefined,
+          }))
+        : undefined,
+    };
+  }
+
+  broadcastLobby() {
+    for (const p of world.players) if (p.inLobby && p.connected) p.send(S2C.lobby, this.lobbyPacket(p));
+  }
+
+  async setupRound() {
+    this.phase = "setup";
+    this.roundId = (await db.newRound()) || this.roundId + 1;
+    setRoundLog(this.roundId);
+    const ready = [...world.players].filter((p) => p.inLobby && p.ready && p.connected);
+    this.mode = pickMode(this.modeChoice, ready.length);
+    info(`setting up round ${this.roundId} with ${ready.length} ready players, mode ${this.mode.name}`);
+    log("GAME", `round ${this.roundId} starting, mode ${this.mode.name}`);
+    world.broadcast(`<span class='boldnotice'>Starting game...</span>`);
+    const jobs = divideOccupations(ready);
+    for (const [p, title] of jobs) this.spawnCrew(p, title, false);
+    for (const p of ready) if (!jobs.has(p)) p.toChat("<span class='warning'>You couldn't get any of your preferred jobs, so you're staying in the lobby.</span>");
+    this.mode.postSetup?.([...jobs.keys()]);
+    this.phase = "playing";
+    this.roundStartedAt = Date.now();
+    world.events.emit("roundStart");
+    world.broadcast(`<span class='boldnotice'><font size=3>Welcome to ${escapeHtml(settings.server.name)}, enjoy your stay!</font></span>`);
+    const sound = pick(stringsFile("round_start_sounds.txt"));
+    for (const p of world.players) {
+      if (sound) p.sendSound({ file: sound.replace(/\.ogg$/, ""), volume: 50, channel: "lobby" });
+      p.sendSound({ file: "", volume: 0, channel: "lobby", stop: true });
+    }
+    this.mode.announce?.();
+    this.broadcastLobby();
+  }
+
+  /** spawn a player as a crewmember. used at roundstart and for latejoin */
+  spawnCrew(p: Player, title: string, latejoin: boolean): Human | null {
+    const job = JOBS.get(title);
+    if (!job) return null;
+    if (job.silicon && title === "AI") {
+      // ai is handled by the silicon module
+      const ai = (world as any).spawnAI?.(p, latejoin);
+      if (ai) return null;
+    }
+    const t = spawnPointFor(title, latejoin);
+    if (!t) return null;
+    const h = world.spawn<Human>("/mob/living/carbon/human", t);
+    applyPrefsToHuman(h, p);
+    p.inLobby = false;
+    p.ready = false;
+    p.setMob(h);
+    if (p.cluwneUntil > Date.now()) {
+      // cluwne banned. no job for u. only honk
+      (world as any).cluwnify?.(h, p);
+    } else {
+      equipForJob(h, job, p);
+      if (latejoin) job.currentPositions++;
+    }
+    h.updateName();
+    this.manifest.push({ name: h.realName, job: title, department: job.department });
+    p.toChat(`<b>You are the ${escapeHtml(title)}.</b><br><b>As the ${escapeHtml(title)} you answer directly to ${escapeHtml(job.supervisors)}. Special circumstances may change this.</b>`);
+    if (latejoin) {
+      world.events.emit("latejoin", h, job);
+      (world as any).announceArrival?.(h, title);
+    }
+    p.send(S2C.lobby, this.lobbyPacket(p));
+    return h;
+  }
+
+  joinLate(p: Player, title: string) {
+    if (this.phase !== "playing") {
+      p.toChat("<span class='warning'>The round hasn't started yet!</span>");
+      return;
+    }
+    if (!p.inLobby) return;
+    const job = JOBS.get(title);
+    if (!job) return;
+    const why = jobAvailableTo(job, p);
+    if (why) {
+      p.toChat(`<span class='warning'>You can't join as ${escapeHtml(title)}: ${escapeHtml(why)}</span>`);
+      return;
+    }
+    if (job.totalPositions >= 0 && job.currentPositions >= job.totalPositions) {
+      p.toChat(`<span class='warning'>${escapeHtml(title)} is full!</span>`);
+      return;
+    }
+    this.spawnCrew(p, title, true);
+  }
+
+  observe(p: Player) {
+    if (!p.inLobby) return;
+    const start = world.atoms.size ? [...world.atoms.values()].find((a) => a.isType("/obj/effect/landmark/observer_start")) : null;
+    const t = start?.getTurf() ?? world.turfAt(128, 128, world.stationZ);
+    const body = world.spawn<Human>("/mob/living/carbon/human", t);
+    p.setMob(body);
+    ghostize(body, false);
+    body.qdel();
+    p.inLobby = false;
+    p.toChat("<span class='notice'>Now teleporting.</span>");
+  }
+
+  endRound(reason: string) {
+    if (this.phase === "ending") return;
+    this.phase = "ending";
+    this.endedAt = Date.now();
+    this.rebootAt = Date.now() + 60_000;
+    log("GAME", `round ${this.roundId} ended: ${reason}`);
+    world.events.emit("roundEnd");
+    const report = this.roundEndReport(reason);
+    world.broadcast(report, "roundend");
+    for (const p of world.players) p.openWindow({ id: "roundend", kind: "html", title: "Round End Report", width: 600, height: 600, data: { html: report } });
+    world.broadcast(`<span class='boldannounce'>Rebooting World in 60 seconds. Thanks for playing!</span>`);
+    db.endRound(this.roundId).catch(() => {});
+  }
+
+  roundEndReport(reason: string) {
+    const lines = [`<div class='roundend'><h2>The round has ended.</h2><p>${escapeHtml(reason)}</p>`];
+    lines.push(`<p>Round duration: ${timeText(Date.now() - this.roundStartedAt)}</p>`);
+    let alive = 0, dead = 0;
+    for (const m of world.mobs) if (m instanceof Human && m.ckey) m.stat === 3 ? dead++ : alive++;
+    lines.push(`<p>Survivors: ${alive}, Casualties: ${dead}</p>`);
+    if (this.mode) lines.push(this.mode.report?.() ?? "");
+    lines.push("</div>");
+    return lines.join("");
+  }
+
+  stat(): [string, string][] {
+    const out: [string, string][] = [];
+    out.push(["Map", world.levelsWithTrait("station")[0]?.name ?? "?"]);
+    out.push(["Round ID", String(this.roundId || "N/A")]);
+    if (this.phase === "lobby") out.push(["Time To Start", this.delayed ? "DELAYED" : `${Math.max(0, Math.round((this.startAt - Date.now()) / 1000))}s`]);
+    if (this.phase === "playing") out.push(["Round Time", timeText(Date.now() - this.roundStartedAt)]);
+    return out;
+  }
+}
+
+export const SSticker = Master.add(new TickerSubsystem());
+
+export function randomTip() {
+  const tips = [...stringsFile("tips.txt"), ...stringsFile("sillytips.txt"), ...stringsFile("../vm/tips.txt")];
+  return tips.length ? pick(tips) : "Robust.";
+}
+
+/** "reboot the world". the run script restarts us when we exit with code 77 */
+export function reboot(reason: string) {
+  log("GAME", `rebooting: ${reason}`);
+  world.broadcast(`<span class='boldannounce'>Rebooting world...</span>`);
+  for (const p of world.players) p.send(S2C.kicked, { reason: "reboot", reconnect: true });
+  setTimeout(() => process.exit(77), 1500);
+}
+
+void modes;
+void resetJobs;

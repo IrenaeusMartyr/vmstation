@@ -1,0 +1,634 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 12,
+ "states": {
+  "berry-grow1": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "berry-grow2": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "berry-grow3": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "berry-grow4": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "berry-grow5": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "berry-grow6": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "berry-harvest": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "poisonberry-harvest": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deathberry-harvest": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glowberry-harvest": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "berry-dead": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tomato-grow1": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tomato-grow2": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tomato-grow3": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tomato-grow4": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tomato-grow5": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tomato-grow6": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tomato-harvest": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bloodtomato-harvest": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tomato-dead": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluetomato-grow1": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluetomato-grow2": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluetomato-grow3": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluetomato-grow4": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluetomato-grow5": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluetomato-grow6": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluetomato-harvest": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluespacetomato-harvest": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    25.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "rewind": 1
+  },
+  "killertomato-grow1": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "killertomato-grow2": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "killertomato-harvest": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "killertomato-dead": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "banana-grow1": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "banana-grow2": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "banana-grow3": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "banana-grow4": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "banana-grow5": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "banana-grow6": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "banana-harvest": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluespacebanana-harvest": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "banana-dead": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mimana-grow1": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mimana-grow2": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mimana-grow3": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mimana-grow4": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mimana-harvest": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "watermelon-grow1": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "watermelon-grow2": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "watermelon-grow3": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "watermelon-grow4": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "watermelon-grow5": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "watermelon-grow6": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "watermelon-harvest": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "watermelon-dead": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holymelon-grow1": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holymelon-grow2": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holymelon-grow3": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holymelon-grow4": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holymelon-grow5": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holymelon-grow6": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holymelon-harvest": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "apple-grow1": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "apple-grow2": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "apple-grow3": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "apple-grow4": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "apple-grow5": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "apple-grow6": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "apple-harvest": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "goldapple-harvest": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    15.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "apple-dead": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lime-grow1": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lime-grow2": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lime-grow3": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lime-grow4": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lime-grow5": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lime-grow6": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lime-harvest": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lemon-harvest": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "orange-harvest": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firelemon-harvest": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lime-dead": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grape-grow1": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grape-grow2": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grape-harvest": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  },
+  "greengrape-harvest": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grape-dead": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cherry-grow1": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cherry-grow2": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cherry-grow3": {
+   "offset": 98,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cherry-grow4": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cherry-grow5": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cherry-harvest": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluecherry-harvest": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cherry_bomb-harvest": {
+   "offset": 103,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cherry-dead": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gatfruit-grow1": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gatfruit-grow2": {
+   "offset": 106,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gatfruit-harvest": {
+   "offset": 107,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gatfruit-dead": {
+   "offset": 108,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pumpkin-grow1": {
+   "offset": 109,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pumpkin-grow2": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pumpkin-grow3": {
+   "offset": 111,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pumpkin-harvest": {
+   "offset": 112,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blumpkin-harvest": {
+   "offset": 113,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pumpkin-dead": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cocoapod-grow1": {
+   "offset": 115,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cocoapod-grow2": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cocoapod-grow3": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cocoapod-grow4": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cocoapod-grow5": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cocoapod-harvest": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vanillapod-harvest": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cocoapod-dead": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cactus-grow1": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cactus-grow2": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cactus-harvest": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cactus-dead": {
+   "offset": 126,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pineapple-grow1": {
+   "offset": 127,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pineapple-grow2": {
+   "offset": 128,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pineapple-grow3": {
+   "offset": 129,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pineapple-harvest": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pineapple-dead": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

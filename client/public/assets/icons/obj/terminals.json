@@ -1,0 +1,281 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 12,
+ "states": {
+  "req_comp0": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    4.0,
+    4.0
+   ]
+  },
+  "req_comp1": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "req_comp2": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "req_comp3": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "req_comp_open": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "req_comp_rescrewed": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "req_comp_rewired": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "production_console_old": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fax0": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "production_console": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "dorm_available": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "dorm_taken": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    15.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "dorm_inside": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ],
+   "rewind": 1
+  },
+  "dorm_off": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dorm_error": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dorm_emag": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0,
+    1.0,
+    1.0
+   ]
+  },
+  "dorm_hatch": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "newscaster_normal": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 14,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    3.0,
+    1.0,
+    3.0,
+    1.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "newscaster_wanted": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 28,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "newscaster_off": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crack1": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crack2": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crack3": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 1
+  },
+  "newscaster_alert": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "req_comp_off": {
+   "offset": 136,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

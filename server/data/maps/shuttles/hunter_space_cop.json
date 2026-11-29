@@ -1,0 +1,134 @@
+{
+  "name": "hunter_space_cop",
+  "size": [12, 7, 1],
+  "keys": {
+    "aa": [
+      {"type": "/obj/machinery/computer/camera_advanced/shuttle_docker/syndicate/hunter", "vars": {"dir": 8, "jumptoPorts": {"huntership_home": 1}, "viewRange": 7, "xOffset": 6}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "ab": [
+      {"type": "/obj/machinery/computer/shuttle/hunter", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "ac": [
+      {"type": "/obj/structure/fans/tiny"},
+      {"type": "/obj/docking_port/stationary", "vars": {"dir": 4, "dwidth": 3, "height": 12, "id": "huntership_home", "name": "Deep Space", "width": 7}},
+      {"type": "/obj/docking_port/mobile", "vars": {"dir": 4, "dwidth": 3, "height": 12, "id": "huntership", "name": "hunter shuttle", "rechargeTime": 1800, "width": 7}},
+      {"type": "/obj/machinery/door/poddoor/shutters", "vars": {"id": "Interpolship"}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "ae": [
+      {"type": "/obj/machinery/button/door", "vars": {"id": "Interpolship", "pixelY": 26}},
+      {"type": "/obj/effect/turf_decal/stripes", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "af": [
+      {"type": "/obj/effect/turf_decal/stripes", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "ag": [
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "ah": [
+      {"type": "/obj/effect/turf_decal/loading_area", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "aj": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/effect/turf_decal/box"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "ak": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/obj/effect/mob_spawn/human/fugitive/spacepol", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "al": [
+      {"type": "/obj/effect/turf_decal/stripes", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/caution", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "bY": [
+      {"type": "/obj/structure/chair/comfy/shuttle"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "gi": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/effect/mob_spawn/human/fugitive/spacepol", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "hB": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 8}},
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "hJ": [
+      {"type": "/obj/structure/window/shuttle"},
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "ku": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "lp": [
+      {"type": "/obj/machinery/fugitive_capture"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "rR": [
+      {"type": "/obj/machinery/door/airlock/titanium"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "te": [
+      {"type": "/obj/structure/fans/tiny"},
+      {"type": "/obj/machinery/door/poddoor/shutters", "vars": {"id": "Interpolship"}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "An": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "Pq": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "Rz": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "RO": [
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/hunter"}
+    ]
+  },
+  "levels": [
+    [
+      "Pq Pq Pq hB ku Pq Pq Pq hB ku Pq Pq",
+      "ku ku ku ku ku hJ hJ ku ku ku An ku",
+      "te ae bY bY bY ag ah lp ku RO aa An",
+      "ac al RO RO RO RO RO RO rR Rz gi An",
+      "te af ak ak ak RO aj aj ku RO ab An",
+      "ku ku ku ku ku hJ hJ ku ku ku An ku",
+      "Pq Pq Pq hB ku Pq Pq Pq hB ku Pq Pq"
+    ]
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "name": "small_shuttle_1",
+  "size": [7, 11, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/wall/mineral/titanium/overspace"},
+      {"type": "/area/space"}
+    ],
+    "c": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/space"}
+    ],
+    "d": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/space"}
+    ],
+    "f": [
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/space"}
+    ],
+    "g": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/space"}
+    ],
+    "j": [
+      {"type": "/obj/machinery/door/unpowered/shuttle"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/space"}
+    ],
+    "l": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/space"}
+    ],
+    "m": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/space"}
+    ],
+    "n": [
+      {"type": "/obj/structure/shuttle/engine/heater"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/space"}
+    ],
+    "p": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/left"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/space"}
+    ],
+    "q": [
+      {"type": "/obj/structure/shuttle/engine/propulsion"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/space"}
+    ],
+    "r": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/right"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/space"}
+    ]
+  },
+  "levels": [
+    [
+      "a b c c c b a",
+      "a d f g f d a",
+      "a d f f f d a",
+      "b d d j d d b",
+      "d l f f f m d",
+      "d l f f f m d",
+      "j f f f f f j",
+      "j f f f f f j",
+      "d f f f f f d",
+      "d n n n n n d",
+      "b p q q q r b"
+    ]
+  ]
+}

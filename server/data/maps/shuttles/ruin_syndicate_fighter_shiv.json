@@ -1,0 +1,84 @@
+{
+  "name": "ruin_syndicate_fighter_shiv",
+  "size": [5, 9, 1],
+  "keys": {
+    "aA": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/turretid", "vars": {"ailock": 1, "desc": "A specially designed set of turret controls. Looks to be covered in protective casing to prevent AI interfacing.", "iconState": "control_kill", "lethal": 1, "name": "Shuttle turret control", "pixelX": 32, "pixelY": -28, "reqAccess": null, "reqAccessTxt": "150"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/mob/living/simple_animal/hostile/syndicate/ranged/smg/pilot", "vars": {"environmentSmash": 0}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/caravan/syndicate1"}
+    ],
+    "fh": [
+      {"type": "/obj/machinery/camera/xray", "vars": {"cTag": "External View", "dir": 4, "network": ["caravansyndicate1"], "pixelX": 32}},
+      {"type": "/turf/closed/wall/mineral/plastitanium/nodiagonal"},
+      {"type": "/area/shuttle/caravan/syndicate1"}
+    ],
+    "fp": [
+      {"type": "/turf/closed/wall/mineral/plastitanium/nodiagonal"},
+      {"type": "/area/shuttle/caravan/syndicate1"}
+    ],
+    "qx": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/computer/shuttle/caravan/syndicate1", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/caravan/syndicate1"}
+    ],
+    "uW": [
+      {"type": "/obj/machinery/button/door", "vars": {"id": "caravansyndicate1_bolt", "name": "External Bolt Control", "normaldoorcontrol": 1, "pixelX": -25, "reqAccessTxt": "150", "specialfunctions": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/computer/camera_advanced/shuttle_docker/caravan/syndicate1"},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/caravan/syndicate1"}
+    ],
+    "vD": [
+      {"type": "/obj/machinery/porta_turret/syndicate/energy", "vars": {"dir": 4}},
+      {"type": "/turf/closed/wall/mineral/plastitanium"},
+      {"type": "/area/shuttle/caravan/syndicate1"}
+    ],
+    "vK": [
+      {"type": "/obj/machinery/power/apc/highcap/fifteen_k", "vars": {"dir": 8, "name": "Syndicate Fighter APC", "pixelX": -25, "reqAccessTxt": "150"}},
+      {"type": "/obj/machinery/computer/security", "vars": {"dir": 1, "network": ["caravansyndicate1"]}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/caravan/syndicate1"}
+    ],
+    "wV": [
+      {"type": "/obj/effect/mapping_helpers/airlock/locked"},
+      {"type": "/obj/machinery/door/airlock/hatch", "vars": {"idTag": "caravansyndicate1_bolt", "name": "External Airlock", "normalspeed": 0, "reqAccessTxt": "150"}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/docking_port/mobile", "vars": {"callTime": 50, "dir": 4, "dwidth": 4, "height": 5, "id": "caravansyndicate1", "ignitionTime": 25, "name": "Syndicate Fighter", "portDirection": 2, "preferredDirection": 4, "width": 9}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/caravan/syndicate1"}
+    ],
+    "Jv": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "YP": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst", "vars": {"dir": 8}},
+      {"type": "/turf/closed/wall/mineral/plastitanium"},
+      {"type": "/area/shuttle/caravan/syndicate1"}
+    ],
+    "YX": [
+      {"type": "/turf/closed/wall/mineral/plastitanium"},
+      {"type": "/area/shuttle/caravan/syndicate1"}
+    ]
+  },
+  "levels": [
+    [
+      "Jv Jv YX fp vD",
+      "Jv YP fp YX Jv",
+      "YP fp fp Jv Jv",
+      "fp uW fp vD Jv",
+      "wV aA qx fh Jv",
+      "fp vK fp vD Jv",
+      "YP fp fp Jv Jv",
+      "Jv YP fp YX Jv",
+      "Jv Jv YX fp vD"
+    ]
+  ]
+}

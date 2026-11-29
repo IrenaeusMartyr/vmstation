@@ -1,0 +1,1049 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 15,
+ "states": {
+  "foamdart": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "capgun": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "foamcrossbow": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "foamblade": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snappop": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spbox": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "waterballoon": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "burst": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "broken": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "waterballoon-e": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rag": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripleytoy": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fireripleytoy": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deathripleytoy": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gygaxtoy": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "durandprize": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honkprize": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "marauderprize": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seraphprize": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "maulerprize": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "odysseusprize": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phazonprize": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reticenceprize": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "AI": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deck_nanotrasen_full": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deck_nanotrasen_half": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deck_nanotrasen_low": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deck_nanotrasen_empty": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanotrasen_hand1": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "singlecard_down_nanotrasen": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_2 of Hearts_nanotrasen": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_3 of Hearts_nanotrasen": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_4 of Hearts_nanotrasen": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_5 of Hearts_nanotrasen": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_6 of Hearts_nanotrasen": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_7 of Hearts_nanotrasen": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_8 of Hearts_nanotrasen": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_9 of Hearts_nanotrasen": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_10 of Hearts_nanotrasen": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Jack of Hearts_nanotrasen": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Queen of Hearts_nanotrasen": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_King of Hearts_nanotrasen": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Ace of Hearts_nanotrasen": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_2 of Diamonds_nanotrasen": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_3 of Diamonds_nanotrasen": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_4 of Diamonds_nanotrasen": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_5 of Diamonds_nanotrasen": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_6 of Diamonds_nanotrasen": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_7 of Diamonds_nanotrasen": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_8 of Diamonds_nanotrasen": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_9 of Diamonds_nanotrasen": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_10 of Diamonds_nanotrasen": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Jack of Diamonds_nanotrasen": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Queen of Diamonds_nanotrasen": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_King of Diamonds_nanotrasen": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Ace of Diamonds_nanotrasen": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_2 of Spades_nanotrasen": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_3 of Spades_nanotrasen": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_4 of Spades_nanotrasen": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_5 of Spades_nanotrasen": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_6 of Spades_nanotrasen": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_7 of Spades_nanotrasen": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_8 of Spades_nanotrasen": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_9 of Spades_nanotrasen": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_10 of Spades_nanotrasen": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Jack of Spades_nanotrasen": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Queen of Spades_nanotrasen": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_King of Spades_nanotrasen": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Ace of Spades_nanotrasen": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_2 of Clubs_nanotrasen": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_3 of Clubs_nanotrasen": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_4 of Clubs_nanotrasen": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_5 of Clubs_nanotrasen": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_6 of Clubs_nanotrasen": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_7 of Clubs_nanotrasen": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_8 of Clubs_nanotrasen": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_9 of Clubs_nanotrasen": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_10 of Clubs_nanotrasen": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Jack of Clubs_nanotrasen": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Queen of Clubs_nanotrasen": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_King of Clubs_nanotrasen": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Ace of Clubs_nanotrasen": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanotrasen_hand5": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanotrasen_hand2": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanotrasen_hand3": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanotrasen_hand4": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deck_syndicate_full": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deck_syndicate_half": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deck_syndicate_low": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deck_syndicate_empty": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicate_hand1": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "singlecard_down_syndicate": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_2 of Hearts_syndicate": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_3 of Hearts_syndicate": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_4 of Hearts_syndicate": {
+   "offset": 98,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_5 of Hearts_syndicate": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_6 of Hearts_syndicate": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_7 of Hearts_syndicate": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_8 of Hearts_syndicate": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_9 of Hearts_syndicate": {
+   "offset": 103,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_10 of Hearts_syndicate": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Jack of Hearts_syndicate": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Queen of Hearts_syndicate": {
+   "offset": 106,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_King of Hearts_syndicate": {
+   "offset": 107,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Ace of Hearts_syndicate": {
+   "offset": 108,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_2 of Diamonds_syndicate": {
+   "offset": 109,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_3 of Diamonds_syndicate": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_4 of Diamonds_syndicate": {
+   "offset": 111,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_5 of Diamonds_syndicate": {
+   "offset": 112,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_6 of Diamonds_syndicate": {
+   "offset": 113,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_7 of Diamonds_syndicate": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_8 of Diamonds_syndicate": {
+   "offset": 115,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_9 of Diamonds_syndicate": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_10 of Diamonds_syndicate": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Jack of Diamonds_syndicate": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Queen of Diamonds_syndicate": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_King of Diamonds_syndicate": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Ace of Diamonds_syndicate": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_2 of Spades_syndicate": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_3 of Spades_syndicate": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_4 of Spades_syndicate": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_5 of Spades_syndicate": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_6 of Spades_syndicate": {
+   "offset": 126,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_7 of Spades_syndicate": {
+   "offset": 127,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_8 of Spades_syndicate": {
+   "offset": 128,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_9 of Spades_syndicate": {
+   "offset": 129,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_10 of Spades_syndicate": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Jack of Spades_syndicate": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Queen of Spades_syndicate": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_King of Spades_syndicate": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Ace of Spades_syndicate": {
+   "offset": 134,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_2 of Clubs_syndicate": {
+   "offset": 135,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_3 of Clubs_syndicate": {
+   "offset": 136,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_4 of Clubs_syndicate": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_5 of Clubs_syndicate": {
+   "offset": 138,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_6 of Clubs_syndicate": {
+   "offset": 139,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_7 of Clubs_syndicate": {
+   "offset": 140,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_8 of Clubs_syndicate": {
+   "offset": 141,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_9 of Clubs_syndicate": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_10 of Clubs_syndicate": {
+   "offset": 143,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Jack of Clubs_syndicate": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Queen of Clubs_syndicate": {
+   "offset": 145,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_King of Clubs_syndicate": {
+   "offset": 146,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sc_Ace of Clubs_syndicate": {
+   "offset": 147,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicate_hand2": {
+   "offset": 148,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicate_hand3": {
+   "offset": 149,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicate_hand4": {
+   "offset": 150,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicate_hand5": {
+   "offset": 151,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nuketoy": {
+   "offset": 152,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "nuketoyidle": {
+   "offset": 154,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nuketoycool": {
+   "offset": 155,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "minimeteor": {
+   "offset": 157,
+   "dirs": 1,
+   "frames": 1
+  },
+  "owlprize": {
+   "offset": 158,
+   "dirs": 1,
+   "frames": 1
+  },
+  "griffinprize": {
+   "offset": 159,
+   "dirs": 1,
+   "frames": 1
+  },
+  "skeletonprize": {
+   "offset": 160,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ship": {
+   "offset": 161,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toy_xeno": {
+   "offset": 162,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toy_xeno_used": {
+   "offset": 163,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toy_mouse": {
+   "offset": 164,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cmo": {
+   "offset": 165,
+   "dirs": 1,
+   "frames": 1
+  },
+  "assistant": {
+   "offset": 166,
+   "dirs": 1,
+   "frames": 1
+  },
+  "atmos": {
+   "offset": 167,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bartender": {
+   "offset": 168,
+   "dirs": 1,
+   "frames": 1
+  },
+  "borg": {
+   "offset": 169,
+   "dirs": 1,
+   "frames": 1
+  },
+  "botanist": {
+   "offset": 170,
+   "dirs": 1,
+   "frames": 1
+  },
+  "captain": {
+   "offset": 171,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cargotech": {
+   "offset": 172,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ce": {
+   "offset": 173,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chaplain": {
+   "offset": 174,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chef": {
+   "offset": 175,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chemist": {
+   "offset": 176,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clown": {
+   "offset": 177,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ian": {
+   "offset": 178,
+   "dirs": 1,
+   "frames": 1
+  },
+  "detective": {
+   "offset": 179,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dsquad": {
+   "offset": 180,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engineer": {
+   "offset": 181,
+   "dirs": 1,
+   "frames": 1
+  },
+  "geneticist": {
+   "offset": 182,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hop": {
+   "offset": 183,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hos": {
+   "offset": 184,
+   "dirs": 1,
+   "frames": 1
+  },
+  "qm": {
+   "offset": 185,
+   "dirs": 1,
+   "frames": 1
+  },
+  "janitor": {
+   "offset": 186,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lawyer": {
+   "offset": 187,
+   "dirs": 1,
+   "frames": 1
+  },
+  "curator": {
+   "offset": 188,
+   "dirs": 1,
+   "frames": 1
+  },
+  "md": {
+   "offset": 189,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mime": {
+   "offset": 190,
+   "dirs": 1,
+   "frames": 1
+  },
+  "miner": {
+   "offset": 191,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ninja": {
+   "offset": 192,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wizard": {
+   "offset": 193,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rd": {
+   "offset": 194,
+   "dirs": 1,
+   "frames": 1
+  },
+  "roboticist": {
+   "offset": 195,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scientist": {
+   "offset": 196,
+   "dirs": 1,
+   "frames": 1
+  },
+  "secofficer": {
+   "offset": 197,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndie": {
+   "offset": 198,
+   "dirs": 1,
+   "frames": 1
+  },
+  "virologist": {
+   "offset": 199,
+   "dirs": 1,
+   "frames": 1
+  },
+  "warden": {
+   "offset": 200,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowball": {
+   "offset": 201,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cas_black_flipped": {
+   "offset": 202,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cas_white_flipped": {
+   "offset": 203,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deck_casblack_full": {
+   "offset": 204,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deck_caswhite_full": {
+   "offset": 205,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deck_caswhite_low": {
+   "offset": 206,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deck_casblack_low": {
+   "offset": 207,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cas_black": {
+   "offset": 208,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cas_white": {
+   "offset": 209,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eightball": {
+   "offset": 210,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

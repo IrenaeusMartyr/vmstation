@@ -1,0 +1,61 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 7,
+ "states": {
+  "mook": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mook_warmup": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mook_strike": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mook_leap": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mook_dead": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mook_leap_cloud": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ],
+   "loop": 1
+  },
+  "mook_slash_combo": {
+   "offset": 14,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    1.0,
+    2.0,
+    1.0,
+    2.0,
+    1.0,
+    2.0,
+    20.0
+   ],
+   "loop": 1
+  }
+ }
+}

@@ -1,0 +1,426 @@
+// /mob - things that can be controlled by a player. humans, ghosts, borgs, ian.
+// this is the base, the meat (literally) is in game/mobs/
+import { dirTo } from "@vmstation/shared";
+import type { HudPacket } from "@vmstation/shared";
+import { Movable, distance } from "./movable";
+import type { Atom } from "./atom";
+import type { Item } from "./item";
+import type { Player } from "../net/player";
+import { world } from "./world";
+import { escapeHtml } from "./atom";
+
+export const CONSCIOUS = 0;
+export const SOFT_CRIT = 1;
+export const UNCONSCIOUS = 2;
+export const DEAD = 3;
+
+export type Intent = "help" | "disarm" | "grab" | "harm";
+
+export class Mob extends Movable {
+  override type = "/mob";
+  override density = true;
+
+  /** the player controlling us. null = braindead / npc */
+  client: Player | null = null;
+  /** ckey of whoever last owned this mob, so we know whos body this is */
+  ckey: string | null = null;
+  realName = "";
+  stat = CONSCIOUS;
+  intent: Intent = "help";
+  /** which body part u target. "chest", "head", "eyes", "mouth", "l_arm" ... */
+  zoneSelected = "chest";
+  moveIntent: "run" | "walk" = "run";
+  /** two hands, left then right. index 0 = left */
+  held: (Item | null)[] = [null, null];
+  activeHand = 1;
+  /** ms timestamp: cant click again until this */
+  nextMove = 0;
+  /** ms timestamp: cant move again until this */
+  nextStep = 0;
+  /** the direction key(s) currently held by the player */
+  heldDir = 0;
+  throwMode = false;
+  /** how far we can see in the dark (tiles). 2 = normal humans */
+  seeInDark = 2;
+  /** bitflags SEE_TURFS / SEE_MOBS / SEE_OBJS for xray-ish vision */
+  sight = 0;
+  /** lets ghosts see invisible stuff */
+  seeInvisible = 0;
+  /** what languages we speak. first = default */
+  languages: string[] = ["galactic_common"];
+  /** for mobs that are an AI eye / camera: where the view is centered. null = on us */
+  eye: Atom | null = null;
+  /** typing indicator */
+  typing = false;
+  /** mobs that are pretending to be something else (holoparasites, changelings) */
+  mobBiotypes: string[] = ["organic"];
+  /** a list of the do_after() progress bars running on us */
+  doAfters: DoAfter[] = [];
+  /** ui windows we have open, by id */
+  openWindows = new Map<string, Atom | null>();
+
+  isMob(): this is Mob {
+    return true;
+  }
+
+  // ---- talking to the player ----
+  /** to_chat(). html must already be safe!! escape player text with escapeHtml */
+  toChat(html: string, type = "info") {
+    this.client?.toChat(html, type);
+  }
+
+  /** sends a chat message from someone, with a runechat bubble */
+  hearMessage(html: string, type: string, speaker: Atom | null, bubble?: string) {
+    this.client?.toChat(html, type, speaker?.id, bubble);
+  }
+
+  // ---- speech ----
+  /** u say something out loud. subclasses do language, radios, accents */
+  say(message: string) {
+    message = message.trim().slice(0, 1024);
+    if (!message) return;
+    if (this.stat === DEAD) {
+      this.deadsay(message);
+      return;
+    }
+    world.speech.say(this, message);
+  }
+
+  deadsay(message: string) {
+    world.speech.deadchat(this, message);
+  }
+
+  emote(act: string, intentional = true) {
+    world.emotes.run(this, act, intentional);
+  }
+
+  canSpeak(): boolean {
+    return this.stat === CONSCIOUS;
+  }
+
+  /** we heard someone talk. Living overrides to deal with deafness, languages etc */
+  hear(speaker: Atom, html: string, raw: string, language: string | null, radio: string | null) {
+    this.hearMessage(html, radio ? "radio" : "say", radio ? null : speaker, radio ? undefined : raw);
+  }
+
+  /** do we understand this language */
+  understands(language: string | null): boolean {
+    return !language || this.languages.includes(language) || this.stat === DEAD;
+  }
+
+  // ---- clicking ----
+  changeNextMove(deciseconds: number) {
+    this.nextMove = Date.now() + deciseconds * 100;
+  }
+
+  canClick() {
+    return Date.now() >= this.nextMove;
+  }
+
+  /** is there stuff that stops us doing anything (stunned, cuffed, dead...) */
+  incapacitated(ignoreRestraints = false): boolean {
+    return this.stat !== CONSCIOUS;
+  }
+
+  /** cuffed? */
+  restrained(): boolean {
+    return false;
+  }
+
+  /** can we take a step right now */
+  canMove(): boolean {
+    return this.stat === CONSCIOUS && !this.buckledTo;
+  }
+
+  /** the player pressed a direction. walk, or wiggle in whatever we're stuck in */
+  relayMove(dir: number) {
+    const now = Date.now();
+    if (this.loc && !this.loc.isTurf()) {
+      // in a locker, a mech, a vent... let it decide
+      (this.loc as any).relaymove?.(this, dir);
+      this.nextStep = now + 500;
+      return;
+    }
+    if (!this.canMove()) {
+      // cant move but we can still turn to look around if we're not out cold
+      if (this.stat === CONSCIOUS && !this.buckledTo) this.dir = dir;
+      return;
+    }
+    const delay = Math.max(0.5, this.movementDelay());
+    this.glideMs = delay * 100;
+    this.step(dir);
+    this.nextStep = now + delay * 100;
+  }
+
+  /** deciseconds per tile */
+  movementDelay(): number {
+    return this.moveIntent === "walk" ? 4 : 1;
+  }
+
+  /** face toward something */
+  faceAtom(target: Atom) {
+    const me = this.getTurf();
+    const t = target.getTurf();
+    if (!me || !t || this.buckledTo) return;
+    if (t === me) return;
+    const dx = t.x - me.x;
+    const dy = t.y - me.y;
+    // byond faces the dominant axis, not diagonals
+    const d = Math.abs(dx) >= Math.abs(dy) ? dirTo(me.x, 0, t.x, 0) : dirTo(0, me.y, 0, t.y);
+    if (d) this.dir = d;
+  }
+
+  /** wiggle at something we hit */
+  doAttackAnimation(target: Atom, item?: Item | null) {
+    world.fx({ kind: "attack", id: this.id, target: target.id, icon: item?.icon, state: item?.iconState }, this);
+  }
+
+  /** examine something (shift click) */
+  examinate(target: Atom) {
+    if (this.isBlind() && !target.holds?.(this) && target.loc !== this) {
+      this.toChat("<span class='notice'>Something is there but you can't see it.</span>");
+      return;
+    }
+    const lines = target.examine(this);
+    this.toChat(`<div class='examine'>${lines.join("<br>")}</div>`, "examine");
+  }
+
+  isBlind() {
+    return false;
+  }
+
+  // ---- hands & inventory ----
+  getActiveHeld(): Item | null {
+    return this.held[this.activeHand] ?? null;
+  }
+  getInactiveHeld(): Item | null {
+    return this.held[1 - this.activeHand] ?? null;
+  }
+  hasHands() {
+    return false;
+  }
+  isHolding(item: Item) {
+    return this.held.includes(item);
+  }
+  handSlotName(i: number) {
+    return i === 0 ? "l_hand" : "r_hand";
+  }
+
+  swapHand() {
+    this.activeHand = 1 - this.activeHand;
+    this.updateHud();
+  }
+
+  /** put something in a specific hand. returns false if its full or we have no hands */
+  putInHand(item: Item, hand: number, playSound = false): boolean {
+    if (!this.hasHands() || this.held[hand]) return false;
+    if (item.anchored) return false;
+    const holder = item.holder;
+    if (holder && holder !== this) return false;
+    if (holder === this) this.unequip(item, true);
+    else if (item.loc && !item.loc.isTurf()) {
+      // pulling it out of a container
+      (item.loc as any).removeFromStorage?.(item, this);
+    }
+    if (item.pulledBy) item.pulledBy.stopPulling();
+    item.forceMove(this);
+    this.held[hand] = item;
+    item.layer = 20;
+    item.pickup(this);
+    item.equipped(this, this.handSlotName(hand));
+    this.updateInhands();
+    this.updateHud();
+    return true;
+  }
+
+  putInActiveHand(item: Item, playSound = false) {
+    return this.putInHand(item, this.activeHand, playSound);
+  }
+
+  /** active hand first, then the other one */
+  putInHands(item: Item, dropIfFull = true): boolean {
+    if (this.putInHand(item, this.activeHand) || this.putInHand(item, 1 - this.activeHand)) return true;
+    if (dropIfFull) {
+      const t = this.getTurf();
+      if (t) item.forceMove(t);
+    }
+    return false;
+  }
+
+  /** take an item off us (hands or worn). doesnt move it anywhere. returns slot it was in */
+  unequip(item: Item, silent = false): string | null {
+    const hi = this.held.indexOf(item);
+    if (hi >= 0) {
+      this.held[hi] = null;
+      if (!silent) item.dropped(this);
+      this.updateInhands();
+      this.updateHud();
+      return this.handSlotName(hi);
+    }
+    return null;
+  }
+
+  /** drop something on the floor */
+  dropItem(item: Item | null): boolean {
+    if (!item || !this.isHolding(item)) return false;
+    if (item.itemFlags & NODROP) {
+      this.toChat(`<span class='warning'>${escapeHtml(item.name)} is stuck to your hand!</span>`);
+      return false;
+    }
+    this.unequip(item);
+    const t = this.getTurf();
+    if (t) item.forceMove(t);
+    else item.qdel();
+    item.layer = 3;
+    item.dropped(this);
+    return true;
+  }
+
+  /** drop it and send it somewhere else (a table, a bag) */
+  transferItemTo(item: Item, dest: Atom): boolean {
+    if (!this.isHolding(item) && item.loc !== this) return false;
+    if (item.itemFlags & NODROP) return false;
+    this.unequip(item);
+    item.forceMove(dest);
+    item.layer = 3;
+    return true;
+  }
+
+  updateInhands() {
+    this.updateIcon();
+  }
+
+  /** whats the access on our id card */
+  getAccess(): number[] {
+    return [];
+  }
+  /** silicons, admin ghosts */
+  hasUnlimitedAccess(): boolean {
+    return false;
+  }
+
+  /** an item hit us (melee). living mobs override with damage */
+  attackedBy(item: Item, user: Mob) {}
+
+  override attackBy(item: Item, user: Mob): boolean {
+    if (user.intent === "harm" || item.force > 0) {
+      item.attack(this, user);
+      return true;
+    }
+    return false;
+  }
+
+  // ---- doing things that take time ----
+  /** the do_after() progress bar. resolves false if we moved, the target moved, or we got knocked out */
+  doAfter(deciseconds: number, target: Atom | null = null, opts: { needHands?: boolean; ignoreMove?: boolean } = {}): Promise<boolean> {
+    return new Promise((resolve) => {
+      const d: DoAfter = {
+        end: Date.now() + deciseconds * 100,
+        start: Date.now(),
+        target,
+        userLoc: this.loc,
+        targetLoc: target?.loc ?? null,
+        heldItem: this.getActiveHeld(),
+        resolve,
+        needHands: opts.needHands ?? true,
+        ignoreMove: opts.ignoreMove ?? false,
+      };
+      this.doAfters.push(d);
+      world.doAfters.add(this);
+      this.client?.sendProgress(target?.id ?? this.id, deciseconds * 100);
+    });
+  }
+
+  /** called by the do-after subsystem every tick */
+  tickDoAfters(now: number) {
+    for (const d of [...this.doAfters]) {
+      let fail = this.destroyed || this.incapacitated();
+      if (!d.ignoreMove && this.loc !== d.userLoc) fail = true;
+      if (d.target && (d.target.destroyed || (d.target.loc !== d.targetLoc && d.target.loc !== this))) fail = true;
+      if (d.needHands && this.getActiveHeld() !== d.heldItem) fail = true;
+      if (fail || now >= d.end) {
+        this.doAfters.splice(this.doAfters.indexOf(d), 1);
+        if (fail) this.client?.sendProgress(d.target?.id ?? this.id, 0);
+        d.resolve(!fail);
+      }
+    }
+    if (!this.doAfters.length) world.doAfters.delete(this);
+  }
+
+  // ---- life ----
+  /** runs every 2 seconds like tg's Life() */
+  life(seconds: number) {}
+
+  /** dies. Living overrides */
+  death(gibbed = false) {
+    this.stat = DEAD;
+  }
+
+  /** hud stuff the player needs. subclasses add health, slots etc */
+  hudData(): HudPacket {
+    return { kind: "none" };
+  }
+
+  updateHud() {
+    this.client?.queueHud();
+  }
+
+  /** stat panel tabs. Living adds health, ghosts add the orbit list etc */
+  statTabs(): { name: string; lines: [string, string][] }[] {
+    return [];
+  }
+
+  /** become a ghost, leaving this body behind */
+  ghostize(canReenter = true): Mob | null {
+    return world.ghostize(this, canReenter);
+  }
+
+  /** ckey swap: put `player` in this mob */
+  possessedBy(player: Player) {}
+
+  /** how far until stuff is "in view" for this mob (half the view width) */
+  viewRange() {
+    return 7;
+  }
+
+  /** can u see `target` with ur eyes (not just in the view box) */
+  canSee(target: Atom): boolean {
+    return world.inView(this, target);
+  }
+
+  /** adjacent and nothing blocking (like windows on diagonals) */
+  adjacent(target: Atom): boolean {
+    return world.adjacent(this, target);
+  }
+
+  override examine(user: Mob): string[] {
+    const lines = super.examine(user);
+    if (this.stat === DEAD) lines.push(`<span class='deadsay'>${this.name} is limp and unresponsive.</span>`);
+    return lines;
+  }
+
+  override destroy() {
+    for (const h of this.held) h?.qdel();
+    this.held = [null, null];
+    if (this.client) this.ghostize(false);
+    super.destroy();
+  }
+}
+
+export interface DoAfter {
+  end: number;
+  start: number;
+  target: Atom | null;
+  userLoc: Atom | null;
+  targetLoc: Atom | null;
+  heldItem: Item | null;
+  resolve: (ok: boolean) => void;
+  needHands: boolean;
+  ignoreMove: boolean;
+}
+
+export const NODROP = 1 << 1;
+
+export function inRange(a: Atom, b: Atom, range: number) {
+  return a.z === b.z && distance(a, b) <= range;
+}

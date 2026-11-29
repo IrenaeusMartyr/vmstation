@@ -1,0 +1,1391 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 17,
+ "states": {
+  "fire": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bomb": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "detective-armor": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "heavy": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swat": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deathsquad": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spaceold": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "space": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicate-green": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicate-green-dark": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicate-orange": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicate-blue": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicate-black": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicate-black-green": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicate-black-blue": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicate-black-med": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicate-black-orange": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicate-black-red": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicate-black-engie": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "void": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bio": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bio_general": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bio_virology": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bio_security": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bio_janitor": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bio_scientist": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bombsuit": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bombsuit_white": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bombsuit_sec": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rad": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "detective": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "labcoat": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicate": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "apron": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "purplebartenderapron": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chef": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chef_t": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "santa": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "death": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tdgreen": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tdred": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "straight_jacket": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "centcom": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oldcaparmor": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "caparmor": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "judge": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pirate": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plaguedoctor": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hos": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hostrench": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "labcoat_cmo": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wizard-fake": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wizard": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "yellowwizard": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "redwizard": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "s-ninja": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "s-ninjan": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "s-ninjanf": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "s-ninjak": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "s-ninjakf": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hazard": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firesuit": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "labgreen": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "surgical": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bombsuitsec_old": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "marisa": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "captunic": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nun": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chaplain_hoodie": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chaplain_hoodie_t": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chaplain_hoodie_leader": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chaplain_hoodie_leader_t": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bishoprobe": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clownpriest": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "monkfrock": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "monkfrock_t": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "monkrobeeast": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "whiterobe": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "imperium_monk": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "suitjacket_blue": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "suitjacket_blue_t": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "labcoat_t": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "labcoat_cmo_t": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bearhide": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bearhide_space": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "riot": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "labcoat_gen": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "labcoat_gen_t": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "labcoat_vir": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "labcoat_vir_t": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "labcoat_chem": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "labcoat_chem_t": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 1
+  },
+  "labcoat_tox": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1
+  },
+  "labcoat_tox_t": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  },
+  "labgreen_t": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chickensuit": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holidaypriest": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1
+  },
+  "apronchef": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 1
+  },
+  "monkeysuit": {
+   "offset": 98,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cultrobes": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cultrobes_t": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bio_cmo": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hastur": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 1
+  },
+  "suitjacket_purp": {
+   "offset": 103,
+   "dirs": 1,
+   "frames": 1
+  },
+  "suitjacket_purp_t": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hgpirate": {
+   "offset": 105,
+   "dirs": 4,
+   "frames": 1
+  },
+  "reactive": {
+   "offset": 109,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reactiveoff": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 1
+  },
+  "justice": {
+   "offset": 111,
+   "dirs": 1,
+   "frames": 1
+  },
+  "magusred": {
+   "offset": 112,
+   "dirs": 1,
+   "frames": 1
+  },
+  "magusblue": {
+   "offset": 113,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cardborg": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ianshirt": {
+   "offset": 115,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluetag": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 1
+  },
+  "redtag": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engspace_suit": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cespace_suit": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hardsuit-white": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hardsuit-engineering": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hardsuit-mining": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hardsuit1-syndi": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hardsuit0-syndi": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hardsuit-wiz": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hardsuit-hos": {
+   "offset": 126,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hardsuit-ancient": {
+   "offset": 127,
+   "dirs": 1,
+   "frames": 1
+  },
+  "overalls": {
+   "offset": 128,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cult_armor": {
+   "offset": 129,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cult_armor_t": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cultrobesalt": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hosbluejacket": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hostanjacket": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 1
+  },
+  "officerbluejacket": {
+   "offset": 134,
+   "dirs": 1,
+   "frames": 1
+  },
+  "officertanjacket": {
+   "offset": 135,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wardenbluejacket": {
+   "offset": 136,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wardentanjacket": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 1
+  },
+  "armor_reflec": {
+   "offset": 138,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hardsuit-medical": {
+   "offset": 139,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xenos": {
+   "offset": 140,
+   "dirs": 1,
+   "frames": 1
+  },
+  "capcarapace": {
+   "offset": 141,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hardsuit-atmospherics": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nerdshirt": {
+   "offset": 143,
+   "dirs": 1,
+   "frames": 1
+  },
+  "classicponcho": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 1
+  },
+  "greenponcho": {
+   "offset": 145,
+   "dirs": 1,
+   "frames": 1
+  },
+  "redponcho": {
+   "offset": 146,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ponchoshame": {
+   "offset": 147,
+   "dirs": 1,
+   "frames": 1
+  },
+  "suitjacket_black": {
+   "offset": 148,
+   "dirs": 1,
+   "frames": 1
+  },
+  "suitjacket_black_t": {
+   "offset": 149,
+   "dirs": 1,
+   "frames": 1
+  },
+  "detsuit": {
+   "offset": 150,
+   "dirs": 1,
+   "frames": 1
+  },
+  "greydet": {
+   "offset": 151,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bomberjacket": {
+   "offset": 152,
+   "dirs": 1,
+   "frames": 1
+  },
+  "labcoat_emt_t": {
+   "offset": 153,
+   "dirs": 1,
+   "frames": 1
+  },
+  "labcoat_emt": {
+   "offset": 154,
+   "dirs": 1,
+   "frames": 1
+  },
+  "atmos_firesuit": {
+   "offset": 155,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coatcaptain": {
+   "offset": 156,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coatcaptain_t": {
+   "offset": 157,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coatcargo": {
+   "offset": 158,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coatcargo_t": {
+   "offset": 159,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coatengineer": {
+   "offset": 160,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coatengineer_t": {
+   "offset": 161,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coatatmos": {
+   "offset": 162,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coatatmos_t": {
+   "offset": 163,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coatwinter": {
+   "offset": 164,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coatwinter_t": {
+   "offset": 165,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coathydro": {
+   "offset": 166,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coathydro_t": {
+   "offset": 167,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coatmedical": {
+   "offset": 168,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coatmedical_t": {
+   "offset": 169,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coatminer": {
+   "offset": 170,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coatminer_t": {
+   "offset": 171,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coatscience": {
+   "offset": 172,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coatscience_t": {
+   "offset": 173,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coatsecurity": {
+   "offset": 174,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coatsecurity_t": {
+   "offset": 175,
+   "dirs": 1,
+   "frames": 1
+  },
+  "armor": {
+   "offset": 176,
+   "dirs": 1,
+   "frames": 1
+  },
+  "armoralt": {
+   "offset": 177,
+   "dirs": 1,
+   "frames": 1
+  },
+  "warden_alt": {
+   "offset": 178,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bulletproof": {
+   "offset": 179,
+   "dirs": 1,
+   "frames": 1
+  },
+  "warden_jacket": {
+   "offset": 180,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ert_command": {
+   "offset": 181,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ert_security": {
+   "offset": 182,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ert_medical": {
+   "offset": 183,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ert_engineer": {
+   "offset": 184,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ert_janitor": {
+   "offset": 185,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chronosuit": {
+   "offset": 186,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hardsuit-sec": {
+   "offset": 187,
+   "dirs": 1,
+   "frames": 1
+  },
+  "owl_wings": {
+   "offset": 188,
+   "dirs": 1,
+   "frames": 1
+  },
+  "owl_wings_t": {
+   "offset": 189,
+   "dirs": 1,
+   "frames": 1
+  },
+  "griffin_wings": {
+   "offset": 190,
+   "dirs": 1,
+   "frames": 1
+  },
+  "griffin_wings_t": {
+   "offset": 191,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hardsuit1-owl": {
+   "offset": 192,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hardsuit0-owl": {
+   "offset": 193,
+   "dirs": 1,
+   "frames": 1
+  },
+  "freedom": {
+   "offset": 194,
+   "dirs": 1,
+   "frames": 1
+  },
+  "white_dress": {
+   "offset": 195,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bunnysuit": {
+   "offset": 196,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmaman_suit": {
+   "offset": 197,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blackwizard": {
+   "offset": 198,
+   "dirs": 1,
+   "frames": 1
+  },
+  "leatherjacket": {
+   "offset": 199,
+   "dirs": 1,
+   "frames": 1
+  },
+  "leathercoat": {
+   "offset": 200,
+   "dirs": 1,
+   "frames": 1
+  },
+  "leathercoat-sec": {
+   "offset": 201,
+   "dirs": 1,
+   "frames": 1
+  },
+  "puffervest": {
+   "offset": 202,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pufferjacket": {
+   "offset": 203,
+   "dirs": 1,
+   "frames": 1
+  },
+  "militaryjacket": {
+   "offset": 204,
+   "dirs": 1,
+   "frames": 1
+  },
+  "carp_suit": {
+   "offset": 205,
+   "dirs": 1,
+   "frames": 1
+  },
+  "carp_casual": {
+   "offset": 206,
+   "dirs": 1,
+   "frames": 1
+  },
+  "carp_casual_t": {
+   "offset": 207,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ian": {
+   "offset": 208,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ian_t": {
+   "offset": 209,
+   "dirs": 1,
+   "frames": 1
+  },
+  "capformal": {
+   "offset": 210,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hardsuit-rd": {
+   "offset": 211,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shadowling": {
+   "offset": 212,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crusader": {
+   "offset": 213,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crusader-red": {
+   "offset": 214,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crusader-blue": {
+   "offset": 215,
+   "dirs": 1,
+   "frames": 1
+  },
+  "": {
+   "offset": 216,
+   "dirs": 1,
+   "frames": 1
+  },
+  "knight_grey": {
+   "offset": 217,
+   "dirs": 1,
+   "frames": 1
+  },
+  "knight_red": {
+   "offset": 218,
+   "dirs": 1,
+   "frames": 1
+  },
+  "knight_blue": {
+   "offset": 219,
+   "dirs": 1,
+   "frames": 1
+  },
+  "knight_yellow": {
+   "offset": 220,
+   "dirs": 1,
+   "frames": 1
+  },
+  "knight_green": {
+   "offset": 221,
+   "dirs": 1,
+   "frames": 1
+  },
+  "knight_templar": {
+   "offset": 222,
+   "dirs": 1,
+   "frames": 1
+  },
+  "knight_ancient": {
+   "offset": 223,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowman": {
+   "offset": 224,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hardsuit0-syndielite": {
+   "offset": 225,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hardsuit1-syndielite": {
+   "offset": 226,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hardsuit-inq": {
+   "offset": 227,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lingspacesuit": {
+   "offset": 228,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lingspacesuit_t": {
+   "offset": 229,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beekeeper": {
+   "offset": 230,
+   "dirs": 1,
+   "frames": 1
+  },
+  "explorer": {
+   "offset": 231,
+   "dirs": 1,
+   "frames": 1
+  },
+  "explorer_t": {
+   "offset": 232,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hardsuit-beserker": {
+   "offset": 233,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bedsheet": {
+   "offset": 234,
+   "dirs": 1,
+   "frames": 1
+  },
+  "golclo": {
+   "offset": 235,
+   "dirs": 1,
+   "frames": 1
+  },
+  "golclo_t": {
+   "offset": 236,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bonearmor": {
+   "offset": 237,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dragon": {
+   "offset": 238,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dragon_t": {
+   "offset": 239,
+   "dirs": 1,
+   "frames": 1
+  },
+  "letterman_red": {
+   "offset": 240,
+   "dirs": 1,
+   "frames": 1
+  },
+  "letterman_n": {
+   "offset": 241,
+   "dirs": 1,
+   "frames": 1
+  },
+  "letterman": {
+   "offset": 242,
+   "dirs": 1,
+   "frames": 1
+  },
+  "letterman_s": {
+   "offset": 243,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blueshift": {
+   "offset": 244,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hardsuit-clown": {
+   "offset": 245,
+   "dirs": 1,
+   "frames": 1
+  },
+  "battlemage": {
+   "offset": 246,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vapeshirt": {
+   "offset": 247,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bee": {
+   "offset": 248,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bee_t": {
+   "offset": 249,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flightsuit": {
+   "offset": 250,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flighthelmet": {
+   "offset": 251,
+   "dirs": 1,
+   "frames": 1
+  },
+  "witchhunter": {
+   "offset": 252,
+   "dirs": 1,
+   "frames": 1
+  },
+  "studentuni": {
+   "offset": 253,
+   "dirs": 1,
+   "frames": 1
+  },
+  "curator": {
+   "offset": 254,
+   "dirs": 1,
+   "frames": 1
+  },
+  "goliath_cloak": {
+   "offset": 255,
+   "dirs": 1,
+   "frames": 1
+  },
+  "goliath_cloak_t": {
+   "offset": 256,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swat2": {
+   "offset": 257,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndievest": {
+   "offset": 258,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rig-old": {
+   "offset": 259,
+   "dirs": 1,
+   "frames": 1
+  },
+  "draculacoat": {
+   "offset": 260,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drfreeze_coat": {
+   "offset": 261,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gothcoat": {
+   "offset": 262,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pharoah": {
+   "offset": 263,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hostile_env": {
+   "offset": 264,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wizard-paper": {
+   "offset": 265,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_sheet": {
+   "offset": 266,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flashsuit": {
+   "offset": 267,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flashsuit_t": {
+   "offset": 268,
+   "dirs": 1,
+   "frames": 1
+  },
+  "durathread": {
+   "offset": 269,
+   "dirs": 1,
+   "frames": 1
+  },
+  "adamsuit": {
+   "offset": 270,
+   "dirs": 4,
+   "frames": 1
+  },
+  "waldo_shirt": {
+   "offset": 274,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rus_coat": {
+   "offset": 275,
+   "dirs": 4,
+   "frames": 1
+  },
+  "rus_armor": {
+   "offset": 279,
+   "dirs": 4,
+   "frames": 1
+  },
+  "caution": {
+   "offset": 283,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hunter": {
+   "offset": 284,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicate-contract": {
+   "offset": 285,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    12.0,
+    12.0
+   ]
+  },
+  "cultrobesalt_t": {
+   "offset": 287,
+   "dirs": 1,
+   "frames": 1
+  },
+  "techpriest": {
+   "offset": 288,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

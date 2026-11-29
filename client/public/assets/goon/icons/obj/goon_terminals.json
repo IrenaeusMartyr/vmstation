@@ -1,0 +1,36 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 3,
+ "states": {
+  "computer": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "generic": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "computer_broken": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "generic_key": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

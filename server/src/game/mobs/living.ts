@@ -1,0 +1,581 @@
+// /mob/living - mobs that can get hurt. which is most of them. sorry
+import type { HudPacket } from "@vmstation/shared";
+import { Mob, CONSCIOUS, SOFT_CRIT, UNCONSCIOUS, DEAD } from "../../engine/mob";
+import type { Item } from "../../engine/item";
+import type { Atom } from "../../engine/atom";
+import { escapeHtml } from "../../engine/atom";
+import { registerType } from "../../engine/registry";
+import { world } from "../../engine/world";
+import { log } from "../../log";
+import { pick, prob, rand } from "../util";
+
+export const HEALTH_THRESHOLD_CRIT = 0;
+export const HEALTH_THRESHOLD_FULLCRIT = -30;
+export const HEALTH_THRESHOLD_DEAD = -100;
+
+export type DamageKind = "brute" | "fire" | "burn" | "tox" | "oxy" | "clone" | "stamina" | "brain";
+
+/** grab states, same as tg */
+export const GRAB_PASSIVE = 0;
+export const GRAB_AGGRESSIVE = 1;
+export const GRAB_NECK = 2;
+export const GRAB_KILL = 3;
+
+export class Living extends Mob {
+  override type = "/mob/living";
+
+  maxHealth = 100;
+  health = 100;
+  bruteLoss = 0;
+  fireLoss = 0;
+  toxLoss = 0;
+  oxyLoss = 0;
+  cloneLoss = 0;
+  staminaLoss = 0;
+  /** brain damage. old school, before organs did it */
+  brainLoss = 0;
+
+  // status effects. all are ms timestamps of when they wear off
+  stunnedUntil = 0;
+  knockdownUntil = 0;
+  unconsciousUntil = 0;
+  paralyzedUntil = 0;
+  /** chose to lie down */
+  resting = false;
+  /** currently horizontal (resting, knocked down, crit, dead) */
+  lying = false;
+  /** jitter, dizzy, drunk etc, in "units" that tick down */
+  jitteriness = 0;
+  dizziness = 0;
+  drunkenness = 0;
+  confused = 0;
+  stuttering = 0;
+  slurring = 0;
+  silent = 0;
+  eyeBlind = 0;
+  eyeBlurry = 0;
+  earDeaf = 0;
+  /** burning! */
+  onFire = false;
+  fireStacks = 0;
+  bodytemperature = 310.055; // 37C, BODYTEMP_NORMAL
+  /** grab state on whatever we're pulling */
+  grabState = GRAB_PASSIVE;
+  /** last time someone attacked us, for logs/hud */
+  lastAttacker: string | null = null;
+  /** true for monkeys/humans etc that can use items */
+  dextrous = false;
+  /** gibs/blood colour */
+  bloodColor = "#a10808";
+  /** whether this mob can be pulled by a grab, or is too big */
+  mobSize = 2;
+  /** "Ian has died." messages and the like */
+  deathMessage = "seizes up and falls limp, their eyes dead and lifeless...";
+  timeOfDeath = 0;
+  /** suicide flag, for the cloner to refuse */
+  suiciding = false;
+  /** has an ai controller (simple mobs) */
+  aiEnabled = false;
+  /** stuff we're immune to: "stun", "sleep", "shock", "pierce" etc */
+  traits = new Set<string>();
+  /** where we are relative to the station for the round end report */
+  hasBeenRevived = false;
+
+  override initialize() {
+    super.initialize();
+    world.mobs.add(this);
+    this.updateHealth();
+  }
+
+  override destroy() {
+    world.mobs.delete(this);
+    super.destroy();
+  }
+
+  hasTrait(t: string) {
+    return this.traits.has(t);
+  }
+
+  // ---- damage ----
+  getBruteLoss() { return this.bruteLoss; }
+  getFireLoss() { return this.fireLoss; }
+
+  adjustBruteLoss(amount: number, update = true) {
+    if (this.hasTrait("godmode")) return 0;
+    this.bruteLoss = Math.max(0, this.bruteLoss + amount);
+    if (update) this.updateHealth();
+    return amount;
+  }
+  adjustFireLoss(amount: number, update = true) {
+    if (this.hasTrait("godmode")) return 0;
+    this.fireLoss = Math.max(0, this.fireLoss + amount);
+    if (update) this.updateHealth();
+    return amount;
+  }
+  adjustToxLoss(amount: number, update = true) {
+    if (this.hasTrait("godmode")) return 0;
+    this.toxLoss = Math.max(0, this.toxLoss + amount);
+    if (update) this.updateHealth();
+    return amount;
+  }
+  adjustOxyLoss(amount: number, update = true) {
+    if (this.hasTrait("godmode") || (amount > 0 && this.hasTrait("nobreath"))) return 0;
+    this.oxyLoss = Math.max(0, Math.min(this.oxyLoss + amount, this.maxHealth * 2));
+    if (update) this.updateHealth();
+    return amount;
+  }
+  adjustCloneLoss(amount: number, update = true) {
+    if (this.hasTrait("godmode")) return 0;
+    this.cloneLoss = Math.max(0, this.cloneLoss + amount);
+    if (update) this.updateHealth();
+    return amount;
+  }
+  adjustStaminaLoss(amount: number, update = true) {
+    if (this.hasTrait("godmode")) return 0;
+    this.staminaLoss = Math.max(0, Math.min(this.staminaLoss + amount, 120));
+    if (update) this.updateStamina();
+    return amount;
+  }
+  adjustBrainLoss(amount: number) {
+    this.brainLoss = Math.max(0, Math.min(200, this.brainLoss + amount));
+  }
+
+  /** the generic "hurt this mob" function. zone is used by humans */
+  applyDamage(amount: number, kind: DamageKind = "brute", zone: string | null = null, blocked = 0): number {
+    const dmg = amount * (1 - Math.min(100, blocked) / 100);
+    if (dmg <= 0) return 0;
+    switch (kind) {
+      case "brute": this.adjustBruteLoss(dmg); break;
+      case "fire":
+      case "burn": this.adjustFireLoss(dmg); break;
+      case "tox": this.adjustToxLoss(dmg); break;
+      case "oxy": this.adjustOxyLoss(dmg); break;
+      case "clone": this.adjustCloneLoss(dmg); break;
+      case "stamina": this.adjustStaminaLoss(dmg); break;
+      case "brain": this.adjustBrainLoss(dmg); break;
+    }
+    return dmg;
+  }
+
+  /** heals everything. admin heal, aheal etc */
+  fullyHeal(admin = false) {
+    this.bruteLoss = this.fireLoss = this.toxLoss = this.oxyLoss = this.cloneLoss = this.staminaLoss = 0;
+    this.brainLoss = 0;
+    this.stunnedUntil = this.knockdownUntil = this.unconsciousUntil = this.paralyzedUntil = 0;
+    this.fireStacks = 0;
+    this.extinguish();
+    this.bodytemperature = 310.055;
+    this.eyeBlind = this.eyeBlurry = this.earDeaf = 0;
+    if (admin && this.stat === DEAD) this.revive();
+    this.updateHealth();
+  }
+
+  updateHealth() {
+    if (this.hasTrait("godmode")) {
+      this.health = this.maxHealth;
+      this.stat = CONSCIOUS;
+      return;
+    }
+    this.health = this.maxHealth - this.oxyLoss - this.toxLoss - this.fireLoss - this.bruteLoss - this.cloneLoss;
+    this.updateStat();
+    this.updateHud();
+  }
+
+  updateStamina() {
+    if (this.staminaLoss >= 100 && !this.hasTrait("stunimmune")) {
+      if (this.knockdownUntil < Date.now()) this.toChat("<span class='notice'>You're too exhausted to keep going...</span>");
+      this.knockdown(100);
+    }
+    this.updateHud();
+  }
+
+  updateStat() {
+    if (this.stat === DEAD) return;
+    if (this.health <= HEALTH_THRESHOLD_DEAD && !this.hasTrait("nodeath")) {
+      this.death();
+      return;
+    }
+    const now = Date.now();
+    if (this.unconsciousUntil > now || this.health <= HEALTH_THRESHOLD_FULLCRIT || this.hasTrait("deathcoma")) {
+      this.stat = UNCONSCIOUS;
+    } else if (this.health <= HEALTH_THRESHOLD_CRIT && !this.hasTrait("nosoftcrit")) {
+      this.stat = SOFT_CRIT;
+    } else {
+      this.stat = CONSCIOUS;
+    }
+    this.updateMobility();
+  }
+
+  /** works out if we're lying down etc and updates the sprite */
+  updateMobility() {
+    const now = Date.now();
+    const shouldLie = this.stat !== CONSCIOUS || this.resting || this.knockdownUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now;
+    if (shouldLie !== this.lying) {
+      this.lying = shouldLie;
+      if (shouldLie && this.pulling) this.stopPulling();
+      // lying people dont block the corridor (much)
+      this.density = !shouldLie;
+      this.layer = shouldLie ? 3.8 : 4;
+      this.turn = shouldLie ? (this.dir & 8 ? 270 : 90) : 0;
+      if (shouldLie) {
+        // drop whatever ur holding when u fall over, except when resting on purpose
+        if (this.stat !== CONSCIOUS || this.knockdownUntil > now || this.paralyzedUntil > now) this.dropAllHeld();
+      }
+      this.updateIcon();
+    }
+    this.updateHud();
+  }
+
+  dropAllHeld() {
+    for (const h of this.held) if (h) this.dropItem(h);
+  }
+
+  override incapacitated(ignoreRestraints = false) {
+    const now = Date.now();
+    if (this.stat !== CONSCIOUS) return true;
+    if (this.stunnedUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now) return true;
+    if (!ignoreRestraints && this.restrained()) return true;
+    return false;
+  }
+
+  override canMove() {
+    if (!super.canMove()) return false;
+    const now = Date.now();
+    if (this.stunnedUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now) return false;
+    if (this.pulledBy && (this.pulledBy as Living).grabState >= GRAB_AGGRESSIVE) return false;
+    return true;
+  }
+
+  // ---- status effects ----
+  stun(ds: number) {
+    if (this.hasTrait("stunimmune")) return;
+    this.stunnedUntil = Math.max(this.stunnedUntil, Date.now() + ds * 100);
+    this.updateMobility();
+    this.addTimer(() => this.updateMobility(), ds + 1);
+  }
+  knockdown(ds: number) {
+    if (this.hasTrait("stunimmune")) return;
+    this.knockdownUntil = Math.max(this.knockdownUntil, Date.now() + ds * 100);
+    this.updateMobility();
+    this.addTimer(() => this.updateMobility(), ds + 1);
+  }
+  paralyze(ds: number) {
+    if (this.hasTrait("stunimmune")) return;
+    this.paralyzedUntil = Math.max(this.paralyzedUntil, Date.now() + ds * 100);
+    this.updateMobility();
+    this.addTimer(() => this.updateMobility(), ds + 1);
+  }
+  unconscious(ds: number) {
+    if (this.hasTrait("sleepimmune")) return;
+    this.unconsciousUntil = Math.max(this.unconsciousUntil, Date.now() + ds * 100);
+    this.updateStat();
+    this.addTimer(() => this.updateStat(), ds + 1);
+  }
+  /** stuns, knockdowns etc all at once, like tg's Paralyze+Knockdown for stunbatons */
+  setResting(r: boolean, silent = false) {
+    if (r === this.resting) return;
+    this.resting = r;
+    if (!silent) this.toChat(`<span class='notice'>You are now ${r ? "resting" : "getting up"}.</span>`);
+    this.updateMobility();
+  }
+
+  isLying() {
+    return this.lying;
+  }
+
+  // ---- fire ----
+  igniteMob() {
+    if (this.fireStacks > 0 && !this.onFire) {
+      this.onFire = true;
+      this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} catches fire!</span>`, "<span class='userdanger'>You're set on fire!</span>", undefined, this);
+      this.updateIcon();
+      return true;
+    }
+    return false;
+  }
+  extinguish() {
+    if (this.onFire) {
+      this.onFire = false;
+      this.fireStacks = 0;
+      this.updateIcon();
+    }
+  }
+  adjustFireStacks(n: number) {
+    this.fireStacks = Math.max(-20, Math.min(20, this.fireStacks + n));
+    if (this.onFire && this.fireStacks <= 0) this.extinguish();
+  }
+
+  // ---- death and revival ----
+  override death(gibbed = false) {
+    if (this.stat === DEAD) return;
+    this.stat = DEAD;
+    this.timeOfDeath = Date.now();
+    if (!gibbed && this.deathMessage) this.visibleMessage(`<b>${escapeHtml(this.name)}</b> ${this.deathMessage}`);
+    log("ATTACK", `${this.ckey ?? "npc"}/${this.realName || this.name} died at ${this.x},${this.y},${this.z}`);
+    this.stopPulling();
+    this.updateMobility();
+    this.updateIcon();
+    this.updateHud();
+    world.events.emit("mobDeath", this);
+  }
+
+  revive(fullHeal = false) {
+    if (fullHeal) this.fullyHeal();
+    if (this.stat !== DEAD) return true;
+    if (this.health <= HEALTH_THRESHOLD_DEAD && !fullHeal) return false;
+    this.stat = CONSCIOUS;
+    this.hasBeenRevived = true;
+    this.updateHealth();
+    this.updateIcon();
+    world.events.emit("mobRevive", this);
+    return true;
+  }
+
+  /** gib. bits everywhere */
+  gib() {
+    const t = this.getTurf();
+    this.death(true);
+    if (t) {
+      world.spawn("/obj/effect/gibspawner/generic", t);
+      for (const c of [...this.contents]) c.forceMove(t);
+    }
+    this.playSound("sound/effects/blobattack.ogg", 40, true);
+    const ghost = this.client ? this.ghostize(false) : null;
+    void ghost;
+    this.qdel();
+  }
+
+  dust() {
+    const t = this.getTurf();
+    this.death(true);
+    if (t) world.spawn("/obj/effect/decal/cleanable/ash", t);
+    if (this.client) this.ghostize(false);
+    this.qdel();
+  }
+
+  // ---- life ----
+  override life(seconds: number) {
+    if (this.destroyed) return;
+    const now = Date.now();
+    if (this.stat !== DEAD) {
+      // crit = slowly suffocating. old school ss13 style
+      if (this.stat === SOFT_CRIT || this.stat === UNCONSCIOUS) {
+        if (this.health <= HEALTH_THRESHOLD_CRIT && !this.hasTrait("nocritdamage")) this.adjustOxyLoss(1);
+      }
+      if (this.staminaLoss > 0 && this.knockdownUntil < now) this.adjustStaminaLoss(-3 * seconds);
+      if (this.onFire) {
+        this.adjustFireStacks(-0.1 * seconds);
+        if (this.onFire) this.adjustFireLoss(this.fireStacks * 0.5 + 1);
+        else this.updateIcon();
+      }
+      // status ticking
+      if (this.jitteriness) this.jitteriness = Math.max(0, this.jitteriness - seconds);
+      if (this.dizziness) this.dizziness = Math.max(0, this.dizziness - seconds);
+      if (this.confused) this.confused = Math.max(0, this.confused - seconds);
+      if (this.stuttering) this.stuttering = Math.max(0, this.stuttering - seconds);
+      if (this.slurring) this.slurring = Math.max(0, this.slurring - seconds);
+      if (this.silent) this.silent = Math.max(0, this.silent - seconds);
+      if (this.eyeBlind) this.eyeBlind = Math.max(0, this.eyeBlind - seconds);
+      if (this.eyeBlurry) this.eyeBlurry = Math.max(0, this.eyeBlurry - seconds);
+      if (this.earDeaf) this.earDeaf = Math.max(0, this.earDeaf - seconds);
+      if (this.drunkenness) this.drunkenness = Math.max(0, this.drunkenness - 0.2 * seconds);
+      this.updateHealth();
+      this.handleEnvironment(seconds);
+    }
+    this.updateMobility();
+  }
+
+  /** atmos hurting u. filled in by the atmos module (pressure, temperature) */
+  handleEnvironment(seconds: number) {
+    world.events.emit("lifeEnvironment", this, seconds);
+  }
+
+  // ---- combat ----
+  override attackedBy(item: Item, user: Mob) {
+    if (item.force <= 0) {
+      this.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} ${pick(["pokes", "bonks", "taps"])} ${escapeHtml(this.name)} with ${escapeHtml(item.name)}.</span>`);
+      return;
+    }
+    const verb = item.attackVerb?.length ? pick(item.attackVerb) : "attacked";
+    const zone = user.zoneSelected;
+    user.doAttackAnimation(this, item);
+    user.changeNextMove(8); // CLICK_CD_MELEE
+    const armor = this.getArmor(zone, "melee") - item.armourPenetration;
+    this.applyDamage(item.force, item.damtype === "fire" ? "burn" : (item.damtype as DamageKind), zone, Math.max(0, armor));
+    item.playSound(item.hitsound ?? "sound/weapons/genhit1.ogg", 50, true);
+    this.visibleMessage(
+      `<span class='danger'>${escapeHtml(this.name)} has been ${verb} ${zoneText(zone)}with ${escapeHtml(item.name)} by ${escapeHtml(user.name)}!</span>`,
+      `<span class='userdanger'>${escapeHtml(this.name)} has been ${verb} ${zoneText(zone)}with ${escapeHtml(item.name)} by ${escapeHtml(user.name)}!</span>`,
+      undefined,
+      this,
+    );
+    this.lastAttacker = user.ckey;
+    log("ATTACK", `${user.ckey}/${user.name} attacked ${this.ckey ?? "npc"}/${this.name} with ${item.name} (${item.force} ${item.damtype}, ${zone})`);
+    if (item.damtype === "stamina") this.adjustStaminaLoss(item.force);
+  }
+
+  getArmor(zone: string, kind: string): number {
+    return 0;
+  }
+
+  /** punched/clawed/bit by something with no item */
+  attackedUnarmed(user: Living, damage: number, verb: string, sound: string, kind: DamageKind = "brute") {
+    user.doAttackAnimation(this);
+    user.changeNextMove(8);
+    this.playSound(sound, 25, true);
+    this.applyDamage(damage, kind, user.zoneSelected, this.getArmor(user.zoneSelected, "melee"));
+    this.visibleMessage(
+      `<span class='danger'>${escapeHtml(user.name)} ${verb} ${escapeHtml(this.name)}!</span>`,
+      `<span class='userdanger'>${escapeHtml(user.name)} ${verb} you!</span>`,
+      undefined,
+      this,
+    );
+    log("ATTACK", `${user.ckey}/${user.name} ${verb} ${this.ckey ?? "npc"}/${this.name} (${damage})`);
+  }
+
+  override hitByThrown(thing: Atom, speed: number) {
+    const item = thing as Item;
+    if (item.throwforce) {
+      this.applyDamage(item.throwforce, item.damtype === "fire" ? "burn" : "brute", "chest", this.getArmor("chest", "melee"));
+      this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} has been hit by ${escapeHtml(item.name)}.</span>`, `<span class='userdanger'>You're hit by ${escapeHtml(item.name)}!</span>`, undefined, this);
+      this.playSound(item.hitsound ?? "sound/weapons/genhit.ogg", 50, true);
+    }
+  }
+
+  // ---- grabbing ----
+  /** start pulling something (ctrl click) */
+  startPulling(target: Atom & { anchored?: boolean; pulledBy?: Mob | null }, silent = false) {
+    if (target === this || !(target as any).setLoc || target.anchored) return false;
+    if (this.incapacitated() || this.lying) return false;
+    if (this.pulling === target) {
+      // pulling again = upgrade the grab
+      if (target instanceof Living) this.upgradeGrab(target);
+      return true;
+    }
+    this.stopPulling();
+    if ((target as any).pulledBy) (target as any).pulledBy.stopPulling();
+    this.pulling = target as any;
+    (target as any).pulledBy = this;
+    this.grabState = GRAB_PASSIVE;
+    if (!silent && target instanceof Mob) {
+      target.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} has grabbed ${escapeHtml(target.name)} passively!</span>`);
+      this.playSound("sound/weapons/thudswoosh.ogg", 50, true);
+    }
+    this.updateHud();
+    return true;
+  }
+
+  upgradeGrab(target: Living) {
+    if (this.grabState >= GRAB_KILL) return;
+    if (!this.canClick()) return;
+    this.changeNextMove(10);
+    if (target.hasTrait("pushimmune") && this.grabState >= GRAB_AGGRESSIVE) return;
+    this.grabState++;
+    const what = ["passively", "aggressively", "by the neck", "by the neck and starts strangling them"][this.grabState];
+    target.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} has grabbed ${escapeHtml(target.name)} ${what}!</span>`, `<span class='userdanger'>${escapeHtml(this.name)} has grabbed you ${what}!</span>`, undefined, target);
+    this.playSound("sound/weapons/thudswoosh.ogg", 50, true);
+    if (this.grabState >= GRAB_NECK) target.stun(20);
+    log("ATTACK", `${this.ckey}/${this.name} upgraded grab on ${target.ckey ?? "npc"}/${target.name} to ${this.grabState}`);
+    if (this.grabState === GRAB_KILL) {
+      const choke = () => {
+        if (this.pulling !== target || this.grabState < GRAB_KILL || this.incapacitated()) return;
+        target.adjustOxyLoss(2);
+        target.addTimer(choke, 10);
+      };
+      choke();
+    }
+  }
+
+  override stopPulling() {
+    this.grabState = GRAB_PASSIVE;
+    super.stopPulling();
+    this.updateHud();
+  }
+
+  /** the resist button. breaking grabs, putting out fires, getting out of lockers */
+  resist() {
+    if (!this.canClick()) return;
+    this.changeNextMove(20);
+    if (this.pulledBy) {
+      const puller = this.pulledBy as Living;
+      if (puller.grabState === GRAB_PASSIVE || prob(30 / Math.max(1, puller.grabState))) {
+        this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} has broken free of ${escapeHtml(puller.name)}'s grip!</span>`);
+        puller.stopPulling();
+      } else {
+        this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} struggles against ${escapeHtml(puller.name)}'s grip!</span>`);
+      }
+      return;
+    }
+    if (this.onFire) {
+      this.adjustFireStacks(-5);
+      this.knockdown(30);
+      this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} rolls on the floor, trying to put themselves out!</span>`);
+      if (this.fireStacks <= 0) this.extinguish();
+      return;
+    }
+    if (this.buckledTo) {
+      (this.buckledTo as any).userUnbuckle?.(this, this);
+      return;
+    }
+    if (this.loc && !this.loc.isTurf()) (this.loc as any).containerResist?.(this);
+  }
+
+  // ---- hud ----
+  override hudData(): HudPacket {
+    return {
+      kind: "simple",
+      intent: this.intent,
+      health: this.healthHud(),
+      pulling: !!this.pulling,
+      resting: this.resting,
+      zone: this.zoneSelected,
+      moveIntent: this.moveIntent,
+    };
+  }
+
+  healthHud(): { state: string; value: number } {
+    if (this.stat === DEAD) return { state: "health7", value: 0 };
+    const pct = (this.health / this.maxHealth) * 100;
+    const n = pct >= 100 ? 0 : pct > 80 ? 1 : pct > 60 ? 2 : pct > 40 ? 3 : pct > 20 ? 4 : pct > 0 ? 5 : 6;
+    return { state: `health${n}`, value: Math.round(pct) };
+  }
+
+  override statTabs() {
+    const tabs = super.statTabs();
+    return tabs;
+  }
+
+  override examine(user: Mob) {
+    const lines = super.examine(user);
+    if (this.stat !== DEAD) {
+      if (this.bruteLoss >= 25) lines.push(`<span class='warning'>${this.theyAre()} ${this.bruteLoss >= 50 ? "<b>severely</b> " : ""}bruised.</span>`);
+      if (this.fireLoss >= 25) lines.push(`<span class='warning'>${this.theyAre()} ${this.fireLoss >= 50 ? "<b>severely</b> " : ""}burned.</span>`);
+      if (this.onFire) lines.push(`<span class='warning'>${this.theyAre()} on fire!</span>`);
+      if (this.stat === UNCONSCIOUS || this.stat === SOFT_CRIT) lines.push(`${this.theyAre()} isn't responding to anything around them and seems to be asleep.`);
+    }
+    return lines;
+  }
+
+  theyAre() {
+    return "It is";
+  }
+
+  override movementDelay() {
+    let d = super.movementDelay();
+    if (this.staminaLoss >= 50) d += 1;
+    if (this.bodytemperature < 283) d += (283 - this.bodytemperature) / 10 * 1.75;
+    if (this.pulling && (this.pulling as Living).lying) d += 1;
+    return d;
+  }
+}
+
+function zoneText(zone: string) {
+  const names: Record<string, string> = {
+    head: "in the head ", chest: "in the chest ", groin: "in the groin ", eyes: "in the eyes ", mouth: "in the mouth ",
+    l_arm: "in the left arm ", r_arm: "in the right arm ", l_leg: "in the left leg ", r_leg: "in the right leg ",
+  };
+  return names[zone] ?? "";
+}
+
+registerType("/mob/living", Living);
+void rand;

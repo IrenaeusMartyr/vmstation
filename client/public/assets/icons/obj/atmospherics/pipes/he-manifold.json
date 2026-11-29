@@ -1,0 +1,62 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "manifold-1": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "manifold-2": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "manifold-3": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "manifold4w-1": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "manifold4w-2": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "manifold4w-3": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "manifold_center": {
+   "offset": 15,
+   "dirs": 4,
+   "frames": 1
+  },
+  "manifold4w_center": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pipe-1": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe-2": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe-3": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

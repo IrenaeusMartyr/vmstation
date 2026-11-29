@@ -1,0 +1,444 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 13,
+ "states": {
+  "coinpress0": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "coinpress1": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "spacecash": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecash10": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecash20": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecash50": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecash100": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecash200": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecash500": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecash1000": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin__heads": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin__tails": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_silver_heads": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_silver_tails": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_gold_heads": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_gold_tails": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_uranium_heads": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_uranium_tails": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_plasma_heads": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_plasma_tails": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_iron_heads": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_iron_tails": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_diamond_heads": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_diamond_tails": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_bananium_heads": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_bananium_tails": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_adamantine_heads": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_adamantine_tails": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_mythril_heads": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_mythril_tails": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_string_overlay": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_silver_flip": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "coin_gold_flip": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "coin_uranium_flip": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "coin_plasma_flip": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "coin_iron_flip": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "coin_diamond_flip": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "coin_bananium_flip": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "coin_adamantine_flip": {
+   "offset": 106,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "coin_mythril_flip": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "slots1": {
+   "offset": 126,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slots2": {
+   "offset": 127,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "slots0": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slotsb": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_valid_valid": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_valid_salad": {
+   "offset": 134,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coin_valid_flip": {
+   "offset": 135,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "rupee": {
+   "offset": 145,
+   "dirs": 1,
+   "frames": 1
+  },
+  "card_scanner": {
+   "offset": 146,
+   "dirs": 1,
+   "frames": 15,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "holochip": {
+   "offset": 161,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holochip-color": {
+   "offset": 162,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holochip_kilo": {
+   "offset": 163,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holochip_kilo-color": {
+   "offset": 164,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holochip_mega": {
+   "offset": 165,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holochip_mega-color": {
+   "offset": 166,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holochip_giga": {
+   "offset": 167,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holochip_giga-color": {
+   "offset": 168,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

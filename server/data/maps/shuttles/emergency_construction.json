@@ -1,0 +1,143 @@
+{
+  "name": "emergency_construction",
+  "size": [15, 26, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "c": [
+      {"type": "/turf/closed/wall/mineral/plastitanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "d": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "e": [
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "f": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "g": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Emergency Shuttle Airlock"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "h": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "i": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Emergency Shuttle Airlock"}},
+      {"type": "/obj/docking_port/mobile/emergency/shuttle_build", "vars": {"dwidth": 9, "height": 15, "name": "Shuttle Under Construction", "portDirection": 4, "preferredDirection": 2, "width": 26}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "j": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/toolbox/mechanical", "vars": {"pixelX": 3, "pixelY": 10}},
+      {"type": "/obj/item/storage/toolbox/mechanical", "vars": {"pixelY": 4}},
+      {"type": "/obj/item/storage/toolbox/mechanical", "vars": {"pixelX": -3, "pixelY": -2}},
+      {"type": "/obj/item/airlock_painter"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "k": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/toolbox/electrical"},
+      {"type": "/obj/item/clothing/gloves/color/yellow", "vars": {"pixelY": 8}},
+      {"type": "/obj/item/storage/toolbox/electrical"},
+      {"type": "/obj/item/multitool", "vars": {"pixelX": 2, "pixelY": -4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "l": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/box/lights/mixed", "vars": {"pixelX": -4, "pixelY": 8}},
+      {"type": "/obj/item/electronics/airalarm", "vars": {"pixelX": 8}},
+      {"type": "/obj/item/electronics/airalarm", "vars": {"pixelX": 8}},
+      {"type": "/obj/item/electronics/airalarm", "vars": {"pixelX": 8}},
+      {"type": "/obj/item/electronics/airalarm", "vars": {"pixelX": 8}},
+      {"type": "/obj/item/electronics/airlock", "vars": {"pixelX": -6, "pixelY": -6}},
+      {"type": "/obj/item/electronics/airlock", "vars": {"pixelX": -6, "pixelY": -6}},
+      {"type": "/obj/item/electronics/airlock", "vars": {"pixelX": -6, "pixelY": -6}},
+      {"type": "/obj/item/electronics/airlock", "vars": {"pixelX": -6, "pixelY": -6}},
+      {"type": "/obj/item/electronics/airlock", "vars": {"pixelX": -6, "pixelY": -6}},
+      {"type": "/obj/item/electronics/airlock", "vars": {"pixelX": -6, "pixelY": -6}},
+      {"type": "/obj/item/electronics/airlock", "vars": {"pixelX": -6, "pixelY": -6}},
+      {"type": "/obj/item/electronics/airlock", "vars": {"pixelX": -6, "pixelY": -6}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "m": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/stack/sheet/metal/fifty", "vars": {"pixelX": 3, "pixelY": 3}},
+      {"type": "/obj/item/stack/sheet/metal/fifty", "vars": {"pixelX": -2, "pixelY": -2}},
+      {"type": "/obj/item/stack/rods/fifty"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "n": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/stack/sheet/mineral/titanium/fifty", "vars": {"pixelX": 3, "pixelY": 3}},
+      {"type": "/obj/item/stack/sheet/mineral/titanium/fifty", "vars": {"pixelX": -2, "pixelY": -2}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "o": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/stack/sheet/glass/fifty", "vars": {"pixelX": 3, "pixelY": 3}},
+      {"type": "/obj/item/stack/sheet/titaniumglass", "vars": {"pixelX": -2, "pixelY": -2}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "p": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ]
+  },
+  "levels": [
+    [
+      "a b b c b b b c b b b c b b a",
+      "c d d c d d d c d d d c d d c",
+      "e f f f f f f f f f f f f f e",
+      "e f f f f f f f f f f f f f e",
+      "h f f f f f f f f f f f f f h",
+      "e f f f f f f f f f f f f f e",
+      "e f f f f f f f f f f f f f e",
+      "g f f f f f f f f f f f f f e",
+      "e f f f f f f f f f f f f f h",
+      "i f f f f f f f f f f f f f e",
+      "e f f f f f j k l f f f f f e",
+      "e f f f f f m n o f f f f f e",
+      "h f f f f f f f f f f f f f h",
+      "e f f f f f f f f f f f f f e",
+      "e f f f f f f f f f f f f f e",
+      "g f f f f f f f f f f f f f e",
+      "e f f f f f f f f f f f f f h",
+      "g f f f f f f f f f f f f f e",
+      "e f f f f f f f f f f f f f e",
+      "p e f f f f f f f f f f f e p",
+      "a p e e f f f f f f f e e p a",
+      "a a a e f f f f f f f e a a a",
+      "a a a h f f f f f f f h a a a",
+      "a a a h f f f f f f f h a a a",
+      "a a a h h f f f f f h h a a a",
+      "a a a a h h h h h h h a a a a"
+    ]
+  ]
+}

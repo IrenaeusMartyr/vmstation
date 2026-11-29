@@ -1,0 +1,242 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "plump_pie": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "amanita_pie": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "meatpie": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xenomeatpie": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "applepie": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pie": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cherrypie": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "berryclafoutis": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cheesecake": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cheesecake_slice": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plaincake": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plaincake_slice": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "carrotcake": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "carrotcake_slice": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chocolatecake": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chocolatecake_slice": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "limecake": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "limecake_slice": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "orangecake": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "orangecake_slice": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lemoncake": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lemoncake_slice": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "applecake": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "applecakeslice": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pumpkinpie": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pumpkinpieslice": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "braincake": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "braincakeslice": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "birthdaycake": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "birthdaycakeslice": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plaincake_filling": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pie_filling": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plaincake_slice_filling": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bearypie": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slimecake": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slimecake_slice": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "briochecake": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "briochecake_slice": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gappletart": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grapetart": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dulcedebatata": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dulcedebatataslice": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pumpkinspicecake": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pumpkinspicecakeslice": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "frostypie": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blumpkinpieslice": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blumpkinpie": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,89 @@
+{
+  "name": "aux_base_default",
+  "size": [9, 9, 1],
+  "keys": {
+    "b": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/auxillary_base"}
+    ],
+    "e": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 9}},
+      {"type": "/obj/structure/ore_box"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/auxillary_base"}
+    ],
+    "i": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 5}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/auxillary_base"}
+    ],
+    "k": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/auxillary_base"}
+    ],
+    "t": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/auxillary_base"}
+    ],
+    "v": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/auxillary_base"}
+    ],
+    "w": [
+      {"type": "/obj/machinery/portable_atmospherics/canister/air"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/auxillary_base"}
+    ],
+    "x": [
+      {"type": "/obj/effect/turf_decal/stripes/line"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/auxillary_base"}
+    ],
+    "z": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/auxillary_base"}
+    ],
+    "P": [
+      {"type": "/obj/docking_port/mobile/auxillary_base", "vars": {"dir": 2}},
+      {"type": "/obj/machinery/bluespace_beacon"},
+      {"type": "/obj/machinery/computer/auxillary_base"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/shuttle/auxillary_base"}
+    ],
+    "U": [
+      {"type": "/obj/structure/closet/secure_closet/miner/unlocked"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 6}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/auxillary_base"}
+    ],
+    "W": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/auxillary_base"}
+    ],
+    "X": [
+      {"type": "/obj/machinery/camera", "vars": {"dir": 1, "network": ["auxbase"]}},
+      {"type": "/obj/structure/mining_shuttle_beacon"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/auxillary_base"}
+    ]
+  },
+  "levels": [
+    [
+      "e v v v v v v v i",
+      "b k k k k k k k t",
+      "b k k k k k k k t",
+      "b k k k X k k k t",
+      "b k k W P z k k t",
+      "b k k k k k k k t",
+      "b k k k k k k k t",
+      "b k k k k k k k t",
+      "w x x x x x x x U"
+    ]
+  ]
+}

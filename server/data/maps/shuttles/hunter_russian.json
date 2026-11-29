@@ -1,0 +1,243 @@
+{
+  "name": "hunter_russian",
+  "size": [15, 16, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "c": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "d": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "e": [
+      {"type": "/obj/machinery/portable_atmospherics/scrubber/huge"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "f": [
+      {"type": "/obj/machinery/power/smes"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "g": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "h": [
+      {"type": "/obj/machinery/door/airlock/security/glass"},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "i": [
+      {"type": "/obj/machinery/door/airlock/security/glass"},
+      {"type": "/obj/structure/fans/tiny"},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "j": [
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "k": [
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "m": [
+      {"type": "/obj/structure/reagent_dispensers/fueltank"},
+      {"type": "/obj/item/weldingtool/largetank"},
+      {"type": "/turf/open/floor/mineral/plastitanium"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "n": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/reagent_dispensers/watertank"},
+      {"type": "/obj/item/reagent_containers/glass/bucket"},
+      {"type": "/obj/item/mop"},
+      {"type": "/obj/item/storage/bag/trash", "vars": {"pixelX": 6}},
+      {"type": "/turf/open/floor/mineral/plastitanium"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "o": [
+      {"type": "/obj/effect/mob_spawn/human/fugitive/russian", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "p": [
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/closet/crate", "vars": {"iconState": "crateopen"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "q": [
+      {"type": "/turf/open/floor/mineral/plastitanium"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "r": [
+      {"type": "/obj/effect/turf_decal/arrows", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "s": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/fancy/cigarettes/cigars/cohiba", "vars": {"pixelY": 6}},
+      {"type": "/turf/open/floor/mineral/plastitanium"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "t": [
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/closet/crate/large", "vars": {"iconState": "crittercrate"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "u": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/mineral/plastitanium"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "v": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "w": [
+      {"type": "/obj/machinery/fugitive_capture"},
+      {"type": "/turf/open/floor/mineral/plastitanium"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "x": [
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "y": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "z": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "A": [
+      {"type": "/obj/machinery/computer/shuttle/hunter", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "B": [
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/obj/structure/closet/crate", "vars": {"iconState": "crateopen"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "C": [
+      {"type": "/obj/machinery/computer/camera_advanced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "D": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "E": [
+      {"type": "/obj/machinery/computer/camera_advanced/shuttle_docker/syndicate/hunter", "vars": {"dir": 8, "jumptoPorts": {"huntership_home": 1}, "viewRange": 12, "xOffset": 0, "yOffset": 3}},
+      {"type": "/turf/open/floor/mineral/plastitanium"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "F": [
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/closet/crate/engineering", "vars": {"iconState": "engi_crateopen"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "G": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/reagent_containers/food/drinks/bottle/vodka"},
+      {"type": "/turf/open/floor/mineral/plastitanium"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "H": [
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/obj/structure/closet/crate/coffin", "vars": {"iconState": "coffinopen"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "I": [
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/obj/structure/mecha_wreckage/ripley"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "J": [
+      {"type": "/obj/machinery/portable_atmospherics/canister/oxygen"},
+      {"type": "/turf/open/floor/mineral/plastitanium"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "K": [
+      {"type": "/obj/machinery/door/airlock/security/glass"},
+      {"type": "/obj/structure/fans/tiny"},
+      {"type": "/obj/docking_port/stationary", "vars": {"dwidth": 11, "height": 16, "id": "pirateship_home", "name": "Deep Space", "width": 17}},
+      {"type": "/obj/docking_port/mobile", "vars": {"dheight": 3, "dwidth": 3, "height": 13, "id": "huntership", "movementForce": {"KNOCKDOWN": 0, "THROW": 0}, "name": "hunter shuttle", "rechargeTime": 1800, "width": 15}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "L": [
+      {"type": "/obj/effect/mob_spawn/human/fugitive/russian", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "N": [
+      {"type": "/obj/machinery/suit_storage_unit/standard_unit"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 2}},
+      {"type": "/turf/open/floor/mineral/plastitanium"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "Q": [
+      {"type": "/obj/item/book/manual/ripley_build_and_repair"},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/hunter"}
+    ],
+    "Y": [
+      {"type": "/obj/machinery/suit_storage_unit/standard_unit"},
+      {"type": "/turf/open/floor/mineral/plastitanium"},
+      {"type": "/area/shuttle/hunter"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a b b b b b a a a a a a a",
+      "a a c d e e f b b a a a a a a",
+      "a a c d g g g b b a a a a a a",
+      "a a a b b h b b b i b b b b a",
+      "a a b b j k x b m k n b o b b",
+      "a a b p q k k h k k r h k s b",
+      "a b b t u k Y b b v b b r w v",
+      "a c d x q k Y b y y y b z A v",
+      "a c d B q k Y b y y y b z C v",
+      "a b b B u D Y b b v b b k E v",
+      "a a b F u k Q h k k r h k G b",
+      "a a b b H k I b N k J b o b b",
+      "a a a b b h b b b K b b b b a",
+      "a a c d g g g b b a a a a a a",
+      "a a c d L L L b b a a a a a a",
+      "a a a b b b b b a a a a a a a"
+    ]
+  ]
+}

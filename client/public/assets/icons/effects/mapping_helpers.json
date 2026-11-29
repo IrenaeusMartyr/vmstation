@@ -1,0 +1,71 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "no_lava": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "airlock_cyclelink_helper": {
+   "offset": 2,
+   "dirs": 4,
+   "frames": 1
+  },
+  "airlock_locked_helper": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "component_infective": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "airlock_unres_helper": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "field_dir": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "blocker": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "airlock_abandoned": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deadbodyplacer": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "iansbdayhelper": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bdayhelper": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "impact_stun": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "impact_u_laser": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "impact_beam_heavy": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "impact_blue": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "impact_xray": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "impact_laser": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "impact_emitter": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "impact_omni": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "impact_cult": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "impact_bfg": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "impact_solar": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "impact_plasmacutter": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "impact_eye": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "impact_hcult": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wormhole_g": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

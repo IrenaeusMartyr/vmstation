@@ -1,0 +1,1366 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 19,
+ "states": {
+  "fernetbottle": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fernetpuro": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "godlyblend": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fanciulli": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "minted_fernet": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shaker": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shotglass": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beer": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alebottle": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rumbottle": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "whiskeybottle": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vodkabottle": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ginbottle": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cognacbottle": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "goldschlagerbottle": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "patronbottle": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "orangejuice": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "limejuice": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cream": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tomatojuice": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass_empty": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass_clear": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass_white": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass_yellow": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass_brown": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gintonicglass": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "whiskeyglass": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ginvodkaglass": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tequilaglass": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rumglass": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kahluaglass": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wineglass": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cognacglass": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cubalibreglass": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beepskysmashglass": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "manlydorfglass": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "martiniglass": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "driestmartiniglass": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "goldschlagerglass": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "patronglass": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "whiskeycolaglass": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "irishcreamglass": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tequilasunriseglass": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "screwdriverglass": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bloodymaryglass": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bravebullglass": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "whiterussianglass": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gargleblasterglass": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "doctorsdelightglass": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 14,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "aleglass": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beerglass": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "greenbeerglass": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toxinsspecialglass": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "vermouthglass": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass_green": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass_orange": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass_red": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vodkatonicglass": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "manhattanglass": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "proj_manhattanglass": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ginfizzglass": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "longislandicedteaglass": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "threemileislandglass": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "margaritaglass": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 1
+  },
+  "irishcoffeeglass": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1
+  },
+  "b52glass": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  },
+  "atomicbombglass": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "whiskeysodaglass": {
+   "offset": 98,
+   "dirs": 1,
+   "frames": 1
+  },
+  "whiskeysodaglass2": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass_brown2": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blackrussianglass": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Space_mountain_wind_glass": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 1
+  },
+  "thirteen_loko_glass": {
+   "offset": 103,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dr_gibb_glass": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1
+  },
+  "space-up_glass": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mojito": {
+   "offset": 106,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hell": {
+   "offset": 107,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "berryjuice": {
+   "offset": 113,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bahama_mama": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 1
+  },
+  "banana": {
+   "offset": 115,
+   "dirs": 1,
+   "frames": 1
+  },
+  "carrotjuice": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sodawater": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tonic": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cola": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1
+  },
+  "purple_can": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ice_tea_can": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "energy_drink": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "thirteen_loko": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 1
+  },
+  "space_mountain_wind": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dr_gibb": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 1
+  },
+  "starkist": {
+   "offset": 126,
+   "dirs": 1,
+   "frames": 1
+  },
+  "space-up": {
+   "offset": 127,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lemon-lime": {
+   "offset": 128,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shamblers": {
+   "offset": 129,
+   "dirs": 1,
+   "frames": 1
+  },
+  "air": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 1
+  },
+  "milk": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  },
+  "soymilk": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coffee": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tea": {
+   "offset": 134,
+   "dirs": 1,
+   "frames": 1
+  },
+  "water": {
+   "offset": 135,
+   "dirs": 1,
+   "frames": 1
+  },
+  "water_cup": {
+   "offset": 136,
+   "dirs": 1,
+   "frames": 1
+  },
+  "water_cup_e": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flask": {
+   "offset": 138,
+   "dirs": 1,
+   "frames": 1
+  },
+  "britcup": {
+   "offset": 139,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ramen": {
+   "offset": 140,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sbitenglass": {
+   "offset": 141,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red_meadglass": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 1
+  },
+  "meadglass": {
+   "offset": 143,
+   "dirs": 1,
+   "frames": 1
+  },
+  "iced_beerglass": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grogglass": {
+   "offset": 145,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nuka_colaglass": {
+   "offset": 146,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "soy_latte": {
+   "offset": 150,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cafe_latte": {
+   "offset": 151,
+   "dirs": 1,
+   "frames": 1
+  },
+  "acidspitglass": {
+   "offset": 152,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    30.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "amasecglass": {
+   "offset": 155,
+   "dirs": 1,
+   "frames": 1
+  },
+  "neurotoxinglass": {
+   "offset": 156,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    30.0,
+    3.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "hippiesdelightglass": {
+   "offset": 162,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bananahonkglass": {
+   "offset": 163,
+   "dirs": 1,
+   "frames": 1
+  },
+  "golden_cup": {
+   "offset": 164,
+   "dirs": 1,
+   "frames": 1
+  },
+  "singulo": {
+   "offset": 165,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "chocolateglass": {
+   "offset": 177,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lemonpitcher": {
+   "offset": 178,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lemonglass": {
+   "offset": 179,
+   "dirs": 1,
+   "frames": 1
+  },
+  "poisonberryjuice": {
+   "offset": 180,
+   "dirs": 1,
+   "frames": 1
+  },
+  "silencerglass": {
+   "offset": 181,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottleofnothing": {
+   "offset": 182,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nothing": {
+   "offset": 183,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holyflask": {
+   "offset": 184,
+   "dirs": 1,
+   "frames": 1
+  },
+  "aloe": {
+   "offset": 185,
+   "dirs": 1,
+   "frames": 1
+  },
+  "andalusia": {
+   "offset": 186,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alliescocktail": {
+   "offset": 187,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowwhite": {
+   "offset": 188,
+   "dirs": 1,
+   "frames": 1
+  },
+  "antifreeze": {
+   "offset": 189,
+   "dirs": 1,
+   "frames": 1
+  },
+  "b&p": {
+   "offset": 190,
+   "dirs": 1,
+   "frames": 1
+  },
+  "demonsblood": {
+   "offset": 191,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "booger": {
+   "offset": 197,
+   "dirs": 1,
+   "frames": 1
+  },
+  "devilskiss": {
+   "offset": 198,
+   "dirs": 1,
+   "frames": 1
+  },
+  "changelingsting": {
+   "offset": 199,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0
+   ]
+  },
+  "irishcarbomb": {
+   "offset": 204,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicatebomb": {
+   "offset": 205,
+   "dirs": 1,
+   "frames": 1
+  },
+  "erikasurprise": {
+   "offset": 206,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vermouthbottle": {
+   "offset": 207,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kahluabottle": {
+   "offset": 208,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tequilabottle": {
+   "offset": 209,
+   "dirs": 1,
+   "frames": 1
+  },
+  "winebottle": {
+   "offset": 210,
+   "dirs": 1,
+   "frames": 1
+  },
+  "iceglass": {
+   "offset": 211,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icedcoffeeglass": {
+   "offset": 212,
+   "dirs": 1,
+   "frames": 1
+  },
+  "broken": {
+   "offset": 213,
+   "dirs": 1,
+   "frames": 1
+  },
+  "broken_bottle": {
+   "offset": 214,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icedteaglass": {
+   "offset": 215,
+   "dirs": 1,
+   "frames": 1
+  },
+  "teaglass": {
+   "offset": 216,
+   "dirs": 1,
+   "frames": 1
+  },
+  "detflask": {
+   "offset": 217,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shotglassclear": {
+   "offset": 218,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shotglassbrown": {
+   "offset": 219,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shotglassgold": {
+   "offset": 220,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shotglasscream": {
+   "offset": 221,
+   "dirs": 1,
+   "frames": 1
+  },
+  "badminka": {
+   "offset": 222,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chocolatepudding": {
+   "offset": 223,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vanillapudding": {
+   "offset": 224,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluecherryshake": {
+   "offset": 225,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cherryshake": {
+   "offset": 226,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drunkenblumpkin": {
+   "offset": 227,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pumpkin_latte": {
+   "offset": 228,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gibbfloats": {
+   "offset": 229,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glassoverlay": {
+   "offset": 230,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tea_empty": {
+   "offset": 231,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shotglassred": {
+   "offset": 232,
+   "dirs": 1,
+   "frames": 1
+  },
+  "silver_cup": {
+   "offset": 233,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bronze_cup": {
+   "offset": 234,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pewter_cup": {
+   "offset": 235,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fetching_fizz": {
+   "offset": 236,
+   "dirs": 1,
+   "frames": 1
+  },
+  "whiskey_sour": {
+   "offset": 237,
+   "dirs": 1,
+   "frames": 1
+  },
+  "absinthe": {
+   "offset": 238,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hearty_punch": {
+   "offset": 239,
+   "dirs": 1,
+   "frames": 1
+  },
+  "absinthepremium": {
+   "offset": 240,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flask_gold": {
+   "offset": 241,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arnold_palmer": {
+   "offset": 242,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shotglassgreen": {
+   "offset": 243,
+   "dirs": 1,
+   "frames": 1
+  },
+  "absinthebottle": {
+   "offset": 244,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lizardwine": {
+   "offset": 245,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hcider": {
+   "offset": 246,
+   "dirs": 1,
+   "frames": 1
+  },
+  "laughter": {
+   "offset": 247,
+   "dirs": 1,
+   "frames": 1
+  },
+  "triplecitrus": {
+   "offset": 248,
+   "dirs": 1,
+   "frames": 1
+  },
+  "juicebox": {
+   "offset": 249,
+   "dirs": 1,
+   "frames": 1
+  },
+  "milkbox": {
+   "offset": 250,
+   "dirs": 1,
+   "frames": 1
+  },
+  "orangebox": {
+   "offset": 251,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grapebox": {
+   "offset": 252,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chocolatebox": {
+   "offset": 253,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grappa": {
+   "offset": 254,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grappabottle": {
+   "offset": 255,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nog2": {
+   "offset": 256,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shotglassoverlay": {
+   "offset": 257,
+   "dirs": 1,
+   "frames": 1
+  },
+  "largebottle": {
+   "offset": 258,
+   "dirs": 1,
+   "frames": 1
+  },
+  "smallbottle": {
+   "offset": 259,
+   "dirs": 1,
+   "frames": 1
+  },
+  "narsour": {
+   "offset": 260,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    0.5,
+    1.0,
+    1.0
+   ]
+  },
+  "bastion_bourbon": {
+   "offset": 264,
+   "dirs": 1,
+   "frames": 1
+  },
+  "squirt_cider": {
+   "offset": 265,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fringe_weaver": {
+   "offset": 266,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sugar_rush": {
+   "offset": 267,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crevice_spike": {
+   "offset": 268,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stinger": {
+   "offset": 269,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grasshopper": {
+   "offset": 270,
+   "dirs": 1,
+   "frames": 1
+  },
+  "quadruple_sec": {
+   "offset": 271,
+   "dirs": 1,
+   "frames": 1
+  },
+  "quintuple_sec": {
+   "offset": 272,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sakebottle": {
+   "offset": 273,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sakecup": {
+   "offset": 274,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sakebottle_k": {
+   "offset": 275,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sakebottle_i": {
+   "offset": 276,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alexander": {
+   "offset": 277,
+   "dirs": 1,
+   "frames": 1
+  },
+  "between_the_sheets": {
+   "offset": 278,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kamikaze": {
+   "offset": 279,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sidecar": {
+   "offset": 280,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mentholbox": {
+   "offset": 281,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grenadine": {
+   "offset": 282,
+   "dirs": 1,
+   "frames": 1
+  },
+  "peppermint_patty": {
+   "offset": 283,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grey_bull_glass": {
+   "offset": 284,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blank_paper": {
+   "offset": 285,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "champagne_bottle": {
+   "offset": 289,
+   "dirs": 1,
+   "frames": 1
+  },
+  "applejack_bottle": {
+   "offset": 290,
+   "dirs": 1,
+   "frames": 1
+  },
+  "turbo": {
+   "offset": 291,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "duplex": {
+   "offset": 301,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trappistbottle": {
+   "offset": 302,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trappistglass": {
+   "offset": 303,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rubberneck": {
+   "offset": 304,
+   "dirs": 1,
+   "frames": 1
+  },
+  "old_timer": {
+   "offset": 305,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blazaambottle": {
+   "offset": 306,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    30.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "blazaamglass": {
+   "offset": 310,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "cream_soda": {
+   "offset": 314,
+   "dirs": 1,
+   "frames": 1
+  },
+  "planet_cracker": {
+   "offset": 315,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "red_queen": {
+   "offset": 322,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wizz_fizz": {
+   "offset": 323,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "champagne_glass": {
+   "offset": 335,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "applejack_glass": {
+   "offset": 339,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jack_rose": {
+   "offset": 340,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bug_spray": {
+   "offset": 341,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    50.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    2.0
+   ]
+  }
+ }
+}

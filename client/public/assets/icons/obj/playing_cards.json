@@ -1,0 +1,47 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 3,
+ "states": {
+  "deck": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "card_back": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "joker": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "black_col": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red_col": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red_num": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "black_num": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "empty": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

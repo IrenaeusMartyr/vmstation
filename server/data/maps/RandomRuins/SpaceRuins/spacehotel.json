@@ -1,0 +1,3973 @@
+{
+  "name": "spacehotel",
+  "size": [67, 68, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ab": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "ac": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "ad": [
+      {"type": "/obj/machinery/power/solar"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "af": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "ai": [
+      {"type": "/obj/machinery/power/tracker"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "am": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "an": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "ao": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "ap": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "aq": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "ar": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "as": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "at": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "au": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "av": [
+      {"type": "/obj/effect/decal/cleanable/cobweb"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "aw": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "ax": [
+      {"type": "/obj/machinery/shower", "vars": {"dir": 4}},
+      {"type": "/obj/item/soap"},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "ay": [
+      {"type": "/obj/structure/window", "vars": {"dir": 8}},
+      {"type": "/obj/structure/toilet"},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "az": [
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "aA": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Bathroom"}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "aB": [
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "aC": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "aD": [
+      {"type": "/obj/item/twohanded/required/kirbyplants", "vars": {"iconState": "plant-02"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "aE": [
+      {"type": "/obj/structure/dresser"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "aF": [
+      {"type": "/obj/machinery/shower", "vars": {"dir": 4}},
+      {"type": "/obj/item/soap"},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "aG": [
+      {"type": "/obj/structure/window", "vars": {"dir": 8}},
+      {"type": "/obj/structure/toilet"},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "aH": [
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "aI": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Bathroom"}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "aJ": [
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "aK": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "aL": [
+      {"type": "/obj/item/twohanded/required/kirbyplants", "vars": {"iconState": "plant-16"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "aM": [
+      {"type": "/obj/structure/dresser"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "aN": [
+      {"type": "/obj/machinery/shower", "vars": {"dir": 4}},
+      {"type": "/obj/item/soap"},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "aO": [
+      {"type": "/obj/structure/window", "vars": {"dir": 8}},
+      {"type": "/obj/structure/toilet"},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "aP": [
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "aQ": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Bathroom"}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "aR": [
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "aS": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "aT": [
+      {"type": "/obj/item/twohanded/required/kirbyplants", "vars": {"iconState": "plant-16"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "aU": [
+      {"type": "/obj/structure/dresser"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "aV": [
+      {"type": "/obj/machinery/shower", "vars": {"dir": 4}},
+      {"type": "/obj/item/soap"},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "aW": [
+      {"type": "/obj/structure/window", "vars": {"dir": 8}},
+      {"type": "/obj/structure/toilet"},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "aX": [
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "aY": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Bathroom"}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "aZ": [
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "ba": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "bb": [
+      {"type": "/obj/item/twohanded/required/kirbyplants", "vars": {"iconState": "plant-18"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "bc": [
+      {"type": "/obj/structure/dresser"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "be": [
+      {"type": "/obj/structure/window", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "bf": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "bg": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/paper_bin"},
+      {"type": "/obj/item/pen"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "bh": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "bi": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "bj": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/red"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "bk": [
+      {"type": "/obj/structure/window", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "bl": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "bm": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/paper_bin"},
+      {"type": "/obj/item/pen"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "bn": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "bo": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "bp": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/blue"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "bq": [
+      {"type": "/obj/structure/window", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "br": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "bs": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/paper_bin"},
+      {"type": "/obj/item/pen"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "bt": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "bu": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "bv": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/black"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "bw": [
+      {"type": "/obj/structure/window", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "bx": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "by": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/paper_bin"},
+      {"type": "/obj/item/pen"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "bz": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "bA": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "bB": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/purple"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "bC": [
+      {"type": "/obj/item/clothing/head/cone"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "bD": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "bE": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "bF": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "bG": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "bH": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "bI": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "bJ": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "bK": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "bL": [
+      {"type": "/obj/structure/reagent_dispensers/watertank"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "bM": [
+      {"type": "/obj/structure/sink", "vars": {"dir": 4, "pixelX": 11}},
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": 32}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "bN": [
+      {"type": "/obj/machinery/power/apc/highcap/five_k", "vars": {"name": "Guest Room APC", "pixelY": -23}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "bO": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "bP": [
+      {"type": "/obj/machinery/button/door", "vars": {"id": "a3", "name": "privacy button", "pixelY": -24}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "bQ": [
+      {"type": "/obj/machinery/light_switch", "vars": {"pixelY": -24}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "bR": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/clothing/head/sombrero"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "bS": [
+      {"type": "/obj/structure/sink", "vars": {"dir": 4, "pixelX": 11}},
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": 32}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "bT": [
+      {"type": "/obj/machinery/power/apc/highcap/five_k", "vars": {"name": "Guest Room APC", "pixelY": -23}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "bU": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "bV": [
+      {"type": "/obj/machinery/button/door", "vars": {"id": "a4", "name": "privacy button", "pixelY": -24}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "bW": [
+      {"type": "/obj/machinery/light_switch", "vars": {"pixelY": -24}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "bX": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/lipstick"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "bY": [
+      {"type": "/obj/structure/sink", "vars": {"dir": 4, "pixelX": 11}},
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": 32}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "bZ": [
+      {"type": "/obj/machinery/power/apc/highcap/five_k", "vars": {"name": "Guest Room APC", "pixelY": -23}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "ca": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "cb": [
+      {"type": "/obj/machinery/button/door", "vars": {"id": "a5", "name": "privacy button", "pixelY": -24}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "cc": [
+      {"type": "/obj/machinery/light_switch", "vars": {"pixelY": -24}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "cd": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/clothing/head/collectable/kitty"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "ce": [
+      {"type": "/obj/structure/sink", "vars": {"dir": 4, "pixelX": 11}},
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": 32}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "cf": [
+      {"type": "/obj/machinery/power/apc/highcap/five_k", "vars": {"name": "Guest Room APC", "pixelY": -23}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "cg": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "ch": [
+      {"type": "/obj/machinery/button/door", "vars": {"id": "a6", "name": "privacy button", "pixelY": -24}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "ci": [
+      {"type": "/obj/machinery/light_switch", "vars": {"pixelY": -24}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "cj": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "ck": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cl": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"idTag": "a3", "name": "Guest Room A3"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "cm": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_3"}
+    ],
+    "cn": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"idTag": "a4", "name": "Guest Room A4"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "co": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_4"}
+    ],
+    "cp": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"idTag": "a5", "name": "Guest Room A5"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "cq": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_5"}
+    ],
+    "cr": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"idTag": "a6", "name": "Guest Room A6"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "cs": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_6"}
+    ],
+    "ct": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 6}},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cu": [
+      {"type": "/obj/structure/reagent_dispensers/fueltank"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cv": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cw": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cx": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cy": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cz": [
+      {"type": "/obj/structure/sign/warning/fire", "vars": {"desc": "A sign that states the labeled room's number.", "dir": 4, "iconState": "roomnum", "name": "Room Number 3", "pixelY": 24}},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold4w/scrubbers/hidden"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cA": [
+      {"type": "/obj/structure/sign/warning/fire", "vars": {"desc": "A sign that states the labeled room's number.", "dir": 8, "iconState": "roomnum", "name": "Room Number 4", "pixelY": 24}},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold4w/scrubbers/hidden"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cB": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/scrubbers/hidden", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cC": [
+      {"type": "/obj/structure/sign/warning/fire", "vars": {"desc": "A sign that states the labeled room's number.", "dir": 6, "iconState": "roomnum", "name": "Room Number 5", "pixelY": 24}},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold4w/scrubbers/hidden"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cD": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": 30}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cE": [
+      {"type": "/obj/structure/sign/warning/fire", "vars": {"desc": "A sign that states the labeled room's number.", "dir": 10, "iconState": "roomnum", "name": "Room Number 6", "pixelY": 24}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 9}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cF": [
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cG": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cH": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cI": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 6}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cJ": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cK": [
+      {"type": "/obj/machinery/door/airlock/maintenance", "vars": {"name": "Hotel Maintenance", "reqAccessTxt": "201"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cL": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cM": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold4w/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cN": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cO": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 1}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cP": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 9}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cQ": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cR": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cS": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cT": [
+      {"type": "/obj/structure/sign/warning/fire", "vars": {"desc": "A sign that states the labeled room's number.", "dir": 1, "iconState": "roomnum", "name": "Room Number 2", "pixelY": -24}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cU": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": -30}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cV": [
+      {"type": "/obj/structure/sign/warning/fire", "vars": {"desc": "A sign that states the labeled room's number.", "iconState": "roomnum", "name": "Room Number 1", "pixelY": -24}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cW": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cX": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cY": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "cZ": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "da": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"idTag": "a2", "name": "Guest Room A2"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "db": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "dc": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "dd": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"idTag": "a1", "name": "Guest Room A1"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "de": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "df": [
+      {"type": "/obj/machinery/door/airlock/public/glass"},
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "dg": [
+      {"type": "/obj/machinery/door/airlock/public/glass"},
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "dh": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "di": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "dj": [
+      {"type": "/obj/machinery/door/airlock/grunge", "vars": {"name": "Hotel Staff Storage"}},
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "dk": [
+      {"type": "/obj/machinery/shower", "vars": {"dir": 4}},
+      {"type": "/obj/item/soap"},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "dl": [
+      {"type": "/obj/structure/window", "vars": {"dir": 8}},
+      {"type": "/obj/structure/toilet"},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "dm": [
+      {"type": "/obj/structure/sink", "vars": {"dir": 4, "pixelX": 11}},
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": 32}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "dn": [
+      {"type": "/obj/machinery/power/apc/highcap/five_k", "vars": {"dir": 1, "name": "Guest Room APC", "pixelY": 23}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "do": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "dp": [
+      {"type": "/obj/machinery/button/door", "vars": {"id": "a2", "name": "privacy button", "pixelY": 24}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "dq": [
+      {"type": "/obj/item/twohanded/required/kirbyplants", "vars": {"iconState": "plant-21"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "dr": [
+      {"type": "/obj/structure/dresser"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "ds": [
+      {"type": "/obj/machinery/shower", "vars": {"dir": 4}},
+      {"type": "/obj/item/soap"},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "dt": [
+      {"type": "/obj/structure/window", "vars": {"dir": 8}},
+      {"type": "/obj/structure/toilet"},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "du": [
+      {"type": "/obj/structure/sink", "vars": {"dir": 4, "pixelX": 11}},
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": 32}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "dv": [
+      {"type": "/obj/machinery/power/apc/highcap/five_k", "vars": {"dir": 1, "name": "Guest Room APC", "pixelY": 23}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "dw": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "dx": [
+      {"type": "/obj/machinery/button/door", "vars": {"id": "a1", "name": "privacy button", "pixelY": 24}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "dy": [
+      {"type": "/obj/item/twohanded/required/kirbyplants", "vars": {"iconState": "plant-14"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "dz": [
+      {"type": "/obj/structure/dresser"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "dA": [
+      {"type": "/obj/machinery/airalarm", "vars": {"pixelY": 24}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "dB": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "dC": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "dD": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "dE": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/soap"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "dF": [
+      {"type": "/obj/machinery/washing_machine"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "dG": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/structure/bedsheetbin"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "dH": [
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "dI": [
+      {"type": "/obj/structure/window", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "dJ": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/paper_bin"},
+      {"type": "/obj/item/pen"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "dK": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "dL": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "dM": [
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "dN": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/yellow"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "dO": [
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "dP": [
+      {"type": "/obj/structure/window", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "dQ": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/paper_bin"},
+      {"type": "/obj/item/pen"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "dR": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "dS": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "dT": [
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "dU": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/ian"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "dV": [
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "dX": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 5}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "dY": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "ea": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "eb": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "ec": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "ed": [
+      {"type": "/obj/effect/decal/cleanable/oil"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "ee": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "ef": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "eg": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "eh": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "ei": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "ej": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "ek": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "el": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "em": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "en": [
+      {"type": "/obj/machinery/firealarm", "vars": {"dir": 8, "pixelX": -24}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "eo": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 5}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "ep": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "eq": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "er": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "es": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Bathroom"}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "et": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "eu": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/storage/pill_bottle/dice"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_2"}
+    ],
+    "ev": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Bathroom"}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "ew": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "ex": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/guestroom/room_1"}
+    ],
+    "ey": [
+      {"type": "/obj/structure/closet/wardrobe/mixed"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "ez": [
+      {"type": "/obj/structure/closet/crate/bin"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "eA": [
+      {"type": "/obj/machinery/power/apc/highcap/five_k", "vars": {"name": "Laundry APC", "pixelY": -23}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "eB": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "eC": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "eD": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/clothing/head/rice_hat"},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "eE": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/bedsheet/patriot"},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "eF": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/card/id/away/hotel"},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "eG": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "eH": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 9}},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "eJ": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "eL": [
+      {"type": "/obj/machinery/airalarm", "vars": {"dir": 1, "pixelY": -24}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "eM": [
+      {"type": "/obj/machinery/airalarm", "vars": {"dir": 1, "pixelY": -24}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "eN": [
+      {"type": "/obj/machinery/door/airlock/maintenance", "vars": {"name": "Hotel Maintenance", "reqAccessTxt": "201"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "eO": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": 30}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "eP": [
+      {"type": "/obj/structure/flora/ausbushes/fernybush"},
+      {"type": "/turf/open/floor/grass"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "eQ": [
+      {"type": "/obj/structure/flora/ausbushes/ywflowers"},
+      {"type": "/turf/open/floor/grass"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "eR": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/structure/flora/ausbushes/fullgrass"},
+      {"type": "/turf/open/floor/grass"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "eS": [
+      {"type": "/obj/structure/flora/ausbushes/fullgrass"},
+      {"type": "/turf/open/floor/grass"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "eT": [
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "eU": [
+      {"type": "/obj/machinery/vending/cola"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "eV": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "eW": [
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "eX": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "eY": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "eZ": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "fa": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": 30}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "fb": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "fc": [
+      {"type": "/obj/machinery/airalarm", "vars": {"pixelY": 24}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "fd": [
+      {"type": "/obj/effect/decal/cleanable/cobweb"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 6}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "fe": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 9}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "ff": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/clothing/head/papersack/smiley"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "fg": [
+      {"type": "/obj/structure/reagent_dispensers/fueltank"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "fh": [
+      {"type": "/obj/machinery/power/apc/highcap/five_k", "vars": {"name": "Kitchen APC", "pixelY": -23}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fi": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fj": [
+      {"type": "/obj/machinery/door/airlock/maintenance", "vars": {"name": "Hotel Maintenance", "reqAccessTxt": "200,201"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fk": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "fl": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/scrubbers/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "fm": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/grass"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "fn": [
+      {"type": "/obj/structure/flora/ausbushes/ywflowers"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/grass"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "fo": [
+      {"type": "/obj/structure/flora/ausbushes/fullgrass"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/grass"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "fp": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "fq": [
+      {"type": "/obj/machinery/vending/cigarette"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "fr": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "fs": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "ft": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "fu": [
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "fv": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "fw": [
+      {"type": "/obj/structure/closet/chefcloset"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fx": [
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fy": [
+      {"type": "/obj/structure/sink/kitchen", "vars": {"pixelY": 28}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fz": [
+      {"type": "/obj/machinery/processor"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fA": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fB": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/chem_dispenser/drinks/beer"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fC": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/chem_dispenser/drinks"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fD": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/reagentgrinder"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fE": [
+      {"type": "/obj/machinery/vending/boozeomat", "vars": {"reqAccessTxt": "200"}},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fF": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/book/manual/wiki/barman_recipes"},
+      {"type": "/obj/item/reagent_containers/food/drinks/shaker"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fG": [
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fH": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fI": [
+      {"type": "/obj/item/twohanded/required/kirbyplants", "vars": {"iconState": "plant-02"}},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "fJ": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "fK": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "fL": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "fM": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "fN": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "fO": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/firealarm", "vars": {"dir": 8, "pixelX": -24}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "fP": [
+      {"type": "/obj/structure/sink", "vars": {"dir": 8, "pixelX": -12, "pixelY": 2}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fQ": [
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fR": [
+      {"type": "/obj/structure/closet/crate/freezer"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/wheat"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/wheat"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/wheat"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/wheat"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/wheat"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/wheat"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/wheat"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/potato"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/potato"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/potato"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/potato"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/potato"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/carrot"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/carrot"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/carrot"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/carrot"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/carrot"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/carrot"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/tomato"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/tomato"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/tomato"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/tomato"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/tomato"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fS": [
+      {"type": "/obj/machinery/chem_master/condimaster", "vars": {"name": "CondiMaster Neo"}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fT": [
+      {"type": "/obj/machinery/door/airlock/freezer", "vars": {"name": "Freezer", "reqAccessTxt": "200"}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fU": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/reagent_containers/food/drinks/beer"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fV": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 5}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "fW": [
+      {"type": "/obj/machinery/door/airlock/public/glass"},
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "fX": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 9}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "fY": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/kitchen/knife"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "fZ": [
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "ga": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/microwave"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gb": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/reagent_containers/food/condiment/enzyme"},
+      {"type": "/obj/item/reagent_containers/food/condiment/enzyme"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gc": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/reagent_containers/food/condiment/sugar"},
+      {"type": "/obj/item/reagent_containers/food/condiment/sugar"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gd": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/reagent_containers/glass/rag"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "ge": [
+      {"type": "/obj/machinery/firealarm", "vars": {"dir": 1, "pixelY": -24}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "gf": [
+      {"type": "/obj/machinery/door/airlock/public/glass"},
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "gg": [
+      {"type": "/turf/open/floor/carpet", "vars": {"iconState": "carpetsymbol"}},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "gh": [
+      {"type": "/obj/item/twohanded/required/kirbyplants", "vars": {"iconState": "plant-22"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "gi": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "gj": [
+      {"type": "/obj/effect/decal/cleanable/oil"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "gk": [
+      {"type": "/obj/structure/kitchenspike"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gl": [
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 6}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gm": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gn": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "go": [
+      {"type": "/obj/structure/kitchenspike"},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gp": [
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gq": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/kitchen/rollingpin"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gr": [
+      {"type": "/obj/structure/chair/stool/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gs": [
+      {"type": "/obj/machinery/door/airlock/grunge", "vars": {"name": "Hotel Staff Room", "reqAccessTxt": "200"}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "gt": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1, "layer": 2.9}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "gu": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1, "layer": 2.9}},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "gv": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1, "layer": 2.9}},
+      {"type": "/obj/item/gps", "vars": {"gpstag": "Twin-Nexus Hotel Retreat", "name": "hotel gps"}},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "gw": [
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "gx": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/screwdriver"},
+      {"type": "/obj/item/multitool"},
+      {"type": "/obj/item/wirecutters"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "gy": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "gz": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gA": [
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gB": [
+      {"type": "/obj/machinery/gibber"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gC": [
+      {"type": "/obj/structure/closet/secure_closet/freezer/meat", "vars": {"reqAccessTxt": "200"}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gD": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/kitchen/knife"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gE": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/reagent_containers/food/condiment/pack/hotsauce"},
+      {"type": "/obj/item/reagent_containers/food/condiment/pack/hotsauce"},
+      {"type": "/obj/item/reagent_containers/food/condiment/pack/ketchup"},
+      {"type": "/obj/item/reagent_containers/food/condiment/pack/ketchup"},
+      {"type": "/obj/item/reagent_containers/glass/beaker"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gF": [
+      {"type": "/obj/machinery/vending/cola"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "gG": [
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "gH": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/item/crowbar"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "gI": [
+      {"type": "/obj/structure/noticeboard", "vars": {"pixelY": 32}},
+      {"type": "/obj/item/paper/fluff/ruins/spacehotel/notice"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "gJ": [
+      {"type": "/obj/structure/closet/secure_closet/freezer/kitchen/mining"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "gK": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/microwave"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "gL": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/box/donkpockets"},
+      {"type": "/obj/structure/sign/warning/nosmoking/circle", "vars": {"pixelY": 32}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "gM": [
+      {"type": "/obj/effect/mob_spawn/human/hotel_staff"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "gN": [
+      {"type": "/obj/structure/filingcabinet"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "gO": [
+      {"type": "/obj/structure/chair/office/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "gP": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "gQ": [
+      {"type": "/obj/machinery/computer/teleporter"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "gR": [
+      {"type": "/obj/machinery/teleport/station"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "gS": [
+      {"type": "/obj/machinery/teleport/hub"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "gT": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/obj/item/reagent_containers/food/condiment/milk"},
+      {"type": "/obj/item/reagent_containers/food/condiment/milk"},
+      {"type": "/obj/item/reagent_containers/food/condiment/milk"},
+      {"type": "/obj/structure/closet/secure_closet/freezer/fridge", "vars": {"reqAccessTxt": "200"}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gU": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 6}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gV": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gW": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gX": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gY": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/reagent_containers/food/condiment/saltshaker", "vars": {"pixelX": 4}},
+      {"type": "/obj/item/reagent_containers/food/condiment/peppermill", "vars": {"pixelX": -4}},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "gZ": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "ha": [
+      {"type": "/obj/machinery/vending/wallmed", "vars": {"pixelX": -32}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "hb": [
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "hc": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/item/paper/pamphlet/ruin/spacehotel"},
+      {"type": "/obj/item/paper/pamphlet/ruin/spacehotel"},
+      {"type": "/obj/item/paper/pamphlet/ruin/spacehotel"},
+      {"type": "/obj/item/paper/pamphlet/ruin/spacehotel"},
+      {"type": "/obj/item/paper/pamphlet/ruin/spacehotel"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "hd": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/reagent_containers/food/drinks/mug/tea"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "he": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/scrubbers/hidden", "vars": {"dir": 8}},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "hf": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "hg": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hh": [
+      {"type": "/obj/structure/kitchenspike"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hi": [
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hj": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hk": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hl": [
+      {"type": "/obj/structure/kitchenspike"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hm": [
+      {"type": "/obj/item/reagent_containers/food/condiment/rice"},
+      {"type": "/obj/item/reagent_containers/food/condiment/rice"},
+      {"type": "/obj/item/reagent_containers/food/condiment/flour"},
+      {"type": "/obj/item/reagent_containers/food/condiment/flour"},
+      {"type": "/obj/structure/closet/secure_closet/freezer/kitchen", "vars": {"reqAccess": null, "reqAccessTxt": "200"}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hn": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "ho": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hp": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "hq": [
+      {"type": "/obj/item/twohanded/required/kirbyplants", "vars": {"iconState": "plant-18"}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "hr": [
+      {"type": "/obj/item/beacon"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "hs": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "ht": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/box/monkeycubes"},
+      {"type": "/obj/item/storage/box/monkeycubes"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hu": [
+      {"type": "/obj/structure/closet/crate/freezer"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/bear"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/bear"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/corgi"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/corgi"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/monkey"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/monkey"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/pug"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/pug"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/xeno"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/xeno"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/plant"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/plant"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hv": [
+      {"type": "/obj/structure/closet/crate/freezer"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/bear"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/bear"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/bear"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/corgi"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/corgi"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/monkey"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/monkey"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/pug"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/pug"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/xeno"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/xeno"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/plant"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/plant"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hw": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/kitchen/knife"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hx": [
+      {"type": "/obj/item/reagent_containers/food/condiment/saltshaker", "vars": {"pixelX": 4}},
+      {"type": "/obj/item/reagent_containers/food/condiment/peppermill", "vars": {"pixelX": -4}},
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hy": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/book/manual/chef_recipes"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hz": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hA": [
+      {"type": "/obj/machinery/power/apc/highcap/five_k", "vars": {"name": "Staff Room APC", "pixelY": -23}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/mob/living/simple_animal/bot/medbot", "vars": {"name": "Accidents Happen"}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "hB": [
+      {"type": "/obj/structure/mirror", "vars": {"pixelY": -32}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "hC": [
+      {"type": "/obj/structure/closet/crate/bin"},
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": -30}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "hD": [
+      {"type": "/obj/structure/reagent_dispensers/water_cooler"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "hE": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/card/id/away/hotel"},
+      {"type": "/obj/item/card/id/away/hotel"},
+      {"type": "/obj/item/card/id/away/hotel"},
+      {"type": "/obj/item/card/id/away/hotel"},
+      {"type": "/obj/item/card/id/away/hotel"},
+      {"type": "/obj/item/card/id/away/hotel"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "hF": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/firstaid/regular"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "hG": [
+      {"type": "/obj/effect/mob_spawn/human/hotel_staff", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "hH": [
+      {"type": "/obj/effect/mob_spawn/human/hotel_staff", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "hI": [
+      {"type": "/obj/machinery/door/airlock/maintenance", "vars": {"name": "Hotel Maintenance", "reqAccessTxt": "200,201"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hJ": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/reagent_containers/food/condiment/soysauce"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hK": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/reagentgrinder"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hL": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "hM": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "hN": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "hO": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "hP": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 5}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "hQ": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 1}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "hR": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "hS": [
+      {"type": "/obj/effect/decal/cleanable/cobweb/cobweb2"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 10}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "hT": [
+      {"type": "/obj/machinery/vending/dinnerware", "vars": {"reqAccessTxt": "200"}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hU": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hV": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/instrument/guitar"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hW": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hX": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/piano", "vars": {"iconState": "piano"}},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hY": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/chair/stool"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "hZ": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "ia": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 5}},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "ib": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/scrubbers/hidden", "vars": {"dir": 1}},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "ic": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "id": [
+      {"type": "/obj/machinery/door/airlock/engineering", "vars": {"name": "Power Storage", "reqAccessTxt": "200,201"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "ie": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 10}},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "if": [
+      {"type": "/obj/machinery/smartfridge/food"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "ig": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/instrument/violin"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "ih": [
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "ii": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "ij": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 6}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "il": [
+      {"type": "/obj/machinery/door/airlock/public/glass"},
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "im": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "in": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "io": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "ir": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "is": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/toolbox/electrical"},
+      {"type": "/obj/item/clothing/gloves/color/yellow"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "it": [
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "iu": [
+      {"type": "/obj/structure/sign/warning/fire", "vars": {"desc": "A poster designed to remind the reader to wear appropriate insulation and head protection when working with material.", "iconState": "safety", "name": "Safety Poster", "pixelY": 32}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "iv": [
+      {"type": "/obj/machinery/airalarm", "vars": {"pixelY": 24}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "iw": [
+      {"type": "/obj/machinery/power/apc/highcap/five_k", "vars": {"dir": 1, "name": "Power Storage APC", "pixelY": 23}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "ix": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/stack/sheet/metal/fifty"},
+      {"type": "/obj/item/stack/sheet/metal/fifty"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "iy": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "iz": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": -30}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "iA": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Theatre", "reqAccessTxt": "200"}},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "iB": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hotel/bar"}
+    ],
+    "iC": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "iD": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "iE": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "iF": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "iG": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "iH": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/toolbox/mechanical"},
+      {"type": "/obj/item/clothing/head/welding"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "iI": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "iJ": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/clothing/mask/breath"},
+      {"type": "/obj/item/clothing/mask/breath"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "iK": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "iL": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/stack/sheet/glass/fifty"},
+      {"type": "/obj/item/stack/sheet/glass/fifty"},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "iM": [
+      {"type": "/obj/item/twohanded/required/kirbyplants"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "iN": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "iO": [
+      {"type": "/obj/machinery/vending/coffee"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "iP": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "iQ": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "iR": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/cell_charger"},
+      {"type": "/obj/item/stock_parts/cell/high"},
+      {"type": "/obj/item/stock_parts/cell/high"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "iS": [
+      {"type": "/obj/structure/tank_dispenser/oxygen"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "iT": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/stack/sheet/plasteel/twenty"},
+      {"type": "/obj/item/stack/rods", "vars": {"amount": 60}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "iU": [
+      {"type": "/obj/machinery/power/apc/highcap/five_k", "vars": {"name": "Security APC", "pixelY": -23}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "iV": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold4w/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "iW": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "iY": [
+      {"type": "/obj/machinery/airalarm", "vars": {"dir": 1, "pixelY": -24}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "iZ": [
+      {"type": "/obj/machinery/power/apc/highcap/five_k", "vars": {"name": "Pool APC", "pixelY": -23}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "ja": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "jb": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "jc": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "jd": [
+      {"type": "/obj/machinery/vending/snack"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "je": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/power/apc/highcap/five_k", "vars": {"name": "Dock APC", "pixelY": -23}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "jf": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "jg": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "jh": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "jj": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 5}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "jk": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "jl": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "jm": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/stack/sheet/rglass", "vars": {"amount": 50}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "jn": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 5}},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "jo": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "jp": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/scrubbers/hidden", "vars": {"dir": 1}},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "jq": [
+      {"type": "/obj/machinery/door/airlock/security/glass", "vars": {"name": "Hotel Security Checkpoint", "reqAccessTxt": "203"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "jr": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/scrubbers/hidden"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "js": [
+      {"type": "/obj/structure/closet"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "jt": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "ju": [
+      {"type": "/obj/machinery/door/airlock/public/glass"},
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "jv": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "jw": [
+      {"type": "/obj/machinery/door/airlock/public/glass"},
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "jx": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/scrubbers/hidden"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "jy": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/scrubbers/hidden", "vars": {"dir": 1}},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "jz": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 9}},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/dock"}
+    ],
+    "jA": [
+      {"type": "/obj/machinery/power/smes/engineering"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "jB": [
+      {"type": "/obj/machinery/power/terminal", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "jC": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "jD": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "jE": [
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "jF": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelX": 30}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "jG": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "jH": [
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "jI": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "jJ": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "jK": [
+      {"type": "/obj/machinery/airalarm", "vars": {"pixelY": 24}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "jL": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": 30}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "jM": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "jN": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "jO": [
+      {"type": "/obj/structure/closet"},
+      {"type": "/obj/item/dice/d20"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "jP": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "jQ": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "jR": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "jS": [
+      {"type": "/obj/machinery/computer/arcade"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "jT": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": 30}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "jU": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "jV": [
+      {"type": "/obj/machinery/firealarm", "vars": {"pixelY": 24}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "jW": [
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "jX": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "jY": [
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "jZ": [
+      {"type": "/obj/structure/sign/warning/nosmoking", "vars": {"pixelY": 32}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "ka": [
+      {"type": "/obj/machinery/computer/arcade"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "kb": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/scrubbers/hidden", "vars": {"dir": 8}},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "kf": [
+      {"type": "/obj/machinery/atmospherics/components/binary/valve/on", "vars": {"name": "Air Release Valve"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "kg": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "kh": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "ki": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "kj": [
+      {"type": "/obj/structure/chair"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "kk": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "kl": [
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "km": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "kn": [
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "ko": [
+      {"type": "/obj/structure/chair/stool"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "kp": [
+      {"type": "/obj/structure/chair/stool"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "kq": [
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/structure/reagent_dispensers/fueltank"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "kr": [
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "kt": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "ku": [
+      {"type": "/obj/machinery/power/solar_control", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "kv": [
+      {"type": "/obj/structure/sign/warning/vacuum", "vars": {"pixelY": -32}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/obj/machinery/suit_storage_unit/standard_unit"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "kw": [
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "kx": [
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "ky": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "kz": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/folder/red"},
+      {"type": "/obj/item/folder/blue"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "kA": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/fancy/donut_box"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "kB": [
+      {"type": "/obj/machinery/door/window/brigdoor", "vars": {"baseState": "rightsecure", "dir": 4, "iconState": "rightsecure", "name": "Cell Door", "reqAccessTxt": "203"}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "kC": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "kD": [
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "kE": [
+      {"type": "/obj/structure/chair"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "kF": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "kG": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "kH": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "kI": [
+      {"type": "/obj/machinery/door/airlock/engineering", "vars": {"name": "Air Supply", "reqAccessTxt": "200,201"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "kJ": [
+      {"type": "/obj/machinery/door/airlock/external/glass"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "kK": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/book/manual/wiki/security_space_law"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "kL": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/reagent_containers/food/drinks/coffee"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "kM": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/paper_bin"},
+      {"type": "/obj/item/pen"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "kN": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "kO": [
+      {"type": "/obj/effect/turf_decal/stripes/line"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "kP": [
+      {"type": "/obj/effect/turf_decal/stripes/corner", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "kQ": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "kR": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 5}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "kS": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "kT": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "kU": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "kV": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 6}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "kW": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "kX": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 1}},
+      {"type": "/obj/structure/sign/plaques/atmos", "vars": {"pixelY": 32}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "kY": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold4w/supply/hidden"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "kZ": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "la": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "lb": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/recharger"},
+      {"type": "/obj/structure/sign/plaques/golden", "vars": {"pixelX": -32}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "lc": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/papercutter"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "ld": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/firstaid/regular"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "le": [
+      {"type": "/obj/structure/toilet", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "lf": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "lg": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "lh": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "li": [
+      {"type": "/obj/effect/light_emitter"},
+      {"type": "/turf/open/floor/plating/beach/water"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "lj": [
+      {"type": "/turf/open/floor/plating/beach/water"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "lk": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "ll": [
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "lm": [
+      {"type": "/obj/machinery/shower", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "ln": [
+      {"type": "/obj/structure/mirror", "vars": {"pixelY": 32}},
+      {"type": "/obj/structure/sink", "vars": {"pixelY": 24}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "lo": [
+      {"type": "/obj/structure/closet/athletic_mixed"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "lp": [
+      {"type": "/obj/machinery/atmospherics/components/unary/tank/air", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "lq": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/machinery/atmospherics/components/unary/tank/air", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ],
+    "lr": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/restraints/handcuffs"},
+      {"type": "/obj/item/restraints/handcuffs"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "ls": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "lt": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/toy/beach_ball"},
+      {"type": "/obj/item/clothing/glasses/sunglasses"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "lu": [
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "lv": [
+      {"type": "/obj/machinery/atmospherics/components/unary/outlet_injector/on"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "lw": [
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "lx": [
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "ly": [
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "lz": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "lA": [
+      {"type": "/obj/structure/closet"},
+      {"type": "/obj/item/dice/d1"},
+      {"type": "/obj/effect/decal/cleanable/cobweb/cobweb2"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "lB": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 5}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "lC": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "lD": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "lE": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 9}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "lF": [
+      {"type": "/obj/machinery/door/airlock/security/glass", "vars": {"name": "Hotel Security Checkpoint", "reqAccessTxt": "203"}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "lG": [
+      {"type": "/obj/structure/window", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "lH": [
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "lI": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/structure/window", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "lK": [
+      {"type": "/obj/effect/mob_spawn/human/hotel_staff/security"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "lL": [
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "lM": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Men's Changing"}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "lN": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "lO": [
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": 32}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "lP": [
+      {"type": "/obj/item/bikehorn/rubberducky"},
+      {"type": "/turf/open/floor/plating/beach/water"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "lQ": [
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "lR": [
+      {"type": "/obj/structure/dresser"},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "lS": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/card/id/away/hotel/securty"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "lT": [
+      {"type": "/obj/structure/closet/secure_closet/security", "vars": {"reqAccess": null, "reqAccessTxt": "203"}},
+      {"type": "/obj/item/gun/energy/laser/scatter/shotty"},
+      {"type": "/obj/item/clothing/head/helmet/justice"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "lU": [
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/security"}
+    ],
+    "ma": [
+      {"type": "/obj/structure/closet"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "mb": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/lipstick"},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "mc": [
+      {"type": "/obj/structure/mirror", "vars": {"pixelY": 32}},
+      {"type": "/obj/structure/sink", "vars": {"pixelY": 24}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "md": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "me": [
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/mob/living/simple_animal/bot/cleanbot"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mf": [
+      {"type": "/obj/structure/reagent_dispensers/watertank"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mg": [
+      {"type": "/obj/structure/janitorialcart"},
+      {"type": "/obj/item/mop"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mh": [
+      {"type": "/obj/structure/closet/l3closet/janitor"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mi": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/reagent_containers/glass/bucket"},
+      {"type": "/obj/item/reagent_containers/spray/cleaner"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mj": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/grenade/chem_grenade/cleaner"},
+      {"type": "/obj/item/grenade/chem_grenade/cleaner"},
+      {"type": "/obj/item/grenade/chem_grenade/cleaner"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mk": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/obj/item/lightreplacer"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "ml": [
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mm": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mn": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Women's Changing"}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "mo": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mp": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mq": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/scrubbers/hidden"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mr": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "ms": [
+      {"type": "/obj/structure/window"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "mt": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/structure/window"},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "mu": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mv": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mw": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mx": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Custodial Closet", "reqAccessTxt": "200,201"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mz": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "mA": [
+      {"type": "/obj/machinery/door/airlock/maintenance", "vars": {"name": "Hotel Maintenance", "reqAccessTxt": "201"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "mB": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "mC": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "mD": [
+      {"type": "/obj/item/twohanded/required/kirbyplants", "vars": {"iconState": "plant-25"}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mE": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mF": [
+      {"type": "/obj/structure/chair/stool"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mG": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mH": [
+      {"type": "/obj/structure/closet/crate/trashcart"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mI": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/bag/trash"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mJ": [
+      {"type": "/obj/machinery/power/apc/highcap/five_k", "vars": {"name": "Custodial APC", "pixelY": -23}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/custodial"}
+    ],
+    "mK": [
+      {"type": "/obj/structure/closet/secure_closet/personal"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "mL": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/toy/beach_ball"},
+      {"type": "/obj/item/clothing/glasses/sunglasses"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "mM": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "mN": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "mP": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "mQ": [
+      {"type": "/obj/machinery/door/airlock/grunge", "vars": {"name": "Hotel Staff Room", "reqAccessTxt": "200"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/hotel/workroom"}
+    ],
+    "mR": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/space/has_grav/hotel"}
+    ],
+    "mW": [
+      {"type": "/obj/effect/baseturf_helper/space"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/hotel/pool"}
+    ],
+    "sN": [
+      {"type": "/obj/machinery/door/airlock/external/glass"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 1}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/hotel/power"}
+    ]
+  },
+  "levels": [
+    [
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab ab ab ab ab ab ab ab ab ab ab ab aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa ac aa aa ac aa aa ac aa aa ac aa ab aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa aa ac aa aa ac aa aa ac aa aa ac aa aa ab aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa aa ad aa aa ad aa aa ad aa aa ad aa aa ab aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa aa ad aa aa ad aa aa ad aa aa ad aa aa ab aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab ac ac ad aa aa ad aa aa ad aa aa ad aa aa ab aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa aa aa ad aa aa ad aa aa ad aa aa ad aa aa ab aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa aa aa ad aa aa ad aa aa ad aa aa ad aa aa ab aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab ab aa aa af af af af af af af af af af af af ai ac ac ab",
+      "aa aa aa aa aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa ac ac aa af aa ad aa aa ad aa aa ad aa aa ad aa aa ab aa",
+      "aa aa aa aa aa ab aa aa aa ac aa aa aa aa aa ac aa aa aa aa aa ac aa aa aa ac aa aa aa aa aa ac aa aa aa ac aa aa aa aa aa ac aa aa aa ac aa aa aa ac aa af aa ad aa aa ad aa aa ad aa aa ad aa aa ab aa",
+      "aa aa aa aa aa ab aa af af af af af af af af af af af af af af af af af af af af af af af af af af af af af af af af af af af af af af af af af af af af af aa ad aa aa ad aa aa ad aa aa ad aa aa ab aa",
+      "aa aa aa aa aa ab aa af am am am an an an an an an ao ao ao an an ap ap ap ap ap aq aq aq ap ap ar ar ar ar ar as as as ar ar at at at at at au au au at at aa ad aa aa ad aa aa ad aa aa ad aa aa ab aa",
+      "aa aa aa aa aa ab aa af am av aw an ax ay az aA aB aB aC aD aE an aF aG aH aI aJ aJ aK aL aM ap aN aO aP aQ aR aR aS aT aU ar aV aW aX aY aZ aZ ba bb bc at aa ad aa aa ad aa aa ad aa aa ad aa aa ab aa",
+      "aa aa aa aa aa ab ac af am aw aw an az be bf an bg bh bi aB bj an aH bk bl ap bm bn bo aJ bp ap aP bq br ar bs bt bu aR bv ar aX bw bx at by bz bA aZ bB at aa aa aa aa ac aa aa ac aa aa ac aa aa ab aa",
+      "aa aa aa aa aa ab aa af am bC aw an az be az an bD bE bi aB bj an aH bk aH ap bF bG bo aJ bp ap aP bq aP ar bH bI bu aR bv ar aX bw aX at bJ bK bA aZ bB at aa aa aa aa ac aa aa ac aa aa ac aa ab aa aa",
+      "aa aa aa aa aa ab aa af am bL aw an az az bM an bN bO bP bQ bR an aH aH bS ap bT bU bV bW bX ap aP aP bY ar bZ ca cb cc cd ar aX aX ce at cf cg ch ci cj at ac ac ac ab ab ab ab ab ab ab ab ab aa aa aa",
+      "aa aa aa aa aa ab aa af am ck aw an an an an an an cl cm an an an ap ap ap ap ap cn co ap ap ap ar ar ar ar ar cp cq ar ar ar at at at at at cr cs at at at aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa ab aa af ct cu cv cw cx cx cx cx cx cy cz cx cx cx cx cx cx cx cx cy cA cx cx cx cx cx cx cB cx cy cC cx cx cx cD cx cx cx cx cy cE cF cF cG aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa ab aa af cH cI cJ cK cL cL cL cL cL cM cN cL cL cL cL cL cL cL cL cM cN cL cL cL cL cL cO cN cL cM cN cL cL cL cL cL cL cL cL cP cF cF cF cG aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa ab ac af cH cQ aw am cF cF cF cR cF cS cT cF cF cU cF cR cF cF cF cS cV cF cF cR cF cF cW cX cF cS cY cF cF cF cF cF cF cF cR cF cF cF cF cG aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa ab aa af cH cQ aw cZ cZ cZ cZ cZ cZ da db cZ cZ cZ dc dc dc dc dc dd de dc dc dc df am dg dh di dj dh di di di di di di di am cG cG cG am am ac ac ab aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa ab aa af cH cQ bC cZ dk dl dm cZ dn do dp dq dr cZ ds dt du dc dv dw dx dy dz dc cF cF cW dh dA dB dC dD dE di dF dG dF di ac ac ac ac ac ac aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa ab aa af cH cQ aw cZ dH dI dH cZ dJ dK dL dM dN cZ dO dP dO dc dQ dR dS dT dU dc cF cF cW dh dV dB dX dY dY ea ea ea eb di di ec ec ec di di aa aa aa ab ab ab ab ab aa aa aa aa aa aa aa",
+      "aa aa aa aa aa ab ac af cH cQ ed cZ dH dI ee cZ ef eg eh dM dN cZ dO dP ei dc ej ek el dT dU dc em cF cW dh en eo ep ep eq ep ep er dV dV dV dV dV dV dV di aa aa aa aa aa ac aa aa ab aa aa aa aa aa aa",
+      "aa aa aa aa ab aa ac af cH cQ aw cZ dH dH dH es dM et dM dM eu cZ dO dO dO ev dT ew dT dT ex dc cF cF cW dh ey ey ey ez eA dV dF dG dF dV eB eC eD eE eF di aa aa aa aa aa ac aa aa ab aa aa aa aa aa aa",
+      "aa aa aa ab aa af af af cH cQ aw cZ cZ cZ cZ cZ cZ cZ cZ cZ cZ cZ dc dc dc dc dc dc dc dc dc dc df am dg dh di di di di di di di di di di di di di di di di eG eG eG eG eG eG aa aa ab aa aa aa aa aa aa",
+      "aa aa aa ab aa af ct cw eH cQ eJ eJ eJ eJ eJ eJ aw aw aw eL aw aw aw aw aw aw aw aw aw aw eM eN cF cF cW eO eP eQ eQ eR eS eT eU eG eV eW eX eY eZ eW fa fb fc eX eY eZ eW eG aa aa ab aa aa aa aa aa aa",
+      "aa aa aa ab aa af cH fd cJ fe aw ck ff fg aw fh fi fi fj fi fi fi fi fi fi fi fi fi fj fi ct cw cx cx fk fl fm fn fn fo fm fp fq fr fs ft fu fu fu fu fu fu fu fu fu fu eW fv aa aa ab aa aa aa aa aa aa",
+      "aa aa aa ab aa af cH cQ fi fi fj fi fi fi fi fi fi fw fx fx fy fz fA fB fC fD fE fF fG fH fI fJ fK fK fL fM fM fM fM fM fM fN am eG fO fu fu fu fu fu fu fu fu fu fu fu fu fv aa aa ab aa aa aa aa aa aa",
+      "aa aa aa ab ac af cH cQ fi fP fQ fR fR fS fQ fQ fT fx fx fx fx fx fx fG fG fG fG fG fG fU cF cF cF cF cF cF cF cF cF cF cF fV fK fW fX fu fu fu fu fu fu fu fu fu fu fu fu fv aa aa ab aa aa aa aa aa aa",
+      "aa aa aa ab aa af cH cQ fi fY fQ fQ fQ fQ fQ fZ fi ga fx gb gc fx fA fH fU fH fH gd fH fH cF cF cF cR cF ge cF cF cF cF cF cF cF gf fu fu fu fu gg gh eG eG eG gh gg fu gi eG ac ac ab aa aa aa aa aa aa",
+      "aa aa aa ab aa af cH gj fi gk gl gm gn fQ fQ go fi ga fx gp gq fx fA gr fG gr fG gr fG gr cF cF di di gs di di di di di di di di di gt gu gv fu eW eW gw gx gw eW eW fu gy fv aa aa ab aa aa aa aa aa aa",
+      "aa aa aa ab aa af cH cQ fi gk gz gA gB fQ fQ gk fi gC fx gD gE fx fA fG fG fG fG fG fG fG cF cF di gF gG gH gI gJ gK gL gM gM gM di gN gO gP fu eW gw gQ gR gS gw eW fu gy fv aa aa ab aa aa aa aa aa aa",
+      "aa aa aa ab aa af cH cQ fi gk gz fQ fQ fQ fQ go fi gT gU gV gV gV gW gr gX gY gZ gX gY gZ cF cF di ha gG gG gG gG gG gG gG gG gG gs hb hb hc fu eW gw gw gw gw gw eW fu hd fv aa aa ab aa aa aa aa aa aa",
+      "aa aa aa ab ac af he hf hg hh hi hj hk fQ gA hl fi hm hn fx fx fx ho fG fG fG fG fG fG fG cF hp di hq gG gG gG gG gG gG gG gG gG gs hb hb hc fu eW gw gw hr gw gw eW fu hs fv aa aa ab aa aa aa aa aa aa",
+      "aa aa aa ab aa af cH cQ fi ht gz hu hv fQ fQ hw fi ga hn hx hy fx hz gr gX gY gZ gX gY gZ cF cF di hA mP hB hC hD hE hF hG hH hH di gN gO gP fu eW gw gw gw gw gw eW fu gy fv aa aa ab aa aa aa aa aa aa",
+      "aa aa aa ab aa af cH cQ fi fi hI fi fi fi fi fi fi ga hn hJ hK fx hz fG fG fG fG fG fG fG cF cF di di mQ di di di di di di di di di hL hM hN fu eW eW gw hO gw eW eW fu gy fv aa aa ab aa aa aa aa aa aa",
+      "aa aa aa ab aa af cH hP cJ hQ hR cJ cJ cJ cJ hS fi hT hn gp gp fx hU hV hW hW hW hW hX hY cF cF cF cF mR mR mR mR mR cF cF hZ cF gf fu fu fu fu gg gh eG eG eG gh gg fu gi eG ac ac ab aa aa aa aa aa aa",
+      "aa aa aa ab aa af ia ib ic id ic ic ic ic ie cQ fi if hn fx fx fx hU ig ih ih ih ih ih ii cF cF cF cF cF cF cF cF mR cF ij cL cL il im in in in in in in in in in in in io fv aa aa ab aa aa aa aa aa aa",
+      "aa aa aa ab ac af af ir is it iu iv iw ix ir cQ fi iy hn fx iz fx iA ih ih ih iB ih ih ii eT eT iC eT eT eT eT eT mR cF iD iE am eG iF fu fu fu fu fu fu fu fu fu fu fu iG fv aa aa ab aa aa aa aa aa aa",
+      "aa aa aa aa ab aa af ir iH iI iJ iJ iK iL ir cQ fi fi hI fi fi fi hU fi fi fi fi fi fi fi am am am am am am am iM mR cF cW iN iO eG iP eW fu fu fu fu fu fu fu fu fu fu iQ fv aa aa ab aa aa aa aa aa aa",
+      "aa aa aa aa ab aa af ir iR iI iS iS iK iT ir hP cJ iU iV cJ cJ cJ iW cJ cJ cJ cJ hQ cJ cJ cJ cJ iY iZ cJ cJ cK ja cL cL jb jc jd eG je eW eX eY eZ eW eW jf eW eX eY jg jh eG aa aa ab aa aa aa aa aa aa",
+      "aa aa aa aa ab aa af ir iR jj jk jl iK jm jn jo jo jp jq jo jo jo jr jo jo jp js hf jt jt jt jt jt jt jt jt jt jt ju jv jw jx jt jt jt jt jt jt jy jt jt fr fr fr fr jz eG eG aa aa ab aa aa aa aa aa aa",
+      "aa aa aa aa ab aa af ir jA jB iK jC jD jE jF jG jH jI jJ jK jL jG jM jN jO jP ck cQ mW jR jS jS jS jR jT jU jR jV jW jW jX jY jZ jU jR jR jS jS ka jR jQ aa aa aa aa aa aa aa aa aa ab aa aa aa aa aa aa",
+      "aa aa aa aa ab ac af kb jA jB iK kf iK iK kg jG kh ki kj kk kl km kn kn kn jP bL cQ jQ jR ko ko ko jR jR jR jR jY jW jW jX jY jR jR jR jR ko ko kp jR jQ aa aa aa aa aa aa aa aa ab aa aa aa aa aa aa aa",
+      "aa aa aa aa ab aa af ir kq kr kr kt ku kv kw jG kx ky kz kA kl kB kn kn kC jP aw cQ jQ jR jR kD kD kE kE kE kD jY jY jY kF jY kD kE kE kE kD kD kG jR jQ aa aa aa aa aa aa aa aa ab aa aa aa aa aa aa aa",
+      "aa aa aa aa ab aa af ir kH kH kH kI kH kH kJ jG kK kk kL kM kN km kO kP kn jP aw cQ jQ kQ jR kD kD kD kD kD kD kD kD kD kR kS kS kS kS kS kS kS kT kU jQ jQ jQ jQ jQ jQ ac ac ac ab aa aa aa aa aa aa aa",
+      "aa aa aa aa ab aa af ir kV kW kX kY kZ kH la jG lb kk lc ld kl jG le lf lg jP aw cQ jQ jR jR lh kD li lj lj lj lj lj lj lj lj lj lj lj li kD lk jR ll jQ lm ln ln lo jQ aa aa aa ab aa aa aa aa aa aa aa",
+      "aa aa aa ab aa aa af ir lp lp lq lp lp kH sN jG lr kk ls kk kl jG jG jG jG jP ed cQ jQ jR jR lh kD lj lj lj lj lj lj lj lj lj lj lj lj lj kD lk jR lt jQ lm lu lu lo jQ aa aa ab aa aa aa aa aa aa aa aa",
+      "aa aa ab aa lv aa af ir kH kH kH kH kH kH af jG lw lx lx ly lz jG jM jN lA jP aw cQ jQ jR jR lh kD lj lj lj lj lj lj lj lj lj lj lj lj lj kD lk jR ll jQ lm lu lu lo jQ aa aa ab aa aa aa aa aa aa aa aa",
+      "aa ab aa aa lB lC lD lE aa aa aa aa aa aa af jG jG lF jG kx kl km kn kn kn jP aw cQ jQ jR jR kD kD lj lj lj lj lj lj lj lj lj lj lj lj lj kD kD jR jR jQ lG lH lH lI jQ aa aa ab aa aa aa aa aa aa aa aa",
+      "aa ab ac ac ac ac ac af af af af af af af af jG lK lL jG kx kl kB kn kn kC jP aw cQ jQ jR jR kD kD lj lj lj lj lj lj li lj lj lj lj lj lj kD kD jR jR lM lH lH lH lH jQ ac ac ab aa aa aa aa aa aa aa aa",
+      "aa ab aa aa aa aa aa af aa aa aa aa aa aa aa jG lN lO jG kx kl km kO kP kn jP aw cQ jQ kQ jR kD kD lj lj lj lj lP lj lj lj lj lj lj lj lj kD kD jR kU jQ lQ lH lH lR jQ aa aa ab aa aa aa aa aa aa aa aa",
+      "ab aa aa aa aa aa aa af aa aa aa aa aa aa aa jG lS lT jG lw lU jG le lf lg jP cI fe jQ jR jR lh kD lj lj lj lj lj lj lj lj lj lj lj lj lj kD lk jR jR jQ jQ jQ jQ jQ jQ aa aa ab aa aa aa aa aa aa aa aa",
+      "ab ac ad ad ad ad ad af ad ad ad ad ad ac ac jG jG jG jG jG jG jG jG jG jG jP cQ ma jQ jR jR lh kD lj lj lj lj lj lj lj lj lj lj lj lj lj kD lk jR jR jQ mb mc mc lR jQ aa aa ab aa aa aa aa aa aa aa aa",
+      "ab aa aa aa aa aa aa af aa aa aa aa aa aa aa aa md me mf mg mh mi mj mk ml mm cQ ck jQ jR jR lh kD li lj lj lj lj lj lj lj lj lj lj lj li kD lk jR jR mn lH lH lH lH jQ aa aa ab aa aa aa aa aa aa aa aa",
+      "ab aa aa aa aa aa aa af aa aa aa aa aa aa aa aa md ml ml ml ml mo mp mp mp mq hf cv jt mr jR kD kD kD kD kD kD kD kD kD kD kD kD kD kD kD kD kD jR jR jQ ms lH lH mt jQ aa aa ab aa aa aa aa aa aa aa aa",
+      "ab ac ad ad ad ad ad af ad ad ad ad ad ac ac ac md ml ml ml mu mv mv mv mw mx hR mz mA mB kT kD kD mC mC mC kD kD mC mC mC kD kD mC mC mC kD kD jR jR jQ lm lu lu lo jQ ac ac ab aa aa aa aa aa aa aa aa",
+      "ab aa aa aa aa aa aa af aa aa aa aa aa aa aa aa md mD mE mF mG mH mI ml mJ md aw ed jQ kQ jR jR jR jR jR jR jR jR jR jR jR jR jR jR jR jR jR jR jR kU jQ lm lu lu lo jQ aa aa ab aa aa aa aa aa aa aa aa",
+      "ab aa aa aa aa aa aa af aa aa aa aa aa aa aa aa md md md md md md md md md md aw fg jQ jR mK mK mK mK mK mL ll mK mK mK mK mK ll mM mK mK mK mK mK jR jQ lm lu lu lo jQ aa aa ab aa aa aa aa aa aa aa aa",
+      "ab ac ad ad ad ad ad af ad ad ad ad ad ac ac ac ac ac aa aa aa aa ac aa aa am am am jQ jQ jQ mN mN mN mN jQ jQ mN mN mN mN mN jQ jQ mN mN mN mN jQ jQ jQ jQ jQ jQ jQ jQ aa aa ab aa aa aa aa aa aa aa aa",
+      "ab aa aa aa aa aa aa af aa aa aa aa aa aa aa aa aa ac aa aa aa aa ac aa aa aa aa aa aa aa ac aa aa aa aa aa ac aa aa aa aa aa ac aa aa aa aa aa ac aa aa aa aa aa aa ac aa aa ab aa aa aa aa aa aa aa aa",
+      "ab aa aa aa aa aa aa af aa aa aa aa aa aa aa ab ab ab ab ab ab ab ab ab aa aa aa aa aa aa ac aa aa aa aa aa ac aa aa aa aa aa ac aa aa aa aa aa ac aa aa aa aa aa aa ac aa aa ab aa aa aa aa aa aa aa aa",
+      "ab ac ad ad ad ad ad af ad ad ad ad ad ac ab aa aa aa aa aa aa aa aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa aa aa aa aa aa aa aa",
+      "ab aa aa aa aa aa aa ai aa aa aa aa aa aa ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa ab ab ab ab ab aa ac aa ab ab ab ab ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa ab ab ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa"
+    ]
+  ]
+}

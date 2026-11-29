@@ -1,0 +1,17 @@
+{
+ "width": 384,
+ "height": 96,
+ "columns": 1,
+ "states": {
+  "orbital_cannon1": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "orbital_cannon2": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

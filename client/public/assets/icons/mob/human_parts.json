@@ -1,0 +1,882 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 27,
+ "states": {
+  "": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "husk_head": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "husk_chest": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "husk_r_arm": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "husk_l_arm": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "husk_r_hand": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "husk_l_hand": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "husk_r_leg": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "husk_l_leg": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fly_head_m": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fly_head_f": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fly_chest_m": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fly_chest_f": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fly_r_arm": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fly_l_arm": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fly_r_hand": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fly_l_hand": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fly_r_leg": {
+   "offset": 68,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fly_l_leg": {
+   "offset": 72,
+   "dirs": 4,
+   "frames": 1
+  },
+  "skeleton_head": {
+   "offset": 76,
+   "dirs": 4,
+   "frames": 1
+  },
+  "skeleton_chest": {
+   "offset": 80,
+   "dirs": 4,
+   "frames": 1
+  },
+  "skeleton_r_arm": {
+   "offset": 84,
+   "dirs": 4,
+   "frames": 1
+  },
+  "skeleton_l_arm": {
+   "offset": 88,
+   "dirs": 4,
+   "frames": 1
+  },
+  "skeleton_r_hand": {
+   "offset": 92,
+   "dirs": 4,
+   "frames": 1
+  },
+  "skeleton_l_hand": {
+   "offset": 96,
+   "dirs": 4,
+   "frames": 1
+  },
+  "skeleton_r_leg": {
+   "offset": 100,
+   "dirs": 4,
+   "frames": 1
+  },
+  "skeleton_l_leg": {
+   "offset": 104,
+   "dirs": 4,
+   "frames": 1
+  },
+  "zombie_head": {
+   "offset": 108,
+   "dirs": 4,
+   "frames": 1
+  },
+  "zombie_chest": {
+   "offset": 112,
+   "dirs": 4,
+   "frames": 1
+  },
+  "zombie_r_arm": {
+   "offset": 116,
+   "dirs": 4,
+   "frames": 1
+  },
+  "zombie_l_arm": {
+   "offset": 120,
+   "dirs": 4,
+   "frames": 1
+  },
+  "zombie_r_hand": {
+   "offset": 124,
+   "dirs": 4,
+   "frames": 1
+  },
+  "zombie_l_hand": {
+   "offset": 128,
+   "dirs": 4,
+   "frames": 1
+  },
+  "zombie_r_leg": {
+   "offset": 132,
+   "dirs": 4,
+   "frames": 1
+  },
+  "zombie_l_leg": {
+   "offset": 136,
+   "dirs": 4,
+   "frames": 1
+  },
+  "abductor_head": {
+   "offset": 140,
+   "dirs": 4,
+   "frames": 1
+  },
+  "abductor_chest": {
+   "offset": 144,
+   "dirs": 4,
+   "frames": 1
+  },
+  "abductor_l_leg": {
+   "offset": 148,
+   "dirs": 4,
+   "frames": 1
+  },
+  "abductor_r_leg": {
+   "offset": 152,
+   "dirs": 4,
+   "frames": 1
+  },
+  "abductor_r_arm": {
+   "offset": 156,
+   "dirs": 4,
+   "frames": 1
+  },
+  "abductor_l_arm": {
+   "offset": 160,
+   "dirs": 4,
+   "frames": 1
+  },
+  "abductor_r_hand": {
+   "offset": 164,
+   "dirs": 4,
+   "frames": 1
+  },
+  "abductor_l_hand": {
+   "offset": 168,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shadow_head": {
+   "offset": 172,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shadow_chest": {
+   "offset": 176,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shadow_r_arm": {
+   "offset": 180,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shadow_l_arm": {
+   "offset": 184,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shadow_r_hand": {
+   "offset": 188,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shadow_l_hand": {
+   "offset": 192,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shadow_r_leg": {
+   "offset": 196,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shadow_l_leg": {
+   "offset": 200,
+   "dirs": 4,
+   "frames": 1
+  },
+  "synth_head": {
+   "offset": 204,
+   "dirs": 4,
+   "frames": 1
+  },
+  "synth_chest": {
+   "offset": 208,
+   "dirs": 4,
+   "frames": 1
+  },
+  "synth_r_arm": {
+   "offset": 212,
+   "dirs": 4,
+   "frames": 1
+  },
+  "synth_l_arm": {
+   "offset": 216,
+   "dirs": 4,
+   "frames": 1
+  },
+  "synth_r_hand": {
+   "offset": 220,
+   "dirs": 4,
+   "frames": 1
+  },
+  "synth_l_hand": {
+   "offset": 224,
+   "dirs": 4,
+   "frames": 1
+  },
+  "synth_r_leg": {
+   "offset": 228,
+   "dirs": 4,
+   "frames": 1
+  },
+  "synth_l_leg": {
+   "offset": 232,
+   "dirs": 4,
+   "frames": 1
+  },
+  "plasmaman_head": {
+   "offset": 236,
+   "dirs": 4,
+   "frames": 1
+  },
+  "plasmaman_chest": {
+   "offset": 240,
+   "dirs": 4,
+   "frames": 1
+  },
+  "plasmaman_r_arm": {
+   "offset": 244,
+   "dirs": 4,
+   "frames": 1
+  },
+  "plasmaman_l_arm": {
+   "offset": 248,
+   "dirs": 4,
+   "frames": 1
+  },
+  "plasmaman_r_hand": {
+   "offset": 252,
+   "dirs": 4,
+   "frames": 1
+  },
+  "plasmaman_l_hand": {
+   "offset": 256,
+   "dirs": 4,
+   "frames": 1
+  },
+  "plasmaman_r_leg": {
+   "offset": 260,
+   "dirs": 4,
+   "frames": 1
+  },
+  "plasmaman_l_leg": {
+   "offset": 264,
+   "dirs": 4,
+   "frames": 1
+  },
+  "agent_head": {
+   "offset": 268,
+   "dirs": 4,
+   "frames": 1
+  },
+  "agent_chest": {
+   "offset": 272,
+   "dirs": 4,
+   "frames": 1
+  },
+  "agent_r_arm": {
+   "offset": 276,
+   "dirs": 4,
+   "frames": 1
+  },
+  "agent_l_arm": {
+   "offset": 280,
+   "dirs": 4,
+   "frames": 1
+  },
+  "agent_r_hand": {
+   "offset": 284,
+   "dirs": 4,
+   "frames": 1
+  },
+  "agent_l_hand": {
+   "offset": 288,
+   "dirs": 4,
+   "frames": 1
+  },
+  "agent_r_leg": {
+   "offset": 292,
+   "dirs": 4,
+   "frames": 1
+  },
+  "agent_l_leg": {
+   "offset": 296,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cultgolem_head": {
+   "offset": 300,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cultgolem_chest": {
+   "offset": 304,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cultgolem_r_arm": {
+   "offset": 308,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cultgolem_l_arm": {
+   "offset": 312,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cultgolem_r_hand": {
+   "offset": 316,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cultgolem_l_hand": {
+   "offset": 320,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cultgolem_r_leg": {
+   "offset": 324,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cultgolem_l_leg": {
+   "offset": 328,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clothgolem_head": {
+   "offset": 332,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clothgolem_chest": {
+   "offset": 336,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clothgolem_r_arm": {
+   "offset": 340,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clothgolem_l_arm": {
+   "offset": 344,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clothgolem_r_hand": {
+   "offset": 348,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clothgolem_l_hand": {
+   "offset": 352,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clothgolem_r_leg": {
+   "offset": 356,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clothgolem_l_leg": {
+   "offset": 360,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clockgolem_head": {
+   "offset": 364,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clockgolem_chest": {
+   "offset": 368,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clockgolem_r_arm": {
+   "offset": 372,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clockgolem_l_arm": {
+   "offset": 376,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clockgolem_r_hand": {
+   "offset": 380,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clockgolem_l_hand": {
+   "offset": 384,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clockgolem_l_leg": {
+   "offset": 388,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clockgolem_r_leg": {
+   "offset": 392,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clockgolem_dead": {
+   "offset": 396,
+   "dirs": 1,
+   "frames": 1
+  },
+  "moth_head_m": {
+   "offset": 397,
+   "dirs": 4,
+   "frames": 1
+  },
+  "moth_head_f": {
+   "offset": 401,
+   "dirs": 4,
+   "frames": 1
+  },
+  "moth_chest_m": {
+   "offset": 405,
+   "dirs": 4,
+   "frames": 1
+  },
+  "moth_chest_f": {
+   "offset": 409,
+   "dirs": 4,
+   "frames": 1
+  },
+  "moth_r_arm": {
+   "offset": 413,
+   "dirs": 4,
+   "frames": 1
+  },
+  "moth_l_arm": {
+   "offset": 417,
+   "dirs": 4,
+   "frames": 1
+  },
+  "moth_r_hand": {
+   "offset": 421,
+   "dirs": 4,
+   "frames": 1
+  },
+  "moth_l_hand": {
+   "offset": 425,
+   "dirs": 4,
+   "frames": 1
+  },
+  "moth_r_leg": {
+   "offset": 429,
+   "dirs": 4,
+   "frames": 1
+  },
+  "moth_l_leg": {
+   "offset": 433,
+   "dirs": 4,
+   "frames": 1
+  },
+  "default_human_r_leg": {
+   "offset": 437,
+   "dirs": 4,
+   "frames": 1
+  },
+  "default_human_r_arm": {
+   "offset": 441,
+   "dirs": 4,
+   "frames": 1
+  },
+  "default_human_head": {
+   "offset": 445,
+   "dirs": 4,
+   "frames": 1
+  },
+  "default_human_chest": {
+   "offset": 449,
+   "dirs": 4,
+   "frames": 1
+  },
+  "default_human_l_leg": {
+   "offset": 453,
+   "dirs": 4,
+   "frames": 1
+  },
+  "default_human_l_arm": {
+   "offset": 457,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ethereal_head_m": {
+   "offset": 461,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ethereal_head_f": {
+   "offset": 465,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ethereal_chest_m": {
+   "offset": 469,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ethereal_chest_f": {
+   "offset": 473,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ethereal_r_arm": {
+   "offset": 477,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ethereal_l_arm": {
+   "offset": 481,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ethereal_r_hand": {
+   "offset": 485,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ethereal_l_hand": {
+   "offset": 489,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ethereal_r_leg": {
+   "offset": 493,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ethereal_l_leg": {
+   "offset": 497,
+   "dirs": 4,
+   "frames": 1
+  },
+  "c_golem_head_m": {
+   "offset": 501,
+   "dirs": 4,
+   "frames": 1
+  },
+  "c_golem_head_f": {
+   "offset": 505,
+   "dirs": 4,
+   "frames": 1
+  },
+  "c_golem_chest_m": {
+   "offset": 509,
+   "dirs": 4,
+   "frames": 1
+  },
+  "c_golem_chest_f": {
+   "offset": 513,
+   "dirs": 4,
+   "frames": 1
+  },
+  "c_golem_r_arm": {
+   "offset": 517,
+   "dirs": 4,
+   "frames": 1
+  },
+  "c_golem_l_arm": {
+   "offset": 521,
+   "dirs": 4,
+   "frames": 1
+  },
+  "c_golem_r_hand": {
+   "offset": 525,
+   "dirs": 4,
+   "frames": 1
+  },
+  "c_golem_l_hand": {
+   "offset": 529,
+   "dirs": 4,
+   "frames": 1
+  },
+  "c_golem_r_leg": {
+   "offset": 533,
+   "dirs": 4,
+   "frames": 1
+  },
+  "c_golem_l_leg": {
+   "offset": 537,
+   "dirs": 4,
+   "frames": 1
+  },
+  "b_golem_head": {
+   "offset": 541,
+   "dirs": 4,
+   "frames": 1
+  },
+  "b_golem_chest": {
+   "offset": 545,
+   "dirs": 4,
+   "frames": 1
+  },
+  "b_golem_r_arm": {
+   "offset": 549,
+   "dirs": 4,
+   "frames": 1
+  },
+  "b_golem_l_arm": {
+   "offset": 553,
+   "dirs": 4,
+   "frames": 1
+  },
+  "b_golem_r_hand": {
+   "offset": 557,
+   "dirs": 4,
+   "frames": 1
+  },
+  "b_golem_l_hand": {
+   "offset": 561,
+   "dirs": 4,
+   "frames": 1
+  },
+  "b_golem_r_leg": {
+   "offset": 565,
+   "dirs": 4,
+   "frames": 1
+  },
+  "b_golem_l_leg": {
+   "offset": 569,
+   "dirs": 4,
+   "frames": 1
+  },
+  "b_golem_eyes": {
+   "offset": 573,
+   "dirs": 4,
+   "frames": 1
+  },
+  "d_golem_head_m": {
+   "offset": 577,
+   "dirs": 4,
+   "frames": 1
+  },
+  "d_golem_head_f": {
+   "offset": 581,
+   "dirs": 4,
+   "frames": 1
+  },
+  "d_golem_chest_m": {
+   "offset": 585,
+   "dirs": 4,
+   "frames": 1
+  },
+  "d_golem_chest_f": {
+   "offset": 589,
+   "dirs": 4,
+   "frames": 1
+  },
+  "d_golem_r_arm": {
+   "offset": 593,
+   "dirs": 4,
+   "frames": 1
+  },
+  "d_golem_l_arm": {
+   "offset": 597,
+   "dirs": 4,
+   "frames": 1
+  },
+  "d_golem_r_hand": {
+   "offset": 601,
+   "dirs": 4,
+   "frames": 1
+  },
+  "d_golem_l_hand": {
+   "offset": 605,
+   "dirs": 4,
+   "frames": 1
+  },
+  "d_golem_r_leg": {
+   "offset": 609,
+   "dirs": 4,
+   "frames": 1
+  },
+  "d_golem_l_leg": {
+   "offset": 613,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ca_golem_chest_m": {
+   "offset": 617,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ca_golem_chest_f": {
+   "offset": 621,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ca_golem_head_m": {
+   "offset": 625,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ca_golem_l_arm": {
+   "offset": 629,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ca_golem_l_hand": {
+   "offset": 633,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ca_golem_head_f": {
+   "offset": 637,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ca_golem_l_leg": {
+   "offset": 641,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ca_golem_r_arm": {
+   "offset": 645,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ca_golem_r_hand": {
+   "offset": 649,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ca_golem_r_leg": {
+   "offset": 653,
+   "dirs": 4,
+   "frames": 1
+  },
+  "s_golem_head_m": {
+   "offset": 657,
+   "dirs": 4,
+   "frames": 1
+  },
+  "s_golem_head_f": {
+   "offset": 661,
+   "dirs": 4,
+   "frames": 1
+  },
+  "s_golem_chest_m": {
+   "offset": 665,
+   "dirs": 4,
+   "frames": 1
+  },
+  "s_golem_chest_f": {
+   "offset": 669,
+   "dirs": 4,
+   "frames": 1
+  },
+  "s_golem_r_arm": {
+   "offset": 673,
+   "dirs": 4,
+   "frames": 1
+  },
+  "s_golem_l_arm": {
+   "offset": 677,
+   "dirs": 4,
+   "frames": 1
+  },
+  "s_golem_r_hand": {
+   "offset": 681,
+   "dirs": 4,
+   "frames": 1
+  },
+  "s_golem_l_hand": {
+   "offset": 685,
+   "dirs": 4,
+   "frames": 1
+  },
+  "s_golem_r_leg": {
+   "offset": 689,
+   "dirs": 4,
+   "frames": 1
+  },
+  "s_golem_l_leg": {
+   "offset": 693,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

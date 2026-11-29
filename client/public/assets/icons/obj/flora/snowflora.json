@@ -1,0 +1,152 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "snowgrass1bb": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrass2bb": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrass3bb": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrass1gb": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrass2gb": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrass3gb": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrassall1": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrassall2": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrassall3": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrass_e": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrass_ne": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrass_esw": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrass": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrass_n": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrass_nws": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrass_s": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrass_se": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrass_sw": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrass_swe": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrass3": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrass2": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrass_w": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowgrass_nw": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowbush1": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowbush2": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowbush3": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowbush4": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowbush5": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowbush6": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

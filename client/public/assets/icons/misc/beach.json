@@ -1,0 +1,138 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 16,
+ "states": {
+  "sand": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crab": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "crab2": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "coconuts": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "palm1a": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "palm1b": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "water": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "water2": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ball": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sandwater_b": {
+   "offset": 9,
+   "dirs": 8,
+   "frames": 11,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "sandwater_t": {
+   "offset": 97,
+   "dirs": 8,
+   "frames": 11,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "sandwater_inner": {
+   "offset": 185,
+   "dirs": 4,
+   "frames": 11,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "shell1": {
+   "offset": 229,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shell2": {
+   "offset": 233,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shell3": {
+   "offset": 237,
+   "dirs": 4,
+   "frames": 1
+  },
+  "light_sand": {
+   "offset": 241,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sand_side": {
+   "offset": 242,
+   "dirs": 8,
+   "frames": 1
+  },
+  "lightsand_side": {
+   "offset": 250,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

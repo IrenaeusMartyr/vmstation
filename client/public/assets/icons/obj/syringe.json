@@ -1,0 +1,112 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "0": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "1": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "5": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "10": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "15": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "draw": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "inject": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hypo": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "combat_hypo": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "borghypo": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lazarus_hypo": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lazarus_empty": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medipen": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medipen0": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lepopen": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lepopen0": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stimpen": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stimpen0": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "borghypo_s": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snail": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snail0": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

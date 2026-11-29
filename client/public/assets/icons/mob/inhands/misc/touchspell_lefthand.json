@@ -1,0 +1,42 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "fleshtostone": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "disintegrate": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "zapper": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "hivehand": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

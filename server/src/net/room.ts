@@ -1,0 +1,108 @@
+// the one and only Colyseus room. everyone on the server is in here together.
+// colyseus does the websocket + reconnect plumbing, we do everything else ourselves
+// (we dont use colyseus Schema state cuz SS13 needs per-player vision. u cant see thru walls!!)
+import { Room, type Client, type AuthContext } from "@colyseus/core";
+import { S2C, type HelloPacket } from "@vmstation/shared";
+import { settings } from "../config";
+import { verifySession, type Session } from "../auth/session";
+import { world } from "../engine/world";
+import { Player, VIEW_HALF_W, VIEW_HALF_H } from "./player";
+import { handleInput } from "./input";
+import { log, info } from "../log";
+import { Master } from "../controllers/master";
+import { game } from "../game/hooks";
+
+/** players by ckey, survives disconnects so u can reconnect to ur body */
+export const playersByCkey = new Map<string, Player>();
+
+export class StationRoom extends Room {
+  override maxClients = 500; // real limit is checked in onAuth so admins can bypass it
+
+  override onCreate() {
+    this.autoDispose = false;
+    this.onMessage("*", (client, type, payload) => {
+      const p = (client as Client & { player?: Player }).player;
+      if (!p) return;
+      try {
+        handleInput(p, String(type), payload);
+      } catch (e) {
+        console.warn(`input "${String(type)}" from ${p.ckey} blew up: ${(e as Error).stack}`);
+      }
+    });
+  }
+
+  override async onAuth(client: Client, options: { token?: string }, context: AuthContext) {
+    const session = verifySession(options?.token ?? "");
+    if (!session) throw new Error("not signed in. go to /signin");
+    const ban = await game.checkBan(session.ckey, context.ip);
+    if (ban) throw new Error(`banned: ${ban}`);
+    const existing = playersByCkey.get(session.ckey);
+    const isAdmin = !!settings.admins.users[session.discordId] || !!settings.admins.users[session.ckey];
+    const online = [...world.players].filter((p) => p.connected).length;
+    if (!existing?.mob && !isAdmin && online >= settings.server.maxPlayers) {
+      throw new Error(`server is full (${settings.server.maxPlayers} players). try again in a bit`);
+    }
+    (client as any).ip = context.ip;
+    return session;
+  }
+
+  override async onJoin(client: Client, _options: unknown, session: Session) {
+    let player = playersByCkey.get(session.ckey);
+    const rank = settings.admins.users[session.discordId] ?? settings.admins.users[session.ckey] ?? null;
+    if (player) {
+      // reconnecting to an existing player (maybe kick the old tab)
+      if (player.conn && player.conn !== client) {
+        player.send(S2C.kicked, { reason: "you logged in somewhere else" });
+        player.conn.leave(4000);
+      }
+      player.rank = player.holdRank ? null : rank;
+    } else {
+      player = new Player(session.ckey, session.name, session.discordId, session.avatar, rank);
+      playersByCkey.set(session.ckey, player);
+      await game.loadPlayer(player);
+    }
+    player.ip = String((client as any).ip ?? "");
+    player.conn = client;
+    (client as Client & { player?: Player }).player = player;
+    world.players.add(player);
+    player.resetView();
+    const hello: HelloPacket = {
+      serverName: settings.server.name,
+      ckey: player.ckey,
+      displayName: player.key,
+      rank: player.rank,
+      links: settings.links,
+      viewWidth: VIEW_HALF_W * 2 + 1,
+      viewHeight: VIEW_HALF_H * 2 + 1,
+      tickMs: Master.tickMs,
+      changelogUrl: "/changelog",
+      motd: settings.server.motd,
+    };
+    client.send(S2C.hello, hello);
+    log("ACCESS", `${player.ckey} connected (${player.ip})`);
+    info(`${player.ckey} joined`);
+    game.playerConnected(player);
+  }
+
+  override async onLeave(client: Client, consented: boolean) {
+    const player = (client as Client & { player?: Player }).player;
+    if (!player || player.conn !== client) return;
+    player.conn = null;
+    log("ACCESS", `${player.ckey} disconnected`);
+    game.playerDisconnected(player);
+    if (!consented) {
+      try {
+        // keep their spot for 2 minutes. wifi happens
+        const back = await this.allowReconnection(client, 120);
+        player.conn = back;
+        (back as Client & { player?: Player }).player = player;
+        player.resetView();
+        game.playerConnected(player);
+        return;
+      } catch {
+        // didnt come back. their mob stays SSD on the station like the og
+      }
+    }
+    world.players.delete(player);
+  }
+}

@@ -1,0 +1,273 @@
+{
+  "name": "lavaland_surface_pizzaparty",
+  "size": [18, 18, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "c": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "d": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "e": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "f": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/storage/box/cups"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "g": [
+      {"type": "/obj/structure/reagent_dispensers/water_cooler", "vars": {"name": "punch cooler", "reagentId": {"$type": "/datum/reagent/consumable/ethanol/bacchus_blessing"}}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "h": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "i": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "j": [
+      {"type": "/obj/item/reagent_containers/food/snacks/pizzaslice/mushroom"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "k": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/effect/spawner/lootdrop/pizzaparty"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "l": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/effect/spawner/lootdrop/pizzaparty"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/cobweb/cobweb2"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "m": [
+      {"type": "/obj/item/chair/wood/wings"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "n": [
+      {"type": "/obj/structure/glowshroom/single"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "o": [
+      {"type": "/obj/item/trash/plate"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "p": [
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "q": [
+      {"type": "/obj/item/chair/wood/wings"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "r": [
+      {"type": "/obj/structure/chair/wood/wings"},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/obj/item/clothing/head/festive", "vars": {"desc": "A festive party hat with the name 'timmy' scribbled on the front.", "name": "party hat"}},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "s": [
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "t": [
+      {"type": "/obj/structure/chair/wood/wings"},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "u": [
+      {"type": "/obj/structure/glowshroom/single"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "v": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/item/chair/wood/wings"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "w": [
+      {"type": "/obj/item/kitchen/fork"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "x": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/effect/spawner/lootdrop/pizzaparty"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "y": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/trash/plate"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "z": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/structure/glowshroom/single"},
+      {"type": "/obj/item/a_gift"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "A": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/trash/plate"},
+      {"type": "/obj/item/kitchen/fork"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "C": [
+      {"type": "/obj/structure/chair/wood/wings", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "D": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/reagent_containers/food/snacks/pizzaslice/margherita"},
+      {"type": "/obj/item/trash/plate"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "E": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/reagent_containers/food/snacks/pizzaslice/meat"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "F": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/reagent_containers/food/snacks/store/cake/birthday"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "G": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "H": [
+      {"type": "/obj/item/chair/wood/wings"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "I": [
+      {"type": "/obj/item/kitchen/fork"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "J": [
+      {"type": "/obj/structure/glowshroom/single"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "K": [
+      {"type": "/obj/structure/chair/wood/wings", "vars": {"dir": 1}},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "L": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "M": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/item/a_gift"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "N": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "O": [
+      {"type": "/obj/item/kitchen/knife"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "P": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "Q": [
+      {"type": "/turf/open/floor/plating", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/unpowered"}
+    ]
+  },
+  "levels": [
+    [
+      "a b b b a a b b b b b b b b b a a a",
+      "a b b b b b b b b b b b b b b b b a",
+      "b b b b b b b b b b b b b b b b b a",
+      "b b b b b b b b c c b b b b b b b a",
+      "a b b d d d d e e e e d d d d b b b",
+      "a b b b b f g h i j e k k l d b b b",
+      "b b b c m n o p h h h h h i e c b b",
+      "b b b c e h h q r s t s u h e v b b",
+      "b b c e w h h x y z A s s e N b b b",
+      "b b c h h c C D E F G H s I e c b b",
+      "b c e h w e J K h q q h o L e b b b",
+      "b c e e h M h M h N h O n P d b b b",
+      "b b c Q h e d d c c c d d d d b b a",
+      "b b c e e c b b b b b b b b b b b a",
+      "a b b d d b b b b b b b b b b b b a",
+      "a b b b b b b b b b b b b b b b a a",
+      "a a b b b b b b b b b b b b b b a a",
+      "a a a a b b b b b b b b a a a a a a"
+    ]
+  ]
+}

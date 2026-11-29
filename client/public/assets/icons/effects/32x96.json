@@ -1,0 +1,12 @@
+{
+ "width": 32,
+ "height": 96,
+ "columns": 1,
+ "states": {
+  "chain": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

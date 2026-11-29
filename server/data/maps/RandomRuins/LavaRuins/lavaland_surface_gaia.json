@@ -1,0 +1,146 @@
+{
+  "name": "lavaland_surface_gaia",
+  "size": [20, 16, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/obj/structure/flora/grass/jungle/b"},
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "c": [
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "d": [
+      {"type": "/obj/structure/flora/grass/jungle"},
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "e": [
+      {"type": "/obj/structure/flora/rock/jungle"},
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "f": [
+      {"type": "/obj/structure/flora/ausbushes/sparsegrass"},
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "g": [
+      {"type": "/obj/structure/flora/ausbushes/ywflowers"},
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "h": [
+      {"type": "/obj/structure/flora/ausbushes/lavendergrass"},
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "i": [
+      {"type": "/obj/machinery/hydroponics/soil", "vars": {"selfSustaining": 1}},
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "j": [
+      {"type": "/mob/living/simple_animal/butterfly", "vars": {"atmosRequirements": []}},
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "l": [
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/angel"},
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "m": [
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/libertycap"},
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "n": [
+      {"type": "/obj/structure/flora/ausbushes/brflowers"},
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "p": [
+      {"type": "/mob/living/simple_animal/hostile/lightgeist", "vars": {"AIStatus": 1, "lightColor": "#42ECFF"}},
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "q": [
+      {"type": "/obj/structure/flora/tree/jungle/small"},
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "r": [
+      {"type": "/obj/structure/flora/grass/jungle/b"},
+      {"type": "/obj/structure/flora/ausbushes/sparsegrass"},
+      {"type": "/mob/living/simple_animal/butterfly", "vars": {"atmosRequirements": []}},
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "s": [
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/amanita"},
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "t": [
+      {"type": "/obj/structure/flora/ausbushes/sunnybush"},
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "v": [
+      {"type": "/obj/structure/flora/tree/jungle"},
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "w": [
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "A": [
+      {"type": "/obj/structure/flora/ausbushes/stalkybush"},
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "B": [
+      {"type": "/obj/structure/flora/grass/jungle"},
+      {"type": "/mob/living/simple_animal/hostile/lightgeist", "vars": {"AIStatus": 1, "lightColor": "#42ECFF"}},
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "C": [
+      {"type": "/obj/structure/flora/ausbushes/fernybush"},
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ],
+    "D": [
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/chanterelle"},
+      {"type": "/turf/open/floor/plating/grass"},
+      {"type": "/area/ruin/unpowered/gaia"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a w w w w w w w w a a a a a a",
+      "a a a a a w w b c c d c b w w a a a a a",
+      "a a a w w w b c d c e b c f w w w w a a",
+      "a a w w c g c d c h i c d c l c d w w a",
+      "a w w c c d m c f b n p q n j b g c w w",
+      "w w c d c c r n d c d g d c c c c b c w",
+      "w c g c c c c c c c c s b c n c p n h w",
+      "w b d i p c c b d q t c c b c g h c c w",
+      "w c f d j v A B h t c b c c c c t c n w",
+      "w b c C s d n c c b c j n b g c h j c w",
+      "w c d n b c C d f d n h c c c c e g c w",
+      "w w c c h c b m j c c d c h j n c c w w",
+      "a w w w c h g d c A c n b i c c h c w a",
+      "a a a w b w c h b b q c D C c w w w w a",
+      "a a a w w w w c f c c b C d w w a a a a",
+      "a a a a a a w w w w w w w w w a a a a a"
+    ]
+  ]
+}

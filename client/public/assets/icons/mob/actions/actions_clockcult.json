@@ -1,0 +1,347 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 12,
+ "states": {
+  "ratvarian_spear": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clockwork_armor": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clockwork_marauder": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7
+   ]
+  },
+  "linked_minds": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hierophant_slab": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 15,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "hierophant": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "warp_down": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "warp_cancel": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Hateful Manacles": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Judicial Visor": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Vanguard": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    20.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "Sentinel's Compromise": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Geis": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 18,
+   "delay": [
+    20.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "Replicant": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 15,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "Tinkerer's Cache": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2
+   ]
+  },
+  "Wraith Spectacles": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Sigil of Transgression": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Ocular Warden": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "Cogscarab": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Clockwork Marauder": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Vitality Matrix": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Mending Mantra": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Sigil of Submission": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Soul Vessel": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Replica Fabricator": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "Spatial Gateway": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 24,
+   "delay": [
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.3,
+    0.3
+   ]
+  },
+  "Kindle": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Sigil of Accession": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Sigil of Transmission": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Prolonging Prism": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Mania Motor": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Tinkerer's Daemon": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Clockwork Obelisk": {
+   "offset": 126,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    6.0,
+    6.0
+   ]
+  },
+  "Stargazer": {
+   "offset": 128,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Linked Vanguard": {
+   "offset": 129,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Judicial Marker": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Abscond": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Integration Cog": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eminence_rally": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eminence_avoid": {
+   "offset": 134,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eminence_reinforce": {
+   "offset": 135,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eminence_unlimited_power": {
+   "offset": 136,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eminence_repair": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

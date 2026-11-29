@@ -1,0 +1,12 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 1,
+ "states": {
+  "default": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

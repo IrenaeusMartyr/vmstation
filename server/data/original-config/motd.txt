@@ -1,0 +1,6 @@
+<!-- Most valid html will work in here, excluding images. -->
+
+<h1>Welcome to VMstation!</h1>
+
+<br><b>Website: 	<a href="http://4chan.org/vm/ss13">Click Me!</a></b>
+<br><b>This server is running on modified 2019 /tg/station code. Remember to read the rules and enjoy your stay!</b>

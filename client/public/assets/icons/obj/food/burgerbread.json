@@ -1,0 +1,287 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 9,
+ "states": {
+  "bun": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "custburg": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "custburg_filling": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "custburg_top": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hburger": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "baconburger": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tofuburger": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brainburger": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xburger": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jellyburger": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "roburger": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 18,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    4.0,
+    3.0,
+    1.0,
+    3.0,
+    1.0,
+    3.0,
+    4.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    11.0
+   ]
+  },
+  "spellburger": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bigbiteburger": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "superbiteburger": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "appendixburger": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fishburger": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clownburger": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "mimeburger": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cburger": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bearger": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fivealarmburger": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ratburger": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "baseball": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bread": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "breadslice": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "twobread": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "meatbread": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "meatbreadslice": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tofubread": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tofubreadslice": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "creamcheesebread": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "creamcheesebreadslice": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xenomeatbread": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xenobreadslice": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bananabread": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bananabreadslice": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spidermeatbread": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spidermeatslice": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "breadslice_filling": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tofubread_filling": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tofubreadslice_filling": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sandwich": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toastedsandwich": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "notasandwich": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jellytoast": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jellysandwich": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "baguette": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mimanabread": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mimanabreadslice": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "empoweredburger": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    15.0,
+    1.0
+   ]
+  },
+  "garlicbread": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

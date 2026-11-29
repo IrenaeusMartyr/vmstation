@@ -1,0 +1,82 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "jumptomob_anim": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "orbit_anim": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "teleport_anim": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "reenter_corpse_anim": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "jumptomob": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "orbit": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "teleport": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reenter_corpse": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pai": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

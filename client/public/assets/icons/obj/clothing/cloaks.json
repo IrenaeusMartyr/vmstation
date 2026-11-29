@@ -1,0 +1,42 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 3,
+ "states": {
+  "qmcloak": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rdcloak": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "capcloak": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cecloak": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cmocloak": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hoscloak": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hopcloak": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "banner": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "banner-red": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "banner-blue": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "banner_engineering": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "banner_medical": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "banner_science": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "banner_cargo": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "banner_security": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

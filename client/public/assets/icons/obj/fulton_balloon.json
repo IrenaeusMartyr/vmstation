@@ -1,0 +1,39 @@
+{
+ "width": 32,
+ "height": 41,
+ "columns": 4,
+ "states": {
+  "fulton_balloon": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fulton_expand": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "fulton_retract": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "fulton_noballoon": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

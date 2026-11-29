@@ -1,0 +1,47 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "replica_fabricator": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ratvarian_spear": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clockwork_slab": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "slab_overlay_template": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "slab_geis": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "slab_compromise": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "slab_volt": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 10,
+ "states": {
+  "hierophant_club": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hierophant_club_beacon": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hierophant_club_ready": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "hierophant_club_ready_beacon": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "cleaving_saw": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cleaving_saw_open": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cultblade": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    5.0,
+    0.5,
+    1.0,
+    1.0
+   ]
+  },
+  "cultblade_down": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    5.0,
+    0.5,
+    1.0,
+    1.0
+   ]
+  },
+  "cultbastard": {
+   "offset": 80,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    5.0,
+    0.5,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

@@ -1,0 +1,188 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "artificer_health0": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "artificer_health1": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "artificer_health2": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "artificer_health3": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "artificer_health4": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "artificer_health5": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "artificer_health6": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "artificer_health7": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floating_health0": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floating_health1": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floating_health2": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floating_health3": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floating_health4": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floating_health5": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floating_health6": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "floating_health7": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "behemoth_health0": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "behemoth_health1": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "behemoth_health2": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "behemoth_health3": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "behemoth_health4": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "behemoth_health5": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "behemoth_health6": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "behemoth_health7": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "harvester_health0": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "harvester_health1": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "harvester_health2": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "harvester_health3": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "harvester_health4": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "harvester_health5": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "harvester_health6": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "harvester_health7": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pull": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

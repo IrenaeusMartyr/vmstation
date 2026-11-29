@@ -1,0 +1,47 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 3,
+ "states": {
+  "empty": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lmg": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "incendiary": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "missile_br": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "missile_he": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scattershot": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flashbang": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clusterbang": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

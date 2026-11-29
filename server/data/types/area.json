@@ -1,0 +1,4927 @@
+{
+ "/area": {
+  "vars": {
+   "layer": 10,
+   "mouseOpacity": 0,
+   "level": null,
+   "name": "Space",
+   "icon": "icons/turf/areas.dmi",
+   "iconState": "unknown",
+   "plane": 0,
+   "invisibility": 20,
+   "validTerritory": true,
+   "blobAllowed": true,
+   "clockworkWarpAllowed": true,
+   "clockworkWarpFail": "The structure there is too dense for warping to pierce. (This is normal in high-security areas.)",
+   "fire": null,
+   "atmos": true,
+   "atmosalm": false,
+   "poweralm": true,
+   "lightswitch": true,
+   "requiresPower": true,
+   "alwaysUnpowered": false,
+   "outdoors": false,
+   "areasize": 0,
+   "moodBonus": 0,
+   "moodMessage": "<span class='nicegreen'>This area is pretty nice!\n</span>",
+   "powerEquip": true,
+   "powerLight": true,
+   "powerEnviron": true,
+   "usedEquip": 0,
+   "usedLight": 0,
+   "usedEnviron": 0,
+   "hasGravity": 0,
+   "noteleport": false,
+   "hidden": false,
+   "safe": false,
+   "unique": true,
+   "noAir": null,
+   "parallaxMovedir": 0,
+   "ambientsounds": [
+    "sound/ambience/ambigen1.ogg",
+    "sound/ambience/ambigen3.ogg",
+    "sound/ambience/ambigen4.ogg",
+    "sound/ambience/ambigen5.ogg",
+    "sound/ambience/ambigen6.ogg",
+    "sound/ambience/ambigen7.ogg",
+    "sound/ambience/ambigen8.ogg",
+    "sound/ambience/ambigen9.ogg",
+    "sound/ambience/ambigen10.ogg",
+    "sound/ambience/ambigen11.ogg",
+    "sound/ambience/ambigen12.ogg",
+    "sound/ambience/ambigen14.ogg",
+    "sound/ambience/ambigen15.ogg"
+   ],
+   "flags1": 4,
+   "firedoorsLastClosedOn": 0,
+   "xenobiologyCompatible": false,
+   "party": false,
+   "airVentNames": [],
+   "airScrubNames": [],
+   "airVentInfo": [],
+   "airScrubInfo": [],
+   "luminosity": true,
+   "dynamicLighting": 1
+  },
+  "parent": "/atom"
+ },
+ "/area/abductor_ship": {
+  "vars": {
+   "name": "Abductor Ship",
+   "iconState": "yellow",
+   "requiresPower": false,
+   "noteleport": true,
+   "hasGravity": 1,
+   "flags1": 0
+  },
+  "parent": "/area"
+ },
+ "/area/ai_monitored": {
+  "vars": {
+   "name": "AI Monitored Area",
+   "clockworkWarpAllowed": false,
+   "motioncameras": [],
+   "motionTargets": []
+  },
+  "parent": "/area"
+ },
+ "/area/ai_monitored/nuke_storage": {
+  "vars": {
+   "name": "Vault",
+   "iconState": "nuke_storage"
+  },
+  "parent": "/area/ai_monitored"
+ },
+ "/area/ai_monitored/security": {
+  "vars": {},
+  "parent": "/area/ai_monitored"
+ },
+ "/area/ai_monitored/security/armory": {
+  "vars": {
+   "name": "Armory",
+   "iconState": "armory",
+   "ambientsounds": [
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg"
+   ]
+  },
+  "parent": "/area/ai_monitored/security"
+ },
+ "/area/ai_monitored/storage": {
+  "vars": {},
+  "parent": "/area/ai_monitored"
+ },
+ "/area/ai_monitored/storage/eva": {
+  "vars": {
+   "name": "EVA Storage",
+   "iconState": "eva",
+   "ambientsounds": [
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg"
+   ]
+  },
+  "parent": "/area/ai_monitored/storage"
+ },
+ "/area/ai_monitored/storage/satellite": {
+  "vars": {
+   "name": "AI Satellite Maint",
+   "iconState": "storage",
+   "ambientsounds": [
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg"
+   ]
+  },
+  "parent": "/area/ai_monitored/storage"
+ },
+ "/area/ai_monitored/turret_protected": {
+  "vars": {
+   "ambientsounds": [
+    "sound/ambience/ambimalf.ogg",
+    "sound/ambience/ambitech.ogg",
+    "sound/ambience/ambitech2.ogg",
+    "sound/ambience/ambiatmos.ogg",
+    "sound/ambience/ambiatmos2.ogg"
+   ]
+  },
+  "parent": "/area/ai_monitored"
+ },
+ "/area/ai_monitored/turret_protected/AIsatextAP": {
+  "vars": {
+   "name": "AI Sat Ext",
+   "iconState": "storage"
+  },
+  "parent": "/area/ai_monitored/turret_protected"
+ },
+ "/area/ai_monitored/turret_protected/AIsatextAS": {
+  "vars": {
+   "name": "AI Sat Ext",
+   "iconState": "storage"
+  },
+  "parent": "/area/ai_monitored/turret_protected"
+ },
+ "/area/ai_monitored/turret_protected/ai": {
+  "vars": {
+   "name": "AI Chamber",
+   "iconState": "ai_chamber"
+  },
+  "parent": "/area/ai_monitored/turret_protected"
+ },
+ "/area/ai_monitored/turret_protected/ai_upload": {
+  "vars": {
+   "name": "AI Upload Chamber",
+   "iconState": "ai_upload"
+  },
+  "parent": "/area/ai_monitored/turret_protected"
+ },
+ "/area/ai_monitored/turret_protected/ai_upload_foyer": {
+  "vars": {
+   "name": "AI Upload Access",
+   "iconState": "ai_foyer"
+  },
+  "parent": "/area/ai_monitored/turret_protected"
+ },
+ "/area/ai_monitored/turret_protected/aisat": {
+  "vars": {
+   "name": "AI Satellite",
+   "iconState": "ai"
+  },
+  "parent": "/area/ai_monitored/turret_protected"
+ },
+ "/area/ai_monitored/turret_protected/aisat/atmos": {
+  "vars": {
+   "name": "AI Satellite Atmos",
+   "iconState": "ai"
+  },
+  "parent": "/area/ai_monitored/turret_protected/aisat"
+ },
+ "/area/ai_monitored/turret_protected/aisat/foyer": {
+  "vars": {
+   "name": "AI Satellite Foyer",
+   "iconState": "ai"
+  },
+  "parent": "/area/ai_monitored/turret_protected/aisat"
+ },
+ "/area/ai_monitored/turret_protected/aisat/hallway": {
+  "vars": {
+   "name": "AI Satellite Hallway",
+   "iconState": "ai"
+  },
+  "parent": "/area/ai_monitored/turret_protected/aisat"
+ },
+ "/area/ai_monitored/turret_protected/aisat/service": {
+  "vars": {
+   "name": "AI Satellite Service",
+   "iconState": "ai"
+  },
+  "parent": "/area/ai_monitored/turret_protected/aisat"
+ },
+ "/area/ai_monitored/turret_protected/aisat_interior": {
+  "vars": {
+   "name": "AI Satellite Antechamber",
+   "iconState": "ai"
+  },
+  "parent": "/area/ai_monitored/turret_protected"
+ },
+ "/area/ai_multicam_room": {
+  "vars": {
+   "name": "ai_multicam_room",
+   "iconState": "ai_camera_room",
+   "dynamicLighting": 0,
+   "validTerritory": false,
+   "ambientsounds": [],
+   "blobAllowed": false,
+   "noteleport": true,
+   "hidden": true,
+   "safe": true
+  },
+  "parent": "/area"
+ },
+ "/area/aisat": {
+  "vars": {
+   "name": "AI Satellite Exterior",
+   "iconState": "yellow"
+  },
+  "parent": "/area"
+ },
+ "/area/asteroid": {
+  "vars": {
+   "name": "Asteroid",
+   "iconState": "asteroid",
+   "requiresPower": false,
+   "hasGravity": 1,
+   "blobAllowed": false,
+   "validTerritory": false,
+   "ambientsounds": [
+    "sound/ambience/ambimine.ogg",
+    "sound/ambience/ambicave.ogg",
+    "sound/ambience/ambiruin.ogg",
+    "sound/ambience/ambiruin2.ogg",
+    "sound/ambience/ambiruin3.ogg",
+    "sound/ambience/ambiruin4.ogg",
+    "sound/ambience/ambiruin5.ogg",
+    "sound/ambience/ambiruin6.ogg",
+    "sound/ambience/ambiruin7.ogg",
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg",
+    "sound/ambience/ambimaint1.ogg",
+    "sound/ambience/ambilava.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/asteroid/nearstation": {
+  "vars": {
+   "dynamicLighting": 2,
+   "ambientsounds": [
+    "sound/ambience/ambimine.ogg",
+    "sound/ambience/ambicave.ogg",
+    "sound/ambience/ambiruin.ogg",
+    "sound/ambience/ambiruin2.ogg",
+    "sound/ambience/ambiruin3.ogg",
+    "sound/ambience/ambiruin4.ogg",
+    "sound/ambience/ambiruin5.ogg",
+    "sound/ambience/ambiruin6.ogg",
+    "sound/ambience/ambiruin7.ogg",
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg",
+    "sound/ambience/ambitech3.ogg",
+    "sound/ambience/ambimystery.ogg",
+    "sound/ambience/ambimaint1.ogg"
+   ],
+   "alwaysUnpowered": false,
+   "requiresPower": true,
+   "blobAllowed": true
+  },
+  "parent": "/area/asteroid"
+ },
+ "/area/asteroid/nearstation/bomb_site": {
+  "vars": {
+   "name": "Bomb Testing Asteroid"
+  },
+  "parent": "/area/asteroid/nearstation"
+ },
+ "/area/awaymission": {
+  "vars": {
+   "name": "Strange Location",
+   "iconState": "away",
+   "hasGravity": 1,
+   "ambientsounds": [
+    "sound/ambience/ambitech.ogg",
+    "sound/ambience/ambitech2.ogg",
+    "sound/ambience/ambiruin.ogg",
+    "sound/ambience/ambiruin2.ogg",
+    "sound/ambience/ambiruin3.ogg",
+    "sound/ambience/ambiruin4.ogg",
+    "sound/ambience/ambiruin5.ogg",
+    "sound/ambience/ambiruin6.ogg",
+    "sound/ambience/ambiruin7.ogg",
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg",
+    "sound/ambience/ambimaint.ogg",
+    "sound/ambience/ambiatmos.ogg",
+    "sound/ambience/ambiatmos2.ogg",
+    "sound/ambience/ambiodd.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/awaymission/BMPship": {
+  "vars": {
+   "name": "BMP Asteroids",
+   "iconState": "away"
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/BMPship/Aft": {
+  "vars": {
+   "name": "Aft Block",
+   "iconState": "away1",
+   "requiresPower": true
+  },
+  "parent": "/area/awaymission/BMPship"
+ },
+ "/area/awaymission/BMPship/Fore": {
+  "vars": {
+   "name": "Fore Block",
+   "iconState": "away3",
+   "requiresPower": true
+  },
+  "parent": "/area/awaymission/BMPship"
+ },
+ "/area/awaymission/BMPship/Midship": {
+  "vars": {
+   "name": "Midship Block",
+   "iconState": "away2",
+   "requiresPower": true
+  },
+  "parent": "/area/awaymission/BMPship"
+ },
+ "/area/awaymission/academy": {
+  "vars": {
+   "name": "Academy Asteroids",
+   "iconState": "away"
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/academy/academyaft": {
+  "vars": {
+   "name": "Academy Ship Aft Block",
+   "iconState": "away3"
+  },
+  "parent": "/area/awaymission/academy"
+ },
+ "/area/awaymission/academy/academycellar": {
+  "vars": {
+   "name": "Academy Cellar",
+   "iconState": "away4"
+  },
+  "parent": "/area/awaymission/academy"
+ },
+ "/area/awaymission/academy/academyengine": {
+  "vars": {
+   "name": "Academy Engine",
+   "iconState": "away4"
+  },
+  "parent": "/area/awaymission/academy"
+ },
+ "/area/awaymission/academy/academygate": {
+  "vars": {
+   "name": "Academy Gateway",
+   "iconState": "away4"
+  },
+  "parent": "/area/awaymission/academy"
+ },
+ "/area/awaymission/academy/classrooms": {
+  "vars": {
+   "name": "Academy Classroom Block",
+   "iconState": "away2"
+  },
+  "parent": "/area/awaymission/academy"
+ },
+ "/area/awaymission/academy/headmaster": {
+  "vars": {
+   "name": "Academy Fore Block",
+   "iconState": "away1"
+  },
+  "parent": "/area/awaymission/academy"
+ },
+ "/area/awaymission/beach": {
+  "vars": {
+   "name": "Beach",
+   "iconState": "away",
+   "dynamicLighting": 0,
+   "requiresPower": false,
+   "hasGravity": 1,
+   "ambientsounds": [
+    "sound/ambience/shore.ogg",
+    "sound/ambience/seag1.ogg",
+    "sound/ambience/seag2.ogg",
+    "sound/ambience/seag2.ogg",
+    "sound/ambience/ambiodd.ogg",
+    "sound/ambience/ambinice.ogg"
+   ]
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/cabin": {
+  "vars": {
+   "name": "Cabin",
+   "iconState": "away2",
+   "requiresPower": true,
+   "dynamicLighting": 1
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/cabin/caves": {
+  "vars": {
+   "name": "North Snowdin Caves",
+   "iconState": "awaycontent15",
+   "dynamicLighting": 2
+  },
+  "parent": "/area/awaymission/cabin"
+ },
+ "/area/awaymission/cabin/caves/mountain": {
+  "vars": {
+   "name": "North Snowdin Mountains",
+   "iconState": "awaycontent24"
+  },
+  "parent": "/area/awaymission/cabin/caves"
+ },
+ "/area/awaymission/cabin/caves/sovietcave": {
+  "vars": {
+   "name": "Soviet Bunker",
+   "iconState": "awaycontent4"
+  },
+  "parent": "/area/awaymission/cabin/caves"
+ },
+ "/area/awaymission/cabin/lumbermill": {
+  "vars": {
+   "name": "Lumbermill",
+   "iconState": "away3",
+   "requiresPower": false,
+   "dynamicLighting": 0
+  },
+  "parent": "/area/awaymission/cabin"
+ },
+ "/area/awaymission/cabin/snowforest": {
+  "vars": {
+   "name": "Snow Forest",
+   "iconState": "away",
+   "dynamicLighting": 0
+  },
+  "parent": "/area/awaymission/cabin"
+ },
+ "/area/awaymission/cabin/snowforest/sovietsurface": {
+  "vars": {
+   "name": "Snow Forest",
+   "iconState": "awaycontent29",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission/cabin/snowforest"
+ },
+ "/area/awaymission/caves": {
+  "vars": {},
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/caves/BMP_asteroid": {
+  "vars": {
+   "name": " BMP Asteroid Level 1",
+   "iconState": "awaycontent1"
+  },
+  "parent": "/area/awaymission/caves"
+ },
+ "/area/awaymission/caves/BMP_asteroid/level_four": {
+  "vars": {
+   "name": " BMP Asteroid Level 4",
+   "iconState": "awaycontent4"
+  },
+  "parent": "/area/awaymission/caves/BMP_asteroid"
+ },
+ "/area/awaymission/caves/BMP_asteroid/level_three": {
+  "vars": {
+   "name": " BMP Asteroid Level 3",
+   "iconState": "awaycontent3"
+  },
+  "parent": "/area/awaymission/caves/BMP_asteroid"
+ },
+ "/area/awaymission/caves/BMP_asteroid/level_two": {
+  "vars": {
+   "name": " BMP Asteroid Level 2",
+   "iconState": "awaycontent2"
+  },
+  "parent": "/area/awaymission/caves/BMP_asteroid"
+ },
+ "/area/awaymission/caves/listeningpost": {
+  "vars": {
+   "name": "Listening Post",
+   "iconState": "awaycontent6",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission/caves"
+ },
+ "/area/awaymission/caves/northblock": {
+  "vars": {},
+  "parent": "/area/awaymission/caves"
+ },
+ "/area/awaymission/caves/research": {
+  "vars": {
+   "name": "Research Outpost",
+   "iconState": "awaycontent5",
+   "dynamicLighting": 1
+  },
+  "parent": "/area/awaymission/caves"
+ },
+ "/area/awaymission/centcomAway": {
+  "vars": {
+   "name": "XCC-P5831",
+   "iconState": "away",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/centcomAway/cafe": {
+  "vars": {
+   "name": "XCC-P5831 Kitchen Arena",
+   "iconState": "away3",
+   "ambientsounds": [
+    "sound/ambience/ambisin3.ogg"
+   ]
+  },
+  "parent": "/area/awaymission/centcomAway"
+ },
+ "/area/awaymission/centcomAway/courtroom": {
+  "vars": {
+   "name": "XCC-P5831 Courtroom",
+   "iconState": "away4",
+   "ambientsounds": [
+    "sound/ambience/ambisin4.ogg"
+   ]
+  },
+  "parent": "/area/awaymission/centcomAway"
+ },
+ "/area/awaymission/centcomAway/general": {
+  "vars": {
+   "name": "XCC-P5831",
+   "ambientsounds": [
+    "sound/ambience/ambigen3.ogg"
+   ]
+  },
+  "parent": "/area/awaymission/centcomAway"
+ },
+ "/area/awaymission/centcomAway/hangar": {
+  "vars": {
+   "name": "XCC-P5831 Hangars",
+   "iconState": "away4",
+   "ambientsounds": [
+    "sound/ambience/ambigen5.ogg"
+   ]
+  },
+  "parent": "/area/awaymission/centcomAway"
+ },
+ "/area/awaymission/centcomAway/maint": {
+  "vars": {
+   "name": "XCC-P5831 Maintenance",
+   "iconState": "away1",
+   "ambientsounds": [
+    "sound/ambience/ambisin1.ogg"
+   ]
+  },
+  "parent": "/area/awaymission/centcomAway"
+ },
+ "/area/awaymission/centcomAway/thunderdome": {
+  "vars": {
+   "name": "XCC-P5831 Thunderdome",
+   "iconState": "away2",
+   "ambientsounds": [
+    "sound/ambience/ambisin2.ogg"
+   ]
+  },
+  "parent": "/area/awaymission/centcomAway"
+ },
+ "/area/awaymission/challenge": {
+  "vars": {},
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/challenge/end": {
+  "vars": {
+   "name": "Administration",
+   "iconState": "away2",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission/challenge"
+ },
+ "/area/awaymission/challenge/main": {
+  "vars": {
+   "name": "Danger Room",
+   "iconState": "away1",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission/challenge"
+ },
+ "/area/awaymission/challenge/start": {
+  "vars": {
+   "name": "Where Am I?",
+   "iconState": "away"
+  },
+  "parent": "/area/awaymission/challenge"
+ },
+ "/area/awaymission/errorroom": {
+  "vars": {
+   "name": "Super Secret Room",
+   "dynamicLighting": 0,
+   "hasGravity": 1
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/moonoutpost19": {
+  "vars": {
+   "name": "space",
+   "iconState": "awaycontent1"
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/moonoutpost19/arrivals": {
+  "vars": {
+   "name": "MO19 Arrivals",
+   "iconState": "awaycontent2"
+  },
+  "parent": "/area/awaymission/moonoutpost19"
+ },
+ "/area/awaymission/moonoutpost19/hive": {
+  "vars": {
+   "name": "The Hive",
+   "alwaysUnpowered": true,
+   "powerEnviron": false,
+   "powerEquip": false,
+   "powerLight": false,
+   "poweralm": false,
+   "iconState": "awaycontent6"
+  },
+  "parent": "/area/awaymission/moonoutpost19"
+ },
+ "/area/awaymission/moonoutpost19/main": {
+  "vars": {
+   "name": "Khonsu 19",
+   "alwaysUnpowered": true,
+   "powerEnviron": false,
+   "powerEquip": false,
+   "powerLight": false,
+   "poweralm": false,
+   "ambientsounds": [
+    "sound/ambience/ambimine.ogg"
+   ],
+   "iconState": "awaycontent5"
+  },
+  "parent": "/area/awaymission/moonoutpost19"
+ },
+ "/area/awaymission/moonoutpost19/research": {
+  "vars": {
+   "name": "MO19 Research",
+   "iconState": "awaycontent3"
+  },
+  "parent": "/area/awaymission/moonoutpost19"
+ },
+ "/area/awaymission/moonoutpost19/syndicate": {
+  "vars": {
+   "name": "Syndicate Outpost",
+   "iconState": "awaycontent4"
+  },
+  "parent": "/area/awaymission/moonoutpost19"
+ },
+ "/area/awaymission/research": {
+  "vars": {
+   "name": "Research Outpost",
+   "iconState": "away",
+   "dynamicLighting": 1
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/research/exterior": {
+  "vars": {
+   "name": "Research Exterior",
+   "iconState": "unknown"
+  },
+  "parent": "/area/awaymission/research"
+ },
+ "/area/awaymission/research/interior": {
+  "vars": {
+   "name": "Research Inside",
+   "requiresPower": true,
+   "iconState": "away2"
+  },
+  "parent": "/area/awaymission/research"
+ },
+ "/area/awaymission/research/interior/bathroom": {
+  "vars": {
+   "name": "Research Bathrooms",
+   "iconState": "restrooms"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/clonestorage": {
+  "vars": {
+   "name": "Research Clone Storage",
+   "iconState": "cloning"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/cryo": {
+  "vars": {
+   "name": "Research Cryostasis Room",
+   "iconState": "medbay"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/dorm": {
+  "vars": {
+   "name": "Research Dorms",
+   "iconState": "Sleep"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/engineering": {
+  "vars": {
+   "name": "Research Engineering",
+   "iconState": "engine"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/escapepods": {
+  "vars": {
+   "name": "Research Escape Wing",
+   "iconState": "exit"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/gateway": {
+  "vars": {
+   "name": "Research Gateway",
+   "iconState": "start"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/genetics": {
+  "vars": {
+   "name": "Research Genetics Research",
+   "iconState": "genetics"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/maint": {
+  "vars": {
+   "name": "Research Maintenance",
+   "iconState": "maintcentral"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/medbay": {
+  "vars": {
+   "name": "Research Medbay",
+   "iconState": "medbay"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/secure": {
+  "vars": {
+   "name": "Research Secure Vault"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/security": {
+  "vars": {
+   "name": "Research Security",
+   "iconState": "security"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/snowdin": {
+  "vars": {
+   "name": "Snowdin",
+   "iconState": "awaycontent1",
+   "requiresPower": false,
+   "dynamicLighting": 0
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/snowdin/base": {
+  "vars": {
+   "name": "Snowdin Main Base",
+   "iconState": "awaycontent16",
+   "dynamicLighting": 1,
+   "requiresPower": true
+  },
+  "parent": "/area/awaymission/snowdin"
+ },
+ "/area/awaymission/snowdin/cave": {
+  "vars": {
+   "name": "Snowdin Caves",
+   "iconState": "awaycontent15",
+   "dynamicLighting": 2
+  },
+  "parent": "/area/awaymission/snowdin"
+ },
+ "/area/awaymission/snowdin/cave/cavern": {
+  "vars": {
+   "name": "Snowdin Depths",
+   "iconState": "awaycontent23"
+  },
+  "parent": "/area/awaymission/snowdin/cave"
+ },
+ "/area/awaymission/snowdin/cave/mountain": {
+  "vars": {
+   "name": "Snowdin Mountains",
+   "iconState": "awaycontent24"
+  },
+  "parent": "/area/awaymission/snowdin/cave"
+ },
+ "/area/awaymission/snowdin/dungeon1": {
+  "vars": {
+   "name": "Snowdin Depths",
+   "iconState": "awaycontent17",
+   "dynamicLighting": 1
+  },
+  "parent": "/area/awaymission/snowdin"
+ },
+ "/area/awaymission/snowdin/igloo": {
+  "vars": {
+   "name": "Snowdin Igloos",
+   "iconState": "awaycontent14",
+   "dynamicLighting": 2
+  },
+  "parent": "/area/awaymission/snowdin"
+ },
+ "/area/awaymission/snowdin/outside": {
+  "vars": {
+   "name": "Snowdin Tundra Plains",
+   "iconState": "awaycontent25"
+  },
+  "parent": "/area/awaymission/snowdin"
+ },
+ "/area/awaymission/snowdin/post": {
+  "vars": {
+   "name": "Snowdin Outpost",
+   "iconState": "awaycontent2",
+   "requiresPower": true,
+   "dynamicLighting": 1
+  },
+  "parent": "/area/awaymission/snowdin"
+ },
+ "/area/awaymission/snowdin/post/broken_shuttle": {
+  "vars": {
+   "name": "Snowdin Outpost - Broken Transit Shuttle",
+   "iconState": "awaycontent20",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/cavern1": {
+  "vars": {
+   "name": "Snowdin Outpost - Cavern Outpost 1",
+   "iconState": "awaycontent27"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/cavern2": {
+  "vars": {
+   "name": "Snowdin Outpost - Cavern Outpost 2",
+   "iconState": "awaycontent28"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/custodials": {
+  "vars": {
+   "name": "Snowdin Outpost - Custodials",
+   "iconState": "awaycontent11"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/dorm": {
+  "vars": {
+   "name": "Snowdin Outpost - Dorms",
+   "iconState": "awaycontent8"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/engineering": {
+  "vars": {
+   "name": "Snowdin Outpost - Engineering",
+   "iconState": "awaycontent10"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/garage": {
+  "vars": {
+   "name": "Snowdin Outpost - Garage",
+   "iconState": "awaycontent13"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/gateway": {
+  "vars": {
+   "name": "Snowdin Outpost - Gateway",
+   "iconState": "awaycontent7"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/hydro": {
+  "vars": {
+   "name": "Snowdin Outpost - Hydroponics",
+   "iconState": "awaycontent5"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/kitchen": {
+  "vars": {
+   "name": "Snowdin Outpost - Kitchen",
+   "iconState": "awaycontent9"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/medbay": {
+  "vars": {
+   "name": "Snowdin Outpost - Medbay",
+   "iconState": "awaycontent3"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/messhall": {
+  "vars": {
+   "name": "Snowdin Outpost - Mess Hall",
+   "iconState": "awaycontent6"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/mining_dock": {
+  "vars": {
+   "name": "Snowdin Outpost - Underground Mine Post",
+   "iconState": "awaycontent22"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/mining_main": {
+  "vars": {
+   "name": "Snowdin Outpost - Mining Post",
+   "iconState": "awaycontent21"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/mining_main/mechbay": {
+  "vars": {
+   "name": "Snowdin Outpost - Mining Post Mechbay",
+   "iconState": "awaycontent25"
+  },
+  "parent": "/area/awaymission/snowdin/post/mining_main"
+ },
+ "/area/awaymission/snowdin/post/mining_main/robotics": {
+  "vars": {
+   "name": "Snowdin Outpost - Mining Post Robotics",
+   "iconState": "awaycontent26"
+  },
+  "parent": "/area/awaymission/snowdin/post/mining_main"
+ },
+ "/area/awaymission/snowdin/post/minipost": {
+  "vars": {
+   "name": "Snowdin Outpost - Recon Post",
+   "iconState": "awaycontent19"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/research": {
+  "vars": {
+   "name": "Snowdin Outpost - Research Area",
+   "iconState": "awaycontent12"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/secpost": {
+  "vars": {
+   "name": "Snowdin Outpost - Security Checkpoint",
+   "iconState": "awaycontent4"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/sekret": {
+  "vars": {
+   "name": "Snowdin Operations",
+   "iconState": "awaycontent18",
+   "dynamicLighting": 1,
+   "requiresPower": true
+  },
+  "parent": "/area/awaymission/snowdin"
+ },
+ "/area/awaymission/spacebattle": {
+  "vars": {
+   "name": "Space Battle",
+   "iconState": "awaycontent1",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/spacebattle/cruiser": {
+  "vars": {
+   "name": "Nanotrasen Cruiser",
+   "iconState": "awaycontent2"
+  },
+  "parent": "/area/awaymission/spacebattle"
+ },
+ "/area/awaymission/spacebattle/secret": {
+  "vars": {
+   "name": "Hidden Chamber",
+   "iconState": "awaycontent10"
+  },
+  "parent": "/area/awaymission/spacebattle"
+ },
+ "/area/awaymission/spacebattle/syndicate1": {
+  "vars": {
+   "name": "Syndicate Assault Ship 1",
+   "iconState": "awaycontent3"
+  },
+  "parent": "/area/awaymission/spacebattle"
+ },
+ "/area/awaymission/spacebattle/syndicate2": {
+  "vars": {
+   "name": "Syndicate Assault Ship 2",
+   "iconState": "awaycontent4"
+  },
+  "parent": "/area/awaymission/spacebattle"
+ },
+ "/area/awaymission/spacebattle/syndicate3": {
+  "vars": {
+   "name": "Syndicate Assault Ship 3",
+   "iconState": "awaycontent5"
+  },
+  "parent": "/area/awaymission/spacebattle"
+ },
+ "/area/awaymission/spacebattle/syndicate4": {
+  "vars": {
+   "name": "Syndicate War Sphere 1",
+   "iconState": "awaycontent6"
+  },
+  "parent": "/area/awaymission/spacebattle"
+ },
+ "/area/awaymission/spacebattle/syndicate5": {
+  "vars": {
+   "name": "Syndicate War Sphere 2",
+   "iconState": "awaycontent7"
+  },
+  "parent": "/area/awaymission/spacebattle"
+ },
+ "/area/awaymission/spacebattle/syndicate6": {
+  "vars": {
+   "name": "Syndicate War Sphere 3",
+   "iconState": "awaycontent8"
+  },
+  "parent": "/area/awaymission/spacebattle"
+ },
+ "/area/awaymission/spacebattle/syndicate7": {
+  "vars": {
+   "name": "Syndicate Fighter",
+   "iconState": "awaycontent9"
+  },
+  "parent": "/area/awaymission/spacebattle"
+ },
+ "/area/awaymission/undergroundoutpost45": {
+  "vars": {
+   "name": "space",
+   "iconState": "awaycontent1"
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/undergroundoutpost45/caves": {
+  "vars": {
+   "name": "UO45 Caves",
+   "iconState": "awaycontent8",
+   "alwaysUnpowered": true,
+   "powerEnviron": false,
+   "powerEquip": false,
+   "powerLight": false,
+   "poweralm": false
+  },
+  "parent": "/area/awaymission/undergroundoutpost45"
+ },
+ "/area/awaymission/undergroundoutpost45/central": {
+  "vars": {
+   "name": "UO45 Central Hall",
+   "iconState": "awaycontent2"
+  },
+  "parent": "/area/awaymission/undergroundoutpost45"
+ },
+ "/area/awaymission/undergroundoutpost45/crew_quarters": {
+  "vars": {
+   "name": "UO45 Crew Quarters",
+   "iconState": "awaycontent3"
+  },
+  "parent": "/area/awaymission/undergroundoutpost45"
+ },
+ "/area/awaymission/undergroundoutpost45/engineering": {
+  "vars": {
+   "name": "UO45 Engineering",
+   "iconState": "awaycontent4"
+  },
+  "parent": "/area/awaymission/undergroundoutpost45"
+ },
+ "/area/awaymission/undergroundoutpost45/gateway": {
+  "vars": {
+   "name": "UO45 Gateway",
+   "iconState": "awaycontent7"
+  },
+  "parent": "/area/awaymission/undergroundoutpost45"
+ },
+ "/area/awaymission/undergroundoutpost45/mining": {
+  "vars": {
+   "name": "UO45 Mining",
+   "iconState": "awaycontent5"
+  },
+  "parent": "/area/awaymission/undergroundoutpost45"
+ },
+ "/area/awaymission/undergroundoutpost45/research": {
+  "vars": {
+   "name": "UO45 Research",
+   "iconState": "awaycontent6"
+  },
+  "parent": "/area/awaymission/undergroundoutpost45"
+ },
+ "/area/awaymission/vr": {
+  "vars": {
+   "name": "Virtual Reality",
+   "iconState": "awaycontent1",
+   "requiresPower": false,
+   "dynamicLighting": 0,
+   "pacifist": true,
+   "death": false
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/vr/murderdome": {
+  "vars": {
+   "name": "Murderdome",
+   "iconState": "awaycontent8",
+   "pacifist": false
+  },
+  "parent": "/area/awaymission/vr"
+ },
+ "/area/awaymission/wildwest": {
+  "vars": {},
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/wildwest/gov": {
+  "vars": {
+   "name": "Wild West Mansion",
+   "iconState": "away2",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission/wildwest"
+ },
+ "/area/awaymission/wildwest/mines": {
+  "vars": {
+   "name": "Wild West Mines",
+   "iconState": "away1",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission/wildwest"
+ },
+ "/area/awaymission/wildwest/refine": {
+  "vars": {
+   "name": "Wild West Refinery",
+   "iconState": "away3",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission/wildwest"
+ },
+ "/area/awaymission/wildwest/vault": {
+  "vars": {
+   "name": "Wild West Vault",
+   "iconState": "away3"
+  },
+  "parent": "/area/awaymission/wildwest"
+ },
+ "/area/awaymission/wildwest/vaultdoors": {
+  "vars": {
+   "name": "Wild West Vault Doors",
+   "iconState": "away2",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission/wildwest"
+ },
+ "/area/bridge": {
+  "vars": {
+   "name": "Bridge",
+   "iconState": "bridge",
+   "ambientsounds": [
+    "sound/ambience/signal.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/bridge/meeting_room": {
+  "vars": {
+   "name": "Heads of Staff Meeting Room",
+   "iconState": "meeting"
+  },
+  "parent": "/area/bridge"
+ },
+ "/area/bridge/meeting_room/council": {
+  "vars": {
+   "name": "Council Chamber",
+   "iconState": "meeting"
+  },
+  "parent": "/area/bridge/meeting_room"
+ },
+ "/area/bridge/showroom": {
+  "vars": {},
+  "parent": "/area/bridge"
+ },
+ "/area/bridge/showroom/corporate": {
+  "vars": {
+   "name": "Corporate Showroom",
+   "iconState": "showroom"
+  },
+  "parent": "/area/bridge/showroom"
+ },
+ "/area/centcom": {
+  "vars": {
+   "name": "CentCom",
+   "iconState": "centcom",
+   "dynamicLighting": 2,
+   "requiresPower": false,
+   "hasGravity": 1,
+   "noteleport": true,
+   "blobAllowed": false,
+   "flags1": 0
+  },
+  "parent": "/area"
+ },
+ "/area/centcom/control": {
+  "vars": {
+   "name": "CentCom Docks"
+  },
+  "parent": "/area/centcom"
+ },
+ "/area/centcom/evac": {
+  "vars": {
+   "name": "CentCom Recovery Ship"
+  },
+  "parent": "/area/centcom"
+ },
+ "/area/centcom/ferry": {
+  "vars": {
+   "name": "CentCom Transport Shuttle Dock"
+  },
+  "parent": "/area/centcom"
+ },
+ "/area/centcom/holding": {
+  "vars": {
+   "name": "Holding Facility"
+  },
+  "parent": "/area/centcom"
+ },
+ "/area/centcom/prison": {
+  "vars": {
+   "name": "Admin Prison"
+  },
+  "parent": "/area/centcom"
+ },
+ "/area/centcom/supply": {
+  "vars": {
+   "name": "CentCom Supply Shuttle Dock"
+  },
+  "parent": "/area/centcom"
+ },
+ "/area/centcom/supplypod": {
+  "vars": {
+   "name": "Supplypod Facility",
+   "iconState": "supplypod",
+   "dynamicLighting": 0
+  },
+  "parent": "/area/centcom"
+ },
+ "/area/centcom/supplypod/flyMeToTheMoon": {
+  "vars": {
+   "name": "Supplypod Shipping lane",
+   "iconState": "supplypod_flight"
+  },
+  "parent": "/area/centcom/supplypod"
+ },
+ "/area/centcom/supplypod/loading": {
+  "vars": {
+   "name": "Supplypod Loading Facility",
+   "iconState": "supplypod_loading"
+  },
+  "parent": "/area/centcom/supplypod"
+ },
+ "/area/centcom/supplypod/loading/ert": {
+  "vars": {
+   "name": "ERT Bay"
+  },
+  "parent": "/area/centcom/supplypod/loading"
+ },
+ "/area/centcom/supplypod/loading/four": {
+  "vars": {
+   "name": "Bay #4"
+  },
+  "parent": "/area/centcom/supplypod/loading"
+ },
+ "/area/centcom/supplypod/loading/one": {
+  "vars": {
+   "name": "Bay #1"
+  },
+  "parent": "/area/centcom/supplypod/loading"
+ },
+ "/area/centcom/supplypod/loading/three": {
+  "vars": {
+   "name": "Bay #3"
+  },
+  "parent": "/area/centcom/supplypod/loading"
+ },
+ "/area/centcom/supplypod/loading/two": {
+  "vars": {
+   "name": "Bay #2"
+  },
+  "parent": "/area/centcom/supplypod/loading"
+ },
+ "/area/centcom/supplypod/podStorage": {
+  "vars": {
+   "name": "Supplypod Storage",
+   "iconState": "supplypod_holding"
+  },
+  "parent": "/area/centcom/supplypod"
+ },
+ "/area/chapel": {
+  "vars": {
+   "iconState": "chapel",
+   "ambientsounds": [
+    "sound/ambience/ambicha1.ogg",
+    "sound/ambience/ambicha2.ogg",
+    "sound/ambience/ambicha3.ogg",
+    "sound/ambience/ambicha4.ogg",
+    "sound/ambience/ambiholy.ogg",
+    "sound/ambience/ambiholy2.ogg",
+    "sound/ambience/ambiholy3.ogg"
+   ],
+   "flags1": 0,
+   "clockworkWarpAllowed": false,
+   "clockworkWarpFail": "The consecration here prevents you from warping in."
+  },
+  "parent": "/area"
+ },
+ "/area/chapel/asteroid": {
+  "vars": {
+   "name": "Chapel Asteroid",
+   "iconState": "explored"
+  },
+  "parent": "/area/chapel"
+ },
+ "/area/chapel/asteroid/monastery": {
+  "vars": {
+   "name": "Monastery Asteroid"
+  },
+  "parent": "/area/chapel/asteroid"
+ },
+ "/area/chapel/dock": {
+  "vars": {
+   "name": "Chapel Dock",
+   "iconState": "construction"
+  },
+  "parent": "/area/chapel"
+ },
+ "/area/chapel/main": {
+  "vars": {
+   "name": "Chapel"
+  },
+  "parent": "/area/chapel"
+ },
+ "/area/chapel/main/monastery": {
+  "vars": {
+   "name": "Monastery"
+  },
+  "parent": "/area/chapel/main"
+ },
+ "/area/chapel/office": {
+  "vars": {
+   "name": "Chapel Office",
+   "iconState": "chapeloffice"
+  },
+  "parent": "/area/chapel"
+ },
+ "/area/comms": {
+  "vars": {
+   "name": "Communications Relay",
+   "iconState": "tcomsatcham"
+  },
+  "parent": "/area"
+ },
+ "/area/construction": {
+  "vars": {
+   "name": "Construction Area",
+   "iconState": "yellow",
+   "ambientsounds": [
+    "sound/ambience/ambisin1.ogg",
+    "sound/ambience/ambisin2.ogg",
+    "sound/ambience/ambisin3.ogg",
+    "sound/ambience/ambisin4.ogg",
+    "sound/ambience/ambiatmos.ogg",
+    "sound/ambience/ambiatmos2.ogg",
+    "sound/ambience/ambitech.ogg",
+    "sound/ambience/ambitech2.ogg",
+    "sound/ambience/ambitech3.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/construction/mining": {
+  "vars": {},
+  "parent": "/area/construction"
+ },
+ "/area/construction/mining/aux_base": {
+  "vars": {
+   "name": "Auxiliary Base Construction",
+   "iconState": "aux_base_construction"
+  },
+  "parent": "/area/construction/mining"
+ },
+ "/area/construction/storage_wing": {
+  "vars": {
+   "name": "Storage Wing",
+   "iconState": "storage_wing"
+  },
+  "parent": "/area/construction"
+ },
+ "/area/crew_quarters": {
+  "vars": {},
+  "parent": "/area"
+ },
+ "/area/crew_quarters/abandoned_gambling_den": {
+  "vars": {
+   "name": "Abandoned Gambling Den",
+   "iconState": "abandoned_g_den"
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/abandoned_gambling_den/secondary": {
+  "vars": {
+   "iconState": "abandoned_g_den_2"
+  },
+  "parent": "/area/crew_quarters/abandoned_gambling_den"
+ },
+ "/area/crew_quarters/bar": {
+  "vars": {
+   "name": "Bar",
+   "iconState": "bar",
+   "moodBonus": 5,
+   "moodMessage": "<span class='nicegreen'>I love being in the bar!\n</span>"
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/bar/atrium": {
+  "vars": {
+   "name": "Atrium",
+   "iconState": "bar"
+  },
+  "parent": "/area/crew_quarters/bar"
+ },
+ "/area/crew_quarters/cafeteria": {
+  "vars": {
+   "name": "Cafeteria",
+   "iconState": "cafeteria"
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/dorms": {
+  "vars": {
+   "name": "Dormitories",
+   "iconState": "Sleep",
+   "safe": true
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/electronic_marketing_den": {
+  "vars": {
+   "name": "Electronic Marketing Den",
+   "iconState": "bar"
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/fitness": {
+  "vars": {
+   "name": "Fitness Room",
+   "iconState": "fitness"
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/fitness/locker_room": {
+  "vars": {
+   "name": "Unisex Locker Room",
+   "iconState": "fitness"
+  },
+  "parent": "/area/crew_quarters/fitness"
+ },
+ "/area/crew_quarters/fitness/recreation": {
+  "vars": {
+   "name": "Recreation Area",
+   "iconState": "fitness"
+  },
+  "parent": "/area/crew_quarters/fitness"
+ },
+ "/area/crew_quarters/heads": {
+  "vars": {},
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/heads/captain": {
+  "vars": {
+   "name": "Captain's Office",
+   "iconState": "captain"
+  },
+  "parent": "/area/crew_quarters/heads"
+ },
+ "/area/crew_quarters/heads/captain/private": {
+  "vars": {
+   "name": "Captain's Quarters",
+   "iconState": "captain"
+  },
+  "parent": "/area/crew_quarters/heads/captain"
+ },
+ "/area/crew_quarters/heads/chief": {
+  "vars": {
+   "name": "Chief Engineer's Office",
+   "iconState": "ce_office"
+  },
+  "parent": "/area/crew_quarters/heads"
+ },
+ "/area/crew_quarters/heads/cmo": {
+  "vars": {
+   "name": "Chief Medical Officer's Office",
+   "iconState": "cmo_office"
+  },
+  "parent": "/area/crew_quarters/heads"
+ },
+ "/area/crew_quarters/heads/hop": {
+  "vars": {
+   "name": "Head of Personnel's Office",
+   "iconState": "hop_office"
+  },
+  "parent": "/area/crew_quarters/heads"
+ },
+ "/area/crew_quarters/heads/hor": {
+  "vars": {
+   "name": "Research Director's Office",
+   "iconState": "rd_office"
+  },
+  "parent": "/area/crew_quarters/heads"
+ },
+ "/area/crew_quarters/heads/hos": {
+  "vars": {
+   "name": "Head of Security's Office",
+   "iconState": "hos_office"
+  },
+  "parent": "/area/crew_quarters/heads"
+ },
+ "/area/crew_quarters/kitchen": {
+  "vars": {
+   "name": "Kitchen",
+   "iconState": "kitchen"
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/kitchen/coldroom": {
+  "vars": {
+   "name": "Kitchen Cold Room",
+   "iconState": "kitchen_cold"
+  },
+  "parent": "/area/crew_quarters/kitchen"
+ },
+ "/area/crew_quarters/locker": {
+  "vars": {
+   "name": "Locker Room",
+   "iconState": "locker"
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/lounge": {
+  "vars": {
+   "name": "Lounge",
+   "iconState": "yellow"
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/theatre": {
+  "vars": {
+   "name": "Theatre",
+   "iconState": "Theatre"
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/theatre/abandoned": {
+  "vars": {
+   "name": "Abandoned Theatre",
+   "iconState": "Theatre"
+  },
+  "parent": "/area/crew_quarters/theatre"
+ },
+ "/area/crew_quarters/toilet": {
+  "vars": {
+   "name": "Dormitory Toilets",
+   "iconState": "toilet"
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/toilet/auxiliary": {
+  "vars": {
+   "name": "Auxiliary Restrooms",
+   "iconState": "toilet"
+  },
+  "parent": "/area/crew_quarters/toilet"
+ },
+ "/area/crew_quarters/toilet/locker": {
+  "vars": {
+   "name": "Locker Toilets",
+   "iconState": "toilet"
+  },
+  "parent": "/area/crew_quarters/toilet"
+ },
+ "/area/crew_quarters/toilet/restrooms": {
+  "vars": {
+   "name": "Restrooms",
+   "iconState": "toilet"
+  },
+  "parent": "/area/crew_quarters/toilet"
+ },
+ "/area/ctf": {
+  "vars": {
+   "name": "Capture the Flag",
+   "iconState": "yellow",
+   "requiresPower": false,
+   "hasGravity": 1
+  },
+  "parent": "/area"
+ },
+ "/area/ctf/central": {
+  "vars": {
+   "name": "Central"
+  },
+  "parent": "/area/ctf"
+ },
+ "/area/ctf/control_room": {
+  "vars": {
+   "name": "Control Room A"
+  },
+  "parent": "/area/ctf"
+ },
+ "/area/ctf/control_room2": {
+  "vars": {
+   "name": "Control Room B"
+  },
+  "parent": "/area/ctf"
+ },
+ "/area/ctf/corridor": {
+  "vars": {
+   "name": "Corridor A"
+  },
+  "parent": "/area/ctf"
+ },
+ "/area/ctf/corridor2": {
+  "vars": {
+   "name": "Corridor B"
+  },
+  "parent": "/area/ctf"
+ },
+ "/area/ctf/flag_room": {
+  "vars": {
+   "name": "Flag Room A"
+  },
+  "parent": "/area/ctf"
+ },
+ "/area/ctf/flag_room2": {
+  "vars": {
+   "name": "Flag Room B"
+  },
+  "parent": "/area/ctf"
+ },
+ "/area/ctf/main_hall": {
+  "vars": {
+   "name": "Main Hall A"
+  },
+  "parent": "/area/ctf"
+ },
+ "/area/ctf/main_hall2": {
+  "vars": {
+   "name": "Main Hall B"
+  },
+  "parent": "/area/ctf"
+ },
+ "/area/engine": {
+  "vars": {
+   "ambientsounds": [
+    "sound/ambience/ambisin1.ogg",
+    "sound/ambience/ambisin2.ogg",
+    "sound/ambience/ambisin3.ogg",
+    "sound/ambience/ambisin4.ogg",
+    "sound/ambience/ambiatmos.ogg",
+    "sound/ambience/ambiatmos2.ogg",
+    "sound/ambience/ambitech.ogg",
+    "sound/ambience/ambitech2.ogg",
+    "sound/ambience/ambitech3.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/engine/atmos": {
+  "vars": {
+   "name": "Atmospherics",
+   "iconState": "atmos",
+   "flags1": 0
+  },
+  "parent": "/area/engine"
+ },
+ "/area/engine/atmospherics_engine": {
+  "vars": {
+   "name": "Atmospherics Engine",
+   "iconState": "atmos_engine"
+  },
+  "parent": "/area/engine"
+ },
+ "/area/engine/break_room": {
+  "vars": {
+   "name": "Engineering Foyer",
+   "iconState": "engine_foyer"
+  },
+  "parent": "/area/engine"
+ },
+ "/area/engine/engine_room": {
+  "vars": {
+   "name": "Engine Room",
+   "iconState": "atmos_engine"
+  },
+  "parent": "/area/engine"
+ },
+ "/area/engine/engine_room/external": {
+  "vars": {
+   "name": "Supermatter External Access",
+   "iconState": "engine_foyer"
+  },
+  "parent": "/area/engine/engine_room"
+ },
+ "/area/engine/engine_smes": {
+  "vars": {
+   "name": "Engineering SMES",
+   "iconState": "engine_smes"
+  },
+  "parent": "/area/engine"
+ },
+ "/area/engine/engineering": {
+  "vars": {
+   "name": "Engineering",
+   "iconState": "engine"
+  },
+  "parent": "/area/engine"
+ },
+ "/area/engine/gravity_generator": {
+  "vars": {
+   "name": "Gravity Generator Room",
+   "iconState": "grav_gen",
+   "clockworkWarpAllowed": false,
+   "clockworkWarpFail": "The gravitons generated here could throw off your warp's destination and possibly throw you into deep space."
+  },
+  "parent": "/area/engine"
+ },
+ "/area/engine/storage": {
+  "vars": {
+   "name": "Engineering Storage",
+   "iconState": "engi_storage"
+  },
+  "parent": "/area/engine"
+ },
+ "/area/engine/storage_shared": {
+  "vars": {
+   "name": "Shared Engineering Storage",
+   "iconState": "engi_storage"
+  },
+  "parent": "/area/engine"
+ },
+ "/area/engine/supermatter": {
+  "vars": {
+   "name": "Supermatter Engine",
+   "iconState": "engine_sm"
+  },
+  "parent": "/area/engine"
+ },
+ "/area/engine/transit_tube": {
+  "vars": {
+   "name": "Transit Tube",
+   "iconState": "transit_tube"
+  },
+  "parent": "/area/engine"
+ },
+ "/area/gateway": {
+  "vars": {
+   "name": "Gateway",
+   "iconState": "gateway",
+   "ambientsounds": [
+    "sound/ambience/ambisin1.ogg",
+    "sound/ambience/ambisin2.ogg",
+    "sound/ambience/ambisin3.ogg",
+    "sound/ambience/ambisin4.ogg",
+    "sound/ambience/ambiatmos.ogg",
+    "sound/ambience/ambiatmos2.ogg",
+    "sound/ambience/ambitech.ogg",
+    "sound/ambience/ambitech2.ogg",
+    "sound/ambience/ambitech3.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/hallway": {
+  "vars": {},
+  "parent": "/area"
+ },
+ "/area/hallway/primary": {
+  "vars": {},
+  "parent": "/area/hallway"
+ },
+ "/area/hallway/primary/aft": {
+  "vars": {
+   "name": "Aft Primary Hallway",
+   "iconState": "hallA"
+  },
+  "parent": "/area/hallway/primary"
+ },
+ "/area/hallway/primary/central": {
+  "vars": {
+   "name": "Central Primary Hallway",
+   "iconState": "hallC"
+  },
+  "parent": "/area/hallway/primary"
+ },
+ "/area/hallway/primary/fore": {
+  "vars": {
+   "name": "Fore Primary Hallway",
+   "iconState": "hallF"
+  },
+  "parent": "/area/hallway/primary"
+ },
+ "/area/hallway/primary/port": {
+  "vars": {
+   "name": "Port Primary Hallway",
+   "iconState": "hallP"
+  },
+  "parent": "/area/hallway/primary"
+ },
+ "/area/hallway/primary/starboard": {
+  "vars": {
+   "name": "Starboard Primary Hallway",
+   "iconState": "hallS"
+  },
+  "parent": "/area/hallway/primary"
+ },
+ "/area/hallway/secondary": {
+  "vars": {},
+  "parent": "/area/hallway"
+ },
+ "/area/hallway/secondary/command": {
+  "vars": {
+   "name": "Command Hallway",
+   "iconState": "bridge_hallway"
+  },
+  "parent": "/area/hallway/secondary"
+ },
+ "/area/hallway/secondary/construction": {
+  "vars": {
+   "name": "Construction Area",
+   "iconState": "construction"
+  },
+  "parent": "/area/hallway/secondary"
+ },
+ "/area/hallway/secondary/entry": {
+  "vars": {
+   "name": "Arrival Shuttle Hallway",
+   "iconState": "entry"
+  },
+  "parent": "/area/hallway/secondary"
+ },
+ "/area/hallway/secondary/exit": {
+  "vars": {
+   "name": "Escape Shuttle Hallway",
+   "iconState": "escape"
+  },
+  "parent": "/area/hallway/secondary"
+ },
+ "/area/hallway/secondary/exit/departure_lounge": {
+  "vars": {
+   "name": "Departure Lounge",
+   "iconState": "escape_lounge"
+  },
+  "parent": "/area/hallway/secondary/exit"
+ },
+ "/area/hallway/secondary/service": {
+  "vars": {
+   "name": "Service Hallway",
+   "iconState": "hall_service"
+  },
+  "parent": "/area/hallway/secondary"
+ },
+ "/area/hilbertshotel": {
+  "vars": {
+   "name": "Hilbert's Hotel Room",
+   "iconState": "hilbertshotel",
+   "requiresPower": false,
+   "hasGravity": true,
+   "noteleport": true,
+   "hidden": true,
+   "unique": false,
+   "dynamicLighting": 2,
+   "ambientsounds": [
+    "sound/ambience/servicebell.ogg"
+   ],
+   "roomnumber": 0
+  },
+  "parent": "/area"
+ },
+ "/area/hilbertshotelstorage": {
+  "vars": {
+   "name": "Hilbert's Hotel Storage Room",
+   "iconState": "hilbertshotel",
+   "requiresPower": false,
+   "hasGravity": true,
+   "noteleport": true,
+   "hidden": true
+  },
+  "parent": "/area"
+ },
+ "/area/holodeck": {
+  "vars": {
+   "name": "Holodeck",
+   "iconState": "Holodeck",
+   "dynamicLighting": 0,
+   "flags1": 0,
+   "hidden": true,
+   "restricted": 0
+  },
+  "parent": "/area"
+ },
+ "/area/holodeck/rec_center": {
+  "vars": {
+   "name": " Recreational Holodeck"
+  },
+  "parent": "/area/holodeck"
+ },
+ "/area/holodeck/rec_center/anthophila": {
+  "vars": {
+   "name": "Holodeck - Anthophila",
+   "restricted": 1
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/basketball": {
+  "vars": {
+   "name": "Holodeck - Basketball Court"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/beach": {
+  "vars": {
+   "name": "Holodeck - Beach"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/bunker": {
+  "vars": {
+   "name": "Holodeck - Holdout Bunker",
+   "restricted": 1
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/burn": {
+  "vars": {
+   "name": "Holodeck - Atmospheric Burn Test",
+   "restricted": 1
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/chapelcourt": {
+  "vars": {
+   "name": "Holodeck - Chapel Courtroom"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/court": {
+  "vars": {
+   "name": "Holodeck - Empty Court"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/dodgeball": {
+  "vars": {
+   "name": "Holodeck - Dodgeball Court"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/firingrange": {
+  "vars": {
+   "name": "Holodeck - Firing Range"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/kobayashi": {
+  "vars": {
+   "name": "Holodeck - Kobayashi Maru"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/lounge": {
+  "vars": {
+   "name": "Holodeck - Lounge"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/medical": {
+  "vars": {
+   "name": "Holodeck - Emergency Medical"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/offline": {
+  "vars": {
+   "name": "Holodeck - Offline"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/pet_lounge": {
+  "vars": {
+   "name": "Holodeck - Pet Park"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/photobooth": {
+  "vars": {
+   "name": "Holodeck - Photobooth"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/refuel": {
+  "vars": {
+   "name": "Holodeck - Refueling Station",
+   "restricted": 1
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/school": {
+  "vars": {
+   "name": "Holodeck - Anime School"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/spacechess": {
+  "vars": {
+   "name": "Holodeck - Space Chess"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/thunderdome": {
+  "vars": {
+   "name": "Holodeck - Thunderdome Arena"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/thunderdome1218": {
+  "vars": {
+   "name": "Holodeck - 1218 AD",
+   "restricted": 1
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/wildlife": {
+  "vars": {
+   "name": "Holodeck - Wildlife Simulation",
+   "restricted": 1
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/winterwonderland": {
+  "vars": {
+   "name": "Holodeck - Winter Wonderland"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/hydroponics": {
+  "vars": {
+   "name": "Hydroponics",
+   "iconState": "hydro"
+  },
+  "parent": "/area"
+ },
+ "/area/hydroponics/garden": {
+  "vars": {
+   "name": "Garden",
+   "iconState": "garden"
+  },
+  "parent": "/area/hydroponics"
+ },
+ "/area/hydroponics/garden/abandoned": {
+  "vars": {
+   "name": "Abandoned Garden",
+   "iconState": "abandoned_garden"
+  },
+  "parent": "/area/hydroponics/garden"
+ },
+ "/area/hydroponics/garden/monastery": {
+  "vars": {
+   "name": "Monastery Garden",
+   "iconState": "hydro"
+  },
+  "parent": "/area/hydroponics/garden"
+ },
+ "/area/janitor": {
+  "vars": {
+   "name": "Custodial Closet",
+   "iconState": "janitor",
+   "flags1": 0
+  },
+  "parent": "/area"
+ },
+ "/area/lavaland": {
+  "vars": {
+   "iconState": "mining",
+   "hasGravity": 1,
+   "flags1": 0
+  },
+  "parent": "/area"
+ },
+ "/area/lavaland/surface": {
+  "vars": {
+   "name": "Lavaland",
+   "iconState": "explored",
+   "alwaysUnpowered": true,
+   "poweralm": false,
+   "powerEnviron": false,
+   "powerEquip": false,
+   "powerLight": false,
+   "requiresPower": true,
+   "ambientsounds": [
+    "sound/ambience/ambimine.ogg",
+    "sound/ambience/ambicave.ogg",
+    "sound/ambience/ambiruin.ogg",
+    "sound/ambience/ambiruin2.ogg",
+    "sound/ambience/ambiruin3.ogg",
+    "sound/ambience/ambiruin4.ogg",
+    "sound/ambience/ambiruin5.ogg",
+    "sound/ambience/ambiruin6.ogg",
+    "sound/ambience/ambiruin7.ogg",
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg",
+    "sound/ambience/ambimaint1.ogg",
+    "sound/ambience/ambilava.ogg"
+   ]
+  },
+  "parent": "/area/lavaland"
+ },
+ "/area/lavaland/surface/outdoors": {
+  "vars": {
+   "name": "Lavaland Wastes",
+   "outdoors": true
+  },
+  "parent": "/area/lavaland/surface"
+ },
+ "/area/lavaland/surface/outdoors/explored": {
+  "vars": {
+   "name": "Lavaland Labor Camp"
+  },
+  "parent": "/area/lavaland/surface/outdoors"
+ },
+ "/area/lavaland/surface/outdoors/unexplored": {
+  "vars": {
+   "iconState": "unexplored"
+  },
+  "parent": "/area/lavaland/surface/outdoors"
+ },
+ "/area/lavaland/surface/outdoors/unexplored/danger": {
+  "vars": {
+   "iconState": "danger"
+  },
+  "parent": "/area/lavaland/surface/outdoors/unexplored"
+ },
+ "/area/lavaland/underground": {
+  "vars": {
+   "name": "Lavaland Caves",
+   "iconState": "unexplored",
+   "alwaysUnpowered": true,
+   "requiresPower": true,
+   "poweralm": false,
+   "powerEnviron": false,
+   "powerEquip": false,
+   "powerLight": false,
+   "ambientsounds": [
+    "sound/ambience/ambimine.ogg",
+    "sound/ambience/ambicave.ogg",
+    "sound/ambience/ambiruin.ogg",
+    "sound/ambience/ambiruin2.ogg",
+    "sound/ambience/ambiruin3.ogg",
+    "sound/ambience/ambiruin4.ogg",
+    "sound/ambience/ambiruin5.ogg",
+    "sound/ambience/ambiruin6.ogg",
+    "sound/ambience/ambiruin7.ogg",
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg",
+    "sound/ambience/ambimaint1.ogg",
+    "sound/ambience/ambilava.ogg"
+   ]
+  },
+  "parent": "/area/lavaland"
+ },
+ "/area/lawoffice": {
+  "vars": {
+   "name": "Law Office",
+   "iconState": "law"
+  },
+  "parent": "/area"
+ },
+ "/area/library": {
+  "vars": {
+   "name": "Library",
+   "iconState": "library",
+   "flags1": 0
+  },
+  "parent": "/area"
+ },
+ "/area/library/abandoned": {
+  "vars": {
+   "name": "Abandoned Library",
+   "iconState": "library",
+   "flags1": 0
+  },
+  "parent": "/area/library"
+ },
+ "/area/library/lounge": {
+  "vars": {
+   "name": "Library Lounge",
+   "iconState": "library"
+  },
+  "parent": "/area/library"
+ },
+ "/area/maintenance": {
+  "vars": {
+   "ambientsounds": [
+    "sound/ambience/ambimaint1.ogg",
+    "sound/ambience/ambimaint2.ogg",
+    "sound/ambience/ambimaint3.ogg",
+    "sound/ambience/ambimaint4.ogg",
+    "sound/ambience/ambimaint5.ogg",
+    "sound/voice/lowHiss2.ogg",
+    "sound/voice/lowHiss3.ogg",
+    "sound/voice/lowHiss4.ogg",
+    "sound/ambience/ambitech2.ogg"
+   ],
+   "validTerritory": false
+  },
+  "parent": "/area"
+ },
+ "/area/maintenance/aft": {
+  "vars": {
+   "name": "Aft Maintenance",
+   "iconState": "amaint"
+  },
+  "parent": "/area/maintenance"
+ },
+ "/area/maintenance/aft/secondary": {
+  "vars": {
+   "name": "Aft Maintenance",
+   "iconState": "amaint_2"
+  },
+  "parent": "/area/maintenance/aft"
+ },
+ "/area/maintenance/central": {
+  "vars": {
+   "name": "Central Maintenance",
+   "iconState": "maintcentral"
+  },
+  "parent": "/area/maintenance"
+ },
+ "/area/maintenance/central/secondary": {
+  "vars": {
+   "name": "Central Maintenance",
+   "iconState": "maintcentral"
+  },
+  "parent": "/area/maintenance/central"
+ },
+ "/area/maintenance/department": {
+  "vars": {},
+  "parent": "/area/maintenance"
+ },
+ "/area/maintenance/department/bridge": {
+  "vars": {
+   "name": "Bridge Maintenance",
+   "iconState": "maint_bridge"
+  },
+  "parent": "/area/maintenance/department"
+ },
+ "/area/maintenance/department/cargo": {
+  "vars": {
+   "name": "Cargo Maintenance",
+   "iconState": "maint_cargo"
+  },
+  "parent": "/area/maintenance/department"
+ },
+ "/area/maintenance/department/chapel": {
+  "vars": {
+   "name": "Chapel Maintenance",
+   "iconState": "maint_chapel"
+  },
+  "parent": "/area/maintenance/department"
+ },
+ "/area/maintenance/department/chapel/monastery": {
+  "vars": {
+   "name": "Monastery Maintenance",
+   "iconState": "maint_monastery"
+  },
+  "parent": "/area/maintenance/department/chapel"
+ },
+ "/area/maintenance/department/crew_quarters": {
+  "vars": {},
+  "parent": "/area/maintenance/department"
+ },
+ "/area/maintenance/department/crew_quarters/bar": {
+  "vars": {
+   "name": "Bar Maintenance",
+   "iconState": "maint_bar"
+  },
+  "parent": "/area/maintenance/department/crew_quarters"
+ },
+ "/area/maintenance/department/crew_quarters/dorms": {
+  "vars": {
+   "name": "Dormitory Maintenance",
+   "iconState": "maint_dorms"
+  },
+  "parent": "/area/maintenance/department/crew_quarters"
+ },
+ "/area/maintenance/department/electrical": {
+  "vars": {
+   "name": "Electrical Maintenance",
+   "iconState": "maint_electrical"
+  },
+  "parent": "/area/maintenance/department"
+ },
+ "/area/maintenance/department/engine": {
+  "vars": {
+   "name": "Engineering Maintenance",
+   "iconState": "maint_engi"
+  },
+  "parent": "/area/maintenance/department"
+ },
+ "/area/maintenance/department/engine/atmos": {
+  "vars": {
+   "name": "Atmospherics Maintenance",
+   "iconState": "maint_atmos"
+  },
+  "parent": "/area/maintenance/department/engine"
+ },
+ "/area/maintenance/department/eva": {
+  "vars": {
+   "name": "EVA Maintenance",
+   "iconState": "maint_eva"
+  },
+  "parent": "/area/maintenance/department"
+ },
+ "/area/maintenance/department/medical": {
+  "vars": {
+   "name": "Medbay Maintenance",
+   "iconState": "medbay_maint"
+  },
+  "parent": "/area/maintenance/department"
+ },
+ "/area/maintenance/department/medical/central": {
+  "vars": {
+   "name": "Central Medbay Maintenance",
+   "iconState": "medbay_maint_central"
+  },
+  "parent": "/area/maintenance/department/medical"
+ },
+ "/area/maintenance/department/medical/morgue": {
+  "vars": {
+   "name": "Morgue Maintenance",
+   "iconState": "morgue_maint"
+  },
+  "parent": "/area/maintenance/department/medical"
+ },
+ "/area/maintenance/department/science": {
+  "vars": {
+   "name": "Science Maintenance",
+   "iconState": "maint_sci"
+  },
+  "parent": "/area/maintenance/department"
+ },
+ "/area/maintenance/department/science/central": {
+  "vars": {
+   "name": "Central Science Maintenance",
+   "iconState": "maint_sci_central"
+  },
+  "parent": "/area/maintenance/department/science"
+ },
+ "/area/maintenance/department/science/xenobiology": {
+  "vars": {
+   "name": "Xenobiology Maintenance",
+   "iconState": "xenomaint",
+   "xenobiologyCompatible": true
+  },
+  "parent": "/area/maintenance/department/science"
+ },
+ "/area/maintenance/department/security": {
+  "vars": {
+   "name": "Security Maintenance",
+   "iconState": "maint_sec"
+  },
+  "parent": "/area/maintenance/department"
+ },
+ "/area/maintenance/department/security/brig": {
+  "vars": {
+   "name": "Brig Maintenance",
+   "iconState": "maint_brig"
+  },
+  "parent": "/area/maintenance/department/security"
+ },
+ "/area/maintenance/disposal": {
+  "vars": {
+   "name": "Waste Disposal",
+   "iconState": "disposal"
+  },
+  "parent": "/area/maintenance"
+ },
+ "/area/maintenance/disposal/incinerator": {
+  "vars": {
+   "name": "Incinerator",
+   "iconState": "disposal"
+  },
+  "parent": "/area/maintenance/disposal"
+ },
+ "/area/maintenance/fore": {
+  "vars": {
+   "name": "Fore Maintenance",
+   "iconState": "fmaint"
+  },
+  "parent": "/area/maintenance"
+ },
+ "/area/maintenance/fore/secondary": {
+  "vars": {
+   "name": "Fore Maintenance",
+   "iconState": "fmaint_2"
+  },
+  "parent": "/area/maintenance/fore"
+ },
+ "/area/maintenance/port": {
+  "vars": {
+   "name": "Port Maintenance",
+   "iconState": "pmaint"
+  },
+  "parent": "/area/maintenance"
+ },
+ "/area/maintenance/port/aft": {
+  "vars": {
+   "name": "Port Quarter Maintenance",
+   "iconState": "apmaint"
+  },
+  "parent": "/area/maintenance/port"
+ },
+ "/area/maintenance/port/central": {
+  "vars": {
+   "name": "Central Port Maintenance",
+   "iconState": "maintcentral"
+  },
+  "parent": "/area/maintenance/port"
+ },
+ "/area/maintenance/port/fore": {
+  "vars": {
+   "name": "Port Bow Maintenance",
+   "iconState": "fpmaint"
+  },
+  "parent": "/area/maintenance/port"
+ },
+ "/area/maintenance/solars": {
+  "vars": {
+   "name": "Solar Maintenance",
+   "iconState": "yellow"
+  },
+  "parent": "/area/maintenance"
+ },
+ "/area/maintenance/solars/port": {
+  "vars": {
+   "name": "Port Solar Maintenance",
+   "iconState": "SolarcontrolP"
+  },
+  "parent": "/area/maintenance/solars"
+ },
+ "/area/maintenance/solars/port/aft": {
+  "vars": {
+   "name": "Port Quarter Solar Maintenance",
+   "iconState": "SolarcontrolAP"
+  },
+  "parent": "/area/maintenance/solars/port"
+ },
+ "/area/maintenance/solars/port/fore": {
+  "vars": {
+   "name": "Port Bow Solar Maintenance",
+   "iconState": "SolarcontrolFP"
+  },
+  "parent": "/area/maintenance/solars/port"
+ },
+ "/area/maintenance/solars/starboard": {
+  "vars": {
+   "name": "Starboard Solar Maintenance",
+   "iconState": "SolarcontrolS"
+  },
+  "parent": "/area/maintenance/solars"
+ },
+ "/area/maintenance/solars/starboard/aft": {
+  "vars": {
+   "name": "Starboard Quarter Solar Maintenance",
+   "iconState": "SolarcontrolAS"
+  },
+  "parent": "/area/maintenance/solars/starboard"
+ },
+ "/area/maintenance/solars/starboard/fore": {
+  "vars": {
+   "name": "Starboard Bow Solar Maintenance",
+   "iconState": "SolarcontrolFS"
+  },
+  "parent": "/area/maintenance/solars/starboard"
+ },
+ "/area/maintenance/starboard": {
+  "vars": {
+   "name": "Starboard Maintenance",
+   "iconState": "smaint"
+  },
+  "parent": "/area/maintenance"
+ },
+ "/area/maintenance/starboard/aft": {
+  "vars": {
+   "name": "Starboard Quarter Maintenance",
+   "iconState": "asmaint"
+  },
+  "parent": "/area/maintenance/starboard"
+ },
+ "/area/maintenance/starboard/aft/secondary": {
+  "vars": {
+   "name": "Secondary Starboard Quarter Maintenance",
+   "iconState": "asmaint_2"
+  },
+  "parent": "/area/maintenance/starboard/aft"
+ },
+ "/area/maintenance/starboard/central": {
+  "vars": {
+   "name": "Central Starboard Maintenance",
+   "iconState": "smaint"
+  },
+  "parent": "/area/maintenance/starboard"
+ },
+ "/area/maintenance/starboard/fore": {
+  "vars": {
+   "name": "Starboard Bow Maintenance",
+   "iconState": "fsmaint"
+  },
+  "parent": "/area/maintenance/starboard"
+ },
+ "/area/maintenance/starboard/secondary": {
+  "vars": {
+   "name": "Secondary Starboard Maintenance",
+   "iconState": "smaint_2"
+  },
+  "parent": "/area/maintenance/starboard"
+ },
+ "/area/medical": {
+  "vars": {
+   "name": "Medical",
+   "iconState": "medbay3",
+   "ambientsounds": [
+    "sound/ambience/ambinice.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/medical/abandoned": {
+  "vars": {
+   "name": "Abandoned Medbay",
+   "iconState": "medbay3",
+   "ambientsounds": [
+    "sound/ambience/signal.ogg"
+   ]
+  },
+  "parent": "/area/medical"
+ },
+ "/area/medical/chemistry": {
+  "vars": {
+   "name": "Chemistry",
+   "iconState": "chem"
+  },
+  "parent": "/area/medical"
+ },
+ "/area/medical/cryo": {
+  "vars": {
+   "name": "Cryogenics",
+   "iconState": "cryo"
+  },
+  "parent": "/area/medical"
+ },
+ "/area/medical/exam_room": {
+  "vars": {
+   "name": "Exam Room",
+   "iconState": "exam_room"
+  },
+  "parent": "/area/medical"
+ },
+ "/area/medical/genetics": {
+  "vars": {
+   "name": "Genetics Lab",
+   "iconState": "genetics"
+  },
+  "parent": "/area/medical"
+ },
+ "/area/medical/genetics/cloning": {
+  "vars": {
+   "name": "Cloning Lab",
+   "iconState": "cloning"
+  },
+  "parent": "/area/medical/genetics"
+ },
+ "/area/medical/medbay": {
+  "vars": {},
+  "parent": "/area/medical"
+ },
+ "/area/medical/medbay/aft": {
+  "vars": {
+   "name": "Medbay Aft",
+   "iconState": "medbay3"
+  },
+  "parent": "/area/medical/medbay"
+ },
+ "/area/medical/medbay/central": {
+  "vars": {
+   "name": "Medbay Central",
+   "iconState": "medbay"
+  },
+  "parent": "/area/medical/medbay"
+ },
+ "/area/medical/medbay/lobby": {
+  "vars": {
+   "name": "Medbay Lobby",
+   "iconState": "medbay"
+  },
+  "parent": "/area/medical/medbay"
+ },
+ "/area/medical/medbay/zone2": {
+  "vars": {
+   "name": "Medbay",
+   "iconState": "medbay2"
+  },
+  "parent": "/area/medical/medbay"
+ },
+ "/area/medical/morgue": {
+  "vars": {
+   "name": "Morgue",
+   "iconState": "morgue",
+   "ambientsounds": [
+    "sound/ambience/ambimo1.ogg",
+    "sound/ambience/ambimo2.ogg",
+    "sound/ambience/ambiruin7.ogg",
+    "sound/ambience/ambiruin6.ogg",
+    "sound/ambience/ambiodd.ogg",
+    "sound/ambience/ambimystery.ogg"
+   ]
+  },
+  "parent": "/area/medical"
+ },
+ "/area/medical/patients_rooms": {
+  "vars": {
+   "name": "Patients' Rooms",
+   "iconState": "patients"
+  },
+  "parent": "/area/medical"
+ },
+ "/area/medical/patients_rooms/room_a": {
+  "vars": {
+   "name": "Patient Room A",
+   "iconState": "patients"
+  },
+  "parent": "/area/medical/patients_rooms"
+ },
+ "/area/medical/patients_rooms/room_b": {
+  "vars": {
+   "name": "Patient Room B",
+   "iconState": "patients"
+  },
+  "parent": "/area/medical/patients_rooms"
+ },
+ "/area/medical/sleeper": {
+  "vars": {
+   "name": "Medbay Treatment Center",
+   "iconState": "exam_room"
+  },
+  "parent": "/area/medical"
+ },
+ "/area/medical/storage": {
+  "vars": {
+   "name": "Medbay Storage",
+   "iconState": "medbay2"
+  },
+  "parent": "/area/medical"
+ },
+ "/area/medical/surgery": {
+  "vars": {
+   "name": "Surgery",
+   "iconState": "surgery"
+  },
+  "parent": "/area/medical"
+ },
+ "/area/medical/virology": {
+  "vars": {
+   "name": "Virology",
+   "iconState": "virology",
+   "flags1": 0
+  },
+  "parent": "/area/medical"
+ },
+ "/area/mine": {
+  "vars": {
+   "iconState": "mining",
+   "hasGravity": 1
+  },
+  "parent": "/area"
+ },
+ "/area/mine/abandoned": {
+  "vars": {
+   "name": "Abandoned Mining Station"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/cafeteria": {
+  "vars": {
+   "name": "Mining Station Cafeteria"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/eva": {
+  "vars": {
+   "name": "Mining Station EVA",
+   "iconState": "mining_eva"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/explored": {
+  "vars": {
+   "name": "Mine",
+   "iconState": "explored",
+   "alwaysUnpowered": true,
+   "requiresPower": true,
+   "poweralm": false,
+   "powerEnviron": false,
+   "powerEquip": false,
+   "powerLight": false,
+   "outdoors": true,
+   "flags1": 0,
+   "ambientsounds": [
+    "sound/ambience/ambimine.ogg",
+    "sound/ambience/ambicave.ogg",
+    "sound/ambience/ambiruin.ogg",
+    "sound/ambience/ambiruin2.ogg",
+    "sound/ambience/ambiruin3.ogg",
+    "sound/ambience/ambiruin4.ogg",
+    "sound/ambience/ambiruin5.ogg",
+    "sound/ambience/ambiruin6.ogg",
+    "sound/ambience/ambiruin7.ogg",
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg",
+    "sound/ambience/ambimaint1.ogg",
+    "sound/ambience/ambilava.ogg"
+   ]
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/hydroponics": {
+  "vars": {
+   "name": "Mining Station Hydroponics"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/laborcamp": {
+  "vars": {
+   "name": "Labor Camp"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/laborcamp/security": {
+  "vars": {
+   "name": "Labor Camp Security",
+   "iconState": "security",
+   "ambientsounds": [
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg"
+   ]
+  },
+  "parent": "/area/mine/laborcamp"
+ },
+ "/area/mine/living_quarters": {
+  "vars": {
+   "name": "Mining Station Port Wing",
+   "iconState": "mining_living"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/lobby": {
+  "vars": {
+   "name": "Mining Station"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/maintenance": {
+  "vars": {
+   "name": "Mining Station Communications"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/production": {
+  "vars": {
+   "name": "Mining Station Starboard Wing",
+   "iconState": "mining_production"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/sleeper": {
+  "vars": {
+   "name": "Mining Station Emergency Sleeper"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/storage": {
+  "vars": {
+   "name": "Mining Station Storage"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/unexplored": {
+  "vars": {
+   "name": "Mine",
+   "iconState": "unexplored",
+   "alwaysUnpowered": true,
+   "requiresPower": true,
+   "poweralm": false,
+   "powerEnviron": false,
+   "powerEquip": false,
+   "powerLight": false,
+   "outdoors": true,
+   "flags1": 0,
+   "ambientsounds": [
+    "sound/ambience/ambimine.ogg",
+    "sound/ambience/ambicave.ogg",
+    "sound/ambience/ambiruin.ogg",
+    "sound/ambience/ambiruin2.ogg",
+    "sound/ambience/ambiruin3.ogg",
+    "sound/ambience/ambiruin4.ogg",
+    "sound/ambience/ambiruin5.ogg",
+    "sound/ambience/ambiruin6.ogg",
+    "sound/ambience/ambiruin7.ogg",
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg",
+    "sound/ambience/ambimaint1.ogg",
+    "sound/ambience/ambilava.ogg"
+   ]
+  },
+  "parent": "/area/mine"
+ },
+ "/area/quartermaster": {
+  "vars": {
+   "name": "Quartermasters",
+   "iconState": "quart"
+  },
+  "parent": "/area"
+ },
+ "/area/quartermaster/miningdock": {
+  "vars": {
+   "name": "Mining Dock",
+   "iconState": "mining"
+  },
+  "parent": "/area/quartermaster"
+ },
+ "/area/quartermaster/miningoffice": {
+  "vars": {
+   "name": "Mining Office",
+   "iconState": "mining"
+  },
+  "parent": "/area/quartermaster"
+ },
+ "/area/quartermaster/office": {
+  "vars": {
+   "name": "Cargo Office",
+   "iconState": "quartoffice"
+  },
+  "parent": "/area/quartermaster"
+ },
+ "/area/quartermaster/qm": {
+  "vars": {
+   "name": "Quartermaster's Office",
+   "iconState": "quart"
+  },
+  "parent": "/area/quartermaster"
+ },
+ "/area/quartermaster/sorting": {
+  "vars": {
+   "name": "Delivery Office",
+   "iconState": "cargo_delivery"
+  },
+  "parent": "/area/quartermaster"
+ },
+ "/area/quartermaster/storage": {
+  "vars": {
+   "name": "Cargo Bay",
+   "iconState": "cargo_bay"
+  },
+  "parent": "/area/quartermaster"
+ },
+ "/area/quartermaster/warehouse": {
+  "vars": {
+   "name": "Warehouse",
+   "iconState": "cargo_warehouse"
+  },
+  "parent": "/area/quartermaster"
+ },
+ "/area/reebe": {
+  "vars": {
+   "name": "Reebe",
+   "iconState": "yellow",
+   "requiresPower": false,
+   "hasGravity": 1,
+   "noteleport": true,
+   "hidden": true,
+   "ambientsounds": [
+    "sound/ambience/ambireebe1.ogg",
+    "sound/ambience/ambireebe2.ogg",
+    "sound/ambience/ambireebe3.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/reebe/city_of_cogs": {
+  "vars": {
+   "name": "City of Cogs",
+   "iconState": "purple",
+   "hidden": false
+  },
+  "parent": "/area/reebe"
+ },
+ "/area/ruin": {
+  "vars": {
+   "name": " Unexplored Location",
+   "iconState": "away",
+   "hasGravity": 1,
+   "hidden": true,
+   "dynamicLighting": 2,
+   "ambientsounds": [
+    "sound/ambience/ambimine.ogg",
+    "sound/ambience/ambicave.ogg",
+    "sound/ambience/ambiruin.ogg",
+    "sound/ambience/ambiruin2.ogg",
+    "sound/ambience/ambiruin3.ogg",
+    "sound/ambience/ambiruin4.ogg",
+    "sound/ambience/ambiruin5.ogg",
+    "sound/ambience/ambiruin6.ogg",
+    "sound/ambience/ambiruin7.ogg",
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg",
+    "sound/ambience/ambitech3.ogg",
+    "sound/ambience/ambimystery.ogg",
+    "sound/ambience/ambimaint1.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/ruin/fakespace": {
+  "vars": {
+   "iconState": "space",
+   "requiresPower": true,
+   "alwaysUnpowered": true,
+   "dynamicLighting": 0,
+   "hasGravity": false,
+   "powerLight": false,
+   "powerEquip": false,
+   "powerEnviron": false,
+   "validTerritory": false,
+   "outdoors": true,
+   "ambientsounds": [
+    "sound/ambience/ambispace.ogg",
+    "sound/ambience/ambispace2.ogg",
+    "sound/ambience/title2.ogg",
+    "sound/ambience/ambiatmos.ogg"
+   ],
+   "blobAllowed": false
+  },
+  "parent": "/area/ruin"
+ },
+ "/area/ruin/powered": {
+  "vars": {
+   "requiresPower": false
+  },
+  "parent": "/area/ruin"
+ },
+ "/area/ruin/powered/beach": {
+  "vars": {
+   "iconState": "dk_yellow"
+  },
+  "parent": "/area/ruin/powered"
+ },
+ "/area/ruin/powered/clownplanet": {
+  "vars": {
+   "iconState": "dk_yellow"
+  },
+  "parent": "/area/ruin/powered"
+ },
+ "/area/ruin/powered/gluttony": {
+  "vars": {
+   "iconState": "dk_yellow"
+  },
+  "parent": "/area/ruin/powered"
+ },
+ "/area/ruin/powered/golem_ship": {
+  "vars": {
+   "name": "Free Golem Ship",
+   "iconState": "dk_yellow"
+  },
+  "parent": "/area/ruin/powered"
+ },
+ "/area/ruin/powered/greed": {
+  "vars": {
+   "iconState": "dk_yellow"
+  },
+  "parent": "/area/ruin/powered"
+ },
+ "/area/ruin/powered/pride": {
+  "vars": {
+   "iconState": "dk_yellow"
+  },
+  "parent": "/area/ruin/powered"
+ },
+ "/area/ruin/powered/seedvault": {
+  "vars": {
+   "iconState": "dk_yellow"
+  },
+  "parent": "/area/ruin/powered"
+ },
+ "/area/ruin/powered/shuttle": {
+  "vars": {
+   "name": "Shuttle"
+  },
+  "parent": "/area/ruin/powered"
+ },
+ "/area/ruin/powered/shuttle/medium_1": {
+  "vars": {},
+  "parent": "/area/ruin/powered/shuttle"
+ },
+ "/area/ruin/powered/shuttle/medium_2": {
+  "vars": {},
+  "parent": "/area/ruin/powered/shuttle"
+ },
+ "/area/ruin/powered/shuttle/medium_3": {
+  "vars": {},
+  "parent": "/area/ruin/powered/shuttle"
+ },
+ "/area/ruin/powered/shuttle/medium_4": {
+  "vars": {},
+  "parent": "/area/ruin/powered/shuttle"
+ },
+ "/area/ruin/powered/snow_biodome": {
+  "vars": {
+   "iconState": "dk_yellow"
+  },
+  "parent": "/area/ruin/powered"
+ },
+ "/area/ruin/space": {
+  "vars": {
+   "hasGravity": false,
+   "blobAllowed": false
+  },
+  "parent": "/area/ruin"
+ },
+ "/area/ruin/space/abandoned_tele": {
+  "vars": {
+   "name": "Abandoned Teleporter",
+   "iconState": "teleporter",
+   "ambientsounds": [
+    "sound/ambience/ambimalf.ogg",
+    "sound/ambience/signal.ogg"
+   ]
+  },
+  "parent": "/area/ruin/space"
+ },
+ "/area/ruin/space/derelict": {
+  "vars": {
+   "name": "Derelict Station",
+   "iconState": "storage"
+  },
+  "parent": "/area/ruin/space"
+ },
+ "/area/ruin/space/derelict/arrival": {
+  "vars": {
+   "name": "Derelict Arrival Centre",
+   "iconState": "yellow"
+  },
+  "parent": "/area/ruin/space/derelict"
+ },
+ "/area/ruin/space/derelict/atmospherics": {
+  "vars": {
+   "name": "Derelict Atmospherics",
+   "iconState": "red"
+  },
+  "parent": "/area/ruin/space/derelict"
+ },
+ "/area/ruin/space/derelict/bridge": {
+  "vars": {
+   "name": "Derelict Control Room",
+   "iconState": "bridge"
+  },
+  "parent": "/area/ruin/space/derelict"
+ },
+ "/area/ruin/space/derelict/bridge/access": {
+  "vars": {
+   "name": "Derelict Control Room Access",
+   "iconState": "auxstorage"
+  },
+  "parent": "/area/ruin/space/derelict/bridge"
+ },
+ "/area/ruin/space/derelict/bridge/ai_upload": {
+  "vars": {
+   "name": "Derelict Computer Core",
+   "iconState": "ai"
+  },
+  "parent": "/area/ruin/space/derelict/bridge"
+ },
+ "/area/ruin/space/derelict/gravity_generator": {
+  "vars": {
+   "name": "Derelict Gravity Generator Room",
+   "iconState": "red"
+  },
+  "parent": "/area/ruin/space/derelict"
+ },
+ "/area/ruin/space/derelict/hallway": {
+  "vars": {},
+  "parent": "/area/ruin/space/derelict"
+ },
+ "/area/ruin/space/derelict/hallway/primary": {
+  "vars": {
+   "name": "Derelict Primary Hallway",
+   "iconState": "hallP"
+  },
+  "parent": "/area/ruin/space/derelict/hallway"
+ },
+ "/area/ruin/space/derelict/hallway/primary/port": {
+  "vars": {
+   "name": "Derelict Port Hallway",
+   "iconState": "hallFP"
+  },
+  "parent": "/area/ruin/space/derelict/hallway/primary"
+ },
+ "/area/ruin/space/derelict/hallway/secondary": {
+  "vars": {
+   "name": "Derelict Secondary Hallway",
+   "iconState": "hallS"
+  },
+  "parent": "/area/ruin/space/derelict/hallway"
+ },
+ "/area/ruin/space/derelict/medical": {
+  "vars": {
+   "name": "Derelict Medbay",
+   "iconState": "medbay"
+  },
+  "parent": "/area/ruin/space/derelict"
+ },
+ "/area/ruin/space/derelict/medical/chapel": {
+  "vars": {
+   "name": "Derelict Chapel",
+   "iconState": "chapel"
+  },
+  "parent": "/area/ruin/space/derelict/medical"
+ },
+ "/area/ruin/space/derelict/se_solar": {
+  "vars": {
+   "name": "South East Solars",
+   "iconState": "engine"
+  },
+  "parent": "/area/ruin/space/derelict"
+ },
+ "/area/ruin/space/derelict/singularity_engine": {
+  "vars": {
+   "name": "Derelict Singularity Engine",
+   "iconState": "engine"
+  },
+  "parent": "/area/ruin/space/derelict"
+ },
+ "/area/ruin/space/derelict/solar_control": {
+  "vars": {
+   "name": "Derelict Solar Control",
+   "iconState": "engine"
+  },
+  "parent": "/area/ruin/space/derelict"
+ },
+ "/area/ruin/space/derelict/storage": {
+  "vars": {},
+  "parent": "/area/ruin/space/derelict"
+ },
+ "/area/ruin/space/derelict/storage/equipment": {
+  "vars": {
+   "name": "Derelict Equipment Storage"
+  },
+  "parent": "/area/ruin/space/derelict/storage"
+ },
+ "/area/ruin/space/djstation": {
+  "vars": {
+   "name": "Ruskie DJ Station",
+   "iconState": "DJ",
+   "hasGravity": 1,
+   "blobAllowed": false
+  },
+  "parent": "/area/ruin/space"
+ },
+ "/area/ruin/space/djstation/solars": {
+  "vars": {
+   "name": "DJ Station Solars",
+   "iconState": "DJ",
+   "hasGravity": 1
+  },
+  "parent": "/area/ruin/space/djstation"
+ },
+ "/area/ruin/space/has_grav": {
+  "vars": {
+   "hasGravity": 1
+  },
+  "parent": "/area/ruin/space"
+ },
+ "/area/ruin/space/has_grav/abandonedzoo": {
+  "vars": {
+   "name": "Abandoned Zoo",
+   "iconState": "green"
+  },
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/ancientstation": {
+  "vars": {
+   "name": "Charlie Station Main Corridor",
+   "iconState": "green"
+  },
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/ancientstation/atmo": {
+  "vars": {
+   "name": "Beta Station Atmospherics",
+   "iconState": "red",
+   "hasGravity": false
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/betanorth": {
+  "vars": {
+   "name": "Beta Station North Corridor",
+   "iconState": "blue"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/comm": {
+  "vars": {
+   "name": "Charlie Station Command",
+   "iconState": "captain"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/deltacorridor": {
+  "vars": {
+   "name": "Delta Station Main Corridor",
+   "iconState": "green"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/engi": {
+  "vars": {
+   "name": "Charlie Station Engineering",
+   "iconState": "engine"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/hivebot": {
+  "vars": {
+   "name": "Hivebot Mothership",
+   "iconState": "teleporter"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/hydroponics": {
+  "vars": {
+   "name": "Charlie Station Hydroponics",
+   "iconState": "garden"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/kitchen": {
+  "vars": {
+   "name": "Charlie Station Kitchen",
+   "iconState": "kitchen"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/powered": {
+  "vars": {
+   "name": "Powered Tile",
+   "iconState": "teleporter",
+   "requiresPower": false
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/proto": {
+  "vars": {
+   "name": "Delta Station Prototype Lab",
+   "iconState": "toxlab"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/rnd": {
+  "vars": {
+   "name": "Delta Station Research and Development",
+   "iconState": "toxlab"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/sec": {
+  "vars": {
+   "name": "Charlie Station Security",
+   "iconState": "red"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/solar": {
+  "vars": {
+   "name": "Station Solar Array",
+   "iconState": "panelsAP"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/space": {
+  "vars": {
+   "name": "Exposed To Space",
+   "iconState": "teleporter",
+   "hasGravity": false
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/deepstorage": {
+  "vars": {
+   "name": "Deep Storage",
+   "iconState": "storage"
+  },
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/deepstorage/airlock": {
+  "vars": {
+   "name": "Deep Storage Airlock",
+   "iconState": "quart"
+  },
+  "parent": "/area/ruin/space/has_grav/deepstorage"
+ },
+ "/area/ruin/space/has_grav/deepstorage/armory": {
+  "vars": {
+   "name": "Deep Storage Secure Storage",
+   "iconState": "armory"
+  },
+  "parent": "/area/ruin/space/has_grav/deepstorage"
+ },
+ "/area/ruin/space/has_grav/deepstorage/crusher": {
+  "vars": {
+   "name": "Deep Storage Recycler",
+   "iconState": "storage"
+  },
+  "parent": "/area/ruin/space/has_grav/deepstorage"
+ },
+ "/area/ruin/space/has_grav/deepstorage/dorm": {
+  "vars": {
+   "name": "Deep Storage Dormitory",
+   "iconState": "crew_quarters"
+  },
+  "parent": "/area/ruin/space/has_grav/deepstorage"
+ },
+ "/area/ruin/space/has_grav/deepstorage/hydroponics": {
+  "vars": {
+   "name": "Deep Storage Hydroponics",
+   "iconState": "garden"
+  },
+  "parent": "/area/ruin/space/has_grav/deepstorage"
+ },
+ "/area/ruin/space/has_grav/deepstorage/kitchen": {
+  "vars": {
+   "name": "Deep Storage Kitchen",
+   "iconState": "kitchen"
+  },
+  "parent": "/area/ruin/space/has_grav/deepstorage"
+ },
+ "/area/ruin/space/has_grav/deepstorage/power": {
+  "vars": {
+   "name": "Deep Storage Power and Atmospherics Room",
+   "iconState": "engi_storage"
+  },
+  "parent": "/area/ruin/space/has_grav/deepstorage"
+ },
+ "/area/ruin/space/has_grav/deepstorage/storage": {
+  "vars": {
+   "name": "Deep Storage Storage",
+   "iconState": "storage_wing"
+  },
+  "parent": "/area/ruin/space/has_grav/deepstorage"
+ },
+ "/area/ruin/space/has_grav/derelictoutpost": {
+  "vars": {
+   "name": "Derelict Outpost",
+   "iconState": "green"
+  },
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/derelictoutpost/cargobay": {
+  "vars": {
+   "name": "Derelict Outpost Cargo Bay",
+   "iconState": "quartstorage"
+  },
+  "parent": "/area/ruin/space/has_grav/derelictoutpost"
+ },
+ "/area/ruin/space/has_grav/derelictoutpost/cargostorage": {
+  "vars": {
+   "name": "Derelict Outpost Cargo Storage",
+   "iconState": "storage"
+  },
+  "parent": "/area/ruin/space/has_grav/derelictoutpost"
+ },
+ "/area/ruin/space/has_grav/derelictoutpost/dockedship": {
+  "vars": {
+   "name": "Derelict Outpost Docked Ship",
+   "iconState": "red"
+  },
+  "parent": "/area/ruin/space/has_grav/derelictoutpost"
+ },
+ "/area/ruin/space/has_grav/derelictoutpost/powerstorage": {
+  "vars": {
+   "name": "Derelict Outpost Power Storage",
+   "iconState": "engine_smes"
+  },
+  "parent": "/area/ruin/space/has_grav/derelictoutpost"
+ },
+ "/area/ruin/space/has_grav/gasthelizard": {
+  "vars": {
+   "name": "Gas the lizard"
+  },
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/hilbertresearchfacility": {
+  "vars": {
+   "name": "Hilbert Research Facility"
+  },
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/hotel": {
+  "vars": {
+   "name": "Hotel"
+  },
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/hotel/bar": {
+  "vars": {
+   "name": "Hotel Bar",
+   "iconState": "cafeteria"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel"
+ },
+ "/area/ruin/space/has_grav/hotel/custodial": {
+  "vars": {
+   "name": "Hotel Custodial Closet",
+   "iconState": "janitor"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel"
+ },
+ "/area/ruin/space/has_grav/hotel/dock": {
+  "vars": {
+   "name": "Hotel Shuttle Dock",
+   "iconState": "start"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel"
+ },
+ "/area/ruin/space/has_grav/hotel/guestroom": {
+  "vars": {
+   "name": "Hotel Guest Room",
+   "iconState": "Sleep"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel"
+ },
+ "/area/ruin/space/has_grav/hotel/guestroom/room_1": {
+  "vars": {
+   "name": "Hotel Guest Room 1"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel/guestroom"
+ },
+ "/area/ruin/space/has_grav/hotel/guestroom/room_2": {
+  "vars": {
+   "name": "Hotel Guest Room 2"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel/guestroom"
+ },
+ "/area/ruin/space/has_grav/hotel/guestroom/room_3": {
+  "vars": {
+   "name": "Hotel Guest Room 3"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel/guestroom"
+ },
+ "/area/ruin/space/has_grav/hotel/guestroom/room_4": {
+  "vars": {
+   "name": "Hotel Guest Room 4"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel/guestroom"
+ },
+ "/area/ruin/space/has_grav/hotel/guestroom/room_5": {
+  "vars": {
+   "name": "Hotel Guest Room 5"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel/guestroom"
+ },
+ "/area/ruin/space/has_grav/hotel/guestroom/room_6": {
+  "vars": {
+   "name": "Hotel Guest Room 6"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel/guestroom"
+ },
+ "/area/ruin/space/has_grav/hotel/pool": {
+  "vars": {
+   "name": "Hotel Pool Room",
+   "iconState": "fitness"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel"
+ },
+ "/area/ruin/space/has_grav/hotel/power": {
+  "vars": {
+   "name": "Hotel Power Room",
+   "iconState": "engine_smes"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel"
+ },
+ "/area/ruin/space/has_grav/hotel/security": {
+  "vars": {
+   "name": "Hotel Security Post",
+   "iconState": "security"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel"
+ },
+ "/area/ruin/space/has_grav/hotel/shuttle": {
+  "vars": {
+   "name": "Hotel Shuttle",
+   "iconState": "shuttle",
+   "requiresPower": false
+  },
+  "parent": "/area/ruin/space/has_grav/hotel"
+ },
+ "/area/ruin/space/has_grav/hotel/workroom": {
+  "vars": {
+   "name": "Hotel Staff Room",
+   "iconState": "crew_quarters"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel"
+ },
+ "/area/ruin/space/has_grav/listeningstation": {
+  "vars": {
+   "name": "Listening Post",
+   "iconState": "yellow"
+  },
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/onehalf": {
+  "vars": {},
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/onehalf/bridge": {
+  "vars": {
+   "name": "Bridge",
+   "iconState": "bridge"
+  },
+  "parent": "/area/ruin/space/has_grav/onehalf"
+ },
+ "/area/ruin/space/has_grav/onehalf/dorms_med": {
+  "vars": {
+   "name": "Crew Quarters",
+   "iconState": "Sleep"
+  },
+  "parent": "/area/ruin/space/has_grav/onehalf"
+ },
+ "/area/ruin/space/has_grav/onehalf/drone_bay": {
+  "vars": {
+   "name": "Mining Drone Bay",
+   "iconState": "engine"
+  },
+  "parent": "/area/ruin/space/has_grav/onehalf"
+ },
+ "/area/ruin/space/has_grav/onehalf/hallway": {
+  "vars": {
+   "name": "Hallway",
+   "iconState": "hallC"
+  },
+  "parent": "/area/ruin/space/has_grav/onehalf"
+ },
+ "/area/ruin/space/has_grav/powered": {
+  "vars": {
+   "requiresPower": false
+  },
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/powered/aesthetic": {
+  "vars": {
+   "name": "Aesthetic",
+   "ambientsounds": [
+    "sound/ambience/ambivapor1.ogg"
+   ]
+  },
+  "parent": "/area/ruin/space/has_grav/powered"
+ },
+ "/area/ruin/space/has_grav/powered/ancient_shuttle": {
+  "vars": {
+   "name": "Ancient Shuttle",
+   "iconState": "yellow"
+  },
+  "parent": "/area/ruin/space/has_grav/powered"
+ },
+ "/area/ruin/space/has_grav/powered/authorship": {
+  "vars": {
+   "name": "Authorship"
+  },
+  "parent": "/area/ruin/space/has_grav/powered"
+ },
+ "/area/ruin/space/has_grav/powered/cat_man": {
+  "vars": {
+   "name": "Kitty Den"
+  },
+  "parent": "/area/ruin/space/has_grav/powered"
+ },
+ "/area/ruin/space/has_grav/powered/dinner_for_two": {
+  "vars": {
+   "name": "Dinner for Two"
+  },
+  "parent": "/area/ruin/space/has_grav/powered"
+ },
+ "/area/ruin/space/has_grav/powered/mechtransport": {
+  "vars": {
+   "name": "Mech Transport",
+   "iconState": "green"
+  },
+  "parent": "/area/ruin/space/has_grav/powered"
+ },
+ "/area/ruin/space/has_grav/turretedoutpost": {
+  "vars": {
+   "name": "Turreted Outpost",
+   "iconState": "red"
+  },
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/whiteship": {
+  "vars": {},
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/whiteship/box": {
+  "vars": {
+   "name": "Abandoned Ship",
+   "iconState": "red"
+  },
+  "parent": "/area/ruin/space/has_grav/whiteship"
+ },
+ "/area/ruin/space/oldteleporter": {
+  "vars": {
+   "name": "Old Teleporter",
+   "iconState": "teleporter"
+  },
+  "parent": "/area/ruin/space"
+ },
+ "/area/ruin/space/way_home": {
+  "vars": {
+   "name": " Salvation",
+   "iconState": "away",
+   "alwaysUnpowered": false
+  },
+  "parent": "/area/ruin/space"
+ },
+ "/area/ruin/unpowered": {
+  "vars": {
+   "alwaysUnpowered": false
+  },
+  "parent": "/area/ruin"
+ },
+ "/area/ruin/unpowered/ash_walkers": {
+  "vars": {
+   "iconState": "red"
+  },
+  "parent": "/area/ruin/unpowered"
+ },
+ "/area/ruin/unpowered/gaia": {
+  "vars": {
+   "name": "Patch of Eden",
+   "iconState": "dk_yellow"
+  },
+  "parent": "/area/ruin/unpowered"
+ },
+ "/area/ruin/unpowered/hierophant": {
+  "vars": {
+   "name": "Hierophant's Arena",
+   "iconState": "dk_yellow"
+  },
+  "parent": "/area/ruin/unpowered"
+ },
+ "/area/ruin/unpowered/no_grav": {
+  "vars": {
+   "hasGravity": false
+  },
+  "parent": "/area/ruin/unpowered"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base": {
+  "vars": {
+   "name": "Secret Base",
+   "iconState": "dk_yellow",
+   "ambientsounds": [
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg"
+   ]
+  },
+  "parent": "/area/ruin/unpowered"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/arrivals": {
+  "vars": {
+   "name": "Syndicate Lavaland Arrivals"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/bar": {
+  "vars": {
+   "name": "Syndicate Lavaland Bar"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/cargo": {
+  "vars": {
+   "name": "Syndicate Lavaland Cargo Bay"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/chemistry": {
+  "vars": {
+   "name": "Syndicate Lavaland Chemistry"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/dormitories": {
+  "vars": {
+   "name": "Syndicate Lavaland Dormitories"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/engineering": {
+  "vars": {
+   "name": "Syndicate Lavaland Engineering"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/main": {
+  "vars": {
+   "name": "Syndicate Lavaland Primary Hallway"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/medbay": {
+  "vars": {
+   "name": "Syndicate Lavaland Medbay"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/telecomms": {
+  "vars": {
+   "name": "Syndicate Lavaland Telecommunications"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/testlab": {
+  "vars": {
+   "name": "Syndicate Lavaland Experimentation Lab"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/virology": {
+  "vars": {
+   "name": "Syndicate Lavaland Virology"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/xenonest": {
+  "vars": {
+   "name": "The Hive",
+   "alwaysUnpowered": true,
+   "powerEnviron": false,
+   "powerEquip": false,
+   "powerLight": false,
+   "poweralm": false
+  },
+  "parent": "/area/ruin/unpowered"
+ },
+ "/area/science": {
+  "vars": {
+   "name": "Science Division",
+   "iconState": "toxlab"
+  },
+  "parent": "/area"
+ },
+ "/area/science/explab": {
+  "vars": {
+   "name": "Experimentation Lab",
+   "iconState": "toxmisc"
+  },
+  "parent": "/area/science"
+ },
+ "/area/science/lab": {
+  "vars": {
+   "name": "Research and Development",
+   "iconState": "toxlab"
+  },
+  "parent": "/area/science"
+ },
+ "/area/science/misc_lab": {
+  "vars": {
+   "name": "Testing Lab",
+   "iconState": "toxmisc"
+  },
+  "parent": "/area/science"
+ },
+ "/area/science/misc_lab/range": {
+  "vars": {
+   "name": "Research Testing Range",
+   "iconState": "toxmisc"
+  },
+  "parent": "/area/science/misc_lab"
+ },
+ "/area/science/mixing": {
+  "vars": {
+   "name": "Toxins Mixing Lab",
+   "iconState": "toxmix"
+  },
+  "parent": "/area/science"
+ },
+ "/area/science/mixing/chamber": {
+  "vars": {
+   "name": "Toxins Mixing Chamber",
+   "iconState": "toxmix",
+   "validTerritory": false
+  },
+  "parent": "/area/science/mixing"
+ },
+ "/area/science/nanite": {
+  "vars": {
+   "name": "Nanite Lab",
+   "iconState": "toxmisc"
+  },
+  "parent": "/area/science"
+ },
+ "/area/science/research": {
+  "vars": {
+   "name": "Research Division",
+   "iconState": "medresearch"
+  },
+  "parent": "/area/science"
+ },
+ "/area/science/research/abandoned": {
+  "vars": {
+   "name": "Abandoned Research Lab",
+   "iconState": "medresearch"
+  },
+  "parent": "/area/science/research"
+ },
+ "/area/science/robotics": {
+  "vars": {
+   "name": "Robotics",
+   "iconState": "medresearch"
+  },
+  "parent": "/area/science"
+ },
+ "/area/science/robotics/lab": {
+  "vars": {
+   "name": "Robotics Lab",
+   "iconState": "ass_line"
+  },
+  "parent": "/area/science/robotics"
+ },
+ "/area/science/robotics/mechbay": {
+  "vars": {
+   "name": "Mech Bay",
+   "iconState": "mechbay"
+  },
+  "parent": "/area/science/robotics"
+ },
+ "/area/science/server": {
+  "vars": {
+   "name": "Research Division Server Room",
+   "iconState": "server"
+  },
+  "parent": "/area/science"
+ },
+ "/area/science/storage": {
+  "vars": {
+   "name": "Toxins Storage",
+   "iconState": "toxstorage"
+  },
+  "parent": "/area/science"
+ },
+ "/area/science/test_area": {
+  "vars": {
+   "validTerritory": false,
+   "name": "Toxins Test Area",
+   "iconState": "toxtest"
+  },
+  "parent": "/area/science"
+ },
+ "/area/science/xenobiology": {
+  "vars": {
+   "name": "Xenobiology Lab",
+   "iconState": "toxlab"
+  },
+  "parent": "/area/science"
+ },
+ "/area/security": {
+  "vars": {
+   "name": "Security",
+   "iconState": "security",
+   "ambientsounds": [
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/security/brig": {
+  "vars": {
+   "name": "Brig",
+   "iconState": "brig"
+  },
+  "parent": "/area/security"
+ },
+ "/area/security/checkpoint": {
+  "vars": {
+   "name": "Security Checkpoint",
+   "iconState": "checkpoint1"
+  },
+  "parent": "/area/security"
+ },
+ "/area/security/checkpoint/auxiliary": {
+  "vars": {
+   "iconState": "checkpoint_aux"
+  },
+  "parent": "/area/security/checkpoint"
+ },
+ "/area/security/checkpoint/customs": {
+  "vars": {
+   "name": "Customs",
+   "iconState": "customs_point"
+  },
+  "parent": "/area/security/checkpoint"
+ },
+ "/area/security/checkpoint/customs/auxiliary": {
+  "vars": {
+   "iconState": "customs_point_aux"
+  },
+  "parent": "/area/security/checkpoint/customs"
+ },
+ "/area/security/checkpoint/engineering": {
+  "vars": {
+   "name": "Security Post - Engineering",
+   "iconState": "checkpoint_engi"
+  },
+  "parent": "/area/security/checkpoint"
+ },
+ "/area/security/checkpoint/escape": {
+  "vars": {
+   "iconState": "checkpoint_esc"
+  },
+  "parent": "/area/security/checkpoint"
+ },
+ "/area/security/checkpoint/medical": {
+  "vars": {
+   "name": "Security Post - Medbay",
+   "iconState": "checkpoint_med"
+  },
+  "parent": "/area/security/checkpoint"
+ },
+ "/area/security/checkpoint/science": {
+  "vars": {
+   "name": "Security Post - Science",
+   "iconState": "checkpoint_sci"
+  },
+  "parent": "/area/security/checkpoint"
+ },
+ "/area/security/checkpoint/science/research": {
+  "vars": {
+   "name": "Security Post - Research Division",
+   "iconState": "checkpoint_res"
+  },
+  "parent": "/area/security/checkpoint/science"
+ },
+ "/area/security/checkpoint/supply": {
+  "vars": {
+   "name": "Security Post - Cargo Bay",
+   "iconState": "checkpoint_supp"
+  },
+  "parent": "/area/security/checkpoint"
+ },
+ "/area/security/courtroom": {
+  "vars": {
+   "name": "Courtroom",
+   "iconState": "courtroom"
+  },
+  "parent": "/area/security"
+ },
+ "/area/security/detectives_office": {
+  "vars": {
+   "name": "Detective's Office",
+   "iconState": "detective",
+   "ambientsounds": [
+    "sound/ambience/ambidet1.ogg",
+    "sound/ambience/ambidet2.ogg"
+   ]
+  },
+  "parent": "/area/security"
+ },
+ "/area/security/detectives_office/private_investigators_office": {
+  "vars": {
+   "name": "Private Investigator's Office",
+   "iconState": "detective"
+  },
+  "parent": "/area/security/detectives_office"
+ },
+ "/area/security/execution": {
+  "vars": {
+   "iconState": "execution_room"
+  },
+  "parent": "/area/security"
+ },
+ "/area/security/execution/education": {
+  "vars": {
+   "name": "Prisoner Education Chamber"
+  },
+  "parent": "/area/security/execution"
+ },
+ "/area/security/execution/transfer": {
+  "vars": {
+   "name": "Transfer Centre"
+  },
+  "parent": "/area/security/execution"
+ },
+ "/area/security/main": {
+  "vars": {
+   "name": "Security Office",
+   "iconState": "security"
+  },
+  "parent": "/area/security"
+ },
+ "/area/security/nuke_storage": {
+  "vars": {
+   "name": "Vault",
+   "iconState": "nuke_storage"
+  },
+  "parent": "/area/security"
+ },
+ "/area/security/prison": {
+  "vars": {
+   "name": "Prison Wing",
+   "iconState": "sec_prison"
+  },
+  "parent": "/area/security"
+ },
+ "/area/security/processing": {
+  "vars": {
+   "name": "Labor Shuttle Dock",
+   "iconState": "sec_prison"
+  },
+  "parent": "/area/security"
+ },
+ "/area/security/processing/cremation": {
+  "vars": {
+   "name": "Security Crematorium",
+   "iconState": "sec_prison"
+  },
+  "parent": "/area/security/processing"
+ },
+ "/area/security/range": {
+  "vars": {
+   "name": "Firing Range",
+   "iconState": "firingrange"
+  },
+  "parent": "/area/security"
+ },
+ "/area/security/warden": {
+  "vars": {
+   "name": "Brig Control",
+   "iconState": "Warden"
+  },
+  "parent": "/area/security"
+ },
+ "/area/server": {
+  "vars": {
+   "name": "Messaging Server Room",
+   "iconState": "server"
+  },
+  "parent": "/area"
+ },
+ "/area/shuttle": {
+  "vars": {
+   "name": "Shuttle",
+   "requiresPower": false,
+   "dynamicLighting": 2,
+   "hasGravity": 1,
+   "alwaysUnpowered": false,
+   "validTerritory": false,
+   "iconState": "shuttle",
+   "unique": false
+  },
+  "parent": "/area"
+ },
+ "/area/shuttle/abandoned": {
+  "vars": {
+   "name": "Abandoned Ship",
+   "blobAllowed": false,
+   "requiresPower": true,
+   "canSmoothWithAreas": {
+    "$type": "/area/shuttle/abandoned"
+   }
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/abandoned/bar": {
+  "vars": {
+   "name": "Abandoned Ship Bar"
+  },
+  "parent": "/area/shuttle/abandoned"
+ },
+ "/area/shuttle/abandoned/bridge": {
+  "vars": {
+   "name": "Abandoned Ship Bridge"
+  },
+  "parent": "/area/shuttle/abandoned"
+ },
+ "/area/shuttle/abandoned/cargo": {
+  "vars": {
+   "name": "Abandoned Ship Cargo Bay"
+  },
+  "parent": "/area/shuttle/abandoned"
+ },
+ "/area/shuttle/abandoned/crew": {
+  "vars": {
+   "name": "Abandoned Ship Crew Quarters"
+  },
+  "parent": "/area/shuttle/abandoned"
+ },
+ "/area/shuttle/abandoned/engine": {
+  "vars": {
+   "name": "Abandoned Ship Engine"
+  },
+  "parent": "/area/shuttle/abandoned"
+ },
+ "/area/shuttle/abandoned/medbay": {
+  "vars": {
+   "name": "Abandoned Ship Medbay"
+  },
+  "parent": "/area/shuttle/abandoned"
+ },
+ "/area/shuttle/abandoned/pod": {
+  "vars": {
+   "name": "Abandoned Ship Pod"
+  },
+  "parent": "/area/shuttle/abandoned"
+ },
+ "/area/shuttle/arrival": {
+  "vars": {
+   "name": "Arrival Shuttle",
+   "unique": true
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/assault_pod": {
+  "vars": {
+   "name": "Steel Rain",
+   "blobAllowed": false
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/auxillary_base": {
+  "vars": {
+   "name": "Auxillary Base",
+   "luminosity": 0
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/caravan": {
+  "vars": {
+   "blobAllowed": false,
+   "requiresPower": true
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/caravan/freighter1": {
+  "vars": {
+   "name": "Small Freighter"
+  },
+  "parent": "/area/shuttle/caravan"
+ },
+ "/area/shuttle/caravan/freighter2": {
+  "vars": {
+   "name": "Tiny Freighter"
+  },
+  "parent": "/area/shuttle/caravan"
+ },
+ "/area/shuttle/caravan/freighter3": {
+  "vars": {
+   "name": "Tiny Freighter"
+  },
+  "parent": "/area/shuttle/caravan"
+ },
+ "/area/shuttle/caravan/freighter4": {
+  "vars": {
+   "name": "Merchant Freighter"
+  },
+  "parent": "/area/shuttle/caravan"
+ },
+ "/area/shuttle/caravan/pirate": {
+  "vars": {
+   "name": "Pirate Cutter"
+  },
+  "parent": "/area/shuttle/caravan"
+ },
+ "/area/shuttle/caravan/syndicate1": {
+  "vars": {
+   "name": "Syndicate Fighter"
+  },
+  "parent": "/area/shuttle/caravan"
+ },
+ "/area/shuttle/caravan/syndicate2": {
+  "vars": {
+   "name": "Syndicate Fighter"
+  },
+  "parent": "/area/shuttle/caravan"
+ },
+ "/area/shuttle/caravan/syndicate3": {
+  "vars": {
+   "name": "Syndicate Drop Ship"
+  },
+  "parent": "/area/shuttle/caravan"
+ },
+ "/area/shuttle/custom": {
+  "vars": {
+   "name": "Custom player shuttle"
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/escape": {
+  "vars": {
+   "name": "Emergency Shuttle"
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/escape/arena": {
+  "vars": {
+   "name": "The Arena",
+   "noteleport": true
+  },
+  "parent": "/area/shuttle/escape"
+ },
+ "/area/shuttle/escape/backup": {
+  "vars": {
+   "name": "Backup Emergency Shuttle"
+  },
+  "parent": "/area/shuttle/escape"
+ },
+ "/area/shuttle/escape/luxury": {
+  "vars": {
+   "name": "Luxurious Emergency Shuttle",
+   "noteleport": true
+  },
+  "parent": "/area/shuttle/escape"
+ },
+ "/area/shuttle/escape/meteor": {
+  "vars": {
+   "name": " a meteor with engines strapped to it",
+   "luminosity": 0
+  },
+  "parent": "/area/shuttle/escape"
+ },
+ "/area/shuttle/hunter": {
+  "vars": {
+   "name": "Hunter Shuttle",
+   "dynamicLighting": 0,
+   "blobAllowed": false,
+   "canSmoothWithAreas": {
+    "$type": "/area/shuttle/hunter"
+   }
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/labor": {
+  "vars": {
+   "name": "Labor Camp Shuttle",
+   "blobAllowed": false
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/mining": {
+  "vars": {
+   "name": "Mining Shuttle",
+   "blobAllowed": false
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/mining/large": {
+  "vars": {
+   "name": "Mining Shuttle",
+   "blobAllowed": false,
+   "requiresPower": true
+  },
+  "parent": "/area/shuttle/mining"
+ },
+ "/area/shuttle/pirate": {
+  "vars": {
+   "name": "Pirate Shuttle",
+   "blobAllowed": false,
+   "requiresPower": true,
+   "canSmoothWithAreas": {
+    "$type": "/area/shuttle/pirate"
+   }
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/pod_1": {
+  "vars": {
+   "name": "Escape Pod One"
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/pod_2": {
+  "vars": {
+   "name": "Escape Pod Two"
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/pod_3": {
+  "vars": {
+   "name": "Escape Pod Three"
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/pod_4": {
+  "vars": {
+   "name": "Escape Pod Four"
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/sbc_corvette": {
+  "vars": {
+   "name": "SBC corvette",
+   "blobAllowed": false
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/sbc_fighter1": {
+  "vars": {
+   "name": "SBC Fighter 1",
+   "blobAllowed": false
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/sbc_fighter2": {
+  "vars": {
+   "name": "SBC Fighter 2",
+   "blobAllowed": false
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/sbc_starfury": {
+  "vars": {
+   "name": "SBC Starfury",
+   "blobAllowed": false
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/snowdin": {
+  "vars": {},
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/snowdin/elevator1": {
+  "vars": {
+   "name": "Excavation Elevator"
+  },
+  "parent": "/area/shuttle/snowdin"
+ },
+ "/area/shuttle/snowdin/elevator2": {
+  "vars": {
+   "name": "Mining Elevator"
+  },
+  "parent": "/area/shuttle/snowdin"
+ },
+ "/area/shuttle/supply": {
+  "vars": {
+   "name": "Supply Shuttle",
+   "blobAllowed": false
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/syndicate": {
+  "vars": {
+   "name": "Syndicate Infiltrator",
+   "blobAllowed": false,
+   "ambientsounds": [
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg"
+   ],
+   "canSmoothWithAreas": {
+    "$type": "/area/shuttle/syndicate"
+   }
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/syndicate/airlock": {
+  "vars": {
+   "name": "Syndicate Infiltrator Airlock"
+  },
+  "parent": "/area/shuttle/syndicate"
+ },
+ "/area/shuttle/syndicate/armory": {
+  "vars": {
+   "name": "Syndicate Infiltrator Armory"
+  },
+  "parent": "/area/shuttle/syndicate"
+ },
+ "/area/shuttle/syndicate/bridge": {
+  "vars": {
+   "name": "Syndicate Infiltrator Control"
+  },
+  "parent": "/area/shuttle/syndicate"
+ },
+ "/area/shuttle/syndicate/eva": {
+  "vars": {
+   "name": "Syndicate Infiltrator EVA"
+  },
+  "parent": "/area/shuttle/syndicate"
+ },
+ "/area/shuttle/syndicate/hallway": {
+  "vars": {},
+  "parent": "/area/shuttle/syndicate"
+ },
+ "/area/shuttle/syndicate/medical": {
+  "vars": {
+   "name": "Syndicate Infiltrator Medbay"
+  },
+  "parent": "/area/shuttle/syndicate"
+ },
+ "/area/shuttle/syndicate_scout": {
+  "vars": {
+   "name": "Syndicate Scout",
+   "blobAllowed": false
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/transit": {
+  "vars": {
+   "name": "Hyperspace",
+   "desc": "Weeeeee",
+   "dynamicLighting": 0
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/transport": {
+  "vars": {
+   "name": "Transport Shuttle",
+   "blobAllowed": false
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle_arena": {
+  "vars": {
+   "name": "arena",
+   "hasGravity": 1,
+   "requiresPower": false
+  },
+  "parent": "/area"
+ },
+ "/area/solar": {
+  "vars": {
+   "requiresPower": false,
+   "dynamicLighting": 3,
+   "validTerritory": false,
+   "blobAllowed": false,
+   "flags1": 0,
+   "ambientsounds": [
+    "sound/ambience/ambisin1.ogg",
+    "sound/ambience/ambisin2.ogg",
+    "sound/ambience/ambisin3.ogg",
+    "sound/ambience/ambisin4.ogg",
+    "sound/ambience/ambiatmos.ogg",
+    "sound/ambience/ambiatmos2.ogg",
+    "sound/ambience/ambitech.ogg",
+    "sound/ambience/ambitech2.ogg",
+    "sound/ambience/ambitech3.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/solar/aft": {
+  "vars": {
+   "name": "Aft Solar Array",
+   "iconState": "yellow"
+  },
+  "parent": "/area/solar"
+ },
+ "/area/solar/aux": {
+  "vars": {},
+  "parent": "/area/solar"
+ },
+ "/area/solar/aux/port": {
+  "vars": {
+   "name": "Port Bow Auxiliary Solar Array",
+   "iconState": "panelsA"
+  },
+  "parent": "/area/solar/aux"
+ },
+ "/area/solar/aux/starboard": {
+  "vars": {
+   "name": "Starboard Bow Auxiliary Solar Array",
+   "iconState": "panelsA"
+  },
+  "parent": "/area/solar/aux"
+ },
+ "/area/solar/derelict_aft": {
+  "vars": {
+   "name": "Derelict Aft Solar Array",
+   "iconState": "yellow"
+  },
+  "parent": "/area/solar"
+ },
+ "/area/solar/derelict_starboard": {
+  "vars": {
+   "name": "Derelict Starboard Solar Array",
+   "iconState": "panelsS"
+  },
+  "parent": "/area/solar"
+ },
+ "/area/solar/fore": {
+  "vars": {
+   "name": "Fore Solar Array",
+   "iconState": "yellow"
+  },
+  "parent": "/area/solar"
+ },
+ "/area/solar/port": {
+  "vars": {
+   "name": "Port Solar Array",
+   "iconState": "panelsP"
+  },
+  "parent": "/area/solar"
+ },
+ "/area/solar/port/aft": {
+  "vars": {
+   "name": "Port Quarter Solar Array",
+   "iconState": "panelsAP"
+  },
+  "parent": "/area/solar/port"
+ },
+ "/area/solar/port/fore": {
+  "vars": {
+   "name": "Port Bow Solar Array",
+   "iconState": "panelsFP"
+  },
+  "parent": "/area/solar/port"
+ },
+ "/area/solar/starboard": {
+  "vars": {
+   "name": "Starboard Solar Array",
+   "iconState": "panelsS"
+  },
+  "parent": "/area/solar"
+ },
+ "/area/solar/starboard/aft": {
+  "vars": {
+   "name": "Starboard Quarter Solar Array",
+   "iconState": "panelsAS"
+  },
+  "parent": "/area/solar/starboard"
+ },
+ "/area/solar/starboard/fore": {
+  "vars": {
+   "name": "Starboard Bow Solar Array",
+   "iconState": "panelsFS"
+  },
+  "parent": "/area/solar/starboard"
+ },
+ "/area/space": {
+  "vars": {
+   "iconState": "space",
+   "requiresPower": true,
+   "alwaysUnpowered": true,
+   "dynamicLighting": 0,
+   "powerLight": false,
+   "powerEquip": false,
+   "powerEnviron": false,
+   "validTerritory": false,
+   "outdoors": true,
+   "ambientsounds": [
+    "sound/ambience/ambispace.ogg",
+    "sound/ambience/ambispace2.ogg",
+    "sound/ambience/title2.ogg",
+    "sound/ambience/ambiatmos.ogg"
+   ],
+   "blobAllowed": false
+  },
+  "parent": "/area"
+ },
+ "/area/space/nearstation": {
+  "vars": {
+   "iconState": "space_near",
+   "dynamicLighting": 3
+  },
+  "parent": "/area/space"
+ },
+ "/area/start": {
+  "vars": {
+   "name": "start area",
+   "iconState": "start",
+   "requiresPower": false,
+   "dynamicLighting": 0,
+   "hasGravity": 1
+  },
+  "parent": "/area"
+ },
+ "/area/storage": {
+  "vars": {},
+  "parent": "/area"
+ },
+ "/area/storage/art": {
+  "vars": {
+   "name": "Art Supply Storage",
+   "iconState": "storage"
+  },
+  "parent": "/area/storage"
+ },
+ "/area/storage/emergency": {
+  "vars": {},
+  "parent": "/area/storage"
+ },
+ "/area/storage/emergency/port": {
+  "vars": {
+   "name": "Port Emergency Storage",
+   "iconState": "emergencystorage"
+  },
+  "parent": "/area/storage/emergency"
+ },
+ "/area/storage/emergency/starboard": {
+  "vars": {
+   "name": "Starboard Emergency Storage",
+   "iconState": "emergencystorage"
+  },
+  "parent": "/area/storage/emergency"
+ },
+ "/area/storage/eva": {
+  "vars": {
+   "name": "EVA Storage",
+   "iconState": "eva",
+   "clockworkWarpAllowed": false
+  },
+  "parent": "/area/storage"
+ },
+ "/area/storage/primary": {
+  "vars": {
+   "name": "Primary Tool Storage",
+   "iconState": "primarystorage"
+  },
+  "parent": "/area/storage"
+ },
+ "/area/storage/tcom": {
+  "vars": {
+   "name": "Telecomms Storage",
+   "iconState": "green",
+   "validTerritory": false
+  },
+  "parent": "/area/storage"
+ },
+ "/area/storage/tech": {
+  "vars": {
+   "name": "Technical Storage",
+   "iconState": "auxstorage"
+  },
+  "parent": "/area/storage"
+ },
+ "/area/storage/tools": {
+  "vars": {
+   "name": "Auxiliary Tool Storage",
+   "iconState": "storage"
+  },
+  "parent": "/area/storage"
+ },
+ "/area/survivalpod": {
+  "vars": {
+   "name": " Emergency Shelter",
+   "iconState": "away",
+   "dynamicLighting": 2,
+   "requiresPower": false,
+   "hasGravity": 1,
+   "validTerritory": false
+  },
+  "parent": "/area"
+ },
+ "/area/syndicate_mothership": {
+  "vars": {
+   "name": "Syndicate Mothership",
+   "iconState": "syndie-ship",
+   "requiresPower": false,
+   "hasGravity": 1,
+   "noteleport": true,
+   "blobAllowed": false,
+   "flags1": 0,
+   "ambientsounds": [
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/syndicate_mothership/control": {
+  "vars": {
+   "name": "Syndicate Control Room",
+   "iconState": "syndie-control",
+   "dynamicLighting": 2
+  },
+  "parent": "/area/syndicate_mothership"
+ },
+ "/area/syndicate_mothership/elite_squad": {
+  "vars": {
+   "name": "Syndicate Elite Squad",
+   "iconState": "syndie-elite"
+  },
+  "parent": "/area/syndicate_mothership"
+ },
+ "/area/tcommsat": {
+  "vars": {
+   "clockworkWarpAllowed": false,
+   "clockworkWarpFail": "For safety reasons, warping here is disallowed; the radio and bluespace noise could cause catastrophic results.",
+   "ambientsounds": [
+    "sound/ambience/ambisin2.ogg",
+    "sound/ambience/signal.ogg",
+    "sound/ambience/signal.ogg",
+    "sound/ambience/ambigen10.ogg",
+    "sound/ambience/ambitech.ogg",
+    "sound/ambience/ambitech2.ogg",
+    "sound/ambience/ambitech3.ogg",
+    "sound/ambience/ambimystery.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/tcommsat/computer": {
+  "vars": {
+   "name": "Telecomms Control Room",
+   "iconState": "tcomsatcomp"
+  },
+  "parent": "/area/tcommsat"
+ },
+ "/area/tcommsat/oldaisat": {
+  "vars": {
+   "name": "Abandoned Satellite",
+   "iconState": "tcomsatcham"
+  },
+  "parent": "/area/tcommsat"
+ },
+ "/area/tcommsat/server": {
+  "vars": {
+   "name": "Telecomms Server Room",
+   "iconState": "tcomsatcham"
+  },
+  "parent": "/area/tcommsat"
+ },
+ "/area/tdome": {
+  "vars": {
+   "name": "Thunderdome",
+   "iconState": "yellow",
+   "dynamicLighting": 2,
+   "requiresPower": false,
+   "hasGravity": 1,
+   "flags1": 0
+  },
+  "parent": "/area"
+ },
+ "/area/tdome/arena": {
+  "vars": {
+   "name": "Thunderdome Arena",
+   "iconState": "thunder",
+   "dynamicLighting": 0
+  },
+  "parent": "/area/tdome"
+ },
+ "/area/tdome/arena_source": {
+  "vars": {
+   "name": "Thunderdome Arena Template",
+   "iconState": "thunder",
+   "dynamicLighting": 0
+  },
+  "parent": "/area/tdome"
+ },
+ "/area/tdome/tdome1": {
+  "vars": {
+   "name": "Thunderdome (Team 1)",
+   "iconState": "green"
+  },
+  "parent": "/area/tdome"
+ },
+ "/area/tdome/tdome2": {
+  "vars": {
+   "name": "Thunderdome (Team 2)",
+   "iconState": "green"
+  },
+  "parent": "/area/tdome"
+ },
+ "/area/tdome/tdomeadmin": {
+  "vars": {
+   "name": "Thunderdome (Admin.)",
+   "iconState": "purple"
+  },
+  "parent": "/area/tdome"
+ },
+ "/area/tdome/tdomeobserve": {
+  "vars": {
+   "name": "Thunderdome (Observer.)",
+   "iconState": "purple"
+  },
+  "parent": "/area/tdome"
+ },
+ "/area/teleporter": {
+  "vars": {
+   "name": "Teleporter Room",
+   "iconState": "teleporter",
+   "ambientsounds": [
+    "sound/ambience/ambisin1.ogg",
+    "sound/ambience/ambisin2.ogg",
+    "sound/ambience/ambisin3.ogg",
+    "sound/ambience/ambisin4.ogg",
+    "sound/ambience/ambiatmos.ogg",
+    "sound/ambience/ambiatmos2.ogg",
+    "sound/ambience/ambitech.ogg",
+    "sound/ambience/ambitech2.ogg",
+    "sound/ambience/ambitech3.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/template_noop": {
+  "vars": {
+   "name": "Area Passthrough"
+  },
+  "parent": "/area"
+ },
+ "/area/testroom": {
+  "vars": {
+   "requiresPower": false,
+   "name": "Test Room",
+   "iconState": "storage"
+  },
+  "parent": "/area"
+ },
+ "/area/vacant_room": {
+  "vars": {
+   "name": "Vacant Room",
+   "iconState": "vacant_room",
+   "ambientsounds": [
+    "sound/ambience/ambimaint1.ogg",
+    "sound/ambience/ambimaint2.ogg",
+    "sound/ambience/ambimaint3.ogg",
+    "sound/ambience/ambimaint4.ogg",
+    "sound/ambience/ambimaint5.ogg",
+    "sound/voice/lowHiss2.ogg",
+    "sound/voice/lowHiss3.ogg",
+    "sound/voice/lowHiss4.ogg",
+    "sound/ambience/ambitech2.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/vacant_room/commissary": {
+  "vars": {
+   "name": "Vacant Commissary",
+   "iconState": "vacant_commissary"
+  },
+  "parent": "/area/vacant_room"
+ },
+ "/area/vacant_room/office": {
+  "vars": {
+   "name": "Vacant Office",
+   "iconState": "vacant_office"
+  },
+  "parent": "/area/vacant_room"
+ },
+ "/area/wizard_station": {
+  "vars": {
+   "name": "Wizard's Den",
+   "iconState": "yellow",
+   "dynamicLighting": 2,
+   "requiresPower": false,
+   "hasGravity": 1,
+   "noteleport": true,
+   "flags1": 0
+  },
+  "parent": "/area"
+ }
+}

@@ -1,0 +1,362 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 9,
+ "states": {
+  "milk": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "soymilk": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flour": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sugar": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggbox5": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggbox1": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggbox2": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggbox3": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggbox4": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggbox11": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggbox6": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggbox7": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggbox8": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggbox9": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggbox10": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggbox12": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggbox0": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggbox": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pizzabox": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pizzabox_tag": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "donutbox6": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "donutbox5": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "donutbox4": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "donutbox3": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "donutbox2": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "donutbox1": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "donutbox0": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "condi_empty": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "condi_empty2": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "condi_soysauce": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "condi_greygoo": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "condi_salt": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "condi_sugar": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "condi_pepper": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "condi_cornoil": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "condi_frostoil": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "condi_hotsauce": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "condi_ketchup": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "condi_mixed": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "condi_astrotame": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emptycondiment": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mixedcondiments": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coldsauce": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "enzyme": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hotsauce": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ketchupold": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ketchup": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oliveoil": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "soysauce": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tray": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rice": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pizzabox_messy": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pizzabox_open": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pizzabox_open_bomb": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pizzabox_open_bomb_active": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    3.0,
+    1.0,
+    1.0
+   ]
+  },
+  "donutbox": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "peppermillsmall": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "saltshakersmall": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emptyshaker": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mayonnaise": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chocolatebox": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chocolatebox8": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chocolatebox7": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chocolatebox6": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chocolatebox5": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chocolatebox4": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chocolatebox3": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chocolatebox2": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chocolatebox1": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chocolatebox0": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

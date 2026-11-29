@@ -1,0 +1,127 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 10,
+ "states": {
+  "bronze": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "silver": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gold": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "plasma": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cargoband": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "engieband": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "rndband": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "medblueband": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "medband": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "redband": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "talisman": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hydroband": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "waistcoat": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "webbing": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "vest_brown": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  },
+  "vest_black": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "holster": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  },
+  "armor_sinew": {
+   "offset": 68,
+   "dirs": 4,
+   "frames": 1
+  },
+  "armor_alien": {
+   "offset": 72,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lawyerbadge": {
+   "offset": 76,
+   "dirs": 4,
+   "frames": 1
+  },
+  "skull": {
+   "offset": 80,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pocketprotector": {
+   "offset": 84,
+   "dirs": 4,
+   "frames": 1
+  },
+  "maidapron": {
+   "offset": 88,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cargo": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

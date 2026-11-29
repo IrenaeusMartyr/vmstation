@@ -1,0 +1,823 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 13,
+ "states": {
+  "door_as_0": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_1": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_2": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_3": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_g0": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_g1": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_g2": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_g3": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_com0": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_com1": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_com2": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_com3": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_eng0": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_eng1": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_eng2": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_eng3": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_atmo0": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_atmo1": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_atmo2": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_atmo3": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_gatmo0": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_gatmo1": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_gatmo2": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_gatmo3": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_min0": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_min1": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_min2": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_min3": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_gmin0": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_gmin1": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_gmin2": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_gmin3": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_mai0": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_mai1": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_mai2": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_mai3": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_med0": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_med1": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_med2": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_med3": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_ext0": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_ext1": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_ext2": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_ext3": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_sec0": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_sec1": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_sec2": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_sec3": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_gmed0": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_gmed1": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_gmed2": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_gmed3": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_gsec0": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_gsec1": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_gsec2": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_gsec3": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_geng0": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_geng1": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_geng2": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_geng3": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_gcom0": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_gcom1": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_gcom2": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_gcom3": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_fre0": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_fre1": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_fre2": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_fre3": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_hatch0": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_hatch1": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_hatch2": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_hatch3": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_mhatch0": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_mhatch1": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_mhatch2": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_mhatch3": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_res0": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_res1": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_res2": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_res3": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_gres0": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_gres1": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_gres2": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_gres3": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_sci0": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_sci1": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_sci2": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_sci3": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_gsci0": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_gsci1": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_gsci2": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_gsci3": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_diamond0": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_diamond1": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_diamond2": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_diamond3": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_gold0": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_gold1": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_gold2": {
+   "offset": 98,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_gold3": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_silver0": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_silver1": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_silver2": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_silver3": {
+   "offset": 103,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_uranium0": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_uranium1": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_uranium2": {
+   "offset": 106,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_uranium3": {
+   "offset": 107,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_plasma0": {
+   "offset": 108,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_plasma1": {
+   "offset": 109,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_plasma2": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_plasma3": {
+   "offset": 111,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_clown0": {
+   "offset": 112,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_clown1": {
+   "offset": 113,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_clown2": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_clown3": {
+   "offset": 115,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_sandstone0": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_sandstone1": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_sandstone2": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_sandstone3": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_highsec0": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_highsec1": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_highsec2": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_highsec3": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_vault0": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_vault1": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_vault2": {
+   "offset": 126,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_vault3": {
+   "offset": 127,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_shuttle0": {
+   "offset": 128,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_shuttle1": {
+   "offset": 129,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_shuttle2": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_shuttle3": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_wood0": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_wood1": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_wood2": {
+   "offset": 134,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_wood3": {
+   "offset": 135,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_viro0": {
+   "offset": 136,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_viro1": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_viro2": {
+   "offset": 138,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_viro3": {
+   "offset": 139,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "door_as_gviro0": {
+   "offset": 140,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_gviro1": {
+   "offset": 141,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_gviro2": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_gviro3": {
+   "offset": 143,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_ele0": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_ele1": {
+   "offset": 145,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_ele2": {
+   "offset": 146,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_as_ele3": {
+   "offset": 147,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

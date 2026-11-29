@@ -1,0 +1,43 @@
+// the random little helpers every ss13 codebase has. prob(), pick(), rand()... the classics
+export function prob(pct: number) {
+  return Math.random() * 100 < pct;
+}
+export function pick<T>(list: readonly T[]): T {
+  return list[Math.floor(Math.random() * list.length)];
+}
+/** inclusive on both ends like byond's rand(a, b) */
+export function rand(a: number, b: number) {
+  return Math.floor(Math.random() * (b - a + 1)) + a;
+}
+export function clamp(v: number, lo: number, hi: number) {
+  return Math.max(lo, Math.min(hi, v));
+}
+export function shuffle<T>(list: T[]): T[] {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+/** "1 minute 30 seconds" style time text */
+export function timeText(ms: number) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  const parts: string[] = [];
+  if (h) parts.push(`${h} hour${h === 1 ? "" : "s"}`);
+  if (m) parts.push(`${m} minute${m === 1 ? "" : "s"}`);
+  if (sec && !h) parts.push(`${sec} second${sec === 1 ? "" : "s"}`);
+  return parts.join(" ") || "0 seconds";
+}
+export function capitalize(s: string) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+/** station time like 12:34 since round start + 12:00 offset */
+export function stationTime(deciseconds: number) {
+  const total = Math.floor(deciseconds / 10) + 12 * 3600;
+  const h = Math.floor(total / 3600) % 24;
+  const m = Math.floor((total % 3600) / 60);
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}

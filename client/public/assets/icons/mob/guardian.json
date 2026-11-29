@@ -1,0 +1,164 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 12,
+ "states": {
+  "light": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "communicate": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "manifest": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "recall": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toggle": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "notoggle": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stealth": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "base": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "magicPink": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "magicRed": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "magicOrange": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "magicGreen": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "magicBlue": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "techRose": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "techPeony": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "techLily": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "techDaisy": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "techZinnia": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "techIvy": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "techIris": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "techPetunia": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  },
+  "techViolet": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "techLotus": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  },
+  "techLilac": {
+   "offset": 68,
+   "dirs": 4,
+   "frames": 1
+  },
+  "techOrchid": {
+   "offset": 72,
+   "dirs": 4,
+   "frames": 1
+  },
+  "holocarp": {
+   "offset": 76,
+   "dirs": 4,
+   "frames": 15,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "techglowbase": {
+   "offset": 136,
+   "dirs": 4,
+   "frames": 1
+  },
+  "techbase": {
+   "offset": 140,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

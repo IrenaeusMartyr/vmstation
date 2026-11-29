@@ -1,0 +1,78 @@
+{
+  "name": "emergency_pod",
+  "size": [6, 13, 1],
+  "keys": {
+    "a": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 8}},
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "b": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "c": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/obj/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "d": [
+      {"type": "/turf/open/space/basic"},
+      {"type": "/area/space"}
+    ],
+    "e": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Shuttle Airlock"}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "f": [
+      {"type": "/obj/structure/chair/comfy/shuttle"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "g": [
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "i": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "j": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "k": [
+      {"type": "/obj/machinery/computer/emergency_shuttle", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "m": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Shuttle Airlock"}},
+      {"type": "/obj/docking_port/mobile/emergency", "vars": {"portDirection": 2, "preferredDirection": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ]
+  },
+  "levels": [
+    [
+      "a b c b b d",
+      "e f f f b b",
+      "b i g g k c",
+      "m j j j b b",
+      "a b c b b d",
+      "d d d d d d",
+      "d d d d d d",
+      "d d d d d d",
+      "a b c b b d",
+      "e f f f b b",
+      "b i g g k c",
+      "e j j j b b",
+      "a b c b b d"
+    ]
+  ]
+}

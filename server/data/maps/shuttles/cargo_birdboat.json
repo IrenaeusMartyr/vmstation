@@ -1,0 +1,145 @@
+{
+  "name": "cargo_birdboat",
+  "size": [7, 10, 1],
+  "keys": {
+    "b": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "e": [
+      {"type": "/obj/machinery/conveyor", "vars": {"id": "cargoshuttle", "name": "cargo shuttle conveyor belt"}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "f": [
+      {"type": "/obj/machinery/conveyor", "vars": {"dir": 8, "id": "cargoshuttle", "name": "cargo shuttle conveyor belt"}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "g": [
+      {"type": "/obj/machinery/conveyor", "vars": {"dir": 4, "id": "cargoshuttle", "name": "cargo shuttle conveyor belt"}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "h": [
+      {"type": "/obj/machinery/conveyor", "vars": {"dir": 9, "id": "cargoshuttle", "name": "cargo shuttle conveyor belt"}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "i": [
+      {"type": "/obj/machinery/conveyor", "vars": {"dir": 1, "id": "cargoshuttle", "name": "cargo shuttle conveyor belt"}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "j": [
+      {"type": "/obj/machinery/conveyor", "vars": {"dir": 10, "id": "cargoshuttle", "name": "cargo shuttle conveyor belt"}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "k": [
+      {"type": "/obj/machinery/conveyor", "vars": {"dir": 6, "id": "cargoshuttle", "name": "cargo shuttle conveyor belt"}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "l": [
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "QMLoaddoor2", "name": "supply dock loading door"}},
+      {"type": "/obj/machinery/conveyor", "vars": {"dir": 8, "id": "cargoshuttle", "name": "cargo shuttle conveyor belt"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "n": [
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "o": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Supply Shuttle Airlock", "reqAccessTxt": "31"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "p": [
+      {"type": "/obj/machinery/button/door", "vars": {"id": "QMLoaddoor2", "name": "Loading Doors", "pixelX": 24, "pixelY": 8}},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "QMLoaddoor", "name": "Loading Doors", "pixelX": 24, "pixelY": -8}},
+      {"type": "/obj/machinery/conveyor_switch/oneway", "vars": {"id": "cargoshuttle"}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "q": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Supply Shuttle Airlock", "reqAccessTxt": "31"}},
+      {"type": "/obj/docking_port/mobile/supply", "vars": {"dwidth": 3, "width": 10}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "r": [
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "QMLoaddoor", "name": "supply dock loading door"}},
+      {"type": "/obj/machinery/conveyor", "vars": {"dir": 4, "id": "cargoshuttle", "name": "cargo shuttle conveyor belt"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "u": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/shuttle/engine/heater"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "w": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "x": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst/left"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "y": [
+      {"type": "/obj/structure/shuttle/engine/propulsion"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "z": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst/right"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "A": [
+      {"type": "/obj/machinery/conveyor", "vars": {"dir": 8, "id": "cargoshuttle", "name": "cargo shuttle conveyor belt"}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "B": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "G": [
+      {"type": "/obj/machinery/conveyor", "vars": {"dir": 8, "id": "cargoshuttle", "name": "cargo shuttle conveyor belt"}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "P": [
+      {"type": "/obj/machinery/conveyor", "vars": {"dir": 4, "id": "cargoshuttle", "name": "cargo shuttle conveyor belt"}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "R": [
+      {"type": "/obj/machinery/conveyor", "vars": {"id": "cargoshuttle", "name": "cargo shuttle conveyor belt"}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/supply"}
+    ]
+  },
+  "levels": [
+    [
+      "b b b b b b b",
+      "b e f A f f b",
+      "b P P P h i b",
+      "b R G G j k l",
+      "b n n n n n o",
+      "b B n n n p b",
+      "b n n n n n q",
+      "b g g g g g r",
+      "b b u u u b b",
+      "w x y y y z w"
+    ]
+  ]
+}

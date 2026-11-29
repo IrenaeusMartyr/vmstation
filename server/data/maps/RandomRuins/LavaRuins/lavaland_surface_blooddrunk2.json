@@ -1,0 +1,164 @@
+{
+  "name": "lavaland_surface_blooddrunk2",
+  "size": [12, 15, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "c": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "d": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "e": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "f": [
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "g": [
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "h": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "i": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "j": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "k": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "l": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "m": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "n": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "o": [
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "p": [
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "q": [
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "s": [
+      {"type": "/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner/guidance", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "t": [
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "u": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "v": [
+      {"type": "/obj/structure/stone_tile/block/cracked"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "w": [
+      {"type": "/obj/structure/stone_tile/block"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "x": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "y": [
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "z": [
+      {"type": "/obj/structure/stone_tile/surrounding_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "A": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "M": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/cracked"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ]
+  },
+  "levels": [
+    [
+      "a a b b b a b b a a a a",
+      "a b b b b b b b b b a a",
+      "b b c d e f b g f b b a",
+      "b b h c i f f f j f b b",
+      "b b k l m f f c n f b b",
+      "b b f f k o p q j f b b",
+      "a b f f f M s t f f b b",
+      "b b f f u q t q e f b b",
+      "b b k v w w f k n f b b",
+      "a b f f f f f x y b b a",
+      "a b b b f f q f f b b a",
+      "a a b b b f n z n f b b",
+      "a a a b b f A d y f b b",
+      "a a a a b b f f b b b a",
+      "a a a a a b b b b b a a"
+    ]
+  ]
+}

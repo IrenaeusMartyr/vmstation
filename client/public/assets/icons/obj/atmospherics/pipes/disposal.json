@@ -1,0 +1,220 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 16,
+ "states": {
+  "trashcan": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "disposal": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "disposal-flush": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    5.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "dispover-charge": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "dispover-ready": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dispover-handle": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dispover-full": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "outlet": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "outlet-open": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    1.0,
+    15.0,
+    1.0
+   ]
+  },
+  "intake": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "intake-flush": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    5.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "pipe": {
+   "offset": 88,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe-j1": {
+   "offset": 96,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe-j2": {
+   "offset": 100,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe-y": {
+   "offset": 104,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe-t": {
+   "offset": 108,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe-b": {
+   "offset": 112,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe-j1s": {
+   "offset": 116,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe-j2s": {
+   "offset": 120,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe-toggle0": {
+   "offset": 124,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe-toggle1": {
+   "offset": 128,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe-toggle0flick": {
+   "offset": 132,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    0.5,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "pipe-toggle1flick": {
+   "offset": 160,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    0.5,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "conpipe": {
+   "offset": 188,
+   "dirs": 8,
+   "frames": 1
+  },
+  "conpipe-j1": {
+   "offset": 196,
+   "dirs": 8,
+   "frames": 1
+  },
+  "conpipe-j2": {
+   "offset": 204,
+   "dirs": 4,
+   "frames": 1
+  },
+  "conpipe-y": {
+   "offset": 208,
+   "dirs": 4,
+   "frames": 1
+  },
+  "conpipe-t": {
+   "offset": 212,
+   "dirs": 4,
+   "frames": 1
+  },
+  "condisposal": {
+   "offset": 216,
+   "dirs": 1,
+   "frames": 1
+  },
+  "conpipe-j1s": {
+   "offset": 217,
+   "dirs": 8,
+   "frames": 1
+  },
+  "conpipe-j2s": {
+   "offset": 225,
+   "dirs": 4,
+   "frames": 1
+  },
+  "conpipe-toggle0": {
+   "offset": 229,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

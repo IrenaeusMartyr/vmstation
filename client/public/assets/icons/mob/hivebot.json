@@ -1,0 +1,167 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 9,
+ "states": {
+  "basic": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    6.0
+   ]
+  },
+  "basic_attack": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    2.0
+   ]
+  },
+  "ranged": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    6.0
+   ]
+  },
+  "ranged_attack": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    2.0
+   ]
+  },
+  "strong": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    6.0
+   ]
+  },
+  "strong_attack": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "EngBot": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "SecBot": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "JanBot": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "eyes": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ov-openpanel -c": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ov-openpanel +c": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ov-openpanel +w": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hive_main-crash": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hive_main": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "def_radar-off": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "def_radar": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "pow_gen": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "fab_robot": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "commdish": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

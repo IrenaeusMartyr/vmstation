@@ -1,0 +1,67 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "scythe0": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "spearglass0": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "spearglass1": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "spearbomb0": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "spearbomb1": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pitchfork0": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pitchfork1": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bone_spear0": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bone_spear1": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "scythe1": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bloodspear0": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bloodspear1": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

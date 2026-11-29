@@ -1,0 +1,96 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "muzzle_u_laser": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "muzzle_pulse": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "muzzle_beam_heavy": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "muzzle_blue": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "muzzle_xray": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "muzzle_laser": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "muzzle_bullet": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "muzzle_emitter": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "muzzle_omni": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "muzzle_stun": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "muzzle_cult": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "muzzle_bfg": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "muzzle_solar": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "muzzle_eye": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "muzzle_hcult": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "muzzle_plasmacutter": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wormhole_g": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

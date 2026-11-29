@@ -1,0 +1,371 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 11,
+ "states": {
+  "nexus": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nexus-red": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nexus-blue": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "conduit": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "conduit-red": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "conduit-blue": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "forge": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "forge-red": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "forge-blue": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "defensepylon": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "defensepylon-blue": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "defensepylon-red": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "defensepylonattack": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "defensepylonattack-red": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "defensepylonattack-blue": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "powerpylon": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "powerpylon-blue": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "powerpylon-red": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "shrine": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shrine-red": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shrine-blue": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ward": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    6.0,
+    6.0
+   ]
+  },
+  "ward-red": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    6.0,
+    6.0
+   ]
+  },
+  "ward-blue": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    6.0,
+    6.0
+   ]
+  },
+  "sacrificealtar": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sacrificealtar-red": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sacrificealtar-blue": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sacrificealtarbase": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "convertaltar": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "convertaltar-blue": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "convertaltar-red": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "fountain": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fountain-blue": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    30.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "fountain-red": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    30.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "translocator": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "translocator-r": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "translocator-b": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lazarus": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lazarus-r": {
+   "offset": 103,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lazarus-b": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trap": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trap-shock": {
+   "offset": 106,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trap-frost": {
+   "offset": 107,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trap-earth": {
+   "offset": 108,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trap-fire": {
+   "offset": 109,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trap_rand": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

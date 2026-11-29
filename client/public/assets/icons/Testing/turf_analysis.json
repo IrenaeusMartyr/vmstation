@@ -1,0 +1,87 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 22,
+ "states": {
+  "": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "individual_on": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "suspended": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "individual_off": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "on1": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "on1_border": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "on2": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "on2_border": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "on3": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "on3_border": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "on4": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "on4_border": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "on5": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "on5_border": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arrow": {
+   "offset": 14,
+   "dirs": 4,
+   "frames": 1
+  },
+  "red_arrow": {
+   "offset": 18,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

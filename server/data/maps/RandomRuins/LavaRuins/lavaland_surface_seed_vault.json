@@ -1,0 +1,315 @@
+{
+  "name": "lavaland_surface_seed_vault",
+  "size": [20, 20, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "b": [
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "d": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/lighter"},
+      {"type": "/obj/item/lighter"},
+      {"type": "/obj/item/storage/fancy/rollingpapers"},
+      {"type": "/obj/item/storage/fancy/rollingpapers"},
+      {"type": "/obj/item/storage/fancy/rollingpapers"},
+      {"type": "/obj/item/storage/fancy/rollingpapers"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "e": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/storage/box/disks_plantgene"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "f": [
+      {"type": "/obj/machinery/plantgenes/seedvault", "vars": {"pixelY": 6}},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "g": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/machinery/smartfridge/disks", "vars": {"pixelY": 2}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "h": [
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "i": [
+      {"type": "/obj/structure/closet/crate/hydroponics"},
+      {"type": "/obj/structure/beebox"},
+      {"type": "/obj/item/melee/flyswatter"},
+      {"type": "/obj/item/honey_frame"},
+      {"type": "/obj/item/honey_frame"},
+      {"type": "/obj/item/honey_frame"},
+      {"type": "/obj/item/queen_bee/bought"},
+      {"type": "/obj/item/clothing/head/beekeeper_head"},
+      {"type": "/obj/item/clothing/suit/beekeeper_suit"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "j": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "k": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/effect/spawner/lootdrop/seed_vault"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "l": [
+      {"type": "/obj/machinery/door/airlock"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "m": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/structure/fans/tiny"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "n": [
+      {"type": "/obj/machinery/smartfridge"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "o": [
+      {"type": "/obj/structure/closet/crate/hydroponics"},
+      {"type": "/obj/item/cultivator"},
+      {"type": "/obj/item/cultivator"},
+      {"type": "/obj/item/cultivator"},
+      {"type": "/obj/item/cultivator"},
+      {"type": "/obj/item/shovel/spade"},
+      {"type": "/obj/item/shovel/spade"},
+      {"type": "/obj/item/shovel/spade"},
+      {"type": "/obj/item/shovel/spade"},
+      {"type": "/obj/item/hatchet"},
+      {"type": "/obj/item/hatchet"},
+      {"type": "/obj/item/hatchet"},
+      {"type": "/obj/item/hatchet"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "p": [
+      {"type": "/obj/machinery/hydroponics/constructable"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "q": [
+      {"type": "/obj/item/hatchet"},
+      {"type": "/obj/item/storage/bag/plants"},
+      {"type": "/obj/item/reagent_containers/glass/bucket"},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "r": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/storage/bag/plants"},
+      {"type": "/obj/item/storage/bag/plants"},
+      {"type": "/obj/item/storage/bag/plants"},
+      {"type": "/obj/item/storage/bag/plants"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "s": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/gun/energy/floragun"},
+      {"type": "/obj/item/gun/energy/floragun"},
+      {"type": "/obj/item/gun/energy/floragun"},
+      {"type": "/obj/item/gun/energy/floragun"},
+      {"type": "/obj/item/storage/box/disks_plantgene"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "t": [
+      {"type": "/obj/effect/mob_spawn/human/seed_vault"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "u": [
+      {"type": "/obj/structure/sink", "vars": {"dir": 8, "pixelX": -12, "pixelY": 2}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "v": [
+      {"type": "/obj/machinery/vending/hydronutrients"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "w": [
+      {"type": "/obj/machinery/vending/hydroseeds"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "x": [
+      {"type": "/obj/machinery/reagentgrinder", "vars": {"pixelY": 5}},
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/obj/item/reagent_containers/glass/beaker/bluespace"},
+      {"type": "/obj/item/reagent_containers/glass/beaker/bluespace"},
+      {"type": "/obj/item/reagent_containers/glass/beaker/bluespace"},
+      {"type": "/obj/item/reagent_containers/glass/beaker/bluespace"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "y": [
+      {"type": "/obj/structure/sink", "vars": {"dir": 4, "pixelX": 11}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "z": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "B": [
+      {"type": "/obj/structure/disposalpipe/trunk"},
+      {"type": "/obj/machinery/disposal/bin"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "C": [
+      {"type": "/obj/machinery/seed_extractor"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "D": [
+      {"type": "/obj/machinery/biogenerator"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "E": [
+      {"type": "/obj/machinery/chem_dispenser/mutagensaltpeter"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "F": [
+      {"type": "/obj/structure/disposalpipe/segment"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "G": [
+      {"type": "/obj/structure/closet/crate/hydroponics"},
+      {"type": "/obj/item/clothing/under/rank/civilian/hydroponics"},
+      {"type": "/obj/item/clothing/under/rank/civilian/hydroponics"},
+      {"type": "/obj/item/clothing/under/rank/civilian/hydroponics"},
+      {"type": "/obj/item/clothing/under/rank/civilian/hydroponics"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "H": [
+      {"type": "/obj/machinery/chem_master/condimaster"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "I": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/reagent_containers/glass/bucket"},
+      {"type": "/obj/item/reagent_containers/glass/bucket"},
+      {"type": "/obj/item/reagent_containers/glass/bucket"},
+      {"type": "/obj/item/reagent_containers/glass/bucket"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "J": [
+      {"type": "/obj/item/storage/toolbox/syndicate"},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "L": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 5}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "M": [
+      {"type": "/obj/structure/disposalpipe/trunk", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "N": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/storage/box/disks_plantgene"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "O": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "P": [
+      {"type": "/obj/machinery/hydroponics/constructable"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "Q": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "R": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "S": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "U": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "V": [
+      {"type": "/obj/structure/disposalpipe/segment"},
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ],
+    "X": [
+      {"type": "/obj/machinery/hydroponics/constructable"},
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/powered/seedvault"}
+    ]
+  },
+  "levels": [
+    [
+      "a a b b a a a b b a a b a a a b a a a a",
+      "a a a a a a a a a a a a a a a a a a a a",
+      "a a a a Q Q Q Q Q Q Q Q Q Q b b a a a a",
+      "a a a Q Q d N e f g h O i Q Q j a b a b",
+      "a a a Q k h h h h h h h h i Q Q a b b b",
+      "a a a Q Q Q Q l Q Q Q Q Q Q Q j a b b b",
+      "a a Q Q n o P h p p q P r s Q Q a b a a",
+      "Q Q Q Q R h h h h h h h h S Q j a b b b",
+      "Q t O Q u h p v n w x h h y Q Q Q b b b",
+      "Q t h l h h h h h h h h p h z h m b b b",
+      "Q t h l h h h h h h h h p h z h m b b b",
+      "Q t U Q u h p B C D E h h y Q Q Q b b b",
+      "Q Q Q Q R h h F h h h h h S Q j b b b b",
+      "a a Q Q u G X F k p H X I J Q Q b b b b",
+      "a a a Q Q Q Q V Q Q Q Q Q Q Q j b b a a",
+      "a a a a a a a L M b a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a",
+      "a a b a a a a a a a a a a a a a a a b b",
+      "b b a a a a a a a a a a a a a a b b b b",
+      "b b b a a a a a a a a a a a a a b b b a"
+    ]
+  ]
+}

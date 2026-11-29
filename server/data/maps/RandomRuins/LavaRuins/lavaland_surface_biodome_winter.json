@@ -1,0 +1,475 @@
+{
+  "name": "lavaland_surface_biodome_winter",
+  "size": [30, 30, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ac": [
+      {"type": "/obj/item/stack/medical/ointment"},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/stack/medical/bruise_pack"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "ad": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/stack/medical/gauze"},
+      {"type": "/obj/item/stack/medical/gauze"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "ae": [
+      {"type": "/obj/machinery/power/smes"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "af": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "ag": [
+      {"type": "/obj/structure/reagent_dispensers/beerkeg"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "ah": [
+      {"type": "/obj/item/reagent_containers/food/drinks/mug"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "ai": [
+      {"type": "/obj/machinery/shower"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "aj": [
+      {"type": "/obj/structure/sink"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "ak": [
+      {"type": "/turf/open/floor/plating/asteroid/snow"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "al": [
+      {"type": "/obj/effect/decal/cleanable/oil"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "am": [
+      {"type": "/obj/machinery/door/airlock/hatch"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "an": [
+      {"type": "/obj/structure/toilet", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "ao": [
+      {"type": "/turf/open/floor/plating/ice"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "ap": [
+      {"type": "/obj/structure/flora/rock/icy"},
+      {"type": "/turf/open/floor/plating/asteroid/snow"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "aq": [
+      {"type": "/turf/closed/wall/mineral/wood"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "ar": [
+      {"type": "/obj/machinery/door/airlock/wood"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "as": [
+      {"type": "/obj/structure/fans"},
+      {"type": "/turf/closed/wall/mineral/wood"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "at": [
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "au": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/blue"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "av": [
+      {"type": "/obj/structure/bookcase/random"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "aw": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "ax": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/reagent_containers/food/snacks/beans"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "ay": [
+      {"type": "/obj/structure/closet/crate/trashcart"},
+      {"type": "/obj/item/trash/semki"},
+      {"type": "/obj/item/trash/candy"},
+      {"type": "/turf/open/floor/plating/asteroid/snow"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "az": [
+      {"type": "/obj/structure/flora/tree/pine"},
+      {"type": "/turf/open/floor/plating/asteroid/snow"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "aA": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "aB": [
+      {"type": "/obj/structure/flora/rock/pile/icy"},
+      {"type": "/turf/open/floor/plating/asteroid/snow"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "aC": [
+      {"type": "/obj/structure/flora/tree/dead"},
+      {"type": "/turf/open/floor/plating/asteroid/snow"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "aD": [
+      {"type": "/obj/machinery/door/airlock/wood"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "aE": [
+      {"type": "/obj/structure/extinguisher_cabinet"},
+      {"type": "/turf/closed/wall/mineral/wood"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "aF": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/reagent_containers/food/drinks/mug/coco"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "aG": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "aH": [
+      {"type": "/mob/living/simple_animal/hostile/skeleton/eskimo"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "aI": [
+      {"type": "/obj/structure/flora/bush"},
+      {"type": "/turf/open/floor/plating/asteroid/snow"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "aJ": [
+      {"type": "/obj/vehicle/ridden/atv"},
+      {"type": "/turf/open/floor/plating/asteroid/snow"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "aL": [
+      {"type": "/obj/structure/displaycase/captain"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "aM": [
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "aN": [
+      {"type": "/obj/structure/bed/dogbed"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "aO": [
+      {"type": "/obj/machinery/door/airlock/glass_large"},
+      {"type": "/obj/structure/fans/tiny"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "aP": [
+      {"type": "/obj/structure/fans/tiny"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "aQ": [
+      {"type": "/obj/structure/flora/grass/both"},
+      {"type": "/turf/open/floor/plating/asteroid/snow"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "aR": [
+      {"type": "/obj/structure/flora/tree/pine/xmas"},
+      {"type": "/turf/open/floor/plating/asteroid/snow"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "bl": [
+      {"type": "/turf/open/floor/wood", "vars": {"initialGasMix": "o2=22;n2=82;TEMP=180", "name": "bridge"}},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "bv": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/ice"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "bw": [
+      {"type": "/obj/machinery/light/small", "vars": {"brightness": 3, "dir": 8}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "bx": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "by": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/asteroid/snow"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "bz": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "bB": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/asteroid/snow"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "bD": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "bM": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/plating/asteroid/snow"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "bN": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/plating/ice"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "dS": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "eb": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "eg": [
+      {"type": "/obj/machinery/vending/coffee"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "gh": [
+      {"type": "/obj/machinery/light/small", "vars": {"brightness": 3, "dir": 8}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "gz": [
+      {"type": "/obj/structure/chair/stool"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "hA": [
+      {"type": "/obj/machinery/light/built", "vars": {"dir": 1}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/pod/dark", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "qt": [
+      {"type": "/obj/machinery/door/airlock/silver"},
+      {"type": "/obj/structure/fans/tiny"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "tb": [
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/explored"}
+    ],
+    "tl": [
+      {"type": "/turf/open/floor/pod/light"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "xU": [
+      {"type": "/obj/item/storage/toolbox/mechanical"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "zT": [
+      {"type": "/obj/machinery/door/airlock/silver"},
+      {"type": "/obj/structure/fans/tiny"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "AM": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/pen"},
+      {"type": "/obj/item/paper"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "Dd": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/clothing/suit/hooded/wintercoat/science"},
+      {"type": "/obj/item/clothing/shoes/winterboots"},
+      {"type": "/obj/item/clothing/gloves/fingerless"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "Ef": [
+      {"type": "/obj/structure/reagent_dispensers/fueltank"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "Ez": [
+      {"type": "/obj/structure/fans/tiny"},
+      {"type": "/obj/machinery/door/airlock/glass_large"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "HP": [
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "HR": [
+      {"type": "/obj/structure/closet/secure_closet/freezer/fridge/open"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "JZ": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/microwave"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "KS": [
+      {"type": "/obj/item/twohanded/required/chainsaw"},
+      {"type": "/obj/structure/closet"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "Mp": [
+      {"type": "/obj/item/clothing/mask/balaclava"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "Oj": [
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "PD": [
+      {"type": "/obj/machinery/door/airlock/hatch"},
+      {"type": "/obj/structure/fans/tiny"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "PK": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/pen"},
+      {"type": "/obj/item/paper_bin"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "Qa": [
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/explored"}
+    ],
+    "QI": [
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/explored"}
+    ],
+    "QK": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/fancy/cigarettes/cigpack_carp"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "QN": [
+      {"type": "/obj/effect/spawner/structure/window"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "Sj": [
+      {"type": "/obj/effect/decal/cleanable/oil"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "Ub": [
+      {"type": "/obj/structure/filingcabinet"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "UM": [
+      {"type": "/obj/machinery/computer/monitor/secret", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ],
+    "Wg": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/powered/snow_biodome"}
+    ]
+  },
+  "levels": [
+    [
+      "aa aa aa aa aa aa aa aa aa Wg Wg Wg Wg Wg Wg Wg Wg Wg Wg Wg Wg aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa Wg Wg Wg Wg ac ad ae af ae ag ah Wg ai aj Wg Wg Wg Wg aa aa aa aa aa aa",
+      "aa aa aa aa Wg Wg Wg ak Wg af af af af al af ah af am af af an Wg ak Wg Wg Wg aa aa aa aa",
+      "aa aa aa Wg Wg bv ap ak Wg Wg aq ar aq aq aq as aq aq aq aq Wg Wg ak ak ap Wg Wg aa aa aa",
+      "aa aa Wg Wg ao ao ak ak ak ak aq bw au aq av aw ax av av aq ay ak az ak ak ak Wg Wg aa aa",
+      "aa aa Wg ak ao ao ao ak az ak aq at au aq at aA aw at bx aq ak ak ak aB ak ak ak Wg aa aa",
+      "aa Wg Wg aC ak ao ao ak ak ak aq aD aq aE at aA aF aG aH aq ak aI aJ ak ak az ak Wg Wg aa",
+      "aa Wg ak ak aI ao ao ao ak ak aq at at at aH at at at at aq ak ak ak ak ak ak ak ak Wg aa",
+      "aa Wg by ak ak ak ao ao ao ak aq aL bz at aM aM at bz aN aq ak ap ak aC ak ak ak bB Wg aa",
+      "aa Wg ak ak ak aI ak ao ao ak aq aq aq aq aO aP aq aq aq aq ak ak ak ak aQ ak ak ak Wg aa",
+      "Wg Wg Wg Wg by ak ak ao ao ak bD ak ak ak ap ak ak aR ak bD ak ak ak ak ak bB Wg Wg Wg Wg",
+      "Wg Dd Dd QN az ak ak ak ao ao ao az ak ak ak ak aI ak ak ak ak ak ak ak ak ak QN eg HR Wg",
+      "Wg gh HP QN ak ak ak ak ao ao ao ak ak aC ak aQ ak ak ak ak ak ak ak ak ak ak QN HP eb Wg",
+      "Wg HP HP QN aB ak ak ak ak ao ao ao ao ak ak ak ak ak az ak ak ak az aI aI ak QN tl gz Wg",
+      "PD tl tl qt ak ak az ak ak ao ao ao ao ao ak ak ak ak ak ak aC ak ak ak ak ak zT tl Oj Wg",
+      "Wg gh PK QN ak ak ak ak ak ak ao ao ao ak ak az ak ak ak aI ak ak aQ ap ak ak QN tl JZ Wg",
+      "Wg HP gz QN ak ak aC ak ak aI ak ao ao ao ak ak ak ak ak ak ak ak ak ak ak az QN Sj KS Wg",
+      "Wg Ub UM QN aI ak ak ak ak az ak ao ao ao ao ak ak ak ak az ak ak aC ak ak ak QN xU Ef Wg",
+      "Wg Wg Wg Wg by ak ak ap ak ak bl bl bl bl bl bl ak aC ak ak ak ak ak ak aQ bB Wg Wg Wg Wg",
+      "Wg Wg ak ak ak aQ aI aI ak ak bl bl bl bl bl bl ak ak ak ak ap ak aI ak ak ak ak ak Wg aa",
+      "Wg Wg ak ak ak ak aI ak ak ak ak ak ao ao ao ak ak ak ak ak ak aI ak ak ak ak ak bB Wg aa",
+      "aa Wg ak ak ak ak ak aQ aC ak aI ak ak ao ao ao ao ak ak ak ak ak az ak aB az ak ak Wg aa",
+      "aa Wg Wg ak ak ak ak ak ak ak ak ak ak aI ak ao ao ao ak az ak ak aI aI ak ak ak Wg Wg aa",
+      "aa aa Wg ak ak az ak ak ak aI ak az ak ak ak ak ao ao ao ak ak aQ aI aI ak ak ak Wg aa aa",
+      "aa aa Wg Wg ak ak ak ak ak ak ak bM aI ak ak ak ak ao bN ao ak ak ak ak aC ak Wg Wg aa aa",
+      "aa aa QI Wg Wg ak bM az ak ak Wg Wg Wg Wg aO aP Wg Wg Wg Wg ak ak ak bM ak Wg Wg QI aa aa",
+      "aa aa QI QI Wg Wg Wg ak ak ak Wg Dd Mp tl tl tl tl HP QK Wg ak ak ak Wg Wg Wg QI QI aa aa",
+      "aa aa aa QI QI QI Wg Wg Wg Wg Wg Dd dS tl tl tl tl dS AM Wg Wg Wg Wg Wg QI QI QI aa aa aa",
+      "aa aa aa aa tb tb tb tb hA tb Wg Wg Wg Wg Ez aP Wg Wg Wg Wg tb hA tb tb tb aa aa aa aa aa",
+      "aa aa aa aa aa aa aa tb tb tb tb tb tb tb Qa Qa tb tb tb tb tb tb tb aa aa aa aa aa aa aa"
+    ]
+  ]
+}

@@ -1,0 +1,197 @@
+{
+ "width": 45,
+ "height": 34,
+ "columns": 11,
+ "states": {
+  "m_wings_angel_BEHIND": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_wings_angel_ADJ": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_wings_angel_FRONT": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_wingsopen_angel_BEHIND": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_wingsopen_angel_ADJ": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_wingsopen_angel_FRONT": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_monarch_BEHIND": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_monarch_FRONT": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_luna_BEHIND": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_luna_FRONT": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_atlas_BEHIND": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_atlas_FRONT": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_plain_BEHIND": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_plain_FRONT": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_redish_BEHIND": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_redish_FRONT": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_royal_BEHIND": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_royal_FRONT": {
+   "offset": 68,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_gothic_BEHIND": {
+   "offset": 72,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_gothic_FRONT": {
+   "offset": 76,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_lovers_BEHIND": {
+   "offset": 80,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_lovers_FRONT": {
+   "offset": 84,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_whitefly_BEHIND": {
+   "offset": 88,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_whitefly_FRONT": {
+   "offset": 92,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_punished_BEHIND": {
+   "offset": 96,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_punished_FRONT": {
+   "offset": 100,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_firewatch_BEHIND": {
+   "offset": 104,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_firewatch_FRONT": {
+   "offset": 108,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_deathhead_BEHIND": {
+   "offset": 112,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_deathhead_FRONT": {
+   "offset": 116,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_poison_BEHIND": {
+   "offset": 120,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_poison_FRONT": {
+   "offset": 124,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_ragged_BEHIND": {
+   "offset": 128,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_ragged_FRONT": {
+   "offset": 132,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_moonfly_BEHIND": {
+   "offset": 136,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_moonfly_FRONT": {
+   "offset": 140,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_snow_BEHIND": {
+   "offset": 144,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_moth_wings_snow_FRONT": {
+   "offset": 148,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

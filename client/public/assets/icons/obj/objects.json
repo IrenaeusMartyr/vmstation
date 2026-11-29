@@ -1,0 +1,561 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 14,
+ "states": {
+  "launcherbtt": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "launcheract": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "anom": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "shards": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bhole2": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 32,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "shieldon": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "shieldoff": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shieldonbr": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    4.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "shieldoffbr": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "oldshieldon": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "oldshieldoff": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oldshieldonbr": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "oldshieldoffbr": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ash": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beer": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "virus_food": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pepper": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bed": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "abed": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beertankTEMP": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "navbeacon0": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "navbeacon0-f": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "navbeacon1": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "navbeacon1-f": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floor_magnet": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    20.0,
+    5.0,
+    4.0,
+    1.0
+   ]
+  },
+  "floor_magnet-f": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floor_magnet0": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floor_magnet0-f": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floor_beacon": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    5.0
+   ],
+   "rewind": 1
+  },
+  "floor_beaconf": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "boxingbell": {
+   "offset": 95,
+   "dirs": 4,
+   "frames": 1
+  },
+  "servicebell": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pews": {
+   "offset": 100,
+   "dirs": 8,
+   "frames": 1
+  },
+  "spirit_board": {
+   "offset": 108,
+   "dirs": 1,
+   "frames": 1
+  },
+  "barrier0": {
+   "offset": 109,
+   "dirs": 1,
+   "frames": 1
+  },
+  "barrier1": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    5.0
+   ],
+   "rewind": 1
+  },
+  "immrod": {
+   "offset": 115,
+   "dirs": 4,
+   "frames": 1
+  },
+  "effigy": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "hivebot_fab": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "hivebot_fab_on": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    6.0,
+    1.0,
+    1.0,
+    6.0
+   ],
+   "rewind": 1
+  },
+  "borgcharger1": {
+   "offset": 129,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "borgcharger0": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 1
+  },
+  "borgcharger2": {
+   "offset": 134,
+   "dirs": 1,
+   "frames": 1
+  },
+  "target_stake": {
+   "offset": 135,
+   "dirs": 1,
+   "frames": 1
+  },
+  "target_s": {
+   "offset": 136,
+   "dirs": 1,
+   "frames": 1
+  },
+  "target_q": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 1
+  },
+  "target_h": {
+   "offset": 138,
+   "dirs": 1,
+   "frames": 1
+  },
+  "target_c": {
+   "offset": 139,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bhole3": {
+   "offset": 140,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "paint sprayer": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 1
+  },
+  "borgdecon1": {
+   "offset": 145,
+   "dirs": 1,
+   "frames": 1
+  },
+  "borgdecon2": {
+   "offset": 146,
+   "dirs": 1,
+   "frames": 1
+  },
+  "borgdecon3": {
+   "offset": 147,
+   "dirs": 1,
+   "frames": 1
+  },
+  "borgcharger-u0": {
+   "offset": 148,
+   "dirs": 1,
+   "frames": 1
+  },
+  "borgcharger-u1": {
+   "offset": 149,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dogbed": {
+   "offset": 150,
+   "dirs": 1,
+   "frames": 1
+  },
+  "modkit": {
+   "offset": 151,
+   "dirs": 1,
+   "frames": 1
+  },
+  "modkit_crystal": {
+   "offset": 152,
+   "dirs": 1,
+   "frames": 1
+  },
+  "miningbeacon": {
+   "offset": 153,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    10.0,
+    5.0
+   ]
+  },
+  "big_ash": {
+   "offset": 161,
+   "dirs": 1,
+   "frames": 1
+  },
+  "water": {
+   "offset": 162,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fuel": {
+   "offset": 163,
+   "dirs": 1,
+   "frames": 1
+  },
+  "water_high": {
+   "offset": 164,
+   "dirs": 1,
+   "frames": 1
+  },
+  "foam": {
+   "offset": 165,
+   "dirs": 1,
+   "frames": 1
+  },
+  "water_stationairy": {
+   "offset": 166,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tank_stationairy": {
+   "offset": 167,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack": {
+   "offset": 168,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vat": {
+   "offset": 169,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dispenser": {
+   "offset": 170,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasma-1": {
+   "offset": 171,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasma-2": {
+   "offset": 172,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasma-3": {
+   "offset": 173,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasma-4": {
+   "offset": 174,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasma-5": {
+   "offset": 175,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oxygen-1": {
+   "offset": 176,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oxygen-2": {
+   "offset": 177,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oxygen-3": {
+   "offset": 178,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oxygen-4": {
+   "offset": 179,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oxygen-5": {
+   "offset": 180,
+   "dirs": 1,
+   "frames": 1
+  },
+  "barrel": {
+   "offset": 181,
+   "dirs": 1,
+   "frames": 1
+  },
+  "barrel_open": {
+   "offset": 182,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bounty_trap_off": {
+   "offset": 183,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bounty_trap_on": {
+   "offset": 184,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fuel_high": {
+   "offset": 185,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

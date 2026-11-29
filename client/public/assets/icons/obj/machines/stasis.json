@@ -1,0 +1,27 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 2,
+ "states": {
+  "stasis": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stasis_broken": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stasis_maintenance": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stasis_on": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,137 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "forge": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "forge_off": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "talismanaltar": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "talismanaltar_off": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tomealtar": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "tomealtar_off": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pylon": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "pylon_off": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cultgirder": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hole": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "summoning_orb": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    3.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0
+   ],
+   "rewind": 1
+  },
+  "shifter": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "shifter_drained": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shuttlecurse": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

@@ -1,0 +1,685 @@
+{
+  "name": "lavaland_biodome_beach",
+  "size": [30, 30, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ad": [
+      {"type": "/obj/structure/flora/ausbushes/leafybush"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "ae": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/toolbox/mechanical"},
+      {"type": "/obj/item/stack/cable_coil"},
+      {"type": "/obj/item/storage/box/lights/mixed"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "af": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/clothing/mask/gas"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/obj/item/clothing/glasses/sunglasses/big"},
+      {"type": "/obj/item/clothing/glasses/sunglasses/big"},
+      {"type": "/obj/item/clothing/glasses/sunglasses/big"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "ag": [
+      {"type": "/obj/structure/reagent_dispensers/fueltank"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "ah": [
+      {"type": "/obj/effect/mob_spawn/human/bartender/alive"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "ai": [
+      {"type": "/obj/machinery/portable_atmospherics/canister/oxygen"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aj": [
+      {"type": "/turf/closed/wall/mineral/sandstone"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "ak": [
+      {"type": "/obj/structure/toilet"},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "al": [
+      {"type": "/obj/structure/urinal", "vars": {"pixelY": 32}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "am": [
+      {"type": "/obj/structure/urinal", "vars": {"pixelY": 32}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "an": [
+      {"type": "/obj/item/flashlight/lantern"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "ao": [
+      {"type": "/obj/structure/sink", "vars": {"dir": 4, "pixelX": 11}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": 28}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "ap": [
+      {"type": "/obj/structure/flora/ausbushes/sparsegrass"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aq": [
+      {"type": "/obj/structure/flora/ausbushes/sunnybush"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "ar": [
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "as": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "at": [
+      {"type": "/obj/item/tank/internals/oxygen"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "au": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "av": [
+      {"type": "/obj/machinery/door/airlock/sandstone", "vars": {"name": "Lavatory"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aw": [
+      {"type": "/obj/machinery/door/airlock/sandstone", "vars": {"name": "Bar Storage"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "ax": [
+      {"type": "/obj/structure/extinguisher_cabinet"},
+      {"type": "/turf/closed/wall/mineral/sandstone"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "ay": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/machinery/door/airlock/sandstone", "vars": {"name": "Restroom"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "az": [
+      {"type": "/obj/item/clothing/neck/necklace/dope"},
+      {"type": "/obj/item/reagent_containers/spray/spraytan"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aA": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aB": [
+      {"type": "/obj/effect/turf_decal/stripes/asteroid/line", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aC": [
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aD": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/chem_dispenser/drinks"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aE": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/reagentgrinder"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aF": [
+      {"type": "/obj/machinery/vending/boozeomat", "vars": {"setObjFlags": "EMAGGED"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aH": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/item/book/manual/wiki/barman_recipes"},
+      {"type": "/obj/item/reagent_containers/food/drinks/shaker"},
+      {"type": "/obj/item/reagent_containers/glass/rag"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aI": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/microwave"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aJ": [
+      {"type": "/obj/structure/closet/crate/bin"},
+      {"type": "/obj/item/tank/internals/emergency_oxygen"},
+      {"type": "/obj/item/trash/candy"},
+      {"type": "/obj/item/toy/talking/owl"},
+      {"type": "/obj/effect/turf_decal/stripes/asteroid/line", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aK": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aM": [
+      {"type": "/obj/structure/reagent_dispensers/beerkeg"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aN": [
+      {"type": "/obj/machinery/vending/cigarette/beach"},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aO": [
+      {"type": "/obj/structure/weightmachine/stacklifter"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aP": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aQ": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/flashlight/lamp"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aR": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/reagent_containers/food/drinks/bottle/tequila"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aS": [
+      {"type": "/obj/machinery/processor"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aT": [
+      {"type": "/obj/machinery/vending/cola"},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aU": [
+      {"type": "/obj/effect/overlay/palmtree_l"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aV": [
+      {"type": "/obj/effect/mob_spawn/human/beach/alive"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aW": [
+      {"type": "/obj/structure/chair/stool"},
+      {"type": "/obj/effect/turf_decal/stripes/asteroid/line", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aX": [
+      {"type": "/obj/structure/closet/secure_closet/freezer/meat/open"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aY": [
+      {"type": "/obj/machinery/vending/snack"},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "aZ": [
+      {"type": "/obj/effect/overlay/coconut"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bb": [
+      {"type": "/obj/structure/weightmachine/weightlifter"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bc": [
+      {"type": "/obj/machinery/door/airlock/sandstone", "vars": {"name": "Bar Access"}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bd": [
+      {"type": "/obj/structure/closet/secure_closet/freezer/kitchen", "vars": {"reqAccess": null}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "be": [
+      {"type": "/obj/vehicle/ridden/scooter/skateboard", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bg": [
+      {"type": "/obj/structure/sign/barsign"},
+      {"type": "/turf/closed/wall/mineral/sandstone"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bl": [
+      {"type": "/obj/effect/turf_decal/caution"},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bx": [
+      {"type": "/obj/structure/flora/rock"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bz": [
+      {"type": "/mob/living/simple_animal/crab"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bA": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/item/bikehorn/airhorn"},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/storage/firstaid/regular"},
+      {"type": "/obj/item/storage/firstaid/brute"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bB": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1, "layer": 2.9}},
+      {"type": "/obj/structure/chair/stool"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bE": [
+      {"type": "/obj/item/reagent_containers/spray/spraytan"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bF": [
+      {"type": "/obj/item/toy/beach_ball"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bG": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/item/megaphone"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bH": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/effect/mob_spawn/human/beach/alive/lifeguard"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bJ": [
+      {"type": "/obj/structure/chair"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bK": [
+      {"type": "/obj/item/storage/backpack/duffelbag"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bL": [
+      {"type": "/obj/effect/turf_decal/sand", "vars": {"density": 1}},
+      {"type": "/obj/effect/decal/fakelattice"},
+      {"type": "/turf/open/floor/pod/light", "vars": {"density": 1}},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bM": [
+      {"type": "/turf/open/floor/plasteel/stairs/old"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bN": [
+      {"type": "/obj/structure/flora/ausbushes/reedbush"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bO": [
+      {"type": "/obj/item/camera"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bP": [
+      {"type": "/obj/item/reagent_containers/food/drinks/beer"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bQ": [
+      {"type": "/obj/structure/flora/ausbushes/reedbush"},
+      {"type": "/turf/open/floor/plating/beach/coastline_t"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bR": [
+      {"type": "/turf/open/floor/plating/beach/coastline_t"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bS": [
+      {"type": "/obj/structure/flora/ausbushes/sparsegrass"},
+      {"type": "/turf/open/floor/plating/beach/coastline_t"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bT": [
+      {"type": "/turf/open/floor/plating/beach/coastline_b"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bU": [
+      {"type": "/turf/open/floor/plating/beach/water"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bV": [
+      {"type": "/obj/structure/flora/ausbushes/stalkybush"},
+      {"type": "/turf/open/floor/plating/beach/water"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "bW": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "cd": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/closed/wall/mineral/sandstone"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "ce": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "cg": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "ch": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "cj": [
+      {"type": "/obj/effect/turf_decal/stripes/asteroid/line", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "cs": [
+      {"type": "/obj/effect/overlay/palmtree_l"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "ct": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/plating/beach/water"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "cR": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/tank/internals/oxygen"},
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/obj/item/clothing/mask/gas"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "dw": [
+      {"type": "/obj/machinery/door/airlock/sandstone", "vars": {"name": "Beach Access"}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "gg": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/box/drinkingglasses"},
+      {"type": "/obj/item/storage/box/drinkingglasses"},
+      {"type": "/obj/item/storage/box/beakers"},
+      {"type": "/obj/item/storage/box/donkpockets"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "hY": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/chem_dispenser/drinks/beer"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "iw": [
+      {"type": "/obj/machinery/light/small", "vars": {"brightness": 3, "dir": 8}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "jF": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "jP": [
+      {"type": "/obj/item/toy/seashell"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "lF": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/pod/dark", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "lM": [
+      {"type": "/obj/structure/dresser"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "mh": [
+      {"type": "/obj/effect/spawner/structure/window"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "oK": [
+      {"type": "/obj/effect/turf_decal/caution", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "pg": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/machinery/shower", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/pod/light"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "pI": [
+      {"type": "/obj/machinery/door/airlock/hatch", "vars": {"name": "Lava Beach Club"}},
+      {"type": "/obj/structure/fans/tiny"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "pU": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "qa": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "qT": [
+      {"type": "/obj/machinery/shower", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/pod/light"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "sy": [
+      {"type": "/obj/effect/turf_decal/caution", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "sO": [
+      {"type": "/obj/machinery/jukebox/disco/indestructible"},
+      {"type": "/turf/open/floor/light/colour_cycle"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "vl": [
+      {"type": "/obj/structure/closet/athletic_mixed"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "wY": [
+      {"type": "/turf/open/floor/pod/light"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "yp": [
+      {"type": "/obj/item/reagent_containers/spray/spraytan"},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "zw": [
+      {"type": "/obj/structure/closet/athletic_mixed"},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "zO": [
+      {"type": "/obj/structure/flora/ausbushes/leafybush"},
+      {"type": "/obj/item/toy/seashell"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "Bl": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "Ec": [
+      {"type": "/obj/machinery/door/airlock/sandstone", "vars": {"name": "Beach Access"}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "Ga": [
+      {"type": "/obj/effect/turf_decal/caution", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "Gc": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/pod/light"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "HC": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "Ml": [
+      {"type": "/obj/item/toy/seashell"},
+      {"type": "/turf/open/floor/plating/beach/coastline_t"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "QS": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "TP": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/pod/dark", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "VO": [
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/beach"}
+    ],
+    "Xp": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/machinery/light/small", "vars": {"brightness": 3, "dir": 8}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered/beach"}
+    ]
+  },
+  "levels": [
+    [
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa bW bW bW bW bW bW bW bW bW bW bW bW bW bW bW bW bW bW aa aa aa aa aa aa",
+      "aa aa aa aa bW bW bW ad bW ae af ag ah ai cd ak aj al am an ao bW ap bW bW bW aa aa aa aa",
+      "aa aa aa bW bW aq ar ar bW gg as as as at aj au av as as au au bW ar jP aq bW bW aa aa aa",
+      "aa aa bW bW ad ar ap ar bW bW aj aw aj ax aj aj aj aj aj aj ay bW ar ap ar ap bW bW aa aa",
+      "aa aa bW ap ar ar az ar ce aB aj aC aD hY aF aE aH aI aj aJ aK ce ar ar ar ar ad bW aa aa",
+      "aa bW bW ar ar ar ar ar aA aK aj aC aC aC aC aC aC aM aj aN aK aA ar ar ar ar ar bW bW aa",
+      "aa bW ap ar aO ar aO ar aA aK aj aP aQ aP aR aj aC aS aj aT aK aA ar aU ar aq ar ap bW aa",
+      "aa bW cg ar ar aV ar ar aA aK aB aW aW aW aW aj aC aX aj aY aK aA ar bE aZ aV ar ch bW aa",
+      "lF bW ar ar bb ar bb ar aA aK aK aK oK aK aK bc aC bd aj aK aK aA ar ar ar be ar ap bW TP",
+      "aa bW ar ar ar ar ar ar aA aK aK Ga sO sy aK aj bg aj aj aK aK aA ar ar ar ar ar ar bW aa",
+      "bW bW bW bW cg ar ar ar aA aK aK aK bl aK aK cj aB aB cj aK aK aA ar bz ar ch bW bW bW bW",
+      "bW vl HC mh ar ar ar ar aA yp aK aK aK aK aK aK aK aK aK aK aK aA ar ar ar ar mh zw HC bW",
+      "bW iw VO mh ar ar aU ar aA aA aA aA aA aA aA aA aA aA aA aA aA aA ar ar ar ar mh VO qa bW",
+      "pI wY Gc mh Bl ar aZ ar ar ar ar ar ar ar ar ar ar ar ar ar ar ar ar ar ar QS mh wY wY pI",
+      "bW pg Gc dw aA ar ar ar ar ar ar ar bx ap ar ar ar aZ ar ar ar ar ar ar ar aA Ec Gc qT bW",
+      "pI wY wY mh Bl ar ar ar ar ap ar ap ar ar ar ar aU ar ar ar ar ar ar ar ar QS mh Gc Gc pI",
+      "bW Xp VO mh ar bz ar ar ap bx ar ar ar ar ar ar ar ar ar bA bB ar ar aZ ar ar mh jF pU bW",
+      "bW cR lM mh ar ar ar ar ar ar ar ar ar ar bE ar ar bF ch bG bH ar ar ar ar ar mh lM cR bW",
+      "bW bW bW bW cg bJ ar bJ ar bJ ar bJ bK bJ ar bJ ar ar ar bL bM ar bJ ar ar cs bW bW bW bW",
+      "aa bW zO ap bN ar ar bE bO ar ar ar ar ar ar ar ar bz ar ar ar bP ar ar jP ar ap bN bW aa",
+      "lF bW bQ Ml bR bS bR bR bR bR bR bR bR bR Ml bR bR bR bR bR bR bR bR bR bS bR bR bR bW TP",
+      "aa bW bT bT bT bT bT bT bT bT bT bT bT bT bT bT bT bT bT bT bT bT bT bT bT bT bT bT bW aa",
+      "aa bW bW bU bU bU bU bU bU bU bU bU bU bU bU bU bU bU bU bU bU bU bU bU bU bU bU bW bW aa",
+      "aa aa bW ct bU bU bU bU bU bU bU bU bU bU bU bU bV bU bU bU bU bU bU bU bU bU ct bW aa aa",
+      "aa aa bW bW bU bU bU bU bU bV bU bU bU bU bU bU bU bU bU bU bU bU bU bU bU bU bW bW aa aa",
+      "aa aa aa bW bW bU ct bU bU bU bU bU bU bU bU bU bU bU bU bU bU bV bU ct bU bW bW aa aa aa",
+      "aa aa aa aa bW bW bW bU bU bU bU ct bU bU bU bU bU ct bU bU bU bU bU bW bW bW aa aa aa aa",
+      "aa aa aa aa aa aa bW bW bW bW bW bW bW bW bW bW bW bW bW bW bW bW bW bW aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa"
+    ]
+  ]
+}

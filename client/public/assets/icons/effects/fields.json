@@ -1,0 +1,63 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "projectile_dampen_west": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "projectile_dampen_east": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "projectile_dampen_north": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "projectile_dampen_south": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "projectile_dampen_southeast": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "projectile_dampen_southwest": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "projectile_dampen_northwest": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "projectile_dampen_northeast": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "projectile_dampen_effect": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "projectile_dampen_generic": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

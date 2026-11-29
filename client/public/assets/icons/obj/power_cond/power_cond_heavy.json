@@ -1,0 +1,87 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "node": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "1": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "2": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "4": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "8": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "1-2": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "1-4": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "1-8": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "2-4": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "2-8": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "4-8": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "1-4-8": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "2-4-8": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "1-2-8": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "1-2-4": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "1-2-4-8": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

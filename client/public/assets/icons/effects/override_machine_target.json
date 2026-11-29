@@ -1,0 +1,37 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 3,
+ "states": {
+  "all": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "over": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "drag": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "drop": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  }
+ }
+}

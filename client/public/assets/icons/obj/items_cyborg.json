@@ -1,0 +1,131 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "indwelder": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "indwelder75": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "indwelder50": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "indwelder25": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "indwelder0": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "indwelder-on": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "wrench": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutters_cyborg": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "screwdriver_cyborg": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crowbar": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "multitool": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "knife": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fingerblades": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "laser": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "laser_charge1": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "laser_charge2": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "laser_charge3": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "laser_charge4": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "laser_empty": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "taser": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "taser_charge_disable": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "taser_disable": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "taser_charge_stun": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "taser_stun": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

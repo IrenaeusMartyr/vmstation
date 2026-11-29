@@ -1,0 +1,57 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "oxygen": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "oxygen_f": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "oxygen_fr": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "air": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "an_tank": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "plasma": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "plasmaman_tank_belt": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "plasmaman_tank": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emergency": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emergency_engi": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

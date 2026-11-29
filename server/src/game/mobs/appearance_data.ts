@@ -1,0 +1,50 @@
+// hair, beards, undies and skin colours. the names come from the og sprite_accessory datums
+// (via the typetree), so prefs can just store "Bedhead" like before
+import { subtypesOf, resolvedVars } from "../../engine/typetree";
+
+export const SKIN_TONES: Record<string, string> = {
+  caucasian1: "#ffe0d1", caucasian2: "#fcccb3", caucasian3: "#e8b59b", latino: "#d9ae96", mediterranean: "#c79b8b",
+  asian1: "#ffdeb3", asian2: "#e3ba84", arab: "#c4915e", indian: "#b87840", african1: "#754523", african2: "#471c18",
+  albino: "#fff4e6", orange: "#ffc905",
+  // "simpson" was here. its still in skintone2hex in the og but not selectable so whatever
+};
+
+export function skinToneHex(tone: string) {
+  return SKIN_TONES[tone] ?? "#ffe0d1";
+}
+
+interface Accessory {
+  name: string;
+  state: string;
+  gender?: string;
+}
+
+const lists = new Map<string, Accessory[]>();
+
+/** "hair", "facial_hair", "underwear", "undershirt", "socks" */
+export function accessories(kind: string): Accessory[] {
+  const hit = lists.get(kind);
+  if (hit) return hit;
+  const out: Accessory[] = [];
+  for (const p of subtypesOf(`/datum/sprite_accessory/${kind}`)) {
+    const v = resolvedVars(p);
+    if (typeof v.name !== "string" || typeof v.iconState !== "string") continue;
+    if (v.locked === true || v.locked === 1) continue;
+    const g = (v.gender as any)?.$raw;
+    out.push({ name: v.name, state: v.iconState, gender: typeof g === "string" ? g.toLowerCase() : undefined });
+  }
+  out.sort((a, b) => a.name.localeCompare(b.name));
+  lists.set(kind, out);
+  return out;
+}
+
+function stateFor(kind: string, name: string) {
+  if (!name || name === "Nude" || name === "Bald" || name === "Shaved") return null;
+  return accessories(kind).find((a) => a.name === name)?.state ?? null;
+}
+
+export const hairState = (n: string) => stateFor("hair", n);
+export const facialHairState = (n: string) => stateFor("facial_hair", n);
+export function underwearState(n: string) {
+  return stateFor("underwear", n) ?? stateFor("undershirt", n) ?? stateFor("socks", n);
+}

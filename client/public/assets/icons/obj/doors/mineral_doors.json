@@ -1,0 +1,463 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 14,
+ "states": {
+  "diamond": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "diamondopening": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "diamondclosing": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "diamondopen": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gold": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "goldopening": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "goldclosing": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "goldopen": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "metal": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "metalopening": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "metalclosing": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "metalopen": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasma": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmaopening": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "plasmaclosing": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "plasmaopen": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sandstone": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sandstoneopening": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "sandstoneclosing": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "sandstoneopen": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "silver": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "silveropening": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "silverclosing": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "silveropen": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "uranium": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "uraniumopening": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "uraniumclosing": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "uraniumopen": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wood": {
+   "offset": 98,
+   "dirs": 1,
+   "frames": 1
+  },
+  "woodopening": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "woodclosing": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "woodopen": {
+   "offset": 111,
+   "dirs": 1,
+   "frames": 1
+  },
+  "resinopening": {
+   "offset": 112,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "resinclosing": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "resinopen": {
+   "offset": 136,
+   "dirs": 1,
+   "frames": 1
+  },
+  "resin": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 1
+  },
+  "paperframe": {
+   "offset": 138,
+   "dirs": 4,
+   "frames": 1
+  },
+  "paperframeopening": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "paperframeclosing": {
+   "offset": 154,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "paperframeopen": {
+   "offset": 166,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}
