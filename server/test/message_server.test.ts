@@ -1,0 +1,71 @@
+// The messaging server and monitor (message_server.dm, computers/message.dm): PDA and requests console messages
+// go through telecomms to the server, which logs them; no server, no delivery. The monitor reads the logs with the
+// key from the paper next to it, forges messages, and an emag prints the key
+import { test } from "node:test";
+import assert from "node:assert";
+
+process.env.VMSTATION_ENV = "testing";
+
+test("message server and monitor", async () => {
+  const { bootGame } = await import("../src/game/index");
+  const { world } = await import("../src/engine/world");
+  await bootGame();
+  const MS = (await import("../src/game/machinery/message_server")) as any;
+  const all = [...world.atoms.values()] as any[];
+  const server = all.find((a) => a instanceof MS.MessageServer && a.z === world.stationZ);
+  assert.ok(server, "the map has a messaging server");
+  assert.ok(server.decryptkey, "it has a key");
+  assert.ok(!server.isCalibrating(), "a mapped server doesn't calibrate");
+  // the key paper only reads the preset server (MiniStation maps the plain one, keyed "password")
+  const paper = all.find((a) => a instanceof MS.MonitorKey);
+  if (paper) assert.ok(paper.info.includes(server.decryptkey), "the key paper has the key");
+  const monitor = all.find((a) => a instanceof MS.MessageMonitor && a.z === world.stationZ);
+  assert.equal(monitor.linkedServer, server, "the monitor links to it");
+
+  // PDA to PDA through telecomms
+  let floor: any = null;
+  for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density) { floor = t; break; }
+  const a = world.spawn<any>("/obj/item/pda", floor);
+  const b = world.spawn<any>("/obj/item/pda", floor);
+  a.setOwner("Alice Able", "Botanist");
+  b.setOwner("Bob Baker", "Chef");
+  const user = world.spawn<any>("/mob/living/carbon/human", floor);
+  const told: string[] = [];
+  user.toChat = (s: string) => void told.push(s);
+  a.sendMessage(user, b, "hello there");
+  assert.equal(b.messages[0]?.text, "hello there", "delivered");
+  assert.ok(server.pdaMsgs.some((m: any) => m.message === "hello there" && m.sender === "Alice Able (Botanist)"), "logged");
+
+  // Server off: it goes out, but nobody logs it, so it never arrives
+  server.toggled = false;
+  a.sendMessage(user, b, "anyone?");
+  assert.notEqual(b.messages[0]?.text, "anyone?", "not delivered without the server");
+  server.toggled = true;
+
+  // The monitor: wrong key, right key, logs, forging
+  const act = (action: string, params: any = {}) => monitor.uiAct(user, action, params);
+  act("auth", { value: "wrong" });
+  assert.equal(monitor.auth, false);
+  act("auth", { value: server.decryptkey });
+  assert.equal(monitor.auth, true);
+  act("view_logs");
+  assert.ok(monitor.uiData(user).html.includes("hello there"), "logs on screen");
+  act("msg");
+  act("select", { what: "Sender", value: "Captain Fake" });
+  act("select", { what: "RecJob", value: "Captain" });
+  act("select", { what: "Message", value: "you're fired" });
+  act("pick_pda", { id: b.id });
+  act("select", { what: "Send" });
+  assert.equal(b.messages[0]?.text, "you're fired");
+  assert.match(b.messages[0]?.from, /Captain Fake \(Captain\)/);
+  act("back");
+  act("pass", { value: `${server.decryptkey} newkey123` });
+  assert.equal(server.decryptkey, "newkey123");
+
+  // Emag: a scrambled printout with the key
+  const papersBefore = monitor.getTurf().contents.filter((c: any) => c instanceof MS.MonitorKey).length;
+  monitor.emagAct(user);
+  const printed = monitor.getTurf().contents.filter((c: any) => c instanceof MS.MonitorKey);
+  assert.equal(printed.length, papersBefore + 1);
+  assert.ok(printed.some((p: any) => p.info.includes("newkey123")));
+});

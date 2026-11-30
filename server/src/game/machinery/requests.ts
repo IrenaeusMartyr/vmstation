@@ -45,6 +45,8 @@ const consoles = new Set<RequestsConsole>();
 
 export class RequestsConsole extends Machinery implements UIHost {
   override type = "/obj/machinery/requests_console";
+  /** Set by the messaging server (machinery/message_server.ts): did it go out, and did it arrive */
+  static messageRoute: ((from: RequestsConsole, entry: { sendDpt: string; recDpt: string; message: string; stamp: string; idAuth: string; priority: string }) => { done: boolean; delivered: boolean }) | null = null;
   department = "Unknown";
   departmentType = 0;
   messages: ReqMessage[] = [];
@@ -157,8 +159,14 @@ export class RequestsConsole extends Machinery implements UIHost {
         if (!text || !to) return false;
         const targets = [...consoles].filter((c) => !c.destroyed && ckey(c.department) === ckey(to) && c.isOperational());
         log(LogCategory.Game, `${user.ckey} sent a requests console message from ${this.department} to ${to}: ${text}`);
-        const sent = targets.length > 0;
-        for (const c of targets) c.receive(this.department, text, this.draft.verified, this.draft.stamped, priority);
+        // Out through telecomms to the messaging server, which logs it for the message monitor
+        const route = RequestsConsole.messageRoute?.(this, {
+          sendDpt: this.department, recDpt: to, message: text,
+          stamp: this.draft.stamped || "Unstamped", idAuth: this.draft.verified || "Unauthenticated",
+          priority: priority === ReqPriority.Extreme ? "Extreme" : priority === ReqPriority.High ? "High" : "Normal",
+        }) ?? { done: true, delivered: true };
+        const sent = route.done && targets.length > 0;
+        if (route.delivered) for (const c of targets) c.receive(this.department, text, this.draft.verified, this.draft.stamped, priority);
         user.toChat(sent ? "<span class='notice'>Message delivered.</span>" : "<span class='warning'>NOTICE: No server detected! Message not delivered.</span>");
         this.draft = { to: "", text: "", priority: ReqPriority.Normal, verified: "", stamped: "" };
         return true;

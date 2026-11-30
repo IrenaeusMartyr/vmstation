@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 534 ported, 1834 typetree only, 560 not ported, 2928 files.
+Totals: 536 ported, 1832 typetree only, 560 not ported, 2928 files.
 
 ## code
 
@@ -1073,7 +1073,7 @@ Totals: 534 ported, 1834 typetree only, 560 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | logbrowser.dm | ported | 1 | [src/game/machinery/telecomms.ts](../server/src/game/machinery/telecomms.ts) |
-| message.dm | typetree only | 2 | - |
+| message.dm | ported | 2 | [src/game/machinery/message_server.ts](../server/src/game/machinery/message_server.ts) |
 | telemonitor.dm | ported | 1 | [src/game/machinery/telecomms.ts](../server/src/game/machinery/telecomms.ts) |
 
 ## code/game/machinery/telecomms/machines
@@ -1084,7 +1084,7 @@ Totals: 534 ported, 1834 typetree only, 560 not ported, 2928 files.
 | broadcaster.dm | ported | 4 | [src/game/machinery/telecomms.ts](../server/src/game/machinery/telecomms.ts) |
 | bus.dm | ported | 6 | [src/game/machinery/telecomms.ts](../server/src/game/machinery/telecomms.ts) |
 | hub.dm | ported | 2 | [src/game/machinery/telecomms.ts](../server/src/game/machinery/telecomms.ts) |
-| message_server.dm | typetree only | 6 | - |
+| message_server.dm | ported | 6 | [src/game/machinery/message_server.ts](../server/src/game/machinery/message_server.ts) |
 | processor.dm | not ported | 0 | - |
 | receiver.dm | ported | 4 | [src/game/machinery/telecomms.ts](../server/src/game/machinery/telecomms.ts) |
 | relay.dm | ported | 8 | [src/game/machinery/telecomms.ts](../server/src/game/machinery/telecomms.ts) |

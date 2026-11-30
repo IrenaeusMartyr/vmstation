@@ -139,6 +139,8 @@ export class Pda extends Item implements UIHost {
   getId() {
     return this.idCard;
   }
+  /** Set by the messaging server (machinery/message_server.ts): did it go out, and did it arrive */
+  static messageRoute: ((from: Pda, target: Pda, text: string) => { done: boolean; delivered: boolean }) | null = null;
   override initialize() {
     super.initialize();
     world.events.emit("pdaInit", this);
@@ -214,16 +216,25 @@ export class Pda extends Item implements UIHost {
     return false;
   }
   sendMessage(user: Mob, target: Pda, text: string) {
-    const time = stationTime(world.time);
-    target.messages.unshift({ from: `${this.owner} (${this.ownjob})`, text, time });
-    this.messages.unshift({ from: `→ ${target.owner}`, text, time });
+    // Out through telecomms: no server, no message
+    const route = Pda.messageRoute?.(this, target, text) ?? { done: true, delivered: true };
+    if (!route.done) {
+      user.toChat("<span class='notice'>ERROR: Server isn't responding.</span>");
+      return;
+    }
+    this.messages.unshift({ from: `→ ${target.owner}`, text, time: stationTime(world.time) });
     log(LogCategory.Pda, `${user.ckey}/${this.owner} -> ${target.owner}: ${text}`);
-    const holder = target.holder;
-    if (!target.silent) target.audibleMessage(`<span class='notice'>${escapeHtml(target.name)} goes "${escapeHtml(target.ttone)}".</span>`, 2);
-    holder?.toChat(`<span class='notice'><b>Message from ${escapeHtml(this.owner ?? "?")} (${escapeHtml(this.ownjob ?? "?")}), </b>"${escapeHtml(text)}"</span>`, ChatType.Pda);
-    updateUIs(target);
+    if (route.delivered) target.receiveMessage(this.owner ?? "?", this.ownjob ?? "?", text);
+    updateUIs(this);
     // The original let ghosts read pdas. Still a thing
     for (const p of world.players) if (p.mob?.isType("/mob/dead") ) p.toChat(`<span class='deadsay'>PDA: ${escapeHtml(this.owner ?? "?")} -> ${escapeHtml(target.owner ?? "?")}: ${escapeHtml(text)}</span>`, ChatType.Deadchat);
+  }
+  /** receive_message(): log it, ring, and tell whoever's carrying it */
+  receiveMessage(name: string, job: string, text: string) {
+    this.messages.unshift({ from: `${name} (${job})`, text, time: stationTime(world.time) });
+    if (!this.silent) this.audibleMessage(`<span class='notice'>${escapeHtml(this.name)} goes "${escapeHtml(this.ttone)}".</span>`, 2);
+    this.holder?.toChat(`<span class='notice'><b>Message from ${escapeHtml(name)} (${escapeHtml(job)}), </b>"${escapeHtml(text)}"</span>`, ChatType.Pda);
+    updateUIs(this);
   }
   override attackBy(item: Item, user: Mob) {
     if (item instanceof IdCard && !this.idCard) {

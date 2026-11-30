@@ -122,6 +122,7 @@ import "./atmos/bombs";
 import "./items/rcd";
 import "./items/scanners";
 import "./machinery/requests";
+import "./machinery/message_server";
 import "./machinery/newscaster";
 import "./effects/mapping_helpers";
 import "./machinery/idconsole";
