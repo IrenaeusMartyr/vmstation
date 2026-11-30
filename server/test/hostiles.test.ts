@@ -1,0 +1,39 @@
+// Crate mimics wait until you're next to them; the statue only moves when nobody is watching
+import { test } from "node:test";
+import assert from "node:assert";
+
+process.env.VMSTATION_ENV = "testing";
+
+test("mimics and the statue", async () => {
+  const { bootGame } = await import("../src/game/index");
+  const { world } = await import("../src/engine/world");
+  await bootGame();
+  let floor: any = null;
+  for (const t of world.level(world.stationZ)!.turfs) {
+    if (!t || !t.isType("/turf/open/floor") || t.density) continue;
+    let ok = true;
+    for (let i = 0; i <= 4 && ok; i++) { const n = world.turfAt(t.x + i, t.y, t.z) as any; if (!n || n.density || n.contents.some((c: any) => c.density || c.isMob?.())) ok = false; }
+    if (ok) { floor = t; break; }
+  }
+  const at = (dx: number) => world.turfAt(floor.x + dx, floor.y, floor.z);
+  const human = world.spawn<any>("/mob/living/carbon/human", floor);
+  // Mimic: ignores you from a distance, wakes when you're adjacent
+  const mimic = world.spawn<any>("/mob/living/simple_animal/hostile/mimic/crate", at(3));
+  assert.equal(mimic.findTarget(), null, "dormant");
+  human.forceMove(at(2));
+  assert.equal(mimic.findTarget(), human, "wakes up when you're next to it");
+  assert.ok(mimic.attemptOpen);
+  mimic.death();
+  assert.ok(at(3)!.contents.some((c: any) => c.isType("/obj/structure/closet/crate")), "back to being a crate");
+  // Statue: frozen while watched by someone with a client
+  for (const c of [...at(3)!.contents]) if ((c as any).isType("/obj/structure/closet")) (c as any).qdel();
+  human.forceMove(floor);
+  const statue = world.spawn<any>("/mob/living/simple_animal/hostile/statue", at(4));
+  human.client = {} as any;
+  assert.ok(statue.canBeSeen(), "seen");
+  assert.equal(statue.step(8), false, "can't move while watched");
+  human.eyeBlind = 5;
+  assert.equal(statue.canBeSeen(), null, "a blinded watcher doesn't count");
+  assert.ok(statue.step(8), "moves when nobody is looking");
+  human.client = null;
+});

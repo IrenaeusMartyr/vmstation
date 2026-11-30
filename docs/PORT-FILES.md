@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 576 ported, 1793 typetree only, 559 not ported, 2928 files.
+Totals: 578 ported, 1791 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -3719,7 +3719,7 @@ Totals: 576 ported, 1793 typetree only, 559 not ported, 2928 files.
 | illusion.dm | typetree only | 2 | - |
 | killertomato.dm | typetree only | 1 | - |
 | mecha_pilot.dm | typetree only | 4 | - |
-| mimic.dm | typetree only | 5 | - |
+| mimic.dm | ported | 5 | [src/game/mobs/animals/hostiles.ts](../server/src/game/mobs/animals/hostiles.ts) |
 | mushroom.dm | typetree only | 1 | - |
 | nanotrasen.dm | typetree only | 3 | - |
 | netherworld.dm | typetree only | 4 | - |
@@ -3727,7 +3727,7 @@ Totals: 576 ported, 1793 typetree only, 559 not ported, 2928 files.
 | regalrat.dm | typetree only | 4 | - |
 | russian.dm | typetree only | 5 | - |
 | skeleton.dm | typetree only | 6 | - |
-| statue.dm | typetree only | 1 | - |
+| statue.dm | ported | 1 | [src/game/mobs/animals/hostiles.ts](../server/src/game/mobs/animals/hostiles.ts) |
 | stickman.dm | typetree only | 3 | - |
 | syndicate.dm | typetree only | 23 | - |
 | tree.dm | typetree only | 2 | - |
