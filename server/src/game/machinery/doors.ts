@@ -619,8 +619,6 @@ export class PodDoor extends Door {
   override type = "/obj/machinery/door/poddoor";
   override autoclose = false;
   override safe = false;
-  /** button id (the `id` var in the og, renamed so it doesnt fight our atom ids) */
-  mapId: string | number | null = null;
   override bumpedBy() {}
   override attackHand() {
     return false;

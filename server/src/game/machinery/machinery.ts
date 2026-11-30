@@ -26,6 +26,8 @@ const CHANNELS: PowerChannel[] = ["equip", "equip", "light", "environ"]; // og n
 export class Machinery extends Obj {
   override type = "/obj/machinery";
   override anchored = true;
+  /** the og `id` var (buttons, shutters, brig doors, timers, flashers link up by it). renamed so it doesnt fight our atom ids */
+  mapId: string | number | null = null;
   stat = 0;
   usePower = IDLE_POWER_USE;
   idlePowerUsage = 0;
