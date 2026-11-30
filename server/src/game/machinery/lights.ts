@@ -8,6 +8,7 @@ import { Living } from "../mobs/living";
 import { doSparks } from "../effects/effects";
 import { prob } from "../util";
 import { world } from "../../engine/world";
+import { Intent } from "../../engine/mob";
 
 export const LIGHT_OK = 0;
 export const LIGHT_EMPTY = 1;
@@ -111,7 +112,7 @@ export class Light extends Machinery {
       this.updateLight();
       return true;
     }
-    if (this.status === LIGHT_OK && item.force > 0 && user.intent === "harm") {
+    if (this.status === LIGHT_OK && item.force > 0 && user.intent === Intent.Harm) {
       if (prob(1 + item.force * 5)) {
         user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} smashed the light!</span>`);
         this.breakLight();

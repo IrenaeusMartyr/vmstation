@@ -11,7 +11,7 @@ import { typeExists } from "../engine/typetree";
 import { Human } from "./mobs/human";
 import { Observer } from "./mobs/observer";
 import { Machinery, BROKEN, NOPOWER } from "./machinery/machinery";
-import { log } from "../log";
+import { log, LogCategory } from "../log";
 import type { UIHost } from "./ui";
 import { LANGUAGES, scramble } from "./languages";
 import { prob } from "./util";
@@ -225,7 +225,7 @@ export function broadcast(source: Radio, speaker: Atom, text: string, language: 
     if ((speaker as Mob).toChat) (speaker as Mob).toChat("<span class='warning'>Your radio crackles with static.</span>");
     return;
   }
-  log("RADIO", `[${channel}] ${(speaker as Mob).ckey ?? "?"}/${speaker.name}: ${text}`);
+  log(LogCategory.Radio, `[${channel}] ${(speaker as Mob).ckey ?? "?"}/${speaker.name}: ${text}`);
   const cls = CHANNEL_CLASS[channel] ?? "radio";
   const voice = speaker instanceof Human ? speaker.realName : speaker.name;
   const heard = new Set<Mob>();

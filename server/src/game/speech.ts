@@ -2,9 +2,9 @@
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import type { Atom } from "../engine/atom";
-import { Mob, DEAD, CONSCIOUS } from "../engine/mob";
+import { Mob, Stat } from "../engine/mob";
 import type { Player } from "../net/player";
-import { log } from "../log";
+import { log, LogCategory } from "../log";
 import { settings } from "../config";
 import { Living } from "./mobs/living";
 import { Observer } from "./mobs/observer";
@@ -77,7 +77,7 @@ export function ooc(p: Player, text: string) {
   if (Date.now() - p.lastOOC < 500 && !p.isAdmin()) return;
   p.lastOOC = Date.now();
   text = text.slice(0, 1024);
-  log("OOC", `${p.ckey}: ${text}`);
+  log(LogCategory.Ooc, `${p.ckey}: ${text}`);
   const color = p.isAdmin() ? "#c43b23" : p.prefs.ooccolor || "#002eb8";
   const tag = p.rank ? `<span class='prefix'>[${escapeHtml(rankTag(p.rank))}]</span> ` : "";
   const html = `<span class='ooc'><span class='prefix'>OOC:</span> ${tag}<span class='name' style='color:${p.isAdmin() ? color : "inherit"}'>${escapeHtml(p.key)}</span>: <span class='message linkify'>${escapeHtml(text)}</span></span>`;
@@ -94,7 +94,7 @@ export function looc(p: Player, text: string) {
   const mob = p.mob;
   if (!mob) return ooc(p, text);
   text = text.slice(0, 512);
-  log("LOOC", `${p.ckey}: ${text}`);
+  log(LogCategory.Looc, `${p.ckey}: ${text}`);
   const html = `<span class='looc'><span class='prefix'>LOOC:</span> <span class='name'>${escapeHtml(mob.name)}</span>: <span class='message'>${escapeHtml(text)}</span></span>`;
   const sent = new Set<Player>();
   for (const m of world.mobsInView(mob, 7)) {
@@ -108,14 +108,14 @@ export function looc(p: Player, text: string) {
 
 export function asay(p: Player, text: string) {
   if (!p.isAdmin()) return;
-  log("ADMINPRIVATE", `ASAY ${p.ckey}: ${text}`);
+  log(LogCategory.AdminPrivate, `ASAY ${p.ckey}: ${text}`);
   const html = `<span class='admin_channel'>ADMIN: <span class='name'>${escapeHtml(p.key)}</span>: <span class='message linkify'>${escapeHtml(text)}</span></span>`;
   for (const a of world.players) if (a.isAdmin()) a.toChat(html, "adminchat");
 }
 
 export function msay(p: Player, text: string) {
   if (!p.isAdmin("mentor")) return;
-  log("MENTOR", `MSAY ${p.ckey}: ${text}`);
+  log(LogCategory.Mentor, `MSAY ${p.ckey}: ${text}`);
   const html = `<span class='mentor_channel'>MENTOR: <span class='name'>${escapeHtml(p.key)}</span>: <span class='message'>${escapeHtml(text)}</span></span>`;
   for (const a of world.players) if (a.isAdmin("mentor")) a.toChat(html, "adminchat");
 }
@@ -124,11 +124,11 @@ export function msay(p: Player, text: string) {
 export function deadchatFrom(name: string, text: string, rankLabel: string | null, from: Player | null) {
   if (from && isMuted(from, MUTE_DEADCHAT)) return;
   if (!chatState.deadchatEnabled && !from?.isAdmin()) return;
-  log("DSAY", `${from?.ckey ?? "?"} (${name}): ${text}`);
-  const html = `<span class='game deadsay'><span class='prefix'>DEAD:</span> <span class='name'>${escapeHtml(name)}</span>${rankLabel ? ` (${rankLabel})` : ""} <span class='message'>says, "${escapeHtml(text)}"</span></span>`;
+  log(LogCategory.Dsay, `${from?.ckey ?? "?"} (${name}): ${text}`);
+  const html = `<span class='game deadsay'><span class='prefix'>Stat.Dead:</span> <span class='name'>${escapeHtml(name)}</span>${rankLabel ? ` (${rankLabel})` : ""} <span class='message'>says, "${escapeHtml(text)}"</span></span>`;
   for (const pl of world.players) {
     const m = pl.mob;
-    if (pl.isAdmin() || (m && (m.stat === DEAD || m instanceof Observer))) pl.toChat(html, "deadchat");
+    if (pl.isAdmin() || (m && (m.stat === Stat.Dead || m instanceof Observer))) pl.toChat(html, "deadchat");
   }
 }
 
@@ -154,10 +154,10 @@ function applyAccents(mob: Mob, text: string): string {
 export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say") {
   const p = mob.client;
   if (p && isMuted(p, MUTE_IC)) return;
-  if (mob.stat === DEAD) return deadchatFrom(mob.realName || mob.name, message, null, p);
-  if (mob.stat !== CONSCIOUS) {
+  if (mob.stat === Stat.Dead) return deadchatFrom(mob.realName || mob.name, message, null, p);
+  if (mob.stat !== Stat.Conscious) {
     // crit whisper, ur last words
-    if (mob.stat === 1) mode = "whisper";
+    if (mob.stat === Stat.SoftCrit) mode = "whisper";
     else return;
   }
   if (!mob.canSpeak() || (mob instanceof Living && mob.silent)) {
@@ -190,7 +190,7 @@ export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say"
   text = applyAccents(mob, text.slice(0, 1024));
   text = text.charAt(0).toUpperCase() + text.slice(1);
   if (!/[.!?~]$/.test(text)) text += ".";
-  log(mode === "whisper" ? "WHISPER" : "SAY", `${mob.ckey ?? "npc"}/${mob.name}: ${radio ? `[${radio}] ` : ""}${text}`);
+  log(mode === "whisper" ? LogCategory.Whisper : LogCategory.Say, `${mob.ckey ?? "npc"}/${mob.name}: ${radio ? `[${radio}] ` : ""}${text}`);
 
   if (radio === "changeling") {
     const result = { handled: false };
@@ -231,9 +231,9 @@ export function hearSay(speaker: Atom, text: string, language: string, mode: "sa
 export function customEmote(mob: Mob, text: string) {
   const p = mob.client;
   if (p && isMuted(p, MUTE_IC)) return;
-  if (mob.stat === DEAD) return;
+  if (mob.stat === Stat.Dead) return;
   text = escapeHtml(text.slice(0, 512));
-  log("EMOTE", `${mob.ckey}/${mob.name}: ${text}`);
+  log(LogCategory.Emote, `${mob.ckey}/${mob.name}: ${text}`);
   mob.visibleMessage(`<span class='emote'><b>${escapeHtml(mob.name)}</b> ${text}</span>`);
 }
 

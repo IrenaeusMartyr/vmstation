@@ -1,7 +1,7 @@
 // /mob/dead/observer - ghosts! u died (or observed) and now u float around being nosy
 import type { HudPacket } from "@vmstation/shared";
 import { dirOffset } from "@vmstation/shared";
-import { Mob, DEAD } from "../../engine/mob";
+import { Mob, Stat } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
@@ -15,7 +15,7 @@ export const GHOST_FORMS = ["ghost", "ghost_red", "ghost_black", "ghost_blue", "
 export class Observer extends Mob {
   override type = "/mob/dead/observer";
   override density = false;
-  override stat = DEAD;
+  override stat = Stat.Dead;
   /** the body we left behind, if we can go back */
   body: Mob | null = null;
   canReenter = true;

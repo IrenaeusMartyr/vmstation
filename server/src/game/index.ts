@@ -9,9 +9,9 @@ import { Atom } from "../engine/atom";
 import { Movable } from "../engine/movable";
 import { Obj } from "../engine/obj";
 import { Area } from "../engine/area";
-import { Mob } from "../engine/mob";
+import { Mob, Stat } from "../engine/mob";
 import { settings } from "../config";
-import { info, warn, log } from "../log";
+import { info, warn, log, LogCategory } from "../log";
 import { game } from "./hooks";
 import { db } from "../database/db";
 import { Subsystem, Master } from "../controllers/master";
@@ -194,7 +194,7 @@ class PlaytimeSubsystem extends Subsystem {
     for (const p of world.players) {
       if (!p.connected || !p.mob) continue;
       const m = p.mob;
-      if (m instanceof Observer || m.stat === 3) {
+      if (m instanceof Observer || m.stat === Stat.Dead) {
         p.ghostMinutes++;
         void db.addPlaytime(p.ckey, "Ghost", 1);
       } else {
@@ -229,7 +229,7 @@ world.events.on("mobDeath", (m: Mob) => {
     clone: Math.round(m.cloneLoss), stamina: Math.round(m.staminaLoss), suicide: m.suiciding,
   });
   for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(m.realName)} (${escapeHtml(m.ckey)}) has died at ${escapeHtml(t?.area.name ?? "?")}.</span>`, "admin");
-  log("GAME", `${m.ckey}/${m.realName} died`);
+  log(LogCategory.Game, `${m.ckey}/${m.realName} died`);
 });
 
 void warn;

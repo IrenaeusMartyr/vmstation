@@ -10,15 +10,16 @@ import { world } from "../../engine/world";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { Reagents, REAGENTS, TOUCH, INGEST, INJECT, PATCH, VAPOR, reagentName } from "./holder";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { prob } from "../util";
+import { Intent } from "../../engine/mob";
 
 const GROSS = 1024; // foodtype flags from the og
 const TOXIC = 2048;
 const JUNKFOOD = 512;
 
 function logChem(user: Mob, target: Atom, what: string, r: Reagents) {
-  log("ATTACK", `${user.ckey}/${user.name} ${what} ${(target as Mob).ckey ?? ""}/${target.name}: ${r.list.map((e) => `${reagentName(e.path)} ${e.volume.toFixed(1)}u`).join(", ")}`);
+  log(LogCategory.Attack, `${user.ckey}/${user.name} ${what} ${(target as Mob).ckey ?? ""}/${target.name}: ${r.list.map((e) => `${reagentName(e.path)} ${e.volume.toFixed(1)}u`).join(", ")}`);
 }
 
 export class ReagentContainer extends Item {
@@ -96,7 +97,7 @@ export class GlassContainer extends ReagentContainer {
 
   override async attack(target: Mob, user: Mob) {
     if (!(target instanceof Carbon)) return;
-    if (user.intent === "harm" && this.spillable) {
+    if (user.intent === Intent.Harm && this.spillable) {
       this.splash(target, user);
       return;
     }
@@ -145,7 +146,7 @@ export class GlassContainer extends ReagentContainer {
       user.toChat(`<span class='notice'>You transfer ${n.toFixed(0)} unit${n === 1 ? "" : "s"} of the solution to ${escapeHtml(target.name)}.</span>`);
       return;
     }
-    if (target.isTurf() && user.intent === "harm" && this.reagents.total && this.spillable) {
+    if (target.isTurf() && user.intent === Intent.Harm && this.reagents.total && this.spillable) {
       user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} splashes the contents of ${escapeHtml(this.name)} onto ${escapeHtml(target.name)}.</span>`);
       this.reagents.reaction(target, TOUCH);
       this.reagents.clear();
@@ -316,7 +317,7 @@ export class Spray extends ReagentContainer {
     if (!t || !from) return;
     user.changeNextMove(8);
     this.playSound("sound/effects/spray2.ogg", 50, true, -6);
-    log("ATTACK", `${user.ckey} sprayed ${this.name} (${this.reagents.describe()}) at ${t.x},${t.y}`);
+    log(LogCategory.Attack, `${user.ckey} sprayed ${this.name} (${this.reagents.describe()}) at ${t.x},${t.y}`);
     const part = this.reagents.copy();
     part.removeAll(Math.max(0, part.total - this.amountPerTransferFromThis));
     this.reagents.removeAll(this.amountPerTransferFromThis);
@@ -363,7 +364,7 @@ export class Snack extends Food {
 
   override async attack(target: Mob, user: Mob) {
     if (!(target instanceof Carbon)) return;
-    if (user.intent === "harm") return super.attack(target, user);
+    if (user.intent === Intent.Harm) return super.attack(target, user);
     if (!this.reagents.total) {
       user.toChat(`<span class='notice'>None of ${escapeHtml(this.name)} left, oh no!</span>`);
       this.qdel();

@@ -12,6 +12,7 @@ import { smoothIcon, smoothNeighbors, type Smoothable } from "../smoothing";
 import { Living } from "../mobs/living";
 import { prob, pick } from "../util";
 import type { GasMixture } from "../atmos/gas";
+import { Trait } from "../../engine/traits";
 
 export class OpenTurf extends Turf {
   override type = "/turf/open";
@@ -66,7 +67,7 @@ export class OpenTurf extends Turf {
   trySlip(mob: Living) {
     if (mob.lying || mob.buckledTo) return;
     const shoes = (mob as any).slots?.shoes;
-    const noslip = shoes?.noslip || mob.hasTrait("noslip");
+    const noslip = shoes?.noslip || mob.hasTrait(Trait.NoSlip);
     if (this.wetness === 1) {
       // water: walking is safe, running isnt
       if (mob.moveIntent === "walk" || noslip) return;
@@ -501,7 +502,7 @@ export class Lava extends OpenTurf {
   burnStuff(thing: Movable) {
     if (thing.throwing) return;
     if (thing instanceof Living) {
-      if (thing.hasTrait("lavaproof") || thing.hasTrait("resistheat")) return;
+      if (thing.hasTrait(Trait.Lavaproof) || thing.hasTrait(Trait.ResistHeat)) return;
       thing.adjustFireLoss(20);
       thing.adjustFireStacks(20);
       thing.igniteMob();

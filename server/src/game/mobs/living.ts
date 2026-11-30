@@ -1,14 +1,15 @@
 // /mob/living - mobs that can get hurt. which is most of them. sorry
 import type { HudPacket } from "@vmstation/shared";
-import { Mob, CONSCIOUS, SOFT_CRIT, UNCONSCIOUS, DEAD } from "../../engine/mob";
+import { Mob, Stat } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import type { Atom } from "../../engine/atom";
 import type { Movable } from "../../engine/movable";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
+import { Trait } from "../../engine/traits";
 
 export const HEALTH_THRESHOLD_CRIT = 0;
 export const HEALTH_THRESHOLD_FULLCRIT = -30;
@@ -78,7 +79,7 @@ export class Living extends Mob {
   /** has an ai controller (simple mobs) */
   aiEnabled = false;
   /** stuff we're immune to: "stun", "sleep", "shock", "pierce" etc */
-  traits = new Set<string>();
+  traits = new Set<Trait>();
   /** where we are relative to the station for the round end report */
   hasBeenRevived = false;
 
@@ -93,7 +94,7 @@ export class Living extends Mob {
     super.destroy();
   }
 
-  hasTrait(t: string) {
+  hasTrait(t: Trait) {
     return this.traits.has(t);
   }
 
@@ -102,37 +103,37 @@ export class Living extends Mob {
   getFireLoss() { return this.fireLoss; }
 
   adjustBruteLoss(amount: number, update = true) {
-    if (this.hasTrait("godmode")) return 0;
+    if (this.hasTrait(Trait.Godmode)) return 0;
     this.bruteLoss = Math.max(0, this.bruteLoss + amount);
     if (update) this.updateHealth();
     return amount;
   }
   adjustFireLoss(amount: number, update = true) {
-    if (this.hasTrait("godmode")) return 0;
+    if (this.hasTrait(Trait.Godmode)) return 0;
     this.fireLoss = Math.max(0, this.fireLoss + amount);
     if (update) this.updateHealth();
     return amount;
   }
   adjustToxLoss(amount: number, update = true) {
-    if (this.hasTrait("godmode")) return 0;
+    if (this.hasTrait(Trait.Godmode)) return 0;
     this.toxLoss = Math.max(0, this.toxLoss + amount);
     if (update) this.updateHealth();
     return amount;
   }
   adjustOxyLoss(amount: number, update = true) {
-    if (this.hasTrait("godmode") || (amount > 0 && this.hasTrait("nobreath"))) return 0;
+    if (this.hasTrait(Trait.Godmode) || (amount > 0 && this.hasTrait(Trait.NoBreath))) return 0;
     this.oxyLoss = Math.max(0, Math.min(this.oxyLoss + amount, this.maxHealth * 2));
     if (update) this.updateHealth();
     return amount;
   }
   adjustCloneLoss(amount: number, update = true) {
-    if (this.hasTrait("godmode")) return 0;
+    if (this.hasTrait(Trait.Godmode)) return 0;
     this.cloneLoss = Math.max(0, this.cloneLoss + amount);
     if (update) this.updateHealth();
     return amount;
   }
   adjustStaminaLoss(amount: number, update = true) {
-    if (this.hasTrait("godmode")) return 0;
+    if (this.hasTrait(Trait.Godmode)) return 0;
     this.staminaLoss = Math.max(0, Math.min(this.staminaLoss + amount, 120));
     if (update) this.updateStamina();
     return amount;
@@ -167,14 +168,14 @@ export class Living extends Mob {
     this.extinguish();
     this.bodytemperature = 310.055;
     this.eyeBlind = this.eyeBlurry = this.earDeaf = 0;
-    if (admin && this.stat === DEAD) this.revive();
+    if (admin && this.stat === Stat.Dead) this.revive();
     this.updateHealth();
   }
 
   updateHealth() {
-    if (this.hasTrait("godmode")) {
+    if (this.hasTrait(Trait.Godmode)) {
       this.health = this.maxHealth;
-      this.stat = CONSCIOUS;
+      this.stat = Stat.Conscious;
       return;
     }
     this.health = this.maxHealth - this.oxyLoss - this.toxLoss - this.fireLoss - this.bruteLoss - this.cloneLoss;
@@ -183,7 +184,7 @@ export class Living extends Mob {
   }
 
   updateStamina() {
-    if (this.staminaLoss >= 100 && !this.hasTrait("stunimmune")) {
+    if (this.staminaLoss >= 100 && !this.hasTrait(Trait.StunImmune)) {
       if (this.knockdownUntil < Date.now()) this.toChat("<span class='notice'>You're too exhausted to keep going...</span>");
       this.knockdown(100);
     }
@@ -191,18 +192,18 @@ export class Living extends Mob {
   }
 
   updateStat() {
-    if (this.stat === DEAD) return;
-    if (this.health <= HEALTH_THRESHOLD_DEAD && !this.hasTrait("nodeath")) {
+    if (this.stat === Stat.Dead) return;
+    if (this.health <= HEALTH_THRESHOLD_DEAD && !this.hasTrait(Trait.NoDeath)) {
       this.death();
       return;
     }
     const now = Date.now();
-    if (this.unconsciousUntil > now || this.health <= HEALTH_THRESHOLD_FULLCRIT || this.hasTrait("deathcoma")) {
-      this.stat = UNCONSCIOUS;
-    } else if (this.health <= HEALTH_THRESHOLD_CRIT && !this.hasTrait("nosoftcrit")) {
-      this.stat = SOFT_CRIT;
+    if (this.unconsciousUntil > now || this.health <= HEALTH_THRESHOLD_FULLCRIT || this.hasTrait(Trait.DeathComa)) {
+      this.stat = Stat.Unconscious;
+    } else if (this.health <= HEALTH_THRESHOLD_CRIT && !this.hasTrait(Trait.NoSoftCrit)) {
+      this.stat = Stat.SoftCrit;
     } else {
-      this.stat = CONSCIOUS;
+      this.stat = Stat.Conscious;
     }
     this.updateMobility();
   }
@@ -210,7 +211,7 @@ export class Living extends Mob {
   /** works out if we're lying down etc and updates the sprite */
   updateMobility() {
     const now = Date.now();
-    const shouldLie = this.stat !== CONSCIOUS || this.resting || this.knockdownUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now;
+    const shouldLie = this.stat !== Stat.Conscious || this.resting || this.knockdownUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now;
     if (shouldLie !== this.lying) {
       this.lying = shouldLie;
       if (shouldLie && this.pulling) this.stopPulling();
@@ -220,7 +221,7 @@ export class Living extends Mob {
       this.turn = shouldLie ? (this.dir & 8 ? 270 : 90) : 0;
       if (shouldLie) {
         // drop whatever ur holding when u fall over, except when resting on purpose
-        if (this.stat !== CONSCIOUS || this.knockdownUntil > now || this.paralyzedUntil > now) this.dropAllHeld();
+        if (this.stat !== Stat.Conscious || this.knockdownUntil > now || this.paralyzedUntil > now) this.dropAllHeld();
       }
       this.updateIcon();
     }
@@ -233,7 +234,7 @@ export class Living extends Mob {
 
   override incapacitated(ignoreRestraints = false) {
     const now = Date.now();
-    if (this.stat !== CONSCIOUS) return true;
+    if (this.stat !== Stat.Conscious) return true;
     if (this.stunnedUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now) return true;
     if (!ignoreRestraints && this.restrained()) return true;
     return false;
@@ -249,25 +250,25 @@ export class Living extends Mob {
 
   // ---- status effects ----
   stun(ds: number) {
-    if (this.hasTrait("stunimmune")) return;
+    if (this.hasTrait(Trait.StunImmune)) return;
     this.stunnedUntil = Math.max(this.stunnedUntil, Date.now() + ds * 100);
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
   }
   knockdown(ds: number) {
-    if (this.hasTrait("stunimmune")) return;
+    if (this.hasTrait(Trait.StunImmune)) return;
     this.knockdownUntil = Math.max(this.knockdownUntil, Date.now() + ds * 100);
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
   }
   paralyze(ds: number) {
-    if (this.hasTrait("stunimmune")) return;
+    if (this.hasTrait(Trait.StunImmune)) return;
     this.paralyzedUntil = Math.max(this.paralyzedUntil, Date.now() + ds * 100);
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
   }
   unconscious(ds: number) {
-    if (this.hasTrait("sleepimmune")) return;
+    if (this.hasTrait(Trait.SleepImmune)) return;
     this.unconsciousUntil = Math.max(this.unconsciousUntil, Date.now() + ds * 100);
     this.updateStat();
     this.addTimer(() => this.updateStat(), ds + 1);
@@ -320,7 +321,7 @@ export class Living extends Mob {
 
   /** standing in fire (or a hot enough room) sets u on fire */
   override fireAct(temp: number, volume: number) {
-    if (temp > 373 && !this.hasTrait("resistheat")) {
+    if (temp > 373 && !this.hasTrait(Trait.ResistHeat)) {
       this.adjustFireStacks(1);
       this.igniteMob();
     }
@@ -328,11 +329,11 @@ export class Living extends Mob {
 
   // ---- death and revival ----
   override death(gibbed = false) {
-    if (this.stat === DEAD) return;
-    this.stat = DEAD;
+    if (this.stat === Stat.Dead) return;
+    this.stat = Stat.Dead;
     this.timeOfDeath = Date.now();
     if (!gibbed && this.deathMessage) this.visibleMessage(`<b>${escapeHtml(this.name)}</b> ${this.deathMessage}`);
-    log("ATTACK", `${this.ckey ?? "npc"}/${this.realName || this.name} died at ${this.x},${this.y},${this.z}`);
+    log(LogCategory.Attack, `${this.ckey ?? "npc"}/${this.realName || this.name} died at ${this.x},${this.y},${this.z}`);
     this.stopPulling();
     this.updateMobility();
     this.updateIcon();
@@ -342,9 +343,9 @@ export class Living extends Mob {
 
   revive(fullHeal = false) {
     if (fullHeal) this.fullyHeal();
-    if (this.stat !== DEAD) return true;
+    if (this.stat !== Stat.Dead) return true;
     if (this.health <= HEALTH_THRESHOLD_DEAD && !fullHeal) return false;
-    this.stat = CONSCIOUS;
+    this.stat = Stat.Conscious;
     this.hasBeenRevived = true;
     this.updateHealth();
     this.updateIcon();
@@ -378,10 +379,10 @@ export class Living extends Mob {
   override life(seconds: number) {
     if (this.destroyed) return;
     const now = Date.now();
-    if (this.stat !== DEAD) {
+    if (this.stat !== Stat.Dead) {
       // crit = slowly suffocating. old school ss13 style
-      if (this.stat === SOFT_CRIT || this.stat === UNCONSCIOUS) {
-        if (this.health <= HEALTH_THRESHOLD_CRIT && !this.hasTrait("nocritdamage")) this.adjustOxyLoss(1);
+      if (this.stat === Stat.SoftCrit || this.stat === Stat.Unconscious) {
+        if (this.health <= HEALTH_THRESHOLD_CRIT && !this.hasTrait(Trait.NoCritDamage)) this.adjustOxyLoss(1);
       }
       if (this.staminaLoss > 0 && this.knockdownUntil < now) this.adjustStaminaLoss(-3 * seconds);
       if (this.onFire) {
@@ -431,7 +432,7 @@ export class Living extends Mob {
       this,
     );
     this.lastAttacker = user.ckey;
-    log("ATTACK", `${user.ckey}/${user.name} attacked ${this.ckey ?? "npc"}/${this.name} with ${item.name} (${item.force} ${item.damtype}, ${zone})`);
+    log(LogCategory.Attack, `${user.ckey}/${user.name} attacked ${this.ckey ?? "npc"}/${this.name} with ${item.name} (${item.force} ${item.damtype}, ${zone})`);
     if (item.damtype === "stamina") this.adjustStaminaLoss(item.force);
   }
 
@@ -451,7 +452,7 @@ export class Living extends Mob {
       undefined,
       this,
     );
-    log("ATTACK", `${user.ckey}/${user.name} ${verb} ${this.ckey ?? "npc"}/${this.name} (${damage})`);
+    log(LogCategory.Attack, `${user.ckey}/${user.name} ${verb} ${this.ckey ?? "npc"}/${this.name} (${damage})`);
   }
 
   override hitByThrown(thing: Atom, speed: number) {
@@ -490,13 +491,13 @@ export class Living extends Mob {
     if (this.grabState >= GRAB_KILL) return;
     if (!this.canClick()) return;
     this.changeNextMove(10);
-    if (target.hasTrait("pushimmune") && this.grabState >= GRAB_AGGRESSIVE) return;
+    if (target.hasTrait(Trait.PushImmune) && this.grabState >= GRAB_AGGRESSIVE) return;
     this.grabState++;
     const what = ["passively", "aggressively", "by the neck", "by the neck and starts strangling them"][this.grabState];
     target.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} has grabbed ${escapeHtml(target.name)} ${what}!</span>`, `<span class='userdanger'>${escapeHtml(this.name)} has grabbed you ${what}!</span>`, undefined, target);
     this.playSound("sound/weapons/thudswoosh.ogg", 50, true);
     if (this.grabState >= GRAB_NECK) target.stun(20);
-    log("ATTACK", `${this.ckey}/${this.name} upgraded grab on ${target.ckey ?? "npc"}/${target.name} to ${this.grabState}`);
+    log(LogCategory.Attack, `${this.ckey}/${this.name} upgraded grab on ${target.ckey ?? "npc"}/${target.name} to ${this.grabState}`);
     if (this.grabState === GRAB_KILL) {
       const choke = () => {
         if (this.pulling !== target || this.grabState < GRAB_KILL || this.incapacitated()) return;
@@ -555,7 +556,7 @@ export class Living extends Mob {
   }
 
   healthHud(): { state: string; value: number } {
-    if (this.stat === DEAD) return { state: "health7", value: 0 };
+    if (this.stat === Stat.Dead) return { state: "health7", value: 0 };
     const pct = (this.health / this.maxHealth) * 100;
     const n = pct >= 100 ? 0 : pct > 80 ? 1 : pct > 60 ? 2 : pct > 40 ? 3 : pct > 20 ? 4 : pct > 0 ? 5 : 6;
     return { state: `health${n}`, value: Math.round(pct) };
@@ -568,11 +569,11 @@ export class Living extends Mob {
 
   override examine(user: Mob) {
     const lines = super.examine(user);
-    if (this.stat !== DEAD) {
+    if (this.stat !== Stat.Dead) {
       if (this.bruteLoss >= 25) lines.push(`<span class='warning'>${this.theyAre()} ${this.bruteLoss >= 50 ? "<b>severely</b> " : ""}bruised.</span>`);
       if (this.fireLoss >= 25) lines.push(`<span class='warning'>${this.theyAre()} ${this.fireLoss >= 50 ? "<b>severely</b> " : ""}burned.</span>`);
       if (this.onFire) lines.push(`<span class='warning'>${this.theyAre()} on fire!</span>`);
-      if (this.stat === UNCONSCIOUS || this.stat === SOFT_CRIT) lines.push(`${this.theyAre()} isn't responding to anything around them and seems to be asleep.`);
+      if (this.stat === Stat.Unconscious || this.stat === Stat.SoftCrit) lines.push(`${this.theyAre()} isn't responding to anything around them and seems to be asleep.`);
     }
     return lines;
   }

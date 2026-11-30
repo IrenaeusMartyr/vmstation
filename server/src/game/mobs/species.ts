@@ -4,6 +4,7 @@ import type { Overlay } from "@vmstation/shared";
 import type { Human, SlotName } from "./human";
 import type { Item } from "../../engine/item";
 import { accessories } from "./appearance_data";
+import { Trait } from "../../engine/traits";
 
 export interface Species {
   id: string;
@@ -31,7 +32,7 @@ export interface Species {
   bruteMod: number;
   burnMod: number;
   noUniformNeeded?: boolean;
-  traits: string[];
+  traits: Trait[];
   /** body tinted with the player's mutant colour instead of a skin tone (lizards) */
   useMutantColor?: boolean;
   /** stuff they cant wear (lizards with digitigrade legs and shoes etc) */
@@ -116,7 +117,7 @@ add(base({
   sexes: false,
   hasEyes: false,
   languages: ["galactic_common", "calcic"],
-  traits: ["nohunger", "radimmune"],
+  traits: [Trait.NoHunger, Trait.RadImmune],
   bruteMod: 1.5,
   // plasmaman QoL (issue #3): the envirosuit puts u out when u catch fire, a few times per suit
   life: (h) => {
@@ -173,7 +174,7 @@ add(base({
   sexes: false,
   hasEyes: false,
   roundstart: false,
-  traits: ["nobreath", "nohunger", "radimmune", "piercimmune"],
+  traits: [Trait.NoBreath, Trait.NoHunger, Trait.RadImmune, Trait.PiercImmune],
   languages: ["galactic_common", "calcic"],
   blurb: "Spooky scary.",
 }));
@@ -185,7 +186,7 @@ add(base({
   sexes: false,
   hasEyes: false,
   roundstart: false,
-  traits: ["nobreath", "nocritdamage", "nodeath"],
+  traits: [Trait.NoBreath, Trait.NoCritDamage, Trait.NoDeath],
   speedMod: 1.6,
   punchDamageLow: 4,
   punchDamageHigh: 12,
@@ -218,7 +219,7 @@ add(base({
   languages: ["galactic_common", "dwarvish"],
   // lava dwarfs, the full tg treatment (issue #54): short, lavaproof, dwarvish, and they run on booze.
   // a sober dwarf is a sad dwarf, and a sad dwarf eventually gets alcohol withdrawal
-  traits: ["dwarf", "alcohol_tolerance", "resistheat", "lavaproof"],
+  traits: [Trait.Dwarf, Trait.AlcoholTolerance, Trait.ResistHeat, Trait.Lavaproof],
   scaleY: 0.8,
   punchDamageLow: 3,
   punchDamageHigh: 11,

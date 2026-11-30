@@ -7,9 +7,10 @@ import type { Atom } from "../../engine/atom";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { SSshuttle } from "../shuttle/emergency";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { pick, shuffle, prob } from "../util";
 import type { Player } from "../../net/player";
+import { Stat } from "../../engine/mob";
 
 export abstract class Objective {
   abstract explanation: string;
@@ -23,7 +24,7 @@ export abstract class Objective {
 
 /** crew humans (not the owner) to pick as targets */
 export function possibleTargets(exclude: Human[]): Human[] {
-  return [...world.mobs].filter((m): m is Human => m instanceof Human && !!m.ckey && m.stat !== 3 && !exclude.includes(m) && !!m.job);
+  return [...world.mobs].filter((m): m is Human => m instanceof Human && !!m.ckey && m.stat !== Stat.Dead && !exclude.includes(m) && !!m.job);
 }
 
 export class AssassinateObjective extends Objective {
@@ -39,7 +40,7 @@ export class AssassinateObjective extends Objective {
   }
   check() {
     const t = this.target;
-    return !t || t.destroyed || t.stat === 3 || t.z !== world.stationZ && !SSshuttle.escaped(t);
+    return !t || t.destroyed || t.stat === Stat.Dead || t.z !== world.stationZ && !SSshuttle.escaped(t);
   }
 }
 
@@ -55,7 +56,7 @@ export class ProtectObjective extends Objective {
     }
   }
   check() {
-    return !this.target || (!this.target.destroyed && this.target.stat !== 3);
+    return !this.target || (!this.target.destroyed && this.target.stat !== Stat.Dead);
   }
 }
 
@@ -102,13 +103,13 @@ export class EscapeObjective extends Objective {
 export class SurviveObjective extends Objective {
   explanation = "Stay alive until the end.";
   check() {
-    return !!this.owner.body && this.owner.body.stat !== 3;
+    return !!this.owner.body && this.owner.body.stat !== Stat.Dead;
   }
 }
 export class MartyrObjective extends Objective {
   explanation = "Die a glorious death.";
   check() {
-    return !this.owner.body || this.owner.body.stat === 3;
+    return !this.owner.body || this.owner.body.stat === Stat.Dead;
   }
 }
 export class HijackObjective extends Objective {
@@ -117,7 +118,7 @@ export class HijackObjective extends Objective {
     const em = SSshuttle.emergency;
     if (!em || SSshuttle.mode !== "endgame" || !this.owner.body || !SSshuttle.escaped(this.owner.body)) return false;
     // nobody else alive on board who isn't also an antag
-    return em.mobsOnBoard().every((m) => m === this.owner.body || m.stat === 3 || !(m instanceof Human) || m.antags.size > 0);
+    return em.mobsOnBoard().every((m) => m === this.owner.body || m.stat === Stat.Dead || !(m instanceof Human) || m.antags.size > 0);
   }
 }
 
@@ -139,7 +140,7 @@ export class AntagDatum {
   onGain() {
     this.body?.antags.set(this.id, this);
     allAntags.push(this);
-    log("GAME", `${this.ckey}/${this.body?.realName} became ${this.name}`);
+    log(LogCategory.Game, `${this.ckey}/${this.body?.realName} became ${this.name}`);
   }
 
   greet() {

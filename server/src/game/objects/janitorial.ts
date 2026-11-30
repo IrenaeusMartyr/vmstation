@@ -12,8 +12,9 @@ import { Structure } from "./structures";
 import { Living } from "../mobs/living";
 import { Reagents, TOUCH } from "../reagents/holder";
 import { OpenTurf } from "../turfs/turfs";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { pick } from "../util";
+import { Intent } from "../../engine/mob";
 
 function cleanTurf(t: Atom) {
   for (const c of [...t.contents]) if (c.isType("/obj/effect/decal/cleanable")) c.qdel();
@@ -91,7 +92,7 @@ export class DisposalBin extends Machinery {
     user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} starts ${dropped === user ? "climbing into" : `stuffing ${escapeHtml(dropped.name)} into`} ${escapeHtml(this.name)}.</span>`);
     if (!(await user.doAfter(dropped === user ? 10 : 20, dropped, { needHands: false }))) return true;
     dropped.forceMove(this);
-    log("ATTACK", `${user.ckey} put ${dropped.ckey ?? "npc"}/${dropped.name} into a disposal bin`);
+    log(LogCategory.Attack, `${user.ckey} put ${dropped.ckey ?? "npc"}/${dropped.name} into a disposal bin`);
     return true;
   }
   override attackHand(user: Mob) {
@@ -101,7 +102,7 @@ export class DisposalBin extends Machinery {
       user.toChat("<span class='notice'>It's empty.</span>");
       return true;
     }
-    if (user.intent === "disarm") {
+    if (user.intent === Intent.Disarm) {
       for (const c of [...this.contents]) c.forceMove(this.getTurf());
       return true;
     }

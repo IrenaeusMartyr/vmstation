@@ -1,12 +1,12 @@
 // station announcements and the security level. priority_announce() and set_security_level() from the og
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
-import { log } from "../log";
+import { log, LogCategory } from "../log";
 
 /** big red announcement to everyone (or one z-level). sound is optional */
 export function priorityAnnounce(text: string, title = "Priority Announcement", sound: string | null = "sound/misc/notice2", sender = "") {
   const html = `<span class='announce'><h3 style='margin:0'>${escapeHtml(title)}</h3>${escapeHtml(text).replace(/\n/g, "<br>")}${sender ? `<br><span class='dim'>-${escapeHtml(sender)}</span>` : ""}</span>`;
-  log("GAME", `announcement "${title}": ${text}`);
+  log(LogCategory.Game, `announcement "${title}": ${text}`);
   for (const p of world.players) {
     if (p.inLobby) continue;
     p.toChat(html, "announce");

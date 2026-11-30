@@ -12,8 +12,10 @@ import { registerMode } from "../gamemodes/modes";
 import { SSticker } from "../ticker";
 import { Subsystem, Master } from "../../controllers/master";
 import { JOBS } from "../jobs";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import type { Player } from "../../net/player";
+import { Stat } from "../../engine/mob";
+import { Trait } from "../../engine/traits";
 
 const HEADS = ["Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer"];
 
@@ -26,7 +28,7 @@ function heads(): Human[] {
 class KillHeadsObjective extends Objective {
   explanation = "Assassinate or exile every head of staff on the station.";
   check() {
-    return heads().every((h) => h.stat === 3 || h.z !== world.stationZ);
+    return heads().every((h) => h.stat === Stat.Dead || h.z !== world.stationZ);
   }
 }
 
@@ -54,11 +56,11 @@ export function isRev(m: Mob) {
 }
 
 export function convert(h: Human, by: Human | null) {
-  if (h.antags.has("rev") || h.hasTrait("mindshield") || (h.job && HEADS.includes(h.job))) return false;
+  if (h.antags.has("rev") || h.hasTrait(Trait.Mindshield) || (h.job && HEADS.includes(h.job))) return false;
   const r = new Revolutionary(h);
   r.onGain();
   r.greet();
-  log("GAME", `${by?.ckey ?? "?"} converted ${h.ckey}/${h.realName} to the revolution`);
+  log(LogCategory.Game, `${by?.ckey ?? "?"} converted ${h.ckey}/${h.realName} to the revolution`);
   return true;
 }
 
@@ -76,7 +78,7 @@ world.events.on("flashed", (target: Mob, user: Mob | null, targeted: boolean) =>
   if (!targeted || !revState.active || !(target instanceof Human) || !(user instanceof Human)) return;
   const r = user.antags.get("rev") as Revolutionary | undefined;
   if (!r?.head) return;
-  if (target.hasTrait("mindshield")) {
+  if (target.hasTrait(Trait.Mindshield)) {
     user.toChat("<span class='warning'>They're too close-minded to be converted!</span>");
     return;
   }
@@ -95,17 +97,17 @@ export class MindshieldImplanter extends BaseItem {
     }
     this.used = true;
     this.iconState = "implanter0";
-    target.traits.add("mindshield");
+    target.traits.add(Trait.Mindshield);
     target.toChat("<span class='notice'>You feel a sense of peace and security. You are now protected from brainwashing.</span>");
     deconvert(target);
-    log("GAME", `${user.ckey} mindshielded ${target.ckey}/${target.realName}`);
+    log(LogCategory.Game, `${user.ckey} mindshielded ${target.ckey}/${target.realName}`);
   }
 }
 registerType("/obj/item/implanter/mindshield", MindshieldImplanter);
 
 // security and the captain get mindshields at roundstart like the og outfits
 world.events.on("roundStart", () => {
-  for (const m of world.mobs) if (m instanceof Human && m.job && ["Captain", "Head of Security", "Warden", "Security Officer", "Detective", "Head of Personnel"].includes(m.job)) m.traits.add("mindshield");
+  for (const m of world.mobs) if (m instanceof Human && m.job && ["Captain", "Head of Security", "Warden", "Security Officer", "Detective", "Head of Personnel"].includes(m.job)) m.traits.add(Trait.Mindshield);
 });
 
 class RevolutionSubsystem extends Subsystem {
@@ -115,12 +117,12 @@ class RevolutionSubsystem extends Subsystem {
   override fire() {
     if (!revState.active || SSticker.phase !== "playing") return;
     const hs = heads();
-    if (hs.length && hs.every((h) => h.stat === 3 || h.z !== world.stationZ)) {
+    if (hs.length && hs.every((h) => h.stat === Stat.Dead || h.z !== world.stationZ)) {
       SSticker.endRound("The heads of staff were killed or exiled! The revolutionaries win!");
       revState.active = false;
       return;
     }
-    if (revState.headrevs.length && revState.headrevs.every((h) => h.destroyed || h.stat === 3 || h.z !== world.stationZ)) {
+    if (revState.headrevs.length && revState.headrevs.every((h) => h.destroyed || h.stat === Stat.Dead || h.z !== world.stationZ)) {
       SSticker.endRound("The heads of staff managed to stop the revolution!");
       revState.active = false;
     }

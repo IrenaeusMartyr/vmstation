@@ -11,7 +11,7 @@ import { S2C } from "@vmstation/shared";
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
 import { registerUI } from "../ui";
 import { settings, type JukeboxSong } from "../../config";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 
 const RANGE = 10;
 
@@ -50,7 +50,7 @@ export class Jukebox extends Machinery {
     this.active = true;
     this.startedAt = Date.now();
     this.say(`Now playing: ${song.title}`);
-    log("GAME", `${user?.ckey ?? "?"} played ${song.title} on ${this.name} at ${this.x},${this.y},${this.z}`);
+    log(LogCategory.Game, `${user?.ckey ?? "?"} played ${song.title} on ${this.name} at ${this.x},${this.y},${this.z}`);
     this.updateIcon();
   }
 

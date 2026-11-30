@@ -14,8 +14,10 @@ import { resolvedVars, typeExists } from "../../engine/typetree";
 import { Subsystem, Master } from "../../controllers/master";
 import { Living, type DamageKind } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { prob, rand, pick } from "../util";
+import { Stat, Intent } from "../../engine/mob";
+import { Trait } from "../../engine/traits";
 
 // ---- power cells ----
 export class Cell extends Item {
@@ -115,7 +117,7 @@ export class Projectile extends Obj {
       if (c instanceof Living) {
         // lying people only get hit if u aimed right at em, like the og
         if (c.lying && this.original !== c) continue;
-        if (c.stat === 3 && this.original !== c) continue;
+        if (c.stat === Stat.Dead && this.original !== c) continue;
         this.glideMs = 40;
         this.setLoc(next, true);
         this.hit(c);
@@ -147,7 +149,7 @@ export class Projectile extends Obj {
       if (this.jitter) target.jitteriness += this.jitter;
       if (this.eyeblur) target.eyeBlurry += this.eyeblur;
       target.visibleMessage(`<span class='danger'>${escapeHtml(target.name)} is hit by ${escapeHtml(this.name)}${this.defZone ? ` in the ${this.defZone.replace("_", " ")}` : ""}!</span>`, `<span class='userdanger'>You're hit by ${escapeHtml(this.name)}!</span>`, undefined, target);
-      log("ATTACK", `${this.firer?.ckey ?? "?"}/${this.firer?.name ?? "?"} shot ${target.ckey ?? "npc"}/${target.name} with ${this.name} (${this.damage} ${this.damageType})`);
+      log(LogCategory.Attack, `${this.firer?.ckey ?? "?"}/${this.firer?.name ?? "?"} shot ${target.ckey ?? "npc"}/${target.name} with ${this.name} (${this.damage} ${this.damageType})`);
       target.bulletAct(this);
     } else {
       if (target.bulletAct(this) !== false && this.damageType !== "stamina") {
@@ -214,13 +216,13 @@ export class Gun extends Item {
 
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
     if (proximity && !(target instanceof Living)) return; // shooting the table next to u is silly
-    if (proximity && user.intent !== "harm" && target instanceof Living) return; // point blank only on harm
+    if (proximity && user.intent !== Intent.Harm && target instanceof Living) return; // point blank only on harm
     this.shoot(target, user);
   }
 
   override attack(target: Mob, user: Mob) {
     // point blank shots on harm intent, otherwise pistol whip
-    if (user.intent === "harm") {
+    if (user.intent === Intent.Harm) {
       this.shoot(target, user);
       return;
     }
@@ -230,7 +232,7 @@ export class Gun extends Item {
   shoot(target: Atom, user: Mob) {
     const now = Date.now();
     if (now - this.lastFire < this.fireDelay * 100 + 200) return;
-    if (user instanceof Living && user.hasTrait("pacifism") && this.harmful()) {
+    if (user instanceof Living && user.hasTrait(Trait.Pacifism) && this.harmful()) {
       user.toChat("<span class='warning'>You don't want to risk harming anyone!</span>");
       return;
     }
@@ -485,12 +487,12 @@ export class StunBaton extends Item {
   }
   override attack(target: Mob, user: Mob) {
     if (!(target instanceof Living)) return super.attack(target, user);
-    if (this.status && user instanceof Living && user.hasTrait("clumsy") && prob(50)) {
+    if (this.status && user instanceof Living && user.hasTrait(Trait.Clumsy) && prob(50)) {
       user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} accidentally hits themself with ${escapeHtml(this.name)}!</span>`);
       this.stun(user, user);
       return;
     }
-    if (user.intent === "harm") {
+    if (user.intent === Intent.Harm) {
       super.attack(target, user);
       if (this.status) this.stun(target, user);
       return;
@@ -514,7 +516,7 @@ export class StunBaton extends Item {
     target.stuttering += 20;
     target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} has stunned ${escapeHtml(target.name)} with ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} has stunned you with ${escapeHtml(this.name)}!</span>`, undefined, target);
     this.playSound("sound/weapons/egloves.ogg", 50, true, -1);
-    log("ATTACK", `${user.ckey}/${user.name} stunned ${target.ckey ?? "npc"}/${target.name} with ${this.name}`);
+    log(LogCategory.Attack, `${user.ckey}/${user.name} stunned ${target.ckey ?? "npc"}/${target.name} with ${this.name}`);
     if (this.cell.charge < this.hitcost) {
       this.status = 0;
       this.updateIcon();
@@ -531,7 +533,7 @@ export class Handcuffs extends Item {
   trashtype: string | null = null;
   override async attack(target: Mob, user: Mob) {
     if (!(target instanceof Carbon) || target.handcuffed) return;
-    if (user instanceof Living && user.hasTrait("clumsy") && prob(50)) {
+    if (user instanceof Living && user.hasTrait(Trait.Clumsy) && prob(50)) {
       user.toChat("<span class='warning'>Uh... how do those things work?!</span>");
       return;
     }
@@ -544,7 +546,7 @@ export class Handcuffs extends Item {
     target.dropAllHeld();
     target.stopPulling();
     user.toChat(`<span class='notice'>You handcuff ${escapeHtml(target.name)}.</span>`);
-    log("ATTACK", `${user.ckey}/${user.name} handcuffed ${target.ckey ?? "npc"}/${target.name}`);
+    log(LogCategory.Attack, `${user.ckey}/${user.name} handcuffed ${target.ckey ?? "npc"}/${target.name}`);
   }
 }
 
@@ -597,7 +599,7 @@ export class Flash extends Item {
     if (!this.tryUse(user)) return;
     user.doAttackAnimation(target, this);
     if (target instanceof Living) flashMob(target, user, true);
-    log("ATTACK", `${user.ckey}/${user.name} flashed ${target.ckey ?? "npc"}/${target.name}`);
+    log(LogCategory.Attack, `${user.ckey}/${user.name} flashed ${target.ckey ?? "npc"}/${target.name}`);
   }
   override attackSelf(user: Mob) {
     if (!this.tryUse(user)) return;
@@ -612,7 +614,7 @@ export function flashProtection(m: Living): number {
 }
 
 export function flashMob(m: Living, user: Mob | null, targeted: boolean) {
-  if (m.stat === 3 || m.isBlind()) return;
+  if (m.stat === Stat.Dead || m.isBlind()) return;
   const prot = flashProtection(m);
   if (prot >= 1) {
     user?.toChat(`<span class='warning'>${escapeHtml(m.name)}'s eyes are protected!</span>`);
@@ -647,7 +649,7 @@ export class HypnoticFlash extends Flash {
     target.knockdown(30);
     (target as any).hypnoTrance = Date.now() + 60_000;
     (target as any).hypnoBy = user.ckey;
-    log("ATTACK", `${user.ckey}/${user.name} hypno-flashed ${target.ckey ?? "npc"}/${target.name}`);
+    log(LogCategory.Attack, `${user.ckey}/${user.name} hypno-flashed ${target.ckey ?? "npc"}/${target.name}`);
   }
 }
 
@@ -659,7 +661,7 @@ world.events.on("hear", (speaker: Atom, text: string) => {
     (m as any).hypnosis = text;
     m.toChat(`<span class='hypnophrase' style='color:#ff00ff;font-size:1.4em;font-weight:bold'>${escapeHtml(text)}</span><br><span class='notice'>You feel an overwhelming urge to obey this. It is your top priority.</span>`);
     m.client?.notify("Hypnotized", text);
-    log("GAME", `${m.ckey ?? "npc"}/${m.name} was hypnotized with: ${text}`);
+    log(LogCategory.Game, `${m.ckey ?? "npc"}/${m.name} was hypnotized with: ${text}`);
   }
 });
 
@@ -674,7 +676,7 @@ export class Grenade extends Item {
     this.iconState = `${this.iconState}_active`;
     user.toChat(`<span class='warning'>You prime ${escapeHtml(this.name)}! ${this.detTime / 10} seconds!</span>`);
     this.playSound("sound/weapons/armbomb.ogg", 60, true);
-    log("GAME", `${user.ckey} primed ${this.name} at ${this.x},${this.y}`);
+    log(LogCategory.Game, `${user.ckey} primed ${this.name} at ${this.x},${this.y}`);
     user.throwMode = true;
     user.updateHud();
     this.addTimer(() => this.detonate(), this.detTime);

@@ -5,7 +5,8 @@ import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import { Human } from "./mobs/human";
 import { JOBS } from "./jobs";
-import { log } from "../log";
+import { log, LogCategory } from "../log";
+import { Stat } from "../engine/mob";
 
 export interface Account {
   id: number;
@@ -36,7 +37,7 @@ export function charge(card: { account: number | null } | null, amount: number, 
   const acc = getAccount(card?.account);
   if (!acc || acc.balance < amount) return false;
   acc.balance -= amount;
-  log("ECONOMY", `${acc.holder} paid ${amount}cr for ${what}`);
+  log(LogCategory.Economy, `${acc.holder} paid ${amount}cr for ${what}`);
   return true;
 }
 
@@ -46,7 +47,7 @@ class EconomySubsystem extends Subsystem {
   override priority = 90;
   override fire() {
     for (const m of world.mobs) {
-      if (!(m instanceof Human) || m.stat === 3 || !m.job) continue;
+      if (!(m instanceof Human) || m.stat === Stat.Dead || !m.job) continue;
       const card = m.getIdCard();
       const acc = getAccount(card?.account);
       if (!acc) continue;

@@ -5,8 +5,9 @@ import { Living } from "./mobs/living";
 import type { Item } from "../engine/item";
 import { meleeAttackChain } from "./click";
 import { world } from "../engine/world";
+import { Intent } from "../engine/mob";
 
-const INTENTS = ["help", "disarm", "grab", "harm"] as const;
+const INTENTS = [Intent.Help, Intent.Disarm, Intent.Grab, Intent.Harm];
 const ZONES = ["head", "eyes", "mouth", "chest", "groin", "l_arm", "r_arm", "l_leg", "r_leg", "l_hand", "r_hand", "l_foot", "r_foot"];
 
 export function hudAction(p: Player, payload: Record<string, unknown>) {
@@ -16,7 +17,8 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
   switch (action) {
     case "intent": {
       const i = String(payload.intent);
-      if ((INTENTS as readonly string[]).includes(i)) mob.intent = i as (typeof INTENTS)[number];
+      const picked = INTENTS.find((x) => x === i);
+      if (picked) mob.intent = picked;
       else if (i === "cycle") mob.intent = INTENTS[(INTENTS.indexOf(mob.intent) + 1) % 4];
       mob.updateHud();
       return;

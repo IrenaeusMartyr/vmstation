@@ -12,7 +12,7 @@ import { registerType, create } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { typeExists, resolvedVars } from "../../engine/typetree";
 import { DATA } from "../../config";
-import { info, warn, log } from "../../log";
+import { info, warn, log, LogCategory } from "../../log";
 import { Space } from "../turfs/turfs";
 import { Living } from "../mobs/living";
 import { SSair, airOf } from "../atmos/air";
@@ -148,7 +148,7 @@ export class Shuttle {
       for (const thing of [...t.contents] as Movable[]) {
         if (thing instanceof Living) {
           thing.toChat("<span class='userdanger'>You are crushed by the arriving shuttle!</span>");
-          log("ATTACK", `${thing.ckey ?? "npc"}/${thing.name} was crushed by shuttle ${this.id}`);
+          log(LogCategory.Attack, `${thing.ckey ?? "npc"}/${thing.name} was crushed by shuttle ${this.id}`);
           thing.gib();
         } else thing.qdel();
       }
@@ -177,7 +177,7 @@ export class Shuttle {
     this.angle = angle;
     this.currentDock = dockId;
     for (const t of this.turfs()) SSair.update(t);
-    log("GAME", `shuttle ${this.id} moved to ${dockId ?? `${x},${y},${z}`}`);
+    log(LogCategory.Game, `shuttle ${this.id} moved to ${dockId ?? `${x},${y},${z}`}`);
   }
 
   /** first time placement from a template json */

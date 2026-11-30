@@ -13,9 +13,11 @@ import { registerMode } from "../gamemodes/modes";
 import { registerUI } from "../ui";
 import { SSticker } from "../ticker";
 import { priorityAnnounce } from "../announce";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { pick, shuffle, prob } from "../util";
 import type { Player } from "../../net/player";
+import { Stat } from "../../engine/mob";
+import { Trait } from "../../engine/traits";
 
 export const cultState = { active: false, target: null as Human | null, sacrificed: false, summonAreas: [] as string[], summoned: false };
 
@@ -112,7 +114,7 @@ registerUI("cultrune", async (p, action, params) => {
   rune.kind = id;
   rune.iconState = r.icon;
   rune.name = `rune (${r.name})`;
-  log("GAME", `${u.ckey} scribed a ${r.name} rune at ${t.area.name}`);
+  log(LogCategory.Game, `${u.ckey} scribed a ${r.name} rune at ${t.area.name}`);
 });
 
 export class Rune extends Effect {
@@ -131,7 +133,7 @@ export class Rune extends Effect {
   }
   cultistsNear(): Human[] {
     const out: Human[] = [];
-    for (const t of world.turfsInRange(this, 1)) for (const c of t.contents) if (c instanceof Human && isCultist(c) && c.stat === 0) out.push(c);
+    for (const t of world.turfsInRange(this, 1)) for (const c of t.contents) if (c instanceof Human && isCultist(c) && c.stat === Stat.Conscious) out.push(c);
     return out;
   }
   override attackHand(user: Mob) {
@@ -152,9 +154,9 @@ export class Rune extends Effect {
       case "convert": {
         const victim = t.contents.find((c) => c instanceof Human && !isCultist(c)) as Human | undefined;
         if (!victim) return;
-        if (victim === cultState.target || victim.stat === 3 || victim.hasTrait("mindshield") || (victim.job === "Chaplain")) {
+        if (victim === cultState.target || victim.stat === Stat.Dead || victim.hasTrait(Trait.Mindshield) || (victim.job === "Chaplain")) {
           // sacrifice. needs 3 if they're still alive
-          if (victim.stat !== 3 && invokers.length < 3) {
+          if (victim.stat !== Stat.Dead && invokers.length < 3) {
             user.toChat("<span class='cultitalic'>This sacrifice needs three acolytes!</span>");
             return;
           }
@@ -162,7 +164,7 @@ export class Rune extends Effect {
             cultState.sacrificed = true;
             for (const p of world.players) if (isCultist(p.mob)) p.toChat("<span class='cultlarge'>\"I accept this sacrifice. The veil grows weak. Summon me!\"</span>");
           }
-          log("ATTACK", `${user.ckey} sacrificed ${victim.ckey ?? "npc"}/${victim.realName} on a cult rune`);
+          log(LogCategory.Attack, `${user.ckey} sacrificed ${victim.ckey ?? "npc"}/${victim.realName} on a cult rune`);
           victim.dust();
           return;
         }
@@ -173,7 +175,7 @@ export class Rune extends Effect {
         victim.toChat("<span class='cultlarge'>Your blood pulses. Your head throbs. The world goes red. All at once you are aware of a horrible, horrible truth. The veil of reality has been ripped away and something evil takes its place.</span>");
         victim.fullyHeal();
         makeCultist(victim);
-        log("GAME", `${user.ckey} converted ${victim.ckey}/${victim.realName} to the cult`);
+        log(LogCategory.Game, `${user.ckey} converted ${victim.ckey}/${victim.realName} to the cult`);
         return;
       }
       case "teleport": {
@@ -199,7 +201,7 @@ export class Rune extends Effect {
         cultState.summoned = true;
         world.broadcast("<span class='cultlarge'>NAR'SIE HAS RISEN</span>");
         for (const p of world.players) p.sendSound({ file: "sound/creatures/narsie_rises", volume: 100 });
-        log("GAME", "Nar'Sie was summoned");
+        log(LogCategory.Game, "Nar'Sie was summoned");
         SSticker.endRound("Nar'Sie has been summoned! The cult wins!");
         return;
     }
@@ -213,7 +215,7 @@ world.events.on("metabolize", (m: Mob) => {
   if (holy > 0 && prob(Math.min(30, holy * 2))) {
     m.antags.delete("cultist");
     m.toChat("<span class='userdanger'>A cooling water washes over your mind. The whispers of the Geometer fade... You are free!</span>");
-    log("GAME", `${m.ckey} was deconverted from the cult with holy water`);
+    log(LogCategory.Game, `${m.ckey} was deconverted from the cult with holy water`);
   }
 });
 

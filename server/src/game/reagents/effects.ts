@@ -15,7 +15,9 @@ import { Carbon, Human } from "../mobs/human";
 import { Reagents, REAGENTS, TOUCH, INGEST, VAPOR, PATCH, INJECT, type ReagentEntry } from "./holder";
 import { prob, rand, pick } from "../util";
 import { OpenTurf } from "../turfs/turfs";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
+import { Stat } from "../../engine/mob";
+import { Trait } from "../../engine/traits";
 
 const REM = 0.5;
 
@@ -88,7 +90,7 @@ E("medicine/insulin", { life: (m, r, h) => { h.remove("/datum/reagent/consumable
 E("medicine/strange_reagent", {
   touch: (m, method, vol) => {
     // the og strange reagent brought people back from the dead if they werent too wrecked
-    if (m.stat !== 3 || vol < 5) return;
+    if (m.stat !== Stat.Dead || vol < 5) return;
     if (m.bruteLoss + m.fireLoss >= 200 || (m as Human).husked) {
       m.visibleMessage(`<span class='warning'>${escapeHtml(m.name)}'s body convulses a bit, and then falls still once more.</span>`);
       return;
@@ -99,7 +101,7 @@ E("medicine/strange_reagent", {
     if (m.maxHealth - m.bruteLoss - m.fireLoss - m.cloneLoss > -100) {
       m.revive(false);
       m.toChat("<span class='notice'>You feel yourself being dragged back into your body!</span>");
-      log("GAME", `${m.ckey ?? "npc"}/${m.name} revived by strange reagent`);
+      log(LogCategory.Game, `${m.ckey ?? "npc"}/${m.name} revived by strange reagent`);
     }
   },
 });
@@ -195,14 +197,14 @@ export function metabolize(m: Carbon, seconds: number) {
     r.cycle++;
     const e = effectFor(r.path);
     try {
-      if (m.stat !== 3) {
+      if (m.stat !== Stat.Dead) {
         // generic rules
         if (r.path.startsWith("/datum/reagent/consumable") && m instanceof Human) {
           m.nutrition = Math.min(600, m.nutrition + def.nutrimentFactor * REM * 2);
         }
         if (r.path.startsWith("/datum/reagent/consumable/ethanol") && def.boozepwr) {
           // ALCOHOL_RATE 0.005 * sqrt(volume) * boozepwr, dwarves barely notice
-          const tolerance = m.hasTrait("alcohol_tolerance") ? 0.3 : 1;
+          const tolerance = m.hasTrait(Trait.AlcoholTolerance) ? 0.3 : 1;
           m.drunkenness = Math.max(0, m.drunkenness + Math.sqrt(r.volume) * def.boozepwr * 0.005 * tolerance);
         }
         if (r.path.startsWith("/datum/reagent/toxin")) {
@@ -214,7 +216,7 @@ export function metabolize(m: Carbon, seconds: number) {
           if (!r.overdosed) {
             r.overdosed = true;
             m.toChat(`<span class='userdanger'>You feel like you took too much of ${escapeHtml(def.name)}!</span>`);
-            log("GAME", `${m.ckey ?? "npc"}/${m.name} overdosed on ${def.name}`);
+            log(LogCategory.Game, `${m.ckey ?? "npc"}/${m.name} overdosed on ${def.name}`);
           }
           e?.overdose?.(m, r, h);
         }

@@ -14,9 +14,10 @@ import { registerMode, type GameMode } from "../gamemodes/modes";
 import { makeTraitor } from "./traitor";
 import { registerUI } from "../ui";
 import { Subsystem, Master } from "../../controllers/master";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { pick, prob } from "../util";
 import type { Player } from "../../net/player";
+import { Stat } from "../../engine/mob";
 
 interface Dna {
   name: string;
@@ -99,7 +100,7 @@ export class Changeling extends AntagDatum {
       h.toChat("<span class='warning'>We are regenerating!</span>");
       return;
     }
-    if (h.stat === 3 && p.id !== "fakedeath" && p.id !== "revive") return;
+    if (h.stat === Stat.Dead && p.id !== "fakedeath" && p.id !== "revive") return;
     if (this.chems < p.chem) {
       h.toChat(`<span class='warning'>We require at least ${p.chem} units of chemicals to do that!</span>`);
       return;
@@ -169,7 +170,7 @@ const POWERS: Power[] = [
       target.death();
       target.husked = true;
       target.updateIcon();
-      log("ATTACK", `${h.ckey}/${h.name} absorbed ${target.ckey ?? "npc"}/${target.realName}`);
+      log(LogCategory.Attack, `${h.ckey}/${h.name} absorbed ${target.ckey ?? "npc"}/${target.realName}`);
     },
   },
   {
@@ -189,7 +190,7 @@ const POWERS: Power[] = [
     desc: "We fall into a stasis, allowing us to regenerate and trick our enemies.",
     use(c, h) {
       c.inStasis = true;
-      if (h.stat !== 3) {
+      if (h.stat !== Stat.Dead) {
         h.death();
         h.toChat("<span class='notice'>We begin our stasis, preparing energy to arise once more.</span>");
       }
@@ -328,7 +329,7 @@ function sting(self: Human, target: Mob) {
   }
   c.chems -= costs[c.stingPower];
   self.changeNextMove(5);
-  log("ATTACK", `${self.ckey} used ${c.stingPower} sting on ${target.ckey ?? "npc"}/${target.name}`);
+  log(LogCategory.Attack, `${self.ckey} used ${c.stingPower} sting on ${target.ckey ?? "npc"}/${target.name}`);
   switch (c.stingPower) {
     case "extract":
       c.absorbed.push(dnaOf(target));
@@ -387,7 +388,7 @@ class ChangelingSubsystem extends Subsystem {
   override fire() {
     for (const c of lings) {
       if (!c.body || c.body.destroyed) continue;
-      c.chems = Math.min(c.chemsMax, c.chems + (c.body.stat === 3 ? 0.5 : 1));
+      c.chems = Math.min(c.chemsMax, c.chems + (c.body.stat === Stat.Dead ? 0.5 : 1));
       (c.body as any).extraStatus = [["Chemical Storage", `${Math.round(c.chems)}/${c.chemsMax}`], ["Absorbed DNA", String(c.absorbed.length)]];
     }
   }
@@ -405,7 +406,7 @@ export function hivemindSay(h: Human, text: string) {
   if (!c) return false;
   for (const l of lings) l.body?.toChat(`<span class='changeling'><b>${escapeHtml(c.hiveName)}:</b> ${escapeHtml(text)}</span>`, "say");
   for (const p of world.players) if (p.mob?.isType("/mob/dead")) p.toChat(`<span class='changeling'><b>${escapeHtml(c.hiveName)} (${escapeHtml(h.realName)}):</b> ${escapeHtml(text)}</span>`, "deadchat");
-  log("SAY", `HIVEMIND ${h.ckey}/${c.hiveName}: ${text}`);
+  log(LogCategory.Say, `HIVEMIND ${h.ckey}/${c.hiveName}: ${text}`);
   return true;
 }
 

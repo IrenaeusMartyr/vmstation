@@ -9,7 +9,7 @@ import { registerType } from "../../engine/registry";
 import { typeExists, resolvedVars } from "../../engine/typetree";
 import { Machinery } from "../machinery/machinery";
 import { ReagentContainer } from "../reagents/containers";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { prob, rand, pick } from "../util";
 
 export class Seed extends Item {
@@ -222,7 +222,7 @@ export class HydroTray extends Machinery {
         this.myseed = fresh;
         s.qdel();
         this.visibleMessage(`<span class='warning'>The plant mutates into ${escapeHtml(fresh.plantname)}!</span>`);
-        log("GAME", `${user.ckey} mutated a plant into ${fresh.plantname}`);
+        log(LogCategory.Game, `${user.ckey} mutated a plant into ${fresh.plantname}`);
         return;
       }
     }

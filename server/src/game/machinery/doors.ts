@@ -13,11 +13,12 @@ import { dmiPath } from "../../engine/iconpaths";
 import { world } from "../../engine/world";
 import { Living } from "../mobs/living";
 import { doSparks } from "../effects/effects";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { prob } from "../util";
 import type { UIHost } from "../ui";
 import { openUI } from "../ui";
 import { airUpdate, airOf } from "../atmos/air";
+import { Intent } from "../../engine/mob";
 
 export class Door extends Machinery {
   override type = "/obj/machinery/door";
@@ -287,7 +288,7 @@ export class Airlock extends Door implements UIHost {
 
   override attackHand(user: Mob) {
     if (this.isElectrified() && user instanceof Living && this.shock(user, 100)) return true;
-    if (this.panelOpen && user.intent !== "harm") {
+    if (this.panelOpen && user.intent !== Intent.Harm) {
       openUI(user, this);
       return true;
     }
@@ -306,7 +307,7 @@ export class Airlock extends Door implements UIHost {
     user.knockdown(60);
     user.jitteriness += 10;
     user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} was shocked by ${escapeHtml(this.name)}!</span>`, "<span class='userdanger'>You feel a powerful shock course through your body!</span>", undefined, user);
-    log("ATTACK", `${user.ckey ?? "npc"}/${user.name} got shocked by an electrified airlock at ${this.x},${this.y}`);
+    log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} got shocked by an electrified airlock at ${this.x},${this.y}`);
     return true;
   }
 
@@ -357,7 +358,7 @@ export class Airlock extends Door implements UIHost {
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} is ${this.welded ? "unwelding" : "welding"} the airlock.</span>`);
     if (!(await tool.useTool(this, user, 40, 50)) || !this.density) return true;
     this.welded = !this.welded;
-    log("GAME", `${user.ckey} ${this.welded ? "welded" : "unwelded"} airlock ${this.name} at ${this.x},${this.y}`);
+    log(LogCategory.Game, `${user.ckey} ${this.welded ? "welded" : "unwelded"} airlock ${this.name} at ${this.x},${this.y}`);
     this.updateIcon();
     return true;
   }
@@ -450,14 +451,14 @@ export class Airlock extends Door implements UIHost {
     return true;
   }
   onWireCut(w: string, user: Mob) {
-    log("GAME", `${user.ckey} cut airlock wire ${w} at ${this.x},${this.y}`);
+    log(LogCategory.Game, `${user.ckey} cut airlock wire ${w} at ${this.x},${this.y}`);
     switch (w) {
       case "main": this.mainPowerLostUntil = Date.now() + 999_999_999; if (user instanceof Living) this.shock(user, 50); break;
       case "backup": this.backupPowerLostUntil = Date.now() + 999_999_999; break;
       case "bolts": this.bolt(); break;
       case "idscan": this.aiDisabledIdScanner = true; break;
       case "ai": this.aiControlDisabled = 1; break;
-      case "shock": this.secondsElectrified = -1; log("GAME", `${user.ckey} electrified airlock at ${this.x},${this.y}`); break;
+      case "shock": this.secondsElectrified = -1; log(LogCategory.Game, `${user.ckey} electrified airlock at ${this.x},${this.y}`); break;
       case "safety": this.safe = false; break;
       case "timing": this.normalspeed = 0.5; break;
       case "lights": this.lights = false; break;

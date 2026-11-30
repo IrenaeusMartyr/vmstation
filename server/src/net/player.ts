@@ -1,25 +1,14 @@
 // a Player is one connected person. what byond called a /client.
 // it owns the "what has this person seen" bookkeeping so we only send them what changed.
 import type { Client as ColyseusClient } from "@colyseus/core";
-import {
-  S2C,
-  type AtomSnapshot,
-  type AtomMove,
-  type ChatMessage,
-  type FramePacket,
-  type FxPacket,
-  type HudPacket,
-  type SoundPacket,
-  type UIWindowPacket,
-  type StatTab,
-} from "@vmstation/shared";
+import { S2C, type AtomSnapshot, type AtomMove, type ChatMessage, type FramePacket, type FxPacket, type HudPacket, type SoundPacket, type UIWindowPacket, type StatTab } from "@vmstation/shared";
 import { world } from "../engine/world";
 import type { Mob } from "../engine/mob";
 import type { Atom } from "../engine/atom";
 import type { Turf } from "../engine/turf";
 import type { Movable } from "../engine/movable";
 import type { AdminRank } from "../config";
-import { log } from "../log";
+import { log, LogCategory } from "../log";
 import { game } from "../game/hooks";
 
 export const VIEW_HALF_W = 7; // 15x15 like the og config. DEFAULT_VIEW 15x15
@@ -334,7 +323,7 @@ export class Player {
       mob.ckey = this.ckey;
       this.inLobby = false;
       mob.possessedBy(this);
-      log("GAME", `${this.ckey} took control of ${mob.name} (${mob.type})`);
+      log(LogCategory.Game, `${this.ckey} took control of ${mob.name} (${mob.type})`);
     }
     this.resetView();
   }

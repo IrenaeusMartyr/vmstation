@@ -2,13 +2,13 @@
 // a fleshy bag of organs in a jumpsuit, holding a toolbox, about to make poor decisions
 import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
 import { Living, HEALTH_THRESHOLD_CRIT, GRAB_AGGRESSIVE } from "./living";
-import { CONSCIOUS, DEAD, UNCONSCIOUS, SOFT_CRIT, type Mob } from "../../engine/mob";
+import { type Mob, Stat, Intent } from "../../engine/mob";
 import { Item, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY } from "../../engine/item";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { dmiPath } from "../../engine/iconpaths";
 import { world } from "../../engine/world";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { skinToneHex, hairState, facialHairState, underwearState } from "./appearance_data";
 import { getSpecies, type Species } from "./species";
@@ -16,6 +16,7 @@ import { namesFile } from "../strings";
 import { talkIntoRadio } from "../radio";
 import { Reagents } from "../reagents/holder";
 import { resistRestraints } from "../combat/weapons";
+import { Trait } from "../../engine/traits";
 
 export type SlotName =
   | "back" | "wear_mask" | "neck" | "handcuffed" | "belt" | "wear_id" | "ears" | "glasses" | "gloves"
@@ -60,7 +61,7 @@ export class Carbon extends Living {
 
   override life(seconds: number) {
     super.life(seconds);
-    if (this.stat === DEAD || this.destroyed) return;
+    if (this.stat === Stat.Dead || this.destroyed) return;
     world.events.emit("metabolize", this, seconds);
     if (this.disgust > 0) {
       this.disgust = Math.max(0, this.disgust - 0.5 * seconds);
@@ -106,7 +107,7 @@ export class Carbon extends Living {
 
   /** puke. used by nasty food, prison tofu, nuka cola etc */
   vomit(lostNutrition = 10, blood = false, stun = true) {
-    if (this.stat === DEAD) return;
+    if (this.stat === Stat.Dead) return;
     this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} throws up!</span>`, "<span class='userdanger'>You throw up!</span>", undefined, this);
     this.playSound("sound/effects/splat.ogg", 50, true);
     if (stun) this.stun(40);
@@ -388,7 +389,7 @@ export class Human extends Carbon {
   }
 
   override isBlind() {
-    return this.eyeBlind > 0 || this.hasTrait("blind");
+    return this.eyeBlind > 0 || this.hasTrait(Trait.Blind);
   }
 
   // ---- appearance ----
@@ -455,7 +456,7 @@ export class Human extends Carbon {
     const r = this.held[1]?.inhandOverlay("r");
     if (r) o.push({ ...r, layer: 20.1 });
     if (this.onFire) o.push({ icon: "icons/mob/onfire", state: "Standing", layer: 25 });
-    if (this.typing && this.stat === CONSCIOUS) o.push({ icon: "icons/mob/talk", state: "default0", layer: 30, dir: 2 });
+    if (this.typing && this.stat === Stat.Conscious) o.push({ icon: "icons/mob/talk", state: "default0", layer: 30, dir: 2 });
     return o;
   }
 
@@ -472,14 +473,14 @@ export class Human extends Carbon {
       return true;
     }
     switch (user.intent) {
-      case "help":
+      case Intent.Help:
         return this.helpedBy(user);
-      case "grab":
+      case Intent.Grab:
         user.startPulling(this);
         return true;
-      case "disarm":
+      case Intent.Disarm:
         return this.disarmedBy(user);
-      case "harm":
+      case Intent.Harm:
         return this.punchedBy(user);
     }
     return false;
@@ -499,11 +500,11 @@ export class Human extends Carbon {
   }
 
   helpedBy(user: Living): boolean {
-    if (this.stat === DEAD) {
+    if (this.stat === Stat.Dead) {
       user.toChat(`<span class='warning'>${escapeHtml(this.name)} is dead. Shaking them won't help.</span>`);
       return true;
     }
-    if (this.health <= HEALTH_THRESHOLD_CRIT && this.stat !== CONSCIOUS) {
+    if (this.health <= HEALTH_THRESHOLD_CRIT && this.stat !== Stat.Conscious) {
       this.performCPR(user);
       return true;
     }
@@ -530,17 +531,17 @@ export class Human extends Carbon {
     if (user.doAfters.length) return;
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} is trying to perform CPR on ${escapeHtml(this.name)}!</span>`);
     if (!(await user.doAfter(30, this, { needHands: false }))) return;
-    if (this.stat === DEAD) return;
+    if (this.stat === Stat.Dead) return;
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} performs CPR on ${escapeHtml(this.name)}!</span>`);
     this.adjustOxyLoss(-Math.min(this.oxyLoss, 7));
     this.toChat("<span class='unconscious'>You feel a breath of fresh air enter your lungs... It feels good...</span>");
-    log("ATTACK", `${user.ckey} did CPR on ${this.ckey ?? "npc"}/${this.name}`);
+    log(LogCategory.Attack, `${user.ckey} did CPR on ${this.ckey ?? "npc"}/${this.name}`);
   }
 
   disarmedBy(user: Living): boolean {
     user.doAttackAnimation(this);
     user.changeNextMove(8);
-    log("ATTACK", `${user.ckey}/${user.name} disarmed ${this.ckey ?? "npc"}/${this.name}`);
+    log(LogCategory.Attack, `${user.ckey}/${user.name} disarmed ${this.ckey ?? "npc"}/${this.name}`);
     // 2019 tg disarm: 25% (well, randn <= 25) to shove them over, otherwise knock stuff out of their hand
     const randn = rand(1, 100);
     if (randn <= 25) {
@@ -563,7 +564,7 @@ export class Human extends Carbon {
   }
 
   punchedBy(user: Living): boolean {
-    if (user.hasTrait("pacifism")) {
+    if (user.hasTrait(Trait.Pacifism)) {
       user.toChat("<span class='warning'>You don't want to hurt anyone!</span>");
       return true;
     }
@@ -577,12 +578,12 @@ export class Human extends Carbon {
       user.changeNextMove(8);
       this.playSound(sp.missSound, 25, true, -1);
       this.visibleMessage(`<span class='warning'>${escapeHtml(user.name)}'s ${verb} misses ${escapeHtml(this.name)}!</span>`);
-      log("ATTACK", `${user.ckey}/${user.name} missed a punch on ${this.ckey ?? "npc"}/${this.name}`);
+      log(LogCategory.Attack, `${user.ckey}/${user.name} missed a punch on ${this.ckey ?? "npc"}/${this.name}`);
       return true;
     }
-    if (user.hasTrait("hulk")) damage += 15;
+    if (user.hasTrait(Trait.Hulk)) damage += 15;
     this.attackedUnarmed(user, damage, `has ${verb}ed`, pick(sp.attackSounds));
-    if (damage >= sp.punchStunThreshold && this.stat !== DEAD) {
+    if (damage >= sp.punchStunThreshold && this.stat !== Stat.Dead) {
       this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} has knocked ${escapeHtml(this.name)} down!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} has knocked you down!</span>`, undefined, this);
       this.knockdown(damage * 10);
     }
@@ -607,7 +608,7 @@ export class Human extends Carbon {
     if (this.legcuffed) d += 7;
     d += this.species.speedMod;
     if (this.nutrition < 50) d += 1;
-    if (this.hasTrait("cluwne")) d += 2;
+    if (this.hasTrait(Trait.Cluwne)) d += 2;
     return d;
   }
 
@@ -637,13 +638,13 @@ export class Human extends Carbon {
       if (i) lines.push(`${he} ${is} holding ${escapeHtml(i.name)} in ${their} ${h === 0 ? "left" : "right"} hand.`);
     }
     if (this.handcuffed) lines.push(`<span class='warning'>${he} ${is} handcuffed!</span>`);
-    if (this.stat === DEAD) {
+    if (this.stat === Stat.Dead) {
       lines.push(`<span class='deadsay'>${he} ${is} limp and unresponsive; there are no signs of life${this.client || !this.ckey ? "" : " and their soul has departed"}...</span>`);
     } else {
       if (this.bruteLoss >= 25) lines.push(`<span class='warning'>${he} ${is} ${this.bruteLoss >= 50 ? "<b>severely</b> " : ""}bruised.</span>`);
       if (this.fireLoss >= 25) lines.push(`<span class='warning'>${he} ${is} ${this.fireLoss >= 50 ? "<b>severely</b> " : ""}burned.</span>`);
       if (this.onFire) lines.push(`<span class='warning'>${he} ${is} on fire!</span>`);
-      if (this.stat === UNCONSCIOUS || this.stat === SOFT_CRIT) lines.push(`${he} ${is}n't responding to anything around ${plural ? "them" : this.gender === "female" ? "her" : "him"} and seems to be asleep.`);
+      if (this.stat === Stat.Unconscious || this.stat === Stat.SoftCrit) lines.push(`${he} ${is}n't responding to anything around ${plural ? "them" : this.gender === "female" ? "her" : "him"} and seems to be asleep.`);
       if (!this.client && this.ckey) lines.push(`${he} ${has} a blank, absent-minded stare and appears completely unresponsive to anything. ${he} may snap out of it soon.`);
     }
     if (this.quirks.length && (user as any).hasMedHud?.()) lines.push(`<span class='notice'>Medical record: ${escapeHtml(this.quirks.join(", "))}</span>`);
@@ -689,8 +690,8 @@ export class Human extends Carbon {
 
   screens(): string[] {
     const out: string[] = [];
-    if (this.stat === UNCONSCIOUS || this.stat === DEAD) out.push("blind");
-    else if (this.stat === SOFT_CRIT) out.push("crit");
+    if (this.stat === Stat.Unconscious || this.stat === Stat.Dead) out.push("blind");
+    else if (this.stat === Stat.SoftCrit) out.push("crit");
     if (this.isBlind()) out.push("blind");
     if (this.eyeBlurry) out.push("blurry");
     if (this.drunkenness > 20) out.push("drunk");
@@ -710,7 +711,7 @@ export class Human extends Carbon {
   }
 
   override say(message: string) {
-    if (this.hasTrait("cluwne")) {
+    if (this.hasTrait(Trait.Cluwne)) {
       // cluwnes cant talk. only honk. forever (or until the ban expires)
       message = message.replace(/[^\s]+/g, () => pick(["HONK", "HOOOONK", "HONK!", "HOOOOOOONK!!"]));
     }
@@ -728,9 +729,9 @@ export class Human extends Carbon {
 
   override life(seconds: number) {
     super.life(seconds);
-    if (this.stat === DEAD) return;
+    if (this.stat === Stat.Dead) return;
     // hunger. HUNGER_FACTOR 0.1 per tick in tg, life ticks every 2s
-    this.nutrition = Math.max(0, this.nutrition - 0.1 * seconds * (this.hasTrait("fasting") ? 0 : 1));
+    this.nutrition = Math.max(0, this.nutrition - 0.1 * seconds * (this.hasTrait(Trait.Fasting) ? 0 : 1));
     if (this.nutrition <= 0 && prob(5)) this.adjustToxLoss(1);
     // blood regen
     if (this.bloodVolume < 560 && this.nutrition > 100) this.bloodVolume = Math.min(560, this.bloodVolume + 0.1 * seconds);

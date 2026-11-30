@@ -8,6 +8,8 @@ import { airOf } from "./air";
 import { GasMixture, HAZARD_LOW_PRESSURE, HAZARD_HIGH_PRESSURE, WARNING_LOW_PRESSURE, WARNING_HIGH_PRESSURE, ONE_ATMOSPHERE, T0C } from "./gas";
 import { Space } from "../turfs/turfs";
 import { prob } from "../util";
+import { Stat } from "../../engine/mob";
+import { Trait } from "../../engine/traits";
 
 export const BODYTEMP_NORMAL = 310.15;
 const BODYTEMP_HEAT_DAMAGE_LIMIT = BODYTEMP_NORMAL + 50;
@@ -74,7 +76,7 @@ export function getInternalsTank(c: Carbon): (Item & { air: GasMixture }) | null
 }
 
 function breathe(c: Carbon) {
-  if (c.hasTrait("nobreath")) return;
+  if (c.hasTrait(Trait.NoBreath)) return;
   const tank = getInternalsTank(c);
   const env = airOf(c.getTurf());
   let breath: GasMixture;
@@ -146,7 +148,7 @@ function handleEnvironment(m: Living, seconds: number) {
   const envTemp = env ? env.temperature : inSpace ? 2.7 : 293.15;
   const list: { id: string; state: string; name: string; desc: string }[] = [];
 
-  if (m instanceof Carbon && m.stat !== 3) {
+  if (m instanceof Carbon && m.stat !== Stat.Dead) {
     const b = breathe(m);
     if (b) list.push(...b);
   }
@@ -155,12 +157,12 @@ function handleEnvironment(m: Living, seconds: number) {
   const h = m instanceof Human ? m : null;
   const protectedP = h ? pressureProtected(h) : false;
   const adjusted = protectedP ? ONE_ATMOSPHERE : pressure;
-  if (!m.hasTrait("resistlowpressure") && adjusted < HAZARD_LOW_PRESSURE && !m.loc?.isType?.("/obj/structure/closet")) {
+  if (!m.hasTrait(Trait.ResistLowPressure) && adjusted < HAZARD_LOW_PRESSURE && !m.loc?.isType?.("/obj/structure/closet")) {
     m.adjustBruteLoss(LOW_PRESSURE_DAMAGE);
     list.push({ id: "pressure", state: "lowpressure2", name: "Extreme Low Pressure", desc: "There's almost no air around you! Get a space suit or find somewhere with air." });
   } else if (adjusted < WARNING_LOW_PRESSURE) {
     list.push({ id: "pressure", state: "lowpressure1", name: "Low Pressure", desc: "The air around you is hazardously thin. A space suit would protect you." });
-  } else if (!m.hasTrait("resisthighpressure") && adjusted > HAZARD_HIGH_PRESSURE) {
+  } else if (!m.hasTrait(Trait.ResistHighPressure) && adjusted > HAZARD_HIGH_PRESSURE) {
     m.adjustBruteLoss(Math.min((adjusted / HAZARD_HIGH_PRESSURE - 1) * 5, 20));
     list.push({ id: "pressure", state: "highpressure2", name: "Extreme High Pressure", desc: "The air around you is crushing you!" });
   } else if (adjusted > WARNING_HIGH_PRESSURE) {
@@ -168,7 +170,7 @@ function handleEnvironment(m: Living, seconds: number) {
   }
 
   // ---- temperature ----
-  if (m.stat !== 3) {
+  if (m.stat !== Stat.Dead) {
     // body heat recovers toward normal
     const diff = BODYTEMP_NORMAL - m.bodytemperature;
     m.bodytemperature += diff > 0 ? Math.max(diff / 11, Math.min(diff, 12)) : Math.min(diff / 11, Math.max(diff, -12));
@@ -181,11 +183,11 @@ function handleEnvironment(m: Living, seconds: number) {
     const change = Math.min((envTemp - m.bodytemperature) / 15, 30) * (1 - thermo);
     m.bodytemperature += change;
   }
-  if (m.bodytemperature > BODYTEMP_HEAT_DAMAGE_LIMIT && !m.hasTrait("resistheat")) {
+  if (m.bodytemperature > BODYTEMP_HEAT_DAMAGE_LIMIT && !m.hasTrait(Trait.ResistHeat)) {
     const dmg = m.bodytemperature < 400 ? 1 : m.bodytemperature < 460 ? 3 : 8;
     m.adjustFireLoss(dmg * 1.5);
     list.push({ id: "temp", state: m.bodytemperature < 400 ? "hot1" : "hot2", name: "Too Hot", desc: "You're flaming hot! Get somewhere cooler and take off any insulating clothing like a fire suit." });
-  } else if (m.bodytemperature < BODYTEMP_COLD_DAMAGE_LIMIT && !m.hasTrait("resistcold")) {
+  } else if (m.bodytemperature < BODYTEMP_COLD_DAMAGE_LIMIT && !m.hasTrait(Trait.ResistCold)) {
     const dmg = m.bodytemperature > 200 ? 0.5 : m.bodytemperature > 120 ? 1.5 : 3;
     m.adjustFireLoss(dmg * 1.5);
     list.push({ id: "temp", state: m.bodytemperature > 200 ? "cold1" : "cold2", name: "Too Cold", desc: "You're freezing cold! Get somewhere warmer and take off any insulating clothing like a space suit." });

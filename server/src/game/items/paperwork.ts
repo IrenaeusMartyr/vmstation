@@ -15,7 +15,7 @@ import type { UIHost } from "../ui";
 import { openUI, updateUIs, registerUI } from "../ui";
 import { db } from "../../database/db";
 import { SSticker } from "../ticker";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 
 const MAX_LEN = 6000;
 
@@ -77,7 +77,7 @@ export class Paper extends Item implements UIHost {
         if (!held?.isType("/obj/item/pen")) return false;
         const text = cleanPaperText(String(params.text ?? ""));
         this.info = text;
-        log("GAME", `${user.ckey} wrote on ${this.name}: ${text.slice(0, 200).replace(/\n/g, " ")}`);
+        log(LogCategory.Game, `${user.ckey} wrote on ${this.name}: ${text.slice(0, 200).replace(/\n/g, " ")}`);
         this.updateIcon();
         return true;
       }
@@ -242,7 +242,7 @@ export class LibraryComputer extends Computer implements UIHost {
       }
       await db.addBook(held.author || "Anonymous", held.title || "Untitled", held.content, String(params.category ?? "Any"), user.ckey ?? "", SSticker.roundId);
       this.say("Upload complete. Your book has been added to the archive.");
-      log("GAME", `${user.ckey} uploaded book "${held.title}"`);
+      log(LogCategory.Game, `${user.ckey} uploaded book "${held.title}"`);
       return true;
     }
     return false;

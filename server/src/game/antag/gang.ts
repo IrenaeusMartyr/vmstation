@@ -16,9 +16,10 @@ import { registerUI } from "../ui";
 import { SSticker } from "../ticker";
 import { Subsystem, Master } from "../../controllers/master";
 import { priorityAnnounce } from "../announce";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { shuffle, pick } from "../util";
 import type { Player } from "../../net/player";
+import { Trait } from "../../engine/traits";
 
 const GANG_NAMES = ["Omni", "Newton", "Clandestine", "Prima", "Zero-G", "Osiris", "Sirius", "Waffle", "Donk", "Gene", "Cyber", "Tunnel", "Diablo", "Psyke", "Kitty", "Electra"];
 const GANG_COLORS = ["#ff4040", "#4080ff", "#40ff40", "#ffcc00", "#ff80ff", "#40ffff"];
@@ -112,7 +113,7 @@ export class GangSpraycan extends Item {
     g.territories.add(area.type);
     this.uses--;
     this.playSound("sound/effects/spray.ogg", 5, true);
-    log("GAME", `${user.ckey} tagged ${area.name} for ${g.name}`);
+    log(LogCategory.Game, `${user.ckey} tagged ${area.name} for ${g.name}`);
   }
 }
 
@@ -129,14 +130,14 @@ export class RecruitmentPen extends Item {
     }
     this.cooldown = Date.now() + 30_000;
     target.toChat("<span class='warning'>You feel a tiny prick!</span>");
-    if (target.hasTrait("mindshield") || ["Captain", "Head of Security", "Head of Personnel"].includes(target.job ?? "")) {
+    if (target.hasTrait(Trait.Mindshield) || ["Captain", "Head of Security", "Head of Personnel"].includes(target.job ?? "")) {
       target.toChat("<span class='warning'>You feel a headache, but it passes.</span>");
       return;
     }
     const gs = new Gangster(target, g, false);
     gs.onGain();
     gs.greet();
-    log("GAME", `${user.ckey} recruited ${target.ckey}/${target.realName} into ${g.name}`);
+    log(LogCategory.Game, `${user.ckey} recruited ${target.ckey}/${target.realName} into ${g.name}`);
   }
 }
 
@@ -193,7 +194,7 @@ registerUI("gangtool", (p, action, params) => {
   if (thing instanceof Item) u.putInHands(thing);
   if (thing instanceof Dominator) thing.gang = g;
   p.updateWindow("gangtool", toolData(g));
-  log("GAME", `${u.ckey} bought ${item.name} for ${g.name}`);
+  log(LogCategory.Game, `${u.ckey} bought ${item.name} for ${g.name}`);
 });
 
 /** hold one of these for the timer in ur territory and ur gang wins */
@@ -223,7 +224,7 @@ export class Dominator extends Machinery {
     g.dominator = this;
     this.iconState = "dominator-active";
     priorityAnnounce(`Network breach detected in ${area.name}. The ${g.name} Gang is attempting to seize control of the station!`, "Station Takeover Alert", "sound/ai/intercept");
-    log("GAME", `${g.name} activated a dominator in ${area.name} (${secs}s)`);
+    log(LogCategory.Game, `${g.name} activated a dominator in ${area.name} (${secs}s)`);
     return true;
   }
   override destroy() {

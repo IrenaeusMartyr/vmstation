@@ -11,7 +11,7 @@ import type { UIHost } from "../ui";
 import { openUI } from "../ui";
 import { Reagents, REAGENTS, reagentName, TOUCH } from "./holder";
 import { ReagentContainer, GlassContainer, Snack } from "./containers";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { clamp } from "../util";
 
 export class ChemDispenser extends Machinery implements UIHost {
@@ -189,7 +189,7 @@ export class ChemMaster extends Machinery implements UIHost {
           if (kind === "pill") p.iconState = `pill${(Math.floor(Math.random() * 20) + 1)}`;
           this.buffer.transferTo(p.reagents, per);
         }
-        log("GAME", `${user.ckey} made ${count} ${kind}s (${name}) at the chemmaster`);
+        log(LogCategory.Game, `${user.ckey} made ${count} ${kind}s (${name}) at the chemmaster`);
         return true;
       }
       case "analyze": {
@@ -236,7 +236,7 @@ export class ReagentDispenserTank extends Structure {
   boom() {
     if (this.destroyed) return;
     const t = this.getTurf();
-    log("GAME", `fuel tank exploded at ${t?.x},${t?.y}`);
+    log(LogCategory.Game, `fuel tank exploded at ${t?.x},${t?.y}`);
     this.qdel();
     if (t) (world as any).explosion?.(t, 0, 1, 5, 5);
   }

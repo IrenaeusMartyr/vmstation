@@ -19,7 +19,7 @@ import { Human } from "../mobs/human";
 import { doSparks } from "../effects/effects";
 import { hideUnderfloor } from "../atmos/machines";
 import { openUI, type UIHost } from "../ui";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { prob, clamp } from "../util";
 import type { Area } from "../../engine/area";
 import { EMAGGED } from "../../engine/obj";
@@ -97,7 +97,7 @@ export class Cable extends Obj {
     if (t.isType("/turf/open/floor") && !t.isType("/turf/open/floor/plating") && (t as any).intact) return false;
     if (this.shock(user, 50)) return true;
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} cuts the cable.</span>`);
-    log("GAME", `${user.ckey} cut a cable at ${this.x},${this.y} (${t.area.name})`);
+    log(LogCategory.Game, `${user.ckey} cut a cable at ${this.x},${this.y} (${t.area.name})`);
     const coil = world.spawn<Stack>("/obj/item/stack/cable_coil", t);
     coil.amount = 1;
     tool.playSound("sound/items/wirecutter.ogg", 50, true);
@@ -133,7 +133,7 @@ export function electrocute(user: Mob, net: Powernet, source: Atom): boolean {
   user.jitteriness += 20;
   user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} was shocked by ${escapeHtml(source.name)}!</span>`, "<span class='userdanger'>You feel a powerful shock course through your body!</span>", undefined, user);
   user.playSound("sound/effects/sparks4.ogg", 50, true);
-  log("ATTACK", `${user.ckey ?? "npc"}/${user.name} electrocuted by ${source.name} for ${dmg}`);
+  log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} electrocuted by ${source.name} for ${dmg}`);
   return true;
 }
 (world as any).electrocute = electrocute;
@@ -427,7 +427,7 @@ export class Apc extends PowerMachine implements UIHost {
     switch (action) {
       case "breaker":
         this.operating = !this.operating;
-        log("GAME", `${user.ckey} turned ${this.operating ? "on" : "off"} the ${this.name}`);
+        log(LogCategory.Game, `${user.ckey} turned ${this.operating ? "on" : "off"} the ${this.name}`);
         break;
       case "charge":
         this.chargemode = !this.chargemode;
@@ -553,7 +553,7 @@ export class Smes extends PowerMachine implements UIHost {
       case "output": this.outputLevel = clamp(Number(params.value) || 0, 0, this.outputLevelMax); break;
       default: return false;
     }
-    log("GAME", `${user.ckey} changed ${this.name} settings: ${action} ${params.value ?? ""}`);
+    log(LogCategory.Game, `${user.ckey} changed ${this.name} settings: ${action} ${params.value ?? ""}`);
     this.updateIcon();
     return true;
   }

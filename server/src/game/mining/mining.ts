@@ -13,7 +13,7 @@ import { Stack } from "../items/items";
 import { EnergyGun } from "../combat/weapons";
 import { Human } from "../mobs/human";
 import type { UIHost } from "../ui";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { prob, pick } from "../util";
 
 /** /turf/closed/mineral/random: rolls an ore type when the map loads (Initialize in the og) */
@@ -148,7 +148,7 @@ export class MiningVendor extends Machinery implements UIHost {
     card.miningPoints -= prize.cost;
     const it = world.spawn<Item>(prize.path, this.getTurf());
     user.putInHands(it);
-    log("ECONOMY", `${user.ckey} bought ${prize.name} with mining points`);
+    log(LogCategory.Economy, `${user.ckey} bought ${prize.name} with mining points`);
     return true;
   }
 }

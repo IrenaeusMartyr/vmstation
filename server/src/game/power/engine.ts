@@ -14,7 +14,7 @@ import { airOf, SSair } from "../atmos/air";
 import { Living } from "../mobs/living";
 import { broadcast, FREQS, Radio } from "../radio";
 import { explosion } from "../explosion";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { prob } from "../util";
 
 const EXPLOSION_POINT = 900;
@@ -50,7 +50,7 @@ export class Supermatter extends PowerMachine {
     // touching the supermatter. please dont
     if (user instanceof Living) {
       user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} reaches out and touches ${escapeHtml(this.name)}, inducing a resonance... ${escapeHtml(user.name)}'s body starts to glow and burst into flames before flashing into dust!</span>`);
-      log("ATTACK", `${user.ckey}/${user.name} touched the supermatter and was dusted`);
+      log(LogCategory.Attack, `${user.ckey}/${user.name} touched the supermatter and was dusted`);
       this.playSound("sound/effects/supermatter.ogg", 50, true);
       user.dust();
       this.power += 200;
@@ -104,7 +104,7 @@ export class Supermatter extends PowerMachine {
     broadcast(this.radio, this, msg, "galactic_common", crit ? FREQS.Common : FREQS.Engineering);
   }
   delaminate() {
-    log("GAME", `SUPERMATTER DELAMINATED at ${this.getTurf()?.area.name}`);
+    log(LogCategory.Game, `SUPERMATTER DELAMINATED at ${this.getTurf()?.area.name}`);
     const t = this.getTurf();
     this.qdel();
     if (t) explosion(t, 8, 16, 24, 30);
@@ -133,7 +133,7 @@ export class Emitter extends PowerMachine {
     }
     this.active = !this.active;
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} turns ${this.active ? "on" : "off"} ${escapeHtml(this.name)}.</span>`);
-    log("GAME", `${user.ckey} turned ${this.active ? "on" : "off"} an emitter at ${this.x},${this.y}`);
+    log(LogCategory.Game, `${user.ckey} turned ${this.active ? "on" : "off"} an emitter at ${this.x},${this.y}`);
     this.updateIcon();
     return true;
   }

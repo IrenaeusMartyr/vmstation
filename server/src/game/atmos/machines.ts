@@ -21,7 +21,7 @@ import { SSair, airOf } from "./air";
 import { SSobj } from "../../controllers/subsystems";
 import type { UIHost } from "../ui";
 import { openUI } from "../ui";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { prob } from "../util";
 
 const GAS_PATHS: Record<string, string> = {
@@ -79,7 +79,7 @@ export class Tank extends Item {
     const p = this.air.pressure();
     if (p > 50 * ONE_ATMOSPHERE) {
       const range = Math.min(12, Math.floor((p - 50 * ONE_ATMOSPHERE) / 50));
-      log("GAME", `tank exploded at ${this.x},${this.y} pressure ${p}`);
+      log(LogCategory.Game, `tank exploded at ${this.x},${this.y} pressure ${p}`);
       (world as any).explosion?.(this.getTurf(), Math.floor(range * 0.25), Math.floor(range * 0.5), range, Math.floor(range * 1.5));
       this.qdel();
     }
@@ -202,7 +202,7 @@ export class Canister extends Machinery implements UIHost {
     switch (action) {
       case "valve":
         this.valveOpen = !this.valveOpen;
-        log("GAME", `${user.ckey} ${this.valveOpen ? "opened" : "closed"} ${this.name} valve at ${this.x},${this.y} (${Object.keys(this.air.gases).join(",")})`);
+        log(LogCategory.Game, `${user.ckey} ${this.valveOpen ? "opened" : "closed"} ${this.name} valve at ${this.x},${this.y} (${Object.keys(this.air.gases).join(",")})`);
         if (this.valveOpen && !this.holding && this.air.get("plasma") > 1) for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(user.ckey ?? "?")} opened a plasma canister at ${escapeHtml(this.getTurf()?.area.name ?? "?")}</span>`, "admin");
         this.updateIcon();
         return true;
@@ -429,7 +429,7 @@ export class FireAlarm extends Machinery {
     const area = this.getTurf()?.area;
     if (!area) return;
     area.fireAlarm = on;
-    log("GAME", `${user?.ckey ?? "auto"} ${on ? "triggered" : "reset"} fire alarm in ${area.name}`);
+    log(LogCategory.Game, `${user?.ckey ?? "auto"} ${on ? "triggered" : "reset"} fire alarm in ${area.name}`);
     for (const t of area.turfs) for (const c of t.contents) {
       if (c instanceof Firedoor && on) c.emergencyClose();
       if (c instanceof FireAlarm) c.updateIcon();

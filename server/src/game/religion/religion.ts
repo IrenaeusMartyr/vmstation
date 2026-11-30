@@ -12,8 +12,10 @@ import { Human } from "../mobs/human";
 import { Silicon, Cyborg, spawnSilicon } from "../mobs/silicon";
 import { Cell } from "../combat/weapons";
 import { registerUI } from "../ui";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { prob } from "../util";
+import { Stat, Intent } from "../../engine/mob";
+import { Trait } from "../../engine/traits";
 
 interface Sect {
   id: string;
@@ -78,7 +80,7 @@ const SECTS: Sect[] = [
         spawnSilicon(p, "Cyborg", t);
         victim.dropAllHeld();
         victim.qdel();
-        log("GAME", `${user.ckey} converted ${p.ckey} into a cyborg via technophile rite`);
+        log(LogCategory.Game, `${user.ckey} converted ${p.ckey} into a cyborg via technophile rite`);
       } },
     ],
   },
@@ -87,8 +89,8 @@ const SECTS: Sect[] = [
     name: "Ever-Burning Candle",
     desc: "The candle's flame must never go out. Lit candles on the altar slowly give favor, and your bible blesses people with burn immunity for a while.",
     bless(user, target) {
-      target.traits.add("resistheat");
-      target.addTimer(() => target.traits.delete("resistheat"), 600);
+      target.traits.add(Trait.ResistHeat);
+      target.addTimer(() => target.traits.delete(Trait.ResistHeat), 600);
       target.extinguish();
       target.toChat("<span class='notice'>You feel the warmth of the eternal flame. Fire can't hurt you for now.</span>");
       return true;
@@ -99,7 +101,7 @@ const SECTS: Sect[] = [
     rites: [
       { id: "flame", name: "Rite of the Pyre", desc: "Ignites everyone except the faithful around the altar. Use responsibly (dont).", cost: 150, run(user, altar) {
         for (const m of world.mobsInView(altar, 2)) if (m instanceof Living && m !== user) { m.adjustFireStacks(3); m.igniteMob(); }
-        log("ATTACK", `${user.ckey} used the Rite of the Pyre`);
+        log(LogCategory.Attack, `${user.ckey} used the Rite of the Pyre`);
       } },
     ],
   },
@@ -131,10 +133,10 @@ export class Bible extends Item {
     user.toChat(`<span class='notice'>Sect: ${escapeHtml(religion.sect.name)}. Favor: ${religion.favor}.</span>`);
   }
   override attack(target: Mob, user: Mob) {
-    if (!(user instanceof Human) || user.job !== "Chaplain" || user.intent !== "help" || !(target instanceof Living)) return super.attack(target, user);
+    if (!(user instanceof Human) || user.job !== "Chaplain" || user.intent !== Intent.Help || !(target instanceof Living)) return super.attack(target, user);
     user.changeNextMove(8);
     const sect = religion.sect ?? SECTS[0];
-    if (target.stat === 3) {
+    if (target.stat === Stat.Dead) {
       user.toChat("<span class='warning'>It's too late for them. Maybe the medbay can help.</span>");
       return;
     }
@@ -183,7 +185,7 @@ registerUI("sect", async (p, action, params) => {
     religion.sect = s;
     religion.chaplainCkey = u.ckey;
     world.broadcast(`<span class='notice'><b>The station's religion is now ${escapeHtml(s.name)}.</b></span>`);
-    log("GAME", `${u.ckey} chose the sect ${s.name}`);
+    log(LogCategory.Game, `${u.ckey} chose the sect ${s.name}`);
   }
   if (action === "rite") {
     const s = religion.sect;

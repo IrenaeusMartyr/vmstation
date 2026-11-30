@@ -7,14 +7,15 @@ import { escapeHtml } from "../engine/atom";
 import type { Item } from "../engine/item";
 import { NODROP } from "../engine/mob";
 import { Human } from "./mobs/human";
-import { log } from "../log";
+import { log, LogCategory } from "../log";
 import { typeExists } from "../engine/typetree";
+import { Trait } from "../engine/traits";
 
 const CURSE_TINT = "#7aa84a";
 
 export function cluwnify(h: Human, p: Player | null) {
-  if (h.hasTrait("cluwne")) return;
-  log("ADMIN", `${h.ckey}/${h.realName} became a cluwne (${p ? "cluwne ban" : "smite"})`);
+  if (h.hasTrait(Trait.Cluwne)) return;
+  log(LogCategory.Admin, `${h.ckey}/${h.realName} became a cluwne (${p ? "cluwne ban" : "smite"})`);
   for (const i of h.allItems()) {
     h.unequip(i, true);
     i.qdel();
@@ -37,8 +38,8 @@ export function cluwnify(h: Human, p: Player | null) {
     horn.name = "cursed airhorn hand";
     h.putInHand(horn, hand);
   }
-  h.traits.add("cluwne");
-  h.traits.add("clumsy");
+  h.traits.add(Trait.Cluwne);
+  h.traits.add(Trait.Clumsy);
   h.realName = "Cluwne";
   h.name = "Cluwne";
   h.color = CURSE_TINT;
@@ -50,5 +51,5 @@ export function cluwnify(h: Human, p: Player | null) {
 
 /** cluwnes cant unequip their cursed gear */
 world.events.on("tryUnequip", (h: Human, item: Item, result: { blocked: boolean }) => {
-  if (h.hasTrait("cluwne") && item.itemFlags & NODROP) result.blocked = true;
+  if (h.hasTrait(Trait.Cluwne) && item.itemFlags & NODROP) result.blocked = true;
 });

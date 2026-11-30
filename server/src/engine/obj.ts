@@ -3,6 +3,7 @@ import { Movable } from "./movable";
 import type { Mob } from "./mob";
 import type { Item } from "./item";
 import { escapeHtml } from "./atom";
+import { Intent } from "./mob";
 
 export type ArmorType = "melee" | "bullet" | "laser" | "energy" | "bomb" | "bio" | "rad" | "fire" | "acid" | "magic";
 
@@ -124,7 +125,7 @@ export class Obj extends Movable {
 
   /** whacked with an item. default: take damage if it's got force */
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
-    if (item.force > 0 && (this.objFlags & CAN_BE_HIT) && user.intent === "harm") {
+    if (item.force > 0 && (this.objFlags & CAN_BE_HIT) && user.intent === Intent.Harm) {
       user.doAttackAnimation(this);
       user.changeNextMove(8);
       this.visibleMessage(`<span class='danger'>${user.name} has hit ${this.name} with ${item.name}!</span>`);

@@ -6,7 +6,7 @@ import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import { Mob } from "../../engine/mob";
+import { Mob, Stat } from "../../engine/mob";
 import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { Living } from "../mobs/living";
@@ -15,7 +15,7 @@ import { registerMode } from "../gamemodes/modes";
 import { SSticker } from "../ticker";
 import { Subsystem, Master } from "../../controllers/master";
 import { priorityAnnounce } from "../announce";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { shuffle, prob, pick } from "../util";
 import type { Player } from "../../net/player";
 
@@ -199,7 +199,7 @@ class BlobSubsystem extends Subsystem {
         }
         if (b.kind === "factory" && prob(15)) {
           const t = b.getTurf();
-          if (t) for (const h of world.mobsInView(b, 3)) if (h instanceof Human && h.stat !== 3 && prob(30)) {
+          if (t) for (const h of world.mobsInView(b, 3)) if (h instanceof Human && h.stat !== Stat.Dead && prob(30)) {
             h.adjustToxLoss(4);
             h.toChat("<span class='warning'>Spores fill the air around you!</span>");
           }
@@ -231,7 +231,7 @@ registerMode("blob", () => ({
     old.qdel();
     o.spawnTile(t, "core");
     o.toChat("<span class='big bold' style='color:#80a020'>You are the Blob!</span><br>Click tiles next to your blob to expand (4 resources). Use the buttons to build strong blobs, nodes, factories and resource blobs. Reach 400 tiles to win. Protect your core!");
-    log("GAME", `${p.ckey} became the blob`);
+    log(LogCategory.Game, `${p.ckey} became the blob`);
     setTimeout(() => priorityAnnounce("Confirmed outbreak of level 5 biohazard aboard the station. All personnel must contain the outbreak.", "Biohazard Alert", "sound/ai/outbreak5"), 5 * 60 * 1000);
   },
   announce() {

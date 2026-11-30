@@ -7,7 +7,7 @@ import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
-import { NODROP } from "../../engine/mob";
+import { NODROP, Stat } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { defineType } from "../../engine/typetree";
 import { SSobj } from "../../controllers/subsystems";
@@ -16,7 +16,7 @@ import { Human, type SlotName } from "../mobs/human";
 import { Cell, EnergyGun } from "../combat/weapons";
 import { addNode, addDesign, PROTOLATHE } from "../research/research";
 import { registerUI } from "../ui";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 
 const UNIT = "/obj/item/powersuit";
 const MODULE = "/obj/item/powersuit_module";
@@ -165,7 +165,7 @@ export class Powersuit extends Item {
     this.itemFlags |= NODROP;
     SSobj.processing.add(this);
     user.toChat("<span class='notice'>Suit sealed. All systems nominal.</span>");
-    log("GAME", `${user.ckey} deployed a powersuit (${this.modules.map((m) => m.moduleId).join(",") || "no modules"})`);
+    log(LogCategory.Game, `${user.ckey} deployed a powersuit (${this.modules.map((m) => m.moduleId).join(",") || "no modules"})`);
   }
 
   retract(user: Human | null) {
@@ -224,7 +224,7 @@ export class Powersuit extends Item {
       this.retract(user);
       return PROCESS_KILL;
     }
-    if (this.has("nanite") && user.stat !== 3) {
+    if (this.has("nanite") && user.stat !== Stat.Dead) {
       user.adjustBruteLoss(-0.5 * seconds);
       user.adjustFireLoss(-0.5 * seconds);
       user.adjustToxLoss(-0.25 * seconds);

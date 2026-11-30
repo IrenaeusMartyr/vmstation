@@ -16,7 +16,8 @@ import { world } from "../engine/world";
 import { Living } from "./mobs/living";
 import { Observer } from "./mobs/observer";
 import { AI } from "./mobs/silicon";
-import { log } from "../log";
+import { log, LogCategory } from "../log";
+import { Stat } from "../engine/mob";
 
 export interface ClickParams {
   button: "left" | "right" | "middle";
@@ -54,7 +55,7 @@ export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
   if (mob instanceof Observer) return ghostClick(mob, target);
   // the ai clicks things from anywhere it can see
   if (mob instanceof AI) return mob.aiClick(target, params);
-  if (mob.stat !== 0) return;
+  if (mob.stat !== Stat.Conscious) return;
   if (mob.incapacitated(true)) return;
 
   mob.faceAtom(target);
@@ -197,7 +198,7 @@ function throwItem(mob: Mob, target: Atom) {
   mob.changeNextMove(8);
   item.throwAt(t, item.throwRange, item.throwSpeed, mob);
   mob.visibleMessage(`<span class='danger'>${escapeHtml(mob.name)} has thrown ${escapeHtml(item.name)}.</span>`);
-  log("ATTACK", `${mob.ckey}/${mob.name} threw ${item.name}`);
+  log(LogCategory.Attack, `${mob.ckey}/${mob.name} threw ${item.name}`);
 }
 
 /** drag and drop: dragging stuff onto u (pick up), onto tables, onto hud slots, mobs into machines */

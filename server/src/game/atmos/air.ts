@@ -11,6 +11,7 @@ import { OpenTurf, Space } from "../turfs/turfs";
 import { GasMixture, MINIMUM_MOLES_DELTA_TO_MOVE, FIRE_MINIMUM_TEMPERATURE_TO_EXIST, T20C } from "./gas";
 import { Living } from "../mobs/living";
 import { prob } from "../util";
+import { Trait } from "../../engine/traits";
 
 /** turfs that have air: open turfs that arent space */
 export function airOf(t: Turf | null | undefined): GasMixture | null {
@@ -168,7 +169,7 @@ class AirSubsystem extends Subsystem {
       const resist = (thing as any).pressureResistance ?? 5;
       if (dp < resist) continue;
       if (thing instanceof Living) {
-        if ((thing as any).slots?.shoes?.noslip || thing.buckledTo || thing.hasTrait("negatesgravity")) continue;
+        if ((thing as any).slots?.shoes?.noslip || thing.buckledTo || thing.hasTrait(Trait.NegatesGravity)) continue;
         // only big pressure differences sweep people off their feet
         if (dp > 60 && prob(Math.min(100, dp / 4))) {
           if (!thing.lying) thing.toChat("<span class='danger'>You are blown away by the rushing air!</span>");

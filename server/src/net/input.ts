@@ -10,6 +10,7 @@ import { hudAction } from "../game/hud";
 import { lobbyAction } from "../game/lobby";
 import { updatePrefs } from "../game/preferences";
 import { handleSay } from "../game/speech";
+import { Stat } from "../engine/mob";
 
 const VALID_DIRS = new Set<number>([0, ...ALL_DIRS]);
 
@@ -41,7 +42,7 @@ export function handleInput(p: Player, type: string, payload: any) {
       const dir = Number(payload?.dir) | 0;
       if (!mob || !VALID_DIRS.has(dir) || !dir) return;
       // alt+arrows: turn in place. not while ur out cold or strapped to a chair
-      if (mob.stat === 0 && !mob.buckledTo && !mob.incapacitated()) mob.dir = dir;
+      if (mob.stat === Stat.Conscious && !mob.buckledTo && !mob.incapacitated()) mob.dir = dir;
       return;
     }
     case C2S.click: {

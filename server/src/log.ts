@@ -14,8 +14,26 @@ export function setRoundLog(roundId: number) {
   currentFile = path.join(dir, "game.log");
 }
 
-/** category: GAME, SAY, OOC, ADMIN, ATTACK, ACCESS, EMOTE, ... same as the og log_* procs */
-export function log(category: string, msg: string) {
+/** log categories, same as the og log_* procs. the values end up in the log files */
+export enum LogCategory {
+  Game = "GAME",
+  Attack = "ATTACK",
+  Admin = "ADMIN",
+  AdminPrivate = "ADMINPRIVATE",
+  Access = "ACCESS",
+  Economy = "ECONOMY",
+  Say = "SAY",
+  Whisper = "WHISPER",
+  Emote = "EMOTE",
+  Radio = "RADIO",
+  Pda = "PDA",
+  Ooc = "OOC",
+  Mentor = "MENTOR",
+  Looc = "LOOC",
+  Dsay = "DSAY",
+}
+
+export function log(category: LogCategory, msg: string) {
   const line = `[${new Date().toISOString().slice(11, 19)}] ${category}: ${msg}`;
   if (currentFile) fs.appendFile(currentFile, line + "\n", () => {});
   recent.push({ time: Date.now(), category, msg });

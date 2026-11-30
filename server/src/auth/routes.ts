@@ -4,7 +4,7 @@ import crypto from "node:crypto";
 import { settings } from "../config";
 import { COOKIE, signSession, toCkey, verifySession, rankFor, type Session } from "./session";
 import { game } from "../game/hooks";
-import { log } from "../log";
+import { log, LogCategory } from "../log";
 
 const DISCORD_API = "https://discord.com/api";
 
@@ -78,10 +78,10 @@ export function installAuthRoutes(app: Express) {
         avatar: me.avatar ? `https://cdn.discordapp.com/avatars/${me.id}/${me.avatar}.png?size=64` : null,
       };
       setSession(res, session);
-      log("ACCESS", `discord login ${me.username} (${me.id}) as ${ckey}`);
+      log(LogCategory.Access, `discord login ${me.username} (${me.id}) as ${ckey}`);
       res.redirect("/game");
     } catch (e) {
-      log("ACCESS", `discord login failed: ${(e as Error).message}`);
+      log(LogCategory.Access, `discord login failed: ${(e as Error).message}`);
       res.redirect("/signin?error=" + encodeURIComponent("discord said no. try again in a sec"));
     }
   });

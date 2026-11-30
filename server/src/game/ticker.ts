@@ -5,7 +5,7 @@ import { Subsystem, Master } from "../controllers/master";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import { settings } from "../config";
-import { log, info, setRoundLog } from "../log";
+import { log, info, setRoundLog, LogCategory } from "../log";
 import type { Player } from "../net/player";
 import { divideOccupations, JOBS, jobList, jobAvailableTo, spawnPointFor, equipForJob, resetJobs } from "./jobs";
 import { Human } from "./mobs/human";
@@ -17,6 +17,7 @@ import { modes, type GameMode, pickMode } from "./gamemodes/modes";
 import { db } from "../database/db";
 import { antagReport } from "./antag/antag";
 import { spawnSilicon } from "./mobs/silicon";
+import { Stat } from "../engine/mob";
 
 export type Phase = "lobby" | "setup" | "playing" | "ending";
 
@@ -94,7 +95,7 @@ class TickerSubsystem extends Subsystem {
     const ready = [...world.players].filter((p) => p.inLobby && p.ready && p.connected);
     this.mode = pickMode(this.modeChoice, ready.length);
     info(`setting up round ${this.roundId} with ${ready.length} ready players, mode ${this.mode.name}`);
-    log("GAME", `round ${this.roundId} starting, mode ${this.mode.name}`);
+    log(LogCategory.Game, `round ${this.roundId} starting, mode ${this.mode.name}`);
     world.broadcast(`<span class='boldnotice'>Starting game...</span>`);
     const jobs = divideOccupations(ready);
     for (const [p, title] of jobs) this.spawnCrew(p, title, false);
@@ -189,7 +190,7 @@ class TickerSubsystem extends Subsystem {
     this.phase = "ending";
     this.endedAt = Date.now();
     this.rebootAt = Date.now() + 60_000;
-    log("GAME", `round ${this.roundId} ended: ${reason}`);
+    log(LogCategory.Game, `round ${this.roundId} ended: ${reason}`);
     world.events.emit("roundEnd");
     const report = this.roundEndReport(reason);
     world.broadcast(report, "roundend");
@@ -202,7 +203,7 @@ class TickerSubsystem extends Subsystem {
     const lines = [`<div class='roundend'><h2>The round has ended.</h2><p>${escapeHtml(reason)}</p>`];
     lines.push(`<p>Round duration: ${timeText(Date.now() - this.roundStartedAt)}</p>`);
     let alive = 0, dead = 0;
-    for (const m of world.mobs) if (m instanceof Human && m.ckey) m.stat === 3 ? dead++ : alive++;
+    for (const m of world.mobs) if (m instanceof Human && m.ckey) m.stat === Stat.Dead ? dead++ : alive++;
     lines.push(`<p>Survivors: ${alive}, Casualties: ${dead}</p>`);
     if (this.mode) lines.push(this.mode.report?.() ?? "");
     lines.push(antagReport());
@@ -229,7 +230,7 @@ export function randomTip() {
 
 /** "reboot the world". the run script restarts us when we exit with code 77 */
 export function reboot(reason: string) {
-  log("GAME", `rebooting: ${reason}`);
+  log(LogCategory.Game, `rebooting: ${reason}`);
   world.broadcast(`<span class='boldannounce'>Rebooting world...</span>`);
   for (const p of world.players) p.send(S2C.kicked, { reason: "reboot", reconnect: true });
   setTimeout(() => process.exit(77), 1500);

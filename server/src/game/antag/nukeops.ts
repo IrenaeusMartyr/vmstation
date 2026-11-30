@@ -16,7 +16,7 @@ import { docks } from "../shuttle/shuttle";
 import { SSticker } from "../ticker";
 import { priorityAnnounce, setSecurityLevel } from "../announce";
 import type { UIHost } from "../ui";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { rand, shuffle, pick } from "../util";
 import type { Player } from "../../net/player";
 import { namesFile } from "../strings";
@@ -137,14 +137,14 @@ export class Nuke extends Machinery implements UIHost {
   arm(user: Mob) {
     this.timing = true;
     this.detonateAt = Date.now() + this.timerSet * 1000;
-    log("GAME", `${user.ckey} ARMED the nuke at ${this.getTurf()?.area.name}`);
+    log(LogCategory.Game, `${user.ckey} ARMED the nuke at ${this.getTurf()?.area.name}`);
     setSecurityLevel("delta");
     for (const p of world.players) p.sendSound({ file: "sound/machines/alarm", volume: 70 });
     this.addTimer(() => this.tick(), 10);
   }
   disarm(user: Mob) {
     this.timing = false;
-    log("GAME", `${user.ckey} disarmed the nuke`);
+    log(LogCategory.Game, `${user.ckey} disarmed the nuke`);
     priorityAnnounce("The nuclear device has been disarmed.", "Nuclear Detonation Averted", null);
   }
   tick() {
@@ -159,7 +159,7 @@ export class Nuke extends Machinery implements UIHost {
     this.timing = false;
     nukeState.detonated = true;
     nukeState.onStation = this.z === world.stationZ;
-    log("GAME", `NUKE DETONATED at z${this.z} (station: ${nukeState.onStation})`);
+    log(LogCategory.Game, `NUKE DETONATED at z${this.z} (station: ${nukeState.onStation})`);
     for (const p of world.players) {
       p.sendSound({ file: "sound/machines/alarm", volume: 100 });
       p.sendFx({ kind: "flash", duration: 6000 });

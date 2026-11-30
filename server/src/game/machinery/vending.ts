@@ -13,7 +13,7 @@ import { openUI } from "../ui";
 import { charge, getAccount } from "../economy";
 import { doSparks } from "../effects/effects";
 import { pick, prob } from "../util";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 
 interface Record_ {
   path: string;
@@ -131,7 +131,7 @@ export class Vending extends Machinery implements UIHost {
     this.playSound("sound/machines/machine_vend.ogg", 50, true);
     const item = world.spawn<Item>(r.path, this.getTurf());
     user.putInHands(item);
-    log("ECONOMY", `${user.ckey} vended ${r.name} from ${this.name}`);
+    log(LogCategory.Economy, `${user.ckey} vended ${r.name} from ${this.name}`);
     return true;
   }
 

@@ -6,7 +6,7 @@ import { escapeHtml } from "../../engine/atom";
 import { NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
 import { Shuttle, DockingPort, docks } from "./shuttle";
 import { priorityAnnounce, security } from "../announce";
-import { info, log } from "../../log";
+import { info, log, LogCategory } from "../../log";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { timeText } from "../util";
@@ -14,6 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DATA } from "../../config";
 import { SSticker } from "../ticker";
+import { Stat } from "../../engine/mob";
 
 export type EmergencyMode = "idle" | "called" | "recalled" | "docked" | "escape" | "endgame";
 
@@ -103,7 +104,7 @@ class ShuttleSubsystem extends Subsystem {
     this.mode = "called";
     this.timerEnd = world.time + time;
     this.callReason = reason;
-    log("GAME", `${by} called the emergency shuttle: ${reason}`);
+    log(LogCategory.Game, `${by} called the emergency shuttle: ${reason}`);
     priorityAnnounce(`The emergency shuttle has been called. ${red ? "Red Alert state confirmed: Dispatching priority shuttle. " : ""}It will arrive in ${timeText(time * 100)}.${reason ? `\n\nNature of emergency:\n\n${reason}` : ""}`, "Priority Announcement", "sound/ai/shuttlecalled");
     return true;
   }
@@ -114,7 +115,7 @@ class ShuttleSubsystem extends Subsystem {
     // it comes back home taking however long it had already flown
     const flown = CALL_TIME - (this.timerEnd - world.time);
     this.timerEnd = world.time + flown;
-    log("GAME", `${by} recalled the emergency shuttle`);
+    log(LogCategory.Game, `${by} recalled the emergency shuttle`);
     priorityAnnounce("The emergency shuttle has been recalled.", "Priority Announcement", "sound/ai/shuttlerecalled");
     return true;
   }
@@ -163,7 +164,7 @@ class ShuttleSubsystem extends Subsystem {
 
   livingCrew() {
     let n = 0;
-    for (const m of world.mobs) if (m instanceof Human && m.ckey && m.stat !== 3 && m.z === world.stationZ) n++;
+    for (const m of world.mobs) if (m instanceof Human && m.ckey && m.stat !== Stat.Dead && m.z === world.stationZ) n++;
     return n;
   }
   private everJoined = false;
@@ -175,7 +176,7 @@ class ShuttleSubsystem extends Subsystem {
   /** did this mob make it out on the shuttle (for objectives and the round end report) */
   escaped(m: Living): boolean {
     if (this.mode !== "endgame" || !this.emergency) return false;
-    return this.emergency.turfs().includes(m.getTurf()!) && m.stat !== 3;
+    return this.emergency.turfs().includes(m.getTurf()!) && m.stat !== Stat.Dead;
   }
 
   statLines(): [string, string][] {

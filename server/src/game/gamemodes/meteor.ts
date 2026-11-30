@@ -11,7 +11,7 @@ import { priorityAnnounce } from "../announce";
 import { explosion } from "../explosion";
 import { Space } from "../turfs/turfs";
 import { pick, rand, prob } from "../util";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 
 export class Meteor extends Movable {
   override type = "/obj/effect/meteor";
@@ -105,7 +105,7 @@ export function spawnMeteors(n: number, heavy = false) {
     } else if (prob(10)) m.iconState = pick(["dust", "small"]);
     m.launch(from, to);
   }
-  log("GAME", `meteor wave of ${n}`);
+  log(LogCategory.Game, `meteor wave of ${n}`);
 }
 
 registerType("/obj/effect/meteor", Meteor);

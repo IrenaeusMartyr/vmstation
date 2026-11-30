@@ -6,7 +6,7 @@ import type { Turf } from "../engine/turf";
 import type { Item } from "../engine/item";
 import { Human, type SlotName } from "./mobs/human";
 import type { Player } from "../net/player";
-import { log } from "../log";
+import { log, LogCategory } from "../log";
 import { shuffle, pick } from "./util";
 import { allStationAccess, ACCESS } from "./access";
 import { openAccount } from "./economy";
@@ -275,5 +275,5 @@ export function equipForJob(h: Human, job: Job, p: Player | null) {
     }
     h.toggleInternals();
   }
-  log("GAME", `${p?.ckey ?? "?"} spawned as ${h.realName}, the ${job.title}`);
+  log(LogCategory.Game, `${p?.ckey ?? "?"} spawned as ${h.realName}, the ${job.title}`);
 }

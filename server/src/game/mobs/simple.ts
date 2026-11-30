@@ -3,14 +3,14 @@
 import type { HudPacket } from "@vmstation/shared";
 import { ALL_DIRS, CARDINALS, dirTo } from "@vmstation/shared";
 import { Living } from "./living";
-import { DEAD, type Mob } from "../../engine/mob";
+import { type Mob, Stat, Intent } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { Subsystem, Master } from "../../controllers/master";
 import { pick, prob, rand } from "../util";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 
 export class SimpleAnimal extends Living {
   override type = "/mob/living/simple_animal";
@@ -57,7 +57,7 @@ export class SimpleAnimal extends Living {
   override updateHealth() {
     // simple animals just have one health bar, the og did health = max - brute - fire (roughly)
     this.health = this.maxHealth - this.bruteLoss - this.fireLoss - this.toxLoss - this.oxyLoss;
-    if (this.health <= 0 && this.stat !== DEAD) this.death();
+    if (this.health <= 0 && this.stat !== Stat.Dead) this.death();
     this.updateHud();
   }
   override updateStat() {
@@ -65,7 +65,7 @@ export class SimpleAnimal extends Living {
   }
 
   override death(gibbed = false) {
-    if (this.stat === DEAD) return;
+    if (this.stat === Stat.Dead) return;
     super.death(gibbed);
     if (this.iconDead) this.iconState = this.iconDead;
     this.density = false;
@@ -85,21 +85,21 @@ export class SimpleAnimal extends Living {
   override attackHand(user: Mob) {
     if (!(user instanceof Living)) return false;
     user.changeNextMove(8);
-    if (user.intent === "help") {
+    if (user.intent === Intent.Help) {
       this.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.responseHelp} ${escapeHtml(this.name)}.</span>`);
-      if (this.stat !== DEAD && prob(30)) this.emote("wag");
+      if (this.stat !== Stat.Dead && prob(30)) this.emote("wag");
       return true;
     }
-    if (user.intent === "harm" || user.intent === "disarm") {
+    if (user.intent === Intent.Harm || user.intent === Intent.Disarm) {
       user.doAttackAnimation(this);
-      this.adjustBruteLoss(user.intent === "harm" ? this.harmIntentDamage : 0);
+      this.adjustBruteLoss(user.intent === Intent.Harm ? this.harmIntentDamage : 0);
       this.playSound("sound/weapons/punch1.ogg", 25, true);
-      this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} ${user.intent === "harm" ? this.responseHarm : this.responseDisarm} ${escapeHtml(this.name)}!</span>`);
-      log("ATTACK", `${user.ckey}/${user.name} ${this.responseHarm} ${this.name}`);
+      this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} ${user.intent === Intent.Harm ? this.responseHarm : this.responseDisarm} ${escapeHtml(this.name)}!</span>`);
+      log(LogCategory.Attack, `${user.ckey}/${user.name} ${this.responseHarm} ${this.name}`);
       this.onAttacked(user);
       return true;
     }
-    if (user.intent === "grab") user.startPulling(this);
+    if (user.intent === Intent.Grab) user.startPulling(this);
     return true;
   }
 
@@ -119,7 +119,7 @@ export class SimpleAnimal extends Living {
 
   /** one ai tick: wander, chatter */
   aiTick() {
-    if (this.client || this.stat !== 0 || this.incapacitated()) return;
+    if (this.client || this.stat !== Stat.Conscious || this.incapacitated()) return;
     if (this.speakChance && prob(this.speakChance)) {
       if (this.speak.length && prob(50)) this.say(pick(this.speak));
       else if (this.emoteHear.length && prob(50)) this.audibleMessage(`<span class='emote'><b>${escapeHtml(this.name)}</b> ${escapeHtml(pick(this.emoteHear))}</span>`);
@@ -144,7 +144,7 @@ export class SimpleAnimal extends Living {
 
   /** butchering with a sharp thing (the og needed a knife) */
   override attackBy(item: Item, user: Mob) {
-    if (this.stat === DEAD && item.sharpness && this.butcherResults && user.intent === "harm") {
+    if (this.stat === Stat.Dead && item.sharpness && this.butcherResults && user.intent === Intent.Harm) {
       void (async () => {
         user.toChat(`<span class='notice'>You begin to butcher ${escapeHtml(this.name)}...</span>`);
         if (!(await user.doAfter(40, this))) return;
@@ -174,7 +174,7 @@ export class HostileAnimal extends SimpleAnimal {
     let best: Living | null = null;
     let bestD = Infinity;
     for (const m of world.mobsInView(this, this.visionRange)) {
-      if (!(m instanceof Living) || m === this || m.stat === DEAD) continue;
+      if (!(m instanceof Living) || m === this || m.stat === Stat.Dead) continue;
       if (m instanceof SimpleAnimal && m.faction.some((f) => this.faction.includes(f))) continue;
       if (m.isType("/mob/living/silicon/ai")) continue;
       const d = Math.max(Math.abs(m.x - this.x), Math.abs(m.y - this.y));
@@ -191,8 +191,8 @@ export class HostileAnimal extends SimpleAnimal {
   }
 
   override aiTick() {
-    if (this.client || this.stat !== 0 || this.incapacitated()) return;
-    if (!this.target || this.target.stat === DEAD || this.target.destroyed || this.target.z !== this.z || Math.max(Math.abs(this.target.x - this.x), Math.abs(this.target.y - this.y)) > this.visionRange) {
+    if (this.client || this.stat !== Stat.Conscious || this.incapacitated()) return;
+    if (!this.target || this.target.stat === Stat.Dead || this.target.destroyed || this.target.z !== this.z || Math.max(Math.abs(this.target.x - this.x), Math.abs(this.target.y - this.y)) > this.visionRange) {
       this.target = this.findTarget();
     }
     const t = this.target;

@@ -8,13 +8,23 @@ import type { Item } from "./item";
 import type { Player } from "../net/player";
 import { world } from "./world";
 import { escapeHtml } from "./atom";
+import { Trait } from "./traits";
 
-export const CONSCIOUS = 0;
-export const SOFT_CRIT = 1;
-export const UNCONSCIOUS = 2;
-export const DEAD = 3;
+/** how alive a mob is. same numbers as the og stat defines */
+export enum Stat {
+  Conscious = 0,
+  SoftCrit = 1,
+  Unconscious = 2,
+  Dead = 3,
+}
 
-export type Intent = "help" | "disarm" | "grab" | "harm";
+/** what clicking someone with an empty hand does. the values go over the wire as is */
+export enum Intent {
+  Help = "help",
+  Disarm = "disarm",
+  Grab = "grab",
+  Harm = "harm",
+}
 
 export class Mob extends Movable {
   override type = "/mob";
@@ -25,8 +35,8 @@ export class Mob extends Movable {
   /** ckey of whoever last owned this mob, so we know whos body this is */
   ckey: string | null = null;
   realName = "";
-  stat = CONSCIOUS;
-  intent: Intent = "help";
+  stat: Stat = Stat.Conscious;
+  intent: Intent = Intent.Help;
   /** which body part u target. "chest", "head", "eyes", "mouth", "l_arm" ... */
   zoneSelected = "chest";
   moveIntent: "run" | "walk" = "run";
@@ -81,7 +91,7 @@ export class Mob extends Movable {
   say(message: string) {
     message = message.trim().slice(0, 1024);
     if (!message) return;
-    if (this.stat === DEAD) {
+    if (this.stat === Stat.Dead) {
       this.deadsay(message);
       return;
     }
@@ -97,7 +107,7 @@ export class Mob extends Movable {
   }
 
   canSpeak(): boolean {
-    return this.stat === CONSCIOUS;
+    return this.stat === Stat.Conscious;
   }
 
   /** we heard someone talk. Living overrides to deal with deafness, languages etc */
@@ -107,7 +117,7 @@ export class Mob extends Movable {
 
   /** do we understand this language */
   understands(language: string | null): boolean {
-    return !language || this.languages.includes(language) || this.stat === DEAD;
+    return !language || this.languages.includes(language) || this.stat === Stat.Dead;
   }
 
   // ---- clicking ----
@@ -121,7 +131,7 @@ export class Mob extends Movable {
 
   /** is there stuff that stops us doing anything (stunned, cuffed, dead...) */
   incapacitated(ignoreRestraints = false): boolean {
-    return this.stat !== CONSCIOUS;
+    return this.stat !== Stat.Conscious;
   }
 
   /** cuffed? */
@@ -131,7 +141,7 @@ export class Mob extends Movable {
 
   /** can we take a step right now */
   canMove(): boolean {
-    return this.stat === CONSCIOUS && !this.buckledTo;
+    return this.stat === Stat.Conscious && !this.buckledTo;
   }
 
   /** the player pressed a direction. walk, or wiggle in whatever we're stuck in */
@@ -149,7 +159,7 @@ export class Mob extends Movable {
       return;
     }
     // ethereal jaunt and friends: drift thru walls like a ghost
-    if ((this as any).traits?.has?.("jaunting")) {
+    if ((this as { traits?: Set<Trait> }).traits?.has(Trait.Jaunting)) {
       const dest = (this.loc as any).getStep?.(dir);
       this.dir = dir;
       if (dest) {
@@ -161,7 +171,7 @@ export class Mob extends Movable {
     }
     if (!this.canMove()) {
       // cant move but we can still turn to look around if we're not out cold
-      if (this.stat === CONSCIOUS && !this.buckledTo) this.dir = dir;
+      if (this.stat === Stat.Conscious && !this.buckledTo) this.dir = dir;
       return;
     }
     const delay = Math.max(0.5, this.movementDelay());
@@ -322,7 +332,7 @@ export class Mob extends Movable {
   attackedBy(item: Item, user: Mob) {}
 
   override attackBy(item: Item, user: Mob): boolean | Promise<boolean> {
-    if (user.intent === "harm" || item.force > 0) {
+    if (user.intent === Intent.Harm || item.force > 0) {
       item.attack(this, user);
       return true;
     }
@@ -385,7 +395,7 @@ export class Mob extends Movable {
 
   /** dies. Living overrides */
   death(gibbed = false) {
-    this.stat = DEAD;
+    this.stat = Stat.Dead;
   }
 
   /** hud stuff the player needs. subclasses add health, slots etc */
@@ -427,7 +437,7 @@ export class Mob extends Movable {
 
   override examine(user: Mob): string[] {
     const lines = super.examine(user);
-    if (this.stat === DEAD) lines.push(`<span class='deadsay'>${this.name} is limp and unresponsive.</span>`);
+    if (this.stat === Stat.Dead) lines.push(`<span class='deadsay'>${this.name} is limp and unresponsive.</span>`);
     return lines;
   }
 

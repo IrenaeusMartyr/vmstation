@@ -14,8 +14,9 @@ import { SSshuttle } from "../shuttle/emergency";
 import { departmentBudgets } from "../economy";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { minorAnnounce } from "../announce";
+import { Stat } from "../../engine/mob";
 
 export interface SupplyPack {
   id: string;
@@ -98,14 +99,14 @@ export function sendSupplyShuttle(user: Mob | null) {
   const sh = supplyShuttle();
   if (!sh || cargo.moving) return false;
   // living things cant ride the supply shuttle, same as the og safety check
-  if (sh.turfs().some((t) => t.contents.some((c) => c instanceof Living && c.stat !== 3))) {
+  if (sh.turfs().some((t) => t.contents.some((c) => c instanceof Living && c.stat !== Stat.Dead))) {
     user?.toChat("<span class='warning'>For safety reasons, the automated supply shuttle cannot transport live organisms.</span>");
     return false;
   }
   cargo.moving = true;
   const atStation = sh.currentDock === "supply_home";
   cargo.status = atStation ? "Departing for CentCom" : "En route to the station";
-  log("GAME", `${user?.ckey ?? "?"} sent the supply shuttle ${atStation ? "away" : "to the station"}`);
+  log(LogCategory.Game, `${user?.ckey ?? "?"} sent the supply shuttle ${atStation ? "away" : "to the station"}`);
   setTimeout(() => {
     SSshuttle.moveToTransit(sh);
     setTimeout(() => {
@@ -191,7 +192,7 @@ export class CargoConsole extends Computer implements UIHost {
           o.approved = true;
           cargo.orders.push(o);
         }
-        log("GAME", `${user.ckey} ordered ${pack.name} (${this.requestonly ? "request" : "approved"})`);
+        log(LogCategory.Game, `${user.ckey} ordered ${pack.name} (${this.requestonly ? "request" : "approved"})`);
         return true;
       }
       case "approve": {

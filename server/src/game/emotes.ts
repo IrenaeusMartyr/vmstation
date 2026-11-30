@@ -2,9 +2,9 @@
 import { subtypesOf, resolvedVars } from "../engine/typetree";
 import { escapeHtml } from "../engine/atom";
 import type { Mob } from "../engine/mob";
-import { DEAD } from "../engine/mob";
+import { Stat } from "../engine/mob";
 import { world } from "../engine/world";
-import { log } from "../log";
+import { log, LogCategory } from "../log";
 import { pick } from "./util";
 
 interface EmoteDef {
@@ -76,7 +76,7 @@ export function runEmote(mob: Mob, act: string, intentional = true) {
     if (intentional) mob.toChat(`<span class='notice'>'${escapeHtml(key)}' emote does not exist. Say *help for a list.</span>`);
     return;
   }
-  if (mob.stat === DEAD && !mob.isType("/mob/dead")) return;
+  if (mob.stat === Stat.Dead && !mob.isType("/mob/dead")) return;
   if (def.restraintCheck && mob.restrained()) {
     if (intentional) mob.toChat("<span class='warning'>You can't do that while restrained!</span>");
     return;
@@ -91,7 +91,7 @@ export function runEmote(mob: Mob, act: string, intentional = true) {
   }
   msg = msg.replace(/their/g, (mob as any).gender === "female" ? "her" : (mob as any).gender === "male" ? "his" : "their");
   const html = `<span class='emote'><b>${escapeHtml(mob.name)}</b> ${msg}</span>`;
-  log("EMOTE", `${mob.ckey ?? "npc"}/${mob.name}: ${msg}`);
+  log(LogCategory.Emote, `${mob.ckey ?? "npc"}/${mob.name}: ${msg}`);
   if (def.kind === 2) mob.audibleMessage(html);
   else mob.visibleMessage(html);
   let sound = def.sound;

@@ -9,7 +9,7 @@ import { EMAGGED } from "../../engine/obj";
 import type { UIHost } from "../ui";
 import { SSshuttle } from "../shuttle/emergency";
 import { priorityAnnounce, security, setSecurityLevel, SEC_LEVELS, type SecLevel } from "../announce";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { ACCESS } from "../access";
 
 const COOLDOWN_ANNOUNCE = 60_000;
@@ -76,7 +76,7 @@ export class CommsConsole extends Computer implements UIHost {
         if (!text) return false;
         this.lastAnnounce = Date.now();
         priorityAnnounce(text, "Captain Announces", "sound/misc/announce", (user as any).realName ?? user.name);
-        log("GAME", `${user.ckey} made a captain announcement: ${text}`);
+        log(LogCategory.Game, `${user.ckey} made a captain announcement: ${text}`);
         return true;
       }
       case "security": {
@@ -88,7 +88,7 @@ export class CommsConsole extends Computer implements UIHost {
           return false;
         }
         setSecurityLevel(level);
-        log("GAME", `${user.ckey} set the security level to ${level}`);
+        log(LogCategory.Game, `${user.ckey} set the security level to ${level}`);
         return true;
       }
       case "centcom": {
@@ -98,7 +98,7 @@ export class CommsConsole extends Computer implements UIHost {
         this.lastCentcom = Date.now();
         const to = this.emagged ? "SYNDICATE" : "CENTCOM";
         user.toChat("<span class='notice'>Message transmitted.</span>");
-        log("ADMIN", `${to} message from ${user.ckey}/${user.name}: ${text}`);
+        log(LogCategory.Admin, `${to} message from ${user.ckey}/${user.name}: ${text}`);
         for (const a of world.players) if (a.isAdmin()) {
           a.toChat(`<span class='adminnotice'><b>${to} MESSAGE: <a href='#' data-action='admin:reply' data-ckey='${escapeHtml(user.ckey ?? "")}'>${escapeHtml(user.name)}</a>:</b> ${escapeHtml(text)}</span>`, "admin");
           a.notify(`${to} message`, text.slice(0, 80));

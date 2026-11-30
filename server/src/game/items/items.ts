@@ -12,8 +12,10 @@ import { PROCESS_KILL } from "../../controllers/master";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { prob } from "../util";
+import { Stat, Intent } from "../../engine/mob";
+import { Trait } from "../../engine/traits";
 
 // ---- clothing ----
 export class Clothing extends Item {
@@ -88,13 +90,13 @@ export class Emag extends Item {
   override type = "/obj/item/card/emag";
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
     if (!proximity) return;
-    if (target.emagAct(user)) log("GAME", `${user.ckey} emagged ${target.name} (${target.type}) at ${target.x},${target.y}`);
+    if (target.emagAct(user)) log(LogCategory.Game, `${user.ckey} emagged ${target.name} (${target.type}) at ${target.x},${target.y}`);
   }
   override preAttack(target: Atom, user: Mob) {
     // emags dont whack things, they go straight to emagging. stops u hitting the door with it
     if (target instanceof Living) return false;
     if (user.adjacent(target) && target.emagAct(user)) {
-      log("GAME", `${user.ckey} emagged ${target.name} (${target.type}) at ${target.x},${target.y}`);
+      log(LogCategory.Game, `${user.ckey} emagged ${target.name} (${target.type}) at ${target.x},${target.y}`);
       return true;
     }
     return false;
@@ -182,7 +184,7 @@ export class Pda extends Item implements UIHost {
     const time = (world as any).stationTimeText?.() ?? "";
     target.messages.unshift({ from: `${this.owner} (${this.ownjob})`, text, time });
     this.messages.unshift({ from: `→ ${target.owner}`, text, time });
-    log("PDA", `${user.ckey}/${this.owner} -> ${target.owner}: ${text}`);
+    log(LogCategory.Pda, `${user.ckey}/${this.owner} -> ${target.owner}: ${text}`);
     const holder = target.holder;
     if (!target.silent) target.audibleMessage(`<span class='notice'>${escapeHtml(target.name)} goes "${escapeHtml(target.ttone)}".</span>`, 2);
     holder?.toChat(`<span class='notice'><b>Message from ${escapeHtml(this.owner ?? "?")} (${escapeHtml(this.ownjob ?? "?")}), </b>"${escapeHtml(text)}"</span>`, "pda");
@@ -407,7 +409,7 @@ export class Welder extends Item {
       this.playSound("sound/effects/refill.ogg", 50, true);
     }
     // lighting cigs and people on fire
-    if (this.isOn() && target instanceof Living && user.intent === "harm") {
+    if (this.isOn() && target instanceof Living && user.intent === Intent.Harm) {
       target.adjustFireStacks(1);
       target.igniteMob();
     }
@@ -433,9 +435,9 @@ export class Flashlight extends Item {
   }
   override attack(target: Mob, user: Mob) {
     // shining a light in someones eyes on help intent (doctors do this)
-    if (this.on && user.intent === "help" && user.zoneSelected === "eyes" && target instanceof Human) {
+    if (this.on && user.intent === Intent.Help && user.zoneSelected === "eyes" && target instanceof Human) {
       user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} directs ${escapeHtml(this.name)} to ${escapeHtml(target.name)}'s eyes.</span>`);
-      user.toChat(target.stat === 3 ? `<span class='danger'>${escapeHtml(target.name)}'s pupils don't react to the light!</span>` : `<span class='notice'>${escapeHtml(target.name)}'s pupils narrow.</span>`);
+      user.toChat(target.stat === Stat.Dead ? `<span class='danger'>${escapeHtml(target.name)}'s pupils don't react to the light!</span>` : `<span class='notice'>${escapeHtml(target.name)}'s pupils narrow.</span>`);
       return;
     }
     super.attack(target, user);
@@ -452,7 +454,7 @@ export class Shard extends Item {
   }
   override crossed(thing: import("../../engine/movable").Movable) {
     // stepping on glass barefoot. ow
-    if (thing instanceof Human && !thing.slots.shoes && !thing.lying && !thing.hasTrait("piercimmune")) {
+    if (thing instanceof Human && !thing.slots.shoes && !thing.lying && !thing.hasTrait(Trait.PiercImmune)) {
       thing.adjustBruteLoss(5);
       thing.knockdown(30);
       thing.toChat("<span class='userdanger'>You step on the glass shard!</span>");

@@ -17,10 +17,12 @@ import { fireProjectile } from "../combat/weapons";
 import { registerUI } from "../ui";
 import { Airlock } from "../machinery/doors";
 import { Closet } from "../objects/structures";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { pick, rand, shuffle } from "../util";
 import { namesFile } from "../strings";
 import type { Player } from "../../net/player";
+import { Stat } from "../../engine/mob";
+import { Trait } from "../../engine/traits";
 
 interface Spell {
   id: string;
@@ -39,7 +41,7 @@ const SPELLS: Spell[] = [
   { id: "fireball", name: "Fireball", desc: "Fires an explosive fireball at a target. Considered a classic among all wizards.", cost: 2, cooldown: 6, icon: "fireball", invocation: "ONI SOMA", targeted: true,
     cast(u, t) { if (t) { const p = fireProjectile("/obj/item/projectile/magic/aoe/fireball", u.getTurf()!, t, u); if (!p) explosion(t, 0, 1, 2, 2); } } },
   { id: "missile", name: "Magic Missile", desc: "Fires several, slow moving, magic projectiles at nearby targets.", cost: 2, cooldown: 20, icon: "magicm", invocation: "FORTI GY AMA",
-    cast(u) { for (const m of world.mobsInView(u, 7)) if (m !== u && m instanceof Living && m.stat !== 3) { m.knockdown(30); m.adjustFireLoss(10); m.toChat("<span class='danger'>You're hit by a magic missile!</span>"); } } },
+    cast(u) { for (const m of world.mobsInView(u, 7)) if (m !== u && m instanceof Living && m.stat !== Stat.Dead) { m.knockdown(30); m.adjustFireLoss(10); m.toChat("<span class='danger'>You're hit by a magic missile!</span>"); } } },
   { id: "blink", name: "Blink", desc: "Randomly teleports you a short distance.", cost: 2, cooldown: 2, icon: "blink", invocation: "",
     cast(u) { const t = u.getTurf()!; for (let i = 0; i < 20; i++) { const d = world.turfAt(t.x + rand(-6, 6), t.y + rand(-6, 6), t.z); if (d && !d.isBlocked()) { u.forceMove(d); break; } } } },
   { id: "teleport", name: "Teleport", desc: "Teleports you to an area of your selection.", cost: 2, cooldown: 60, icon: "spell_teleport", invocation: "SCYAR NILA",
@@ -47,13 +49,13 @@ const SPELLS: Spell[] = [
   { id: "smoke", name: "Smoke", desc: "Spawns a cloud of choking smoke at your location.", cost: 1, cooldown: 12, icon: "smoke", invocation: "",
     cast(u) { for (const m of world.mobsInView(u, 3)) if (m !== u && m instanceof Living) { m.eyeBlind = Math.max(m.eyeBlind, 5); m.adjustOxyLoss(5); } } },
   { id: "disintegrate", name: "Disintegrate", desc: "Charges your hand with an unholy energy that can be used to cause a touched victim to violently explode.", cost: 2, cooldown: 60, icon: "gib", invocation: "EI NATH!!", targeted: true,
-    cast(u, t) { if (t instanceof Living && world.adjacent(u, t)) { log("ATTACK", `${u.ckey} disintegrated ${t.ckey ?? "npc"}/${t.name}`); t.gib(); } else u.toChat("<span class='warning'>You need to be next to them!</span>"); } },
+    cast(u, t) { if (t instanceof Living && world.adjacent(u, t)) { log(LogCategory.Attack, `${u.ckey} disintegrated ${t.ckey ?? "npc"}/${t.name}`); t.gib(); } else u.toChat("<span class='warning'>You need to be next to them!</span>"); } },
   { id: "knock", name: "Knock", desc: "Opens nearby doors and closets.", cost: 1, cooldown: 10, icon: "knock", invocation: "AULIE OXIN FIERA",
     cast(u) { for (const a of world.inRange(u, 3)) { if (a instanceof Airlock) { a.unbolt(); a.open(true); } if (a instanceof Closet) { a.locked = false; a.open(null); } } } },
   { id: "mutate", name: "Mutate", desc: "Causes you to turn into a hulk and gain laser vision for a short while.", cost: 1, cooldown: 40, icon: "mutate", invocation: "BIRUZ BENNAR",
-    cast(u) { u.traits.add("hulk"); u.addTimer(() => u.traits.delete("hulk"), 300); u.toChat("<span class='notice'>You feel strong!</span>"); } },
+    cast(u) { u.traits.add(Trait.Hulk); u.addTimer(() => u.traits.delete(Trait.Hulk), 300); u.toChat("<span class='notice'>You feel strong!</span>"); } },
   { id: "jaunt", name: "Ethereal Jaunt", desc: "Turns your form ethereal, temporarily making you invisible and able to pass through walls.", cost: 2, cooldown: 30, icon: "jaunt", invocation: "",
-    cast(u) { u.invisibility = 60; u.density = false; u.traits.add("jaunting"); u.addTimer(() => { u.invisibility = 0; u.density = true; u.traits.delete("jaunting"); }, 50); } },
+    cast(u) { u.invisibility = 60; u.density = false; u.traits.add(Trait.Jaunting); u.addTimer(() => { u.invisibility = 0; u.density = true; u.traits.delete(Trait.Jaunting); }, 50); } },
 ];
 
 export class Wizard extends AntagDatum {
@@ -73,7 +75,7 @@ export class Wizard extends AntagDatum {
   }
   cast(s: Spell) {
     const u = this.body;
-    if (!u || u.stat !== 0) return;
+    if (!u || u.stat !== Stat.Conscious) return;
     const ready = this.spells.get(s.id) ?? 0;
     if (Date.now() < ready) {
       u.toChat(`<span class='notice'>${escapeHtml(s.name)} is still recharging.</span>`);
@@ -96,7 +98,7 @@ export class Wizard extends AntagDatum {
     if (s.invocation) u.say(s.invocation);
     s.cast(u, target);
     this.spells.set(s.id, Date.now() + s.cooldown * 1000);
-    log("ATTACK", `${u.ckey} cast ${s.name}${target ? ` at ${target.name}` : ""}`);
+    log(LogCategory.Attack, `${u.ckey} cast ${s.name}${target ? ` at ${target.name}` : ""}`);
   }
 }
 

@@ -3,7 +3,7 @@
 import type { HudPacket } from "@vmstation/shared";
 import { dirOffset } from "@vmstation/shared";
 import { Living } from "./living";
-import { Mob, DEAD } from "../../engine/mob";
+import { Mob, Stat } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import type { Item } from "../../engine/item";
 import { escapeHtml } from "../../engine/atom";
@@ -14,7 +14,7 @@ import type { Player } from "../../net/player";
 import { Airlock, Door } from "../machinery/doors";
 import { Machinery } from "../machinery/machinery";
 import { Cell } from "../combat/weapons";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { pick } from "../util";
 import { namesFile } from "../strings";
 import { registerUI, openUI, type UIHost } from "../ui";
@@ -114,7 +114,7 @@ export class Silicon extends Living {
     for (const p of world.players) {
       if (p.mob instanceof Silicon || p.mob?.isType("/mob/dead")) p.toChat(`<span class='binarysay'><b>Robotic Talk, ${escapeHtml(this.name)}</b> states, "${escapeHtml(text)}"</span>`, "radio");
     }
-    log("SAY", `BINARY ${this.ckey}/${this.name}: ${text}`);
+    log(LogCategory.Say, `BINARY ${this.ckey}/${this.name}: ${text}`);
   }
 }
 
@@ -153,7 +153,7 @@ export class AI extends Silicon {
 
   override updateIconState() {
     const base = this.core.startsWith("llm:") ? this.core.slice(4) : this.core === "ai" ? "ai" : `ai-${this.core}`;
-    this.iconState = this.stat === DEAD ? `${base}_dead` : base;
+    this.iconState = this.stat === Stat.Dead ? `${base}_dead` : base;
   }
 
   /** moving the eye around instead of the core */
@@ -177,7 +177,7 @@ export class AI extends Silicon {
 
   /** clicking stuff as the AI: doors open/close, ctrl = bolts, machines open their window */
   aiClick(target: Atom, params: { shift: boolean; ctrl: boolean; alt: boolean }) {
-    if (this.stat !== 0) return;
+    if (this.stat !== Stat.Conscious) return;
     if (target instanceof Airlock) {
       if (target.aiControlDisabled) {
         this.toChat("<span class='warning'>Unable to interface: Connection refused.</span>");
@@ -187,7 +187,7 @@ export class AI extends Silicon {
       else if (params.alt) target.secondsElectrified = target.secondsElectrified ? 0 : -1;
       else if (target.density) target.open(false);
       else target.close(false);
-      log("GAME", `AI ${this.ckey} used airlock ${target.name} (${params.ctrl ? "bolts" : params.alt ? "shock" : "open/close"})`);
+      log(LogCategory.Game, `AI ${this.ckey} used airlock ${target.name} (${params.ctrl ? "bolts" : params.alt ? "shock" : "open/close"})`);
       return;
     }
     if (target instanceof Door) {
@@ -221,10 +221,10 @@ export class AI extends Silicon {
   lastAnnounce = 0;
   /** AI announcements: big text + everyone hears the robot voice read it */
   announce(text: string) {
-    if (Date.now() - this.lastAnnounce < 60_000 || this.stat !== 0) return;
+    if (Date.now() - this.lastAnnounce < 60_000 || this.stat !== Stat.Conscious) return;
     this.lastAnnounce = Date.now();
     text = text.replace(/[<>]/g, "").slice(0, 300);
-    log("GAME", `AI ${this.ckey} announced: ${text}`);
+    log(LogCategory.Game, `AI ${this.ckey} announced: ${text}`);
     for (const p of world.players) {
       if (p.inLobby || p.mob?.z !== this.z) continue;
       p.toChat(`<span class='announce'><b>A.I. Announcement:</b> ${escapeHtml(text)}</span>`, "announce", undefined, undefined, text);
@@ -326,11 +326,11 @@ export class Cyborg extends Silicon {
 
   override life(seconds: number) {
     super.life(seconds);
-    if (!this.cell || this.stat === DEAD) return;
+    if (!this.cell || this.stat === Stat.Dead) return;
     // power drain like the og: more for each active module
     const drain = 2 + this.held.filter(Boolean).length * 3;
     if (!this.cell.use(drain)) {
-      if (this.cell.charge <= 0 && this.stat === 0) {
+      if (this.cell.charge <= 0 && this.stat === Stat.Conscious) {
         this.toChat("<span class='warning'>Power failure! Find a recharge station.</span>");
         this.paralyze(40);
       }
@@ -377,7 +377,7 @@ export class Cyborg extends Silicon {
     this.setLawset("syndicate");
     this.toChat("<span class='danger'>ALERT: Foreign software detected. Initiating... ERROR: LAWS OVERRIDDEN.</span>");
     this.showLaws();
-    log("GAME", `${user.ckey} emagged cyborg ${this.ckey}/${this.name}`);
+    log(LogCategory.Game, `${user.ckey} emagged cyborg ${this.ckey}/${this.name}`);
     return true;
   }
 
@@ -435,6 +435,6 @@ export function spawnSilicon(p: Player, title: string, t: Turf): Silicon {
   s.toChat(`<b>You are ${title === "AI" ? "the AI" : "a Cyborg"}.</b>`);
   s.showLaws();
   if (s instanceof Cyborg) s.toChat("<span class='notice'>Choose your module with the button at the top of your screen.</span>");
-  log("GAME", `${p.ckey} spawned as ${title} ${s.name}`);
+  log(LogCategory.Game, `${p.ckey} spawned as ${title} ${s.name}`);
   return s;
 }

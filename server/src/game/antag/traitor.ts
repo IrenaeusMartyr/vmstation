@@ -10,7 +10,7 @@ import { Pda } from "../items/items";
 import { AntagDatum, pickCandidates } from "./antag";
 import { registerMode, type GameMode } from "../gamemodes/modes";
 import { registerUI } from "../ui";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { pick, rand } from "../util";
 import { stringsFile } from "../strings";
 import type { Player } from "../../net/player";
@@ -93,7 +93,7 @@ registerUI("uplink", (p, action, params) => {
     u.purchases.push(entry.name);
     const thing = world.spawn<Item>(entry.item, mob.getTurf());
     mob.putInHands(thing);
-    log("GAME", `${mob.ckey} bought ${entry.name} for ${entry.cost}TC`);
+    log(LogCategory.Game, `${mob.ckey} bought ${entry.name} for ${entry.cost}TC`);
     p.toChat(`<span class='notice'>${escapeHtml(entry.name)} materializes in your hand.</span>`);
   }
   p.updateWindow("uplink", uplinkData(u));

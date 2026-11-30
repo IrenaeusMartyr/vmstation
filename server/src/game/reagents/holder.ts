@@ -6,7 +6,7 @@ import type { Mob } from "../../engine/mob";
 import { subtypesOf, resolvedVars, typeExists } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 
 export const TOUCH = 1;
 export const INGEST = 2;
@@ -287,7 +287,7 @@ export class Reagents {
     }
     SPECIAL_REACTIONS.get(rx.path)?.(this, mult);
     world.events.emit("reaction", this, rx, mult);
-    if (Object.keys(rx.results).length === 0) log("GAME", `special reaction ${rx.name} x${mult} at ${t?.x},${t?.y}`);
+    if (Object.keys(rx.results).length === 0) log(LogCategory.Game, `special reaction ${rx.name} x${mult} at ${t?.x},${t?.y}`);
   }
 
   /** what a scanner sees */

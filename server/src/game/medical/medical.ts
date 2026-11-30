@@ -17,23 +17,24 @@ import { reagentName, Reagents } from "../reagents/holder";
 import { station } from "../research/research";
 import type { UIHost } from "../ui";
 import { openUI, updateUIs, registerUI } from "../ui";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { prob } from "../util";
 import type { Player } from "../../net/player";
+import { Stat, Intent } from "../../engine/mob";
 
 // ---- health analyzer ----
 export function healthScan(user: Mob, m: Living, advanced = false) {
   const pct = Math.round((m.health / m.maxHealth) * 100);
   const lines = [
     `<b>Analyzing results for ${escapeHtml(m.name)}:</b>`,
-    `Overall status: ${m.stat === 3 ? "<span class='danger'>Deceased</span>" : `${pct}% healthy`}`,
+    `Overall status: ${m.stat === Stat.Dead ? "<span class='danger'>Deceased</span>" : `${pct}% healthy`}`,
     `Damage Specifics: <span style='color:#4fa0ff'>${Math.round(m.oxyLoss)}</span>-<span style='color:#46cd46'>${Math.round(m.toxLoss)}</span>-<span style='color:#ff8000'>${Math.round(m.fireLoss)}</span>-<span style='color:#ff3333'>${Math.round(m.bruteLoss)}</span> (oxy-tox-burn-brute)`,
   ];
   if (m.cloneLoss) lines.push(`<span class='warning'>Subject appears to have ${m.cloneLoss > 30 ? "severe" : "minor"} cellular damage.</span>`);
   if (m.brainLoss) lines.push(`<span class='warning'>Subject has ${m.brainLoss > 100 ? "severe" : "minor"} brain damage.</span>`);
   lines.push(`Body temperature: ${(m.bodytemperature - 273.15).toFixed(1)} &deg;C`);
   world.events.emit("healthScan", m, lines);
-  if (m.stat === 3) lines.push(`<span class='danger'>Time of death: ${new Date(m.timeOfDeath).toLocaleTimeString()}</span>`);
+  if (m.stat === Stat.Dead) lines.push(`<span class='danger'>Time of death: ${new Date(m.timeOfDeath).toLocaleTimeString()}</span>`);
   if (m instanceof Human) {
     const blood = Math.round((m.bloodVolume / 560) * 100);
     lines.push(`Blood level: ${blood < 80 ? `<span class='danger'>${blood}%</span>` : `${blood}%`}, ${Math.round(m.bloodVolume)} cl`);
@@ -43,7 +44,7 @@ export function healthScan(user: Mob, m: Living, advanced = false) {
     lines.push("Subject contains the following reagents:");
     for (const r of m.reagents.list) lines.push(`&nbsp;&nbsp;${r.volume.toFixed(1)} units of ${escapeHtml(reagentName(r.path))}${r.overdosed ? " <span class='danger'>- OVERDOSING</span>" : ""}`);
   }
-  if (m.stat === 3 && m.ckey && !m.client && !findGhost(m)) lines.push("<span class='danger'>The patient's soul has departed. They cannot be revived.</span>");
+  if (m.stat === Stat.Dead && m.ckey && !m.client && !findGhost(m)) lines.push("<span class='danger'>The patient's soul has departed. They cannot be revived.</span>");
   user.toChat(`<div class='examine'>${lines.join("<br>")}</div>`);
   void advanced;
 }
@@ -189,7 +190,7 @@ export class Paddles extends Item {
       return;
     }
     // harm intent with safeties off = zap the living. tg called this the disarm/harm shock
-    if (user.intent === "harm" && !unit.safety && target.stat !== 3) {
+    if (user.intent === Intent.Harm && !unit.safety && target.stat !== Stat.Dead) {
       this.busy = true;
       user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} begins to place the paddles on ${escapeHtml(target.name)}'s chest!</span>`);
       const ok = await user.doAfter(15, target, { needHands: false });
@@ -199,12 +200,12 @@ export class Paddles extends Item {
       target.adjustFireLoss(15);
       target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} zaps ${escapeHtml(target.name)} with the paddles!</span>`);
       this.playSound("sound/machines/defib_zap.ogg", 50, true);
-      log("ATTACK", `${user.ckey} zapped ${target.ckey ?? "npc"}/${target.name} with emagged defib paddles`);
+      log(LogCategory.Attack, `${user.ckey} zapped ${target.ckey ?? "npc"}/${target.name} with emagged defib paddles`);
       unit.cooldown = Date.now() + 5000;
       unit.updateIcon();
       return;
     }
-    if (target.stat !== 3) {
+    if (target.stat !== Stat.Dead) {
       user.toChat("<span class='warning'>The patient's heart is still beating! Defibrillating now could kill them.</span>");
       return;
     }
@@ -225,7 +226,7 @@ export class Paddles extends Item {
     }
     const ok = await user.doAfter(30, target, { needHands: false });
     this.busy = false;
-    if (!ok || target.stat !== 3 || !unit.cell.use(1000)) return;
+    if (!ok || target.stat !== Stat.Dead || !unit.cell.use(1000)) return;
     unit.cooldown = Date.now() + 5000;
     unit.updateIcon();
     target.visibleMessage(`<span class='warning'>${escapeHtml(target.name)}'s body convulses a bit.</span>`);
@@ -250,7 +251,7 @@ export class Paddles extends Item {
       target.emote("gasp", false);
       unit.say("Resuscitation successful.");
       this.playSound("sound/machines/defib_success.ogg", 50, false);
-      log("GAME", `${user.ckey} revived ${target.ckey ?? "npc"}/${target.name} with a defibrillator`);
+      log(LogCategory.Game, `${user.ckey} revived ${target.ckey ?? "npc"}/${target.name} with a defibrillator`);
     } else {
       unit.say("Resuscitation failed - Patient's body is too damaged. Further attempts futile.");
       this.playSound("sound/machines/defib_failed.ogg", 50, false);
@@ -347,7 +348,7 @@ export class Sleeper extends OccupantMachine implements UIHost {
       if (o.health <= this.minHealth && !id.endsWith("epinephrine")) return false;
       if (o.reagents.amount(id) + 10 > 20 * this.efficiency) return false;
       o.reagents.add(id, 10);
-      log("ATTACK", `${user.ckey} injected ${o.ckey ?? "npc"}/${o.name} with 10u ${reagentName(id)} via sleeper`);
+      log(LogCategory.Attack, `${user.ckey} injected ${o.ckey ?? "npc"}/${o.name} with 10u ${reagentName(id)} via sleeper`);
       return true;
     }
     return false;
@@ -424,7 +425,7 @@ export class CloningConsole extends Computer implements UIHost {
         this.records = this.records.filter((r) => r.ckey !== occ.ckey);
         this.records.push({ id: nextRecord++, name: occ.realName, ckey: occ.ckey, ue: occ.dnaUE, species: occ.speciesId, gender: occ.gender, quirks: [...occ.quirks], appearance: { skinTone: occ.skinTone, hairStyle: occ.hairStyle, hairColor: occ.hairColor, facialHairStyle: occ.facialHairStyle, facialHairColor: occ.facialHairColor, eyeColor: occ.eyeColor, age: occ.age, mutantColor: occ.mutantColor, features: { ...occ.features } } });
         this.status = `Subject successfully scanned: ${occ.realName}.`;
-        log("GAME", `${user.ckey} clone-scanned ${occ.ckey}/${occ.realName}`);
+        log(LogCategory.Game, `${user.ckey} clone-scanned ${occ.ckey}/${occ.realName}`);
         return true;
       }
       case "clone": {
@@ -481,7 +482,7 @@ export class ClonePod extends Machinery {
     user.toChat("<span class='warning'>You short out the pod's neural imprinting safeties. Clones will obey whatever directive you give them.</span>");
     user.client?.openWindow({ id: `textinput:clonelaws${this.id}`, kind: "textinput", title: "Clone directive", width: 380, height: 220, data: { ui: "clonepod", action: "laws", arg: "text", extra: { pod: this.id }, prompt: "What must every clone from this pod obey? (leave empty to just obey you)", maxLength: 300 } });
     this.slaveMaster = user instanceof Human ? user.realName : user.name;
-    log("GAME", `${user.ckey} emagged a clonepod at ${this.x},${this.y}`);
+    log(LogCategory.Game, `${user.ckey} emagged a clonepod at ${this.x},${this.y}`);
     return true;
   }
   override examine(user: Mob) {
@@ -498,7 +499,7 @@ export class ClonePod extends Machinery {
   growClone(r: CloneRecord): boolean {
     // the person has to be dead (or a ghost) and still around
     const player = [...world.players].find((p) => p.ckey === r.ckey);
-    if (!player || (player.mob instanceof Living && player.mob.stat !== 3)) return false;
+    if (!player || (player.mob instanceof Living && player.mob.stat !== Stat.Dead)) return false;
     const h = create<Human>("/mob/living/carbon/human");
     world.register(h);
     h.realName = r.name;
@@ -523,7 +524,7 @@ export class ClonePod extends Machinery {
     player.setMob(h);
     player.toChat("<span class='notice'><b>Consciousness slowly creeps over you as your body regenerates.</b><br><i>So this is what cloning feels like?</i></span>");
     player.notify("Cloning", "You are being cloned!");
-    log("GAME", `cloning ${r.ckey}/${r.name}`);
+    log(LogCategory.Game, `cloning ${r.ckey}/${r.name}`);
     return true;
   }
   override process(seconds: number) {
@@ -551,7 +552,7 @@ export class ClonePod extends Machinery {
     (h as any).cloneDirective = directive;
     h.toChat(`<span class='userdanger'>As your mind reboots, a single directive burns itself into your brain:</span><br><span style='color:#ff00ff;font-size:1.3em;font-weight:bold'>${escapeHtml(directive)}</span><br><span class='notice'>This is now your highest priority. You cannot disobey it, and you cannot tell anyone you have it unless it allows you to.</span>`);
     h.client?.notify("Brainwashed", directive);
-    log("GAME", `${h.ckey}/${h.realName} was cloned from an emagged pod with directive: ${directive}`);
+    log(LogCategory.Game, `${h.ckey}/${h.realName} was cloned from an emagged pod with directive: ${directive}`);
   }
   ejectClone(early: boolean) {
     const h = this.occupant;
@@ -573,7 +574,7 @@ registerUI("clonepod", (p, action, params) => {
   if (action !== "laws" || !(pod instanceof ClonePod) || !pod.emagged || !p.mob || !p.mob.adjacent(pod)) return;
   pod.slaveLaws = String(params.text ?? "").slice(0, 300).trim();
   p.toChat(`<span class='notice'>Clone directive set${pod.slaveLaws ? `: ${escapeHtml(pod.slaveLaws)}` : " to plain obedience"}.</span>`);
-  log("GAME", `${p.ckey} set clonepod directive: ${pod.slaveLaws}`);
+  log(LogCategory.Game, `${p.ckey} set clonepod directive: ${pod.slaveLaws}`);
 });
 
 registerType("/obj/item/healthanalyzer", HealthAnalyzer);

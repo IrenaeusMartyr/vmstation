@@ -13,8 +13,9 @@ import { Human } from "../mobs/human";
 import { Stack } from "../items/items";
 import { ReagentContainer } from "../reagents/containers";
 import { registerUI, openUI, type UIHost } from "../ui";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { pick } from "../util";
+import { Intent } from "../../engine/mob";
 
 // ---- personal crafting ----
 interface Recipe {
@@ -122,7 +123,7 @@ async function craft(user: Mob, r: Recipe) {
     const made = world.spawn(r.result, user.getTurf());
     if (made instanceof Item && i === 0) user.putInHands(made);
   }
-  log("GAME", `${user.ckey} crafted ${r.name}`);
+  log(LogCategory.Game, `${user.ckey} crafted ${r.name}`);
 }
 
 export function openCrafting(user: Mob) {
@@ -167,7 +168,7 @@ export class Microwave extends Machinery {
       user.toChat("<span class='warning'>It's empty!</span>");
       return true;
     }
-    if (user.intent === "disarm") {
+    if (user.intent === Intent.Disarm) {
       for (const c of [...this.contents]) c.forceMove(this.getTurf());
       user.toChat("<span class='notice'>You empty the microwave.</span>");
       return true;

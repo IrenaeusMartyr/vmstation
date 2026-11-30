@@ -18,7 +18,8 @@ import { Observer } from "./observer";
 import { Airlock } from "../machinery/doors";
 import { healthScan } from "../medical/medical";
 import { registerUI } from "../ui";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
+import { Stat } from "../../engine/mob";
 
 type Tree = "tablet" | "glasses";
 
@@ -146,7 +147,7 @@ export class Pai extends Silicon {
 
   override useAction(id: string) {
     const card = this.card;
-    if (!card || this.stat !== 0) return;
+    if (!card || this.stat !== Stat.Conscious) return;
     const holder = card.carrier();
     switch (id) {
       case "laws":
@@ -189,11 +190,11 @@ export class Pai extends Silicon {
     if (!door) return this.toChat("<span class='warning'>There's no airlock next to your holder.</span>");
     this.jacking = true;
     holder.visibleMessage(`<span class='warning'>A thin data cable snakes out of ${escapeHtml(holder.name)}'s pAI into ${escapeHtml(door.name)}!</span>`);
-    log("GAME", `pAI ${this.ckey} started doorjacking ${door.name} at ${door.x},${door.y}`);
+    log(LogCategory.Game, `pAI ${this.ckey} started doorjacking ${door.name} at ${door.x},${door.y}`);
     const start = holder.getTurf();
     await new Promise((r) => setTimeout(r, 20_000));
     this.jacking = false;
-    if (holder.getTurf() !== start || this.stat !== 0) return this.toChat("<span class='warning'>The cable snapped out. Hack aborted.</span>");
+    if (holder.getTurf() !== start || this.stat !== Stat.Conscious) return this.toChat("<span class='warning'>The cable snapped out. Hack aborted.</span>");
     door.locked = false;
     door.open(true);
     this.toChat("<span class='notice'>Door jack successful.</span>");
@@ -249,7 +250,7 @@ registerUI("paicard", (p, action, params) => {
     pai.toChat("<b>You are a pAI!</b> You live in a little card. Serve your master, follow your directive, and press the Software button to pick your form and spend your RAM.");
     pai.showLaws();
     card.carrier()?.toChat(`<span class='notice'>${escapeHtml(card.name)} chimes: a personality has been downloaded!</span>`);
-    log("GAME", `${p.ckey} became a pAI`);
+    log(LogCategory.Game, `${p.ckey} became a pAI`);
     return;
   }
   const u = p.mob;
@@ -265,7 +266,7 @@ registerUI("paicard", (p, action, params) => {
       u.client?.openWindow({ id: `textinput:paidir${card.id}`, kind: "textinput", title: "Prime directive", width: 360, height: 200, data: { ui: "paicard", action: "directive", arg: "text", extra: { card: card.id }, prompt: "What should your pAI's prime directive be?", maxLength: 200 } });
     } else if (params.opt === "wipe") {
       pai.toChat("<span class='userdanger'>You feel yourself slipping away...</span>");
-      log("GAME", `${u.ckey} wiped pAI ${pai.ckey}`);
+      log(LogCategory.Game, `${u.ckey} wiped pAI ${pai.ckey}`);
       pai.death();
       pai.ghostize?.();
       pai.qdel();
@@ -321,7 +322,7 @@ world.events.on("examinate", (user: Mob, target: Atom, lines: string[]) => {
   const g = user.slots.glasses;
   if (!(g instanceof PaiCard) || !g.pai?.installed.has("hud")) return;
   const hp = Math.round(target.health);
-  lines.push(`<span class='notice'><b>[pAI HUD]</b> Health: ${hp}%${target.stat === 3 ? " (DECEASED)" : ""}${target instanceof Human ? `. Job: ${escapeHtml(target.job ?? "Unknown")}` : ""}</span>`);
+  lines.push(`<span class='notice'><b>[pAI HUD]</b> Health: ${hp}%${target.stat === Stat.Dead ? " (DECEASED)" : ""}${target instanceof Human ? `. Job: ${escapeHtml(target.job ?? "Unknown")}` : ""}</span>`);
 });
 
 registerType("/obj/item/paicard", PaiCard);

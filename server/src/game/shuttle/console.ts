@@ -7,7 +7,7 @@ import { escapeHtml } from "../../engine/atom";
 import type { UIHost } from "../ui";
 import { SSshuttle } from "./emergency";
 import { docks } from "./shuttle";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 
 export class ShuttleConsole extends Computer implements UIHost {
   override type = "/obj/machinery/computer/shuttle";
@@ -41,7 +41,7 @@ export class ShuttleConsole extends Computer implements UIHost {
     if (!sh || !this.possibleDestinations.split(";").includes(dest) || !docks.has(dest) || sh.currentDock === dest) return false;
     this.moving = true;
     this.say("Shuttle departing. Please stand away from the doors.");
-    log("GAME", `${user.ckey} sent shuttle ${sh.id} to ${dest}`);
+    log(LogCategory.Game, `${user.ckey} sent shuttle ${sh.id} to ${dest}`);
     this.addTimer(() => {
       SSshuttle.moveToTransit(sh);
       this.addTimer(() => {

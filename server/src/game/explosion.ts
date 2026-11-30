@@ -5,7 +5,7 @@ import { world } from "../engine/world";
 import type { Turf } from "../engine/turf";
 import type { Atom } from "../engine/atom";
 import { settings } from "../config";
-import { log } from "../log";
+import { log, LogCategory } from "../log";
 import { Living } from "./mobs/living";
 import { escapeHtml } from "../engine/atom";
 
@@ -20,7 +20,7 @@ export function explosion(epicenter: Atom | null, devastation: number, heavy: nu
   const max = Math.max(devastation, heavy, light, flash);
   if (max <= 0) return;
   if (adminLog) {
-    log("GAME", `explosion (${devastation}, ${heavy}, ${light}, ${flash}) at ${center.area.name} ${center.x},${center.y},${center.z}`);
+    log(LogCategory.Game, `explosion (${devastation}, ${heavy}, ${light}, ${flash}) at ${center.area.name} ${center.x},${center.y},${center.z}`);
     for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>Explosion with size (${devastation}, ${heavy}, ${light}) in ${escapeHtml(center.area.name)}</span>`, "admin");
   }
   // sounds: close = boom, far = distant rumble

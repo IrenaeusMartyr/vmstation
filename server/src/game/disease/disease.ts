@@ -11,8 +11,10 @@ import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { GlassContainer } from "../reagents/containers";
 import { PACK_EXTRAS } from "../cargo/cargo";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { prob, pick } from "../util";
+import { Stat } from "../../engine/mob";
+import { Trait } from "../../engine/traits";
 
 type Spread = "airborne" | "contact" | "blood";
 
@@ -160,12 +162,12 @@ export function diseasesOf(m: Living): Infection[] {
 
 export function infect(m: Living, id: string): boolean {
   const d = DEFS.get(id);
-  if (!d || m.stat === 3 || !(m instanceof Human) || m.hasTrait("virusimmune")) return false;
+  if (!d || m.stat === Stat.Dead || !(m instanceof Human) || m.hasTrait(Trait.VirusImmune)) return false;
   const list = infected.get(m) ?? [];
   if (list.some((i) => i.def === d)) return false;
   list.push({ def: d, stage: 1 });
   infected.set(m, list);
-  log("GAME", `${m.ckey ?? "npc"}/${m.name} contracted ${d.name}`);
+  log(LogCategory.Game, `${m.ckey ?? "npc"}/${m.name} contracted ${d.name}`);
   return true;
 }
 
@@ -200,7 +202,7 @@ class DiseaseSubsystem extends Subsystem {
       blood.data.viruses = [];
     }
     for (const [m, list] of [...infected]) {
-      if (m.destroyed || m.stat === 3) continue;
+      if (m.destroyed || m.stat === Stat.Dead) continue;
       for (const inf of [...list]) {
         const d = inf.def;
         // the cure: any cure reagent in the bloodstream knocks it down

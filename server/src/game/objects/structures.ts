@@ -16,7 +16,8 @@ import { smoothIcon, smoothNeighbors, type Smoothable } from "../smoothing";
 import { doSparks } from "../effects/effects";
 import { prob, rand } from "../util";
 import { airUpdate } from "../atmos/air";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
+import { Intent } from "../../engine/mob";
 
 export const PASSTABLE = 1;
 export const PASSGLASS = 2;
@@ -188,7 +189,7 @@ export class Window extends Structure implements Smoothable {
   override attackHand(user: Mob) {
     if (!(user instanceof Living)) return false;
     user.changeNextMove(8);
-    if (user.intent === "harm") {
+    if (user.intent === Intent.Harm) {
       this.playSound("sound/effects/glassknock.ogg", 80, true);
       user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} bangs against ${escapeHtml(this.name)}!</span>`);
     } else {
@@ -292,7 +293,7 @@ export class Table extends Structure implements Smoothable {
 
   /** clicking the table with something in ur hand puts it on the table. the click pixel decides where */
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
-    if (user.intent === "harm" && item.force > 0) return super.attackBy(item, user, params);
+    if (user.intent === Intent.Harm && item.force > 0) return super.attackBy(item, user, params);
     if (item.isType("/obj/item/stack") && false) return false;
     const t = this.getTurf();
     if (!t) return false;
@@ -316,7 +317,7 @@ export class Table extends Structure implements Smoothable {
       dropped.adjustBruteLoss(5);
       this.playSound("sound/effects/tableslam.ogg", 90, true);
       user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} slams ${escapeHtml(dropped.name)} onto ${escapeHtml(this.name)}!</span>`);
-      log("ATTACK", `${user.ckey} tableslammed ${dropped.ckey ?? "npc"}/${dropped.name}`);
+      log(LogCategory.Attack, `${user.ckey} tableslammed ${dropped.ckey ?? "npc"}/${dropped.name}`);
       user.stopPulling();
       return true;
     }
@@ -371,7 +372,7 @@ export class Rack extends Structure {
       this.qdel();
       return true;
     }
-    if (user.intent === "harm") return super.attackBy(item, user);
+    if (user.intent === Intent.Harm) return super.attackBy(item, user);
     const t = this.getTurf();
     return !!t && user.transferItemTo(item, t);
   }
@@ -625,7 +626,7 @@ export class Closet extends Structure {
 
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
     if (this.opened) {
-      if (item.isTool("welder") || user.intent === "harm") return false;
+      if (item.isTool("welder") || user.intent === Intent.Harm) return false;
       // put it inside (on the open closet's tile)
       const t = this.getTurf();
       return !!t && user.transferItemTo(item, t);
@@ -664,7 +665,7 @@ export class Closet extends Structure {
     if (!(await tool.useTool(this, user, 40, 50)) || this.opened) return true;
     this.welded = !this.welded;
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.welded ? "welds shut" : "unwelds"} ${escapeHtml(this.name)}.</span>`);
-    log("GAME", `${user.ckey} ${this.welded ? "welded" : "unwelded"} ${this.name} at ${this.x},${this.y}`);
+    log(LogCategory.Game, `${user.ckey} ${this.welded ? "welded" : "unwelded"} ${this.name} at ${this.x},${this.y}`);
     this.updateIcon();
     return true;
   }

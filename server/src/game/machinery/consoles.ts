@@ -11,7 +11,8 @@ import { Machinery } from "./machinery";
 import { Human } from "../mobs/human";
 import { Clothing } from "../items/items";
 import type { UIHost } from "../ui";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
+import { Stat } from "../../engine/mob";
 
 // ---- the datacore ----
 export interface CrewRecord {
@@ -89,7 +90,7 @@ export class RecordsConsole extends Computer implements UIHost {
         if (this.kind !== "sec") return false;
         if (!["None", "*Arrest*", "Incarcerated", "Paroled", "Discharged"].includes(String(params.value))) return false;
         r.criminal = params.value as CrewRecord["criminal"];
-        log("GAME", `${user.ckey} set ${r.name}'s criminal status to ${r.criminal}`);
+        log(LogCategory.Game, `${user.ckey} set ${r.name}'s criminal status to ${r.criminal}`);
         return true;
       case "crime":
         if (this.kind !== "sec") return false;
@@ -126,7 +127,7 @@ export class CrewMonitor extends Computer implements UIHost {
       out.push({
         name: card?.registeredName ?? "Unknown",
         job: card?.assignment ?? "",
-        alive: m.stat !== 3,
+        alive: m.stat !== Stat.Dead,
         vitals: mode >= 2 ? { oxy: Math.round(m.oxyLoss), tox: Math.round(m.toxLoss), burn: Math.round(m.fireLoss), brute: Math.round(m.bruteLoss) } : null,
         area: mode >= 3 ? m.getTurf()?.area.name ?? "?" : null,
         pos: mode >= 3 ? [m.x, m.y] : null,
@@ -154,7 +155,7 @@ export class Camera extends Machinery {
     this.status = !this.status;
     this.iconState = this.status ? "camera" : "camera1";
     user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} ${this.status ? "reactivates" : "deactivates"} ${escapeHtml(this.name)}!</span>`);
-    log("GAME", `${user.ckey} ${this.status ? "enabled" : "disabled"} camera ${this.cTag}`);
+    log(LogCategory.Game, `${user.ckey} ${this.status ? "enabled" : "disabled"} camera ${this.cTag}`);
     return true;
   }
 }

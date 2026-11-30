@@ -3,7 +3,7 @@
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import type { Player } from "../net/player";
-import { log } from "../log";
+import { log, LogCategory } from "../log";
 
 export interface Ticket {
   id: number;
@@ -29,7 +29,7 @@ export function adminHelp(p: Player, text: string) {
     tickets.push(t);
   }
   t.messages.push({ from: p.ckey, text, time: Date.now(), admin: false });
-  log("ADMIN", `AHELP #${t.id} ${p.ckey}: ${text}`);
+  log(LogCategory.Admin, `AHELP #${t.id} ${p.ckey}: ${text}`);
   const admins = [...world.players].filter((a) => a.isAdmin());
   const html = `<span class='adminhelp'>HELP #${t.id}: <a href='#' data-action='admin:ticket' data-id='${t.id}'>${escapeHtml(p.key)}</a> (${escapeHtml(p.mob?.name ?? "lobby")}): ${escapeHtml(text)}</span>`;
   for (const a of admins) {
@@ -49,7 +49,7 @@ export function adminPM(from: Player, to: Player, text: string) {
     t.messages.push({ from: from.ckey, text, time: Date.now(), admin: from.isAdmin() });
     if (from.isAdmin() && !t.handler) t.handler = from.ckey;
   }
-  log("ADMIN", `PM ${from.ckey}->${to.ckey}: ${text}`);
+  log(LogCategory.Admin, `PM ${from.ckey}->${to.ckey}: ${text}`);
   if (from.isAdmin()) {
     to.toChat(`<span class='adminsay' style='font-size:1.3em'>-- Administrator private message --</span><br><span class='adminsay'>Admin PM from-<b><a href='#' data-action='admin:reply' data-ckey='${escapeHtml(from.ckey)}'>${escapeHtml(from.key)}</a></b>: ${escapeHtml(text)}</span><br><i>Click on the administrator's name to reply.</i>`, "adminpm");
     to.sendSound({ file: "sound/effects/adminhelp", volume: 60, channel: "admin" });
@@ -68,7 +68,7 @@ export function closeTicket(admin: Player, id: number, state: "closed" | "resolv
   if (!t) return;
   t.state = state;
   t.handler = admin.ckey;
-  log("ADMIN", `${admin.ckey} ${state} ticket #${id}`);
+  log(LogCategory.Admin, `${admin.ckey} ${state} ticket #${id}`);
   const owner = [...world.players].find((p) => p.ckey === t.ckey);
   owner?.toChat(`<span class='adminnotice'>Your ticket #${id} has been ${state} by an admin.</span>`);
 }

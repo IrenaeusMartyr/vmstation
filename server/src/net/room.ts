@@ -8,7 +8,7 @@ import { verifySession, rankFor, type Session } from "../auth/session";
 import { world } from "../engine/world";
 import { Player, VIEW_HALF_W, VIEW_HALF_H } from "./player";
 import { handleInput } from "./input";
-import { log, info } from "../log";
+import { log, info, LogCategory } from "../log";
 import { Master } from "../controllers/master";
 import { game } from "../game/hooks";
 
@@ -81,7 +81,7 @@ export class StationRoom extends Room {
       motd: settings.server.motd,
     };
     client.send(S2C.hello, hello);
-    log("ACCESS", `${player.ckey} connected (${player.ip})`);
+    log(LogCategory.Access, `${player.ckey} connected (${player.ip})`);
     info(`${player.ckey} joined`);
     game.playerConnected(player);
   }
@@ -90,7 +90,7 @@ export class StationRoom extends Room {
     const player = (client as Client & { player?: Player }).player;
     if (!player || player.conn !== client) return;
     player.conn = null;
-    log("ACCESS", `${player.ckey} disconnected`);
+    log(LogCategory.Access, `${player.ckey} disconnected`);
     game.playerDisconnected(player);
     if (!consented) {
       try {

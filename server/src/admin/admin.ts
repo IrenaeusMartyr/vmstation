@@ -15,7 +15,7 @@ import { SSticker, reboot } from "../game/ticker";
 import { modes } from "../game/gamemodes/modes";
 import { typeExists, subtypesOf } from "../engine/typetree";
 import { db } from "../database/db";
-import { log, recent } from "../log";
+import { log, recent, LogCategory } from "../log";
 import { addConsoleCommand } from "../console/console";
 import { registerUI } from "../game/ui";
 import { adminPM, tickets, closeTicket } from "./ahelp";
@@ -80,7 +80,7 @@ function eventListCached() {
 void import("../game/events/events").then((m) => (evCache = m.eventList()));
 
 function adminLog(p: Player, op: string, target: string, text: string) {
-  log("ADMIN", `${p.ckey} ${op} ${target}: ${text}`);
+  log(LogCategory.Admin, `${p.ckey} ${op} ${target}: ${text}`);
   void db.adminLog(p.ckey, op, target, text, SSticker.roundId);
   for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} ${escapeHtml(text)}</span>`, "admin");
 }

@@ -4,7 +4,7 @@ import type { StatTab } from "@vmstation/shared";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import type { Atom } from "../engine/atom";
-import { Mob } from "../engine/mob";
+import { Mob, Stat } from "../engine/mob";
 import { Living } from "./mobs/living";
 import { Observer, ghostize } from "./mobs/observer";
 import { settings } from "../config";
@@ -97,7 +97,7 @@ function needsMob(p: Player) {
 
 // ---- OOC ----
 addVerb({ name: "who", label: "Who", category: "OOC", run: (p) => {
-  const list = [...world.players].filter((x) => x.connected).map((x) => escapeHtml(x.key) + (p.isAdmin() && x.mob ? ` - ${escapeHtml(x.mob.name)}${x.mob.stat === 3 ? " (DEAD)" : ""}` : ""));
+  const list = [...world.players].filter((x) => x.connected).map((x) => escapeHtml(x.key) + (p.isAdmin() && x.mob ? ` - ${escapeHtml(x.mob.name)}${x.mob.stat === Stat.Dead ? " (Stat.Dead)" : ""}` : ""));
   p.toChat(`<b>Current Players:</b><br>${list.join("<br>")}<br><b>Total Players: ${list.length}</b>`);
 } });
 addVerb({ name: "adminwho", label: "Adminwho", category: "OOC", run: (p) => {
@@ -120,14 +120,14 @@ addVerb({ name: "resist", label: "Resist", category: "IC", available: (p) => p.m
 addVerb({ name: "emotes", label: "Emote List", category: "IC", available: needsMob, run: (p) => p.toChat(`<span class='notice'>Emotes: ${emoteList(p.mob!).join(", ")}</span>`) });
 addVerb({ name: "ghost", label: "Ghost", category: "OOC", available: (p) => p.mob instanceof Living, run: (p) => {
   const m = p.mob as Living;
-  if (m.stat === 3 || m.stat >= 1) ghostize(m, true);
+  if (m.stat === Stat.Dead || m.stat >= Stat.SoftCrit) ghostize(m, true);
   else {
     // ghosting while alive = ur out of the round. tg made u confirm this, the client asks
     ghostize(m, false);
     p.toChat("<span class='warning'>You have ghosted while alive. You can't go back into that body.</span>");
   }
 } });
-addVerb({ name: "succumb", label: "Succumb", category: "IC", available: (p) => p.mob instanceof Living && p.mob.stat === 1, run: (p) => {
+addVerb({ name: "succumb", label: "Succumb", category: "IC", available: (p) => p.mob instanceof Living && p.mob.stat === Stat.SoftCrit, run: (p) => {
   const m = p.mob as Living;
   if (m.health > 0) return;
   m.adjustOxyLoss(m.health + 101);
@@ -171,6 +171,6 @@ addVerb({ name: "follow", label: "Orbit", category: "Ghost", available: (p) => p
     if (t) ghost.orbit(t);
     return;
   }
-  const mobs = [...world.mobs].filter((m) => !(m instanceof Observer) && m.ckey).map((m) => ({ id: String(m.id), name: `${m.name}${m.stat === 3 ? " (dead)" : ""}` }));
+  const mobs = [...world.mobs].filter((m) => !(m instanceof Observer) && m.ckey).map((m) => ({ id: String(m.id), name: `${m.name}${m.stat === Stat.Dead ? " (dead)" : ""}` }));
   p.openWindow({ id: "picker:follow", kind: "picker", title: "Orbit", width: 320, height: 480, data: { verb: "follow", arg: "id", options: mobs } });
 } });

@@ -17,8 +17,9 @@ import { departmentBudgets } from "../economy";
 import { cargo, supplyPacks } from "../cargo/cargo";
 import { explosion } from "../explosion";
 import { jsonStrings } from "../strings";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
 import { pick, prob, rand, shuffle } from "../util";
+import { Stat } from "../../engine/mob";
 
 interface RoundEvent {
   id: string;
@@ -93,7 +94,7 @@ const EVENTS: RoundEvent[] = [
       const law = pick(laws).toUpperCase();
       m.laws.ion.push(law);
       m.toChat(`<span class='userdanger'>You hear something crackle in your ears... ${escapeHtml(law)} ...LAWS UPDATED</span>`);
-      log("GAME", `ion storm gave ${m.name} the law: ${law}`);
+      log(LogCategory.Game, `ion storm gave ${m.name} the law: ${law}`);
     }
     if (prob(50)) minorAnnounce("Ion storm detected near the station. Please check all AI-controlled equipment for errors.", "Anomaly Alert");
   } },
@@ -106,7 +107,7 @@ const EVENTS: RoundEvent[] = [
     priorityAnnounce(pick(["Meteors have been detected on collision course with the station.", "Unknown biological entities have been detected near the station, please stand-by.", "Confirmed outbreak of level 7 viral biohazard aboard the station."]), "Alert", "sound/ai/attention");
   } },
   { id: "heart_attack", name: "Random Heart Attack", path: "/datum/round_event_control/heart_attack", fallbackWeight: 20, minPlayers: 40, run: () => {
-    const h = shuffle([...world.mobs].filter((m): m is Human => m instanceof Human && !!m.client && m.stat === 0))[0];
+    const h = shuffle([...world.mobs].filter((m): m is Human => m instanceof Human && !!m.client && m.stat === Stat.Conscious))[0];
     if (!h) return;
     h.toChat("<span class='userdanger'>Your chest suddenly seizes up!</span>");
     h.adjustOxyLoss(60);
@@ -195,7 +196,7 @@ class EventSubsystem extends Subsystem {
     const e = EVENTS.find((x) => x.id === id);
     if (!e) return false;
     this.counts.set(e.id, (this.counts.get(e.id) ?? 0) + 1);
-    log("GAME", `random event: ${e.name}`);
+    log(LogCategory.Game, `random event: ${e.name}`);
     for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='adminnotice'>Random event: ${escapeHtml(e.name)}</span>`, "admin");
     try {
       e.run();

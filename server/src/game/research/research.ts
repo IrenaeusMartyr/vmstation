@@ -12,7 +12,8 @@ import { Computer } from "../machinery/computer";
 import { Stack } from "../items/items";
 import { Subsystem, Master } from "../../controllers/master";
 import type { UIHost } from "../ui";
-import { log } from "../../log";
+import { log, LogCategory } from "../../log";
+import { Intent } from "../../engine/mob";
 
 export const IMPRINTER = 1;
 export const PROTOLATHE = 2;
@@ -181,7 +182,7 @@ export class Lathe extends Machinery implements UIHost {
       }
     }
     // the og autolathe also ate any item made of materials (recycling)
-    if (this.buildType === AUTOLATHE && item.materials && Object.keys(item.materials).length && user.intent !== "harm") {
+    if (this.buildType === AUTOLATHE && item.materials && Object.keys(item.materials).length && user.intent !== Intent.Harm) {
       for (const [m, n] of Object.entries(item.materials)) this.storedMaterials.set(m, (this.storedMaterials.get(m) ?? 0) + Number(n));
       user.unequip(item);
       item.qdel();
@@ -224,7 +225,7 @@ export class Lathe extends Machinery implements UIHost {
       for (let i = 0; i < count; i++) world.spawn(d.buildPath, this.getTurf());
       this.busy = false;
     }, 10 + count * 5);
-    log("GAME", `${user.ckey} printed ${count}x ${d.name} at ${this.name}`);
+    log(LogCategory.Game, `${user.ckey} printed ${count}x ${d.name} at ${this.name}`);
     return true;
   }
 }
@@ -247,7 +248,7 @@ export class RndConsole extends Computer implements UIHost {
     station.points -= n.cost;
     station.researched.add(n.id);
     this.say(`Researched ${n.name}.`);
-    log("GAME", `${user.ckey} researched ${n.name}`);
+    log(LogCategory.Game, `${user.ckey} researched ${n.name}`);
     return true;
   }
 }
@@ -256,7 +257,7 @@ export class RndConsole extends Computer implements UIHost {
 export class DestructiveAnalyzer extends Machinery {
   override type = "/obj/machinery/rnd/destructive_analyzer";
   override attackBy(item: Item, user: Mob) {
-    if (user.intent === "harm") return super.attackBy(item, user);
+    if (user.intent === Intent.Harm) return super.attackBy(item, user);
     const value = Object.values(item.materials ?? {}).reduce((a: number, b) => a + Number(b), 0) / 20 + 50;
     user.unequip(item);
     item.qdel();
