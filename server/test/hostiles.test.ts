@@ -54,3 +54,23 @@ test("space carp", async () => {
   carp.qdel();
   mega.qdel();
 });
+
+test("the regal rat", async () => {
+  const { world } = await import("../src/engine/world");
+  let floor: any = null;
+  for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density || c.isMob?.())) { floor = t; break; }
+  const king = world.spawn<any>("/mob/living/simple_animal/hostile/regalrat", floor);
+  const mouse = world.spawn<any>("/mob/living/simple_animal/mouse", floor);
+  king.raiseArmy();
+  assert.ok(mouse.destroyed, "the mouse joined the army");
+  const rat = floor.contents.find((c: any) => c.type === "/mob/living/simple_animal/hostile/rat");
+  assert.ok(rat, "now a rat");
+  assert.deepEqual(rat.faction, king.faction, "loyal to the king");
+  assert.notEqual(rat.findTarget(), king, "doesn't attack its own king");
+  king.adjustBruteLoss(30);
+  const wedge = world.spawn<any>("/obj/item/reagent_containers/food/snacks/cheesewedge", floor);
+  king.eatCheese(wedge);
+  assert.equal(king.bruteLoss, 20, "cheese heals the king");
+  king.qdel();
+  rat.qdel();
+});

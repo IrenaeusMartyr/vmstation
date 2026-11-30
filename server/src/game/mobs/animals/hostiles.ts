@@ -11,7 +11,7 @@ import { HostileAnimal } from "../simple";
 import { Living } from "../living";
 import { Carbon } from "../human";
 import { Light } from "../../machinery/lights";
-import { prob } from "../../util";
+import { pick, prob } from "../../util";
 
 const e = escapeHtml;
 
@@ -175,6 +175,129 @@ export class Carp extends HostileAnimal {
   }
 }
 
+// ---- the regal rat (regalrat.dm): a mouse that ate royal cheese. Fills its coffers, raises an army of rats ----
+const RAT_TRASH = ["/obj/item/cigbutt", "/obj/item/trash/cheesie", "/obj/item/trash/candy", "/obj/item/trash/chips", "/obj/item/trash/pistachios", "/obj/item/trash/plate", "/obj/item/trash/popcorn", "/obj/item/trash/raisins", "/obj/item/trash/sosjerky", "/obj/item/trash/syndi_cakes"];
+const RAT_COINS = ["/obj/item/coin/iron", "/obj/item/coin/silver", "/obj/item/coin/gold"];
+/** Rats and their kings fight anyone serving another king */
+function ratLoyal(a: Living, b: Living) {
+  return a instanceof HostileAnimal && b instanceof HostileAnimal && a.faction.join() === b.faction.join();
+}
+export class RegalRat extends HostileAnimal {
+  override type = "/mob/living/simple_animal/hostile/regalrat";
+  cofferReady = 0;
+  riotReady = 0;
+  override initialize() {
+    super.initialize();
+    this.actions.push(
+      { id: "coffer", name: "Fill Coffers", icon: "icons/mob/actions/actions_animal.dmi", state: "coffer", bg: "bg_clock", use: () => this.fillCoffers() },
+      { id: "riot", name: "Raise Army", icon: "icons/mob/actions/actions_animal.dmi", state: "riot", bg: "bg_clock", use: () => this.raiseArmy() },
+    );
+    // A ghost may take the throne
+    void import("../../ghost_poll").then(({ pollGhosts }) => pollGhosts("Do you want to play as the Royal Rat?", 10)).then((c) => {
+      if (!c.length || this.client || this.destroyed) return;
+      pick(c).setMob(this);
+      for (const p of world.players) if (p.mob?.isType("/mob/dead")) p.toChat(`<span class='ghostalert'>All rise for the rat king, ascendant to the throne in ${e(this.getTurf()?.area.name ?? "maintenance")}!</span>`);
+    });
+  }
+  override findTarget(): Living | null {
+    const base = super.findTarget();
+    if (base && (base instanceof RegalRat || base instanceof Rat) && ratLoyal(this, base)) return null;
+    return base;
+  }
+  override aiTick() {
+    if (!this.client && this.stat === Stat.Conscious) {
+      if (prob(20)) this.raiseArmy();
+      else if (prob(50)) this.fillCoffers();
+    }
+    super.aiTick();
+  }
+  /** Trash, dirt, coins and (rarely) cheese */
+  fillCoffers() {
+    if (world.time < this.cofferReady) return;
+    this.cofferReady = world.time + 50;
+    const t = this.getTurf();
+    const roll = 1 + Math.floor(Math.random() * 100);
+    if (roll <= 2) {
+      this.toChat("<span class='notice'>AMAZING! You found a cheese wheel!</span>");
+      world.spawn("/obj/item/reagent_containers/food/snacks/store/cheesewheel", t);
+    } else if (roll <= 5) {
+      this.toChat("<span class='notice'>Score! You find some cheese!</span>");
+      world.spawn("/obj/item/reagent_containers/food/snacks/cheesewedge", t);
+    } else if (roll <= 10) {
+      this.toChat("<span class='notice'>You find some leftover coins.</span>");
+      const coin = pick(RAT_COINS);
+      for (let i = 1 + Math.floor(Math.random() * 3); i > 0; i--) world.spawn(coin, t);
+    } else if (roll === 11) {
+      this.toChat("<span class='notice'>You find a... Hmm... This coin doesn't look right.</span>");
+      world.spawn(prob(50) ? "/obj/item/coin/twoheaded" : "/obj/item/coin/antagtoken", t);
+    } else if (roll <= 40) {
+      this.toChat("<span class='notice'>You just find more garbage and dirt. Lovely, but beneath you now.</span>");
+      world.spawn("/obj/effect/decal/cleanable/dirt", t);
+      world.spawn(pick(RAT_TRASH), t);
+    } else {
+      this.toChat("<span class='notice'>Drat. Nothing.</span>");
+      world.spawn("/obj/effect/decal/cleanable/dirt", t);
+    }
+  }
+  /** Every mouse nearby becomes one of our rats; with none around, a mouse comes to our side */
+  raiseArmy() {
+    if (world.time < this.riotReady) return;
+    this.riotReady = world.time + 80;
+    let any = false;
+    for (const m of world.mobsInView(this, 5)) {
+      if (!m.isType("/mob/living/simple_animal/mouse") || m === (this as unknown)) continue;
+      const rat = world.spawn<Rat>("/mob/living/simple_animal/hostile/rat", m.getTurf());
+      rat.faction = [...this.faction];
+      const player = [...world.players].find((p) => p.mob === m);
+      if (player && m.stat === Stat.Conscious) player.setMob(rat);
+      m.qdel();
+      any = true;
+    }
+    if (any) this.visibleMessage(`<span class='warning'>${e(this.name)} commands its army to action, mutating them into rats!</span>`);
+    else {
+      world.spawn("/mob/living/simple_animal/mouse", this.getTurf());
+      this.visibleMessage(`<span class='warning'>${e(this.name)} commands a mouse to its side!</span>`);
+    }
+  }
+  /** Cheese heals the king */
+  eatCheese(cheese: Item) {
+    if (this.health >= this.maxHealth) return this.toChat("<span class='warning'>You are not hurt!</span>");
+    this.toChat(`<span class='green'>You eat ${e(cheese.name)}, restoring some health.</span>`);
+    this.adjustBruteLoss(cheese.isType("/obj/item/reagent_containers/food/snacks/store/cheesewheel") ? -50 : -10);
+    cheese.qdel();
+  }
+  override examine(user: Mob) {
+    const out = super.examine(user);
+    if (user instanceof Rat) out.push(ratLoyal(user, this) ? "<span class='notice'>This is your king. Long live his majesty!</span>" : "<span class='warning'>This is a false king! Strike him down!</span>");
+    else if (user instanceof RegalRat && user !== this) out.push("<span class='warning'>Who is this foolish false king? This will not stand!</span>");
+    return out;
+  }
+}
+export class Rat extends HostileAnimal {
+  override type = "/mob/living/simple_animal/hostile/rat";
+  override findTarget(): Living | null {
+    const base = super.findTarget();
+    if (base && (base instanceof RegalRat || base instanceof Rat) && ratLoyal(this, base)) return null;
+    return base;
+  }
+  override examine(user: Mob) {
+    const out = super.examine(user);
+    if (user instanceof Rat) out.push(ratLoyal(user, this) ? "<span class='notice'>You both serve the same king.</span>" : "<span class='warning'>This fool serves a different king!</span>");
+    else if (user instanceof RegalRat) out.push(ratLoyal(user, this) ? "<span class='notice'>This rat serves under you.</span>" : "<span class='warning'>This peasant serves a different king! Strike him down!</span>");
+    return out;
+  }
+}
+// A player rat king clicking cheese eats it
+world.events.on("preClick", (m: Mob, target: Atom, pre: { handled: boolean }) => {
+  if (!(m instanceof RegalRat) || !m.adjacent(target)) return;
+  if (target.isType("/obj/item/reagent_containers/food/snacks/cheesewedge") || target.isType("/obj/item/reagent_containers/food/snacks/store/cheesewheel")) {
+    pre.handled = true;
+    m.eatCheese(target as Item);
+  }
+});
+
+registerType("/mob/living/simple_animal/hostile/regalrat", RegalRat);
+registerType("/mob/living/simple_animal/hostile/rat", Rat);
 registerType("/mob/living/simple_animal/hostile/carp", Carp);
 registerType("/mob/living/simple_animal/hostile/mimic/crate", CrateMimic);
 registerType("/mob/living/simple_animal/hostile/statue", Statue);
