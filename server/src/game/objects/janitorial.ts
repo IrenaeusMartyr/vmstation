@@ -13,6 +13,9 @@ import { OpenTurf } from "../turfs/turfs";
 
 function cleanTurf(t: Atom) {
   for (const c of [...t.contents]) if (c.isType("/obj/effect/decal/cleanable")) c.qdel();
+  // CLEAN_MEDIUM: blood washes off whatever's lying here too (forensics.ts)
+  world.events.emit("cleanAct", t, 3);
+  for (const c of t.contents) world.events.emit("cleanAct", c, 3);
 }
 
 export class Mop extends Item {
@@ -58,6 +61,7 @@ export class Soap extends Item {
     if (!(await user.doAfter(this.cleanspeed / 10, target))) return;
     cleanTurf(t);
     if (target.isType("/obj/effect/decal/cleanable")) target.qdel();
+    else world.events.emit("cleanAct", target, 3);
     // The washing machine after the corgi incident, and anything else with its own mess to clean
     (target as Atom & { cleanUp?: () => void }).cleanUp?.();
     user.toChat(`<span class='notice'>You scrub ${escapeHtml(target.name)} clean.</span>`);

@@ -113,6 +113,7 @@ function canSeeForClick(mob: Mob, target: Atom) {
 export function meleeAttackChain(item: Item, user: Mob, target: Atom, params: ClickParams) {
   const p = params as unknown as Record<string, unknown>;
   if (item.preAttack(target, user, p)) return;
+  world.events.emit("touched", target, user, item);
   // crafting-ish combos (bot assemblies etc) get first dibs on item-on-thing
   const combo = { handled: false };
   world.events.emit("itemUsedOn", item, user, target, combo);
@@ -149,6 +150,7 @@ function unarmedAttack(mob: Mob, target: Atom, params: ClickParams) {
     return;
   }
   if ((mob as any).unarmedAttackSpecial?.(target)) return;
+  world.events.emit("touched", target, mob, null);
   target.attackHand(mob);
 }
 

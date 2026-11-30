@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 637 ported, 1732 typetree only, 559 not ported, 2928 files.
+Totals: 642 ported, 1728 typetree only, 558 not ported, 2928 files.
 
 ## code
 
@@ -462,7 +462,7 @@ Totals: 637 ported, 1732 typetree only, 559 not ported, 2928 files.
 | explodable.dm | typetree only | 1 | - |
 | footstep.dm | typetree only | 1 | - |
 | forced_gravity.dm | typetree only | 1 | - |
-| forensics.dm | typetree only | 1 | - |
+| forensics.dm | ported | 1 | [src/game/forensics.ts](../server/src/game/forensics.ts) |
 | gps.dm | typetree only | 2 | - |
 | heirloom.dm | typetree only | 1 | - |
 | igniter.dm | typetree only | 1 | - |
@@ -2801,10 +2801,10 @@ Totals: 637 ported, 1732 typetree only, 559 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| detective_work.dm | not ported | 0 | - |
-| evidence.dm | typetree only | 2 | - |
-| footprints_and_rag.dm | typetree only | 3 | - |
-| scanner.dm | typetree only | 2 | - |
+| detective_work.dm | ported | 0 | [src/game/forensics.ts](../server/src/game/forensics.ts) |
+| evidence.dm | ported | 2 | [src/game/forensics.ts](../server/src/game/forensics.ts) |
+| footprints_and_rag.dm | ported | 3 | [src/game/forensics.ts](../server/src/game/forensics.ts) |
+| scanner.dm | ported | 2 | [src/game/forensics.ts](../server/src/game/forensics.ts) |
 
 ## code/modules/discord
 

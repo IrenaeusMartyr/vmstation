@@ -144,6 +144,7 @@ import "./items/crayons";
 import "./items/flightsuit";
 import "./medical/traumas_magic";
 import "./combat/magic";
+import "./forensics";
 import "./antag/revenant";
 import "./mobs/monkey";
 import "./antag/swarmer";
