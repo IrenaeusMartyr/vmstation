@@ -24,7 +24,7 @@ type Renderer = (ctx: WinCtx) => void;
 const TGUI_KINDS = new Set([
   "airalarm", "apc", "canister", "portableatmos", "chemdispenser", "chemmaster", "crafting", "crewmonitor", "nuke", "operating",
   "orm", "powermonitor", "radio", "smes", "sleeper", "ssu", "mulebot", "mechbay", "nanitechamber", "nanitecloud", "nanitehub",
-  "naniteprogrammer", "naniteremote", "atmoscontrol", "language_menu", "cargo", "uplink", "keycard", "airlock_wires", "alerts",
+  "naniteprogrammer", "naniteremote", "atmoscontrol", "language_menu", "cargo", "uplink", "keycard", "airlock_wires", "alerts", "tgui_page",
 ]);
 export function themeFor(kind: string) {
   return TGUI_KINDS.has(kind) ? "theme-tgui" : "theme-browser";
@@ -180,8 +180,8 @@ registerWindow("html", (c) => {
 // A BYOND browse() page from a machine (library consoles and friends). The server builds the original
 // HTML and escapes everything in it; links carry data-act (the action), data-p (params as JSON),
 // data-prompt (ask for text first, sent as params.value) and data-confirm (ask yes/no first)
-registerWindow("browse", (c) => {
-  const page = h("div", { html: String(c.data?.html ?? "") });
+function browsePage(c: WinCtx) {
+  const page = h("div", { class: "browse-page", html: String(c.data?.html ?? "") });
   page.addEventListener("click", (ev) => {
     const a = (ev.target as HTMLElement).closest("a[data-act]") as HTMLElement | null;
     if (!a) return;
@@ -201,7 +201,11 @@ registerWindow("browse", (c) => {
     c.act(a.dataset.act!, params);
   });
   c.body.append(page);
-});
+}
+registerWindow("browse", browsePage);
+// The same server-built page for machines that were tgui in the original (NTOS, the turbine computer...):
+// drawn in the nanotrasen theme, links as tgui buttons and statusDisplay blocks as tgui sections
+registerWindow("tgui_page", browsePage);
 
 // A page from our own site (the wiki manuals). Same origin only, no random websites in here
 registerWindow("iframe", (c) => {

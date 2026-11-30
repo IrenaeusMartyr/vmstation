@@ -104,7 +104,7 @@ export class NTNetRelay extends Machinery implements UIHost {
   dosDissipate = 1;
   /** The DoS programs aimed at us, so they can be told when we go away */
   dosSources = new Set<{ target: NTNetRelay | null; error: string }>();
-  uiKind = "browse";
+  uiKind = "tgui_page";
   uiSize: [number, number] = [500, 300];
   override initialize() {
     super.initialize();

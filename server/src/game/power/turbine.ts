@@ -217,7 +217,7 @@ export class Turbine extends PowerMachine implements UIHost {
 export class TurbineComputer extends Computer implements UIHost {
   override type = "/obj/machinery/computer/turbine_computer";
   compressor: Compressor | null = null;
-  uiKind = "browse";
+  uiKind = "tgui_page";
   uiSize: [number, number] = [350, 280];
   override initialize() {
     super.initialize();

@@ -82,6 +82,15 @@ export function closeUI(p: Player, id: string) {
   openByPlayer.get(p)?.delete(id);
 }
 
+/** Close one user's window on this host (a page's own Close link) */
+export function closeUIFor(user: Mob, host: Atom) {
+  const p = user.client;
+  if (!p) return;
+  const id = windowId(host);
+  openByPlayer.get(p)?.delete(id);
+  p.closeWindow(id);
+}
+
 export function closeAllFor(host: Atom) {
   const id = windowId(host);
   for (const p of playersWithUI) {

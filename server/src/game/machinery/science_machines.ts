@@ -165,7 +165,7 @@ export class SmokeMachine extends Machinery implements UIHost {
   /** Displayed range is 3 * setting */
   setting = 1;
   maxRange = 3;
-  uiKind = "browse";
+  uiKind = "tgui_page";
   uiSize: [number, number] = [450, 350];
   override initialize() {
     super.initialize();

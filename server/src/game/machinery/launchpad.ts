@@ -69,7 +69,7 @@ export class Launchpad extends Machinery {
 /** The launchpad console: pick a pad on this level, aim it, launch or pull */
 export class LaunchpadConsole extends Computer implements UIHost {
   override type = "/obj/machinery/computer/launchpad";
-  uiKind = "browse";
+  uiKind = "tgui_page";
   uiSize: [number, number] = [400, 420];
   selected: Launchpad | null = null;
   pads() {
@@ -151,7 +151,7 @@ export class LaunchpadBriefcase extends Item {
 export class LaunchpadRemote extends Item implements UIHost {
   override type = "/obj/item/launchpad_remote";
   pad: BriefcasePad | null = null;
-  uiKind = "browse";
+  uiKind = "tgui_page";
   uiSize: [number, number] = [360, 260];
   override attackSelf(user: Mob) {
     openUI(user, this);

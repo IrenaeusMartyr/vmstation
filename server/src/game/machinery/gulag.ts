@@ -130,7 +130,7 @@ export class GulagConsole extends Computer implements UIHost {
   containedId: PrisonerId | null = null;
   teleporter: GulagTeleporter | null = null;
   beacon: GulagBeacon | null = null;
-  uiKind = "browse";
+  uiKind = "tgui_page";
   uiSize: [number, number] = [455, 440];
   override initialize() {
     super.initialize();
@@ -297,7 +297,7 @@ export class GulagReclaimer extends Machinery implements UIHost {
   override type = "/obj/machinery/gulag_item_reclaimer";
   /** Each processed prisoner's things */
   stored = new Map<Mob, Item[]>();
-  uiKind = "browse";
+  uiKind = "tgui_page";
   uiSize: [number, number] = [455, 440];
   override emagAct() {
     if (this.emagged) return false;

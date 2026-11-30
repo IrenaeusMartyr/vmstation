@@ -66,7 +66,7 @@ export class LaborStacker extends StackingMachine {
 
 export class LaborClaimConsole extends MineralMachine implements UIHost {
   override type = "/obj/machinery/mineral/labor_claim_console";
-  uiKind = "browse";
+  uiKind = "tgui_page";
   uiSize: [number, number] = [450, 475];
   doorTag = "prisonshuttle";
   radio: Radio | null = null;

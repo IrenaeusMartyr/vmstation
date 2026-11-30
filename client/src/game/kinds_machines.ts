@@ -80,30 +80,6 @@ registerWindow("radio", (c) => {
   );
 });
 
-registerWindow("comms", (c) => {
-  const d = c.data;
-  const s = d.shuttle;
-  const fmt = (t: number) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
-  if (d.auth === "none") {
-    c.body.append(h("div", { class: "dim" }, "Swipe your ID card or log in."), h("button", { onclick: () => c.act("login") }, "Log In"));
-    return;
-  }
-  const reason = h("textarea", { "data-key": "reason", placeholder: "Nature of emergency (required)", style: "width:100%;height:50px" }) as HTMLTextAreaElement;
-  const announce = h("textarea", { "data-key": "announce", placeholder: "Announcement text", style: "width:100%;height:60px" }) as HTMLTextAreaElement;
-  const cc = h("textarea", { "data-key": "cc", placeholder: d.emagged ? "Message the Syndicate" : "Message Central Command", style: "width:100%;height:50px" }) as HTMLTextAreaElement;
-  c.body.append(
-    h("div", { class: "row" }, `Logged in (${d.auth}) `, h("button", { onclick: () => c.act("logout") }, "Log Out")),
-    h("div", { class: "section" }, h("h3", null, "Emergency Shuttle"),
-      h("div", null, `Status: ${s.mode}${s.mode === "called" || s.mode === "docked" || s.mode === "recalled" ? ` (${fmt(s.timeLeft)})` : ""}`),
-      s.mode === "idle" || s.mode === "recalled" ? h("div", null, reason, h("button", { onclick: () => c.act("call", { reason: reason.value }) }, "Call Shuttle")) : null,
-      s.mode === "called" && s.canRecall ? h("button", { onclick: () => c.act("recall") }, "Recall Shuttle") : "",
-    ),
-    h("div", { class: "section" }, h("h3", null, `Alert Level: ${d.security}`), h("div", { class: "row" }, ...d.levels.map((l: string) => h("button", { class: l === d.security ? "selected" : "", onclick: () => c.act("security", { level: l }) }, l)))),
-    d.auth === "captain" ? h("div", { class: "section" }, h("h3", null, "Captain's Announcement"), announce, h("button", { disabled: !d.announceReady, onclick: () => c.act("announce", { text: announce.value }) }, "Make Announcement")) : "",
-    h("div", { class: "section" }, h("h3", null, d.emagged ? "Syndicate Uplink" : "Central Command"), cc, h("button", { disabled: !d.centcomReady, onclick: () => c.act("centcom", { text: cc.value }) }, "Send")),
-  );
-});
-
 registerWindow("chemdispenser", (c) => {
   const d = c.data;
   const amounts = [1, 5, 10, 15, 20, 25, 30, 40, 50, 100];

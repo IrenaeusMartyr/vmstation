@@ -45,7 +45,7 @@ export class ModularComputer extends Item implements UIHost {
   compLightLuminosity = 3;
   compLightColor = "#FFFFFF";
   lastProcess = 0;
-  uiKind = "browse";
+  uiKind = "tgui_page";
   uiSize: [number, number] = [500, 560];
 
   override initialize() {
@@ -618,7 +618,7 @@ export class ModularConsole extends Machinery implements UIHost {
   baseIdlePowerUsage = 100;
   /** Names the network card after the area and department */
   consoleDepartment = "";
-  uiKind = "browse";
+  uiKind = "tgui_page";
   uiSize: [number, number] = [500, 560];
   override initialize() {
     super.initialize();
