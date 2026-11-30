@@ -297,7 +297,7 @@ ${body}
     </div>
   </div>
   <div id="mw-panel">
-    <div id="p-logo" role="banner"><a href="/wiki/Main_Page" title="Visit the main page" style="background-image: url(/favicon.png);"></a></div>
+    <div id="p-logo" role="banner"><a href="/wiki/Main_Page" title="Visit the main page" style="background-image: url(/vm-logo.png);"></a></div>
 ${SIDEBAR.map(([h, links], i) => `    <div class="portal${i === 0 ? " first" : ""}" role="navigation"><h3>${esc(h)}</h3><div class="body"><ul>${links.map(([t, u]) => `<li><a href="${esc(u)}"${u.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${esc(t)}</a></li>`).join("")}</ul></div></div>`).join("\n")}
   </div>
 </div>

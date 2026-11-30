@@ -25,7 +25,7 @@ async function main() {
   const error = params.get("error");
   clear(root);
   const box = h("div", { class: "signin-box" },
-    h("img", { class: "logo", src: "/favicon.png", alt: "" }),
+    h("img", { class: "logo", src: "/vm-logo.png", alt: "/vm/station" }),
     h("h1", null, cfg.serverName),
     h("div", { class: "subtitle" }, "Space Station 13, in your browser. No BYOND required."),
     h("div", { class: "players" }, `${cfg.players} / ${cfg.maxPlayers} players online`),

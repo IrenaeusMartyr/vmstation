@@ -20,7 +20,7 @@ hr { height: 1px; color: #a2a9b1; background-color: #a2a9b1; border: 0; margin: 
 
 /* ---- logo + sidebar ---- */
 #p-logo { width: 10em; height: 160px; margin-bottom: 1em; }
-#p-logo a { display: block; width: 10em; height: 160px; background-repeat: no-repeat; background-position: center center; background-size: 135px auto; image-rendering: pixelated; }
+#p-logo a { display: block; width: 10em; height: 160px; background-repeat: no-repeat; background-position: center center; background-size: 140px auto; image-rendering: pixelated; }
 #mw-panel .portal { margin: 0 0.6em 0 0.7em; padding: 0.25em 0; direction: ltr; background-position: top left; background-repeat: no-repeat; }
 #mw-panel .portal h3 { font-size: 0.75em; color: #444; font-weight: normal; margin: 0.5em 0 0 0.67em; padding: 0.25em 0; cursor: default; border: 0; }
 #mw-panel .portal .body { margin-left: 1.25em; padding-top: 0; }
