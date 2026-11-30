@@ -108,6 +108,12 @@ class Chat {
     if (!a) return;
     e.preventDefault();
     const action = a.dataset.action!;
+    // generic: data-ui + data-act + any other data-* become a ui action (pAI volunteering etc)
+    if (action === "ui") {
+      const { action: _a, ui, act, ...params } = a.dataset;
+      if (ui && act) net.ui(ui, act, params);
+      return;
+    }
     if (action === "admin:reply" || action === "admin:ticket") {
       const ckey = a.dataset.ckey;
       if (action === "admin:ticket") net.ui("admin", "refresh");

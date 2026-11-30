@@ -200,6 +200,7 @@ export class Mob extends Movable {
       return;
     }
     const lines = target.examine(this);
+    world.events.emit("examinate", this, target, lines);
     this.toChat(`<div class='examine'>${lines.join("<br>")}</div>`, "examine");
   }
 

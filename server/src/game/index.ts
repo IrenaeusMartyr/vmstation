@@ -70,6 +70,7 @@ import "./machinery/consoles";
 import "./power/engine";
 import "./religion/religion";
 import "./disease/disease";
+import "./mobs/pai";
 import "./gamemodes/meteor";
 import "./reagents/holder";
 import "./reagents/effects";

@@ -178,6 +178,11 @@ export class Human extends Carbon {
     this.updateIcon();
   }
 
+  /** pAI glasses with the universal translator understand everything */
+  override understands(language: string | null): boolean {
+    return super.understands(language) || !!(this.slots.glasses as { translates?: boolean } | null)?.translates;
+  }
+
   /** get whatever's in a slot (hands included) */
   getSlot(slot: string): Item | null {
     if (slot === "l_hand") return this.held[0];

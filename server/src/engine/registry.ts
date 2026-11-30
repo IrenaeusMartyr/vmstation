@@ -98,8 +98,13 @@ export function applyVars(thing: Datum, vars: Record<string, unknown>) {
     const v = normalize(raw);
     if (v === undefined) continue;
     const cur = t[k];
-    // the og loves "var/list/foo = null" (lazy lists). our lists always exist, so keep em
-    if (v === null && (Array.isArray(cur) || cur instanceof Map || cur instanceof Set)) continue;
+    // the og loves "var/list/foo = null" (lazy lists, datums made in New()). our lists and objects always exist, so keep em
+    if (v === null && cur !== null && typeof cur === "object") continue;
+    // a dm list going into a Set field: keep it a Set
+    if (cur instanceof Set && Array.isArray(v)) {
+      t[k] = new Set(v);
+      continue;
+    }
     // dont stuff a string into a number field or whatever. dm is loosey goosey, ts is not
     if (typeof cur === "number" && typeof v === "string" && v.trim() !== "" && !isNaN(Number(v))) {
       t[k] = Number(v);
