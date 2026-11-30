@@ -40,6 +40,20 @@ export interface Node {
 const designs = new Map<string, Design>();
 const nodes = new Map<string, Node>();
 
+/** design costs. a couple of og designs have costs the dm parser choked on ("list (a = 1, b = 2)" with a space,
+ * or tg's "rigid material" category). fix those up instead of showing ERROR: Report This in the lathe (issue #61) */
+function designMaterials(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const out: Record<string, number> = {};
+  for (const [k, n] of Object.entries(raw as Record<string, unknown>)) {
+    if (k === "$raw" && typeof n === "string") {
+      for (const m of n.matchAll(/(\/datum\/material\/\w+)\s*=\s*(\d+)/g)) out[m[1]] = Number(m[2]);
+    } else if (k === "rigid material") out["/datum/material/iron"] = Number(n);
+    else if (k.startsWith("/datum/material/") && Number.isFinite(Number(n))) out[k] = Number(n);
+  }
+  return out;
+}
+
 export function loadResearch() {
   for (const p of subtypesOf("/datum/design")) {
     const v = resolvedVars(p);
@@ -49,7 +63,7 @@ export function loadResearch() {
       id: v.id,
       name: String(v.name ?? v.id),
       buildType: Number(v.buildType ?? 0),
-      materials: (v.materials && typeof v.materials === "object" && !Array.isArray(v.materials) ? v.materials : {}) as Record<string, number>,
+      materials: designMaterials(v.materials),
       buildPath: path,
       category: Array.isArray(v.category) ? (v.category as string[]).map(String) : [],
     });

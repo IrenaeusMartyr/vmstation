@@ -17,6 +17,7 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** browser tab notifications for adminhelps, admin PMs, defibs and cloning.
 
 ### Issue list fixes
+- **bugfix** lathe designs no longer show garbage material costs (the flightsuit "ERROR: Report This" bug, and the surgical/toolset arm implants). (#61)
 - **bugfix** emagging a secure locker now actually breaks the lock open. (#90)
 - **bugfix** fixed a busted string on the MiniStation genetics door. (#72)
 - **tweak** polls need 5 hours of playtime to vote (configurable), and u can vote from the OOC tab mid round, not just the lobby. (#71, #52)
