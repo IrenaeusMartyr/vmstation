@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 578 ported, 1791 typetree only, 559 not ported, 2928 files.
+Totals: 579 ported, 1790 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -3707,7 +3707,7 @@ Totals: 578 ported, 1791 typetree only, 559 not ported, 2928 files.
 | alien.dm | typetree only | 7 | - |
 | bear.dm | typetree only | 5 | - |
 | bees.dm | typetree only | 4 | - |
-| carp.dm | typetree only | 4 | - |
+| carp.dm | ported | 4 | [src/game/mobs/animals/hostiles.ts](../server/src/game/mobs/animals/hostiles.ts) |
 | cat_butcher.dm | typetree only | 1 | - |
 | eyeballs.dm | typetree only | 1 | - |
 | faithless.dm | typetree only | 1 | - |

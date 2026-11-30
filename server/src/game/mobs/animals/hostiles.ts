@@ -130,5 +130,51 @@ function statueAction(id: string, name: string, state: string, use: (m: Mob) => 
   return { id, name, icon: "icons/mob/actions/actions_spells.dmi", state, bg: "bg_spell", use };
 }
 
+// ---- space carp (carp.dm): random colours (silver is rare), the mouth stays its own colour; megacarp regenerate ----
+const CARP_COLORS: Record<string, string> = {
+  lightpurple: "#c3b9f1", lightpink: "#da77a8", green: "#70ff25", grape: "#df0afb", swamp: "#e5e75a", turquoise: "#04e1ed", brown: "#ca805a",
+  teal: "#20e28e", lightblue: "#4d88cc", rusty: "#dd5f34", beige: "#bbaeaf", yellow: "#f3ca4a", blue: "#09bae1", palegreen: "#7ef099",
+};
+export class Carp extends HostileAnimal {
+  override type = "/mob/living/simple_animal/hostile/carp";
+  randomColor = true;
+  rarechance = 1;
+  regenCooldown = 0;
+  override initialize() {
+    super.initialize();
+    if (this.isType("/mob/living/simple_animal/hostile/carp/holocarp") || this.isType("/mob/living/simple_animal/hostile/carp/megacarp")) this.randomColor = false;
+    if (this.randomColor) this.color = prob(this.rarechance) ? "#fdfbf3" : Object.values(CARP_COLORS)[Math.floor(Math.random() * Object.keys(CARP_COLORS).length)];
+    if (this.isType("/mob/living/simple_animal/hostile/carp/megacarp")) {
+      this.meleeDamageLower += 2 + Math.floor(Math.random() * 9);
+      this.meleeDamageUpper += 10 + Math.floor(Math.random() * 11);
+      this.maxHealth += 30 + Math.floor(Math.random() * 31);
+      this.health = this.maxHealth;
+      this.moveToDelay = 3 + Math.floor(Math.random() * 5);
+    }
+    this.updateIcon();
+  }
+  override buildOverlays() {
+    const out = super.buildOverlays();
+    if (this.randomColor) out.push({ icon: this.icon, state: this.stat === Stat.Dead ? "base_dead_mouth" : "base_mouth" });
+    return out;
+  }
+  override death(gibbed = false) {
+    super.death(gibbed);
+    this.updateIcon();
+  }
+  // Megacarp heal 4 a tick once they've gone six seconds without being hurt
+  override adjustBruteLoss(amount: number, update = true) {
+    if (amount > 0) this.regenCooldown = world.time + 60;
+    return super.adjustBruteLoss(amount, update);
+  }
+  override life(seconds: number) {
+    super.life(seconds);
+    if (this.isType("/mob/living/simple_animal/hostile/carp/megacarp") && this.stat !== Stat.Dead && this.regenCooldown < world.time && this.bruteLoss + this.fireLoss > 0) {
+      this.adjustBruteLoss(-4);
+    }
+  }
+}
+
+registerType("/mob/living/simple_animal/hostile/carp", Carp);
 registerType("/mob/living/simple_animal/hostile/mimic/crate", CrateMimic);
 registerType("/mob/living/simple_animal/hostile/statue", Statue);

@@ -37,3 +37,20 @@ test("mimics and the statue", async () => {
   assert.ok(statue.step(8), "moves when nobody is looking");
   human.client = null;
 });
+
+test("space carp", async () => {
+  const { world } = await import("../src/engine/world");
+  let floor: any = null;
+  for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density) { floor = t; break; }
+  const carp = world.spawn<any>("/mob/living/simple_animal/hostile/carp", floor);
+  assert.ok(carp.color, "a random colour");
+  assert.ok(carp.buildOverlays().some((o: any) => o.state === "base_mouth" && !o.color), "the mouth keeps its own colour");
+  const mega = world.spawn<any>("/mob/living/simple_animal/hostile/carp/megacarp", floor);
+  assert.ok(mega.maxHealth >= 50, `megacarp health (${mega.maxHealth})`);
+  mega.adjustBruteLoss(20);
+  mega.regenCooldown = -1; // world.time is still 0 in tests
+  mega.life(2);
+  assert.equal(mega.bruteLoss, 16, "regenerating");
+  carp.qdel();
+  mega.qdel();
+});
