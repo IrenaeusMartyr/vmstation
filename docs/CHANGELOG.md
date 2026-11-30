@@ -12,6 +12,7 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** Alt + arrow keys (or Alt + WASD) turns ur character on the spot.
 - **rscadd** Keybinds tab in Character Setup. rebind anything.
 - **tweak** lights don't shine through walls anymore.
+- **rscadd** bees. put a queen in an apiary near some plants, get honeycomb and a better harvest. wear the suit.
 - **rscadd** engineers can build airlocks again (door assemblies + airlock electronics with access settings).
 - **bugfix** screwdrivers (and anything else with more than one use sound) no longer break when used.
 - **rscadd** lavaland has necropolis tendrils and megafauna again. kill a tendril for a necropolis chest full of cursed goodies.

@@ -63,6 +63,8 @@ export class HydroTray extends Machinery {
   myseed: Seed | null = null;
   plantHealth = 0;
   yieldmod = 1;
+  /** a bee visited (botany/bees.ts). +1 product next harvest */
+  pollinated = false;
 
   override process(seconds: number) {
     super.process(seconds);
@@ -189,7 +191,8 @@ export class HydroTray extends Machinery {
 
   doHarvest(user: Mob) {
     const s = this.myseed!;
-    const n = Math.max(1, Math.round(s.yield * this.yieldmod));
+    const n = Math.max(1, Math.round(s.yield * this.yieldmod)) + (this.pollinated ? 1 : 0);
+    this.pollinated = false;
     const t = user.getTurf();
     if (s.product && typeExists(s.product)) {
       for (let i = 0; i < n; i++) {

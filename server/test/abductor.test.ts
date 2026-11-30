@@ -20,7 +20,7 @@ test("abductors", async () => {
   assert.equal(sci.speciesId, "abductor");
   const victim = world.spawn<any>("/mob/living/carbon/human", floor);
   team.marked = victim;
-  sci.forceMove(team.console.getTurf().getStep(2) ?? team.console.getTurf());
+  sci.forceMove(team.console!.getTurf()!.getStep(2) ?? team.console!.getTurf()!);
   const fake = { ckey: "sci", mob: sci, toChat() {} };
   await ui.handleUIAction(fake, "abductor", "console", { console: team.console.id, opt: "marked" });
   assert.equal(victim.z, team.pad.z, "beamed up");
