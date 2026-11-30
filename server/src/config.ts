@@ -15,7 +15,7 @@ export interface AppSettings {
     tickRate: number; map: string; mapRotation: string[]; lobbyCountdownSeconds: number; motd: string;
   };
   auth: { discord: { clientId: string; clientSecret: string; redirectPath: string }; sessionSecret: string; devLogin: boolean; devLoginRank: AdminRank | null };
-  admins: { users: Record<string, AdminRank> };
+  admins: { users: Record<string, AdminRank>; ranks?: Partial<Record<AdminRank, string>> };
   database: { enabled: boolean; host: string; port: number; user: string; password: string; database: string; prefix: string };
   links: Record<string, string>;
   game: { jobPlaytimeRequirements: boolean; bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean;

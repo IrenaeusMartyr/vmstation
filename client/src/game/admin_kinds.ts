@@ -15,7 +15,26 @@ function prompt2(label: string, def = "") {
 
 registerWindow("adminpanel", (c) => {
   const d = c.data;
-  c.body.append(tabs(c, ["Players", "Tickets", "Round", "Fun", "Server"]), h("button", { style: "float:right", onclick: () => c.act("refresh") }, "Refresh"));
+  const can = d.can ?? {};
+  // tabs follow the og rights flags: Players/Round need ADMIN, Fun needs FUN or SOUND, Server needs SERVER, Debug needs DEBUG
+  const names = [
+    ...(can.admin ? ["Players"] : []), "Tickets",
+    ...(can.admin || can.server ? ["Round"] : []),
+    ...(can.fun || can.sound || can.spawn ? ["Fun"] : []),
+    ...(can.server ? ["Server"] : []),
+    ...(can.debug ? ["Debug"] : []),
+  ];
+  if (!names.includes(c.state.tab)) c.state.tab = names[0];
+  c.body.append(
+    tabs(c, names),
+    h("div", { class: "row", style: "justify-content:space-between;align-items:center" },
+      h("span", { class: "dim" }, `Rank: ${d.rank} (${d.rights})`),
+      h("span", null,
+        h("button", { onclick: () => c.act("refresh") }, "Refresh"),
+        h("button", { onclick: () => confirm("De-admin? Use Toggle Admin in the Admin tab to take your rank back.") && c.act("deadmin") }, "De-admin"),
+      ),
+    ),
+  );
   const tab = c.state.tab;
   if (tab === "Players") {
     const filter = h("input", { placeholder: "filter by ckey / name / job", "data-key": "pf", value: c.state.pf ?? "", style: "width:100%" }) as HTMLInputElement;
@@ -58,13 +77,13 @@ registerWindow("adminpanel", (c) => {
   } else if (tab === "Round") {
     c.body.append(
       h("div", { class: "section" }, h("h3", null, `Round ${d.round.id} - ${d.round.phase} - ${d.round.mode}${d.round.delayed ? " (DELAYED)" : ""}`),
-        h("div", { class: "row" },
+        can.server ? h("div", { class: "row" },
           h("button", { onclick: () => c.act("startnow") }, "Start Now"),
           h("button", { onclick: () => c.act("delay") }, d.round.delayed ? "Undelay" : "Delay"),
           h("button", { onclick: () => confirm("End the round?") && c.act("endround") }, "End Round"),
           h("button", { onclick: () => confirm("Reboot the server?") && c.act("reboot") }, "Reboot"),
-        ),
-        h("div", { class: "row" }, "Mode: ", h("select", { onchange: (e: Event) => c.act("mode", { mode: (e.target as HTMLSelectElement).value }) }, ...d.modes.map((m: string) => h("option", { value: m, selected: m === d.round.mode }, m)))),
+        ) : null,
+        !can.admin ? null : h("div", { class: "row" }, "Mode: ", h("select", { onchange: (e: Event) => c.act("mode", { mode: (e.target as HTMLSelectElement).value }) }, ...d.modes.map((m: string) => h("option", { value: m, selected: m === d.round.mode }, m)))),
       ),
       h("div", { class: "section" }, h("h3", null, "Chat"),
         h("div", { class: "row" },
@@ -86,9 +105,90 @@ registerWindow("adminpanel", (c) => {
       h("div", { class: "section" }, h("h3", null, "Spawning"), h("div", { class: "row" }, h("button", { onclick: () => c.act("aghost") }, "Aghost"))),
       h("div", { class: "section" }, h("h3", null, "Trigger Event"), h("div", { class: "row" }, ...(d.events ?? []).map((e: any) => h("button", { onclick: () => confirm(`Trigger ${e.name}?`) && c.act("event", { event: e.id }) }, e.name)))),
     );
-  } else {
-    c.body.append(h("div", { class: "dim" }, `Your rank: ${d.rank}. Server stuff lives in the console (type help).`));
+  } else if (tab === "Server" && d.server) {
+    serverTab(c, d);
+  } else if (tab === "Debug" && d.debug) {
+    debugTab(c, d);
   }
+});
+
+function fmtUptime(s: number) {
+  const hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60);
+  return `${hh}h ${mm}m ${s % 60}s`;
+}
+
+// the server console, in game. same commands as the terminal (type help), plus buttons for the common ones
+function serverTab(c: WinCtx, d: any) {
+  const sv = d.server;
+  const out = h("div", { style: "font-family:monospace;font-size:11px;white-space:pre-wrap;height:220px;overflow-y:auto;background:#000;color:#ccc;padding:4px;border:1px solid #444" }, ...sv.log.map((l: string) => h("div", { style: l.startsWith(">") ? "color:#8f8" : "" }, l)));
+  const input = h("input", { placeholder: "console command (help for a list)", "data-key": "cmd", style: "width:100%;font-family:monospace" }) as HTMLInputElement;
+  const hist: string[] = (c.state.hist ??= []);
+  let hi = hist.length;
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && input.value.trim()) {
+      hist.push(input.value);
+      c.act("console", { line: input.value });
+      input.value = "";
+    } else if (e.key === "ArrowUp" && hi > 0) input.value = hist[--hi];
+    else if (e.key === "ArrowDown") input.value = hi < hist.length - 1 ? hist[++hi] : ((hi = hist.length), "");
+  });
+  const run = (line: string) => c.act("console", { line });
+  c.body.append(
+    h("div", { class: "section" }, h("h3", null, "Status"),
+      h("div", null, `Uptime ${fmtUptime(sv.uptime)}, tick usage ${sv.tickUsage}%, memory ${sv.memoryMb} MB, node ${sv.node}`),
+      h("div", null, `Players ${sv.stats.players}, mobs ${sv.stats.mobs}, atoms ${sv.stats.atoms}, z-levels ${sv.stats.levels}`),
+    ),
+    h("div", { class: "section" }, h("h3", null, "Commands"),
+      h("div", { class: "row" },
+        h("button", { onclick: () => run("status") }, "Status"),
+        h("button", { onclick: () => run("who") }, "Who"),
+        h("button", { onclick: () => { const t = prompt2("Broadcast as [SERVER]"); if (t) run(`say ${t}`); } }, "Server Say"),
+        h("button", { onclick: () => run("bans") }, "List Bans"),
+        h("button", { onclick: () => run("reload") }, "Reload Settings"),
+        h("button", { onclick: () => run("help") }, "Help"),
+        h("button", { class: "bad", onclick: () => confirm("Shut the server down? It will not restart on its own.") && run("stop") }, "Stop Server"),
+      ),
+      d.can.permissions ? h("div", { class: "row" },
+        h("button", { onclick: () => { const ck = prompt2("ckey"); if (!ck) return; const r = prompt2(`Rank for ${ck} (${sv.ranks.join(", ")})`, "admin"); if (r) c.act("setrank", { ckey: ck, rank: r }); } }, "Set Rank"),
+      ) : null,
+      h("div", { class: "row" },
+        h("button", { onclick: () => { const q = prompt2("Poll question"); if (!q) return; const o = prompt2("Options, separated by |", "Yes|No"); if (!o) return; const hrs = Number(prompt2("Hours open", "24") ?? 24); c.act("poll", { question: q, options: o.split("|"), hours: hrs }); } }, "New Poll"),
+      ),
+    ),
+    h("div", { class: "section" }, h("h3", null, "Console"), out, input),
+  );
+  out.scrollTop = out.scrollHeight;
+}
+
+// the og Debug verbs: controller overview, powernets, del-all, air status...
+function debugTab(c: WinCtx, d: any) {
+  const t = h("table", null, h("tr", null, h("th", null, "Subsystem"), h("th", null, "Wait"), h("th", null, "Last"), h("th", null, "Avg"), h("th", null, "Fires"), h("th", null, "")));
+  for (const ss of d.debug.subsystems) {
+    t.append(h("tr", null,
+      h("td", { class: ss.paused ? "bad" : "" }, ss.name), h("td", null, `${ss.wait}ds`), h("td", null, `${ss.cost.toFixed(2)}ms`), h("td", null, `${ss.avg.toFixed(2)}ms`), h("td", null, String(ss.fires)),
+      h("td", null, h("button", { onclick: () => c.act("sspause", { name: ss.name }) }, ss.paused ? "Resume" : "Pause")),
+    ));
+  }
+  c.body.append(
+    h("div", { class: "section" }, h("h3", null, "Debug"),
+      h("div", { class: "row" },
+        h("button", { onclick: () => c.act("makepowernets") }, "Make Powernets"),
+        h("button", { onclick: () => c.act("makepipenets") }, "Make Pipenets"),
+        h("button", { onclick: () => c.act("airstatus") }, "Air Status (here)"),
+        h("button", { onclick: () => c.act("atomcounts") }, "Atom Counts"),
+        h("button", { onclick: () => c.act("reloadconfig") }, "Reload Configuration"),
+      ),
+      h("div", { class: "row" },
+        h("button", { onclick: () => { const ty = prompt2("Delete all of type (subtypes included)", "/obj/item/"); if (ty && confirm(`Delete every ${ty}?`)) c.act("delall", { type: ty }); } }, "Delete All Of Type"),
+        h("button", { onclick: () => { const v = prompt2("x,y,z"); if (!v) return; const [x, y, z] = v.split(",").map(Number); c.act("jumpcoord", { x, y, z }); } }, "Jump To Coordinate"),
+      ),
+    ),
+    h("div", { class: "section" }, h("h3", null, "Controller"), t),
+  );
+}
+
+registerWindow("textview", (c) => {
+  c.body.append(h("pre", { style: "font-size:11px;white-space:pre-wrap" }, c.data.text));
 });
 
 registerWindow("playerpanel", (c) => {

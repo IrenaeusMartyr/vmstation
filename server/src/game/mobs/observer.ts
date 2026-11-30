@@ -1,3 +1,4 @@
+import { R_ADMIN } from "../../admin/rights";
 // /mob/dead/observer - ghosts! you died (or observed) and now you float around being nosy
 import type { HudPacket } from "@vmstation/shared";
 import { dirOffset } from "@vmstation/shared";
@@ -153,7 +154,7 @@ export function ghostize(mob: Mob, canReenter: boolean): Mob | null {
   ghost.canReenter = canReenter;
   ghost.ckey = p.ckey;
   if (GHOST_FORMS.includes(p.prefs.ghostForm)) ghost.iconState = p.prefs.ghostForm;
-  if (p.isAdmin("admin")) ghost.adminGhost = false;
+  if (p.checkRights(R_ADMIN)) ghost.adminGhost = false;
   p.setMob(ghost);
   if (mob instanceof Observer) mob.qdel();
   return ghost;

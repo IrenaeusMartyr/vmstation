@@ -8,6 +8,7 @@ import type { Atom } from "../engine/atom";
 import type { Turf } from "../engine/turf";
 import type { Movable } from "../engine/movable";
 import type { AdminRank } from "../config";
+import { rightsOf } from "../admin/rights";
 import { log, LogCategory } from "../log";
 import { game } from "../game/hooks";
 
@@ -193,8 +194,22 @@ export class Player {
     return (this.mob.eye ?? this.mob).getTurf();
   }
 
-  isAdmin(min: AdminRank = "moderator"): boolean {
-    return hasRank(this.rank, min);
+  /** holds an admin rank (anything above mentor). og: client.holder */
+  isAdmin(): boolean {
+    return !!this.rank && this.rank !== "mentor";
+  }
+  /** mentors and every admin can see mentorhelps */
+  isMentor(): boolean {
+    return !!this.rank;
+  }
+  /** the og R_* flags this player's rank grants */
+  get rights(): number {
+    return rightsOf(this.rank);
+  }
+  /** og check_rights(): true if any of the flags is held. 0 means any admin */
+  checkRights(flags: number): boolean {
+    if (!this.isAdmin()) return false;
+    return flags === 0 || (this.rights & flags) !== 0;
   }
 
   /** forget everything we've sent, used after a reconnect */
@@ -350,11 +365,3 @@ export class Player {
   }
 }
 
-const RANK_ORDER: AdminRank[] = ["mentor", "moderator", "admin", "developer", "superadmin", "gamemaster"];
-export function hasRank(rank: AdminRank | null, min: AdminRank) {
-  if (!rank) return false;
-  return RANK_ORDER.indexOf(rank) >= RANK_ORDER.indexOf(min);
-}
-export function rankLevel(rank: AdminRank | null) {
-  return rank ? RANK_ORDER.indexOf(rank) : -1;
-}

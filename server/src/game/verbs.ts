@@ -14,21 +14,27 @@ import { SSticker } from "./ticker";
 import { SSshuttle } from "./shuttle/emergency";
 import { pointAt } from "./click";
 import { emoteList } from "./emotes";
-import type { AdminRank } from "../config";
-import { hasRank } from "../net/player";
+import { R_ADMIN, R_FUN, R_SPAWN, R_DEBUG } from "../admin/rights";
 
 export interface Verb {
   name: string;
   label: string;
   category: string;
-  /** min admin rank, if its an admin verb */
-  rank?: AdminRank;
+  /** admin verb: needs any of these og R_* flags (0 = any admin), like the og admin_verbs_* lists */
+  rights?: number;
+  /** mentor verb: mentors and admins */
+  mentor?: boolean;
   /** only show if this says yes */
   available?(p: Player): boolean;
   run(p: Player, args: Record<string, unknown>): void | Promise<void>;
 }
 
 const VERBS = new Map<string, Verb>();
+function verbAllowed(p: Player, v: Verb) {
+  if (v.rights !== undefined && !p.checkRights(v.rights)) return false;
+  if (v.mentor && !p.isMentor()) return false;
+  return true;
+}
 export function addVerb(v: Verb) {
   VERBS.set(v.name, v);
 }
@@ -37,7 +43,7 @@ export function runVerb(p: Player, name: string, args: Record<string, unknown>) 
   if (name === "context") return contextMenu(p, Number(args.id));
   const v = VERBS.get(name);
   if (!v) return;
-  if (v.rank && !hasRank(p.rank, v.rank)) return;
+  if (!verbAllowed(p, v)) return;
   if (v.available && !v.available(p)) return;
   void v.run(p, args);
 }
@@ -54,7 +60,7 @@ export function statTabsFor(p: Player): StatTab[] {
   const cats = new Map<string, StatTab>();
   for (const v of VERBS.values()) {
     if (v.category === "hidden") continue;
-    if (v.rank && !hasRank(p.rank, v.rank)) continue;
+    if (!verbAllowed(p, v)) continue;
     if (v.available && !v.available(p)) continue;
     let tab = cats.get(v.category);
     if (!tab) {
@@ -83,10 +89,12 @@ function contextMenu(p: Player, id: number) {
   items.push({ label: "Point To", verb: "point", args: { id } });
   for (const v of (target as any).contextVerbs?.(mob) ?? []) items.push({ label: v.label, verb: "atomverb", args: { id, name: v.name } });
   if (mob instanceof Observer) items.push({ label: "Orbit", verb: "orbit", args: { id } });
-  if (p.isAdmin("admin")) {
+  if (p.isAdmin()) {
     items.push({ label: "View Variables", verb: "admin_vv", args: { id } });
-    if (target instanceof Mob) items.push({ label: "Player Panel", verb: "admin_pp", args: { id } }, { label: "Smite", verb: "admin_smite_menu", args: { id } }, { label: "Heal", verb: "admin_heal", args: { id } });
-    items.push({ label: "Jump To", verb: "admin_jumpto", args: { id } }, { label: "Delete", verb: "admin_delete", args: { id } });
+    if (target instanceof Mob && p.checkRights(R_ADMIN)) items.push({ label: "Player Panel", verb: "admin_pp", args: { id } }, { label: "Heal", verb: "admin_heal", args: { id } });
+    if (target instanceof Mob && p.checkRights(R_FUN)) items.push({ label: "Smite", verb: "admin_smite_menu", args: { id } });
+    if (p.checkRights(R_ADMIN)) items.push({ label: "Jump To", verb: "admin_jumpto", args: { id } });
+    if (p.checkRights(R_SPAWN | R_DEBUG)) items.push({ label: "Delete", verb: "admin_delete", args: { id } });
   }
   p.send("context", { id, name: target.name, items });
 }

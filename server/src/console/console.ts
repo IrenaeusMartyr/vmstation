@@ -8,16 +8,39 @@ import { reloadSettings, settings } from "../config";
 import { playersByCkey } from "../net/room";
 import { escapeHtml } from "../engine/atom";
 import { ChatType } from "@vmstation/shared";
+import { R_PERMISSIONS } from "../admin/rights";
 
 export interface ConsoleCommand {
   name: string;
   help: string;
+  /** extra og R_* flags needed when an admin runs this from the in-game Server tab (R_SERVER is always needed) */
+  rights?: number;
   run(args: string[]): string | void | Promise<string | void>;
 }
 
 const commands = new Map<string, ConsoleCommand>();
 export function addConsoleCommand(c: ConsoleCommand) {
   commands.set(c.name, c);
+}
+export function consoleCommands() {
+  return [...commands.values()];
+}
+
+/**
+ * runs one console line and returns what it printed. used by the terminal console and by the
+ * in-game Server tab. `rights` is the caller's og R_* flags, undefined for the real terminal
+ */
+export async function runConsoleLine(line: string, rights?: number): Promise<string> {
+  const [cmd, ...args] = line.trim().split(/\s+/);
+  if (!cmd) return "";
+  const c = commands.get(cmd.toLowerCase());
+  if (!c) return `unknown command "${cmd}" (type help for a list)`;
+  if (rights !== undefined && c.rights && !(rights & c.rights)) return `you do not have the rights to use ${c.name}`;
+  try {
+    return (await c.run(args)) ?? "";
+  } catch (e) {
+    return `command failed: ${(e as Error).message}`;
+  }
 }
 
 addConsoleCommand({
@@ -37,7 +60,7 @@ addConsoleCommand({
 addConsoleCommand({
   name: "who",
   help: "list connected players",
-  run: () => [...world.players].map((p) => `  ${p.ckey}${p.rank ? ` [${p.rank}]` : ""} - ${p.mob ? `${p.mob.name} (${p.mob.type})` : "lobby"}${p.connected ? "" : " (disconnected)"}`).join("\n") || "  nobody here :(",
+  run: () => [...world.players].map((p) => `  ${p.ckey}${p.rank ? ` [${p.rank}]` : ""} - ${p.mob ? `${p.mob.name} (${p.mob.type})` : "lobby"}${p.connected ? "" : " (disconnected)"}`).join("\n") || "  no players connected",
 });
 addConsoleCommand({
   name: "say",
@@ -59,6 +82,7 @@ addConsoleCommand({
 });
 addConsoleCommand({
   name: "op",
+  rights: R_PERMISSIONS,
   help: "op <ckey> <rank> - give someone a rank until restart (mentor moderator admin developer superadmin gamemaster). put it in appsettings.local.json to keep it",
   run: (a) => {
     const p = playersByCkey.get(a[0]);
@@ -73,6 +97,7 @@ addConsoleCommand({
 });
 addConsoleCommand({
   name: "deop",
+  rights: R_PERMISSIONS,
   help: "deop <ckey>",
   run: (a) => {
     const p = playersByCkey.get(a[0]);
@@ -113,19 +138,8 @@ export function startConsole() {
   });
   rl.prompt();
   rl.on("line", async (line) => {
-    const [cmd, ...args] = line.trim().split(/\s+/);
-    if (cmd) {
-      const c = commands.get(cmd.toLowerCase());
-      if (!c) console.log(`unknown command "${cmd}" (type help for a list)`);
-      else {
-        try {
-          const out = await c.run(args);
-          if (out) console.log(out);
-        } catch (e) {
-          console.log(`command failed: ${(e as Error).message}`);
-        }
-      }
-    }
+    const out = await runConsoleLine(line);
+    if (out) console.log(out);
     rl.prompt();
   });
   rl.on("SIGINT", () => {

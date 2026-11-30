@@ -51,7 +51,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | map editor (tools/map-editor, python/tkinter, real sprites, place/erase/inspect/vars/undo, lossless save) | ✅ | build/mapedit.sh |
 | wiki (/wiki, wiki/ folder) | ✅ | 229 pages of the 2019 /tg/station wiki imported from the Internet Archive (tools/scripts/wiki/import_tgwiki.py) + our additions in wiki/pages, Vector skin, search, generated data tables, in-game manuals open it. wiki/build.sh -> wiki/dist |
 | appsettings.json / .testing / .local | ✅ | |
-| admin ranks from settings | ✅ | mentor < moderator < admin < developer < superadmin < gamemaster |
+| admin ranks from settings | ✅ | mentor, moderator, admin, developer, superadmin, gamemaster, each mapped to the og R_* rights flags (admin/rights.ts, admins.ranks in appsettings); every admin action checks its flag like check_rights() |
 | server player limit (admins bypass) | ✅ | default 80 |
 | server console (minecraft style) | ✅ | `help` |
 | reboot between rounds | ✅ | exit code 77, run.sh restarts |
@@ -106,6 +106,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | food & drinks | 🟡 | eating (bites, trash, disgust), drinking (gulps), drinking glasses take the drink's look, soda/booze dispensers, kitchen machines (see kitchen). prison tofu un-grossed (issue list), nuka cola nerfed (issue list) |
 | hydroponics | 🟡 | trays (water/nutrients/weeds/toxicity, growth stages, harvest scaled by potency, repeat harvest, mutagen mutations), seed extractor, plant analyzer, biogenerator (all og biogen recipes), bees (apiaries, pollination, honeycomb, stings), plant genes + DNA manipulator (trait/stat disks; glow, densified/separated chemicals, perennial) |
 | atmospherics machines | 🟡 | tanks (internals), canisters (valve/release/tank), vents + scrubbers (act as if distro/waste are always fed), air alarms, fire alarms, firelocks auto-close, gas analyzer, tank bombs (igniter assembly + welded valve) and tank transfer valves (atmos/bombs.ts), tanks react + rupture while cooking. real pipe networks: pipes (macro types synthesized, layers, hidden under floors) form pipelines; vents/scrubbers/pumps/volume pumps/passive gates/valves/filters/mixers/injectors/connectors/thermomachines/heat exchange pipes move gas. vents not on any pipe keep the always-fed fallback |
+| admin server + debug tabs | ✅ | in-game Server tab (R_SERVER: status + every console command, op/deop need R_PERMISSIONS), Debug tab (R_DEBUG: controller pause, make powernets/pipenets, air status, atom counts, del-all, jump to coord), Toggle Admin verb |
 | r&d servers | ✅ | server heat (space-heater style), og temperature penalty on mining, EMP downtime, disable toggle, server controller UI + research log (research/servers.ts) |
 | pipe dispensers | ✅ | atmos + disposal dispensers using the RPD lists, cooldowns, recycling, wrench anchor (atmos/construction.ts) |
 | atmos monitoring + tank consoles | ✅ | air sensors (pressure/temp/gas %), atmos_control monitor (sensor list by og id tags), tank consoles driving input injector (mapId) + output siphon vent (idTag, internalPressureBound) (atmos/atmos_control.ts) |

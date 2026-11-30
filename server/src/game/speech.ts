@@ -54,7 +54,7 @@ export function handleSay(p: Player, raw: string, mode: string) {
     case "msay":
       return msay(p, text);
     case "dsay":
-      if (p.isAdmin("moderator")) return deadchatFrom(p.key, text, "ADMIN", p);
+      if (p.isAdmin()) return deadchatFrom(p.key, text, "ADMIN", p);
       return;
     case "me":
       if (mob) return customEmote(mob, text);
@@ -123,10 +123,10 @@ export function asay(p: Player, text: string) {
 }
 
 export function msay(p: Player, text: string) {
-  if (!p.isAdmin("mentor")) return;
+  if (!p.isMentor()) return;
   log(LogCategory.Mentor, `MSAY ${p.ckey}: ${text}`);
   const html = `<span class='mentor_channel'>MENTOR: <span class='name'>${escapeHtml(p.key)}</span>: <span class='message'>${escapeHtml(text)}</span></span>`;
-  for (const a of world.players) if (a.isAdmin("mentor")) a.toChat(html, ChatType.AdminChat);
+  for (const a of world.players) if (a.isMentor()) a.toChat(html, ChatType.AdminChat);
 }
 
 /** og deadchat_broadcast(): a game event line for the dead ("Bob triggered Red Alert at the Bridge.") */

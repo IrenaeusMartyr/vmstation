@@ -53,6 +53,9 @@ The local file is gitignored, put your secrets there (copy `appsettings.local.ex
 * **Admins:** `admins.users` maps discord usernames (or ids) to ranks:
   `mentor`, `moderator`, `admin`, `developer`, `superadmin`, `gamemaster`.
   The defaults (`spessmanmaster`, `spessmansuperadmin`, `spessmandev`) are placeholder users.
+  `admins.ranks` sets the rights of each rank with the original admin_ranks.txt flags
+  (ADMIN BAN FUN SERVER DEBUG ...). Only superadmin and gamemaster have SERVER, which grants the
+  in-game Server tab (the console commands, in game).
 * **Database:** MariaDB. `build/setup-db.sh` creates the db + user and imports the schema,
   then set `database.enabled` to true. With the database off the game still runs (bans, playtime and
   polls go to `server/data/runtime/memory-db.json`, prefs to json files).
