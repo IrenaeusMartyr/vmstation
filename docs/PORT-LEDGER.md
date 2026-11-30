@@ -93,7 +93,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | communications console + security levels + announcements | ✅ | call/recall, captain announcements, alert level, centcom/syndicate messages |
 | computers (base) | ✅ | screen/keyboard overlays, disassembly |
 | doors (airlock, firedoor, windoor, poddoor) | 🟡 | access, bolts, wires hacking, emag, crowbar, welding, door assemblies (wrench/wire/electronics with access config/screwdriver, glass, naming) |
-| structures (tables, chairs, beds, windows, grilles, girders, lattice, racks, closets, signs, false walls) | 🟡 | |
+| structures (tables, chairs, beds, windows, grilles, girders, lattice, racks, closets, signs, false walls) | 🟡 | + extinguisher/fireaxe cabinets, tank dispensers, filing cabinets, noticeboards, gun/display cases, janitor carts, wooden/mineral doors, plastic flaps, transit tubes, mirrors, dressers. no ladders/fireplaces/exercise equipment yet |
 | closets/lockers | ✅ | incl. emag lockers (issue list) |
 | turfs (floors, plating, walls, r-walls, space, lava, chasm, mineral) | 🟡 | |
 | items: clothing, id cards, pda, stacks, welder, flashlight, shards, storage | 🟡 | + medical stacks, extinguishers, paper bins, implanters, energy swords, two-handed weapons, lighters/cigarettes, bike horns, pinpointers, GPS, stethoscopes, crayons, monkey cubes, mesons/thermals vision. no cameras/t-ray/RCD/signalers yet |
