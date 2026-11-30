@@ -153,6 +153,9 @@ export class Human extends Carbon {
   nutrition = 400;
   /** blood in cl. 560 is normal */
   bloodVolume = 560;
+  /** makeup. og lip_style ("lipstick", "spray_face"...) and lip_color */
+  lipStyle: string | null = null;
+  lipColor: string | null = null;
   /** og random_blood_type(), same weights */
   bloodType = pickWeighted({ "O-": 4, "O+": 36, "A-": 28, "A+": 3, "B-": 20, "B+": 1, "AB-": 5, "AB+": 1 });
   /** job title, set by SSjob */
@@ -444,6 +447,8 @@ export class Human extends Carbon {
     const so = underwearState(this.socks);
     if (so) o.push({ icon: "icons/mob/underwear", state: so, layer: 2.2 });
     if (!this.husked && sp.hasEyes && !this.missingLimbs.has("head")) o.push({ icon: "icons/mob/human_face", state: "eyes", layer: 3, color: this.eyeColor });
+    // lipstick (og lip_style/lip_color)
+    if (this.lipStyle && !this.husked && !this.missingLimbs.has("head")) o.push({ icon: "icons/mob/human_face", state: `lips_${this.lipStyle}`, layer: 3.1, color: this.lipColor ?? undefined });
     for (const extra of sp.extraOverlays?.(this) ?? []) o.push(extra);
 
     // worn stuff

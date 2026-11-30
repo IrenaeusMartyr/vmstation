@@ -122,6 +122,7 @@ import "./machinery/suit_storage";
 import "./items/gadgets";
 import "./machinery/washing";
 import "./machinery/arcade";
+import "./items/office";
 import "./objects/furniture";
 import "./mobs/spacemove";
 import "./objects/ladders";
