@@ -981,3 +981,11 @@ registerWindow("atmoscontrol", (c) => {
   c.body.append(h("div", { class: "section" }, h("h3", null, "Input"), d.input ? h("div", { class: "row" }, h("button", { class: d.input.on ? "selected" : "", onclick: () => c.act("input") }, d.input.on ? "Injecting" : "Off"), " Rate (L/s): ", num("rate", d.input.rate, "rate")) : h("div", { class: "bad" }, "No input injector found.")),
     h("div", { class: "section" }, h("h3", null, "Output"), d.output ? h("div", { class: "row" }, h("button", { class: d.output.on ? "selected" : "", onclick: () => c.act("output") }, d.output.on ? "Open" : "Closed"), " Max output pressure (kPa): ", num("pres", d.output.pressure, "pressure")) : h("div", { class: "bad" }, "No output vent found.")));
 });
+
+// r&d server controller
+registerWindow("rdservers", (c) => {
+  const d = c.data;
+  const t = h("table", { style: "width:100%" }, h("tr", null, h("th", null, "Server"), h("th", null, "Operating Temp"), h("th", null, "Status")));
+  for (const s of d.servers) t.append(h("tr", null, h("td", null, s.name), h("td", null, `${s.temp} K`), h("td", null, s.offline ? "Offline" : h("button", { class: s.disabled ? "" : "selected", onclick: () => c.act("toggle", { id: s.id }) }, s.disabled ? "Disabled" : "Online"))));
+  c.body.append(h("div", { class: "section" }, h("h3", null, "Connected Servers"), t), h("div", { class: "section" }, h("h3", null, "Research Log"), ...(d.log.length ? d.log.map((l: any) => h("div", null, `${l.name} (${l.cost}) - ${l.who} at ${l.where}`)) : [h("div", { class: "dim" }, "No history found.")])));
+});

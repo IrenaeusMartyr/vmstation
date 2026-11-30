@@ -106,7 +106,7 @@ export function addDesign(d: Design) {
 }
 
 /** the station's techweb */
-export const station = { points: 0, researched: new Set<string>(), boosted: new Set<string>() };
+export const station = { points: 0, researched: new Set<string>(), boosted: new Set<string>(), log: [] as { name: string; cost: number; who: string; where: string }[] };
 
 export function unlockedDesigns(): Design[] {
   const out: Design[] = [];
@@ -137,7 +137,12 @@ class ResearchSubsystem extends Subsystem {
   override priority = 92;
   override fire() {
     let servers = 0;
-    for (const a of world.atoms.values()) if (a.isType("/obj/machinery/rnd/server") && !((a as Machinery).stat & (NOPOWER | BROKEN))) servers++;
+    // each working server counts for its share: a hot server room mines less (og server/mine temperature penalty)
+    for (const a of world.atoms.values()) {
+      if (!a.isType("/obj/machinery/rnd/server") || (a as Machinery).stat & (NOPOWER | BROKEN)) continue;
+      const f = (a as Machinery & { mine?(): number }).mine?.();
+      servers += f ?? 1;
+    }
     station.points += 52.3 * Math.max(servers, 0.25) / 10; // ~52 points a second per server, the og general research rate
   }
 }
@@ -254,6 +259,7 @@ export class RndConsole extends Computer implements UIHost {
     if (!n || !available(n) || station.points < n.cost) return false;
     station.points -= n.cost;
     station.researched.add(n.id);
+    station.log.push({ name: n.name, cost: n.cost, who: (user as Mob & { realName?: string }).realName ?? user.name, where: this.getTurf()?.area?.name ?? "?" });
     this.say(`Researched ${n.name}.`);
     log(LogCategory.Game, `${user.ckey} researched ${n.name}`);
     return true;
