@@ -510,6 +510,10 @@ export class Human extends Carbon {
     }
     // martial arts get first dibs on help-less intents (combat/martial.ts)
     if (user.intent !== Intent.Help) {
+      if (this.checkShields(user, 0, escapeHtml(user.name), "unarmed")) {
+        this.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} attempted to touch ${escapeHtml(this.name)}!</span>`);
+        return true;
+      }
       const ma = { handled: false };
       world.events.emit("martialAttack", user, this, user.intent, ma);
       if (ma.handled) return true;

@@ -84,6 +84,17 @@ export class Projectile extends Obj {
   original: Atom | null = null;
   armourPenetration = 0;
 
+  /** point the projectile at a BYOND angle (0 = north, clockwise) */
+  setAngle(deg: number) {
+    const r = (deg * Math.PI) / 180;
+    this.vx = Math.sin(r);
+    this.vy = Math.cos(r);
+    this.turn = Math.round(deg);
+  }
+  get angle() {
+    return ((Math.atan2(this.vx, this.vy) * 180) / Math.PI + 360) % 360;
+  }
+
   fire(from: Turf, target: Atom, firer: Mob | null) {
     const t = target.getTurf();
     if (!t) return;
@@ -129,7 +140,12 @@ export class Projectile extends Obj {
         return this.hit(c);
       }
       if (c.density && !(c as any).isType?.("/obj/structure/table") && !(c as any).isType?.("/obj/structure/grille") && !c.canPass(this as any, next, here)) {
-        this.hit(c);
+        // reflectors send us on our way in a new direction
+        if (this.hit(c)) {
+          this.glideMs = 40;
+          this.setLoc(next, true);
+          return true;
+        }
         return false;
       }
     }
@@ -142,6 +158,7 @@ export class Projectile extends Obj {
   /** returns true if the projectile carries on (deflected) */
   hit(target: Atom): boolean {
     if (target instanceof Living) {
+      if (target.checkShields(this, this.damage, `the ${escapeHtml(this.name)}`, "projectile", this.armourPenetration)) return false;
       const out = { deflect: false };
       world.events.emit("mobProjectileHit", target, this, out);
       if (out.deflect) {
@@ -169,6 +186,7 @@ export class Projectile extends Obj {
       log(LogCategory.Attack, `${this.firer?.ckey ?? "?"}/${this.firer?.name ?? "?"} shot ${target.ckey ?? "npc"}/${target.name} with ${this.name} (${this.damage} ${this.damageType})`);
       target.bulletAct(this);
     } else {
+      if ((target as Atom & { reflect?(p: Projectile): boolean }).reflect?.(this)) return true;
       if (target.bulletAct(this) !== false && this.damageType !== "stamina") {
         (target as any).takeDamage?.(this.damage, this.damageType === "fire" ? "burn" : "brute", this.flag);
       }

@@ -448,7 +448,30 @@ export class Living extends Mob {
   }
 
   // ---- combat ----
+  /** og check_shields: anything we're holding with a block chance might stop it. kind: melee/unarmed/thrown/projectile */
+  checkShields(by: Atom, damage: number, text: string, kind: "melee" | "unarmed" | "thrown" | "projectile", armourPenetration = 0): boolean {
+    if (this.stat !== Stat.Conscious || this.incapacitated()) return false;
+    const mod = Math.round(damage / -3);
+    for (const i of this.held) {
+      if (!i || !i.blockChance || i.isType("/obj/item/clothing")) continue;
+      // energy weapons only block while lit, and only shields stop bullets
+      if ((i as Item & { active?: boolean }).active === false && i.isType("/obj/item/melee/transforming")) continue;
+      if (kind === "projectile" && !i.isType("/obj/item/shield")) continue;
+      const chance = i.blockChance - Math.max(0, Math.min(100, (armourPenetration - i.armourPenetration) / 2)) + mod;
+      if (!prob(chance)) continue;
+      this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} blocks ${text} with ${escapeHtml(i.name)}!</span>`);
+      if (i.isType("/obj/item/shield")) this.playSound("sound/weapons/genhit.ogg", 50, true);
+      return true;
+    }
+    return false;
+  }
+
   override attackedBy(item: Item, user: Mob) {
+    if (item.force > 0 && user !== this && this.checkShields(user, item.force, `the ${escapeHtml(item.name)}`, "melee", item.armourPenetration)) {
+      user.doAttackAnimation(this, item);
+      user.changeNextMove(8);
+      return;
+    }
     if (item.force <= 0) {
       this.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} ${pick(["pokes", "bonks", "taps"])} ${escapeHtml(this.name)} with ${escapeHtml(item.name)}.</span>`);
       return;
@@ -493,6 +516,7 @@ export class Living extends Mob {
 
   override hitByThrown(thing: Atom, speed: number) {
     const item = thing as Item;
+    if (item.throwforce && this.checkShields(thing, item.throwforce, `the ${escapeHtml(item.name)}`, "thrown")) return;
     if (item.throwforce) {
       this.applyDamage(item.throwforce, item.damtype === "fire" ? "burn" : "brute", "chest", this.getArmor("chest", "melee"));
       this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} has been hit by ${escapeHtml(item.name)}.</span>`, `<span class='userdanger'>You're hit by ${escapeHtml(item.name)}!</span>`, undefined, this);

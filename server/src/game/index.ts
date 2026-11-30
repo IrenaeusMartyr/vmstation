@@ -151,6 +151,7 @@ import "./research/nanite_machines";
 import "./machinery/construction";
 import "./power/gravity";
 import "./machinery/teleporter";
+import "./objects/shields";
 import "./silicon/aicore";
 import "./silicon/holopad";
 import "./items/camera";
