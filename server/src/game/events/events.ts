@@ -1,5 +1,6 @@
 // random events. Ported from modules/events. weights + min players come from the original round_event_control vars.
 // includes the "log shuttle" (shuttle loan) and economy events from the issue list
+import { hasStatus } from "../status_effects";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import { resolvedVars } from "../../engine/typetree";
@@ -119,7 +120,7 @@ const EVENTS: RoundEvent[] = [
     priorityAnnounce(pick(["Meteors have been detected on collision course with the station.", "Unknown biological entities have been detected near the station, please stand-by.", "Confirmed outbreak of level 7 viral biohazard aboard the station."]), "Alert", "sound/ai/attention");
   } },
   { id: "heart_attack", name: "Random Heart Attack", path: "/datum/round_event_control/heart_attack", fallbackWeight: 20, minPlayers: 40, run: () => {
-    const h = shuffle([...world.mobs].filter((m): m is Human => m instanceof Human && !!m.client && m.stat === Stat.Conscious))[0];
+    const h = shuffle([...world.mobs].filter((m): m is Human => m instanceof Human && !!m.client && m.stat === Stat.Conscious && !hasStatus(m, "exercised")))[0];
     if (!h) return;
     h.toChat("<span class='userdanger'>Your chest suddenly seizes up!</span>");
     h.adjustOxyLoss(60);

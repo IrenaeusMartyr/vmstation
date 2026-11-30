@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 822 ported, 1561 typetree only, 545 not ported, 2928 files.
+Totals: 825 ported, 1558 typetree only, 545 not ported, 2928 files.
 
 ## code
 
@@ -1566,14 +1566,14 @@ Totals: 822 ported, 1561 typetree only, 545 not ported, 2928 files.
 | memorial.dm | typetree only | 1 | - |
 | mineral_doors.dm | ported | 11 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | mirror.dm | ported | 2 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
-| mop_bucket.dm | typetree only | 1 | - |
+| mop_bucket.dm | ported | 1 | [src/game/objects/safes_and_gym.ts](../server/src/game/objects/safes_and_gym.ts) |
 | morgue.dm | ported | 8 | [src/game/kitchen/carts.ts](../server/src/game/kitchen/carts.ts), [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
 | musician.dm | ported | 4 | [src/game/items/instruments.ts](../server/src/game/items/instruments.ts) |
 | noticeboard.dm | ported | 9 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | petrified_statue.dm | typetree only | 1 | - |
 | plasticflaps.dm | ported | 2 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | reflector.dm | ported | 10 | [src/game/objects/shields.ts](../server/src/game/objects/shields.ts) |
-| safe.dm | typetree only | 2 | - |
+| safe.dm | ported | 2 | [src/game/objects/safes_and_gym.ts](../server/src/game/objects/safes_and_gym.ts) |
 | showcase.dm | typetree only | 15 | - |
 | shower.dm | ported | 2 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
 | spawner.dm | typetree only | 10 | - |
@@ -3316,7 +3316,7 @@ Totals: 822 ported, 1561 typetree only, 545 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| gym.dm | typetree only | 4 | - |
+| gym.dm | ported | 4 | [src/game/objects/safes_and_gym.ts](../server/src/game/objects/safes_and_gym.ts) |
 
 ## code/modules/mob
 
