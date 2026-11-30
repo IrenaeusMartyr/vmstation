@@ -182,7 +182,6 @@ export interface LobbyPacket {
   titleScreen?: string;
   jobs?: { id: string; title: string; slots: number; filled: number; department: string; banned?: string }[];
   canJoinLate: boolean;
-  tip?: string;
 }
 
 export interface HelloPacket {

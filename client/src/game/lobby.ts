@@ -58,7 +58,6 @@ class Lobby {
       this.el.style.backgroundImage = "";
       this.el.append(this.titleCanvas());
     }
-    if (d.tip) this.el.append(h("div", { class: "lobby-tip", style: "z-index:1" }, h("b", null, "Tip of the round: "), d.tip));
     const m = h("div", { class: "lobby-menu", style: "position:relative; z-index:1" },
       h("div", { class: "title" }, "New Player Options"),
       h("div", { class: "info" }, `Map: ${d.map}  Round: ${d.roundId || "-"}  Players: ${d.players}`),

@@ -17,6 +17,7 @@ shown to you when you join if there's something new. newest stuff on top. the po
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix your hair in the mirror.
 - **rscadd** space is space again: no walking through the void. push off a wall or lattice and drift until you hit something, or strap on a jetpack and turn it on to fly around.
+- **tweak** the tip of the round (including the /vm/station tips) is only posted in chat now, not as a popup over the lobby.
 - **rscadd** Squidperson is a playable roundstart species: no shoes, never slips on water, squid names, any body colour (pale sea green by default). there is a wiki page too.
 - **admin** cluwne bans now block every form of communication except talking in the world (no OOC, LOOC, deadchat, radio, PDA messages, newscaster, requests consoles or adminhelp; radio prefixes just get spoken aloud), and genetics cannot remove a cluwne's clumsiness.
 - **bugfix** opening a backpack or box shows its contents on the HUD like the original (storage slots along the bottom with a close button), not in a popup window. the intent selector is the classic four squares again.

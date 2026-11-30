@@ -75,7 +75,6 @@ class TickerSubsystem extends Subsystem {
       mode: this.phase === "lobby" ? "secret" : this.mode?.publicName ?? "secret",
       titleScreen: this.titleScreen ?? undefined,
       canJoinLate: this.phase === "playing",
-      tip: this.tip,
       jobs: this.phase === "playing"
         ? jobList().filter((j) => !j.silicon || j.title === "Cyborg").map((j) => ({
             id: j.title, title: j.title, slots: j.totalPositions, filled: j.currentPositions, department: j.department, banned: jobAvailableTo(j, p) ?? undefined,
