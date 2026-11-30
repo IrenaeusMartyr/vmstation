@@ -109,10 +109,10 @@ export async function handleUIAction(p: Player, id: string, action: string, para
 
 /** every second: refresh open windows and close the ones u walked away from */
 class UISubsystem extends Subsystem {
-  name = "tgui";
-  wait = 10;
-  priority = 900;
-  fire() {
+  override name = "tgui";
+  override wait = 10;
+  override priority = 900;
+  override fire() {
     for (const p of [...playersWithUI]) {
       const map = openByPlayer.get(p);
       if (!map || !map.size || !p.connected) {

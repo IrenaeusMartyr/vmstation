@@ -149,7 +149,7 @@ export function ghostize(mob: Mob, canReenter: boolean): Mob | null {
   ghost.body = mob instanceof Observer ? null : mob;
   ghost.canReenter = canReenter;
   ghost.ckey = p.ckey;
-  if (p.isAdmin("spessmanadmin")) ghost.adminGhost = false;
+  if (p.isAdmin("admin")) ghost.adminGhost = false;
   p.setMob(ghost);
   if (mob instanceof Observer) mob.qdel();
   return ghost;

@@ -45,7 +45,7 @@ export function handleSay(p: Player, raw: string, mode: string) {
     case "msay":
       return msay(p, text);
     case "dsay":
-      if (p.isAdmin("spessmanmod")) return deadchatFrom(p.key, text, "ADMIN", p);
+      if (p.isAdmin("moderator")) return deadchatFrom(p.key, text, "ADMIN", p);
       return;
     case "me":
       if (mob) return customEmote(mob, text);
@@ -85,7 +85,7 @@ export function ooc(p: Player, text: string) {
 }
 
 function rankTag(rank: string) {
-  return rank.replace("spessman", "").toUpperCase();
+  return rank.toUpperCase();
 }
 
 export function looc(p: Player, text: string) {
@@ -114,10 +114,10 @@ export function asay(p: Player, text: string) {
 }
 
 export function msay(p: Player, text: string) {
-  if (!p.isAdmin("spessmanmentor")) return;
+  if (!p.isAdmin("mentor")) return;
   log("MENTOR", `MSAY ${p.ckey}: ${text}`);
   const html = `<span class='mentor_channel'>MENTOR: <span class='name'>${escapeHtml(p.key)}</span>: <span class='message'>${escapeHtml(text)}</span></span>`;
-  for (const a of world.players) if (a.isAdmin("spessmanmentor")) a.toChat(html, "adminchat");
+  for (const a of world.players) if (a.isAdmin("mentor")) a.toChat(html, "adminchat");
 }
 
 /** deadchat. ghosts and the dead can always hear it. admins too */

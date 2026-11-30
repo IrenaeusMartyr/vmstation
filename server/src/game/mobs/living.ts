@@ -3,6 +3,7 @@ import type { HudPacket } from "@vmstation/shared";
 import { Mob, CONSCIOUS, SOFT_CRIT, UNCONSCIOUS, DEAD } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import type { Atom } from "../../engine/atom";
+import type { Movable } from "../../engine/movable";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
@@ -444,8 +445,8 @@ export class Living extends Mob {
 
   // ---- grabbing ----
   /** start pulling something (ctrl click) */
-  startPulling(target: Atom & { anchored?: boolean; pulledBy?: Mob | null }, silent = false) {
-    if (target === this || !(target as any).setLoc || target.anchored) return false;
+  startPulling(target: Movable, silent = false) {
+    if (target === this || target.anchored) return false;
     if (this.incapacitated() || this.lying) return false;
     if (this.pulling === target) {
       // pulling again = upgrade the grab
@@ -453,9 +454,9 @@ export class Living extends Mob {
       return true;
     }
     this.stopPulling();
-    if ((target as any).pulledBy) (target as any).pulledBy.stopPulling();
-    this.pulling = target as any;
-    (target as any).pulledBy = this;
+    if (target.pulledBy) target.pulledBy.stopPulling();
+    this.pulling = target;
+    target.pulledBy = this;
     this.grabState = GRAB_PASSIVE;
     if (!silent && target instanceof Mob) {
       target.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} has grabbed ${escapeHtml(target.name)} passively!</span>`);

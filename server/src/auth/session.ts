@@ -9,6 +9,8 @@ export interface Session {
   ckey: string;
   /** display name */
   name: string;
+  /** the discord username (unique, lowercase). this is what the admin list in appsettings is keyed by */
+  username?: string;
   avatar: string | null;
 }
 
@@ -16,6 +18,11 @@ export const COOKIE = "vmstation_session";
 
 export function toCkey(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]/g, "") || "nameless";
+}
+
+/** what rank does this person have? appsettings admins.users can be keyed by discord username or discord id */
+export function rankFor(s: { discordId: string; username?: string; ckey: string }, users: Record<string, string>): string | null {
+  return users[s.discordId] ?? (s.username ? users[s.username] ?? users[s.username.toLowerCase()] : undefined) ?? users[s.ckey] ?? null;
 }
 
 export function signSession(s: Session): string {

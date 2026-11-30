@@ -26,4 +26,8 @@ export const game = {
   async loadPlayer(p: Player): Promise<void> {},
   playerConnected(p: Player): void {},
   playerDisconnected(p: Player): void {},
+  /** stat panel tabs for a player */
+  statTabs(p: Player): import("@vmstation/shared").StatTab[] {
+    return p.mob?.statTabs() ?? [];
+  },
 };

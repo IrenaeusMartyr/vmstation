@@ -1,2 +1,64 @@
-# vmstation
-# vmstation
+# /vm/station
+
+Space Station 13, freed from BYOND. A port of [/vm/station](https://github.com/sperky7933/vmstation)
+(a 2019 /tg/station fork) to TypeScript: **Colyseus** on the server, **Phaser + Vite** in the browser.
+Go to the website, sign in with Discord, play. No BYOND, no DreamSeeker, no 2003-era popups.
+
+```
+www.vmstation.net/signin   sign in (discord)
+www.vmstation.net/game     the game
+www.vmstation.net/wiki     the wiki
+```
+
+## Layout
+
+| folder | what |
+|---|---|
+| `client/` | Vite + Phaser 3 game client. map rendering, hud, chat, stat panel, in-game windows |
+| `server/` | Colyseus game server. the engine (`src/engine`), the game (`src/game`), admin tools, database |
+| `server/database/schema.sql` | MariaDB schema to import |
+| `server/data/` | converted maps (json), the typetree (every DM type + var defaults), strings |
+| `shared/` | the network protocol + constants both sides use |
+| `config/` | `appsettings.json` (+ `.testing.json`, `.local.json` overrides) |
+| `build/` | shell scripts: install, build, run, dev, test, setup-db, port-assets |
+| `tools/scripts/port-scripts/` | the scripts that converted the DM codebase (dmi/dmm/dm -> png/json) |
+| `docs/` | PORT-LEDGER.md (what got ported) and CHANGELOG.md (shown to players) |
+| `wiki/` | the wiki (served at /wiki) |
+
+## Running it
+
+```bash
+build/install.sh          # npm install
+build/build.sh            # build the client, typecheck the server
+build/run.sh              # run the server. type `help` for console commands
+```
+
+The server runs like a minecraft server: logs scroll by and you type admin commands
+(`who`, `start`, `ban`, `op <ckey> <rank>`, `announce`, `reboot`, `stop`...). When a round ends the
+server exits with code 77 and `run.sh` boots it straight back up for the next round.
+
+`build/dev.sh` runs everything with hot reload on http://localhost:5173 using the testing config
+(dev login enabled, short lobby).
+
+## Settings
+
+`config/appsettings.json` is the base. `config/appsettings.<environment>.json` goes on top
+(`VMSTATION_ENV=testing` for example), then `config/appsettings.local.json` on top of that.
+The local file is gitignored, put your secrets there (copy `appsettings.local.example.json`).
+
+* **Discord login:** make an application at https://discord.com/developers, add the redirect
+  `<publicUrl>/auth/discord/callback`, put the client id/secret in `auth.discord`.
+* **Admins:** `admins.users` maps discord usernames (or ids) to ranks:
+  `mentor`, `moderator`, `admin`, `developer`, `superadmin`, `gamemaster`.
+  The defaults (`spessmanmaster`, `spessmansuperadmin`, `spessmandev`) are placeholder users.
+* **Database:** MariaDB. `build/setup-db.sh` creates the db + user and imports the schema,
+  then set `database.enabled` to true. With the database off the game still runs (bans, playtime and
+  polls go to `server/data/runtime/memory-db.json`, prefs to json files).
+* **Links:** wiki, rules, source code and the bug report url are all in `links`.
+
+## License
+
+Code is **AGPLv3** (see `LICENSE`), like the original. Code from before /tg/station's 2014
+relicense was GPLv3 (`docs/GPLv3.txt`). Icons and sounds are **CC BY-SA 3.0** from /tg/station and
+friends unless noted otherwise, and they keep that license - they are NOT relicensed under the AGPL.
+See `docs/LICENSES.md` for the full list of third party licenses and attributions.

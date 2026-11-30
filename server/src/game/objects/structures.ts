@@ -1,0 +1,790 @@
+// /obj/structure - furniture and fixtures. tables, chairs, windows, grilles, lockers, signs...
+import type { Overlay } from "@vmstation/shared";
+import { dirTo, turnDir } from "@vmstation/shared";
+import { Obj, EMAGGED } from "../../engine/obj";
+import { Movable } from "../../engine/movable";
+import type { Item } from "../../engine/item";
+import type { Mob } from "../../engine/mob";
+import type { Turf } from "../../engine/turf";
+import type { Atom } from "../../engine/atom";
+import { escapeHtml } from "../../engine/atom";
+import { registerType } from "../../engine/registry";
+import { world } from "../../engine/world";
+import { Living } from "../mobs/living";
+import { Human } from "../mobs/human";
+import { smoothIcon, smoothNeighbors, type Smoothable } from "../smoothing";
+import { doSparks } from "../effects/effects";
+import { prob, rand } from "../util";
+import { log } from "../../log";
+
+export const PASSTABLE = 1;
+export const PASSGLASS = 2;
+export const PASSGRILLE = 4;
+export const PASSBLOB = 8;
+export const PASSMOB = 16;
+export const PASSCLOSEDTURF = 32;
+export const LETPASSTHROW = 64;
+
+export class Structure extends Obj {
+  override type = "/obj/structure";
+  override anchored = true;
+  climbable = false;
+  /** what u get when u take it apart */
+  buildingMaterial: string | null = null;
+  buildingAmount = 0;
+
+  override deconstruct(disassembled = true) {
+    if (this.buildingMaterial) {
+      const t = this.getTurf();
+      if (t) {
+        const s = world.spawn(this.buildingMaterial, t) as any;
+        if ("amount" in s) s.amount = this.buildingAmount || 1;
+      }
+    }
+    super.deconstruct(disassembled);
+  }
+
+  /** dragging urself onto a climbable thing */
+  async mouseDrop(dropped: Atom, user: Mob) {
+    if (dropped === user && this.climbable && user instanceof Living && user.adjacent(this)) {
+      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} starts climbing onto ${escapeHtml(this.name)}.</span>`);
+      if (await user.doAfter(40, this, { needHands: false })) {
+        const t = this.getTurf();
+        if (t) user.forceMove(t);
+        user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} climbs onto ${escapeHtml(this.name)}.</span>`);
+      }
+      return true;
+    }
+    return false;
+  }
+}
+
+export class Lattice extends Structure {
+  override type = "/obj/structure/lattice";
+  override density = false;
+  override buildingMaterial = "/obj/item/stack/rods";
+  override buildingAmount = 1;
+  wirecutterAct(user: Mob, tool: Item) {
+    user.toChat("<span class='notice'>Slicing lattice joints...</span>");
+    this.deconstruct();
+    return true;
+  }
+}
+
+export class Grille extends Structure {
+  override type = "/obj/structure/grille";
+  override density = true;
+  override buildingMaterial = "/obj/item/stack/rods";
+  override buildingAmount = 2;
+  broken = false;
+
+  override canPass(mover: Movable, target: Turf, from: Turf | null) {
+    if (!this.density) return true;
+    if (mover.passFlags & PASSGRILLE) return true;
+    // small thrown stuff and bullets can sometimes get thru
+    if (mover.throwing && prob(20)) return true;
+    return false;
+  }
+  wirecutterAct(user: Mob, tool: Item) {
+    tool.playSound("sound/items/wirecutter.ogg", 100, true);
+    if (this.shock(user, 100)) return true;
+    this.deconstruct();
+    return true;
+  }
+  screwdriverAct(user: Mob, tool: Item) {
+    this.anchored = !this.anchored;
+    tool.playSound("sound/items/screwdriver.ogg", 100, true);
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.anchored ? "fastens" : "unfastens"} ${escapeHtml(this.name)}.</span>`);
+    return true;
+  }
+  /** electrified grilles bite. needs a powered cable under it */
+  shock(user: Mob, chance: number): boolean {
+    if (!this.anchored || this.broken || !prob(chance)) return false;
+    const cable = this.getTurf()?.locate("/obj/structure/cable") as any;
+    if (!cable?.powernet?.avail) return false;
+    return (world as any).electrocute?.(user, cable.powernet, this) ?? false;
+  }
+  override attackHand(user: Mob) {
+    if (!(user instanceof Living)) return false;
+    user.doAttackAnimation(this);
+    user.changeNextMove(8);
+    user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} hits ${escapeHtml(this.name)}.</span>`);
+    if (!this.shock(user, 70)) this.takeDamage(rand(5, 10), "brute", "melee");
+    this.playSound("sound/effects/grillehit.ogg", 80, true);
+    return true;
+  }
+  override objBreak() {
+    if (this.broken) return;
+    this.broken = true;
+    this.density = false;
+    this.iconState = "brokengrille";
+    world.spawn("/obj/item/stack/rods", this.getTurf());
+  }
+}
+
+/** windows. fulltile ones block everything, directional ones only block one edge */
+export class Window extends Structure implements Smoothable {
+  override type = "/obj/structure/window";
+  override density = true;
+  override flagsBorder = true;
+  fulltile = false;
+  reinf = false;
+  smooth = 0;
+  canSmoothWith: string[] | null = null;
+  smoothCorners?: Overlay[];
+  glassType = "/obj/item/stack/sheet/glass";
+  glassAmount = 1;
+  /** 0 intact, 1 unscrewed from frame, 2 pried out (reinforced only) */
+  state = 0;
+
+  override initialize() {
+    super.initialize();
+    if (this.fulltile || this.dir === 5) {
+      this.fulltile = true;
+      this.flagsBorder = false;
+      this.opacity = false;
+    }
+    if (this.smooth) smoothIcon(this);
+  }
+  neighbourChanged() {
+    if (this.smooth) smoothIcon(this);
+  }
+  lateInitialize() {
+    if (this.smooth) smoothIcon(this);
+  }
+  override updateIconState() {
+    if (this.smoothCorners) this.iconState = "";
+  }
+  override buildOverlays(): Overlay[] {
+    const o = [...(this.smoothCorners ?? [])];
+    const pct = this.objIntegrity / this.maxIntegrity;
+    if (pct < 0.75) o.push({ icon: "icons/obj/structures", state: `damage${pct < 0.25 ? 75 : pct < 0.5 ? 50 : 25}`, layer: 1 });
+    return o;
+  }
+
+  override canPass(mover: Movable, target: Turf, from: Turf | null) {
+    if (!this.density) return true;
+    if (mover.passFlags & PASSGLASS) return true;
+    if (this.fulltile) return false;
+    const here = this.getTurf();
+    if (!here || !from) return true;
+    // blocks if ur coming in thru the edge the window is on
+    return dirTo(here.x, here.y, from.x, from.y) !== this.dir;
+  }
+  override checkExit(mover: Movable, target: Turf) {
+    if (!this.density || this.fulltile || mover.passFlags & PASSGLASS) return true;
+    const here = this.getTurf();
+    if (!here) return true;
+    return dirTo(here.x, here.y, target.x, target.y) !== this.dir;
+  }
+
+  override attackHand(user: Mob) {
+    if (!(user instanceof Living)) return false;
+    user.changeNextMove(8);
+    if (user.intent === "harm") {
+      this.playSound("sound/effects/glassknock.ogg", 80, true);
+      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} bangs against ${escapeHtml(this.name)}!</span>`);
+    } else {
+      this.playSound("sound/effects/glassknock.ogg", 50, true);
+      user.visibleMessage(`${escapeHtml(user.name)} knocks on ${escapeHtml(this.name)}.`);
+    }
+    return true;
+  }
+
+  async screwdriverAct(user: Mob, tool: Item) {
+    if (this.reinf && this.state === 2) {
+      // screwing it back in place... or out of the frame
+    }
+    if (!(await tool.useTool(this, user, this.reinf ? 30 : 10, 75))) return true;
+    this.anchored = !this.anchored;
+    user.toChat(`<span class='notice'>You ${this.anchored ? "fasten" : "unfasten"} the window ${this.anchored ? "to" : "from"} the floor.</span>`);
+    return true;
+  }
+  async wrenchAct(user: Mob, tool: Item) {
+    if (this.anchored) return false;
+    user.toChat(`<span class='notice'>You begin to disassemble ${escapeHtml(this.name)}...</span>`);
+    if (!(await tool.useTool(this, user, 30, 75)) || this.destroyed) return true;
+    const t = this.getTurf();
+    if (t) {
+      const g = world.spawn(this.reinf ? "/obj/item/stack/sheet/rglass" : this.glassType, t) as any;
+      if ("amount" in g) g.amount = this.fulltile ? 2 : this.glassAmount;
+    }
+    user.toChat(`<span class='notice'>You successfully disassemble ${escapeHtml(this.name)}.</span>`);
+    this.qdel();
+    return true;
+  }
+  /** rotate verb, only when unanchored */
+  contextVerbs(user: Mob) {
+    return this.fulltile ? [] : [{ name: "rotate", label: "Rotate Window" }];
+  }
+  runContextVerb(user: Mob, name: string) {
+    if (name !== "rotate" || !user.adjacent(this)) return;
+    if (this.anchored) {
+      user.toChat("<span class='warning'>It is fastened to the floor therefore you can't rotate it!</span>");
+      return;
+    }
+    this.dir = turnDir(this.dir, 90);
+  }
+
+  override objDestruction() {
+    const t = this.getTurf();
+    this.playSound("sound/effects/glassbr3.ogg", 100, true);
+    if (t) {
+      const shards = this.fulltile ? 2 : 1;
+      for (let i = 0; i < shards; i++) world.spawn("/obj/item/shard", t);
+      if (this.reinf) world.spawn("/obj/item/stack/rods", t);
+    }
+    this.qdel();
+  }
+  override destroy() {
+    const t = this.getTurf();
+    super.destroy();
+    if (t && this.smooth) smoothNeighbors(t);
+  }
+}
+
+export class Table extends Structure implements Smoothable {
+  override type = "/obj/structure/table";
+  override density = true;
+  override climbable = true;
+  smooth = 1;
+  canSmoothWith: string[] | null = null;
+  smoothCorners?: Overlay[];
+  frame = "/obj/structure/table_frame";
+  framestack = "/obj/item/stack/rods";
+  override buildingMaterial: string | null = "/obj/item/stack/sheet/metal";
+  framestackamount = 2;
+  buildstackamount = 1;
+  deconstructionReady = true;
+
+  override initialize() {
+    super.initialize();
+    smoothIcon(this);
+  }
+  lateInitialize() {
+    smoothIcon(this);
+  }
+  neighbourChanged() {
+    smoothIcon(this);
+  }
+  override updateIconState() {
+    if (this.smoothCorners) this.iconState = "";
+  }
+  override buildOverlays() {
+    return this.smoothCorners ?? [];
+  }
+
+  override canPass(mover: Movable, target: Turf, from: Turf | null) {
+    if (mover.passFlags & PASSTABLE) return true;
+    if (mover.throwing) return true; // stuff flies over tables
+    // if ur already on a table u can walk to another table
+    if (from && from.contents.some((c) => c instanceof Table)) return true;
+    return !this.density;
+  }
+
+  /** clicking the table with something in ur hand puts it on the table. the click pixel decides where */
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
+    if (user.intent === "harm" && item.force > 0) return super.attackBy(item, user, params);
+    if (item.isType("/obj/item/stack") && false) return false;
+    const t = this.getTurf();
+    if (!t) return false;
+    if (user.transferItemTo(item, t)) {
+      const px = Number(params?.px ?? 16);
+      const py = Number(params?.py ?? 16);
+      item.pixelX = Math.max(-16, Math.min(16, px - 16));
+      item.pixelY = Math.max(-16, Math.min(16, py - 16));
+      return true;
+    }
+    return false;
+  }
+
+  /** dragging someone onto a table = table slam if u got em grabbed aggressively */
+  override async mouseDrop(dropped: Atom, user: Mob) {
+    if (dropped instanceof Living && dropped !== user && user instanceof Living && user.pulling === dropped && user.grabState >= 1) {
+      const t = this.getTurf();
+      if (!t) return true;
+      dropped.forceMove(t);
+      dropped.knockdown(40);
+      dropped.adjustBruteLoss(5);
+      this.playSound("sound/effects/tableslam.ogg", 90, true);
+      user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} slams ${escapeHtml(dropped.name)} onto ${escapeHtml(this.name)}!</span>`);
+      log("ATTACK", `${user.ckey} tableslammed ${dropped.ckey ?? "npc"}/${dropped.name}`);
+      user.stopPulling();
+      return true;
+    }
+    return super.mouseDrop(dropped, user);
+  }
+
+  async screwdriverAct(user: Mob, tool: Item) {
+    if (!this.deconstructionReady) return false;
+    user.toChat("<span class='notice'>You start disassembling the table...</span>");
+    if (await tool.useTool(this, user, 20, 50)) this.deconstruct(true);
+    return true;
+  }
+  async wrenchAct(user: Mob, tool: Item) {
+    if (!this.deconstructionReady) return false;
+    user.toChat("<span class='notice'>You start deconstructing the table...</span>");
+    if (await tool.useTool(this, user, 40, 50)) {
+      const t = this.getTurf();
+      if (t) {
+        const rods = world.spawn(this.framestack, t) as any;
+        if ("amount" in rods) rods.amount = this.framestackamount;
+      }
+      this.deconstruct(true);
+    }
+    return true;
+  }
+  override deconstruct(disassembled = true) {
+    const t = this.getTurf();
+    if (t && disassembled && this.frame) world.spawn(this.frame, t);
+    if (t && this.buildingMaterial) {
+      const s = world.spawn(this.buildingMaterial, t) as any;
+      if ("amount" in s) s.amount = this.buildstackamount;
+    }
+    this.qdel();
+  }
+  override destroy() {
+    const t = this.getTurf();
+    super.destroy();
+    if (t) smoothNeighbors(t);
+  }
+}
+
+export class Rack extends Structure {
+  override type = "/obj/structure/rack";
+  override density = true;
+  override canPass(mover: Movable) {
+    return !!(mover.passFlags & PASSTABLE) || !!mover.throwing;
+  }
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
+    if (item.isTool("wrench")) {
+      item.playSound("sound/items/ratchet.ogg", 50, true);
+      world.spawn("/obj/item/rack_parts", this.getTurf());
+      this.qdel();
+      return true;
+    }
+    if (user.intent === "harm") return super.attackBy(item, user);
+    const t = this.getTurf();
+    return !!t && user.transferItemTo(item, t);
+  }
+}
+
+/** chairs, stools, beds. things u buckle into */
+export class Chair extends Structure {
+  override type = "/obj/structure/chair";
+  override canBuckle = true;
+  override density = false;
+  buckleLying = false;
+  /** stools dont have backs so they draw under u */
+  override buildingMaterial = "/obj/item/stack/sheet/metal";
+  override buildingAmount = 1;
+
+  override initialize() {
+    super.initialize();
+    this.layer = 2.9;
+  }
+
+  async buckleMob(m: Living, user: Mob) {
+    if (this.buckledMobs.length || m.buckledTo || !m.loc?.isTurf()) return false;
+    if (m !== user) {
+      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} starts buckling ${escapeHtml(m.name)} to ${escapeHtml(this.name)}!</span>`);
+      if (!(await user.doAfter(20, m, { needHands: false }))) return false;
+    }
+    const t = this.getTurf();
+    if (!t) return false;
+    m.forceMove(t);
+    m.buckledTo = this;
+    this.buckledMobs.push(m);
+    m.dir = this.dir;
+    if (this.buckleLying) m.setResting(true, true);
+    m.visibleMessage(m === user ? `${escapeHtml(m.name)} buckles themself to ${escapeHtml(this.name)}.` : `${escapeHtml(user.name)} buckles ${escapeHtml(m.name)} to ${escapeHtml(this.name)}!`);
+    this.playSound("sound/effects/buckle.ogg", 50, true);
+    m.updateHud();
+    return true;
+  }
+
+  async userUnbuckle(m: Living, user: Mob) {
+    if (m.buckledTo !== this) return;
+    if (m === user && m instanceof Human && m.handcuffed) {
+      m.toChat("<span class='notice'>You attempt to unbuckle yourself... (This will take around one minute and you need to stay still.)</span>");
+      if (!(await m.doAfter(600, null, { needHands: false }))) return;
+    }
+    this.unbuckle(m);
+    m.visibleMessage(`${escapeHtml(user.name)} unbuckles ${m === user ? "themself" : escapeHtml(m.name)} from ${escapeHtml(this.name)}.`);
+  }
+
+  unbuckle(m: Living) {
+    m.buckledTo = null;
+    this.buckledMobs = this.buckledMobs.filter((x) => x !== m);
+    if (this.buckleLying) m.setResting(false, true);
+    m.updateHud();
+  }
+
+  override attackHand(user: Mob) {
+    const m = this.buckledMobs[0] as Living | undefined;
+    if (m) {
+      void this.userUnbuckle(m, user);
+      return true;
+    }
+    return false;
+  }
+
+  /** dragging a mob onto the chair buckles them */
+  override async mouseDrop(dropped: Atom, user: Mob) {
+    if (dropped instanceof Living && user.adjacent(this) && user.adjacent(dropped) && !user.incapacitated()) {
+      await this.buckleMob(dropped, user);
+      return true;
+    }
+    return false;
+  }
+
+  override afterMove(oldLoc: Atom | null, dir: number) {
+    super.afterMove(oldLoc, dir);
+  }
+
+  contextVerbs() {
+    return [{ name: "rotate", label: "Rotate Chair" }];
+  }
+  runContextVerb(user: Mob, name: string) {
+    if (name === "rotate" && user.adjacent(this) && !user.incapacitated()) this.spin();
+  }
+  spin() {
+    this.dir = turnDir(this.dir, 90);
+    for (const m of this.buckledMobs) m.dir = this.dir;
+  }
+  async wrenchAct(user: Mob, tool: Item) {
+    tool.playSound("sound/items/ratchet.ogg", 50, true);
+    this.deconstruct();
+    return true;
+  }
+  override destroy() {
+    for (const m of [...this.buckledMobs]) this.unbuckle(m as Living);
+    super.destroy();
+  }
+}
+
+export class Bed extends Chair {
+  override type = "/obj/structure/bed";
+  override buckleLying = true;
+  override contextVerbs() {
+    return [];
+  }
+}
+
+export class Girder extends Structure {
+  override type = "/obj/structure/girder";
+  override density = true;
+  reinforced = false;
+  async wrenchAct(user: Mob, tool: Item) {
+    user.toChat("<span class='notice'>You start disassembling the girder...</span>");
+    if (await tool.useTool(this, user, 40, 100)) {
+      const s = world.spawn("/obj/item/stack/sheet/metal", this.getTurf()) as any;
+      if ("amount" in s) s.amount = 2;
+      this.qdel();
+    }
+    return true;
+  }
+  override async attackBy(item: Item, user: Mob) {
+    // metal on a girder = wall. plasteel on a reinforced girder = r-wall
+    const sheet = item as any;
+    if (item.isType("/obj/item/stack/sheet/metal") || item.isType("/obj/item/stack/sheet/plasteel")) {
+      if (sheet.amount < 2) {
+        user.toChat("<span class='warning'>You need two sheets to finish a wall!</span>");
+        return true;
+      }
+      const rwall = item.isType("/obj/item/stack/sheet/plasteel");
+      user.toChat("<span class='notice'>You start adding plating...</span>");
+      if (!(await user.doAfter(rwall ? 50 : 40, this)) || this.destroyed || !sheet.use(2)) return true;
+      const t = this.getTurf()!;
+      this.qdel();
+      const fresh = t.changeTurf(rwall ? "/turf/closed/wall/r_wall" : "/turf/closed/wall");
+      smoothNeighbors(fresh);
+      user.toChat("<span class='notice'>You add the plating.</span>");
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+}
+
+/** lockers and crates. hide in them, store stuff in them, get stuffed in them */
+export class Closet extends Structure {
+  override type = "/obj/structure/closet";
+  override density = true;
+  opened = false;
+  welded = false;
+  locked = false;
+  secure = false;
+  broken = false;
+  /** the overlay states. "generic" closets use "closed"/"open" overlays */
+  iconDoor: string | null = null;
+  iconDoorOverride = false;
+  openSound = "sound/machines/click.ogg";
+  closeSound = "sound/machines/click.ogg";
+  /** max things inside */
+  storageCapacity = 30;
+  mobStorageCapacity = 3;
+  canWeldShut = true;
+  /** what spawns inside on init. PopulateContents in the og. subtypes fill this */
+  startingContents: Record<string, number> | null = null;
+  delayedPopulate = false;
+
+  override initialize() {
+    super.initialize();
+    this.populateContents();
+    // stuff the map put on the same tile gets sucked inside like the og
+    if (!this.opened) this.addTimer(() => this.takeContents(), 1);
+    this.updateIcon();
+  }
+
+  populateContents() {
+    for (const [t, n] of Object.entries(this.startingContents ?? {})) for (let i = 0; i < (Number(n) || 1); i++) world.spawn(t, this);
+  }
+
+  takeContents() {
+    const t = this.getTurf();
+    if (!t) return;
+    for (const c of [...t.contents]) {
+      if (c === this || c.anchored || c.isType("/obj/effect") || c.isType("/mob") || c.density) continue;
+      if (this.contents.length >= this.storageCapacity) break;
+      c.forceMove(this);
+    }
+  }
+
+  override buildOverlays(): Overlay[] {
+    const o: Overlay[] = [];
+    const base = this.iconDoor ?? this.iconState;
+    if (this.opened) o.push({ icon: this.icon, state: `${base}_open`, layer: 0.1 });
+    else {
+      o.push({ icon: this.icon, state: `${base}_door`, layer: 0.1 });
+      if (this.welded) o.push({ icon: "icons/obj/closet", state: "welded", layer: 0.2 });
+      if (this.secure && !this.broken) o.push({ icon: this.icon, state: this.locked ? "locked" : "unlocked", layer: 0.3 });
+      if (this.broken) o.push({ icon: this.icon, state: "off", layer: 0.3 });
+    }
+    return o;
+  }
+
+  canOpen(user: Mob | null) {
+    if (this.welded || (this.locked && !this.broken)) return false;
+    const t = this.getTurf();
+    if (t?.contents.some((c) => c !== this && c.isType("/obj/structure/closet") && !(c as Closet).opened && c.density)) return false;
+    return true;
+  }
+
+  open(user: Mob | null) {
+    if (this.opened || !this.canOpen(user)) return false;
+    this.opened = true;
+    this.density = false;
+    const t = this.getTurf();
+    for (const c of [...this.contents]) c.forceMove(t);
+    this.playSound(this.openSound, 15, true);
+    this.updateIcon();
+    return true;
+  }
+
+  close(user: Mob | null) {
+    if (!this.opened) return false;
+    const t = this.getTurf();
+    if (!t) return false;
+    let mobs = 0;
+    for (const c of [...t.contents]) {
+      if (c === this || c.anchored || c.isType("/obj/effect") || c.isType("/obj/structure") || c.isType("/obj/machinery")) continue;
+      if (c.isType("/mob")) {
+        if (c.isType("/mob/dead") || (c as Living).buckledTo || mobs >= this.mobStorageCapacity) continue;
+        mobs++;
+      } else if (c.density) continue;
+      if (this.contents.length >= this.storageCapacity) break;
+      c.forceMove(this);
+    }
+    this.opened = false;
+    this.density = true;
+    this.playSound(this.closeSound, 15, true);
+    this.updateIcon();
+    return true;
+  }
+
+  toggle(user: Mob | null) {
+    return this.opened ? this.close(user) : this.open(user);
+  }
+
+  override attackHand(user: Mob) {
+    if (!user.adjacent(this)) return false;
+    if (!this.toggle(user)) {
+      if (this.locked) user.toChat(`<span class='warning'>It's locked!</span>`);
+      else if (this.welded) user.toChat(`<span class='warning'>It's welded shut!</span>`);
+    }
+    return true;
+  }
+
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
+    if (this.opened) {
+      if (item.isTool("welder") || user.intent === "harm") return false;
+      // put it inside (on the open closet's tile)
+      const t = this.getTurf();
+      return !!t && user.transferItemTo(item, t);
+    }
+    // swiping an id card to lock/unlock
+    if (this.secure && !this.broken && (item as any).getId?.()) {
+      this.toggleLock(user);
+      return true;
+    }
+    return false;
+  }
+
+  toggleLock(user: Mob) {
+    if (this.opened || this.broken) return;
+    if (!this.allowed(user)) {
+      user.toChat("<span class='warning'>Access Denied.</span>");
+      return;
+    }
+    this.locked = !this.locked;
+    this.playSound("sound/machines/click.ogg", 15, true);
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.locked ? "locks" : "unlocks"} ${escapeHtml(this.name)}.</span>`);
+    this.updateIcon();
+  }
+
+  altClick(user: Mob) {
+    if (this.secure && user.adjacent(this)) {
+      this.toggleLock(user);
+      return true;
+    }
+    return false;
+  }
+
+  async welderAct(user: Mob, tool: Item) {
+    if (!this.canWeldShut || this.opened || !(tool as any).isOn?.()) return false;
+    user.toChat(`<span class='notice'>You begin ${this.welded ? "unwelding" : "welding"} ${escapeHtml(this.name)}...</span>`);
+    if (!(await tool.useTool(this, user, 40, 50)) || this.opened) return true;
+    this.welded = !this.welded;
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.welded ? "welds shut" : "unwelds"} ${escapeHtml(this.name)}.</span>`);
+    log("GAME", `${user.ckey} ${this.welded ? "welded" : "unwelded"} ${this.name} at ${this.x},${this.y}`);
+    this.updateIcon();
+    return true;
+  }
+
+  /** EMAGGING LOCKERS. this was on the issue list. it breaks the lock open for good */
+  override emagAct(user: Mob | null) {
+    if (!this.secure || this.broken) return false;
+    this.broken = true;
+    this.locked = false;
+    this.objFlags |= EMAGGED;
+    doSparks(3, this);
+    this.playSound("sound/effects/sparks4.ogg", 50, true);
+    if (user) user.visibleMessage(`<span class='warning'>Sparks fly from ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You short out the lock of ${escapeHtml(this.name)}.</span>`, undefined, user);
+    this.updateIcon();
+    return true;
+  }
+
+  /** someone inside wiggling */
+  relaymove(user: Mob) {
+    if (user.stat || !this.loc?.isTurf()) return;
+    if (!this.open(user)) {
+      this.playSound("sound/effects/bang.ogg", 20, true);
+      if (Math.random() < 0.2) this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} begins to shake violently!</span>`);
+    }
+  }
+
+  async containerResist(user: Living) {
+    if (this.opened) return;
+    if (this.open(user)) return;
+    user.toChat("<span class='notice'>You lean on the back of the locker and start pushing the door open... (this will take about 2 minutes.)</span>");
+    this.visibleMessage("<span class='warning'>The locker begins to shake violently!</span>");
+    if (await user.doAfter(1200, this, { needHands: false, ignoreMove: true })) {
+      if (user.loc !== this) return;
+      this.welded = false;
+      this.locked = false;
+      this.broken = true;
+      this.open(user);
+      user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} successfully broke out of ${escapeHtml(this.name)}!</span>`);
+    }
+  }
+
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (this.welded) l.push("<span class='notice'>It's welded shut.</span>");
+    if (this.broken) l.push("<span class='notice'>The lock looks broken.</span>");
+    else if (this.secure && !this.opened) l.push(`<span class='notice'>Alt-click to ${this.locked ? "unlock" : "lock"}.</span>`);
+    return l;
+  }
+
+  override deconstruct() {
+    const t = this.getTurf();
+    for (const c of [...this.contents]) c.forceMove(t);
+    const s = world.spawn("/obj/item/stack/sheet/metal", t) as any;
+    if (s && "amount" in s) s.amount = 2;
+    this.qdel();
+  }
+
+  override exAct(severity: number) {
+    // contents get hit too, but a bit less
+    for (const c of [...this.contents]) c.exAct(Math.min(3, severity + 1));
+    super.exAct(severity);
+  }
+}
+
+/** signs on walls. just pictures, but u can examine them */
+export class Sign extends Structure {
+  override type = "/obj/structure/sign";
+  override density = false;
+  async wrenchAct(user: Mob, tool: Item) {
+    user.toChat("<span class='notice'>You start unfastening the sign...</span>");
+    if (await tool.useTool(this, user, 40, 50)) this.qdel();
+    return true;
+  }
+}
+
+/** false walls. look like walls, open like doors. the clown's favourite */
+export class FalseWall extends Structure implements Smoothable {
+  override type = "/obj/structure/falsewall";
+  override density = true;
+  override opacity = true;
+  smooth = 1;
+  canSmoothWith: string[] | null = null;
+  smoothCorners?: Overlay[];
+  opening = false;
+  override initialize() {
+    super.initialize();
+    smoothIcon(this);
+  }
+  lateInitialize() {
+    smoothIcon(this);
+  }
+  neighbourChanged() {
+    if (this.density) smoothIcon(this);
+  }
+  override buildOverlays() {
+    return this.density ? this.smoothCorners ?? [] : [];
+  }
+  override updateIconState() {
+    this.iconState = this.density ? (this.smoothCorners ? "" : "wall") : "fwall_open";
+  }
+  override attackHand(user: Mob) {
+    if (this.opening) return true;
+    this.opening = true;
+    const opening = this.density;
+    this.iconState = opening ? "fwall_opening" : "fwall_closing";
+    this.smoothCorners = [];
+    this.changed();
+    this.addTimer(() => {
+      this.density = !opening;
+      this.opacity = !opening;
+      this.opening = false;
+      if (!opening) smoothIcon(this);
+      this.updateIcon();
+    }, 5);
+    return true;
+  }
+}
+
+registerType("/obj/structure", Structure);
+registerType("/obj/structure/lattice", Lattice);
+registerType("/obj/structure/grille", Grille);
+registerType("/obj/structure/window", Window);
+registerType("/obj/structure/table", Table);
+registerType("/obj/structure/rack", Rack);
+registerType("/obj/structure/chair", Chair);
+registerType("/obj/structure/bed", Bed);
+registerType("/obj/structure/girder", Girder);
+registerType("/obj/structure/closet", Closet);
+registerType("/obj/structure/sign", Sign);
+registerType("/obj/structure/falsewall", FalseWall);
+void Movable;

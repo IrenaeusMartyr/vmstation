@@ -1,0 +1,153 @@
+// /obj/machinery - things that use power and do stuff every couple seconds
+import { Obj } from "../../engine/obj";
+import type { Mob } from "../../engine/mob";
+import type { Item } from "../../engine/item";
+import { escapeHtml } from "../../engine/atom";
+import { registerType } from "../../engine/registry";
+import { SSmachines } from "../../controllers/subsystems";
+import type { PowerChannel } from "../../engine/area";
+import { doSparks } from "../effects/effects";
+import { openUI, closeAllFor, type UIHost } from "../ui";
+import { prob } from "../util";
+
+// stat flags, same as the og
+export const BROKEN = 1;
+export const NOPOWER = 2;
+export const MAINT = 4;
+export const EMPED = 8;
+
+// use_power
+export const NO_POWER_USE = 0;
+export const IDLE_POWER_USE = 1;
+export const ACTIVE_POWER_USE = 2;
+
+const CHANNELS: PowerChannel[] = ["equip", "equip", "light", "environ"]; // og numbering: EQUIP=1 LIGHT=2 ENVIRON=3
+
+export class Machinery extends Obj {
+  override type = "/obj/machinery";
+  override anchored = true;
+  stat = 0;
+  usePower = IDLE_POWER_USE;
+  idlePowerUsage = 0;
+  activePowerUsage = 0;
+  /** 1 = equip, 2 = light, 3 = environ (og numbers so the typetree works) */
+  powerChannel = 1;
+  panelOpen = false;
+  /** a mob inside us (cryo, sleeper, cloner) */
+  occupant: Mob | null = null;
+  /** circuit board this was built from */
+  circuit: string | null = null;
+  speedProcess = false;
+  /** what the machine says when it talks. beeps etc */
+  verbSay = "beeps";
+
+  override initialize() {
+    super.initialize();
+    SSmachines.processing.add(this);
+    this.powerChange();
+  }
+
+  override destroy() {
+    SSmachines.processing.delete(this);
+    closeAllFor(this);
+    super.destroy();
+  }
+
+  get channel(): PowerChannel {
+    return CHANNELS[this.powerChannel] ?? "equip";
+  }
+
+  /** is the area this machine is in powered on our channel */
+  powered(chan: PowerChannel = this.channel): boolean {
+    const area = this.getTurf()?.area;
+    if (!area) return false;
+    return area.powered(chan);
+  }
+
+  /** the apc flipped. recheck NOPOWER */
+  powerChange() {
+    const had = !(this.stat & NOPOWER);
+    if (this.powered()) this.stat &= ~NOPOWER;
+    else this.stat |= NOPOWER;
+    if (had !== !(this.stat & NOPOWER)) this.updateIcon();
+  }
+
+  /** draw power for something (one shot) */
+  usePowerOnce(amount: number, chan: PowerChannel = this.channel) {
+    this.getTurf()?.area.usePower(amount, chan);
+  }
+
+  isOperational() {
+    return !(this.stat & (NOPOWER | BROKEN | MAINT));
+  }
+
+  /** called every 2 seconds. return PROCESS_KILL to stop */
+  process(seconds: number): unknown {
+    if (this.usePower === IDLE_POWER_USE && this.idlePowerUsage) this.usePowerOnce(this.idlePowerUsage);
+    else if (this.usePower === ACTIVE_POWER_USE && this.activePowerUsage) this.usePowerOnce(this.activePowerUsage);
+    return undefined;
+  }
+
+  /** machines talk in a span all of their own */
+  say(message: string) {
+    this.audibleMessage(`<span class='game say'><span class='name'>${escapeHtml(this.name)}</span> ${this.verbSay}, "${escapeHtml(message)}"</span>`);
+  }
+
+  override objBreak() {
+    if (this.stat & BROKEN) return;
+    this.stat |= BROKEN;
+    this.updateIcon();
+  }
+
+  override empAct(severity: number) {
+    if (this.usePower && !this.stat) {
+      this.stat |= EMPED;
+      doSparks(2, this);
+      this.addTimer(() => {
+        this.stat &= ~EMPED;
+        this.updateIcon();
+      }, severity === 1 ? 300 : 150);
+      this.updateIcon();
+    }
+  }
+
+  /** open the panel */
+  screwdriverAct(user: Mob, tool: Item): boolean | Promise<boolean> {
+    if (!this.circuit) return false;
+    this.panelOpen = !this.panelOpen;
+    tool.playSound("sound/items/screwdriver.ogg", 50, true);
+    user.toChat(`<span class='notice'>You ${this.panelOpen ? "open" : "close"} the maintenance hatch of ${escapeHtml(this.name)}.</span>`);
+    this.updateIcon();
+    return true;
+  }
+
+  /** a machine with a window does this on click */
+  override attackHand(user: Mob): boolean {
+    if ((this as unknown as UIHost).uiKind) {
+      if (!this.isOperational() && !(this as any).uiWorksUnpowered) return false;
+      openUI(user, this as unknown as Machinery & UIHost);
+      return true;
+    }
+    return false;
+  }
+
+  override attackAI(user: Mob) {
+    return this.attackHand(user);
+  }
+
+  /** helper: beep and refuse */
+  deny(user: Mob, msg = "Access denied.") {
+    this.playSound("sound/machines/terminal_prompt_deny.ogg", 30, true);
+    user.toChat(`<span class='warning'>${msg}</span>`);
+  }
+
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (this.stat & BROKEN) l.push("<span class='notice'>It looks broken and non-functional.</span>");
+    if (this.panelOpen) l.push("<span class='notice'>Its maintenance panel is open.</span>");
+    return l;
+  }
+}
+
+registerType("/obj/machinery", Machinery);
+void prob;

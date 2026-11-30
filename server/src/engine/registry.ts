@@ -49,23 +49,56 @@ const PROTECTED = new Set([
 
 /** turn typetree / map json values into normal js values */
 function normalize(v: unknown): unknown {
-  if (v && typeof v === "object" && !Array.isArray(v)) {
+  if (Array.isArray(v)) return v.map(normalize).filter((x) => x !== undefined);
+  if (v && typeof v === "object") {
     const o = v as Record<string, unknown>;
     if ("$type" in o) return o.$type;
     if ("$raw" in o) return undefined; // couldnt be parsed, keep the class default
+    const out: Record<string, unknown> = {};
+    for (const [k, x] of Object.entries(o)) out[k] = normalize(x);
+    return out;
   }
   return v;
 }
 
+const writableCache = new Map<Function, Map<string, boolean>>();
+/** is this key something we can assign? (getter-only accessors like Item.holder are not) */
+function isWritable(obj: object, key: string): boolean {
+  const ctor = obj.constructor;
+  let m = writableCache.get(ctor);
+  if (!m) writableCache.set(ctor, (m = new Map()));
+  const hit = m.get(key);
+  if (hit !== undefined) return hit;
+  let ok = true;
+  let proto: object | null = Object.getPrototypeOf(obj);
+  while (proto) {
+    const d = Object.getOwnPropertyDescriptor(proto, key);
+    if (d) {
+      ok = !!d.set || d.writable === true;
+      break;
+    }
+    proto = Object.getPrototypeOf(proto);
+  }
+  m.set(key, ok);
+  return ok;
+}
+
+/** og var names that clash with engine stuff get renamed. `id` on buttons/doors is the big one */
+const RENAMED: Record<string, string> = { id: "mapId", tag: "mapTag", vars: "mapVars", allowed: "allowedItems" };
+
 /** apply a bunch of vars to an object, but only ones it actually has a field for */
 export function applyVars(thing: Datum, vars: Record<string, unknown>) {
   const t = thing as unknown as Record<string, unknown>;
-  for (const [k, raw] of Object.entries(vars)) {
+  for (const [rawKey, raw] of Object.entries(vars)) {
+    const k = RENAMED[rawKey] ?? rawKey;
     if (PROTECTED.has(k)) continue;
     if (!(k in t)) continue;
+    if (!Object.prototype.hasOwnProperty.call(t, k) && !isWritable(t, k)) continue;
     const v = normalize(raw);
     if (v === undefined) continue;
     const cur = t[k];
+    // the og loves "var/list/foo = null" (lazy lists). our lists always exist, so keep em
+    if (v === null && (Array.isArray(cur) || cur instanceof Map || cur instanceof Set)) continue;
     // dont stuff a string into a number field or whatever. dm is loosey goosey, ts is not
     if (typeof cur === "number" && typeof v === "string" && v.trim() !== "" && !isNaN(Number(v))) {
       t[k] = Number(v);

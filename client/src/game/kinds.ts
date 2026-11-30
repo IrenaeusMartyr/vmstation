@@ -1,0 +1,170 @@
+// window renderers for normal player stuff. admin ones live in admin_kinds.ts
+import { h, clear } from "../ui/dom";
+import { registerWindow, type WinCtx } from "./windows";
+import { iconImg } from "./icons";
+import { net } from "./net";
+import { C2S } from "@vmstation/shared";
+
+// ---- storage (backpacks, boxes) ----
+registerWindow("storage", (c) => {
+  const grid = h("div", { class: "grid" });
+  for (const it of c.data.items as { id: number; name: string; icon: string; state: string; overlays?: any[] }[]) {
+    const cell = h("div", { class: "itemcell", title: it.name }, iconImg(it.icon, it.state, { overlays: it.overlays }), h("div", null, it.name));
+    cell.addEventListener("click", (e) => c.act(e.shiftKey ? "examine" : "take", { id: it.id }));
+    cell.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      c.act("use", { id: it.id });
+    });
+    grid.append(cell);
+  }
+  for (let i = c.data.items.length; i < c.data.slots; i++) grid.append(h("div", { class: "itemcell", style: "opacity:.3; min-height:50px" }));
+  c.body.append(h("div", { class: "dim" }, "Click to take out, shift-click to examine. Click with an item in hand to use it on something inside."), grid);
+});
+
+// ---- airlock wires (hacking!) ----
+registerWindow("airlock_wires", (c) => {
+  const t = h("table");
+  for (const w of c.data.wires as { color: string; cut: boolean }[]) {
+    t.append(h("tr", null,
+      h("td", { style: `color:${w.color}; font-weight:bold` }, w.color),
+      h("td", null, w.cut ? h("span", { class: "bad" }, "cut") : ""),
+      h("td", null, h("button", { onclick: () => c.act("cut", { color: w.color }) }, w.cut ? "Mend" : "Cut"), " ", h("button", { onclick: () => c.act("pulse", { color: w.color }) }, "Pulse")),
+    ));
+  }
+  c.body.append(h("div", { class: "section" }, h("h3", null, "Wires"), t), h("div", { class: "section" }, ...(c.data.status as string[]).map((s) => h("div", null, s))));
+});
+
+// ---- stacks (metal sheet crafting) ----
+registerWindow("stack", (c) => {
+  c.body.append(h("div", null, `Amount left: ${c.data.amount}`));
+  (c.data.recipes as { title: string; cost: number }[]).forEach((r, i) => {
+    c.body.append(h("div", { class: "row" }, h("button", { disabled: r.cost > c.data.amount, onclick: () => c.act("build", { index: i }) }, r.title), h("span", { class: "dim" }, `(${r.cost} sheet${r.cost === 1 ? "" : "s"})`)));
+  });
+});
+
+// ---- pda ----
+registerWindow("pda", (c) => {
+  const d = c.data;
+  const tab = (c.state.tab ??= "home");
+  const tabs = h("div", { class: "row" }, ...["home", "messenger", "notes"].map((t) => h("button", { class: t === tab ? "selected" : "", onclick: () => { c.state.tab = t; rerender(c); } }, t)));
+  c.body.append(h("div", { class: "section" }, h("b", null, `${d.owner ?? "Unknown"}`), ` - ${d.job ?? ""}`, h("div", { class: "dim" }, d.time ? `Station time: ${d.time}` : ""), d.id ? h("div", null, `ID: ${d.id.name} (${d.id.assignment})`, " ", h("button", { onclick: () => c.act("eject") }, "Eject")) : h("div", { class: "dim" }, "No ID inserted")), tabs);
+  if (tab === "home") {
+    c.body.append(h("div", { class: "row" }, h("button", { onclick: () => c.act("silent") }, d.silent ? "Ringer: off" : "Ringer: on"), h("input", { "data-key": "tone", value: d.ringtone, style: "width:80px" }), h("button", { onclick: () => c.act("ringtone", { text: (c.body.querySelector("[data-key=tone]") as HTMLInputElement).value }) }, "Set ringtone")));
+  } else if (tab === "messenger") {
+    const input = h("input", { "data-key": "msg", placeholder: "message...", style: "width:100%", value: c.state.msg ?? "" }) as HTMLInputElement;
+    input.addEventListener("input", () => (c.state.msg = input.value));
+    c.body.append(input, h("div", { class: "section" }, h("h3", null, "Contacts"), ...(d.contacts as { ref: number; name: string }[]).map((p) => h("div", null, h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); if (!input.value.trim()) return; c.act("send", { ref: p.ref, text: input.value }); c.state.msg = ""; } }, p.name)))));
+    c.body.append(h("div", { class: "section" }, h("h3", null, "Messages"), ...(d.messages as { from: string; text: string; time: string }[]).map((m) => h("div", null, h("span", { class: "dim" }, `[${m.time}] `), h("b", null, m.from), ": ", m.text))));
+  } else {
+    const ta = h("textarea", { "data-key": "note", style: "width:100%; height:200px" }) as HTMLTextAreaElement;
+    ta.value = c.state.note ?? d.note;
+    ta.addEventListener("input", () => (c.state.note = ta.value));
+    c.body.append(ta, h("button", { onclick: () => c.act("note", { text: ta.value }) }, "Save"));
+  }
+});
+
+function rerender(c: WinCtx) {
+  // local re-render trick: the window manager re-renders on update, so fake one
+  const ev = new CustomEvent("win-rerender", { detail: c.id });
+  window.dispatchEvent(ev);
+}
+
+// ---- polls ----
+registerWindow("polls", (c) => {
+  const d = c.data;
+  if (!d.polls.length) c.body.append(h("div", { class: "dim" }, "No polls running right now."));
+  for (const p of d.polls) {
+    const can = d.myMinutes >= p.minimumMinutes;
+    const total = Object.values(p.results as Record<string, number>).reduce((a: number, b) => a + (b as number), 0) || 1;
+    c.body.append(h("div", { class: "section" },
+      h("h3", null, p.question),
+      h("div", { class: "dim" }, `Ends ${new Date(p.endsAt).toLocaleString()}. Needs ${Math.round(p.minimumMinutes / 60)}h playtime to vote.`),
+      ...p.options.map((o: { id: number; text: string }) => h("div", { class: "row" },
+        h("button", { class: p.myVote === o.id ? "selected" : "", disabled: !can, onclick: () => c.act("vote", { poll: p.id, option: o.id }) }, o.text),
+        h("span", { class: "dim" }, `${Math.round(((p.results[o.id] ?? 0) / total) * 100)}%`),
+      )),
+      can ? null : h("div", { class: "bad" }, `You need ${Math.ceil((p.minimumMinutes - d.myMinutes) / 60)} more hours to vote.`),
+    ));
+  }
+});
+
+// ---- character setup ----
+registerWindow("prefs", (c) => {
+  const d = c.data;
+  const p = d.prefs;
+  const send = (patch: Record<string, unknown>) => net.send(C2S.prefs, patch);
+  const tab = (c.state.tab ??= "character");
+  const tabs = h("div", { class: "row" }, ...["character", "occupation", "antagonists", "quirks", "game"].map((t) => h("button", { class: t === tab ? "selected" : "", onclick: () => { c.state.tab = t; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, t)));
+  c.body.append(tabs);
+  const select = (key: string, options: string[], value: string) => {
+    const s = h("select", { onchange: (e: Event) => send({ [key]: (e.target as HTMLSelectElement).value }) }, ...options.map((o) => h("option", { value: o, selected: o === value }, o)));
+    return s;
+  };
+  const color = (key: string, value: string) => h("input", { type: "color", value, onchange: (e: Event) => send({ [key]: (e.target as HTMLInputElement).value }) });
+  if (tab === "character") {
+    const name = h("input", { "data-key": "name", value: p.realName, maxlength: "42" }) as HTMLInputElement;
+    c.body.append(h("div", { class: "section" },
+      h("h3", null, "Identity"),
+      h("div", { class: "row" }, "Name: ", name, h("button", { onclick: () => send({ realName: name.value }) }, "Set"), h("label", null, h("input", { type: "checkbox", checked: p.randomName, onchange: (e: Event) => send({ randomName: (e.target as HTMLInputElement).checked }) }), " always random")),
+      h("div", { class: "row" }, "Gender: ", select("gender", ["male", "female", "plural"], p.gender), " Age: ", h("input", { type: "number", min: "17", max: "85", value: p.age, style: "width:60px", onchange: (e: Event) => send({ age: Number((e.target as HTMLInputElement).value) }) })),
+      h("div", { class: "row" }, "Species: ", h("select", { onchange: (e: Event) => send({ species: (e.target as HTMLSelectElement).value }) }, ...d.species.map((s: any) => h("option", { value: s.id, selected: s.id === p.species }, s.name)))),
+      h("div", { class: "dim" }, d.species.find((s: any) => s.id === p.species)?.blurb ?? ""),
+    ), h("div", { class: "section" },
+      h("h3", null, "Body"),
+      h("div", { class: "row" }, "Skin tone: ", select("skinTone", d.skinTones, p.skinTone)),
+      h("div", { class: "row" }, "Hair: ", select("hairStyle", d.hair, p.hairStyle), color("hairColor", p.hairColor)),
+      h("div", { class: "row" }, "Facial hair: ", select("facialHairStyle", d.facialHair, p.facialHairStyle), color("facialHairColor", p.facialHairColor)),
+      h("div", { class: "row" }, "Eyes: ", color("eyeColor", p.eyeColor)),
+      h("div", { class: "row" }, "Underwear: ", select("underwear", d.underwear, p.underwear)),
+      h("div", { class: "row" }, "Undershirt: ", select("undershirt", d.undershirt, p.undershirt)),
+      h("div", { class: "row" }, "Socks: ", select("socks", d.socks, p.socks)),
+      h("div", { class: "row" }, "Backpack: ", select("backpack", d.backpacks, p.backpack)),
+    ));
+  } else if (tab === "occupation") {
+    const levels = ["never", "low", "medium", "high"];
+    const t = h("table");
+    let dept = "";
+    for (const j of d.jobs) {
+      if (j.department !== dept) {
+        dept = j.department;
+        t.append(h("tr", null, h("th", { colspan: "2" }, dept)));
+      }
+      const cur = p.jobPrefs[j.title] ?? "never";
+      t.append(h("tr", { style: `background:${j.color}22` },
+        h("td", null, j.title),
+        h("td", null, j.ban ? h("span", { class: "bad" }, j.ban) : h("a", { href: "#", onclick: (e: Event) => {
+          e.preventDefault();
+          const next = levels[(levels.indexOf(cur) + 1) % 4];
+          const jp = { ...p.jobPrefs };
+          if (next === "never") delete jp[j.title];
+          else {
+            if (next === "high") for (const k of Object.keys(jp)) if (jp[k] === "high") jp[k] = "medium";
+            jp[j.title] = next;
+          }
+          send({ jobPrefs: jp });
+        } }, cur.toUpperCase())),
+      ));
+    }
+    c.body.append(h("div", { class: "row" }, h("label", null, h("input", { type: "checkbox", checked: p.joinAsAssistant, onchange: (e: Event) => send({ joinAsAssistant: (e.target as HTMLInputElement).checked }) }), " Be an Assistant if preferences unavailable")), t);
+  } else if (tab === "antagonists") {
+    for (const r of d.antagRoles) {
+      const on = p.beSpecial.includes(r);
+      c.body.append(h("div", { class: "row" }, h("button", { class: on ? "selected" : "", onclick: () => send({ beSpecial: on ? p.beSpecial.filter((x: string) => x !== r) : [...p.beSpecial, r] }) }, on ? "Yes" : "No"), r));
+    }
+  } else if (tab === "quirks") {
+    c.body.append(h("div", { class: "dim" }, "Quirks show up in your medical record."));
+    for (const q of d.quirks) {
+      const on = p.quirks.includes(q);
+      c.body.append(h("div", { class: "row" }, h("button", { class: on ? "selected" : "", onclick: () => send({ quirks: on ? p.quirks.filter((x: string) => x !== q) : [...p.quirks, q] }) }, on ? "Yes" : "No"), q));
+    }
+  } else {
+    c.body.append(h("div", { class: "section" },
+      h("h3", null, "Game"),
+      h("div", { class: "row" }, "OOC colour: ", color("ooccolor", p.ooccolor)),
+      h("div", { class: "row" }, "AI core display: ", select("aiCore", ["ai", "claude", "chatgpt", "gemini", "grok"], p.aiCore)),
+      h("div", { class: "row" }, h("button", { onclick: () => window.dispatchEvent(new CustomEvent("open-keybinds")) }, "Keybindings...")),
+    ));
+  }
+});
+
+void clear;

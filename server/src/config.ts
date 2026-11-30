@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 export const DATA = path.join(ROOT, "server/data");
 
-export type AdminRank = "spessmanmaster" | "spessmandev" | "spessmansuperadmin" | "spessmanadmin" | "spessmanmod" | "spessmanmentor";
+export type AdminRank = "mentor" | "moderator" | "admin" | "developer" | "superadmin" | "gamemaster";
 
 export interface AppSettings {
   server: {

@@ -1,0 +1,36 @@
+/* shared styles. dark mode by default cuz we're not animals */
+:root {
+  --bg: #1b1b1f;
+  --bg2: #24242a;
+  --bg3: #2e2e36;
+  --fg: #dcdce0;
+  --dim: #8b8b96;
+  --accent: #4a7fd6;
+  --danger: #d33;
+  --warn: #e8a33a;
+  --good: #3aaa55;
+  --border: #3c3c46;
+  --chat-size: 13px;
+  font-family: Verdana, "DejaVu Sans", sans-serif;
+}
+body.theme-light {
+  --bg: #f0f0f0;
+  --bg2: #ffffff;
+  --bg3: #e2e2e6;
+  --fg: #111;
+  --dim: #555;
+  --border: #bbb;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); }
+a { color: #6fa0f0; }
+button, .btn {
+  background: var(--bg3); color: var(--fg); border: 1px solid var(--border); border-radius: 3px;
+  padding: 4px 10px; cursor: pointer; font: inherit; font-size: 12px; text-decoration: none; display: inline-block;
+}
+button:hover, .btn:hover { background: var(--accent); color: #fff; }
+button.selected { background: var(--accent); color: #fff; }
+button:disabled { opacity: 0.5; cursor: default; }
+input, select, textarea {
+  background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 3px; padding: 3px 6px; font: inherit; font-size: 12px;
+}

@@ -20,6 +20,7 @@ import type { Turf } from "../engine/turf";
 import type { Movable } from "../engine/movable";
 import type { AdminRank } from "../config";
 import { log } from "../log";
+import { game } from "../game/hooks";
 
 export const VIEW_HALF_W = 7; // 15x15 like the og config. DEFAULT_VIEW 15x15
 export const VIEW_HALF_H = 7;
@@ -197,7 +198,7 @@ export class Player {
     return (this.mob.eye ?? this.mob).getTurf();
   }
 
-  isAdmin(min: AdminRank = "spessmanmod"): boolean {
+  isAdmin(min: AdminRank = "moderator"): boolean {
     return hasRank(this.rank, min);
   }
 
@@ -224,8 +225,8 @@ export class Player {
       this.send(S2C.hud, this.mob.hudData() satisfies HudPacket);
     }
     // stat panel every second-ish
-    if (++this.statTick % 20 === 0 && this.mob) {
-      const tabs: StatTab[] = this.mob.statTabs();
+    if (++this.statTick % 20 === 0) {
+      const tabs: StatTab[] = game.statTabs(this);
       const json = JSON.stringify(tabs);
       if (json !== this.lastStat) {
         this.lastStat = json;
@@ -335,7 +336,7 @@ export class Player {
   }
 }
 
-const RANK_ORDER: AdminRank[] = ["spessmanmentor", "spessmanmod", "spessmanadmin", "spessmansuperadmin", "spessmandev", "spessmanmaster"];
+const RANK_ORDER: AdminRank[] = ["mentor", "moderator", "admin", "developer", "superadmin", "gamemaster"];
 export function hasRank(rank: AdminRank | null, min: AdminRank) {
   if (!rank) return false;
   return RANK_ORDER.indexOf(rank) >= RANK_ORDER.indexOf(min);

@@ -35,6 +35,8 @@ export interface Appearance {
   mouseOpacity?: number;
   /** maptext shown under the atom (runechat bubbles live elsewhere) */
   maptext?: string;
+  /** turfs only: always lit (space, areas with dynamic lighting off). otherwise darkness until a light hits it */
+  fullbright?: boolean;
   /** light this thing emits, used by the client lighting pass */
   light?: { range: number; power: number; color: string };
 }

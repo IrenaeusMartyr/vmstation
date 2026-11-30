@@ -6,6 +6,7 @@ import { CONSCIOUS, DEAD, UNCONSCIOUS, SOFT_CRIT, type Mob } from "../../engine/
 import { Item, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY } from "../../engine/item";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
+import { dmiPath } from "../../engine/iconpaths";
 import { world } from "../../engine/world";
 import { log } from "../../log";
 import { pick, prob, rand } from "../util";
@@ -173,7 +174,7 @@ export class Human extends Carbon {
           return false;
         }
         if (item.wClass > WEIGHT_CLASS_BULKY) return false;
-        return !!suit.allowed?.some((t) => item.isType(t));
+        return !!suit.allowedItems?.some((t) => item.isType(t));
       }
       case "wear_id":
       case "belt":
@@ -205,6 +206,19 @@ export class Human extends Carbon {
     this.updateIcon();
     this.updateHud();
     return true;
+  }
+
+  /** dragging an item onto a hud slot */
+  equipFromDrag(item: Item, slot: string) {
+    if (!this.isHolding(item) && item.loc !== this) return;
+    if (slot === "l_hand" || slot === "r_hand") {
+      const hand = slot === "l_hand" ? 0 : 1;
+      if (this.held[hand]) return;
+      if (this.slotOf(item)) this.unequip(item, true);
+      this.putInHand(item, hand);
+      return;
+    }
+    this.equipToSlot(item, slot as SlotName);
   }
 
   /** tries every slot until one works. used by outfits and "equip" hotkey */
@@ -341,7 +355,7 @@ export class Human extends Carbon {
         o.push({ icon: "icons/mob/mob", state: "id", layer });
         continue;
       }
-      const worn = item.wornOverlay((item as any).alternateWornIcon || WORN_ICON[slot] || "icons/mob/mob", layer);
+      const worn = item.wornOverlay(dmiPath((item as any).alternateWornIcon || WORN_ICON[slot] || "icons/mob/mob"), layer);
       if (slot === "w_uniform" && (item as any).itemColor) worn.state = (item as any).wornIconState ?? (item as any).itemColor;
       o.push(worn);
     }

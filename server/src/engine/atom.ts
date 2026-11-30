@@ -8,6 +8,7 @@ import type { Turf } from "./turf";
 import type { Mob } from "./mob";
 import type { Item } from "./item";
 import { world } from "./world";
+import { dmiPath } from "./iconpaths";
 
 export class Atom extends Datum {
   override type = "/atom";
@@ -56,7 +57,7 @@ export class Atom extends Datum {
   get icon() { return this._icon; }
   set icon(v: string) {
     // map/typetree data has the .dmi on the end, client dont want it
-    const clean = typeof v === "string" ? v.replace(/\.dmi$/, "") : "";
+    const clean = typeof v === "string" ? dmiPath(v) : "";
     if (clean !== this._icon) { this._icon = clean; this.changed(); }
   }
   get iconState() { return this._iconState; }
@@ -170,7 +171,7 @@ export class Atom extends Datum {
     return false;
   }
   /** clicked by a mob holding `item`. return true if u handled it */
-  attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean {
+  attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
     return false;
   }
   /** ghosts clicking stuff */

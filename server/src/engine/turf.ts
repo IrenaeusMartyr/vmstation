@@ -81,6 +81,12 @@ export class Turf extends Atom {
     return this.changeTurf(base || "/turf/open/space");
   }
 
+  override appearance() {
+    const a = super.appearance();
+    if (!this.area || !this.area.dynamicLighting || this.plane === -95) a.fullbright = true;
+    return a;
+  }
+
   /** stuff on this tile that matches a type */
   locate<T extends Atom = Atom>(type: string): T | undefined {
     return this.contents.find((c) => c.isType(type)) as T | undefined;

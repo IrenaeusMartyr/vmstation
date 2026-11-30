@@ -1,0 +1,115 @@
+# PORT LEDGER
+
+what got ported from the DM codebase (`vmstation-original`, ~518k lines of DM) and what didnt (yet).
+every ported change gets committed + pushed to the `port` branch and ticked off here.
+
+legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ not yet
+
+## how the port works
+
+* **data is scripted, behaviour is hand written.**
+  * `tools/scripts/port-scripts/dm2types.py` pulls every type path + var default out of the DM code into
+    `server/data/types/*.json` (the "typetree", 18k types). so `/obj/item/toy/waterballoon` already knows
+    its name, desc, icon and icon_state without anyone writing a class.
+  * `dmm2json.py` converts all 182 maps to pretty json (`server/data/maps`). (it also repairs a busted string
+    in ministation.dmm that had a missing quote on the genetics door.)
+  * `dmi2sheet.py` turns all 751 `.dmi` icon files into png spritesheets + json state indexes.
+  * `copy-assets.sh` copies sounds/strings/configs.
+* **behaviour** (procs) is rewritten by hand into TypeScript classes in `server/src/game/**`, registered against
+  type paths (`registerType("/obj/machinery/door/airlock", Airlock)`). subtypes without their own class use the
+  nearest registered parent + their typetree vars. no DM-compatibility shims.
+
+## engine
+
+| thing | status | notes |
+|---|---|---|
+| datum/atom/movable/obj/item/mob/turf/area base classes | ✅ | `server/src/engine`. visual vars auto-sync to clients |
+| type registry + typetree var defaults | ✅ | |
+| map loader (TGM + old dmm format) | ✅ | centcom on z1, station on z2 |
+| Master controller + subsystems | ✅ | 20 ticks/sec like the og world.fps |
+| movement, bumping, border objects, diagonal moves | ✅ | server authoritative, no prediction, client glides |
+| pulling | ✅ | |
+| throwing | ✅ | |
+| line of sight (view) | ✅ | recursive shadowcasting, 15x15 view |
+| per-client vision sync | ✅ | only stuff in ur view gets sent |
+| do_after progress bars | ✅ | |
+| icon smoothing (walls, windows, tables, carpet) | ✅ | |
+| lighting | 🟡 | client side radial lights, no wall occlusion yet |
+| sound (positional) | ✅ | |
+| atmospherics (LINDA) | ❌ | next big one |
+| power (powernets, apcs, smes) | ❌ | areas are always powered for now |
+| shuttles | ❌ | arrivals/emergency/cargo |
+| z-levels beyond centcom + station (lavaland, space ruins) | ❌ | |
+
+## web / infra
+
+| thing | status | notes |
+|---|---|---|
+| discord oauth sign in | ✅ | `/auth/discord`. dev login only in testing config |
+| sign in page with ban display + wiki/source links | ✅ | |
+| appsettings.json / .testing / .local | ✅ | |
+| admin ranks from settings | ✅ | mentor < moderator < admin < developer < superadmin < gamemaster |
+| server player limit (admins bypass) | ✅ | default 80 |
+| server console (minecraft style) | ✅ | `help` |
+| reboot between rounds | ✅ | exit code 77, run.sh restarts |
+| reconnect screen | ✅ | |
+| MariaDB schema + db layer | ✅ | falls back to memory+json when off |
+| playtime tracking | ✅ | actually saved to the db this time |
+| bans (server, role w/ expiry, cluwne) | 🟡 | cluwne transformation itself not done yet |
+| polls (5h playtime minimum, votable from OOC tab) | ✅ | |
+| browser tab notifications (ahelp, pm) | ✅ | |
+
+## client
+
+| thing | status | notes |
+|---|---|---|
+| map rendering (icons, overlays, dirs, animations, tint) | ✅ | |
+| hud (inventory, hands, intents, zone sel, actions) | ✅ | midnight style |
+| chat panel (tabs, settings gear, font size, dark/light) | ✅ | |
+| stat panel with verb tabs | ✅ | |
+| resizable layout (drag splitters) | ✅ | |
+| in-game windows (drag, resize) instead of browser popups | ✅ | |
+| right click context menu | ✅ | |
+| keybinds (rebindable, alt+arrows to face) | ✅ | |
+| runechat | ✅ | shorter linger than the og |
+| lobby (title screen, ready, latejoin, observe) | ✅ | |
+| character setup | 🟡 | no preview doll yet |
+
+## game systems (code/modules)
+
+| module | status | notes |
+|---|---|---|
+| mob/living, carbon, human | 🟡 | damage, crit, death, stuns, intents, punching, disarm, grabs, cpr, equipment slots, examine. no organs/bodyparts/surgery yet |
+| species | 🟡 | human, lizard, plasmaman, pod, fly, skeleton, zombie, ashwalker, lava dwarf (data + basic hooks) |
+| mob/dead/observer (ghosts) | ✅ | orbit, teleport, reenter, deadchat |
+| speech, languages, radio prefixes | 🟡 | say/whisper/languages work, radio needs the telecomms port. sol common added for humans |
+| emotes | ✅ | from the og emote datums |
+| jobs + outfits + access | ✅ | job slots, prefs, outfits from typetree, id access |
+| ticker / round lifecycle | ✅ | |
+| game modes | 🟡 | extended only so far |
+| doors (airlock, firedoor, windoor, poddoor) | 🟡 | access, bolts, wires hacking, emag, crowbar, welding. no door assemblies yet |
+| structures (tables, chairs, beds, windows, grilles, girders, lattice, racks, closets, signs, false walls) | 🟡 | |
+| closets/lockers | ✅ | incl. emag lockers (issue list) |
+| turfs (floors, plating, walls, r-walls, space, lava, chasm, mineral) | 🟡 | |
+| items: clothing, id cards, pda, stacks, welder, flashlight, shards, storage | 🟡 | |
+| lights + light switches | ✅ | |
+| admin: panel, player panel, VV, logs, bans, notes, tickets/ahelp, spawn, smite | 🟡 | revamped single panel |
+| reagents / chemistry | ❌ | |
+| food & drinks | ❌ | |
+| hydroponics | ❌ | |
+| atmospherics machines | ❌ | |
+| power machines (apc, smes, generators, engine) | ❌ | |
+| medical (health analyzers, sleepers, cloning, defibs, surgery) | ❌ | |
+| security (cuffs, batons, flashes, guns, projectiles) | ❌ | |
+| research (R&D, protolathe, techwebs) | ❌ | |
+| cargo (supply shuttle, consoles, crates) | ❌ | |
+| silicons (AI, borgs, pAI) | ❌ | |
+| antagonists (traitor, changeling, cult, revs, nukeops, wizard, blob, ...) | ❌ | |
+| events | ❌ | |
+| mining / lavaland | ❌ | |
+| vending machines | ❌ | |
+| paperwork / library | ❌ | |
+| telecomms / radio | ❌ | |
+| simple animals | ❌ | |
+| vehicles, mechs | ❌ | |
+| holodeck, VR, away missions | ❌ | |

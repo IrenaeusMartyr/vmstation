@@ -1,0 +1,182 @@
+// the chat panel. tabs to filter, a gear for settings (text size, dark/light), and the input bar.
+// server sends pre-escaped html so we can just drop it in
+import type { ChatMessage } from "@vmstation/shared";
+import { C2S } from "@vmstation/shared";
+import { h, clear } from "../ui/dom";
+import { net } from "./net";
+
+const TABS: Record<string, string[] | null> = {
+  All: null,
+  IC: ["say", "whisper", "emote", "radio", "info", "examine", "pda", "roundend", "announce"],
+  Radio: ["radio"],
+  OOC: ["ooc", "looc", "deadchat", "adminpm", "adminhelp"],
+  Admin: ["admin", "adminchat", "adminhelp", "adminpm"],
+};
+
+export type SayMode = "say" | "me" | "ooc" | "looc" | "whisper" | "adminhelp" | "asay" | "msay" | "dsay";
+
+class Chat {
+  log!: HTMLElement;
+  input!: HTMLInputElement;
+  mode!: HTMLSelectElement;
+  tab = "All";
+  private tabButtons = new Map<string, HTMLButtonElement>();
+  private settingsEl: HTMLElement | null = null;
+  onBubble: (speaker: number, text: string, type: string) => void = () => {};
+  max = 1500;
+
+  mount(root: HTMLElement) {
+    const tabs = h("div", { class: "chat-tabs" });
+    for (const t of Object.keys(TABS)) {
+      const b = h("button", { onclick: () => this.setTab(t) }, t) as HTMLButtonElement;
+      this.tabButtons.set(t, b);
+      tabs.append(b);
+    }
+    tabs.append(h("span", { class: "spacer" }), h("button", { title: "chat settings", onclick: () => this.toggleSettings(root) }, "⚙"));
+    this.log = h("div", { class: "chat-log" });
+    this.log.addEventListener("click", (e) => this.onLinkClick(e));
+    this.mode = h("select", null, ...["say", "me", "whisper", "ooc", "looc", "adminhelp"].map((m) => h("option", { value: m }, m))) as HTMLSelectElement;
+    this.input = h("input", { placeholder: "Press T to talk, O for OOC, Enter to send", maxlength: "1024" }) as HTMLInputElement;
+    let typingSent = false;
+    this.input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const text = this.input.value.trim();
+        if (text) net.send(C2S.say, { text, mode: this.mode.value });
+        this.input.value = "";
+        this.input.blur();
+        this.mode.value = "say";
+        if (typingSent) net.send(C2S.typing, { typing: false });
+        typingSent = false;
+        e.stopPropagation();
+      } else if (e.key === "Escape") {
+        this.input.value = "";
+        this.input.blur();
+        if (typingSent) net.send(C2S.typing, { typing: false });
+        typingSent = false;
+      }
+    });
+    this.input.addEventListener("input", () => {
+      const typing = this.input.value.length > 0 && this.mode.value === "say" && !this.input.value.startsWith("*");
+      if (typing !== typingSent) {
+        typingSent = typing;
+        net.send(C2S.typing, { typing });
+      }
+    });
+    root.append(tabs, this.log, h("div", { class: "chat-input" }, this.mode, this.input));
+    this.setTab("All");
+    this.applySettings();
+  }
+
+  focus(mode: SayMode = "say") {
+    if (![...this.mode.options].some((o) => o.value === mode)) this.mode.append(h("option", { value: mode }, mode));
+    this.mode.value = mode;
+    this.input.focus();
+  }
+
+  setTab(t: string) {
+    this.tab = t;
+    for (const [k, b] of this.tabButtons) b.classList.toggle("selected", k === t);
+    const filter = TABS[t];
+    for (const el of Array.from(this.log.children) as HTMLElement[]) el.classList.toggle("hidden", !!filter && !filter.includes(el.dataset.type ?? ""));
+    this.scrollDown(true);
+  }
+
+  add(msgs: ChatMessage[]) {
+    const stick = this.log.scrollHeight - this.log.scrollTop - this.log.clientHeight < 40;
+    const filter = TABS[this.tab];
+    for (const m of msgs) {
+      const el = h("div", { class: `msg${filter && !filter.includes(m.type) ? " hidden" : ""}`, html: m.html });
+      el.dataset.type = m.type;
+      this.log.append(el);
+      if (m.speaker !== undefined && m.bubble) this.onBubble(m.speaker, m.bubble, m.type);
+    }
+    while (this.log.children.length > this.max) this.log.firstChild!.remove();
+    if (stick) this.scrollDown(true);
+  }
+
+  system(html: string) {
+    this.add([{ html, type: "info" }]);
+  }
+
+  private scrollDown(force: boolean) {
+    if (force) this.log.scrollTop = this.log.scrollHeight;
+  }
+
+  private onLinkClick(e: MouseEvent) {
+    const a = (e.target as HTMLElement).closest("a[data-action]") as HTMLElement | null;
+    if (!a) return;
+    e.preventDefault();
+    const action = a.dataset.action!;
+    if (action === "admin:reply" || action === "admin:ticket") {
+      const ckey = a.dataset.ckey;
+      if (action === "admin:ticket") net.ui("admin", "refresh");
+      if (ckey) {
+        const text = prompt(`Reply to ${ckey}`);
+        if (text) net.ui("admin", "pm", { ckey, text });
+      } else net.verb("admin_panel");
+    }
+  }
+
+  // ---- settings (text size, theme) ----
+  settings = loadSettings();
+  private toggleSettings(root: HTMLElement) {
+    if (this.settingsEl) {
+      this.settingsEl.remove();
+      this.settingsEl = null;
+      return;
+    }
+    const s = this.settings;
+    const size = h("input", { type: "range", min: "9", max: "24", value: String(s.fontSize), oninput: (e: Event) => { s.fontSize = Number((e.target as HTMLInputElement).value); this.applySettings(); } });
+    const theme = h("select", { onchange: (e: Event) => { s.theme = (e.target as HTMLSelectElement).value as "dark" | "light"; this.applySettings(); } }, h("option", { value: "dark", selected: s.theme === "dark" }, "Dark"), h("option", { value: "light", selected: s.theme === "light" }, "Light"));
+    const lines = h("input", { type: "number", min: "200", max: "10000", value: String(s.maxLines), style: "width:80px", onchange: (e: Event) => { s.maxLines = Number((e.target as HTMLInputElement).value) || 1500; this.applySettings(); } });
+    const vol = h("input", { type: "range", min: "0", max: "100", value: String(s.volume), oninput: (e: Event) => { s.volume = Number((e.target as HTMLInputElement).value); this.applySettings(); } });
+    const music = h("input", { type: "checkbox", checked: s.music, onchange: (e: Event) => { s.music = (e.target as HTMLInputElement).checked; this.applySettings(); } });
+    this.settingsEl = h("div", { class: "chat-settings" },
+      h("b", null, "Chat settings"),
+      h("label", null, "Text size ", size),
+      h("label", null, "Theme ", theme),
+      h("label", null, "Max lines ", lines),
+      h("label", null, "Volume ", vol),
+      h("label", null, music, " Lobby/admin music"),
+      h("button", { onclick: () => clear(this.log) }, "Clear chat"),
+      " ",
+      h("button", { onclick: () => this.saveLog() }, "Save log"),
+    );
+    root.style.position = "relative";
+    root.append(this.settingsEl);
+  }
+
+  applySettings() {
+    const s = this.settings;
+    document.documentElement.style.setProperty("--chat-size", `${s.fontSize}px`);
+    document.body.classList.toggle("theme-light", s.theme === "light");
+    this.max = s.maxLines;
+    localStorage.setItem("vm-chat-settings", JSON.stringify(s));
+    window.dispatchEvent(new CustomEvent("settings-changed", { detail: s }));
+  }
+
+  private saveLog() {
+    const blob = new Blob([`<html><body>${this.log.innerHTML}</body></html>`], { type: "text/html" });
+    const a = h("a", { href: URL.createObjectURL(blob), download: `chatlog-${new Date().toISOString().slice(0, 19)}.html` });
+    a.click();
+  }
+}
+
+export interface ChatSettings {
+  fontSize: number;
+  theme: "dark" | "light";
+  maxLines: number;
+  volume: number;
+  music: boolean;
+}
+
+function loadSettings(): ChatSettings {
+  const def: ChatSettings = { fontSize: 13, theme: "dark", maxLines: 1500, volume: 70, music: true };
+  try {
+    return { ...def, ...JSON.parse(localStorage.getItem("vm-chat-settings") ?? "{}") };
+  } catch {
+    return def;
+  }
+}
+
+export const chat = new Chat();

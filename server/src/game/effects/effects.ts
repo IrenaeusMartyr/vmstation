@@ -1,0 +1,156 @@
+// /obj/effect - decals, landmarks, spawners, blood, sparks. stuff that isnt really "stuff"
+import { Obj } from "../../engine/obj";
+import { registerType } from "../../engine/registry";
+import { world } from "../../engine/world";
+import { typeExists } from "../../engine/typetree";
+import type { Movable } from "../../engine/movable";
+import { OpenTurf } from "../turfs/turfs";
+import { pick, prob, rand } from "../util";
+
+export class Effect extends Obj {
+  override type = "/obj/effect";
+  override anchored = true;
+  override density = false;
+
+  override takeDamage() {
+    return 0;
+  }
+  override exAct() {}
+}
+
+/** floor decals. they paint themselves onto the turf and then vanish, like the og element did */
+export class TurfDecal extends Effect {
+  override type = "/obj/effect/turf_decal";
+  override initialize() {
+    super.initialize();
+    const t = this.loc;
+    if (t instanceof OpenTurf) {
+      t.decals.push({ icon: this.icon, state: this.iconState, dir: this.dir, color: this.color ?? undefined, alpha: this.alpha !== 255 ? this.alpha : undefined, layer: 0.1 + t.decals.length * 0.001 });
+      t.updateIcon();
+    }
+    this.qdel();
+  }
+}
+
+/** invisible markers. job spawns, carp spawns, the lot */
+export class Landmark extends Effect {
+  override type = "/obj/effect/landmark";
+  override initialize() {
+    super.initialize();
+    this.invisibility = 101;
+  }
+}
+
+/** spawners pick random loot from a weighted list then delete themselves. maint loot lives here */
+export class LootSpawner extends Effect {
+  override type = "/obj/effect/spawner/lootdrop";
+  loot: Record<string, number> | string[] = {};
+  lootcount = 1;
+  lootdoubles = true;
+  fanOut = false;
+
+  override initialize() {
+    super.initialize();
+    const t = this.getTurf();
+    const entries: [string, number][] = Array.isArray(this.loot) ? this.loot.map((p) => [p, 1]) : Object.entries(this.loot ?? {}).map(([p, w]) => [p, Number(w) || 1]);
+    const pool = entries.filter(([p]) => p === "" || p === "null" || typeExists(p));
+    for (let i = 0; i < this.lootcount && pool.length && t; i++) {
+      const total = pool.reduce((a, [, w]) => a + w, 0);
+      let r = Math.random() * total;
+      let chosen = pool[0];
+      for (const e of pool) {
+        r -= e[1];
+        if (r <= 0) {
+          chosen = e;
+          break;
+        }
+      }
+      if (!this.lootdoubles) pool.splice(pool.indexOf(chosen), 1);
+      if (chosen[0] && chosen[0] !== "null") {
+        const thing = world.spawn<Movable>(chosen[0], t);
+        if (this.fanOut) {
+          thing.pixelX = rand(-8, 8);
+          thing.pixelY = rand(-8, 8);
+        }
+      }
+    }
+    this.qdel();
+  }
+}
+
+/** /obj/effect/spawner/structure (window spawners on maps). spawn the list and go */
+export class StructureSpawner extends Effect {
+  override type = "/obj/effect/spawner/structure";
+  spawnList: string[] = [];
+  override initialize() {
+    super.initialize();
+    const t = this.getTurf();
+    for (const p of this.spawnList ?? []) if (typeExists(p) && t) world.spawn(p, t, { dir: this.dir });
+    this.qdel();
+  }
+}
+
+/** blood, vomit, oil, dirt. janitors exist for these */
+export class Cleanable extends Effect {
+  override type = "/obj/effect/decal/cleanable";
+  randomIconStates: string[] | null = null;
+  bloodState = "";
+  override initialize() {
+    super.initialize();
+    if (this.randomIconStates?.length) this.iconState = pick(this.randomIconStates);
+    // one splat of the same kind per tile is enough
+    const t = this.getTurf();
+    if (t) for (const c of t.contents) if (c !== this && c.type === this.type && !c.destroyed && !this.isType("/obj/effect/decal/cleanable/blood/gibs")) {
+      this.qdel();
+      return;
+    }
+  }
+}
+
+export class GibSpawner extends Effect {
+  override type = "/obj/effect/gibspawner";
+  override initialize() {
+    super.initialize();
+    const t = this.getTurf();
+    if (t) {
+      for (let i = 0; i < 3; i++) {
+        const g = world.spawn("/obj/effect/decal/cleanable/blood/gibs", t);
+        g.pixelX = rand(-10, 10);
+        g.pixelY = rand(-10, 10);
+      }
+      world.spawn("/obj/effect/decal/cleanable/blood", t);
+    }
+    this.qdel();
+  }
+}
+
+/** sparks! from welders, emags, broken machines. purely visual, deletes itself */
+export class Sparks extends Effect {
+  override type = "/obj/effect/particle_effect/sparks";
+  override initialize() {
+    super.initialize();
+    this.playSound(pick(["sound/effects/sparks1.ogg", "sound/effects/sparks2.ogg", "sound/effects/sparks3.ogg", "sound/effects/sparks4.ogg"]), 50, true);
+    this.addTimer(() => this.qdel(), 10);
+  }
+}
+
+export function doSparks(n: number, loc: import("../../engine/atom").Atom) {
+  const t = loc.getTurf();
+  if (!t) return;
+  for (let i = 0; i < Math.min(n, 3); i++) {
+    const s = world.spawn("/obj/effect/particle_effect/sparks", t);
+    if (prob(50)) {
+      s.pixelX = rand(-8, 8);
+      s.pixelY = rand(-8, 8);
+    }
+  }
+}
+
+registerType("/obj/effect", Effect);
+registerType("/obj/effect/turf_decal", TurfDecal);
+registerType("/obj/effect/landmark", Landmark);
+registerType("/obj/effect/spawner/lootdrop", LootSpawner);
+registerType("/obj/effect/spawner/structure", StructureSpawner);
+registerType("/obj/effect/decal/cleanable", Cleanable);
+registerType("/obj/effect/gibspawner", GibSpawner);
+registerType("/obj/effect/particle_effect/sparks", Sparks);

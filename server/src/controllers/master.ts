@@ -102,7 +102,7 @@ export const Master = new MasterController();
 
 /** a simple list-processing subsystem: everything in `processing` gets process(seconds) called */
 export class ProcessingSubsystem extends Subsystem {
-  name: string;
+  override name: string;
   processing = new Set<{ process(seconds: number): unknown; destroyed: boolean }>();
   constructor(name: string, wait: number, priority = 50) {
     super();
@@ -110,7 +110,7 @@ export class ProcessingSubsystem extends Subsystem {
     this.wait = wait;
     this.priority = priority;
   }
-  fire() {
+  override fire() {
     const secs = this.wait / 10;
     for (const thing of this.processing) {
       if (thing.destroyed) {

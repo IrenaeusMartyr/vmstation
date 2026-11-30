@@ -1,0 +1,268 @@
+// the hud. inventory slots, hands, intent, zone selector, health doll, alerts.
+// positions use the og screen_loc grid ("CENTER-2:14,1:5") so it looks like home
+import Phaser from "phaser";
+import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
+import { SOUTH } from "@vmstation/shared";
+import { loadIcon, frameIndex, colorToInt } from "./icons";
+import { net } from "./net";
+import type { MapScene } from "./map";
+
+const UI = "icons/mob/screen_midnight";
+const TILE = 32;
+
+interface El {
+  key: string;
+  /** tile x/y (1 based, from bottom left) + pixel offsets like screen_loc */
+  tx: number;
+  ty: number;
+  ox: number;
+  oy: number;
+  bg: string | null;
+  bgIcon?: string;
+  slot?: string;
+  action?: string;
+  objs: Phaser.GameObjects.GameObject[];
+  itemId?: number;
+  w: number;
+  h: number;
+}
+
+export interface HudHit {
+  el: El;
+  slot?: string;
+  action?: string;
+  itemId?: number;
+  lx: number;
+  ly: number;
+}
+
+// (slot, x, ox, y, oy, background state). CENTER = 8 on a 15 wide view
+const HUMAN_LAYOUT: [string, number, number, number, number, string, string?][] = [
+  ["toggle", 1, 6, 1, 5, "toggle", "toggle"],
+  ["shoes", 2, 8, 1, 5, "shoes"],
+  ["w_uniform", 1, 6, 2, 7, "uniform"],
+  ["wear_suit", 2, 8, 2, 7, "suit"],
+  ["gloves", 3, 10, 2, 7, "gloves"],
+  ["glasses", 1, 6, 3, 9, "glasses"],
+  ["wear_mask", 2, 8, 3, 9, "mask"],
+  ["ears", 3, 10, 3, 9, "ears"],
+  ["neck", 1, 6, 4, 11, "neck"],
+  ["head", 2, 8, 4, 11, "head"],
+  ["s_store", 3, 10, 1, 5, "suit_storage"],
+  ["wear_id", 4, 12, 1, 5, "id"],
+  ["belt", 5, 14, 1, 5, "belt"],
+  ["back", 6, 14, 1, 5, "back"],
+  ["r_hand", 8, -16, 1, 5, "hand_r"],
+  ["l_hand", 8, 16, 1, 5, "hand_l"],
+  ["l_store", 9, 18, 1, 5, "pocket"],
+  ["r_store", 10, 20, 1, 5, "pocket"],
+];
+
+export class Hud {
+  scene: MapScene;
+  data: HudPacket = { kind: "none" };
+  els: El[] = [];
+  showInventory = true;
+  private screens: Phaser.GameObjects.GameObject[] = [];
+
+  constructor(scene: MapScene) {
+    this.scene = scene;
+  }
+
+  private viewH() {
+    return this.scene.viewH;
+  }
+  private viewW() {
+    return this.scene.viewW;
+  }
+
+  /** pixel position (top left, hud cam world space) for a screen_loc */
+  private pos(tx: number, ox: number, ty: number, oy: number) {
+    return { x: (tx - 1) * TILE + ox, y: this.viewH() * TILE - (ty - 1) * TILE - oy - TILE };
+  }
+
+  set(d: HudPacket) {
+    this.data = { ...this.data, ...d };
+    this.rebuild();
+  }
+
+  layout() {
+    this.rebuild();
+  }
+
+  private clear() {
+    for (const e of this.els) for (const o of e.objs) o.destroy();
+    this.els = [];
+    for (const s of this.screens) s.destroy();
+    this.screens = [];
+  }
+
+  private addEl(e: Omit<El, "objs" | "w" | "h"> & { w?: number; h?: number }): El {
+    const el: El = { ...e, objs: [], w: e.w ?? TILE, h: e.h ?? TILE };
+    this.els.push(el);
+    return el;
+  }
+
+  /** draws an icon state at an element, async because icons load lazily */
+  private draw(el: El, icon: string, state: string, opts: { color?: string; alpha?: number; depth?: number; dir?: number; px?: number; py?: number; scale?: number } = {}) {
+    void loadIcon(icon).then((meta) => {
+      if (!meta || !this.els.includes(el)) return;
+      const def = meta.states[state];
+      if (!def) return;
+      const p = this.pos(el.tx, el.ox, el.ty, el.oy);
+      const img = this.scene.add.image(p.x + (opts.px ?? 0), p.y + TILE - (opts.py ?? 0), icon, frameIndex(def, opts.dir ?? SOUTH, 0));
+      // add to the layer FIRST then set depth, otherwise the layer never re-sorts and items hide behind slots
+      this.scene.hudLayer.add(img);
+      img.setOrigin(0, 1).setDepth(opts.depth ?? 1);
+      if (opts.scale) img.setScale(opts.scale);
+      const tint = colorToInt(opts.color);
+      if (tint !== null) img.setTint(tint);
+      if (opts.alpha !== undefined) img.setAlpha(opts.alpha);
+      el.objs.push(img);
+      this.scene.hudLayer.sortChildrenFlag = true;
+    });
+  }
+
+  private drawItem(el: El, item: NonNullable<HudSlot["item"]>) {
+    el.itemId = item.id;
+    this.draw(el, item.icon, item.state, { depth: 2 });
+    for (const o of (item.overlays ?? []) as Overlay[]) this.draw(el, o.icon, o.state, { depth: 2 + (o.layer ?? 0) * 0.01, color: o.color });
+  }
+
+  rebuild() {
+    this.clear();
+    const d = this.data;
+    const W = this.viewW();
+    if (d.kind === "human") {
+      for (const [slot, x, ox, y, oy, bg] of HUMAN_LAYOUT) {
+        const hidden = !this.showInventory && ["shoes", "w_uniform", "wear_suit", "gloves", "glasses", "wear_mask", "ears", "neck", "head"].includes(slot);
+        if (hidden) continue;
+        const el = this.addEl({ key: slot, tx: x, ty: y, ox, oy, bg, slot: slot === "toggle" ? undefined : slot, action: slot === "toggle" ? "toggle" : undefined });
+        this.draw(el, UI, bg);
+        const s = d.slots?.find((q) => q.slot === slot);
+        if (s?.item) this.drawItem(el, s.item);
+        if ((slot === "l_hand" && d.activeHand === "l") || (slot === "r_hand" && d.activeHand === "r")) this.draw(el, UI, "hand_active", { depth: 1.5 });
+      }
+      // swap hands buttons above the hands
+      const sw1 = this.addEl({ key: "swap1", tx: 8, ox: -16, ty: 2, oy: 5, bg: "swap_1", action: "swap" });
+      this.draw(sw1, UI, "swap_1");
+      const sw2 = this.addEl({ key: "swap2", tx: 8, ox: 16, ty: 2, oy: 5, bg: "swap_2", action: "swap" });
+      this.draw(sw2, UI, "swap_2");
+      const equip = this.addEl({ key: "equip", tx: 7, ox: 16, ty: 2, oy: 5, bg: "act_equip", action: "equip" });
+      void equip;
+    }
+    if (d.kind === "human" || d.kind === "simple") {
+      const R = W;
+      const intent = this.addEl({ key: "intent", tx: R - 3, ox: 24, ty: 1, oy: 5, bg: d.intent ?? "help", action: "intent" });
+      this.draw(intent, UI, d.intent ?? "help");
+      const move = this.addEl({ key: "move", tx: R - 2, ox: 26, ty: 1, oy: 5, bg: "running", action: "walk" });
+      this.draw(move, UI, d.moveIntent === "walk" ? "walking" : "running");
+      const zone = this.addEl({ key: "zone", tx: R - 1, ox: 28, ty: 1, oy: 5, bg: "zone_sel", action: "zone" });
+      this.draw(zone, UI, "zone_sel");
+      if (d.zone) this.draw(zone, "icons/mob/screen_gen", d.zone, { depth: 2 });
+      const resist = this.addEl({ key: "resist", tx: R - 2, ox: 26, ty: 2, oy: 7, bg: "act_resist", action: "resist" });
+      this.draw(resist, UI, "act_resist");
+      const pull = this.addEl({ key: "pull", tx: R - 3, ox: 24, ty: 2, oy: 7, bg: "pull", action: "pull" });
+      if (d.pulling) this.draw(pull, UI, "pull");
+      if (d.kind === "human") {
+        const drop = this.addEl({ key: "drop", tx: R - 1, ox: 28, ty: 2, oy: 7, bg: "act_drop", action: "drop" });
+        this.draw(drop, UI, "act_drop");
+        const thr = this.addEl({ key: "throw", tx: R - 1, ox: 28, ty: 3, oy: 9, bg: "act_throw_off", action: "throw" });
+        this.draw(thr, UI, d.throwMode ? "act_throw_on" : "act_throw_off");
+        const rest = this.addEl({ key: "rest", tx: R - 2, ox: 26, ty: 3, oy: 9, bg: "act_rest", action: "rest" });
+        this.draw(rest, UI, d.resting ? "act_rest" : "act_rest0");
+        const craft = this.addEl({ key: "craft", tx: R - 3, ox: 24, ty: 3, oy: 9, bg: "craft", action: "craft" });
+        this.draw(craft, UI, "craft");
+        const internals = this.addEl({ key: "internals", tx: R, ox: -2, ty: 9, oy: 0, bg: null, action: "internals" });
+        this.draw(internals, "icons/mob/screen_gen", d.internals ? "internal1" : "internal0");
+      }
+      if (d.health) {
+        const hp = this.addEl({ key: "health", tx: R, ox: -2, ty: 8, oy: 15, bg: null });
+        this.draw(hp, "icons/mob/screen_gen", d.health.state);
+      }
+      // alerts down the right edge from the top
+      (d.alerts ?? []).forEach((a, i) => {
+        const el = this.addEl({ key: `alert-${a.id}`, tx: R, ox: -2, ty: this.viewH() - i, oy: -4, bg: null, action: `alert:${a.id}` });
+        this.draw(el, a.icon, a.state);
+      });
+    }
+    // full screen stuff: blind, crit, blurry
+    const screens = d.screens ?? [];
+    const full = this.viewW() * TILE;
+    const fh = this.viewH() * TILE;
+    const g = this.scene.add.graphics();
+    if (screens.includes("blind")) g.fillStyle(0x000000, 1).fillRect(0, 0, full, fh);
+    else if (screens.includes("crit")) {
+      // dark vignette, the og used passage overlays from screen_full.dmi
+      for (let r = 0; r < 6; r++) g.lineStyle(TILE, 0x000000, 0.35).strokeRect(r * TILE * 0.7, r * TILE * 0.7, full - r * TILE * 1.4, fh - r * TILE * 1.4);
+    }
+    if (screens.includes("blurry")) g.fillStyle(0x777777, 0.25).fillRect(0, 0, full, fh);
+    if (screens.includes("drunk")) g.fillStyle(0x553311, 0.12).fillRect(0, 0, full, fh);
+    this.scene.hudLayer.add(g);
+    g.setDepth(-1);
+    this.screens.push(g);
+  }
+
+  update(_now: number) {}
+
+  /** whats under the pointer on the hud */
+  pick(p: Phaser.Input.Pointer): HudHit | null {
+    const wp = this.scene.hudCam.getWorldPoint(p.x, p.y);
+    for (let i = this.els.length - 1; i >= 0; i--) {
+      const el = this.els[i];
+      const pos = this.pos(el.tx, el.ox, el.ty, el.oy);
+      if (wp.x >= pos.x && wp.x < pos.x + el.w && wp.y >= pos.y && wp.y < pos.y + el.h) {
+        return { el, slot: el.slot, action: el.action, itemId: el.itemId, lx: Math.floor(wp.x - pos.x), ly: TILE - 1 - Math.floor(wp.y - pos.y) };
+      }
+    }
+    return null;
+  }
+
+  click(hit: HudHit, button: string, mods: { shift: boolean; ctrl: boolean; alt: boolean }) {
+    if (hit.slot) {
+      net.send("click", { id: 0, button, slot: hit.slot, ...mods });
+      return;
+    }
+    switch (hit.action) {
+      case "toggle":
+        this.showInventory = !this.showInventory;
+        this.rebuild();
+        return;
+      case "intent": {
+        // same quadrants as the og act_intent: top left help, top right disarm, bottom left harm, bottom right grab
+        const top = hit.ly > 15;
+        const left = hit.lx <= 15;
+        net.hud("intent", { intent: top ? (left ? "help" : "disarm") : left ? "harm" : "grab" });
+        return;
+      }
+      case "zone":
+        net.hud("zone", { zone: zoneAt(hit.lx, hit.ly, this.data.zone ?? "chest") });
+        return;
+      case undefined:
+        return;
+      default:
+        if (hit.action.startsWith("alert:")) net.hud("alert", { id: hit.action.slice(6) });
+        else net.hud(hit.action);
+    }
+  }
+}
+
+/** the og zone selector pixel map, roughly. clicking the head twice cycles eyes/mouth */
+function zoneAt(x: number, y: number, current: string): string {
+  if (y >= 23 && x >= 12 && x <= 19) {
+    if (y >= 25 && y <= 26 && x >= 13 && x <= 18) return "eyes";
+    if (y === 23 && x >= 15 && x <= 17) return "mouth";
+    return "head";
+  }
+  if (y >= 13 && y <= 22) {
+    if (x >= 12 && x <= 19) return "chest";
+    if (x >= 8 && x <= 11) return "r_arm";
+    if (x >= 20 && x <= 23) return "l_arm";
+  }
+  if (y >= 10 && y <= 12 && x >= 12 && x <= 19) return "groin";
+  if (y >= 1 && y <= 9) {
+    if (x >= 11 && x <= 15) return "r_leg";
+    if (x >= 16 && x <= 20) return "l_leg";
+  }
+  return current;
+}

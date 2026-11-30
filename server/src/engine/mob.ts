@@ -302,7 +302,7 @@ export class Mob extends Movable {
   /** an item hit us (melee). living mobs override with damage */
   attackedBy(item: Item, user: Mob) {}
 
-  override attackBy(item: Item, user: Mob): boolean {
+  override attackBy(item: Item, user: Mob): boolean | Promise<boolean> {
     if (user.intent === "harm" || item.force > 0) {
       item.attack(this, user);
       return true;

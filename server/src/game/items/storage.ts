@@ -1,0 +1,185 @@
+// backpacks, boxes, belts, satchels... anything u can put stuff in.
+// the og used a storage component with a hud strip. we use a little in-game window instead
+import { Item, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_SMALL } from "../../engine/item";
+import type { Mob } from "../../engine/mob";
+import type { Atom } from "../../engine/atom";
+import { escapeHtml } from "../../engine/atom";
+import { registerType } from "../../engine/registry";
+import { world } from "../../engine/world";
+import { openUI, updateUIs, type UIHost } from "../ui";
+
+export class Storage extends Item implements UIHost {
+  override type = "/obj/item/storage";
+  /** biggest thing that fits */
+  maxWClass = WEIGHT_CLASS_SMALL;
+  /** total size budget */
+  maxCombinedWClass = 14;
+  /** max number of items */
+  storageSlots = 7;
+  /** only these types can go in (null = anything that fits) */
+  canHold: string[] | null = null;
+  cantHold: string[] | null = null;
+  /** stuff to put in us on spawn (PopulateContents in the og) */
+  startingContents: Record<string, number> | null = null;
+  rustleSound = true;
+  uiKind = "storage";
+  uiSize: [number, number] = [300, 180];
+
+  override initialize() {
+    super.initialize();
+    this.applyStorageDefaults();
+    this.populate();
+  }
+
+  /** the og set storage limits in ComponentInitialize, so the typetree cant see them. we hand-port the common ones */
+  applyStorageDefaults() {
+    if (this.isType("/obj/item/storage/backpack")) {
+      this.maxWClass = WEIGHT_CLASS_NORMAL;
+      this.maxCombinedWClass = 21;
+      this.storageSlots = 21;
+    } else if (this.isType("/obj/item/storage/belt")) {
+      this.maxWClass = WEIGHT_CLASS_NORMAL;
+      this.storageSlots = 7;
+    } else if (this.isType("/obj/item/storage/toolbox")) {
+      this.maxWClass = WEIGHT_CLASS_NORMAL;
+      this.maxCombinedWClass = 14;
+      this.storageSlots = 7;
+    } else if (this.isType("/obj/item/storage/box")) {
+      this.maxWClass = WEIGHT_CLASS_SMALL;
+      this.storageSlots = 7;
+    } else if (this.isType("/obj/item/storage/pill_bottle")) {
+      this.canHold = ["/obj/item/reagent_containers/pill", "/obj/item/dice"];
+      this.storageSlots = 7;
+    }
+  }
+
+  populate() {
+    for (const [t, n] of Object.entries(this.startingContents ?? {})) for (let i = 0; i < (Number(n) || 1); i++) world.spawn(t, this);
+    ;(this as any).populateContents?.();
+  }
+
+  /** used by the outfit code and anything that wants to cram stuff in */
+  canInsert(item: Item, user: Mob | null, silent = false): boolean {
+    if (item === this || item.holds(this)) return false;
+    const say = (m: string) => !silent && user?.toChat(`<span class='warning'>${m}</span>`);
+    if (this.contents.length >= this.storageSlots) {
+      say(`${escapeHtml(this.name)} is full, make some space!`);
+      return false;
+    }
+    if (this.canHold && !this.canHold.some((t) => item.isType(t))) {
+      say(`${escapeHtml(this.name)} cannot hold ${escapeHtml(item.name)}!`);
+      return false;
+    }
+    if (this.cantHold?.some((t) => item.isType(t))) {
+      say(`${escapeHtml(this.name)} cannot hold ${escapeHtml(item.name)}!`);
+      return false;
+    }
+    if (item.wClass > this.maxWClass) {
+      say(`${escapeHtml(item.name)} is too big for ${escapeHtml(this.name)}!`);
+      return false;
+    }
+    const used = this.contents.reduce((a, c) => a + ((c as Item).wClass ?? 1), 0);
+    if (used + item.wClass > this.maxCombinedWClass) {
+      say(`${escapeHtml(item.name)} won't fit in ${escapeHtml(this.name)}, make some space!`);
+      return false;
+    }
+    // no bag of holding in a bag of holding. the universe thanks u
+    if (item instanceof Storage && item.wClass >= this.wClass) {
+      say(`${escapeHtml(item.name)} is too big for ${escapeHtml(this.name)}!`);
+      return false;
+    }
+    return true;
+  }
+
+  storageInsert(item: Item, user: Mob | null, silent = false): boolean {
+    if (!this.canInsert(item, user, silent || !user)) return false;
+    if (user && !user.transferItemTo(item, this)) return false;
+    if (!user) item.forceMove(this);
+    item.layer = 20;
+    if (this.rustleSound && !silent) this.playSound("sound/effects/rustle1.ogg", 50, true, -5);
+    updateUIs(this);
+    return true;
+  }
+
+  removeFromStorage(item: Item, user: Mob) {
+    updateUIs(this);
+    this.addTimer(() => updateUIs(this), 1);
+    void user;
+  }
+
+  /** click with an item = put it in */
+  override attackBy(item: Item, user: Mob) {
+    return this.storageInsert(item, user);
+  }
+
+  /** empty hand click while its in ur hand or worn opens it, on the floor picks it up */
+  override attackHand(user: Mob) {
+    if (user.holds(this)) {
+      this.openStorage(user);
+      return true;
+    }
+    return super.attackHand(user);
+  }
+
+  openStorage(user: Mob) {
+    openUI(user, this);
+  }
+
+  override attackSelf(user: Mob) {
+    this.openStorage(user);
+  }
+
+  uiCanUse(user: Mob) {
+    return !user.incapacitated() && (user.holds(this) || user.adjacent(this));
+  }
+  uiTitle() {
+    return this.name;
+  }
+  uiData() {
+    return {
+      slots: this.storageSlots,
+      items: this.contents.map((c) => ({ id: c.id, name: c.name, icon: c.icon, state: c.iconState, overlays: c.overlays.length ? c.overlays : undefined })),
+    };
+  }
+  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    const item = this.contents.find((c) => c.id === Number(params.id)) as Item | undefined;
+    if (!item) return false;
+    if (action === "take") {
+      const held = user.getActiveHeld();
+      if (held) {
+        // using ur held thing on an item in the bag (like a pen on paper)
+        import("../click").then((m) => m.meleeAttackChain(held, user, item, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 }));
+        return true;
+      }
+      user.putInActiveHand(item);
+    } else if (action === "examine") user.examinate(item);
+    else if (action === "use") item.attackSelf(user);
+    return true;
+  }
+
+  /** dump everything out (the og "empty" verb on boxes) */
+  contextVerbs() {
+    return [{ name: "dump", label: "Empty Contents" }];
+  }
+  runContextVerb(user: Mob, name: string) {
+    if (name !== "dump" || !user.adjacent(this)) return;
+    const t = user.getTurf();
+    for (const c of [...this.contents]) c.forceMove(t);
+    updateUIs(this);
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} empties ${escapeHtml(this.name)}.</span>`);
+  }
+
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    l.push(`<span class='notice'>It holds ${this.contents.length}/${this.storageSlots} items.</span>`);
+    return l;
+  }
+
+  override exAct(severity: number) {
+    for (const c of [...this.contents]) c.exAct(Math.min(3, severity + 1));
+    super.exAct(severity);
+  }
+}
+
+registerType("/obj/item/storage", Storage);
+void ({} as Atom);

@@ -18,9 +18,9 @@ import { db } from "../database/db";
 export type Phase = "lobby" | "setup" | "playing" | "ending";
 
 class TickerSubsystem extends Subsystem {
-  name = "ticker";
-  wait = 10;
-  priority = 10;
+  override name = "ticker";
+  override wait = 10;
+  override priority = 10;
   phase: Phase = "lobby";
   /** ms when the round starts (lobby) */
   startAt = 0;
@@ -42,7 +42,7 @@ class TickerSubsystem extends Subsystem {
     this.tip = randomTip();
   }
 
-  fire() {
+  override fire() {
     const now = Date.now();
     switch (this.phase) {
       case "lobby":
@@ -52,7 +52,7 @@ class TickerSubsystem extends Subsystem {
       case "playing":
         this.mode?.process?.();
         if (this.mode?.checkFinished?.()) this.endRound(this.mode.finishedReason ?? "The round has ended.");
-        if (Master.tick % 200 === 0) this.broadcastLobby();
+        if (world.tick % 200 === 0) this.broadcastLobby();
         break;
       case "ending":
         if (now >= this.rebootAt && !this.delayed) reboot("Round ended");
@@ -201,7 +201,7 @@ class TickerSubsystem extends Subsystem {
     return lines.join("");
   }
 
-  stat(): [string, string][] {
+  statLines(): [string, string][] {
     const out: [string, string][] = [];
     out.push(["Map", world.levelsWithTrait("station")[0]?.name ?? "?"]);
     out.push(["Round ID", String(this.roundId || "N/A")]);

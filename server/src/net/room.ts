@@ -3,8 +3,8 @@
 // (we dont use colyseus Schema state cuz SS13 needs per-player vision. u cant see thru walls!!)
 import { Room, type Client, type AuthContext } from "@colyseus/core";
 import { S2C, type HelloPacket } from "@vmstation/shared";
-import { settings } from "../config";
-import { verifySession, type Session } from "../auth/session";
+import { settings, type AdminRank } from "../config";
+import { verifySession, rankFor, type Session } from "../auth/session";
 import { world } from "../engine/world";
 import { Player, VIEW_HALF_W, VIEW_HALF_H } from "./player";
 import { handleInput } from "./input";
@@ -34,21 +34,22 @@ export class StationRoom extends Room {
   override async onAuth(client: Client, options: { token?: string }, context: AuthContext) {
     const session = verifySession(options?.token ?? "");
     if (!session) throw new Error("not signed in. go to /signin");
-    const ban = await game.checkBan(session.ckey, context.ip);
+    const ip = Array.isArray(context.ip) ? context.ip[0] : String(context.ip ?? "");
+    const ban = await game.checkBan(session.ckey, ip);
     if (ban) throw new Error(`banned: ${ban}`);
     const existing = playersByCkey.get(session.ckey);
-    const isAdmin = !!settings.admins.users[session.discordId] || !!settings.admins.users[session.ckey];
+    const isAdmin = !!rankFor(session, settings.admins.users);
     const online = [...world.players].filter((p) => p.connected).length;
     if (!existing?.mob && !isAdmin && online >= settings.server.maxPlayers) {
       throw new Error(`server is full (${settings.server.maxPlayers} players). try again in a bit`);
     }
-    (client as any).ip = context.ip;
+    (client as any).ip = ip;
     return session;
   }
 
   override async onJoin(client: Client, _options: unknown, session: Session) {
     let player = playersByCkey.get(session.ckey);
-    const rank = settings.admins.users[session.discordId] ?? settings.admins.users[session.ckey] ?? null;
+    const rank = rankFor(session, settings.admins.users) as AdminRank | null;
     if (player) {
       // reconnecting to an existing player (maybe kick the old tab)
       if (player.conn && player.conn !== client) {

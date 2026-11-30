@@ -149,27 +149,44 @@ export function divideOccupations(players: Player[]): Map<Player, string> {
   return out;
 }
 
-/** where should a job spawn at roundstart. the "start" landmarks, or the latejoin shuttle */
+/** where should a job spawn. roundstart: the job's start landmark. latejoin: the arrivals shuttle like
+ * SSjob.SendToLateJoin, falling back to latejoin landmarks, then start landmarks if the map has neither */
 export function spawnPointFor(title: string, latejoin: boolean): Turf | null {
+  const starts = landmarks("/obj/effect/landmark/start");
+  const clear = (t: Turf | null) => !!t && !t.isBlocked();
   if (!latejoin) {
-    const marks = landmarks("/obj/effect/landmark/start").filter((l) => l.name === title && !(l as any).used);
+    const marks = starts.filter((l) => l.name === title && !(l as any).used);
     if (marks.length) {
       const m = pick(marks);
       (m as any).used = true;
       return m.getTurf();
     }
   }
+  const arrivals = [...world.areas.values()].filter((a) => a.type.startsWith("/area/shuttle/arrival") && a.turfs.some((t) => t.z === world.stationZ));
+  const seats = arrivals.flatMap((a) => a.turfs).filter((t) => clear(t) && t.contents.some((c) => c.isType("/obj/structure/chair")));
+  if (seats.length) return pick(seats);
+  const arrivalFloor = arrivals.flatMap((a) => a.turfs).filter(clear);
+  if (arrivalFloor.length) return pick(arrivalFloor);
   const late = landmarks("/obj/effect/landmark/latejoin");
   if (late.length) return pick(late).getTurf();
-  const arrivals = [...world.areas.values()].find((a) => a.type.startsWith("/area/shuttle/arrival"));
-  const t = arrivals?.turfs.find((x) => !x.density);
-  return t ?? world.turfAt(128, 128, world.stationZ);
+  const own = starts.filter((l) => l.name === title);
+  if (own.length) return pick(own).getTurf();
+  const any = starts.filter((l) => l.name === "Assistant");
+  if (any.length) return pick(any).getTurf();
+  if (starts.length) return pick(starts).getTurf();
+  return world.turfAt(128, 128, world.stationZ);
 }
 
+const landmarkCache = new Map<string, import("../engine/atom").Atom[]>();
+/** all landmarks of a type on the map. cached cuz walking 140k atoms every latejoin is a bit much */
 export function landmarks(type: string) {
-  const out: import("../engine/atom").Atom[] = [];
-  for (const a of world.atoms.values()) if (a.isType(type) && a.loc) out.push(a);
-  return out;
+  let list = landmarkCache.get(type);
+  if (!list) {
+    list = [];
+    for (const a of world.atoms.values()) if (a.isType(type) && a.loc) list.push(a);
+    landmarkCache.set(type, list);
+  }
+  return list.filter((a) => !a.destroyed && a.loc);
 }
 
 const OUTFIT_SLOTS: [string, SlotName | "l_hand" | "r_hand"][] = [

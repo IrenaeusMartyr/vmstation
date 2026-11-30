@@ -1,0 +1,134 @@
+// the server console. type `help`. works like a minecraft server console: u get logs scrolling
+// by and u can type admin commands at the bottom. ctrl+c (or `stop`) shuts down
+import readline from "node:readline";
+import { world } from "../engine/world";
+import { info, onLog } from "../log";
+import { Master } from "../controllers/master";
+import { reloadSettings, settings } from "../config";
+import { playersByCkey } from "../net/room";
+import { escapeHtml } from "../engine/atom";
+
+export interface ConsoleCommand {
+  name: string;
+  help: string;
+  run(args: string[]): string | void | Promise<string | void>;
+}
+
+const commands = new Map<string, ConsoleCommand>();
+export function addConsoleCommand(c: ConsoleCommand) {
+  commands.set(c.name, c);
+}
+
+addConsoleCommand({
+  name: "help",
+  help: "list commands",
+  run: () => [...commands.values()].map((c) => `  ${c.name.padEnd(14)} ${c.help}`).join("\n"),
+});
+addConsoleCommand({
+  name: "status",
+  help: "server status",
+  run: () => {
+    const s = world.stats();
+    const ss = Master.subsystems.map((x) => `${x.name}:${x.lastCostMs.toFixed(1)}ms`).join(" ");
+    return `players ${s.players}, mobs ${s.mobs}, atoms ${s.atoms}, z-levels ${s.levels}, tick usage ${Master.tickUsage}%\n  ${ss}`;
+  },
+});
+addConsoleCommand({
+  name: "who",
+  help: "list connected players",
+  run: () => [...world.players].map((p) => `  ${p.ckey}${p.rank ? ` [${p.rank}]` : ""} - ${p.mob ? `${p.mob.name} (${p.mob.type})` : "lobby"}${p.connected ? "" : " (disconnected)"}`).join("\n") || "  nobody here :(",
+});
+addConsoleCommand({
+  name: "say",
+  help: "say <message> - broadcast as the server",
+  run: (a) => {
+    world.broadcast(`<span class='boldannounce'>[SERVER] ${escapeHtml(a.join(" "))}</span>`, "admin");
+  },
+});
+addConsoleCommand({
+  name: "kick",
+  help: "kick <ckey> [reason]",
+  run: (a) => {
+    const p = playersByCkey.get(a[0]);
+    if (!p?.conn) return "not connected";
+    p.send("kicked", { reason: a.slice(1).join(" ") || "kicked by the server" });
+    p.conn.leave(4001);
+    return `kicked ${a[0]}`;
+  },
+});
+addConsoleCommand({
+  name: "op",
+  help: "op <ckey> <rank> - give someone a rank until restart (mentor moderator admin developer superadmin gamemaster). put it in appsettings.local.json to keep it",
+  run: (a) => {
+    const p = playersByCkey.get(a[0]);
+    if (!p) return "no such player";
+    const rank = (a[1] ?? "admin") as any;
+    if (!["mentor", "moderator", "admin", "developer", "superadmin", "gamemaster"].includes(rank)) return "unknown rank";
+    p.rank = rank;
+    settings.admins.users[p.discordId] = rank;
+    p.toChat(`<span class='adminnotice'>You have been given the rank ${escapeHtml(rank)}.</span>`);
+    return `${a[0]} is now ${rank}`;
+  },
+});
+addConsoleCommand({
+  name: "deop",
+  help: "deop <ckey>",
+  run: (a) => {
+    const p = playersByCkey.get(a[0]);
+    if (!p) return "no such player";
+    p.rank = null;
+    delete settings.admins.users[p.discordId];
+    return `${a[0]} is no longer an admin`;
+  },
+});
+addConsoleCommand({ name: "reload", help: "reload appsettings", run: () => { reloadSettings(); return "settings reloaded"; } });
+addConsoleCommand({
+  name: "stop",
+  help: "shut down the server (no restart)",
+  run: () => {
+    world.broadcast("<span class='boldannounce'>The server is shutting down.</span>");
+    for (const p of world.players) p.flush();
+    setTimeout(() => process.exit(0), 500);
+    return "bye";
+  },
+});
+
+export function startConsole() {
+  if (!process.stdin.isTTY && !process.env.VMSTATION_CONSOLE) {
+    info("no tty, console commands disabled (set VMSTATION_CONSOLE=1 to force)");
+    return;
+  }
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout, prompt: "> ", completer: (line: string) => {
+    const hits = [...commands.keys()].filter((c) => c.startsWith(line));
+    return [hits.length ? hits : [...commands.keys()], line];
+  } });
+  onLog((line) => {
+    if (line.includes("SAY:") || line.includes("OOC:") || line.includes("ADMIN") || line.includes("GAME:") || line.includes("ACCESS")) {
+      readline.clearLine(process.stdout, 0);
+      readline.cursorTo(process.stdout, 0);
+      console.log(line);
+      rl.prompt(true);
+    }
+  });
+  rl.prompt();
+  rl.on("line", async (line) => {
+    const [cmd, ...args] = line.trim().split(/\s+/);
+    if (cmd) {
+      const c = commands.get(cmd.toLowerCase());
+      if (!c) console.log(`unknown command "${cmd}". type help`);
+      else {
+        try {
+          const out = await c.run(args);
+          if (out) console.log(out);
+        } catch (e) {
+          console.log(`command blew up: ${(e as Error).message}`);
+        }
+      }
+    }
+    rl.prompt();
+  });
+  rl.on("SIGINT", () => {
+    console.log("\nstopping...");
+    process.exit(0);
+  });
+}

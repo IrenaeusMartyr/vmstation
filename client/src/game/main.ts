@@ -1,0 +1,288 @@
+// the game page. builds the layout (map | stat + chat), starts phaser, wires the network up
+import "../styles/base.css";
+import "../styles/game.css";
+import Phaser from "phaser";
+import { S2C, type FramePacket, type ChatMessage, type HudPacket, type StatTab, type LobbyPacket, type UIWindowPacket, type SoundPacket, type FxPacket, type HelloPacket } from "@vmstation/shared";
+import { h, clear } from "../ui/dom";
+import { net } from "./net";
+import { MapScene, mapHooks } from "./map";
+import { chat } from "./chat";
+import { stat } from "./stat";
+import { lobby } from "./lobby";
+import { windows, registerWindow } from "./windows";
+import { sound } from "./sound";
+import { input, BIND_LABELS, DEFAULT_BINDS } from "./input";
+import "./kinds";
+import "./admin_kinds";
+
+let hello: HelloPacket | null = null;
+let scene: MapScene | null = null;
+const pendingFrames: FramePacket[] = [];
+
+// ---- layout ----
+const app = document.getElementById("app")!;
+const mapPane = h("div", { class: "map-pane" });
+const statPane = h("div", { class: "stat-pane" });
+const chatPane = h("div", { class: "chat-pane" });
+const side = h("div", { class: "side" }, statPane, h("div", { class: "splitter-h" }), chatPane);
+const windowsLayer = h("div", { class: "windows" });
+app.append(h("div", { class: "layout" }, mapPane, h("div", { class: "splitter-v" }), side), windowsLayer);
+windows.mount(windowsLayer);
+stat.mount(statPane);
+chat.mount(chatPane);
+lobby.mount(mapPane);
+
+// remember splitter positions
+const saved = JSON.parse(localStorage.getItem("vm-layout") ?? "{}");
+if (saved.side) side.style.width = `${saved.side}px`;
+if (saved.stat) statPane.style.height = `${saved.stat}px`;
+function saveLayout() {
+  localStorage.setItem("vm-layout", JSON.stringify({ side: side.offsetWidth, stat: statPane.offsetHeight }));
+}
+
+// drag the vertical bar to resize the right side, the horizontal one to move the stat/chat split
+const vbar = app.querySelector(".splitter-v") as HTMLElement;
+vbar.addEventListener("mousedown", (e) => {
+  e.preventDefault();
+  const move = (m: MouseEvent) => {
+    side.style.width = `${Math.max(260, Math.min(window.innerWidth - 320, window.innerWidth - m.clientX))}px`;
+    game.scale.refresh();
+  };
+  const up = () => { window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up); saveLayout(); };
+  window.addEventListener("mousemove", move);
+  window.addEventListener("mouseup", up);
+});
+const hbar = side.querySelector(".splitter-h") as HTMLElement;
+hbar.addEventListener("mousedown", (e) => {
+  e.preventDefault();
+  const top = side.getBoundingClientRect().top;
+  const move = (m: MouseEvent) => { statPane.style.height = `${Math.max(60, Math.min(side.clientHeight - 120, m.clientY - top))}px`; };
+  const up = () => { window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up); saveLayout(); };
+  window.addEventListener("mousemove", move);
+  window.addEventListener("mouseup", up);
+});
+
+// ---- loading / reconnecting overlay ----
+const overlay = h("div", { class: "overlay" }, h("div", { class: "spinner" }), h("div", { class: "big" }, "Connecting to the station..."), h("div", { class: "small" }, "Loading Space Station 13"));
+document.body.append(overlay);
+function showOverlay(big: string, small = "") {
+  clear(overlay);
+  overlay.append(h("div", { class: "spinner" }), h("div", { class: "big" }, big), h("div", { class: "small" }, small));
+  overlay.style.display = "flex";
+}
+function hideOverlay() {
+  overlay.style.display = "none";
+}
+let rebooting = false;
+net.onStatus = (s, detail) => {
+  if (s === "connected") {
+    hideOverlay();
+    rebooting = false;
+  } else if (s === "reconnecting") {
+    showOverlay(rebooting ? "The server is rebooting for the next round..." : "Connection lost. Reconnecting...", detail ?? "hang tight, you'll be back in a sec");
+    scene?.clearAll();
+  } else if (s === "dead") showOverlay("Disconnected.", detail ?? "");
+};
+
+// ---- phaser ----
+const game = new Phaser.Game({
+  type: Phaser.AUTO,
+  parent: mapPane,
+  pixelArt: true,
+  backgroundColor: "#000000",
+  scale: { mode: Phaser.Scale.RESIZE, width: "100%", height: "100%" },
+  scene: [MapScene],
+  input: { mouse: { preventDefaultWheel: false } },
+  disableContextMenu: true,
+});
+mapHooks.ready = (s) => {
+  scene = s;
+  scene.events.on("contextmenu", (pos: { x: number; y: number }) => (contextPos = pos));
+  if (hello) scene.setViewSize(hello.viewWidth, hello.viewHeight);
+  for (const f of pendingFrames.splice(0)) scene.applyFrame(f);
+  chat.onBubble = (id, text, type) => scene?.speechBubble(id, text, type === "radio" ? "#7fff7f" : type === "whisper" ? "#aaaaaa" : "#ffffff");
+};
+
+// ---- network handlers ----
+net.on(S2C.hello, (d: HelloPacket) => {
+  hello = d;
+  document.title = d.serverName;
+  scene?.setViewSize(d.viewWidth, d.viewHeight);
+  scene?.clearAll();
+  maybeShowChangelog();
+});
+net.on(S2C.frame, (f: FramePacket) => {
+  if (!scene) {
+    pendingFrames.push(f);
+    return;
+  }
+  scene.applyFrame(f);
+  if (f.eye) sound.listener = { x: f.eye.x, y: f.eye.y };
+  if (f.eye || f.add) lobby.show(false);
+});
+net.on(S2C.chat, (msgs: ChatMessage[]) => {
+  chat.add(msgs);
+  if (document.hidden && msgs.some((m) => m.type === "adminpm" || m.type === "adminhelp")) flashTab("(!) message");
+});
+net.on(S2C.hud, (d: HudPacket) => scene?.hud.set(d));
+net.on(S2C.stat, (tabs: StatTab[]) => stat.set(tabs));
+net.on(S2C.lobby, (d: LobbyPacket) => {
+  lobby.set(d);
+  // the lobby packet only comes when ur not in a mob on the map
+  if (!scene?.atoms.size) lobby.show(true);
+});
+net.on(S2C.uiOpen, (w: UIWindowPacket) => windows.open(w));
+net.on(S2C.uiUpdate, (u: { id: string; data: unknown }) => windows.update(u.id, u.data));
+net.on(S2C.uiClose, (u: { id: string }) => windows.close(u.id));
+net.on(S2C.sound, (s: SoundPacket) => void sound.play(s));
+net.on(S2C.fx, (f: FxPacket) => scene?.fx(f));
+net.on(S2C.notify, (n: { title: string; body: string }) => notify(n.title, n.body));
+net.on(S2C.kicked, (k: { reason: string; reconnect?: boolean; banned?: boolean }) => {
+  if (k.reconnect) {
+    rebooting = true;
+    return;
+  }
+  net.noReconnect = true;
+  showOverlay(k.banned ? "You have been banned." : "You were disconnected.", k.reason);
+  if (k.banned) setTimeout(() => (location.href = "/signin"), 4000);
+});
+net.on("open:link", (d: { url: string; confirm?: boolean }) => openLink(d.url, d.confirm));
+net.on("open:say", (d: { mode: any }) => chat.focus(d.mode));
+net.on("open:changelog", () => void showChangelog());
+net.on("open:keybinds", () => showKeybinds());
+net.on("context", (d: { id: number; name: string; items: { label: string; verb: string; args?: Record<string, unknown> }[] }) => showContext(d));
+
+// ---- right click menu ----
+let contextPos = { x: 0, y: 0 };
+let contextEl: HTMLElement | null = null;
+function showContext(d: { name: string; items: { label: string; verb: string; args?: Record<string, unknown> }[] }) {
+  contextEl?.remove();
+  const el = h("div", { class: "context-menu", style: { left: `${contextPos.x}px`, top: `${contextPos.y}px` } }, h("div", { class: "head" }, d.name));
+  for (const it of d.items) el.append(h("a", { onclick: () => { net.verb(it.verb, it.args ?? {}); el.remove(); } }, it.label));
+  document.body.append(el);
+  contextEl = el;
+  setTimeout(() => window.addEventListener("mousedown", function close(e) {
+    if (!el.contains(e.target as Node)) {
+      el.remove();
+      window.removeEventListener("mousedown", close);
+    }
+  }), 0);
+}
+
+// ---- links: wiki, rules, github. new tab but only after an "are you sure?" ----
+function openLink(url: string, ask = true) {
+  if (!ask || confirm(`This will open ${url} in a new tab. Are you sure?`)) window.open(url, "_blank", "noopener");
+}
+
+// ---- browser integration: tab notifications for ahelps, defibs, cloning etc ----
+let flashTimer: number | null = null;
+function flashTab(text: string) {
+  if (flashTimer) return;
+  const orig = hello?.serverName ?? document.title;
+  let on = false;
+  flashTimer = window.setInterval(() => {
+    document.title = (on = !on) ? text : orig;
+    if (!document.hidden) {
+      window.clearInterval(flashTimer!);
+      flashTimer = null;
+      document.title = orig;
+    }
+  }, 800);
+}
+function notify(title: string, body: string) {
+  if (!document.hidden) return;
+  flashTab(`(!) ${title}`);
+  if ("Notification" in window) {
+    if (Notification.permission === "granted") new Notification(title, { body, icon: "/favicon.png" });
+    else if (Notification.permission !== "denied") void Notification.requestPermission();
+  }
+}
+
+// ---- changelog, shown when u join if theres something new ----
+async function showChangelog() {
+  const md = await fetch("/api/changelog").then((r) => r.text());
+  windows.open({ id: "changelog", kind: "markdown", title: "Changelog", width: 560, height: 520, data: { md } });
+  localStorage.setItem("vm-changelog-seen", String(hashString(md)));
+}
+async function maybeShowChangelog() {
+  const md = await fetch("/api/changelog").then((r) => r.text());
+  if (localStorage.getItem("vm-changelog-seen") !== String(hashString(md))) void showChangelog();
+}
+function hashString(s: string) {
+  let x = 0;
+  for (let i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) | 0;
+  return x;
+}
+
+/** tiny markdown renderer for the changelog and books (headers, lists, bold, italics, links) */
+export function renderMarkdown(md: string): HTMLElement {
+  const out = h("div");
+  const inline = (t: string) =>
+    t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>").replace(/`(.+?)`/g, "<code>$1</code>")
+      .replace(/\[(.+?)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  let list: HTMLElement | null = null;
+  for (const line of md.split("\n")) {
+    const m = line.match(/^(#{1,4})\s+(.*)/);
+    if (m) {
+      list = null;
+      out.append(h(`h${Math.min(4, m[1].length + 1)}` as "h2", { html: inline(m[2]) }));
+    } else if (/^\s*[-*]\s+/.test(line)) {
+      if (!list) out.append((list = h("ul")));
+      list.append(h("li", { html: inline(line.replace(/^\s*[-*]\s+/, "")) }));
+    } else if (line.trim()) {
+      list = null;
+      out.append(h("p", { html: inline(line) }));
+    } else list = null;
+  }
+  return out;
+}
+registerWindow("markdown", (c) => c.body.append(renderMarkdown(String(c.data.md ?? ""))));
+
+// ---- keybinds window ----
+function showKeybinds() {
+  windows.open({ id: "keybinds", kind: "keybinds", title: "Keybindings", width: 380, height: 520, data: { binds: input.binds } });
+}
+registerWindow("keybinds", (c) => {
+  c.body.append(h("div", { class: "dim" }, "Click a key, then press the new key. Alt+arrows turns on the spot."));
+  const t = h("table");
+  for (const [action, label] of Object.entries(BIND_LABELS)) {
+    const btn = h("button", null, input.binds[action] ?? "-") as HTMLButtonElement;
+    btn.addEventListener("click", () => {
+      btn.textContent = "press a key...";
+      const grab = (e: KeyboardEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        window.removeEventListener("keydown", grab, true);
+        const k = e.key === "Control" ? "ctrl" : e.key.toLowerCase();
+        input.binds[action] = k;
+        btn.textContent = k;
+        net.send("prefs", { keybinds: input.binds });
+      };
+      window.addEventListener("keydown", grab, true);
+    });
+    t.append(h("tr", null, h("td", null, label), h("td", null, btn)));
+  }
+  c.body.append(t, h("button", { onclick: () => { input.binds = { ...DEFAULT_BINDS }; net.send("prefs", { keybinds: input.binds }); windows.update("keybinds", { binds: input.binds }); } }, "Reset to defaults"));
+});
+window.addEventListener("open-keybinds", () => showKeybinds());
+net.on(S2C.uiOpen, (w: UIWindowPacket) => {
+  if (w.kind === "prefs") input.setBinds((w.data as any)?.prefs?.keybinds);
+});
+
+window.addEventListener("settings-changed", (e) => {
+  const s = (e as CustomEvent).detail;
+  sound.volume = s.volume / 100;
+  sound.musicOn = s.music;
+  if (!s.music) sound.stopMusic();
+});
+chat.applySettings();
+
+// browsers dont let u play audio until u click something
+window.addEventListener("mousedown", () => sound.ctx?.resume(), { once: true });
+
+// poke around from the browser console: vm.scene().atoms etc
+(window as any).vm = { scene: () => scene, net, windows, chat };
+
+input.install();
+void net.connect();

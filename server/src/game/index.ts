@@ -1,0 +1,177 @@
+// boots the game layer: registers every content module, wires the hooks the net layer uses,
+// loads the station map. import order matters a bit (base classes before subclasses)
+import { world } from "../engine/world";
+import { loadTypetree } from "../engine/typetree";
+import { registerType } from "../engine/registry";
+import { Datum } from "../engine/datum";
+import { Atom } from "../engine/atom";
+import { Movable } from "../engine/movable";
+import { Obj } from "../engine/obj";
+import { Area } from "../engine/area";
+import { Mob } from "../engine/mob";
+import { settings } from "../config";
+import { info, warn, log } from "../log";
+import { game } from "./hooks";
+import { db } from "../database/db";
+import { Subsystem, Master } from "../controllers/master";
+import type { Player } from "../net/player";
+import { S2C } from "@vmstation/shared";
+import { escapeHtml } from "../engine/atom";
+
+// content. each of these registers its classes when imported
+import "./mobs/living";
+import "./mobs/human";
+import { ghostize, Observer } from "./mobs/observer";
+import "./turfs/turfs";
+import "./effects/effects";
+import "./objects/structures";
+import "./machinery/machinery";
+import "./machinery/doors";
+import "./machinery/lights";
+import "./items/items";
+import "./items/storage";
+import "./speech";
+import "./content";
+import { SSticker } from "./ticker";
+import { statTabsFor } from "./verbs";
+import { loadPrefs } from "./preferences";
+import { loadLanguages } from "./languages";
+import { loadEmotes } from "./emotes";
+import { loadJobs, JOBS } from "./jobs";
+import "../admin/admin";
+import { Human } from "./mobs/human";
+
+registerType("/datum", Datum);
+registerType("/atom", Atom);
+registerType("/atom/movable", Movable);
+registerType("/obj", Obj);
+registerType("/area", Area);
+registerType("/mob", Mob);
+
+const MAPS: Record<string, string> = {
+  BoxStation: "map_files/BoxStation/BoxStation.json",
+  MetaStation: "map_files/MetaStation/MetaStation.json",
+  Deltastation: "map_files/Deltastation/DeltaStation2.json",
+  PubbyStation: "map_files/PubbyStation/PubbyStation.json",
+  MiniStation: "map_files/MiniStation/ministation.json",
+  Donutstation: "map_files/Donutstation/Donutstation.json",
+};
+
+export async function bootGame() {
+  const t0 = Date.now();
+  info(`typetree: ${loadTypetree()} types`);
+  loadLanguages();
+  info(`emotes: ${loadEmotes()}`);
+  info(`jobs: ${loadJobs()}`);
+  await db.init();
+  world.ghostizeHook = ghostize;
+
+  // centcom first (z1), then the station (z2), like the og
+  world.loadMap("map_files/generic/CentCom.json", "centcom");
+  const mapName = process.env.VMSTATION_MAP ?? settings.server.map;
+  const file = MAPS[mapName] ?? MAPS.BoxStation;
+  world.loadMap(file, "station");
+  info(`game booted in ${Date.now() - t0}ms`);
+  Master.initAll();
+}
+
+// ---- hooks for the net/auth layers ----
+game.checkBan = async (ckey, ip) => {
+  const bans = await db.activeBans(ckey, ip);
+  const server = bans.find((b) => b.kind === "server");
+  if (!server) return null;
+  return `${server.reason} (${server.expires ? `expires ${new Date(server.expires).toUTCString()}` : "permanent"}, by ${server.aCkey})`;
+};
+
+game.banInfo = async (ckey) => {
+  const bans = await db.activeBans(ckey);
+  const b = bans.find((x) => x.kind === "server") ?? bans.find((x) => x.kind === "cluwne");
+  if (!b) return null;
+  return { reason: b.reason, expires: b.expires, admin: b.aCkey, bannedAt: b.bantime, kind: b.kind === "cluwne" ? "cluwne" : "server" };
+};
+
+game.ckeyForDiscord = (id, wanted) => db.ckeyForDiscord(id, wanted);
+
+game.loadPlayer = async (p: Player) => {
+  await loadPrefs(p);
+  const pt = await db.playtime(p.ckey);
+  p.livingMinutes = pt.Living ?? 0;
+  p.ghostMinutes = pt.Ghost ?? 0;
+  for (const b of await db.activeBans(p.ckey)) {
+    if (b.kind === "role" && b.role) p.roleBans.set(b.role, { until: b.expires, reason: b.reason });
+    if (b.kind === "cluwne") p.cluwneUntil = b.expires || Number.MAX_SAFE_INTEGER;
+  }
+  await db.touchPlayer(p.ckey, p.discordId, p.key, p.ip, p.rank, SSticker.roundId);
+};
+
+game.playerConnected = (p: Player) => {
+  if (p.mob) {
+    p.mob.client = p;
+    p.mob.updateHud();
+    p.toChat("<span class='notice'>Reconnected. Welcome back!</span>");
+  } else {
+    p.inLobby = true;
+    p.send(S2C.lobby, SSticker.lobbyPacket(p));
+    p.toChat(`<div class='motd'>${escapeHtml(settings.server.motd)}</div>`);
+    p.toChat(`<span class='notice'>Tip of the round: ${escapeHtml(SSticker.tip)}</span>`);
+  }
+  // admins get told
+  for (const a of world.players) if (a.isAdmin() && a !== p) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} has connected.</span>`, "admin");
+  // cluwne bans apply the second u log in, even mid round
+  if (p.cluwneUntil > Date.now() && p.mob instanceof Human) (world as any).cluwnify?.(p.mob, p);
+};
+
+game.playerDisconnected = (p: Player) => {
+  for (const a of world.players) if (a.isAdmin() && a !== p) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} has disconnected.</span>`, "admin");
+};
+
+game.statTabs = (p: Player) => statTabsFor(p);
+
+/** records playtime every minute. the og had a bug where this never hit the db, this one actually saves */
+class PlaytimeSubsystem extends Subsystem {
+  override name = "playtime";
+  override wait = 600;
+  override priority = 80;
+  override fire() {
+    for (const p of world.players) {
+      if (!p.connected || !p.mob) continue;
+      const m = p.mob;
+      if (m instanceof Observer || m.stat === 3) {
+        p.ghostMinutes++;
+        void db.addPlaytime(p.ckey, "Ghost", 1);
+      } else {
+        p.livingMinutes++;
+        void db.addPlaytime(p.ckey, "Living", 1);
+        const job = (m as Human).job;
+        if (job && JOBS.has(job)) void db.addPlaytime(p.ckey, job, 1);
+      }
+    }
+    db.saveMemory();
+  }
+}
+Master.add(new PlaytimeSubsystem());
+
+/** keeps orbiting ghosts glued to what theyre orbiting */
+class GhostSubsystem extends Subsystem {
+  override name = "orbit";
+  override wait = 1;
+  override priority = 60;
+  override fire() {
+    for (const m of world.mobs) if (m instanceof Observer && m.orbiting) m.followOrbit();
+  }
+}
+Master.add(new GhostSubsystem());
+
+world.events.on("mobDeath", (m: Mob) => {
+  if (!(m instanceof Human) || !m.ckey) return;
+  const t = m.getTurf();
+  void db.logDeath({
+    roundId: SSticker.roundId, pod: t?.area.name ?? "?", x: t?.x ?? 0, y: t?.y ?? 0, z: t?.z ?? 0, name: m.realName, job: m.job ?? "?", ckey: m.ckey,
+    brute: Math.round(m.bruteLoss), brain: Math.round(m.brainLoss), fire: Math.round(m.fireLoss), oxy: Math.round(m.oxyLoss), tox: Math.round(m.toxLoss),
+    clone: Math.round(m.cloneLoss), stamina: Math.round(m.staminaLoss), suicide: m.suiciding,
+  });
+  for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(m.realName)} (${escapeHtml(m.ckey)}) has died at ${escapeHtml(t?.area.name ?? "?")}.</span>`, "admin");
+  log("GAME", `${m.ckey}/${m.realName} died`);
+});
+
+void warn;

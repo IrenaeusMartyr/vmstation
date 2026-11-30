@@ -1,0 +1,182 @@
+// light fixtures and switches. the client does the actual lighting, we just say who glows how much
+import { Machinery } from "./machinery";
+import type { Mob } from "../../engine/mob";
+import type { Item } from "../../engine/item";
+import { escapeHtml } from "../../engine/atom";
+import { registerType } from "../../engine/registry";
+import { Living } from "../mobs/living";
+import { doSparks } from "../effects/effects";
+import { prob } from "../util";
+import { world } from "../../engine/world";
+
+export const LIGHT_OK = 0;
+export const LIGHT_EMPTY = 1;
+export const LIGHT_BROKEN = 2;
+export const LIGHT_BURNED = 3;
+
+export class Light extends Machinery {
+  override type = "/obj/machinery/light";
+  baseState = "tube";
+  on = false;
+  brightness = 8;
+  bulbPower = 1;
+  bulbColour = "#FFFFFF";
+  status = LIGHT_OK;
+  fitting = "tube";
+  lightType = "/obj/item/light/tube";
+  switchcount = 0;
+  flickering = false;
+
+  override initialize() {
+    super.initialize();
+    this.addTimer(() => this.updateLight(), 1);
+  }
+
+  override powerChange() {
+    super.powerChange();
+    this.updateLight();
+  }
+
+  updateLight() {
+    const area = this.getTurf()?.area;
+    const shouldBeOn = this.status === LIGHT_OK && !!area && area.lightswitch && this.powered("light");
+    if (shouldBeOn !== this.on) {
+      this.on = shouldBeOn;
+      if (this.on && prob(Math.min(60, this.switchcount * this.switchcount * 0.01))) {
+        // bulbs burn out if u flick em on and off too much. old school
+        this.status = LIGHT_BURNED;
+        this.on = false;
+      }
+      this.switchcount++;
+    }
+    this.lightRange = this.on ? this.brightness : 0;
+    this.lightPower = this.bulbPower;
+    this.lightColor = this.bulbColour;
+    this.updateIcon();
+  }
+
+  override updateIconState() {
+    const suffix = ["", "-empty", "-broken", "-burned"][this.status];
+    this.iconState = `${this.baseState}${suffix}`;
+  }
+
+  override process() {
+    if (this.on) this.usePowerOnce(this.brightness * 2, "light");
+    return undefined;
+  }
+
+  override attackHand(user: Mob) {
+    if (this.status === LIGHT_EMPTY) {
+      user.toChat("<span class='warning'>There is no " + this.fitting + " in this light!</span>");
+      return true;
+    }
+    if (this.on && user instanceof Living && !((user as any).slots?.gloves?.heatProtection)) {
+      user.toChat("<span class='warning'>You try to remove the light " + this.fitting + ", but you burn your hand on it!</span>");
+      user.adjustFireLoss(5);
+      return true;
+    }
+    user.toChat(`<span class='notice'>You remove the light ${this.fitting}.</span>`);
+    const bulb = this.dropBulb();
+    if (bulb) user.putInActiveHand(bulb);
+    return true;
+  }
+
+  dropBulb(): Item | null {
+    if (this.status === LIGHT_EMPTY) return null;
+    const t = this.getTurf();
+    if (!t) return null;
+    const b = world.spawn<Item>(this.lightType, t);
+    (b as any).status = this.status;
+    this.status = LIGHT_EMPTY;
+    this.updateLight();
+    return b;
+  }
+
+  override attackBy(item: Item, user: Mob) {
+    if (item.isType("/obj/item/light")) {
+      if (this.status !== LIGHT_EMPTY) {
+        user.toChat("<span class='warning'>There is a " + this.fitting + " already inserted!</span>");
+        return true;
+      }
+      if (!item.isType(this.lightType)) {
+        user.toChat("<span class='warning'>This type of light requires a " + this.fitting + "!</span>");
+        return true;
+      }
+      const st = (item as any).status ?? LIGHT_OK;
+      user.unequip(item);
+      item.qdel();
+      this.status = st;
+      user.toChat(`<span class='notice'>You insert the ${escapeHtml(item.name)}.</span>`);
+      this.switchcount = 0;
+      this.updateLight();
+      return true;
+    }
+    if (this.status === LIGHT_OK && item.force > 0 && user.intent === "harm") {
+      if (prob(1 + item.force * 5)) {
+        user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} smashed the light!</span>`);
+        this.breakLight();
+      } else user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} hits the light.</span>`);
+      return true;
+    }
+    return false;
+  }
+
+  breakLight() {
+    if (this.status === LIGHT_EMPTY || this.status === LIGHT_BROKEN) return;
+    this.playSound("sound/effects/glasshit.ogg", 75, true);
+    if (this.on) doSparks(3, this);
+    this.status = LIGHT_BROKEN;
+    this.updateLight();
+  }
+
+  override exAct(severity: number) {
+    if (severity <= 2 || prob(75)) this.breakLight();
+  }
+
+  /** flicker on and off a few times. spooky. used by ghosts and events */
+  flicker(times = 10) {
+    if (this.flickering || !this.on) return;
+    this.flickering = true;
+    let n = 0;
+    const tick = () => {
+      if (n++ >= times || this.status !== LIGHT_OK) {
+        this.flickering = false;
+        this.updateLight();
+        return;
+      }
+      this.lightRange = this.lightRange ? 0 : this.brightness;
+      this.addTimer(tick, 1 + Math.random() * 3);
+    };
+    tick();
+  }
+}
+
+export class LightSwitch extends Machinery {
+  override type = "/obj/machinery/light_switch";
+  override updateIconState() {
+    const a = this.getTurf()?.area;
+    this.iconState = this.stat & 2 ? "light-p" : a?.lightswitch ? "light1" : "light0";
+  }
+  override initialize() {
+    super.initialize();
+    this.updateIcon();
+  }
+  override attackHand(user: Mob) {
+    const area = this.getTurf()?.area;
+    if (!area) return false;
+    area.lightswitch = !area.lightswitch;
+    this.playSound("sound/machines/click.ogg", 30, true);
+    for (const t of area.turfs) for (const c of t.contents) {
+      if (c instanceof Light) c.updateLight();
+      if (c instanceof LightSwitch) c.updateIcon();
+    }
+    return true;
+  }
+  override powerChange() {
+    super.powerChange();
+    this.updateIcon();
+  }
+}
+
+registerType("/obj/machinery/light", Light);
+registerType("/obj/machinery/light_switch", LightSwitch);

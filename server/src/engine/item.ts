@@ -1,6 +1,7 @@
 // /obj/item - stuff u can pick up. toolboxes, ids, crayons, the clown's dignity
 import type { Overlay } from "@vmstation/shared";
 import { Obj } from "./obj";
+import { dmiPath } from "./iconpaths";
 import type { Mob } from "./mob";
 import type { Atom } from "./atom";
 
@@ -66,8 +67,8 @@ export class Item extends Obj {
   coldProtection = 0;
   /** gets heat > 0 when its a lighter or welder or whatever */
   heat = 0;
-  /** stuff u can put in us if we're a container (belt, suit storage) */
-  allowed: string[] | null = null;
+  /** stuff u can put in our suit storage slot (the og var was called `allowed`, renamed so it doesnt fight Obj.allowed()) */
+  allowedItems: string[] | null = null;
   equipDelaySelf = 0;
   equipDelayOther = 20;
   stripDelay = 40;
@@ -125,13 +126,13 @@ export class Item extends Obj {
   inhandOverlay(hand: "l" | "r"): Overlay | null {
     const state = this.itemState ?? this.iconState;
     if (!state) return null;
-    return { icon: (hand === "l" ? this.lefthandFile : this.righthandFile).replace(/\.dmi$/, ""), state, layer: 20 };
+    return { icon: dmiPath(hand === "l" ? this.lefthandFile : this.righthandFile), state, layer: 20 };
   }
 
   /** what to draw on the mob when worn in a slot. game/mobs sets the default icon per slot */
   wornOverlay(defaultIcon: string, layer: number): Overlay {
     return {
-      icon: (this.mobOverlayIcon ?? defaultIcon).replace(/\.dmi$/, ""),
+      icon: dmiPath(this.mobOverlayIcon ?? defaultIcon),
       state: this.wornIconState ?? this.itemState ?? this.iconState,
       layer,
       color: this.color ?? undefined,

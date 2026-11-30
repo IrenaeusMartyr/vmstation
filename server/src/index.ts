@@ -1,0 +1,58 @@
+// /vm/station server entry point. boots the game, starts the web server + websocket,
+// and opens the admin console so u can type commands like a minecraft server operator
+import express from "express";
+import cookieParser from "cookie-parser";
+import http from "node:http";
+import path from "node:path";
+import fs from "node:fs";
+import { Server } from "@colyseus/core";
+import { WebSocketTransport } from "@colyseus/ws-transport";
+import { settings, ROOT, ENVIRONMENT } from "./config";
+import { info, warn } from "./log";
+import { installAuthRoutes, sessionFrom } from "./auth/routes";
+import { StationRoom } from "./net/room";
+import { bootGame } from "./game";
+import { Master } from "./controllers/master";
+import { startConsole } from "./console/console";
+import { installApiRoutes } from "./net/api";
+
+process.on("uncaughtException", (e) => warn(`uncaught exception (we keep going): ${e.stack}`));
+process.on("unhandledRejection", (e) => warn(`unhandled rejection (we keep going): ${(e as Error)?.stack ?? e}`));
+
+async function main() {
+  info(`starting /vm/station in ${ENVIRONMENT} mode`);
+  await bootGame();
+
+  const app = express();
+  app.disable("x-powered-by");
+  app.use(express.json({ limit: "256kb" }));
+  app.use(cookieParser());
+  installAuthRoutes(app);
+  installApiRoutes(app);
+
+  const dist = path.join(ROOT, "client/dist");
+  const wiki = path.join(ROOT, "wiki/dist");
+  const page = (file: string) => (_req: express.Request, res: express.Response) => res.sendFile(path.join(dist, file));
+  app.get("/", (req, res) => res.redirect(sessionFrom(req) ? "/game" : "/signin"));
+  app.get("/signin", page("signin.html"));
+  app.get("/game", (req, res) => (sessionFrom(req) ? res.sendFile(path.join(dist, "game.html")) : res.redirect("/signin")));
+  if (fs.existsSync(wiki)) app.use("/wiki", express.static(wiki, { extensions: ["html"] }));
+  app.use(express.static(dist, { index: false, maxAge: "1h" }));
+
+  const server = http.createServer(app);
+  const gameServer = new Server({ transport: new WebSocketTransport({ server }) });
+  gameServer.define("station", StationRoom);
+  await gameServer.listen(settings.server.port);
+  // make the one room exist right away so the station is ticking even with nobody on
+  const { matchMaker } = await import("@colyseus/core");
+  await matchMaker.createRoom("station", {});
+  Master.start();
+  info(`listening on ${settings.server.publicUrl} (port ${settings.server.port})`);
+  if (!fs.existsSync(dist)) warn("client/dist is missing, run build/build.sh first or the website will 404");
+  startConsole();
+}
+
+main().catch((e) => {
+  console.error("failed to start:", e);
+  process.exit(1);
+});

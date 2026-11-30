@@ -1,0 +1,148 @@
+// hud buttons and hotkeys. intent, swap hands, drop, throw, resist, rest, inventory slots...
+import type { Player } from "../net/player";
+import { Human, type SlotName } from "./mobs/human";
+import { Living } from "./mobs/living";
+import type { Item } from "../engine/item";
+import { meleeAttackChain } from "./click";
+
+const INTENTS = ["help", "disarm", "grab", "harm"] as const;
+const ZONES = ["head", "eyes", "mouth", "chest", "groin", "l_arm", "r_arm", "l_leg", "r_leg", "l_hand", "r_hand", "l_foot", "r_foot"];
+
+export function hudAction(p: Player, payload: Record<string, unknown>) {
+  const mob = p.mob;
+  if (!mob) return;
+  const action = String(payload.action);
+  switch (action) {
+    case "intent": {
+      const i = String(payload.intent);
+      if ((INTENTS as readonly string[]).includes(i)) mob.intent = i as (typeof INTENTS)[number];
+      else if (i === "cycle") mob.intent = INTENTS[(INTENTS.indexOf(mob.intent) + 1) % 4];
+      mob.updateHud();
+      return;
+    }
+    case "zone": {
+      const z = String(payload.zone);
+      if (ZONES.includes(z)) mob.zoneSelected = z;
+      mob.updateHud();
+      return;
+    }
+    case "swap":
+      mob.swapHand();
+      return;
+    case "activate": {
+      // Z key / clicking the held item: use it in hand
+      const held = mob.getActiveHeld();
+      if (held && !mob.incapacitated()) {
+        held.attackSelf(mob);
+        mob.updateInhands();
+      }
+      return;
+    }
+    case "drop": {
+      if (mob.incapacitated(true)) return;
+      mob.dropItem(mob.getActiveHeld());
+      return;
+    }
+    case "throw":
+      mob.throwMode = !mob.throwMode;
+      mob.updateHud();
+      return;
+    case "resist":
+      if (mob instanceof Living) mob.resist();
+      return;
+    case "rest":
+      if (mob instanceof Living) mob.setResting(!mob.resting);
+      return;
+    case "pull":
+      mob.stopPulling();
+      mob.updateHud();
+      return;
+    case "walk":
+      mob.moveIntent = mob.moveIntent === "run" ? "walk" : "run";
+      mob.updateHud();
+      return;
+    case "equip": {
+      // E: put the held item in an appropriate slot
+      if (!(mob instanceof Human) || mob.incapacitated()) return;
+      const held = mob.getActiveHeld();
+      if (held && !mob.equipToAppropriateSlot(held)) mob.toChat("<span class='warning'>You are unable to equip that!</span>");
+      return;
+    }
+    case "internals": {
+      (mob as any).toggleInternals?.();
+      return;
+    }
+    case "alert": {
+      const id = String(payload.id);
+      if (id === "buckled" || id === "handcuffed" || id === "fire") (mob as Living).resist?.();
+      else (mob as any).clickAlert?.(id);
+      return;
+    }
+    case "slot":
+      return slotClick(p, String(payload.slot), payload);
+    case "craft":
+      (mob as any).openCrafting?.();
+      return;
+  }
+}
+
+/** clicking an inventory slot on the hud */
+function slotClick(p: Player, slot: string, payload: Record<string, unknown>) {
+  const mob = p.mob;
+  if (!(mob instanceof Human)) return;
+  if (mob.incapacitated(true) && slot !== "l_hand" && slot !== "r_hand") return;
+  const inSlot = mob.getSlot(slot);
+  const held = mob.getActiveHeld();
+  if (payload.shift && inSlot) {
+    mob.examinate(inSlot);
+    return;
+  }
+  if (payload.alt && inSlot) {
+    (inSlot as any).altClick?.(mob);
+    return;
+  }
+  // clicking a hand slot
+  if (slot === "l_hand" || slot === "r_hand") {
+    const hand = slot === "l_hand" ? 0 : 1;
+    if (hand !== mob.activeHand) {
+      // clicking ur other hand: if its got an item and ur active hand has one too, use it on it
+      if (inSlot && held) {
+        meleeAttackChain(held, mob, inSlot, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
+        return;
+      }
+      mob.activeHand = hand;
+      mob.updateHud();
+      return;
+    }
+    if (inSlot) {
+      inSlot.attackSelf(mob);
+      mob.updateInhands();
+    }
+    return;
+  }
+  if (inSlot) {
+    if (held) {
+      // using the held thing on the worn thing (putting stuff in ur backpack mostly)
+      meleeAttackChain(held, mob, inSlot, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
+      return;
+    }
+    // empty hand on a storage item opens it, anything else takes it off
+    if ((inSlot as any).openStorage && !payload.ctrl) {
+      (inSlot as any).openStorage(mob);
+      return;
+    }
+    takeOff(mob, inSlot);
+    return;
+  }
+  if (held) {
+    if (!mob.equipToSlot(held, slot as SlotName)) mob.toChat("<span class='warning'>You are unable to equip that!</span>");
+  }
+}
+
+async function takeOff(mob: Human, item: Item) {
+  if (item.equipDelaySelf && !(await mob.doAfter(item.equipDelaySelf, item, { needHands: false }))) return;
+  if (mob.slotOf(item) === null) return;
+  if (mob.getActiveHeld()) return;
+  mob.unequip(item);
+  mob.putInActiveHand(item);
+}

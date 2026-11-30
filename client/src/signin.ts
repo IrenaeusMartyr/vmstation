@@ -1,0 +1,88 @@
+// the sign in page. discord only (plus a dev login on testing servers).
+// shows ur ban if ur banned, links to the wiki and source code
+import "./styles/base.css";
+import "./styles/signin.css";
+import { h, clear } from "./ui/dom";
+
+interface Me {
+  signedIn: boolean;
+  name?: string;
+  ckey?: string;
+  avatar?: string | null;
+  devLogin?: boolean;
+  discord?: boolean;
+  ban?: { reason: string; expires: number; admin: string; bannedAt: number; kind: string } | null;
+}
+
+async function main() {
+  const root = document.getElementById("signin")!;
+  const [me, cfg] = await Promise.all([
+    fetch("/api/me").then((r) => r.json() as Promise<Me>),
+    fetch("/api/config").then((r) => r.json()),
+  ]);
+  document.title = `${cfg.tabTitle} - Sign in`;
+  const params = new URLSearchParams(location.search);
+  const error = params.get("error");
+  clear(root);
+  const box = h("div", { class: "signin-box" },
+    h("img", { class: "logo", src: "/favicon.png", alt: "" }),
+    h("h1", null, cfg.serverName),
+    h("div", { class: "subtitle" }, "Space Station 13, in your browser. No BYOND required."),
+    h("div", { class: "players" }, `${cfg.players} / ${cfg.maxPlayers} players online`),
+    error ? h("div", { class: "error" }, error) : null,
+  );
+  if (me.signedIn && me.ban) {
+    const b = me.ban;
+    box.append(
+      h("div", { class: "ban" },
+        h("h2", null, b.kind === "cluwne" ? "You have been CLUWNE BANNED" : "You are banned"),
+        h("div", null, h("b", null, "Reason: "), b.reason),
+        h("div", null, h("b", null, "Banned by: "), b.admin),
+        h("div", null, h("b", null, "Banned on: "), new Date(b.bannedAt).toLocaleString()),
+        h("div", null, h("b", null, "Expires: "), b.expires ? `${new Date(b.expires).toLocaleString()} (${timeLeft(b.expires)})` : "Never. This is permanent."),
+        b.kind === "cluwne" ? h("div", { class: "honk" }, "You can still play... as a cluwne. HONK.") : h("div", null, "You can appeal on the forums/discord."),
+      ),
+    );
+    if (b.kind === "cluwne") box.append(h("a", { class: "btn play", href: "/game" }, "Accept your fate"));
+  } else if (me.signedIn) {
+    box.append(
+      h("div", { class: "who" }, me.avatar ? h("img", { src: me.avatar, class: "avatar" }) : null, `Signed in as ${me.name} (${me.ckey})`),
+      h("a", { class: "btn play", href: "/game" }, "Play"),
+      h("button", { class: "btn small", onclick: async () => { await fetch("/auth/logout", { method: "POST" }); location.reload(); } }, "Sign out"),
+    );
+  } else {
+    if (cfg.discord) box.append(h("a", { class: "btn discord", href: "/auth/discord" }, "Sign in with Discord"));
+    else box.append(h("div", { class: "notice" }, "Discord login isn't configured on this server yet (auth.discord in appsettings.local.json)."));
+    if (me.devLogin) {
+      const input = h("input", { placeholder: "test name", maxlength: "30" }) as HTMLInputElement;
+      const go = async () => {
+        const r = await fetch("/auth/dev", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: input.value || "tester" }) });
+        if (r.ok) location.href = "/game";
+      };
+      input.addEventListener("keydown", (e) => e.key === "Enter" && go());
+      box.append(h("div", { class: "devlogin" }, h("div", { class: "label" }, "Testing server: dev login"), input, h("button", { class: "btn small", onclick: go }, "Go")));
+    }
+  }
+  box.append(
+    h("div", { class: "links" },
+      h("a", { href: cfg.links.wiki, target: "_blank" }, "Wiki"),
+      h("a", { href: cfg.links.sourceCode, target: "_blank", rel: "noopener" }, "Source Code"),
+      h("a", { href: cfg.links.rules, target: "_blank" }, "Rules"),
+      h("a", { href: cfg.links.bugReport, target: "_blank", rel: "noopener" }, "Report a Bug"),
+      cfg.links.discord ? h("a", { href: cfg.links.discord, target: "_blank", rel: "noopener" }, "Discord") : null,
+    ),
+    h("div", { class: "license" }, "AGPLv3. Art & sounds CC BY-SA 3.0 from /tg/station and friends."),
+  );
+  root.append(box);
+}
+
+function timeLeft(t: number) {
+  const ms = t - Date.now();
+  if (ms <= 0) return "any moment now";
+  const h = Math.floor(ms / 3600000);
+  if (h >= 48) return `${Math.ceil(h / 24)} days left`;
+  if (h >= 1) return `${h} hours left`;
+  return `${Math.ceil(ms / 60000)} minutes left`;
+}
+
+void main();

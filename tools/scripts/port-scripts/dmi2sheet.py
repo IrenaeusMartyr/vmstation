@@ -120,6 +120,19 @@ def main():
                     total += 1
                 except Exception as e:  # noqa - we just wanna know which ones are borked
                     failed.append((src, str(e)))
+    # index of every icon path. byond paths are case insensitive (thanks windows) so the server
+    # uses this to fix up stuff like 'icons/obj/doors/Doorfireglass.dmi' -> doorfireglass
+    index = []
+    for dirpath, _, files in os.walk(os.path.join(out, "icons")):
+        for fn in files:
+            if fn.endswith(".json") and fn != "_index.json":
+                index.append(os.path.relpath(os.path.join(dirpath, fn), out)[:-5])
+    for dirpath, _, files in os.walk(os.path.join(out, "goon")):
+        for fn in files:
+            if fn.endswith(".json"):
+                index.append(os.path.relpath(os.path.join(dirpath, fn), out)[:-5])
+    with open(os.path.join(out, "icons", "_index.json"), "w") as f:
+        json.dump(sorted(index), f, indent=0)
     print(f"converted {total} dmi files ({states} icon states)")
     for src, err in failed:
         print(f"  !! failed {src}: {err}")

@@ -96,7 +96,11 @@ export function meleeAttackChain(item: Item, user: Mob, target: Atom, params: Cl
   if (item.preAttack(target, user, p)) return;
   let resolved = false;
   if (item.toolBehaviour) resolved = toolAct(item, user, target);
-  if (!resolved) resolved = target.attackBy(item, user, p);
+  if (!resolved) {
+    const r = target.attackBy(item, user, p);
+    // async attackBy (stuff with a do_after) counts as handled right away
+    resolved = r instanceof Promise ? true : r;
+  }
   if (!resolved && !item.destroyed && !target.destroyed) item.afterAttack(target, user, true, p);
   user.updateInhands();
 }

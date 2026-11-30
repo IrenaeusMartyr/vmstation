@@ -1,0 +1,178 @@
+// loads the converted .dmi spritesheets (png + json) on demand and works out which frame to draw.
+// frame index = state.offset + frame * dirs + dirIndex, same layout byond uses
+import Phaser from "phaser";
+import { DMI_DIR_ORDER, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
+
+export interface StateDef {
+  offset: number;
+  dirs: number;
+  frames: number;
+  delay?: number[];
+  loop?: number;
+  rewind?: number;
+}
+export interface DmiMeta {
+  width: number;
+  height: number;
+  columns: number;
+  states: Record<string, StateDef>;
+}
+
+const metas = new Map<string, DmiMeta | null>();
+const pending = new Map<string, Promise<DmiMeta | null>>();
+const images = new Map<string, HTMLImageElement>();
+let scene: Phaser.Scene | null = null;
+
+export function bindIconScene(s: Phaser.Scene) {
+  scene = s;
+}
+
+export function iconUrl(icon: string, ext: "png" | "json") {
+  return `/assets/${icon}.${ext}`;
+}
+
+/** returns cached meta right away (or undefined if not loaded yet) */
+export function metaNow(icon: string): DmiMeta | null | undefined {
+  return metas.get(icon);
+}
+
+export function loadIcon(icon: string): Promise<DmiMeta | null> {
+  if (!icon) return Promise.resolve(null);
+  if (metas.has(icon)) return Promise.resolve(metas.get(icon)!);
+  const p = pending.get(icon);
+  if (p) return p;
+  const job = (async () => {
+    try {
+      const res = await fetch(iconUrl(icon, "json"));
+      if (!res.ok) throw new Error(String(res.status));
+      const meta = (await res.json()) as DmiMeta;
+      const img = new Image();
+      img.src = iconUrl(icon, "png");
+      await img.decode();
+      images.set(icon, img);
+      if (scene && !scene.textures.exists(icon)) {
+        scene.textures.addSpriteSheet(icon, img, { frameWidth: meta.width, frameHeight: meta.height });
+      }
+      metas.set(icon, meta);
+      return meta;
+    } catch {
+      metas.set(icon, null); // missing icon. its fine, we just dont draw it
+      return null;
+    } finally {
+      pending.delete(icon);
+    }
+  })();
+  pending.set(icon, job);
+  return job;
+}
+
+/** which column in the state's dir block for a facing */
+export function dirIndex(def: StateDef, dir: number): number {
+  if (def.dirs <= 1) return 0;
+  if (def.dirs === 4) {
+    // diagonals on a 4 dir icon use the east/west sprite, like byond
+    if (dir & EAST) return 2;
+    if (dir & WEST) return 3;
+    if (dir & NORTH) return 1;
+    return 0;
+  }
+  const i = DMI_DIR_ORDER.indexOf(dir);
+  return i < 0 ? 0 : i;
+}
+
+export function findState(meta: DmiMeta, state: string): StateDef | undefined {
+  return meta.states[state] ?? (state === "" ? undefined : undefined);
+}
+
+/** frame number at a point in time (ms since the animation started) */
+export function frameAt(def: StateDef, elapsedMs: number, oneShot: boolean): number {
+  if (def.frames <= 1) return 0;
+  const delays = (def.delay ?? []).map((d) => Math.max(0.5, d) * 100);
+  while (delays.length < def.frames) delays.push(100);
+  const seq: number[] = [];
+  for (let i = 0; i < def.frames; i++) seq.push(i);
+  if (def.rewind) for (let i = def.frames - 2; i > 0; i--) seq.push(i);
+  const total = seq.reduce((a, f) => a + delays[f], 0);
+  const loops = def.loop ?? 0;
+  if ((oneShot || loops > 0) && elapsedMs >= total * Math.max(1, loops)) return seq[seq.length - 1];
+  let t = elapsedMs % total;
+  for (const f of seq) {
+    if (t < delays[f]) return f;
+    t -= delays[f];
+  }
+  return seq[seq.length - 1];
+}
+
+export function frameIndex(def: StateDef, dir: number, frame: number) {
+  return def.offset + frame * def.dirs + dirIndex(def, dir);
+}
+
+export function isAnimated(def: StateDef | undefined) {
+  return !!def && def.frames > 1;
+}
+
+// ---- DOM rendering (hud slots in windows, chat icons, storage windows) ----
+const domCache = new Map<string, string>();
+
+/** draws an icon state into a data url. overlays are drawn on top (tinted if coloured) */
+export async function iconDataUrl(icon: string, state: string, dir = SOUTH, overlays: { icon: string; state: string; color?: string; dir?: number }[] = [], color?: string): Promise<string | null> {
+  const key = JSON.stringify([icon, state, dir, overlays, color]);
+  const hit = domCache.get(key);
+  if (hit) return hit;
+  const layers = [{ icon, state, color, dir }, ...overlays];
+  let canvas: HTMLCanvasElement | null = null;
+  for (const l of layers) {
+    const meta = await loadIcon(l.icon);
+    if (!meta) continue;
+    const def = meta.states[l.state];
+    if (!def) continue;
+    const img = images.get(l.icon)!;
+    if (!canvas) {
+      canvas = document.createElement("canvas");
+      canvas.width = meta.width;
+      canvas.height = meta.height;
+    }
+    const idx = frameIndex(def, l.dir || dir, 0);
+    const sx = (idx % meta.columns) * meta.width;
+    const sy = Math.floor(idx / meta.columns) * meta.height;
+    const tmp = document.createElement("canvas");
+    tmp.width = meta.width;
+    tmp.height = meta.height;
+    const tctx = tmp.getContext("2d")!;
+    tctx.drawImage(img, sx, sy, meta.width, meta.height, 0, 0, meta.width, meta.height);
+    if (l.color) {
+      // multiply tint but keep the alpha, the byond way
+      tctx.globalCompositeOperation = "multiply";
+      tctx.fillStyle = l.color.length === 4 ? `#${[...l.color.slice(1)].map((c) => c + c).join("")}` : l.color;
+      tctx.fillRect(0, 0, tmp.width, tmp.height);
+      tctx.globalCompositeOperation = "destination-in";
+      tctx.drawImage(img, sx, sy, meta.width, meta.height, 0, 0, meta.width, meta.height);
+    }
+    canvas.getContext("2d")!.drawImage(tmp, 0, 0);
+  }
+  if (!canvas) return null;
+  const url = canvas.toDataURL();
+  domCache.set(key, url);
+  return url;
+}
+
+/** an <img> that fills itself in once the icon loads */
+export function iconImg(icon: string, state: string, opts: { dir?: number; size?: number; overlays?: { icon: string; state: string; color?: string }[]; title?: string } = {}) {
+  const img = document.createElement("img");
+  img.className = "dmi-icon";
+  img.width = img.height = opts.size ?? 32;
+  if (opts.title) img.title = opts.title;
+  void iconDataUrl(icon, state, opts.dir ?? SOUTH, opts.overlays ?? []).then((u) => {
+    if (u) img.src = u;
+  });
+  return img;
+}
+
+/** "#rgb" / "#rrggbb" -> 0xrrggbb for phaser tints */
+export function colorToInt(c: string | undefined | null): number | null {
+  if (!c || c[0] !== "#") return null;
+  let hex = c.slice(1);
+  if (hex.length === 3) hex = [...hex].map((x) => x + x).join("");
+  if (hex.length < 6) return null;
+  return parseInt(hex.slice(0, 6), 16);
+}

@@ -1,0 +1,466 @@
+// the basic items: clothes, id cards, pdas, stacks, tools, bags. the typetree gives them
+// names and sprites, these classes give them brains (small ones)
+import type { Overlay } from "@vmstation/shared";
+import { Item, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_BULKY } from "../../engine/item";
+import type { Mob } from "../../engine/mob";
+import type { Atom } from "../../engine/atom";
+import { escapeHtml } from "../../engine/atom";
+import { registerType } from "../../engine/registry";
+import { world } from "../../engine/world";
+import { SSobj } from "../../controllers/subsystems";
+import { PROCESS_KILL } from "../../controllers/master";
+import { openUI, updateUIs, type UIHost } from "../ui";
+import { Living } from "../mobs/living";
+import { Human } from "../mobs/human";
+import { log } from "../../log";
+import { prob } from "../util";
+
+// ---- clothing ----
+export class Clothing extends Item {
+  override type = "/obj/item/clothing";
+  /** the og jumpsuit worn state */
+  itemColor: string | null = null;
+  alternateWornIcon: string | null = null;
+  /** magboots, galoshes etc */
+  noslip = false;
+  /** sensor mode for jumpsuits: 0 off, 1 binary, 2 vitals, 3 tracking */
+  sensorMode = 0;
+  hasSensor = 1;
+  /** gas masks, welding helmets */
+  tint = 0;
+  /** flash protection: 1 = sunglasses, 2 = welding */
+  flashProtect = 0;
+  /** min/max temps this protects against */
+  minColdProtectionTemperature = 0;
+  maxHeatProtectionTemperature = 0;
+  /** stuff attached to a jumpsuit (ties, medals) */
+  attachedAccessory: Item | null = null;
+  /** muzzles stop speech */
+  muzzle = false;
+  /** visor toggles on welding helmets etc */
+  up = false;
+  override initialize() {
+    super.initialize();
+    if (this.isType("/obj/item/clothing/under")) this.sensorMode = this.hasSensor ? 3 : 0;
+  }
+  contextVerbs(user: Mob) {
+    const v: { name: string; label: string }[] = [];
+    if (this.isType("/obj/item/clothing/under") && this.hasSensor) v.push({ name: "sensors", label: "Toggle Suit Sensors" });
+    return v;
+  }
+  runContextVerb(user: Mob, name: string) {
+    if (name === "sensors" && user.holds(this)) {
+      this.sensorMode = (this.sensorMode + 1) % 4;
+      user.toChat(`<span class='notice'>${["You disable your suit's remote sensing equipment.", "Your suit will now only report whether you are alive or dead.", "Your suit will now only report your exact vital lifesigns.", "Your suit will now report your exact vital lifesigns as well as your coordinate position."][this.sensorMode]}</span>`);
+    }
+  }
+}
+
+// ---- id cards ----
+export class IdCard extends Item {
+  override type = "/obj/item/card/id";
+  access: number[] = [];
+  registeredName: string | null = null;
+  assignment: string | null = null;
+  /** bank account number for the economy */
+  account: number | null = null;
+  override slotFlags = 1 << 8;
+  getId() {
+    return this;
+  }
+  updateLabel() {
+    this.name = `${this.registeredName ?? "Unknown"}'s ID Card${this.assignment ? ` (${this.assignment})` : ""}`;
+  }
+  override attackSelf(user: Mob) {
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} shows you: ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You show ${escapeHtml(this.name)}.</span>`, undefined, user);
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (this.registeredName) l.push(`The card belongs to ${escapeHtml(this.registeredName)}${this.assignment ? `, ${escapeHtml(this.assignment)}` : ""}.`);
+    return l;
+  }
+}
+
+/** emag. the cryptographic sequencer. ruins everyones day */
+export class Emag extends Item {
+  override type = "/obj/item/card/emag";
+  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
+    if (!proximity) return;
+    if (target.emagAct(user)) log("GAME", `${user.ckey} emagged ${target.name} (${target.type}) at ${target.x},${target.y}`);
+  }
+  override preAttack(target: Atom, user: Mob) {
+    // emags dont whack things, they go straight to emagging. stops u hitting the door with it
+    if (target instanceof Living) return false;
+    if (user.adjacent(target) && target.emagAct(user)) {
+      log("GAME", `${user.ckey} emagged ${target.name} (${target.type}) at ${target.x},${target.y}`);
+      return true;
+    }
+    return false;
+  }
+}
+
+// ---- pda ----
+export class Pda extends Item implements UIHost {
+  override type = "/obj/item/pda";
+  idCard: IdCard | null = null;
+  owner: string | null = null;
+  ownjob: string | null = null;
+  ttone = "beep";
+  silent = false;
+  hidden = false;
+  /** messages received, newest first */
+  messages: { from: string; text: string; time: string }[] = [];
+  note = "Congratulations, your station has chosen the Thinktronic 5230 Personal Data Assistant!";
+  uiKind = "pda";
+  uiSize: [number, number] = [380, 520];
+  getId() {
+    return this.idCard;
+  }
+  setOwner(name: string, job: string) {
+    this.owner = name;
+    this.ownjob = job;
+    this.name = `PDA-${name} (${job})`;
+  }
+  override attackSelf(user: Mob) {
+    openUI(user, this);
+  }
+  uiCanUse(user: Mob) {
+    return user.holds(this) || user.adjacent(this);
+  }
+  uiData(user: Mob) {
+    const pdas = [...world.atoms.values()].filter((a) => a instanceof Pda && (a as Pda).owner && !(a as Pda).hidden && a !== this) as Pda[];
+    return {
+      owner: this.owner,
+      job: this.ownjob,
+      id: this.idCard ? { name: this.idCard.registeredName, assignment: this.idCard.assignment } : null,
+      note: this.note,
+      messages: this.messages.slice(0, 30),
+      contacts: pdas.map((p) => ({ ref: p.id, name: `${p.owner} (${p.ownjob})` })),
+      time: (world as any).stationTimeText?.() ?? "",
+      silent: this.silent,
+      ringtone: this.ttone,
+    };
+  }
+  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    switch (action) {
+      case "note":
+        this.note = String(params.text ?? "").slice(0, 2048);
+        return true;
+      case "eject":
+        if (this.idCard) {
+          const card = this.idCard;
+          this.idCard = null;
+          card.forceMove(user.getTurf());
+          user.putInHands(card);
+        }
+        return true;
+      case "silent":
+        this.silent = !this.silent;
+        return true;
+      case "ringtone":
+        this.ttone = String(params.text ?? "beep").slice(0, 20);
+        return true;
+      case "send": {
+        const target = world.get<Pda>(Number(params.ref));
+        const text = String(params.text ?? "").trim().slice(0, 280);
+        if (!target || !(target instanceof Pda) || !text) return false;
+        this.sendMessage(user, target, text);
+        return true;
+      }
+    }
+    return false;
+  }
+  sendMessage(user: Mob, target: Pda, text: string) {
+    const time = (world as any).stationTimeText?.() ?? "";
+    target.messages.unshift({ from: `${this.owner} (${this.ownjob})`, text, time });
+    this.messages.unshift({ from: `→ ${target.owner}`, text, time });
+    log("PDA", `${user.ckey}/${this.owner} -> ${target.owner}: ${text}`);
+    const holder = target.holder;
+    if (!target.silent) target.audibleMessage(`<span class='notice'>${escapeHtml(target.name)} goes "${escapeHtml(target.ttone)}".</span>`, 2);
+    holder?.toChat(`<span class='notice'><b>Message from ${escapeHtml(this.owner ?? "?")} (${escapeHtml(this.ownjob ?? "?")}), </b>"${escapeHtml(text)}"</span>`, "pda");
+    updateUIs(target);
+    // the og let ghosts read pdas. still a thing
+    for (const p of world.players) if (p.mob?.isType("/mob/dead") ) p.toChat(`<span class='deadsay'>PDA: ${escapeHtml(this.owner ?? "?")} -> ${escapeHtml(target.owner ?? "?")}: ${escapeHtml(text)}</span>`, "deadchat");
+  }
+  override attackBy(item: Item, user: Mob) {
+    if (item instanceof IdCard && !this.idCard) {
+      user.unequip(item, true);
+      item.forceMove(this);
+      this.idCard = item;
+      user.toChat("<span class='notice'>You insert the ID into the PDA.</span>");
+      updateUIs(this);
+      return true;
+    }
+    return false;
+  }
+  override buildOverlays(): Overlay[] {
+    return this.idCard ? [{ icon: this.icon, state: "pda-id", layer: 0.1 }] : [];
+  }
+}
+
+// ---- stacks (sheets, rods, tiles, cable coil) ----
+export class Stack extends Item implements UIHost {
+  override type = "/obj/item/stack";
+  uiKind = "stack";
+  uiSize: [number, number] = [340, 420];
+  amount = 1;
+  maxAmount = 50;
+  singularName = "sheet";
+  /** the stack type to merge with */
+  mergeType: string | null = null;
+  /** tiles place this floor */
+  turfType: string | null = null;
+  /** recipes for crafting walls/tables/chairs from sheets */
+  recipes: { title: string; result: string; cost: number; time: number; oneInTurf?: boolean; onFloor?: boolean }[] = [];
+
+  override initialize() {
+    super.initialize();
+    this.updateIcon();
+  }
+
+  get stackType() {
+    return this.mergeType ?? this.type;
+  }
+
+  use(n: number): boolean {
+    if (this.amount < n) return false;
+    this.amount -= n;
+    if (this.amount <= 0) {
+      this.holder?.unequip(this, true);
+      this.qdel();
+    } else this.updateIcon();
+    return true;
+  }
+
+  add(n: number) {
+    this.amount = Math.min(this.maxAmount, this.amount + n);
+    this.updateIcon();
+  }
+
+  /** clicking a stack with another stack of the same kind merges them */
+  override attackBy(item: Item, user: Mob) {
+    if (item instanceof Stack && item.stackType === this.stackType && item !== this) {
+      const space = this.maxAmount - this.amount;
+      const moved = Math.min(space, item.amount);
+      if (moved <= 0) return true;
+      this.add(moved);
+      item.use(moved);
+      user.toChat(`<span class='notice'>Your ${escapeHtml(this.name)} stack now contains ${this.amount} ${escapeHtml(this.singularName)}s.</span>`);
+      return true;
+    }
+    return false;
+  }
+
+  override attackSelf(user: Mob) {
+    if (!this.recipes.length) return;
+    openUI(user, this);
+  }
+  uiCanUse(user: Mob) {
+    return user.holds(this) && !user.incapacitated();
+  }
+  uiData() {
+    return { amount: this.amount, recipes: this.recipes.map((r) => ({ title: r.title, cost: r.cost })) };
+  }
+  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (action === "build") void this.build(user, Number(params.index));
+    return true;
+  }
+
+  /** split off some (click an item in ur other hand with an empty hand. or ctrl click in the og) */
+  split(n: number): Stack | null {
+    if (n >= this.amount || n <= 0) return null;
+    const t = this.getTurf();
+    const fresh = world.spawn<Stack>(this.type, t);
+    fresh.amount = n;
+    fresh.updateIcon();
+    this.use(n);
+    return fresh;
+  }
+
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    l.push(`There ${this.amount === 1 ? "is" : "are"} ${this.amount} ${escapeHtml(this.singularName)}${this.amount === 1 ? "" : "s"} in the stack.`);
+    return l;
+  }
+
+  /** the hand-crafting window sends this */
+  async build(user: Mob, index: number) {
+    const r = this.recipes[index];
+    if (!r || this.amount < r.cost || !user.holds(this)) return;
+    const t = user.getTurf();
+    if (!t) return;
+    if (r.oneInTurf && t.contents.some((c) => c.isType(r.result))) {
+      user.toChat(`<span class='warning'>There is another ${escapeHtml(r.title)} here!</span>`);
+      return;
+    }
+    if (r.time && !(await user.doAfter(r.time, null))) return;
+    if (!this.use(r.cost)) return;
+    const thing = world.spawn(r.result, t);
+    thing.dir = user.dir;
+    user.toChat(`<span class='notice'>You make ${escapeHtml(r.title)}.</span>`);
+  }
+}
+
+/** metal sheets know how to build the basics */
+export class MetalSheet extends Stack {
+  override type = "/obj/item/stack/sheet/metal";
+  override recipes = [
+    { title: "stool", result: "/obj/structure/chair/stool", cost: 1, time: 0, oneInTurf: true, onFloor: true },
+    { title: "chair", result: "/obj/structure/chair", cost: 1, time: 0, oneInTurf: true, onFloor: true },
+    { title: "bed", result: "/obj/structure/bed", cost: 2, time: 0, oneInTurf: true, onFloor: true },
+    { title: "rack parts", result: "/obj/item/rack_parts", cost: 1, time: 0 },
+    { title: "closet", result: "/obj/structure/closet", cost: 2, time: 15, oneInTurf: true, onFloor: true },
+    { title: "table frame", result: "/obj/structure/table_frame", cost: 1, time: 10, oneInTurf: true, onFloor: true },
+    { title: "wall girders", result: "/obj/structure/girder", cost: 2, time: 40, oneInTurf: true, onFloor: true },
+    { title: "floor tile", result: "/obj/item/stack/tile/plasteel", cost: 1, time: 0 },
+    { title: "metal rod", result: "/obj/item/stack/rods", cost: 1, time: 0 },
+    { title: "computer frame", result: "/obj/structure/frame/computer", cost: 5, time: 25, oneInTurf: true, onFloor: true },
+    { title: "machine frame", result: "/obj/structure/frame/machine", cost: 5, time: 25, oneInTurf: true, onFloor: true },
+    { title: "airlock assembly", result: "/obj/structure/door_assembly", cost: 4, time: 50, oneInTurf: true, onFloor: true },
+    { title: "light fixture frame", result: "/obj/item/wallframe/light_fixture", cost: 2, time: 0 },
+    { title: "apc frame", result: "/obj/item/wallframe/apc", cost: 2, time: 0 },
+  ];
+}
+
+// ---- tools ----
+export class Welder extends Item {
+  override type = "/obj/item/weldingtool";
+  welding = false;
+  maxFuel = 20;
+  fuel = 20;
+  override initialize() {
+    super.initialize();
+    this.fuel = this.maxFuel;
+  }
+  isOn() {
+    return this.welding && this.fuel > 0;
+  }
+  override attackSelf(user: Mob) {
+    this.toggle(user);
+  }
+  toggle(user: Mob | null) {
+    if (!this.welding && this.fuel <= 0) {
+      user?.toChat("<span class='warning'>You need more fuel!</span>");
+      return;
+    }
+    this.welding = !this.welding;
+    this.force = this.welding ? 15 : 3;
+    this.damtype = this.welding ? "fire" : "brute";
+    this.hitsound = this.welding ? "sound/items/welder.ogg" : "sound/weapons/genhit.ogg";
+    this.heat = this.welding ? 3800 : 0;
+    this.lightRange = this.welding ? 2 : 0;
+    this.lightColor = "#ffaa44";
+    this.iconState = this.welding ? `${this.baseIconState()}1` : this.baseIconState();
+    this.itemState = this.welding ? "welder1" : "welder";
+    user?.toChat(`<span class='notice'>You ${this.welding ? "switch on" : "switch off"} ${escapeHtml(this.name)}.</span>`);
+    this.playSound("sound/items/welderactivate.ogg", 50, true);
+    if (this.welding) SSobj.processing.add(this);
+    this.holder?.updateInhands();
+  }
+  private baseState: string | null = null;
+  baseIconState() {
+    if (!this.baseState) this.baseState = this.iconState.replace(/1$/, "");
+    return this.baseState;
+  }
+  process() {
+    if (!this.welding) return PROCESS_KILL;
+    // burns a bit of fuel just being on, like the og
+    this.fuel = Math.max(0, this.fuel - 0.05);
+    if (this.fuel <= 0) {
+      this.toggle(this.holder);
+      return PROCESS_KILL;
+    }
+    return undefined;
+  }
+  override async useTool(target: Atom, user: Mob, delayDs: number, volume = 50) {
+    if (!this.isOn()) {
+      user.toChat("<span class='warning'>You need to turn it on first!</span>");
+      return false;
+    }
+    if (this.fuel < 1) {
+      user.toChat("<span class='warning'>You need more welding fuel to complete this task!</span>");
+      return false;
+    }
+    const ok = await super.useTool(target, user, delayDs, volume);
+    if (ok) this.fuel = Math.max(0, this.fuel - Math.max(1, delayDs / 50));
+    return ok;
+  }
+  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
+    if (!proximity) return;
+    // refuel from a fuel tank
+    if (target.isType("/obj/structure/reagent_dispensers/fueltank")) {
+      if (this.welding) {
+        user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} welds the fuel tank. that was a bad idea.</span>`);
+        (target as any).boom?.();
+        return;
+      }
+      this.fuel = this.maxFuel;
+      user.toChat("<span class='notice'>Welder refueled.</span>");
+      this.playSound("sound/effects/refill.ogg", 50, true);
+    }
+    // lighting cigs and people on fire
+    if (this.isOn() && target instanceof Living && user.intent === "harm") {
+      target.adjustFireStacks(1);
+      target.igniteMob();
+    }
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    l.push(`It contains ${Math.round(this.fuel)} unit${this.fuel === 1 ? "" : "s"} of fuel out of ${this.maxFuel}.`);
+    return l;
+  }
+}
+
+export class Flashlight extends Item {
+  override type = "/obj/item/flashlight";
+  on = false;
+  brightnessOn = 4;
+  override attackSelf(user: Mob) {
+    this.on = !this.on;
+    this.playSound(this.on ? "sound/weapons/magin.ogg" : "sound/weapons/magout.ogg", 40, true);
+    this.lightRange = this.on ? this.brightnessOn : 0;
+    this.iconState = this.iconState.replace(/-on$/, "") + (this.on ? "-on" : "");
+    if (this.itemState) this.itemState = this.itemState.replace(/-on$/, "") + (this.on ? "-on" : "");
+    user.updateInhands();
+  }
+  override attack(target: Mob, user: Mob) {
+    // shining a light in someones eyes on help intent (doctors do this)
+    if (this.on && user.intent === "help" && user.zoneSelected === "eyes" && target instanceof Human) {
+      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} directs ${escapeHtml(this.name)} to ${escapeHtml(target.name)}'s eyes.</span>`);
+      user.toChat(target.stat === 3 ? `<span class='danger'>${escapeHtml(target.name)}'s pupils don't react to the light!</span>` : `<span class='notice'>${escapeHtml(target.name)}'s pupils narrow.</span>`);
+      return;
+    }
+    super.attack(target, user);
+  }
+}
+
+export class Shard extends Item {
+  override type = "/obj/item/shard";
+  override initialize() {
+    super.initialize();
+    this.iconState = ["large", "medium", "small"][Math.floor(Math.random() * 3)];
+    this.pixelX = Math.floor(Math.random() * 16) - 8;
+    this.pixelY = Math.floor(Math.random() * 16) - 8;
+  }
+  override crossed(thing: import("../../engine/movable").Movable) {
+    // stepping on glass barefoot. ow
+    if (thing instanceof Human && !thing.slots.shoes && !thing.lying && !thing.hasTrait("piercimmune")) {
+      thing.adjustBruteLoss(5);
+      thing.knockdown(30);
+      thing.toChat("<span class='userdanger'>You step on the glass shard!</span>");
+      this.playSound("sound/effects/glass_step.ogg", 50, true);
+    }
+  }
+}
+
+registerType("/obj/item", Item);
+registerType("/obj/item/clothing", Clothing);
+registerType("/obj/item/card/id", IdCard);
+registerType("/obj/item/card/emag", Emag);
+registerType("/obj/item/pda", Pda);
+registerType("/obj/item/stack", Stack);
+registerType("/obj/item/stack/sheet/metal", MetalSheet);
+registerType("/obj/item/weldingtool", Welder);
+registerType("/obj/item/flashlight", Flashlight);
+registerType("/obj/item/shard", Shard);
+void [WEIGHT_CLASS_SMALL, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_BULKY, prob];

@@ -13,3 +13,8 @@ rsync -a "$SRC/config/" "$HERE/server/data/original-config/"
 rsync -a "$SRC/html/changelogs/" "$HERE/server/data/changelogs/" 2>/dev/null || true
 cp "$SRC/html/changelog.html" "$HERE/server/data/changelog-original.html" 2>/dev/null || true
 echo "assets copied. sound: $(du -sh "$HERE/client/public/assets/sound" | cut -f1)"
+# goon stuff is CC BY-NC-SA, keep their license next to it
+mkdir -p "$HERE/client/public/assets/goon"
+cp "$SRC/goon/LICENSE.md" "$HERE/client/public/assets/goon/LICENSE.md"
+rsync -a "$SRC/goon/sound/" "$HERE/client/public/assets/goon/sound/" 2>/dev/null || true
+cp "$SRC/tgui/LICENSE.md" "$HERE/docs/tgui-LICENSE.md" 2>/dev/null || true

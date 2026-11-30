@@ -7,10 +7,10 @@ import type { Turf } from "../engine/turf";
 
 /** moves mobs while their player holds a direction key. no prediction, server says where u are */
 class InputSubsystem extends Subsystem {
-  name = "input";
-  wait = 0.5;
-  priority = 1;
-  fire() {
+  override name = "input";
+  override wait = 0.5;
+  override priority = 1;
+  override fire() {
     const now = Date.now();
     for (const p of world.players) {
       const mob = p.mob;
@@ -22,10 +22,10 @@ class InputSubsystem extends Subsystem {
 }
 
 class DoAfterSubsystem extends Subsystem {
-  name = "do_after";
-  wait = 0.5;
-  priority = 2;
-  fire() {
+  override name = "do_after";
+  override wait = 0.5;
+  override priority = 2;
+  override fire() {
     const now = Date.now();
     for (const m of [...world.doAfters]) m.tickDoAfters(now);
   }
@@ -33,13 +33,13 @@ class DoAfterSubsystem extends Subsystem {
 
 /** yeet physics. things fly one tile per (1/speed) ticks til they hit something or run out of range */
 class ThrowingSubsystem extends Subsystem {
-  name = "throwing";
-  wait = 0.5;
-  priority = 25;
+  override name = "throwing";
+  override wait = 0.5;
+  override priority = 25;
   get flying() {
     return world.flying;
   }
-  fire() {
+  override fire() {
     for (const thing of [...this.flying]) {
       const t = thing.throwing;
       if (!t || thing.destroyed || !thing.loc?.isTurf()) {
@@ -94,10 +94,10 @@ export const SSfastprocess = Master.add(new ProcessingSubsystem("fastprocess", 2
 
 /** mobs Life() every 2 seconds */
 class MobsSubsystem extends Subsystem {
-  name = "mobs";
-  wait = 20;
-  priority = 30;
-  fire() {
+  override name = "mobs";
+  override wait = 20;
+  override priority = 30;
+  override fire() {
     for (const m of [...world.mobs]) {
       if (m.destroyed) {
         world.mobs.delete(m);
@@ -115,10 +115,10 @@ export const SSmobs = Master.add(new MobsSubsystem());
 
 /** sends everyone their frame at the end of every tick. runs LAST */
 class NetworkSubsystem extends Subsystem {
-  name = "network";
-  wait = 0.5;
-  priority = 1000;
-  fire() {
+  override name = "network";
+  override wait = 0.5;
+  override priority = 1000;
+  override fire() {
     for (const p of world.players) p.flush();
   }
 }

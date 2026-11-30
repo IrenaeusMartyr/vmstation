@@ -115,7 +115,7 @@ export class Obj extends Movable {
   }
 
   /** whacked with an item. default: take damage if it's got force */
-  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean {
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
     if (item.force > 0 && (this.objFlags & CAN_BE_HIT) && user.intent === "harm") {
       user.doAttackAnimation(this);
       user.changeNextMove(8);

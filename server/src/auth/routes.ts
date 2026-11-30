@@ -2,7 +2,7 @@
 import type { Express, Request, Response } from "express";
 import crypto from "node:crypto";
 import { settings } from "../config";
-import { COOKIE, signSession, toCkey, verifySession, type Session } from "./session";
+import { COOKIE, signSession, toCkey, verifySession, rankFor, type Session } from "./session";
 import { game } from "../game/hooks";
 import { log } from "../log";
 
@@ -74,6 +74,7 @@ export function installAuthRoutes(app: Express) {
         discordId: me.id,
         ckey,
         name: me.global_name || me.username,
+        username: me.username.toLowerCase(),
         avatar: me.avatar ? `https://cdn.discordapp.com/avatars/${me.id}/${me.avatar}.png?size=64` : null,
       };
       setSession(res, session);
@@ -93,7 +94,7 @@ export function installAuthRoutes(app: Express) {
     }
     const name = String(req.body?.name ?? "").slice(0, 30) || "tester";
     const ckey = toCkey(name);
-    setSession(res, { discordId: `dev:${ckey}`, ckey, name, avatar: null });
+    setSession(res, { discordId: `dev:${ckey}`, ckey, name, username: ckey, avatar: null });
     res.json({ ok: true, ckey });
   });
 
@@ -119,6 +120,6 @@ export function installAuthRoutes(app: Express) {
       return;
     }
     const ban = await game.banInfo(s.ckey);
-    res.json({ signedIn: true, ...s, rank: settings.admins.users[s.discordId] ?? null, ban });
+    res.json({ signedIn: true, ...s, rank: rankFor(s, settings.admins.users), ban });
   });
 }

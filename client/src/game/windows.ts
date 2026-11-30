@@ -1,0 +1,191 @@
+// in-game windows. drag the title bar to move, drag the corner to resize, X to close.
+// every server UI (airlock wires, pdas, char setup, admin panels...) is a "kind" with a render function
+import type { UIWindowPacket } from "@vmstation/shared";
+import { h, clear } from "../ui/dom";
+import { net } from "./net";
+
+export interface WinCtx {
+  id: string;
+  data: any;
+  body: HTMLElement;
+  /** send a ui action for this window */
+  act(action: string, params?: Record<string, unknown>): void;
+  close(): void;
+  /** windows can stash state between re-renders (selected tab, scroll, typed text) */
+  state: Record<string, any>;
+}
+
+type Renderer = (ctx: WinCtx) => void;
+const renderers = new Map<string, Renderer>();
+export function registerWindow(kind: string, fn: Renderer) {
+  renderers.set(kind, fn);
+}
+
+interface Win {
+  pkt: UIWindowPacket;
+  el: HTMLElement;
+  body: HTMLElement;
+  state: Record<string, any>;
+}
+
+class WindowManager {
+  root!: HTMLElement;
+  wins = new Map<string, Win>();
+  private z = 10;
+  private cascade = 0;
+
+  mount(root: HTMLElement) {
+    this.root = root;
+    // windows with local-only tabs ask to be redrawn with this
+    window.addEventListener("win-rerender", (e) => {
+      const w = this.wins.get((e as CustomEvent).detail);
+      if (w) this.render(w);
+    });
+  }
+
+  open(pkt: UIWindowPacket) {
+    const existing = this.wins.get(pkt.id);
+    if (existing) {
+      existing.pkt = pkt;
+      existing.el.querySelector(".t")!.textContent = pkt.title;
+      this.render(existing);
+      this.focus(existing);
+      return;
+    }
+    const body = h("div", { class: "win-body" });
+    const title = h("div", { class: "win-title" }, h("span", { class: "t" }, pkt.title), h("button", { onclick: () => this.close(pkt.id, true), title: "close" }, "X"));
+    const resize = h("div", { class: "win-resize" });
+    const w = Math.min(pkt.width ?? 400, this.root.clientWidth - 20);
+    const hh = Math.min(pkt.height ?? 300, this.root.clientHeight - 20);
+    const left = Math.max(0, (this.root.clientWidth - w) / 2 + (this.cascade % 6) * 24 - 60);
+    const top = Math.max(0, (this.root.clientHeight - hh) / 2 + (this.cascade % 6) * 24 - 60);
+    this.cascade++;
+    const el = h("div", { class: "win", style: { left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${hh}px` } }, title, body, resize);
+    const win: Win = { pkt, el, body, state: {} };
+    el.addEventListener("mousedown", () => this.focus(win));
+    drag(title, el, false);
+    drag(resize, el, true);
+    this.root.append(el);
+    this.wins.set(pkt.id, win);
+    this.focus(win);
+    this.render(win);
+  }
+
+  update(id: string, data: unknown) {
+    const w = this.wins.get(id);
+    if (!w) return;
+    w.pkt.data = data;
+    this.render(w);
+  }
+
+  close(id: string, tellServer = false) {
+    const w = this.wins.get(id);
+    if (!w) return;
+    w.el.remove();
+    this.wins.delete(id);
+    if (tellServer) net.send("ui:close", { id });
+  }
+
+  closeTop() {
+    let top: Win | null = null;
+    for (const w of this.wins.values()) if (!top || Number(w.el.style.zIndex) > Number(top.el.style.zIndex)) top = w;
+    if (top) this.close(top.pkt.id, true);
+    return !!top;
+  }
+
+  private focus(w: Win) {
+    w.el.style.zIndex = String(++this.z);
+  }
+
+  private render(w: Win) {
+    const fn = renderers.get(w.pkt.kind) ?? renderers.get("generic")!;
+    // keep scroll position across refreshes, otherwise lists jump around every second
+    const scroll = w.body.scrollTop;
+    const active = document.activeElement as HTMLInputElement | null;
+    const activeName = active && w.body.contains(active) ? active.getAttribute("data-key") : null;
+    const caret = activeName ? active!.selectionStart : null;
+    clear(w.body);
+    const id = w.pkt.id;
+    // ids like "admin:panel" route to the "admin" handler on the server
+    const uiId = id.includes(":") && !id.startsWith("atom-") ? id.split(":")[0] : id;
+    fn({
+      id,
+      data: w.pkt.data,
+      body: w.body,
+      state: w.state,
+      act: (action, params = {}) => net.ui(uiId, action, params),
+      close: () => this.close(id, true),
+    });
+    w.body.scrollTop = scroll;
+    if (activeName) {
+      const again = w.body.querySelector(`[data-key="${activeName}"]`) as HTMLInputElement | null;
+      if (again) {
+        again.focus();
+        if (caret !== null && "setSelectionRange" in again) try { again.setSelectionRange(caret, caret); } catch { /* number inputs dont do this */ }
+      }
+    }
+  }
+}
+
+function drag(handle: HTMLElement, el: HTMLElement, resize: boolean) {
+  handle.addEventListener("mousedown", (e) => {
+    if ((e.target as HTMLElement).tagName === "BUTTON") return;
+    e.preventDefault();
+    const sx = e.clientX, sy = e.clientY;
+    const r = el.getBoundingClientRect();
+    const pr = el.parentElement!.getBoundingClientRect();
+    const move = (m: MouseEvent) => {
+      if (resize) {
+        el.style.width = `${Math.max(180, r.width + m.clientX - sx)}px`;
+        el.style.height = `${Math.max(80, r.height + m.clientY - sy)}px`;
+      } else {
+        el.style.left = `${Math.min(pr.width - 60, Math.max(-r.width + 60, r.left - pr.left + m.clientX - sx))}px`;
+        el.style.top = `${Math.min(pr.height - 24, Math.max(0, r.top - pr.top + m.clientY - sy))}px`;
+      }
+    };
+    const up = () => {
+      window.removeEventListener("mousemove", move);
+      window.removeEventListener("mouseup", up);
+    };
+    window.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", up);
+  });
+}
+
+export const windows = new WindowManager();
+
+// the fallback: just dump the data so at least u can see something
+registerWindow("generic", (c) => {
+  c.body.append(h("pre", { style: "white-space: pre-wrap; font-size: 11px" }, JSON.stringify(c.data, null, 2)));
+});
+
+// html blob from the server (round end report, manifest). server escapes everything it puts in
+registerWindow("html", (c) => {
+  c.body.append(h("div", { html: String(c.data?.html ?? "") }));
+});
+
+// pick-one-from-a-list (teleport, orbit, smite)
+registerWindow("picker", (c) => {
+  const filter = h("input", { placeholder: "search...", "data-key": "filter", value: c.state.filter ?? "" }) as HTMLInputElement;
+  const list = h("div");
+  const draw = () => {
+    clear(list);
+    const q = (c.state.filter ?? "").toLowerCase();
+    for (const o of c.data.options as { id: string; name: string }[]) {
+      if (q && !o.name.toLowerCase().includes(q)) continue;
+      list.append(h("div", null, h("a", { href: "#", onclick: (e: Event) => {
+        e.preventDefault();
+        if (c.data.ui) net.ui(c.data.ui, c.data.action, { ...(c.data.extra ?? {}), [c.data.arg]: o.id });
+        else net.verb(c.data.verb, { [c.data.arg]: o.id });
+        c.close();
+      } }, o.name)));
+    }
+  };
+  filter.addEventListener("input", () => {
+    c.state.filter = filter.value;
+    draw();
+  });
+  c.body.append(filter, list);
+  draw();
+  setTimeout(() => filter.focus(), 0);
+});
