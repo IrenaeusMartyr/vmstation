@@ -72,8 +72,8 @@ export class Mob extends Movable {
   }
 
   /** sends a chat message from someone, with a runechat bubble */
-  hearMessage(html: string, type: string, speaker: Atom | null, bubble?: string) {
-    this.client?.toChat(html, type, speaker?.id, bubble);
+  hearMessage(html: string, type: string, speaker: Atom | null, bubble?: string, tts?: string) {
+    this.client?.toChat(html, type, speaker?.id, bubble, tts);
   }
 
   // ---- speech ----

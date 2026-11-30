@@ -79,6 +79,8 @@ export interface ChatMessage {
   speaker?: number;
   /** plain text for the bubble */
   bubble?: string;
+  /** read this out loud with the robot voice (AI/borg speech, AI announcements) */
+  tts?: string;
 }
 
 export interface SoundPacket {

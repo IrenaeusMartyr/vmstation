@@ -219,7 +219,9 @@ export function hearSay(speaker: Atom, text: string, language: string, mode: "sa
     if (!understood) heard = scramble(heard, language);
     const langIcon = language !== "galactic_common" ? `<span class='langicon' title='${escapeHtml(LANGUAGES[language]?.name ?? language)}'>[${escapeHtml(LANGUAGES[language]?.icon ?? "?")}]</span> ` : "";
     const html = `<span class='game say'><span class='name'>${escapeHtml(speaker.name)}</span> ${langIcon}<span class='message'>${verb}, "${escapeHtml(heard)}"</span></span>`;
-    m.hearMessage(html, mode === "whisper" ? "whisper" : "say", speaker, heard);
+    // silicons get read out with the robot voice (feature list: AI TTS)
+    const robot = speaker.isType("/mob/living/silicon") ? heard : undefined;
+    m.hearMessage(html, mode === "whisper" ? "whisper" : "say", speaker, heard, robot);
     (m as any).heardSpeech?.(speaker, text, language);
   }
   // things like voice analyzers, parrots and pAIs listen too

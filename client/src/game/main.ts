@@ -152,6 +152,10 @@ net.on("open:link", (d: { url: string; confirm?: boolean }) => openLink(d.url, d
 net.on("open:say", (d: { mode: any }) => chat.focus(d.mode));
 net.on("open:changelog", () => void showChangelog());
 net.on("open:keybinds", () => showKeybinds());
+net.on("ai:announce", () => {
+  const t = prompt("A.I. Announcement (read out loud to the station):");
+  if (t) net.verb("ai_announce", { text: t });
+});
 net.on("context", (d: { id: number; name: string; items: { label: string; verb: string; args?: Record<string, unknown> }[] }) => showContext(d));
 
 // ---- right click menu ----

@@ -631,6 +631,38 @@ export function flashMob(m: Living, user: Mob | null, targeted: boolean) {
   world.events.emit("flashed", m, user, targeted);
 }
 
+/** hypnotic flash (uplink, feature list). puts the target in a trance: the next thing they hear
+ * said nearby becomes an irresistible compulsion, like the og hypnosis brain trauma */
+export class HypnoticFlash extends Flash {
+  override type = "/obj/item/assembly/flash/hypnotic";
+  override attack(target: Mob, user: Mob) {
+    if (!this.tryUse(user)) return;
+    user.doAttackAnimation(target, this);
+    if (!(target instanceof Living) || target.flashProtection() > 0 || target.isBlind()) {
+      user.toChat("<span class='warning'>It doesn't seem to work on them.</span>");
+      return;
+    }
+    target.client?.sendFx({ kind: "flash", duration: 3000 });
+    target.toChat("<span class='hypnophrase' style='color:#ff00ff;font-size:1.3em'>Your mind goes blank... you feel like you should listen very carefully to the next thing you hear...</span>");
+    target.knockdown(30);
+    (target as any).hypnoTrance = Date.now() + 60_000;
+    (target as any).hypnoBy = user.ckey;
+    log("ATTACK", `${user.ckey}/${user.name} hypno-flashed ${target.ckey ?? "npc"}/${target.name}`);
+  }
+}
+
+world.events.on("hear", (speaker: Atom, text: string) => {
+  for (const m of world.mobsInView(speaker, 3)) {
+    const until = (m as any).hypnoTrance as number | undefined;
+    if (!until || until < Date.now() || m === speaker) continue;
+    (m as any).hypnoTrance = 0;
+    (m as any).hypnosis = text;
+    m.toChat(`<span class='hypnophrase' style='color:#ff00ff;font-size:1.4em;font-weight:bold'>${escapeHtml(text)}</span><br><span class='notice'>You feel an overwhelming urge to obey this. It is your top priority.</span>`);
+    m.client?.notify("Hypnotized", text);
+    log("GAME", `${m.ckey ?? "npc"}/${m.name} was hypnotized with: ${text}`);
+  }
+});
+
 // ---- grenades ----
 export class Grenade extends Item {
   override type = "/obj/item/grenade";
@@ -679,5 +711,6 @@ registerType("/obj/item/melee/baton", StunBaton);
 registerType("/obj/item/restraints/handcuffs", Handcuffs);
 registerType("/obj/item/assembly/flash", Flash);
 registerType("/obj/item/grenade", Grenade);
+registerType("/obj/item/assembly/flash/hypnotic", HypnoticFlash);
 void [dirTo, pick];
 void ({} as Movable);

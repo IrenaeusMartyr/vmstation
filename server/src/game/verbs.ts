@@ -147,6 +147,10 @@ const HIDDEN: Verb[] = [
 ];
 for (const v of HIDDEN) addVerb(v);
 
+addVerb({ name: "ai_announce", label: "AI Announcement", category: "hidden", available: (p) => p.mob?.isType("/mob/living/silicon/ai") ?? false, run: (p, a) => {
+  if (typeof a.text === "string") (p.mob as any).announce(a.text);
+} });
+
 // ---- ghost ----
 addVerb({ name: "reenter", label: "Re-enter Corpse", category: "Ghost", available: (p) => p.mob instanceof Observer && !!p.mob.body, run: (p) => { (p.mob as Observer).reenterCorpse(); } });
 addVerb({ name: "jumptoarea", label: "Teleport", category: "Ghost", available: (p) => p.mob instanceof Observer, run: (p, a) => {

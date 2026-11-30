@@ -160,8 +160,8 @@ export class Player {
   }
 
   // ---- chat ----
-  toChat(html: string, type = "info", speaker?: number, bubble?: string) {
-    this.chatQueue.push({ html, type, speaker, bubble });
+  toChat(html: string, type = "info", speaker?: number, bubble?: string, tts?: string) {
+    this.chatQueue.push({ html, type, speaker, bubble, tts });
     if (this.chatQueue.length > 500) this.chatQueue.shift();
   }
 

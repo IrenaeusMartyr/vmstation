@@ -215,7 +215,20 @@ export class AI extends Silicon {
   override useAction(id: string) {
     if (id === "core" && this.aiEye) this.aiEye.forceMove(this.getTurf());
     if (id === "laws") this.showLaws();
-    if (id === "announce") this.client?.send("open:say", { mode: "say" });
+    if (id === "announce") this.client?.send("ai:announce", {});
+  }
+
+  lastAnnounce = 0;
+  /** AI announcements: big text + everyone hears the robot voice read it */
+  announce(text: string) {
+    if (Date.now() - this.lastAnnounce < 60_000 || this.stat !== 0) return;
+    this.lastAnnounce = Date.now();
+    text = text.replace(/[<>]/g, "").slice(0, 300);
+    log("GAME", `AI ${this.ckey} announced: ${text}`);
+    for (const p of world.players) {
+      if (p.inLobby || p.mob?.z !== this.z) continue;
+      p.toChat(`<span class='announce'><b>A.I. Announcement:</b> ${escapeHtml(text)}</span>`, "announce", undefined, undefined, text);
+    }
   }
 
   override death(gibbed = false) {

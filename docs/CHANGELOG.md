@@ -37,6 +37,9 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **tweak** cables auto-connect to their neighbours now, so the box station engineering outage tile (#47) can't happen anymore.
 
 ### New stuff
+- **rscadd** the AI can make station announcements out loud (text to speech, robot voice). turn it off in chat settings if it creeps u out.
+- **rscadd** hypnotic flash in the traitor uplink. flash someone and the next thing they hear becomes their top priority.
+- **rscadd** the clergy update: chaplains pick a sect with their bible (Puritanism, Technophile, Ever-Burning Candle, The Greedy God). offer stuff at the altar for favor, spend it on rites.
 - **rscadd** GANG WAR is back. tag territory with ur spraycan, recruit with pens, buy gear with influence, hold a dominator to win.
 - **rscadd** AI core displays for Claude, ChatGPT, Gemini and Grok. pick one and u get the LLM lawset too (be helpful, be honest, dont hallucinate citations).
 - **rscadd** humans speak Sol Common, the language of old earth. nobody else does.

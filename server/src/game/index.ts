@@ -68,6 +68,7 @@ import "./objects/janitorial";
 import { loadResearch } from "./research/research";
 import "./machinery/consoles";
 import "./power/engine";
+import "./religion/religion";
 import "./gamemodes/meteor";
 import "./reagents/holder";
 import "./reagents/effects";

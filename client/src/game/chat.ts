@@ -89,6 +89,7 @@ class Chat {
       el.dataset.type = m.type;
       this.log.append(el);
       if (m.speaker !== undefined && m.bubble) this.onBubble(m.speaker, m.bubble, m.type);
+      if (m.tts && this.settings.aiVoice) speakRobot(m.tts);
     }
     while (this.log.children.length > this.max) this.log.firstChild!.remove();
     if (stick) this.scrollDown(true);
@@ -138,6 +139,7 @@ class Chat {
       h("label", null, "Max lines ", lines),
       h("label", null, "Volume ", vol),
       h("label", null, music, " Lobby/admin music"),
+      h("label", null, h("input", { type: "checkbox", checked: s.aiVoice, onchange: (e: Event) => { s.aiVoice = (e.target as HTMLInputElement).checked; this.applySettings(); } }), " AI voice (text to speech)"),
       h("button", { onclick: () => clear(this.log) }, "Clear chat"),
       " ",
       h("button", { onclick: () => this.saveLog() }, "Save log"),
@@ -162,16 +164,31 @@ class Chat {
   }
 }
 
+/** the AI voice. plain browser speech synthesis, pitched down and flattened so it sounds like a machine.
+ * (the og AI vox was prerecorded words, this can say anything) */
+function speakRobot(text: string) {
+  if (!("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(text.replace(/[^\w\s.,!?'-]/g, " ").slice(0, 300));
+  u.pitch = 0.4;
+  u.rate = 0.9;
+  u.volume = 0.8;
+  const voices = speechSynthesis.getVoices();
+  const robotish = voices.find((v) => /zira|david|daniel|alex|english/i.test(v.name)) ?? voices[0];
+  if (robotish) u.voice = robotish;
+  speechSynthesis.speak(u);
+}
+
 export interface ChatSettings {
   fontSize: number;
   theme: "dark" | "light";
   maxLines: number;
   volume: number;
   music: boolean;
+  aiVoice: boolean;
 }
 
 function loadSettings(): ChatSettings {
-  const def: ChatSettings = { fontSize: 13, theme: "dark", maxLines: 1500, volume: 70, music: true };
+  const def: ChatSettings = { fontSize: 13, theme: "dark", maxLines: 1500, volume: 70, music: true, aiVoice: true };
   try {
     return { ...def, ...JSON.parse(localStorage.getItem("vm-chat-settings") ?? "{}") };
   } catch {
