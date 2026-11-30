@@ -498,3 +498,14 @@ registerWindow("portableatmos", (c) => {
   }
   c.body.append(h("div", { class: "section" }, h("h3", null, "Holding Tank"), d.holding ? h("div", null, `${d.holding.name}: ${d.holding.pressure} kPa `, h("button", { onclick: () => c.act("eject") }, "Eject")) : h("div", { class: "dim" }, "No holding tank")));
 });
+
+// turret control panel
+registerWindow("turretid", (c) => {
+  const d = c.data;
+  if (d.locked) return void c.body.append(h("div", { class: "dim" }, "Swipe ID card to unlock interface"));
+  if (!d.silicon) c.body.append(h("div", { class: "dim" }, "Swipe ID card to lock interface"));
+  c.body.append(
+    h("div", { class: "row" }, `Turrets ${d.enabled ? "activated" : "deactivated"} - `, h("button", { onclick: () => c.act("toggleOn") }, d.enabled ? "Disable" : "Enable")),
+    h("div", { class: "row" }, `Currently set for ${d.lethal ? "lethal" : "stun repeatedly"} - `, h("button", { onclick: () => c.act("toggleLethal") }, d.lethal ? "Change to Stun repeatedly" : "Change to Lethal")),
+  );
+});

@@ -18,7 +18,7 @@ import { Silicon } from "../mobs/silicon";
 import { Cell, EnergyGun, flashMob, fireProjectile } from "../combat/weapons";
 import { GlassContainer, ReagentContainer } from "../reagents/containers";
 import { airOf, SSair } from "../atmos/air";
-import { registerUI } from "../ui";
+import { registerUI, openUI, updateUIs, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
 
@@ -141,6 +141,101 @@ export class Turret extends Machinery {
     if (this.emagged) return false;
     this.emagged = true;
     user?.toChat("<span class='warning'>You short out the turret's threat assessment circuits.</span>");
+    return true;
+  }
+}
+
+/** the turret control panel: on/off and stun/kill for every turret in its area (og /obj/machinery/turretid) */
+export class TurretControl extends Machinery implements UIHost {
+  override type = "/obj/machinery/turretid";
+  enabled = true;
+  lethal = false;
+  locked = true;
+  /** area path (or name) whose turrets we run. null = our own area */
+  controlArea: string | null = null;
+  ailock = false;
+  turrets = new Set<Turret>();
+  uiKind = "turretid";
+  uiSize: [number, number] = [340, 170];
+  lateInitialize() {
+    let area = this.getTurf()?.area ?? null;
+    if (this.controlArea) {
+      const want = this.controlArea;
+      area = world.areas.get(want) ?? [...world.areas.values()].find((a) => a.name === want) ?? area;
+    }
+    for (const a of world.atoms.values()) if (a instanceof Turret && a.getTurf()?.area === area) this.turrets.add(a);
+    this.updateTurrets();
+  }
+  override updateIconState() {
+    if (this.stat & NOPOWER) this.iconState = "control_off";
+    else if (this.enabled) this.iconState = this.lethal ? "control_kill" : "control_stun";
+    else this.iconState = "control_standby";
+  }
+  override powerChange() {
+    super.powerChange();
+    this.updateIcon();
+  }
+  updateTurrets() {
+    for (const t of this.turrets) {
+      if (t.destroyed) {
+        this.turrets.delete(t);
+        continue;
+      }
+      t.on = this.enabled;
+      t.lethal = this.lethal;
+    }
+    this.updateIcon();
+  }
+  override attackBy(item: Item, user: Mob) {
+    if (this.stat & BROKEN) return true;
+    if (item.isTool("multitool")) {
+      const buf = (item as Item & { buffer?: unknown }).buffer;
+      if (buf instanceof Turret) {
+        this.turrets.add(buf);
+        user.toChat(`You link ${escapeHtml(buf.name)} with ${escapeHtml(this.name)}`);
+        return true;
+      }
+    }
+    if (user.isType("/mob/living/silicon")) return this.attackHand(user);
+    if (this.allowed(user)) {
+      if (this.emagged) return user.toChat("<span class='notice'>The turret control is unresponsive.</span>"), true;
+      this.locked = !this.locked;
+      user.toChat(`<span class='notice'>You ${this.locked ? "lock" : "unlock"} the panel.</span>`);
+      updateUIs(this);
+    } else user.toChat("<span class='warning'>Access denied.</span>");
+    return true;
+  }
+  override emagAct(user: Mob | null) {
+    if (this.emagged) return false;
+    this.emagged = true;
+    this.locked = false;
+    user?.toChat("<span class='danger'>You short out the turret controls' access analysis module.</span>");
+    return true;
+  }
+  override attackHand(user: Mob) {
+    openUI(user, this);
+    return true;
+  }
+  override attackAI(user: Mob) {
+    if (this.ailock && !user.hasUnlimitedAccess()) return user.toChat("<span class='notice'>There seems to be a firewall preventing you from accessing this device.</span>"), true;
+    return this.attackHand(user);
+  }
+  silicon(user: Mob) {
+    return user.isType("/mob/living/silicon") || (user.isType("/mob/dead") && user.hasUnlimitedAccess());
+  }
+  uiCanUse(user: Mob) {
+    return this.silicon(user) || (user.adjacent(this) && !user.incapacitated());
+  }
+  uiData(user: Mob) {
+    return { locked: this.locked && !this.silicon(user), silicon: this.silicon(user), enabled: this.enabled, lethal: this.lethal, area: this.getTurf()?.area?.name ?? "" };
+  }
+  uiAct(user: Mob, action: string) {
+    if (this.locked && !this.silicon(user)) return void user.toChat("Control panel is locked!");
+    if (action === "toggleOn") this.enabled = !this.enabled;
+    else if (action === "toggleLethal") this.lethal = !this.lethal;
+    else return false;
+    log(LogCategory.Attack, `${user.ckey} set turret control at ${this.x},${this.y},${this.z} to ${this.enabled ? "on" : "off"}/${this.lethal ? "lethal" : "stun"}`);
+    this.updateTurrets();
     return true;
   }
 }
@@ -453,6 +548,7 @@ registerType("/obj/machinery/button", Button);
 registerType("/obj/machinery/flasher", Flasher);
 registerType("/obj/machinery/door_timer", DoorTimer);
 registerType("/obj/machinery/porta_turret", Turret);
+registerType("/obj/machinery/turretid", TurretControl);
 registerType("/obj/machinery/recharger", Recharger);
 registerType("/obj/machinery/cell_charger", Recharger);
 registerType("/obj/machinery/chem_heater", ChemHeater);
