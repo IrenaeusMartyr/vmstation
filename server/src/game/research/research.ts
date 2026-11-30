@@ -119,6 +119,13 @@ export function unlockedDesigns(): Design[] {
   return out;
 }
 
+/** every design id the station has unlocked (nanite programs aren't lathe designs, so they ask this) */
+export function researchedDesignIds(): Set<string> {
+  const out = new Set<string>();
+  for (const id of station.researched) for (const d of nodes.get(id)?.designs ?? []) out.add(d);
+  return out;
+}
+
 export function available(n: Node) {
   return !station.researched.has(n.id) && n.prereqs.every((p) => station.researched.has(p));
 }

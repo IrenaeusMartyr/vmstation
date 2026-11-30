@@ -367,7 +367,10 @@ export class Human extends Carbon {
   }
 
   override getAccess(): number[] {
-    return this.getIdCard()?.access ?? [];
+    const out = { access: this.getIdCard()?.access ?? [] };
+    // extra access from inside (subdermal ID nanites)
+    world.events.emit("mobAccess", this, out);
+    return out.access;
   }
 
   /** what name shows up when someone looks at u. id name if face is hidden */
@@ -638,7 +641,7 @@ export class Human extends Carbon {
       const i = this.slots[s];
       if (i && i.bodyPartsCovered & bit) total += (i.armor as any)?.[kind] ?? 0;
     }
-    return total;
+    return total + (this.armorMods[kind] ?? 0);
   }
 
   override movementDelay() {

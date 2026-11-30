@@ -134,6 +134,7 @@ export function electrocute(user: Mob, net: Powernet, source: Atom): boolean {
   user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} was shocked by ${escapeHtml(source.name)}!</span>`, "<span class='userdanger'>You feel a powerful shock course through your body!</span>", undefined, user);
   user.playSound("sound/effects/sparks4.ogg", 50, true);
   log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} electrocuted by ${source.name} for ${dmg}`);
+  world.events.emit("mobShocked", user, dmg);
   return true;
 }
 (world as any).electrocute = electrocute;

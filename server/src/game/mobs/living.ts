@@ -52,6 +52,9 @@ export class Living extends Mob {
   drunkenness = 0;
   /** stored rads (og mob/living radiation). the genetics module does the effects */
   radiation = 0;
+  /** og physiology: stun duration multiplier and flat armor bonuses (nanites, etc) */
+  stunMod = 1;
+  armorMods: Record<string, number> = {};
   confused = 0;
   stuttering = 0;
   slurring = 0;
@@ -252,18 +255,21 @@ export class Living extends Mob {
 
   // ---- status effects ----
   stun(ds: number) {
+    ds *= this.stunMod;
     if (this.hasTrait(Trait.StunImmune)) return;
     this.stunnedUntil = Math.max(this.stunnedUntil, Date.now() + ds * 100);
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
   }
   knockdown(ds: number) {
+    ds *= this.stunMod;
     if (this.hasTrait(Trait.StunImmune)) return;
     this.knockdownUntil = Math.max(this.knockdownUntil, Date.now() + ds * 100);
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
   }
   paralyze(ds: number) {
+    ds *= this.stunMod;
     if (this.hasTrait(Trait.StunImmune)) return;
     this.paralyzedUntil = Math.max(this.paralyzedUntil, Date.now() + ds * 100);
     this.updateMobility();
@@ -378,6 +384,7 @@ export class Living extends Mob {
 
   /** EMPs fry whatever u carry (cells, radios, guns). silicons override this to get properly zapped */
   override empAct(severity: number) {
+    world.events.emit("mobEmp", this, severity);
     for (const c of this.contents) c.empAct(severity);
   }
 

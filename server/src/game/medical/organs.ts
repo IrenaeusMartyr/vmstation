@@ -33,6 +33,8 @@ export const ORGAN_ZONE: Record<string, "head" | "chest"> = {
 };
 
 export class Organ extends Item {
+  /** hearts only: stopped beating (heart-stopper nanites). defibs/the trigger again restart it */
+  stopped = false;
   override type = "/obj/item/organ";
   slot = "";
   zone = "chest";
@@ -91,7 +93,9 @@ class OrganSubsystem extends Subsystem {
         m.death();
         continue;
       }
-      if (!have.has("heart")) m.adjustOxyLoss(8);
+      // no heart, or a heart that stopped (nanite heart-stoppers): no blood going anywhere
+      const heart = getOrgan(m, "heart");
+      if (!heart || heart.stopped) m.adjustOxyLoss(8);
       if (!have.has("lungs") && !m.hasTrait(Trait.NoBreath)) m.adjustOxyLoss(4);
       if (!have.has("liver")) m.adjustToxLoss(1);
     }
