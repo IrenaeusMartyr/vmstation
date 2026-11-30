@@ -200,6 +200,10 @@
   },
   "parent": "/obj/item/restraints/handcuffs/energy"
  },
+ "/obj/item/restraints/handcuffs/energy/cult/used": {
+  "vars": {},
+  "parent": "/obj/item/restraints/handcuffs/energy/cult"
+ },
  "/obj/item/restraints/handcuffs/energy/used": {
   "vars": {
    "itemFlags": 64

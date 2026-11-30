@@ -122,5 +122,9 @@
    "controlsInside": true
   },
   "parent": "/obj/machinery/sleeper"
+ },
+ "/obj/machinery/sleeper/syndie/fullupgrade": {
+  "vars": {},
+  "parent": "/obj/machinery/sleeper/syndie"
  }
 }

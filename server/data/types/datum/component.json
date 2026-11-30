@@ -516,6 +516,10 @@
   },
   "parent": "/datum/component"
  },
+ "/datum/component/magnetic_catch": {
+  "vars": {},
+  "parent": "/datum/component"
+ },
  "/datum/component/material_container": {
   "vars": {
    "totalAmount": 0,
@@ -832,6 +836,10 @@
   },
   "parent": "/datum/component/storage/concrete"
  },
+ "/datum/component/storage/concrete/bluespace/bag_of_holding": {
+  "vars": {},
+  "parent": "/datum/component/storage/concrete/bluespace"
+ },
  "/datum/component/storage/concrete/bluespace/rped": {
   "vars": {
    "collectionMode": 1,
@@ -888,6 +896,10 @@
   },
   "parent": "/datum/component/storage/concrete/pockets"
  },
+ "/datum/component/storage/concrete/pockets/shoes/clown": {
+  "vars": {},
+  "parent": "/datum/component/storage/concrete/pockets/shoes"
+ },
  "/datum/component/storage/concrete/pockets/small": {
   "vars": {
    "maxItems": 1,
@@ -934,6 +946,10 @@
    "maxWClass": 3,
    "maxCombinedWClass": 42
   },
+  "parent": "/datum/component/storage/concrete"
+ },
+ "/datum/component/storage/concrete/wallet": {
+  "vars": {},
   "parent": "/datum/component/storage/concrete"
  },
  "/datum/component/summoning": {

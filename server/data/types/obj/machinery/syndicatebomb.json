@@ -71,6 +71,10 @@
   },
   "parent": "/obj/machinery/syndicatebomb"
  },
+ "/obj/machinery/syndicatebomb/shuttle_loan": {
+  "vars": {},
+  "parent": "/obj/machinery/syndicatebomb"
+ },
  "/obj/machinery/syndicatebomb/training": {
   "vars": {
    "name": "training bomb",

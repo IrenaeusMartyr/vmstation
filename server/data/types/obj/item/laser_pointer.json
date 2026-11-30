@@ -45,5 +45,9 @@
    "pointerIconState": "red_laser"
   },
   "parent": "/obj/item/laser_pointer"
+ },
+ "/obj/item/laser_pointer/upgraded": {
+  "vars": {},
+  "parent": "/obj/item/laser_pointer"
  }
 }

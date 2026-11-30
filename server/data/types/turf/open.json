@@ -663,6 +663,10 @@
   },
   "parent": "/turf/open/floor/holofloor"
  },
+ "/turf/open/floor/holofloor/hyperspace/ns": {
+  "vars": {},
+  "parent": "/turf/open/floor/holofloor/hyperspace"
+ },
  "/turf/open/floor/holofloor/plating": {
   "vars": {
    "name": "holodeck projector floor",
@@ -2338,6 +2342,10 @@
   },
   "parent": "/turf/open"
  },
+ "/turf/open/openspace/debug": {
+  "vars": {},
+  "parent": "/turf/open/openspace"
+ },
  "/turf/open/space": {
   "vars": {
    "icon": "icons/turf/space.dmi",
@@ -2354,6 +2362,10 @@
    "bulletBounceSound": null
   },
   "parent": "/turf/open"
+ },
+ "/turf/open/space/basic": {
+  "vars": {},
+  "parent": "/turf/open/space"
  },
  "/turf/open/space/bluespace": {
   "vars": {

@@ -435,6 +435,10 @@
   },
   "parent": "/mob/living/carbon"
  },
+ "/mob/living/carbon/human/cult_ghost": {
+  "vars": {},
+  "parent": "/mob/living/carbon/human"
+ },
  "/mob/living/carbon/human/dummy": {
   "vars": {
    "realName": "Test Dummy",
@@ -914,6 +918,10 @@
   },
   "parent": "/mob/living/carbon/human/species/zombie"
  },
+ "/mob/living/carbon/human/virtual_reality": {
+  "vars": {},
+  "parent": "/mob/living/carbon/human"
+ },
  "/mob/living/carbon/monkey": {
   "vars": {
    "aggressive": 0,
@@ -1232,6 +1240,10 @@
    }
   },
   "parent": "/mob/living/silicon"
+ },
+ "/mob/living/silicon/ai/spawned": {
+  "vars": {},
+  "parent": "/mob/living/silicon/ai"
  },
  "/mob/living/silicon/pai": {
   "vars": {
@@ -2348,6 +2360,10 @@
   },
   "parent": "/mob/living/simple_animal"
  },
+ "/mob/living/simple_animal/chick/holo": {
+  "vars": {},
+  "parent": "/mob/living/simple_animal/chick"
+ },
  "/mob/living/simple_animal/chicken": {
   "vars": {
    "name": " chicken",
@@ -3339,6 +3355,10 @@
   },
   "parent": "/mob/living/simple_animal/hostile/asteroid/basilisk/watcher"
  },
+ "/mob/living/simple_animal/hostile/asteroid/basilisk/watcher/random": {
+  "vars": {},
+  "parent": "/mob/living/simple_animal/hostile/asteroid/basilisk/watcher"
+ },
  "/mob/living/simple_animal/hostile/asteroid/basilisk/watcher/tendril": {
   "vars": {
    "fromtendril": true
@@ -3576,6 +3596,10 @@
   },
   "parent": "/mob/living/simple_animal/hostile/asteroid/goliath/beast"
  },
+ "/mob/living/simple_animal/hostile/asteroid/goliath/beast/random": {
+  "vars": {},
+  "parent": "/mob/living/simple_animal/hostile/asteroid/goliath/beast"
+ },
  "/mob/living/simple_animal/hostile/asteroid/goliath/beast/tendril": {
   "vars": {
    "fromtendril": true
@@ -3809,6 +3833,10 @@
    "crusherDropMod": 20,
    "dwarfMob": true
   },
+  "parent": "/mob/living/simple_animal/hostile/asteroid/hivelord/legion"
+ },
+ "/mob/living/simple_animal/hostile/asteroid/hivelord/legion/random": {
+  "vars": {},
   "parent": "/mob/living/simple_animal/hostile/asteroid/hivelord/legion"
  },
  "/mob/living/simple_animal/hostile/asteroid/hivelord/legion/tendril": {
@@ -6027,6 +6055,10 @@
   },
   "parent": "/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner"
  },
+ "/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner/hunter": {
+  "vars": {},
+  "parent": "/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner"
+ },
  "/mob/living/simple_animal/hostile/megafauna/bubblegum": {
   "vars": {
    "name": "bubblegum",
@@ -7174,6 +7206,10 @@
   "vars": {
    "desc": "These bees seem unstable and won't survive for long."
   },
+  "parent": "/mob/living/simple_animal/hostile/poison/bees"
+ },
+ "/mob/living/simple_animal/hostile/poison/bees/toxin": {
+  "vars": {},
   "parent": "/mob/living/simple_animal/hostile/poison/bees"
  },
  "/mob/living/simple_animal/hostile/poison/giant_spider": {
@@ -11103,6 +11139,10 @@
   "vars": {
    "docile": 1
   },
+  "parent": "/mob/living/simple_animal/slime"
+ },
+ "/mob/living/simple_animal/slime/random": {
+  "vars": {},
   "parent": "/mob/living/simple_animal/slime"
  },
  "/mob/living/simple_animal/slime/transformedslime": {

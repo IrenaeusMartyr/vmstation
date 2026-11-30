@@ -299,6 +299,14 @@ def parse_types(files, defines):
             # proc/verb definitions: anything with a ( in the path part before any =
             head = content.split("=", 1)[0]
             if "(" in head:
+                # a proc defined on a type still declares that type (lots of og types only exist through
+                # their procs, like /obj/item/storage/box/survival/PopulateContents())
+                sig = head.split("(", 1)[0].strip()
+                full = sig if sig.startswith("/") else (base + "/" + sig if base else "/" + sig)
+                owner = normalize_path(full).rsplit("/", 1)[0]
+                owner = re.sub(r"/(proc|verb)$", "", owner)
+                if owner.startswith("/") and owner not in ("", "/proc", "/verb") and not owner.startswith(("/proc/", "/verb/")):
+                    ensure(owner)
                 skip_indent = ind
                 continue
             if content.startswith(("proc/", "verb/", "/proc/", "/verb/")) or content in ("proc", "verb"):

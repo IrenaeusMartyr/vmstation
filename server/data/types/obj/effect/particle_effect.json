@@ -80,6 +80,10 @@
   },
   "parent": "/obj/effect/particle_effect/foam/metal"
  },
+ "/obj/effect/particle_effect/foam/smart": {
+  "vars": {},
+  "parent": "/obj/effect/particle_effect/foam"
+ },
  "/obj/effect/particle_effect/ion_trails": {
   "vars": {
    "name": "ion trails",

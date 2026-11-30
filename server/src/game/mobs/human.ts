@@ -712,6 +712,7 @@ export class Human extends Carbon {
     return {
       kind: "human",
       slots,
+      storage: this.storageView(),
       activeHand: this.activeHand === 0 ? "l" : "r",
       intent: this.intent,
       health: this.healthHud(),

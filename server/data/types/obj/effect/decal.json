@@ -503,6 +503,10 @@
   },
   "parent": "/obj/effect/decal/cleanable"
  },
+ "/obj/effect/decal/cleanable/greenglow/filled": {
+  "vars": {},
+  "parent": "/obj/effect/decal/cleanable/greenglow"
+ },
  "/obj/effect/decal/cleanable/insectguts": {
   "vars": {
    "name": "insect guts",
@@ -570,6 +574,10 @@
   },
   "parent": "/obj/effect/decal/cleanable"
  },
+ "/obj/effect/decal/cleanable/oil/slippery": {
+  "vars": {},
+  "parent": "/obj/effect/decal/cleanable/oil"
+ },
  "/obj/effect/decal/cleanable/oil/streak": {
   "vars": {
    "iconState": "streak1",
@@ -630,6 +638,10 @@
     "gibdown1"
    ]
   },
+  "parent": "/obj/effect/decal/cleanable/robot_debris"
+ },
+ "/obj/effect/decal/cleanable/robot_debris/gib": {
+  "vars": {},
   "parent": "/obj/effect/decal/cleanable/robot_debris"
  },
  "/obj/effect/decal/cleanable/robot_debris/limb": {

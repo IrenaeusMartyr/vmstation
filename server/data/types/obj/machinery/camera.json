@@ -68,6 +68,10 @@
   },
   "parent": "/obj/machinery/camera"
  },
+ "/obj/machinery/camera/emp_proof/motion": {
+  "vars": {},
+  "parent": "/obj/machinery/camera/emp_proof"
+ },
  "/obj/machinery/camera/motion": {
   "vars": {
    "startActive": true,

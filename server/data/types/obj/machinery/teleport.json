@@ -22,6 +22,10 @@
   },
   "parent": "/obj/machinery/teleport"
  },
+ "/obj/machinery/teleport/hub/syndicate": {
+  "vars": {},
+  "parent": "/obj/machinery/teleport/hub"
+ },
  "/obj/machinery/teleport/station": {
   "vars": {
    "name": "teleporter station",

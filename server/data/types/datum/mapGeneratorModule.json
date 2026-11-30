@@ -158,6 +158,10 @@
   },
   "parent": "/datum/mapGeneratorModule/bottomLayer/massdelete"
  },
+ "/datum/mapGeneratorModule/bottomLayer/massdelete/no_delete_mobs": {
+  "vars": {},
+  "parent": "/datum/mapGeneratorModule/bottomLayer/massdelete"
+ },
  "/datum/mapGeneratorModule/bottomLayer/massdelete/regeneration_delete": {
   "vars": {
    "deleteturfs": false
@@ -265,6 +269,10 @@
     "/obj/structure/flora/rock/pile": 20
    }
   },
+  "parent": "/datum/mapGeneratorModule"
+ },
+ "/datum/mapGeneratorModule/reload_station_map": {
+  "vars": {},
   "parent": "/datum/mapGeneratorModule"
  },
  "/datum/mapGeneratorModule/river": {

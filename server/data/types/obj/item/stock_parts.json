@@ -115,6 +115,10 @@
   },
   "parent": "/obj/item/stock_parts/cell"
  },
+ "/obj/item/stock_parts/cell/bluespace/empty": {
+  "vars": {},
+  "parent": "/obj/item/stock_parts/cell/bluespace"
+ },
  "/obj/item/stock_parts/cell/computer": {
   "vars": {
    "name": "standard battery",
@@ -175,6 +179,10 @@
   },
   "parent": "/obj/item/stock_parts/cell"
  },
+ "/obj/item/stock_parts/cell/crap/empty": {
+  "vars": {},
+  "parent": "/obj/item/stock_parts/cell/crap"
+ },
  "/obj/item/stock_parts/cell/emergency_light": {
   "vars": {
    "name": "miniature power cell",
@@ -196,6 +204,14 @@
   },
   "parent": "/obj/item/stock_parts/cell"
  },
+ "/obj/item/stock_parts/cell/emproof/empty": {
+  "vars": {},
+  "parent": "/obj/item/stock_parts/cell/emproof"
+ },
+ "/obj/item/stock_parts/cell/empty": {
+  "vars": {},
+  "parent": "/obj/item/stock_parts/cell"
+ },
  "/obj/item/stock_parts/cell/high": {
   "vars": {
    "name": "high-capacity power cell",
@@ -207,6 +223,10 @@
    "chargerate": 1500
   },
   "parent": "/obj/item/stock_parts/cell"
+ },
+ "/obj/item/stock_parts/cell/high/empty": {
+  "vars": {},
+  "parent": "/obj/item/stock_parts/cell/high"
  },
  "/obj/item/stock_parts/cell/high/plus": {
   "vars": {
@@ -251,6 +271,10 @@
    "chargerate": 3000
   },
   "parent": "/obj/item/stock_parts/cell"
+ },
+ "/obj/item/stock_parts/cell/hyper/empty": {
+  "vars": {},
+  "parent": "/obj/item/stock_parts/cell/hyper"
  },
  "/obj/item/stock_parts/cell/inducer_supply": {
   "vars": {
@@ -328,6 +352,10 @@
   },
   "parent": "/obj/item/stock_parts/cell"
  },
+ "/obj/item/stock_parts/cell/secborg/empty": {
+  "vars": {},
+  "parent": "/obj/item/stock_parts/cell/secborg"
+ },
  "/obj/item/stock_parts/cell/super": {
   "vars": {
    "name": "super-capacity power cell",
@@ -339,6 +367,10 @@
    "chargerate": 2000
   },
   "parent": "/obj/item/stock_parts/cell"
+ },
+ "/obj/item/stock_parts/cell/super/empty": {
+  "vars": {},
+  "parent": "/obj/item/stock_parts/cell/super"
  },
  "/obj/item/stock_parts/cell/upgraded": {
   "vars": {

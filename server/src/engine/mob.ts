@@ -434,6 +434,22 @@ export class Mob extends Movable {
     return { kind: "none" };
   }
 
+  override onLocChanged(old: Atom | null) {
+    super.onLocChanged(old);
+    // walking away from a bag closes it (og hides storage on mob Move)
+    if (this.viewingStorage) this.updateHud();
+  }
+
+  /** the storage item whose contents are laid out on our hud (og storage show_to) */
+  viewingStorage: (Atom & { storageHud(user: Mob): HudPacket["storage"] }) | null = null;
+  storageView(): HudPacket["storage"] {
+    const s = this.viewingStorage;
+    if (!s) return null;
+    const v = s.destroyed ? null : s.storageHud(this);
+    if (!v) this.viewingStorage = null;
+    return v;
+  }
+
   updateHud() {
     this.client?.queueHud();
   }

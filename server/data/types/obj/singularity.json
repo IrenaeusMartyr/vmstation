@@ -158,5 +158,9 @@
    "allowedSize": 7
   },
   "parent": "/obj/singularity"
+ },
+ "/obj/singularity/wizard/mapped": {
+  "vars": {},
+  "parent": "/obj/singularity/wizard"
  }
 }

@@ -88,6 +88,14 @@
   },
   "parent": "/obj/item/tank/internals/emergency_oxygen"
  },
+ "/obj/item/tank/internals/emergency_oxygen/double/empty": {
+  "vars": {},
+  "parent": "/obj/item/tank/internals/emergency_oxygen/double"
+ },
+ "/obj/item/tank/internals/emergency_oxygen/empty": {
+  "vars": {},
+  "parent": "/obj/item/tank/internals/emergency_oxygen"
+ },
  "/obj/item/tank/internals/emergency_oxygen/engi": {
   "vars": {
    "name": "extended-capacity emergency oxygen tank",
@@ -95,6 +103,10 @@
    "volume": 2
   },
   "parent": "/obj/item/tank/internals/emergency_oxygen"
+ },
+ "/obj/item/tank/internals/emergency_oxygen/engi/empty": {
+  "vars": {},
+  "parent": "/obj/item/tank/internals/emergency_oxygen/engi"
  },
  "/obj/item/tank/internals/oxygen": {
   "vars": {
@@ -108,6 +120,10 @@
    }
   },
   "parent": "/obj/item/tank/internals"
+ },
+ "/obj/item/tank/internals/oxygen/empty": {
+  "vars": {},
+  "parent": "/obj/item/tank/internals/oxygen"
  },
  "/obj/item/tank/internals/oxygen/red": {
   "vars": {
@@ -136,6 +152,14 @@
   },
   "parent": "/obj/item/tank/internals"
  },
+ "/obj/item/tank/internals/plasma/empty": {
+  "vars": {},
+  "parent": "/obj/item/tank/internals/plasma"
+ },
+ "/obj/item/tank/internals/plasma/full": {
+  "vars": {},
+  "parent": "/obj/item/tank/internals/plasma"
+ },
  "/obj/item/tank/internals/plasmaman": {
   "vars": {
    "name": "plasma internals tank",
@@ -156,6 +180,18 @@
    "volume": 6,
    "wClass": 2
   },
+  "parent": "/obj/item/tank/internals/plasmaman"
+ },
+ "/obj/item/tank/internals/plasmaman/belt/empty": {
+  "vars": {},
+  "parent": "/obj/item/tank/internals/plasmaman/belt"
+ },
+ "/obj/item/tank/internals/plasmaman/belt/full": {
+  "vars": {},
+  "parent": "/obj/item/tank/internals/plasmaman/belt"
+ },
+ "/obj/item/tank/internals/plasmaman/full": {
+  "vars": {},
   "parent": "/obj/item/tank/internals/plasmaman"
  },
  "/obj/item/tank/jetpack": {

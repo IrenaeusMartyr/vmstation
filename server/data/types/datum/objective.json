@@ -16,6 +16,10 @@
   },
   "parent": "/datum/objective"
  },
+ "/datum/objective/abductee/calling": {
+  "vars": {},
+  "parent": "/datum/objective/abductee"
+ },
  "/datum/objective/abductee/capture": {
   "vars": {
    "explanationText": "Capture"

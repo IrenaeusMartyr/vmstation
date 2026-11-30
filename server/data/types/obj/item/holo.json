@@ -23,5 +23,13 @@
    "active": 0
   },
   "parent": "/obj/item/holo"
+ },
+ "/obj/item/holo/esword/green": {
+  "vars": {},
+  "parent": "/obj/item/holo/esword"
+ },
+ "/obj/item/holo/esword/red": {
+  "vars": {},
+  "parent": "/obj/item/holo/esword"
  }
 }

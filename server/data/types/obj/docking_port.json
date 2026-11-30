@@ -124,6 +124,10 @@
   },
   "parent": "/obj/docking_port/mobile/emergency"
  },
+ "/obj/docking_port/mobile/emergency/shuttle_build": {
+  "vars": {},
+  "parent": "/obj/docking_port/mobile/emergency"
+ },
  "/obj/docking_port/mobile/pirate": {
   "vars": {
    "name": "pirate shuttle",

@@ -26,5 +26,9 @@
    "initialTemperature": 2.7
   },
   "parent": "/datum/gas_mixture/immutable"
+ },
+ "/datum/gas_mixture/turf": {
+  "vars": {},
+  "parent": "/datum/gas_mixture"
  }
 }

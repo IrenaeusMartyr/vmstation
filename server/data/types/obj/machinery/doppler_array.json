@@ -30,5 +30,9 @@
    "desc": "A specialized tachyon-doppler bomb detection array that uses the results of the highest yield of explosions for research."
   },
   "parent": "/obj/machinery/doppler_array"
+ },
+ "/obj/machinery/doppler_array/research/science": {
+  "vars": {},
+  "parent": "/obj/machinery/doppler_array/research"
  }
 }

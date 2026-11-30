@@ -166,5 +166,9 @@
    ]
   },
   "parent": "/datum/language_holder"
+ },
+ "/datum/language_holder/universal": {
+  "vars": {},
+  "parent": "/datum/language_holder"
  }
 }

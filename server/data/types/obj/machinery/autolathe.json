@@ -37,5 +37,9 @@
    ]
   },
   "parent": "/obj/machinery"
+ },
+ "/obj/machinery/autolathe/hacked": {
+  "vars": {},
+  "parent": "/obj/machinery/autolathe"
  }
 }

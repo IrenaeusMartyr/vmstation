@@ -11,6 +11,14 @@
   },
   "parent": "/obj/effect/statclick"
  },
+ "/obj/effect/statclick/SDQL2_action": {
+  "vars": {},
+  "parent": "/obj/effect/statclick"
+ },
+ "/obj/effect/statclick/SDQL2_delete": {
+  "vars": {},
+  "parent": "/obj/effect/statclick"
+ },
  "/obj/effect/statclick/ahelp": {
   "vars": {},
   "parent": "/obj/effect/statclick"

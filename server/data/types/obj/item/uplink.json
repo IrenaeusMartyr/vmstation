@@ -19,6 +19,10 @@
   },
   "parent": "/obj/item"
  },
+ "/obj/item/uplink/clownop": {
+  "vars": {},
+  "parent": "/obj/item/uplink"
+ },
  "/obj/item/uplink/debug": {
   "vars": {
    "name": "debug uplink"
@@ -34,6 +38,10 @@
    "name": "debug nuclear uplink"
   },
   "parent": "/obj/item/uplink/nuclear"
+ },
+ "/obj/item/uplink/nuclear_restricted": {
+  "vars": {},
+  "parent": "/obj/item/uplink"
  },
  "/obj/item/uplink/old": {
   "vars": {

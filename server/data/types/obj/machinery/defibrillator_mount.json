@@ -17,5 +17,9 @@
    "clampsLocked": false
   },
   "parent": "/obj/machinery"
+ },
+ "/obj/machinery/defibrillator_mount/loaded": {
+  "vars": {},
+  "parent": "/obj/machinery/defibrillator_mount"
  }
 }

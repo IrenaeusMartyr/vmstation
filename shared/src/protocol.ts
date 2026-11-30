@@ -160,6 +160,8 @@ export interface HudPacket {
   actions?: { id: string; name: string; icon: string; state: string }[];
   /** full screen overlays like blindness, flash, nearsighted, crit */
   screens?: string[];
+  /** the open backpack/box, drawn on the hud like the og storage boxes */
+  storage?: { id: number; name: string; cols: number; rows: number; items: NonNullable<HudSlot["item"]>[] } | null;
 }
 
 export interface StatTab {

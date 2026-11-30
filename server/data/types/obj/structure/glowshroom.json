@@ -41,5 +41,9 @@
    }
   },
   "parent": "/obj/structure/glowshroom"
+ },
+ "/obj/structure/glowshroom/single": {
+  "vars": {},
+  "parent": "/obj/structure/glowshroom"
  }
 }

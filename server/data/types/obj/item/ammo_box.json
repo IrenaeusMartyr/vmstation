@@ -321,6 +321,10 @@
   },
   "parent": "/obj/item/ammo_box/magazine/internal"
  },
+ "/obj/item/ammo_box/magazine/internal/rus357": {
+  "vars": {},
+  "parent": "/obj/item/ammo_box/magazine/internal"
+ },
  "/obj/item/ammo_box/magazine/internal/shot": {
   "vars": {
    "name": "shotgun internal magazine",

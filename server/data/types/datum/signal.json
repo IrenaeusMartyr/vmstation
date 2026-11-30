@@ -23,6 +23,14 @@
   },
   "parent": "/datum/signal/subspace"
  },
+ "/datum/signal/subspace/messaging/pda": {
+  "vars": {},
+  "parent": "/datum/signal/subspace/messaging"
+ },
+ "/datum/signal/subspace/messaging/rc": {
+  "vars": {},
+  "parent": "/datum/signal/subspace/messaging"
+ },
  "/datum/signal/subspace/vocal": {
   "vars": {},
   "parent": "/datum/signal/subspace"

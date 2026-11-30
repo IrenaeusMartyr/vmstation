@@ -133,6 +133,7 @@ export class Hud {
     this.clear();
     const d = this.data;
     const W = this.viewW();
+    if (d.storage) this.drawStorage(d.storage);
     if (d.kind === "human") {
       for (const [slot, x, ox, y, oy, bg] of HUMAN_LAYOUT) {
         const hidden = !this.showInventory && ["shoes", "w_uniform", "wear_suit", "gloves", "glasses", "wear_mask", "ears", "neck", "head"].includes(slot);
@@ -153,8 +154,9 @@ export class Hud {
     }
     if (d.kind === "human" || d.kind === "simple") {
       const R = W;
+      // og act_intent never sets an icon, so it's the screen_gen four-square selector in every ui style
       const intent = this.addEl({ key: "intent", tx: R - 3, ox: 24, ty: 1, oy: 5, bg: d.intent ?? "help", action: "intent" });
-      this.draw(intent, UI, d.intent ?? "help");
+      this.draw(intent, "icons/mob/screen_gen", d.intent ?? "help");
       const move = this.addEl({ key: "move", tx: R - 2, ox: 26, ty: 1, oy: 5, bg: "running", action: "walk" });
       this.draw(move, UI, d.moveIntent === "walk" ? "walking" : "running");
       const zone = this.addEl({ key: "zone", tx: R - 1, ox: 28, ty: 1, oy: 5, bg: "zone_sel", action: "zone" });
@@ -224,7 +226,27 @@ export class Hud {
     return null;
   }
 
+  /** og storage boxes: block tiles from 4:16,2:16, items on them, the close button at the end of the row */
+  private drawStorage(st: NonNullable<HudPacket["storage"]>) {
+    const GEN = "icons/mob/screen_gen";
+    for (let r = 0; r < st.rows; r++) for (let c = 0; c < st.cols; c++) {
+      const i = r * st.cols + c;
+      const item = st.items[i];
+      const el = this.addEl({ key: `storage${i}`, tx: 4 + c, ox: 16, ty: 2 + r, oy: 16, bg: "block", action: item ? "storage:item" : "storage:empty" });
+      this.draw(el, GEN, "block", { depth: 0.9 });
+      if (item) this.drawItem(el, item);
+    }
+    const close = this.addEl({ key: "storageclose", tx: 4 + st.cols, ox: 16, ty: 2, oy: 16, bg: "backpack_close", action: "storage:close" });
+    this.draw(close, GEN, "backpack_close");
+  }
+
   click(hit: HudHit, button: string, mods: { shift: boolean; ctrl: boolean; alt: boolean }) {
+    if (hit.action?.startsWith("storage:")) {
+      const what = hit.action.slice(8);
+      if (what === "close") return void net.hud("storage", { act: "close" });
+      if (what === "empty") return void net.hud("storage", { act: "insert" });
+      return void net.hud("storage", { act: mods.shift ? "examine" : button === "right" ? "use" : "take", id: hit.itemId });
+    }
     if (hit.slot) {
       net.send("click", { id: 0, button, slot: hit.slot, ...mods });
       return;

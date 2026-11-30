@@ -252,6 +252,10 @@
   },
   "parent": "/obj/vehicle/ridden"
  },
+ "/obj/vehicle/ridden/wheelchair/the_whip": {
+  "vars": {},
+  "parent": "/obj/vehicle/ridden/wheelchair"
+ },
  "/obj/vehicle/sealed": {
   "vars": {
    "enterDelay": 20

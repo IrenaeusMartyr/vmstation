@@ -20,5 +20,9 @@
    "speed": 1
   },
   "parent": "/obj/machinery"
+ },
+ "/obj/machinery/reagentgrinder/constructed": {
+  "vars": {},
+  "parent": "/obj/machinery/reagentgrinder"
  }
 }

@@ -98,5 +98,9 @@
    "afterForceMove": false
   },
   "parent": "/obj/item"
+ },
+ "/obj/item/flightpack/full": {
+  "vars": {},
+  "parent": "/obj/item/flightpack"
  }
 }

@@ -754,6 +754,10 @@
   },
   "parent": "/obj/item/projectile/bullet"
  },
+ "/obj/item/projectile/bullet/dart/metalfoam": {
+  "vars": {},
+  "parent": "/obj/item/projectile/bullet/dart"
+ },
  "/obj/item/projectile/bullet/dart/syringe": {
   "vars": {
    "name": "syringe",

@@ -17,6 +17,8 @@ shown to you when you join if there's something new. newest stuff on top. the po
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix your hair in the mirror.
 - **rscadd** space is space again: no walking through the void. push off a wall or lattice and drift until you hit something, or strap on a jetpack and turn it on to fly around.
+- **bugfix** opening a backpack or box shows its contents on the HUD like the original (storage slots along the bottom with a close button), not in a popup window. the intent selector is the classic four squares again.
+- **bugfix** 368 types that only existed through their procs were missing, including the survival box, so job backpacks now come with it.
 - **rscadd** r&d servers run hot and mine less research when their room heats up; the server controller shows temperatures, can switch servers off, and keeps a research log.
 - **rscadd** pipe dispensers (atmos and disposal) dispense fittings again, and eat old ones.
 - **rscadd** atmospherics monitoring consoles and the tank supply consoles work: read each tank's gas sensor, toggle its input injector and rate, and its output vent and pressure.

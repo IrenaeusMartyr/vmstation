@@ -7,7 +7,23 @@
   "vars": {},
   "parent": "/datum/soullink"
  },
+ "/datum/soullink/multisharer/replacementpool": {
+  "vars": {},
+  "parent": "/datum/soullink/multisharer"
+ },
+ "/datum/soullink/oneway": {
+  "vars": {},
+  "parent": "/datum/soullink"
+ },
  "/datum/soullink/shapeshift": {
+  "vars": {},
+  "parent": "/datum/soullink"
+ },
+ "/datum/soullink/sharedbody": {
+  "vars": {},
+  "parent": "/datum/soullink"
+ },
+ "/datum/soullink/sharedfate": {
   "vars": {},
   "parent": "/datum/soullink"
  }

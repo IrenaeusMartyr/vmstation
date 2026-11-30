@@ -3,10 +3,70 @@
   "vars": {},
   "parent": "/datum"
  },
+ "/datum/ui_state/admin_state": {
+  "vars": {},
+  "parent": "/datum/ui_state"
+ },
+ "/datum/ui_state/always_state": {
+  "vars": {},
+  "parent": "/datum/ui_state"
+ },
+ "/datum/ui_state/conscious_state": {
+  "vars": {},
+  "parent": "/datum/ui_state"
+ },
+ "/datum/ui_state/contained_state": {
+  "vars": {},
+  "parent": "/datum/ui_state"
+ },
+ "/datum/ui_state/deep_inventory_state": {
+  "vars": {},
+  "parent": "/datum/ui_state"
+ },
+ "/datum/ui_state/default": {
+  "vars": {},
+  "parent": "/datum/ui_state"
+ },
+ "/datum/ui_state/hands_state": {
+  "vars": {},
+  "parent": "/datum/ui_state"
+ },
+ "/datum/ui_state/human_adjacent_state": {
+  "vars": {},
+  "parent": "/datum/ui_state"
+ },
+ "/datum/ui_state/inventory_state": {
+  "vars": {},
+  "parent": "/datum/ui_state"
+ },
+ "/datum/ui_state/language_menu": {
+  "vars": {},
+  "parent": "/datum/ui_state"
+ },
  "/datum/ui_state/not_incapacitated_state": {
   "vars": {
    "turfCheck": false
   },
+  "parent": "/datum/ui_state"
+ },
+ "/datum/ui_state/notcontained_state": {
+  "vars": {},
+  "parent": "/datum/ui_state"
+ },
+ "/datum/ui_state/observer_state": {
+  "vars": {},
+  "parent": "/datum/ui_state"
+ },
+ "/datum/ui_state/physical": {
+  "vars": {},
+  "parent": "/datum/ui_state"
+ },
+ "/datum/ui_state/self_state": {
+  "vars": {},
+  "parent": "/datum/ui_state"
+ },
+ "/datum/ui_state/z_state": {
+  "vars": {},
   "parent": "/datum/ui_state"
  }
 }

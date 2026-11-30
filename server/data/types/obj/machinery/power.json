@@ -628,6 +628,10 @@
   },
   "parent": "/obj/machinery/power"
  },
+ "/obj/machinery/power/solar/fake": {
+  "vars": {},
+  "parent": "/obj/machinery/power/solar"
+ },
  "/obj/machinery/power/solar_control": {
   "vars": {
    "name": "solar panel control",
@@ -813,6 +817,10 @@
    "powerLoss": 20
   },
   "parent": "/obj/machinery/power/tesla_coil"
+ },
+ "/obj/machinery/power/testla_coil": {
+  "vars": {},
+  "parent": "/obj/machinery/power"
  },
  "/obj/machinery/power/tracker": {
   "vars": {

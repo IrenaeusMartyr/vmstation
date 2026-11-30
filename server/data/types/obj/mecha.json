@@ -262,6 +262,10 @@
   },
   "parent": "/obj/mecha/combat/gygax"
  },
+ "/obj/mecha/combat/gygax/dark/loaded": {
+  "vars": {},
+  "parent": "/obj/mecha/combat/gygax/dark"
+ },
  "/obj/mecha/combat/honker": {
   "vars": {
    "desc": "Produced by \"Tyranny of Honk, INC\", this exosuit is designed as heavy clown-support. Used to spread the fun and joy of life. HONK!",
@@ -332,6 +336,10 @@
   },
   "parent": "/obj/mecha/combat/honker"
  },
+ "/obj/mecha/combat/honker/dark/loaded": {
+  "vars": {},
+  "parent": "/obj/mecha/combat/honker/dark"
+ },
  "/obj/mecha/combat/marauder": {
   "vars": {
    "desc": "Heavy-duty, combat exosuit, developed after the Durand model. Rarely found among civilian populations.",
@@ -371,6 +379,10 @@
   },
   "parent": "/obj/mecha/combat"
  },
+ "/obj/mecha/combat/marauder/loaded": {
+  "vars": {},
+  "parent": "/obj/mecha/combat/marauder"
+ },
  "/obj/mecha/combat/marauder/mauler": {
   "vars": {
    "desc": "Heavy-duty, combat exosuit, developed off of the existing Marauder model.",
@@ -389,6 +401,10 @@
    "destructionSleepDuration": 20
   },
   "parent": "/obj/mecha/combat/marauder"
+ },
+ "/obj/mecha/combat/marauder/mauler/loaded": {
+  "vars": {},
+  "parent": "/obj/mecha/combat/marauder/mauler"
  },
  "/obj/mecha/combat/marauder/seraph": {
   "vars": {
@@ -487,6 +503,10 @@
    "opacity": 0
   },
   "parent": "/obj/mecha/combat"
+ },
+ "/obj/mecha/combat/reticence/loaded": {
+  "vars": {},
+  "parent": "/obj/mecha/combat/reticence"
  },
  "/obj/mecha/medical": {
   "vars": {

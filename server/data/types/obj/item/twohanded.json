@@ -494,6 +494,10 @@
   },
   "parent": "/obj/item/twohanded/rcl"
  },
+ "/obj/item/twohanded/rcl/pre_loaded": {
+  "vars": {},
+  "parent": "/obj/item/twohanded/rcl"
+ },
  "/obj/item/twohanded/required": {
   "vars": {
    "wClass": 5

@@ -74,6 +74,10 @@
   },
   "parent": "/obj/item/storage/backpack"
  },
+ "/obj/item/storage/backpack/chameleon/broken": {
+  "vars": {},
+  "parent": "/obj/item/storage/backpack/chameleon"
+ },
  "/obj/item/storage/backpack/chemistry": {
   "vars": {
    "name": "chemistry backpack",
@@ -128,6 +132,14 @@
    "itemState": "duffel-clown"
   },
   "parent": "/obj/item/storage/backpack/duffelbag"
+ },
+ "/obj/item/storage/backpack/duffelbag/clown/cream_pie": {
+  "vars": {},
+  "parent": "/obj/item/storage/backpack/duffelbag/clown"
+ },
+ "/obj/item/storage/backpack/duffelbag/clown/syndie": {
+  "vars": {},
+  "parent": "/obj/item/storage/backpack/duffelbag/clown"
  },
  "/obj/item/storage/backpack/duffelbag/drone": {
   "vars": {
@@ -244,6 +256,10 @@
   },
   "parent": "/obj/item/storage/backpack/duffelbag/syndie"
  },
+ "/obj/item/storage/backpack/duffelbag/syndie/c4": {
+  "vars": {},
+  "parent": "/obj/item/storage/backpack/duffelbag/syndie"
+ },
  "/obj/item/storage/backpack/duffelbag/syndie/firestarter": {
   "vars": {
    "desc": "A large duffel bag containing a New Russian pyro backpack sprayer, Elite hardsuit, a Stechkin APS pistol, minibomb, ammo, and other equipment."
@@ -286,6 +302,10 @@
    "iconState": "duffel-syndiemed",
    "itemState": "duffel-syndiemed"
   },
+  "parent": "/obj/item/storage/backpack/duffelbag/syndie"
+ },
+ "/obj/item/storage/backpack/duffelbag/syndie/x4": {
+  "vars": {},
   "parent": "/obj/item/storage/backpack/duffelbag/syndie"
  },
  "/obj/item/storage/backpack/ert": {
@@ -408,6 +428,10 @@
   },
   "parent": "/obj/item/storage/backpack"
  },
+ "/obj/item/storage/backpack/old": {
+  "vars": {},
+  "parent": "/obj/item/storage/backpack"
+ },
  "/obj/item/storage/backpack/santabag": {
   "vars": {
    "name": "Santa's Gift Bag",
@@ -484,6 +508,14 @@
   },
   "parent": "/obj/item/storage/backpack/satchel"
  },
+ "/obj/item/storage/backpack/satchel/flat/empty": {
+  "vars": {},
+  "parent": "/obj/item/storage/backpack/satchel/flat"
+ },
+ "/obj/item/storage/backpack/satchel/flat/with_tools": {
+  "vars": {},
+  "parent": "/obj/item/storage/backpack/satchel/flat"
+ },
  "/obj/item/storage/backpack/satchel/gen": {
   "vars": {
    "name": "geneticist satchel",
@@ -509,6 +541,10 @@
    "iconState": "satchel"
   },
   "parent": "/obj/item/storage/backpack/satchel"
+ },
+ "/obj/item/storage/backpack/satchel/leather/withwallet": {
+  "vars": {},
+  "parent": "/obj/item/storage/backpack/satchel/leather"
  },
  "/obj/item/storage/backpack/satchel/med": {
   "vars": {
@@ -666,6 +702,10 @@
    "wClass": 4
   },
   "parent": "/obj/item/storage/bag"
+ },
+ "/obj/item/storage/bag/money/vault": {
+  "vars": {},
+  "parent": "/obj/item/storage/bag/money"
  },
  "/obj/item/storage/bag/ore": {
   "vars": {
@@ -827,6 +867,10 @@
   },
   "parent": "/obj/item/storage/belt"
  },
+ "/obj/item/storage/belt/chameleon/broken": {
+  "vars": {},
+  "parent": "/obj/item/storage/belt/chameleon"
+ },
  "/obj/item/storage/belt/champion": {
   "vars": {
    "name": "championship belt",
@@ -949,6 +993,10 @@
   },
   "parent": "/obj/item/storage/belt/fannypack"
  },
+ "/obj/item/storage/belt/fannypack/yellow/bee_terrorist": {
+  "vars": {},
+  "parent": "/obj/item/storage/belt/fannypack/yellow"
+ },
  "/obj/item/storage/belt/grenade": {
   "vars": {
    "name": "grenadier belt",
@@ -957,6 +1005,10 @@
    "itemState": "security"
   },
   "parent": "/obj/item/storage/belt"
+ },
+ "/obj/item/storage/belt/grenade/full": {
+  "vars": {},
+  "parent": "/obj/item/storage/belt/grenade"
  },
  "/obj/item/storage/belt/holster": {
   "vars": {
@@ -968,6 +1020,10 @@
   },
   "parent": "/obj/item/storage/belt"
  },
+ "/obj/item/storage/belt/holster/full": {
+  "vars": {},
+  "parent": "/obj/item/storage/belt/holster"
+ },
  "/obj/item/storage/belt/janitor": {
   "vars": {
    "name": "janibelt",
@@ -976,6 +1032,10 @@
    "itemState": "janibelt"
   },
   "parent": "/obj/item/storage/belt"
+ },
+ "/obj/item/storage/belt/janitor/full": {
+  "vars": {},
+  "parent": "/obj/item/storage/belt/janitor"
  },
  "/obj/item/storage/belt/medical": {
   "vars": {
@@ -1005,6 +1065,10 @@
    "itemState": "security"
   },
   "parent": "/obj/item/storage/belt/military"
+ },
+ "/obj/item/storage/belt/military/abductor/full": {
+  "vars": {},
+  "parent": "/obj/item/storage/belt/military/abductor"
  },
  "/obj/item/storage/belt/military/army": {
   "vars": {
@@ -1084,6 +1148,10 @@
   },
   "parent": "/obj/item/storage/belt"
  },
+ "/obj/item/storage/belt/security/full": {
+  "vars": {},
+  "parent": "/obj/item/storage/belt/security"
+ },
  "/obj/item/storage/belt/security/webbing": {
   "vars": {
    "name": "security webbing",
@@ -1104,6 +1172,14 @@
   },
   "parent": "/obj/item/storage/belt"
  },
+ "/obj/item/storage/belt/soulstone/full": {
+  "vars": {},
+  "parent": "/obj/item/storage/belt/soulstone"
+ },
+ "/obj/item/storage/belt/soulstone/full/chappy": {
+  "vars": {},
+  "parent": "/obj/item/storage/belt/soulstone/full"
+ },
  "/obj/item/storage/belt/utility": {
   "vars": {
    "name": "toolbelt",
@@ -1115,6 +1191,10 @@
   },
   "parent": "/obj/item/storage/belt"
  },
+ "/obj/item/storage/belt/utility/atmostech": {
+  "vars": {},
+  "parent": "/obj/item/storage/belt/utility"
+ },
  "/obj/item/storage/belt/utility/chief": {
   "vars": {
    "name": " Chief Engineer's toolbelt",
@@ -1122,6 +1202,22 @@
    "iconState": "utilitybelt_ce",
    "itemState": "utility_ce"
   },
+  "parent": "/obj/item/storage/belt/utility"
+ },
+ "/obj/item/storage/belt/utility/chief/full": {
+  "vars": {},
+  "parent": "/obj/item/storage/belt/utility/chief"
+ },
+ "/obj/item/storage/belt/utility/full": {
+  "vars": {},
+  "parent": "/obj/item/storage/belt/utility"
+ },
+ "/obj/item/storage/belt/utility/full/engi": {
+  "vars": {},
+  "parent": "/obj/item/storage/belt/utility/full"
+ },
+ "/obj/item/storage/belt/utility/servant": {
+  "vars": {},
   "parent": "/obj/item/storage/belt/utility"
  },
  "/obj/item/storage/belt/wands": {
@@ -1132,6 +1228,10 @@
    "itemState": "soulstonebelt"
   },
   "parent": "/obj/item/storage/belt"
+ },
+ "/obj/item/storage/belt/wands/full": {
+  "vars": {},
+  "parent": "/obj/item/storage/belt/wands"
  },
  "/obj/item/storage/book": {
   "vars": {
@@ -1243,6 +1343,10 @@
    "name": "box of bluespace beakers",
    "illustration": "beaker"
   },
+  "parent": "/obj/item/storage/box/beakers"
+ },
+ "/obj/item/storage/box/beakers/variety": {
+  "vars": {},
   "parent": "/obj/item/storage/box/beakers"
  },
  "/obj/item/storage/box/beanbag": {
@@ -1393,6 +1497,14 @@
   },
   "parent": "/obj/item/storage/box"
  },
+ "/obj/item/storage/box/engineer": {
+  "vars": {},
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/engineer/radio": {
+  "vars": {},
+  "parent": "/obj/item/storage/box/engineer"
+ },
  "/obj/item/storage/box/evidence": {
   "vars": {
    "name": "evidence bag box",
@@ -1540,6 +1652,18 @@
   },
   "parent": "/obj/item/storage/box"
  },
+ "/obj/item/storage/box/hug/medical": {
+  "vars": {},
+  "parent": "/obj/item/storage/box/hug"
+ },
+ "/obj/item/storage/box/hug/reverse_revolver": {
+  "vars": {},
+  "parent": "/obj/item/storage/box/hug"
+ },
+ "/obj/item/storage/box/hug/survival": {
+  "vars": {},
+  "parent": "/obj/item/storage/box/hug"
+ },
  "/obj/item/storage/box/ids": {
   "vars": {
    "name": "box of spare IDs",
@@ -1639,6 +1763,14 @@
   },
   "parent": "/obj/item/storage/box/itemset"
  },
+ "/obj/item/storage/box/itemset/crusader/blue": {
+  "vars": {},
+  "parent": "/obj/item/storage/box/itemset/crusader"
+ },
+ "/obj/item/storage/box/itemset/crusader/red": {
+  "vars": {},
+  "parent": "/obj/item/storage/box/itemset/crusader"
+ },
  "/obj/item/storage/box/lasertagpins": {
   "vars": {
    "name": "box of laser tag firing pins",
@@ -1670,6 +1802,10 @@
    }
   },
   "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/lights/bulbs": {
+  "vars": {},
+  "parent": "/obj/item/storage/box/lights"
  },
  "/obj/item/storage/box/lights/mixed": {
   "vars": {
@@ -1856,6 +1992,14 @@
   },
   "parent": "/obj/item/storage/box"
  },
+ "/obj/item/storage/box/security": {
+  "vars": {},
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/security/radio": {
+  "vars": {},
+  "parent": "/obj/item/storage/box/security"
+ },
  "/obj/item/storage/box/silver_ids": {
   "vars": {
    "name": "box of spare silver IDs",
@@ -1907,9 +2051,29 @@
   },
   "parent": "/obj/item/storage/box/stockparts"
  },
+ "/obj/item/storage/box/survival": {
+  "vars": {},
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/survival/radio": {
+  "vars": {},
+  "parent": "/obj/item/storage/box/survival"
+ },
+ "/obj/item/storage/box/survival_mining": {
+  "vars": {},
+  "parent": "/obj/item/storage/box"
+ },
  "/obj/item/storage/box/syndicate": {
   "vars": {},
   "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/syndicate/bundle_A": {
+  "vars": {},
+  "parent": "/obj/item/storage/box/syndicate"
+ },
+ "/obj/item/storage/box/syndicate/bundle_B": {
+  "vars": {},
+  "parent": "/obj/item/storage/box/syndicate"
  },
  "/obj/item/storage/box/syndicate/contract_kit": {
   "vars": {
@@ -1928,6 +2092,10 @@
    "illustration": "writing_syndie"
   },
   "parent": "/obj/item/storage/box/syndicate"
+ },
+ "/obj/item/storage/box/syndie": {
+  "vars": {},
+  "parent": "/obj/item/storage/box"
  },
  "/obj/item/storage/box/syndie_kit": {
   "vars": {
@@ -1951,11 +2119,19 @@
   },
   "parent": "/obj/item/storage/box/syndie_kit"
  },
+ "/obj/item/storage/box/syndie_kit/centcom_costume": {
+  "vars": {},
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
  "/obj/item/storage/box/syndie_kit/chameleon": {
   "vars": {
    "name": "chameleon kit"
   },
   "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syndie_kit/chameleon/broken": {
+  "vars": {},
+  "parent": "/obj/item/storage/box/syndie_kit/chameleon"
  },
  "/obj/item/storage/box/syndie_kit/chemical": {
   "vars": {
@@ -1963,10 +2139,18 @@
   },
   "parent": "/obj/item/storage/box/syndie_kit"
  },
+ "/obj/item/storage/box/syndie_kit/cutouts": {
+  "vars": {},
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
  "/obj/item/storage/box/syndie_kit/emp": {
   "vars": {
    "name": "EMP kit"
   },
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syndie_kit/ez_clean": {
+  "vars": {},
   "parent": "/obj/item/storage/box/syndie_kit"
  },
  "/obj/item/storage/box/syndie_kit/guardian": {
@@ -2023,6 +2207,10 @@
   },
   "parent": "/obj/item/storage/box/syndie_kit"
  },
+ "/obj/item/storage/box/syndie_kit/mimery": {
+  "vars": {},
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
  "/obj/item/storage/box/syndie_kit/nuke": {
   "vars": {
    "name": "box"
@@ -2036,6 +2224,10 @@
   },
   "parent": "/obj/item/storage/box/syndie_kit"
  },
+ "/obj/item/storage/box/syndie_kit/romerol": {
+  "vars": {},
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
  "/obj/item/storage/box/syndie_kit/space": {
   "vars": {
    "name": "boxed space suit and helmet"
@@ -2046,6 +2238,10 @@
   "vars": {
    "name": "box"
   },
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syndie_kit/throwing_weapons": {
+  "vars": {},
   "parent": "/obj/item/storage/box/syndie_kit"
  },
  "/obj/item/storage/box/syndie_kit/tuberculosisgrenade": {
@@ -2061,6 +2257,10 @@
    "illustration": "syringe"
   },
   "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/syringes/variety": {
+  "vars": {},
+  "parent": "/obj/item/storage/box/syringes"
  },
  "/obj/item/storage/box/teargas": {
   "vars": {
@@ -2782,6 +2982,10 @@
    "desc": "An old pill bottle. It smells musty."
   },
   "parent": "/obj/item/storage/pill_bottle"
+ },
+ "/obj/item/storage/pill_bottle/floorpill/full": {
+  "vars": {},
+  "parent": "/obj/item/storage/pill_bottle/floorpill"
  },
  "/obj/item/storage/pill_bottle/happiness": {
   "vars": {

@@ -181,6 +181,10 @@
   },
   "parent": "/obj/item/aiModule/core/full"
  },
+ "/obj/item/aiModule/ion": {
+  "vars": {},
+  "parent": "/obj/item/aiModule"
+ },
  "/obj/item/aiModule/remove": {
   "vars": {
    "name": " 'Remove Law' AI module",

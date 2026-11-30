@@ -34,6 +34,10 @@
   },
   "parent": "/obj/screen/act_intent"
  },
+ "/obj/screen/act_intent/segmented": {
+  "vars": {},
+  "parent": "/obj/screen/act_intent"
+ },
  "/obj/screen/ai": {
   "vars": {
    "icon": "icons/mob/screen_ai.dmi"

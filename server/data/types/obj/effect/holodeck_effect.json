@@ -85,5 +85,9 @@
    ]
   },
   "parent": "/obj/effect/holodeck_effect/mobspawner"
+ },
+ "/obj/effect/holodeck_effect/sparks": {
+  "vars": {},
+  "parent": "/obj/effect/holodeck_effect"
  }
 }

@@ -66,5 +66,265 @@
    "runlevels": 14
   },
   "parent": "/datum/controller"
+ },
+ "/datum/controller/subsystem/##X": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/acid": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/adjacent_air": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/air": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/assets": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/atoms": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/augury": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/blackbox": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/chat": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/communications": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/dbcore": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/discord": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/disease": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/economy": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/events": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/fire_burning": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/garbage": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/icon_smooth": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/idlenpcpool": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/input": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/ipintel": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/job": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/language": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/lighting": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/machines": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/mapping": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/materials": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/medals": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/minor_mapping": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/mobs": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/nightshift": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/npcpool": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/overlays": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/pai": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/parallax": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/pathfinder": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/persistence": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/ping": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/processing": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/processing/##X": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem/processing"
+ },
+ "/datum/controller/subsystem/processing/dcs": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem/processing"
+ },
+ "/datum/controller/subsystem/processing/flightpacks": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem/processing"
+ },
+ "/datum/controller/subsystem/processing/nanites": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem/processing"
+ },
+ "/datum/controller/subsystem/processing/networks": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem/processing"
+ },
+ "/datum/controller/subsystem/processing/projectiles": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem/processing"
+ },
+ "/datum/controller/subsystem/processing/quirks": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem/processing"
+ },
+ "/datum/controller/subsystem/processing/radiation": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem/processing"
+ },
+ "/datum/controller/subsystem/radio": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/research": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/runechat": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/server_maint": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/shuttle": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/spacedrift": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/stickyban": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/sun": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/tgui": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/throwing": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/ticker": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/time_track": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/timer": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/title": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/traumas": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/vis_overlays": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/vote": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
+ },
+ "/datum/controller/subsystem/weather": {
+  "vars": {},
+  "parent": "/datum/controller/subsystem"
  }
 }

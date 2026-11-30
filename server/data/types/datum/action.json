@@ -2257,6 +2257,14 @@
   },
   "parent": "/datum/action/item_action/chameleon"
  },
+ "/datum/action/item_action/chameleon/change/id": {
+  "vars": {},
+  "parent": "/datum/action/item_action/chameleon/change"
+ },
+ "/datum/action/item_action/chameleon/change/pda": {
+  "vars": {},
+  "parent": "/datum/action/item_action/chameleon/change"
+ },
  "/datum/action/item_action/chameleon/drone": {
   "vars": {},
   "parent": "/datum/action/item_action/chameleon"
@@ -2611,6 +2619,18 @@
    "desc": "Switch between seeing normally from your head, or blindly from your body."
   },
   "parent": "/datum/action/item_action/organ_action"
+ },
+ "/datum/action/item_action/organ_action/toggle": {
+  "vars": {},
+  "parent": "/datum/action/item_action/organ_action"
+ },
+ "/datum/action/item_action/organ_action/use": {
+  "vars": {},
+  "parent": "/datum/action/item_action/organ_action"
+ },
+ "/datum/action/item_action/organ_action/use/adamantine_vocal_cords": {
+  "vars": {},
+  "parent": "/datum/action/item_action/organ_action/use"
  },
  "/datum/action/item_action/organ_action/vampire": {
   "vars": {
@@ -3121,6 +3141,10 @@
    "hornsound": "sound/items/carhorn.ogg"
   },
   "parent": "/datum/action/vehicle/sealed"
+ },
+ "/datum/action/vehicle/sealed/horn/clowncar": {
+  "vars": {},
+  "parent": "/datum/action/vehicle/sealed/horn"
  },
  "/datum/action/vehicle/sealed/remove_key": {
   "vars": {

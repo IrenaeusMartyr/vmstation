@@ -141,6 +141,10 @@
   },
   "parent": "/obj/item/pda"
  },
+ "/obj/item/pda/chameleon/broken": {
+  "vars": {},
+  "parent": "/obj/item/pda/chameleon"
+ },
  "/obj/item/pda/chaplain": {
   "vars": {
    "name": "chaplain PDA",

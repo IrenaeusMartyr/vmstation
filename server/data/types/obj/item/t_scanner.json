@@ -35,6 +35,10 @@
   },
   "parent": "/obj/item/t_scanner"
  },
+ "/obj/item/t_scanner/adv_mining_scanner/cyborg": {
+  "vars": {},
+  "parent": "/obj/item/t_scanner/adv_mining_scanner"
+ },
  "/obj/item/t_scanner/adv_mining_scanner/lesser": {
   "vars": {
    "name": "automatic mining scanner",

@@ -11,6 +11,10 @@
   },
   "parent": "/datum/verbs"
  },
+ "/datum/verbs/menu/Admin": {
+  "vars": {},
+  "parent": "/datum/verbs/menu"
+ },
  "/datum/verbs/menu/Icon": {
   "vars": {},
   "parent": "/datum/verbs/menu"
@@ -53,5 +57,73 @@
    "name": "Events"
   },
   "parent": "/datum/verbs/menu/Settings/Ghost/chatterbox"
+ },
+ "/datum/verbs/menu/Settings/Ghost/chatterbox/Events/toggle_arrivalrattle": {
+  "vars": {},
+  "parent": "/datum/verbs/menu/Settings/Ghost/chatterbox/Events"
+ },
+ "/datum/verbs/menu/Settings/Ghost/chatterbox/Events/toggle_deathrattle": {
+  "vars": {},
+  "parent": "/datum/verbs/menu/Settings/Ghost/chatterbox/Events"
+ },
+ "/datum/verbs/menu/Settings/Ghost/chatterbox/toggle_ghost_ears": {
+  "vars": {},
+  "parent": "/datum/verbs/menu/Settings/Ghost/chatterbox"
+ },
+ "/datum/verbs/menu/Settings/Ghost/chatterbox/toggle_ghost_pda": {
+  "vars": {},
+  "parent": "/datum/verbs/menu/Settings/Ghost/chatterbox"
+ },
+ "/datum/verbs/menu/Settings/Ghost/chatterbox/toggle_ghost_radio": {
+  "vars": {},
+  "parent": "/datum/verbs/menu/Settings/Ghost/chatterbox"
+ },
+ "/datum/verbs/menu/Settings/Ghost/chatterbox/toggle_ghost_sight": {
+  "vars": {},
+  "parent": "/datum/verbs/menu/Settings/Ghost/chatterbox"
+ },
+ "/datum/verbs/menu/Settings/Ghost/chatterbox/toggle_ghost_whispers": {
+  "vars": {},
+  "parent": "/datum/verbs/menu/Settings/Ghost/chatterbox"
+ },
+ "/datum/verbs/menu/Settings/Ghost/togglemidroundantag": {
+  "vars": {},
+  "parent": "/datum/verbs/menu/Settings/Ghost"
+ },
+ "/datum/verbs/menu/Settings/Sound": {
+  "vars": {},
+  "parent": "/datum/verbs/menu/Settings"
+ },
+ "/datum/verbs/menu/Settings/Sound/Toggle_Soundscape": {
+  "vars": {},
+  "parent": "/datum/verbs/menu/Settings/Sound"
+ },
+ "/datum/verbs/menu/Settings/Sound/toggle_announcement_sound": {
+  "vars": {},
+  "parent": "/datum/verbs/menu/Settings/Sound"
+ },
+ "/datum/verbs/menu/Settings/Sound/toggle_instruments": {
+  "vars": {},
+  "parent": "/datum/verbs/menu/Settings/Sound"
+ },
+ "/datum/verbs/menu/Settings/Sound/toggle_ship_ambience": {
+  "vars": {},
+  "parent": "/datum/verbs/menu/Settings/Sound"
+ },
+ "/datum/verbs/menu/Settings/Sound/togglemidis": {
+  "vars": {},
+  "parent": "/datum/verbs/menu/Settings/Sound"
+ },
+ "/datum/verbs/menu/Settings/Sound/toggletitlemusic": {
+  "vars": {},
+  "parent": "/datum/verbs/menu/Settings/Sound"
+ },
+ "/datum/verbs/menu/Settings/listen_bank_card": {
+  "vars": {},
+  "parent": "/datum/verbs/menu/Settings"
+ },
+ "/datum/verbs/menu/Settings/listen_ooc": {
+  "vars": {},
+  "parent": "/datum/verbs/menu/Settings"
  }
 }

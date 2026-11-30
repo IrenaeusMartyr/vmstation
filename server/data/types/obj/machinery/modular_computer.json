@@ -44,6 +44,10 @@
   },
   "parent": "/obj/machinery/modular_computer"
  },
+ "/obj/machinery/modular_computer/console/buildable": {
+  "vars": {},
+  "parent": "/obj/machinery/modular_computer/console"
+ },
  "/obj/machinery/modular_computer/console/preset": {
   "vars": {
    "HasIdSlot": false,

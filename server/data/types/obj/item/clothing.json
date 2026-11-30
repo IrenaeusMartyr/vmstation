@@ -286,6 +286,14 @@
   },
   "parent": "/obj/item/clothing/accessory"
  },
+ "/obj/item/clothing/accessory/pocketprotector/cosmetology": {
+  "vars": {},
+  "parent": "/obj/item/clothing/accessory/pocketprotector"
+ },
+ "/obj/item/clothing/accessory/pocketprotector/full": {
+  "vars": {},
+  "parent": "/obj/item/clothing/accessory/pocketprotector"
+ },
  "/obj/item/clothing/accessory/skullcodpiece": {
   "vars": {
    "name": "skull codpiece",
@@ -449,6 +457,10 @@
    }
   },
   "parent": "/obj/item/clothing/glasses"
+ },
+ "/obj/item/clothing/glasses/chameleon/broken": {
+  "vars": {},
+  "parent": "/obj/item/clothing/glasses/chameleon"
  },
  "/obj/item/clothing/glasses/changeling": {
   "vars": {
@@ -1335,6 +1347,10 @@
    }
   },
   "parent": "/obj/item/clothing/gloves"
+ },
+ "/obj/item/clothing/gloves/chameleon/broken": {
+  "vars": {},
+  "parent": "/obj/item/clothing/gloves/chameleon"
  },
  "/obj/item/clothing/gloves/changeling": {
   "vars": {
@@ -2405,6 +2421,10 @@
    }
   },
   "parent": "/obj/item/clothing/head"
+ },
+ "/obj/item/clothing/head/chameleon/broken": {
+  "vars": {},
+  "parent": "/obj/item/clothing/head/chameleon"
  },
  "/obj/item/clothing/head/chameleon/drone": {
   "vars": {
@@ -5660,6 +5680,10 @@
   },
   "parent": "/obj/item/clothing/head"
  },
+ "/obj/item/clothing/head/mob_holder/drone": {
+  "vars": {},
+  "parent": "/obj/item/clothing/head/mob_holder"
+ },
  "/obj/item/clothing/head/nemes": {
   "vars": {
    "name": "headdress of Nemes",
@@ -6198,6 +6222,10 @@
   },
   "parent": "/obj/item/clothing/head/wig"
  },
+ "/obj/item/clothing/head/wig/random": {
+  "vars": {},
+  "parent": "/obj/item/clothing/head/wig"
+ },
  "/obj/item/clothing/head/witchwig": {
   "vars": {
    "name": "witch costume wig",
@@ -6515,6 +6543,10 @@
   },
   "parent": "/obj/item/clothing/mask"
  },
+ "/obj/item/clothing/mask/chameleon/broken": {
+  "vars": {},
+  "parent": "/obj/item/clothing/mask/chameleon"
+ },
  "/obj/item/clothing/mask/chameleon/drone": {
   "vars": {
    "armor": {
@@ -6530,6 +6562,10 @@
    },
    "vchange": 0
   },
+  "parent": "/obj/item/clothing/mask/chameleon"
+ },
+ "/obj/item/clothing/mask/chameleon/gps": {
+  "vars": {},
   "parent": "/obj/item/clothing/mask/chameleon"
  },
  "/obj/item/clothing/mask/changeling": {
@@ -6982,6 +7018,10 @@
    "resistanceFlags": 2
   },
   "parent": "/obj/item/clothing/mask/gas"
+ },
+ "/obj/item/clothing/mask/gas/explorer/folded": {
+  "vars": {},
+  "parent": "/obj/item/clothing/mask/gas/explorer"
  },
  "/obj/item/clothing/mask/gas/hunter": {
   "vars": {
@@ -7921,6 +7961,10 @@
    "canBeBloody": false
   },
   "parent": "/obj/item/clothing/shoes/chameleon"
+ },
+ "/obj/item/clothing/shoes/chameleon/noslip/broken": {
+  "vars": {},
+  "parent": "/obj/item/clothing/shoes/chameleon/noslip"
  },
  "/obj/item/clothing/shoes/changeling": {
   "vars": {
@@ -10035,6 +10079,10 @@
    }
   },
   "parent": "/obj/item/clothing/suit"
+ },
+ "/obj/item/clothing/suit/chameleon/broken": {
+  "vars": {},
+  "parent": "/obj/item/clothing/suit/chameleon"
  },
  "/obj/item/clothing/suit/changeling": {
   "vars": {
@@ -12627,6 +12675,10 @@
   },
   "parent": "/obj/item/clothing/suit/space/hardsuit"
  },
+ "/obj/item/clothing/suit/space/hardsuit/flightsuit/full": {
+  "vars": {},
+  "parent": "/obj/item/clothing/suit/space/hardsuit/flightsuit"
+ },
  "/obj/item/clothing/suit/space/hardsuit/medical": {
   "vars": {
    "iconState": "hardsuit-medical",
@@ -14240,6 +14292,10 @@
    }
   },
   "parent": "/obj/item/clothing/under"
+ },
+ "/obj/item/clothing/under/chameleon/broken": {
+  "vars": {},
+  "parent": "/obj/item/clothing/under/chameleon"
  },
  "/obj/item/clothing/under/chameleon/ratvar": {
   "vars": {

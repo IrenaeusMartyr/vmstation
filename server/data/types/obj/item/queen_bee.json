@@ -8,5 +8,9 @@
    "icon": "icons/mob/bees.dmi"
   },
   "parent": "/obj/item"
+ },
+ "/obj/item/queen_bee/bought": {
+  "vars": {},
+  "parent": "/obj/item/queen_bee"
  }
 }

@@ -21,5 +21,9 @@
    "density": true
   },
   "parent": "/obj/structure/bonfire"
+ },
+ "/obj/structure/bonfire/prelit": {
+  "vars": {},
+  "parent": "/obj/structure/bonfire"
  }
 }

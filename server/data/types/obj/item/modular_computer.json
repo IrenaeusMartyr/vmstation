@@ -113,6 +113,14 @@
   "vars": {},
   "parent": "/obj/item/modular_computer/tablet"
  },
+ "/obj/item/modular_computer/tablet/preset/advanced": {
+  "vars": {},
+  "parent": "/obj/item/modular_computer/tablet/preset"
+ },
+ "/obj/item/modular_computer/tablet/preset/cargo": {
+  "vars": {},
+  "parent": "/obj/item/modular_computer/tablet/preset"
+ },
  "/obj/item/modular_computer/tablet/preset/cheap": {
   "vars": {
    "desc": "A low-end tablet often seen among low ranked station personnel."
@@ -133,5 +141,13 @@
    "finishColor": "red"
   },
   "parent": "/obj/item/modular_computer/tablet"
+ },
+ "/obj/item/modular_computer/tablet/syndicate_contract_uplink/preset": {
+  "vars": {},
+  "parent": "/obj/item/modular_computer/tablet/syndicate_contract_uplink"
+ },
+ "/obj/item/modular_computer/tablet/syndicate_contract_uplink/preset/uplink": {
+  "vars": {},
+  "parent": "/obj/item/modular_computer/tablet/syndicate_contract_uplink/preset"
  }
 }

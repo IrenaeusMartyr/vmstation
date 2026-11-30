@@ -46,6 +46,10 @@
   },
   "parent": "/obj/item/folder/syndicate"
  },
+ "/obj/item/folder/syndicate/mining": {
+  "vars": {},
+  "parent": "/obj/item/folder/syndicate"
+ },
  "/obj/item/folder/syndicate/red": {
   "vars": {
    "iconState": "folder_sred"

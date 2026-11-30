@@ -21,5 +21,9 @@
    "shardsRequired": 4
   },
   "parent": "/obj/item"
+ },
+ "/obj/item/lightreplacer/cyborg": {
+  "vars": {},
+  "parent": "/obj/item/lightreplacer"
  }
 }

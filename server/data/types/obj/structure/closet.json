@@ -133,6 +133,14 @@
   },
   "parent": "/obj/structure/closet"
  },
+ "/obj/structure/closet/bombcloset/security": {
+  "vars": {},
+  "parent": "/obj/structure/closet/bombcloset"
+ },
+ "/obj/structure/closet/bombcloset/white": {
+  "vars": {},
+  "parent": "/obj/structure/closet/bombcloset"
+ },
  "/obj/structure/closet/boxinggloves": {
   "vars": {
    "name": "boxing gloves",
@@ -608,6 +616,10 @@
    "iconState": "fire"
   },
   "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/firecloset/full": {
+  "vars": {},
+  "parent": "/obj/structure/closet/firecloset"
  },
  "/obj/structure/closet/generic": {
   "vars": {},

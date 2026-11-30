@@ -6,11 +6,27 @@
   },
   "parent": "/datum"
  },
+ "/datum/pipe_info/belt_switch": {
+  "vars": {},
+  "parent": "/datum/pipe_info"
+ },
+ "/datum/pipe_info/belts": {
+  "vars": {},
+  "parent": "/datum/pipe_info"
+ },
+ "/datum/pipe_info/disposal": {
+  "vars": {},
+  "parent": "/datum/pipe_info"
+ },
  "/datum/pipe_info/meter": {
   "vars": {
    "iconState": "meter",
    "dirtype": 5
   },
+  "parent": "/datum/pipe_info"
+ },
+ "/datum/pipe_info/pipe": {
+  "vars": {},
   "parent": "/datum/pipe_info"
  },
  "/datum/pipe_info/plumbing": {
@@ -20,5 +36,9 @@
  "/datum/pipe_info/plumbing/multilayer": {
   "vars": {},
   "parent": "/datum/pipe_info/plumbing"
+ },
+ "/datum/pipe_info/transit": {
+  "vars": {},
+  "parent": "/datum/pipe_info"
  }
 }

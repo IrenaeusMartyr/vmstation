@@ -26,6 +26,10 @@
   },
   "parent": "/obj/effect"
  },
+ "/obj/effect/mob_spawn/AICorpse": {
+  "vars": {},
+  "parent": "/obj/effect/mob_spawn"
+ },
  "/obj/effect/mob_spawn/cow": {
   "vars": {
    "name": "sleeper",
@@ -40,6 +44,10 @@
    "icon": "icons/obj/machines/sleeper.dmi",
    "iconState": "sleeper"
   },
+  "parent": "/obj/effect/mob_spawn"
+ },
+ "/obj/effect/mob_spawn/facehugger": {
+  "vars": {},
   "parent": "/obj/effect/mob_spawn"
  },
  "/obj/effect/mob_spawn/human": {
@@ -367,6 +375,14 @@
    "bruteDamage": 1000
   },
   "parent": "/obj/effect/mob_spawn/human/corpse"
+ },
+ "/obj/effect/mob_spawn/human/corpse/damaged/legioninfested": {
+  "vars": {},
+  "parent": "/obj/effect/mob_spawn/human/corpse/damaged"
+ },
+ "/obj/effect/mob_spawn/human/corpse/damaged/legioninfested/dwarf": {
+  "vars": {},
+  "parent": "/obj/effect/mob_spawn/human/corpse/damaged/legioninfested"
  },
  "/obj/effect/mob_spawn/human/corpse/delayed": {
   "vars": {

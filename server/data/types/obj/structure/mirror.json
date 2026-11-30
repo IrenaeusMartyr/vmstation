@@ -21,6 +21,14 @@
   },
   "parent": "/obj/structure/mirror"
  },
+ "/obj/structure/mirror/magic/badmin": {
+  "vars": {},
+  "parent": "/obj/structure/mirror/magic"
+ },
+ "/obj/structure/mirror/magic/lesser": {
+  "vars": {},
+  "parent": "/obj/structure/mirror/magic"
+ },
  "/obj/structure/mirror/magic/pride": {
   "vars": {
    "name": "pride's mirror",

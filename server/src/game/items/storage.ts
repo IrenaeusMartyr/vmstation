@@ -4,6 +4,7 @@ import { populate } from "../objects/populate";
 import { Item, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_SMALL } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
+import type { Movable } from "../../engine/movable";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
@@ -124,8 +125,47 @@ export class Storage extends Item implements UIHost {
     return super.attackHand(user);
   }
 
+  /** mobs looking into us. og storage is drawn on the hud, not in a window */
+  viewers = new Set<Mob>();
   openStorage(user: Mob) {
-    openUI(user, this);
+    if (!this.uiCanUse(user)) return;
+    user.viewingStorage = this;
+    this.viewers.add(user);
+    user.updateHud();
+  }
+  closeStorage(user: Mob) {
+    if (user.viewingStorage === this) user.viewingStorage = null;
+    this.viewers.delete(user);
+    user.updateHud();
+  }
+  /** og orient2hud: up to 7 columns, as many rows as it takes */
+  storageHud(user: Mob) {
+    if (!this.uiCanUse(user)) {
+      this.viewers.delete(user);
+      return null;
+    }
+    const items = this.contents.filter((c): c is Item => c instanceof Item);
+    const cols = Math.max(1, Math.min(this.storageSlots, 7));
+    const rows = Math.max(1, Math.ceil(items.length / cols));
+    return { id: this.id, name: this.name, cols, rows, items: items.map((c) => ({ id: c.id, name: c.name, icon: c.icon, state: c.iconState, overlays: c.overlays.length ? c.overlays : undefined })) };
+  }
+  refreshViewers() {
+    for (const m of [...this.viewers]) {
+      if (m.destroyed || m.viewingStorage !== this) this.viewers.delete(m);
+      else m.updateHud();
+    }
+  }
+  override entered(thing: Movable, oldLoc: Atom | null) {
+    super.entered(thing, oldLoc);
+    this.refreshViewers();
+  }
+  override exited(thing: Movable, newLoc: Atom | null) {
+    super.exited(thing, newLoc);
+    this.refreshViewers();
+  }
+  override onLocChanged(old: Atom | null) {
+    super.onLocChanged(old);
+    this.refreshViewers();
   }
 
   override attackSelf(user: Mob) {

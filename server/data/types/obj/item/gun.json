@@ -510,6 +510,10 @@
   },
   "parent": "/obj/item/gun/ballistic/automatic/pistol"
  },
+ "/obj/item/gun/ballistic/automatic/pistol/suppressed": {
+  "vars": {},
+  "parent": "/obj/item/gun/ballistic/automatic/pistol"
+ },
  "/obj/item/gun/ballistic/automatic/proto": {
   "vars": {
    "name": " Nanotrasen Saber SMG",

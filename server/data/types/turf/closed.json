@@ -1076,6 +1076,14 @@
   },
   "parent": "/turf/closed/wall/mineral"
  },
+ "/turf/closed/wall/mineral/plastitanium/explosive": {
+  "vars": {},
+  "parent": "/turf/closed/wall/mineral/plastitanium"
+ },
+ "/turf/closed/wall/mineral/plastitanium/interior": {
+  "vars": {},
+  "parent": "/turf/closed/wall/mineral/plastitanium"
+ },
  "/turf/closed/wall/mineral/plastitanium/nodiagonal": {
   "vars": {
    "smooth": 2,
@@ -1194,6 +1202,10 @@
    ]
   },
   "parent": "/turf/closed/wall/mineral"
+ },
+ "/turf/closed/wall/mineral/titanium/interior": {
+  "vars": {},
+  "parent": "/turf/closed/wall/mineral/titanium"
  },
  "/turf/closed/wall/mineral/titanium/nodiagonal": {
   "vars": {

@@ -18,6 +18,10 @@
   },
   "parent": "/obj/item"
  },
+ "/obj/item/pizzabox/bomb": {
+  "vars": {},
+  "parent": "/obj/item/pizzabox"
+ },
  "/obj/item/pizzabox/infinite": {
   "vars": {
    "resistanceFlags": 35,
@@ -33,6 +37,30 @@
     "/obj/item/reagent_containers/food/snacks/pizza/dank": 0.1
    }
   },
+  "parent": "/obj/item/pizzabox"
+ },
+ "/obj/item/pizzabox/margherita": {
+  "vars": {},
+  "parent": "/obj/item/pizzabox"
+ },
+ "/obj/item/pizzabox/margherita/robo": {
+  "vars": {},
+  "parent": "/obj/item/pizzabox/margherita"
+ },
+ "/obj/item/pizzabox/meat": {
+  "vars": {},
+  "parent": "/obj/item/pizzabox"
+ },
+ "/obj/item/pizzabox/mushroom": {
+  "vars": {},
+  "parent": "/obj/item/pizzabox"
+ },
+ "/obj/item/pizzabox/pineapple": {
+  "vars": {},
+  "parent": "/obj/item/pizzabox"
+ },
+ "/obj/item/pizzabox/vegetable": {
+  "vars": {},
   "parent": "/obj/item/pizzabox"
  }
 }

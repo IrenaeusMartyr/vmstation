@@ -146,12 +146,20 @@
   },
   "parent": "/datum/round_event"
  },
+ "/datum/round_event/easter": {
+  "vars": {},
+  "parent": "/datum/round_event"
+ },
  "/datum/round_event/electrical_storm": {
   "vars": {
    "lightsoutAmount": 1,
    "lightsoutRange": 25,
    "announceWhen": 1
   },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/fake_virus": {
+  "vars": {},
   "parent": "/datum/round_event"
  },
  "/datum/round_event/falsealarm": {
@@ -327,6 +335,14 @@
   },
   "parent": "/datum/round_event"
  },
+ "/datum/round_event/heart_attack": {
+  "vars": {},
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/high_priority_bounty": {
+  "vars": {},
+  "parent": "/datum/round_event"
+ },
  "/datum/round_event/immovable_rod": {
   "vars": {
    "announceWhen": 5
@@ -462,6 +478,10 @@
   },
   "parent": "/datum/round_event"
  },
+ "/datum/round_event/rabbitrelease": {
+  "vars": {},
+  "parent": "/datum/round_event"
+ },
  "/datum/round_event/radiation_storm": {
   "vars": {},
   "parent": "/datum/round_event"
@@ -519,6 +539,14 @@
   "vars": {
    "fakeable": false
   },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/spooky": {
+  "vars": {},
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/valentines": {
+  "vars": {},
   "parent": "/datum/round_event"
  },
  "/datum/round_event/vent_clog": {
@@ -650,6 +678,10 @@
   },
   "parent": "/datum/round_event/vent_clog"
  },
+ "/datum/round_event/vent_clog/plasma_decon": {
+  "vars": {},
+  "parent": "/datum/round_event/vent_clog"
+ },
  "/datum/round_event/vent_clog/threatening": {
   "vars": {
    "randomProbability": 10,
@@ -661,11 +693,51 @@
   "vars": {},
   "parent": "/datum/round_event"
  },
+ "/datum/round_event/wizard/blobies": {
+  "vars": {},
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wizard/cursed_items": {
+  "vars": {},
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wizard/deprevolt": {
+  "vars": {},
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wizard/fake_explosion": {
+  "vars": {},
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wizard/ghost": {
+  "vars": {},
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wizard/greentext": {
+  "vars": {},
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wizard/imposter": {
+  "vars": {},
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wizard/improvedcasting": {
+  "vars": {},
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wizard/invincible": {
+  "vars": {},
+  "parent": "/datum/round_event/wizard"
+ },
  "/datum/round_event/wizard/lava": {
   "vars": {
    "endWhen": 0,
    "started": false
   },
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wizard/madness": {
+  "vars": {},
   "parent": "/datum/round_event/wizard"
  },
  "/datum/round_event/wizard/magicarp": {
@@ -681,6 +753,46 @@
    "countdown": 0,
    "mobsDuped": 0
   },
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wizard/possession": {
+  "vars": {},
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wizard/race": {
+  "vars": {},
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wizard/robelesscasting": {
+  "vars": {},
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wizard/rpgloot": {
+  "vars": {},
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wizard/shuffle": {
+  "vars": {},
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wizard/shuffleloc": {
+  "vars": {},
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wizard/shuffleminds": {
+  "vars": {},
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wizard/shufflenames": {
+  "vars": {},
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wizard/summonguns": {
+  "vars": {},
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wizard/summonmagic": {
+  "vars": {},
   "parent": "/datum/round_event/wizard"
  },
  "/datum/round_event/wormholes": {

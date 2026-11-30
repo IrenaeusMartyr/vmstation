@@ -15,5 +15,9 @@
    "cacheMx": 0
   },
   "parent": "/datum"
+ },
+ "/datum/lighting_corner/dummy": {
+  "vars": {},
+  "parent": "/datum/lighting_corner"
  }
 }

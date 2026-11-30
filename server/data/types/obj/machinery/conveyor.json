@@ -14,6 +14,10 @@
   },
   "parent": "/obj/machinery"
  },
+ "/obj/machinery/conveyor/auto": {
+  "vars": {},
+  "parent": "/obj/machinery/conveyor"
+ },
  "/obj/machinery/conveyor/centcom_auto": {
   "vars": {
    "id": "round_end_belt"

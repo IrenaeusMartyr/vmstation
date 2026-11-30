@@ -55,5 +55,17 @@
    "safety": false
   },
   "parent": "/obj/item/defibrillator/compact"
+ },
+ "/obj/item/defibrillator/compact/combat/loaded": {
+  "vars": {},
+  "parent": "/obj/item/defibrillator/compact/combat"
+ },
+ "/obj/item/defibrillator/compact/loaded": {
+  "vars": {},
+  "parent": "/obj/item/defibrillator/compact"
+ },
+ "/obj/item/defibrillator/loaded": {
+  "vars": {},
+  "parent": "/obj/item/defibrillator"
  }
 }

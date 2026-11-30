@@ -71,5 +71,9 @@
    "current": null
   },
   "parent": "/obj/item/multitool"
+ },
+ "/obj/item/multitool/uplink": {
+  "vars": {},
+  "parent": "/obj/item/multitool"
  }
 }

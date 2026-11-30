@@ -17,6 +17,10 @@
   },
   "parent": "/datum/browser"
  },
+ "/datum/browser/modal/alert": {
+  "vars": {},
+  "parent": "/datum/browser/modal"
+ },
  "/datum/browser/modal/listpicker": {
   "vars": {
    "valueslist": []

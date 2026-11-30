@@ -1008,6 +1008,10 @@
   },
   "parent": "/datum/map_template/shuttle"
  },
+ "/datum/map_template/shuttle/emergency/airless": {
+  "vars": {},
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
  "/datum/map_template/shuttle/emergency/arena": {
   "vars": {
    "suffix": "arena",

@@ -71,6 +71,10 @@
   },
   "parent": "/datum/team"
  },
+ "/datum/team/fugitive": {
+  "vars": {},
+  "parent": "/datum/team"
+ },
  "/datum/team/fugitive_hunters": {
   "vars": {
    "backstory": "error"

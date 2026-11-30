@@ -18,5 +18,9 @@
    "panelLocked": true
   },
   "parent": "/obj/item"
+ },
+ "/obj/item/robot_suit/prebuilt": {
+  "vars": {},
+  "parent": "/obj/item/robot_suit"
  }
 }

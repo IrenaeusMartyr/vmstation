@@ -232,6 +232,10 @@
   },
   "parent": "/datum/outfit"
  },
+ "/datum/outfit/bountygrapple": {
+  "vars": {},
+  "parent": "/datum/outfit"
+ },
  "/datum/outfit/bountyhook": {
   "vars": {
    "name": "Bounty Hunter - Hook",
@@ -4310,6 +4314,10 @@
     "$type": "/obj/item/twohanded/fireaxe"
    }
   },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/varedit": {
+  "vars": {},
   "parent": "/datum/outfit"
  },
  "/datum/outfit/vr": {

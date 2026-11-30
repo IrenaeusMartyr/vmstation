@@ -8500,6 +8500,10 @@
   },
   "parent": "/obj/item/reagent_containers/food/snacks/pizza"
  },
+ "/obj/item/reagent_containers/food/snacks/pizza/margherita/robo": {
+  "vars": {},
+  "parent": "/obj/item/reagent_containers/food/snacks/pizza/margherita"
+ },
  "/obj/item/reagent_containers/food/snacks/pizza/meat": {
   "vars": {
    "name": "meatpizza",

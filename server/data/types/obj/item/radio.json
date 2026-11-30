@@ -97,6 +97,10 @@
   },
   "parent": "/obj/item/radio/headset"
  },
+ "/obj/item/radio/headset/chameleon/broken": {
+  "vars": {},
+  "parent": "/obj/item/radio/headset/chameleon"
+ },
  "/obj/item/radio/headset/heads": {
   "vars": {
    "command": true

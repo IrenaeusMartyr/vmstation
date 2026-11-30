@@ -66,5 +66,9 @@
    "throwAtom": null
   },
   "parent": "/datum/buildmode_mode"
+ },
+ "/datum/buildmode_mode/varedit": {
+  "vars": {},
+  "parent": "/datum/buildmode_mode"
  }
 }

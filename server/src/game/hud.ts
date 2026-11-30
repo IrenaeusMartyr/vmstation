@@ -1,4 +1,5 @@
 // hud buttons and hotkeys. intent, swap hands, drop, throw, resist, rest, inventory slots...
+import { Storage } from "./items/storage";
 import type { Player } from "../net/player";
 import { Human, type SlotName } from "./mobs/human";
 import { Living } from "./mobs/living";
@@ -32,6 +33,22 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
     case "swap":
       mob.swapHand();
       return;
+    case "storage": {
+      // the og storage boxes on the hud: click an item to take it (or use your held item on it),
+      // click an empty box to put your held item in, X to close
+      const s = mob.viewingStorage as (Storage | null);
+      if (!s || !(s instanceof Storage)) return;
+      const act = String(payload.act);
+      if (act === "close") return s.closeStorage(mob);
+      if (!s.uiCanUse(mob)) return s.closeStorage(mob);
+      if (act === "insert") {
+        const held = mob.getActiveHeld();
+        if (held) s.storageInsert(held, mob);
+        return;
+      }
+      s.uiAct(mob, act === "examine" ? "examine" : act === "use" ? "use" : "take", { id: payload.id });
+      return;
+    }
     case "activate": {
       // Z key / clicking the held item: use it in hand
       const held = mob.getActiveHeld();

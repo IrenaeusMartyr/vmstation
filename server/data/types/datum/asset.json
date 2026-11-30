@@ -60,6 +60,10 @@
   },
   "parent": "/datum/asset/group"
  },
+ "/datum/asset/language": {
+  "vars": {},
+  "parent": "/datum/asset"
+ },
  "/datum/asset/simple": {
   "vars": {
    "Abstract": {

@@ -10,6 +10,10 @@
   },
   "parent": "/obj/item"
  },
+ "/obj/item/shared_storage/blue": {
+  "vars": {},
+  "parent": "/obj/item/shared_storage"
+ },
  "/obj/item/shared_storage/red": {
   "vars": {
    "name": "paradox bag",

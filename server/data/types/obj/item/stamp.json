@@ -41,6 +41,10 @@
   "vars": {},
   "parent": "/obj/item/stamp"
  },
+ "/obj/item/stamp/chameleon/broken": {
+  "vars": {},
+  "parent": "/obj/item/stamp/chameleon"
+ },
  "/obj/item/stamp/clown": {
   "vars": {
    "name": "clown's rubber stamp",

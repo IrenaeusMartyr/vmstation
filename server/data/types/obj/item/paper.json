@@ -1389,6 +1389,10 @@
   },
   "parent": "/obj/item/paper"
  },
+ "/obj/item/paper/natural": {
+  "vars": {},
+  "parent": "/obj/item/paper"
+ },
  "/obj/item/paper/pamphlet": {
   "vars": {
    "name": "pamphlet",

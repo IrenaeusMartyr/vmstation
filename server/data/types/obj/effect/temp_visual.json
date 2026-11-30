@@ -712,6 +712,10 @@
   },
   "parent": "/obj/effect/temp_visual"
  },
+ "/obj/effect/temp_visual/goliath_tentacle/original": {
+  "vars": {},
+  "parent": "/obj/effect/temp_visual/goliath_tentacle"
+ },
  "/obj/effect/temp_visual/gravpush": {
   "vars": {
    "name": "gravity wave",
@@ -1098,6 +1102,46 @@
    "layer": 2.08
   },
   "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/ratvar/belligerent_cast": {
+  "vars": {},
+  "parent": "/obj/effect/temp_visual/ratvar"
+ },
+ "/obj/effect/temp_visual/ratvar/command_point": {
+  "vars": {},
+  "parent": "/obj/effect/temp_visual/ratvar"
+ },
+ "/obj/effect/temp_visual/ratvar/component": {
+  "vars": {},
+  "parent": "/obj/effect/temp_visual/ratvar"
+ },
+ "/obj/effect/temp_visual/ratvar/mending_mantra": {
+  "vars": {},
+  "parent": "/obj/effect/temp_visual/ratvar"
+ },
+ "/obj/effect/temp_visual/ratvar/ocular_warden": {
+  "vars": {},
+  "parent": "/obj/effect/temp_visual/ratvar"
+ },
+ "/obj/effect/temp_visual/ratvar/prolonging_prism": {
+  "vars": {},
+  "parent": "/obj/effect/temp_visual/ratvar"
+ },
+ "/obj/effect/temp_visual/ratvar/sigil": {
+  "vars": {},
+  "parent": "/obj/effect/temp_visual/ratvar"
+ },
+ "/obj/effect/temp_visual/ratvar/sigil/transgression": {
+  "vars": {},
+  "parent": "/obj/effect/temp_visual/ratvar/sigil"
+ },
+ "/obj/effect/temp_visual/ratvar/sigil/transmission": {
+  "vars": {},
+  "parent": "/obj/effect/temp_visual/ratvar/sigil"
+ },
+ "/obj/effect/temp_visual/ratvar/warp_marker": {
+  "vars": {},
+  "parent": "/obj/effect/temp_visual/ratvar"
  },
  "/obj/effect/temp_visual/resonance": {
   "vars": {

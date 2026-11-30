@@ -5,6 +5,10 @@
   },
   "parent": "/datum"
  },
+ "/datum/element/cleaning": {
+  "vars": {},
+  "parent": "/datum/element"
+ },
  "/datum/element/earhealing": {
   "vars": {
    "elementFlags": 1,

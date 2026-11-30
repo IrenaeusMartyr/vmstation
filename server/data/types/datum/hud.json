@@ -26,16 +26,64 @@
   },
   "parent": "/datum/hud"
  },
+ "/datum/hud/blob_overmind": {
+  "vars": {},
+  "parent": "/datum/hud"
+ },
+ "/datum/hud/blobbernaut": {
+  "vars": {},
+  "parent": "/datum/hud"
+ },
  "/datum/hud/constructs": {
   "vars": {
    "uiStyle": "icons/mob/screen_construct.dmi"
   },
   "parent": "/datum/hud"
  },
+ "/datum/hud/devil": {
+  "vars": {},
+  "parent": "/datum/hud"
+ },
+ "/datum/hud/dextrous": {
+  "vars": {},
+  "parent": "/datum/hud"
+ },
+ "/datum/hud/dextrous/drone": {
+  "vars": {},
+  "parent": "/datum/hud/dextrous"
+ },
+ "/datum/hud/dextrous/guardian": {
+  "vars": {},
+  "parent": "/datum/hud/dextrous"
+ },
+ "/datum/hud/ghost": {
+  "vars": {},
+  "parent": "/datum/hud"
+ },
+ "/datum/hud/guardian": {
+  "vars": {},
+  "parent": "/datum/hud"
+ },
+ "/datum/hud/human": {
+  "vars": {},
+  "parent": "/datum/hud"
+ },
  "/datum/hud/larva": {
   "vars": {
    "uiStyle": "icons/mob/screen_alien.dmi"
   },
+  "parent": "/datum/hud"
+ },
+ "/datum/hud/monkey": {
+  "vars": {},
+  "parent": "/datum/hud"
+ },
+ "/datum/hud/pai": {
+  "vars": {},
+  "parent": "/datum/hud"
+ },
+ "/datum/hud/revenant": {
+  "vars": {},
   "parent": "/datum/hud"
  },
  "/datum/hud/robot": {
@@ -48,6 +96,10 @@
   "vars": {
    "uiStyle": "icons/mob/screen_slime.dmi"
   },
+  "parent": "/datum/hud"
+ },
+ "/datum/hud/swarmer": {
+  "vars": {},
   "parent": "/datum/hud"
  }
 }

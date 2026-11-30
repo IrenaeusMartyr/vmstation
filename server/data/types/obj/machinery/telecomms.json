@@ -488,6 +488,10 @@
   },
   "parent": "/obj/machinery/telecomms/server/presets"
  },
+ "/obj/machinery/telecomms/server/presets/common/birdstation": {
+  "vars": {},
+  "parent": "/obj/machinery/telecomms/server/presets/common"
+ },
  "/obj/machinery/telecomms/server/presets/engineering": {
   "vars": {
    "id": "Engineering Server",

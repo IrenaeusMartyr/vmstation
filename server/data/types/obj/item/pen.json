@@ -105,5 +105,13 @@
    "colour": "red"
   },
   "parent": "/obj/item/pen"
+ },
+ "/obj/item/pen/sleepy": {
+  "vars": {},
+  "parent": "/obj/item/pen"
+ },
+ "/obj/item/pen/uplink": {
+  "vars": {},
+  "parent": "/obj/item/pen"
  }
 }

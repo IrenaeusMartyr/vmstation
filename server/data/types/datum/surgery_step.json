@@ -417,6 +417,10 @@
   },
   "parent": "/datum/surgery_step"
  },
+ "/datum/surgery_step/mechanic_incise": {
+  "vars": {},
+  "parent": "/datum/surgery_step"
+ },
  "/datum/surgery_step/mechanic_open": {
   "vars": {
    "name": "unscrew shell",
