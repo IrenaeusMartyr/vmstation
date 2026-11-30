@@ -32,6 +32,7 @@ import "./machinery/lights";
 import "./items/items";
 import "./items/storage";
 import "./speech";
+import { deadchatBroadcast } from "./speech";
 import "./atmos/air";
 import "./atmos/breathing";
 import "./atmos/machines";
@@ -114,6 +115,7 @@ import "./effects/mapping_helpers";
 import "./machinery/idconsole";
 import "./machinery/status_display";
 import "./medical/ivdrip";
+import "./machinery/keycard_auth";
 import "./objects/furniture";
 import "./mobs/spacemove";
 import "./objects/ladders";
@@ -290,6 +292,8 @@ world.events.on("mobDeath", (m: Mob) => {
     clone: Math.round(m.cloneLoss), stamina: Math.round(m.staminaLoss), suicide: m.suiciding,
   });
   for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(m.realName)} (${escapeHtml(m.ckey)}) has died at ${escapeHtml(t?.area.name ?? "?")}.</span>`, ChatType.Admin);
+  // og: the dead get told too, so they can come and point and laugh
+  if (!m.suiciding) deadchatBroadcast(` has died at ${t?.area.name ?? "?"}.`, m.realName);
   log(LogCategory.Game, `${m.ckey}/${m.realName} died`);
 });
 

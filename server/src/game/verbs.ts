@@ -97,7 +97,7 @@ function needsMob(p: Player) {
 
 // ---- OOC ----
 addVerb({ name: "who", label: "Who", category: "OOC", run: (p) => {
-  const list = [...world.players].filter((x) => x.connected).map((x) => escapeHtml(x.key) + (p.isAdmin() && x.mob ? ` - ${escapeHtml(x.mob.name)}${x.mob.stat === Stat.Dead ? " (Stat.Dead)" : ""}` : ""));
+  const list = [...world.players].filter((x) => x.connected).map((x) => escapeHtml(x.key) + (p.isAdmin() && x.mob ? ` - ${escapeHtml(x.mob.name)}${x.mob.stat === Stat.Dead ? " (DEAD)" : ""}` : ""));
   p.toChat(`<b>Current Players:</b><br>${list.join("<br>")}<br><b>Total Players: ${list.length}</b>`);
 } });
 addVerb({ name: "adminwho", label: "Adminwho", category: "OOC", run: (p) => {

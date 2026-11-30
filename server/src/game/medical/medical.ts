@@ -37,7 +37,7 @@ export function healthScan(user: Mob, m: Living, advanced = false) {
   if (m.stat === Stat.Dead) lines.push(`<span class='danger'>Time of death: ${new Date(m.timeOfDeath).toLocaleTimeString()}</span>`);
   if (m instanceof Human) {
     const blood = Math.round((m.bloodVolume / 560) * 100);
-    lines.push(`Blood level: ${blood < 80 ? `<span class='danger'>${blood}%</span>` : `${blood}%`}, ${Math.round(m.bloodVolume)} cl`);
+    lines.push(`Blood level: ${blood < 80 ? `<span class='danger'>${blood}%</span>` : `${blood}%`}, ${Math.round(m.bloodVolume)} cl, type: ${escapeHtml(m.bloodType)}`);
     if (m.quirks.length) lines.push(`<span class='notice'>Medical record notes: ${escapeHtml(m.quirks.join(", "))}</span>`);
   }
   if (m instanceof Carbon && m.reagents.list.length) {

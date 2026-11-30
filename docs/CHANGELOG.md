@@ -17,6 +17,9 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix ur hair in the mirror.
 - **rscadd** space is space again: no walking thru the void. push off a wall or lattice and drift until u hit something, or strap on a jetpack and turn it on to fly around.
+- **rscadd** keycard authentication devices work: two heads swipe to call red alert, open maintenance to everyone, or unlock the bluespace artillery.
+- **bugfix** deadchat said "Stat.Dead:" instead of "DEAD:", and the dead get told when someone dies again.
+- **rscadd** health analyzers show blood type.
 - **rscadd** status displays show the shuttle countdown and cargo shuttle status again, and the AI can put its face on its own displays (AI Status verb).
 - **rscadd** gas flow meters on pipes work. examine one for the pressure.
 - **rscadd** IV drips and blood packs: hang a pack, drag the drip onto the patient. everyone has a blood type now and the wrong one poisons u, so check the health analyzer.

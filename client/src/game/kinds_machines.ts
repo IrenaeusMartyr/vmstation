@@ -462,3 +462,18 @@ registerWindow("idconsole", (c) => {
   });
   c.body.append(grid);
 });
+
+// keycard authentication device: pick an event, then someone else swipes at another device
+registerWindow("keycard", (c) => {
+  const d = c.data;
+  if (d.authRequired) {
+    c.body.append(h("div", { class: "bad" }, `Authorization required for: ${d.authRequired}`), h("button", { onclick: () => c.act("auth_swipe") }, "Swipe ID"));
+    return;
+  }
+  if (d.waiting) return void c.body.append(h("div", { class: "dim" }, "Waiting for YOU to swipe your ID..."));
+  c.body.append(
+    h("div", { class: "row" }, h("button", { disabled: d.redAlert, onclick: () => c.act("red_alert") }, "Red Alert")),
+    h("div", { class: "row" }, h("button", { disabled: d.emergencyMaint, onclick: () => c.act("emergency_maint") }, "Emergency Maintenance Access")),
+    h("div", { class: "row" }, h("button", { onclick: () => c.act("bsa_unlock") }, d.bsaUnlock ? "Bluespace Artillery Lock" : "Bluespace Artillery Unlock")),
+  );
+});

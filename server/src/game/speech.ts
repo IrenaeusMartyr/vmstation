@@ -121,12 +121,21 @@ export function msay(p: Player, text: string) {
   for (const a of world.players) if (a.isAdmin("mentor")) a.toChat(html, ChatType.AdminChat);
 }
 
+/** og deadchat_broadcast(): a game event line for the dead ("Bob triggered Red Alert at the Bridge.") */
+export function deadchatBroadcast(message: string, speaker = "") {
+  const html = `<span class='game deadsay'><span class='prefix'>DEAD:</span> ${speaker ? `<span class='name'>${escapeHtml(speaker)}</span>` : ""}${escapeHtml(message)}</span>`;
+  for (const pl of world.players) {
+    const m = pl.mob;
+    if (pl.isAdmin() || (m && (m.stat === Stat.Dead || m instanceof Observer))) pl.toChat(html, ChatType.Deadchat);
+  }
+}
+
 /** deadchat. ghosts and the dead can always hear it. admins too */
 export function deadchatFrom(name: string, text: string, rankLabel: string | null, from: Player | null) {
   if (from && isMuted(from, MUTE_DEADCHAT)) return;
   if (!chatState.deadchatEnabled && !from?.isAdmin()) return;
   log(LogCategory.Dsay, `${from?.ckey ?? "?"} (${name}): ${text}`);
-  const html = `<span class='game deadsay'><span class='prefix'>Stat.Dead:</span> <span class='name'>${escapeHtml(name)}</span>${rankLabel ? ` (${rankLabel})` : ""} <span class='message'>says, "${escapeHtml(text)}"</span></span>`;
+  const html = `<span class='game deadsay'><span class='prefix'>DEAD:</span> <span class='name'>${escapeHtml(name)}</span>${rankLabel ? ` (${rankLabel})` : ""} <span class='message'>says, "${escapeHtml(text)}"</span></span>`;
   for (const pl of world.players) {
     const m = pl.mob;
     if (pl.isAdmin() || (m && (m.stat === Stat.Dead || m instanceof Observer))) pl.toChat(html, ChatType.Deadchat);

@@ -438,8 +438,8 @@ function smite(p: Player, target: Living, kind: string) {
 
 // ---- verbs in the Admin tab ----
 addVerb({ name: "admin_panel", label: "Admin Panel", category: "Admin", rank: "moderator", run: (p) => openAdminPanel(p) });
-addVerb({ name: "admin_logs", label: "View Logs", category: "Admin", rank: "moderator", run: (p) => { void import("../game/ui").then((m) => m.handleUIAction(p, ChatType.Admin, "logs", {})); } });
-addVerb({ name: "admin_aghost", label: "Aghost", category: "Admin", rank: "moderator", run: (p) => { void import("../game/ui").then((m) => m.handleUIAction(p, ChatType.Admin, "aghost", {})); } });
+addVerb({ name: "admin_logs", label: "View Logs", category: "Admin", rank: "moderator", run: (p) => { void import("../game/ui").then((m) => m.handleUIAction(p, "admin", "logs", {})); } });
+addVerb({ name: "admin_aghost", label: "Aghost", category: "Admin", rank: "moderator", run: (p) => { void import("../game/ui").then((m) => m.handleUIAction(p, "admin", "aghost", {})); } });
 addVerb({ name: "admin_spawn", label: "Spawn", category: "Admin", rank: "admin", run: (p) => p.openWindow({ id: "admin:spawn", kind: "spawn", title: "Spawn Atom", width: 480, height: 520, data: { results: [], q: "" } }) });
 addVerb({ name: "admin_dsay", label: "Dsay", category: "Admin", rank: "moderator", run: (p) => p.send("open:say", { mode: "dsay" }) });
 addVerb({ name: "admin_asay", label: "Asay", category: "Admin", rank: "moderator", run: (p) => p.send("open:say", { mode: "asay" }) });
