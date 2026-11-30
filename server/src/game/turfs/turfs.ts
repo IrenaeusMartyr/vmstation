@@ -70,7 +70,7 @@ export class OpenTurf extends Turf {
     const noslip = shoes?.noslip || mob.hasTrait(Trait.NoSlip);
     if (this.wetness === 1) {
       // water: walking is safe, running isn't
-      if (mob.moveIntent === "walk" || noslip) return;
+      if (mob.moveIntent === "walk" || noslip || mob.hasTrait(Trait.NoSlipWater)) return;
       mob.toChat("<span class='notice'>You slipped on the wet floor!</span>");
       mob.knockdown(40);
       mob.playSound("sound/misc/slip.ogg", 50, true);

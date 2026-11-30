@@ -5,6 +5,8 @@ import type { Human, SlotName } from "./human";
 import type { Item } from "../../engine/item";
 import { accessories } from "./appearance_data";
 import { Trait } from "../../engine/traits";
+import { namesFile } from "../strings";
+import { pick } from "../util";
 
 export interface Species {
   id: string;
@@ -44,6 +46,10 @@ export interface Species {
   scaleY?: number;
   /** text shown in the char setup */
   blurb: string;
+  /** og special_step_sounds: footsteps that replace the floor's */
+  stepSounds?: string[];
+  /** og random_name: species with their own naming scheme */
+  randomName?(gender: string): string;
 }
 
 const PUNCH_SOUNDS = ["sound/weapons/punch1.ogg", "sound/weapons/punch2.ogg", "sound/weapons/punch3.ogg", "sound/weapons/punch4.ogg"];
@@ -108,6 +114,23 @@ add(base({
     // cold blooded: they get slow in the cold. the og made this way too harsh, this is chill (heh)
     if (h.bodytemperature < 280) h.confused = Math.max(h.confused, 1);
   },
+}));
+
+add(base({
+  id: "squid",
+  name: "Squidperson",
+  fixedColor: "#b8dfda",
+  useMutantColor: true,
+  hasHair: false,
+  // og squidpeople: tentacles instead of feet, so no shoes, and wet floors don't bother them
+  traits: [Trait.NoSlipWater],
+  stepSounds: ["sound/effects/footstep/squidwalk1.ogg", "sound/effects/footstep/squidwalk2.ogg"],
+  canWear: (slot) => slot !== "shoes",
+  randomName: (gender) => {
+    const n = gender === "female" ? namesFile("squid_female") : namesFile("squid_male");
+    return `${pick(n)}-${pick(n)}`.replace(/^./, (c) => c.toUpperCase());
+  },
+  blurb: "Squishy, cheerful and very much at home on a wet floor. They can't wear shoes, but they never slip in a puddle.",
 }));
 
 add(base({
@@ -283,7 +306,7 @@ function lizardParts(h: Human): Overlay[] {
     const pick = lizardOptions(part).find((o) => o.name === h.features[part]);
     if (!pick?.state) continue;
     const short = part === "tail" ? "tail" : part;
-    out.push({ icon: "icons/mob/mutant_bodyparts", state: `m_${short}_${pick.state}_${def.layer}`, layer: def.z, color: h.mutantColor });
+    out.push({ icon: "icons/mob/mutant_bodyparts", state: `m_${short}_${pick.state}_${def.layer}`, layer: def.z, color: h.mutantColor ?? h.species.fixedColor });
   }
   return out;
 }

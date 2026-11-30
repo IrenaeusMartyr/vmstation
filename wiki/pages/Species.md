@@ -9,6 +9,7 @@
 | [[Plasmaman]] | yes | breathes plasma. spawns sealed in an envirosuit with internals on, the suit puts out fires a few times |
 | [[Podman|Podperson]] | yes | plant people. heal in the light, starve in the dark |
 | [[Lava Dwarf]] | yes | short, lavaproof, bearded, needs booze |
+| [[Squidperson]] | yes | tentacles instead of feet: no shoes, but wet floors never trip them |
 | Ash Walker | no | lavaland lizards. a bit tougher to burns and faster than normal lizards |
 | [[Abductor]] | no | antag only |
 | Flyperson, Skeleton, Zombie | no | you know |

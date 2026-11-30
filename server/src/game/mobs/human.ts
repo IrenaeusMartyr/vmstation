@@ -147,7 +147,8 @@ export class Human extends Carbon {
   missingLimbs = new Set<string>();
   roboticLimbs = new Set<string>();
   /** lizard bits (issue #25). mutant colour tints the body + parts */
-  mutantColor = "#66cc66";
+  /** player-picked body colour for mutant-coloured species; null = the species default */
+  mutantColor: string | null = null;
   features: Record<string, string> = { tail: "Smooth", snout: "Round", horns: "None", frills: "None", spines: "None" };
   /** hunger. 400 = fed, 0 = starving */
   nutrition = 400;
@@ -422,7 +423,7 @@ export class Human extends Carbon {
   override buildOverlays(): Overlay[] {
     const o: Overlay[] = [];
     const sp = this.species;
-    const skin = sp.useSkinTone ? skinToneHex(this.skinTone) : sp.useMutantColor ? this.mutantColor : (sp.fixedColor ?? undefined);
+    const skin = sp.useSkinTone ? skinToneHex(this.skinTone) : sp.useMutantColor ? (this.mutantColor ?? sp.fixedColor) : (sp.fixedColor ?? undefined);
     const g = this.gender === "female" && sp.sexes ? "f" : "m";
     if (this.husked) {
       o.push({ icon: "icons/mob/human", state: "husk", layer: 1 });

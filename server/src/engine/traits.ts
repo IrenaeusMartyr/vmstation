@@ -24,6 +24,8 @@ export enum Trait {
   PushImmune = "pushimmune",
   Lavaproof = "lavaproof",
   NoSlip = "noslip",
+  /** og TRAIT_NOSLIPWATER: water puddles don't trip you (squidpeople) */
+  NoSlipWater = "noslipwater",
   NegatesGravity = "negatesgravity",
   // conditions
   Blind = "blind",

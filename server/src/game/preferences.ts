@@ -142,7 +142,9 @@ export function applyPrefsToHuman(h: Human, p: Player) {
   const pr = p.prefs;
   h.gender = pr.gender;
   h.age = pr.age;
-  h.realName = pr.randomName && !pr.realName ? randomName(pr.gender) : pr.realName || randomName(pr.gender);
+  const sp = allSpecies().find((x) => x.id === pr.species);
+  const rnd = () => sp?.randomName?.(pr.gender) ?? randomName(pr.gender);
+  h.realName = pr.randomName && !pr.realName ? rnd() : pr.realName || rnd();
   h.name = h.realName;
   h.setSpecies(pr.species);
   h.skinTone = pr.skinTone;
@@ -155,7 +157,7 @@ export function applyPrefsToHuman(h: Human, p: Player) {
   h.undershirt = pr.undershirt;
   h.socks = pr.socks;
   h.quirks = [...pr.quirks];
-  h.mutantColor = pr.mutantColor ?? "#66cc66";
+  h.mutantColor = pr.mutantColor ?? null;
   h.features = { ...(pr.features ?? {}) };
   (h as any).applyQuirks?.();
   h.updateIcon();
