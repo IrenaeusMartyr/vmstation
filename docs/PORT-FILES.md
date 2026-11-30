@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 571 ported, 1798 typetree only, 559 not ported, 2928 files.
+Totals: 573 ported, 1796 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -2320,8 +2320,8 @@ Totals: 571 ported, 1798 typetree only, 559 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| swarmer.dm | typetree only | 10 | - |
-| swarmer_event.dm | typetree only | 2 | - |
+| swarmer.dm | ported | 10 | [src/game/antag/swarmer.ts](../server/src/game/antag/swarmer.ts) |
+| swarmer_event.dm | ported | 2 | [src/game/antag/swarmer.ts](../server/src/game/antag/swarmer.ts) |
 
 ## code/modules/antagonists/traitor
 
