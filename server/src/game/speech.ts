@@ -165,6 +165,10 @@ export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say"
     mob.toChat("<span class='warning'>You find yourself unable to speak!</span>");
     return;
   }
+  // things that replace talking entirely (abductor mind links)
+  const takeover = { handled: false };
+  world.events.emit("preSpeak", mob, message, takeover);
+  if (takeover.handled) return;
   let radio: string | null = null;
   let text = message;
   if (text.startsWith(";")) {

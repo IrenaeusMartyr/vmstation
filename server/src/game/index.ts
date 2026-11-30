@@ -86,6 +86,7 @@ import "./antag/xeno";
 import "./machinery/gateway";
 import { populateLavaland } from "./mining/necropolis";
 import "./machinery/door_assembly";
+import "./antag/abductor";
 import { placeLostRadio } from "./machinery/jukebox";
 import "./gamemodes/meteor";
 import "./reagents/holder";

@@ -252,6 +252,19 @@ add(base({
   },
 }));
 
+add(base({
+  id: "abductor",
+  name: "Abductor",
+  greyscale: false,
+  sexes: false,
+  hasHair: false,
+  roundstart: false,
+  // they dont talk, they think at each other (antag/abductor.ts)
+  languages: [],
+  traits: [Trait.NoHunger, Trait.NoBreath],
+  blurb: "Grey, quiet, curious. Very curious. Uncomfortably curious.",
+}));
+
 /** lizard tail/snout/horns/frills/spines from the sprite_accessory datums (mutant_bodyparts.dmi) */
 export const LIZARD_PARTS: Record<string, { kind: string; layer: string; z: number }> = {
   tail: { kind: "tails/lizard", layer: "BEHIND", z: 0.5 },

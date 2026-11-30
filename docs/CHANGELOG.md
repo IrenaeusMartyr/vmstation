@@ -16,6 +16,7 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **bugfix** screwdrivers (and anything else with more than one use sound) no longer break when used.
 - **rscadd** lavaland has necropolis tendrils and megafauna again. kill a tendril for a necropolis chest full of cursed goodies.
 - **rscadd** the gateway works again: every round loads a random away mission. it warms up 20 minutes in, then walk on through.
+- **rscadd** ABDUCTORS. a new secret mode: grey aliens beam people up, stick weird glands in them, and drop them back. they only talk through their mind link.
 - **rscadd** XENOMORPHS. the alien infestation event drops a larva in a vent. eggs, facehuggers, chestbursters, weeds, resin, a queen. implant removal surgery can save u if ur quick.
 - **rscadd** two more secret modes: Blood Brothers (teams of two, shared objectives, no uplink) and Internal Affairs (every agent is hunting another agent).
 - **rscadd** the AI can go MALF in traitor rounds: hack APCs, overload machines, blackouts, lockdowns, and the doomsday device.
