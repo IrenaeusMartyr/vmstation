@@ -17,6 +17,7 @@ Welcome to /vm/station!
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix your hair in the mirror.
 - **rscadd** space is space again: no walking through the void. push off a wall or lattice and drift until you hit something, or strap on a jetpack and turn it on to fly around.
+- **rscadd** fulton extraction packs work: link one to a recovery beacon, clip it onto something outdoors, and a balloon carries it off to land beside the beacon. Beacon signallers unfold into new beacons.
 - **rscadd** the coin press mints coins from sheets into a money bag, and the ore silo is back: the station's protolathes and circuit imprinters share its store, and the silo can eject sheets, put a machine on hold or cut it off, and keeps an access log of every deposit, ejection and print.
 - **bugfix** lathes only print as many items as their materials stretch to.
 - **rscadd** the ore processing line works: fill ore boxes and drag them about, unloading machines empty them onto the belt, the furnace smelts whatever its console picks (or plasteel), and the stacking machine gathers sheets into stacks of fifty.

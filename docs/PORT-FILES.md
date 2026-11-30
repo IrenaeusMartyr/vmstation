@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 607 ported, 1762 typetree only, 559 not ported, 2928 files.
+Totals: 608 ported, 1761 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -3266,7 +3266,7 @@ Totals: 607 ported, 1762 typetree only, 559 not ported, 2928 files.
 | abandoned_crates.dm | typetree only | 1 | - |
 | aux_base.dm | typetree only | 7 | - |
 | aux_base_camera.dm | typetree only | 8 | - |
-| fulton.dm | typetree only | 4 | - |
+| fulton.dm | ported | 4 | [src/game/mining/fulton.ts](../server/src/game/mining/fulton.ts) |
 | machine_processing.dm | ported | 1 | [src/game/mining/processing.ts](../server/src/game/mining/processing.ts) |
 | machine_redemption.dm | ported | 1 | [src/game/mining/mining.ts](../server/src/game/mining/mining.ts) |
 | machine_silo.dm | ported | 2 | [src/game/mining/silo.ts](../server/src/game/mining/silo.ts) |
