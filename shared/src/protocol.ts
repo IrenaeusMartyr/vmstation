@@ -38,6 +38,8 @@ export interface Appearance {
   maptext?: string;
   /** turfs only: always lit (space, areas with dynamic lighting off). otherwise darkness until a light hits it */
   fullbright?: boolean;
+  /** blocks light (walls, closed doors). the client lighting pass uses it for shadows */
+  opaque?: boolean;
   /** light this thing emits, used by the client lighting pass */
   light?: { range: number; power: number; color: string };
 }

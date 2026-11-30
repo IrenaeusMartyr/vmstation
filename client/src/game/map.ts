@@ -398,7 +398,12 @@ export class MapScene extends Phaser.Scene {
         if (!lit) rt.fill(0x000000, darkness, (x - 1) * TILE - ox, -y * TILE - oy, TILE, TILE);
       }
     }
+    // which tiles block light (walls, closed doors, opaque windows)
+    const opaque = new Set<string>();
+    for (const v of this.atoms.values()) if (v.snap.opaque) opaque.add(this.tileKey(v.snap.x, v.snap.y));
     const brush = this.lightBrush;
+    const litTiles = new Set<string>();
+    const touched = new Set<string>();
     for (const v of this.atoms.values()) {
       const l = v.snap.light;
       if (!l || l.range <= 0) continue;
@@ -406,7 +411,55 @@ export class MapScene extends Phaser.Scene {
       brush.setDisplaySize(size, size);
       brush.setAlpha(Math.min(1, 0.55 + l.power * 0.45));
       rt.erase(brush, v.container.x - ox, v.container.y - oy);
+      // shadows: every tile in range that the light can actually see. walls themselves get lit, whats behind them doesnt
+      const lx = v.snap.x;
+      const ly = v.snap.y;
+      const r = Math.ceil(l.range);
+      for (let dy = -r; dy <= r; dy++) {
+        for (let dx = -r; dx <= r; dx++) {
+          const k = this.tileKey(lx + dx, ly + dy);
+          touched.add(k);
+          if (!litTiles.has(k) && this.lineOfLight(lx, ly, lx + dx, ly + dy, opaque)) litTiles.add(k);
+        }
+      }
     }
+    // put the darkness back on tiles a brush leaked onto thru a wall
+    for (const k of touched) {
+      if (litTiles.has(k)) continue;
+      const [x, y] = k.split(",").map(Number);
+      if (this.isFullbright(x, y)) continue;
+      rt.fill(0x000000, darkness, (x - 1) * TILE - ox, -y * TILE - oy, TILE, TILE);
+    }
+  }
+
+  private isFullbright(x: number, y: number) {
+    const ids = this.tiles.get(this.tileKey(x, y));
+    if (ids) for (const id of ids) if (this.atoms.get(id)?.snap.fullbright) return true;
+    return false;
+  }
+
+  /** walk a line from the light to the tile. any opaque tile in between (not counting the ends) blocks it */
+  private lineOfLight(x0: number, y0: number, x1: number, y1: number, opaque: Set<string>) {
+    const dx = Math.abs(x1 - x0);
+    const dy = Math.abs(y1 - y0);
+    const sx = x0 < x1 ? 1 : -1;
+    const sy = y0 < y1 ? 1 : -1;
+    let err = dx - dy;
+    let x = x0;
+    let y = y0;
+    while (x !== x1 || y !== y1) {
+      const e2 = 2 * err;
+      if (e2 > -dy) {
+        err -= dy;
+        x += sx;
+      }
+      if (e2 < dx) {
+        err += dx;
+        y += sy;
+      }
+      if ((x !== x1 || y !== y1) && opaque.has(this.tileKey(x, y))) return false;
+    }
+    return true;
   }
 
   // ---- fx ----

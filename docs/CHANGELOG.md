@@ -11,6 +11,7 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** drag the bar between the map and the side panel to resize it. drag the bar between the stat panel and chat too.
 - **rscadd** Alt + arrow keys (or Alt + WASD) turns ur character on the spot.
 - **rscadd** Keybinds tab in Character Setup. rebind anything.
+- **tweak** lights don't shine through walls anymore.
 - **rscadd** Character Setup has a preview doll now, wearing the outfit of ur top job.
 - **rscadd** reconnect screen: if ur wifi dies or the server reboots between rounds, it reconnects u by itself. shows how many tries and when the next one is, with a Reconnect Now button.
 - **bugfix** the client actually keeps retrying while the server is fully down (it used to give up), and a normal server shutdown no longer gets mistaken for "logged in somewhere else".

@@ -34,7 +34,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | per-client vision sync | ✅ | only stuff in ur view gets sent |
 | do_after progress bars | ✅ | |
 | icon smoothing (walls, windows, tables, carpet) | ✅ | |
-| lighting | 🟡 | client side radial lights, no wall occlusion yet |
+| lighting | ✅ | client side radial lights with wall/door occlusion (line of sight per light) |
 | sound (positional) | ✅ | |
 | atmospherics (LINDA) | 🟡 | gas mixtures (all 13 gases), active-turf sharing, space venting, spacewind, plasma fires + hotspots, visible gas overlays. no excited groups / superconduction / pipe networks yet |
 | power (powernets, apcs, smes) | ✅ | smart cables -> powernets, apc cells/channels/auto shutoff, terminals, smes in/out, electrocution |

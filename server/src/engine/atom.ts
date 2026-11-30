@@ -132,6 +132,7 @@ export class Atom extends Datum {
     if (this.mouseOpacity !== 1) a.mouseOpacity = this.mouseOpacity;
     if (this.invisibility > 0) a.invisible = true;
     if (this.maptext) a.maptext = this.maptext;
+    if (this.opacity) a.opaque = true;
     if (this.lightRange > 0) a.light = { range: this.lightRange, power: this.lightPower, color: this.lightColor };
     return a;
   }
