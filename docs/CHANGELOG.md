@@ -12,6 +12,7 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** Alt + arrow keys (or Alt + WASD) turns ur character on the spot.
 - **rscadd** Keybinds tab in Character Setup. rebind anything.
 - **tweak** lights don't shine through walls anymore.
+- **rscadd** MECHS. robotics can print a chassis and limbs at the exosuit fabricator, stick a cell in and climb aboard. drills, clamps, lasers, the whole deal.
 - **rscadd** the holodeck works. beach, basketball, thunderdome, the works. emag it for the spicy programs.
 - **rscadd** medical and security HUD glasses work: health bars, job icons, mindshields and wanted status over peoples heads.
 - **rscadd** the gibber, the deep fryer (fry ANYTHING) and the biogenerator work.
