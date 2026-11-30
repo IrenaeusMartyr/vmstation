@@ -165,6 +165,8 @@ export class Living extends Mob {
       case "stamina": this.adjustStaminaLoss(dmg); break;
       case "brain": this.adjustBrainLoss(dmg); break;
     }
+    // Per-limb bookkeeping (mobs/limbs.ts)
+    world.events.emit("damageApplied", this, kind, dmg, zone);
     return dmg;
   }
 
