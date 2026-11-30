@@ -13,6 +13,7 @@ import { world } from "../../engine/world";
 import { resolvedVars, typeExists } from "../../engine/typetree";
 import { Subsystem, Master } from "../../controllers/master";
 import { Living, type DamageKind } from "../mobs/living";
+import { combatHooks } from "../mobs/simple";
 import { Carbon, Human } from "../mobs/human";
 import { log, LogCategory } from "../../log";
 import { prob, rand, pick } from "../util";
@@ -83,6 +84,8 @@ export class Projectile extends Obj {
   travelled = 0;
   original: Atom | null = null;
   armourPenetration = 0;
+  /** /obj/item/projectile/temp: pulls the target's body temperature towards this */
+  temperature = 0;
 
   /** Point the projectile at a BYOND angle (0 = north, clockwise) */
   setAngle(deg: number) {
@@ -182,6 +185,12 @@ export class Projectile extends Obj {
       if (this.stutter) target.stuttering += this.stutter;
       if (this.jitter) target.jitteriness += this.jitter;
       if (this.eyeblur) target.eyeBlurry += this.eyeblur;
+      // temperature.dm: the body temperature moves (100 - blocked)% of the way to the bolt's
+      if (this.isType("/obj/item/projectile/temp")) {
+        const blocked = Math.max(0, Math.min(100, target.getArmor(this.defZone, this.flag)));
+        target.bodytemperature += ((100 - blocked) / 100) * (this.temperature - target.bodytemperature);
+      }
+      world.events.emit("projectileHitMob", this, target);
       target.visibleMessage(`<span class='danger'>${escapeHtml(target.name)} is hit by ${escapeHtml(this.name)}${this.defZone ? ` in the ${this.defZone.replace("_", " ")}` : ""}!</span>`, `<span class='userdanger'>You're hit by ${escapeHtml(this.name)}!</span>`, undefined, target);
       log(LogCategory.Attack, `${this.firer?.ckey ?? "?"}/${this.firer?.name ?? "?"} shot ${target.ckey ?? "npc"}/${target.name} with ${this.name} (${this.damage} ${this.damageType})`);
       target.bulletAct(this);
@@ -215,6 +224,7 @@ class ProjectileSubsystem extends Subsystem {
   }
 }
 export const SSprojectiles = Master.add(new ProjectileSubsystem());
+combatHooks.fireProjectile = (type, from, target, firer) => fireProjectile(type, from, target, firer);
 
 /** spawn a projectile of a type and send it at something */
 export function fireProjectile(type: string, from: Turf, target: Atom, firer: Mob | null, spread = 0): Projectile | null {

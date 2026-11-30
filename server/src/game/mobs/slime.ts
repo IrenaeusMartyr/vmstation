@@ -458,7 +458,8 @@ export class Slime extends SimpleAnimal {
   handleSpeech() {
     let toSay = "";
     const f = (m: Mob | null) => (m ? this.friends.get(m) ?? 0 : 0);
-    if (this.speechBuffer) {
+    // The typetree's speech_buffer = list() arrives as an empty array, so check there's really something in it
+    if (this.speechBuffer?.length === 2) {
       const [who, phrase] = this.speechBuffer;
       this.speechBuffer = null;
       if (phrase.includes(String(this.number)) || phrase.includes("slimes")) {

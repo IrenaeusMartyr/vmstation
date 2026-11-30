@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 545 ported, 1823 typetree only, 560 not ported, 2928 files.
+Totals: 550 ported, 1818 typetree only, 560 not ported, 2928 files.
 
 ## code
 
@@ -3778,13 +3778,13 @@ Totals: 545 ported, 1823 typetree only, 560 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| basilisk.dm | typetree only | 8 | - |
+| basilisk.dm | ported | 8 | [src/game/mining/mobs.ts](../server/src/game/mining/mobs.ts) |
 | curse_blob.dm | typetree only | 1 | - |
 | goldgrub.dm | typetree only | 1 | - |
-| goliath.dm | typetree only | 5 | - |
+| goliath.dm | ported | 5 | [src/game/mining/mobs.ts](../server/src/game/mining/mobs.ts) |
 | gutlunch.dm | typetree only | 5 | - |
-| hivelord.dm | typetree only | 10 | - |
-| mining_mobs.dm | typetree only | 1 | - |
+| hivelord.dm | ported | 10 | [src/game/mining/mobs.ts](../server/src/game/mining/mobs.ts) |
+| mining_mobs.dm | ported | 1 | [src/game/mining/mobs.ts](../server/src/game/mining/mobs.ts) |
 
 ## code/modules/mob/living/simple_animal/hostile/retaliate
 
@@ -4290,7 +4290,7 @@ Totals: 545 ported, 1823 typetree only, 560 not ported, 2928 files.
 | neurotoxin.dm | typetree only | 1 | - |
 | plasma.dm | typetree only | 4 | - |
 | rocket.dm | typetree only | 5 | - |
-| temperature.dm | typetree only | 3 | - |
+| temperature.dm | ported | 3 | [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts) |
 | wormhole.dm | typetree only | 2 | - |
 
 ## code/modules/reagents

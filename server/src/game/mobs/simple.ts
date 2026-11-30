@@ -7,6 +7,8 @@ import { type Mob, Stat, Intent } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
+import type { Atom } from "../../engine/atom";
+import type { Turf } from "../../engine/turf";
 import { resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { Subsystem, Master } from "../../controllers/master";
@@ -164,7 +166,10 @@ export class SimpleAnimal extends Living {
   }
 }
 
-/** Hostile mobs: find the nearest living thing not in our faction and go bite it */
+/** Set by combat/weapons.ts, so simple animals can shoot without importing the gun code */
+export const combatHooks: { fireProjectile: ((type: string, from: Turf, target: Atom, firer: Mob | null) => unknown) | null } = { fireProjectile: null };
+
+/** Hostile mobs: find the nearest living thing not in our faction and go bite it (or shoot it, from a distance) */
 export class HostileAnimal extends SimpleAnimal {
   override type = "/mob/living/simple_animal/hostile";
   target: Living | null = null;
@@ -172,8 +177,66 @@ export class HostileAnimal extends SimpleAnimal {
   environmentSmash = 1;
   moveToDelay = 3;
   visionRange = 9;
+  /** Once something catches our eye, we look further (Aggro()) */
+  aggroVisionRange = 9;
+  baseVisionRange = 9;
   lastAttack = 0;
+  nextMoveAt = 0;
   override faction = ["hostile"];
+  // hostile.dm ranged attacks
+  ranged = 0;
+  rapid = 0;
+  rapidFireDelay = 2;
+  projectiletype: string | null = null;
+  projectilesound: string | null = null;
+  casingtype: string | null = null;
+  rangedCooldown = 0;
+  rangedCooldownTime = 30;
+  rangedMessage = "fires";
+  /** Back off when they get this close (hivelords, syndicate gunmen) */
+  retreatDistance: number | null = null;
+  /** Don't come closer than this */
+  minimumDistance = 1;
+  iconAggro: string | null = null;
+  delOnDeath = 0;
+
+  override initialize() {
+    super.initialize();
+    this.baseVisionRange = this.visionRange;
+  }
+  aggro() {
+    if (this.visionRange === this.aggroVisionRange) return;
+    this.visionRange = this.aggroVisionRange;
+    if (this.iconAggro && this.stat !== Stat.Dead) this.iconState = this.iconAggro;
+  }
+  loseAggro() {
+    if (this.visionRange === this.baseVisionRange) return;
+    this.visionRange = this.baseVisionRange;
+    if (this.iconAggro && this.stat !== Stat.Dead) this.iconState = this.iconLiving;
+  }
+  /** OpenFire(): a volley at the target */
+  openFire(t: Atom) {
+    this.visibleMessage(`<span class='danger'><b>${escapeHtml(this.name)}</b> ${escapeHtml(this.rangedMessage)} at ${escapeHtml(t.name)}!</span>`);
+    if (this.rapid > 1) for (let i = 0; i < this.rapid; i++) this.addTimer(() => this.shoot(t), i * this.rapidFireDelay);
+    else this.shoot(t);
+    this.rangedCooldown = world.time + this.rangedCooldownTime;
+  }
+  shoot(t: Atom) {
+    const from = this.getTurf();
+    if (!from || t.destroyed || t === this || !combatHooks.fireProjectile) return;
+    let type = this.projectiletype;
+    if (this.casingtype) {
+      type = String((resolvedVars(this.casingtype) as { projectileType?: unknown }).projectileType ?? "") || null;
+      world.spawn(this.casingtype, from); // the spent casing
+    }
+    if (!type) return;
+    if (this.projectilesound) this.playSound(this.projectilesound, 100, true);
+    combatHooks.fireProjectile(type, from, t, this);
+  }
+  override death(gibbed = false) {
+    super.death(gibbed);
+    if (this.delOnDeath && !this.destroyed) this.addTimer(() => this.qdel(), 1);
+  }
 
   findTarget(): Living | null {
     let best: Living | null = null;
@@ -201,11 +264,24 @@ export class HostileAnimal extends SimpleAnimal {
       this.target = this.findTarget();
     }
     const t = this.target;
-    if (!t) return super.aiTick();
-    if (world.adjacent(this, t)) {
-      this.attackTarget(t);
+    if (!t) {
+      this.loseAggro();
+      return super.aiTick();
+    }
+    this.aggro();
+    const adjacent = world.adjacent(this, t);
+    const dist = Math.max(Math.abs(t.x - this.x), Math.abs(t.y - this.y));
+    // MoveToTarget(): shoot when not in melee range, keep our distance, then hit them if they're next to us
+    if (this.ranged && !adjacent && world.time >= this.rangedCooldown) this.openFire(t);
+    if (adjacent) this.attackTarget(t);
+    if (world.time < this.nextMoveAt) return;
+    this.nextMoveAt = world.time + this.moveToDelay;
+    if (this.retreatDistance !== null && dist <= this.retreatDistance) {
+      this.glideMs = 150;
+      this.step(dirTo(t.x, t.y, this.x, this.y)) || this.step(pick(ALL_DIRS));
       return;
     }
+    if (adjacent || dist <= this.minimumDistance) return;
     const d = dirTo(this.x, this.y, t.x, t.y);
     this.glideMs = 150;
     if (!this.step(d)) {

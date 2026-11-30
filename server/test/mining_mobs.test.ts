@@ -1,0 +1,82 @@
+// Lavaland wildlife (mining_mobs/*.dm) and the hostile ranged brain (hostile.dm OpenFire/retreat): goliath
+// tentacles snare, watchers chill you from range, hivelords spit broods, legion skulls infest the helpless,
+// thrown junk bounces off
+import { test } from "node:test";
+import assert from "node:assert";
+
+process.env.VMSTATION_ENV = "testing";
+
+test("mining mobs", async () => {
+  const { bootGame } = await import("../src/game/index");
+  const { world } = await import("../src/engine/world");
+  const { Stat } = await import("../src/engine/mob");
+  await bootGame();
+  // An open strip of floor to fight on
+  let floor: any = null;
+  const lvl = world.level(world.stationZ)!;
+  for (const t of lvl.turfs) {
+    if (!t || !t.isType("/turf/open/floor") || t.density) continue;
+    let ok = true;
+    for (let i = 0; i <= 5 && ok; i++) {
+      const n = world.turfAt(t.x + i, t.y, t.z) as any;
+      if (!n || n.density || n.contents.some((c: any) => c.density)) ok = false;
+    }
+    if (ok) { floor = t; break; }
+  }
+  assert.ok(floor);
+  const at = (dx: number) => world.turfAt(floor.x + dx, floor.y, floor.z);
+  const miner = world.spawn<any>("/mob/living/carbon/human", floor);
+  const realRandom = Math.random;
+
+  // Goliath tentacles
+  const goliath = world.spawn<any>("/mob/living/simple_animal/hostile/asteroid/goliath/beast", at(4));
+  goliath.openFire(miner);
+  const tentacle = floor.contents.find((c: any) => c.type === "/obj/effect/temp_visual/goliath_tentacle");
+  assert.ok(tentacle, "a tentacle under the miner");
+  await new Promise((r) => setTimeout(r, 1300));
+  assert.ok(miner.bruteLoss >= 10, `grabbed (${miner.bruteLoss})`);
+  goliath.qdel();
+  miner.revive?.(true);
+  miner.stunnedUntil = 0;
+
+  // Watchers: ranged, and the shot chills
+  const watcher = world.spawn<any>("/mob/living/simple_animal/hostile/asteroid/basilisk/watcher", at(5));
+  assert.ok(watcher.ranged, "watchers shoot");
+  const temp = miner.bodytemperature;
+  watcher.target = miner;
+  watcher.visionRange = 9;
+  const { Master } = await import("../src/controllers/master");
+  watcher.rangedCooldown = 0;
+  watcher.aiTick();
+  for (let i = 0; i < 20 && miner.bodytemperature >= temp; i++) Master.tick();
+  assert.ok(miner.bodytemperature < temp, `chilled (${temp} -> ${miner.bodytemperature})`);
+  watcher.qdel();
+
+  // Hivelords keep their distance and spit broods
+  const hive = world.spawn<any>("/mob/living/simple_animal/hostile/asteroid/hivelord", at(2));
+  hive.target = miner;
+  const mobsBefore = world.mobs.size;
+  hive.aiTick();
+  assert.ok(world.mobs.size > mobsBefore, "a brood");
+  hive.qdel();
+
+  // Thrown junk bounces off
+  const goliath2 = world.spawn<any>("/mob/living/simple_animal/hostile/asteroid/goliath/beast", at(1));
+  const tile = world.spawn<any>("/obj/item/stack/tile/plasteel", floor);
+  goliath2.hitByThrown(tile, 1);
+  assert.equal(goliath2.bruteLoss, 0, "no floor-tiling them to death");
+  goliath2.qdel();
+
+  // A legion skull infests someone lying unconscious
+  const victim = world.spawn<any>("/mob/living/carbon/human", at(3));
+  victim.unconscious(6000);
+  victim.updateStat();
+  const skull = world.spawn<any>("/mob/living/simple_animal/hostile/asteroid/hivelordbrood/legion", at(3));
+  skull.life(2);
+  assert.equal(victim.stat, Stat.Dead);
+  assert.ok(victim.loc?.isType("/mob/living/simple_animal/hostile/asteroid/hivelord/legion"), "wearing them now");
+  const legion = victim.loc;
+  legion.death();
+  assert.ok(victim.loc?.isTurf?.(), "the body drops out when the legion dies");
+  Math.random = realRandom;
+});

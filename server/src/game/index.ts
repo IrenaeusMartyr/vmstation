@@ -125,6 +125,7 @@ import "./machinery/requests";
 import "./machinery/message_server";
 import "./mobs/animals/farm";
 import "./mobs/animals/pets";
+import "./mining/mobs";
 import "./machinery/newscaster";
 import "./effects/mapping_helpers";
 import "./machinery/idconsole";
