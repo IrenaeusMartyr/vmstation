@@ -63,6 +63,7 @@ import "./events/events";
 import "./kitchen/kitchen";
 import "./botany/botany";
 import "./mining/mining";
+import "./objects/janitorial";
 import "./gamemodes/meteor";
 import "./reagents/holder";
 import "./reagents/effects";
