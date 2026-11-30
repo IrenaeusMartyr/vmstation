@@ -21,7 +21,7 @@ import { log, LogCategory } from "../../log";
 import { pick, rand, shuffle } from "../util";
 import { namesFile } from "../strings";
 import type { Player } from "../../net/player";
-import { Stat } from "../../engine/mob";
+import { Stat, NODROP } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 
 interface Spell {
@@ -37,7 +37,59 @@ interface Spell {
   cast(user: Human, target: Atom | null): void;
 }
 
-const SPELLS: Spell[] = [
+/** Force Wall: a barrier only its wizard can pass through */
+export class WizardForcefield extends Item {
+  override type = "/obj/effect/forcefield/wizard";
+  override anchored = true;
+  override density = true;
+  wizard: Mob | null = null;
+  override canPass(mover: import("../../engine/movable").Movable) {
+    return mover === this.wizard;
+  }
+  override attackHand() {
+    return true;
+  }
+}
+
+/** structures/traps.dm: stun, flame, frost and quake traps. They recharge for a minute between triggers */
+export class Trap extends Item {
+  override type = "/obj/structure/trap";
+  override anchored = true;
+  lastTrigger = -Infinity;
+  timeBetweenTriggers = 600;
+  charges = Infinity;
+  immune = new WeakSet<Mob>();
+  override attackHand() {
+    return true;
+  }
+  override crossed(thing: import("../../engine/movable").Movable) {
+    if (!(thing instanceof Living) || this.immune.has(thing) || this.lastTrigger + this.timeBetweenTriggers > world.time || this.charges <= 0) return;
+    this.lastTrigger = world.time;
+    this.charges--;
+    this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} flares brightly!</span>`);
+    if (this.isType("/obj/structure/trap/stun")) {
+      thing.adjustFireLoss(30);
+      thing.paralyze(100);
+      thing.toChat("<span class='userdanger'>You're electrocuted by the trap!</span>");
+    } else if (this.isType("/obj/structure/trap/fire")) {
+      thing.toChat("<span class='danger'><b>Spontaneous combustion!</b></span>");
+      thing.paralyze(20);
+      world.spawn("/obj/effect/hotspot", this.getTurf());
+    } else if (this.isType("/obj/structure/trap/chill")) {
+      thing.toChat("<span class='danger'><b>You're frozen solid!</b></span>");
+      thing.paralyze(20);
+      thing.bodytemperature -= 300;
+    } else if (this.isType("/obj/structure/trap/damage")) {
+      thing.toChat("<span class='danger'><b>The ground quakes beneath your feet!</b></span>");
+      thing.paralyze(100);
+      thing.adjustBruteLoss(35);
+      world.spawn("/obj/structure/flora/rock", this.getTurf());
+    }
+    if (this.charges <= 0) this.addTimer(() => this.qdel(), 10);
+  }
+}
+
+export const SPELLS: Spell[] = [
   { id: "fireball", name: "Fireball", desc: "Fires an explosive fireball at a target. Considered a classic among all wizards.", cost: 2, cooldown: 6, icon: "fireball", invocation: "ONI SOMA", targeted: true,
     cast(u, t) { if (t) { const p = fireProjectile("/obj/item/projectile/magic/aoe/fireball", u.getTurf()!, t, u); if (!p) explosion(t, 0, 1, 2, 2); } } },
   { id: "missile", name: "Magic Missile", desc: "Fires several, slow moving, magic projectiles at nearby targets.", cost: 2, cooldown: 20, icon: "magicm", invocation: "FORTI GY AMA",
@@ -56,6 +108,149 @@ const SPELLS: Spell[] = [
     cast(u) { u.traits.add(Trait.Hulk); u.addTimer(() => u.traits.delete(Trait.Hulk), 300); u.toChat("<span class='notice'>You feel strong!</span>"); } },
   { id: "jaunt", name: "Ethereal Jaunt", desc: "Turns your form ethereal, temporarily making you invisible and able to pass through walls.", cost: 2, cooldown: 30, icon: "jaunt", invocation: "",
     cast(u) { u.invisibility = 60; u.density = false; u.traits.add(Trait.Jaunting); u.addTimer(() => { u.invisibility = 0; u.density = true; u.traits.delete(Trait.Jaunting); }, 50); } },
+  // ---- the rest of the 2019 spellbook ----
+  { id: "repulse", name: "Repulse", desc: "This spell throws everything around the user away.", cost: 2, cooldown: 40, icon: "repulse", invocation: "GITTAH WEIGH",
+    cast(u) {
+      const here = u.getTurf()!;
+      for (const a of [...world.inRange(u, 5)]) {
+        if (a === u || a.isTurf() || (a as Item & { anchored?: boolean }).anchored) continue;
+        const m = a as Atom & { throwAt?(t: Atom, range: number, speed: number, thrower: Atom | null): void };
+        const d = Math.max(Math.abs(a.x - here.x), Math.abs(a.y - here.y));
+        if (a instanceof Living) {
+          if (d === 0) { a.paralyze(100); a.adjustBruteLoss(5); a.toChat("<span class='userdanger'>You're slammed into the floor by the force of the spell!</span>"); continue; }
+          a.paralyze(40);
+          a.toChat("<span class='userdanger'>You're thrown back by the force of the spell!</span>");
+        }
+        const dx = Math.sign(a.x - here.x), dy = Math.sign(a.y - here.y);
+        const dest = world.turfAt(a.x + dx * (6 - d), a.y + dy * (6 - d), a.z);
+        if (dest && m.throwAt) m.throwAt(dest, 6 - d, 1, u);
+      }
+      u.playSound("sound/magic/repulse.ogg", 80, true);
+    } },
+  { id: "blind", name: "Blind", desc: "This spell temporarily blinds a single target.", cost: 1, cooldown: 30, icon: "blind", invocation: "STI KALY", targeted: true,
+    cast(u, t) { if (t instanceof Living) { t.eyeBlind = Math.max(t.eyeBlind, 10); t.eyeBlurry = Math.max(t.eyeBlurry, 20); t.toChat("<span class='userdanger'>Your eyes cry out in pain!</span>"); } } },
+  { id: "forcewall", name: "Force Wall", desc: "Create a magical barrier that only you can pass through.", cost: 1, cooldown: 10, icon: "shield", invocation: "TARCOL MINTI ZHERI",
+    cast(u) {
+      const here = u.getTurf()!;
+      const side = u.dir === 1 || u.dir === 2 ? [4, 8] : [1, 2];
+      for (const t of [here, here.getStep(side[0]), here.getStep(side[1])]) {
+        if (!t || t.density) continue;
+        const wall = world.spawn<Atom & { wizard?: Mob }>("/obj/effect/forcefield/wizard", t);
+        wall.wizard = u;
+        wall.addTimer?.(() => wall.qdel(), 300);
+      }
+    } },
+  { id: "disabletech", name: "Disable Tech", desc: "This spell disables all weapons, cameras and most other technology in range.", cost: 1, cooldown: 40, icon: "emp", invocation: "NEC CANTIO",
+    cast(u) { for (const a of [...world.inRange(u, 3)]) { if (a === u) continue; const d = Math.max(Math.abs(a.x - u.x), Math.abs(a.y - u.y)); a.empAct(d <= 2 ? 1 : 2); } } },
+  { id: "summonitem", name: "Summon Item", desc: "This spell can be used to recall a previously marked item to your hand from anywhere in the universe.", cost: 1, cooldown: 10, icon: "summons", invocation: "GAR YOK",
+    cast(u) {
+      const marked = (u as Human & { markedItem?: Item | null }).markedItem;
+      const held = u.getActiveHeld();
+      if (!marked || marked.destroyed) {
+        if (!held) return u.toChat("<span class='notice'>You must hold the desired item in your hands to mark it for recall.</span>");
+        (u as Human & { markedItem?: Item | null }).markedItem = held;
+        return u.toChat(`<span class='notice'>You mark ${escapeHtml(held.name)} for recall.</span>`);
+      }
+      if (held === marked) {
+        (u as Human & { markedItem?: Item | null }).markedItem = null;
+        return u.toChat(`<span class='notice'>You remove the mark on ${escapeHtml(marked.name)} to use elsewhere.</span>`);
+      }
+      // Pull it out of whoever or whatever has it
+      const holder = marked.loc as (Atom & { unequip?(i: Item, force?: boolean): boolean }) | null;
+      if (holder?.unequip) holder.unequip(marked, true);
+      marked.forceMove(u.getTurf());
+      u.putInHands(marked);
+      u.visibleMessage(`<span class='warning'>${escapeHtml(marked.name)} suddenly appears in ${escapeHtml(u.name)}'s hand!</span>`);
+    } },
+  { id: "charge", name: "Charge", desc: "This spell can be used to recharge a variety of things in your hands, from magical artifacts to electrical components.", cost: 1, cooldown: 60, icon: "charge", invocation: "DIRI CEL",
+    cast(u) {
+      const held = u.getActiveHeld() ?? u.getInactiveHeld();
+      const cell = (held as Item & { cell?: { charge: number; maxcharge: number } | null } | null)?.cell ?? (held && "maxcharge" in held ? (held as unknown as { charge: number; maxcharge: number }) : null);
+      if (!held || !cell) return u.toChat("<span class='notice'>You feel magical power surging through your hands, but the feeling rapidly fades...</span>");
+      cell.charge = cell.maxcharge;
+      held.updateIcon();
+      u.toChat(`<span class='notice'>${escapeHtml(held.name)} suddenly feels very warm!</span>`);
+    } },
+  { id: "mindswap", name: "Mindswap", desc: "This spell allows the user to switch bodies with a target next to them.", cost: 2, cooldown: 60, icon: "mindswap", invocation: "GIN'YU CAPAN", targeted: true,
+    cast(u, t) {
+      if (!(t instanceof Human) || t === u || !world.adjacent(u, t)) return u.toChat("<span class='warning'>You need to touch a person to swap minds with them!</span>");
+      if (t.stat === Stat.Dead) return u.toChat("<span class='warning'>You don't particularly want to be dead!</span>");
+      const mine = [...world.players].find((p) => p.mob === u);
+      const theirs = [...world.players].find((p) => p.mob === t);
+      mine?.setMob(t);
+      theirs?.setMob(u);
+      for (const m of [u, t]) { m.unconscious(200); m.toChat("<span class='userdanger'>Your mind is wrenched from your body!</span>"); }
+      log(LogCategory.Attack, `${mine?.ckey} mindswapped with ${theirs?.ckey ?? "npc"}/${t.realName}`);
+    } },
+  { id: "barnyard", name: "Barnyard Curse", desc: "This spell dooms an unlucky soul to possess the speech and facial attributes of a barnyard animal.", cost: 2, cooldown: 15, icon: "barn", invocation: "KN'A FTAGHU, PUCK 'BTHNK!", targeted: true,
+    cast(u, t) {
+      if (!(t instanceof Human) || t === u) return;
+      const mask = pick(["/obj/item/clothing/mask/pig/cursed", "/obj/item/clothing/mask/cowmask/cursed", "/obj/item/clothing/mask/horsehead/cursed"]);
+      const old = t.slots.wear_mask;
+      if (old) { t.unequip(old, true); old.forceMove(t.getTurf()); }
+      const m = world.spawn<Item>(mask, t.getTurf());
+      t.equipToSlot(m, "wear_mask", true);
+      m.itemFlags |= NODROP; // the cursed head is stuck on
+      t.visibleMessage(`<span class='danger'>${escapeHtml(t.name)}'s face bursts into flames, which instantly burst outward, leaving behind an animal's head!</span>`);
+      t.playSound("sound/magic/cowhead_curse.ogg", 50, true);
+    } },
+  { id: "the_traps", name: "The Traps!", desc: "Summon a number of traps around you. They will damage and enrage any enemies that step on them.", cost: 1, cooldown: 25, icon: "the_traps", invocation: "CAVERE INSIDIAS",
+    cast(u) {
+      const spots = [...world.turfsInRange(u, 3)].filter((t) => !t.density && t !== u.getTurf() && !t.contents.some((c) => c.density));
+      for (let i = 0; i < 5 && spots.length; i++) {
+        const t = spots.splice(rand(0, spots.length - 1), 1)[0];
+        const trap = world.spawn<Trap>(pick(["/obj/structure/trap/stun", "/obj/structure/trap/fire", "/obj/structure/trap/chill", "/obj/structure/trap/damage"]), t);
+        trap.immune.add(u);
+        trap.charges = 1;
+      }
+    } },
+  { id: "timestop", name: "Time Stop", desc: "This spell stops time for everyone except for you, allowing you to move freely while your enemies and even projectiles are frozen.", cost: 2, cooldown: 50, icon: "time", invocation: "TOKI YO TOMARE",
+    cast(u) {
+      u.playSound("sound/magic/timeparadox2.ogg", 75, true);
+      for (const m of world.mobsInView(u, 2)) {
+        if (m === u || !(m instanceof Living)) continue;
+        m.stun(100);
+        m.color = "#888888";
+        m.addTimer(() => (m.color = null), 100);
+      }
+    } },
+  { id: "teslablast", name: "Tesla Blast", desc: "Charge up a tesla arc and release it at a random nearby target! It will jump between several targets.", cost: 2, cooldown: 30, icon: "tesla", invocation: "UN'LTD P'WAH!",
+    cast(u) {
+      u.toChat("<span class='notice'>You start gathering the power.</span>");
+      u.addTimer(() => {
+        let from: Atom = u;
+        let power = 30;
+        const hit = new Set<Atom>([u]);
+        for (let jumps = 0; jumps < 5 && power > 5; jumps++) {
+          const next = world.mobsInView(from, 7).find((m) => m instanceof Living && !hit.has(m) && m.stat !== Stat.Dead) as Living | undefined;
+          if (!next) break;
+          hit.add(next);
+          next.adjustFireLoss(power);
+          next.knockdown(30);
+          next.visibleMessage(`<span class='danger'>${escapeHtml(next.name)} is struck by a bolt of electricity!</span>`);
+          next.playSound("sound/magic/lightningshock.ogg", 50, true);
+          from = next;
+          power -= 5;
+        }
+      }, 30);
+    } },
+  { id: "lightningbolt", name: "Lightning Bolt", desc: "Fire a lightning bolt at your foes! It will jump between targets, but can't knock them down.", cost: 3, cooldown: 20, icon: "lightning", invocation: "UN'LTD P'WAH", targeted: true,
+    cast(u, t) {
+      if (!(t instanceof Living)) return;
+      let from: Living = t;
+      const hit = new Set<Atom>([u]);
+      let dmg = 30;
+      for (let jumps = 0; jumps < 5 && from; jumps++) {
+        hit.add(from);
+        from.adjustFireLoss(dmg);
+        from.visibleMessage(`<span class='danger'>${escapeHtml(from.name)} is struck by a bolt of lightning!</span>`);
+        from.playSound("sound/magic/lightningbolt.ogg", 50, true);
+        dmg = Math.max(10, dmg - 5);
+        const next = world.mobsInView(from, 3).find((m) => m instanceof Living && !hit.has(m) && m.stat !== Stat.Dead) as Living | undefined;
+        if (!next) break;
+        from = next;
+      }
+    } },
 ];
 
 /** Who knows which spells. Wizards, scroll readers and the odd spell implant all go through here */
@@ -190,6 +385,8 @@ registerUI("wizspell", (p, action, params) => {
   }
 });
 
+registerType("/obj/effect/forcefield/wizard", WizardForcefield);
+registerType("/obj/structure/trap", Trap);
 registerType("/obj/item/spellbook", Spellbook);
 
 registerMode("wizard", () => ({
