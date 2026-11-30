@@ -13,4 +13,6 @@ Squidpeople are a cheerful, squishy species from the 2019 /tg/station codebase. 
 * Janitor is a natural fit: you can run across your own freshly mopped floors.
 * Without shoes you are vulnerable to glass shards, caltrops and other things on the floor.
 
+Squidpeople speak [[Languages|Squipple]] (`,q`) as well as Galactic Common.
+
 [[Category:Species]]

@@ -77,7 +77,7 @@ export class Changeling extends AntagDatum {
     super.onGain();
     const h = this.body!;
     this.absorbed.push(dnaOf(h));
-    h.languages = [...new Set([...h.languages, "changeling"])];
+    h.grantLanguage("changeling");
     for (const p of POWERS.filter((x) => x.innate)) this.addPower(p);
     this.objectives.push(new AbsorbObjective(this, Math.floor(Math.random() * 3) + 2));
     this.rollObjectives(1);

@@ -16,6 +16,7 @@ import "./kinds";
 import "./admin_kinds";
 import "./kinds_machines";
 import "./kinds_paper";
+import "./kinds_language";
 
 let hello: HelloPacket | null = null;
 let scene: MapScene | null = null;

@@ -68,7 +68,6 @@
 .unconscious { color: #00f; font-weight: bold; }
 .alien { color: #c433c4; }
 .changeling { color: #800080; font-style: italic; }
-.langicon { color: var(--dim); font-size: 0.85em; }
 .roundend h2 { margin: 4px 0; }
 
 /* in game windows. draggable, resizable, NOT browser popups */

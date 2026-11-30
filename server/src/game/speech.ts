@@ -9,7 +9,7 @@ import { settings } from "../config";
 import { Living } from "./mobs/living";
 import { Observer } from "./mobs/observer";
 import { pick, prob } from "./util";
-import { LANGUAGES, scramble } from "./languages";
+import { LANGUAGES, scramble, languageIcon } from "./languages";
 import { runEmote } from "./emotes";
 import { adminHelp } from "../admin/ahelp";
 import { cluwneBanned, cluwneDenied } from "./cluwne";
@@ -201,15 +201,19 @@ export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say"
       text = text.slice(2).trim();
     }
   }
-  // language prefix ,x like the og
-  let language = mob.languages[0] ?? "galactic_common";
-  const lm = text.match(/^,(\w)\s*/);
+  // language prefix ,x (get_message_language). an unknown or unspeakable language falls back to the default
+  let language = mob.defaultLanguage();
+  const lm = text.match(/^,(\S)\s*/);
   if (lm) {
-    const lang = Object.values(LANGUAGES).find((l) => l.key === lm[1]);
-    if (lang && (mob.languages.includes(lang.id) || mob.languages.includes("*"))) {
-      language = lang.id;
+    const lang = Object.values(LANGUAGES).find((l) => l.key && l.key === lm[1].toLowerCase());
+    if (lang) {
       text = text.slice(lm[0].length);
+      if (mob.canSpeakLanguage(lang.id)) language = lang.id;
     }
+  }
+  if (!language) {
+    mob.toChat("<span class='warning'>You find yourself unable to speak!</span>");
+    return;
   }
   if (!text) return;
   text = applyAccents(mob, text.slice(0, 1024));
@@ -241,9 +245,8 @@ export function hearSay(speaker: Atom, text: string, language: string, mode: "sa
     const dist = Math.max(Math.abs(m.x - speaker.x), Math.abs(m.y - speaker.y));
     let heard = text;
     if (mode === "whisper" && dist > 1) heard = heard.replace(/\S/g, (c) => (prob(60) ? "." : c));
-    const understood = m.understands(language) || m.languages.includes("*");
-    if (!understood) heard = scramble(heard, language);
-    const langIcon = language !== "galactic_common" ? `<span class='langicon' title='${escapeHtml(LANGUAGES[language]?.name ?? language)}'>[${escapeHtml(LANGUAGES[language]?.icon ?? "?")}]</span> ` : "";
+    if (!m.understands(language)) heard = scramble(heard, language);
+    const langIcon = languageIcon(language, m);
     const html = `<span class='game say'><span class='name'>${escapeHtml(speaker.name)}</span> ${langIcon}<span class='message'>${verb}, "${escapeHtml(heard)}"</span></span>`;
     // silicons get read out with the robot voice (feature list: AI TTS)
     const robot = speaker.isType("/mob/living/silicon") ? heard : undefined;

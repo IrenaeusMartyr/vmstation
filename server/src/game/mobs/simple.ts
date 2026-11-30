@@ -47,7 +47,6 @@ export class SimpleAnimal extends Living {
   override initialize() {
     super.initialize();
     if (this.iconLiving) this.iconState = this.iconLiving;
-    this.languages = ["*nope"];
   }
 
   override hasHands() {

@@ -35,7 +35,7 @@ export class Observer extends Mob {
     this.iconState = "ghost";
     this.alpha = 150;
     this.layer = 6;
-    this.languages = ["*"];
+    this.grantAllLanguages(); // observers understand everything
     world.mobs.add(this);
   }
 

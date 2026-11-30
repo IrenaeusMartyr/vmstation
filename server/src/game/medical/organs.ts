@@ -8,7 +8,7 @@ import { Trait } from "../../engine/traits";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { typeExists } from "../../engine/typetree";
-import { Human } from "../mobs/human";
+import { Human, Carbon } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { Subsystem, Master } from "../../controllers/master";
 import { registerUI } from "../ui";
@@ -46,6 +46,9 @@ export class Brain extends Organ {
   ownerCkey: string | null = null;
   ownerName = "";
 }
+
+// carbon/could_speak_in_language asks which tongue a body has
+Carbon.tongueOf = (c) => (c instanceof Human ? getOrgan(c, "tongue")?.type ?? null : undefined);
 
 export function organs(h: Human): Organ[] {
   return h.contents.filter((c): c is Organ => c instanceof Organ);

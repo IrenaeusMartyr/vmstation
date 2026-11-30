@@ -69,8 +69,24 @@ export class Mob extends Movable {
   sight = 0;
   /** lets ghosts see invisible stuff */
   seeInvisible = 0;
-  /** what languages we speak. first = default */
+  // ---- languages (the original /datum/language_holder, kept on the mob) ----
+  /** languages this mob knows */
   languages: string[] = ["galactic_common"];
+  /** languages understood through the body but not spoken (synthetic shadow languages) */
+  shadowLanguages: string[] = [];
+  /** if set, the only language this mob can speak (slimes, drones, clockwork mobs) */
+  onlySpeaksLanguage: string | null = null;
+  /** the default language picked in the Language Menu */
+  selectedLanguage: string | null = null;
+  /** can speak every language it knows, whatever its tongue says */
+  omnitongue = false;
+  /** filled in by game/languages.ts: holder data per mob type and language properties */
+  static languageInfo: {
+    holderFor(type: string): { languages: string[]; shadow: string[]; onlySpeaks: string | null; all: boolean } | null;
+    priority(id: string): number;
+    flags(id: string): number;
+    all(): string[];
+  } | null = null;
   /** for mobs that are an AI eye / camera: where the view is centered. null = on us */
   eye: Atom | null = null;
   /** typing indicator */
@@ -128,9 +144,74 @@ export class Mob extends Movable {
     this.hearMessage(html, radio ? ChatType.Radio : ChatType.Say, radio ? null : speaker, radio ? undefined : raw);
   }
 
+  override initialize() {
+    super.initialize();
+    // initial_language_holder from the typetree
+    const h = Mob.languageInfo?.holderFor(this.type);
+    if (h) {
+      this.languages = [...h.languages];
+      this.shadowLanguages = [...h.shadow];
+      this.onlySpeaksLanguage = h.onlySpeaks;
+      if (h.all) this.grantAllLanguages(true);
+    }
+  }
+
+  /** "known", "shadowed" or false, like language_holder/has_language */
+  hasLanguage(id: string): "known" | "shadowed" | false {
+    if (this.languages.includes(id)) return "known";
+    if (this.shadowLanguages.includes(id)) return "shadowed";
+    return false;
+  }
+
   /** do we understand this language */
   understands(language: string | null): boolean {
-    return !language || this.languages.includes(language) || this.stat === Stat.Dead;
+    return !language || !!this.hasLanguage(language) || this.stat === Stat.Dead;
+  }
+
+  /** could our body produce this language at all (tongues, soul vessels). see Carbon */
+  couldSpeakLanguage(_id: string): boolean {
+    return true;
+  }
+
+  /** atom/movable/can_speak_in_language */
+  canSpeakLanguage(id: string): boolean {
+    if (!this.hasLanguage(id)) return false;
+    if (this.omnitongue) return true;
+    return this.couldSpeakLanguage(id) && (!this.onlySpeaksLanguage || this.onlySpeaksLanguage === id);
+  }
+
+  /** atom/movable/get_default_language: the selected one, otherwise the highest priority we can speak */
+  defaultLanguage(): string | null {
+    if (this.selectedLanguage) {
+      if (this.canSpeakLanguage(this.selectedLanguage)) return this.selectedLanguage;
+      this.selectedLanguage = null;
+    }
+    let best: string | null = null;
+    let bestPri = -Infinity;
+    for (const id of this.languages) {
+      if (!this.canSpeakLanguage(id)) continue;
+      const pri = Mob.languageInfo?.priority(id) ?? 0;
+      if (best === null || pri > bestPri) {
+        best = id;
+        bestPri = pri;
+      }
+    }
+    return best;
+  }
+
+  grantLanguage(id: string, shadow = false) {
+    const list = shadow ? this.shadowLanguages : this.languages;
+    if (!list.includes(id)) list.push(id);
+  }
+
+  removeLanguage(id: string, shadow = false) {
+    if (shadow) this.shadowLanguages = this.shadowLanguages.filter((x) => x !== id);
+    else this.languages = this.languages.filter((x) => x !== id);
+  }
+
+  grantAllLanguages(omnitongue = false) {
+    for (const id of Mob.languageInfo?.all() ?? []) this.grantLanguage(id);
+    if (omnitongue) this.omnitongue = true;
   }
 
   // ---- clicking ----

@@ -26,6 +26,7 @@ import { ghostize, Observer } from "./mobs/observer";
 import "./turfs/turfs";
 import "./footsteps";
 import "./ambience";
+import "./language_sources";
 import "./effects/effects";
 import "./objects/structures";
 import "./machinery/machinery";

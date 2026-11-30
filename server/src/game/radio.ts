@@ -13,7 +13,7 @@ import { Observer } from "./mobs/observer";
 import { Machinery, BROKEN, NOPOWER } from "./machinery/machinery";
 import { log, LogCategory } from "../log";
 import type { UIHost } from "./ui";
-import { LANGUAGES, scramble } from "./languages";
+import { LANGUAGES, scramble, languageIcon } from "./languages";
 import { prob } from "./util";
 import { openUI } from "./ui";
 import { ChatType } from "@vmstation/shared";
@@ -239,8 +239,8 @@ export function broadcast(source: Radio, speaker: Atom, text: string, language: 
       if (heard.has(m)) continue;
       heard.add(m);
       let t = text;
-      if (!m.understands(language) && !m.languages.includes("*")) t = scramble(text, language);
-      const langIcon = language !== "galactic_common" && LANGUAGES[language] ? `[${escapeHtml(LANGUAGES[language].icon)}] ` : "";
+      if (!m.understands(language)) t = scramble(text, language);
+      const langIcon = languageIcon(language, m);
       const loud = source.useCommand ? " style='font-size:1.25em; font-weight:bold'" : "";
       m.hearMessage(`<span class='${cls}'${loud}><span class='name'>[${escapeHtml(channel)}] ${escapeHtml(voice)}</span> ${langIcon}<span class='message'>says, "${escapeHtml(t)}"</span></span>`, ChatType.Radio, null);
     }

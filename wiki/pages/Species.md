@@ -4,7 +4,7 @@
 
 | Species | Roundstart | |
 |---|---|---|
-| [[Humans|Human]] | yes | the default. only species that speaks **Sol Common**, the old language of Earth |
+| [[Humans|Human]] | yes | the default. only species that speaks **[[Languages|Sol Common]]**, the old language of Earth |
 | [[Lizardperson]] | yes | Draconic. cold blooded. tail, snout, horns, frills, spines and body colour in char setup |
 | [[Plasmaman]] | yes | breathes plasma. spawns sealed in an envirosuit with internals on, the suit puts out fires a few times |
 | [[Podman|Podperson]] | yes | plant people. heal in the light, starve in the dark |

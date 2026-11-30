@@ -17,6 +17,7 @@ shown to you when you join if there's something new. newest stuff on top. the po
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix your hair in the mirror.
 - **rscadd** space is space again: no walking through the void. push off a wall or lattice and drift until you hit something, or strap on a jetpack and turn it on to fly around.
+- **rscadd** languages work like they used to: every language from the original (Draconic, Uncommon, Codespeak, EAL, Chimpanzee, Nar'Sian, Ratvarian, Slime, Xenomorph, Piratespeak, Beachtongue...), the Language Menu in the IC tab to pick your default, real language icons in chat, and tongues that decide what you can say. Squidpeople speak Squipple. The made-up Calcic, Sylvan, Buzzwords and Dwarvish are gone, and Sol Common moved to ,e.
 - **bugfix** the target doll starts on the chest again instead of selecting nothing.
 - **tweak** heads of staff are human again (squidpeople also qualify), like the original's ENFORCE_HUMAN_AUTHORITY. Server owners can turn it off with game.enforceHumanAuthority.
 - **tweak** species descriptions are gone from character setup.

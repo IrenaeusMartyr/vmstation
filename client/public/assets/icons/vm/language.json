@@ -1,10 +1,15 @@
 {
  "width": 16,
  "height": 16,
- "columns": 1,
+ "columns": 2,
  "states": {
   "earth": {
    "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "squid": {
+   "offset": 1,
    "dirs": 1,
    "frames": 1
   }

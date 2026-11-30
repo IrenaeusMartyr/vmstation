@@ -22,7 +22,10 @@ export interface Species {
   hasHair: boolean;
   hasEyes: boolean;
   roundstart: boolean;
+  /** languages this species knows on top of the mob's language holder (Galactic Common) */
   languages: string[];
+  /** language selected by default, like the ashwalker spawner selecting Draconic */
+  defaultLanguage?: string;
   attackVerb: string;
   attackSounds: string[];
   missSound: string;
@@ -64,7 +67,7 @@ function base(over: Partial<Species> & { id: string; name: string }): Species {
     hasHair: false,
     hasEyes: true,
     roundstart: true,
-    languages: ["galactic_common"],
+    languages: [],
     attackVerb: "punch",
     attackSounds: PUNCH_SOUNDS,
     missSound: "sound/weapons/punchmiss.ogg",
@@ -92,7 +95,7 @@ add(base({
   useSkinTone: true,
   hasHair: true,
   // humans get sol common, the language of earth. nobody else gets it, very exclusive club
-  languages: ["galactic_common", "sol_common"],
+  languages: ["sol_common"],
 }));
 
 add(base({
@@ -102,7 +105,7 @@ add(base({
   useMutantColor: true,
   sexes: true,
   hasHair: false,
-  languages: ["galactic_common", "draconic"],
+  languages: ["draconic"],
   attackVerb: "slash",
   attackSounds: ["sound/weapons/slash.ogg"],
   missSound: "sound/weapons/slashmiss.ogg",
@@ -117,6 +120,7 @@ add(base({
 
 add(base({
   id: "squid",
+  languages: ["squipple"],
   qualifiesForCommand: true,
   name: "Squidperson",
   fixedColor: "#b8dfda",
@@ -138,7 +142,7 @@ add(base({
   greyscale: false,
   sexes: false,
   hasEyes: false,
-  languages: ["galactic_common", "calcic"],
+  languages: [],
   traits: [Trait.NoHunger, Trait.RadImmune],
   bruteMod: 1.5,
   // plasmaman QoL (issue #3): the envirosuit puts you out when you catch fire, a few times per suit
@@ -162,7 +166,7 @@ add(base({
   sexes: false,
   hasHair: false,
   roundstart: false,
-  languages: ["galactic_common", "buzzwords"],
+  languages: [],
 }));
 
 add(base({
@@ -170,7 +174,7 @@ add(base({
   name: "Podperson",
   fixedColor: "#59ce00",
   hasHair: true,
-  languages: ["galactic_common", "sylvan"],
+  languages: [],
   life: (h, seconds) => {
     // photosynthesis! heal a bit in the light. lighting is client side so we use the area lights
     const t = h.getTurf();
@@ -194,7 +198,7 @@ add(base({
   hasEyes: false,
   roundstart: false,
   traits: [Trait.NoBreath, Trait.NoHunger, Trait.RadImmune, Trait.PiercImmune],
-  languages: ["galactic_common", "calcic"],
+  languages: [],
 }));
 
 add(base({
@@ -217,6 +221,7 @@ add(base({
   fixedColor: "#a06850",
   roundstart: false,
   languages: ["draconic"],
+  defaultLanguage: "draconic",
   attackVerb: "slash",
   attackSounds: ["sound/weapons/slash.ogg"],
   missSound: "sound/weapons/slashmiss.ogg",
@@ -234,7 +239,7 @@ add(base({
   useSkinTone: true,
   hasHair: true,
   roundstart: true,
-  languages: ["galactic_common", "dwarvish"],
+  languages: [],
   // lava dwarfs, the full tg treatment (issue #54): short, lavaproof, dwarvish, and they run on booze.
   // a sober dwarf is a sad dwarf, and a sad dwarf eventually gets alcohol withdrawal
   traits: [Trait.Dwarf, Trait.AlcoholTolerance, Trait.ResistHeat, Trait.Lavaproof],

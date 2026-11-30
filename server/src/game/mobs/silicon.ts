@@ -53,7 +53,6 @@ export class Silicon extends Living {
   /** the built in radio. silicons get every station channel */
   radio: Radio | null = null;
   laws: Laws = { zeroth: null, inherent: [...LAWSETS.asimov], supplied: [], ion: [] };
-  override languages = ["galactic_common", "machine"];
 
   override hasUnlimitedAccess() {
     return true;

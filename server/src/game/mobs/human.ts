@@ -2,7 +2,7 @@
 // a fleshy bag of organs in a jumpsuit, holding a toolbox, about to make poor decisions
 import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
 import { Living, HEALTH_THRESHOLD_CRIT, GRAB_AGGRESSIVE } from "./living";
-import { type Mob, Stat, Intent } from "../../engine/mob";
+import { Mob, Stat, Intent } from "../../engine/mob";
 import { Item, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
 import { escapeHtml } from "../../engine/atom";
@@ -66,6 +66,18 @@ export class Carbon extends Living {
   reagents = new Reagents(1000, this);
   /** gets added to by gross food. too much = puke */
   disgust = 0;
+
+  /** carbon/could_speak_in_language: the tongue decides; without one only TONGUELESS_SPEECH languages work */
+  override couldSpeakLanguage(id: string): boolean {
+    // undefined: this body has no organ tracking, so assume its natural tongue. null: the tongue is gone
+    let tongue = Carbon.tongueOf?.(this);
+    if (tongue === undefined) tongue = this.isType("/mob/living/carbon/alien") ? "/obj/item/organ/tongue/alien" : "/obj/item/organ/tongue";
+    if (tongue) return Carbon.tongueRule?.(tongue, id) ?? true;
+    return ((Mob.languageInfo?.flags(id) ?? 0) & 2) !== 0;
+  }
+  /** set by game/languages.ts and medical/organs.ts to avoid import cycles */
+  static tongueRule: ((tongueType: string, language: string) => boolean) | null = null;
+  static tongueOf: ((c: Carbon) => string | null | undefined) | null = null;
 
   override life(seconds: number) {
     super.life(seconds);
@@ -175,8 +187,6 @@ export class Human extends Carbon {
   faceHidden = false;
   /** humans who are husked/disfigured */
   husked = false;
-  /** language spoken by default */
-  override languages = ["galactic_common", "sol_common"];
 
   override initialize() {
     super.initialize();
@@ -184,16 +194,20 @@ export class Human extends Carbon {
     this.name = this.realName;
     if (!this.dnaUE) this.dnaUE = randomHex(32);
     if (!this.fingerprint) this.fingerprint = randomHex(32);
+    for (const id of this.species.languages) this.grantLanguage(id);
     // organs and anything else that wants to set up a fresh body (medical/organs.ts)
     world.events.emit("humanCreated", this);
     this.updateIcon();
   }
 
   setSpecies(id: string) {
+    // species languages are extras on top of what the mob knows; swap the old species' set for the new one
+    for (const l of this.species.languages) if (!getSpecies(id).languages.includes(l)) this.removeLanguage(l);
     this.speciesId = id;
     this.species = getSpecies(id);
     this.species.onGain?.(this);
-    this.languages = [...this.species.languages];
+    for (const l of this.species.languages) this.grantLanguage(l);
+    if (this.species.defaultLanguage) this.selectedLanguage = this.species.defaultLanguage;
     this.scaleY = this.species.scaleY ?? 1;
     this.updateIcon();
   }

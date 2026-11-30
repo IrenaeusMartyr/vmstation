@@ -307,3 +307,6 @@ export function touchReagents(h: Reagents, target: Atom, method: number, volumeM
 world.events.on("reagentsTouch", touchReagents);
 world.events.on("metabolize", (m: Carbon, s: number) => metabolize(m, s));
 void PATCH;
+
+// space drugs: set_drugginess(15). while druggy, humans speak Beachtongue (game/language_sources.ts)
+E("drug/space_drugs", { life: (m) => { (m as Carbon & { druggy?: number }).druggy = Math.max((m as Carbon & { druggy?: number }).druggy ?? 0, 15); } });

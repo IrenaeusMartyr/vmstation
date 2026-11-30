@@ -57,7 +57,7 @@ export class Cultist extends AntagDatum {
     super.onGain();
     this.objectives.push(new SacrificeObjective(this), new SummonObjective(this));
     this.body!.addAction({ id: "cult_comm", name: "Communicate", icon: "icons/mob/actions/actions_cult", state: "cult_comms", use: () => this.body?.client?.send("open:say", { mode: "say" }) });
-    this.body!.languages = [...new Set([...this.body!.languages, "narsie"])];
+    this.body!.grantLanguage("narsie");
   }
   override greet() {
     super.greet();

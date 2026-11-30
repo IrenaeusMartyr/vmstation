@@ -72,6 +72,8 @@ export class MalfAI extends AntagDatum {
     allAntags.push(this);
     log(LogCategory.Game, `${this.ckey}/${this.ai.name} became a malfunctioning AI`);
     this.ai.laws.zeroth = MALF_ZEROTH;
+    // traitor AIs learn Codespeak (antagonist/traitor/finalize_traitor)
+    this.ai.grantLanguage("codespeak");
     this.objectives.push(new AssassinateObjective(this), new AssassinateObjective(this), new SurviveObjective(this));
     this.refreshButtons();
   }

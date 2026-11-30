@@ -51,7 +51,6 @@ export class Alien extends Living {
   plasma = 100;
   grown = 0;
   armed: "pounce" | "spit" | null = null;
-  override languages = ["xenocommon"];
 
   setCaste(id: string) {
     this.caste = CASTES[id] ?? CASTES.drone;
