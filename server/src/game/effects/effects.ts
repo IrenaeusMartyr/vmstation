@@ -146,7 +146,21 @@ export function doSparks(n: number, loc: import("../../engine/atom").Atom) {
   }
 }
 
+/** temp_visual: a short-lived effect that clears itself up after `duration` deciseconds, facing a random way */
+export class TempVisual extends Effect {
+  override type = "/obj/effect/temp_visual";
+  duration = 10;
+  randomdir = true;
+  override initialize() {
+    super.initialize();
+    if (this.randomdir) this.dir = pick([1, 2, 4, 8]);
+    // A duration of 0 means the effect manages its own lifetime
+    if (this.duration > 0) this.addTimer(() => this.destroyed || this.qdel(), this.duration);
+  }
+}
+
 registerType("/obj/effect", Effect);
+registerType("/obj/effect/temp_visual", TempVisual);
 registerType("/obj/effect/turf_decal", TurfDecal);
 registerType("/obj/effect/landmark", Landmark);
 registerType("/obj/effect/spawner/lootdrop", LootSpawner);

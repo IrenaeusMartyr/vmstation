@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 614 ported, 1755 typetree only, 559 not ported, 2928 files.
+Totals: 616 ported, 1753 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -711,7 +711,7 @@ Totals: 614 ported, 1755 typetree only, 559 not ported, 2928 files.
 | buffs.dm | ported | 26 | [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
 | debuffs.dm | ported | 37 | [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
 | gas.dm | ported | 3 | [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
-| neutral.dm | ported | 8 | [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
+| neutral.dm | ported | 8 | [src/game/mining/kinetic.ts](../server/src/game/mining/kinetic.ts), [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
 | status_effect.dm | ported | 3 | [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
 
 ## code/datums/traits
@@ -1249,7 +1249,7 @@ Totals: 614 ported, 1755 typetree only, 559 not ported, 2928 files.
 | clockcult.dm | typetree only | 39 | - |
 | cult.dm | typetree only | 34 | - |
 | miscellaneous.dm | typetree only | 65 | - |
-| temporary_visual.dm | typetree only | 2 | - |
+| temporary_visual.dm | ported | 2 | [src/game/effects/effects.ts](../server/src/game/effects/effects.ts) |
 
 ## code/game/objects/effects/temporary_visuals/projectiles
 
@@ -3293,7 +3293,7 @@ Totals: 614 ported, 1755 typetree only, 559 not ported, 2928 files.
 | mineral_scanner.dm | ported | 5 | [src/game/items/scanners.ts](../server/src/game/items/scanners.ts) |
 | mining_tools.dm | typetree only | 11 | - |
 | regenerative_core.dm | ported | 3 | [src/game/mining/regenerative_core.ts](../server/src/game/mining/regenerative_core.ts) |
-| resonator.dm | typetree only | 4 | - |
+| resonator.dm | ported | 4 | [src/game/mining/kinetic.ts](../server/src/game/mining/kinetic.ts) |
 | survival_pod.dm | ported | 26 | [src/game/mining/shelters.ts](../server/src/game/mining/shelters.ts) |
 | vendor_items.dm | typetree only | 1 | - |
 | wormhole_jaunter.dm | typetree only | 2 | - |
@@ -4201,7 +4201,7 @@ Totals: 614 ported, 1755 typetree only, 559 not ported, 2928 files.
 |---|---|---|---|
 | dueling.dm | typetree only | 6 | - |
 | energy_gun.dm | typetree only | 10 | - |
-| kinetic_accelerator.dm | ported | 25 | [src/game/mining/mining.ts](../server/src/game/mining/mining.ts) |
+| kinetic_accelerator.dm | ported | 25 | [src/game/mining/kinetic.ts](../server/src/game/mining/kinetic.ts) |
 | laser.dm | typetree only | 17 | - |
 | mounted.dm | typetree only | 2 | - |
 | pulse.dm | typetree only | 9 | - |

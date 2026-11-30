@@ -10,7 +10,6 @@ import { resolvedVars, typeExists } from "../../engine/typetree";
 import { Mineral } from "../turfs/turfs";
 import { Machinery } from "../machinery/machinery";
 import { Stack } from "../items/items";
-import { EnergyGun } from "../combat/weapons";
 import { Human } from "../mobs/human";
 import type { UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
@@ -153,26 +152,12 @@ export class MiningVendor extends Machinery implements UIHost {
   }
 }
 
-/** The PKA: weak indoors (high pressure), strong out on lavaland. Recharges itself */
-export class KineticAccelerator extends EnergyGun {
-  override type = "/obj/item/gun/energy/kinetic_accelerator";
-  override initialize() {
-    super.initialize();
-    this.selfcharge = 1;
-  }
-  override afterShot() {
-    // Recharge after a bit, like the original overheat/recharge cycle
-    this.addTimer(() => this.cell?.give(1000), 16);
-  }
-}
-
 /** Pickaxes get their mining speed from toolspeed, the turf code handles the rest */
 
 registerType("/turf/closed/mineral/random", RandomMineral);
 registerType("/obj/item/stack/ore", Ore);
 registerType("/obj/machinery/mineral/ore_redemption", OreRedemption);
 registerType("/obj/machinery/mineral/equipment_vendor", MiningVendor);
-registerType("/obj/item/gun/energy/kinetic_accelerator", KineticAccelerator);
 void escapeHtml;
 void Human;
 void pick;

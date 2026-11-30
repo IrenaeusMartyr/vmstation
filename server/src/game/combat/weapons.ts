@@ -116,6 +116,13 @@ export class Projectile extends Obj {
     SSprojectiles.flying.add(this);
   }
 
+  /** prehit(): just before hitting something, while the damage can still change */
+  prehit(_target: Atom) {}
+  /** on_hit(): after the hit has landed */
+  onHit(_target: Atom) {}
+  /** on_range(): ran out of range without hitting anything */
+  onRange() {}
+
   /** One step along the line. Returns false when done */
   stepOnce(): boolean {
     const here = this.getTurf();
@@ -125,7 +132,10 @@ export class Projectile extends Obj {
     const nx = Math.round(this.fx), ny = Math.round(this.fy);
     const next = world.turfAt(nx, ny, here.z);
     this.travelled++;
-    if (!next || this.travelled > this.range) return false;
+    if (!next || this.travelled > this.range) {
+      this.onRange();
+      return false;
+    }
     // What blocks us: walls, dense objects (except tables/grilles we fly over), mobs standing up
     if (next.density) {
       this.hit(next);
@@ -162,6 +172,7 @@ export class Projectile extends Obj {
 
   /** Returns true if the projectile carries on (deflected) */
   hit(target: Atom): boolean {
+    this.prehit(target);
     if (target instanceof Living) {
       if (target.checkShields(this, this.damage, `the ${escapeHtml(this.name)}`, "projectile", this.armourPenetration)) return false;
       const out = { deflect: false };
@@ -203,6 +214,7 @@ export class Projectile extends Obj {
       }
       if (target.isTurf()) this.playSound(this.flag === "bullet" ? "ricochet" : "sound/weapons/effects/searwall.ogg", 30, true);
     }
+    this.onHit(target);
     return false;
   }
 }
@@ -261,6 +273,8 @@ export class Gun extends Item {
     return null;
   }
   afterShot() {}
+  /** Called on each projectile as it leaves the barrel (the kinetic accelerator's modkits) */
+  modifyProjectile(_p: Projectile) {}
 
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
     if (proximity && !(target instanceof Living)) return; // Shooting the table next to you is silly
@@ -305,7 +319,9 @@ export class Gun extends Item {
       for (let p = 0; p < pellets; p++) {
         // TRAIT_POOR_AIM adds 25 degrees of bonus spread in the original, about two tiles at range here
         const poorAim = user instanceof Living && user.hasTrait("poor_aim" as never) ? 2 : 0;
-        if (typeof projType === "string") fireProjectile(projType, from, target, user, this.spread + (pellets > 1 ? 1 : 0) + Number(casing.variance ?? 0) / 25 + poorAim);
+        if (typeof projType !== "string") continue;
+        const proj = fireProjectile(projType, from, target, user, this.spread + (pellets > 1 ? 1 : 0) + Number(casing.variance ?? 0) / 25 + poorAim);
+        if (proj) this.modifyProjectile(proj);
       }
       const snd = (casing.fireSound as string) || this.fireSound;
       this.playSound(this.suppressed ? "sound/weapons/gunshot_silenced.ogg" : snd, this.suppressed ? 10 : this.fireSoundVolume, true);

@@ -14,6 +14,7 @@ import { HostileAnimal, SimpleAnimal } from "../mobs/simple";
 import { Living } from "../mobs/living";
 import { Ore } from "./mining";
 import { SentiencePotion } from "../research/xenobiology";
+import { KineticAccelerator, Modkit } from "./kinetic";
 import { pick } from "../util";
 
 const e = escapeHtml;
@@ -29,13 +30,13 @@ export class MiningDrone extends HostileAnimal {
   checkFriendlyFire = true;
   /** Where the ore it is heading for lies */
   oreTarget: Ore | null = null;
+  /** Its built-in kinetic accelerator, which takes modkits like any other */
+  storedGun: KineticAccelerator | null = null;
   override initialize() {
     super.initialize();
     this.faction = ["neutral"];
-    // The stored kinetic accelerator: kinetic bolts on its overheat timer
-    this.projectiletype = "/obj/item/projectile/kinetic";
-    this.projectilesound = "sound/weapons/kenetic_accel.ogg";
-    this.rangedCooldownTime = 16;
+    this.storedGun = world.spawn<KineticAccelerator>("/obj/item/gun/energy/kinetic_accelerator/minebot", this);
+    this.rangedCooldownTime = 5;
     this.delOnDeath = 1;
     const act = (id: string, name: string, state: string, use: (m: Mob) => void) => this.addAction({ id: `minedrone_${id}`, name, icon: ACTION_ICON, state, bg: "bg_default", use });
     act("light", "Toggle Light", "mech_lights_off", () => this.toggleLight());
@@ -48,6 +49,11 @@ export class MiningDrone extends HostileAnimal {
     const out = super.examine(user);
     if (this.health < this.maxHealth) out.push(this.health >= this.maxHealth * 0.5 ? "<span class='warning'>It looks slightly dented.</span>" : "<span class='boldwarning'>It looks severely dented!</span>");
     out.push(`<span class='notice'>Using a mining scanner on it will instruct it to drop stored ore. <b>${this.storedOre().length} Stored Ore</b>\nField repairs can be done with a welder.</span>`);
+    const g = this.storedGun;
+    if (g && g.maxModCapacity) {
+      out.push(`<b>${g.remainingModCapacity()}%</b> mod capacity remaining.`);
+      for (const m of g.modkits) out.push(`<span class='notice'>There is a ${e(m.name)} installed, using <b>${m.cost}%</b> capacity.</span>`);
+    }
     return out;
   }
   storedOre() {
@@ -132,9 +138,12 @@ export class MiningDrone extends HostileAnimal {
     }
     return false;
   }
+  /** OpenFire(): through the stored accelerator, once it has reloaded */
   override openFire(t: Atom) {
-    if (this.friendlyInTheWay(t)) return;
-    super.openFire(t);
+    const g = this.storedGun;
+    if (!g || this.friendlyInTheWay(t) || !g.cell || g.cell.charge < g.eCost()) return;
+    g.shoot(t, this);
+    this.rangedCooldown = world.time + this.rangedCooldownTime;
   }
   override aiTick() {
     if (this.client || this.stat !== Stat.Conscious || this.incapacitated()) return;
@@ -174,6 +183,8 @@ export class MiningDrone extends HostileAnimal {
       this.dropOre();
       return true;
     }
+    // Modkits and the crowbar go to the accelerator inside
+    if ((item.isTool("crowbar") || item instanceof Modkit) && this.storedGun) return this.storedGun.attackBy(item, user);
     if (item.isTool("welder")) {
       if (this.mode === ATTACK) return user.toChat(`<span class='warning'>${e(this.name)} can't be repaired while in attack mode!</span>`), true;
       if (this.health >= this.maxHealth) return user.toChat(`<span class='info'>${e(this.name)} is at full integrity.</span>`), true;
@@ -205,6 +216,7 @@ export class MiningDrone extends HostileAnimal {
   }
   override death(gibbed = false) {
     this.dropOre(false);
+    if (this.storedGun) for (const m of [...this.storedGun.modkits]) m.uninstall(this.storedGun);
     world.spawn("/obj/effect/decal/cleanable/robot_debris", this.getTurf());
     this.visibleMessage(`<span class='danger'>${e(this.name)} blows apart!</span>`);
     super.death(gibbed);
@@ -216,6 +228,8 @@ export class MiningDrone extends HostileAnimal {
   /** Kinetic bolts with the passthrough mod, and destabilizer shots, fly straight through */
   override canPass(mover: import("../../engine/movable").Movable, target: import("../../engine/turf").Turf, from: import("../../engine/turf").Turf | null) {
     if (mover.isType("/obj/item/projectile/destabilizer")) return true;
+    const ka = (mover as { kineticGun?: KineticAccelerator | null }).kineticGun;
+    if (ka?.modkits.some((m) => m.isType("/obj/item/borg/upgrade/modkit/minebot_passthrough"))) return true;
     return super.canPass(mover, target, from);
   }
 }
@@ -254,7 +268,7 @@ export class MinebotAIUpgrade extends SentiencePotion {
     sm.meleeDamageLower = (base.meleeDamageLower ?? 15) + (v.baseDamageAdd ?? 1);
     sm.meleeDamageUpper = (base.meleeDamageUpper ?? 15) + (v.baseDamageAdd ?? 1);
     sm.moveToDelay = (base.moveToDelay ?? 10) + (v.baseSpeedAdd ?? 1);
-    sm.rangedCooldownTime += v.baseCooldownAdd ?? 10;
+    if (sm.storedGun) sm.storedGun.overheatTime += v.baseCooldownAdd ?? 10;
     sm.updateHealth();
     sm.onSentience();
   }
