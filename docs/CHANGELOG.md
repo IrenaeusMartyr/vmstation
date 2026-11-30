@@ -12,6 +12,8 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** Alt + arrow keys (or Alt + WASD) turns ur character on the spot.
 - **rscadd** Keybinds tab in Character Setup. rebind anything.
 - **tweak** lights don't shine through walls anymore.
+- **rscadd** engineers can build airlocks again (door assemblies + airlock electronics with access settings).
+- **bugfix** screwdrivers (and anything else with more than one use sound) no longer break when used.
 - **rscadd** lavaland has necropolis tendrils and megafauna again. kill a tendril for a necropolis chest full of cursed goodies.
 - **rscadd** the gateway works again: every round loads a random away mission. it warms up 20 minutes in, then walk on through.
 - **rscadd** XENOMORPHS. the alien infestation event drops a larva in a vent. eggs, facehuggers, chestbursters, weeds, resin, a queen. implant removal surgery can save u if ur quick.

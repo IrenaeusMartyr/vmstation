@@ -495,7 +495,10 @@ class World {
   /** play a sound at a place. falls off with distance. client handles panning */
   playSound(source: Atom, file: string, volume: number, vary = false, extraRange = 0) {
     const c = source.getTurf();
-    if (!c || !file) return;
+    // typetree sound vars are sometimes lists (hitsound, usesound). pick one like the og pick() did
+    const raw = file as unknown;
+    if (Array.isArray(raw)) file = raw.length ? String(raw[Math.floor(Math.random() * raw.length)]) : "";
+    if (!c || !file || typeof file !== "string") return;
     file = this.resolveSound(file);
     const range = 17 + extraRange;
     const pkt: SoundPacket = { file: file.replace(/\.(ogg|wav|mid)$/, ""), volume, vary, x: c.x, y: c.y };

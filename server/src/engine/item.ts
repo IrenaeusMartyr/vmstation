@@ -146,10 +146,18 @@ export class Item extends Obj {
 
   /** use a tool with a delay and a sound. resolves true if it finished without being interrupted */
   async useTool(target: Atom, user: Mob, delayDs: number, volume = 50): Promise<boolean> {
-    if (this.usesound) this.playSound(this.usesound, volume, true);
+    // some tools have a list of sounds (screwdrivers). pick one, like the og pick(usesound)
+    const sound = (): string | null => {
+      const s = this.usesound as unknown;
+      if (Array.isArray(s)) return s.length ? String(s[Math.floor(Math.random() * s.length)]) : null;
+      return typeof s === "string" && s ? s : null;
+    };
+    const first = sound();
+    if (first) this.playSound(first, volume, true);
     if (delayDs <= 0) return true;
     const ok = await user.doAfter(delayDs * this.toolspeed, target);
-    if (ok && this.usesound && delayDs > 0) this.playSound(this.usesound, volume, true);
+    const second = sound();
+    if (ok && second && delayDs > 0) this.playSound(second, volume, true);
     return ok;
   }
 

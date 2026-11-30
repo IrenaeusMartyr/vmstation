@@ -92,7 +92,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | game modes | 🟡 | extended, traitor, traitor+ling, changeling, revolution, cult, nuclear, wizard, blob, gang war, meteor. no secret-extended variants/dynamic |
 | communications console + security levels + announcements | ✅ | call/recall, captain announcements, alert level, centcom/syndicate messages |
 | computers (base) | ✅ | screen/keyboard overlays, disassembly |
-| doors (airlock, firedoor, windoor, poddoor) | 🟡 | access, bolts, wires hacking, emag, crowbar, welding. no door assemblies yet |
+| doors (airlock, firedoor, windoor, poddoor) | 🟡 | access, bolts, wires hacking, emag, crowbar, welding, door assemblies (wrench/wire/electronics with access config/screwdriver, glass, naming) |
 | structures (tables, chairs, beds, windows, grilles, girders, lattice, racks, closets, signs, false walls) | 🟡 | |
 | closets/lockers | ✅ | incl. emag lockers (issue list) |
 | turfs (floors, plating, walls, r-walls, space, lava, chasm, mineral) | 🟡 | |
