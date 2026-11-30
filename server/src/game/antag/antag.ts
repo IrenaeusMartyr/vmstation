@@ -133,9 +133,9 @@ export class AntagDatum {
   ckey: string | null;
   greeted = false;
 
-  constructor(body: Human) {
+  constructor(body: Human | null, ckey: string | null = body?.ckey ?? null) {
     this.body = body;
-    this.ckey = body.ckey;
+    this.ckey = ckey;
   }
 
   onGain() {

@@ -165,6 +165,7 @@ function traitorMode(id: string, name: string, extra?: (crew: Player[]) => void)
       // TRAITOR_SCALING_COEFF 6 in the og config: one traitor per 6 crew, at least one
       const n = Math.max(1, Math.floor(crew.length / 6));
       for (const h of pickCandidates(crew, "traitor", n)) makeTraitor(h);
+      world.events.emit("traitorSetup", crew);
       extra?.(crew);
     },
     announce() {

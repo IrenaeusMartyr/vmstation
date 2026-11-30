@@ -12,6 +12,7 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** Alt + arrow keys (or Alt + WASD) turns ur character on the spot.
 - **rscadd** Keybinds tab in Character Setup. rebind anything.
 - **tweak** lights don't shine through walls anymore.
+- **rscadd** the AI can go MALF in traitor rounds: hack APCs, overload machines, blackouts, lockdowns, and the doomsday device.
 - **rscadd** AI law uploads work: every og law board, freeform laws, OneHuman, purge. cyborgs sync to the AI.
 - **rscadd** vehicles: janicart, secway, ATV, scooters, wheelchairs. hold the keys and drive.
 - **rscadd** MECHS. robotics can print a chassis and limbs at the exosuit fabricator, stick a cell in and climb aboard. drills, clamps, lasers, the whole deal.

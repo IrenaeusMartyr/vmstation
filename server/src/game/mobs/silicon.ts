@@ -209,13 +209,17 @@ export class AI extends Silicon {
         { id: "core", name: "AI Core", icon: "icons/mob/actions/actions_AI", state: "ai_core" },
         { id: "laws", name: "State Laws", icon: "icons/mob/actions/actions_AI", state: "state_laws" },
         { id: "announce", name: "Make Announcement", icon: "icons/mob/actions/actions_AI", state: "announcement" },
+        ...this.extraActions,
       ],
     };
   }
+  /** buttons other systems bolt on (malf modules). clicks on them come out as the "aiAction" event */
+  extraActions: { id: string; name: string; icon: string; state: string }[] = [];
   override useAction(id: string) {
     if (id === "core" && this.aiEye) this.aiEye.forceMove(this.getTurf());
     if (id === "laws") this.showLaws();
     if (id === "announce") this.client?.send("ai:announce", {});
+    if (this.extraActions.some((a) => a.id === id)) world.events.emit("aiAction", this, id);
   }
 
   lastAnnounce = 0;
