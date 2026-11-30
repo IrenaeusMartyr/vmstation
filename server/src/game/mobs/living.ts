@@ -462,7 +462,7 @@ export class Living extends Mob {
     if (this.stat !== Stat.Conscious || this.incapacitated()) return false;
     const mod = Math.round(damage / -3);
     for (const i of this.held) {
-      if (!i || !i.blockChance || i.isType("/obj/item/clothing")) continue;
+      if (!i || (!i.blockChance && !(i as Item & { blockReaction?: unknown }).blockReaction) || i.isType("/obj/item/clothing")) continue;
       // Energy weapons only block while lit, and only shields stop bullets
       if ((i as Item & { active?: boolean }).active === false && i.isType("/obj/item/melee/transforming")) continue;
       if (kind === "projectile" && !i.isType("/obj/item/shield")) continue;

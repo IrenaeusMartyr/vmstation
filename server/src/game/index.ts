@@ -152,6 +152,7 @@ import "./objects/posters";
 import "./objects/flora";
 import "./combat/shields";
 import "./machinery/access_controller";
+import "./objects/oddments";
 import "./antag/revenant";
 import "./mobs/monkey";
 import "./antag/swarmer";

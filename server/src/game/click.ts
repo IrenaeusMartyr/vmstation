@@ -239,6 +239,10 @@ export function dragDrop(mob: Mob, from: Atom, to: Atom | null, slot?: string) {
   if (!to) return;
   if ((to as any).mouseDrop?.(from, mob)) return;
   if ((from as any).mouseDragTo?.(to, mob)) return;
+  // Modules that add drag behaviour to things they don't own (folding chairs up)
+  const out = { handled: false };
+  world.events.emit("mouseDropOnto", from, to, mob, out);
+  if (out.handled) return;
   // Dragging an item onto yourself picks it up
   if (to === mob && from instanceof Item && mob.adjacent(from) && !from.anchored) {
     mob.putInActiveHand(from);

@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 652 ported, 1719 typetree only, 557 not ported, 2928 files.
+Totals: 656 ported, 1715 typetree only, 557 not ported, 2928 files.
 
 ## code
 
@@ -918,7 +918,7 @@ Totals: 652 ported, 1719 typetree only, 557 not ported, 2928 files.
 | PDApainter.dm | typetree only | 1 | - |
 | Sleeper.dm | ported | 5 | [src/game/medical/medical.ts](../server/src/game/medical/medical.ts) |
 | _machinery.dm | ported | 1 | [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/kitchen/kitchen.ts](../server/src/game/kitchen/kitchen.ts), [src/game/machinery/construction.ts](../server/src/game/machinery/construction.ts), [src/game/machinery/machinery.ts](../server/src/game/machinery/machinery.ts), [src/game/research/xenobiology.ts](../server/src/game/research/xenobiology.ts) |
-| ai_slipper.dm | typetree only | 1 | - |
+| ai_slipper.dm | ported | 1 | [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts) |
 | airlock_control.dm | ported | 5 | [src/game/machinery/doors.ts](../server/src/game/machinery/doors.ts) |
 | announcement_system.dm | ported | 1 | [src/game/machinery/announcer.ts](../server/src/game/machinery/announcer.ts) |
 | aug_manipulator.dm | typetree only | 1 | - |
@@ -1275,7 +1275,7 @@ Totals: 652 ported, 1719 typetree only, 557 not ported, 2928 files.
 | body_egg.dm | typetree only | 1 | - |
 | bodybag.dm | typetree only | 2 | - |
 | candle.dm | typetree only | 2 | - |
-| cardboard_cutouts.dm | typetree only | 2 | - |
+| cardboard_cutouts.dm | ported | 2 | [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts) |
 | cards_ids.dm | ported | 49 | [src/game/items/items.ts](../server/src/game/items/items.ts) |
 | charter.dm | typetree only | 2 | - |
 | chromosome.dm | typetree only | 6 | - |
@@ -1322,7 +1322,7 @@ Totals: 652 ported, 1719 typetree only, 557 not ported, 2928 files.
 | scrolls.dm | typetree only | 2 | - |
 | sharpener.dm | typetree only | 2 | - |
 | shields.dm | ported | 8 | [src/game/combat/shields.ts](../server/src/game/combat/shields.ts) |
-| shooting_range.dm | typetree only | 5 | - |
+| shooting_range.dm | ported | 5 | [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts) |
 | signs.dm | typetree only | 3 | - |
 | singularityhammer.dm | typetree only | 2 | - |
 | stunbaton.dm | ported | 3 | [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts) |
@@ -1583,7 +1583,7 @@ Totals: 652 ported, 1719 typetree only, 557 not ported, 2928 files.
 | table_frames.dm | typetree only | 3 | - |
 | tables_racks.dm | ported | 12 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 | tank_dispenser.dm | ported | 3 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
-| target_stake.dm | typetree only | 1 | - |
+| target_stake.dm | ported | 1 | [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts) |
 | traps.dm | ported | 8 | [src/game/antag/wizard.ts](../server/src/game/antag/wizard.ts) |
 | watercloset.dm | ported | 10 | [src/game/items/office.ts](../server/src/game/items/office.ts), [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
 | windoor_assembly.dm | typetree only | 1 | - |
@@ -1595,7 +1595,7 @@ Totals: 652 ported, 1719 typetree only, 557 not ported, 2928 files.
 |---|---|---|---|
 | alien_nest.dm | typetree only | 1 | - |
 | bed.dm | ported | 10 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
-| chair.dm | ported | 24 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
+| chair.dm | ported | 24 | [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts), [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 | pew.dm | typetree only | 3 | - |
 | sofa.dm | typetree only | 4 | - |
 
