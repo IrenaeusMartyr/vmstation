@@ -98,8 +98,10 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | lights + light switches | ✅ | |
 | admin: panel, player panel, VV, logs, bans, notes, tickets/ahelp, spawn, smite | 🟡 | revamped single panel |
 | reagents / chemistry | 🟡 | all 502 reagents + 372 reactions from the typetree, holders, transfers, temperature, metabolism, overdoses, touch effects. ~60 reagents with hand ported effects + generic food/booze/toxin rules. chem dispenser, chemmaster, tanks. no foam/smoke/explosive reactions yet |
+| crafting (hud craft button) | ✅ | every /datum/crafting_recipe from the typetree (food + weapons + misc), items/reagents/tools in reach |
+| kitchen | 🟡 | microwave (cooked_type, burnt messes, metal = bad idea), food processor. no gibber/deep fryer yet |
 | food & drinks | 🟡 | eating (bites, trash, disgust), drinking (gulps), drinking glasses take the drink's look, soda/booze dispensers. prison tofu un-grossed (issue list), nuka cola nerfed (issue list). no kitchen machines yet |
-| hydroponics | ❌ | |
+| hydroponics | 🟡 | trays (water/nutrients/weeds/toxicity, growth stages, harvest scaled by potency, repeat harvest, mutagen mutations), seed extractor, plant analyzer. no bees/biogenerator/genes yet |
 | atmospherics machines | 🟡 | tanks (internals), canisters (valve/release/tank), vents + scrubbers (act as if distro/waste are always fed), air alarms, fire alarms, firelocks auto-close, gas analyzer. pipes are visual only |
 | power machines (apc, smes, generators, engine) | 🟡 | apc (ui, id lock, cover, cell swap, emag), smes (ui), solars, pacman, cable coils/cutting. no supermatter/emitters/rad collectors yet |
 | medical (health analyzers, sleepers, cloning, defibs, surgery) | 🟡 | health analyzer, defibrillator (real cell, no infinite charge exploit from the issue list, emag harm-zap, ghost alert), sleepers, dna scanner + cloning console + cloning pod. no surgery/cryo/med huds yet |
@@ -108,12 +110,12 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | cargo (supply shuttle, consoles, crates) | ✅ | 212 supply packs from the typetree, ordering/requests/approval, cargo budget, supply shuttle flights, exports, secure crates, shipping manifests |
 | silicons (AI, borgs, pAI) | 🟡 | AI (core + eye, remote doors/bolts/shock, machine windows, laws, binary chat, built in radio, LLM core displays + LLM lawset), cyborgs (modules, cells, recharge stations, emag = syndicate laws, flash weakness). no law upload/pAI/robotics assembly yet |
 | antagonists (traitor, changeling, cult, revs, nukeops, wizard, blob, ...) | 🟡 | traitor (+uplink, codewords), traitor+changeling, changeling (absorb/transform/stasis/armblade/stings/hivemind/evolution), revolution (flash conversion, mindshields), nuke ops (+nuke, infiltrator shuttle), wizard (+spellbook), cult (runes, sacrifice, summon), GANG WAR (re-added), blob, meteor mode. no brothers/IAA/abductors/aliens/malf yet |
-| events | ❌ | |
+| events | 🟡 | weighted random events from og weights: dust, meteors, carp, comms blackout, electrical storm, grid check, ion storm, brand intelligence, false alarm, heart attack, immovable rod, mass hallucination, shuttle loan (log shipment), market boom/crash. admin trigger |
 | mining / lavaland | ❌ | |
 | vending machines | ✅ | all vendors from typetree product lists, prices paid from id accounts, contraband/premium, emag, slogans, restock |
 | economy | 🟡 | id bank accounts, paychecks every 5 min, vending charges. no cargo budget yet |
 | paperwork / library | ✅ | REFACTORED (feature list): paper is markdown with fonts/sizes/bold/italic/headers/signatures, stamps placed where u click. books, binding, bookcases, library computer with the db archive (search/print/upload) |
 | telecomms / radio | ❌ | |
-| simple animals | ❌ | |
+| simple animals | 🟡 | shared brain: wander, chatter, hostile targeting/melee/smashing, pets, butchering. carp/mice/ian etc all from typetree |
 | vehicles, mechs | ❌ | |
 | holodeck, VR, away missions | ❌ | |

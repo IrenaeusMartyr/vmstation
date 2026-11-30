@@ -4,6 +4,7 @@ import { Human, type SlotName } from "./mobs/human";
 import { Living } from "./mobs/living";
 import type { Item } from "../engine/item";
 import { meleeAttackChain } from "./click";
+import { world } from "../engine/world";
 
 const INTENTS = ["help", "disarm", "grab", "harm"] as const;
 const ZONES = ["head", "eyes", "mouth", "chest", "groin", "l_arm", "r_arm", "l_leg", "r_leg", "l_hand", "r_hand", "l_foot", "r_foot"];
@@ -84,7 +85,7 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
       mob.useAction(String(payload.id));
       return;
     case "craft":
-      (mob as any).openCrafting?.();
+      world.events.emit("openCrafting", mob);
       return;
   }
 }

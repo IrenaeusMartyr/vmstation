@@ -60,6 +60,8 @@ import "./cargo/cargo";
 import "./items/paperwork";
 import "./mobs/simple";
 import "./events/events";
+import "./kitchen/kitchen";
+import "./botany/botany";
 import "./gamemodes/meteor";
 import "./reagents/holder";
 import "./reagents/effects";

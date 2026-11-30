@@ -202,3 +202,15 @@ registerWindow("gangtool", (c) => {
     ...d.shop.map((s: any) => h("div", { class: "row" }, h("button", { disabled: s.cost > d.influence, onclick: () => c.act("buy", { id: s.id }) }, `${s.name} (${s.cost})`))),
   );
 });
+
+registerWindow("crafting", (c) => {
+  const d = c.data;
+  const cats = [...new Set((d.recipes as any[]).map((r) => r.category))];
+  const cur = (c.state.cat ??= cats[0]);
+  const onlyCan = !!c.state.onlyCan;
+  c.body.append(
+    h("div", { class: "row" }, h("label", null, h("input", { type: "checkbox", checked: onlyCan, onchange: (e: Event) => { c.state.onlyCan = (e.target as HTMLInputElement).checked; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }), " only show what I can make"), h("button", { onclick: () => c.act("refresh") }, "Refresh")),
+    h("div", { class: "row" }, h("select", { onchange: (e: Event) => { c.state.cat = (e.target as HTMLSelectElement).value; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, ...cats.map((k) => h("option", { value: k, selected: k === cur }, k)))),
+    ...(d.recipes as any[]).filter((r) => r.category === cur && (!onlyCan || r.can)).map((r) => h("div", { class: "row" }, h("button", { disabled: !r.can, onclick: () => c.act("craft", { id: r.id }) }, "Craft"), h("b", null, r.name), h("span", { class: "dim" }, r.reqs))),
+  );
+});
