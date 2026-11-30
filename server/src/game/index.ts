@@ -71,6 +71,7 @@ import "./power/engine";
 import "./religion/religion";
 import "./disease/disease";
 import "./mobs/pai";
+import "./items/powersuit";
 import "./gamemodes/meteor";
 import "./reagents/holder";
 import "./reagents/effects";

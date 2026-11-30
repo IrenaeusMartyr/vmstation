@@ -120,5 +120,6 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | simple animals | 🟡 | shared brain: wander, chatter, hostile targeting/melee/smashing, pets, butchering. carp/mice/ian etc all from typetree |
 | diseases / virology | 🟡 | stages, symptoms, airborne/contact/blood spread, cure reagents, health analyzer readout, culture bottles (cold, flu, random), ancient coronavirus (feature list). no advanced disease symptom mixing / pandemic machine yet |
 | chaplain / religion | 🟡 | REFACTORED to newer tg sects (feature list): Puritanism, Technophile, Ever-Burning Candle, Greedy God, favor, offerings, altar rites. bibles heal/bonk |
+| powersuits (vm/station original, issue #67) | ✅ | control unit + 4 modules, research node + protolathe designs, deploy/seal/retract, arm cannon on suit cell, power drain |
 | vehicles, mechs | ❌ | |
 | holodeck, VR, away missions | ❌ | |

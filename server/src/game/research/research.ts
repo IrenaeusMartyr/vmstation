@@ -70,18 +70,24 @@ export function loadResearch() {
     });
   }
   // vm/station extras that never existed as techweb datums
-  nodes.set("synthflesh_cloning", {
+  addNode({
     id: "synthflesh_cloning",
     name: "Synthflesh Cloning",
     desc: "Cloning pods grow bodies out of 100u of synthflesh: twice as fast and the clone comes out healthy.",
     prereqs: ["cloning"],
     designs: [],
     cost: 4000,
-    starting: false,
-    hidden: false,
   });
   for (const n of nodes.values()) if (n.starting) station.researched.add(n.id);
   return { designs: designs.size, nodes: nodes.size };
+}
+
+/** vm/station originals: nodes and designs the og never had (powersuits etc). call at import time */
+export function addNode(n: Omit<Node, "starting" | "hidden"> & Partial<Node>) {
+  nodes.set(n.id, { starting: false, hidden: false, ...n });
+}
+export function addDesign(d: Design) {
+  designs.set(d.id, d);
 }
 
 /** the station's techweb */

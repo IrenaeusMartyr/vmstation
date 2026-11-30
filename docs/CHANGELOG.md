@@ -44,6 +44,7 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** emagged clone pods burn a directive of ur choosing into every clone they spit out. very ethical.
 - **rscadd** diseases are real now. the virus crate's culture bottles make people sick, health analyzers spot infections, and the usual cures work. wear a mask.
 - **rscadd** the virus crate also comes with a culture of the Ancient Coronavirus, the bug that locked down the whole of old Earth. dont open it in the bar.
+- **rscadd** POWERSUITS (#67). research the Powersuits node (needs advanced weapons, advanced power and nanite bio), print a control unit and some modules, wear it on ur back and hit the button. modules: armor plating, arm cannon (ur hand becomes a laser running off the suit cell), nanite interface (slow healing), servos (no slowdown). sealed suits cant be stripped piece by piece.
 - **rscadd** pAIs are back and better. use a pAI card to ask the ghosts for a personality, imprint ur DNA, give it a directive. the pAI picks a form: TABLET (heals u, hacks doors, scans ur health) or GLASSES (u wear it: live translates every language, points stuff out that only u can see, whispers to u, and gives u a health/job HUD when u examine people).
 - **rscadd** the clergy update: chaplains pick a sect with their bible (Puritanism, Technophile, Ever-Burning Candle, The Greedy God). offer stuff at the altar for favor, spend it on rites.
 - **rscadd** GANG WAR is back. tag territory with ur spraycan, recruit with pens, buy gear with influence, hold a dominator to win.
