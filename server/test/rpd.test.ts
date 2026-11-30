@@ -1,4 +1,4 @@
-// RPD -> fitting -> wrench -> real pipe in the network, and back off again. plus the hand teleporter
+// RPD -> fitting -> wrench -> real pipe in the network, and back off again. Plus the hand teleporter
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -37,7 +37,7 @@ test("rpd, pipe construction, hand tele", async () => {
   await new Promise((r) => setTimeout(r, 300));
   assert.ok(pipes[1].destroyed, "unwrenched");
   assert.ok((pipelineOf(pipes[0])!.air.gases.o2 ?? 0) > 0.4, "gas kept");
-  // hand tele
+  // Hand tele
   const ht = world.spawn<any>("/obj/item/hand_tele", floor);
   const dest = world.turfAt(floor.x, floor.y + 3, floor.z)!;
   ht.open(h, dest);

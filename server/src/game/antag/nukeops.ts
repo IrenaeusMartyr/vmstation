@@ -1,5 +1,5 @@
-// nuclear operatives + the nuke. ported from modules/antagonists/nukeop + game/machinery/nuclearbomb.dm
-// ops spawn at the syndicate base with the infiltrator shuttle, the station has the disk. you know the drill
+// Nuclear operatives + the nuke. Ported from modules/antagonists/nukeop + game/machinery/nuclearbomb.dm
+// ops spawn at the syndicate base with the infiltrator shuttle, the station has the disk. You know the drill
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -44,7 +44,7 @@ export class NukeOp extends AntagDatum {
   }
 }
 
-/** the nuke itself */
+/** The nuke itself */
 export class Nuke extends Machinery implements UIHost {
   override type = "/obj/machinery/nuclearbomb";
   timerSet = 90;
@@ -165,7 +165,7 @@ export class Nuke extends Machinery implements UIHost {
       p.sendFx({ kind: "flash", duration: 6000 });
     }
     if (nukeState.onStation) {
-      // the whole station gets the cinematic treatment: everyone on the station z dies
+      // The whole station gets the cinematic treatment: everyone on the station z dies
       for (const m of [...world.mobs]) if (m.z === world.stationZ && !(m.isType("/mob/dead"))) (m as any).gib?.();
       SSticker.endRound("The station was destroyed by a nuclear explosion.");
     } else (world as any).explosion?.(this, 20, 40, 60, 80);

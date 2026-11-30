@@ -1,4 +1,4 @@
-// window renderers for normal player stuff. admin ones live in admin_kinds.ts
+// window renderers for normal player stuff. Admin ones live in admin_kinds.ts
 import { h, clear } from "../ui/dom";
 import { registerWindow, type WinCtx } from "./windows";
 import { iconImg } from "./icons";
@@ -61,7 +61,7 @@ registerWindow("pda", (c) => {
   c.body.classList.add("pda");
   const sc = d.screen as { title: string; rows: { text?: string; buttons?: { label: string; act: string; params?: Record<string, unknown>; on?: boolean }[]; input?: { key: string; placeholder: string } }[] } | null;
   const atHome = mode === "home" && !sc;
-  // top bar: Refresh | Eject cartridge | Return
+  // Top bar: Refresh | Eject cartridge | Return
   const bar = h("div", null, link("Refresh", () => c.act("refresh"), "refresh"));
   if (d.cart) bar.append(" | ", link(`Eject ${d.cart.name}`, () => c.act("ejectcart"), "eject"));
   if (!atHome) bar.append(" | ", link("Return", () => (sc ? c.act("prog", { id: "" }) : go(mode === "messages" ? "messenger" : "home")), "menu"));
@@ -128,7 +128,7 @@ registerWindow("pda", (c) => {
 });
 
 function rerender(c: WinCtx) {
-  // local re-render trick: the window manager re-renders on update, so fake one
+  // Local re-render trick: the window manager re-renders on update, so fake one
   const ev = new CustomEvent("win-rerender", { detail: c.id });
   window.dispatchEvent(ev);
 }

@@ -1,6 +1,6 @@
-// plant genes + the DNA manipulator. ported (simplified) from modules/hydroponics/gene_modder.dm + plant_genes.dm.
-// pull a trait or a stat off one seed onto a gene disk (that seed is toast), stick it into another seed.
-// the traits that do something here: glow, densified chemicals, separated chemicals, perennial growth
+// Plant genes + the DNA manipulator. Ported (simplified) from modules/hydroponics/gene_modder.dm + plant_genes.dm.
+// Pull a trait or a stat off one seed onto a gene disk (that seed is toast), stick it into another seed.
+// The traits that do something here: glow, densified chemicals, separated chemicals, perennial growth
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -112,7 +112,7 @@ registerUI("plantgenes", (p, action, params) => {
   if (action === "do" && m instanceof DnaManipulator && p.mob?.adjacent(m)) m.operate(String(params.op), p.mob);
 });
 
-// what the traits actually do to the produce
+// What the traits actually do to the produce
 world.events.on("plantProduct", (prod: ReagentContainer, s: Seed) => {
   const has = (g: string) => s.genes.some((x) => x.includes(g));
   if (has("/trait/glow")) {

@@ -20,7 +20,7 @@ test("suit storage units", async () => {
   assert.ok(eva.stateOpen);
   eva.uiAct(h, "dispense", { slot: "suit" });
   assert.ok(h.held.some((x: any) => x?.isType("/obj/item/clothing/suit/space")), "got the suit");
-  // empty it out and stuff a guy in
+  // Empty it out and stuff a guy in
   for (const s of ["helmet", "mask", "storage"]) if (eva.items[s]) eva.uiAct(h, "dispense", { slot: s }), h.dropItem(h.getActiveHeld()), h.dropItem(h.getInactiveHeld());
   const victim = world.spawn<any>("/mob/living/carbon/human", eva.getTurf());
   eva.closeMachine(victim);

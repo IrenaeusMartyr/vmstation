@@ -1,5 +1,5 @@
-// the actual bots. ported (simplified where noted) from secbot.dm, medbot.dm, cleanbot.dm, floorbot.dm,
-// firebot.dm and honkbot.dm. officer beep o'sky reporting for duty
+// The actual bots. Ported (simplified where noted) from secbot.dm, medbot.dm, cleanbot.dm, floorbot.dm,
+// firebot.dm and honkbot.dm. Officer beep o'sky reporting for duty
 import { world } from "../../../engine/world";
 import { escapeHtml } from "../../../engine/atom";
 import type { Atom } from "../../../engine/atom";
@@ -146,7 +146,7 @@ export class Secbot extends Bot {
         return;
       }
       case BotMode.Arrest:
-        return; // waiting on the zipties
+        return; // Waiting on the zipties
       case BotMode.StartPatrol:
       case BotMode.Patrol:
         if (this.lookForPerp()) return;
@@ -155,7 +155,7 @@ export class Secbot extends Bot {
   }
   override attackedBy(item: Item, user: Mob) {
     super.attackedBy(item, user);
-    // you hit beepsky. beepsky remembers
+    // You hit beepsky. Beepsky remembers
     if (item.force > 0 && user instanceof Carbon && !this.target && this.on) {
       this.target = user;
       this.mode = BotMode.Hunt;
@@ -204,7 +204,7 @@ export class Medbot extends Bot {
   override buildOverlays() {
     return this.skin ? [{ icon: this.icon, state: `medskin_${this.skin}` }] : [];
   }
-  /** what would we inject (original medicate_patient picks the worst damage) */
+  /** What would we inject (original medicate_patient picks the worst damage) */
   treatment(c: Carbon): string | null {
     if (c.stat === Stat.Dead || c.isType("/mob/living/carbon/monkey") && false) return null;
     if (this.botEmagged) return "/datum/reagent/toxin/chloralhydrate";
@@ -383,7 +383,7 @@ export class Floorbot extends Bot {
   override radioChannel = "Engineering";
   tiles = 0;
   maxTiles = 100;
-  autoTile = false; // places tiles over bare plating
+  autoTile = false; // Places tiles over bare plating
   fixFloors = true;
   replaceSpace = true; // Original "place_floor"/"replace tiles in space"
   target: import("../../../engine/turf").Turf | null = null;
@@ -557,7 +557,7 @@ export class Honkbot extends Bot {
     this.iconState = "honkbot";
   }
   botAction() {
-    // finds someone, honks at them, sometimes slips them with a banana peel's worth of comedy
+    // Finds someone, honks at them, sometimes slips them with a banana peel's worth of comedy
     if (Date.now() < this.nextHonk) {
       if (prob(20)) this.step(pick([1, 2, 4, 8]));
       return;

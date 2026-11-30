@@ -1,4 +1,4 @@
-// light fixtures and switches. the client does the actual lighting, we just say who glows how much
+// Light fixtures and switches. The client does the actual lighting, we just say who glows how much
 import { Machinery } from "./machinery";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
@@ -44,7 +44,7 @@ export class Light extends Machinery {
     if (shouldBeOn !== this.on) {
       this.on = shouldBeOn;
       if (this.on && prob(Math.min(60, this.switchcount * this.switchcount * 0.01))) {
-        // bulbs burn out if you flick them on and off too much. old school
+        // Bulbs burn out if you flick them on and off too much. Old school
         this.status = LIGHT_BURNED;
         this.on = false;
       }
@@ -134,7 +134,7 @@ export class Light extends Machinery {
     if (severity <= 2 || prob(75)) this.breakLight();
   }
 
-  /** flicker on and off a few times. spooky. used by ghosts and events */
+  /** flicker on and off a few times. spooky. Used by ghosts and events */
   flicker(times = 10) {
     if (this.flickering || !this.on) return;
     this.flickering = true;

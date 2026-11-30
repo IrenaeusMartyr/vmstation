@@ -1,4 +1,4 @@
-// /obj - things that aren't mobs or turfs. tables, items, machines, effects, the lot
+// /obj - things that aren't mobs or turfs. Tables, items, machines, effects, the lot
 import { Movable } from "./movable";
 import type { Mob } from "./mob";
 import type { Item } from "./item";
@@ -7,7 +7,7 @@ import { Intent } from "./mob";
 
 export type ArmorType = "melee" | "bullet" | "laser" | "energy" | "bomb" | "bio" | "rad" | "fire" | "acid" | "magic";
 
-// resistance flags from tg's __DEFINES/obj_flags.dm
+// Resistance flags from tg's __DEFINES/obj_flags.dm
 export const LAVA_PROOF = 1;
 export const FIRE_PROOF = 2;
 export const FLAMMABLE = 4;
@@ -36,25 +36,25 @@ export class Obj extends Movable {
   objIntegrity = -1;
   integrityFailure = 0;
   armor: Partial<Record<ArmorType, number>> | null = null;
-  /** at what brute force do hits even register */
+  /** At what brute force do hits even register */
   damageDeflection = 0;
-  /** what this is made of, path -> amount. used by recycling and autolathes */
+  /** What this is made of, path -> amount. Used by recycling and autolathes */
   materials: Record<string, number> | null = null;
-  /** access lists. strings like "45" from map data or ACCESS_ defines */
+  /** access lists. Strings like "45" from map data or ACCESS_ defines */
   reqAccess: number[] | null = null;
   reqOneAccess: number[] | null = null;
   reqAccessTxt = "0";
   reqOneAccessTxt = "0";
-  /** stuff like "can be used while buckled" */
+  /** Stuff like "can be used while buckled" */
   interactionFlagsAtom = 0;
   hitSound: string | null = null;
-  /** how this thing talks when it talks. "beeps", "states" etc */
+  /** How this thing talks when it talks. "beeps", "states" etc */
   verbSay = "beeps";
 
   override initialize() {
     super.initialize();
     if (this.objIntegrity < 0) this.objIntegrity = this.maxIntegrity;
-    // the map gives us req_access_txt = "1;2;3", turn it into real numbers
+    // The map gives us req_access_txt = "1;2;3", turn it into real numbers
     if (!this.reqAccess && this.reqAccessTxt && this.reqAccessTxt !== "0") {
       this.reqAccess = String(this.reqAccessTxt).split(";").map(Number).filter((n) => n > 0);
     }
@@ -63,7 +63,7 @@ export class Obj extends Movable {
     }
   }
 
-  /** objects that talk (machines, defibs, vending machines) */
+  /** Objects that talk (machines, defibs, vending machines) */
   say(message: string) {
     this.audibleMessage(`<span class='game say'><span class='name'>${escapeHtml(this.name)}</span> ${this.verbSay}, "${escapeHtml(message)}"</span>`);
   }
@@ -75,7 +75,7 @@ export class Obj extends Movable {
     this.objFlags = v ? this.objFlags | EMAGGED : this.objFlags & ~EMAGGED;
   }
 
-  /** does this access list let you in? */
+  /** Does this access list let you in? */
   checkAccessList(access: number[]): boolean {
     if (this.emagged) return true;
     const req = this.reqAccess ?? [];
@@ -86,14 +86,14 @@ export class Obj extends Movable {
     return true;
   }
 
-  /** does `user` have access? checks their id card. silicons always do */
+  /** Does `user` have access? Checks their id card. Silicons always do */
   allowed(user: Mob | null): boolean {
     if (!user) return false;
     if (user.hasUnlimitedAccess()) return true;
     return this.checkAccessList(user.getAccess());
   }
 
-  /** take damage. returns how much was actually taken */
+  /** Take damage. Returns how much was actually taken */
   takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType = "melee", sound = true): number {
     if (this.resistanceFlags & INDESTRUCTIBLE) return 0;
     if (amount < this.damageDeflection && damageType === "brute") return 0;
@@ -110,20 +110,20 @@ export class Obj extends Movable {
     this.objIntegrity = Math.min(this.maxIntegrity, this.objIntegrity + amount);
   }
 
-  /** integrity hit integrityFailure. override for "broken but not gone" states */
+  /** Integrity hit integrityFailure. override for "broken but not gone" states */
   objBreak() {}
 
-  /** integrity hit 0 */
+  /** Integrity hit 0 */
   objDestruction(damageType: string) {
     this.deconstruct(false);
   }
 
-  /** take apart nicely (disassembled = true) or explode into bits (false). override to drop parts */
+  /** Take apart nicely (disassembled = true) or explode into bits (false). override to drop parts */
   deconstruct(disassembled = true) {
     this.qdel();
   }
 
-  /** whacked with an item. default: take damage if it's got force */
+  /** Whacked with an item. Default: take damage if it's got force */
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
     if (item.force > 0 && (this.objFlags & CAN_BE_HIT) && user.intent === Intent.Harm) {
       user.doAttackAnimation(this);

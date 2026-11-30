@@ -1,6 +1,6 @@
 // admin rights, ported from the original vmstation (code/__DEFINES/admin.dm and config/admin_ranks.txt).
-// every rank is a set of R_* flags and every admin tool checks the flag it needs, exactly like
-// check_rights() in the original. the rank to flags table can be overridden in appsettings (admins.ranks)
+// Every rank is a set of R_* flags and every admin tool checks the flag it needs, exactly like
+// check_rights() in the original. The rank to flags table can be overridden in appsettings (admins.ranks)
 import { settings, type AdminRank } from "../config";
 
 export const R_BUILD = 1 << 0;
@@ -28,8 +28,8 @@ export const RIGHT_NAMES: Record<string, number> = {
 };
 
 /**
- * the original ranks were Moderator < Trial Admin < Badmin < Game Admin < Game Master, plus Coder on the side.
- * ours map onto them. R_SERVER (the server console) is superadmin and gamemaster only
+ * The original ranks were Moderator < Trial Admin < Badmin < Game Admin < Game Master, plus Coder on the side.
+ * Ours map onto them. R_SERVER (the server console) is superadmin and gamemaster only
  */
 export const DEFAULT_RANK_RIGHTS: Record<AdminRank, string> = {
   mentor: "",

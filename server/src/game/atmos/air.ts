@@ -1,4 +1,4 @@
-// SSair. every open turf has a gas mixture, active turfs share with their neighbours a couple
+// SSair. Every open turf has a gas mixture, active turfs share with their neighbours a couple
 // times a second until things even out, then go to sleep. this is LINDA-lite: same idea as the original
 // (active turfs, sharing, space as an infinite sink, spacewind, fires) without excited groups
 import { dirTo, turnAround, CARDINALS } from "@vmstation/shared";
@@ -22,8 +22,8 @@ export function airOf(t: Turf | null | undefined): GasMixture | null {
 
 type AirTurf = OpenTurf;
 
-/** the original CanAtmosPass var, straight from the typetree (it keeps its capital C there, so applyVars never
- * put it on a field and fans/foamed metal/etc used to let air straight through). cached per type */
+/** The original CanAtmosPass var, straight from the typetree (it keeps its capital C there, so applyVars never
+ * put it on a field and fans/foamed metal/etc used to let air straight through). Cached per type */
 const atmosPassCache = new Map<string, number | undefined>();
 function typeAtmosPass(type: string): number | undefined {
   if (!atmosPassCache.has(type)) {
@@ -33,10 +33,10 @@ function typeAtmosPass(type: string): number | undefined {
   return atmosPassCache.get(type);
 }
 
-/** does this atom stop air going from its turf in direction `dir`? */
+/** Does this atom stop air going from its turf in direction `dir`? */
 function blocksAir(thing: Atom, dir: number): boolean {
   const t = thing as any;
-  // windows and windoors only block the edge they're on
+  // Windows and windoors only block the edge they're on
   if (t.flagsBorder && t.density) return !t.fulltile ? t.dir === dir : true;
   const pass = t.canAtmosPass ?? typeAtmosPass(thing.type);
   if (pass === 0) return true;
@@ -45,7 +45,7 @@ function blocksAir(thing: Atom, dir: number): boolean {
   return false;
 }
 
-/** can air flow from a to its neighbour b */
+/** Can air flow from a to its neighbour b */
 export function atmosCanPass(a: Turf, b: Turf): boolean {
   if (a.density || b.density || a.blocksAir || b.blocksAir) return false;
   const d = dirTo(a.x, a.y, b.x, b.y);
@@ -57,7 +57,7 @@ export function atmosCanPass(a: Turf, b: Turf): boolean {
 
 class AirSubsystem extends Subsystem {
   override name = "air";
-  override wait = 5; // twice a second
+  override wait = 5; // Twice a second
   override priority = 20;
   active = new Set<AirTurf>();
   hotspots = new Set<AirTurf>();
@@ -66,14 +66,14 @@ class AirSubsystem extends Subsystem {
   dirty = new Set<Turf>();
 
   override init() {
-    // give every open turf its air from the original initial_gas_mix
+    // Give every open turf its air from the original initial_gas_mix
     for (const lvl of world.levels) {
       for (const t of lvl.turfs) {
         if (!t) continue;
         this.setupTurf(t as AirTurf);
       }
     }
-    // anything next to space or a breach starts active so leaky maps vent like they should
+    // Anything next to space or a breach starts active so leaky maps vent like they should
     for (const lvl of world.levels) {
       for (const t of lvl.turfs) {
         const at = t as AirTurf | null;
@@ -95,14 +95,14 @@ class AirSubsystem extends Subsystem {
       return;
     }
     let mix = (t as any).initialGasMix as string | undefined;
-    // the original used defines for planet air. lavaland is thin and warm, icebox would go here too
+    // The original used defines for planet air. Lavaland is thin and warm, icebox would go here too
     if (mix === "LAVALAND_ATMOS" || mix === "LAVALAND_DEFAULT_ATMOS") mix = "o2=14;n2=23;TEMP=300";
     t.air = GasMixture.parse(mix || "o2=22;n2=82;TEMP=293.15");
     (t as any).planetMix = (t as any).planetaryAtmos ? mix : null;
     t.atmosAdj = undefined;
   }
 
-  /** something changed (door opened, wall built). rebuild adjacency and wake up the area */
+  /** Something changed (door opened, wall built). Rebuild adjacency and wake up the area */
   update(t: Turf) {
     this.dirty.add(t);
     for (const n of world.neighbours(t)) this.dirty.add(n);
@@ -156,7 +156,7 @@ class AirSubsystem extends Subsystem {
         maxDp = Math.max(maxDp, Math.abs(dp));
       }
       done.add(t);
-      // planetary turfs (lavaland) slowly go back to the planet's air, the original planetary_atmos
+      // Planetary turfs (lavaland) slowly go back to the planet's air, the original planetary_atmos
       const planet = (t as any).planetMix as string | null;
       if (planet) {
         const want = GasMixture.parse(planet);
@@ -173,7 +173,7 @@ class AirSubsystem extends Subsystem {
     this.processHotspots();
   }
 
-  /** gas pushes stuff from high pressure to low pressure. the reason the hallway is full of toolboxes */
+  /** Gas pushes stuff from high pressure to low pressure. The reason the hallway is full of toolboxes */
   spacewind(from: Turf, to: Turf, dp: number) {
     if (dp < 15) return;
     for (const thing of [...from.contents] as Movable[]) {
@@ -182,7 +182,7 @@ class AirSubsystem extends Subsystem {
       if (dp < resist) continue;
       if (thing instanceof Living) {
         if ((thing as any).slots?.shoes?.noslip || thing.buckledTo || thing.hasTrait(Trait.NegatesGravity)) continue;
-        // only big pressure differences sweep people off their feet
+        // Only big pressure differences sweep people off their feet
         if (dp > 60 && prob(Math.min(100, dp / 4))) {
           if (!thing.lying) thing.toChat("<span class='danger'>You are blown away by the rushing air!</span>");
           thing.glideMs = 100;
@@ -206,7 +206,7 @@ class AirSubsystem extends Subsystem {
     t.updateIcon();
   }
 
-  /** hot gas = fire. fires burn stuff and people on the tile */
+  /** Hot gas = fire. Fires burn stuff and people on the tile */
   processHotspots() {
     for (const t of [...this.hotspots]) {
       const air = t.air;
@@ -224,7 +224,7 @@ class AirSubsystem extends Subsystem {
         c.fireAct(air.temperature, 2500);
       }
       (t as any).burnTile?.();
-      // spread to neighbours with plasma
+      // Spread to neighbours with plasma
       for (const n of this.adjacent(t)) {
         const na = airOf(n);
         if (na && na.get("plasma") > 0.5 && na.temperature < air.temperature) {
@@ -235,7 +235,7 @@ class AirSubsystem extends Subsystem {
     }
   }
 
-  /** heat a spot up (welders, lighters, igniters). starts fires if there's fuel */
+  /** Heat a spot up (welders, lighters, igniters). Starts fires if there's fuel */
   hotspotExpose(t: Turf, temp: number, volume = 5) {
     const air = airOf(t);
     if (!air) return;
@@ -251,7 +251,7 @@ class AirSubsystem extends Subsystem {
 
 export const SSair = Master.add(new AirSubsystem());
 
-/** wake up air around something that changed (call from doors, windows, walls) */
+/** Wake up air around something that changed (call from doors, windows, walls) */
 export function airUpdate(a: Atom) {
   const t = a.getTurf();
   if (t) SSair.update(t);
@@ -262,7 +262,7 @@ world.events.on("turfChanged", (fresh: Turf, old: Turf) => {
   const oldAir = airOf(old);
   SSair.setupTurf(fresh as AirTurf);
   const fa = (fresh as AirTurf).air;
-  // building a floor over space doesn't magic up air. it starts as vacuum (or keeps the old air)
+  // Building a floor over space doesn't magic up air. It starts as vacuum (or keeps the old air)
   if (fa) {
     if (oldAir) {
       fa.gases = { ...oldAir.gases };

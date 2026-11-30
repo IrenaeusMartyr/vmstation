@@ -1,4 +1,4 @@
-// random events. ported from modules/events. weights + min players come from the original round_event_control vars.
+// random events. Ported from modules/events. weights + min players come from the original round_event_control vars.
 // includes the "log shuttle" (shuttle loan) and economy events from the issue list
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -43,7 +43,7 @@ function randomStationArea() {
   return pick(areas);
 }
 
-/** other modules add their own events (alien infestation etc) */
+/** Other modules add their own events (alien infestation etc) */
 export function registerEvent(e: RoundEvent) {
   EVENTS.push(e);
 }
@@ -136,7 +136,7 @@ const EVENTS: RoundEvent[] = [
       m.client.sendSound({ file: pick(["sound/effects/explosionfar", "sound/machines/boltsdown", "sound/hallucinations/im_here1"]), volume: 50 });
     }
   } },
-  // the issue list's "log shuttle": centcom borrows the cargo shuttle for a shipment of logs and pays for it
+  // The issue list's "log shuttle": centcom borrows the cargo shuttle for a shipment of logs and pays for it
   { id: "shuttle_loan", name: "Shuttle Loan (log shipment)", path: "/datum/round_event_control/shuttle_loan", fallbackWeight: 10, run: () => {
     const pay = rand(2, 5) * 1000;
     departmentBudgets.CAR += pay;
@@ -145,7 +145,7 @@ const EVENTS: RoundEvent[] = [
     const logs = supplyPacks().find((p) => p.contains.some((c) => c.includes("grown/log")));
     if (logs) cargo.orders.push({ id: cargo.nextId++, pack: logs, orderer: "CentCom", reason: "leftover logs, sorry", approved: true });
   } },
-  // economy events (issue list). centcom fiddles with your department budgets
+  // Economy events (issue list). Centcom fiddles with your department budgets
   { id: "economy_boom", name: "Market Boom", path: "/datum/round_event_control/economy_boom", fallbackWeight: 8, run: () => {
     for (const k of Object.keys(departmentBudgets)) departmentBudgets[k] += 1000;
     priorityAnnounce("A boom in the galactic market has resulted in increased funding for all station departments. Enjoy!", "Nanotrasen Economics Division", null);

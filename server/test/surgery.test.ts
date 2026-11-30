@@ -1,4 +1,4 @@
-// surgery: drapes -> pick a procedure -> tools in order. brain surgery clears hypnosis
+// Surgery: drapes -> pick a procedure -> tools in order. Brain surgery clears hypnosis
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -35,7 +35,7 @@ test("surgery steps", async () => {
     assert.ok(click(tool("/obj/item/surgical_drapes")));
     await ui.handleUIAction({ ckey: "x", mob: doc, toChat() {} }, "surgery", "start", { target: pat.id, zone, proc });
     for (const t of tools) {
-      // optable + unconscious = 100%, so every step lands first try
+      // Optable + unconscious = 100%, so every step lands first try
       assert.ok(click(tool(t)), `${proc}: ${t}`);
       await new Promise((r) => setImmediate(r));
     }

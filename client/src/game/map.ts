@@ -1,6 +1,6 @@
-// the map view. a phaser scene that draws whatever the server says we can see.
-// no movement prediction on purpose: the server is the boss, we just glide between tiles
-// smoothly like byond did. clicks get pixel perfect hit testing like byond too
+// The map view. a phaser scene that draws whatever the server says we can see.
+// No movement prediction on purpose: the server is the boss, we just glide between tiles
+// smoothly like byond did. Clicks get pixel perfect hit testing like byond too
 import Phaser from "phaser";
 import type { AtomSnapshot, Appearance, FramePacket, Overlay, FxPacket } from "@vmstation/shared";
 import { SOUTH } from "@vmstation/shared";
@@ -38,11 +38,11 @@ interface AtomView {
   flick: { state: string; until: number } | null;
   bubble: Phaser.GameObjects.Text[];
   progress: { bar: Phaser.GameObjects.Graphics; start: number; dur: number } | null;
-  /** status display text and friends (original maptext). plain text, "\n" for new lines, optional "#rrggbb|" color prefix */
+  /** Status display text and friends (original maptext). Plain text, "\n" for new lines, optional "#rrggbb|" color prefix */
   maptext?: Phaser.GameObjects.Text;
 }
 
-/** tile coords -> world pixel center */
+/** Tile coords -> world pixel center */
 export function tileCenter(x: number, y: number) {
   return { x: (x - 1) * TILE + TILE / 2, y: -(y - 1) * TILE - TILE / 2 };
 }
@@ -84,7 +84,7 @@ export class MapScene extends Phaser.Scene {
     this.mask = this.add.graphics();
     this.worldLayer.add(this.mask);
     this.mask.setDepth(99000);
-    // lighting: a dark render texture with holes cut out where lights are
+    // Lighting: a dark render texture with holes cut out where lights are
     this.makeLightBrush();
     this.light = this.add.renderTexture(0, 0, (this.viewW + 4) * TILE, (this.viewH + 4) * TILE).setOrigin(0, 0);
     this.worldLayer.add(this.light);
@@ -119,7 +119,7 @@ export class MapScene extends Phaser.Scene {
     this.layoutCameras();
   }
 
-  /** fit the 15x15 view into whatever space the map pane has */
+  /** Fit the 15x15 view into whatever space the map pane has */
   layoutCameras() {
     const W = this.scale.width;
     const H = this.scale.height;
@@ -186,7 +186,7 @@ export class MapScene extends Phaser.Scene {
   updateAtom(u: Partial<Appearance> & { id: number }) {
     const v = this.atoms.get(u.id);
     if (!v) return;
-    // full appearance comes over the wire, so optional fields that are missing mean "cleared"
+    // Full appearance comes over the wire, so optional fields that are missing mean "cleared"
     const keep = { id: v.snap.id, x: v.snap.x, y: v.snap.y, z: v.snap.z, turf: v.snap.turf };
     v.snap = { ...keep, ...(u as Appearance) } as AtomSnapshot;
     this.rebuild(v);
@@ -237,7 +237,7 @@ export class MapScene extends Phaser.Scene {
 
   private updateDepth(v: AtomView) {
     const s = v.snap;
-    // planes are buckets, layers sort within. y-ish tiebreak so lower stuff draws over upper stuff on the same layer
+    // Planes are buckets, layers sort within. y-ish tiebreak so lower stuff draws over upper stuff on the same layer
     const depth = (s.plane ?? 0) * 1000 + (s.layer ?? 2) * 10 + (s.turf ? 0 : 0.5) - v.y * 0.0001 + (v.id % 1000) * 0.0000001;
     v.container.setDepth(depth);
     for (const e of v.emissive) e.sprite.setDepth(16000 + (e.ov?.layer ?? 0));
@@ -287,7 +287,7 @@ export class MapScene extends Phaser.Scene {
     const px = (main ? s.px ?? 0 : (s.px ?? 0) + (l.px ?? 0)) - TILE / 2;
     const py = TILE / 2 - (main ? s.py ?? 0 : (s.py ?? 0) + (l.py ?? 0));
     sprite.setPosition(px, py);
-    // vertical squish (dwarves). origin is bottom-left so the feet stay on the floor
+    // Vertical squish (dwarves). Origin is bottom-left so the feet stay on the floor
     if (s.scale) sprite.setScale(1, s.scale);
     const tint = colorToInt(l.color);
     if (tint !== null) sprite.setTint(tint);
@@ -374,7 +374,7 @@ export class MapScene extends Phaser.Scene {
     }
   }
 
-  /** black out tiles we can't see (behind walls) */
+  /** Black out tiles we can't see (behind walls) */
   drawMask() {
     const m = this.mask;
     m.clear();
@@ -389,7 +389,7 @@ export class MapScene extends Phaser.Scene {
         m.fillRect((x - 1) * TILE, -y * TILE, TILE, TILE);
       }
     }
-    // and a fat border around the view so gliding doesn't show stale tiles
+    // And a fat border around the view so gliding doesn't show stale tiles
     const left = (vis.x0 - 1) * TILE, top = -vis.y0 * TILE, w = vis.w * TILE, h = vis.h * TILE;
     m.fillRect(left - TILE * 3, top - TILE * 3, w + TILE * 6, TILE * 3);
     m.fillRect(left - TILE * 3, top + h, w + TILE * 6, TILE * 3);
@@ -397,7 +397,7 @@ export class MapScene extends Phaser.Scene {
     m.fillRect(left + w, top, TILE * 3, h);
   }
 
-  /** cheap lighting. darkness everywhere that's not fullbright, then erase circles around light sources */
+  /** Cheap lighting. darkness everywhere that's not fullbright, then erase circles around light sources */
   drawLighting() {
     const vis = this.visible;
     const rt = this.light;
@@ -420,7 +420,7 @@ export class MapScene extends Phaser.Scene {
         if (!lit) rt.fill(0x000000, darkness, (x - 1) * TILE - ox, -y * TILE - oy, TILE, TILE);
       }
     }
-    // which tiles block light (walls, closed doors, opaque windows)
+    // Which tiles block light (walls, closed doors, opaque windows)
     const opaque = new Set<string>();
     for (const v of this.atoms.values()) if (v.snap.opaque) opaque.add(this.tileKey(v.snap.x, v.snap.y));
     const brush = this.lightBrush;
@@ -433,7 +433,7 @@ export class MapScene extends Phaser.Scene {
       brush.setDisplaySize(size, size);
       brush.setAlpha(Math.min(1, 0.55 + l.power * 0.45));
       rt.erase(brush, v.container.x - ox, v.container.y - oy);
-      // shadows: every tile in range that the light can actually see. walls themselves get lit, what's behind them doesn't
+      // Shadows: every tile in range that the light can actually see. Walls themselves get lit, what's behind them doesn't
       const lx = v.snap.x;
       const ly = v.snap.y;
       const r = Math.ceil(l.range);
@@ -445,7 +445,7 @@ export class MapScene extends Phaser.Scene {
         }
       }
     }
-    // put the darkness back on tiles a brush leaked onto through a wall
+    // Put the darkness back on tiles a brush leaked onto through a wall
     for (const k of touched) {
       if (litTiles.has(k)) continue;
       const [x, y] = k.split(",").map(Number);
@@ -460,7 +460,7 @@ export class MapScene extends Phaser.Scene {
     return false;
   }
 
-  /** walk a line from the light to the tile. any opaque tile in between (not counting the ends) blocks it */
+  /** Walk a line from the light to the tile. Any opaque tile in between (not counting the ends) blocks it */
   private lineOfLight(x0: number, y0: number, x1: number, y1: number, opaque: Set<string>) {
     const dx = Math.abs(x1 - x0);
     const dy = Math.abs(y1 - y0);
@@ -487,7 +487,7 @@ export class MapScene extends Phaser.Scene {
   // ---- fx ----
   fx(f: FxPacket) {
     if (f.kind === "flash") {
-      // white screen that fades out, over everything (hud camera)
+      // White screen that fades out, over everything (hud camera)
       const g = this.add.rectangle(0, 0, this.viewW * TILE, this.viewH * TILE, 0xffffff, 1).setOrigin(0, 0);
       this.hudLayer.add(g);
       g.setDepth(1000);
@@ -536,7 +536,7 @@ export class MapScene extends Phaser.Scene {
         return;
       }
       if (f.icon && f.x !== undefined && f.y !== undefined) {
-        // pointing arrows and friends
+        // Pointing arrows and friends
         const c = t ? { x: t.container.x, y: t.container.y } : tileCenter(f.x, f.y);
         void loadIcon(f.icon).then((meta) => {
           const def = meta?.states[f.state ?? ""];
@@ -555,7 +555,7 @@ export class MapScene extends Phaser.Scene {
     }
   }
 
-  /** runechat. the little text over peoples heads */
+  /** runechat. The little text over peoples heads */
   speechBubble(id: number, text: string, color = "#ffffff") {
     const v = this.atoms.get(id);
     if (!v) return;
@@ -573,7 +573,7 @@ export class MapScene extends Phaser.Scene {
     t.setOrigin(0.5, 1).setDepth(25000);
     v.bubble.push(t);
     if (v.bubble.length > 3) v.bubble.shift()!.destroy();
-    // the original runechat lingered way too long (issue list). 3.5s + a bit per character, capped
+    // The original runechat lingered way too long (issue list). 3.5s + a bit per character, capped
     const life = Math.min(7000, 3500 + text.length * 40);
     this.time.delayedCall(life, () => {
       this.tweens.add({ targets: t, alpha: 0, duration: 300, onComplete: () => {
@@ -584,12 +584,12 @@ export class MapScene extends Phaser.Scene {
   }
 
   // ---- clicking ----
-  /** which atom is under the pointer. top-most first, pixel perfect for normal atoms */
+  /** Which atom is under the pointer. top-most first, pixel perfect for normal atoms */
   pick(p: Phaser.Input.Pointer): AtomView | null {
     const wp = this.cameras.main.getWorldPoint(p.x, p.y);
     const tx = Math.floor(wp.x / TILE) + 1;
     const ty = Math.floor(-wp.y / TILE) + 1;
-    // check this tile and neighbours (big icons and pixel offsets can stick out)
+    // Check this tile and neighbours (big icons and pixel offsets can stick out)
     const candidates: AtomView[] = [];
     for (let dx = -1; dx <= 1; dx++)
       for (let dy = -1; dy <= 1; dy++) {
@@ -605,7 +605,7 @@ export class MapScene extends Phaser.Scene {
       }
       if (this.hitTest(v, wp.x, wp.y)) return v;
     }
-    // nothing pixel hit? the turf then
+    // Nothing pixel hit? The turf then
     const ids = this.tiles.get(this.tileKey(tx, ty));
     if (ids) for (const id of ids) if (this.atoms.get(id)?.snap.turf) return this.atoms.get(id)!;
     return null;
@@ -625,7 +625,7 @@ export class MapScene extends Phaser.Scene {
     return false;
   }
 
-  /** pixel within the tile, for placing things on tables at the right spot */
+  /** Pixel within the tile, for placing things on tables at the right spot */
   private tilePixel(p: Phaser.Input.Pointer) {
     const wp = this.cameras.main.getWorldPoint(p.x, p.y);
     const px = Math.floor(((wp.x % TILE) + TILE) % TILE);
@@ -652,7 +652,7 @@ export class MapScene extends Phaser.Scene {
     const hudHit = this.hud.pick(p);
     const moved = from && Math.hypot(p.x - from.x, p.y - from.y) > 8;
     if (moved && from) {
-      // drag and drop
+      // Drag and drop
       if (hudHit?.slot) net.send("drag", { from: from.id, to: "slot", slot: hudHit.slot });
       else {
         const target = this.pick(p);

@@ -1,5 +1,5 @@
-// medical and security huds. wear the glasses and you see health bars / job icons / wanted status over
-// peoples heads, like the original data huds. only the wearer gets the icons (sent per player, see Player.buildFrame)
+// Medical and security huds. Wear the glasses and you see health bars / job icons / wanted status over
+// peoples heads, like the original data huds. Only the wearer gets the icons (sent per player, see Player.buildFrame)
 import type { Overlay } from "@vmstation/shared";
 import type { Atom } from "../engine/atom";
 import type { Mob } from "../engine/mob";
@@ -12,7 +12,7 @@ import { Living } from "./mobs/living";
 import { datacore } from "./machinery/consoles";
 import { diseasesOf } from "./disease/disease";
 
-/** the original hud_type values */
+/** The original hud_type values */
 enum HudType {
   Security = 2,
   Medical = 4,

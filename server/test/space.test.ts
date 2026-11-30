@@ -14,7 +14,7 @@ test("deep space and the lost radio", async () => {
   assert.ok(radio, "lost radio placed");
   assert.equal(radio.z, deep.z);
   assert.equal(radio.color, "#ff88cc");
-  // station edge -> deep space
+  // Station edge -> deep space
   const st = world.level(world.stationZ)!;
   const edge = world.turfAt(1, Math.floor(st.height / 2), st.z)!;
   assert.ok(edge.isType("/turf/open/space"), "station edge is space");

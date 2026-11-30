@@ -1,8 +1,8 @@
-// telecomms, the real chain. ported from machinery/telecomms/*. a subspace radio message goes:
-// receiver (or a relay on another z, via the hub) -> hub -> bus -> processor (decompresses it, skip it and the
+// Telecomms, the real chain. Ported from machinery/telecomms/*. a subspace radio message goes:
+// Receiver (or a relay on another z, via the hub) -> hub -> bus -> processor (decompresses it, skip it and the
 // message comes out garbled) -> bus -> server (logs it) -> hub -> broadcasters (and relays) -> every radio on
 // those z levels. machines link up by matching autolinker tags within 20 tiles (hubs and relays reach any z).
-// cut power to a bus and its departments go dark. kill the processors and everyone sounds like a fax machine
+// Cut power to a bus and its departments go dark. Kill the processors and everyone sounds like a fax machine
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
 import type { Overlay } from "@vmstation/shared";
@@ -31,11 +31,11 @@ export class Telecomms extends Machinery {
   network = "NULL";
 
   longRangeLink = false;
-  /** the panel power toggle (on = toggled && powered && not broken/emped) */
+  /** The panel power toggle (on = toggled && powered && not broken/emped) */
   toggled = true;
   links = new Set<Telecomms>();
   traffic = 0;
-  /** comms blackout event */
+  /** Comms blackout event */
   emped = false;
   override initialize() {
     super.initialize();
@@ -154,13 +154,13 @@ export interface Transmission {
   compression: number;
 }
 
-/** does this station have a telecomms network at all? (no tcomms = radios just work, like the minimaps) */
+/** Does this station have a telecomms network at all? (no tcomms = radios just work, like the minimaps) */
 export function hasTelecomms(): boolean {
   for (const a of world.atoms.values()) if (a instanceof Telecomms && a.z === world.stationZ) return true;
   return false;
 }
 
-/** run a message through the network. Original receiver.receive_signal -> ... -> broadcaster.receive_information */
+/** Run a message through the network. Original receiver.receive_signal -> ... -> broadcaster.receive_information */
 export function transmit(sourceZ: number, freq: number, entry: Omit<LogEntry, "freq" | "time" | "corrupt">): Transmission {
   const out: Transmission = { delivered: false, levels: new Set(), compression: 35 + Math.floor(Math.random() * 31) };
   let processed = false;
@@ -197,7 +197,7 @@ export function transmit(sourceZ: number, freq: number, entry: Omit<LogEntry, "f
   };
   for (const a of world.atoms.values()) {
     if (!(a instanceof Receiver) || !a.on || !a.listens(freq)) continue;
-    // can this receiver hear the source z? its own z, or any receiving relay its hub knows about
+    // Can this receiver hear the source z? Its own z, or any receiving relay its hub knows about
     const hubs = a.linked(Hub, freq);
     const hears = a.z === sourceZ || hubs.some((h) => h.linked(Relay).some((r) => r.receiving && r.z === sourceZ));
     if (!hears) continue;

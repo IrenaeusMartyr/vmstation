@@ -1,6 +1,6 @@
-// the cryo cell. stick someone in, load a beaker of cryoxadone, turn it on. it freezes them, keeps them
+// The cryo cell. Stick someone in, load a beaker of cryoxadone, turn it on. It freezes them, keeps them
 // asleep, and drips the beaker in so the cold-only chems (cryoxadone, clonexadone) actually work.
-// ported (simplified) from atmospherics/machinery/components/unary_devices/cryo.dm. the original wanted a
+// Ported (simplified) from atmospherics/machinery/components/unary_devices/cryo.dm. The original wanted a
 // freezer pumping cold gas into it, here the cell has its own little cooling loop (pipes are visual only)
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -15,7 +15,7 @@ import { registerUI } from "../ui";
 import { world } from "../../engine/world";
 import { reagentName } from "../reagents/holder";
 
-const TARGET_TEMP = 100; // kelvin. very chilly
+const TARGET_TEMP = 100; // kelvin. Very chilly
 
 export class CryoCell extends OccupantMachine {
   override type = "/obj/machinery/atmospherics/components/unary/cryo_cell";
@@ -62,14 +62,14 @@ export class CryoCell extends OccupantMachine {
     const o = this.occupant;
     if (!this.on || !o || this.stat & (NOPOWER | BROKEN)) return undefined;
     this.usePowerOnce(500);
-    // chill
+    // Chill
     o.bodytemperature = Math.max(TARGET_TEMP, o.bodytemperature - 40 * seconds);
     if (o.bodytemperature < 225) o.unconscious(40);
-    // drip the beaker in, but only once they're cold enough for it to do anything (same as the original)
+    // Drip the beaker in, but only once they're cold enough for it to do anything (same as the original)
     if (this.beaker && o instanceof Carbon && o.bodytemperature < 270 && this.beaker.reagents.total > 0) {
       this.beaker.reagents.transferTo(o.reagents, 0.5 * seconds);
     }
-    // all better? pop them out, warm them up a bit so they don't freeze on the floor
+    // All better? Pop them out, warm them up a bit so they don't freeze on the floor
     if (o.stat !== Stat.Dead && o.health >= o.maxHealth && o.cloneLoss <= 0) {
       this.say("Patient fully restored.");
       this.playSound("sound/machines/ding.ogg", 50, false);

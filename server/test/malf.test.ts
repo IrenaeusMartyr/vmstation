@@ -1,4 +1,4 @@
-// malf AI: buy blackout, use it, lights go out. zeroth law is the garbled malf one
+// Malf AI: buy blackout, use it, lights go out. zeroth law is the garbled malf one
 import { test } from "node:test";
 import assert from "node:assert";
 

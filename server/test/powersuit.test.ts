@@ -1,4 +1,4 @@
-// powersuits: wear the unit, slot modules, deploy, fire the arm cannon off the suit cell, retract
+// Powersuits: wear the unit, slot modules, deploy, fire the arm cannon off the suit cell, retract
 import { test } from "node:test";
 import assert from "node:assert";
 

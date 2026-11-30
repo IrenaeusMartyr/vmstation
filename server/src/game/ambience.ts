@@ -1,4 +1,4 @@
-// lobby title music and ambience, ported from the original:
+// Lobby title music and ambience, ported from the original:
 //  - SSticker login_music + client/playtitlemusic(): one title track per round, played in the lobby
 //    on CHANNEL_LOBBYMUSIC and stopped when you leave the lobby
 //  - area/Entered(): the looping ship hum (CHANNEL_BUZZ) the first time you enter an area, then a 35%
@@ -31,7 +31,7 @@ export function stopTitleMusic(p: Player) {
   p.sendSound({ file: "", volume: 0, channel: "lobby", stop: true });
 }
 
-// per client state, like client.ambience_playing and client.played
+// Per client state, like client.ambience_playing and client.played
 const shipHum = new WeakSet<Player>();
 const playedUntil = new WeakMap<Player, number>();
 
@@ -55,7 +55,7 @@ export function enteredArea(m: Living, oldLoc: Atom | null) {
 world.events.on("mobMoved", (m: Mob, old: Atom | null) => {
   if (m instanceof Living && m.client) enteredArea(m, old);
 });
-// a fresh connection has no sounds playing: lobby players get the title music, everyone gets the hum back on their next area change
+// A fresh connection has no sounds playing: lobby players get the title music, everyone gets the hum back on their next area change
 world.events.on("playerConnected", (p: Player) => {
   shipHum.delete(p);
   playedUntil.delete(p);

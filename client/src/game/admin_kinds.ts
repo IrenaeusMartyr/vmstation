@@ -1,5 +1,5 @@
-// admin windows. the revamped admin panel: a player list you can click, tickets, logs, round
-// controls and the fun buttons, all in one place. the original had 40 popups for this. we have tabs
+// admin windows. The revamped admin panel: a player list you can click, tickets, logs, round
+// controls and the fun buttons, all in one place. The original had 40 popups for this. We have tabs
 import { h, clear } from "../ui/dom";
 import { registerWindow, type WinCtx } from "./windows";
 
@@ -117,7 +117,7 @@ function fmtUptime(s: number) {
   return `${hh}h ${mm}m ${s % 60}s`;
 }
 
-// the server console, in game. same commands as the terminal (type help), plus buttons for the common ones
+// The server console, in game. Same commands as the terminal (type help), plus buttons for the common ones
 function serverTab(c: WinCtx, d: any) {
   const sv = d.server;
   const out = h("div", { style: "font-family:monospace;font-size:11px;white-space:pre-wrap;height:220px;overflow-y:auto;background:#000;color:#ccc;padding:4px;border:1px solid #444" }, ...sv.log.map((l: string) => h("div", { style: l.startsWith(">") ? "color:#8f8" : "" }, l)));
@@ -160,7 +160,7 @@ function serverTab(c: WinCtx, d: any) {
   out.scrollTop = out.scrollHeight;
 }
 
-// the original Debug verbs: controller overview, powernets, del-all, air status...
+// The original Debug verbs: controller overview, powernets, del-all, air status...
 function debugTab(c: WinCtx, d: any) {
   const t = h("table", null, h("tr", null, h("th", null, "Subsystem"), h("th", null, "Wait"), h("th", null, "Last"), h("th", null, "Avg"), h("th", null, "Fires"), h("th", null, "")));
   for (const ss of d.debug.subsystems) {
@@ -280,7 +280,7 @@ registerWindow("spawn", (c) => {
   c.body.append(q, h("div", { class: "dim" }, "Enter to search, click to spawn under you."), ...c.data.results.map((t: string) => h("div", null, h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.act("spawn", { type: t, count: 1 }); } }, t))));
 });
 
-// character customization editor. every field of a human's looks in one window
+// Character customization editor. Every field of a human's looks in one window
 registerWindow("adminappearance", (c) => {
   const d = c.data;
   const cur = d.current as Record<string, any>;

@@ -1,5 +1,5 @@
-// backpacks, boxes, belts, satchels... anything you can put stuff in.
-// the original used a storage component with a hud strip. we use a little in-game window instead
+// Backpacks, boxes, belts, satchels... anything you can put stuff in.
+// The original used a storage component with a hud strip. We use a little in-game window instead
 import { populate } from "../objects/populate";
 import { Item, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_SMALL } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
@@ -12,16 +12,16 @@ import { openUI, updateUIs, type UIHost } from "../ui";
 
 export class Storage extends Item implements UIHost {
   override type = "/obj/item/storage";
-  /** biggest thing that fits */
+  /** Biggest thing that fits */
   maxWClass = WEIGHT_CLASS_SMALL;
-  /** total size budget */
+  /** Total size budget */
   maxCombinedWClass = 14;
   /** max number of items */
   storageSlots = 7;
-  /** only these types can go in (null = anything that fits) */
+  /** Only these types can go in (null = anything that fits) */
   canHold: string[] | null = null;
   cantHold: string[] | null = null;
-  /** stuff to put in us on spawn (PopulateContents in the original) */
+  /** Stuff to put in us on spawn (PopulateContents in the original) */
   startingContents: Record<string, number> | null = null;
   rustleSound = true;
   uiKind = "storage";
@@ -33,7 +33,7 @@ export class Storage extends Item implements UIHost {
     this.populate();
   }
 
-  /** the original set storage limits in ComponentInitialize, so the typetree can't see them. we hand-port the common ones */
+  /** The original set storage limits in ComponentInitialize, so the typetree can't see them. We hand-port the common ones */
   applyStorageDefaults() {
     if (this.isType("/obj/item/storage/backpack")) {
       this.maxWClass = WEIGHT_CLASS_NORMAL;
@@ -57,7 +57,7 @@ export class Storage extends Item implements UIHost {
 
   populate() {
     for (const [t, n] of Object.entries(this.startingContents ?? {})) for (let i = 0; i < (Number(n) || 1); i++) world.spawn(t, this);
-    // the original PopulateContents (objects/populate.ts)
+    // The original PopulateContents (objects/populate.ts)
     populate(this);
     ;(this as any).populateContents?.();
   }
@@ -87,7 +87,7 @@ export class Storage extends Item implements UIHost {
       say(`${escapeHtml(item.name)} won't fit in ${escapeHtml(this.name)}, make some space!`);
       return false;
     }
-    // no bag of holding in a bag of holding. the universe thanks you
+    // No bag of holding in a bag of holding. The universe thanks you
     if (item instanceof Storage && item.wClass >= this.wClass) {
       say(`${escapeHtml(item.name)} is too big for ${escapeHtml(this.name)}!`);
       return false;
@@ -111,12 +111,12 @@ export class Storage extends Item implements UIHost {
     void user;
   }
 
-  /** click with an item = put it in */
+  /** Click with an item = put it in */
   override attackBy(item: Item, user: Mob) {
     return this.storageInsert(item, user);
   }
 
-  /** empty hand click while its in your hand or worn opens it, on the floor picks it up */
+  /** Empty hand click while its in your hand or worn opens it, on the floor picks it up */
   override attackHand(user: Mob) {
     if (user.holds(this)) {
       this.openStorage(user);
@@ -125,7 +125,7 @@ export class Storage extends Item implements UIHost {
     return super.attackHand(user);
   }
 
-  /** mobs looking into us. Original storage is drawn on the hud, not in a window */
+  /** Mobs looking into us. Original storage is drawn on the hud, not in a window */
   viewers = new Set<Mob>();
   openStorage(user: Mob) {
     if (!this.uiCanUse(user)) return;
@@ -190,7 +190,7 @@ export class Storage extends Item implements UIHost {
     if (action === "take") {
       const held = user.getActiveHeld();
       if (held) {
-        // using your held thing on an item in the bag (like a pen on paper)
+        // Using your held thing on an item in the bag (like a pen on paper)
         import("../click").then((m) => m.meleeAttackChain(held, user, item, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 }));
         return true;
       }
@@ -200,7 +200,7 @@ export class Storage extends Item implements UIHost {
     return true;
   }
 
-  /** dump everything out (the original "empty" verb on boxes) */
+  /** Dump everything out (the original "empty" verb on boxes) */
   contextVerbs() {
     return [{ name: "dump", label: "Empty Contents" }];
   }

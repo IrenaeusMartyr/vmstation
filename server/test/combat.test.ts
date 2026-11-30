@@ -1,4 +1,4 @@
-// pew pew. lasers hurt, disablers tire you out, batons drop you
+// Pew pew. Lasers hurt, disablers tire you out, batons drop you
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -9,7 +9,7 @@ test("guns and batons", async () => {
   const { world } = await import("../src/engine/world");
   const { Master } = await import("../src/controllers/master");
   await bootGame();
-  // find a long open corridor going east
+  // Find a long open corridor going east
   let start: any = null;
   for (const t of world.level(world.stationZ)!.turfs) {
     if (!t || !t.isType("/turf/open/floor")) continue;
@@ -22,12 +22,12 @@ test("guns and batons", async () => {
   const gun = world.spawn<any>("/obj/item/gun/energy/e_gun", start);
   shooter.putInActiveHand(gun);
   shooter.intent = "harm";
-  gun.shoot(victim, shooter); // disabler
+  gun.shoot(victim, shooter); // Disabler
   for (let i = 0; i < 10; i++) Master.tick();
   console.log("after disabler: stamina", victim.staminaLoss, "brute", victim.bruteLoss, "burn", victim.fireLoss);
   gun.attackSelf(shooter);
   gun.lastFire = 0;
-  gun.shoot(victim, shooter); // laser
+  gun.shoot(victim, shooter); // Laser
   for (let i = 0; i < 10; i++) Master.tick();
   console.log("after laser: burn", victim.fireLoss, "charge", gun.cell.charge);
   assert.ok(victim.staminaLoss > 0 || victim.fireLoss > 0, "projectiles hit");

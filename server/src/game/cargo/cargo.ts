@@ -1,5 +1,5 @@
-// cargo! supply packs, the supply console, the supply shuttle, exports.
-// ported from modules/cargo. the pack list (212 of them) comes straight from the original /datum/supply_pack vars
+// cargo! Supply packs, the supply console, the supply shuttle, exports.
+// Ported from modules/cargo. The pack list (212 of them) comes straight from the original /datum/supply_pack vars
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -32,7 +32,7 @@ export interface SupplyPack {
   hidden: boolean;
 }
 
-/** extra things vm/station stuffs into original crates (pack path -> item paths) */
+/** Extra things vm/station stuffs into original crates (pack path -> item paths) */
 export const PACK_EXTRAS: Record<string, string[]> = {};
 
 let packs: SupplyPack[] | null = null;
@@ -77,7 +77,7 @@ export const cargo = {
   lastExport: "",
 };
 
-/** export values. the original had a whole export datum tree, these are the big ones */
+/** export values. The original had a whole export datum tree, these are the big ones */
 function exportValue(a: import("../../engine/atom").Atom): number {
   if (a.isType("/obj/structure/closet/crate")) return 25;
   if (a.isType("/obj/item/stack/sheet/mineral/plasma")) return 50 * ((a as any).amount ?? 1);
@@ -94,11 +94,11 @@ function supplyShuttle() {
   return SSshuttle.shuttles.get("supply") ?? null;
 }
 
-/** send the shuttle: sell everything on it at centcom, bring back the approved orders */
+/** Send the shuttle: sell everything on it at centcom, bring back the approved orders */
 export function sendSupplyShuttle(user: Mob | null) {
   const sh = supplyShuttle();
   if (!sh || cargo.moving) return false;
-  // living things can't ride the supply shuttle, same as the original safety check
+  // Living things can't ride the supply shuttle, same as the original safety check
   if (sh.turfs().some((t) => t.contents.some((c) => c instanceof Living && c.stat !== Stat.Dead))) {
     user?.toChat("<span class='warning'>For safety reasons, the automated supply shuttle cannot transport live organisms.</span>");
     return false;
@@ -111,12 +111,12 @@ export function sendSupplyShuttle(user: Mob | null) {
     SSshuttle.moveToTransit(sh);
     setTimeout(() => {
       if (atStation) {
-        // sell
+        // Sell
         let earned = 0;
         const sold: string[] = [];
         for (const t of sh.turfs()) for (const c of [...t.contents]) {
           if (c instanceof Living || (c as any).anchored) continue;
-          // bounties get first look (cargo/bounties.ts)
+          // Bounties get first look (cargo/bounties.ts)
           for (const x of [c, ...c.contents]) world.events.emit("cargoShipped", x);
           const v = exportValue(c) + c.contents.reduce((a, x) => a + exportValue(x), 0);
           if (v > 0) {
@@ -131,7 +131,7 @@ export function sendSupplyShuttle(user: Mob | null) {
         cargo.status = "At CentCom";
       } else {
         SSshuttle.moveToDock(sh, "supply_home");
-        // deliver
+        // Deliver
         const floors = sh.turfs().filter((t) => !t.density && !t.contents.some((c) => c.density));
         for (const o of cargo.orders.filter((x) => x.approved)) {
           const spot = floors.shift() ?? sh.turfs()[0];
@@ -144,7 +144,7 @@ export function sendSupplyShuttle(user: Mob | null) {
             crate.reqAccess = [o.pack.access];
           }
           crate.updateIcon();
-          // the paperwork
+          // The paperwork
           const slip = world.spawn<Item>("/obj/item/paper", crate);
           slip.name = `shipping manifest - #${o.id} (${o.pack.name})`;
           (slip as any).info = `Order #${o.id}: ${o.pack.name}, ordered by ${o.orderer}. Reason: ${o.reason || "none"}`;
@@ -225,7 +225,7 @@ export class CargoConsole extends Computer implements UIHost {
   }
 }
 
-/** crates: like lockers but they use crate/crateopen sprites instead of door overlays */
+/** Crates: like lockers but they use crate/crateopen sprites instead of door overlays */
 export class Crate extends Closet {
   override type = "/obj/structure/closet/crate";
   override updateIconState() {

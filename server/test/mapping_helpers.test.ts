@@ -1,4 +1,4 @@
-// mapping helpers do their thing at load and vanish; cycling airlocks shut their partner
+// Mapping helpers do their thing at load and vanish; cycling airlocks shut their partner
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -13,7 +13,7 @@ test("airlock mapping helpers", async () => {
   assert.equal(left.length, 0, "helpers cleaned up");
   const linked = [...world.atoms.values()].filter((a: any) => a instanceof Airlock && a.cycleLinked) as any[];
   console.log("cycle linked airlocks:", linked.length);
-  // build our own pair: two doors 2 tiles apart facing each other
+  // Build our own pair: two doors 2 tiles apart facing each other
   let t = null as any;
   for (const c of world.level(world.stationZ)!.turfs) {
     if (!c || c.density || !c.isType("/turf/open/floor") || c.isBlocked()) continue;
@@ -34,7 +34,7 @@ test("airlock mapping helpers", async () => {
   a.tryOpen(h);
   await new Promise((r) => setTimeout(r, 1500));
   assert.ok(b.density, "opening a closed b");
-  // unrestricted side: a door that needs access, but anyone from the east gets in
+  // Unrestricted side: a door that needs access, but anyone from the east gets in
   a.reqAccess = [999];
   a.close(true);
   await new Promise((r) => setTimeout(r, 1200));

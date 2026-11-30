@@ -1,6 +1,6 @@
-// changelings. ported from modules/antagonists/changeling. the important powers:
-// absorb, transform, regenerative stasis, armblade, fleshmend, adrenaline, stings, the hivemind.
-// chemicals regenerate over time, genetic points buy more powers from the evolution menu
+// changelings. Ported from modules/antagonists/changeling. The important powers:
+// Absorb, transform, regenerative stasis, armblade, fleshmend, adrenaline, stings, the hivemind.
+// Chemicals regenerate over time, genetic points buy more powers from the evolution menu
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob, MobAction } from "../../engine/mob";
@@ -46,8 +46,8 @@ interface Power {
   id: string;
   name: string;
   icon: string;
-  cost: number; // genetic points
-  chem: number; // chemical cost to use
+  cost: number; // Genetic points
+  chem: number; // Chemical cost to use
   desc: string;
   innate?: boolean;
   use(c: Changeling, h: Human): void | Promise<void>;
@@ -315,7 +315,7 @@ const POWERS: Power[] = [
   },
 ];
 
-/** stinging: middle click (the original MiddleClickOn for carbons) */
+/** Stinging: middle click (the original MiddleClickOn for carbons) */
 world.events.on("middleClick", (user: Mob, target: Mob) => {
   if (user instanceof Human) sting(user, target);
 });
@@ -401,7 +401,7 @@ world.events.on("hivemindSay", (m: Mob, text: string, result: { handled: boolean
   if (m instanceof Human && hivemindSay(m, text)) result.handled = true;
 });
 
-/** hivemind chat (:g) */
+/** Hivemind chat (:g) */
 export function hivemindSay(h: Human, text: string) {
   const c = lingOf(h);
   if (!c) return false;
@@ -418,14 +418,14 @@ export function makeChangeling(h: Human) {
   return c;
 }
 
-/** the armblade item */
+/** The armblade item */
 export class ArmBlade extends BaseItem {
   override type = "/obj/item/melee/arm_blade";
   override initialize() {
     super.initialize();
     this.force = 25;
     this.sharpness = 1;
-    this.toolBehaviour = "crowbar"; // armblades pry open airlocks in the original (with a delay, but whatever)
+    this.toolBehaviour = "crowbar"; // Armblades pry open airlocks in the original (with a delay, but whatever)
     (this as any).forceOpenDoors = true;
   }
 }

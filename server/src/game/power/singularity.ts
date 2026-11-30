@@ -1,6 +1,6 @@
-// the singularity and tesla engines: field generators + containment fields, the particle accelerator,
+// The singularity and tesla engines: field generators + containment fields, the particle accelerator,
 // the singularity generator, the singularity itself, the energy ball, tesla coils and grounding rods.
-// ported from modules/power/singularity/*.dm and modules/power/tesla/*.dm. "the singulo is contained", said
+// Ported from modules/power/singularity/*.dm and modules/power/tesla/*.dm. "the singulo is contained", said
 // the engineer, moments before the singulo was not contained
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -44,7 +44,7 @@ const FG_POWER_LEVELS = 6;
 enum FG { Offline, Charging, Online }
 enum FGState { Unsecured, Secured, Welded }
 
-/** the shared field shock: zap, sparks, and yeet them away from the field */
+/** The shared field shock: zap, sparks, and yeet them away from the field */
 function fieldShock(field: Machinery & { hasShocked: boolean }, user: Living) {
   const dmg = Math.min(rand(30, 40), rand(30, 40));
   if (user instanceof Carbon) {
@@ -63,7 +63,7 @@ function bumpField(field: Machinery & { hasShocked: boolean }, am: Movable) {
   field.hasShocked = true;
   const t = am.getTurf();
   if (t) doSparks(5, t);
-  // throw them straight away from the field, all the way to the edge of the map (well, 200 tiles)
+  // Throw them straight away from the field, all the way to the edge of the map (well, 200 tiles)
   const dx = Math.sign(am.x - field.x), dy = Math.sign(am.y - field.y);
   const target = t ? world.turfAt(t.x + dx * 20, t.y + dy * 20, t.z) ?? t : null;
   if (target && (dx || dy)) am.throwAt(target, 200, 4, field);
@@ -182,7 +182,7 @@ export class FieldGenerator extends Machinery {
     user.toChat(`<span class='notice'>You ${welding ? "weld the field generator to" : "cut the field generator free from"} the floor.</span>`);
     return true;
   }
-  /** emitter beams (anything but bullets) charge it up */
+  /** Emitter beams (anything but bullets) charge it up */
   override bulletAct(p: Atom) {
     if (p instanceof Projectile && p.flag !== "bullet") {
       this.power = Math.min(this.power + p.damage, FG_MAX_POWER);
@@ -304,7 +304,7 @@ export class FieldGenerator extends Machinery {
     this.connectedGens = [];
     this.cleaningUp = false;
     this.updateIcon();
-    // only nag the admins if there's actually something to contain
+    // Only nag the admins if there's actually something to contain
     for (const s of singularities) {
       if (s.lastWarning && world.time - s.lastWarning > 50) {
         const t = this.getTurf();
@@ -341,7 +341,7 @@ const STAGE_LOOK: Record<number, [string, string, number, number, number, number
   [STAGE.FIVE]: ["icons/effects/288x288", "singularity_s9", -128, 10, 4, 10, 10, 0],
   [STAGE.SIX]: ["icons/effects/352x352", "singularity_s11", -160, 15, 5, 10, 10, 0],
 };
-/** things the singularity politely ignores */
+/** Things the singularity politely ignores */
 const UNEATABLE = ["/mob/dead", "/obj/effect/landmark", "/obj/effect/mapping_helpers", "/obj/effect/accelerated_particle", "/obj/effect/overlay", "/mob/camera"];
 
 export class Singularity extends Obj {
@@ -400,7 +400,7 @@ export class Singularity extends Obj {
     this.checkEnergy();
     return undefined;
   }
-  /** feeds the rad collectors (and cooks anyone standing around without a rad suit) */
+  /** Feeds the rad collectors (and cooks anyone standing around without a rad suit) */
   radiationPulse(intensity: number) {
     for (const c of world.inRange(this, 10)) if (c instanceof RadCollector) c.receive(intensity / 5);
     for (const m of world.mobsInView(this, 10)) if (m instanceof Living) {
@@ -433,7 +433,7 @@ export class Singularity extends Obj {
   expand(forceSize = 0): boolean {
     let size = forceSize || this.allowedSize;
     if (size >= STAGE.SIX && !this.consumedSupermatter) size = STAGE.FIVE;
-    // stages 2-4 only grow if there's room. 5 and 6 don't care, they eat whatever's in the way
+    // Stages 2-4 only grow if there's room. 5 and 6 don't care, they eat whatever's in the way
     const room: Record<number, number> = { [STAGE.TWO]: 1, [STAGE.THREE]: 2, [STAGE.FOUR]: 3 };
     if (size === STAGE.ONE || size >= STAGE.FIVE || this.checkCardinalsRange(room[size], true)) this.applyLook(size);
     if (this.currentSize === this.allowedSize) {
@@ -480,13 +480,13 @@ export class Singularity extends Obj {
     if (dir) a.step(dir);
   }
   pullTurf(t: Turf) {
-    // the big ones rip up the floor on the way in
+    // The big ones goodbye up the floor on the way in
     if (this.currentSize >= STAGE.FIVE && t.isType("/turf/open/floor") && !t.isType("/turf/open/floor/plating") && prob(25)) t.changeTurf("/turf/open/floor/plating");
   }
   consume(a: Atom) {
     this.energy += this.singularityAct(a);
   }
-  /** what each kind of thing is worth to a hungry hole (original singularity_act) */
+  /** What each kind of thing is worth to a hungry hole (original singularity_act) */
   singularityAct(a: Atom): number {
     if (a === this || a.destroyed || UNEATABLE.some((p) => a.isType(p))) return 0;
     if (a.isTurf()) {
@@ -509,7 +509,7 @@ export class Singularity extends Obj {
       this.lightRange = 10;
     }
     if (a instanceof Living) {
-      // engineers taste better. the clown is a gamble
+      // Engineers taste better. The clown is a gamble
       const job = (a as Living & { mind?: { assignedRole?: string } }).mind?.assignedRole;
       const gain = job === "Station Engineer" ? 100 : job === "Clown" ? rand(-300, 300) : 20;
       log(LogCategory.Attack, `${a.ckey ?? a.name} was consumed by the singularity at ${this.x},${this.y},${this.z}`);
@@ -536,7 +536,7 @@ export class Singularity extends Obj {
       return false;
     }
     this.lastFailedMovement = 0;
-    // whatever's in the way gets eaten on the way in
+    // Whatever's in the way gets eaten on the way in
     if (next.density) this.consume(next);
     for (const c of [...next.contents]) if (c.density && c !== this) this.consume(c);
     this.forceMove(next);
@@ -577,10 +577,10 @@ export class Singularity extends Obj {
   }
   event() {
     switch (rand(1, 4)) {
-      case 1: // emp
+      case 1: // EMP
         for (const t of world.turfsInRange(this.getTurf()!, 10)) for (const c of t.contents) c.empAct(dist(t, this) <= 8 ? 1 : 2);
         break;
-      case 2: // stare into the abyss
+      case 2: // Stare into the abyss
         for (const m of world.mobsInView(this, 8)) {
           if (!(m instanceof Carbon) || m.stat !== Stat.Conscious) continue;
           if (m instanceof Human && m.slots.glasses?.isType("/obj/item/clothing/glasses/meson")) {
@@ -591,7 +591,7 @@ export class Singularity extends Obj {
           m.visibleMessage(`<span class='danger'>${escapeHtml(m.name)} stares blankly at the ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>You look directly into the ${escapeHtml(this.name)} and feel weak.</span>`, undefined, m);
         }
         break;
-      default: // stage 6 sets everyone on fire
+      default: // Stage 6 sets everyone on fire
         if (this.currentSize < STAGE.SIX) return;
         for (const m of world.inRange(this, 20)) if (m instanceof Carbon) {
           m.visibleMessage(`<span class='warning'>${escapeHtml(m.name)}'s skin bursts into flame!</span>`, "<span class='userdanger'>You feel an inner fire as your skin bursts into flames!</span>", undefined, m);
@@ -665,7 +665,7 @@ export class SingularityGen extends Machinery {
 enum PA { Unsecured, Unwired, PanelOpen, Complete }
 const PA_NAMES = ["Looks like it's not attached to the flooring.", "It is missing some cables.", "The panel is open.", ""];
 
-/** the shared construction steps (original particle_accelerator/attackby) */
+/** The shared construction steps (original particle_accelerator/attackby) */
 async function paConstruct(part: Obj & { construction: PA; panelChanged(): void }, item: Item, user: Mob) {
   const msg = (a: string, b: string) => user.visibleMessage(`${escapeHtml(user.name)} ${a}`, b);
   let did = true;
@@ -757,7 +757,7 @@ export class PAPart extends Structure {
     }
     super.qdel();
   }
-  /** particle emitters only: fire a particle down the line */
+  /** Particle emitters only: fire a particle down the line */
   emitParticle(strength: number) {
     if (this.lastShot && this.lastShot + this.fireDelay > world.time) return false;
     this.lastShot = world.time;
@@ -842,7 +842,7 @@ export class PAControl extends Machinery implements UIHost {
     const fuel = [...world.turfsInRange(here, 1)].flatMap((t) => t.contents).find((c): c is PAPart => c instanceof PAPart && c.isType("/obj/structure/particle_accelerator/fuel_chamber"));
     if (!fuel) return false;
     this.dir = fuel.dir;
-    // byond turn(dir, 90) is counterclockwise, so the original "rdir" is our CCW
+    // Byond turn(dir, 90) is counterclockwise, so the original "rdir" is our CCW
     const dir = this.dir, ldir = turnCW(dir), rdir = turnCCW(dir), odir = reverse(dir);
     this.parts = [];
     const check = (t: Turf | null, path: string) => {
@@ -969,7 +969,7 @@ const TESLA_BLACKLIST = ["/obj/machinery/atmospherics", "/obj/machinery/power/em
   "/obj/structure/sign", "/obj/machinery/gateway", "/obj/structure/lattice", "/obj/structure/grille", "/obj/machinery/the_singularitygen/tesla", "/obj/structure/frame/machine", "/obj/machinery/power/terminal"];
 const beingShocked = new WeakSet<Atom>();
 
-/** Original tesla_zap: arc to the most interesting thing nearby. coils first, then rods, then people, then machines */
+/** Original tesla_zap: arc to the most interesting thing nearby. Coils first, then rods, then people, then machines */
 export function teslaZap(source: Atom, range: number, power: number, flags = TESLA.MOB_DAMAGE | TESLA.OBJ_DAMAGE, shocked = new Set<Atom>()) {
   if (power < 1000) return;
   let best: Atom | null = null;
@@ -1013,7 +1013,7 @@ export function teslaZap(source: Atom, range: number, power: number, flags = TES
     }
     teslaZap(best, 5, power / 1.5, flags, shocked);
   } else {
-    // machines and structures: bounce, and maybe get fried
+    // Machines and structures: bounce, and maybe get fried
     beingShocked.add(best);
     best.addTimer(() => beingShocked.delete(best!), 10);
     teslaZap(best, 3, power / 2, flags, shocked);
@@ -1059,7 +1059,7 @@ export class EnergyBall extends Singularity {
   override process(): unknown {
     if (this.destroyed) return PROCESS_KILL;
     if (this.parent) {
-      // miniballs just tag along
+      // Miniballs just tag along
       this.energy = 0;
       if (this.getTurf() !== this.parent.getTurf()) this.forceMove(this.parent.getTurf());
       return undefined;
@@ -1169,7 +1169,7 @@ export class TeslaCoil extends PowerMachine {
   }
   teslaAct(power: number, flags: number, shocked: Set<Atom>) {
     if (!this.anchored || this.panelOpen) {
-      // unanchored coils are just metal poles: bounce off
+      // Unanchored coils are just metal poles: bounce off
       teslaZap(this, 3, power / 2, flags, shocked);
       return;
     }
@@ -1212,7 +1212,7 @@ export class GroundingRod extends Machinery {
     this.updateIcon();
     return true;
   }
-  /** soaks the bolt. that's the whole job */
+  /** Soaks the bolt. That's the whole job */
   teslaAct(power: number, flags: number, shocked: Set<Atom>) {
     if (this.anchored && !this.panelOpen) return;
     teslaZap(this, 3, power / 2, flags, shocked);

@@ -1,5 +1,5 @@
-// the gravity generator. ported from modules/power/gravitygenerator.dm. station areas don't have gravity of
-// their own: it comes from an active generator on the z-level. flip the breaker and everyone starts floating
+// The gravity generator. Ported from modules/power/gravitygenerator.dm. Station areas don't have gravity of
+// their own: it comes from an active generator on the z-level. Flip the breaker and everyone starts floating
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -15,7 +15,7 @@ import { log, LogCategory } from "../../log";
 import { prob } from "../util";
 
 enum Charging { Idle, Up, Down }
-/** z -> active generators. a z-level nobody ever put a generator on just has gravity (lavaland, centcom...) */
+/** z -> active generators. A z-level nobody ever put a generator on just has gravity (lavaland, centcom...) */
 const generators = new Map<number, Set<GravityGenerator>>();
 
 /** Original atom/has_gravity for turfs */
@@ -64,7 +64,7 @@ export class GravityGenerator extends Machinery implements UIHost {
     this.updateList();
     this.updateIcon();
   }
-  /** the 3x3 block above and beside us */
+  /** The 3x3 block above and beside us */
   setupParts() {
     const t = this.getTurf();
     if (!t) return;
@@ -130,7 +130,7 @@ export class GravityGenerator extends Machinery implements UIHost {
       this.shakeEveryone();
     }
   }
-  /** everyone on the z-level feels it */
+  /** Everyone on the z-level feels it */
   shakeEveryone() {
     for (const p of world.players) {
       const m = p.mob;
@@ -211,7 +211,7 @@ export class GravityGenerator extends Machinery implements UIHost {
     return true;
   }
   override exAct(severity: number) {
-    if (severity === 1) this.setBroken(); // very sturdy
+    if (severity === 1) this.setBroken(); // Very sturdy
   }
   uiData() {
     return { breaker: this.breaker, charging: this.charging === Charging.Up ? "Charging..." : this.charging === Charging.Down ? "Discharging..." : null, on: this.on, charge: this.chargeCount };

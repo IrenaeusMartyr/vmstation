@@ -1,4 +1,4 @@
-// robot suit assembly: limbs + cell, an inactive posibrain gets refused
+// Robot suit assembly: limbs + cell, an inactive posibrain gets refused
 import { test } from "node:test";
 import assert from "node:assert";
 

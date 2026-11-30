@@ -1,7 +1,7 @@
-// the engine. supermatter crystal + emitters + radiation collectors. ported (simplified) from
+// The engine. Supermatter crystal + emitters + radiation collectors. Ported (simplified) from
 // modules/power/supermatter, singularity/emitter.dm, singularity/collector.dm.
-// emitters pump energy into the crystal, the crystal glows and radiates, collectors with plasma
-// tanks turn that into power. no cooling = it heats the room, takes damage, and delaminates. classic
+// Emitters pump energy into the crystal, the crystal glows and radiates, collectors with plasma
+// tanks turn that into power. No cooling = it heats the room, takes damage, and delaminates. Classic
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -38,7 +38,7 @@ export class Supermatter extends PowerMachine {
   integrity() {
     return Math.max(0, Math.round(100 - (this.damage / EXPLOSION_POINT) * 100));
   }
-  /** emitter beams (and bullets) feed it */
+  /** Emitter beams (and bullets) feed it */
   override bulletAct(p: any) {
     if (p instanceof Projectile) {
       if (p.flag === "energy" || p.flag === "laser" || p.type.includes("emitter")) this.power += p.damage * 2;
@@ -47,7 +47,7 @@ export class Supermatter extends PowerMachine {
     return true;
   }
   override attackHand(user: Mob) {
-    // touching the supermatter. please don't
+    // Touching the supermatter. Please don't
     if (user instanceof Living) {
       user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} reaches out and touches ${escapeHtml(this.name)}, inducing a resonance... ${escapeHtml(user.name)}'s body starts to glow and burst into flames before flashing into dust!</span>`);
       log(LogCategory.Attack, `${user.ckey}/${user.name} touched the supermatter and was dusted`);
@@ -84,13 +84,13 @@ export class Supermatter extends PowerMachine {
       // damage: too hot or too much power
       if (air.temperature > 1500) this.damage += (air.temperature - 1500) / 150;
       else if (this.damage > 0) this.damage = Math.max(0, this.damage - 1);
-    } else if (this.power > 300) this.damage += 2; // vacuum: no way to shed heat
+    } else if (this.power > 300) this.damage += 2; // Vacuum: no way to shed heat
     if (this.power > 5000) this.damage += (this.power - 5000) / 500;
     this.lightRange = Math.min(8, 2 + this.power / 300);
     this.lightColor = this.damage > WARNING_POINT ? "#ff6040" : "#ffe080";
     // radiation feeds the collectors
     for (const c of world.inRange(this, 6)) if (c instanceof RadCollector) c.receive(this.power);
-    // Original radiation_pulse: everyone in sight soaks up rads, falling off with distance. rad suits help a lot
+    // Original radiation_pulse: everyone in sight soaks up rads, falling off with distance. Rad suits help a lot
     if (this.power > 0) for (const m of world.mobsInView(this, 8)) if (m instanceof Living) {
       const d = Math.max(1, Math.max(Math.abs(m.x - this.x), Math.abs(m.y - this.y)));
       const suit = (m as Living & { slots?: Record<string, { isType(p: string): boolean } | null> }).slots?.wear_suit;
@@ -126,7 +126,7 @@ export class Emitter extends PowerMachine {
   active = false;
   locked = false;
   lastShot = 0;
-  fireDelay = 40; // deciseconds, the original maximum_fire_delay ~ 4s
+  fireDelay = 40; // Deciseconds, the original maximum_fire_delay ~ 4s
   override attackHand(user: Mob) {
     if (!this.anchored) {
       user.toChat(`<span class='warning'>${escapeHtml(this.name)} needs to be secured to the floor first!</span>`);
@@ -163,7 +163,7 @@ export class Emitter extends PowerMachine {
   }
   override process(seconds: number) {
     if (!this.active || !this.anchored) return undefined;
-    // emitters need a powered cable under them
+    // Emitters need a powered cable under them
     if (!this.powernet || this.powernet.draw(300) < 300) return undefined;
     if (Date.now() - this.lastShot < this.fireDelay * 100) return undefined;
     this.lastShot = Date.now();
@@ -188,7 +188,7 @@ export class RadCollector extends PowerMachine {
       this.updateIcon();
       return;
     }
-    // the original burned a tiny bit of plasma per pulse and produced power from the radiation
+    // The original burned a tiny bit of plasma per pulse and produced power from the radiation
     this.loadedTank.air.set("plasma", plasma - 0.001 * power / 100);
     this.storedEnergy += power * 4;
   }

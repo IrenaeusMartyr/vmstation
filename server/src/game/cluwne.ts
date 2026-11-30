@@ -1,6 +1,6 @@
-// CLUWNE BANS (feature list). a cluwne-banned player is forced to be a cluwne for the length of the ban:
-// cursed green clown, airhorns welded to both hands, can only HONK, walks slow, can't take anything off.
-// the original codebase didn't have cluwne items in 2019 so they're built out of clown gear here
+// CLUWNE BANS (feature list). A cluwne-banned player is forced to be a cluwne for the length of the ban:
+// Cursed green clown, airhorns welded to both hands, can only HONK, walks slow, can't take anything off.
+// The original codebase didn't have cluwne items in 2019 so they're built out of clown gear here
 import type { Player } from "../net/player";
 import type { Mob } from "../engine/mob";
 import { Living } from "./mobs/living";
@@ -34,7 +34,7 @@ export function cluwnify(h: Human, p: Player | null) {
   wear("/obj/item/clothing/under/rank/clown", "w_uniform");
   wear("/obj/item/clothing/mask/gas/clown_hat", "wear_mask");
   wear("/obj/item/clothing/shoes/clown_shoes", "shoes");
-  // airhorns for hands. honk honk
+  // Airhorns for hands. Honk honk
   for (const hand of [0, 1]) {
     const horn = world.spawn<Item>(typeExists("/obj/item/bikehorn/airhorn") ? "/obj/item/bikehorn/airhorn" : "/obj/item/bikehorn", null);
     horn.itemFlags |= NODROP;
@@ -52,25 +52,25 @@ export function cluwnify(h: Human, p: Player | null) {
   h.updateIcon();
 }
 
-/** cluwnes can't unequip their cursed gear */
+/** Cluwnes can't unequip their cursed gear */
 world.events.on("tryUnequip", (h: Human, item: Item, result: { blocked: boolean }) => {
   if (h.hasTrait(Trait.Cluwne) && item.itemFlags & NODROP) result.blocked = true;
 });
 
 // ---- cluwne ban rules ----
-/** is this player (or the player behind this mob) cluwne banned right now */
+/** Is this player (or the player behind this mob) cluwne banned right now */
 export function cluwneBanned(who: Player | Mob | null | undefined): boolean {
   const p = who && "cluwneUntil" in who ? (who as Player) : ((who as Mob | null)?.client ?? null);
   return !!p && p.cluwneUntil > Date.now();
 }
-/** cluwne banned players may only talk in the world: no ooc, looc, deadchat, radio, pda, adminhelp... */
+/** Cluwne banned players may only talk in the world: no ooc, looc, deadchat, radio, pda, adminhelp... */
 export function cluwneDenied(who: Player | Mob | null | undefined, what = "that"): boolean {
   if (!cluwneBanned(who)) return false;
   const p = who && "cluwneUntil" in who ? (who as Player) : (who as Mob).client;
   p?.toChat(`<span class='warning'>You are cluwne banned and cannot use ${escapeHtml(what)}. HONK.</span>`);
   return true;
 }
-// the curse sticks: no curing the clumsiness, no removing the mutation
+// The curse sticks: no curing the clumsiness, no removing the mutation
 world.events.on("lifeEnvironment", (m: Living) => {
   if (!(m instanceof Human) || !cluwneBanned(m)) return;
   m.traits.add(Trait.Cluwne);

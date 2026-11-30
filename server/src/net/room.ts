@@ -1,6 +1,6 @@
-// the one and only Colyseus room. everyone on the server is in here together.
-// colyseus does the websocket + reconnect plumbing, we do everything else ourselves
-// (we don't use colyseus Schema state because SS13 needs per-player vision. you can't see through walls!!)
+// The one and only Colyseus room. Everyone on the server is in here together.
+// Colyseus does the websocket + reconnect plumbing, we do everything else ourselves
+// (we don't use colyseus Schema state because SS13 needs per-player vision. You can't see through walls!)
 import { Room, type Client, type AuthContext } from "@colyseus/core";
 import { S2C, CloseCode, type HelloPacket } from "@vmstation/shared";
 import { settings, type AdminRank } from "../config";
@@ -16,7 +16,7 @@ import { game } from "../game/hooks";
 export const playersByCkey = new Map<string, Player>();
 
 export class StationRoom extends Room {
-  override maxClients = 500; // real limit is checked in onAuth so admins can bypass it
+  override maxClients = 500; // Real limit is checked in onAuth so admins can bypass it
 
   override onCreate() {
     this.autoDispose = false;
@@ -51,7 +51,7 @@ export class StationRoom extends Room {
     let player = playersByCkey.get(session.ckey);
     const rank = rankFor(session, settings.admins.users) as AdminRank | null;
     if (player) {
-      // reconnecting to an existing player (maybe kick the old tab)
+      // Reconnecting to an existing player (maybe kick the old tab)
       if (player.conn && player.conn !== client) {
         player.send(S2C.kicked, { reason: "you logged in somewhere else" });
         player.conn.leave(CloseCode.LoggedInElsewhere);
@@ -94,7 +94,7 @@ export class StationRoom extends Room {
     game.playerDisconnected(player);
     if (!consented) {
       try {
-        // keep their spot for 2 minutes. wifi happens
+        // Keep their spot for 2 minutes. Wifi happens
         const back = await this.allowReconnection(client, 120);
         player.conn = back;
         (back as Client & { player?: Player }).player = player;
@@ -102,7 +102,7 @@ export class StationRoom extends Room {
         game.playerConnected(player);
         return;
       } catch {
-        // didn't come back. their mob stays SSD on the station like the original
+        // Didn't come back. Their mob stays SSD on the station like the original
       }
     }
     world.players.delete(player);

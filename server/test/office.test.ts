@@ -1,4 +1,4 @@
-// folders, clipboards, toilets, beartraps, electropacks, razors, lipstick, cards
+// Folders, clipboards, toilets, beartraps, electropacks, razors, lipstick, cards
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -18,7 +18,7 @@ test("office odds and ends", async () => {
   folder.attackBy(paper, h);
   assert.equal(paper.loc, folder);
   assert.equal(folder.buildOverlays().length, 1);
-  // clipboard
+  // Clipboard
   const clip = world.spawn<any>("/obj/item/clipboard", floor);
   const p2 = give("/obj/item/paper");
   clip.attackBy(p2, h);
@@ -29,14 +29,14 @@ test("office odds and ends", async () => {
   const stash = give("/obj/item/toy/crayon/red");
   await toilet.attackBy(stash, h);
   assert.equal(stash.loc, toilet, "hidden in the cistern");
-  // beartrap
+  // Beartrap
   const trap = world.spawn<any>("/obj/item/restraints/legcuffs/beartrap", floor.getStep(4) ?? floor);
   trap.armed = true;
   const victim = world.spawn<any>("/mob/living/carbon/human", floor);
   victim.forceMove(trap.getTurf());
   assert.equal(victim.slots.legcuffed, trap, "snap");
   assert.ok(victim.bruteLoss >= 20);
-  // electropack
+  // Electropack
   const pack = world.spawn<any>("/obj/item/electropack", floor);
   victim.equipToSlot(pack, "back", true);
   const sig = world.spawn<any>("/obj/item/assembly/signaler", floor);
@@ -51,7 +51,7 @@ test("office odds and ends", async () => {
   h.doAfter = async () => true;
   await razor.attack(victim, h);
   assert.equal(victim.facialHairStyle, "Shaved");
-  // lipstick
+  // Lipstick
   const lip = give("/obj/item/lipstick");
   lip.attackSelf(h);
   await lip.attack(victim, h);

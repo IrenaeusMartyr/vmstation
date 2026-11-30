@@ -1,4 +1,4 @@
-// gateway: every away mission loads, and walking into an active gateway takes you there
+// Gateway: every away mission loads, and walking into an active gateway takes you there
 import { test } from "node:test";
 import assert from "node:assert";
 

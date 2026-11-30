@@ -1,4 +1,4 @@
-// riot shields block, breach shields seal space, reflectors bend beams
+// Riot shields block, breach shields seal space, reflectors bend beams
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -23,7 +23,7 @@ test("shields and reflectors", async () => {
   assert.ok(blocks > 5 && blocks < 40, `blocked ${blocks}/40`);
   void bat;
 
-  // breach shield on open space
+  // Breach shield on open space
   let space = null as any;
   for (const t of world.level(z)!.turfs) if (t && t.isType("/turf/open/space") && t.x > 20 && t.y > 20) { space = t; break; }
   const gen = world.spawn<any>("/obj/machinery/shieldgen", space);
@@ -33,7 +33,7 @@ test("shields and reflectors", async () => {
   gen.attackHand(a);
   assert.equal(gen.shields.length, 0);
 
-  // reflector box pointing east: a beam fired north comes out heading east
+  // Reflector box pointing east: a beam fired north comes out heading east
   const ref = world.spawn<any>("/obj/structure/reflector/box", space);
   ref.rotationAngle = 90;
   const p = world.spawn<any>("/obj/item/projectile/beam", null);

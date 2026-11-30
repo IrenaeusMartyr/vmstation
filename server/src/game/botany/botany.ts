@@ -1,4 +1,4 @@
-// hydroponics. ported from modules/hydroponics. plant a seed, water it, feed it, wait, harvest.
+// hydroponics. Ported from modules/hydroponics. Plant a seed, water it, feed it, wait, harvest.
 // seed stats (yield, potency, lifespan, maturation...) come from the original /obj/item/seeds vars
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
@@ -69,13 +69,13 @@ export class HydroTray extends Machinery {
   override process(seconds: number) {
     super.process(seconds);
     const s = this.myseed;
-    // trays without a plant still evaporate a bit
+    // Trays without a plant still evaporate a bit
     if (!s) {
       if (prob(5)) this.weedlevel = Math.min(10, this.weedlevel + 1);
       return undefined;
     }
     if (this.dead) return undefined;
-    // the original ticked every 20 seconds (cycledelay 200), we do it every 2s at a tenth of the rate
+    // The original ticked every 20 seconds (cycledelay 200), we do it every 2s at a tenth of the rate
     if (!prob(10)) return undefined;
     this.age++;
     this.waterlevel = Math.max(0, this.waterlevel - 3);
@@ -197,7 +197,7 @@ export class HydroTray extends Machinery {
     if (s.product && typeExists(s.product)) {
       for (let i = 0; i < n; i++) {
         const prod = world.spawn<ReagentContainer>(s.product, t);
-        // grown reagents scale with potency, like the original reagents_add * potency
+        // Grown reagents scale with potency, like the original reagents_add * potency
         if (prod.reagents && s.reagentsAdd) {
           prod.reagents.clear();
           for (const [r, f] of Object.entries(s.reagentsAdd)) prod.reagents.add(r, Math.max(1, Math.round(Number(f) * s.potency)));
@@ -209,7 +209,7 @@ export class HydroTray extends Machinery {
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} harvests ${n} ${escapeHtml(s.plantname)}.</span>`);
     this.harvest = 0;
     this.lastproduce = this.age;
-    // single harvest plants die after picking, repeat harvesters keep going
+    // Single harvest plants die after picking, repeat harvesters keep going
     if (!s.genes.some((g) => String(g).includes("repeated_harvest"))) {
       s.qdel();
       this.myseed = null;

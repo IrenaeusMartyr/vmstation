@@ -1,5 +1,5 @@
-// arcade machines. Space Villain 2000: attack, heal, recharge, win a toy. emag it and the stakes get... higher.
-// ported from machinery/computer/arcade.dm (battle). the random arcade picks a game when it spawns like the original
+// Arcade machines. Space Villain 2000: attack, heal, recharge, win a toy. Emag it and the stakes get... higher.
+// Ported from machinery/computer/arcade.dm (battle). the random arcade picks a game when it spawns like the original
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";

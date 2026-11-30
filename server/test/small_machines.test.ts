@@ -1,4 +1,4 @@
-// status displays, meters, iv drips + blood packs
+// Status displays, meters, iv drips + blood packs
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -12,7 +12,7 @@ test("status displays, meters, iv drips", async () => {
   const { IVDrip, BloodPack } = await import("../src/game/medical/ivdrip");
   const { SSshuttle } = await import("../src/game/shuttle/emergency");
   await bootGame();
-  // evac display counts down once the shuttle is called
+  // Evac display counts down once the shuttle is called
   const sd = [...world.atoms.values()].find((a) => a instanceof StatusDisplay && a.isType("/obj/machinery/status_display/evac")) as any;
   assert.ok(sd, "mapped evac display");
   sd.stat = 0;
@@ -29,7 +29,7 @@ test("status displays, meters, iv drips", async () => {
   working[0].stat = 0;
   working[0].process();
   assert.notEqual(working[0].iconState, "meterX");
-  // blood
+  // Blood
   let floor = null as any;
   for (const t of world.level(world.stationZ)!.turfs) if (t && !t.density && t.isType("/turf/open/floor") && !t.isBlocked()) { floor = t; break; }
   const h = world.spawn<any>("/mob/living/carbon/human", floor);
@@ -50,12 +50,12 @@ test("status displays, meters, iv drips", async () => {
   for (let i = 0; i < 5; i++) drip.process();
   assert.equal(h.bloodVolume, 350, "O- into A+ works, 10u a tick");
   assert.equal(pack.reagents.total, 150);
-  // wrong type poisons
+  // Wrong type poisons
   const bad = world.spawn<any>("/obj/item/reagent_containers/blood/BPlus", floor);
   drip.beaker = bad; bad.forceMove(drip);
   drip.process();
   assert.ok(h.reagents.has("/datum/reagent/toxin"), "b+ into a+ is toxic");
-  // walk away: needle rips out
+  // Walk away: needle rips out
   h.forceMove(world.turfAt(floor.x + 5, floor.y, floor.z));
   drip.process();
   assert.equal(drip.attached, null);

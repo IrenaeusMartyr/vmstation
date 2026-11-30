@@ -1,6 +1,6 @@
-// the "special" chemical reactions: the ones with no result reagent because the original did something in
-// on_reaction() instead. explosions, smoke, foam, flashes, EMPs, vortexes, and the ones that spit out items
-// (dough, cheese, gold bars, soap...). hand ported from modules/reagents/chemistry/recipes/*.dm
+// The "special" chemical reactions: the ones with no result reagent because the original did something in
+// on_reaction() instead. Explosions, smoke, foam, flashes, EMPs, vortexes, and the ones that spit out items
+// (dough, cheese, gold bars, soap...). Hand ported from modules/reagents/chemistry/recipes/*.dm
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
@@ -13,7 +13,7 @@ import { settings } from "../../config";
 import { log, LogCategory } from "../../log";
 import { pick, prob } from "../util";
 
-/** reaction id (path tail) -> [item path, how many per reaction unit] */
+/** Reaction id (path tail) -> [item path, how many per reaction unit] */
 const MAKES_ITEMS: Record<string, [string, number]> = {
   dough: ["/obj/item/reagent_containers/food/snacks/dough", 1],
   cakebatter: ["/obj/item/reagent_containers/food/snacks/cakebatter", 1],
@@ -38,7 +38,7 @@ function turfOf(holder: Reagents): Turf | null {
   return holder.owner?.getTurf() ?? null;
 }
 
-/** spread the holder's reagents onto everyone near (smoke and foam both do this) */
+/** Spread the holder's reagents onto everyone near (smoke and foam both do this) */
 export function dose(holder: Reagents, t: Turf, range: number, verb: string) {
   const victims = world.mobsInView(t, range).filter((m): m is Living => m instanceof Living);
   if (!victims.length || holder.total <= 0) return;
@@ -50,7 +50,7 @@ export function dose(holder: Reagents, t: Turf, range: number, verb: string) {
   }
 }
 
-/** a short-lived visual effect cloud */
+/** A short-lived visual effect cloud */
 export function cloud(t: Turf, range: number, path: string, seconds: number) {
   if (!typeExists(path)) return;
   for (const n of world.turfsInRange(t, range)) {
@@ -80,7 +80,7 @@ world.events.on("reaction", (holder: Reagents, rx: Reaction, mult: number) => {
   if (id.startsWith("reagent_explosion")) {
     const v = resolvedVars(rx.path);
     if (id.includes("teslium")) {
-      // teslium: lightning instead of a boom
+      // Teslium: lightning instead of a boom
       for (const m of world.mobsInView(t, 3)) if (m instanceof Living) {
         m.adjustFireLoss(Math.min(40, mult * 2));
         m.knockdown(40);
@@ -147,7 +147,7 @@ world.events.on("reaction", (holder: Reagents, rx: Reaction, mult: number) => {
     }
     case "sorium_vortex":
     case "ldm_vortex": {
-      // sorium pushes everything away, liquid dark matter pulls it in
+      // Sorium pushes everything away, liquid dark matter pulls it in
       const pull = id === "ldm_vortex";
       for (const n of world.turfsInRange(t, 4)) for (const c of [...n.contents]) {
         if (!(c instanceof Movable) || c.anchored) continue;

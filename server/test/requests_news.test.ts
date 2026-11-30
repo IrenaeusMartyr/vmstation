@@ -1,4 +1,4 @@
-// requests consoles and newscasters: the station's email and its tabloid
+// Requests consoles and newscasters: the station's email and its tabloid
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -30,7 +30,7 @@ test("requests consoles and the news", async () => {
   b.uiAct(h, "read", {});
   assert.equal(b.iconState, "req_comp0");
 
-  // newscaster
+  // Newscaster
   const n = world.spawn<any>("/obj/machinery/newscaster", floor);
   n.stat = 0;
   assert.ok(n instanceof Newscaster);
@@ -45,11 +45,11 @@ test("requests consoles and the news", async () => {
   assert.ok(n.alert, "breaking news light");
   n.uiAct(h, "comment", { channel: "Honk Times", id: ch.messages[0].id, body: "fake news" });
   assert.equal(ch.messages[0].comments.length, 1);
-  // requests console announcements land in the news
+  // Requests console announcements land in the news
   a.announceAuth = true;
   a.uiAct(h, "announce", { text: "pizza in the bridge" });
   assert.ok(newsNetwork.channels[0].messages.some((m: any) => m.body === "pizza in the bridge"));
-  // the clown can't put out a wanted issue
+  // The clown can't put out a wanted issue
   assert.equal(n.uiAct(h, "wanted", { criminal: "the hos", body: "stole my horn" }), false);
   id.access = [1];
   n.uiAct(h, "wanted", { criminal: "the hos", body: "stole my horn" });

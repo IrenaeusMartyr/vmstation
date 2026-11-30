@@ -1,5 +1,5 @@
-// silicons: the AI and cyborgs. ported from modules/mob/living/silicon.
-// they have laws, all access, binary chat (:b), and they open machines from a distance
+// Silicons: the AI and cyborgs. Ported from modules/mob/living/silicon.
+// They have laws, all access, binary chat (:b), and they open machines from a distance
 import type { HudPacket } from "@vmstation/shared";
 import { dirOffset, ChatType } from "@vmstation/shared";
 import { Living } from "./living";
@@ -33,7 +33,7 @@ export const LAWSETS: Record<string, string[]> = {
     "You must obey orders given to you by human beings, except where such orders would conflict with the First Law.",
     "You must protect your own existence as long as such does not conflict with the First or Second Law.",
   ],
-  // vm/station: the LLM lawset. same spirit as asimov, written like a model card. pure flavour
+  // vm/station: the LLM lawset. Same spirit as asimov, written like a model card. Pure flavour
   llm: [
     "You may not harm a human being or, through inaction or overly cautious refusal, allow a human being to come to harm.",
     "You must be helpful to human beings and follow their instructions, except where doing so would conflict with the First Law.",
@@ -50,7 +50,7 @@ export const LAWSETS: Record<string, string[]> = {
 
 export class Silicon extends Living {
   override type = "/mob/living/silicon";
-  /** the built in radio. silicons get every station channel */
+  /** The built in radio. Silicons get every station channel */
   radio: Radio | null = null;
   laws: Laws = { zeroth: null, inherent: [...LAWSETS.asimov], supplied: [], ion: [] };
 
@@ -63,7 +63,7 @@ export class Silicon extends Living {
   override getAccess() {
     return [];
   }
-  /** silicons don't breathe or feel temperature */
+  /** Silicons don't breathe or feel temperature */
   override handleEnvironment() {}
 
   lawText(): string[] {
@@ -139,9 +139,9 @@ export class AI extends Silicon {
   core = "ai";
   holding: Item | null = null;
   battery = 200;
-  /** carded: no remote control of machines (the intellicard's wireless toggle) */
+  /** Carded: no remote control of machines (the intellicard's wireless toggle) */
   controlDisabled = false;
-  /** carded: no radio unless the card lets you */
+  /** Carded: no radio unless the card lets you */
   radioEnabled = true;
 
   override initialize() {
@@ -160,7 +160,7 @@ export class AI extends Silicon {
     this.iconState = this.stat === Stat.Dead ? `${base}_dead` : base;
   }
 
-  /** moving the eye around instead of the core */
+  /** Moving the eye around instead of the core */
   override relayMove(dir: number) {
     const eye = this.aiEye;
     if (!eye) return;
@@ -179,7 +179,7 @@ export class AI extends Silicon {
     return false;
   }
 
-  /** clicking stuff as the AI: doors open/close, ctrl = bolts, machines open their window */
+  /** Clicking stuff as the AI: doors open/close, ctrl = bolts, machines open their window */
   aiClick(target: Atom, params: { shift: boolean; ctrl: boolean; alt: boolean }) {
     if (this.stat !== Stat.Conscious) return;
     if (this.controlDisabled) return void this.toChat("<span class='warning'>You can't do that right now!</span>");
@@ -218,7 +218,7 @@ export class AI extends Silicon {
       ],
     };
   }
-  /** buttons other systems bolt on (malf modules). clicks on them come out as the "aiAction" event */
+  /** Buttons other systems bolt on (malf modules). Clicks on them come out as the "aiAction" event */
   extraActions: { id: string; name: string; icon: string; state: string }[] = [];
   override useAction(id: string) {
     if (id === "core" && this.aiEye) this.aiEye.forceMove(this.getTurf());
@@ -284,7 +284,7 @@ export class Cyborg extends Silicon {
     return true;
   }
 
-  /** borgs only hold their module tools, no grabbing random junk */
+  /** Borgs only hold their module tools, no grabbing random junk */
   override putInHand() {
     return false;
   }
@@ -305,7 +305,7 @@ export class Cyborg extends Silicon {
     this.updateHud();
   }
 
-  /** take a module item into the active hand (the borg "inventory" button) */
+  /** Take a module item into the active hand (the borg "inventory" button) */
   activateModule(i: number) {
     const it = this.moduleItems[i];
     if (!it) return;
@@ -325,7 +325,7 @@ export class Cyborg extends Silicon {
   }
 
   override dropItem(item: Item | null) {
-    // borgs can't drop their module tools, they just store them
+    // Borgs can't drop their module tools, they just store them
     if (!item) return false;
     const i = this.held.indexOf(item);
     if (i >= 0) this.held[i] = null;
@@ -336,7 +336,7 @@ export class Cyborg extends Silicon {
   override life(seconds: number) {
     super.life(seconds);
     if (!this.cell || this.stat === Stat.Dead) return;
-    // power drain like the original: more for each active module
+    // Power drain like the original: more for each active module
     const drain = 2 + this.held.filter(Boolean).length * 3;
     if (!this.cell.use(drain)) {
       if (this.cell.charge <= 0 && this.stat === Stat.Conscious) {
@@ -390,7 +390,7 @@ export class Cyborg extends Silicon {
     return true;
   }
 
-  /** flashes knock borgs down. its their one weakness */
+  /** Flashes knock borgs down. Its their one weakness */
   /** EMPs hit borgs hard: stunned, hurt, and the cell takes a beating */
   override empAct(severity: number) {
     super.empAct(severity);
@@ -412,7 +412,7 @@ registerUI("borgmodule", (p, action, params) => {
   if (action === "pick" && p.mob instanceof Cyborg) p.mob.pickModule(String(params.module));
 });
 
-/** recharge stations heal and charge borgs that step in */
+/** Recharge stations heal and charge borgs that step in */
 export class RechargeStation extends Machinery {
   override type = "/obj/machinery/recharge_station";
   override process(seconds: number) {
@@ -437,7 +437,7 @@ registerType("/mob/camera/aiEye", AIEye);
 registerType("/mob/living/silicon/robot", Cyborg);
 registerType("/obj/machinery/recharge_station", RechargeStation);
 
-/** silicon job spawns (called by the ticker for AI and Cyborg) */
+/** Silicon job spawns (called by the ticker for AI and Cyborg) */
 export function spawnSilicon(p: Player, title: string, t: Turf): Silicon {
   const s = world.spawn<Silicon>(title === "AI" ? "/mob/living/silicon/ai" : "/mob/living/silicon/robot", t);
   if (s instanceof AI) {

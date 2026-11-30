@@ -2,7 +2,7 @@
 // files can carry // line comments, /* block comments */ and trailing commas instead of "_comment" keys.
 import fs from "node:fs";
 
-/** removes comments and trailing commas, leaving string contents untouched */
+/** Removes comments and trailing commas, leaving string contents untouched */
 export function stripJsonComments(text: string): string {
   let out = "";
   let i = 0;
@@ -10,7 +10,7 @@ export function stripJsonComments(text: string): string {
   while (i < n) {
     const c = text[i];
     if (c === '"') {
-      // copy the whole string literal, honouring escapes
+      // Copy the whole string literal, honouring escapes
       let j = i + 1;
       while (j < n && text[j] !== '"') j += text[j] === "\\" ? 2 : 1;
       out += text.slice(i, j + 1);
@@ -25,7 +25,7 @@ export function stripJsonComments(text: string): string {
       i++;
     }
   }
-  // trailing commas before } or ], outside strings (strings were copied verbatim above, so re-scan safely)
+  // Trailing commas before } or ], outside strings (strings were copied verbatim above, so re-scan safely)
   return removeTrailingCommas(out);
 }
 
@@ -56,7 +56,7 @@ function removeTrailingCommas(text: string): string {
   return out;
 }
 
-/** JSON.parse that tolerates comments and trailing commas. plain JSON takes the fast path */
+/** JSON.parse that tolerates comments and trailing commas. Plain JSON takes the fast path */
 export function parseJson<T = any>(text: string): T {
   try {
     return JSON.parse(text) as T;

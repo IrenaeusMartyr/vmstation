@@ -25,7 +25,7 @@ test("languages", async () => {
   assert.ok(human.canSpeakLanguage("squipple"));
   human.selectedLanguage = "squipple";
   assert.equal(human.defaultLanguage(), "squipple");
-  // no tongue: only TONGUELESS_SPEECH languages (common has it, squipple does not)
+  // No tongue: only TONGUELESS_SPEECH languages (common has it, squipple does not)
   removeOrgan(human, getOrgan(human, "tongue")!, null);
   assert.equal(human.canSpeakLanguage("squipple"), false);
   assert.equal(human.defaultLanguage(), "galactic_common");
@@ -47,7 +47,7 @@ test("languages", async () => {
   assert.ok(a.endsWith("!") && a.length >= 10);
   assert.equal(scramble("Hello there!", "draconic"), a, "cached");
 
-  // pirate hat
+  // Pirate hat
   const p = world.spawn<any>("/mob/living/carbon/human", t);
   p.equipToSlot(world.spawn("/obj/item/clothing/head/pirate", t), "head", true);
   assert.ok(p.hasLanguage("piratespeak"));

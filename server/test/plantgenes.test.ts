@@ -1,4 +1,4 @@
-// dna manipulator: move the glow gene from a glowshroom into wheat
+// DNA manipulator: move the glow gene from a glowshroom into wheat
 import { test } from "node:test";
 import assert from "node:assert";
 

@@ -1,5 +1,5 @@
-// the economy. bank accounts on id cards, paychecks every 5 minutes, department budgets.
-// (the original had this as SSeconomy. same idea, fewer datums)
+// The economy. Bank accounts on id cards, paychecks every 5 minutes, department budgets.
+// (the original had this as SSeconomy. Same idea, fewer datums)
 import { Subsystem, Master } from "../controllers/master";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
@@ -22,7 +22,7 @@ export const departmentBudgets: Record<string, number> = { CIV: 5000, ENG: 5000,
 
 export function openAccount(holder: string, job: string): Account {
   const acc: Account = { id: nextAccount++, holder, job, balance: 0 };
-  // a little starting money so you can buy a soda on your first minute
+  // A little starting money so you can buy a soda on your first minute
   acc.balance = (JOBS.get(job)?.paycheck ?? 5) * 5;
   accounts.set(acc.id, acc);
   return acc;
@@ -32,7 +32,7 @@ export function getAccount(id: number | null | undefined) {
   return id ? accounts.get(id) ?? null : null;
 }
 
-/** take money from someone's id. returns false if broke */
+/** Take money from someone's id. Returns false if broke */
 export function charge(card: { account: number | null } | null, amount: number, what: string): boolean {
   if (amount <= 0) return true;
   const acc = getAccount(card?.account);

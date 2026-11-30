@@ -1,4 +1,4 @@
-// /mob/living/carbon and /mob/living/carbon/human. the main character of ss13.
+// /mob/living/carbon and /mob/living/carbon/human. The main character of ss13.
 // a fleshy bag of organs in a jumpsuit, holding a toolbox, about to make poor decisions
 import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
 import { Living, HEALTH_THRESHOLD_CRIT, GRAB_AGGRESSIVE } from "./living";
@@ -19,7 +19,7 @@ import { Reagents } from "../reagents/holder";
 import { resistRestraints } from "../combat/weapons";
 import { Trait } from "../../engine/traits";
 
-/** weighted pick from {thing: weight} */
+/** Weighted pick from {thing: weight} */
 function pickWeighted(w: Record<string, number>): string {
   let r = Math.random() * Object.values(w).reduce((a, b) => a + b, 0);
   for (const [k, n] of Object.entries(w)) if ((r -= n) <= 0) return k;
@@ -36,7 +36,7 @@ export const SLOT_FLAG: Partial<Record<SlotName, number>> = {
   glasses: SLOT_EYES, gloves: SLOT_GLOVES, head: SLOT_HEAD, shoes: SLOT_FEET, wear_suit: SLOT_OCLOTHING, w_uniform: SLOT_ICLOTHING,
 };
 
-/** where worn sprites come from by default. items can override with alternateWornIcon */
+/** Where worn sprites come from by default. Items can override with alternateWornIcon */
 const WORN_ICON: Partial<Record<SlotName, string>> = {
   back: "icons/mob/back", wear_mask: "icons/mob/mask", neck: "icons/mob/neck", belt: "icons/mob/belt", wear_id: "icons/mob/mob",
   ears: "icons/mob/ears", glasses: "icons/mob/eyes", gloves: "icons/mob/hands", head: "icons/mob/head", shoes: "icons/mob/feet",
@@ -44,7 +44,7 @@ const WORN_ICON: Partial<Record<SlotName, string>> = {
   handcuffed: "icons/mob/mob", legcuffed: "icons/mob/mob",
 };
 
-/** draw order of worn stuff, low = under */
+/** Draw order of worn stuff, low = under */
 const WORN_LAYER: Partial<Record<SlotName, number>> = {
   w_uniform: 4, wear_id: 5, gloves: 6, shoes: 7, ears: 8, wear_suit: 9, glasses: 10, belt: 11, s_store: 12,
   back: 13, neck: 13.5, wear_mask: 15, head: 16, handcuffed: 17, legcuffed: 17,
@@ -58,13 +58,13 @@ export class Carbon extends Living {
   override dextrous = true;
   handcuffed: Item | null = null;
   legcuffed: Item | null = null;
-  /** breath stuff */
+  /** Breath stuff */
   losebreath = 0;
-  /** the internals tank we're breathing from */
+  /** The internals tank we're breathing from */
   internal: Item | null = null;
-  /** what's in your bloodstream (and stomach, the original didn't bother separating them in 2019 either) */
+  /** What's in your bloodstream (and stomach, the original didn't bother separating them in 2019 either) */
   reagents = new Reagents(1000, this);
-  /** gets added to by gross food. too much = puke */
+  /** Gets added to by gross food. Too much = puke */
   disgust = 0;
 
   /** carbon/could_speak_in_language: the tongue decides; without one only TONGUELESS_SPEECH languages work */
@@ -75,7 +75,7 @@ export class Carbon extends Living {
     if (tongue) return Carbon.tongueRule?.(tongue, id) ?? true;
     return ((Mob.languageInfo?.flags(id) ?? 0) & 2) !== 0;
   }
-  /** set by game/languages.ts and medical/organs.ts to avoid import cycles */
+  /** Set by game/languages.ts and medical/organs.ts to avoid import cycles */
   static tongueRule: ((tongueType: string, language: string) => boolean) | null = null;
   static tongueOf: ((c: Carbon) => string | null | undefined) | null = null;
 
@@ -97,7 +97,7 @@ export class Carbon extends Living {
     return !!this.handcuffed;
   }
 
-  /** the internals button. hooks a tank up to your breath mask (or sealed helmet) */
+  /** The internals button. Hooks a tank up to your breath mask (or sealed helmet) */
   toggleInternals() {
     if (this.internal) {
       this.internal = null;
@@ -113,7 +113,7 @@ export class Carbon extends Living {
       this.toChat("<span class='warning'>You are not wearing an internals mask!</span>");
       return;
     }
-    // hands first, then back, belt, suit storage, pockets. same order as the original
+    // Hands first, then back, belt, suit storage, pockets. Same order as the original
     const candidates = [this.getActiveHeld(), this.getInactiveHeld(), h.slots?.back, h.slots?.belt, h.slots?.s_store, h.slots?.l_store, h.slots?.r_store];
     const tank = candidates.find((i) => i && (i as any).air && i.isType("/obj/item/tank"));
     if (!tank) {
@@ -125,7 +125,7 @@ export class Carbon extends Living {
     this.updateHud();
   }
 
-  /** puke. used by nasty food, prison tofu, nuka cola etc */
+  /** puke. Used by nasty food, prison tofu, nuka cola etc */
   vomit(lostNutrition = 10, blood = false, stun = true) {
     if (this.stat === Stat.Dead) return;
     this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} throws up!</span>`, "<span class='userdanger'>You throw up!</span>", undefined, this);
@@ -155,10 +155,10 @@ export class Human extends Carbon {
   underwear = "Nude";
   undershirt = "Nude";
   socks = "Nude";
-  /** limbs that got chopped off / are prosthetics (mobs/limbs.ts) */
+  /** Limbs that got chopped off / are prosthetics (mobs/limbs.ts) */
   missingLimbs = new Set<string>();
   roboticLimbs = new Set<string>();
-  /** lizard bits (issue #25). mutant colour tints the body + parts */
+  /** Lizard bits (issue #25). Mutant colour tints the body + parts */
   /** player-picked body colour for mutant-coloured species; null = the species default */
   mutantColor: string | null = null;
   features: Record<string, string> = { tail: "Smooth", snout: "Round", horns: "None", frills: "None", spines: "None" };
@@ -174,18 +174,18 @@ export class Human extends Carbon {
   /** job title, set by SSjob */
   job: string | null = null;
   mindRole: string | null = null;
-  /** antag datums or whatever, id -> data */
+  /** Antag datums or whatever, id -> data */
   antags = new Map<string, unknown>();
-  /** the stuff we're wearing */
+  /** The stuff we're wearing */
   slots: Partial<Record<SlotName, Item | null>> = {};
-  /** dna unique enzymes, for forensics and cloning */
+  /** DNA unique enzymes, for forensics and cloning */
   dnaUE = "";
   fingerprint = "";
   /** quirks picked in prefs */
   quirks: string[] = [];
   /** for the "Unknown" thing when your face is covered */
   faceHidden = false;
-  /** humans who are husked/disfigured */
+  /** Humans who are husked/disfigured */
   husked = false;
 
   override initialize() {
@@ -195,7 +195,7 @@ export class Human extends Carbon {
     if (!this.dnaUE) this.dnaUE = randomHex(32);
     if (!this.fingerprint) this.fingerprint = randomHex(32);
     for (const id of this.species.languages) this.grantLanguage(id);
-    // organs and anything else that wants to set up a fresh body (medical/organs.ts)
+    // Organs and anything else that wants to set up a fresh body (medical/organs.ts)
     world.events.emit("humanCreated", this);
     this.updateIcon();
   }
@@ -217,7 +217,7 @@ export class Human extends Carbon {
     return super.understands(language) || !!(this.slots.glasses as { translates?: boolean } | null)?.translates;
   }
 
-  /** get whatever's in a slot (hands included) */
+  /** Get whatever's in a slot (hands included) */
   getSlot(slot: string): Item | null {
     if (slot === "l_hand") return this.held[0];
     if (slot === "r_hand") return this.held[1];
@@ -234,7 +234,7 @@ export class Human extends Carbon {
     return null;
   }
 
-  /** all worn + held items */
+  /** All worn + held items */
   allItems(): Item[] {
     const out: Item[] = [];
     for (const h of this.held) if (h) out.push(h);
@@ -245,7 +245,7 @@ export class Human extends Carbon {
     return out;
   }
 
-  /** can this item go in that slot right now? checks flags, sizes and dependencies */
+  /** Can this item go in that slot right now? Checks flags, sizes and dependencies */
   canEquip(item: Item, slot: SlotName, silent = false): boolean {
     if (this.slots[slot]) return false;
     const flag = SLOT_FLAG[slot];
@@ -283,7 +283,7 @@ export class Human extends Carbon {
     }
   }
 
-  /** put an item into a slot. it has to be in our hands or nowhere. returns success */
+  /** Put an item into a slot. It has to be in our hands or nowhere. Returns success */
   equipToSlot(item: Item, slot: SlotName, force = false): boolean {
     if (!force && !this.canEquip(item, slot)) return false;
     if (this.slots[slot]) return false;
@@ -301,12 +301,12 @@ export class Human extends Carbon {
     return true;
   }
 
-  /** ; and :e prefixes end up here. see radio.ts */
+  /** ; and :e prefixes end up here. See radio.ts */
   talkIntoRadio(text: string, key: string, language: string): boolean {
     return talkIntoRadio(this, text, key, language);
   }
 
-  /** dragging an item onto a hud slot */
+  /** Dragging an item onto a hud slot */
   equipFromDrag(item: Item, slot: string) {
     if (!this.isHolding(item) && item.loc !== this) return;
     if (slot === "l_hand" || slot === "r_hand") {
@@ -319,7 +319,7 @@ export class Human extends Carbon {
     this.equipToSlot(item, slot as SlotName);
   }
 
-  /** tries every slot until one works. used by outfits and "equip" hotkey */
+  /** Tries every slot until one works. Used by outfits and "equip" hotkey */
   equipToAppropriateSlot(item: Item): boolean {
     const order: SlotName[] = ["back", "wear_id", "w_uniform", "wear_suit", "wear_mask", "head", "neck", "shoes", "gloves", "ears", "glasses", "belt", "s_store", "l_store", "r_store"];
     for (const s of order) if (this.canEquip(item, s, true) && this.equipToSlot(item, s)) return true;
@@ -339,7 +339,7 @@ export class Human extends Carbon {
         if (s === "legcuffed") this.legcuffed = null;
         if (!silent) item.dropped(this);
         world.events.emit("equipChanged", this);
-        // taking off your jumpsuit drops the stuff that clips onto it. tg did this too
+        // Taking off your jumpsuit drops the stuff that clips onto it. Tg did this too
         if (s === "w_uniform") {
           for (const dep of ["l_store", "r_store", "wear_id", "belt"] as SlotName[]) {
             const d = this.slots[dep];
@@ -362,7 +362,7 @@ export class Human extends Carbon {
     return null;
   }
 
-  /** take something off and drop it at our feet */
+  /** Take something off and drop it at our feet */
   dropFromSlot(slot: SlotName) {
     const item = this.slots[slot];
     if (!item) return;
@@ -401,14 +401,14 @@ export class Human extends Carbon {
   }
 
   isFaceVisible(): boolean {
-    const HIDEFACE = 128; // same bits as the original flags_inv
+    const HIDEFACE = 128; // Same bits as the original flags_inv
     if (this.husked) return false;
     if (this.slots.wear_mask && this.slots.wear_mask.flagsInv & HIDEFACE) return false;
     if (this.slots.head && this.slots.head.flagsInv & HIDEFACE) return false;
     return true;
   }
 
-  /** update the name label people see */
+  /** Update the name label people see */
   updateName() {
     this.name = this.visibleName();
   }
@@ -419,7 +419,7 @@ export class Human extends Carbon {
     return p;
   }
 
-  /** cuffed? resisting means wriggling out of them (takes a minute) */
+  /** Cuffed? Resisting means wriggling out of them (takes a minute) */
   override resist() {
     if (this.handcuffed && this.canClick()) {
       this.changeNextMove(20);
@@ -444,7 +444,7 @@ export class Human extends Carbon {
     } else {
       const parts = ["chest", "head", "l_arm", "r_arm", "l_leg", "r_leg", "l_hand", "r_hand"];
       for (const part of parts) {
-        // lost limbs don't get drawn (hands go with their arm), robot limbs use the augment sprites
+        // Lost limbs don't get drawn (hands go with their arm), robot limbs use the augment sprites
         const limb = part === "l_hand" ? "l_arm" : part === "r_hand" ? "r_arm" : part;
         if (this.missingLimbs.has(limb)) continue;
         if (this.roboticLimbs.has(limb)) {
@@ -465,7 +465,7 @@ export class Human extends Carbon {
     const so = underwearState(this.socks);
     if (so) o.push({ icon: "icons/mob/underwear", state: so, layer: 2.2 });
     if (!this.husked && sp.hasEyes && !this.missingLimbs.has("head")) o.push({ icon: "icons/mob/human_face", state: "eyes", layer: 3, color: this.eyeColor });
-    // lipstick (original lip_style/lip_color)
+    // Lipstick (original lip_style/lip_color)
     if (this.lipStyle && !this.husked && !this.missingLimbs.has("head")) o.push({ icon: "icons/mob/human_face", state: `lips_${this.lipStyle}`, layer: 3.1, color: this.lipColor ?? undefined });
     for (const extra of sp.extraOverlays?.(this) ?? []) o.push(extra);
 
@@ -491,7 +491,7 @@ export class Human extends Carbon {
       o.push(worn);
     }
 
-    // hair, unless a hat eats it. HIDEHAIR = 256, HIDEFACIALHAIR = 512 in the original flags_inv
+    // Hair, unless a hat eats it. HIDEHAIR = 256, HIDEFACIALHAIR = 512 in the original flags_inv
     const hidesHair = [this.slots.head, this.slots.wear_mask, this.slots.wear_suit].some((i) => i && i.flagsInv & 256);
     const hidesFacial = [this.slots.head, this.slots.wear_mask].some((i) => i && i.flagsInv & 512);
     if (!this.husked && sp.hasHair && !this.missingLimbs.has("head")) {
@@ -501,7 +501,7 @@ export class Human extends Carbon {
       if (h && !hidesHair) o.push({ icon: "icons/mob/human_face", state: h, layer: 14.1, color: this.hairColor });
     }
 
-    // stuff in hands
+    // Stuff in hands
     const l = this.held[0]?.inhandOverlay("l");
     if (l) o.push({ ...l, layer: 20 });
     const r = this.held[1]?.inhandOverlay("r");
@@ -523,7 +523,7 @@ export class Human extends Carbon {
       this.checkSelf();
       return true;
     }
-    // martial arts get first dibs on help-less intents (combat/martial.ts)
+    // Martial arts get first dibs on help-less intents (combat/martial.ts)
     if (user.intent !== Intent.Help) {
       if (this.checkShields(user, 0, escapeHtml(user.name), "unarmed")) {
         this.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} attempted to touch ${escapeHtml(this.name)}!</span>`);
@@ -547,7 +547,7 @@ export class Human extends Carbon {
     return false;
   }
 
-  /** clicking urself on help intent: check for injuries */
+  /** Clicking yourself on help intent: check for injuries */
   checkSelf() {
     const lines = [`<span class='notice'>You check yourself for injuries.</span>`];
     const describe = (amt: number, what: string) => (amt > 40 ? `<span class='danger'>${what} heavily</span>` : amt > 10 ? `<span class='warning'>${what}</span>` : amt > 0 ? `<span class='notice'>${what} slightly</span>` : "");
@@ -632,7 +632,7 @@ export class Human extends Carbon {
     const sp = user instanceof Human ? user.species : this.species;
     const verb = sp.attackVerb;
     let damage = rand(sp.punchDamageLow, sp.punchDamageHigh);
-    // missing a punch. lying targets are easier to hit
+    // Missing a punch. lying targets are easier to hit
     const missChance = this.lying ? 0 : sp.punchDamageLow > 0 ? 10 : 100;
     if (!damage || prob(missChance)) {
       user.doAttackAnimation(this);
@@ -652,7 +652,7 @@ export class Human extends Carbon {
   }
 
   override getArmor(zone: string, kind: string): number {
-    // add up armor from everything covering that zone. close enough to tg's checkarmor
+    // add up armor from everything covering that zone. Close enough to tg's checkarmor
     const COVER: Record<string, number> = { head: 1, eyes: 1, mouth: 1, chest: 2, groin: 4, l_leg: 8, r_leg: 16, l_arm: 32, r_arm: 64, l_hand: 128, r_hand: 256, l_foot: 512, r_foot: 1024 };
     const bit = COVER[zone] ?? 2;
     let total = 0;
@@ -670,7 +670,7 @@ export class Human extends Carbon {
     d += this.species.speedMod;
     if (this.nutrition < 50) d += 1;
     if (this.hasTrait(Trait.Cluwne)) d += 2;
-    // missing legs and such (mobs/limbs.ts)
+    // Missing legs and such (mobs/limbs.ts)
     const out = { delay: d };
     world.events.emit("humanMovementDelay", this, out);
     return out.delay;
@@ -769,7 +769,7 @@ export class Human extends Carbon {
     status.push(["Intent", this.intent.toUpperCase()]);
     status.push(["Move Mode", this.moveIntent.toUpperCase()]);
     if (this.internal) status.push(["Internal Atmosphere Info", this.internal.name]);
-    // antag status lines (changeling chems etc)
+    // Antag status lines (changeling chems etc)
     for (const [k, v] of ((this as any).extraStatus ?? []) as [string, string][]) status.push([k, v]);
     tabs.unshift({ name: "Status", lines: status });
     return tabs;
@@ -777,7 +777,7 @@ export class Human extends Carbon {
 
   override say(message: string) {
     if (this.hasTrait(Trait.Cluwne)) {
-      // cluwnes can't talk. only honk. forever (or until the ban expires)
+      // Cluwnes can't talk. Only honk. Forever (or until the ban expires)
       message = message.replace(/[^\s]+/g, () => pick(["HONK", "HOOOONK", "HONK!", "HOOOOOOONK!!"]));
     }
     super.say(message);
@@ -808,11 +808,11 @@ export class Human extends Carbon {
 
   override canSpeak() {
     if (this.slots.wear_mask && (this.slots.wear_mask as any).muzzle) return false;
-    if (this.hasTrait(Trait.Mute)) return false; // mute gene, vow of silence
+    if (this.hasTrait(Trait.Mute)) return false; // Mute gene, vow of silence
     return super.canSpeak();
   }
 
-  /** you start pulling with ctrl click, upgrading needs the grab intent */
+  /** You start pulling with ctrl click, upgrading needs the grab intent */
   override startPulling(target: any, silent = false) {
     const ok = super.startPulling(target, silent);
     if (ok && this.pulling === target && this.grabState >= GRAB_AGGRESSIVE) this.stun(0);

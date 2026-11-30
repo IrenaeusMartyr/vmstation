@@ -1,4 +1,4 @@
-// space is cold and empty. if this test passes, so is your room after you breach it
+// Space is cold and empty. if this test passes, so is your room after you breach it
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -11,14 +11,14 @@ test("rooms vent into space and people take pressure damage", async () => {
   const { Master } = await import("../src/controllers/master");
   await bootGame();
   const z = world.stationZ;
-  // sealed room stays ~1 atm
+  // Sealed room stays ~1 atm
   let floor: any = null;
   for (const t of world.level(z)!.turfs) if (t && t.isType("/turf/open/floor/plasteel") && airOf(t)) { floor = t; break; }
   assert.ok(floor);
   const p0 = airOf(floor)!.pressure();
   console.log("initial pressure", p0.toFixed(1));
   assert.ok(p0 > 95 && p0 < 110, "normal air at roundstart");
-  // breach: turn the floor next to it into space
+  // Breach: turn the floor next to it into space
   const h = world.spawn<any>("/mob/living/carbon/human", floor);
   const hole = floor.getStep(4)?.isType("/turf/open") ? floor.getStep(4) : floor.getStep(1);
   hole.changeTurf("/turf/open/space");

@@ -1,4 +1,4 @@
-// /mob/living - mobs that can get hurt. which is most of them. sorry
+// /mob/living - mobs that can get hurt, which is most of them.
 import type { HudPacket } from "@vmstation/shared";
 import { Mob, Stat } from "../../engine/mob";
 import type { Item } from "../../engine/item";
@@ -17,7 +17,7 @@ export const HEALTH_THRESHOLD_DEAD = -100;
 
 export type DamageKind = "brute" | "fire" | "burn" | "tox" | "oxy" | "clone" | "stamina" | "brain";
 
-/** grab states, same as tg */
+/** Grab states, same as tg */
 export const GRAB_PASSIVE = 0;
 export const GRAB_AGGRESSIVE = 1;
 export const GRAB_NECK = 2;
@@ -34,23 +34,23 @@ export class Living extends Mob {
   oxyLoss = 0;
   cloneLoss = 0;
   staminaLoss = 0;
-  /** brain damage. old school, before organs did it */
+  /** Brain damage. Old school, before organs did it */
   brainLoss = 0;
 
-  // status effects. all are ms timestamps of when they wear off
+  // Status effects. All are ms timestamps of when they wear off
   stunnedUntil = 0;
   knockdownUntil = 0;
   unconsciousUntil = 0;
   paralyzedUntil = 0;
-  /** chose to lie down */
+  /** Chose to lie down */
   resting = false;
-  /** currently horizontal (resting, knocked down, crit, dead) */
+  /** Currently horizontal (resting, knocked down, crit, dead) */
   lying = false;
-  /** jitter, dizzy, drunk etc, in "units" that tick down */
+  /** Jitter, dizzy, drunk etc, in "units" that tick down */
   jitteriness = 0;
   dizziness = 0;
   drunkenness = 0;
-  /** stored rads (original mob/living radiation). the genetics module does the effects */
+  /** Stored rads (original mob/living radiation). The genetics module does the effects */
   radiation = 0;
   /** Original physiology: stun duration multiplier and flat armor bonuses (nanites, etc) */
   stunMod = 1;
@@ -62,30 +62,30 @@ export class Living extends Mob {
   eyeBlind = 0;
   eyeBlurry = 0;
   earDeaf = 0;
-  /** burning! */
+  /** Burning! */
   onFire = false;
   fireStacks = 0;
   bodytemperature = 310.055; // 37C, BODYTEMP_NORMAL
-  /** grab state on whatever we're pulling */
+  /** Grab state on whatever we're pulling */
   grabState = GRAB_PASSIVE;
-  /** last time someone attacked us, for logs/hud */
+  /** Last time someone attacked us, for logs/hud */
   lastAttacker: string | null = null;
   /** true for monkeys/humans etc that can use items */
   dextrous = false;
   /** gibs/blood colour */
   bloodColor = "#a10808";
-  /** whether this mob can be pulled by a grab, or is too big */
+  /** Whether this mob can be pulled by a grab, or is too big */
   mobSize = 2;
   /** "Ian has died." messages and the like */
   deathMessage = "seizes up and falls limp, their eyes dead and lifeless...";
   timeOfDeath = 0;
-  /** suicide flag, for the cloner to refuse */
+  /** Suicide flag, for the cloner to refuse */
   suiciding = false;
   /** has an ai controller (simple mobs) */
   aiEnabled = false;
-  /** stuff we're immune to: "stun", "sleep", "shock", "pierce" etc */
+  /** Stuff we're immune to: "stun", "sleep", "shock", "pierce" etc */
   traits = new Set<Trait>();
-  /** where we are relative to the station for the round end report */
+  /** Where we are relative to the station for the round end report */
   hasBeenRevived = false;
 
   override initialize() {
@@ -147,7 +147,7 @@ export class Living extends Mob {
     this.brainLoss = Math.max(0, Math.min(200, this.brainLoss + amount));
   }
 
-  /** the generic "hurt this mob" function. zone is used by humans */
+  /** The generic "hurt this mob" function. zone is used by humans */
   applyDamage(amount: number, kind: DamageKind = "brute", zone: string | null = null, blocked = 0): number {
     const dmg = amount * (1 - Math.min(100, blocked) / 100);
     if (dmg <= 0) return 0;
@@ -164,7 +164,7 @@ export class Living extends Mob {
     return dmg;
   }
 
-  /** heals everything. admin heal, aheal etc */
+  /** Heals everything. admin heal, aheal etc */
   fullyHeal(admin = false) {
     this.bruteLoss = this.fireLoss = this.toxLoss = this.oxyLoss = this.cloneLoss = this.staminaLoss = 0;
     this.brainLoss = 0;
@@ -213,7 +213,7 @@ export class Living extends Mob {
     this.updateMobility();
   }
 
-  /** works out if we're lying down etc and updates the sprite */
+  /** Works out if we're lying down etc and updates the sprite */
   updateMobility() {
     const now = Date.now();
     const shouldLie = this.stat !== Stat.Conscious || this.resting || this.knockdownUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now;
@@ -225,7 +225,7 @@ export class Living extends Mob {
       this.layer = shouldLie ? 3.8 : 4;
       this.turn = shouldLie ? (this.dir & 8 ? 270 : 90) : 0;
       if (shouldLie) {
-        // drop whatever you're holding when you fall over, except when resting on purpose
+        // Drop whatever you're holding when you fall over, except when resting on purpose
         if (this.stat !== Stat.Conscious || this.knockdownUntil > now || this.paralyzedUntil > now) this.dropAllHeld();
       }
       this.updateIcon();
@@ -281,7 +281,7 @@ export class Living extends Mob {
     this.updateStat();
     this.addTimer(() => this.updateStat(), ds + 1);
   }
-  /** stuns, knockdowns etc all at once, like tg's Paralyze+Knockdown for stunbatons */
+  /** Stuns, knockdowns etc all at once, like tg's Paralyze+Knockdown for stunbatons */
   setResting(r: boolean, silent = false) {
     if (r === this.resting) return;
     this.resting = r;
@@ -315,19 +315,19 @@ export class Living extends Mob {
     if (this.onFire && this.fireStacks <= 0) this.extinguish();
   }
 
-  /** how well your eyes are covered vs flashes. 1 = sunglasses, 2 = welding */
+  /** How well your eyes are covered vs flashes. 1 = sunglasses, 2 = welding */
   flashProtection(): number {
     return 0;
   }
 
-  /** bright light in the face (explosions, flashes) */
+  /** Bright light in the face (explosions, flashes) */
   flash(intensity: number, ds: number) {
     if (this.flashProtection() >= intensity || this.isBlind()) return;
     this.client?.sendFx({ kind: "flash", duration: ds * 100 });
     this.eyeBlurry = Math.max(this.eyeBlurry, ds / 20);
   }
 
-  /** standing in fire (or a hot enough room) sets you on fire */
+  /** Standing in fire (or a hot enough room) sets you on fire */
   override fireAct(temp: number, volume: number) {
     if (temp > 373 && !this.hasTrait(Trait.ResistHeat)) {
       this.adjustFireStacks(1);
@@ -361,8 +361,8 @@ export class Living extends Mob {
     return true;
   }
 
-  /** explosions. the original carbon ex_act: devastation gibs (unless your bomb armor is very good), heavy and light
-   * hurt and knock you down. bomb armor soaks it */
+  /** explosions. The original carbon ex_act: devastation gibs (unless your bomb armor is very good), heavy and light
+   * hurt and knock you down. Bomb armor soaks it */
   override exAct(severity: number) {
     if (this.stat === Stat.Dead && severity === 1) return this.gib();
     const armor = Math.min(100, Math.max(0, this.getArmor("chest", "bomb")));
@@ -382,13 +382,13 @@ export class Living extends Mob {
     world.events.emit("mobExploded", this, severity);
   }
 
-  /** EMPs fry whatever you carry (cells, radios, guns). silicons override this to get properly zapped */
+  /** EMPs fry whatever you carry (cells, radios, guns). Silicons override this to get properly zapped */
   override empAct(severity: number) {
     world.events.emit("mobEmp", this, severity);
     for (const c of this.contents) c.empAct(severity);
   }
 
-  /** gib. bits everywhere */
+  /** gib. Bits everywhere */
   gib() {
     const t = this.getTurf();
     this.death(true);
@@ -415,7 +415,7 @@ export class Living extends Mob {
     if (this.destroyed) return;
     const now = Date.now();
     if (this.stat !== Stat.Dead) {
-      // crit = slowly suffocating. old school ss13 style
+      // Crit = slowly suffocating. Old school ss13 style
       if (this.stat === Stat.SoftCrit || this.stat === Stat.Unconscious) {
         if (this.health <= HEALTH_THRESHOLD_CRIT && !this.hasTrait(Trait.NoCritDamage)) this.adjustOxyLoss(1);
       }
@@ -425,7 +425,7 @@ export class Living extends Mob {
         if (this.onFire) this.adjustFireLoss(this.fireStacks * 0.5 + 1);
         else this.updateIcon();
       }
-      // status ticking
+      // Status ticking
       if (this.jitteriness) this.jitteriness = Math.max(0, this.jitteriness - seconds);
       if (this.dizziness) this.dizziness = Math.max(0, this.dizziness - seconds);
       if (this.confused) this.confused = Math.max(0, this.confused - seconds);
@@ -442,7 +442,7 @@ export class Living extends Mob {
     this.updateMobility();
   }
 
-  /** atmos hurting you. filled in by the atmos module (pressure, temperature) */
+  /** Atmos hurting you. Filled in by the atmos module (pressure, temperature) */
   handleEnvironment(seconds: number) {
     world.events.emit("lifeEnvironment", this, seconds);
   }
@@ -454,7 +454,7 @@ export class Living extends Mob {
     const mod = Math.round(damage / -3);
     for (const i of this.held) {
       if (!i || !i.blockChance || i.isType("/obj/item/clothing")) continue;
-      // energy weapons only block while lit, and only shields stop bullets
+      // Energy weapons only block while lit, and only shields stop bullets
       if ((i as Item & { active?: boolean }).active === false && i.isType("/obj/item/melee/transforming")) continue;
       if (kind === "projectile" && !i.isType("/obj/item/shield")) continue;
       const chance = i.blockChance - Math.max(0, Math.min(100, (armourPenetration - i.armourPenetration) / 2)) + mod;
@@ -525,7 +525,7 @@ export class Living extends Mob {
   }
 
   // ---- grabbing ----
-  /** start pulling something (ctrl click) */
+  /** Start pulling something (ctrl click) */
   startPulling(target: Movable, silent = false) {
     if (target === this || target.anchored) return false;
     if (this.incapacitated() || this.lying) return false;
@@ -574,7 +574,7 @@ export class Living extends Mob {
     this.updateHud();
   }
 
-  /** the resist button. breaking grabs, putting out fires, getting out of lockers */
+  /** The resist button. Breaking grabs, putting out fires, getting out of lockers */
   resist() {
     if (!this.canClick()) return;
     this.changeNextMove(20);

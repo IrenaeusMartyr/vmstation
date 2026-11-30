@@ -1,4 +1,4 @@
-// pda cartridges: default carts, records, MULE remote, scanners, honk.exe and detomatix
+// Pda cartridges: default carts, records, MULE remote, scanners, honk.exe and detomatix
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -21,7 +21,7 @@ test("pda cartridges", async () => {
   h.putInHand(qm, h.activeHand);
   const progs = () => (qm.uiData(h).programs as any[]).map((x) => x.id);
   assert.ok(progs().includes("bots") && progs().includes("supply"));
-  // drive the MULE from the pda
+  // Drive the MULE from the pda
   qm.uiAct(h, "prog", { id: "bots" });
   const list = qm.uiData(h).screen;
   assert.ok(list.rows.some((r: any) => r.text?.includes("MULEbot")), "MULE shows up in the bot list");
@@ -33,7 +33,7 @@ test("pda cartridges", async () => {
   qm.uiAct(h, "cartback", {});
   assert.equal(qm.program, "");
 
-  // captain's cart sets status displays and has a signaler
+  // Captain's cart sets status displays and has a signaler
   const cap = world.spawn<any>("/obj/item/pda/captain", t);
   h.dropItem(qm);
   h.putInHand(cap, h.activeHand);
@@ -46,7 +46,7 @@ test("pda cartridges", async () => {
   cap.uiAct(h, "prog", { id: "manifest" });
   assert.ok(cap.uiData(h).screen.title.includes("Manifest"));
 
-  // med scanner mode: click someone with the pda
+  // Med scanner mode: click someone with the pda
   cap.uiAct(h, "prog", { id: "scan1" });
   assert.equal(cap.scanmode, 1);
   let got = "";
@@ -55,7 +55,7 @@ test("pda cartridges", async () => {
   cap.afterAttack(h, h, true);
   assert.match(got, /health|Health/i, "health scan printed");
 
-  // eject and reinsert
+  // Eject and reinsert
   cap.uiAct(h, "ejectcart", {});
   assert.equal(cap.cartridge, null);
   const cart = h.held.find((i: any) => i instanceof Cartridge);
@@ -74,7 +74,7 @@ test("pda cartridges", async () => {
   clown.uiAct(h, "virussend", { ref: cap.id });
   assert.ok(cap.honkamt >= 15, "honk.exe installed");
 
-  // detomatix vs a cartless pda: always works
+  // Detomatix vs a cartless pda: always works
   const victim = world.spawn<any>("/obj/item/pda", t);
   victim.setOwner("Victim", "Assistant");
   const det = world.spawn<any>("/obj/item/cartridge/virus/syndicate", t);

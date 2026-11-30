@@ -1,4 +1,4 @@
-// cryo: freezes the patient and the cryoxadone heals them
+// Cryo: freezes the patient and the cryoxadone heals them
 import { test } from "node:test";
 import assert from "node:assert";
 

@@ -20,7 +20,7 @@ test("bounties, operating computer, mech bay", async () => {
   for (let i = 0; i < b.required; i++) world.events.emit("cargoShipped", world.spawn(b.wanted[0], floor));
   assert.ok(b.claimed, "bounty done");
   assert.equal(departmentBudgets.CAR, before + b.reward);
-  // operating computer sees the patient on the table
+  // Operating computer sees the patient on the table
   const comp = world.spawn<any>("/obj/machinery/computer/operating", floor);
   comp.stat = 0;
   const side = world.neighbours(floor).find((n: any) => !n.density)!;
@@ -29,7 +29,7 @@ test("bounties, operating computer, mech bay", async () => {
   pat.adjustBruteLoss(30);
   assert.ok(comp instanceof OperatingComputer);
   assert.equal((comp.uiData().patient as any).brute, 30);
-  // mech bay charges a mech in front of it
+  // Mech bay charges a mech in front of it
   const port = world.spawn<any>("/obj/machinery/mech_bay_recharge_port", floor);
   port.stat = 0; port.dir = world.neighbours(floor).indexOf(side) >= 0 ? 0 : 0;
   assert.ok(port instanceof MechBayPort);

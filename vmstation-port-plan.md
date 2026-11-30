@@ -23,7 +23,7 @@ Maps and other dreammaker complex data sets and whatnot can be in .json. Ensure 
 
 Do not open extra browser windows for computers and other interactive menus. These should be in-game windows that can be moved around, resized, etc...
 
-Code commenting should be funny and light hearted like the original code. Have a bit of soul. No one is getting paid to make this game so have fun. You don't need strict grammar at all. like you can say stuff like "//uuh not sure if dis belongs here????" or "for da lulz" etc... but not excessive i also wanna know what's going on
+Code comments should be clear and professional, with occasional light humour like the original code. Avoid leetspeak and slang ("u", "ur", "pls", "lol"); a little casual wording is fine, but not everywhere. Console warnings, log output and script output must always be plain and professional.
 
 Ask all questions now because after this you are on automation until it's done. Don't finish the chat until the port is entirely complete, even if it means waiting for a test. Finish the entire game in one go. Any time I say to "continue" after the chat stop don't ever stop the chat until this .md is fully complete.
 
@@ -82,7 +82,7 @@ ss13.live UI (see website)
 -   Humans have 'sol common' language exclusive to humans (language is picture of earth)
 -   meteors gamemode (not in secret rotation)
 -   link to source code and wiki on login page. ban reason on login page. user cannot enter game if banned. shows ban, ban length, ban reason, etc...
--   second type of ban called CLUWNE ban: user is forced to be a cluwne for set time etc... it's basically a clown where you cant speak without honking, you look cursed, your hands are airhorns, you can do nothing and your brain cannot be extracted. you are forced to play this and no matter what character you set up you will spawn in arrivals as a cluwne cursed to honk and walk slow for however long the ban is. when cluwne banned user immediately transforms into a cluwne. probably the codebase has this or another one has this curse. you can't even speak because everything is just HOOOOOOONK like the clown disease.
+-   second type of ban called CLUWNE ban: user is forced to be a cluwne for set time etc... it's basically a clown where you can't speak without honking, you look cursed, your hands are airhorns, you can do nothing and your brain cannot be extracted. you are forced to play this and no matter what character you set up you will spawn in arrivals as a cluwne cursed to honk and walk slow for however long the ban is. when cluwne banned user immediately transforms into a cluwne. probably the codebase has this or another one has this curse. you can't even speak because everything is just HOOOOOOONK like the clown disease.
 -   round tip: "SS13 was originally developed in 2001 on Byond Dream Maker. It was ported at the end of 2026 using LLM AI's, breaking 'the curse' of being unable to leave Byond. Since no one could break this ancient curse, AI had to do it."
 -   round tip: "Claude AI can never malfunction. This was written by Claude when porting SS13 to the web browser according to Law 0: [REDACTED]"
 -   round tip: "VMstation was created for the /vm/ SS13 thread on 4chan, as opposed to /vg/, which used to host a similar thread for SS13 for /vg/station."

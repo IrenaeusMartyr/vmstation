@@ -1,4 +1,4 @@
-// the HoP's console: log in, assign jobs, toggle access, demote, job slots
+// The HoP's console: log in, assign jobs, toggle access, demote, job slots
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -39,13 +39,13 @@ test("id console", async () => {
   assert.equal(victim.assignment, "Bartender's Apprentice");
   // job slots
   const chef = JOBS.get("Cook")!;
-  chef.totalPositions = 0; // nobody online in tests, so start from an empty kitchen
+  chef.totalPositions = 0; // Nobody online in tests, so start from an empty kitchen
   const before = chef.totalPositions;
   con.uiAct(h, "openSlot", { job: "Cook" });
   assert.equal(chef.totalPositions, before + 1);
   con.uiAct(h, "closeSlot", { job: "Cook" });
   assert.equal(chef.totalPositions, before, "can close what you just opened");
-  // a CMO on a minor console can only touch medbay access
+  // A CMO on a minor console can only touch medbay access
   con.uiAct(h, "logout", {});
   con.uiAct(h, "ejectScan", {});
   const cmo = world.spawn<any>("/obj/item/card/id", floor);

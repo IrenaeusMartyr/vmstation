@@ -1,4 +1,4 @@
-// abductors: team setup on the centcom ship, mark + beam up + experiment, mind link
+// Abductors: team setup on the centcom ship, mark + beam up + experiment, mind link
 import { test } from "node:test";
 import assert from "node:assert";
 

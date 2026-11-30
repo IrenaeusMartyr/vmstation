@@ -1,5 +1,5 @@
-// the hud. inventory slots, hands, intent, zone selector, health doll, alerts.
-// positions use the original screen_loc grid ("CENTER-2:14,1:5") so it looks like home
+// The hud. Inventory slots, hands, intent, zone selector, health doll, alerts.
+// Positions use the original screen_loc grid ("CENTER-2:14,1:5") so it looks like home
 import Phaser from "phaser";
 import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
 import { SOUTH } from "@vmstation/shared";
@@ -12,7 +12,7 @@ const TILE = 32;
 
 interface El {
   key: string;
-  /** tile x/y (1 based, from bottom left) + pixel offsets like screen_loc */
+  /** Tile x/y (1 based, from bottom left) + pixel offsets like screen_loc */
   tx: number;
   ty: number;
   ox: number;
@@ -76,7 +76,7 @@ export class Hud {
     return this.scene.viewW;
   }
 
-  /** pixel position (top left, hud cam world space) for a screen_loc */
+  /** Pixel position (top left, hud cam world space) for a screen_loc */
   private pos(tx: number, ox: number, ty: number, oy: number) {
     return { x: (tx - 1) * TILE + ox, y: this.viewH() * TILE - (ty - 1) * TILE - oy - TILE };
   }
@@ -103,7 +103,7 @@ export class Hud {
     return el;
   }
 
-  /** draws an icon state at an element, async because icons load lazily */
+  /** Draws an icon state at an element, async because icons load lazily */
   private draw(el: El, icon: string, state: string, opts: { color?: string; alpha?: number; depth?: number; dir?: number; px?: number; py?: number; scale?: number } = {}) {
     void loadIcon(icon).then((meta) => {
       if (!meta || !this.els.includes(el)) return;
@@ -144,7 +144,7 @@ export class Hud {
         if (s?.item) this.drawItem(el, s.item);
         if ((slot === "l_hand" && d.activeHand === "l") || (slot === "r_hand" && d.activeHand === "r")) this.draw(el, UI, "hand_active", { depth: 1.5 });
       }
-      // swap hands buttons above the hands
+      // Swap hands buttons above the hands
       const sw1 = this.addEl({ key: "swap1", tx: 8, ox: -16, ty: 2, oy: 5, bg: "swap_1", action: "swap" });
       this.draw(sw1, UI, "swap_1");
       const sw2 = this.addEl({ key: "swap2", tx: 8, ox: 16, ty: 2, oy: 5, bg: "swap_2", action: "swap" });
@@ -201,7 +201,7 @@ export class Hud {
     const g = this.scene.add.graphics();
     if (screens.includes("blind")) g.fillStyle(0x000000, 1).fillRect(0, 0, full, fh);
     else if (screens.includes("crit")) {
-      // dark vignette, the original used passage overlays from screen_full.dmi
+      // Dark vignette, the original used passage overlays from screen_full.dmi
       for (let r = 0; r < 6; r++) g.lineStyle(TILE, 0x000000, 0.35).strokeRect(r * TILE * 0.7, r * TILE * 0.7, full - r * TILE * 1.4, fh - r * TILE * 1.4);
     }
     if (screens.includes("blurry")) g.fillStyle(0x777777, 0.25).fillRect(0, 0, full, fh);
@@ -213,7 +213,7 @@ export class Hud {
 
   update(_now: number) {}
 
-  /** what's under the pointer on the hud */
+  /** What's under the pointer on the hud */
   pick(p: Phaser.Input.Pointer): HudHit | null {
     const wp = this.scene.hudCam.getWorldPoint(p.x, p.y);
     for (let i = this.els.length - 1; i >= 0; i--) {
@@ -257,7 +257,7 @@ export class Hud {
         this.rebuild();
         return;
       case "intent": {
-        // same quadrants as the original act_intent: top left help, top right disarm, bottom left harm, bottom right grab
+        // Same quadrants as the original act_intent: top left help, top right disarm, bottom left harm, bottom right grab
         const top = hit.ly > 15;
         const left = hit.lx <= 15;
         net.hud("intent", { intent: top ? (left ? "help" : "disarm") : left ? "harm" : "grab" });
@@ -276,7 +276,7 @@ export class Hud {
   }
 }
 
-/** the original zone selector pixel map, roughly. clicking the head twice cycles eyes/mouth */
+/** The original zone selector pixel map, roughly. Clicking the head twice cycles eyes/mouth */
 function zoneAt(x: number, y: number, current: string): string {
   if (y >= 23 && x >= 12 && x <= 19) {
     if (y >= 25 && y <= 26 && x >= 13 && x <= 18) return "eyes";

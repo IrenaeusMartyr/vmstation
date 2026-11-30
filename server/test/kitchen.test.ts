@@ -1,4 +1,4 @@
-// gibber makes meat, the fryer fries, the biogenerator turns plants into stuff
+// Gibber makes meat, the fryer fries, the biogenerator turns plants into stuff
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -14,7 +14,7 @@ test("gibber, fryer, biogenerator", async () => {
   cook.doAfter = async () => true;
   const timers: (() => void)[] = [];
   const fast = (m: any) => (m.addTimer = (fn: () => void) => timers.push(fn));
-  // gibber
+  // Gibber
   const gib = world.spawn<any>("/obj/machinery/gibber", floor);
   gib.stat = 0;
   fast(gib);
@@ -34,7 +34,7 @@ test("gibber, fryer, biogenerator", async () => {
   fryer.attackBy(bread, cook);
   timers.splice(0).forEach((f) => f());
   assert.ok(bread.name.startsWith("deep fried"), bread.name);
-  // biogenerator
+  // Biogenerator
   const bio = world.spawn<any>("/obj/machinery/biogenerator", floor);
   bio.stat = 0;
   for (let i = 0; i < 10; i++) {

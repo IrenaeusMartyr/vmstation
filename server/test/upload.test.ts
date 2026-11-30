@@ -1,4 +1,4 @@
-// law uploads: core boards replace laws, freeform adds one, purge wipes, borgs sync to the AI
+// Law uploads: core boards replace laws, freeform adds one, purge wipes, borgs sync to the AI
 import { test } from "node:test";
 import assert from "node:assert";
 

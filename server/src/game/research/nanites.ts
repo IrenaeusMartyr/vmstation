@@ -1,7 +1,7 @@
-// nanites. the original datum/component/nanites + every nanite program in modules/research/nanites/nanite_programs.
+// nanites. The original datum/component/nanites + every nanite program in modules/research/nanites/nanite_programs.
 // a host has a nanite volume that regenerates and gets spent by programs; programs have activation/deactivation/
 // kill/trigger codes that remotes and sensors send around; cloud backups keep everyone's programs in sync.
-// machines that put them in you live in nanite_machines.ts. what could possibly go wrong
+// Machines that put them in you live in nanite_machines.ts. What could possibly go wrong
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -93,7 +93,7 @@ const B: Record<string, Behaviour> = {
     check: (p) => p.host instanceof Human && p.host.bloodVolume < 475,
     active: (p) => void ((p.host as Human).bloodVolume += 2),
   },
-  // mechanical repair: works on hosts with robotic bits (our limbs module tags them)
+  // Mechanical repair: works on hosts with robotic bits (our limbs module tags them)
   repairing: {
     check: (p) => hasAnyDamage(p.host!) && !!(p.host as Living & { hasRoboticLimb?(): boolean }).hasRoboticLimb?.(),
     active: (p) => heal(p.host!, 1),
@@ -135,7 +135,7 @@ const B: Record<string, Behaviour> = {
   },
   hardening: { enable: (p) => armor(p.host!, { melee: 50, bullet: 35 }), disable: (p) => armor(p.host!, { melee: -50, bullet: -35 }) },
   refractive: { enable: (p) => armor(p.host!, { laser: 50, energy: 35 }), disable: (p) => armor(p.host!, { laser: -50, energy: -35 }) },
-  coagulating: {}, // no bleeding wounds in 2019 to slow down. pure placebo, very efficient placebo
+  coagulating: {}, // No bleeding wounds in 2019 to slow down. Pure placebo, very efficient placebo
   conductive: { shockImmune: true, enable: (p) => void p.host!.traits.add(Trait.ShockImmune), disable: (p) => void p.host!.traits.delete(Trait.ShockImmune) },
   mindshield: {
     enable: (p) => {
@@ -476,7 +476,7 @@ function armor(h: Living, mods: Record<string, number>) {
   for (const [k, v] of Object.entries(mods)) h.armorMods[k] = (h.armorMods[k] ?? 0) + v;
 }
 
-/** the little bit of original hallucination we can fake without a whole hallucination system */
+/** The little bit of original hallucination we can fake without a whole hallucination system */
 function hallucinate(h: Living, kind: string, details: string) {
   switch (kind) {
     case "Message": {
@@ -694,7 +694,7 @@ export class NaniteProgram {
     if (level >= 4) Object.assign(d, { activationCode: this.activationCode, deactivationCode: this.deactivationCode, killCode: this.killCode, triggerCode: this.triggerCode });
     return d;
   }
-  /** the programmer/remote setting an extra setting. clamps to the original limits */
+  /** The programmer/remote setting an extra setting. Clamps to the original limits */
   setExtra(name: string, value: unknown) {
     const s = this.settings[name];
     if (!s) return false;
@@ -772,7 +772,7 @@ export class Nanites {
   }
   adjust(amount: number) {
     this.volume = Math.max(0, Math.min(this.max, this.volume + amount));
-    if (this.volume <= 0) this.remove(); // oops we ran out
+    if (this.volume <= 0) this.remove(); // Ran out
   }
   remove() {
     for (const p of [...this.programs]) p.remove();
@@ -914,7 +914,7 @@ world.events.on("healthScan", (m: Living, lines: string[]) => {
   const n = naniteOf(m);
   if (n && !n.stealth) lines.push(`<span class='notice'><b>Nanites Detected</b> - Saturation: ${Math.round(n.volume)}/${n.max}</span>`);
 });
-// voice sensors hear their host's surroundings
+// Voice sensors hear their host's surroundings
 world.events.on("hear", (speaker: Atom, text: string) => {
   for (const n of processing) {
     if (!n.host || n.host.stat === Stat.Dead) continue;

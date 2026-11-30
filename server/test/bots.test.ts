@@ -1,4 +1,4 @@
-// bots on box: beepsky arrests the wanted, medibots heal, cleanbots clean, patrols walk the beacons
+// Bots on box: beepsky arrests the wanted, medibots heal, cleanbots clean, patrols walk the beacons
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -24,7 +24,7 @@ test("bots", async () => {
     if (!t || t.density || !t.isType("/turf/open/floor") || t.isBlocked() || !/Hallway/.test(t.area?.name ?? "")) continue;
     if ([...world.turfsInRange(t, 3)].filter((n: any) => !n.density && !n.isBlocked()).length >= 30) { floor = t; break; }
   }
-  // secbot vs a wanted crook
+  // Secbot vs a wanted crook
   const bot = world.spawn<any>("/mob/living/simple_animal/bot/secbot", floor);
   const crook = world.spawn<any>("/mob/living/carbon/human", world.turfAt(floor.x + 3, floor.y, floor.z));
   crook.realName = crook.name = "Wanted McCrime";
@@ -40,21 +40,21 @@ test("bots", async () => {
   tick(bot, 2);
   await new Promise((r) => setTimeout(r, 6500));
   assert.ok(crook.handcuffed, "zipties on");
-  // medibot heals a hurt guy
+  // Medibot heals a hurt guy
   const med = world.spawn<any>("/mob/living/simple_animal/bot/medbot", floor);
   const hurt = world.spawn<any>("/mob/living/carbon/human", world.turfAt(floor.x, floor.y + 2, floor.z));
   hurt.adjustBruteLoss(40);
   for (let i = 0; i < 10; i++) med.aiTick();
   await new Promise((r) => setTimeout(r, 3500));
   assert.ok(hurt.reagents.has("/datum/reagent/medicine/bicaridine"), "bicaridine injected");
-  // cleanbot cleans a blood splat
+  // Cleanbot cleans a blood splat
   const clean = world.spawn<any>("/mob/living/simple_animal/bot/cleanbot", floor);
   const spot = [...world.turfsInRange(floor, 2)].find((n: any) => n !== floor && !n.density && !n.isBlocked() && Math.abs(n.x - floor.x) + Math.abs(n.y - floor.y) === 2 && world.lineOfSight(floor, n)) as any;
   const blood = world.spawn<any>("/obj/effect/decal/cleanable/blood", spot);
   for (let i = 0; i < 10 && !blood.destroyed; i++) { clean.aiTick(); await new Promise((r) => setTimeout(r, 120)); }
   await new Promise((r) => setTimeout(r, 1200));
   assert.ok(blood.destroyed, "spotless");
-  // patrol: beepsky with patrol on walks to a beacon
+  // Patrol: beepsky with patrol on walks to a beacon
   const p = world.spawn<any>("/mob/living/simple_animal/bot/secbot", floor);
   p.autoPatrol = true;
   const start = [p.x, p.y].join();
@@ -62,7 +62,7 @@ test("bots", async () => {
   assert.notEqual([p.x, p.y].join(), start, "patrolling");
   assert.ok(p.patrolTarget, "has a beacon to walk to");
 
-  // building: bucket + prox sensor + robot arm = cleanbot. helmet + signaler + weld + prox + arm + baton = beepsky jr
+  // Building: bucket + prox sensor + robot arm = cleanbot. helmet + signaler + weld + prox + arm + baton = beepsky jr
   const { meleeAttackChain } = await import("../src/game/click");
   const tech = world.spawn<any>("/mob/living/carbon/human", floor);
   tech.doAfter = async () => true;

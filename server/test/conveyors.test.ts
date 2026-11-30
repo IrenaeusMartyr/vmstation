@@ -1,4 +1,4 @@
-// conveyor belts move stuff when their switch is on
+// Conveyor belts move stuff when their switch is on
 import { test } from "node:test";
 import assert from "node:assert";
 

@@ -1,6 +1,6 @@
-// The Orion Trail. ported from machinery/computer/arcade.dm (orion_trail). get your crew to Orion: manage food
+// The Orion Trail. Ported from machinery/computer/arcade.dm (orion_trail). Get your crew to Orion: manage food
 // and fuel, survive raiders, breakdowns, flux, collisions, changelings, black holes and the odd spaceport.
-// emag it for Realism Mode, where the trail fights back
+// Emag it for Realism Mode, where the trail fights back
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -423,7 +423,7 @@ export class OrionTrail extends Computer implements UIHost {
         t.push("You can repair the damage with hull plates, or you can spend the next 3 days welding scrap together.");
         fixOrWait(this.hull, "usehull");
         if (this.emagged && prob(90)) {
-          // realism mode: the floor around the machine goes to space for a moment
+          // Realism mode: the floor around the machine goes to space for a moment
           this.playSound("sound/effects/bang.ogg", 100, true);
           const turfs = [...world.turfsInRange(this, 1)].filter((x) => x instanceof Floor && x !== this.getTurf());
           for (const f of turfs) f.scrapeAway();
@@ -536,7 +536,7 @@ export class OrionTrail extends Computer implements UIHost {
   }
 }
 
-/** the prize for beating Realism Mode. it has a tiny unstable reactor. guess what happens */
+/** The prize for beating Realism Mode. It has a tiny unstable reactor. Guess what happens */
 export class OrionShip extends Item {
   override type = "/obj/item/orion_ship";
   active = false;
@@ -562,7 +562,7 @@ export class OrionShip extends Item {
   }
 }
 
-/** the plain "random arcade" picks a game when the map loads, like the original (amputation adventure stays in the bin) */
+/** The plain "random arcade" picks a game when the map loads, like the original (amputation adventure stays in the bin) */
 world.events.on("arcadeRoll", (a: BattleArcade) => pickArcade(a));
 export function pickArcade(a: BattleArcade) {
   if (a.type !== "/obj/machinery/computer/arcade") return;

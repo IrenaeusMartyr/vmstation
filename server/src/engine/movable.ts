@@ -1,5 +1,5 @@
-// /atom/movable - anything that can move around. objs and mobs.
-// movement works like byond: you ask the destination turf "can i come in?", it asks
+// /atom/movable - anything that can move around. Objs and mobs.
+// Movement works like byond: you ask the destination turf "can i come in?", it asks
 // everything on it "can this guy pass?", and if anyone says no you Bump() them.
 import { dirOffset, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
 import { Atom } from "./atom";
@@ -10,19 +10,19 @@ export class Movable extends Atom {
   override type = "/atom/movable";
 
   anchored = false;
-  /** deciseconds between steps. mobs set this from their speed */
+  /** Deciseconds between steps. Mobs set this from their speed */
   moveDelay = 1;
-  /** last time (ms) we moved, used for glide timing */
+  /** Last time (ms) we moved, used for glide timing */
   lastMoveTime = 0;
-  /** how long the client should take to slide us to the new tile (ms). 0 = teleport */
+  /** How long the client should take to slide us to the new tile (ms). 0 = teleport */
   glideMs = 0;
-  /** bumped every time we change position so the netcode can send a move */
+  /** Bumped every time we change position so the netcode can send a move */
   moveVersion = 0;
-  /** being dragged around by someone */
+  /** Being dragged around by someone */
   pulledBy: Movable | null = null;
-  /** what we're pulling */
+  /** What we're pulling */
   pulling: Movable | null = null;
-  /** thrown things fly. this is set while airborne */
+  /** Thrown things fly. this is set while airborne */
   throwing: { target: Turf; speed: number; range: number; thrower: Atom | null } | null = null;
   /** move_resist from tg, how hard it is to shove us */
   moveResist = 1000;
@@ -33,21 +33,21 @@ export class Movable extends Atom {
   throwRange = 7;
   /** a mob buckled to us (chairs, beds) */
   buckledMobs: Movable[] = [];
-  /** set if we're buckled to something */
+  /** Set if we're buckled to something */
   buckledTo: Movable | null = null;
   canBuckle = false;
 
-  /** try to take one step. returns true if we actually moved */
+  /** Try to take one step. Returns true if we actually moved */
   step(dir: number): boolean {
     if (this.anchored || !dir) return false;
     const here = this.loc;
     if (!here || !here.isTurf()) return false;
     const [dx, dy] = dirOffset(dir);
-    // diagonals: try both ways round like byond does. vertical first
+    // Diagonals: try both ways round like byond does. Vertical first
     if (dx && dy) {
       const vert = dy > 0 ? NORTH : SOUTH;
       const horz = dx > 0 ? EAST : WEST;
-      // same as tg: vertical first, then horizontal. if vertical is blocked try the other way round
+      // Same as tg: vertical first, then horizontal. if vertical is blocked try the other way round
       if (this.stepStraight(vert, dir)) {
         this.stepStraight(horz, dir);
         return true;
@@ -66,14 +66,14 @@ export class Movable extends Atom {
     const dest = here.getStep(dir);
     this.dir = faceDir;
     if (!dest) return false;
-    // can we leave? (border objects on our own tile, like a windoor facing that way)
+    // Can we leave? (border objects on our own tile, like a windoor facing that way)
     for (const thing of here.contents) {
       if (thing !== this && !thing.checkExit(this, dest)) {
         this.bump(thing);
         return false;
       }
     }
-    // can we enter?
+    // Can we enter?
     const blocker = dest.blockerFor(this, here);
     if (blocker) {
       this.bump(blocker);
@@ -85,11 +85,11 @@ export class Movable extends Atom {
     return true;
   }
 
-  /** hook for after a successful step. pulling, buckled mobs, footstep sounds etc */
+  /** Hook for after a successful step. pulling, buckled mobs, footstep sounds etc */
   afterMove(oldLoc: Atom | null, dir: number) {
-    // drag anyone buckled to you along
+    // Drag anyone buckled to you along
     for (const m of this.buckledMobs) if (m.loc !== this.loc && this.loc) m.setLoc(this.loc, true);
-    // pull stuff behind us
+    // Pull stuff behind us
     const pulled = this.pulling;
     if (pulled && oldLoc && oldLoc.isTurf()) {
       if (pulled.destroyed || pulled.getTurf()?.z !== this.getTurf()?.z) {
@@ -110,19 +110,19 @@ export class Movable extends Atom {
     this.pulling = null;
   }
 
-  /** we walked into something */
+  /** We walked into something */
   bump(thing: Atom) {
     thing.bumpedBy(this);
   }
 
-  /** teleport somewhere. no checks, no bumping. like forceMove() */
+  /** Teleport somewhere. No checks, no bumping. Like forceMove() */
   forceMove(dest: Atom | null): boolean {
     this.glideMs = 0;
     this.setLoc(dest, false);
     return true;
   }
 
-  /** the actual loc changing guts. updates contents lists and calls entered/exited */
+  /** The actual loc changing guts. Updates contents lists and calls entered/exited */
   setLoc(dest: Atom | null, glide: boolean) {
     const old = this.loc;
     if (old === dest) return;
@@ -152,12 +152,12 @@ export class Movable extends Atom {
   /** override to react to being moved (lights, view updates) */
   onLocChanged(old: Atom | null) {}
 
-  /** something stepped onto our tile */
+  /** Something stepped onto our tile */
   crossed(thing: Movable, oldLoc: Atom | null) {}
-  /** something left our tile */
+  /** Something left our tile */
   uncrossed(thing: Movable) {}
 
-  /** yeet. handled by the throwing subsystem */
+  /** yeet. Handled by the throwing subsystem */
   throwAt(target: Turf, range: number, speed: number, thrower: Atom | null) {
     if (this.anchored) return false;
     this.throwing = { target, range, speed, thrower };

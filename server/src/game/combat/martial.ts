@@ -1,6 +1,6 @@
-// martial arts. ported from datums/martial.dm + datums/martial/*.dm (krav maga, sleeping carp, CQC, boxing,
+// Martial arts. Ported from datums/martial.dm + datums/martial/*.dm (krav maga, sleeping carp, CQC, boxing,
 // wrestling, plasma fist, psychotic brawling, mushroom punch) and the granter scrolls/manuals that teach them.
-// the original kept the art on the mind; we keep it on the body, which is close enough until someone gets cloned mid-kata
+// The original kept the art on the mind; we keep it on the body, which is close enough until someone gets cloned mid-kata
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob, MobAction } from "../../engine/mob";
@@ -22,7 +22,7 @@ const arts = new WeakMap<Human, MartialArt>();
 export const martialArtOf = (h: Human) => arts.get(h) ?? null;
 const hit = (D: Human, verb: string, A: Human) => D.visibleMessage(`<span class='danger'>${escapeHtml(A.name)} ${verb} ${escapeHtml(D.name)}!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} ${verb} you!</span>`, undefined, D);
 const logc = (A: Mob, D: Mob, what: string) => log(LogCategory.Attack, `${A.ckey ?? A.name} ${what} ${D.ckey ?? "npc"}/${D.name}`);
-/** like get_edge_target_turf: a turf far off in a direction, for throwing people at */
+/** Like get_edge_target_turf: a turf far off in a direction, for throwing people at */
 function edgeTarget(from: Atom, dx: number, dy: number, dist = 20) {
   const t = from.getTurf();
   if (!t || (!dx && !dy)) return null;
@@ -43,7 +43,7 @@ export abstract class MartialArt {
   streak = "";
   maxStreak = 6;
   currentTarget: Human | null = null;
-  /** the permanent style underneath a temporary one (gloves, belts) */
+  /** The permanent style underneath a temporary one (gloves, belts) */
   base: MartialArt | null = null;
   blockChance = 0;
   allowTempOverride = true;
@@ -312,7 +312,7 @@ export class SleepingCarp extends MartialArt {
   }
 }
 
-/** sleeping carp + cqc grab: instant aggressive grab on a fresh pull */
+/** Sleeping carp + cqc grab: instant aggressive grab on a fresh pull */
 function aggressiveGrab(A: Human, D: Human) {
   const wasPassive = A.pulling !== D || A.grabState === 0;
   A.startPulling(D, true);
@@ -465,7 +465,7 @@ export class CQC extends MartialArt {
     return false;
   }
 }
-/** the chef's version, only good in the kitchen */
+/** The chef's version, only good in the kitchen */
 export class CloseQuartersCooking extends CQC {
   override name = "Close Quarters Cooking";
   override canUse(h: Human) {
@@ -769,7 +769,7 @@ export class MushPunch extends MartialArt {
       D.paralyze(20);
       logc(A, D, `${verb} (Mushroom Punch)`);
     });
-    return true; // martial art code was a mistake
+    return true; // Martial art code was a mistake
   }
 }
 
@@ -821,7 +821,7 @@ world.events.on("equipChanged", (h: Human) => {
   }
 });
 
-// help verbs ("Recall Teachings")
+// Help verbs ("Recall Teachings")
 addVerb({
   name: "martialhelp",
   label: "Recall Teachings",
@@ -851,7 +851,7 @@ export class KravMagaImplant extends Implant {
     this.style.remove(h);
   }
 }
-/** Original implant/spell: a spell in a chip. admins pick the spell (spellId); robeless by default */
+/** Original implant/spell: a spell in a chip. Admins pick the spell (spellId); robeless by default */
 export class SpellImplant extends Implant {
   override type = "/obj/item/implant/spell";
   spellId = "";
@@ -983,7 +983,7 @@ export class SpellGranter extends Granter {
     grantSpell(h, this.spellId);
   }
   override recoil(h: Human) {
-    // each book bites back in its own way. fireball's is the memorable one
+    // Each book bites back in its own way. Fireball's is the memorable one
     if (this.spellId === "fireball") {
       h.toChat("<span class='danger'>You feel the book get unbearably hot!</span>");
       const t = h.getTurf();
@@ -1009,7 +1009,7 @@ export class OddMushroom extends Item {
   }
 }
 
-// the cook gets Close Quarters Cooking, the original "justacook"
+// The cook gets Close Quarters Cooking, the original "justacook"
 world.events.on("jobEquipped", (h: Human, job: string) => {
   if (job === "Cook") newArt("under_siege")?.teach(h);
 });

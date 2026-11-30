@@ -1,6 +1,6 @@
 // Original PopulateContents(), as data. tools/scripts/port-scripts/extract_populate.py turns the DM procs into tiny
 // programs (server/data/vm/populate.json) and this runs them: lockers get their gear, boxes their stuff,
-// emergency closets their coin flip of oxygen tanks. 1% of emergency closets still delete themselves. teehee
+// emergency closets their coin flip of oxygen tanks. 1% of emergency closets still delete themselves. Teehee
 import fs from "node:fs";
 import path from "node:path";
 import { world } from "../../engine/world";
@@ -35,7 +35,7 @@ function programs() {
   }
   return table;
 }
-/** nearest type (this one or an ancestor) with a PopulateContents */
+/** Nearest type (this one or an ancestor) with a PopulateContents */
 function ownerOf(type: string | null): string | null {
   const t = programs();
   for (let p = type; p; p = parentOf(p)) if (t[p]) return p;
@@ -120,14 +120,14 @@ class Run {
   }
 }
 
-/** fill a closet/box the way the original PopulateContents would. returns false if the original said qdel(src) */
+/** Fill a closet/box the way the original PopulateContents would. Returns false if the original said qdel(src) */
 export function populate(into: Container): boolean {
   const owner = ownerOf(into.type);
   if (!owner) return true;
   const r = new Run(into);
   r.exec(programs()[owner], owner);
   if (r.deleteMe) {
-    // emergency closets: 1% just aren't there. we wait a tick so the map loader is done with us
+    // Emergency closets: 1% just aren't there. We wait a tick so the map loader is done with us
     into.addTimer(() => into.qdel(), 1);
     return false;
   }

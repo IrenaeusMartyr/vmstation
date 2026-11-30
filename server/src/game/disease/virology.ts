@@ -1,7 +1,7 @@
-// advanced diseases + the PanD.E.M.I.C. ported (simplified) from modules/diseases/advance.
-// an advanced disease is a bag of up to 6 symptoms (the original /datum/symptom list, stats from the typetree).
-// the stats decide how fast it progresses, how it spreads, what cures it and whether scanners can see it.
-// virologists mutate them by mixing virus food / mutagen / plasma / uranium into virus blood
+// Advanced diseases + the PanD.E.M.I.C. ported (simplified) from modules/diseases/advance.
+// An advanced disease is a bag of up to 6 symptoms (the original /datum/symptom list, stats from the typetree).
+// The stats decide how fast it progresses, how it spreads, what cures it and whether scanners can see it.
+// Virologists mutate them by mixing virus food / mutagen / plasma / uranium into virus blood
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
@@ -41,7 +41,7 @@ function symptoms(): SymptomData[] {
 }
 const symptomByPath = (p: string) => symptoms().find((s) => s.path === p) ?? null;
 
-/** the original advance_cures table, from easiest to hardest. resistance picks the row */
+/** The original advance_cures table, from easiest to hardest. resistance picks the row */
 const CURE_TABLE = [
   ["/datum/reagent/water", "/datum/reagent/consumable/nutriment", "/datum/reagent/ash", "/datum/reagent/iron"],
   ["/datum/reagent/consumable/ethanol", "/datum/reagent/potassium", "/datum/reagent/consumable/sodiumchloride"],
@@ -101,7 +101,7 @@ function effect(path: string, stage: number): Symptom | null {
   }
 }
 
-/** build (or reuse) the disease def for a set of symptoms */
+/** Build (or reuse) the disease def for a set of symptoms */
 export function advanceDisease(paths: string[], name?: string): string {
   const syms = [...new Set(paths)].map(symptomByPath).filter((s): s is SymptomData => !!s).slice(0, MAX_SYMPTOMS).sort((a, b) => a.path.localeCompare(b.path));
   const id = `advance:${syms.map((s) => s.path.replace("/datum/symptom/", "")).join("+")}`;
@@ -146,7 +146,7 @@ function randomAdvance(maxLevel = 4) {
 }
 bottleHooks.randomVirus = () => randomAdvance();
 
-// mixing virus food & friends into virus blood mutates it: adds a random symptom of the right level
+// Mixing virus food & friends into virus blood mutates it: adds a random symptom of the right level
 world.events.on("reaction", (holder: Reagents, rx: Reaction) => {
   if (!rx.path.startsWith("/datum/chemical_reaction/mix_virus")) return;
   const v = resolvedVars(rx.path);
@@ -164,13 +164,13 @@ world.events.on("reaction", (holder: Reagents, rx: Reaction) => {
     const fresh = pool.filter((s) => !have.includes(s.path));
     if (!fresh.length) return id;
     const next = [...have, pick(fresh).path];
-    // too many symptoms: the oldest one gets bumped, like the original
+    // Too many symptoms: the oldest one gets bumped, like the original
     while (next.length > MAX_SYMPTOMS) next.shift();
     return advanceDisease(next);
   });
 });
 
-// vaccines cure what they were made for
+// Vaccines cure what they were made for
 world.events.on("diseaseTick", (m: Living) => {
   const vac = (m as unknown as { reagents?: Reagents }).reagents?.get("/datum/reagent/vaccine");
   const cures = (vac?.data?.cures as string[] | undefined) ?? [];
@@ -180,7 +180,7 @@ world.events.on("diseaseTick", (m: Living) => {
   }
 });
 
-/** the PanD.E.M.I.C 2200: analyse viruses in a blood beaker, make cultures and vaccines, name them */
+/** The PanD.E.M.I.C 2200: analyse viruses in a blood beaker, make cultures and vaccines, name them */
 export class Pandemic extends Machinery {
   override type = "/obj/machinery/computer/pandemic";
   beaker: GlassContainer | null = null;

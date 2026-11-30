@@ -1,4 +1,4 @@
-// loads the text files in server/data/strings (names, tips, ion laws...). copied from the original repo
+// Loads the text files in server/data/strings (names, tips, ion laws...). Copied from the original repo
 import fs from "node:fs";
 import path from "node:path";
 import { DATA } from "../config";

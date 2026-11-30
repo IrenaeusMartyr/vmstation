@@ -1,5 +1,5 @@
-// the revolution. ported from modules/antagonists/revolution. head revs flash people into the revolution,
-// mindshields stop it (and deconvert). kill or exile the heads of staff to win
+// The revolution. Ported from modules/antagonists/revolution. head revs flash people into the revolution,
+// mindshields stop it (and deconvert). Kill or exile the heads of staff to win
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -73,7 +73,7 @@ export function deconvert(h: Human) {
   h.visibleMessage(`<span class='notice'>${escapeHtml(h.name)} looks like they just remembered their real allegiance!</span>`);
 }
 
-// flashing someone as a head rev converts them
+// Flashing someone as a head rev converts them
 world.events.on("flashed", (target: Mob, user: Mob | null, targeted: boolean) => {
   if (!targeted || !revState.active || !(target instanceof Human) || !(user instanceof Human)) return;
   const r = user.antags.get("rev") as Revolutionary | undefined;
@@ -87,7 +87,7 @@ world.events.on("flashed", (target: Mob, user: Mob | null, targeted: boolean) =>
 
 
 
-// security and the captain get mindshields at roundstart like the original outfits
+// Security and the captain get mindshields at roundstart like the original outfits
 world.events.on("roundStart", () => {
   for (const m of world.mobs) if (m instanceof Human && m.job && ["Captain", "Head of Security", "Warden", "Security Officer", "Detective", "Head of Personnel"].includes(m.job)) m.traits.add(Trait.Mindshield);
 });

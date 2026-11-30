@@ -1,5 +1,5 @@
-// loads config/appsettings.json, then appsettings.<env>.json, then appsettings.local.json on top.
-// later files win. objects get merged deep, arrays get replaced (merging arrays is cursed)
+// Loads config/appsettings.json, then appsettings.<env>.json, then appsettings.local.json on top.
+// Later files win. Objects get merged deep, arrays get replaced (merging arrays is cursed)
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,9 +20,9 @@ export interface AppSettings {
   database: { enabled: boolean; host: string; port: number; user: string; password: string; database: string; prefix: string };
   links: Record<string, string>;
   game: { jobPlaytimeRequirements: boolean; enforceHumanAuthority: boolean; bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean;
-    /** away mission maps (paths under server/data/maps), one gets picked each boot. empty = no gateway trips */
+    /** Away mission maps (paths under server/data/maps), one gets picked each boot. Empty = no gateway trips */
     awayMissions: string[]; gatewayDelayMinutes: number };
-  /** songs are urls (direct .ogg/.mp3 or youtube). we can't ship copyrighted music, so bring your own */
+  /** Songs are urls (direct .ogg/.mp3 or youtube). We can't ship copyrighted music, so bring your own */
 }
 export interface JukeboxSong { title: string; url: string; lengthSeconds?: number }
 
@@ -58,7 +58,7 @@ export function loadSettings(): AppSettings {
     cfg.server.publicUrl = cfg.server.publicUrl.replace(/:\d+(?=\/?$)/, `:${cfg.server.port}`);
   }
   if (process.env.VMSTATION_LOBBY_SECONDS) cfg.server.lobbyCountdownSeconds = Number(process.env.VMSTATION_LOBBY_SECONDS);
-  // NO dev login in prod. not even if you ask nicely. not even if your config says so
+  // NO dev login in prod. Not even if you ask nicely. Not even if your config says so
   if (IS_PRODUCTION && cfg.auth.devLogin) {
     console.warn("[config] devLogin is not allowed in production; disabling it");
     cfg.auth.devLogin = false;

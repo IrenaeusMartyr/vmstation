@@ -1,5 +1,5 @@
 // /mob - things that can be controlled by a player. Humans, ghosts, borgs, ian.
-// this is the base, the meat (literally) is in game/mobs/
+// this is the base, the details are in game/mobs/
 import { dirTo, ChatType } from "@vmstation/shared";
 import type { HudPacket } from "@vmstation/shared";
 import { Movable, distance } from "./movable";
@@ -78,7 +78,7 @@ export class Mob extends Movable {
   onlySpeaksLanguage: string | null = null;
   /** The default language picked in the Language Menu */
   selectedLanguage: string | null = null;
-  /** can speak every language it knows, whatever its tongue says */
+  /** Can speak every language it knows, whatever its tongue says */
   omnitongue = false;
   /** Filled in by game/languages.ts: holder data per mob type and language properties */
   static languageInfo: {
@@ -105,7 +105,7 @@ export class Mob extends Movable {
   }
 
   // ---- talking to the player ----
-  /** to_chat(). html must already be safe!! escape player text with escapeHtml */
+  /** to_chat(). html must already be safe! Escape player text with escapeHtml */
   toChat(html: string, type: ChatType = ChatType.Info) {
     this.client?.toChat(html, type);
   }
@@ -116,7 +116,7 @@ export class Mob extends Movable {
   }
 
   // ---- speech ----
-  /** you say something out loud. Subclasses do language, radios, accents */
+  /** You say something out loud. Subclasses do language, radios, accents */
   say(message: string) {
     message = message.trim().slice(0, 1024);
     if (!message) return;
@@ -168,7 +168,7 @@ export class Mob extends Movable {
     return !language || !!this.hasLanguage(language) || this.stat === Stat.Dead;
   }
 
-  /** Could our body produce this language at all (tongues, soul vessels). see Carbon */
+  /** Could our body produce this language at all (tongues, soul vessels). See Carbon */
   couldSpeakLanguage(_id: string): boolean {
     return true;
   }
@@ -233,15 +233,15 @@ export class Mob extends Movable {
     return false;
   }
 
-  /** can we take a step right now */
+  /** Can we take a step right now */
   canMove(): boolean {
     return this.stat === Stat.Conscious && !this.buckledTo;
   }
 
-  /** The player pressed a direction. walk, or wiggle in whatever we're stuck in */
+  /** The player pressed a direction. Walk, or wiggle in whatever we're stuck in */
   relayMove(dir: number) {
     const now = Date.now();
-    // Watching a camera? Walking snaps your view back to urself
+    // Watching a camera? Walking snaps your view back to yourself
     if (this.eye && this.eye.isType("/obj/machinery/camera")) {
       this.eye = null;
       return;
@@ -565,7 +565,7 @@ export class Mob extends Movable {
     return 7;
   }
 
-  /** can you see `target` with your eyes (not just in the view box) */
+  /** Can you see `target` with your eyes (not just in the view box) */
   canSee(target: Atom): boolean {
     return world.inView(this, target);
   }

@@ -1,4 +1,4 @@
-// windows for machines: apc, smes, canister, air alarm, radio
+// Windows for machines: apc, smes, canister, air alarm, radio
 import { h } from "../ui/dom";
 import { registerWindow, type WinCtx } from "./windows";
 import { iconImg, iconDataUrl } from "./icons";
@@ -283,7 +283,7 @@ registerWindow("cameras", (c) => {
   c.body.append(h("button", { onclick: () => c.act("stop") }, "Stop watching"), ...c.data.cameras.map((cam: any) => h("div", null, h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.act("view", { id: cam.id }); } }, cam.name))));
 });
 
-// signalers, timers, proximity sensors (one window kind, the server tells us which)
+// Signalers, timers, proximity sensors (one window kind, the server tells us which)
 registerWindow("assembly", (c) => {
   const d = c.data;
   const num = (key: string, value: number, min: number, max: number, step: number, act: string, scale = 1) => {
@@ -361,7 +361,7 @@ registerWindow("requests", (c) => {
   }
 });
 
-// newscaster: read channels, post, comment, wanted issues, censorship (security units), print the Griffon
+// Newscaster: read channels, post, comment, wanted issues, censorship (security units), print the Griffon
 registerWindow("newscaster", (c) => {
   const d = c.data;
   const redraw = () => window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id }));
@@ -426,7 +426,7 @@ registerWindow("newscaster", (c) => {
   }
 });
 
-// identification console: two card slots, login, job assignment, access by region, job slots, manifest
+// Identification console: two card slots, login, job assignment, access by region, job slots, manifest
 registerWindow("idconsole", (c) => {
   const d = c.data;
   const redraw = () => window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id }));
@@ -471,7 +471,7 @@ registerWindow("idconsole", (c) => {
   c.body.append(grid);
 });
 
-// keycard authentication device: pick an event, then someone else swipes at another device
+// Keycard authentication device: pick an event, then someone else swipes at another device
 registerWindow("keycard", (c) => {
   const d = c.data;
   if (d.authRequired) {
@@ -486,7 +486,7 @@ registerWindow("keycard", (c) => {
   );
 });
 
-// portable pumps + scrubbers
+// Portable pumps + scrubbers
 registerWindow("portableatmos", (c) => {
   const d = c.data;
   c.body.append(h("div", { class: "section" },
@@ -507,7 +507,7 @@ registerWindow("portableatmos", (c) => {
   c.body.append(h("div", { class: "section" }, h("h3", null, "Holding Tank"), d.holding ? h("div", null, `${d.holding.name}: ${d.holding.pressure} kPa `, h("button", { onclick: () => c.act("eject") }, "Eject")) : h("div", { class: "dim" }, "No holding tank")));
 });
 
-// turret control panel
+// Turret control panel
 registerWindow("turretid", (c) => {
   const d = c.data;
   if (d.locked) return void c.body.append(h("div", { class: "dim" }, "Swipe ID card to unlock interface"));
@@ -525,7 +525,7 @@ registerWindow("alerts", (c) => {
   }
 });
 
-// power monitor
+// Power monitor
 registerWindow("powermonitor", (c) => {
   const d = c.data;
   if (!d.connected) return void c.body.append(h("div", { class: "bad" }, "No connection."));
@@ -534,7 +534,7 @@ registerWindow("powermonitor", (c) => {
   c.body.append(h("div", { class: "section" }, `Total power: ${d.supply} W`, h("br"), `Total load: ${d.demand} W`), t);
 });
 
-// suit storage unit
+// Suit storage unit
 registerWindow("ssu", (c) => {
   const d = c.data;
   if (d.uv) return void c.body.append(h("div", { class: "bad" }, "Decontaminating..."));
@@ -558,7 +558,7 @@ registerWindow("arcade", (c) => {
   );
 });
 
-// DNA modifier console. genes are shown as pairs (top/bottom letter), click a letter then pick what it should be
+// DNA modifier console. Genes are shown as pairs (top/bottom letter), click a letter then pick what it should be
 registerWindow("dnaconsole", (c) => {
   const d = c.data;
   const redraw = () => window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id }));
@@ -663,7 +663,7 @@ registerWindow("botcontrol", (c) => {
   c.body.append(s);
 });
 
-// telecomms: a machine's multitool menu, the network monitor and the server log browser
+// Telecomms: a machine's multitool menu, the network monitor and the server log browser
 registerWindow("tcommsmachine", (c) => {
   const d = c.data;
   const f = h("input", { type: "number", step: "0.2", min: "120.1", max: "159.9", style: "width:70px", "data-key": "nf" }) as HTMLInputElement;
@@ -689,7 +689,7 @@ registerWindow("tcommslogs", (c) => {
   for (const e of d.selected.logs) c.body.append(h("div", { class: "section" }, h("span", { class: "dim" }, `[${e.time}] ${(e.freq / 10).toFixed(1)} `), e.corrupt ? h("span", { class: "bad" }, "Corrupt File: ") : "", h("b", null, `${e.name} (${e.job}): `), e.message));
 });
 
-// photos: the server sends what everything looked like, we paint it
+// Photos: the server sends what everything looked like, we paint it
 registerWindow("photo", (c) => {
   const p = c.data.picture;
   const scale = 2;
@@ -714,7 +714,7 @@ registerWindow("photo", (c) => {
   c.body.append(canvas, h("div", { class: "dim", style: "margin-top:6px" }, p.desc), p.caption ? h("div", { style: "font-style:italic" }, `"${p.caption}"`) : "");
 });
 
-// text adventure screens (orion trail). the server escapes everything it puts in lines
+// text adventure screens (orion trail). The server escapes everything it puts in lines
 registerWindow("textgame", (c) => {
   const d = c.data;
   c.body.append(h("h2", { style: "text-align:center; margin:4px 0 8px" }, d.title));
@@ -737,7 +737,7 @@ registerWindow("slots", (c) => {
     h("div", { class: "dim" }, `Accepts ${d.coins ? "coins" : "holochips"}. Alt-click your ID to withdraw a holochip.`));
 });
 
-// prisoner management
+// Prisoner management
 registerWindow("prisoner", (c) => {
   const d = c.data;
   if (!d.authenticated) return void c.body.append(h("button", { onclick: () => c.act("login") }, "Log In"));
@@ -781,14 +781,14 @@ registerWindow("mechbay", (c) => {
     h("div", null, d.mech.charge === null ? "No power cell installed." : `Power: ${d.mech.charge}%`), d.mech.charge !== null ? bar(d.mech.charge) : "");
 });
 
-// cargo bounty console
+// Cargo bounty console
 registerWindow("bounties", (c) => {
   const d = c.data;
   c.body.append(h("div", { class: "row" }, `Cargo budget: ${d.budget} credits `, h("button", { onclick: () => c.act("print") }, "Print bounty list")));
   for (const b of d.bounties) c.body.append(h("div", { class: "section" }, h("b", { class: b.claimed ? "good" : "" }, `${b.name} - ${b.reward} cr`), h("span", { class: "dim" }, b.claimed ? " (completed)" : ` (${b.shipped}/${b.required})`), h("div", { class: "dim" }, b.description)));
 });
 
-// canvases: click a square with a crayon in hand to paint it, soap or a rag to scrub it
+// Canvases: click a square with a crayon in hand to paint it, soap or a rag to scrub it
 registerWindow("canvas", (c) => {
   const d = c.data;
   const grid = h("div", { style: `display:grid; grid-template-columns:repeat(${d.w}, 14px); gap:0; justify-content:center; margin:6px auto; border:2px solid #6b4a2b; width:max-content` });
@@ -817,7 +817,7 @@ registerWindow("mulebot", (c) => {
     h("div", { class: "row" }, btn("Auto Return", "autoret", d.autoReturn), btn("Auto Pickup", "autopick", d.autoPickup), btn("Delivery Report", "report", d.reportDelivery))));
 });
 
-// particle accelerator control box
+// Particle accelerator control box
 registerWindow("pacontrol", (c) => {
   const d = c.data;
   c.body.append(h("div", { class: "section" },
@@ -827,7 +827,7 @@ registerWindow("pacontrol", (c) => {
     d.powered ? "" : h("div", { class: "bad" }, "No power.")));
 });
 
-// holopad: request the AI, call another pad, answer incoming calls
+// Holopad: request the AI, call another pad, answer incoming calls
 registerWindow("holopad", (c) => {
   const d = c.data;
   c.body.append(h("div", { class: "section" }, h("button", { onclick: () => c.act("requestai") }, "Request an AI's presence")));
@@ -848,7 +848,7 @@ registerWindow("holopad", (c) => {
 });
 
 // ---- nanites ----
-/** one nanite program, with knobs if `edit` is given (the programmer) */
+/** One nanite program, with knobs if `edit` is given (the programmer) */
 function naniteProgram(c: WinCtx, p: any, edit: ((act: string, params?: Record<string, unknown>) => void) | null, extra?: HTMLElement) {
   const box = h("div", { class: "section" }, h("div", { class: "row" }, h("b", null, p.name), extra ?? ""), h("div", { class: "dim" }, p.desc));
   if (p.activated !== undefined) box.append(h("div", null, `Status: ${p.activated ? "Active" : "Inactive"} | Use rate: ${p.useRate}${p.canTrigger ? ` | Trigger cost: ${p.triggerCost}, cooldown ${p.triggerCooldown}s` : ""}`));
@@ -946,14 +946,14 @@ registerWindow("naniteremote", (c) => {
   for (const s of d.saved) c.body.append(h("div", { class: "row" }, `${s.name} (${s.mode}, code ${s.commCode ?? s.code}) `, h("button", { onclick: () => c.act("load", { id: s.id }) }, "Load"), h("button", { onclick: () => c.act("remove_save", { id: s.id }) }, "X")));
 });
 
-// gravity generator
+// Gravity generator
 registerWindow("gravgen", (c) => {
   const d = c.data;
   c.body.append(h("div", { class: "row" }, "Gravity Generator Breaker: ", h("button", { class: d.breaker ? "selected" : "", onclick: () => !d.breaker && c.act("toggle") }, "ON"), h("button", { class: d.breaker ? "" : "selected", onclick: () => d.breaker && c.act("toggle") }, "OFF")),
     h("div", { class: "section" }, d.charging ? h("div", null, h("span", { class: "bad" }, "WARNING"), ` Radiation Detected. ${d.charging}`) : h("div", null, d.on ? "Powered." : "Unpowered."), h("div", null, `Gravity Charge: ${d.charge}%`)));
 });
 
-// teleporter console
+// Teleporter console
 registerWindow("teleporter", (c) => {
   const d = c.data;
   if (!d.station) return void c.body.append(h("div", { class: "bad" }, "No power station linked."));
@@ -963,7 +963,7 @@ registerWindow("teleporter", (c) => {
     h("div", { class: "section" }, h("h3", null, "Set target"), ...(d.options.length ? d.options.map((o: any) => h("div", null, h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.act("target", { id: o.id }); } }, o.name))) : [h("div", { class: "dim" }, "Nothing to lock onto.")])));
 });
 
-// atmospherics monitoring / tank control
+// Atmospherics monitoring / tank control
 registerWindow("atmoscontrol", (c) => {
   const d = c.data;
   if (!d.sensors.length) c.body.append(h("div", { class: "dim" }, "No sensors connected."));

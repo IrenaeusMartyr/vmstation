@@ -1,7 +1,7 @@
-// pipe networks. ported (simplified) from modules/atmospherics/machinery + datum_pipeline.dm.
-// after the maps load, every pipe and atmos component figures out what its neighbours are, connected pipes
+// Pipe networks. Ported (simplified) from modules/atmospherics/machinery + datum_pipeline.dm.
+// After the maps load, every pipe and atmos component figures out what its neighbours are, connected pipes
 // become pipelines (one shared gas mixture each), and components move gas between pipelines and rooms:
-// vents push the distro into rooms, scrubbers pull the bad stuff into the waste loop, pumps/filters/mixers
+// Vents push the distro into rooms, scrubbers pull the bad stuff into the waste loop, pumps/filters/mixers
 // in atmospherics shuffle it all around. vents/scrubbers that aren't hooked to any pipe keep the old
 // "always fed" behaviour so ruins and odd maps still breathe
 import { world } from "../../engine/world";
@@ -20,7 +20,7 @@ import { log, LogCategory } from "../../log";
 const N = 1, S = 2, E = 4, W = 8;
 const CARDINALS = [N, S, E, W];
 const opp = (d: number) => ({ 1: 2, 2: 1, 4: 8, 8: 4 }[d] ?? 0);
-/** byond turn(dir, angle) for cardinals. positive = counter clockwise */
+/** Byond turn(dir, angle) for cardinals. Positive = counter clockwise */
 const turn = (d: number, angle: number) => {
   const ccw = [N, W, S, E];
   const i = ccw.indexOf(d);
@@ -31,7 +31,7 @@ const turn = (d: number, angle: number) => {
 const MAX_PIPE_PRESSURE = 4500;
 const PIPE_VOLUME = 70;
 
-/** anything that plugs into pipes: pipes themselves and the components */
+/** Anything that plugs into pipes: pipes themselves and the components */
 type Device = Machinery & { pipingLayer?: number };
 
 export class Pipeline {
@@ -40,14 +40,14 @@ export class Pipeline {
   heatExchangers: Pipe[] = [];
 }
 
-/** which directions a device connects in, in order (node1, node2, node3 for components) */
+/** Which directions a device connects in, in order (node1, node2, node3 for components) */
 export function nodeDirs(d: Device): number[] {
   const dir = d.dir || S;
   const t = d.type;
   if (t.includes("/pipe/manifold4w") || t.includes("/heat_exchanging/manifold4w")) return CARDINALS;
   if (t.includes("/pipe/manifold") || t.includes("/heat_exchanging/manifold")) return CARDINALS.filter((c) => c !== dir);
   if (t.includes("/pipe/")) {
-    // straight pipes face one way and connect both ends, bent ones use the diagonal dir as the two ends
+    // Straight pipes face one way and connect both ends, bent ones use the diagonal dir as the two ends
     if (CARDINALS.includes(dir)) return [dir, opp(dir)];
     return CARDINALS.filter((c) => dir & c);
   }
@@ -77,18 +77,18 @@ function layersMatch(a: Device, b: Device) {
 }
 
 export const pipenet = {
-  /** component -> the pipeline on each of its nodes (null = nothing plugged in) */
+  /** Component -> the pipeline on each of its nodes (null = nothing plugged in) */
   nodes: new Map<Device, (Pipeline | null)[]>(),
   pipelines: [] as Pipeline[],
 };
 
-/** which pipeline a pipe belongs to (meters, analyzers) */
+/** Which pipeline a pipe belongs to (meters, analyzers) */
 const pipeLines = new Map<Pipe, Pipeline>();
 export function pipelineOf(p: Pipe): Pipeline | null {
   return pipeLines.get(p) ?? null;
 }
 
-/** wire up everything. called once all maps are loaded */
+/** Wire up everything. Called once all maps are loaded */
 export function buildPipenets() {
   const devices = [...world.atoms.values()].filter((a): a is Device => a instanceof Machinery && a.type.startsWith("/obj/machinery/atmospherics/") && !!a.getTurf());
   const at = new Map<string, Device[]>();
@@ -129,7 +129,7 @@ export function buildPipenets() {
     line.air.temperature = T20C;
     pipenet.pipelines.push(line);
   }
-  // components grab the pipeline on each node. two components touching directly share a tiny pipeline
+  // Components grab the pipeline on each node. Two components touching directly share a tiny pipeline
   pipenet.nodes.clear();
   const direct = new Map<string, Pipeline>();
   for (const d of devices) {
@@ -153,7 +153,7 @@ export function buildPipenets() {
 }
 
 /** pipes got added or removed (wrench, RPD, explosion...): rebuild everything but keep the gas where it was.
- * each pipe takes its slice of its old line, and each component pair keeps its little shared line */
+ * Each pipe takes its slice of its old line, and each component pair keeps its little shared line */
 export function rebuildPipenets() {
   const pipeShare = new Map<Pipe, GasMixture>();
   for (const line of pipenet.pipelines) {
@@ -177,7 +177,7 @@ function molesFor(mix: GasMixture, target: number, temp = mix.temperature || T20
   return Math.max(0, ((target - mix.pressure()) * mix.volume) / (R_IDEAL_GAS_EQUATION * Math.max(TCMB, temp)));
 }
 
-/** pump: push gas from `from` into `to` until `to` hits target pressure */
+/** Pump: push gas from `from` into `to` until `to` hits target pressure */
 function pumpTo(from: GasMixture, to: GasMixture, target: number) {
   if (to.pressure() >= target || from.totalMoles() <= 0) return 0;
   const want = Math.min(molesFor(to, target, from.temperature), from.totalMoles());
@@ -195,7 +195,7 @@ class PipenetSubsystem extends Subsystem {
   name = "Pipenets";
   override wait = 10; // 1 second
   fire() {
-    // heat exchange pipes dump their heat into space (or the room they're in)
+    // Heat exchange pipes dump their heat into space (or the room they're in)
     for (const line of pipenet.pipelines) {
       if (!line.heatExchangers.length || line.air.totalMoles() <= 0) continue;
       for (const p of line.heatExchangers) {
@@ -223,7 +223,7 @@ abstract class Component extends Machinery {
   nodes() {
     return nodesOf(this);
   }
-  /** the one-line menu atmos techs poke at */
+  /** The one-line menu atmos techs poke at */
   menuOptions(): { id: string; name: string }[] {
     return [{ id: "power", name: this.on ? "Turn off" : "Turn on" }];
   }
@@ -239,7 +239,7 @@ abstract class Component extends Machinery {
     user.client?.openWindow({ id: `picker:atmoscomp${this.id}`, kind: "picker", title: escapeHtml(this.name), width: 300, height: 260, data: { ui: "atmoscomp", action: "menu", arg: "opt", extra: { device: this.id }, options: this.menuOptions() } });
     return true;
   }
-  /** settings that need a number typed in */
+  /** Settings that need a number typed in */
   askNumber(user: Mob, key: string, prompt: string) {
     user.client?.openWindow({ id: `textinput:atmos${this.id}`, kind: "textinput", title: escapeHtml(this.name), width: 300, height: 180, data: { ui: "atmoscomp", action: "set", arg: "text", extra: { device: this.id, key }, prompt, maxLength: 10 } });
   }
@@ -370,7 +370,7 @@ export class GasMixer extends Component {
     if (!this.on || !in1 || !in2 || !out || this.stat & NOPOWER) return undefined;
     const want = molesFor(out.air, Math.min(this.targetPressure, MAX_PIPE_PRESSURE));
     if (want <= 0) return undefined;
-    // like the original: aim for the ratio, and if an input can't keep up, scale both down so the mix stays right
+    // Like the original: aim for the ratio, and if an input can't keep up, scale both down so the mix stays right
     let a = want * this.node1Concentration;
     let b = want * this.node2Concentration;
     const ratio = Math.min(1, a > 0 ? in1.air.totalMoles() / a : 1, b > 0 ? in2.air.totalMoles() / b : 1);

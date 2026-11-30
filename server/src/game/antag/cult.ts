@@ -1,5 +1,5 @@
-// the cult of Nar'Sie. ported from modules/antagonists/cult (2019 blood cult).
-// draw runes in your own blood with the ritual dagger, convert the crew, sacrifice the target, summon the geometer
+// The cult of Nar'Sie. Ported from modules/antagonists/cult (2019 blood cult).
+// Draw runes in your own blood with the ritual dagger, convert the crew, sacrifice the target, summon the geometer
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -77,7 +77,7 @@ export function makeCultist(h: Human) {
   return c;
 }
 
-/** the ritual dagger. use it in hand to draw runes */
+/** The ritual dagger. use it in hand to draw runes */
 export class RitualDagger extends Item {
   override type = "/obj/item/melee/cultblade/dagger";
   override attackSelf(user: Mob) {
@@ -155,7 +155,7 @@ export class Rune extends Effect {
         const victim = t.contents.find((c) => c instanceof Human && !isCultist(c)) as Human | undefined;
         if (!victim) return;
         if (victim === cultState.target || victim.stat === Stat.Dead || victim.hasTrait(Trait.Mindshield) || (victim.job === "Chaplain")) {
-          // sacrifice. needs 3 if they're still alive
+          // sacrifice. Needs 3 if they're still alive
           if (victim.stat !== Stat.Dead && invokers.length < 3) {
             user.toChat("<span class='cultitalic'>This sacrifice needs three acolytes!</span>");
             return;

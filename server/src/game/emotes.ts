@@ -1,4 +1,4 @@
-// emotes. *scream, *flip, *dab (no). the messages come straight from the original /datum/emote/* vars
+// emotes. *scream, *flip, *dab (no). The messages come straight from the original /datum/emote/* vars
 import { subtypesOf, resolvedVars } from "../engine/typetree";
 import { escapeHtml } from "../engine/atom";
 import type { Mob } from "../engine/mob";
@@ -47,7 +47,7 @@ export function loadEmotes() {
       EMOTES.set(k, list);
     }
   }
-  // scream got special sounds per gender in the original. hardcoded there too
+  // Scream got special sounds per gender in the original. Hardcoded there too
   return EMOTES.size;
 }
 
@@ -70,7 +70,7 @@ export function runEmote(mob: Mob, act: string, intentional = true) {
     return;
   }
   const defs = EMOTES.get(key);
-  // most specific emote that applies to this mob wins (carbon/human/scream beats living/scream)
+  // Most specific emote that applies to this mob wins (carbon/human/scream beats living/scream)
   const def = defs?.filter((d) => d.allowed.some((a) => mob.isType(a))).sort((a, b) => b.path.length - a.path.length)[0];
   if (!def) {
     if (intentional) mob.toChat(`<span class='notice'>'${escapeHtml(key)}' emote does not exist. Say *help for a list.</span>`);
@@ -98,7 +98,7 @@ export function runEmote(mob: Mob, act: string, intentional = true) {
   if (key === "scream" && mob.isType("/mob/living/carbon/human")) {
     sound = (mob as any).gender === "female" ? "sound/voice/human/femalescream_" + pick(["1", "2", "3", "4", "5"]) + ".ogg" : "sound/voice/human/malescream_" + pick(["1", "2", "3", "4", "5"]) + ".ogg";
   }
-  // the client does a lil spin animation for flips
+  // The client does a lil spin animation for flips
   if (key === "flip") world.fx({ kind: "flick", id: mob.id, state: "flip", duration: 400 }, mob);
   if (sound) mob.playSound(sound, 50, true);
 }

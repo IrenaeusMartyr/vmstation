@@ -1,5 +1,5 @@
-// keyboard. hotkey mode by default like tg: WASD to move, the usual letters for actions.
-// everything is rebindable from the keybinds window (saved in your prefs)
+// keyboard. Hotkey mode by default like tg: WASD to move, the usual letters for actions.
+// Everything is rebindable from the keybinds window (saved in your prefs)
 import { NORTH, SOUTH, EAST, WEST, C2S } from "@vmstation/shared";
 import { net } from "./net";
 import { chat } from "./chat";
@@ -68,7 +68,7 @@ class Input {
     }
     if (this.typing()) return;
     const k = this.keyName(e);
-    // alt + arrows (or alt + wasd) = turn on the spot. from the issue list
+    // Alt + arrows (or alt + wasd) = turn on the spot. from the issue list
     if (e.altKey) {
       const d = this.arrowDir(k) || this.dirForMove(this.actionFor(k));
       if (d) {
@@ -141,7 +141,7 @@ class Input {
   private sendDir() {
     let d = 0;
     for (const h of this.held) d |= this.arrowDir(h) || this.dirForMove(h);
-    // opposite keys cancel out
+    // Opposite keys cancel out
     if ((d & NORTH) && (d & SOUTH)) d &= ~(NORTH | SOUTH);
     if ((d & EAST) && (d & WEST)) d &= ~(EAST | WEST);
     if (d !== this.lastDir) {

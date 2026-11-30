@@ -36,7 +36,7 @@ export interface Language {
   whisperVerb: string;
   icon: string;
   iconFile: string;
-  /** the original keeps the last 50 scrambles per language so repeated lines scramble the same way */
+  /** The original keeps the last 50 scrambles per language so repeated lines scramble the same way */
   cache: Map<string, string>;
 }
 
@@ -162,7 +162,7 @@ export function spokenVerb(language: string, text: string): string | null {
 const TONGUE_BASE = ["galactic_common", "galactic_uncommon", "draconic", "codespeak", "monkey", "narsie", "beachbum", "ratvar", "aphasia", "piratespeak", "sol_common", "squipple"];
 const TONGUE_ALIEN = ["xenocommon", "galactic_common", "draconic", "ratvar", "monkey"];
 
-/** tongue/could_speak_in_language. robotic voiceboxes speak anything */
+/** tongue/could_speak_in_language. Robotic voiceboxes speak anything */
 export function tongueCanSpeak(tongueType: string, language: string): boolean {
   if (isSubtype(tongueType, "/obj/item/organ/tongue/robot")) return true;
   if (isSubtype(tongueType, "/obj/item/organ/tongue/alien")) return TONGUE_ALIEN.includes(language);

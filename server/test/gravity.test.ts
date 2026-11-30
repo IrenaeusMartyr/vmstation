@@ -1,4 +1,4 @@
-// gravity generator: breaker off -> discharges -> station floats -> back on
+// Gravity generator: breaker off -> discharges -> station floats -> back on
 import { test } from "node:test";
 import assert from "node:assert";
 

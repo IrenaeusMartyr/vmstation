@@ -1,4 +1,4 @@
-// the game page. builds the layout (map | stat + chat), starts phaser, wires the network up
+// The game page. Builds the layout (map | stat + chat), starts phaser, wires the network up
 import "../styles/base.css";
 import "../styles/game.css";
 import "../styles/ui-themes.css";
@@ -28,7 +28,7 @@ const app = document.getElementById("app")!;
 const mapPane = h("div", { class: "map-pane" });
 const statPane = h("div", { class: "stat-pane" });
 const chatPane = h("div", { class: "chat-pane" });
-// the classic skin button row: rules, wiki, source, bug report. filled in once the server says hello
+// The classic skin button row: rules, wiki, source, bug report. Filled in once the server says hello
 const linkBar = h("div", { class: "link-bar" });
 const side = h("div", { class: "side" }, linkBar, statPane, h("div", { class: "splitter-h" }), chatPane);
 const windowsLayer = h("div", { class: "windows" });
@@ -38,7 +38,7 @@ stat.mount(statPane);
 chat.mount(chatPane);
 lobby.mount(mapPane);
 
-// remember splitter positions
+// Remember splitter positions
 const saved = JSON.parse(localStorage.getItem("vm-layout") ?? "{}");
 if (saved.side) side.style.width = `${saved.side}px`;
 if (saved.stat) statPane.style.height = `${saved.stat}px`;
@@ -46,7 +46,7 @@ function saveLayout() {
   localStorage.setItem("vm-layout", JSON.stringify({ side: side.offsetWidth, stat: statPane.offsetHeight }));
 }
 
-// drag the vertical bar to resize the right side, the horizontal one to move the stat/chat split
+// Drag the vertical bar to resize the right side, the horizontal one to move the stat/chat split
 const vbar = app.querySelector(".splitter-v") as HTMLElement;
 vbar.addEventListener("mousedown", (e) => {
   e.preventDefault();
@@ -172,7 +172,7 @@ net.on(S2C.hud, (d: HudPacket) => scene?.hud.set(d));
 net.on(S2C.stat, (tabs: StatTab[]) => stat.set(tabs));
 net.on(S2C.lobby, (d: LobbyPacket) => {
   lobby.set(d);
-  // the lobby packet only comes when you're not in a mob on the map
+  // The lobby packet only comes when you're not in a mob on the map
   if (!scene?.atoms.size) lobby.show(true);
 });
 net.on(S2C.uiOpen, (w: UIWindowPacket) => windows.open(w));
@@ -262,7 +262,7 @@ function hashString(s: string) {
   return x;
 }
 
-/** tiny markdown renderer for the changelog and books (headers, lists, bold, italics, links) */
+/** Tiny markdown renderer for the changelog and books (headers, lists, bold, italics, links) */
 export function renderMarkdown(md: string): HTMLElement {
   const out = h("div");
   const inline = (t: string) =>
@@ -334,10 +334,10 @@ window.addEventListener("settings-changed", (e) => {
 });
 chat.applySettings();
 
-// browsers don't let you play audio until you click something
+// Browsers don't let you play audio until you click something
 window.addEventListener("mousedown", () => sound.ctx?.resume(), { once: true });
 
-// poke around from the browser console: vm.scene().atoms etc
+// Poke around from the browser console: vm.scene().atoms etc
 (window as any).vm = { scene: () => scene, net, windows, chat };
 
 input.install();

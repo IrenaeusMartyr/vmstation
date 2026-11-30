@@ -1,6 +1,6 @@
-// the identification console (and the heads' department management consoles). stick your ID in the top slot to
-// log in, the victim's ID in the bottom slot, then hand out access like candy. also job slot management and
-// printing the manifest. ported from machinery/computer/card.dm. HoP, this is your whole job
+// The identification console (and the heads' department management consoles). Stick your ID in the top slot to
+// log in, the victim's ID in the bottom slot, then hand out access like candy. Also job slot management and
+// printing the manifest. Ported from machinery/computer/card.dm. HoP, this is your whole job
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -51,7 +51,7 @@ export class IdConsole extends Computer implements UIHost {
   subordinates = new Set<string>();
   /** 0 = all departments, 2..5 = the heads' minor consoles */
   targetDept = 0;
-  /** extra slots we opened, which can be closed again instantly */
+  /** Extra slots we opened, which can be closed again instantly */
   openedPositions = new Map<string, number>();
   lastSlotChange = 0;
   uiKind = "idconsole";
@@ -89,7 +89,7 @@ export class IdConsole extends Computer implements UIHost {
   eject(slot: "scan" | "modify", user: Mob) {
     const card = slot === "scan" ? this.scanId : this.modifyId;
     if (!card) {
-      // empty slot: put the ID in your hand in
+      // Empty slot: put the ID in your hand in
       const held = user.getActiveHeld();
       if (held instanceof IdCard) this.attackBy(held, user);
       return;
@@ -139,7 +139,7 @@ export class IdConsole extends Computer implements UIHost {
   addSubordinates(head: string) {
     for (const j of jobList()) if (j.departmentHead.includes(head)) this.subordinates.add(j.title);
   }
-  /** the accesses this login can touch */
+  /** The accesses this login can touch */
   editable(): Set<number> {
     if (this.authenticated === 2) return new Set(allRegionAccess());
     const s = new Set<number>();

@@ -1,6 +1,6 @@
-// everyday gear that was just sitting there doing nothing: medical stacks, fire extinguishers, paper bins,
+// Everyday gear that was just sitting there doing nothing: medical stacks, fire extinguishers, paper bins,
 // implanters, energy swords, two-handed weapons, lighters + cigarettes, the bike horn, pinpointers, the GPS,
-// mesons/thermals, monkey cubes, crayons and stethoscopes. each one a little port of its original .dm
+// mesons/thermals, monkey cubes, crayons and stethoscopes. Each one a little port of its original .dm
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -27,7 +27,7 @@ export class MedicalStack extends Stack {
   stopBleeding = 0;
   override async attack(target: Mob, user: Mob) {
     if (!(target instanceof Living) || target.stat === Stat.Dead) return;
-    // doing urself takes a moment, someone else is quick (the original self_delay)
+    // Doing yourself takes a moment, someone else is quick (the original self_delay)
     if (target === user && !(await user.doAfter(20, target))) return;
     if (!this.use(1)) return;
     target.adjustBruteLoss(-this.healBrute);
@@ -53,7 +53,7 @@ export class Extinguisher extends Item {
     user.toChat(`<span class='notice'>The safety is ${this.safety ? "on" : "off"}.</span>`);
   }
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    // refill at a water tank
+    // Refill at a water tank
     if (proximity && target.isType("/obj/structure/reagent_dispensers/watertank")) {
       this.water = this.maxWater;
       user.toChat(`<span class='notice'>You refill ${escapeHtml(this.name)}.</span>`);
@@ -75,7 +75,7 @@ export class Extinguisher extends Item {
       const y = Math.round(from.y + ((to.y - from.y) * i) / steps);
       for (const t of world.turfsInRange(world.turfAt(x, y, from.z) ?? to, 1)) douse(t);
     }
-    if (user instanceof Living && user.getTurf()?.isType("/turf/open/space")) user.step?.(oppositeDir(user.dir)); // newton says hi
+    if (user instanceof Living && user.getTurf()?.isType("/turf/open/space")) user.step?.(oppositeDir(user.dir)); // Newton says hi
   }
 }
 function oppositeDir(d: number) {
@@ -131,7 +131,7 @@ export class TransformingWeapon extends Item {
   override attackSelf(user: Mob) {
     this.active = !this.active;
     this.force = this.active ? this.forceOn || this.baseForce : this.baseForce;
-    // Original energy swords: "sword0" off, "sword" + colour on. other transforming weapons: "<thing>0" / "<thing>1"
+    // Original energy swords: "sword0" off, "sword" + colour on. Other transforming weapons: "<thing>0" / "<thing>1"
     this.iconState = !this.active ? this.baseState : this.baseState === "sword0" ? `sword${this.bladeColor}` : this.baseState.replace(/0$/, "1");
     if (this.active && this.hitsoundOn) this.hitsound = this.hitsoundOn;
     this.lightRange = this.active ? 2 : 0;
@@ -141,7 +141,7 @@ export class TransformingWeapon extends Item {
   }
 }
 
-// ---- two handed things (fireaxe, spears...). wield = both hands, full damage ----
+// ---- two handed things (fireaxe, spears...). Wield = both hands, full damage ----
 export class TwoHanded extends Item {
   override type = "/obj/item/twohanded";
   forceUnwielded = 0;
@@ -205,7 +205,7 @@ export class Cigarette extends Item {
   process(seconds: number) {
     if (!this.lit) return PROCESS_KILL;
     this.smoketime -= seconds;
-    // smoking it: a little nicotine if its in someones mouth
+    // Smoking it: a little nicotine if its in someones mouth
     const smoker = this.loc instanceof Human && this.loc.slots.wear_mask === this ? this.loc : null;
     if (smoker) (smoker as unknown as { reagents?: { add(p: string, n: number): number } }).reagents?.add("/datum/reagent/drug/nicotine", 0.1 * seconds);
     if (this.smoketime <= 0) {

@@ -1,7 +1,7 @@
-// the nanite lab: program disks, the program hub (download researched programs onto disks), the programmer
+// The nanite lab: program disks, the program hub (download researched programs onto disks), the programmer
 // (set codes/timers/settings on a disk), the cloud controller (backups hosts sync to), the chamber + its console
 // (inject nanites, install/uninstall programs), the public chamber, remotes and the scanner.
-// ported from modules/research/nanites/*.dm
+// Ported from modules/research/nanites/*.dm
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
@@ -35,12 +35,12 @@ export class NaniteDisk extends Item {
   }
   setProgram(p: NaniteProgram | null) {
     this.program = p;
-    // names are intentionally all the same - track your nanites, or use a hand labeler
+    // Names are intentionally all the same - track your nanites, or use a hand labeler
     this.name = p ? `${DEFAULT_DISK} [${p.name}]` : String(initial(this.type, "name") ?? DEFAULT_DISK);
   }
 }
 
-/** shared disk slot for the consoles */
+/** Shared disk slot for the consoles */
 abstract class DiskHolder extends Machinery implements UIHost {
   disk: NaniteDisk | null = null;
   abstract uiKind: string;
@@ -100,7 +100,7 @@ export class NaniteProgramHub extends DiskHolder {
   }
 }
 
-/** edits a program's codes/timers/settings. shared by the programmer and the cloud controller's detail view */
+/** Edits a program's codes/timers/settings. Shared by the programmer and the cloud controller's detail view */
 function editProgram(p: NaniteProgram, action: string, params: Record<string, unknown>): boolean {
   switch (action) {
     case "toggle_active":
@@ -159,7 +159,7 @@ export class NaniteCloudController extends Computer implements UIHost {
   disk: NaniteDisk | null = null;
   owned = new Set<number>();
   view = 0;
-  // same disk slot as the other nanite consoles, but this one's a computer (screen + keyboard)
+  // Same disk slot as the other nanite consoles, but this one's a computer (screen + keyboard)
   override attackBy(item: Item, user: Mob) {
     return DiskHolder.prototype.attackBy.call(this as unknown as DiskHolder, item, user);
   }

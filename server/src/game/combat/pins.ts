@@ -1,5 +1,5 @@
-// firing pins. ported (simplified) from modules/projectiles/pins.dm. every gun has a pin (the original typepath
-// default), and the pin decides who gets to pull the trigger. a gun with no pin just goes click
+// Firing pins. Ported (simplified) from modules/projectiles/pins.dm. Every gun has a pin (the original typepath
+// default), and the pin decides who gets to pull the trigger. A gun with no pin just goes click
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -10,7 +10,7 @@ import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { registerType } from "../../engine/registry";
 
-/** the pin a gun currently has (null = removed). starts as the original default */
+/** The pin a gun currently has (null = removed). Starts as the original default */
 const pins = new WeakMap<Item, string | null>();
 const dnaLocks = new WeakMap<Item, string>();
 
@@ -48,7 +48,7 @@ world.events.on("gunTrigger", (gun: Item, user: Mob, result: { blocked: boolean 
   }
 });
 
-/** a loose firing pin: use it on a gun with no pin to install it */
+/** A loose firing pin: use it on a gun with no pin to install it */
 export class FiringPin extends Item {
   override type = "/obj/item/firing_pin";
   override afterAttack(target: import("../../engine/atom").Atom, user: Mob, proximity: boolean) {

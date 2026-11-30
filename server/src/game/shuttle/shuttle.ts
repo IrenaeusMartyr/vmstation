@@ -1,5 +1,5 @@
-// shuttles. ported from modules/shuttle. a shuttle is a bunch of turfs in an /area/shuttle that
-// gets picked up and put down somewhere else, rotated to match the dock. emergency shuttle, arrivals,
+// shuttles. Ported from modules/shuttle. a shuttle is a bunch of turfs in an /area/shuttle that
+// gets picked up and put down somewhere else, rotated to match the dock. Emergency shuttle, arrivals,
 // cargo, all the same machinery underneath
 import fs from "node:fs";
 import path from "node:path";
@@ -62,7 +62,7 @@ export class DockingPort extends Obj {
 export const docks = new Map<string, DockingPort>();
 
 interface Tile {
-  /** offset from the mobile port in the shuttle's own (template) frame */
+  /** Offset from the mobile port in the shuttle's own (template) frame */
   ox: number;
   oy: number;
 }
@@ -76,14 +76,14 @@ export class Shuttle {
   id: string;
   name: string;
   tiles: Tile[] = [];
-  /** current pivot (where the mobile port sits) */
+  /** Current pivot (where the mobile port sits) */
   x = 0;
   y = 0;
   z = 0;
-  /** degrees the shuttle is rotated from its template */
+  /** Degrees the shuttle is rotated from its template */
   angle = 0;
   templateDir = NORTH;
-  /** what was under each tile at the current spot, so we can put it back when we leave */
+  /** What was under each tile at the current spot, so we can put it back when we leave */
   underlying = new Map<string, Underlying>();
   currentDock: string | null = null;
   area: Area | null = null;
@@ -108,18 +108,18 @@ export class Shuttle {
     return out;
   }
 
-  /** everything living on board */
+  /** Everything living on board */
   mobsOnBoard(): Living[] {
     const out: Living[] = [];
     for (const t of this.turfs()) for (const c of t.contents) if (c instanceof Living) out.push(c);
     return out;
   }
 
-  /** pick the whole shuttle up and put it down on another dock */
+  /** Pick the whole shuttle up and put it down on another dock */
   moveTo(x: number, y: number, z: number, dir: number, dockId: string | null) {
     const angle = (ANGLE[dir] ?? 0) - (ANGLE[this.templateDir] ?? 0);
     const deltaAngle = angle - this.angle;
-    // 1. collect what's on the shuttle now
+    // 1. Collect what's on the shuttle now
     const cargo: { tile: Tile; type: string; vars: Record<string, unknown>; area: Area; things: Movable[]; air: GasMixture | null }[] = [];
     for (const tile of this.tiles) {
       const [ox, oy] = this.worldPos(tile);
@@ -127,7 +127,7 @@ export class Shuttle {
       if (!t) continue;
       cargo.push({ tile, type: t.type, vars: { dir: t.dir, decals: (t as any).decals }, area: t.area, things: [...t.contents] as Movable[], air: airOf(t)?.copy() ?? null });
     }
-    // 2. put the old spot back the way it was
+    // 2. Put the old spot back the way it was
     for (const c of cargo) {
       const [ox, oy] = this.worldPos(c.tile);
       const t = world.turfAt(ox, oy, this.z);
@@ -138,14 +138,14 @@ export class Shuttle {
       const fresh = t.changeTurf(under?.type ?? "/turf/open/space");
       setArea(fresh, under?.area ?? world.getArea("/area/space"));
     }
-    // 3. land at the new spot
+    // 3. Land at the new spot
     this.underlying.clear();
     for (const c of cargo) {
       const [nx, ny] = this.worldPos(c.tile, x, y, angle);
       const t = world.turfAt(nx, ny, z);
       if (!t) continue;
       this.underlying.set(`${nx},${ny}`, { type: t.type, area: t.area });
-      // anything standing where we land gets crushed. the original gibbed mobs too. don't stand in the dock
+      // Anything standing where we land gets crushed. The original gibbed mobs too. Don't stand in the dock
       for (const thing of [...t.contents] as Movable[]) {
         if (thing instanceof Living) {
           thing.toChat("<span class='userdanger'>You are crushed by the arriving shuttle!</span>");
@@ -155,7 +155,7 @@ export class Shuttle {
       }
       const fresh = t.changeTurf(c.type, { dir: rotateDir(Number(c.vars.dir) || 2, deltaAngle) });
       if (Array.isArray(c.vars.decals)) (fresh as any).decals = c.vars.decals;
-      // the air on the shuttle comes along for the ride
+      // The air on the shuttle comes along for the ride
       if (fresh instanceof OpenTurf && c.air) fresh.air = c.air;
       setArea(fresh, c.area);
       for (const m of c.things) {
@@ -165,7 +165,7 @@ export class Shuttle {
         m.glideMs = 0;
         m.moveVersion++;
         m.changed();
-        // movement_force KNOCKDOWN in the original. buckle up kids
+        // movement_force KNOCKDOWN in the original. Buckle up kids
         if (m instanceof Living && !m.buckledTo && !m.lying) {
           m.toChat("<span class='warning'>The floor lurches beneath you!</span>");
           m.knockdown(30);
@@ -181,7 +181,7 @@ export class Shuttle {
     log(LogCategory.Game, `shuttle ${this.id} moved to ${dockId ?? `${x},${y},${z}`}`);
   }
 
-  /** first time placement from a template json */
+  /** First time placement from a template json */
   static fromTemplate(id: string, file: string, dock: DockingPort): Shuttle | null {
     const full = path.join(DATA, "maps", "shuttles", file.endsWith(".json") ? file : `${file}.json`);
     if (!fs.existsSync(full)) {
@@ -191,7 +191,7 @@ export class Shuttle {
     const map = readJson(full) as { size: [number, number, number]; keys: Record<string, { type: string; vars?: Record<string, unknown> }[]>; levels: string[][] };
     const [w, h] = map.size;
     const rows = map.levels[0];
-    // find the mobile port. its position is our pivot
+    // find the mobile port. Its position is our pivot
     let px = 0, py = 0, pdir = NORTH, pname = id;
     let portId = id;
     for (let r = 0; r < rows.length; r++) {
@@ -203,7 +203,7 @@ export class Shuttle {
             py = h - r;
             pdir = Number(a.vars?.dir ?? (create(a.type) as any).dir ?? NORTH);
             pname = String(a.vars?.name ?? pname);
-            // the mobile port's id ("mining", "arrivals", "syndicate"...) is what consoles look for
+            // The mobile port's id ("mining", "arrivals", "syndicate"...) is what consoles look for
             const pid = a.vars?.id ?? resolvedVars(a.type).id;
             if (typeof pid === "string" && pid) portId = pid;
           }
@@ -243,7 +243,7 @@ export class Shuttle {
           if (a.type.startsWith("/turf") || a.type.startsWith("/area") || !typeExists(a.type)) continue;
           const thing = world.spawn(a.type, fresh, a.vars);
           thing.dir = rotateDir(thing.dir, sh.angle);
-          // pixel offsets rotate too (wall mounted stuff)
+          // Pixel offsets rotate too (wall mounted stuff)
           if (sh.angle) {
             const [rx, ry] = rotate(thing.pixelX, thing.pixelY, sh.angle);
             thing.pixelX = rx;
@@ -278,7 +278,7 @@ function setArea(t: Turf, area: Area) {
   area.turfs.push(t);
 }
 
-/** hyperspace. shuttles sit here while flying */
+/** hyperspace. Shuttles sit here while flying */
 export class TransitTurf extends Space {
   override type = "/turf/open/space/transit";
   override initialize() {
@@ -286,7 +286,7 @@ export class TransitTurf extends Space {
     const ns = this.dir === NORTH || this.dir === SOUTH;
     this.iconState = `speedspace_${ns ? "ns" : "ew"}_${((this.x + this.y * 3) % 15) + 1}`;
   }
-  // stepping off a moving shuttle into hyperspace yeets you to a random spot on the station z. the original did this too
+  // Stepping off a moving shuttle into hyperspace yeets you to a random spot on the station z. The original did this too
   override entered(thing: Movable, oldLoc: import("../../engine/atom").Atom | null) {
     super.entered(thing, oldLoc);
     if ((thing as any).isType?.("/obj/effect") || (thing as any).isType?.("/mob/dead")) return;

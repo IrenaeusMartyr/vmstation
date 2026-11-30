@@ -1,4 +1,4 @@
-// mops and soap. ported from game/objects/items/mop.dm and soap.dm. (disposals live in disposals.ts now,
+// Mops and soap. Ported from game/objects/items/mop.dm and soap.dm. (disposals live in disposals.ts now,
 // with the whole pipe network)
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -19,7 +19,7 @@ export class Mop extends Item {
   reagents = new Reagents(5, this);
   override async afterAttack(target: Atom, user: Mob, proximity: boolean) {
     if (!proximity) return;
-    // dunking the mop in a bucket
+    // Dunking the mop in a bucket
     const src = (target as any).reagents as Reagents | undefined;
     if (src && !target.isTurf() && (target.isType("/obj/item/reagent_containers/glass/bucket") || target.isType("/obj/structure/janitorialcart") || target.isType("/obj/structure/mopbucket"))) {
       src.transferTo(this.reagents, 5);
@@ -57,12 +57,12 @@ export class Soap extends Item {
     if (!(await user.doAfter(this.cleanspeed / 10, target))) return;
     cleanTurf(t);
     if (target.isType("/obj/effect/decal/cleanable")) target.qdel();
-    // the washing machine after the corgi incident, and anything else with its own mess to clean
+    // The washing machine after the corgi incident, and anything else with its own mess to clean
     (target as Atom & { cleanUp?: () => void }).cleanUp?.();
     user.toChat(`<span class='notice'>You scrub ${escapeHtml(target.name)} clean.</span>`);
   }
   override crossed(thing: import("../../engine/movable").Movable) {
-    // soap is slippery. classic
+    // Soap is slippery. Classic
     if (thing instanceof Living && !thing.lying && thing.moveIntent === "run") {
       const t = this.getTurf();
       if (t instanceof OpenTurf) t.trySlip(thing as any);

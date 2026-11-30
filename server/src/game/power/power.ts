@@ -1,4 +1,4 @@
-// power! cables, powernets, apcs, smes, generators. ported from modules/power.
+// power! cables, powernets, apcs, smes, generators. Ported from modules/power.
 // this codebase had the newer "smart cables" where a cable links to every cable next to it,
 // so a powernet is just "all the cable tiles that touch". nice and simple
 import type { Overlay } from "@vmstation/shared";
@@ -30,7 +30,7 @@ export class Powernet {
   nodes = new Set<PowerMachine>();
   /** power available this tick (W), from last tick's generation */
   avail = 0;
-  /** what generators added this tick, becomes avail next tick */
+  /** What generators added this tick, becomes avail next tick */
   newavail = 0;
   /** power used this tick */
   load = 0;
@@ -42,7 +42,7 @@ export class Powernet {
   surplus() {
     return Math.max(0, this.avail - this.load);
   }
-  /** take power if we can. returns how much you actually got */
+  /** Take power if we can. Returns how much you actually got */
   draw(amount: number) {
     const got = Math.min(amount, this.surplus());
     this.load += got;
@@ -75,7 +75,7 @@ export class Cable extends Obj {
     super.destroy();
   }
 
-  /** works out which neighbours we connect to and picks the matching icon state */
+  /** Works out which neighbours we connect to and picks the matching icon state */
   updateConnections() {
     const t = this.getTurf();
     if (!t) return;
@@ -105,7 +105,7 @@ export class Cable extends Obj {
     return true;
   }
 
-  /** zap whoever touched us if there's juice in the net */
+  /** Zap whoever touched us if there's juice in the net */
   shock(user: Mob, chance: number) {
     if (!this.powernet || this.powernet.avail <= 0 || !prob(chance)) return false;
     return electrocute(user, this.powernet, this);
@@ -118,7 +118,7 @@ export class Cable extends Obj {
   }
 }
 
-/** zaps a mob with power from a net. insulated gloves stop it. returns true if they got shocked */
+/** Zaps a mob with power from a net. Insulated gloves stop it. Returns true if they got shocked */
 export function electrocute(user: Mob, net: Powernet, source: Atom): boolean {
   if (!(user instanceof Living)) return false;
   const gloves = (user as Human).slots?.gloves;
@@ -139,7 +139,7 @@ export function electrocute(user: Mob, net: Powernet, source: Atom): boolean {
 }
 (world as any).electrocute = electrocute;
 
-/** the coil. lay cable on plating by clicking it */
+/** The coil. Lay cable on plating by clicking it */
 export class CableCoil extends Stack {
   override type = "/obj/item/stack/cable_coil";
   override maxAmount = 30;
@@ -174,7 +174,7 @@ export class PowerMachine extends Machinery {
   override type = "/obj/machinery/power";
   powernet: Powernet | null = null;
 
-  /** does this machine plug into the cable on its own tile */
+  /** Does this machine plug into the cable on its own tile */
   connectsToCable() {
     return true;
   }
@@ -197,7 +197,7 @@ export class PowerMachine extends Machinery {
   }
 }
 
-/** the bit of an apc/smes that sits on the cable under the floor */
+/** The bit of an apc/smes that sits on the cable under the floor */
 export class Terminal extends PowerMachine {
   override type = "/obj/machinery/power/terminal";
   level = 1;
@@ -237,7 +237,7 @@ export class Apc extends PowerMachine implements UIHost {
   uiKind = "apc";
   uiSize: [number, number] = [420, 420];
   override connectsToCable() {
-    return false; // apcs connect through their terminal
+    return false; // Apcs connect through their terminal
   }
 
   override initialize() {
@@ -245,11 +245,11 @@ export class Apc extends PowerMachine implements UIHost {
     this.usePower = 0;
     this.area = this.areastring ? world.areas.get(this.areastring) ?? this.getTurf()?.area ?? null : this.getTurf()?.area ?? null;
     if (this.area) this.area.apc = this;
-    // cells: the original used stock parts. capacity by type, same numbers
+    // Cells: the original used stock parts. capacity by type, same numbers
     const caps: Record<string, number> = { "/obj/item/stock_parts/cell/upgraded": 2500, "/obj/item/stock_parts/cell/high": 10000, "/obj/item/stock_parts/cell/upgraded/plus": 5000, "/obj/item/stock_parts/cell": 1000 };
     this.cellMax = this.type.includes("highcap/ten_k") ? 10000 : this.type.includes("highcap/five_k") ? 5000 : this.type.includes("highcap") ? 10000 : caps[this.cellType] ?? 2500;
     this.cellCharge = (this.cellMax * this.startCharge) / 100;
-    // make our terminal if the map didn't
+    // Make our terminal if the map didn't
     const t = this.getTurf();
     if (t) {
       this.terminal = t.contents.find((c) => c instanceof Terminal) as Terminal | undefined ?? null;
@@ -280,7 +280,7 @@ export class Apc extends PowerMachine implements UIHost {
     ];
   }
 
-  /** flip the area channels to match our settings */
+  /** Flip the area channels to match our settings */
   applyChannels() {
     const a = this.area;
     if (!a) return;
@@ -295,7 +295,7 @@ export class Apc extends PowerMachine implements UIHost {
     this.updateIcon();
   }
 
-  /** called by SSpower every power tick (2s) */
+  /** Called by SSpower every power tick (2s) */
   powerTick(seconds: number) {
     const a = this.area;
     if (!a || this.stat & BROKEN) return;
@@ -307,7 +307,7 @@ export class Apc extends PowerMachine implements UIHost {
       return;
     }
     const net = this.terminal?.powernet ?? null;
-    // the original used W and cell units at a 0.002 CELLRATE. same here so cells drain at the same speed
+    // The original used W and cell units at a 0.002 CELLRATE. same here so cells drain at the same speed
     const CELLRATE = 0.002;
     const needCell = used * CELLRATE;
     const fromNet = net ? net.draw(used) : 0;
@@ -325,7 +325,7 @@ export class Apc extends PowerMachine implements UIHost {
     }
     if (this.cellCharge >= this.cellMax) this.charging = 2;
     void needCell;
-    // auto channel shutoff as the cell runs down. same thresholds as the original
+    // auto channel shutoff as the cell runs down. Same thresholds as the original
     const pct = (this.cellCharge / this.cellMax) * 100;
     const auto = (ch: number, threshold: number) => (ch === CH_AUTOON && pct < threshold ? CH_AUTOOFF : ch === CH_AUTOOFF && pct >= threshold + 5 ? CH_AUTOON : ch);
     if (this.cellCharge <= 0) {
@@ -342,7 +342,7 @@ export class Apc extends PowerMachine implements UIHost {
 
   override attackHand(user: Mob) {
     if (this.opened && this.hasCell && user.adjacent(this) && !user.incapacitated()) {
-      // taking the cell out of an open apc
+      // Taking the cell out of an open apc
       this.hasCell = false;
       const cell = world.spawn<Item>(this.cellType, this.getTurf());
       (cell as any).charge = this.cellCharge;
@@ -478,12 +478,12 @@ export class Smes extends PowerMachine implements UIHost {
   uiKind = "smes";
   uiSize: [number, number] = [360, 300];
   override connectsToCable() {
-    return true; // output side goes into the cable under the smes
+    return true; // Output side goes into the cable under the smes
   }
   override initialize() {
     super.initialize();
     this.usePower = 0;
-    // the terminal is next to us (in the direction we face in the original)
+    // The terminal is next to us (in the direction we face in the original)
     for (const n of world.neighbours(this.getTurf()!)) {
       const term = n.contents.find((c) => c instanceof Terminal) as Terminal | undefined;
       if (term) {
@@ -492,7 +492,7 @@ export class Smes extends PowerMachine implements UIHost {
         break;
       }
     }
-    // roundstart smes come partly charged on station maps (the original set charge in the map/subtype)
+    // Roundstart smes come partly charged on station maps (the original set charge in the map/subtype)
     if (!this.charge && !this.type.includes("empty")) this.charge = this.capacity * 0.3;
     this.updateIcon();
   }
@@ -507,7 +507,7 @@ export class Smes extends PowerMachine implements UIHost {
   powerTick(seconds: number) {
     if (this.stat & BROKEN) return;
     const SMESRATE = 0.05;
-    // input from the terminal side
+    // Input from the terminal side
     const tnet = this.terminal?.powernet ?? null;
     this.inputting = false;
     if (this.inputAttempt && tnet && this.charge < this.capacity) {
@@ -518,7 +518,7 @@ export class Smes extends PowerMachine implements UIHost {
         this.inputting = true;
       }
     }
-    // output into our own net
+    // Output into our own net
     this.outputting = false;
     if (this.outputAttempt && this.powernet && this.charge > 0) {
       const out = Math.min(this.outputLevel, this.charge / SMESRATE);
@@ -575,7 +575,7 @@ export class SolarPanel extends PowerMachine {
   }
   powerTick() {
     if (this.stat & BROKEN) return;
-    // the sun rotates around the station in the original. here it shines a little unevenly instead
+    // The sun rotates around the station in the original. Here it shines a little unevenly instead
     this.addAvail(1500 * this.sunfrac * (0.6 + 0.4 * Math.abs(Math.sin(world.time / 6000))));
   }
 }
@@ -646,7 +646,7 @@ class PowerSubsystem extends Subsystem {
   nets: Powernet[] = [];
   dirty = true;
 
-  /** flood fill all the cables into networks. ~1500 cables on a station, its fine to redo it */
+  /** Flood fill all the cables into networks. ~1500 cables on a station, its fine to redo it */
   rebuild() {
     this.dirty = false;
     for (const c of this.cables) {
@@ -675,7 +675,7 @@ class PowerSubsystem extends Subsystem {
         }
       }
     }
-    // hook machines onto the net of the cable on their tile
+    // Hook machines onto the net of the cable on their tile
     for (const a of world.atoms.values()) {
       if (!(a instanceof PowerMachine)) continue;
       a.powernet = null;
@@ -686,7 +686,7 @@ class PowerSubsystem extends Subsystem {
         cable.powernet.nodes.add(a);
       }
     }
-    // fresh nets start with no power for one tick. apcs ride it out on their cells
+    // fresh nets start with no power for one tick. Apcs ride it out on their cells
     this.nets = nets;
   }
 
@@ -700,7 +700,7 @@ class PowerSubsystem extends Subsystem {
       n.load = 0;
     }
     const secs = this.wait / 10;
-    // generators first so their power is there next tick, then smes, then apcs
+    // Generators first so their power is there next tick, then smes, then apcs
     for (const a of world.atoms.values()) {
       if (a instanceof SolarPanel || a instanceof Pacman || (a as any).generatesPower) (a as any).powerTick(secs);
     }
@@ -711,7 +711,7 @@ class PowerSubsystem extends Subsystem {
 
 export const SSpower = Master.add(new PowerSubsystem());
 
-// pulling up floor tiles shows the cables/pipes underneath, laying tiles hides them again
+// Pulling up floor tiles shows the cables/pipes underneath, laying tiles hides them again
 world.events.on("turfChanged", (fresh: Turf) => {
   for (const c of fresh.contents) if ((c as any).level === 1 && (c instanceof Cable || c instanceof Terminal || c.type.includes("/pipe"))) hideUnderfloor(c as Obj);
   SSpower.dirty = true;

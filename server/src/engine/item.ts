@@ -1,11 +1,11 @@
-// /obj/item - stuff you can pick up. toolboxes, ids, crayons, the clown's dignity
+// /obj/item - stuff you can pick up. Toolboxes, ids, crayons, the clown's dignity
 import type { Overlay } from "@vmstation/shared";
 import { Obj } from "./obj";
 import { dmiPath } from "./iconpaths";
 import type { Mob } from "./mob";
 import type { Atom } from "./atom";
 
-// weight classes. bigger = can't fit in your pocket
+// Weight classes. Bigger = can't fit in your pocket
 export const WEIGHT_CLASS_TINY = 1;
 export const WEIGHT_CLASS_SMALL = 2;
 export const WEIGHT_CLASS_NORMAL = 3;
@@ -44,15 +44,15 @@ export class Item extends Obj {
   pickupSound: string | null = null;
   dropSound: string | null = null;
   slotFlags = 0;
-  /** inhand sprite state. falls back to iconState */
+  /** Inhand sprite state. Falls back to iconState */
   itemState: string | null = null;
   lefthandFile = "icons/mob/inhands/items_lefthand";
   righthandFile = "icons/mob/inhands/items_righthand";
-  /** worn sprite icon file, if different from the default for the slot */
+  /** Worn sprite icon file, if different from the default for the slot */
   mobOverlayIcon: string | null = null;
-  /** worn sprite state, if different from iconState */
+  /** Worn sprite state, if different from iconState */
   wornIconState: string | null = null;
-  /** what tool this counts as: "crowbar", "screwdriver", "wirecutter", "wrench", "welder", "multitool", "analyzer" */
+  /** What tool this counts as: "crowbar", "screwdriver", "wirecutter", "wrench", "welder", "multitool", "analyzer" */
   toolBehaviour: string | null = null;
   toolspeed = 1;
   sharpness = 0;
@@ -60,14 +60,14 @@ export class Item extends Obj {
   /** % chance to block an attack when held */
   blockChance = 0;
   slowdown = 0;
-  /** body zones this covers when worn, bitflags */
+  /** Body zones this covers when worn, bitflags */
   bodyPartsCovered = 0;
   /** heat protection, cold protection etc for clothes */
   heatProtection = 0;
   coldProtection = 0;
-  /** gets heat > 0 when its a lighter or welder or whatever */
+  /** Gets heat > 0 when its a lighter or welder or whatever */
   heat = 0;
-  /** stuff you can put in our suit storage slot (the original var was called `allowed`, renamed so it doesn't fight Obj.allowed()) */
+  /** Stuff you can put in our suit storage slot (the original var was called `allowed`, renamed so it doesn't fight Obj.allowed()) */
   allowedItems: string[] | null = null;
   equipDelaySelf = 0;
   equipDelayOther = 20;
@@ -80,33 +80,33 @@ export class Item extends Obj {
   itemFlags = 0;
   /** if set, this can be put in a pocket/belt etc even if big */
   embedding: Record<string, number> | null = null;
-  /** what the item becomes in the grinder */
+  /** What the item becomes in the grinder */
   grindResults: Record<string, number> | null = null;
   juiceResults: Record<string, number> | null = null;
 
-  /** who's holding/wearing us */
+  /** Who's holding/wearing us */
   get holder(): Mob | null {
     const l = this.loc as Atom | null;
     return l && (l as Mob).isMob?.() ? (l as Mob) : null;
   }
 
-  /** using it in your hand (Z key / clicking it while holding it) */
+  /** Using it in your hand (Z key / clicking it while holding it) */
   attackSelf(user: Mob): void {}
 
-  /** about to hit something. return true to cancel the normal attack */
+  /** About to hit something. return true to cancel the normal attack */
   preAttack(target: Atom, user: Mob, params?: Record<string, unknown>): boolean {
     return false;
   }
 
-  /** hitting a mob with us */
+  /** Hitting a mob with us */
   attack(target: Mob, user: Mob) {
     target.attackedBy(this, user);
   }
 
-  /** after attacking (or clicking at range). proximity = was it adjacent */
+  /** After attacking (or clicking at range). proximity = was it adjacent */
   afterAttack(target: Atom, user: Mob, proximity: boolean, params?: Record<string, unknown>): void {}
 
-  /** picked up */
+  /** Picked up */
   pickup(user: Mob) {
     if (this.pickupSound) this.playSound(this.pickupSound, 30, true);
   }
@@ -114,7 +114,7 @@ export class Item extends Obj {
   dropped(user: Mob) {
     if (this.dropSound) this.playSound(this.dropSound, 30, true);
   }
-  /** put in a slot (hands count as slots: "l_hand"/"r_hand") */
+  /** Put in a slot (hands count as slots: "l_hand"/"r_hand") */
   equipped(user: Mob, slot: string) {}
 
   /** override if this item can go in a specific slot only under conditions */
@@ -122,14 +122,14 @@ export class Item extends Obj {
     return true;
   }
 
-  /** what to draw on the mob when held */
+  /** What to draw on the mob when held */
   inhandOverlay(hand: "l" | "r"): Overlay | null {
     const state = this.itemState ?? this.iconState;
     if (!state) return null;
     return { icon: dmiPath(hand === "l" ? this.lefthandFile : this.righthandFile), state, layer: 20 };
   }
 
-  /** what to draw on the mob when worn in a slot. game/mobs sets the default icon per slot */
+  /** What to draw on the mob when worn in a slot. game/mobs sets the default icon per slot */
   wornOverlay(defaultIcon: string, layer: number): Overlay {
     return {
       icon: dmiPath(this.mobOverlayIcon ?? defaultIcon),
@@ -144,14 +144,14 @@ export class Item extends Obj {
     for (const c of this.contents) c.empAct(severity);
   }
 
-  /** a short tool check: is this a screwdriver etc */
+  /** A short tool check: is this a screwdriver etc */
   isTool(behaviour: string) {
     return this.toolBehaviour === behaviour;
   }
 
-  /** use a tool with a delay and a sound. resolves true if it finished without being interrupted */
+  /** Use a tool with a delay and a sound. Resolves true if it finished without being interrupted */
   async useTool(target: Atom, user: Mob, delayDs: number, volume = 50): Promise<boolean> {
-    // some tools have a list of sounds (screwdrivers). pick one, like the original pick(usesound)
+    // Some tools have a list of sounds (screwdrivers). Pick one, like the original pick(usesound)
     const sound = (): string | null => {
       const s = this.usesound as unknown;
       if (Array.isArray(s)) return s.length ? String(s[Math.floor(Math.random() * s.length)]) : null;
@@ -166,7 +166,7 @@ export class Item extends Obj {
     return ok;
   }
 
-  /** a weight class name for examine text */
+  /** A weight class name for examine text */
   weightName(): string {
     return ["", "tiny", "small", "normal-sized", "bulky", "huge", "gigantic"][this.wClass] ?? "weird";
   }
@@ -178,7 +178,7 @@ export class Item extends Obj {
   }
 
   override attackHand(user: Mob): boolean {
-    // picking things up. the original put this in attack_hand too so we're faithful
+    // Picking things up. The original put this in attack_hand too so we're faithful
     if (this.anchored) return false;
     return user.putInActiveHand(this, true);
   }

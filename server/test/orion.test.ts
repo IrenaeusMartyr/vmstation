@@ -1,4 +1,4 @@
-// the orion trail: play until something happens
+// The orion trail: play until something happens
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -20,7 +20,7 @@ test("orion trail", async () => {
   assert.equal(o.settlers.length, 4);
   assert.ok(o.settlers.includes(h.name), "you're on the crew");
   assert.equal(o.uiData(h).title, "Pluto");
-  // play: always pick the first sensible button until the game ends or we hit orion
+  // Play: always pick the first sensible button until the game ends or we hit orion
   let steps = 0;
   while (steps++ < 200 && o.status !== 1 && o.status !== 3) {
     const d = o.uiData(h);

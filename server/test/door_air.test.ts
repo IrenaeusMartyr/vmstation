@@ -1,4 +1,4 @@
-// closed doors (and fans, foamed metal, false walls...) hold air. they didn't, for a while. oops
+// Closed doors (and fans, foamed metal, false walls...) hold air. They didn't, for a while. Oops
 import { test } from "node:test";
 import assert from "node:assert";
 

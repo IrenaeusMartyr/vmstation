@@ -1,5 +1,5 @@
-// the gateway + away missions. ported (simplified) from modules/awaymissions/gateway.dm. one random away
-// mission gets loaded as its own z-level at boot (list in appsettings game.awayMissions). once the station
+// The gateway + away missions. Ported (simplified) from modules/awaymissions/gateway.dm. One random away
+// mission gets loaded as its own z-level at boot (list in appsettings game.awayMissions). Once the station
 // gateway warms up (game.gatewayDelayMinutes after roundstart) anyone can switch it on and walk through
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -11,7 +11,7 @@ import { SSticker } from "../ticker";
 import { settings } from "../../config";
 import { log, LogCategory } from "../../log";
 
-/** the 8 frame pieces around the center. purely decorative, they light up with it */
+/** The 8 frame pieces around the center. Purely decorative, they light up with it */
 export class GatewayFrame extends Machinery {
   override type = "/obj/machinery/gateway";
   override powerChange() {}
@@ -28,11 +28,11 @@ abstract class GatewayCenter extends GatewayFrame {
     for (const t of world.turfsInRange(this, 1)) for (const c of t.contents) if (c instanceof GatewayFrame && c !== this) c.setOn(on);
   }
   abstract other(): GatewayCenter | null;
-  /** walking into an active gateway takes you through */
+  /** Walking into an active gateway takes you through */
   override bumpedBy(thing: Atom) {
     const dest = this.other();
     if (!this.active || !dest || !dest.getTurf()) return;
-    const out = dest.getTurf()!.getStep(2) ?? dest.getTurf()!; // come out the south side, like the original
+    const out = dest.getTurf()!.getStep(2) ?? dest.getTurf()!; // Come out the south side, like the original
     (thing as Atom & { forceMove(a: Atom): void }).forceMove(out);
     if ((thing as Mob).ckey) log(LogCategory.Game, `${(thing as Mob).ckey} went through the gateway to z${out.z}`);
   }

@@ -1,5 +1,5 @@
-// explosions. ported from datums/explosion.dm. devastation / heavy / light / flash ranges like the original.
-// the bomb cap lives in appsettings (game.bombCap). vm/station raised it so a maxcap actually
+// explosions. Ported from datums/explosion.dm. devastation / heavy / light / flash ranges like the original.
+// The bomb cap lives in appsettings (game.bombCap). vm/station raised it so a maxcap actually
 // takes out a chunk of the station (the issue list said the old one was for losers)
 import { world } from "../engine/world";
 import type { Turf } from "../engine/turf";
@@ -24,7 +24,7 @@ export function explosion(epicenter: Atom | null, devastation: number, heavy: nu
     log(LogCategory.Game, `explosion (${devastation}, ${heavy}, ${light}, ${flash}) at ${center.area.name} ${center.x},${center.y},${center.z}`);
     for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>Explosion with size (${devastation}, ${heavy}, ${light}) in ${escapeHtml(center.area.name)}</span>`, ChatType.Admin);
   }
-  // sounds: close = boom, far = distant rumble
+  // Sounds: close = boom, far = distant rumble
   for (const p of world.players) {
     const t = p.eyeTurf();
     if (!t || t.z !== center.z) continue;

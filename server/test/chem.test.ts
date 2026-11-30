@@ -1,4 +1,4 @@
-// mixing chems and drinking them. bicaridine should heal, beer should get you drunk
+// Mixing chems and drinking them. Bicaridine should heal, beer should get you drunk
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -10,7 +10,7 @@ test("reactions and metabolism", async () => {
   const { Reagents } = await import("../src/game/reagents/holder");
   await bootGame();
   const r = new Reagents(100);
-  // synthflesh: blood + carbon + styptic
+  // Synthflesh: blood + carbon + styptic
   r.add("/datum/reagent/blood", 10);
   r.add("/datum/reagent/carbon", 10);
   r.add("/datum/reagent/medicine/styptic_powder", 10);

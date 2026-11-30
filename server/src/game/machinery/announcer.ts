@@ -1,5 +1,5 @@
-// the Automated Announcement System. tells the whole station "X has signed up as Y" when you latejoin, and pings
-// your department when a new head shows up. ported from machinery/announcement_system.dm. smash it to silence it
+// The Automated Announcement System. Tells the whole station "X has signed up as Y" when you latejoin, and pings
+// your department when a new head shows up. Ported from machinery/announcement_system.dm. Smash it to silence it
 import { world } from "../../engine/world";
 import { registerType } from "../../engine/registry";
 import { Machinery } from "./machinery";
@@ -17,7 +17,7 @@ export class AnnouncementSystem extends Machinery {
   override initialize() {
     super.initialize();
     this.radio = world.spawn<Radio>("/obj/item/radio", this);
-    this.radio.listening = false; // its a mouth, not an ear
+    this.radio.listening = false; // Its a mouth, not an ear
   }
   compile(text: string, person: string, rank: string) {
     return text.replace(/%PERSON/g, person).replace(/%RANK/g, rank);

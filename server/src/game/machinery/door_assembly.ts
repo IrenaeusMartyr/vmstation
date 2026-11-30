@@ -1,5 +1,5 @@
-// building airlocks. ported (simplified) from objects/structures/door_assembly.dm.
-// metal -> assembly, wrench it down, wire it, stick airlock electronics in, screwdriver = airlock.
+// Building airlocks. Ported (simplified) from objects/structures/door_assembly.dm.
+// Metal -> assembly, wrench it down, wire it, stick airlock electronics in, screwdriver = airlock.
 // glass sheets make it a glass airlock, a pen names it, a welder takes an unwired one apart again
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -44,7 +44,7 @@ registerUI("airlockelec", (p, action, params) => {
     const n = Number(a);
     b.accesses = b.accesses.includes(n) ? b.accesses.filter((x) => x !== n) : [...b.accesses, n];
   }
-  b.attackSelf(p.mob); // reopen with the new ticks
+  b.attackSelf(p.mob); // Reopen with the new ticks
 });
 
 export class DoorAssembly extends Structure {

@@ -20,7 +20,7 @@ test("admin rights", async () => {
     (p as any).closeWindow = () => {};
     return { p, out };
   };
-  // only superadmin and gamemaster hold R_SERVER
+  // Only superadmin and gamemaster hold R_SERVER
   for (const r of ["mentor", "moderator", "admin", "developer"]) assert.equal(R.rightsOf(r as any) & R.R_SERVER, 0, `${r} has no SERVER`);
   assert.ok(R.rightsOf("superadmin") & R.R_SERVER);
   assert.equal(R.rightsOf("gamemaster"), R.R_EVERYTHING);
@@ -39,13 +39,13 @@ test("admin rights", async () => {
   await handleUIAction(sa.p, "admin", "refresh", {});
   const sd = sa.out.windows.at(-1).data;
   assert.ok(sd.server.log.some((l: string) => l === "> who"), "console output logged");
-  // op needs PERMISSIONS, which superadmin lacks
+  // Op needs PERMISSIONS, which superadmin lacks
   await handleUIAction(sa.p, "admin", "console", { line: "op someone admin" });
   sd.server = null;
   await handleUIAction(sa.p, "admin", "refresh", {});
   assert.ok(sa.out.windows.at(-1).data.server.log.some((l: string) => l.includes("do not have the rights to use op")));
 
-  // debug tab: pausing a subsystem
+  // Debug tab: pausing a subsystem
   const dev = mk("developer");
   const ss = Master.subsystems[0];
   await handleUIAction(dev.p, "admin", "sspause", { name: ss.name });
@@ -55,7 +55,7 @@ test("admin rights", async () => {
   await handleUIAction(dev.p, "admin", "kick", { ckey: "nobody" });
   assert.ok(dev.out.chat.some((m) => m.includes("do not have the rights")), "developer has no ADMIN");
 
-  // toggle admin
+  // Toggle admin
   const { toggleAdmin } = await import("../src/admin/admin");
   toggleAdmin(sa.p);
   assert.equal(sa.p.rank, null);

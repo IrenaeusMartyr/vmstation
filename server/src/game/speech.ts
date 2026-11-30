@@ -1,4 +1,4 @@
-// talking. say, radio, ooc, looc, deadchat, adminhelp, asay. all the ways to yell at each other
+// talking. say, radio, ooc, looc, deadchat, adminhelp, asay. All the ways to yell at each other
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import type { Atom } from "../engine/atom";
@@ -30,12 +30,12 @@ export const MUTE_DEADCHAT = 16;
 
 export const chatState = { oocEnabled: true, loocEnabled: true, deadchatEnabled: true };
 
-/** entry point from the network */
+/** Entry point from the network */
 export function handleSay(p: Player, raw: string, mode: string) {
   let text = raw.replace(/[\r\n\t]+/g, " ").trim();
   if (!text) return;
   const mob = p.mob;
-  // cluwne banned: in-world speech only (game/cluwne.ts)
+  // Cluwne banned: in-world speech only (game/cluwne.ts)
   if (cluwneBanned(p)) {
     if (!["say", "whisper", "me", ""].includes(mode) || !mob || mob.isType("/mob/dead") || mob.stat === Stat.Dead) return void cluwneDenied(p, mode && !["say", ""].includes(mode) ? mode : "deadchat");
     // radio and channel prefixes just come out of your mouth
@@ -63,7 +63,7 @@ export function handleSay(p: Player, raw: string, mode: string) {
       if (mob) return speak(mob, text, "whisper");
       return;
     default:
-      if (!mob) return ooc(p, text); // lobby people typing in the say bar get ooc. the original did this too
+      if (!mob) return ooc(p, text); // Lobby people typing in the say bar get ooc. The original did this too
       if (text.startsWith("*")) return mob.emote(text.slice(1));
       mob.say(text);
   }
@@ -138,7 +138,7 @@ export function deadchatBroadcast(message: string, speaker = "") {
   }
 }
 
-/** deadchat. ghosts and the dead can always hear it. admins too */
+/** deadchat. Ghosts and the dead can always hear it. Admins too */
 export function deadchatFrom(name: string, text: string, rankLabel: string | null, from: Player | null) {
   if (from && isMuted(from, MUTE_DEADCHAT)) return;
   if (!chatState.deadchatEnabled && !from?.isAdmin()) return;
@@ -150,7 +150,7 @@ export function deadchatFrom(name: string, text: string, rankLabel: string | nul
   }
 }
 
-/** says, asks, exclaims, yells. same verbs as the original */
+/** Says, asks, exclaims, yells. Same verbs as the original */
 function sayVerb(text: string, whisper: boolean) {
   if (whisper) return "whispers";
   if (text.endsWith("!!")) return "yells";
@@ -159,25 +159,25 @@ function sayVerb(text: string, whisper: boolean) {
   return "says";
 }
 
-/** stutters, slurs, cluwne honks, etc */
+/** Stutters, slurs, cluwne honks, etc */
 function applyAccents(mob: Mob, text: string): string {
   if (!(mob instanceof Living)) return text;
   if (mob.stuttering) text = text.replace(/\b([b-df-hj-np-tv-z])/gi, (m) => (prob(40) ? `${m}-${m}` : m));
   if (mob.slurring || mob.drunkenness > 30) text = text.replace(/[aeiou]/gi, (m) => (prob(25) ? m + m : m)).replace(/s/g, () => (prob(30) ? "sh" : "s"));
   if (mob.brainLoss >= 60 && prob(20)) text = text.toUpperCase() + pick(["", "", " XD", " WHAT"]);
-  // genetics (smile, swedish, chav, elvis, hulk...) and anything else that wants to mangle speech
+  // Genetics (smile, swedish, chav, elvis, hulk...) and anything else that wants to mangle speech
   const out = { text };
   world.events.emit("modifySpeech", mob, out);
   return out.text;
 }
 
-/** the actual say. handles radio prefixes, languages, hearing */
+/** The actual say. Handles radio prefixes, languages, hearing */
 export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say") {
   const p = mob.client;
   if (p && isMuted(p, MUTE_IC)) return;
   if (mob.stat === Stat.Dead) return deadchatFrom(mob.realName || mob.name, message, null, p);
   if (mob.stat !== Stat.Conscious) {
-    // crit whisper, your last words
+    // Crit whisper, your last words
     if (mob.stat === Stat.SoftCrit) mode = "whisper";
     else return;
   }
@@ -185,7 +185,7 @@ export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say"
     mob.toChat("<span class='warning'>You find yourself unable to speak!</span>");
     return;
   }
-  // things that replace talking entirely (abductor mind links)
+  // Things that replace talking entirely (abductor mind links)
   const takeover = { handled: false };
   world.events.emit("preSpeak", mob, message, takeover);
   if (takeover.handled) return;
@@ -201,7 +201,7 @@ export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say"
       text = text.slice(2).trim();
     }
   }
-  // language prefix ,x (get_message_language). an unknown or unspeakable language falls back to the default
+  // language prefix ,x (get_message_language). An unknown or unspeakable language falls back to the default
   let language = mob.defaultLanguage();
   const lm = text.match(/^,(\S)\s*/);
   if (lm) {
@@ -221,7 +221,7 @@ export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say"
   if (!/[.!?~]$/.test(text)) text += ".";
   log(mode === "whisper" ? LogCategory.Whisper : LogCategory.Say, `${mob.ckey ?? "npc"}/${mob.name}: ${radio ? `[${radio}] ` : ""}${text}`);
 
-  // hiveminds (:g changelings, :a xenos) don't make a sound
+  // Hiveminds (:g changelings, :a xenos) don't make a sound
   if (radio === "changeling" || radio === "alien") {
     const result = { handled: false };
     world.events.emit("hivemindSay", mob, text, result);
@@ -230,13 +230,13 @@ export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say"
   }
   if (radio) {
     const sent = (mob as any).talkIntoRadio?.(text, radio, language);
-    if (sent) mode = "whisper"; // people next to you still hear you mumble into your headset
+    if (sent) mode = "whisper"; // People next to you still hear you mumble into your headset
   }
   const range = mode === "whisper" ? 1 : 7;
   hearSay(mob, text, language, mode, range);
 }
 
-/** everyone in range hears it. whispers are garbled further than 1 tile away */
+/** Everyone in range hears it. Whispers are garbled further than 1 tile away */
 export function hearSay(speaker: Atom, text: string, language: string, mode: "say" | "whisper", range: number) {
   const verb = sayVerb(text, mode === "whisper");
   const listeners = world.mobsInView(speaker, mode === "whisper" ? 2 : range);
@@ -248,12 +248,12 @@ export function hearSay(speaker: Atom, text: string, language: string, mode: "sa
     if (!m.understands(language)) heard = scramble(heard, language);
     const langIcon = languageIcon(language, m);
     const html = `<span class='game say'><span class='name'>${escapeHtml(speaker.name)}</span> ${langIcon}<span class='message'>${verb}, "${escapeHtml(heard)}"</span></span>`;
-    // silicons get read out with the robot voice (feature list: AI TTS)
+    // Silicons get read out with the robot voice (feature list: AI TTS)
     const robot = speaker.isType("/mob/living/silicon") ? heard : undefined;
     m.hearMessage(html, mode === "whisper" ? ChatType.Whisper : ChatType.Say, speaker, heard, robot);
     (m as any).heardSpeech?.(speaker, text, language);
   }
-  // things like voice analyzers, parrots and pAIs listen too
+  // Things like voice analyzers, parrots and pAIs listen too
   world.events.emit("hear", speaker, text, language, mode);
 }
 
@@ -266,7 +266,7 @@ export function customEmote(mob: Mob, text: string) {
   mob.visibleMessage(`<span class='emote'><b>${escapeHtml(mob.name)}</b> ${text}</span>`);
 }
 
-// plug into the world so engine code (mob.say, mob.emote) can find us
+// Plug into the world so engine code (mob.say, mob.emote) can find us
 world.speech = {
   say: (m, msg) => speak(m, msg),
   deadchat: (m, msg) => deadchatFrom(m.realName || m.name, msg, null, m.client),

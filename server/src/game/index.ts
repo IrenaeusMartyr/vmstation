@@ -1,4 +1,4 @@
-// boots the game layer: registers every content module, wires the hooks the net layer uses,
+// Boots the game layer: registers every content module, wires the hooks the net layer uses,
 // loads the station map. import order matters a bit (base classes before subclasses)
 import { cluwnify } from "./cluwne";
 import { world } from "../engine/world";
@@ -19,7 +19,7 @@ import type { Player } from "../net/player";
 import { S2C, ChatType } from "@vmstation/shared";
 import { escapeHtml } from "../engine/atom";
 
-// content. each of these registers its classes when imported
+// content. Each of these registers its classes when imported
 import "./mobs/living";
 import "./mobs/human";
 import { ghostize, Observer } from "./mobs/observer";
@@ -210,18 +210,18 @@ export async function bootGame() {
   await db.init();
   world.ghostizeHook = ghostize;
 
-  // centcom first (z1), then the station (z2), like the original
+  // Centcom first (z1), then the station (z2), like the original
   world.loadMap("map_files/generic/CentCom.json", "centcom");
   const mapName = process.env.VMSTATION_MAP ?? settings.server.map;
   const file = MAPS[mapName] ?? MAPS.BoxStation;
   world.loadMap(file, "station");
-  // lavaland, for the miners (and the ashwalkers, and the lava dwarfs)
+  // Lavaland, for the miners (and the ashwalkers, and the lava dwarfs)
   if (process.env.VMSTATION_NO_LAVALAND !== "1") {
     const [lava] = world.loadMap("map_files/Mining/Lavaland.json", "mining");
     if (process.env.VMSTATION_NO_RUINS !== "1") placeLavaRuins(lava);
     populateLavaland();
   }
-  // deep space: an empty z crosslinked with the station through the map edges, with the russian DJ station
+  // Deep space: an empty z crosslinked with the station through the map edges, with the russian DJ station
   const djStation: [string, number, number] = ["RandomRuins/SpaceRuins/DJstation.json", 118, 116];
   world.loadSpaceLevel("Deep Space", "space", 255, 255, process.env.VMSTATION_NO_RUINS === "1" ? [djStation] : pickSpaceRuins(255, 255, [djStation]));
   placeLostRadio();
@@ -235,7 +235,7 @@ export async function bootGame() {
       warn(`away mission ${pick} failed to load: ${(e as Error).message}`);
     }
   }
-  // all the maps are in, now the pipes can find each other
+  // All the maps are in, now the pipes can find each other
   buildPipenets();
   info(`game booted in ${Date.now() - t0}ms`);
   Master.initAll();
@@ -282,9 +282,9 @@ game.playerConnected = (p: Player) => {
     p.toChat(`<span class='notice'>Tip of the round: ${escapeHtml(SSticker.tip)}</span>`);
   }
   world.events.emit("playerConnected", p);
-  // admins get told
+  // Admins get told
   for (const a of world.players) if (a.isAdmin() && a !== p) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} has connected.</span>`, ChatType.Admin);
-  // cluwne bans apply the second you log in, even mid round
+  // Cluwne bans apply the second you log in, even mid round
   if (p.cluwneUntil > Date.now() && p.mob instanceof Human) cluwnify(p.mob, p);
 };
 
@@ -294,7 +294,7 @@ game.playerDisconnected = (p: Player) => {
 
 game.statTabs = (p: Player) => statTabsFor(p);
 
-/** records playtime every minute. the original had a bug where this never hit the db, this one actually saves */
+/** Records playtime every minute. The original had a bug where this never hit the db, this one actually saves */
 class PlaytimeSubsystem extends Subsystem {
   override name = "playtime";
   override wait = 600;
@@ -318,7 +318,7 @@ class PlaytimeSubsystem extends Subsystem {
 }
 Master.add(new PlaytimeSubsystem());
 
-/** keeps orbiting ghosts glued to what they're orbiting */
+/** Keeps orbiting ghosts glued to what they're orbiting */
 class GhostSubsystem extends Subsystem {
   override name = "orbit";
   override wait = 1;

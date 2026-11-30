@@ -1,4 +1,4 @@
-// the macro made pipe types load now: hidden ones under floors, visible ones on top, coloured
+// The macro made pipe types load now: hidden ones under floors, visible ones on top, coloured
 import { test } from "node:test";
 import assert from "node:assert";
 

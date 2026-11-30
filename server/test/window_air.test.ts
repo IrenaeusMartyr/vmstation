@@ -1,4 +1,4 @@
-// fulltile and directional windows hold air (MiniStation's windows were leaking it all into space)
+// Fulltile and directional windows hold air (MiniStation's windows were leaking it all into space)
 import { test } from "node:test";
 import assert from "node:assert";
 

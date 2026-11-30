@@ -1,4 +1,4 @@
-// building an airlock from scratch
+// Building an airlock from scratch
 import { test } from "node:test";
 import assert from "node:assert";
 

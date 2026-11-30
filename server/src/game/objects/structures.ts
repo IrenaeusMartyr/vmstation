@@ -1,4 +1,4 @@
-// /obj/structure - furniture and fixtures. tables, chairs, windows, grilles, lockers, signs...
+// /obj/structure - furniture and fixtures. Tables, chairs, windows, grilles, lockers, signs...
 import { populate } from "./populate";
 import type { Overlay } from "@vmstation/shared";
 import { dirTo, turnDir } from "@vmstation/shared";
@@ -32,7 +32,7 @@ export class Structure extends Obj {
   override type = "/obj/structure";
   override anchored = true;
   climbable = false;
-  /** what you get when you take it apart */
+  /** What you get when you take it apart */
   buildingMaterial: string | null = null;
   buildingAmount = 0;
 
@@ -47,7 +47,7 @@ export class Structure extends Obj {
     super.deconstruct(disassembled);
   }
 
-  /** dragging urself onto a climbable thing */
+  /** Dragging yourself onto a climbable thing */
   async mouseDrop(dropped: Atom, user: Mob) {
     if (dropped === user && this.climbable && user instanceof Living && user.adjacent(this)) {
       user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} starts climbing onto ${escapeHtml(this.name)}.</span>`);
@@ -84,7 +84,7 @@ export class Grille extends Structure {
   override canPass(mover: Movable, target: Turf, from: Turf | null) {
     if (!this.density) return true;
     if (mover.passFlags & PASSGRILLE) return true;
-    // small thrown stuff and bullets can sometimes get through
+    // Small thrown stuff and bullets can sometimes get through
     if (mover.throwing && prob(20)) return true;
     return false;
   }
@@ -100,7 +100,7 @@ export class Grille extends Structure {
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.anchored ? "fastens" : "unfastens"} ${escapeHtml(this.name)}.</span>`);
     return true;
   }
-  /** electrified grilles bite. needs a powered cable under it */
+  /** Electrified grilles bite. Needs a powered cable under it */
   shock(user: Mob, chance: number): boolean {
     if (!this.anchored || this.broken || !prob(chance)) return false;
     const cable = this.getTurf()?.locate("/obj/structure/cable") as any;
@@ -184,7 +184,7 @@ export class Window extends Structure implements Smoothable {
     if (this.fulltile) return false;
     const here = this.getTurf();
     if (!here || !from) return true;
-    // blocks if you're coming in through the edge the window is on
+    // Blocks if you're coming in through the edge the window is on
     return dirTo(here.x, here.y, from.x, from.y) !== this.dir;
   }
   override checkExit(mover: Movable, target: Turf) {
@@ -209,7 +209,7 @@ export class Window extends Structure implements Smoothable {
 
   async screwdriverAct(user: Mob, tool: Item) {
     if (this.reinf && this.state === 2) {
-      // screwing it back in place... or out of the frame
+      // Screwing it back in place... or out of the frame
     }
     if (!(await tool.useTool(this, user, this.reinf ? 30 : 10, 75))) return true;
     this.anchored = !this.anchored;
@@ -229,7 +229,7 @@ export class Window extends Structure implements Smoothable {
     this.qdel();
     return true;
   }
-  /** rotate verb, only when unanchored */
+  /** Rotate verb, only when unanchored */
   contextVerbs(user: Mob) {
     return this.fulltile ? [] : [{ name: "rotate", label: "Rotate Window" }];
   }
@@ -293,13 +293,13 @@ export class Table extends Structure implements Smoothable {
 
   override canPass(mover: Movable, target: Turf, from: Turf | null) {
     if (mover.passFlags & PASSTABLE) return true;
-    if (mover.throwing) return true; // stuff flies over tables
+    if (mover.throwing) return true; // Stuff flies over tables
     // if you're already on a table you can walk to another table
     if (from && from.contents.some((c) => c instanceof Table)) return true;
     return !this.density;
   }
 
-  /** clicking the table with something in your hand puts it on the table. the click pixel decides where */
+  /** Clicking the table with something in your hand puts it on the table. The click pixel decides where */
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
     if (user.intent === Intent.Harm && item.force > 0) return super.attackBy(item, user, params);
     if (item.isType("/obj/item/stack") && false) return false;
@@ -315,7 +315,7 @@ export class Table extends Structure implements Smoothable {
     return false;
   }
 
-  /** dragging someone onto a table = table slam if you got them grabbed aggressively */
+  /** Dragging someone onto a table = table slam if you got them grabbed aggressively */
   override async mouseDrop(dropped: Atom, user: Mob) {
     if (dropped instanceof Living && dropped !== user && user instanceof Living && user.pulling === dropped && user.grabState >= 1) {
       const t = this.getTurf();
@@ -386,13 +386,13 @@ export class Rack extends Structure {
   }
 }
 
-/** chairs, stools, beds. things you buckle into */
+/** Chairs, stools, beds. Things you buckle into */
 export class Chair extends Structure {
   override type = "/obj/structure/chair";
   override canBuckle = true;
   override density = false;
   buckleLying = false;
-  /** stools don't have backs so they draw under you */
+  /** Stools don't have backs so they draw under you */
   override buildingMaterial = "/obj/item/stack/sheet/metal";
   override buildingAmount = 1;
 
@@ -446,7 +446,7 @@ export class Chair extends Structure {
     return false;
   }
 
-  /** dragging a mob onto the chair buckles them */
+  /** Dragging a mob onto the chair buckles them */
   override async mouseDrop(dropped: Atom, user: Mob) {
     if (dropped instanceof Living && user.adjacent(this) && user.adjacent(dropped) && !user.incapacitated()) {
       await this.buckleMob(dropped, user);
@@ -502,7 +502,7 @@ export class Girder extends Structure {
     return true;
   }
   override async attackBy(item: Item, user: Mob) {
-    // metal on a girder = wall. plasteel on a reinforced girder = r-wall
+    // Metal on a girder = wall. Plasteel on a reinforced girder = r-wall
     const sheet = item as any;
     if (item.isType("/obj/item/stack/sheet/metal") || item.isType("/obj/item/stack/sheet/plasteel")) {
       if (sheet.amount < 2) {
@@ -523,7 +523,7 @@ export class Girder extends Structure {
   }
 }
 
-/** lockers and crates. hide in them, store stuff in them, get stuffed in them */
+/** Lockers and crates. Hide in them, store stuff in them, get stuffed in them */
 export class Closet extends Structure {
   override type = "/obj/structure/closet";
   override density = true;
@@ -532,7 +532,7 @@ export class Closet extends Structure {
   locked = false;
   secure = false;
   broken = false;
-  /** the overlay states. "generic" closets use "closed"/"open" overlays */
+  /** The overlay states. "generic" closets use "closed"/"open" overlays */
   iconDoor: string | null = null;
   iconDoorOverride = false;
   openSound = "sound/machines/click.ogg";
@@ -541,14 +541,14 @@ export class Closet extends Structure {
   storageCapacity = 30;
   mobStorageCapacity = 3;
   canWeldShut = true;
-  /** what spawns inside on init. PopulateContents in the original. subtypes fill this */
+  /** What spawns inside on init. PopulateContents in the original. Subtypes fill this */
   startingContents: Record<string, number> | null = null;
   delayedPopulate = false;
 
   override initialize() {
     super.initialize();
     this.populateContents();
-    // stuff the map put on the same tile gets sucked inside like the original
+    // Stuff the map put on the same tile gets sucked inside like the original
     if (!this.opened) this.addTimer(() => this.takeContents(), 1);
     this.updateIcon();
   }
@@ -636,11 +636,11 @@ export class Closet extends Structure {
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
     if (this.opened) {
       if (item.isTool("welder") || user.intent === Intent.Harm) return false;
-      // put it inside (on the open closet's tile)
+      // Put it inside (on the open closet's tile)
       const t = this.getTurf();
       return !!t && user.transferItemTo(item, t);
     }
-    // swiping an id card to lock/unlock
+    // Swiping an id card to lock/unlock
     if (this.secure && !this.broken && (item as any).getId?.()) {
       this.toggleLock(user);
       return true;
@@ -679,7 +679,7 @@ export class Closet extends Structure {
     return true;
   }
 
-  /** EMAGGING LOCKERS. this was on the issue list. it breaks the lock open for good */
+  /** EMAGGING LOCKERS. this was on the issue list. It breaks the lock open for good */
   override emagAct(user: Mob | null) {
     if (!this.secure || this.broken) return false;
     this.broken = true;
@@ -692,7 +692,7 @@ export class Closet extends Structure {
     return true;
   }
 
-  /** someone inside wiggling */
+  /** Someone inside wiggling */
   relaymove(user: Mob) {
     if (user.stat || !this.loc?.isTurf()) return;
     if (!this.open(user)) {
@@ -739,7 +739,7 @@ export class Closet extends Structure {
   }
 }
 
-/** signs on walls. just pictures, but you can examine them */
+/** Signs on walls. Just pictures, but you can examine them */
 export class Sign extends Structure {
   override type = "/obj/structure/sign";
   override density = false;
@@ -750,7 +750,7 @@ export class Sign extends Structure {
   }
 }
 
-/** false walls. look like walls, open like doors. the clown's favourite */
+/** false walls. Look like walls, open like doors. The clown's favourite */
 export class FalseWall extends Structure implements Smoothable {
   override type = "/obj/structure/falsewall";
   override density = true;

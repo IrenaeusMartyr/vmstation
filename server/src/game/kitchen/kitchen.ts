@@ -1,6 +1,6 @@
-// cooking & crafting. ported from modules/crafting + modules/food_and_drinks/kitchen_machinery.
-// personal crafting (the hud "craft" button) uses every /datum/crafting_recipe from the typetree, food and otherwise.
-// the microwave cooks things into their cooked_type, the processor follows /datum/food_processor_process
+// Cooking & crafting. Ported from modules/crafting + modules/food_and_drinks/kitchen_machinery.
+// Personal crafting (the hud "craft" button) uses every /datum/crafting_recipe from the typetree, food and otherwise.
+// The microwave cooks things into their cooked_type, the processor follows /datum/food_processor_process
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -55,7 +55,7 @@ function loadRecipes(): Recipe[] {
   return recipes;
 }
 
-/** everything you can reach for crafting: hands, inventory, adjacent floor */
+/** Everything you can reach for crafting: hands, inventory, adjacent floor */
 function reachable(user: Mob): Atom[] {
   const out: Atom[] = [];
   const walk = (a: Atom) => {
@@ -191,11 +191,11 @@ export class Microwave extends Machinery {
           c.reagents?.heat(40);
           c.forceMove(this.getTurf());
         } else if (c.isType("/obj/item/reagent_containers/food/snacks")) {
-          // no cooked form = burnt mess, the original "badrecipe"
+          // No cooked form = burnt mess, the original "badrecipe"
           world.spawn("/obj/item/reagent_containers/food/snacks/badrecipe", this.getTurf());
           c.qdel();
         } else {
-          // metal in the microwave. you know what happens
+          // Metal in the microwave. You know what happens
           if ((c as Item).materials && prob10()) {
             this.say("Warning: metal detected!");
             (world as any).explosion?.(this, 0, 0, 1, 2);
@@ -213,7 +213,7 @@ function prob10() {
   return Math.random() < 0.1;
 }
 
-/** the food processor: meat -> meatballs, potatoes -> fries, etc */
+/** The food processor: meat -> meatballs, potatoes -> fries, etc */
 export class Processor extends Machinery {
   override type = "/obj/machinery/processor";
   processing = false;

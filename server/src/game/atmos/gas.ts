@@ -1,5 +1,5 @@
-// gas mixtures. ported from modules/atmospherics/gasmixtures. same gases, same specific heats,
-// same ideal gas law (pV = nRT, we didn't change physics, sorry)
+// Gas mixtures. Ported from modules/atmospherics/gasmixtures. Same gases, same specific heats,
+// same ideal gas law (pV = nRT)
 
 export const R_IDEAL_GAS_EQUATION = 8.31;
 export const ONE_ATMOSPHERE = 101.325;
@@ -59,7 +59,7 @@ export class GasMixture {
     this.volume = volume;
   }
 
-  /** parses the original initial_gas_mix strings like "o2=22;n2=82;TEMP=293.15" */
+  /** Parses the original initial_gas_mix strings like "o2=22;n2=82;TEMP=293.15" */
   static parse(str: string, volume = CELL_VOLUME): GasMixture {
     const g = new GasMixture(volume);
     for (const part of str.split(";")) {
@@ -110,7 +110,7 @@ export class GasMixture {
     return g;
   }
 
-  /** take `amount` moles out (proportionally) and return them as a new mixture */
+  /** Take `amount` moles out (proportionally) and return them as a new mixture */
   remove(amount: number): GasMixture {
     const total = this.totalMoles();
     const out = new GasMixture(this.volume);
@@ -129,7 +129,7 @@ export class GasMixture {
     return this.remove(this.totalMoles() * ratio);
   }
 
-  /** pour another mixture into this one, mixing temperatures by heat capacity */
+  /** Pour another mixture into this one, mixing temperatures by heat capacity */
   merge(other: GasMixture) {
     const c1 = this.heatCapacity();
     const c2 = other.heatCapacity();
@@ -138,8 +138,8 @@ export class GasMixture {
   }
 
   /**
-   * share gas with a neighbour. moves `ratio` of the difference of every gas, and the moving gas
-   * carries its heat with it. returns how many moles moved (for deciding if we can go to sleep)
+   * share gas with a neighbour. Moves `ratio` of the difference of every gas, and the moving gas
+   * carries its heat with it. Returns how many moles moved (for deciding if we can go to sleep)
    */
   share(other: GasMixture, ratio = 0.25): number {
     let moved = 0;
@@ -161,12 +161,12 @@ export class GasMixture {
     const c2 = other.heatCapacity();
     if (c1 > 0.0001) this.temperature = Math.max(TCMB, e1 / c1);
     if (c2 > 0.0001) other.temperature = Math.max(TCMB, e2 / c2);
-    // a little conduction too so temperatures even out
+    // A little conduction too so temperatures even out
     this.conduct(other, 0.1);
     return moved;
   }
 
-  /** dump into the void of space. the original treated space as an infinite vacuum, so do we */
+  /** Dump into the void of space. The original treated space as an infinite vacuum, so do we */
   shareWithSpace(ratio = 0.25) {
     let moved = 0;
     for (const k of Object.keys(this.gases)) {
@@ -199,7 +199,7 @@ export class GasMixture {
     other.temperature += heat / c2;
   }
 
-  /** partial pressure of one gas */
+  /** Partial pressure of one gas */
   partialPressure(id: string) {
     const total = this.totalMoles();
     if (total <= 0) return 0;
@@ -207,8 +207,8 @@ export class GasMixture {
   }
 
   /**
-   * reactions. right now: plasma fire (and the tritium/water byproducts), same numbers as the original
-   * plasmafire reaction. returns true if something burned
+   * reactions. Right now: plasma fire (and the tritium/water byproducts), same numbers as the original
+   * plasmafire reaction. Returns true if something burned
    */
   react(): boolean {
     const plasma = this.get("plasma");
@@ -227,7 +227,7 @@ export class GasMixture {
     plasmaBurnRate = Math.min(plasmaBurnRate, plasma, o2 / oxygenBurnRate);
     this.set("plasma", plasma - plasmaBurnRate);
     this.set("o2", o2 - plasmaBurnRate * oxygenBurnRate);
-    // super saturated o2 makes tritium in the original. kept it
+    // Super saturated o2 makes tritium in the original. Kept it
     if (o2 / Math.max(plasma, 0.0001) > 96) this.add("tritium", plasmaBurnRate);
     else this.add("co2", plasmaBurnRate);
     const energy = FIRE_PLASMA_ENERGY_RELEASED * plasmaBurnRate;

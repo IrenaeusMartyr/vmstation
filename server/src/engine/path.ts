@@ -1,5 +1,5 @@
-// A* over turfs, cardinal steps only (like the original get_path_to with Distance_cardinal). bots, mules and anything
-// else that wants to walk somewhere on purpose use this. it asks the same questions a real step would
+// A* over turfs, cardinal steps only (like the original get_path_to with Distance_cardinal). Bots, mules and anything
+// else that wants to walk somewhere on purpose use this. It asks the same questions a real step would
 // (checkExit on the way out, blockerFor on the way in), and lets the caller wave through blockers it can open (doors)
 import type { Atom } from "./atom";
 import type { Movable } from "./movable";
@@ -8,13 +8,13 @@ import type { Turf } from "./turf";
 const DIRS = [1, 2, 4, 8];
 
 export interface PathOpts {
-  /** give up after looking at this many turfs */
+  /** Give up after looking at this many turfs */
   maxNodes?: number;
-  /** blockers we can deal with (doors we have access to). return true = treat as open */
+  /** Blockers we can deal with (doors we have access to). return true = treat as open */
   passThrough?: (blocker: Atom) => boolean;
-  /** turfs to not path through */
+  /** Turfs to not path through */
   avoid?: Turf | null;
-  /** stop when within this many tiles of the goal (0 = on it) */
+  /** Stop when within this many tiles of the goal (0 = on it) */
   minDist?: number;
 }
 
@@ -29,7 +29,7 @@ function canStep(mover: Movable, from: Turf, to: Turf, opts: PathOpts): boolean 
   return true;
 }
 
-/** list of turfs from (not including) `start` to `goal`, or null if there's no way */
+/** List of turfs from (not including) `start` to `goal`, or null if there's no way */
 export function findPath(mover: Movable, start: Turf, goal: Turf, opts: PathOpts = {}): Turf[] | null {
   if (start.z !== goal.z) return null;
   const maxNodes = opts.maxNodes ?? 2000;
@@ -40,7 +40,7 @@ export function findPath(mover: Movable, start: Turf, goal: Turf, opts: PathOpts
   const closed = new Set<string>();
   let seen = 0;
   while (open.length && seen++ < maxNodes) {
-    // tiny maps, tiny open lists: a sorted array is plenty
+    // Tiny maps, tiny open lists: a sorted array is plenty
     let bi = 0;
     for (let i = 1; i < open.length; i++) if (open[i].f < open[bi].f) bi = i;
     const { t: cur } = open.splice(bi, 1)[0];
@@ -61,7 +61,7 @@ export function findPath(mover: Movable, start: Turf, goal: Turf, opts: PathOpts
       if (!nb) continue;
       const nk = key(nb);
       if (closed.has(nk)) continue;
-      // the goal itself can be occupied (that's who we're going to arrest/heal/hug)
+      // The goal itself can be occupied (that's who we're going to arrest/heal/hug)
       if (nb !== goal && !canStep(mover, cur, nb, opts)) continue;
       const ng = (g.get(ck) ?? 0) + 1;
       if (ng < (g.get(nk) ?? Infinity)) {

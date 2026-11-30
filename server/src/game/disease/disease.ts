@@ -1,5 +1,5 @@
-// diseases. a small, honest version of modules/diseases: a disease has stages, symptoms per stage, a way
-// to spread and a cure. no advanced virology symptom mixing yet (see PORT-LEDGER), but the culture bottles
+// diseases. A small, honest version of modules/diseases: a disease has stages, symptoms per stage, a way
+// to spread and a cure. No advanced virology symptom mixing yet (see PORT-LEDGER), but the culture bottles
 // in the virus crate actually make people sick now, and the cure reagents actually cure them
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -40,28 +40,28 @@ export interface DiseaseDef {
   spread: Spread;
   /** chance per tick a cured-reagent-free body beats it on its own at stage 1 */
   selfCure: number;
-  /** symptoms by stage (index 0 = stage 1). each stage also gets everything from the stages below */
+  /** symptoms by stage (index 0 = stage 1). Each stage also gets everything from the stages below */
   symptoms: Symptom[][];
-  /** stealthy advanced diseases don't show up on health analyzers */
+  /** Stealthy advanced diseases don't show up on health analyzers */
   hidden?: boolean;
-  /** advanced (virology) diseases: the original symptom paths it's made of */
+  /** Advanced (virology) diseases: the original symptom paths it's made of */
   symptomPaths?: string[];
 }
 
-/** virology makes new diseases at runtime (disease/virology.ts) */
+/** Virology makes new diseases at runtime (disease/virology.ts) */
 export function registerDisease(d: DiseaseDef) {
   DEFS.set(d.id, d);
 }
 export function diseaseDef(id: string) {
   return DEFS.get(id) ?? null;
 }
-/** the random_virus culture bottle hook: virology swaps in a random advanced disease */
+/** The random_virus culture bottle hook: virology swaps in a random advanced disease */
 export const bottleHooks = { randomVirus: null as null | (() => string) };
 
 const DEFS = new Map<string, DiseaseDef>();
 
 function def(d: Partial<DiseaseDef> & { id: string; symptoms: Symptom[][] }) {
-  // the original vars (name, cures, stages) come from the typetree when there's a matching datum
+  // The original vars (name, cures, stages) come from the typetree when there's a matching datum
   const v = typeExists(`/datum/disease/${d.id}`) ? resolvedVars(`/datum/disease/${d.id}`) : {};
   const cures = Array.isArray(v.cures) ? (v.cures as any[]).map((c) => c?.$type ?? c).filter((c) => typeof c === "string") : [];
   DEFS.set(d.id, {
@@ -136,7 +136,7 @@ def({
   ],
 });
 
-/** the china virus (feature list): a preserved sample of the virus that locked down old earth */
+/** The china virus (feature list): a preserved sample of the virus that locked down old earth */
 def({
   id: "ancient_coronavirus",
   name: "Ancient Coronavirus",
@@ -156,7 +156,7 @@ def({
   ],
 });
 
-/** which disease a culture bottle's spawned_disease maps to */
+/** Which disease a culture bottle's spawned_disease maps to */
 const ADVANCE_TO_SIMPLE: Record<string, string> = {
   "/datum/disease/advance/flu": "flu",
   "/datum/disease/advance/cold": "cold",
@@ -193,7 +193,7 @@ export function cure(m: Living, id?: string) {
   else infected.delete(m);
 }
 
-/** masks and internals keep the airborne stuff out (mostly) */
+/** Masks and internals keep the airborne stuff out (mostly) */
 function protectedFromAir(m: Living) {
   if (!(m instanceof Human)) return false;
   if ((m as any).internal) return true;
@@ -206,7 +206,7 @@ class DiseaseSubsystem extends Subsystem {
   override wait = 20;
   override priority = 70;
   fire() {
-    // blood-borne: viral blood that got injected or swallowed. culture bottles are "synthblood" with a virus in it
+    // blood-borne: viral blood that got injected or swallowed. Culture bottles are "synthblood" with a virus in it
     for (const m of world.mobs) {
       if (!(m instanceof Living)) continue;
       const blood = (m as any).reagents?.get("/datum/reagent/blood");
@@ -217,12 +217,12 @@ class DiseaseSubsystem extends Subsystem {
     }
     for (const [m, list] of [...infected]) {
       if (m.destroyed || m.stat === Stat.Dead) continue;
-      // vaccines and anything else that wants a look first (disease/virology.ts)
+      // Vaccines and anything else that wants a look first (disease/virology.ts)
       world.events.emit("diseaseTick", m);
       if (!infected.has(m)) continue;
       for (const inf of [...list]) {
         const d = inf.def;
-        // the cure: any cure reagent in the bloodstream knocks it down
+        // The cure: any cure reagent in the bloodstream knocks it down
         if (d.cures.length && d.cures.some((c) => (m as any).reagents?.has(c))) {
           if (prob(20)) {
             inf.stage--;
@@ -245,7 +245,7 @@ class DiseaseSubsystem extends Subsystem {
             sym.effect?.(m);
           }
         }
-        // spreading. airborne goes to anyone breathing nearby, contact only to the tile next to you
+        // spreading. Airborne goes to anyone breathing nearby, contact only to the tile next to you
         if (d.spread !== "blood" && prob(inf.stage * 3)) {
           const range = d.spread === "airborne" ? 2 : 1;
           for (const o of world.mobsInView(m, range)) {
@@ -270,7 +270,7 @@ world.events.on("mobDeath", (m: Atom) => {
 });
 world.events.on("roundStart", () => infected.clear());
 
-/** culture bottles: synthblood with a virus in it */
+/** Culture bottles: synthblood with a virus in it */
 export class VirusBottle extends GlassContainer {
   override type = "/obj/item/reagent_containers/glass/bottle";
   spawnedDisease: string | null = null;

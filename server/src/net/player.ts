@@ -1,5 +1,5 @@
-// a Player is one connected person. what byond called a /client.
-// it owns the "what has this person seen" bookkeeping so we only send them what changed.
+// a Player is one connected person. What byond called a /client.
+// It owns the "what has this person seen" bookkeeping so we only send them what changed.
 import type { Client as ColyseusClient } from "@colyseus/core";
 import { S2C, type AtomSnapshot, type AtomMove, type ChatMessage, type FramePacket, type FxPacket, type HudPacket, type SoundPacket, type UIWindowPacket, type StatTab, type Overlay, ChatType } from "@vmstation/shared";
 import { world } from "../engine/world";
@@ -38,7 +38,7 @@ export interface Preferences {
   socks: string;
   backpack: string;
   jobPrefs: Record<string, "high" | "medium" | "low" | "never">;
-  /** become an assistant if no job pref is available */
+  /** Become an assistant if no job pref is available */
   joinAsAssistant: boolean;
   beSpecial: string[];
   ghostForm: string;
@@ -90,40 +90,40 @@ export function defaultPreferences(name: string): Preferences {
 }
 
 export class Player {
-  /** unique-ish name used for logs, bans, ownership. like byond's ckey */
+  /** unique-ish name used for logs, bans, ownership. Like byond's ckey */
   ckey: string;
   /** "Bob" or whatever they typed */
   key: string;
   discordId: string;
   avatar: string | null;
   rank: AdminRank | null;
-  /** colyseus connection. swapped on reconnect */
+  /** Colyseus connection. Swapped on reconnect */
   conn: ColyseusClient | null = null;
   mob: Mob | null = null;
   prefs: Preferences;
   connectedAt = Date.now();
-  /** minutes played total, loaded from db */
+  /** Minutes played total, loaded from db */
   livingMinutes = 0;
   ghostMinutes = 0;
-  /** deadminned admins keep the rank here but rank becomes null */
+  /** Deadminned admins keep the rank here but rank becomes null */
   holdRank: AdminRank | null = null;
-  /** muted from ooc etc. bitflags like the original */
+  /** muted from ooc etc. Bitflags like the original */
   muted = 0;
-  /** last time they said something in ooc, for spam checks */
+  /** Last time they said something in ooc, for spam checks */
   lastOOC = 0;
-  /** they're in the lobby (not in a mob on the map) */
+  /** They're in the lobby (not in a mob on the map) */
   inLobby = true;
   ready = false;
-  /** pregame "Observe" choice: become an observer when the round starts (PLAYER_READY_TO_OBSERVE) */
+  /** Pregame "Observe" choice: become an observer when the round starts (PLAYER_READY_TO_OBSERVE) */
   readyObserve = false;
-  /** active cluwne ban, if any (forced to be a cluwne until this time) */
+  /** Active cluwne ban, if any (forced to be a cluwne until this time) */
   cluwneUntil = 0;
-  /** role bans: role -> expiry ms (0 = forever) */
+  /** Role bans: role -> expiry ms (0 = forever) */
   roleBans = new Map<string, { until: number; reason: string }>();
   ip = "";
 
   private known = new Map<number, Known>();
-  /** last hud icons sent per atom (json), so we only resend when they change */
+  /** Last hud icons sent per atom (json), so we only resend when they change */
   private knownHuds = new Map<number, string>();
   private lastEye = "";
   private chatQueue: ChatMessage[] = [];
@@ -149,7 +149,7 @@ export class Player {
     try {
       this.conn?.send(type, payload);
     } catch {
-      // socket died mid send. it happens, the leave handler cleans up
+      // Socket died mid send. It happens, the leave handler cleans up
     }
   }
 
@@ -172,7 +172,7 @@ export class Player {
   }
 
   notify(title: string, body: string) {
-    // browser tab notification. ahelps, defibs, cloning etc
+    // Browser tab notification. Ahelps, defibs, cloning etc
     this.send(S2C.notify, { title, body });
   }
 
@@ -190,21 +190,21 @@ export class Player {
     this.send(S2C.uiClose, { id });
   }
 
-  /** where the camera is */
+  /** Where the camera is */
   eyeTurf(): Turf | null {
     if (!this.mob) return null;
     return (this.mob.eye ?? this.mob).getTurf();
   }
 
-  /** holds an admin rank (anything above mentor). Original: client.holder */
+  /** Holds an admin rank (anything above mentor). Original: client.holder */
   isAdmin(): boolean {
     return !!this.rank && this.rank !== "mentor";
   }
-  /** mentors and every admin can see mentorhelps */
+  /** Mentors and every admin can see mentorhelps */
   isMentor(): boolean {
     return !!this.rank;
   }
-  /** the original R_* flags this player's rank grants */
+  /** The original R_* flags this player's rank grants */
   get rights(): number {
     return rightsOf(this.rank);
   }
@@ -214,7 +214,7 @@ export class Player {
     return flags === 0 || (this.rights & flags) !== 0;
   }
 
-  /** forget everything we've sent, used after a reconnect */
+  /** Forget everything we've sent, used after a reconnect */
   resetView() {
     this.known.clear();
     this.knownHuds.clear();
@@ -224,7 +224,7 @@ export class Player {
     this.lastStat = "";
   }
 
-  // ---- the big sync. runs every tick ----
+  // ---- the big sync. Runs every tick ----
   flush() {
     if (!this.conn) return;
     if (this.chatQueue.length) {
@@ -351,7 +351,7 @@ export class Player {
     return Object.keys(frame).length ? frame : null;
   }
 
-  /** stick this player into a mob */
+  /** Stick this player into a mob */
   setMob(mob: Mob | null) {
     if (this.mob && this.mob.client === this) this.mob.client = null;
     this.mob = mob;

@@ -1,5 +1,5 @@
-// bees! ported (simplified) from modules/hydroponics/beekeeping. an apiary with a queen pollinates the
-// plants around it (+1 harvest) and slowly fills with honeycomb. grab the honeycomb without a beekeeper
+// Bees! Ported (simplified) from modules/hydroponics/beekeeping. An apiary with a queen pollinates the
+// plants around it (+1 harvest) and slowly fills with honeycomb. Grab the honeycomb without a beekeeper
 // suit and the bees will let you know how they feel about that
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -61,7 +61,7 @@ export class BeeBox extends Structure {
     return l;
   }
 
-  /** bees go out, visit flowers, come back with honey */
+  /** Bees go out, visit flowers, come back with honey */
   buzz() {
     if (!this.hasQueen) return;
     let plants = 0;

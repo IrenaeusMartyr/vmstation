@@ -1,4 +1,4 @@
-// teeny tiny dom helper so we don't need react. h("div", {class: "x"}, "hello", child)
+// Teeny tiny dom helper so we don't need react. h("div", {class: "x"}, "hello", child)
 type Child = Node | string | number | null | undefined | false | Child[];
 type Props = Record<string, unknown> & { class?: string; style?: string | Partial<CSSStyleDeclaration> };
 

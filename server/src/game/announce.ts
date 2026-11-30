@@ -1,10 +1,10 @@
-// station announcements and the security level. priority_announce() and set_security_level() from the original
+// Station announcements and the security level. priority_announce() and set_security_level() from the original
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import { log, LogCategory } from "../log";
 import { ChatType } from "@vmstation/shared";
 
-/** big red announcement to everyone (or one z-level). sound is optional */
+/** Big red announcement to everyone (or one z-level). sound is optional */
 export function priorityAnnounce(text: string, title = "Priority Announcement", sound: string | null = "sound/misc/notice2", sender = "") {
   const html = `<span class='announce'><h3 style='margin:0'>${escapeHtml(title)}</h3>${escapeHtml(text).replace(/\n/g, "<br>")}${sender ? `<br><span class='dim'>-${escapeHtml(sender)}</span>` : ""}</span>`;
   log(LogCategory.Game, `announcement "${title}": ${text}`);
@@ -15,7 +15,7 @@ export function priorityAnnounce(text: string, title = "Priority Announcement", 
   }
 }
 
-/** minor announcements (like the ai's) */
+/** Minor announcements (like the ai's) */
 export function minorAnnounce(text: string, title = "Attention:") {
   for (const p of world.players) if (!p.inLobby) p.toChat(`<span class='announce'><b>${escapeHtml(title)}</b> ${escapeHtml(text)}</span>`, ChatType.Announce);
 }
@@ -40,7 +40,7 @@ export function setSecurityLevel(level: SecLevel) {
   world.events.emit("securityLevel", level);
 }
 
-/** the original message_admins(): a heads-up line in every online admin's chat */
+/** The original message_admins(): a heads-up line in every online admin's chat */
 export function messageAdmins(text: string) {
   log(LogCategory.Admin, text);
   for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='admin'><span class='prefix'>ADMIN LOG:</span> <span class='message'>${escapeHtml(text)}</span></span>`, ChatType.Admin);

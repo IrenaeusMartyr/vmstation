@@ -1,5 +1,5 @@
-// draw ordering. planes are big buckets, layers sort inside a plane.
-// these numbers came from tg's __DEFINES/layers.dm, kept the same so map vars line up
+// Draw ordering. Planes are big buckets, layers sort inside a plane.
+// These numbers came from tg's __DEFINES/layers.dm, kept the same so map vars line up
 export const PLANE_SPACE = -95;
 export const PLANE_FLOOR = -2;
 export const PLANE_GAME = -1;

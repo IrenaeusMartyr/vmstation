@@ -1,5 +1,5 @@
 // t-ray scanners (see the pipes and cables under the floor) and mining scanners (ping the rock for ore).
-// ported from devices/scanners.dm and mining/equipment/mineral_scanner.dm
+// Ported from devices/scanners.dm and mining/equipment/mineral_scanner.dm
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
@@ -10,7 +10,7 @@ import { SSobj } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { Mineral } from "../turfs/turfs";
 
-/** whoever is carrying this (in hand, on belt, in pocket) */
+/** Whoever is carrying this (in hand, on belt, in pocket) */
 function carrier(i: Item): Mob | null {
   const l = i.loc as (Mob & { isMob?: () => boolean }) | null;
   return l && typeof l.isMob === "function" && l.isMob() ? l : null;
@@ -35,13 +35,13 @@ export class TRayScanner extends Item {
   scan() {
     const m = carrier(this);
     if (!m) return;
-    // the original flicked images for 8 ds every 1s fire. we just keep the window open a bit past the next fire
+    // The original flicked images for 8 ds every 1s fire. We just keep the window open a bit past the next fire
     m.trayUntil = Date.now() + 1500;
     m.trayRange = 3;
   }
 }
 
-/** ping every ore-bearing rock in range so it lights up for a few seconds */
+/** Ping every ore-bearing rock in range so it lights up for a few seconds */
 export function mineralScanPulse(t: Turf, range = 7) {
   if (!typeExists("/obj/effect/temp_visual/mining_overlay")) return;
   for (const n of world.turfsInRange(t, range)) {
@@ -55,7 +55,7 @@ export function mineralScanPulse(t: Turf, range = 7) {
   }
 }
 
-/** the automatic ones: switch it on and it pings by itself */
+/** The automatic ones: switch it on and it pings by itself */
 export class AdvMiningScanner extends TRayScanner {
   override type = "/obj/item/t_scanner/adv_mining_scanner";
   cooldown = 35;
@@ -73,7 +73,7 @@ export class AdvMiningScanner extends TRayScanner {
   }
 }
 
-/** the manual one: click it */
+/** The manual one: click it */
 export class MiningScanner extends Item {
   override type = "/obj/item/mining_scanner";
   cooldown = 35;

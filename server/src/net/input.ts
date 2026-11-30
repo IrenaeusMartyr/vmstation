@@ -1,4 +1,4 @@
-// everything the client sends ends up here and gets handed to the right bit of the game.
+// Everything the client sends ends up here and gets handed to the right bit of the game.
 // NEVER trust anything in `payload`. players are crafty little goblins
 import { C2S, ALL_DIRS, type ClickInput, type SayInput } from "@vmstation/shared";
 import type { Player } from "./player";
@@ -14,7 +14,7 @@ import { Stat } from "../engine/mob";
 
 const VALID_DIRS = new Set<number>([0, ...ALL_DIRS]);
 
-/** tiny rate limiter so one guy can't flood us with 10k clicks a second */
+/** Tiny rate limiter so one guy can't flood us with 10k clicks a second */
 const buckets = new WeakMap<Player, { t: number; n: number }>();
 function rateLimited(p: Player, max = 60) {
   const now = Date.now();
@@ -34,14 +34,14 @@ export function handleInput(p: Player, type: string, payload: any) {
       const dir = Number(payload?.dir) | 0;
       if (!mob || !VALID_DIRS.has(dir)) return;
       mob.heldDir = dir;
-      // react instantly instead of waiting for the next tick, feels way better
+      // React instantly instead of waiting for the next tick, feels way better
       if (dir && Date.now() >= mob.nextStep) mob.relayMove(dir);
       return;
     }
     case C2S.face: {
       const dir = Number(payload?.dir) | 0;
       if (!mob || !VALID_DIRS.has(dir) || !dir) return;
-      // alt+arrows: turn in place. not while you're out cold or strapped to a chair
+      // alt+arrows: turn in place. Not while you're out cold or strapped to a chair
       if (mob.stat === Stat.Conscious && !mob.buckledTo && !mob.incapacitated()) mob.dir = dir;
       return;
     }

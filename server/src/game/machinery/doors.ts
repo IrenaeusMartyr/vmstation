@@ -1,4 +1,4 @@
-// doors! airlocks, firelocks, windoors, blast doors. the most clicked objects in the game
+// Doors! Airlocks, firelocks, windoors, blast doors. The most clicked objects in the game
 import type { Overlay } from "@vmstation/shared";
 import { dirTo } from "@vmstation/shared";
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
@@ -29,15 +29,15 @@ export class Door extends Machinery {
   welded = false;
   locked = false;
   autoclose = false;
-  /** how long until it closes itself (deciseconds) */
+  /** How long until it closes itself (deciseconds) */
   autocloseDelay = 150;
   closingLayer = 3.1;
   openLayer = 2.7;
-  /** the door won't close on people */
+  /** The door won't close on people */
   safe = true;
   emergency = false;
   heatProof = false;
-  /** stuff like firelocks under airlocks */
+  /** Stuff like firelocks under airlocks */
   subDoor = false;
   normalspeed = 1;
   /** a firelock or something that says no */
@@ -61,12 +61,12 @@ export class Door extends Machinery {
     return !this.density;
   }
 
-  /** do we have power to move */
+  /** Do we have power to move */
   hasPower() {
     return !(this.stat & NOPOWER);
   }
 
-  /** bumped by a mob. try to open with their access */
+  /** Bumped by a mob. Try to open with their access */
   override bumpedBy(thing: Movable) {
     if (this.operating || !this.density) return;
     if (thing instanceof Living) {
@@ -76,7 +76,7 @@ export class Door extends Machinery {
       this.tryOpen(thing);
       return;
     }
-    // bots, thrown id cards () etc
+    // Bots, thrown id cards () etc
     const anyThing = thing as any;
     if (anyThing.botAccess && this.checkAccessList(anyThing.botAccess)) this.open();
   }
@@ -179,7 +179,7 @@ export class Door extends Machinery {
 
 export const AIRLOCK_SECURITY_NONE = 0;
 
-/** airlocks. access, bolts, wires, emags, crowbars, the full ss13 experience */
+/** airlocks. Access, bolts, wires, emags, crowbars, the full ss13 experience */
 export class Airlock extends Door implements UIHost {
   override type = "/obj/machinery/door/airlock";
   override autoclose = true;
@@ -191,16 +191,16 @@ export class Airlock extends Door implements UIHost {
   boltUp = "sound/machines/boltsup.ogg";
   boltDown = "sound/machines/boltsdown.ogg";
   lights = true;
-  /** electrified for this many seconds. -1 = forever */
+  /** Electrified for this many seconds. -1 = forever */
   secondsElectrified = 0;
   aiControlDisabled = 0;
-  /** idscan disabled by a hacker = it lets anyone through... no wait, the original made it deny everyone. hmm, it opens for anyone. faithful */
+  /** Idscan disabled by a hacker = it lets anyone through... no wait, the original made it deny everyone. Hmm, it opens for anyone. Faithful */
   aiDisabledIdScanner = false;
-  /** visual state for the animation: "closed" | "opening" | "open" | "closing" | "deny" */
+  /** Visual state for the animation: "closed" | "opening" | "open" | "closing" | "deny" */
   animState = "closed";
   normalIntegrity = 300;
   securityLevel = 0;
-  /** the airlock wires (see wires.ts). cut/pulse to hack */
+  /** The airlock wires (see wires.ts). cut/pulse to hack */
   wiresCut = new Set<string>();
   mainPowerLostUntil = 0;
   backupPowerLostUntil = 0;
@@ -273,7 +273,7 @@ export class Airlock extends Door implements UIHost {
   }
 
   override allowed(user: Mob | null) {
-    if (this.aiDisabledIdScanner) return true; // the idscan wire is cut, so it doesn't check. classic hack
+    if (this.aiDisabledIdScanner) return true; // The idscan wire is cut, so it doesn't check. Classic hack
     // unrestricted side: anyone coming from this side gets through (maint doors into hallways etc)
     if (user && this.unresSides && this.hasPower() && (dirTo(this.x, this.y, user.x, user.y) & this.unresSides)) return true;
     return super.allowed(user);
@@ -283,7 +283,7 @@ export class Airlock extends Door implements UIHost {
   /** set by the cyclelink helper: the direction our partner door is in */
   cyclelinkeddir = 0;
   cycleLinked: Airlock | null = null;
-  /** bitflag of sides anyone can open the door from */
+  /** Bitflag of sides anyone can open the door from */
   unresSides = 0;
   /** Original cyclelinkairlock(): walk in our cyclelink dir until we find a door that points back at us */
   linkCycle() {
@@ -301,7 +301,7 @@ export class Airlock extends Door implements UIHost {
       }
     }
   }
-  /** Original abandoned var: maint doors that rolled badly at roundstart. walled over, bolted, welded, or just open */
+  /** Original abandoned var: maint doors that rolled badly at roundstart. Walled over, bolted, welded, or just open */
   makeAbandoned() {
     const r = 1 + Math.floor(Math.random() * 100);
     if (r <= 9) {
@@ -326,7 +326,7 @@ export class Airlock extends Door implements UIHost {
       return false;
     }
     const opened = super.tryOpen(user);
-    // cycling airlock: opening this one shuts its partner, so you don't vent the hallway
+    // Cycling airlock: opening this one shuts its partner, so you don't vent the hallway
     const other = this.cycleLinked;
     if (opened && other && !other.destroyed && !other.emergency && !this.emergency && !other.density && !other.locked) this.addTimer(() => other.close(), 2);
     return opened;
@@ -375,7 +375,7 @@ export class Airlock extends Door implements UIHost {
     return super.close(forced);
   }
 
-  /** crowbar: pry open unpowered doors (or any door with a jaws of life) */
+  /** Crowbar: pry open unpowered doors (or any door with a jaws of life) */
   async crowbarAct(user: Mob, tool: Item) {
     if (this.panelOpen && (this.stat & BROKEN)) return false;
     if (this.locked || this.welded) {
@@ -428,7 +428,7 @@ export class Airlock extends Door implements UIHost {
       this.locked = false;
       this.open(true);
       this.lights = false;
-      // emag fries the board so it stays open. that's how emags have always worked
+      // Emag fries the board so it stays open. That's how emags have always worked
       this.mainPowerLostUntil = this.backupPowerLostUntil = Date.now() + 999_999_999;
       this.updateIcon();
     }, 6);
@@ -437,10 +437,10 @@ export class Airlock extends Door implements UIHost {
 
   // ---- wires window (hacking) ----
   static WIRES = ["main", "backup", "bolts", "idscan", "ai", "shock", "safety", "timing", "lights", "open"];
-  /** signalers clipped onto wires (wire -> signaler). a signal pulses that wire. classic door prank */
+  /** signalers clipped onto wires (wire -> signaler). a signal pulses that wire. Classic door prank */
   signalers = new Map<string, Item>();
   wireColors(): string[] {
-    // each door gets a shuffled colour order seeded off its id so you have to actually figure it out
+    // Each door gets a shuffled colour order seeded off its id so you have to actually figure it out
     const colors = ["red", "blue", "green", "yellow", "orange", "brown", "gold", "gray", "cyan", "navy", "purple", "pink"];
     let seed = this.id * 9301 + 49297;
     const out = [...colors];
@@ -547,7 +547,7 @@ export class Airlock extends Door implements UIHost {
       case "lights": this.lights = !this.lights; break;
       case "ai": this.aiControlDisabled = this.aiControlDisabled ? 0 : 1; break;
       case "open":
-        // Original WIRE_OPEN: needs power and no bolts. don't make the AI sad
+        // Original WIRE_OPEN: needs power and no bolts. Don't make the AI sad
         if (!this.hasPower() || this.locked || this.wiresCut.has("open")) break;
         if (this.density) this.open();
         else this.close();
@@ -555,7 +555,7 @@ export class Airlock extends Door implements UIHost {
     }
     void user;
   }
-  /** an attached signaler went off */
+  /** An attached signaler went off */
   assemblyPulsed(sig: Item) {
     for (const [w, s] of this.signalers) if (s === sig && !this.wiresCut.has(w)) this.onWirePulse(w, null);
     this.updateIcon();
@@ -569,7 +569,7 @@ export class Airlock extends Door implements UIHost {
   }
 }
 
-/** firelocks. close when there's a fire or pressure alarm. crowbar to open */
+/** firelocks. close when there's a fire or pressure alarm. Crowbar to open */
 export class Firedoor extends Door {
   override type = "/obj/machinery/door/firedoor";
   override density = false;
@@ -617,12 +617,12 @@ export class Firedoor extends Door {
     return super.open(true);
   }
 
-  /** the fire alarm says close */
+  /** The fire alarm says close */
   emergencyClose() {
     if (!this.density) this.close(true);
   }
 
-  /** firelocks also slam shut on their own if one side is a lot different from the other */
+  /** Firelocks also slam shut on their own if one side is a lot different from the other */
   override process(seconds: number) {
     super.process(seconds);
     if (this.density || this.operating) return undefined;
@@ -641,7 +641,7 @@ export class Firedoor extends Door {
   }
 }
 
-/** windoors: directional glass doors, the bane of every assistant */
+/** Windoors: directional glass doors, the bane of every assistant */
 export class Windoor extends Door {
   override type = "/obj/machinery/door/window";
   override flagsBorder = true;
@@ -684,7 +684,7 @@ export class Windoor extends Door {
   }
 }
 
-/** blast doors and shutters. controlled by buttons with matching ids */
+/** Blast doors and shutters. Controlled by buttons with matching ids */
 export class PodDoor extends Door {
   override type = "/obj/machinery/door/poddoor";
   override autoclose = false;

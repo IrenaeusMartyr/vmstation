@@ -1,4 +1,4 @@
-// building cyborgs. ported (simplified) from modules/mob/living/silicon/robot/robot_parts.dm + posibrain.dm.
+// Building cyborgs. Ported (simplified) from modules/mob/living/silicon/robot/robot_parts.dm + posibrain.dm.
 // robot suit + the six robot limbs + a power cell + an occupied positronic brain (or an MMI with a real
 // brain in it, see medical/organs.ts) = a new cyborg.
 import { world } from "../../engine/world";
@@ -101,7 +101,7 @@ export class RobotSuit extends Item {
       item.qdel();
       user.unequip(this, true);
       const borg = spawnSilicon(p, "Cyborg", t);
-      // fresh borgs come slaved to the AI if there's one
+      // Fresh borgs come slaved to the AI if there's one
       const ai = [...world.mobs].find((m): m is AI => m instanceof AI && m.stat !== Stat.Dead);
       if (ai) {
         borg.laws = { zeroth: ai.laws.zeroth, inherent: [...ai.laws.inherent], supplied: [...ai.laws.supplied], ion: [...ai.laws.ion] };

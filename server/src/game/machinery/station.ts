@@ -1,6 +1,6 @@
-// the everyday station machines that were just props: door/flasher buttons, brig cell timers, mounted
+// The everyday station machines that were just props: door/flasher buttons, brig cell timers, mounted
 // flashers, turrets, rechargers + cell chargers, the chem heater, the all-in-one grinder, the teleporter,
-// smartfridges, morgue trays, the crematorium, sinks, showers and space heaters. small ports of their original .dm
+// smartfridges, morgue trays, the crematorium, sinks, showers and space heaters. Small ports of their original .dm
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -68,7 +68,7 @@ export class Button extends Machinery {
       for (const a of world.atoms.values()) if (a instanceof BodyContainer && a.mapId !== null && String(a.mapId) === String(this.mapId) && a.z === this.z) a.cremate(user);
       return true;
     }
-    // shutters / blast doors with our id flip together. airlocks with our id open or close
+    // Shutters / blast doors with our id flip together. Airlocks with our id open or close
     const pods = machinesWithId(this, PodDoor);
     const closing = pods.some((p) => !p.density);
     for (const p of pods) closing ? p.close(true) : p.open(true);
@@ -110,7 +110,7 @@ export class MassDriver extends Machinery {
   }
 }
 
-// ---- igniters (floor, toggled) and sparkers (wall, one shot). the toxins/incinerator burn chambers (original igniter.dm) ----
+// ---- igniters (floor, toggled) and sparkers (wall, one shot). The toxins/incinerator burn chambers (original igniter.dm) ----
 export class Igniter extends Machinery {
   override type = "/obj/machinery/igniter";
   on = false;
@@ -228,11 +228,11 @@ export class Turret extends Machinery {
   on = true;
   lethal = false;
   nextShot = 0;
-  /** who it leaves alone: silicons, anyone with access, other turrets' friends */
+  /** Who it leaves alone: silicons, anyone with access, other turrets' friends */
   ignores(m: Living) {
     if (m instanceof Silicon || m.stat === Stat.Dead) return true;
     if (m instanceof Human) return !this.emagged && (this.allowed(m) || !this.reqAccess?.length);
-    return false; // xenos, carp, blobbernauts all get shot
+    return false; // Xenos, carp, blobbernauts all get shot
   }
   override process(seconds: number) {
     super.process(seconds);
@@ -258,7 +258,7 @@ export class Turret extends Machinery {
   }
 }
 
-/** the turret control panel: on/off and stun/kill for every turret in its area (original /obj/machinery/turretid) */
+/** The turret control panel: on/off and stun/kill for every turret in its area (original /obj/machinery/turretid) */
 export class TurretControl extends Machinery implements UIHost {
   override type = "/obj/machinery/turretid";
   enabled = true;
@@ -520,7 +520,7 @@ registerUI("smartfridge", (p, action, params) => {
 export class BodyContainer extends Structure {
   override type = "/obj/structure/bodycontainer";
   isOpen = false;
-  /** crematorium id, matches its wall button */
+  /** Crematorium id, matches its wall button */
   mapId: string | number | null = null;
   tray(): Turf | null {
     return this.getTurf()?.getStep(this.dir || 2) ?? null;
@@ -538,7 +538,7 @@ export class BodyContainer extends Structure {
     this.playSound("sound/items/deconstruct.ogg", 30, true);
     return true;
   }
-  /** the crematorium's button (alt click it, or the wall button in the original) */
+  /** The crematorium's button (alt click it, or the wall button in the original) */
   cremate(user: Mob) {
     if (!this.isType("/obj/structure/bodycontainer/crematorium") || this.isOpen || !this.contents.length) return;
     this.visibleMessage("<span class='danger'>You hear a roar as the crematorium activates.</span>");

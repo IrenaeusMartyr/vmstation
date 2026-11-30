@@ -1,5 +1,5 @@
-// the bluespace teleporter: console (pick a beacon or a linked station) + power station (engage) + hub (walk in).
-// ported from machinery/teleporter.dm and computer/teleporter.dm. skip calibration at your own risk: bzzzz
+// The bluespace teleporter: console (pick a beacon or a linked station) + power station (engage) + hub (walk in).
+// Ported from machinery/teleporter.dm and computer/teleporter.dm. Skip calibration at your own risk: bzzzz
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -74,7 +74,7 @@ export class TeleportHub extends Machinery {
     land.playSound("sound/weapons/emitter2.ogg", 30, true);
     this.usePowerOnce(5000);
     if (!this.calibrated && prob(30 - this.accuracy * 10)) {
-      // oh dear a problem
+      // Oh dear a problem
       log(LogCategory.Game, `${m.name} was turned into a fly person by an uncalibrated teleporter`);
       if (m instanceof Human && m.speciesId === "human") {
         m.toChat("<span class='italics'>You hear a buzzing in your ears.</span>");
@@ -212,7 +212,7 @@ export class TeleporterConsole extends Computer implements UIHost {
         const t = world.get(pickId);
         if (!t) return false;
         if (t instanceof TeleportStation) {
-          // gate mode: aim at their hub, and they get linked back to us for free
+          // Gate mode: aim at their hub, and they get linked back to us for free
           this.target = t.hub();
           if (!t.linked.includes(s)) t.linked.push(s);
           t.engaged = true;
@@ -235,7 +235,7 @@ export class TeleporterConsole extends Computer implements UIHost {
           } else this.say("Error: Unable to detect hub.");
           s.updateIcon();
           updateUIs(this);
-        }, 50 * Math.max(1, 3 - hub.accuracy)); // better parts mean faster calibration
+        }, 50 * Math.max(1, 3 - hub.accuracy)); // Better parts mean faster calibration
         return true;
     }
     return false;

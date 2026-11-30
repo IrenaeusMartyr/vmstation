@@ -1,4 +1,4 @@
-// hair, beards, undies and skin colours. the names come from the original sprite_accessory datums
+// Hair, beards, undies and skin colours. The names come from the original sprite_accessory datums
 // (via the typetree), so prefs can just store "Bedhead" like before
 import { subtypesOf, resolvedVars } from "../../engine/typetree";
 
@@ -6,7 +6,7 @@ export const SKIN_TONES: Record<string, string> = {
   caucasian1: "#ffe0d1", caucasian2: "#fcccb3", caucasian3: "#e8b59b", latino: "#d9ae96", mediterranean: "#c79b8b",
   asian1: "#ffdeb3", asian2: "#e3ba84", arab: "#c4915e", indian: "#b87840", african1: "#754523", african2: "#471c18",
   albino: "#fff4e6", orange: "#ffc905",
-  // "simpson" was here. its still in skintone2hex in the original but not selectable so whatever
+  // "simpson" was here. Its still in skintone2hex in the original but not selectable so whatever
 };
 
 export function skinToneHex(tone: string) {

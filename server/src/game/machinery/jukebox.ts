@@ -1,6 +1,6 @@
-// jukeboxes. the original streamed .ogg files from config/jukebox_music to everyone in range. we do the same with
+// jukeboxes. The original streamed .ogg files from config/jukebox_music to everyone in range. We do the same with
 // song urls (direct .ogg/.mp3 links or youtube links), listed below.
-// plus the LOST RADIO (feature list): a pink jukebox at the russian DJ station that only plays lost media
+// Plus the LOST RADIO (feature list): a pink jukebox at the russian DJ station that only plays lost media
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -15,10 +15,10 @@ import { log, LogCategory } from "../../log";
 
 const RANGE = 10;
 
-/** the station jukebox playlist. songs with an empty url are hidden */
+/** The station jukebox playlist. songs with an empty url are hidden */
 export const SONGS: JukeboxSong[] = [];
 
-/** the Lost Radio: lost media only */
+/** The Lost Radio: lost media only */
 export const LOST_RADIO: JukeboxSong[] = [
   { title: "Ulterior Motives", url: "https://www.youtube.com/watch?v=muupHD0dUSM" },
   { title: "Subways of Your Mind", url: "https://www.youtube.com/watch?v=tnpU0j-vo4Y" },
@@ -83,7 +83,7 @@ export class Jukebox extends Machinery {
       this.stopAll();
       return undefined;
     }
-    // whoever walks into range starts hearing it, whoever leaves stops
+    // Whoever walks into range starts hearing it, whoever leaves stops
     const t = this.getTurf();
     for (const p of world.players) {
       const m = p.mob;
@@ -105,7 +105,7 @@ export class Jukebox extends Machinery {
   }
 }
 
-/** the lost radio. pink, free to use, lost media only */
+/** The lost radio. Pink, free to use, lost media only */
 export class LostRadio extends Jukebox {
   override type = "/obj/machinery/jukebox/lost_radio";
   override playlist() {
@@ -127,7 +127,7 @@ registerUI("jukebox", (p, action, params) => {
   else box.play(Number(params.song), u);
 });
 
-/** stick the lost radio in the DJ station once deep space exists */
+/** Stick the lost radio in the DJ station once deep space exists */
 export function placeLostRadio() {
   const area = world.areas.get("/area/ruin/space/djstation");
   const spot = area?.turfs.find((t) => !t.density && t.isType("/turf/open/floor") && !t.contents.some((c) => c.density));

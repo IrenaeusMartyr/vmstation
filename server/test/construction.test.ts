@@ -1,4 +1,4 @@
-// build a sleeper and a computer from scratch, then take them apart again
+// Build a sleeper and a computer from scratch, then take them apart again
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -16,7 +16,7 @@ test("machine + computer construction", async () => {
   const hold = (p: string, amount?: number) => { h.dropItem(h.getActiveHeld()); const i = world.spawn<any>(p, floor); if (amount) i.amount = amount; h.putInHand(i, h.activeHand); return i; };
   const tool = (p: string) => { const i = hold(p); i.useTool = async () => true; if (p.includes("welding")) i.welding = true; return i; };
 
-  // machine frame -> sleeper
+  // Machine frame -> sleeper
   const frame = world.spawn<any>("/obj/structure/frame/machine", floor);
   await frame.attackBy(tool("/obj/item/wrench"), h);
   assert.ok(frame.anchored);
@@ -32,18 +32,18 @@ test("machine + computer construction", async () => {
   const sleeper = floor.contents.find((c: any) => c.isType("/obj/machinery/sleeper")) as any;
   assert.ok(sleeper, "sleeper built");
   assert.equal(C.componentParts(sleeper).length, 4);
-  // panel open + crowbar = frame again
+  // Panel open + crowbar = frame again
   sleeper.screwdriverAct(h, tool("/obj/item/screwdriver"));
   assert.ok(sleeper.panelOpen);
   const out = { handled: false };
   world.events.emit("machineCrowbar", sleeper, h, out);
   assert.ok(out.handled && sleeper.destroyed, "deconstructed");
   assert.ok(floor.contents.some((c: any) => c.isType("/obj/item/circuitboard/machine/sleeper")), "board dropped");
-  // mapped machines generate default parts when taken apart
+  // Mapped machines generate default parts when taken apart
   const lathe = [...world.atoms.values()].find((a: any) => a.isType("/obj/machinery/autolathe")) as any;
   assert.ok(C.componentParts(lathe).length > 0, "default parts from the board");
 
-  // computer frame -> med records console
+  // Computer frame -> med records console
   const cf = world.spawn<any>("/obj/structure/frame/computer", floor);
   await cf.attackBy(tool("/obj/item/wrench"), h);
   await cf.attackBy(hold("/obj/item/circuitboard/computer/med_data"), h);

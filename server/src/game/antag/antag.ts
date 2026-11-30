@@ -1,5 +1,5 @@
-// antagonists. the antag datum + objectives framework, ported from modules/antagonists/_common.
-// each antag type (traitor, changeling, cultist...) lives in its own file and uses this
+// antagonists. The antag datum + objectives framework, ported from modules/antagonists/_common.
+// Each antag type (traitor, changeling, cultist...) lives in its own file and uses this
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import { subtypesOf, resolvedVars, typeExists } from "../../engine/typetree";
@@ -23,7 +23,7 @@ export abstract class Objective {
   abstract check(): boolean;
 }
 
-/** crew humans (not the owner) to pick as targets */
+/** Crew humans (not the owner) to pick as targets */
 export function possibleTargets(exclude: Human[]): Human[] {
   return [...world.mobs].filter((m): m is Human => m instanceof Human && !!m.ckey && m.stat !== Stat.Dead && !exclude.includes(m) && !!m.job);
 }
@@ -118,12 +118,12 @@ export class HijackObjective extends Objective {
   check() {
     const em = SSshuttle.emergency;
     if (!em || SSshuttle.mode !== "endgame" || !this.owner.body || !SSshuttle.escaped(this.owner.body)) return false;
-    // nobody else alive on board who isn't also an antag
+    // Nobody else alive on board who isn't also an antag
     return em.mobsOnBoard().every((m) => m === this.owner.body || m.stat === Stat.Dead || !(m instanceof Human) || m.antags.size > 0);
   }
 }
 
-/** an antagonist role attached to a player's body */
+/** An antagonist role attached to a player's body */
 export class AntagDatum {
   id = "antag";
   name = "Antagonist";
@@ -153,7 +153,7 @@ export class AntagDatum {
     this.greeted = true;
   }
 
-  /** shown in the round end report */
+  /** Shown in the round end report */
   report(): string {
     const who = `<b>${escapeHtml(this.body?.realName ?? "?")}</b> (${escapeHtml(this.ckey ?? "?")})`;
     const objs = this.objectives.map((o, i) => {
@@ -164,7 +164,7 @@ export class AntagDatum {
     return `${who} was a ${escapeHtml(this.name)}.<br>${objs.join("<br>")}<br>${won ? `<span style='color:#3a3'><b>The ${escapeHtml(this.name)} was successful!</b></span>` : `<span style='color:#d33'><b>The ${escapeHtml(this.name)} has failed!</b></span>`}`;
   }
 
-  /** standard traitor-style objective roll: 2 targets + escape/hijack/martyr */
+  /** Standard traitor-style objective roll: 2 targets + escape/hijack/martyr */
   rollObjectives(count = 2) {
     for (let i = 0; i < count; i++) {
       const roll = Math.random();
@@ -181,7 +181,7 @@ export class AntagDatum {
 export const allAntags: AntagDatum[] = [];
 world.events.on("roundStart", () => (allAntags.length = 0));
 
-/** the round end antag section */
+/** The round end antag section */
 export function antagReport(): string {
   if (!allAntags.length) return "";
   const groups = new Map<string, AntagDatum[]>();

@@ -1,6 +1,6 @@
-// surgery! ported (simplified) from modules/surgery. use surgical drapes on someone lying down to pick a
+// Surgery! Ported (simplified) from modules/surgery. Use surgical drapes on someone lying down to pick a
 // procedure for the body part you're aiming at, then follow the steps with the right tools.
-// operating tables are best, normal tables are ok, the floor is a bad idea, and awake patients squirm
+// Operating tables are best, normal tables are ok, the floor is a bad idea, and awake patients squirm
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -17,9 +17,9 @@ import { Bodypart, attachLimb } from "../mobs/limbs";
 
 interface Step {
   name: string;
-  /** tool type paths that work, with their success chance (the original implements_step list) */
+  /** Tool type paths that work, with their success chance (the original implements_step list) */
   tools: Record<string, number>;
-  /** deciseconds */
+  /** Deciseconds */
   time: number;
   begin: string;
   success(target: Human, user: Mob, zone: string): string | void;
@@ -67,7 +67,7 @@ const PROCEDURES: Procedure[] = [
       tools: HEMOSTAT,
       time: 120,
       begin: "begins to fix the brain of",
-      // also clears hypnosis and emagged clone pod directives, like curing a brain trauma in the original
+      // Also clears hypnosis and emagged clone pod directives, like curing a brain trauma in the original
       success: (t) => {
         t.adjustBrainLoss(-60);
         const tt = t as Human & { hypnosis?: string; cloneDirective?: string; hypnoTrance?: number };
@@ -89,7 +89,7 @@ const PROCEDURES: Procedure[] = [
       time: 64,
       begin: "begins to dig around for implants in",
       success: (t) => {
-        // xeno embryos come out this way too (antag/xeno.ts listens)
+        // Xeno embryos come out this way too (antag/xeno.ts listens)
         const found: { found: boolean; text?: string } = { found: false };
         world.events.emit("surgeryImplantRemoval", t, found);
         if (found.found) return found.text ?? "and pulls out a wriggling alien embryo";
@@ -106,7 +106,7 @@ const PROCEDURES: Procedure[] = [
       tools: { "/obj/item/hemostat": 100, "/obj/item/crowbar": 55 },
       time: 32,
       begin: "starts poking around inside",
-      // you pick what to take out (or put in, with the organ in your other hand... active hand, its fine) in a menu
+      // You pick what to take out (or put in, with the organ in your other hand... active hand, its fine) in a menu
       success: (t, user, zone) => void organMenu(user, t, zone),
     }, close],
   },
@@ -168,7 +168,7 @@ interface Operation {
 
 const operations = new WeakMap<Human, Map<string, Operation>>();
 
-/** how good the surface is. tg's get_location_modifier */
+/** How good the surface is. Tg's get_location_modifier */
 function surfaceModifier(t: Human) {
   const turf = t.getTurf();
   if (!turf) return 0.5;
@@ -216,7 +216,7 @@ async function doStep(user: Mob, target: Human, op: Operation, item: Item) {
   return true;
 }
 
-// surgery eats clicks on lying people with surgical tools on help intent
+// Surgery eats clicks on lying people with surgical tools on help intent
 world.events.on("preClick", (user: Mob, target: Atom, pre: { handled: boolean }) => {
   if (!canOperateOn(target) || user.intent !== Intent.Help || !user.adjacent(target)) return;
   const item = user.getActiveHeld();
@@ -227,7 +227,7 @@ world.events.on("preClick", (user: Mob, target: Atom, pre: { handled: boolean })
   if (item.isType("/obj/item/surgical_drapes")) {
     pre.handled = true;
     if (op) {
-      // drapes again (with a cautery-free close) cancels before the first incision only, like the original
+      // Drapes again (with a cautery-free close) cancels before the first incision only, like the original
       if (op.step === 0) {
         ops!.delete(zone);
         user.toChat(`<span class='notice'>You stop preparing ${escapeHtml(target.name)} for ${escapeHtml(op.proc.name)}.</span>`);

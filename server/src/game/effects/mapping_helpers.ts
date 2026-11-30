@@ -1,4 +1,4 @@
-// mapping helpers: little invisible markers mappers drop on airlocks to say "bolt this", "cycle with the
+// Mapping helpers: little invisible markers mappers drop on airlocks to say "bolt this", "cycle with the
 // door over there", "anyone can open this from the north". ported from modules/mapping/mapping_helpers.dm
 import { registerType } from "../../engine/registry";
 import { Effect } from "./effects";
@@ -10,7 +10,7 @@ abstract class AirlockHelper extends Effect {
     super.initialize();
     this.invisibility = 101;
   }
-  /** after the whole map loaded, so the airlock under us definitely exists */
+  /** After the whole map loaded, so the airlock under us definitely exists */
   lateInitialize() {
     const door = this.getTurf()?.contents.find((c): c is Airlock => c instanceof Airlock);
     if (!door) log(LogCategory.Game, `[mapping] ${this.type} at ${this.x},${this.y},${this.z} failed to find an airlock`);

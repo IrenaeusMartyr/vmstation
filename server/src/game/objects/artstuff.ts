@@ -1,5 +1,5 @@
-// easels and canvases. in 2019 canvases deleted themselves on spawn because drawing on them
-// crashed half the server and nobody knew why. we know why (byond icon ops), so here they work
+// Easels and canvases. In 2019 canvases deleted themselves on spawn because drawing on them
+// crashed half the server and nobody knew why. We know why (byond icon ops), so here they work
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
@@ -26,7 +26,7 @@ export class Canvas extends Item implements UIHost {
     const [w, hgt] = this.size;
     if (this.pixels.length !== w * hgt) this.pixels = new Array(w * hgt).fill(BLANK);
   }
-  /** what the user's active hand would do to a pixel: a colour, BLANK to scrub, or null */
+  /** What the user's active hand would do to a pixel: a colour, BLANK to scrub, or null */
   brush(user: Mob): string | null {
     const i = user.getActiveHeld();
     if (!i) return null;
@@ -38,7 +38,7 @@ export class Canvas extends Item implements UIHost {
     if (this.brush(user) !== null) return openUI(user, this), true;
     return super.attackBy(item, user);
   }
-  // it's basically a giant etch-a-sketch
+  // It's basically a giant etch-a-sketch
   override attackSelf(user: Mob) {
     this.pixels = [];
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} cleans the canvas.</span>`, "<span class='notice'>You clean the canvas.</span>");
@@ -79,7 +79,7 @@ export class Easel extends Structure {
     }
     return super.attackBy(item, user);
   }
-  // stick to the easel like glue
+  // Stick to the easel like glue
   override onLocChanged(old: Atom | null) {
     super.onLocChanged(old);
     const p = this.painting;

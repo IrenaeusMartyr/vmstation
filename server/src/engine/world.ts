@@ -1,5 +1,5 @@
-// the world. holds every z-level, every atom by id, and the helpers that need to see
-// the whole map (line of sight, hearing, spawning). there is only one world. obviously
+// The world. holds every z-level, every atom by id, and the helpers that need to see
+// the whole map (line of sight, hearing, spawning). There is only one world. Obviously
 import fs from "node:fs";
 import { EventEmitter } from "node:events";
 import path from "node:path";
@@ -38,7 +38,7 @@ interface MapJson {
   levels: string[][];
 }
 
-/** the speech and emote systems plug in here (see game/speech.ts) so the engine doesn't import game code */
+/** The speech and emote systems plug in here (see game/speech.ts) so the engine doesn't import game code */
 export interface SpeechSystem {
   say(speaker: Mob, message: string): void;
   deadchat(speaker: Mob, message: string): void;
@@ -54,14 +54,14 @@ class World {
   players = new Set<Player>();
   mobs = new Set<Mob>();
   doAfters = new Set<Mob>();
-  /** stuff currently flying through the air. SSthrowing moves it */
+  /** Stuff currently flying through the air. SSthrowing moves it */
   flying = new Set<Movable>();
-  /** deciseconds since the server started. like world.time */
+  /** Deciseconds since the server started. Like world.time */
   time = 0;
   tick = 0;
   startedAt = Date.now();
-  /** game wide events: "mobDeath", "roundStart", "roundEnd", "playerJoined" etc */
-  /** the game wide hook bus. lots of systems listen for the same events (roundStart has a dozen), that's fine */
+  /** Game wide events: "mobDeath", "roundStart", "roundEnd", "playerJoined" etc */
+  /** The game wide hook bus. Lots of systems listen for the same events (roundStart has a dozen), that's fine */
   events = (() => {
     const e = new EventEmitter();
     e.setMaxListeners(200);
@@ -69,9 +69,9 @@ class World {
   })();
   speech!: SpeechSystem;
   emotes!: EmoteSystem;
-  /** hooks the game layer fills in */
+  /** Hooks the game layer fills in */
   ghostizeHook: ((mob: Mob, canReenter: boolean) => Mob | null) | null = null;
-  /** atoms that want process() called. machines etc register here via subsystems */
+  /** atoms that want process() called. Machines etc register here via subsystems */
   pendingInit: Atom[] = [];
   loading = false;
 
@@ -116,7 +116,7 @@ class World {
     return this.atoms.get(id) as T | undefined;
   }
 
-  /** make a thing at a place. like new /obj/foo(loc). vars override typetree defaults */
+  /** Make a thing at a place. Like new /obj/foo(loc). vars override typetree defaults */
   spawn<T extends Atom = Atom>(type: string, loc: Atom | null, vars?: Record<string, unknown>): T {
     if (!typeExists(type)) warn(`spawning unknown type ${type}; using a generic atom`);
     if (isSubtype(type, "/turf")) {
@@ -146,7 +146,7 @@ class World {
     return a;
   }
 
-  /** swap a turf for a different type. contents stay, the old turf is gone forever. rip */
+  /** Swap a turf for a different type. contents stay, the old turf is gone forever. */
   changeTurf(old: Turf, newType: string, vars?: Record<string, unknown>): Turf {
     const lvl = this.level(old.z)!;
     const fresh = create<Turf>(newType, vars);
@@ -166,7 +166,7 @@ class World {
     fresh.initialize();
     this.events.emit("turfChanged", fresh, old);
     (fresh as any).afterChangeTurf?.(old);
-    // wake up neighbours so smoothing walls and atmos notice
+    // Wake up neighbours so smoothing walls and atmos notice
     for (const n of this.neighbours(fresh)) (n as any).neighbourChanged?.(fresh);
     return fresh;
   }
@@ -183,7 +183,7 @@ class World {
     return out;
   }
 
-  /** puts a brand new turf on an empty spot (building fresh z-levels like transit). no neighbour updates */
+  /** Puts a brand new turf on an empty spot (building fresh z-levels like transit). No neighbour updates */
   spawnTurfRaw(type: string, x: number, y: number, z: number, areaType = "/area/space"): Turf {
     const lvl = this.level(z)!;
     const area = this.getArea(areaType);
@@ -199,7 +199,7 @@ class World {
   }
 
   // ---- map loading ----
-  /** loads a converted map json as a new z-level (or levels, if the map has more than one) */
+  /** Loads a converted map json as a new z-level (or levels, if the map has more than one) */
   loadMap(file: string, trait: string): Level[] {
     const full = path.isAbsolute(file) ? file : path.join(DATA, "maps", file);
     const map = readJson(full) as MapJson;
@@ -220,7 +220,7 @@ class World {
   }
 
   /** map types the converter never saw (the original only gave them procs, like /obj/item/defibrillator/loaded)
-   * become copies of their closest ancestor. only for map loading, so typos elsewhere still fail */
+   * become copies of their closest ancestor. Only for map loading, so typos elsewhere still fail */
   private mapType(path: string): boolean {
     if (typeExists(path)) return true;
     let cur = path;
@@ -256,13 +256,13 @@ class World {
     for (const a of pending) (a as any).lateInitialize?.();
   }
 
-  /** writes map rows into a level with the bottom-left corner at (x0, y0). only fills empty cells, and
+  /** Writes map rows into a level with the bottom-left corner at (x0, y0). Only fills empty cells, and
    * template_noop turfs stay empty so whatever fills the level later shows through */
   private stampRows(map: MapJson, rows: string[], x0: number, y0: number, z: number, overwrite = false): number {
     const lvl = this.level(z)!;
     let atoms = 0;
     for (let r = 0; r < rows.length; r++) {
-      const y = y0 + rows.length - 1 - r; // first row is the top of the map
+      const y = y0 + rows.length - 1 - r; // First row is the top of the map
       const keys = rows[r].split(" ");
       for (let xi = 0; xi < keys.length; xi++) {
         const x = x0 + xi;
@@ -298,7 +298,7 @@ class World {
         atoms++;
         for (const a of cell) {
           if (a.type.startsWith("/turf") || a.type.startsWith("/area")) continue;
-          if (!this.mapType(a.type)) continue; // stuff that was deleted from the codebase but left in maps. classic
+          if (!this.mapType(a.type)) continue; // Stuff that was deleted from the codebase but left in maps. Classic
           this.spawn(a.type, turf, a.vars);
           atoms++;
         }
@@ -307,7 +307,7 @@ class World {
     return atoms;
   }
 
-  /** stamp a template onto an existing level, replacing what's there (lavaland ruins). bottom-left at (x0, y0) */
+  /** Stamp a template onto an existing level, replacing what's there (lavaland ruins). bottom-left at (x0, y0) */
   placeTemplate(file: string, x0: number, y0: number, z: number): { w: number; h: number } | null {
     const full = path.isAbsolute(file) ? file : path.join(DATA, "maps", file);
     if (!fs.existsSync(full)) return null;
@@ -318,7 +318,7 @@ class World {
     return { w: map.size[0], h: map.size[1] };
   }
 
-  /** an empty space level with ruin templates stamped into it. ruins = [file, x, y] (bottom-left corner) */
+  /** An empty space level with ruin templates stamped into it. ruins = [file, x, y] (bottom-left corner) */
   loadSpaceLevel(name: string, trait: string, width: number, height: number, ruins: [string, number, number][]): Level {
     const lvl = this.addLevel(name, trait, width, height);
     this.loading = true;
@@ -334,9 +334,9 @@ class World {
 
   // ---- vision ----
   /**
-   * which turfs can be seen from (cx,cy) within a box of halfW x halfH. uses recursive
+   * Which turfs can be seen from (cx,cy) within a box of halfW x halfH. uses recursive
    * shadowcasting. opaque turfs are visible themselves, they just hide what's behind them.
-   * returns a Uint8Array mask, row major, (2*halfW+1) wide, top row = highest y
+   * Returns a Uint8Array mask, row major, (2*halfW+1) wide, top row = highest y
    */
   visibleMask(cx: number, cy: number, z: number, halfW: number, halfH: number, xray = false): Uint8Array {
     const w = halfW * 2 + 1;
@@ -357,7 +357,7 @@ class World {
       const t = this.turfAt(x, y, z);
       return !t || t.blocksVision;
     };
-    // the 8 octants. (xx, xy, yx, yy) transforms
+    // The 8 octants. (xx, xy, yx, yy) transforms
     const mult = [
       [1, 0, 0, -1, -1, 0, 0, 1],
       [0, 1, -1, 0, 0, -1, 1, 0],
@@ -400,7 +400,7 @@ class World {
     return mask;
   }
 
-  /** can `viewer` see `target`? (in range and not behind a wall) */
+  /** Can `viewer` see `target`? (in range and not behind a wall) */
   inView(viewer: Atom, target: Atom, range = 7): boolean {
     const a = viewer.getTurf();
     const b = target.getTurf();
@@ -410,7 +410,7 @@ class World {
     return this.lineOfSight(a, b);
   }
 
-  /** simple bresenham line check. the last tile can be opaque (you can see a wall) */
+  /** Simple bresenham line check. The last tile can be opaque (you can see a wall) */
   lineOfSight(a: Turf, b: Turf): boolean {
     let x0 = a.x, y0 = a.y;
     const x1 = b.x, y1 = b.y;
@@ -428,7 +428,7 @@ class World {
     return true;
   }
 
-  /** everything that can see this turf from within range. hearers(), viewers() etc */
+  /** Everything that can see this turf from within range. hearers(), viewers() etc */
   mobsInView(center: Atom, range = 7): Mob[] {
     const c = center.getTurf();
     if (!c) return [];
@@ -442,7 +442,7 @@ class World {
     return out;
   }
 
-  /** all atoms within range of a turf (a square, like range() in dm) */
+  /** All atoms within range of a turf (a square, like range() in dm) */
   *inRange(center: Atom, range: number): Generator<Atom> {
     const c = center.getTurf();
     if (!c) return;
@@ -465,11 +465,11 @@ class World {
       }
   }
 
-  /** byond's Adjacent(). inside each other counts, diagonals need a free corner */
+  /** Byond's Adjacent(). Inside each other counts, diagonals need a free corner */
   adjacent(a: Atom, b: Atom): boolean {
     if (a === b) return true;
     if (a.holds(b) || b.holds(a)) {
-      // stuff in your backpack is adjacent but stuff in a box in your backpack isn't. tg rules
+      // Stuff in your backpack is adjacent but stuff in a box in your backpack isn't. Tg rules
       let depth = 0;
       let cur: Atom | null = b.loc;
       while (cur && cur !== a) {
@@ -489,7 +489,7 @@ class World {
     const dy = tb.y - ta.y;
     if (Math.abs(dx) > 1 || Math.abs(dy) > 1) return false;
     if (!dx || !dy) return true;
-    // diagonal: at least one of the two corners has to be open, so you can't reach through a wall corner
+    // Diagonal: at least one of the two corners has to be open, so you can't reach through a wall corner
     const c1 = this.turfAt(ta.x + dx, ta.y, ta.z);
     const c2 = this.turfAt(ta.x, ta.y + dy, ta.z);
     const clear = (t: Turf | null) => !!t && !t.density && !t.contents.some((x) => x.density && x.opacity);
@@ -497,7 +497,7 @@ class World {
   }
 
   // ---- messages, sounds & fx ----
-  /** everyone who can see `source` gets a message. selfMsg goes to `self` instead */
+  /** Everyone who can see `source` gets a message. selfMsg goes to `self` instead */
   visibleMessage(source: Atom, msg: string, selfMsg?: string, blindMsg?: string, self?: Mob | null, range = 7) {
     for (const m of this.mobsInView(source, range)) {
       if (!m.client) continue;
@@ -508,7 +508,7 @@ class World {
     }
   }
 
-  /** everyone in hearing range (walls don't block sound much in ss13) */
+  /** Everyone in hearing range (walls don't block sound much in ss13) */
   audibleMessage(source: Atom, msg: string, range = 7) {
     const c = source.getTurf();
     if (!c) return;
@@ -520,7 +520,7 @@ class World {
   }
 
   private sfx: Record<string, string[]> | null = null;
-  /** "gunshot" -> one of the gunshot files. same sound sets as the original get_sfx() (server/data/sfx.json) */
+  /** "gunshot" -> one of the gunshot files. Same sound sets as the original get_sfx() (server/data/sfx.json) */
   resolveSound(file: string): string {
     if (file.includes("/")) return file;
     if (!this.sfx) {
@@ -536,10 +536,10 @@ class World {
     return list?.length ? list[Math.floor(Math.random() * list.length)] : file;
   }
 
-  /** play a sound at a place. falls off with distance. client handles panning */
+  /** Play a sound at a place. Falls off with distance. client handles panning */
   playSound(source: Atom, file: string, volume: number, vary = false, extraRange = 0) {
     const c = source.getTurf();
-    // typetree sound vars are sometimes lists (hitsound, usesound). pick one like the original pick() did
+    // Typetree sound vars are sometimes lists (hitsound, usesound). Pick one like the original pick() did
     const raw = file as unknown;
     if (Array.isArray(raw)) file = raw.length ? String(raw[Math.floor(Math.random() * raw.length)]) : "";
     if (!c || !file || typeof file !== "string") return;
@@ -550,7 +550,7 @@ class World {
       const t = p.eyeTurf();
       if (!t || t.z !== c.z) continue;
       if (Math.abs(t.x - c.x) > range || Math.abs(t.y - c.y) > range) continue;
-      // no sound in space. well, kind of. tg muffles it based on pressure, we'll do that in atmos
+      // No sound in space. Well, kind of. Tg muffles it based on pressure, we'll do that in atmos
       p.sendSound(pkt);
     }
   }

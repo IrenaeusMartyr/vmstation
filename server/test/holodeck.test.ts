@@ -1,4 +1,4 @@
-// holodeck: load the beach, then turn it off and the holograms vanish
+// Holodeck: load the beach, then turn it off and the holograms vanish
 import { test } from "node:test";
 import assert from "node:assert";
 

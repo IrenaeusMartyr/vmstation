@@ -1,4 +1,4 @@
-// meteor mode + meteor objects. ported from modules/events/meteors + game_modes/meteor.
+// Meteor mode + meteor objects. Ported from modules/events/meteors + game_modes/meteor.
 // NOT in the secret rotation (probability 0), admins/console force it with `mode meteor`
 import { world } from "../../engine/world";
 import { Movable } from "../../engine/movable";
@@ -88,7 +88,7 @@ class MeteorSubsystem extends Subsystem {
 }
 export const SSmeteors = Master.add(new MeteorSubsystem());
 
-/** throw some meteors at the station from a random edge */
+/** Throw some meteors at the station from a random edge */
 export function spawnMeteors(n: number, heavy = false) {
   const z = world.stationZ;
   const lvl = world.level(z)!;

@@ -1,5 +1,5 @@
-// the hand teleporter. ported from objects/items/teleportation.dm: pick a beacon (or "none" for a random spot
-// nearby, dangerous!) and it opens a portal pair for 30 seconds. walk in, come out the other side
+// The hand teleporter. Ported from objects/items/teleportation.dm: pick a beacon (or "none" for a random spot
+// nearby, dangerous!) and it opens a portal pair for 30 seconds. Walk in, come out the other side
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -26,7 +26,7 @@ export class Portal extends Effect {
     if (!p || p.destroyed || thing.anchored || thing instanceof Effect) return;
     const dest = p.getTurf();
     if (!dest) return;
-    // don't bounce straight back through the other portal
+    // Don't bounce straight back through the other portal
     (thing as Movable & { lastPortal?: number }).lastPortal = Date.now();
     if (Date.now() - ((thing as Movable & { portalLock?: number }).portalLock ?? 0) < 500) return;
     (thing as Movable & { portalLock?: number }).portalLock = Date.now();

@@ -1,5 +1,5 @@
-// status displays: the little blue screens on the walls. evac ones count down the shuttle, supply ones say where
-// the cargo shuttle is, ai ones show whatever face the AI picked. ported from machinery/status_display.dm
+// Status displays: the little blue screens on the walls. Evac ones count down the shuttle, supply ones say where
+// the cargo shuttle is, ai ones show whatever face the AI picked. Ported from machinery/status_display.dm
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
 import type { Overlay } from "@vmstation/shared";
@@ -14,7 +14,7 @@ const FONT_COLOR = "#0099ff";
 const CHARS_PER_LINE = 5;
 const MODE_STR: Record<string, string> = { called: "ETA", recalled: "RCL", docked: "ETD", escape: "ESC" };
 
-/** what all the evac displays show when the comms console sets them (original "status display" topic) */
+/** What all the evac displays show when the comms console sets them (original "status display" topic) */
 export const statusDisplays = {
   mode: "shuttle" as "blank" | "shuttle" | "message" | "alert",
   message1: "",
@@ -37,7 +37,7 @@ export class StatusDisplay extends Machinery {
     super.initialize();
     this.iconState = "frame";
   }
-  /** line 1 and 2. long messages scroll like the original */
+  /** Line 1 and 2. Long messages scroll like the original */
   show(l1: string, l2: string) {
     this.message1 = l1;
     this.message2 = l2;
@@ -67,7 +67,7 @@ export class StatusDisplay extends Machinery {
     }
     if (this.isType("/obj/machinery/status_display/supply")) return this.supply();
     if (this.isType("/obj/machinery/status_display/ai")) return this.emotion ? this.showPicture(this.emotion) : this.show("", "");
-    // evac (and plain ones)
+    // Evac (and plain ones)
     const s = statusDisplays;
     if (s.friend) return this.showPicture("ai_friend");
     if (s.mode === "blank") return this.show("", "");
@@ -108,7 +108,7 @@ export const AI_EMOTIONS: Record<string, string> = {
   BSOD: "ai_bsod", Blank: "ai_off", "Problems?": "ai_trollface", Awesome: "ai_awesome", Facepalm: "ai_facepalm", Thinking: "ai_thinking",
   "Friend Computer": "ai_friend", Dorfy: "ai_urist", "Blue Glow": "ai_sal", "Red Glow": "ai_hal",
 };
-/** the AI picking a face for its displays (original ai_statuschange). friend computer takes over the evac ones too */
+/** The AI picking a face for its displays (original ai_statuschange). friend computer takes over the evac ones too */
 export function setAiEmotion(ai: Mob, emotion: string) {
   const state = AI_EMOTIONS[emotion];
   if (!state) return;

@@ -1,4 +1,4 @@
-// the prisoner management console. ported from machinery/computer/prisoner.dm: see every chem implant (and
+// The prisoner management console. Ported from machinery/computer/prisoner.dm: see every chem implant (and
 // remotely dose them), every tracking implant (and roughly where it is), and set point goals on prisoner IDs
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";

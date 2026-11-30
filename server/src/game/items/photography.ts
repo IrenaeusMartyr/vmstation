@@ -1,5 +1,5 @@
-// the rest of modules/photography: photo albums (the heads' ones remember their photos between rounds), picture
-// frames for your wall, and the AI / cyborg cameras. say cheese, it's for the album
+// The rest of modules/photography: photo albums (the heads' ones remember their photos between rounds), picture
+// frames for your wall, and the AI / cyborg cameras. Say cheese, it's for the album
 import fs from "node:fs";
 import path from "node:path";
 import { world } from "../../engine/world";
@@ -69,7 +69,7 @@ export class PhotoAlbum extends Storage {
     albums.add(this);
   }
   lateInitialize() {
-    // mapped head-of-staff albums come back with last round's photos
+    // Mapped head-of-staff albums come back with last round's photos
     if (!this.persistenceId) return;
     for (const pic of load().albums[this.persistenceId] ?? []) {
       if (this.contents.length >= this.storageSlots) break;
@@ -99,7 +99,7 @@ export class PictureWallframe extends Wallframe {
     return super.attackBy(item, user);
   }
   override attackHand(user: Mob) {
-    // pull the photo out with your other hand
+    // Pull the photo out with your other hand
     if (user.isHolding(this) && user.getActiveHeld() !== this && this.displayed) {
       const p = this.displayed;
       this.displayed = null;
@@ -199,7 +199,7 @@ const libraries = new WeakMap<Silicon, Library>();
 const lib = (s: Silicon) => libraries.get(s) ?? (libraries.set(s, { mode: false, pics: [] }), libraries.get(s)!);
 /** Original connected_ai: borgs here just sync to whichever AI is up */
 const borgAI = () => [...world.mobs].find((m): m is AI => m instanceof AI && m.stat !== Stat.Dead) ?? null;
-/** where a silicon's photos actually live */
+/** Where a silicon's photos actually live */
 export function siliconLibrary(s: Silicon) {
   if (s instanceof Cyborg) {
     const ai = borgAI();
@@ -284,7 +284,7 @@ addVerb({
     const photo = photoFrom(pic, b.getTurf());
     photo.pixelX = rand(-10, 10);
     photo.pixelY = rand(-10, 10);
-    b.toner -= 2; // all fun allowed
+    b.toner -= 2; // All fun allowed
     b.visibleMessage(`${escapeHtml(b.name)} spits out a photograph from a narrow slot on its chassis.`);
     b.toChat("<span class='notice'>You print a photograph.</span>");
   },

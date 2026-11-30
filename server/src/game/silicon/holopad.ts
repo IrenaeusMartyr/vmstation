@@ -1,7 +1,7 @@
-// holopads. the AI clicks one and appears there as a hologram that follows its camera eye around the pad's
-// range (hopping to the next pad if there's one). people near the pad can talk to it, and it talks back.
-// anyone can stand at a pad and request the AI, or call another pad: whoever answers sees your hologram and you
-// steer it around their pad. ported from machinery/hologram.dm + datums/holocall.dm
+// holopads. The AI clicks one and appears there as a hologram that follows its camera eye around the pad's
+// range (hopping to the next pad if there's one). People near the pad can talk to it, and it talks back.
+// Anyone can stand at a pad and request the AI, or call another pad: whoever answers sees your hologram and you
+// steer it around their pad. Ported from machinery/hologram.dm + datums/holocall.dm
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -32,7 +32,7 @@ export class Hologram extends Effect {
   }
 }
 
-/** one pad ringing others. Original datum/holocall */
+/** One pad ringing others. Original datum/holocall */
 export interface Holocall {
   user: Mob;
   from: Holopad;
@@ -146,7 +146,7 @@ export class Holopad extends Machinery implements UIHost {
       }
       case "answer": {
         const c = this.incoming().find((x) => x.from.id === Number(params.id));
-        if (!c || user.isType("/mob/living/silicon/ai")) return false; // no metagaming the AI sat
+        if (!c || user.isType("/mob/living/silicon/ai")) return false; // No metagaming the AI sat
         this.answer(c);
         return true;
       }
@@ -186,7 +186,7 @@ export class Holopad extends Machinery implements UIHost {
     log(LogCategory.Game, `${user.ckey} started a holocall from ${areaName(this)} to ${areaName(dialed[0])}`);
   }
   answer(c: Holocall) {
-    // everyone else that got dialed stops ringing
+    // Everyone else that got dialed stops ringing
     c.to = this;
     c.dialed = [this];
     for (const p of world.atoms.values()) if (p instanceof Holopad) p.updateIcon();
@@ -255,7 +255,7 @@ export class Holopad extends Machinery implements UIHost {
       }
       return undefined;
     }
-    // walked off the edge: hop to another pad if there's a free one nearby
+    // Walked off the edge: hop to another pad if there's a free one nearby
     const next = [...world.atoms.values()].find((a): a is Holopad => a instanceof Holopad && a !== this && !a.hologram && !(a.stat & (NOPOWER | BROKEN)) && a.inRange(eye));
     this.clear();
     if (next) next.project(ai);
@@ -264,11 +264,11 @@ export class Holopad extends Machinery implements UIHost {
 }
 const activePads = () => [...world.atoms.values()].filter((a): a is Holopad => a instanceof Holopad && !!a.hologram);
 
-// people talking near an active pad: the AI hears it. the AI talking: comes out of the hologram too
+// People talking near an active pad: the AI hears it. The AI talking: comes out of the hologram too
 world.events.on("hear", (speaker: Atom, text: string, language: string, mode: "say" | "whisper") => {
   for (const c of holocalls) {
     if (!c.to || !c.holo) continue;
-    // the caller's voice comes out of their hologram, and the room at the other end talks back
+    // The caller's voice comes out of their hologram, and the room at the other end talks back
     if (speaker === c.user) hearSay(c.holo, text, language, mode, 7);
     else if (speaker !== c.holo && mode !== "whisper" && c.to.inRange(speaker)) c.user.toChat(`<span class='game say'><span class='name'>${escapeHtml(speaker.name)}</span> <span class='message'>says, "${escapeHtml(text)}"</span> <span class='dim'>(holocall)</span></span>`, ChatType.Say);
   }
@@ -284,7 +284,7 @@ world.events.on("hear", (speaker: Atom, text: string, language: string, mode: "s
     ai.toChat(`<span class='game say'><span class='name'>${escapeHtml(speaker.name)}</span> <span class='message'>says, "${escapeHtml(text)}"</span> <span class='dim'>(holopad)</span></span>`, ChatType.Say);
   }
 });
-// while connected, walking steers the hologram around the far pad instead of your body
+// While connected, walking steers the hologram around the far pad instead of your body
 world.events.on("preMove", (mob: Mob, dir: number, pre: { blocked: boolean }) => {
   const c = callOf(mob);
   if (!c?.to || !c.holo) return;

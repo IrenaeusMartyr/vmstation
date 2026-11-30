@@ -1,5 +1,5 @@
 // GANG WAR. this mode got removed from /tg/station in 2018, vm/station brings it back (feature list).
-// based on the old tg gang code: gang bosses get a gangtool, spraypaint tags claim territory,
+// Based on the old tg gang code: gang bosses get a gangtool, spraypaint tags claim territory,
 // influence buys gear, recruitment pens bring people in, and a dominator held for long enough wins it
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -79,7 +79,7 @@ export function gangOf(m: Mob | null | undefined): Gang | null {
   return m instanceof Human ? ((m.antags.get("gangster") as Gangster | undefined)?.gang ?? null) : null;
 }
 
-/** spraycan tags. one per area, most recent tag owns the area */
+/** Spraycan tags. One per area, most recent tag owns the area */
 export class GangTag extends Effect {
   override type = "/obj/effect/decal/gang_tag";
   gangName = "";
@@ -117,7 +117,7 @@ export class GangSpraycan extends Item {
   }
 }
 
-/** recruitment pen: stab someone to bring them into the gang (unless they're mindshielded or a head) */
+/** Recruitment pen: stab someone to bring them into the gang (unless they're mindshielded or a head) */
 export class RecruitmentPen extends Item {
   override type = "/obj/item/pen/gang";
   cooldown = 0;
@@ -197,7 +197,7 @@ registerUI("gangtool", (p, action, params) => {
   log(LogCategory.Game, `${u.ckey} bought ${item.name} for ${g.name}`);
 });
 
-/** hold one of these for the timer in your territory and your gang wins */
+/** Hold one of these for the timer in your territory and your gang wins */
 export class Dominator extends Machinery {
   override type = "/obj/machinery/dominator";
   gang: Gang | null = null;
@@ -218,7 +218,7 @@ export class Dominator extends Machinery {
       return true;
     }
     this.anchored = true;
-    // the old formula: more territory = shorter timer. 7-ish minutes baseline
+    // The old formula: more territory = shorter timer. 7-ish minutes baseline
     const secs = Math.max(180, 480 - g.territories.size * 20);
     this.ends = Date.now() + secs * 1000;
     g.dominator = this;

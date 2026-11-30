@@ -1,5 +1,5 @@
-// holochips (the 2019 cash) and the slot machine. ported from objects/items/holochip.dm, id card
-// insert/withdraw, and machinery/slotmachine.dm. 5 credits a spin. the house always wins (mostly)
+// Holochips (the 2019 cash) and the slot machine. Ported from objects/items/holochip.dm, id card
+// insert/withdraw, and machinery/slotmachine.dm. 5 credits a spin. The house always wins (mostly)
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -75,7 +75,7 @@ registerUI("cash", (p, action, params) => {
     log(LogCategory.Economy, `${acc.holder} withdrew ${n}cr as a holochip`);
   }
 });
-// ids take holochips (deposit) and alt-click to withdraw. the original put this right on the card
+// Ids take holochips (deposit) and alt-click to withdraw. The original put this right on the card
 world.events.on("itemUsedOn", (item: Item, user: Mob, target: unknown, out: { handled: boolean }) => {
   if (!(item instanceof Holochip) || !(target instanceof IdCard)) return;
   const acc = getAccount(target.account);
@@ -179,7 +179,7 @@ export class SlotMachine extends Computer implements UIHost {
     }, 65);
     return true;
   }
-  /** longest run of one symbol on any line (original get_lines) */
+  /** Longest run of one symbol on any line (original get_lines) */
   lines() {
     let best = 0;
     for (let i = 0; i < 3; i++) {

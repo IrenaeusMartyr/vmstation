@@ -1,4 +1,4 @@
-// what each mutation actually does. ported from datums/mutations/*.dm. the data (names, difficulty,
+// What each mutation actually does. Ported from datums/mutations/*.dm. the data (names, difficulty,
 // instability, flavour text) comes from the typetree; the behaviour lives here, one small table entry each
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -308,7 +308,7 @@ world.events.on("modifySpeech", (mob: Mob, out: { text: string }) => {
 const RAD_MOB_SAFE = 500, RAD_MOB_HAIRLOSS = 800, RAD_MOB_MUTATE = 1250, RAD_MOB_VOMIT = 2000, RAD_MOB_KNOCKDOWN = 2000;
 world.events.on("lifeEnvironment", (m: Living) => {
   if (!(m instanceof Carbon)) {
-    m.radiation = 0; // simple animals don't keep rads
+    m.radiation = 0; // Simple animals don't keep rads
     return;
   }
   if (m.stat === Stat.Dead) return;
@@ -365,7 +365,7 @@ export function monkeyize(h: Human) {
   for (const it of [...h.held, ...Object.values(h.slots)]) if (it) it.forceMove(t); // Original TR_KEEPITEMS drops it all at your feet
   shareDNA(h, mk);
   mk.storedHuman = h;
-  // transformed inside a scanner/sleeper: the monkey stays in there
+  // Transformed inside a scanner/sleeper: the monkey stays in there
   if (box && !box.isTurf()) {
     mk.forceMove(box);
     if (box.occupant === h) box.occupant = mk;
@@ -401,7 +401,7 @@ export function humanize(mk: Carbon & { storedHuman?: Human }) {
   mk.storedHuman = undefined;
   mk.qdel();
 }
-/** one genome, new body: the dna object moves with them */
+/** One genome, new body: the dna object moves with them */
 function shareDNA(from: Carbon, to: Carbon) {
   const d = getDNA(from);
   d.holder = to;

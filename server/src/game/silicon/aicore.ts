@@ -1,6 +1,6 @@
-// building an AI core, and the intellicard. ported from objects/structures/ai_core.dm and devices/aicard.dm.
-// frame -> circuit -> screw -> 5 cable -> brain (MMI or positronic) -> 2 reinforced glass -> screw = a new AI.
-// an intellicard sucks a living AI out of its core (leaving a dead terminal) and can put it back in one later
+// Building an AI core, and the intellicard. Ported from objects/structures/ai_core.dm and devices/aicard.dm.
+// Frame -> circuit -> screw -> 5 cable -> brain (MMI or positronic) -> 2 reinforced glass -> screw = a new AI.
+// An intellicard sucks a living AI out of its core (leaving a dead terminal) and can put it back in one later
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -135,7 +135,7 @@ export class AICore extends Structure {
     this.updateIcon();
     return true;
   }
-  /** a brain went in and the screen went on: boot the AI */
+  /** A brain went in and the screen went on: boot the AI */
   finish(user: Mob) {
     const b = this.brain;
     const ck = b instanceof Posibrain ? b.ghostCkey : b instanceof MMI ? b.brain?.ownerCkey ?? null : null;

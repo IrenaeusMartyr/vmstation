@@ -1,6 +1,6 @@
-// /atom - anything that exists on the map. turfs, areas, objs, mobs.
-// the visual vars are getters/setters so when you go `door.iconState = "open"` the
-// network layer notices and tells everyone who can see it. just like byond did by magic
+// /atom - anything that exists on the map. Turfs, areas, objs, mobs.
+// The visual vars are getters/setters so when you go `door.iconState = "open"` the
+// network layer notices and tells everyone who can see it. Just like byond did by magic
 import type { Appearance, Overlay } from "@vmstation/shared";
 import { Datum } from "./datum";
 import type { Movable } from "./movable";
@@ -13,24 +13,24 @@ import { dmiPath } from "./iconpaths";
 export class Atom extends Datum {
   override type = "/atom";
 
-  /** where we are. turf for things on the floor, a mob/obj for things inside stuff, null for nullspace */
+  /** Where we are. Turf for things on the floor, a mob/obj for things inside stuff, null for nullspace */
   loc: Atom | null = null;
-  /** stuff inside us */
+  /** Stuff inside us */
   contents: Movable[] = [];
 
   desc: string | null = null;
   density = false;
-  /** blocks vision */
+  /** Blocks vision */
   opacity = false;
   invisibility = 0;
-  /** flags for what this atom can do. see engine/flags.ts */
+  /** Flags for what this atom can do. See engine/flags.ts */
   flags1 = 0;
   /** for stuff like windows that only block one side */
   flagsBorder = false;
   /** reqAccess on doors/lockers etc is per type, but lots of atoms use it so it lives here */
   resistanceFlags = 0;
 
-  /** bumped every time something visual changes. the netcode compares this */
+  /** Bumped every time something visual changes. The netcode compares this */
   appearanceVersion = 0;
 
   // ---- visual stuff (the netcode watches these) ----
@@ -79,7 +79,7 @@ export class Atom extends Datum {
   set pixelY(v: number) { if (v !== this._pixelY) { this._pixelY = v || 0; this.changed(); } }
   get turn() { return this._turn; }
   set turn(v: number) { if (v !== this._turn) { this._turn = v; this.changed(); } }
-  /** vertical squish. dwarves are 0.8. feet stay on the floor */
+  /** Vertical squish. Dwarves are 0.8. Feet stay on the floor */
   get scaleY() { return this._scaleY; }
   set scaleY(v: number) { if (v !== this._scaleY) { this._scaleY = v; this.changed(); } }
   get mouseOpacity() { return this._mouseOpacity; }
@@ -94,12 +94,12 @@ export class Atom extends Datum {
   set lightColor(v: string) { if (v !== this._lightColor) { this._lightColor = v || "#ffffff"; this.changed(); } }
   get overlays() { return this._overlays; }
 
-  /** something visual changed, tell the netcode */
+  /** Something visual changed, tell the netcode */
   changed() {
     this.appearanceVersion++;
   }
 
-  /** like tg's update_icon(). override updateIconState and buildOverlays, call this */
+  /** Like tg's update_icon(). override updateIconState and buildOverlays, call this */
   updateIcon() {
     this.updateIconState();
     this._overlays = this.buildOverlays();
@@ -112,7 +112,7 @@ export class Atom extends Datum {
     return [];
   }
 
-  /** the thing the client actually draws */
+  /** The thing the client actually draws */
   appearance(): Appearance {
     const a: Appearance = {
       name: this.name,
@@ -138,7 +138,7 @@ export class Atom extends Datum {
   }
 
   // ---- where am i ----
-  /** the turf we're on, even if we're inside a backpack inside a locker inside a mech */
+  /** The turf we're on, even if we're inside a backpack inside a locker inside a mech */
   getTurf(): Turf | null {
     let cur: Atom | null = this;
     while (cur && !cur.isTurf()) cur = cur.loc;
@@ -162,7 +162,7 @@ export class Atom extends Datum {
   }
 
   // ---- interactions. override these! ----
-  /** what you see when you shift click */
+  /** What you see when you shift click */
   examine(user: Mob): string[] {
     const article = /^[aeiou]/i.test(this.name) ? "an" : "a";
     const lines = [`That's ${this.properName ? "" : article + " "}<b>${escapeHtml(this.name)}</b>.`];
@@ -172,19 +172,19 @@ export class Atom extends Datum {
   /** set true for named things like "Ian" so we don't say "a Ian" */
   properName = false;
 
-  /** empty hand click */
+  /** Empty hand click */
   attackHand(user: Mob): boolean {
     return false;
   }
-  /** clicked by a mob holding `item`. return true if you handled it */
+  /** Clicked by a mob holding `item`. return true if you handled it */
   attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
     return false;
   }
-  /** ghosts clicking stuff */
+  /** Ghosts clicking stuff */
   attackGhost(user: Mob): boolean {
     return false;
   }
-  /** silicons clicking from afar */
+  /** Silicons clicking from afar */
   attackAI(user: Mob): boolean {
     return this.attackHand(user);
   }
@@ -194,44 +194,44 @@ export class Atom extends Datum {
   }
   /** explosion. severity 1 = devastation, 2 = heavy, 3 = light */
   exAct(severity: number, target?: Atom): void {}
-  /** getting shot. return true if it hit */
+  /** Getting shot. return true if it hit */
   bulletAct(proj: Atom): boolean {
     return true;
   }
-  /** fire touching you */
+  /** Fire touching you */
   fireAct(temp: number, volume: number): void {}
-  /** emp pulse. severity 1 = heavy, 2 = light */
+  /** EMP pulse. severity 1 = heavy, 2 = light */
   empAct(severity: number): void {}
-  /** acid */
+  /** Acid */
   acidAct(power: number, volume: number): boolean {
     return false;
   }
-  /** something got thrown at us */
+  /** Something got thrown at us */
   hitByThrown(thing: Movable, speed: number): void {}
-  /** mob bumped into us */
+  /** Mob bumped into us */
   bumpedBy(thing: Movable): void {}
 
-  /** clicking this atom while adjacent is allowed? override for things like reach-over tables */
+  /** Clicking this atom while adjacent is allowed? override for things like reach-over tables */
   canReach(user: Mob): boolean {
     return true;
   }
 
-  /** can `mover` pass through us going from `from`? */
+  /** Can `mover` pass through us going from `from`? */
   canPass(mover: Movable, target: Turf, from: Turf | null): boolean {
     return !this.density;
   }
-  /** can `mover` leave our tile in that direction? (border objects like windoors) */
+  /** Can `mover` leave our tile in that direction? (border objects like windoors) */
   checkExit(mover: Movable, target: Turf): boolean {
     return true;
   }
 
   // ---- contents ----
-  /** something entered us */
+  /** Something entered us */
   entered(thing: Movable, oldLoc: Atom | null) {}
-  /** something left us */
+  /** Something left us */
   exited(thing: Movable, newLoc: Atom | null) {}
 
-  /** called when a mob tries to put something in us via clicking with it */
+  /** Called when a mob tries to put something in us via clicking with it */
   allowDrop(): boolean {
     return false;
   }

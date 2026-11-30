@@ -1,5 +1,5 @@
 // the rest of the assembly family: voice analyzers, health sensors, infrared emitters and mousetraps.
-// ported from modules/assembly/{voice,health,infrared,mousetrap}.dm. now you can make a bomb that goes off
+// Ported from modules/assembly/{voice,health,infrared,mousetrap}.dm. now you can make a bomb that goes off
 // when someone says "hello", which is a normal thing to want
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -138,7 +138,7 @@ export class HealthSensor extends Assembly {
   }
   process() {
     if (!this.scanning || !this.secured) return PROCESS_KILL;
-    // like getTurf but for mobs: whoever's wearing the bomb
+    // Like getTurf but for mobs: whoever's wearing the bomb
     let a: Atom | null = this;
     while (a && !(a instanceof Living)) a = a.loc;
     if (!(a instanceof Living)) return;
@@ -203,7 +203,7 @@ export class InfraredEmitter extends Assembly {
     this.beams = [];
     this.builtAt = "";
   }
-  /** where the beam starts: our turf, but only if we (or our holder) are lying on the floor */
+  /** Where the beam starts: our turf, but only if we (or our holder) are lying on the floor */
   origin(): Turf | null {
     const host: Atom = this.pair ?? this;
     return host.loc?.isTurf() ? host.getTurf() : null;
@@ -228,7 +228,7 @@ export class InfraredEmitter extends Assembly {
     this.builtAt = `${t.x},${t.y},${t.z},${dir}`;
   }
   process() {
-    // moved, turned, or something new in the way: redraw
+    // Moved, turned, or something new in the way: redraw
     const t = this.origin();
     const key = t && this.on && this.secured ? `${t.x},${t.y},${t.z},${(this.pair ?? this).dir || 2}` : "";
     if (key !== this.builtAt || (key && this.beams.some((b) => b.destroyed || b.getTurf()?.contents.some((c) => c.density && c instanceof Living)))) this.refreshBeam();

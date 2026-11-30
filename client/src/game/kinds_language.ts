@@ -1,9 +1,9 @@
-// language icons in chat and the Language Menu (the original datum/language_menu tgui window).
+// Language icons in chat and the Language Menu (the original datum/language_menu tgui window).
 import { h } from "../ui/dom";
 import { registerWindow } from "./windows";
 import { loadIcon, iconUrl } from "./icons";
 
-// chat shows a language as <span class='licon licon-misc-galcom'>; build those classes from the icon sheets
+// Chat shows a language as <span class='licon licon-misc-galcom'>; build those classes from the icon sheets
 const SHEETS: [string, string][] = [["misc", "icons/misc/language"], ["vm", "icons/vm/language"]];
 async function buildLanguageCss() {
   let css = ".licon{display:inline-block;width:16px;height:16px;vertical-align:-3px;image-rendering:pixelated;background-repeat:no-repeat}";

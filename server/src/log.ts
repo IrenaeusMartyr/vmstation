@@ -1,4 +1,4 @@
-// tiny logger. writes to console and to logs/<round>/game.log like the original server did
+// Tiny logger. Writes to console and to logs/<round>/game.log like the original server did
 import fs from "node:fs";
 import path from "node:path";
 import { ROOT } from "./config";
@@ -14,7 +14,7 @@ export function setRoundLog(roundId: number) {
   currentFile = path.join(dir, "game.log");
 }
 
-/** log categories, same as the original log_* procs. the values end up in the log files */
+/** log categories, same as the original log_* procs. The values end up in the log files */
 export enum LogCategory {
   Game = "GAME",
   Attack = "ATTACK",
@@ -41,7 +41,7 @@ export function log(category: LogCategory, msg: string) {
   for (const l of listeners) l(line);
 }
 
-/** the last few thousand log lines kept in memory for the admin log viewer */
+/** The last few thousand log lines kept in memory for the admin log viewer */
 export const recent: { time: number; category: string; msg: string }[] = [];
 
 export function onLog(fn: (line: string) => void) {

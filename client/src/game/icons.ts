@@ -1,4 +1,4 @@
-// loads the converted .dmi spritesheets (png + json) on demand and works out which frame to draw.
+// Loads the converted .dmi spritesheets (png + json) on demand and works out which frame to draw.
 // frame index = state.offset + frame * dirs + dirIndex, same layout byond uses
 import Phaser from "phaser";
 import { DMI_DIR_ORDER, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
@@ -31,7 +31,7 @@ export function iconUrl(icon: string, ext: "png" | "json") {
   return `/assets/${icon}.${ext}`;
 }
 
-/** returns cached meta right away (or undefined if not loaded yet) */
+/** Returns cached meta right away (or undefined if not loaded yet) */
 export function metaNow(icon: string): DmiMeta | null | undefined {
   return metas.get(icon);
 }
@@ -56,7 +56,7 @@ export function loadIcon(icon: string): Promise<DmiMeta | null> {
       metas.set(icon, meta);
       return meta;
     } catch {
-      metas.set(icon, null); // missing icon. its fine, we just don't draw it
+      metas.set(icon, null); // Missing icon. Its fine, we just don't draw it
       return null;
     } finally {
       pending.delete(icon);
@@ -66,11 +66,11 @@ export function loadIcon(icon: string): Promise<DmiMeta | null> {
   return job;
 }
 
-/** which column in the state's dir block for a facing */
+/** Which column in the state's dir block for a facing */
 export function dirIndex(def: StateDef, dir: number): number {
   if (def.dirs <= 1) return 0;
   if (def.dirs === 4) {
-    // diagonals on a 4 dir icon use the east/west sprite, like byond
+    // Diagonals on a 4 dir icon use the east/west sprite, like byond
     if (dir & EAST) return 2;
     if (dir & WEST) return 3;
     if (dir & NORTH) return 1;
@@ -114,7 +114,7 @@ export function isAnimated(def: StateDef | undefined) {
 // ---- DOM rendering (hud slots in windows, chat icons, storage windows) ----
 const domCache = new Map<string, string>();
 
-/** draws an icon state into a data url. overlays are drawn on top (tinted if coloured) */
+/** Draws an icon state into a data url. overlays are drawn on top (tinted if coloured) */
 export async function iconDataUrl(icon: string, state: string, dir = SOUTH, overlays: { icon: string; state: string; color?: string; dir?: number }[] = [], color?: string): Promise<string | null> {
   const key = JSON.stringify([icon, state, dir, overlays, color]);
   const hit = domCache.get(key);
@@ -141,7 +141,7 @@ export async function iconDataUrl(icon: string, state: string, dir = SOUTH, over
     const tctx = tmp.getContext("2d")!;
     tctx.drawImage(img, sx, sy, meta.width, meta.height, 0, 0, meta.width, meta.height);
     if (l.color) {
-      // multiply tint but keep the alpha, the byond way
+      // Multiply tint but keep the alpha, the byond way
       tctx.globalCompositeOperation = "multiply";
       tctx.fillStyle = l.color.length === 4 ? `#${[...l.color.slice(1)].map((c) => c + c).join("")}` : l.color;
       tctx.fillRect(0, 0, tmp.width, tmp.height);
@@ -156,7 +156,7 @@ export async function iconDataUrl(icon: string, state: string, dir = SOUTH, over
   return url;
 }
 
-/** an <img> that fills itself in once the icon loads */
+/** An <img> that fills itself in once the icon loads */
 export function iconImg(icon: string, state: string, opts: { dir?: number; size?: number; overlays?: { icon: string; state: string; color?: string }[]; title?: string } = {}) {
   const img = document.createElement("img");
   img.className = "dmi-icon";

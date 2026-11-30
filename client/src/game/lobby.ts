@@ -1,4 +1,4 @@
-// the lobby screen that sits over the map before you join. title screen, ready button, latejoin menu
+// The lobby screen that sits over the map before you join. title screen, ready button, latejoin menu
 import type { LobbyPacket } from "@vmstation/shared";
 import { C2S } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
@@ -27,7 +27,7 @@ class Lobby {
   }
 
   private canvas: HTMLCanvasElement | null = null;
-  /** the animated default title screen (icons/default_title.dmi, 20 frames in a 5 wide grid) */
+  /** The animated default title screen (icons/default_title.dmi, 20 frames in a 5 wide grid) */
   private titleCanvas() {
     if (this.canvas) return this.canvas;
     const c = h("canvas", { width: "480", height: "480", style: "position:absolute; inset:0; width:100%; height:100%; object-fit:cover; image-rendering:pixelated" }) as HTMLCanvasElement;

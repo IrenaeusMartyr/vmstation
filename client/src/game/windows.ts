@@ -1,5 +1,5 @@
 // in-game windows. drag the title bar to move, drag the corner to resize, X to close.
-// every server UI (airlock wires, pdas, char setup, admin panels...) is a "kind" with a render function
+// Every server UI (airlock wires, pdas, char setup, admin panels...) is a "kind" with a render function
 import type { UIWindowPacket } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
 import { net } from "./net";
@@ -112,14 +112,14 @@ class WindowManager {
 
   private render(w: Win) {
     const fn = renderers.get(w.pkt.kind) ?? renderers.get("generic")!;
-    // keep scroll position across refreshes, otherwise lists jump around every second
+    // Keep scroll position across refreshes, otherwise lists jump around every second
     const scroll = w.body.scrollTop;
     const active = document.activeElement as HTMLInputElement | null;
     const activeName = active && w.body.contains(active) ? active.getAttribute("data-key") : null;
     const caret = activeName ? active!.selectionStart : null;
     clear(w.body);
     const id = w.pkt.id;
-    // ids like "admin:panel" route to the "admin" handler on the server
+    // Ids like "admin:panel" route to the "admin" handler on the server
     const uiId = id.includes(":") && !id.startsWith("atom-") ? id.split(":")[0] : id;
     fn({
       id,
@@ -134,7 +134,7 @@ class WindowManager {
       const again = w.body.querySelector(`[data-key="${activeName}"]`) as HTMLInputElement | null;
       if (again) {
         again.focus();
-        if (caret !== null && "setSelectionRange" in again) try { again.setSelectionRange(caret, caret); } catch { /* number inputs don't do this */ }
+        if (caret !== null && "setSelectionRange" in again) try { again.setSelectionRange(caret, caret); } catch { /* Number inputs don't do this */ }
       }
     }
   }
@@ -167,17 +167,17 @@ function drag(handle: HTMLElement, el: HTMLElement, resize: boolean) {
 
 export const windows = new WindowManager();
 
-// the fallback: just dump the data so at least you can see something
+// The fallback: just dump the data so at least you can see something
 registerWindow("generic", (c) => {
   c.body.append(h("pre", { style: "white-space: pre-wrap; font-size: 11px" }, JSON.stringify(c.data, null, 2)));
 });
 
-// html blob from the server (round end report, manifest). server escapes everything it puts in
+// html blob from the server (round end report, manifest). Server escapes everything it puts in
 registerWindow("html", (c) => {
   c.body.append(h("div", { html: String(c.data?.html ?? "") }));
 });
 
-// a page from our own site (the wiki manuals). same origin only, no random websites in here
+// A page from our own site (the wiki manuals). Same origin only, no random websites in here
 registerWindow("iframe", (c) => {
   const url = String(c.data?.url ?? "");
   if (!url.startsWith("/") || url.startsWith("//")) return;

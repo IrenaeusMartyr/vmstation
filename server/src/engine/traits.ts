@@ -1,7 +1,7 @@
-// mob traits. the original had TRAIT_* defines, these are those (the ones we actually use).
-// the string values are what shows up in VV and logs
+// Mob traits. The original had TRAIT_* defines, these are those (the ones we actually use).
+// The string values are what shows up in VV and logs
 export enum Trait {
-  // damage and survival
+  // Damage and survival
   Godmode = "godmode",
   NoBreath = "nobreath",
   NoHunger = "nohunger",
@@ -10,7 +10,7 @@ export enum Trait {
   NoSoftCrit = "nosoftcrit",
   DeathComa = "deathcoma",
   Fasting = "fasting",
-  // resistances
+  // Resistances
   ResistHeat = "resistheat",
   ResistCold = "resistcold",
   ResistHighPressure = "resisthighpressure",
@@ -27,7 +27,7 @@ export enum Trait {
   /** Original TRAIT_NOSLIPWATER: water puddles don't trip you (squidpeople) */
   NoSlipWater = "noslipwater",
   NegatesGravity = "negatesgravity",
-  // conditions
+  // Conditions
   Blind = "blind",
   Mute = "mute",
   Clumsy = "clumsy",
@@ -36,7 +36,7 @@ export enum Trait {
   Hulk = "hulk",
   Dwarf = "dwarf",
   AlcoholTolerance = "alcohol_tolerance",
-  // antag / admin stuff
+  // Antag / admin stuff
   Mindshield = "mindshield",
   Jaunting = "jaunting",
   Cluwne = "cluwne",

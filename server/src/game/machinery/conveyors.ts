@@ -1,4 +1,4 @@
-// conveyor belts + switches, the recycler and the photocopier. ported (simplified) from
+// Conveyor belts + switches, the recycler and the photocopier. Ported (simplified) from
 // modules/recycling/conveyor2.dm, recycler.dm and objects/machinery/photocopier.dm
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -12,7 +12,7 @@ import { Living } from "../mobs/living";
 import { Paper } from "../items/paperwork";
 import { log, LogCategory } from "../../log";
 
-/** -1 = reverse, 0 = off, 1 = forward. one shared state per conveyor id */
+/** -1 = reverse, 0 = off, 1 = forward. One shared state per conveyor id */
 const beltState = new Map<string, number>();
 
 export class Conveyor extends Machinery {
@@ -20,7 +20,7 @@ export class Conveyor extends Machinery {
   tick = 0;
   override initialize() {
     super.initialize();
-    // auto conveyors are always on
+    // Auto conveyors are always on
     if (this.isType("/obj/machinery/conveyor/auto")) beltState.set(this.key(), 1);
     SSfastprocess.processing.add(this);
     this.updateIcon();
@@ -38,12 +38,12 @@ export class Conveyor extends Machinery {
   override process(seconds: number) {
     const s = this.state();
     if (!s) return undefined;
-    // one tile a second, give or take
+    // One tile a second, give or take
     this.tick += seconds;
     if (this.tick < 1) return undefined;
     this.tick = 0;
     const t = this.getTurf();
-    // bent belts have diagonal dirs; things leave along the vertical part. reverse = the other way
+    // Bent belts have diagonal dirs; things leave along the vertical part. Reverse = the other way
     const fwd = [1, 2, 4, 8].includes(this.dir) ? this.dir : this.dir & 3 || 2;
     const out = s > 0 ? fwd : ({ 1: 2, 2: 1, 4: 8, 8: 4 } as Record<number, number>)[fwd];
     if (!t) return undefined;
@@ -55,9 +55,9 @@ export class Conveyor extends Machinery {
 export class ConveyorSwitch extends Machinery {
   override type = "/obj/machinery/conveyor_switch";
   position = 0;
-  last = -1; // so the first pull goes forward
+  last = -1; // So the first pull goes forward
   override attackHand(user: Mob) {
-    // off -> forward -> off -> reverse -> off, like the original lever
+    // Off -> forward -> off -> reverse -> off, like the original lever
     if (this.position === 0) {
       this.position = this.isType("/obj/machinery/conveyor_switch/oneway") ? 1 : this.last > 0 ? -1 : 1;
       this.last = this.position;
@@ -77,7 +77,7 @@ export class Recycler extends Machinery {
     user?.toChat("<span class='warning'>You silently disable the recycler's safety sensors.</span>");
     return true;
   }
-  /** stuff crossing it gets eaten. people only if someone emagged it */
+  /** Stuff crossing it gets eaten. People only if someone emagged it */
   override bumpedBy(thing: Movable) {
     this.eat(thing);
   }
@@ -119,7 +119,7 @@ export class Photocopier extends Machinery {
     copy.name = this.original.name;
     copy.color = "#e0e0e0";
     this.playSound("sound/machines/copier.ogg", 50, true);
-    // second click with nothing to copy gives the original back
+    // Second click with nothing to copy gives the original back
     this.original.forceMove(this.getTurf());
     this.original = null;
     return true;

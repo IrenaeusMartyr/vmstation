@@ -1,5 +1,5 @@
-// guns, projectiles, batons, cuffs, flashes, flashbangs and power cells.
-// ported from modules/projectiles, game/objects/items/weapons/stunbaton.dm, restraints.dm, assembly/flash.dm
+// Guns, projectiles, batons, cuffs, flashes, flashbangs and power cells.
+// Ported from modules/projectiles, game/objects/items/weapons/stunbaton.dm, restraints.dm, assembly/flash.dm
 import { dirTo } from "@vmstation/shared";
 import { Item } from "../../engine/item";
 import { Obj } from "../../engine/obj";
@@ -73,18 +73,18 @@ export class Projectile extends Obj {
   speed = 0.8;
   hitsound: string | null = "sound/weapons/pierce.ogg";
   firer: Mob | null = null;
-  /** step direction (unit vector, can be diagonal-ish) */
+  /** Step direction (unit vector, can be diagonal-ish) */
   vx = 0;
   vy = 0;
   fx = 0;
   fy = 0;
   defZone = "chest";
-  /** how many tiles travelled */
+  /** How many tiles travelled */
   travelled = 0;
   original: Atom | null = null;
   armourPenetration = 0;
 
-  /** point the projectile at a BYOND angle (0 = north, clockwise) */
+  /** Point the projectile at a BYOND angle (0 = north, clockwise) */
   setAngle(deg: number) {
     const r = (deg * Math.PI) / 180;
     this.vx = Math.sin(r);
@@ -113,7 +113,7 @@ export class Projectile extends Obj {
     SSprojectiles.flying.add(this);
   }
 
-  /** one step along the line. returns false when done */
+  /** One step along the line. Returns false when done */
   stepOnce(): boolean {
     const here = this.getTurf();
     if (!here) return false;
@@ -123,7 +123,7 @@ export class Projectile extends Obj {
     const next = world.turfAt(nx, ny, here.z);
     this.travelled++;
     if (!next || this.travelled > this.range) return false;
-    // what blocks us: walls, dense objects (except tables/grilles we fly over), mobs standing up
+    // What blocks us: walls, dense objects (except tables/grilles we fly over), mobs standing up
     if (next.density) {
       this.hit(next);
       return false;
@@ -140,7 +140,7 @@ export class Projectile extends Obj {
         return this.hit(c);
       }
       if (c.density && !(c as any).isType?.("/obj/structure/table") && !(c as any).isType?.("/obj/structure/grille") && !c.canPass(this as any, next, here)) {
-        // reflectors send us on our way in a new direction
+        // Reflectors send us on our way in a new direction
         if (this.hit(c)) {
           this.glideMs = 40;
           this.setLoc(next, true);
@@ -155,7 +155,7 @@ export class Projectile extends Obj {
     return true;
   }
 
-  /** returns true if the projectile carries on (deflected) */
+  /** Returns true if the projectile carries on (deflected) */
   hit(target: Atom): boolean {
     if (target instanceof Living) {
       if (target.checkShields(this, this.damage, `the ${escapeHtml(this.name)}`, "projectile", this.armourPenetration)) return false;
@@ -244,20 +244,20 @@ export class Gun extends Item {
   /** true for automatic weapons, we treat them like semi with burst */
   automatic = 0;
 
-  /** what to shoot next (null = click, empty) */
+  /** What to shoot next (null = click, empty) */
   nextShot(): string | null {
     return null;
   }
   afterShot() {}
 
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if (proximity && !(target instanceof Living)) return; // shooting the table next to you is silly
-    if (proximity && user.intent !== Intent.Harm && target instanceof Living) return; // point blank only on harm
+    if (proximity && !(target instanceof Living)) return; // Shooting the table next to you is silly
+    if (proximity && user.intent !== Intent.Harm && target instanceof Living) return; // Point blank only on harm
     this.shoot(target, user);
   }
 
   override attack(target: Mob, user: Mob) {
-    // point blank shots on harm intent, otherwise pistol whip
+    // Point blank shots on harm intent, otherwise pistol whip
     if (user.intent === Intent.Harm) {
       this.shoot(target, user);
       return;
@@ -274,7 +274,7 @@ export class Gun extends Item {
     }
     const from = user.getTurf();
     if (!from) return;
-    // firing pins (combat/pins.ts) get a say in whether the trigger actually goes
+    // Firing pins (combat/pins.ts) get a say in whether the trigger actually goes
     const trigger = { blocked: false };
     world.events.emit("gunTrigger", this, user, trigger);
     if (trigger.blocked) {
@@ -434,7 +434,7 @@ export class BallisticGun extends Gun {
   override attackBy(item: Item, user: Mob) {
     if (item instanceof AmmoBox) {
       if (this.internalMagazine || item.isType("/obj/item/ammo_box/a357") || item.isType("/obj/item/ammo_box/c38") || item.isType("/obj/item/ammo_box/a762")) {
-        // speedloaders / stripper clips: move rounds in
+        // Speedloaders / stripper clips: move rounds in
         const space = (this.magazine ? this.magazine.maxAmmo - this.magazine.rounds.length : 0) + (this.chambered ? 0 : 1);
         let n = 0;
         while (n < space && item.rounds.length) {
@@ -572,7 +572,7 @@ export class Handcuffs extends Item {
   override type = "/obj/item/restraints/handcuffs";
   breakouttime = 600;
   cuffSound = "sound/weapons/handcuffs.ogg";
-  /** zipties and cable break when removed */
+  /** Zipties and cable break when removed */
   trashtype: string | null = null;
   override async attack(target: Mob, user: Mob) {
     if (!(target instanceof Carbon) || target.handcuffed) return;
@@ -593,7 +593,7 @@ export class Handcuffs extends Item {
   }
 }
 
-/** resisting out of cuffs: Living.resist() calls this */
+/** Resisting out of cuffs: Living.resist() calls this */
 export async function resistRestraints(m: Human) {
   const cuffs = m.handcuffed as Handcuffs | null;
   if (!cuffs) return false;
@@ -627,7 +627,7 @@ export class Flash extends Item {
     if (Date.now() - this.lastUsed < 1000) return false;
     this.lastUsed = Date.now();
     this.times++;
-    // burnout chance, the original was prob(times*2) after 5 uses-ish
+    // Burnout chance, the original was prob(times*2) after 5 uses-ish
     if (this.times > 4 && prob(this.times * 2)) {
       this.burnt = true;
       this.iconState = "flashburnt";
@@ -646,12 +646,12 @@ export class Flash extends Item {
   }
   override attackSelf(user: Mob) {
     if (!this.tryUse(user)) return;
-    // area flash: everyone around gets a weaker flash
+    // Area flash: everyone around gets a weaker flash
     for (const m of world.mobsInView(user, 3)) if (m !== user && m instanceof Living) flashMob(m, user, false);
   }
 }
 
-/** flash protection: sunglasses/welding helmets/hardsuit helmets (Living.flashProtection) */
+/** Flash protection: sunglasses/welding helmets/hardsuit helmets (Living.flashProtection) */
 export function flashProtection(m: Living): number {
   return m.flashProtection();
 }
@@ -676,7 +676,7 @@ export function flashMob(m: Living, user: Mob | null, targeted: boolean) {
   world.events.emit("flashed", m, user, targeted);
 }
 
-/** hypnotic flash (uplink, feature list). puts the target in a trance: the next thing they hear
+/** Hypnotic flash (uplink, feature list). Puts the target in a trance: the next thing they hear
  * said nearby becomes an irresistible compulsion, like the original hypnosis brain trauma */
 export class HypnoticFlash extends Flash {
   override type = "/obj/item/assembly/flash/hypnotic";
@@ -733,7 +733,7 @@ export class Grenade extends Item {
           if (!(m instanceof Living)) continue;
           const d = Math.max(Math.abs(m.x - t.x), Math.abs(m.y - t.y));
           flashMob(m, null, d <= 3);
-          // bang: deafen + knockdown if close and no earmuffs
+          // Bang: deafen + knockdown if close and no earmuffs
           const ears = (m as Human).slots?.ears as any;
           if (!(ears?.isType?.("/obj/item/clothing/ears/earmuffs")) && d <= 4) {
             m.earDeaf = Math.max(m.earDeaf, 15);

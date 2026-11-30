@@ -1,5 +1,5 @@
-// grenades that aren't flashbangs. the original had a dozen kinds and they all used to just explode here, oops.
-// emp grenades pulse, smoke grenades smoke, delivery grenades spawn their payload, clusterbangs scatter
+// Grenades that aren't flashbangs. The original had a dozen kinds and they all used to just explode here.
+// EMP grenades pulse, smoke grenades smoke, delivery grenades spawn their payload, clusterbangs scatter
 // more grenades, chem grenades mix their beakers (or their prebuilt payload) and let the chemistry happen
 import { world } from "../../engine/world";
 import type { Turf } from "../../engine/turf";
@@ -13,7 +13,7 @@ import { log, LogCategory } from "../../log";
 import { pick } from "../util";
 import type { Grenade } from "./weapons";
 
-/** the prebuilt chem grenade payloads (the original filled their beakers in Initialize) */
+/** The prebuilt chem grenade payloads (the original filled their beakers in Initialize) */
 const CHEM_PAYLOADS: Record<string, { reagents: Record<string, number>; heat?: number; fire?: boolean }> = {
   cleaner: { reagents: { "/datum/reagent/fluorosurfactant": 40, "/datum/reagent/water": 40, "/datum/reagent/space_cleaner": 10 } },
   ez_clean: { reagents: { "/datum/reagent/fluorosurfactant": 40, "/datum/reagent/water": 40, "/datum/reagent/space_cleaner": 10 } },
@@ -35,7 +35,7 @@ const CHEM_PAYLOADS: Record<string, { reagents: Record<string, number>; heat?: n
 
 function chem(g: Grenade, t: Turf) {
   const holder = new Reagents(1000, g);
-  // player made chem grenades: whatever beakers they stuck in
+  // Player made chem grenades: whatever beakers they stuck in
   for (const c of [...g.contents]) if (c instanceof GlassContainer) c.reagents.transferTo(holder, c.reagents.total);
   const key = Object.keys(CHEM_PAYLOADS).find((k) => g.type.endsWith(`/chem_grenade/${k}`) || g.type.includes(`/chem_grenade/${k}/`));
   const payload = key ? CHEM_PAYLOADS[key] : null;
@@ -57,14 +57,14 @@ function chem(g: Grenade, t: Turf) {
     }
   }
   holder.handleReactions();
-  // whatever didn't react gets splashed on everyone close
+  // Whatever didn't react gets splashed on everyone close
   if (holder.total > 0) {
     cloud(t, 1, "/obj/effect/particle_effect/smoke", 5);
     dose(holder, t, 2, "get splashed by the grenade");
   }
 }
 
-/** returns true if it handled the grenade (so the caller doesn't do the generic boom) */
+/** Returns true if it handled the grenade (so the caller doesn't do the generic boom) */
 export function detonateSpecial(g: Grenade): boolean {
   const t = g.getTurf();
   if (!t) return true;

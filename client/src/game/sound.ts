@@ -1,5 +1,5 @@
-// sounds. positional stuff gets panned and quieter with distance like byond's playsound().
-// lobby music + admin music go on their own channels so you can mute them
+// sounds. Positional stuff gets panned and quieter with distance like byond's playsound().
+// Lobby music + admin music go on their own channels so you can mute them
 import type { SoundPacket } from "@vmstation/shared";
 
 class Sound {
@@ -11,9 +11,9 @@ class Sound {
   ambienceOn = true;
   /** Original SOUND_SHIP_AMBIENCE: the looping station hum */
   shipAmbienceOn = true;
-  /** sounds playing on a named channel (ambience, buzz). a new sound on a channel replaces the old one, like byond channels */
+  /** Sounds playing on a named channel (ambience, buzz). a new sound on a channel replaces the old one, like byond channels */
   private channels = new Map<string, AudioBufferSourceNode>();
-  /** where the listener is (the eye), tile coords */
+  /** Where the listener is (the eye), tile coords */
   listener = { x: 0, y: 0 };
   private music: HTMLAudioElement | null = null;
   private yt: HTMLIFrameElement | null = null;
@@ -56,7 +56,7 @@ class Sound {
       const dx = s.x - this.listener.x;
       const dy = s.y - this.listener.y;
       const dist = Math.hypot(dx, dy);
-      // falloff like the original: full volume up close, fading out to nothing past ~17 tiles
+      // Falloff like the original: full volume up close, fading out to nothing past ~17 tiles
       vol *= Math.max(0, 1 - Math.max(0, dist - 2) / 15);
       pan = Math.max(-1, Math.min(1, dx / 8));
     }
@@ -83,7 +83,7 @@ class Sound {
     try {
       old.stop();
     } catch {
-      // already stopped
+      // Already stopped
     }
   }
 
@@ -97,7 +97,7 @@ class Sound {
     const url = s.url ?? `/assets/${s.file}.ogg`;
     const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/);
     if (yt) {
-      // youtube: hidden embedded player. no new browser windows, as requested
+      // youtube: hidden embedded player. No new browser windows, as requested
       const f = document.createElement("iframe");
       f.src = `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&controls=0`;
       f.allow = "autoplay";
@@ -137,7 +137,7 @@ class Sound {
     this.jukebox = jb;
     this.updateJukebox();
   }
-  /** call when the listener moves */
+  /** Call when the listener moves */
   updateJukebox() {
     const jb = this.jukebox;
     if (!jb?.audio) return;

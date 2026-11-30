@@ -1,4 +1,4 @@
-// can a human walk? can a ghost fly through walls? important questions
+// Can a human walk? Can a ghost fly through walls? Important questions
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -9,7 +9,7 @@ test("humans walk and get blocked by walls", async () => {
   const { world } = await import("../src/engine/world");
   await bootGame();
   const z = world.stationZ;
-  // find an open floor with open floor to the east
+  // Find an open floor with open floor to the east
   let start = null as any;
   for (const t of world.level(z)!.turfs) {
     if (!t || t.density || !t.isType("/turf/open/floor")) continue;

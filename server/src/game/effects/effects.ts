@@ -1,4 +1,4 @@
-// /obj/effect - decals, landmarks, spawners, blood, sparks. stuff that isn't really "stuff"
+// /obj/effect - decals, landmarks, spawners, blood, sparks. Stuff that isn't really "stuff"
 import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
@@ -18,7 +18,7 @@ export class Effect extends Obj {
   override exAct() {}
 }
 
-/** floor decals. they paint themselves onto the turf and then vanish, like the original element did */
+/** Floor decals. They paint themselves onto the turf and then vanish, like the original element did */
 export class TurfDecal extends Effect {
   override type = "/obj/effect/turf_decal";
   override initialize() {
@@ -32,7 +32,7 @@ export class TurfDecal extends Effect {
   }
 }
 
-/** invisible markers. job spawns, carp spawns, the lot */
+/** Invisible markers. Job spawns, carp spawns, the lot */
 export class Landmark extends Effect {
   override type = "/obj/effect/landmark";
   override initialize() {
@@ -41,7 +41,7 @@ export class Landmark extends Effect {
   }
 }
 
-/** spawners pick random loot from a weighted list then delete themselves. maint loot lives here */
+/** Spawners pick random loot from a weighted list then delete themselves. Maint loot lives here */
 export class LootSpawner extends Effect {
   override type = "/obj/effect/spawner/lootdrop";
   loot: Record<string, number> | string[] = {};
@@ -90,7 +90,7 @@ export class StructureSpawner extends Effect {
   }
 }
 
-/** blood, vomit, oil, dirt. janitors exist for these */
+/** Blood, vomit, oil, dirt. Janitors exist for these */
 export class Cleanable extends Effect {
   override type = "/obj/effect/decal/cleanable";
   randomIconStates: string[] | null = null;
@@ -98,7 +98,7 @@ export class Cleanable extends Effect {
   override initialize() {
     super.initialize();
     if (this.randomIconStates?.length) this.iconState = pick(this.randomIconStates);
-    // one splat of the same kind per tile is enough
+    // One splat of the same kind per tile is enough
     const t = this.getTurf();
     if (t) for (const c of t.contents) if (c !== this && c.type === this.type && !c.destroyed && !this.isType("/obj/effect/decal/cleanable/blood/gibs")) {
       this.qdel();
@@ -124,7 +124,7 @@ export class GibSpawner extends Effect {
   }
 }
 
-/** sparks! from welders, emags, broken machines. purely visual, deletes itself */
+/** Sparks! from welders, emags, broken machines. Purely visual, deletes itself */
 export class Sparks extends Effect {
   override type = "/obj/effect/particle_effect/sparks";
   override initialize() {

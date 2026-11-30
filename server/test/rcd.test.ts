@@ -1,4 +1,4 @@
-// the RCD: floor, wall, airlock, deconstruct. plus t-rays and mining scanners
+// The RCD: floor, wall, airlock, deconstruct. Plus t-rays and mining scanners
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -11,7 +11,7 @@ test("rcd and scanners", async () => {
   const S = await import("../src/game/items/scanners");
   await bootGame();
   const deep = world.levelsWithTrait("space")[0]!;
-  // a patch of empty void (ruins land randomly, so look for one)
+  // A patch of empty void (ruins land randomly, so look for one)
   let X = 0, Y = 0;
   for (const c of world.level(deep.z)!.turfs) {
     if (!c || c.x < 10 || c.y < 10 || c.x > deep.width - 10 || c.y > deep.height - 10) continue;
@@ -20,11 +20,11 @@ test("rcd and scanners", async () => {
   assert.ok(X, "found the void");
   const space = world.turfAt(X, Y, deep.z)!;
   const h = world.spawn<any>("/mob/living/carbon/human", world.turfAt(X - 1, Y, deep.z));
-  h.doAfter = async () => true; // no waiting around in tests
+  h.doAfter = async () => true; // No waiting around in tests
   const rcd = world.spawn<any>("/obj/item/construction/rcd", h.getTurf());
   assert.ok(rcd instanceof Rcd);
   h.putInHand(rcd, h.activeHand);
-  // load it with metal
+  // Load it with metal
   const metal = world.spawn<any>("/obj/item/stack/sheet/metal", h.getTurf());
   metal.amount = 50;
   rcd.attackBy(metal, h);
@@ -71,7 +71,7 @@ test("rcd and scanners", async () => {
   tray.process();
   assert.ok(h.trayUntil > Date.now());
 
-  // mining scanner pings ore
+  // Mining scanner pings ore
   const rock = [...world.level(world.levelsWithTrait("mining")[0]?.z ?? world.stationZ)?.turfs ?? []].find((x: any) => x?.scanState);
   if (rock) {
     const ms = world.spawn<any>("/obj/item/mining_scanner", rock);

@@ -1,7 +1,7 @@
-// the 2019 genetics model. ported from datums/dna.dm + datums/mutations.dm.
-// every carbon has 8 mutation blocks (gene sequences, some letters scrambled to X), a unique identity string
-// (hair, colours, gender in hex), and a list of active mutations. fix a sequence on the DNA console and the
-// mutation switches on. inject too many non-native ones and your DNA gets unstable. then it melts. don't do that
+// The 2019 genetics model. Ported from datums/dna.dm + datums/mutations.dm.
+// Every carbon has 8 mutation blocks (gene sequences, some letters scrambled to X), a unique identity string
+// (hair, colours, gender in hex), and a list of active mutations. Fix a sequence on the DNA console and the
+// mutation switches on. Inject too many non-native ones and your DNA gets unstable. Then it melts. Don't do that
 import { Stat } from "../../engine/mob";
 import { world } from "../../engine/world";
 import { subtypesOf, resolvedVars } from "../../engine/typetree";
@@ -16,11 +16,11 @@ export const DNA_UNI_IDENTITY_BLOCKS = 7;
 export const DNA_SEQUENCE_LENGTH = 4;
 export const DNA_MUTATION_BLOCKS = 8;
 export enum MutClass {
-  /** in the sequence: fix the gene to turn it on */
+  /** In the sequence: fix the gene to turn it on */
   Normal = 1,
   /** injected/added on top: costs stability */
   Extra = 2,
-  /** wizards, admins, races: not touchable */
+  /** Wizards, admins, races: not touchable */
   Other = 3,
 }
 export enum Quality {
@@ -31,9 +31,9 @@ export enum Quality {
 export const UI_BLOCK = { HairColor: 1, FacialHairColor: 2, SkinTone: 3, EyeColor: 4, Gender: 5, FacialHairStyle: 6, HairStyle: 7 } as const;
 const RACEMUT = "race";
 
-/** static per-type data, from the typetree */
+/** Static per-type data, from the typetree */
 export interface MutationDef {
-  id: string; // path tail: "hulk", "thermal/x_ray"
+  id: string; // Path tail: "hulk", "thermal/x_ray"
   name: string;
   desc: string;
   quality: number;
@@ -47,7 +47,7 @@ export interface MutationDef {
   conflicts: string[];
   speciesAllowed: string[];
   healthReq: number | null;
-  /** which chromosomes can touch it. -1 = locked (original stabilizer_coeff etc) */
+  /** Which chromosomes can touch it. -1 = locked (original stabilizer_coeff etc) */
   coeffs: { stabilizer: number; synchronizer: number; power: number; energy: number };
 }
 /** a mutation living in someone (or in console storage) */
@@ -62,7 +62,7 @@ export interface MutationInst {
   energy: number;
   chromosome: string | null;
   mutadoneProof: boolean;
-  /** timed (injected) mutations go away at this ms timestamp */
+  /** Timed (injected) mutations go away at this ms timestamp */
   expires: number;
 }
 
@@ -130,11 +130,11 @@ export const notGoodMutations = () => [...DEFS.values()].filter((d) => d.quality
 export class DNA {
   holder: Carbon;
   ui = "";
-  /** mutation id -> its (possibly scrambled) gene string, 8 of them */
+  /** Mutation id -> its (possibly scrambled) gene string, 8 of them */
   index = new Map<string, string>();
   mutations: MutationInst[] = [];
   stability = 100;
-  /** mutagen'd: active genes show up as ????? on the console */
+  /** Mutagen'd: active genes show up as ????? on the console */
   scrambled = false;
   meltingSince = 0;
   constructor(holder: Carbon) {
@@ -172,7 +172,7 @@ export class DNA {
       } else if (m && m.cls === MutClass.Normal) this.remove(id);
     }
   }
-  /** turn a mutation on. returns false if it was refused (conflict, wrong species, too hurt) */
+  /** Turn a mutation on. Returns false if it was refused (conflict, wrong species, too hurt) */
   add(id: string, cls: MutClass = MutClass.Other, timeMs = 0, from?: MutationInst): boolean {
     const def = DEFS.get(id);
     if (!def || this.has(id)) return false;
@@ -198,7 +198,7 @@ export class DNA {
   remove(id: string) {
     const m = this.get(id);
     if (!m) return false;
-    // cluwne banned players keep their genes, whatever the geneticist does (game/cluwne.ts)
+    // Cluwne banned players keep their genes, whatever the geneticist does (game/cluwne.ts)
     if ((this.holder.client?.cluwneUntil ?? 0) > Date.now()) return false;
     this.mutations = this.mutations.filter((x) => x !== m);
     if (m.cls === MutClass.Normal && this.index.get(id) === trueSequence(id)) this.index.set(id, createSequence(id, false));

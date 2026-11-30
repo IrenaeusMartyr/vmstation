@@ -1,4 +1,4 @@
-// the RCD. point, click, wall. ported from objects/items/RCD.dm + all the little rcd_vals/rcd_act procs that
+// The RCD. point, click, wall. Ported from objects/items/RCD.dm + all the little rcd_vals/rcd_act procs that
 // were spread across turfs, doors, windows, grilles, girders and lattices (collected into one table here)
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -26,9 +26,9 @@ export enum RcdMode {
 const RCD_UPGRADE_FRAMES = 1;
 
 interface RcdJob {
-  delay: number; // deciseconds
+  delay: number; // Deciseconds
   cost: number;
-  act: () => string | false; // does the thing, returns the "You build a wall." line
+  act: () => string | false; // Does the thing, returns the "You build a wall." line
 }
 
 /** Original airlock types the RCD can lay down */
@@ -171,7 +171,7 @@ export class Rcd extends Item {
   }
 }
 
-/** what the rcd would do to this thing in its current mode, and what it costs. the original rcd_vals + rcd_act */
+/** What the rcd would do to this thing in its current mode, and what it costs. The original rcd_vals + rcd_act */
 export function rcdJob(rcd: Rcd, target: Atom): RcdJob | null {
   const mode = rcd.mode;
   const t = target.isTurf() ? (target as Turf) : target.getTurf();
@@ -217,7 +217,7 @@ export function rcdJob(rcd: Rcd, target: Atom): RcdJob | null {
     } };
   }
   if (!target.isTurf()) {
-    // clicked some random thing on a tile: work on the tile under it instead, like the original did
+    // Clicked some random thing on a tile: work on the tile under it instead, like the original did
     return target.loc === t ? rcdJob(rcd, t) : null;
   }
 

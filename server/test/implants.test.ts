@@ -1,4 +1,4 @@
-// implants, the prisoner console, holochips and the slot machine
+// Implants, the prisoner console, holochips and the slot machine
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -17,12 +17,12 @@ test("implants, prisoner console, slots", async () => {
   sec.doAfter = async () => true;
   const perp = world.spawn<any>("/mob/living/carbon/human", floor);
   perp.realName = perp.name = "Perp";
-  // mindshield implanter
+  // Mindshield implanter
   const ms = world.spawn<any>("/obj/item/implanter/mindshield", floor);
   assert.ok(ms instanceof I.Implanter && ms.implantInside(), "loaded");
   await ms.attack(perp, sec);
   assert.ok(perp.hasTrait("mindshield"), "mindshielded");
-  // tracking + chem via cases
+  // Tracking + chem via cases
   for (const p of ["/obj/item/implanter/tracking", "/obj/item/implanter"]) void p;
   const tr = world.spawn<any>("/obj/item/implanter/tracking", floor);
   await tr.attack(perp, sec);
@@ -34,7 +34,7 @@ test("implants, prisoner console, slots", async () => {
   assert.equal(empty.implantInside(), imp, "loaded from the case");
   await empty.attack(perp, sec);
   assert.equal(I.implantsOf(perp).length, 3);
-  // prisoner console
+  // Prisoner console
   const con = world.spawn<any>("/obj/machinery/computer/prisoner", floor);
   con.stat = 0;
   assert.ok(con instanceof PrisonerConsole);
@@ -45,7 +45,7 @@ test("implants, prisoner console, slots", async () => {
   assert.equal(d.track[0].host, "Perp");
   con.uiAct(sec, "inject", { id: d.chem[0].id, amount: 10 });
   assert.ok(perp.reagents.has("/datum/reagent/toxin/chloralhydrate"), "remote injection");
-  // freedom implant pops cuffs
+  // Freedom implant pops cuffs
   const fr = world.spawn<any>("/obj/item/implanter/freedom", floor);
   await fr.attack(perp, sec);
   perp.equipToSlot(world.spawn<any>("/obj/item/restraints/handcuffs", floor), "handcuffed", true);

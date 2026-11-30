@@ -1,4 +1,4 @@
-// firing pins: mindshield pins need a mindshield
+// Firing pins: mindshield pins need a mindshield
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -19,7 +19,7 @@ test("firing pins", async () => {
   const pin = world.spawn<any>("/obj/item/firing_pin/implant/mindshield", floor);
   const gun2 = world.spawn<any>("/obj/item/gun/energy/laser", floor);
   h.putInHand(pin, h.activeHand);
-  pin.afterAttack(gun2, h, true); // already has a pin, refused
+  pin.afterAttack(gun2, h, true); // Already has a pin, refused
   assert.ok(!pin.destroyed);
   h.traits.add(Trait.Mindshield);
   const r2 = { blocked: false };

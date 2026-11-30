@@ -1,6 +1,6 @@
-// building and unbuilding machines. ported from machinery/constructable_frame.dm, computer/buildandrepair.dm,
+// Building and unbuilding machines. Ported from machinery/constructable_frame.dm, computer/buildandrepair.dm,
 // items/circuitboards/circuitboard.dm and the default_deconstruction_* procs in machinery/_machinery.dm.
-// metal -> frame -> cable -> board -> parts -> screwdriver -> a brand new machine. and back again with a crowbar
+// Metal -> frame -> cable -> board -> parts -> screwdriver -> a brand new machine. And back again with a crowbar
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -36,7 +36,7 @@ export class Circuitboard extends Item {
   }
 }
 
-// ---- component parts: what's inside a machine. generated lazily from the board's defaults ----
+// ---- component parts: what's inside a machine. Generated lazily from the board's defaults ----
 const parts = new WeakMap<Machinery, Item[]>();
 export function componentParts(m: Machinery): Item[] {
   let p = parts.get(m);
@@ -64,7 +64,7 @@ export function partRating(m: Machinery, base: string): number {
   return componentParts(m).filter((i) => i.isType(base)).reduce((a, i) => a + (Number(initial(i.type, "rating")) || 1), 0);
 }
 
-/** crowbar a machine with its panel open: frame + board + parts on the floor */
+/** Crowbar a machine with its panel open: frame + board + parts on the floor */
 export function deconstructMachine(m: Machinery, user: Mob | null) {
   const t = m.getTurf();
   if (!t || m.destroyed) return;
@@ -77,7 +77,7 @@ export function deconstructMachine(m: Machinery, user: Mob | null) {
   if (m.circuit && typeExists(m.circuit)) world.spawn(m.circuit, t);
   for (const i of inside) i.forceMove(t);
   parts.delete(m);
-  // anything else in the machine (occupants, beakers) falls out too
+  // Anything else in the machine (occupants, beakers) falls out too
   for (const c of [...m.contents]) (c as Atom & { forceMove(x: Atom): void }).forceMove(t);
   log(LogCategory.Game, `${user?.ckey ?? "?"} deconstructed ${m.name} (${m.type}) at ${t.x},${t.y},${t.z}`);
   m.qdel();
@@ -471,7 +471,7 @@ export class PartReplacer extends Storage {
   }
 }
 
-// machines get the crowbar + RPED handling through these hooks (machinery.ts emits them)
+// Machines get the crowbar + RPED handling through these hooks (machinery.ts emits them)
 world.events.on("machineCrowbar", (m: Atom, user: Mob, out: { handled: boolean }) => {
   if (!(m instanceof Machinery) || !m.panelOpen || !m.circuit?.startsWith("/obj/item/circuitboard/machine")) return;
   out.handled = true;

@@ -1,6 +1,6 @@
-// zero-g. ported (simplified) from the original Process_Spacemove + newtonian movement: in space you can't just walk,
-// you need something to push off from (a wall, a lattice, a table...). push off into the void and you drift in
-// that direction until you hit something or reach gravity. a jetpack (turned on) lets you fly around properly
+// zero-g. Ported (simplified) from the original Process_Spacemove + newtonian movement: in space you can't just walk,
+// you need something to push off from (a wall, a lattice, a table...). Push off into the void and you drift in
+// that direction until you hit something or reach gravity. A jetpack (turned on) lets you fly around properly
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
@@ -14,17 +14,17 @@ import { Subsystem, Master } from "../../controllers/master";
 export function noGravity(t: Turf | null): boolean {
   if (!t) return false;
   if (t.isType("/turf/open/space") || t.area.type.startsWith("/area/space")) return true;
-  // station decks float when the gravity generator is down (power/gravity.ts)
+  // Station decks float when the gravity generator is down (power/gravity.ts)
   return !hasGravity(t);
 }
 
-/** something solid next to you to kick off from */
+/** Something solid next to you to kick off from */
 function canPushOff(t: Turf): boolean {
   // Original: with gravity, any floor is fine (exterior plating included)
   if (!t.isType("/turf/open/space") && hasGravity(t)) return true;
   const floating = !t.isType("/turf/open/space");
   for (const n of world.neighbours(t, true)) {
-    // no gravity on a floor: only walls and dense stuff to grab. in space, any non-space turf will do
+    // No gravity on a floor: only walls and dense stuff to grab. In space, any non-space turf will do
     if (n.density || (!floating && !n.isType("/turf/open/space"))) return true;
     if (n.contents.some((c) => c.density || c.isType("/obj/structure/lattice") || c.isType("/obj/structure/grille") || c.isType("/obj/structure/table"))) return true;
   }
@@ -39,7 +39,7 @@ export class Jetpack extends Tank {
     user.toChat(`<span class='notice'>You turn ${this.on ? "on" : "off"} the jetpack.</span>`);
     this.iconState = this.iconState.replace(/-on$/, "") + (this.on ? "-on" : "");
   }
-  /** one puff of gas per move */
+  /** One puff of gas per move */
   thrust(): boolean {
     if (!this.on) return false;
     if (this.air.totalMoles() < 0.005) return false;
@@ -70,11 +70,11 @@ world.events.on("preMove", (m: Mob, dir: number, out: { blocked: boolean }) => {
     return;
   }
   if (!canPushOff(t)) {
-    // no handholds: you go where newton says, not where you want
+    // No handholds: you go where newton says, not where you want
     out.blocked = true;
     return;
   }
-  // pushing off: this step goes ahead, and if it lands you in the void you keep going
+  // Pushing off: this step goes ahead, and if it lands you in the void you keep going
   setTimeout(() => {
     const now = m.getTurf();
     if (noGravity(now) && now && !canPushOff(now) && !jetpackOf(m)?.on) drifting.set(m, dir);
@@ -83,7 +83,7 @@ world.events.on("preMove", (m: Mob, dir: number, out: { blocked: boolean }) => {
 
 export class DriftSubsystem extends Subsystem {
   name = "Drift";
-  override wait = 5; // half a second per tile
+  override wait = 5; // Half a second per tile
   fire() {
     for (const [m, dir] of drifting) {
       const t = m.getTurf();
@@ -91,7 +91,7 @@ export class DriftSubsystem extends Subsystem {
         drifting.delete(m);
         continue;
       }
-      if (!m.step(dir)) drifting.delete(m); // bonk
+      if (!m.step(dir)) drifting.delete(m); // Bonk
     }
   }
 }

@@ -1,4 +1,4 @@
-// bots: beepsky, medibots, cleanbots, floorbots, firebots, honkbots. ported from mob/living/simple_animal/bot/*.dm
+// Bots: beepsky, medibots, cleanbots, floorbots, firebots, honkbots. Ported from mob/living/simple_animal/bot/*.dm
 // the base: on/off, an access card's worth of access, a radio, patrolling between nav beacons, getting summoned
 // to a waypoint (by the AI or a PDA), the control panel (unlock with ID), emag/hack, and pathing with A*
 import { world } from "../../../engine/world";
@@ -64,7 +64,7 @@ export class NavBeacon extends Machinery {
 }
 export const patrolBeacons = (z: number) => [...world.atoms.values()].filter((a): a is NavBeacon => a instanceof NavBeacon && a.z === z && !!a.codes.patrol);
 
-/** shared turn-by-turn stepping for everything that walks on purpose */
+/** Shared turn-by-turn stepping for everything that walks on purpose */
 export abstract class Bot extends SimpleAnimal implements UIHost {
   override type = "/mob/living/simple_animal/bot";
   on = true;
@@ -140,14 +140,14 @@ export abstract class Bot extends SimpleAnimal implements UIHost {
       broadcast(this.radio, this, text, "galactic_common", f);
     } else this.say(text);
   }
-  /** doors we can open count as open for pathing */
+  /** Doors we can open count as open for pathing */
   passThrough = (blocker: Atom) => blocker instanceof Door && !blocker.locked && !blocker.welded && (!blocker.reqAccess?.length && !blocker.reqOneAccess?.length ? true : blocker.checkAccessList(this.getAccess()));
   setPath(to: Turf | null, minDist = 0, max = 2000) {
     const here = this.getTurf();
     this.path = to && here ? findPath(this, here, to, { passThrough: this.passThrough, minDist, maxNodes: max }) ?? [] : [];
     return this.path.length > 0 || (!!to && !!here && Math.abs(here.x - to.x) + Math.abs(here.y - to.y) <= minDist);
   }
-  /** take a step along the path. false if blocked */
+  /** Take a step along the path. false if blocked */
   stepPath(): boolean {
     const next = this.path[0];
     const here = this.getTurf();
@@ -163,14 +163,14 @@ export abstract class Bot extends SimpleAnimal implements UIHost {
       this.tries = 0;
       return true;
     }
-    // probably a door opening in our face. try again next tick, then give up
+    // Probably a door opening in our face. Try again next tick, then give up
     if (++this.tries >= 6) {
       this.path = [];
       this.tries = 0;
     }
     return false;
   }
-  /** walk toward a turf/atom along a fresh path (original bot_move) */
+  /** Walk toward a turf/atom along a fresh path (original bot_move) */
   moveTo(dest: Atom, minDist = 0) {
     const t = dest.getTurf();
     if (!t) return false;
@@ -234,7 +234,7 @@ export abstract class Bot extends SimpleAnimal implements UIHost {
       this.botReset();
     }
   }
-  /** the AI (or a PDA) calling us somewhere */
+  /** The AI (or a PDA) calling us somewhere */
   callBot(caller: Mob, waypoint: Turf) {
     this.botReset();
     this.summonTarget = waypoint;
@@ -247,7 +247,7 @@ export abstract class Bot extends SimpleAnimal implements UIHost {
     if (this.mode === BotMode.Summon || this.mode === BotMode.Responding) return this.summonStep();
     this.botAction();
   }
-  /** what the bot does when its not being summoned. subclasses fill it in */
+  /** What the bot does when its not being summoned. Subclasses fill it in */
   abstract botAction(): void;
 
   // ---- interaction ----
@@ -314,11 +314,11 @@ export abstract class Bot extends SimpleAnimal implements UIHost {
     super.death(gibbed);
     this.qdel();
   }
-  /** who can unlock the control panel besides robotics (original bot_core req_one_access) */
+  /** Who can unlock the control panel besides robotics (original bot_core req_one_access) */
   unlockAccess(): number[] {
     return [];
   }
-  /** what falls out when we explode */
+  /** What falls out when we explode */
   dropParts() {}
 
   uiCanUse(user: Mob) {
@@ -341,7 +341,7 @@ export abstract class Bot extends SimpleAnimal implements UIHost {
       settings: this.settings(),
     };
   }
-  /** bot specific toggles: [id, label, value] */
+  /** Bot specific toggles: [id, label, value] */
   settings(): [string, string, boolean | string][] {
     return [];
   }

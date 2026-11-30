@@ -1,4 +1,4 @@
-// the lobby. ready up, observe, latejoin, open character setup
+// The lobby. ready up, observe, latejoin, open character setup
 import type { Player } from "../net/player";
 import { S2C } from "@vmstation/shared";
 import { SSticker } from "./ticker";

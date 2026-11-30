@@ -1,4 +1,4 @@
-// station alert, atmos alert and power monitor consoles
+// Station alert, atmos alert and power monitor consoles
 import { test } from "node:test";
 import assert from "node:assert";
 

@@ -1,5 +1,5 @@
-// the wizard federation sends its regards. ported from modules/antagonists/wizard + modules/spells.
-// spellbook with the classics: fireball, magic missile, blink, teleport, smoke, disintegrate, knock,
+// The wizard federation sends its regards. Ported from modules/antagonists/wizard + modules/spells.
+// Spellbook with the classics: fireball, magic missile, blink, teleport, smoke, disintegrate, knock,
 // mutate, ethereal jaunt. EI NATH!
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -29,7 +29,7 @@ interface Spell {
   name: string;
   desc: string;
   cost: number;
-  cooldown: number; // seconds
+  cooldown: number; // Seconds
   icon: string;
   invocation: string;
   /** targeted spells use the next click */
@@ -58,7 +58,7 @@ const SPELLS: Spell[] = [
     cast(u) { u.invisibility = 60; u.density = false; u.traits.add(Trait.Jaunting); u.addTimer(() => { u.invisibility = 0; u.density = true; u.traits.delete(Trait.Jaunting); }, 50); } },
 ];
 
-/** who knows which spells. wizards, scroll readers and the odd spell implant all go through here */
+/** Who knows which spells. Wizards, scroll readers and the odd spell implant all go through here */
 interface Caster {
   spells: Map<string, number>; // id -> ready at (ms)
   pending: Spell | null;
@@ -100,7 +100,7 @@ function castSpell(u: Human, s: Spell) {
     u.toChat(`<span class='notice'>${escapeHtml(s.name)} is still recharging.</span>`);
     return;
   }
-  // no robes, no magic. the original rule
+  // No robes, no magic. The original rule
   if (!c.robeless.has(s.id) && !(u.slots.wear_suit?.isType("/obj/item/clothing/suit/wizrobe") || u.slots.wear_suit?.isType("/obj/item/clothing/suit/space/hardsuit/wizard")) && s.id !== "blink") {
     u.toChat("<span class='warning'>I don't feel strong enough without my robe.</span>");
     return;

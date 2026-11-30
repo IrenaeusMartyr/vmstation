@@ -1,4 +1,4 @@
-// cargo bounties. centcom wants weird stuff; ship it on the supply shuttle for big money. ported from
+// Cargo bounties. Centcom wants weird stuff; ship it on the supply shuttle for big money. Ported from
 // modules/cargo/bounty*.dm (the item bounties; their wanted types and rewards come straight from the typetree)
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";

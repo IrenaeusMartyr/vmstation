@@ -1,5 +1,5 @@
-// shuttle consoles (/obj/machinery/computer/shuttle). pick a destination, fly there via hyperspace.
-// used by the syndicate infiltrator, ferry, mining shuttle, labor shuttle, whiteship...
+// shuttle consoles (/obj/machinery/computer/shuttle). Pick a destination, fly there via hyperspace.
+// Used by the syndicate infiltrator, ferry, mining shuttle, labor shuttle, whiteship...
 import { Computer } from "../machinery/computer";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";

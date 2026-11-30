@@ -1,5 +1,5 @@
-// building pipes. ported (simplified) from modules/atmospherics/machinery/pipes/construction.dm + RPD.dm.
-// the RPD prints a pipe fitting (or a disposal pipe segment) in front of you; wrench a fitting down and it
+// Building pipes. Ported (simplified) from modules/atmospherics/machinery/pipes/construction.dm + RPD.dm.
+// The RPD prints a pipe fitting (or a disposal pipe segment) in front of you; wrench a fitting down and it
 // becomes a real pipe, wrench a real pipe off (if the pressure isn't crazy) and it pops back into a fitting
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -45,7 +45,7 @@ export const RPD_DISPOSAL: [string, string, boolean?][] = [
   ["Outlet", "/obj/structure/disposaloutlet"],
   ["Chute", "/obj/machinery/disposal/deliveryChute"],
 ];
-const DIAG: Record<number, number> = { 1: 5, 4: 6, 2: 10, 8: 9 }; // a facing -> the bent dir (n->ne, e->se, s->sw, w->nw)
+const DIAG: Record<number, number> = { 1: 5, 4: 6, 2: 10, 8: 9 }; // A facing -> the bent dir (n->ne, e->se, s->sw, w->nw)
 
 export class PipeFitting extends Item {
   override type = "/obj/item/pipe";
@@ -59,7 +59,7 @@ export class PipeFitting extends Item {
     return l;
   }
   override attackSelf(user: Mob) {
-    // rotate clockwise (diagonals for bent pipes)
+    // Rotate clockwise (diagonals for bent pipes)
     const order = this.bent ? [5, 6, 10, 9] : [1, 4, 2, 8];
     this.pipeDir = order[(order.indexOf(this.pipeDir) + 1) % 4] ?? order[0];
     this.dir = this.pipeDir;
@@ -85,7 +85,7 @@ export class PipeFitting extends Item {
   }
 }
 
-/** wrench an installed pipe/component off. the original threw you across the room if the pressure was over 2 atm */
+/** Wrench an installed pipe/component off. The original threw you across the room if the pressure was over 2 atm */
 world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
   if (!item.isTool("wrench") || !(target instanceof Machinery) || !target.type.startsWith("/obj/machinery/atmospherics")) return;
   if (!(target instanceof Pipe) && !nodesOf(target as never).length) return;
@@ -206,7 +206,7 @@ export class PipeDispenser extends Machinery {
     user.client?.openWindow({ id: `picker:pipedisp${this.id}`, kind: "picker", title: this.name, width: 280, height: 420, data: { ui: "pipedispenser", action: "make", arg: "n", extra: { d: this.id }, options: list.map(([label], i) => ({ id: String(i), name: label })) } });
     return true;
   }
-  /** feed fittings back in to recycle them */
+  /** Feed fittings back in to recycle them */
   override attackBy(item: Item, user: Mob) {
     if (item instanceof PipeFitting || item instanceof DisposalConstruct || item.isType("/obj/item/pipe_meter")) {
       user.toChat(`<span class='notice'>You put ${escapeHtml(item.name)} back into ${escapeHtml(this.name)}.</span>`);

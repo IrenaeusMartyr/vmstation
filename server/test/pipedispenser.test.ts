@@ -1,4 +1,4 @@
-// pipe dispensers spit out fittings and eat them back
+// Pipe dispensers spit out fittings and eat them back
 import { test } from "node:test";
 import assert from "node:assert";
 

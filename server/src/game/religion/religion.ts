@@ -1,5 +1,5 @@
-// the clergy update (feature list): religious sects like newer /tg/. the chaplain picks a sect the
-// first time they use their bible. each sect earns favor its own way and spends it on rites at the altar
+// The clergy update (feature list): religious sects like newer /tg/. the chaplain picks a sect the
+// first time they use their bible. Each sect earns favor its own way and spends it on rites at the altar
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -21,9 +21,9 @@ interface Sect {
   id: string;
   name: string;
   desc: string;
-  /** what the bible does when you whack someone on help intent */
+  /** What the bible does when you whack someone on help intent */
   bless(user: Human, target: Living): boolean;
-  /** offering something on the altar. returns favor gained */
+  /** Offering something on the altar. Returns favor gained */
   offer?(item: Item, user: Human): number;
   rites: { id: string; name: string; desc: string; cost: number; run(user: Human, altar: Altar): void }[];
 }
@@ -145,7 +145,7 @@ export class Bible extends Item {
       this.playSound("sound/effects/pray_chaplain.ogg", 50, true);
       religion.favor += 2;
     } else {
-      // bible thumping. the original had a chance to give brain damage instead. still funny
+      // Bible thumping. The original had a chance to give brain damage instead. Still funny
       if (prob(20)) target.adjustBrainLoss(5);
       target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} beats ${escapeHtml(target.name)} over the head with ${escapeHtml(this.name)}!</span>`);
     }

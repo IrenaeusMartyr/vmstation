@@ -1,5 +1,5 @@
-// simple animals. ian, runtime, poly, carp, mice, spiders, bears... ported from modules/mob/living/simple_animal.
-// most of them are all data (the typetree has their stats), this is the shared brain
+// Simple animals. ian, runtime, poly, carp, mice, spiders, bears... ported from modules/mob/living/simple_animal.
+// Most of them are all data (the typetree has their stats), this is the shared brain
 import type { HudPacket } from "@vmstation/shared";
 import { ALL_DIRS, CARDINALS, dirTo } from "@vmstation/shared";
 import { Living } from "./living";
@@ -36,7 +36,7 @@ export class SimpleAnimal extends Living {
   friendlyVerb = "nuzzles";
   faction: string[] = ["neutral"];
   butcherResults: Record<string, number> | null = null;
-  /** don't need air/temperature (carp live in space) */
+  /** Don't need air/temperature (carp live in space) */
   atmosRequirements: Record<string, number> | null = null;
   minbodytemp = 250;
   maxbodytemp = 350;
@@ -54,7 +54,7 @@ export class SimpleAnimal extends Living {
   }
 
   override updateHealth() {
-    // simple animals just have one health bar, the original did health = max - brute - fire (roughly)
+    // Simple animals just have one health bar, the original did health = max - brute - fire (roughly)
     this.health = this.maxHealth - this.bruteLoss - this.fireLoss - this.toxLoss - this.oxyLoss;
     if (this.health <= 0 && this.stat !== Stat.Dead) this.death();
     this.updateHud();
@@ -107,16 +107,16 @@ export class SimpleAnimal extends Living {
     this.onAttacked(user);
   }
 
-  /** someone hurt us. hostiles hold a grudge */
+  /** Someone hurt us. Hostiles hold a grudge */
   onAttacked(user: Mob) {}
 
   override handleEnvironment() {
-    // space proof critters (carp) don't care
+    // Space proof critters (carp) don't care
     if (this.atmosRequirements === null) return;
     super.handleEnvironment(2);
   }
 
-  /** one ai tick: wander, chatter */
+  /** One ai tick: wander, chatter */
   aiTick() {
     if (this.client || this.stat !== Stat.Conscious || this.incapacitated()) return;
     if (this.speakChance && prob(this.speakChance)) {
@@ -141,7 +141,7 @@ export class SimpleAnimal extends Living {
     return { kind: "simple", intent: this.intent, health: this.healthHud() };
   }
 
-  /** butchering with a sharp thing (the original needed a knife) */
+  /** Butchering with a sharp thing (the original needed a knife) */
   override attackBy(item: Item, user: Mob) {
     if (this.stat === Stat.Dead && item.sharpness && this.butcherResults && user.intent === Intent.Harm) {
       void (async () => {
@@ -158,7 +158,7 @@ export class SimpleAnimal extends Living {
   }
 }
 
-/** hostile mobs: find the nearest living thing not in our faction and go bite it */
+/** Hostile mobs: find the nearest living thing not in our faction and go bite it */
 export class HostileAnimal extends SimpleAnimal {
   override type = "/mob/living/simple_animal/hostile";
   target: Living | null = null;
@@ -203,7 +203,7 @@ export class HostileAnimal extends SimpleAnimal {
     const d = dirTo(this.x, this.y, t.x, t.y);
     this.glideMs = 150;
     if (!this.step(d)) {
-      // stuck? try a sidestep, smash stuff if we're the smashing type
+      // Stuck? try a sidestep, smash stuff if we're the smashing type
       const blocked = this.getTurf()?.getStep(d);
       if (blocked && this.environmentSmash) for (const c of blocked.contents) if (c.density && (c as any).takeDamage && prob(30)) (c as any).takeDamage(this.objDamage, "brute", "melee");
       this.step(pick(ALL_DIRS));
@@ -219,7 +219,7 @@ export class HostileAnimal extends SimpleAnimal {
   }
 }
 
-/** pets: ian, runtime, poly etc. they're simple animals that don't fight back */
+/** Pets: ian, runtime, poly etc. They're simple animals that don't fight back */
 export class Pet extends SimpleAnimal {
   override type = "/mob/living/simple_animal/pet";
 }
@@ -231,7 +231,7 @@ class SimpleAISubsystem extends Subsystem {
   override fire() {
     for (const m of world.mobs) {
       if (!(m instanceof SimpleAnimal) || m.client) continue;
-      // only think when someone could be watching, like the original's AI_IDLE when no clients nearby
+      // Only think when someone could be watching, like the original's AI_IDLE when no clients nearby
       try {
         m.aiTick();
       } catch (e) {

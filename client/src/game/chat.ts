@@ -1,5 +1,5 @@
-// the chat panel. tabs to filter, a gear for settings (text size, dark/light), and the input bar.
-// server sends pre-escaped html so we can just drop it in
+// The chat panel. tabs to filter, a gear for settings (text size, dark/light), and the input bar.
+// Server sends pre-escaped html so we can just drop it in
 import type { ChatMessage } from "@vmstation/shared";
 import { C2S, ChatType } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
@@ -108,7 +108,7 @@ class Chat {
     if (!a) return;
     e.preventDefault();
     const action = a.dataset.action!;
-    // generic: data-ui + data-act + any other data-* become a ui action (pAI volunteering etc)
+    // Generic: data-ui + data-act + any other data-* become a ui action (pAI volunteering etc)
     if (action === "ui") {
       const { action: _a, ui, act, ...params } = a.dataset;
       if (ui && act) net.ui(ui, act, params);
@@ -172,7 +172,7 @@ class Chat {
   }
 }
 
-/** the AI voice. plain browser speech synthesis, pitched down and flattened so it sounds like a machine.
+/** The AI voice. Plain browser speech synthesis, pitched down and flattened so it sounds like a machine.
  * (the original AI vox was prerecorded words, this can say anything) */
 function speakRobot(text: string) {
   if (!("speechSynthesis" in window)) return;

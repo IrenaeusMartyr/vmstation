@@ -1,4 +1,4 @@
-// mechs: build a ripley from parts, climb in, walk, drill
+// Mechs: build a ripley from parts, climb in, walk, drill
 import { test } from "node:test";
 import assert from "node:assert";
 

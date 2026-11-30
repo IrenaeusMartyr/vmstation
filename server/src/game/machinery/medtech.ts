@@ -1,5 +1,5 @@
-// the operating computer (patient monitor next to the surgery table) and the mech bay (recharge port + its
-// console). ported from machinery/computer/Operating.dm and mecha/mech_bay.dm
+// The operating computer (patient monitor next to the surgery table) and the mech bay (recharge port + its
+// console). Ported from machinery/computer/Operating.dm and mecha/mech_bay.dm
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
 import { Stat } from "../../engine/mob";
@@ -53,8 +53,8 @@ export class OperatingComputer extends Computer implements UIHost {
 
 export class MechBayPort extends Machinery {
   override type = "/obj/machinery/mech_bay_recharge_port";
-  rechargePower = 200; // per second, original max_charge scaled down for our cells
-  /** the mech sits on the floor in front of the port */
+  rechargePower = 200; // Per second, original max_charge scaled down for our cells
+  /** The mech sits on the floor in front of the port */
   mech(): Mecha | null {
     const t = this.getTurf()?.getStep(this.dir);
     return (t?.contents.find((c) => c instanceof Mecha) as Mecha | undefined) ?? null;

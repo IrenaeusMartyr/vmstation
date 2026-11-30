@@ -1,4 +1,4 @@
-// voice analyzer, health sensor, infrared tripwire, mousetrap
+// Voice analyzer, health sensor, infrared tripwire, mousetrap
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -19,7 +19,7 @@ test("more assemblies", async () => {
   const pulses: any[] = [];
   world.events.on("assemblyPulse", (a: any) => pulses.push(a));
   const h = world.spawn<any>("/mob/living/carbon/human", floor);
-  // voice: record "banana", then hear it
+  // Voice: record "banana", then hear it
   const v = world.spawn<any>("/obj/item/assembly/voice", floor);
   v.attackSelf(h);
   assert.equal(v.listening, true);
@@ -28,7 +28,7 @@ test("more assemblies", async () => {
   v.addTimer = (fn: () => void) => fn();
   world.events.emit("hear", h, "i love a good BANANA split", "galactic_common", "say");
   assert.ok(pulses.includes(v), "voice analyzer pulsed");
-  // health sensor in a pocket of someone in crit
+  // Health sensor in a pocket of someone in crit
   const hs = world.spawn<any>("/obj/item/assembly/health", h);
   hs.toggleScan();
   hs.nextActivate = 0;
@@ -38,7 +38,7 @@ test("more assemblies", async () => {
   hs.process();
   assert.ok(pulses.includes(hs), "health sensor pulsed on crit");
   h.adjustBruteLoss(-150);
-  // infrared: beam south, someone walks through
+  // Infrared: beam south, someone walks through
   const ir = world.spawn<any>("/obj/item/assembly/infra", floor);
   ir.dir = 2;
   ir.on = true;
@@ -50,7 +50,7 @@ test("more assemblies", async () => {
   ir.on = false;
   ir.process();
   assert.equal(ir.beams.length, 0, "beam cleared when off");
-  // mousetrap: walking is safe, running is not
+  // Mousetrap: walking is safe, running is not
   const mt = world.spawn<any>("/obj/item/assembly/mousetrap/armed", floor);
   assert.equal(mt.armed, true);
   h.moveIntent = "walk";

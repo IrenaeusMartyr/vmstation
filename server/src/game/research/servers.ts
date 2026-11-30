@@ -1,5 +1,5 @@
-// r&d servers and the server controller. ported from modules/research/server.dm. servers mine research
-// points, run hot, and mine less when the server room cooks. keep the freezer on
+// r&d servers and the server controller. Ported from modules/research/server.dm. servers mine research
+// points, run hot, and mine less when the server room cooks. Keep the freezer on
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
@@ -42,7 +42,7 @@ export class RndServer extends Machinery {
   envTemp() {
     return airOf(this.getTurf())?.temperature ?? 0;
   }
-  /** fraction of a full server's research this one is making right now */
+  /** Fraction of a full server's research this one is making right now */
   mine(): number {
     if (!this.working()) return 0;
     this.currentTemp = this.envTemp();

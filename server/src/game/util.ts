@@ -1,11 +1,11 @@
-// the random little helpers every ss13 codebase has. prob(), pick(), rand()... the classics
+// The random little helpers every ss13 codebase has. prob(), pick(), rand()... the classics
 export function prob(pct: number) {
   return Math.random() * 100 < pct;
 }
 export function pick<T>(list: readonly T[]): T {
   return list[Math.floor(Math.random() * list.length)];
 }
-/** inclusive on both ends like byond's rand(a, b) */
+/** Inclusive on both ends like byond's rand(a, b) */
 export function rand(a: number, b: number) {
   return Math.floor(Math.random() * (b - a + 1)) + a;
 }
@@ -34,7 +34,7 @@ export function timeText(ms: number) {
 export function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
-/** station time like 12:34 since round start + 12:00 offset */
+/** Station time like 12:34 since round start + 12:00 offset */
 export function stationTime(deciseconds: number) {
   const total = Math.floor(deciseconds / 10) + 12 * 3600;
   const h = Math.floor(total / 3600) % 24;

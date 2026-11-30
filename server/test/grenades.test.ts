@@ -1,4 +1,4 @@
-// grenades do their own thing instead of all exploding
+// Grenades do their own thing instead of all exploding
 import { test } from "node:test";
 import assert from "node:assert";
 

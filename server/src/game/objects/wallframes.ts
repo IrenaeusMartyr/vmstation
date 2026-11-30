@@ -1,7 +1,7 @@
-// wall frames: hold one against a wall to mount it. ported (simplified) from objects/items/wallframe.dm and
+// wall frames: hold one against a wall to mount it. Ported (simplified) from objects/items/wallframe.dm and
 // the build stages of the things they make: apcs (electronics, 10 cable, screwdriver), air/fire alarms
 // (electronics, 5 cable, screwdriver), cameras (weld, 2 cable, screwdriver), light fixtures (1 cable,
-// screwdriver), intercoms (screwdriver). the simple ones (cabinets, newscasters, flashers...) go straight up
+// screwdriver), intercoms (screwdriver). The simple ones (cabinets, newscasters, flashers...) go straight up
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -17,9 +17,9 @@ import { log, LogCategory } from "../../log";
 interface Need {
   label: string;
   match(i: Item): boolean;
-  /** stacks: how many get used */
+  /** Stacks: how many get used */
   amount?: number;
-  /** tools stay in your hand */
+  /** Tools stay in your hand */
   tool?: boolean;
 }
 const electronics = (p: string, label: string): Need => ({ label, match: (i) => i.isType(p) });
@@ -27,7 +27,7 @@ const cable = (n: number): Need => ({ label: `${n} cable`, match: (i) => i.isTyp
 const screw: Need = { label: "a screwdriver", match: (i) => i.isTool("screwdriver"), tool: true };
 const weld: Need = { label: "a lit welder", match: (i) => i.isTool("welder") && !!(i as Item & { welding?: boolean }).welding, tool: true };
 
-/** frame result -> [what it finally becomes, build steps]. anything not here gets built straight away */
+/** frame result -> [what it finally becomes, build steps]. Anything not here gets built straight away */
 const BUILDS: Record<string, [string, Need[]]> = {
   "/obj/machinery/power/apc": ["/obj/machinery/power/apc", [electronics("/obj/item/electronics/apc", "power control board"), cable(10), screw]],
   "/obj/machinery/airalarm": ["/obj/machinery/airalarm", [electronics("/obj/item/electronics/airalarm", "air alarm electronics"), cable(5), screw]],
@@ -38,7 +38,7 @@ const BUILDS: Record<string, [string, Need[]]> = {
   "/obj/item/radio/intercom/unscrewed": ["/obj/item/radio/intercom", [screw]],
 };
 
-/** something half built on a wall */
+/** Something half built on a wall */
 export class WallBuild extends Structure {
   override type = "/obj/structure/light_construct";
   result = "";
@@ -46,7 +46,7 @@ export class WallBuild extends Structure {
   buildStep = 0;
   override initialize() {
     super.initialize();
-    // mapped light construct frames know what they are already
+    // Mapped light construct frames know what they are already
     if (!this.result) {
       const b = BUILDS[this.type];
       if (b) [this.result, this.steps] = [b[0], b[1]];
@@ -66,7 +66,7 @@ export class WallBuild extends Structure {
   override async attackBy(item: Item, user: Mob) {
     const need = this.steps[this.buildStep];
     if (item.isTool("wrench") && this.buildStep === 0) {
-      // take the frame back down
+      // Take the frame back down
       const frame = Object.entries(frameOf()).find(([, r]) => r === this.result)?.[0];
       if (frame && typeExists(frame)) world.spawn(frame, this.getTurf());
       user.toChat(`<span class='notice'>You detach ${escapeHtml(this.name)} from the wall.</span>`);
@@ -97,7 +97,7 @@ export class WallBuild extends Structure {
     m.dir = this.dir;
     m.pixelX = this.pixelX;
     m.pixelY = this.pixelY;
-    // a fresh apc needs its terminal under it to plug into the grid
+    // A fresh apc needs its terminal under it to plug into the grid
     if (this.result === "/obj/machinery/power/apc" && typeExists("/obj/machinery/power/terminal") && !t.contents.some((c) => c.isType("/obj/machinery/power/terminal"))) {
       const term = world.spawn("/obj/machinery/power/terminal", t);
       (m as Atom & { terminal?: Atom }).terminal = term;

@@ -1,15 +1,15 @@
-// game modes. secret picks one at random weighted by the original config probabilities.
-// each mode lives in its own file and registers itself here
+// Game modes. Secret picks one at random weighted by the original config probabilities.
+// Each mode lives in its own file and registers itself here
 import type { Player } from "../../net/player";
 import { pick, shuffle } from "../util";
 import { world } from "../../engine/world";
 
 export interface GameMode {
   name: string;
-  /** shown in the lobby after the round starts. secret modes say "secret" */
+  /** Shown in the lobby after the round starts. Secret modes say "secret" */
   publicName: string;
   minPlayers: number;
-  /** weight for secret. 0 = never in secret rotation (meteors, sandbox) */
+  /** Weight for secret. 0 = never in secret rotation (meteors, sandbox) */
   probability: number;
   postSetup?(crew: Player[]): void;
   announce?(): void;
@@ -52,7 +52,7 @@ registerMode("extended", () => ({
   name: "extended",
   publicName: "extended",
   minPlayers: 0,
-  // the original config had extended at 0 in secret. it only happens if forced or nothing else fits
+  // The original config had extended at 0 in secret. It only happens if forced or nothing else fits
   probability: 0,
   announce() {
     world.broadcast("<b>The current game mode is - Extended Role-Playing!</b><br><b>Just have fun and role-play!</b>");

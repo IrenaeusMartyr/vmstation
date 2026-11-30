@@ -1,6 +1,6 @@
-// building bots in robotics. ported from mob/living/simple_animal/bot/construction.dm + the starter combos
+// Building bots in robotics. Ported from mob/living/simple_animal/bot/construction.dm + the starter combos
 // scattered around the original (bucket + prox sensor, toolbox + tiles, first aid kit + robot arm, helmet + signaler,
-// extinguisher + robot arm, clown box + robot arm). pen on an assembly to name the bot
+// extinguisher + robot arm, clown box + robot arm). Pen on an assembly to name the bot
 import { world } from "../../../engine/world";
 import { escapeHtml } from "../../../engine/atom";
 import type { Atom } from "../../../engine/atom";
@@ -16,9 +16,9 @@ const isLeg = (i: Item) => i.isType("/obj/item/bodypart/l_leg/robot") || i.isTyp
 const isProx = (i: Item) => i.isType("/obj/item/assembly/prox_sensor");
 
 interface Step {
-  /** does this item advance the build */
+  /** Does this item advance the build */
   match(i: Item, a: BotAssembly): boolean;
-  /** runs when the step is taken (remember lasercolors and such) */
+  /** Runs when the step is taken (remember lasercolors and such) */
   apply?(i: Item, a: BotAssembly): void;
   /** icon state after this step (null = done, spawn the bot) */
   icon: string | null;
@@ -41,7 +41,7 @@ const RECIPES: Record<string, Recipe> = {
     { match: (i) => i.isType("/obj/item/melee/baton"), icon: null },
   ] },
   firebot: { assembly: "/obj/item/bot_assembly/firebot", bot: "/mob/living/simple_animal/bot/firebot", name: "Firebot", steps: [{ match: (i) => i.isType("/obj/item/clothing/head/hardhat/red"), icon: "firebot_helmet" }, { match: isProx, icon: null }] },
-  // the long one. Original bot_assembly/ed209/attackby
+  // The long one. Original bot_assembly/ed209/attackby
   ed209: { assembly: "/obj/item/bot_assembly/ed209", bot: "/mob/living/simple_animal/bot/ed209", name: "ED-209 Security Robot", steps: [
     { match: isLeg, icon: "ed209_leg", msg: "You add the robot leg." },
     { match: isLeg, icon: "ed209_legs", msg: "You add the robot leg." },
@@ -63,7 +63,7 @@ export class BotAssembly extends Item {
   kind = "";
   buildStep = 0;
   createdName = "";
-  /** medibots remember which first aid kit they were */
+  /** Medibots remember which first aid kit they were */
   skin: string | null = null;
   /** ed-209 bits: lasertag team and what went into it */
   lasercolor = "";
@@ -85,7 +85,7 @@ export class BotAssembly extends Item {
     const r = RECIPES[this.kind];
     const st = r?.steps[this.buildStep];
     if (!r || !st || !st.match(item, this)) return super.attackBy(item, user);
-    // tools stay in your hand, cable gets measured out, everything else goes into the bot
+    // Tools stay in your hand, cable gets measured out, everything else goes into the bot
     if (item.isType("/obj/item/stack")) {
       if (!(item as Item & { use(n: number): boolean }).use(1)) return true;
     } else if (!item.isTool("welder") && !item.isTool("screwdriver")) {
@@ -119,7 +119,7 @@ registerUI("botassembly", (p, _a, params) => {
   if (a instanceof BotAssembly && p.mob?.adjacent(a) && n) a.createdName = n;
 });
 
-/** swap the base item in your hand for an assembly */
+/** Swap the base item in your hand for an assembly */
 function start(kind: string, base: Item, part: Item, user: Mob, extra?: (a: BotAssembly) => void) {
   const t = user.getTurf();
   if (!t) return;
@@ -146,7 +146,7 @@ world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handl
     if (st.amount < 10) return void user.toChat("<span class='warning'>You need 10 floor tiles to start building a floorbot!</span>"), (out.handled = true);
     st.use(10);
     kind = "floorbot";
-    // Original: toolbox colours give the gfloorbot etc. the assembly just remembers
+    // Original: toolbox colours give the gfloorbot etc. The assembly just remembers
     if (target.isType("/obj/item/storage/toolbox/emergency")) extra = (a) => void (a.iconState = "toolbox_tiles");
     out.handled = true;
     const t = user.getTurf();

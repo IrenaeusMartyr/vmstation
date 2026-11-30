@@ -1,4 +1,4 @@
-// the blob. ported (simplified) from modules/antagonists/blob. the overmind is a floating camera that
+// The blob. Ported (simplified) from modules/antagonists/blob. The overmind is a floating camera that
 // clicks tiles next to its blob to spread. core makes points, nodes extend, factories make spores.
 // 400 tiles and the blob eats the station
 import type { HudPacket } from "@vmstation/shared";
@@ -62,7 +62,7 @@ export class BlobTile extends Obj {
   }
 }
 
-/** the blob player. a camera that floats over its blob */
+/** The blob player. A camera that floats over its blob */
 export class Overmind extends Mob {
   override type = "/mob/camera/blob";
   override density = false;
@@ -118,7 +118,7 @@ export class Overmind extends Mob {
     this.pending = id;
     this.toChat(`<span class='notice'>Click a normal blob tile to turn it into a ${id}.</span>`);
   }
-  /** clicking: expand into empty tiles, upgrade blob tiles, attack people */
+  /** Clicking: expand into empty tiles, upgrade blob tiles, attack people */
   blobClick(target: Atom) {
     const t = target.getTurf();
     if (!t) return;
@@ -136,7 +136,7 @@ export class Overmind extends Mob {
       return;
     }
     if (here) return;
-    // expand: needs a blob next to it
+    // Expand: needs a blob next to it
     const adjacent = world.neighbours(t, true).some((n) => n.contents.some((c) => c instanceof BlobTile && c.overmind === this));
     if (!adjacent) return;
     if (this.points < 4) return;
@@ -174,7 +174,7 @@ export class Overmind extends Mob {
   }
 }
 
-// overminds click through the normal click code, catch it before
+// Overminds click through the normal click code, catch it before
 world.events.on("preClick", (user: Mob, target: Atom, result: { handled: boolean }) => {
   if (user instanceof Overmind) {
     user.blobClick(target);
@@ -192,7 +192,7 @@ class BlobSubsystem extends Subsystem {
       let income = 2;
       for (const b of m.tiles) {
         if (b.kind === "resource") income += 1;
-        // nodes and the core slowly grow on their own and heal around them
+        // Nodes and the core slowly grow on their own and heal around them
         if ((b.kind === "core" || b.kind === "node") && prob(20)) {
           const t = b.getTurf();
           const n = t ? pick(world.neighbours(t)) : null;

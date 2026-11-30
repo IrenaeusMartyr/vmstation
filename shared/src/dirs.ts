@@ -1,5 +1,5 @@
-// directions. same bitflag numbers as BYOND because they're actually pretty smart:
-// diagonals are just two cardinals OR'd together. NORTH|EAST = NORTHEAST. neat
+// directions. Same bitflag numbers as BYOND because they're actually pretty smart:
+// Diagonals are just two cardinals OR'd together. NORTH|EAST = NORTHEAST. neat
 export const NORTH = 1;
 export const SOUTH = 2;
 export const EAST = 4;
@@ -14,7 +14,7 @@ export const DOWN = 32;
 export const CARDINALS = [NORTH, SOUTH, EAST, WEST] as const;
 export const ALL_DIRS = [NORTH, SOUTH, EAST, WEST, NORTHEAST, NORTHWEST, SOUTHEAST, SOUTHWEST] as const;
 
-/** dx/dy for a dir. y goes UP when going north (map coords, not screen coords!!) */
+/** dx/dy for a dir. Y goes UP when going north (map coords, not screen coords!) */
 export function dirOffset(dir: number): [number, number] {
   let dx = 0, dy = 0;
   if (dir & NORTH) dy += 1;
@@ -33,7 +33,7 @@ export function turnAround(dir: number): number {
   return out;
 }
 
-/** rotates a dir by degrees (multiples of 45), positive = clockwise like byond's turn() is NOT. byond is ccw. we do clockwise because its less confusing */
+/** Rotates a dir by degrees (multiples of 45), positive = clockwise like byond's turn() is NOT. byond is ccw. We do clockwise because its less confusing */
 export function turnDir(dir: number, degrees: number): number {
   const order = [NORTH, NORTHEAST, EAST, SOUTHEAST, SOUTH, SOUTHWEST, WEST, NORTHWEST];
   const i = order.indexOf(dir);
@@ -42,7 +42,7 @@ export function turnDir(dir: number, degrees: number): number {
   return order[(((i + steps) % 8) + 8) % 8];
 }
 
-/** which way do you have to go from a to b */
+/** Which way do you have to go from a to b */
 export function dirTo(ax: number, ay: number, bx: number, by: number): number {
   let d = 0;
   if (by > ay) d |= NORTH;
@@ -52,7 +52,7 @@ export function dirTo(ax: number, ay: number, bx: number, by: number): number {
   return d;
 }
 
-/** DMI files store dirs in this order. needed to find the right frame */
+/** DMI files store dirs in this order. Needed to find the right frame */
 export const DMI_DIR_ORDER = [SOUTH, NORTH, EAST, WEST, SOUTHEAST, SOUTHWEST, NORTHEAST, NORTHWEST];
 
 export function dirName(dir: number): string {

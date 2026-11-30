@@ -1,5 +1,5 @@
-// paperwork, refactored (feature list: "the current writing system sucks").
-// paper is a tiny markdown document now: bold, italics, headers, a couple of fonts and sizes, signatures,
+// Paperwork, refactored (feature list: "the current writing system sucks").
+// Paper is a tiny markdown document now: bold, italics, headers, a couple of fonts and sizes, signatures,
 // and stamps that go exactly where you click on the page. books + the library computer live here too
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
@@ -26,17 +26,17 @@ export interface Stamp {
   rot: number;
 }
 
-/** strips anything that isn't our tiny markdown dialect. no raw html allowed on paper, sorry graffiti artists */
+/** Strips anything that isn't our tiny markdown dialect. No raw html allowed on paper, graffiti artists */
 export function cleanPaperText(s: string) {
   return s.replace(/<[^>]*>/g, "").slice(0, MAX_LEN);
 }
 
 export class Paper extends Item implements UIHost {
   override type = "/obj/item/paper";
-  /** the text, in markdown (+ {font=...}{size=...} tags, see the client paper renderer) */
+  /** The text, in markdown (+ {font=...}{size=...} tags, see the client paper renderer) */
   info = "";
   stamps: Stamp[] = [];
-  /** who signed it, for the record */
+  /** Who signed it, for the record */
   signatures: string[] = [];
   uiKind = "paper";
   uiSize: [number, number] = [520, 640];
@@ -131,7 +131,7 @@ export class RubberStamp extends Item {
   override type = "/obj/item/stamp";
 }
 
-/** books! written by players, saved to the library database, printed again next round */
+/** books! Written by players, saved to the library database, printed again next round */
 export class Book extends Item implements UIHost {
   override type = "/obj/item/book";
   title = "";
@@ -156,7 +156,7 @@ export class Book extends Item implements UIHost {
     openUI(user, this);
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} opens a book titled "${escapeHtml(this.title || this.name)}" and begins reading intently.</span>`);
   }
-  /** binding paper into a book: use paper on a blank book (the original used a binder machine, this is it too) */
+  /** Binding paper into a book: use paper on a blank book (the original used a binder machine, this is it too) */
   override attackBy(item: Item, user: Mob) {
     if (item instanceof Paper && !this.content) {
       this.content = item.info;
@@ -208,7 +208,7 @@ registerUI("bookcase", (p, action, params) => {
   p.mob.putInHands(book);
 });
 
-/** the library computer: search the archive (database), print books, upload a held book */
+/** The library computer: search the archive (database), print books, upload a held book */
 export class LibraryComputer extends Computer implements UIHost {
   override type = "/obj/machinery/computer/libraryconsole";
   results: { id: number; title: string; author: string; category: string }[] = [];
@@ -249,7 +249,7 @@ export class LibraryComputer extends Computer implements UIHost {
   }
 }
 
-/** the station manuals. the original opened the tg wiki in a browser popup, we open our own /wiki in an in-game window */
+/** The station manuals. The original opened the tg wiki in a browser popup, we open our own /wiki in an in-game window */
 export class WikiManual extends Book {
   override type = "/obj/item/book/manual/wiki";
   pageLink = "";

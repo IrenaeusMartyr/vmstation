@@ -1,4 +1,4 @@
-// the virus crate should actually make people sick, and spaceacillin should fix them
+// The virus crate should actually make people sick, and spaceacillin should fix them
 import { test } from "node:test";
 import assert from "node:assert";
 

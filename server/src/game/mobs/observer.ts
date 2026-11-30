@@ -1,5 +1,5 @@
 import { R_ADMIN } from "../../admin/rights";
-// /mob/dead/observer - ghosts! you died (or observed) and now you float around being nosy
+// /mob/dead/observer - ghosts! You died (or observed) and now you float around being nosy
 import type { HudPacket } from "@vmstation/shared";
 import { dirOffset } from "@vmstation/shared";
 import { Mob, Stat } from "../../engine/mob";
@@ -10,19 +10,19 @@ import { world } from "../../engine/world";
 
 export const INVISIBILITY_OBSERVER = 60;
 
-/** ghost looks. the original locked most of these behind byond membership (issue #26), now everyone gets them */
+/** ghost looks. The original locked most of these behind byond membership (issue #26), now everyone gets them */
 export const GHOST_FORMS = ["ghost", "ghost_red", "ghost_black", "ghost_blue", "ghost_yellow", "ghost_green", "ghost_pink", "ghost_cyan", "ghost_dblue", "ghost_dred", "ghost_dgreen", "ghost_dcyan", "ghost_grey", "ghost_dyellow", "ghost_dpink", "skeleghost", "ghost_purpleswirl", "ghost_rainbow", "ghost_fire", "ghost_funkypurp", "ghost_pinksherbert", "ghost_blazeit", "ghost_mellow", "ghost_camo", "ghostian2", "ghostking", "catghost"];
 
 export class Observer extends Mob {
   override type = "/mob/dead/observer";
   override density = false;
   override stat = Stat.Dead;
-  /** the body we left behind, if we can go back */
+  /** The body we left behind, if we can go back */
   body: Mob | null = null;
   canReenter = true;
-  /** what we're orbiting (following) */
+  /** What we're orbiting (following) */
   orbiting: Atom | null = null;
-  /** admin ghosts get all access and can interact with stuff */
+  /** Admin ghosts get all access and can interact with stuff */
   adminGhost = false;
   lastOrbitTick = 0;
 
@@ -35,7 +35,7 @@ export class Observer extends Mob {
     this.iconState = "ghost";
     this.alpha = 150;
     this.layer = 6;
-    this.grantAllLanguages(); // observers understand everything
+    this.grantAllLanguages(); // Observers understand everything
     world.mobs.add(this);
   }
 
@@ -45,7 +45,7 @@ export class Observer extends Mob {
   }
 
   override understands() {
-    return true; // the dead understand everything. its one of the perks
+    return true; // The dead understand everything. Its one of the perks
   }
 
   override relayMove(dir: number) {
@@ -75,7 +75,7 @@ export class Observer extends Mob {
     return [`That's <b>${escapeHtml(this.name)}</b>, a ghost. Spooky.`];
   }
 
-  /** follow something around */
+  /** Follow something around */
   orbit(target: Atom) {
     this.orbiting = target;
     const t = target.getTurf();
@@ -84,10 +84,10 @@ export class Observer extends Mob {
   }
 
   override life() {
-    // nothing to do, you're dead. follow your orbit target though
+    // Nothing to do, you're dead. Follow your orbit target though
   }
 
-  /** called every tick by the ghost subsystem to keep orbiters glued to their target */
+  /** Called every tick by the ghost subsystem to keep orbiters glued to their target */
   followOrbit() {
     const o = this.orbiting;
     if (!o) return;
@@ -142,7 +142,7 @@ export class Observer extends Mob {
 registerType("/mob/dead", Observer);
 registerType("/mob/dead/observer", Observer);
 
-/** turn a mob into a ghost, leaving the body behind */
+/** Turn a mob into a ghost, leaving the body behind */
 export function ghostize(mob: Mob, canReenter: boolean): Mob | null {
   const p = mob.client;
   if (!p) return null;

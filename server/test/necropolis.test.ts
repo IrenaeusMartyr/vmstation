@@ -1,4 +1,4 @@
-// lavaland gets tendrils + megafauna, tendrils drop chests with loot
+// Lavaland gets tendrils + megafauna, tendrils drop chests with loot
 import { test } from "node:test";
 import assert from "node:assert";
 

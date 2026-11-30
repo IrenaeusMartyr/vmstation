@@ -1,4 +1,4 @@
-// signalers, timers, door pranks and tank bombs. nobody try this at home
+// Signalers, timers, door pranks and tank bombs. Nobody try this at home
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -16,7 +16,7 @@ test("assemblies, door wires, transfer valves", async () => {
   for (const t of world.level(z)!.turfs) if (t && !t.density && t.isType("/turf/open/floor") && !t.isBlocked()) { floor = t; break; }
   const h = world.spawn<any>("/mob/living/carbon/human", floor);
 
-  // two signalers on the same freq/code talk to each other
+  // Two signalers on the same freq/code talk to each other
   const s1 = world.spawn<any>("/obj/item/assembly/signaler", floor);
   const s2 = world.spawn<any>("/obj/item/assembly/signaler", floor);
   assert.ok(s1 instanceof A.Signaler);
@@ -29,7 +29,7 @@ test("assemblies, door wires, transfer valves", async () => {
   assert.equal(pulsed, 1, "different code ignored");
   s2.code = 30;
 
-  // clip it onto a door's bolt wire and signal it
+  // Clip it onto a door's bolt wire and signal it
   const door = [...world.atoms.values()].find((a: any) => a instanceof Airlock && a.hasPower() && !a.locked) as any;
   assert.ok(door, "found a powered airlock");
   door.panelOpen = true;
@@ -42,14 +42,14 @@ test("assemblies, door wires, transfer valves", async () => {
   s1.signal(h);
   assert.ok(door.locked, "bolted remotely");
 
-  // timer + signaler holder: the timer going off sends the signal
+  // Timer + signaler holder: the timer going off sends the signal
   const tm = world.spawn<any>("/obj/item/assembly/timer", h.getTurf());
   const s3 = world.spawn<any>("/obj/item/assembly/signaler", h.getTurf());
   tm.secured = false; s3.secured = false;
   h.putInHand(tm, h.activeHand);
   tm.attackBy(s3, h);
   const holder = tm.pair;
-  holder.forceMove(h.getTurf()); // used to leave a phantom in your hand
+  holder.forceMove(h.getTurf()); // Used to leave a phantom in your hand
   assert.ok(holder instanceof A.AssemblyHolder, "holder made");
   tm.uiAct(h, "time", { value: 1 });
   tm.uiAct(h, "toggle", {});

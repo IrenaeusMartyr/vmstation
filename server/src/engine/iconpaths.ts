@@ -1,4 +1,4 @@
-// byond icon paths are case insensitive and end in .dmi. ours are case sensitive and don't.
+// Byond icon paths are case insensitive and end in .dmi. Ours are case sensitive and don't.
 // dmiPath() fixes both using the icon index that dmi2sheet.py writes
 import fs from "node:fs";
 import path from "node:path";
@@ -13,7 +13,7 @@ function load() {
     const list = readJson(path.join(ROOT, "client/public/assets/icons/_index.json")) as string[];
     for (const p of list) index.set(p.toLowerCase(), p);
   } catch {
-    // no index (assets not ported yet?) - paths pass through untouched
+    // No index (assets not ported yet?) - paths pass through untouched
   }
 }
 

@@ -1,5 +1,5 @@
-// icon smoothing. walls, windows, tables and carpets join up with their neighbours.
-// straight port of cardinal_smooth() from __HELPERS/icon_smoothing.dm, minus the nightmares
+// icon smoothing. Walls, windows, tables and carpets join up with their neighbours.
+// Straight port of cardinal_smooth() from __HELPERS/icon_smoothing.dm, minus the nightmares
 import type { Overlay } from "@vmstation/shared";
 import type { Atom } from "../engine/atom";
 import type { Turf } from "../engine/turf";
@@ -34,7 +34,7 @@ function smoothsWith(a: Smoothable, t: Turf | null): boolean {
   return t.contents.some((c) => (c as Atom) !== a && c.anchored && matches(a, c));
 }
 
-/** which neighbours we smooth with, as the original bitfield */
+/** Which neighbours we smooth with, as the original bitfield */
 export function adjacencies(a: Smoothable): number {
   const here = a.getTurf();
   if (!here) return 0;
@@ -51,7 +51,7 @@ export function adjacencies(a: Smoothable): number {
   return adj;
 }
 
-/** the four corner states, NW NE SW SE */
+/** The four corner states, NW NE SW SE */
 export function cornerStates(adj: number): [string, string, string, string] {
   const corner = (n: string, v: number, h: number, diag: number, vs: string, hs: string, ds: string) => {
     if (adj & v && adj & h) return adj & diag ? `${n}-f` : `${n}-${ds}`;
@@ -67,7 +67,7 @@ export function cornerStates(adj: number): [string, string, string, string] {
   ];
 }
 
-/** recompute the corner overlays. call buildOverlays() to include smoothCorners */
+/** Recompute the corner overlays. Call buildOverlays() to include smoothCorners */
 export function smoothIcon(a: Smoothable) {
   if (!a.smooth) return;
   const states = cornerStates(adjacencies(a));

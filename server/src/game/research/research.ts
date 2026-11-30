@@ -1,5 +1,5 @@
-// research and development. ported from modules/research. techweb nodes (111) and designs (771)
-// come straight from the typetree. the station techweb earns points over time, the R&D console spends
+// Research and development. Ported from modules/research. Techweb nodes (111) and designs (771)
+// come straight from the typetree. The station techweb earns points over time, the R&D console spends
 // them on nodes, and the lathes print whatever's unlocked
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -41,8 +41,8 @@ export interface Node {
 const designs = new Map<string, Design>();
 const nodes = new Map<string, Node>();
 
-/** design costs. a couple of original designs have costs the dm parser choked on ("list (a = 1, b = 2)" with a space,
- * or tg's "rigid material" category). fix those up instead of showing ERROR: Report This in the lathe (issue #61) */
+/** Design costs. a couple of original designs have costs the dm parser choked on ("list (a = 1, b = 2)" with a space,
+ * or tg's "rigid material" category). Fix those up instead of showing ERROR: Report This in the lathe (issue #61) */
 function designMaterials(raw: unknown): Record<string, number> {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   const out: Record<string, number> = {};
@@ -97,7 +97,7 @@ export function loadResearch() {
   return { designs: designs.size, nodes: nodes.size };
 }
 
-/** vm/station originals: nodes and designs the original never had (powersuits etc). call at import time */
+/** vm/station originals: nodes and designs the original never had (powersuits etc). Call at import time */
 export function addNode(n: Omit<Node, "starting" | "hidden"> & Partial<Node>) {
   nodes.set(n.id, { starting: false, hidden: false, ...n });
 }
@@ -105,7 +105,7 @@ export function addDesign(d: Design) {
   designs.set(d.id, d);
 }
 
-/** the station's techweb */
+/** The station's techweb */
 export const station = { points: 0, researched: new Set<string>(), boosted: new Set<string>(), log: [] as { name: string; cost: number; who: string; where: string }[] };
 
 export function unlockedDesigns(): Design[] {
@@ -114,7 +114,7 @@ export function unlockedDesigns(): Design[] {
     const des = designs.get(d);
     if (des) out.push(des);
   }
-  // autolathe has its own starting list (category "initial") even with nothing researched
+  // Autolathe has its own starting list (category "initial") even with nothing researched
   for (const d of designs.values()) if (d.category.includes("initial") && !out.includes(d)) out.push(d);
   return out;
 }
@@ -137,7 +137,7 @@ class ResearchSubsystem extends Subsystem {
   override priority = 92;
   override fire() {
     let servers = 0;
-    // each working server counts for its share: a hot server room mines less (original server/mine temperature penalty)
+    // Each working server counts for its share: a hot server room mines less (original server/mine temperature penalty)
     for (const a of world.atoms.values()) {
       if (!a.isType("/obj/machinery/rnd/server") || (a as Machinery).stat & (NOPOWER | BROKEN)) continue;
       const f = (a as Machinery & { mine?(): number }).mine?.();
@@ -167,7 +167,7 @@ const SHEET_VALUE = 2000; // MINERAL_MATERIAL_AMOUNT
 export class Lathe extends Machinery implements UIHost {
   override type = "/obj/machinery/rnd/production";
   buildType = PROTOLATHE;
-  /** what the lathe has inside (material path -> amount). obj.materials is what the lathe is made of */
+  /** What the lathe has inside (material path -> amount). obj.materials is what the lathe is made of */
   storedMaterials = new Map<string, number>();
   busy = false;
   uiKind = "lathe";
@@ -181,7 +181,7 @@ export class Lathe extends Machinery implements UIHost {
   }
 
   override attackBy(item: Item, user: Mob) {
-    // feeding sheets in
+    // Feeding sheets in
     for (const [mat, sheet] of Object.entries(MATERIAL_SHEETS)) {
       if (item.isType(sheet) && item instanceof Stack) {
         const n = item.amount;
@@ -193,7 +193,7 @@ export class Lathe extends Machinery implements UIHost {
         return true;
       }
     }
-    // the original autolathe also ate any item made of materials (recycling)
+    // The original autolathe also ate any item made of materials (recycling)
     if (this.buildType === AUTOLATHE && item.materials && Object.keys(item.materials).length && user.intent !== Intent.Harm) {
       for (const [m, n] of Object.entries(item.materials)) this.storedMaterials.set(m, (this.storedMaterials.get(m) ?? 0) + Number(n));
       user.unequip(item);
@@ -242,7 +242,7 @@ export class Lathe extends Machinery implements UIHost {
   }
 }
 
-/** the R&D console: spend points on techweb nodes */
+/** The R&D console: spend points on techweb nodes */
 export class RndConsole extends Computer implements UIHost {
   override type = "/obj/machinery/computer/rdconsole";
   uiKind = "rnd";
@@ -266,7 +266,7 @@ export class RndConsole extends Computer implements UIHost {
   }
 }
 
-/** destructive analyzer: feeding it items gives a point boost based on what they're made of */
+/** Destructive analyzer: feeding it items gives a point boost based on what they're made of */
 export class DestructiveAnalyzer extends Machinery {
   override type = "/obj/machinery/rnd/destructive_analyzer";
   override attackBy(item: Item, user: Mob) {

@@ -1,4 +1,4 @@
-// access numbers. same numbers as the original (ACCESS_SECURITY = 1 etc) so map req_access_txt still works
+// Access numbers. Same numbers as the original (ACCESS_SECURITY = 1 etc) so map req_access_txt still works
 import { define } from "../engine/typetree";
 
 /** ACCESS.security, ACCESS.brig ... built from the original #defines */
@@ -18,7 +18,7 @@ export function allStationAccess(): number[] {
   return [...all];
 }
 
-/** human readable names for the id card computer */
+/** Human readable names for the id card computer */
 export const ACCESS_NAMES: Record<number, string> = {
   1: "Security", 2: "Holding Cells", 3: "Armory", 4: "Forensics", 5: "Medical", 6: "Morgue", 7: "R&D Lab", 8: "Toxins Storage",
   9: "Genetics Lab", 10: "Engineering", 11: "Power Equipment", 12: "Maintenance", 13: "External Airlocks", 15: "ID Console",

@@ -1,4 +1,4 @@
-// bees pollinate nearby trays and make honeycomb
+// Bees pollinate nearby trays and make honeycomb
 import { test } from "node:test";
 import assert from "node:assert";
 

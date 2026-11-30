@@ -1,5 +1,5 @@
-// IV drips and blood packs. hang a pack (or a beaker), drag the drip onto someone, and it drips in. flip it to
-// draw blood out instead. ported from machinery/iv_drip.dm and reagent_containers/blood_pack.dm
+// IV drips and blood packs. Hang a pack (or a beaker), drag the drip onto someone, and it drips in. Flip it to
+// draw blood out instead. Ported from machinery/iv_drip.dm and reagent_containers/blood_pack.dm
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -67,7 +67,7 @@ export class IVDrip extends Machinery {
     }
     return o;
   }
-  /** dragging the drip onto someone hooks them up (or unhooks whoever's on it) */
+  /** Dragging the drip onto someone hooks them up (or unhooks whoever's on it) */
   mouseDragTo(target: Atom, user: Mob) {
     if (!(user instanceof Human) || !user.adjacent(this) || user.incapacitated() || !(target instanceof Living)) return false;
     if (this.attached) {
@@ -134,7 +134,7 @@ export class IVDrip extends Machinery {
     if (!m) return;
     const t = m.getTurf();
     if (m.destroyed || !t || m.loc !== t || Math.max(Math.abs(m.x - this.x), Math.abs(m.y - this.y)) > 1 || m.z !== this.z) {
-      // walked off with the needle still in. ouch
+      // Walked off with the needle still in. Ouch
       m.toChat("<span class='userdanger'>The IV drip needle is ripped out of you!</span>");
       m.adjustBruteLoss(3);
       this.attached = null;
@@ -151,7 +151,7 @@ export class IVDrip extends Machinery {
       const r = (m as Living & { reagents?: import("../reagents/holder").Reagents }).reagents;
       if (r) b.reagents.transferTo(r, n, 1, INJECT);
       else b.reagents.remove("/datum/reagent/blood", n);
-      // the blood went into your veins, not your stomach: don't let it sit in the reagent list forever
+      // The blood went into your veins, not your stomach: don't let it sit in the reagent list forever
       if (r && b.isType("/obj/item/reagent_containers/blood")) r.remove("/datum/reagent/blood", n);
       this.updateIcon();
     } else if (m instanceof Human) {

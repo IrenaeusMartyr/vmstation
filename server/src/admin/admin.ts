@@ -1,4 +1,4 @@
-// admin verbs. the ranks (low to high): mentor, moderator, admin,
+// admin verbs. The ranks (low to high): mentor, moderator, admin,
 // superadmin, developer, gamemaster. set them in appsettings admins.users
 import { addVerb } from "../game/verbs";
 import { cluwnify } from "../game/cluwne";
@@ -30,7 +30,7 @@ import { SKIN_TONES, accessories } from "../game/mobs/appearance_data";
 import { allSpecies, LIZARD_PARTS, lizardOptions } from "../game/mobs/species";
 import { ChatType } from "@vmstation/shared";
 
-/** the character customization editor (feature list): change anyone's looks without var editing 12 things */
+/** The character customization editor (feature list): change anyone's looks without var editing 12 things */
 const APPEARANCE_KEYS = ["realName", "gender", "age", "speciesId", "skinTone", "hairStyle", "hairColor", "facialHairStyle", "facialHairColor", "eyeColor", "mutantColor"] as const;
 function openAppearanceEditor(admin: Player, h: Human) {
   admin.openWindow({
@@ -90,7 +90,7 @@ function adminLog(p: Player, op: string, target: string, text: string) {
   for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} ${escapeHtml(text)}</span>`, ChatType.Admin);
 }
 
-/** turns an atom into the view-variables list. only plain data, functions skipped */
+/** Turns an atom into the view-variables list. Only plain data, functions skipped */
 export function viewVariables(a: Atom): [string, string][] {
   const out: [string, string][] = [];
   const seen = new Set<string>();
@@ -151,7 +151,7 @@ export function openPlayerPanel(admin: Player, target: Mob) {
   });
 }
 
-/** the big admin panel. players, tickets, logs, round controls, fun buttons. a lot nicer than the original */
+/** The big admin panel. players, tickets, logs, round controls, fun buttons. a lot nicer than the original */
 export function openAdminPanel(p: Player) {
   p.openWindow({
     id: "admin:panel",
@@ -211,7 +211,7 @@ function debugData() {
   };
 }
 
-/** Original check_rights() per panel action. 0 = any admin. actions missing here are refused */
+/** Original check_rights() per panel action. 0 = any admin. Actions missing here are refused */
 const ACTION_RIGHTS: Record<string, number> = {
   refresh: 0, deadmin: 0, vv: 0, follow: 0, pm: 0, ticket: 0, stopsound: 0,
   pp: R_ADMIN, heal: R_ADMIN, jumpto: R_ADMIN, get: R_ADMIN, kick: R_ADMIN, mute: R_ADMIN, notes: R_ADMIN | R_BAN, logs: R_ADMIN,
@@ -398,7 +398,7 @@ registerUI("admin", async (p, action, params) => {
       }
       return;
     case "playurl":
-      // play music from a url (youtube links get embedded client side). everyone can mute admin music
+      // Play music from a url (youtube links get embedded client side). Everyone can mute admin music
       if (typeof params.url === "string" && /^https?:\/\//.test(params.url)) {
         for (const x of world.players) x.sendSound({ file: "", url: params.url, volume: 50, channel: "admin" });
         adminLog(p, "playurl", "everyone", `played ${params.url}`);
@@ -578,7 +578,7 @@ function smite(p: Player, target: Living, kind: string) {
   adminLog(p, "smite", target.name, `smote ${target.name} with ${kind}`);
 }
 
-/** Original deadmin / readmin. the rank is held back so you can take it again without a reconnect */
+/** Original deadmin / readmin. The rank is held back so you can take it again without a reconnect */
 export function toggleAdmin(p: Player) {
   if (p.rank) {
     p.holdRank = p.rank;
@@ -604,14 +604,14 @@ addVerb({ name: "admin_asay", label: "Asay", category: "Admin", rights: 0, run: 
 // Original deadmin/readmin as one toggle, shown in the Admin tab while you hold (or are holding back) a rank
 addVerb({ name: "admin_toggle", label: "Toggle Admin", category: "Admin", available: (p) => !!p.rank || !!p.holdRank, run: (p) => toggleAdmin(p) });
 
-// context menu actions route here
+// Context menu actions route here
 for (const [name, action] of [["admin_vv", "vv"], ["admin_pp", "pp"], ["admin_heal", "heal"], ["admin_jumpto", "jumpto"]] as const) {
   addVerb({ name, label: name, category: "hidden", rights: 0, run: (p, a) => { void import("../game/ui").then((m) => m.handleUIAction(p, ChatType.Admin, action, a)); } });
 }
 addVerb({ name: "admin_delete", label: "Delete", category: "hidden", rights: R_SPAWN | R_DEBUG, run: (p, a) => {
   const t = world.get(Number(a.id));
   if (!t || t.isTurf()) return;
-  if (t instanceof Mob && t.client) return; // no deleting players, use the smite menu
+  if (t instanceof Mob && t.client) return; // No deleting players, use the smite menu
   adminLog(p, "delete", t.name, `deleted ${t.name} (${t.type})`);
   t.qdel();
 } });

@@ -1,4 +1,4 @@
-// smoke test: does the station even boot. if this fails nothing else matters
+// Smoke test: does the station even boot. If this fails nothing else matters
 import { test } from "node:test";
 import assert from "node:assert";
 

@@ -1,4 +1,4 @@
-// /vm/station server entry point. boots the game, starts the web server + websocket,
+// /vm/station server entry point. Boots the game, starts the web server + websocket,
 // and opens the admin console so you can type commands like a minecraft server operator
 import express from "express";
 import cookieParser from "cookie-parser";
@@ -37,7 +37,7 @@ async function main() {
   const dist = path.join(client, "dist");
   const wiki = path.join(ROOT, "wiki/dist");
   // build/dev.sh sets this: the client is served live from source through vite (hot reload), on this same port.
-  // otherwise it's the prebuilt client/dist from build/build.sh
+  // Otherwise it's the prebuilt client/dist from build/build.sh
   const vite = DEV_CLIENT
     ? await (await import("vite")).createServer({
         configFile: path.join(client, "vite.config.ts"),
@@ -64,7 +64,7 @@ async function main() {
   const gameServer = new Server({ transport: new WebSocketTransport({ server }) });
   gameServer.define("station", StationRoom);
   await gameServer.listen(settings.server.port);
-  // make the one room exist right away so the station is ticking even with nobody on
+  // Make the one room exist right away so the station is ticking even with nobody on
   const { matchMaker } = await import("@colyseus/core");
   await matchMaker.createRoom("station", {});
   Master.start();

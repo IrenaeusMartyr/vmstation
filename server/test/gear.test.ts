@@ -1,4 +1,4 @@
-// everyday gear works
+// Everyday gear works
 import { test } from "node:test";
 import assert from "node:assert";
 

@@ -1,5 +1,5 @@
-// keycard authentication devices: two heads, two devices, two swipes. one picks red alert or emergency maint
-// access, someone at another device confirms within 2 seconds. ported from security_levels/keycard_authentication.dm
+// Keycard authentication devices: two heads, two devices, two swipes. One picks red alert or emergency maint
+// access, someone at another device confirms within 2 seconds. Ported from security_levels/keycard_authentication.dm
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
@@ -22,7 +22,7 @@ const devices = new Set<KeycardAuth>();
 export class KeycardAuth extends Machinery implements UIHost {
   override type = "/obj/machinery/keycard_auth";
   event: KeycardEvent | null = null;
-  /** the device that asked for confirmation (when we're lit up) */
+  /** The device that asked for confirmation (when we're lit up) */
   eventSource: KeycardAuth | null = null;
   triggerer: Mob | null = null;
   waiting = false;
@@ -93,7 +93,7 @@ export class KeycardAuth extends Machinery implements UIHost {
       updateUIs(this);
     }, 20);
   }
-  /** the second swipe landed: do the thing */
+  /** The second swipe landed: do the thing */
   triggerEvent(confirmer: Mob) {
     const e = this.event;
     const by = this.triggerer;

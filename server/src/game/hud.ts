@@ -1,4 +1,4 @@
-// hud buttons and hotkeys. intent, swap hands, drop, throw, resist, rest, inventory slots...
+// HUD buttons and hotkeys. intent, swap hands, drop, throw, resist, rest, inventory slots...
 import { Storage } from "./items/storage";
 import type { Player } from "../net/player";
 import { Human, type SlotName } from "./mobs/human";
@@ -34,7 +34,7 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
       mob.swapHand();
       return;
     case "storage": {
-      // the original storage boxes on the hud: click an item to take it (or use your held item on it),
+      // The original storage boxes on the hud: click an item to take it (or use your held item on it),
       // click an empty box to put your held item in, X to close
       const s = mob.viewingStorage as (Storage | null);
       if (!s || !(s instanceof Storage)) return;
@@ -109,7 +109,7 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
   }
 }
 
-/** clicking an inventory slot on the hud */
+/** Clicking an inventory slot on the hud */
 function slotClick(p: Player, slot: string, payload: Record<string, unknown>) {
   const mob = p.mob;
   if (!(mob instanceof Human)) return;
@@ -124,11 +124,11 @@ function slotClick(p: Player, slot: string, payload: Record<string, unknown>) {
     (inSlot as any).altClick?.(mob);
     return;
   }
-  // clicking a hand slot
+  // Clicking a hand slot
   if (slot === "l_hand" || slot === "r_hand") {
     const hand = slot === "l_hand" ? 0 : 1;
     if (hand !== mob.activeHand) {
-      // clicking your other hand: if its got an item and your active hand has one too, use it on it
+      // Clicking your other hand: if its got an item and your active hand has one too, use it on it
       if (inSlot && held) {
         meleeAttackChain(held, mob, inSlot, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
         return;
@@ -145,11 +145,11 @@ function slotClick(p: Player, slot: string, payload: Record<string, unknown>) {
   }
   if (inSlot) {
     if (held) {
-      // using the held thing on the worn thing (putting stuff in your backpack mostly)
+      // Using the held thing on the worn thing (putting stuff in your backpack mostly)
       meleeAttackChain(held, mob, inSlot, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
       return;
     }
-    // empty hand on a storage item opens it, anything else takes it off
+    // Empty hand on a storage item opens it, anything else takes it off
     if ((inSlot as any).openStorage && !payload.ctrl) {
       (inSlot as any).openStorage(mob);
       return;

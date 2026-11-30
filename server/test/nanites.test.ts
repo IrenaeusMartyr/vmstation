@@ -1,4 +1,4 @@
-// nanites end to end: hub -> disk -> programmer -> chamber -> host, cloud sync, remote codes, sensors, emp
+// Nanites end to end: hub -> disk -> programmer -> chamber -> host, cloud sync, remote codes, sensors, emp
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -12,7 +12,7 @@ test("nanites", async () => {
   const { station } = await import("../src/game/research/research");
   await bootGame();
   assert.ok(N.naniteDesigns.size > 50, `nanite designs loaded (${N.naniteDesigns.size})`);
-  // research everything nanite
+  // Research everything nanite
   for (const id of ["nanite_base", "nanite_smart", "nanite_mesh", "nanite_bio", "nanite_neural", "nanite_synaptic", "nanite_harmonic", "nanite_military", "nanite_hazard"]) station.researched.add(id);
   const consoles = [...world.atoms.values()].filter((a) => a instanceof M.NaniteChamberControl) as any[];
   const ctl = consoles.find((c) => c.chamber()) ?? consoles[0];
@@ -39,7 +39,7 @@ test("nanites", async () => {
   assert.ok(Object.values(data.categories).flat().some((p: any) => p.id === "regenerative_nanites"), "regen is researched");
   hub.uiAct(tech, "download", { id: "regenerative_nanites" });
   assert.match(disk.name, /Accelerated Regeneration/);
-  // programmer: give it an activation code and start it off
+  // Programmer: give it an activation code and start it off
   const prog = world.spawn<any>("/obj/machinery/nanite_programmer", t);
   hub.uiAct(tech, "eject", {});
   await prog.attackBy(disk, tech);
@@ -47,13 +47,13 @@ test("nanites", async () => {
   prog.uiAct(tech, "set_code", { which: "activation", value: 1234 });
   assert.equal(disk.program.activated, false);
   assert.equal(disk.program.activationCode, 1234);
-  // install it
+  // Install it
   prog.uiAct(tech, "eject", {});
   await ctl.attackBy(disk, tech);
   ctl.uiAct(tech, "add_program", {});
   assert.equal(nan.programs.length, 1, "installed");
   const regen = nan.programs[0];
-  // hurt them, tick: inactive does nothing
+  // Hurt them, tick: inactive does nothing
   h.adjustBruteLoss(30);
   for (let i = 0; i < 5; i++) nan.process();
   assert.equal(h.bruteLoss, 30, "inactive program does nothing");
@@ -89,22 +89,22 @@ test("nanites", async () => {
   nan.cloudId = 7;
   nan.cloudSync();
   assert.equal(nan.programs.length, 2, "cloud sync replaced the program list (full overwrite)");
-  // sensor -> trigger chain: damage over 40 sends 55, which triggers the stun
+  // Sensor -> trigger chain: damage over 40 sends 55, which triggers the stun
   h.adjustBruteLoss(50);
   nan.process();
   assert.ok(h.paralyzedUntil > Date.now(), "damage sensor fired, stun triggered");
-  // emp scrambles things
+  // Emp scrambles things
   nan.volume = 400;
   h.empAct(1);
   assert.ok(nan.volume < 400, "emp ate some nanites");
-  // scanner
+  // Scanner
   const scan = world.spawn<any>("/obj/item/nanite_scanner", t);
   let said = "";
   const orig = tech.toChat.bind(tech);
   tech.toChat = (m: string, ...r: any[]) => { said += m; return orig(m, ...r); };
   scan.attack(h, tech);
   assert.match(said, /NANITES DETECTED/);
-  // run them dry: component goes away
+  // Run them dry: component goes away
   nan.safety = 0;
   nan.adjust(-10000);
   assert.equal(N.naniteOf(h), null, "ran out, nanites gone");

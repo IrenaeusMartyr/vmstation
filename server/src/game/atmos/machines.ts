@@ -1,7 +1,7 @@
-// atmos stuff you can touch: tanks, canisters, vents, scrubbers, air alarms, fire alarms, analyzers.
+// Atmos stuff you can touch: tanks, canisters, vents, scrubbers, air alarms, fire alarms, analyzers.
 //
-// NOTE: the original had full pipe networks. we don't (yet). vents and scrubbers act like the distro loop
-// and waste loop are always hooked up and powered by the area. so: no power = no vents. its close
+// NOTE: the original had full pipe networks. We don't (yet). Vents and scrubbers act like the distro loop
+// and waste loop are always hooked up and powered by the area. So: no power = no vents. Its close
 // enough that a breached room refills once you patch it, which is what players actually notice
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
@@ -45,7 +45,7 @@ export class Tank extends Item {
     this.fill();
   }
 
-  /** the original did this in each subtype's New(). hand ported here, same pressures */
+  /** The original did this in each subtype's New(). Hand ported here, same pressures */
   fill() {
     const v = this.volume;
     const t = this.type;
@@ -72,12 +72,12 @@ export class Tank extends Item {
     return l;
   }
 
-  /** Original TANK_FRAGMENT_PRESSURE: past this the tank goes boom. returns true if it did */
+  /** Original TANK_FRAGMENT_PRESSURE: past this the tank goes boom. Returns true if it did */
   checkStatus(): boolean {
     if (this.destroyed) return false;
     let p = this.air.pressure();
     if (p > 40 * ONE_ATMOSPHERE) {
-      // give the gas a chance to build up more pressure through reacting
+      // Give the gas a chance to build up more pressure through reacting
       this.air.react();
       p = this.air.pressure();
       const range = (p - 40 * ONE_ATMOSPHERE) / (6 * ONE_ATMOSPHERE);
@@ -92,7 +92,7 @@ export class Tank extends Item {
     return false;
   }
 
-  /** Original tank/process(): let the gas react, then see if it pops. only runs while something is cooking */
+  /** Original tank/process(): let the gas react, then see if it pops. Only runs while something is cooking */
   process() {
     if (this.destroyed) return PROCESS_KILL;
     const burned = this.air.react();
@@ -100,11 +100,11 @@ export class Tank extends Item {
   }
 
   // ---- single tank bombs (original assembly/bomb.dm) ----
-  /** igniter + something, strapped to the tank */
+  /** Igniter + something, strapped to the tank */
   bombAssembly: Item | null = null;
   /** welded valve: ignites instead of just spraying gas */
   bombWelded = false;
-  /** the igniter went off */
+  /** The igniter went off */
   ignite() {
     if (!this.bombWelded) return this.release();
     const air = this.air;
@@ -138,7 +138,7 @@ export class Tank extends Item {
       else fizzle();
     } else fizzle();
   }
-  /** not welded: the gas just sprays out */
+  /** Not welded: the gas just sprays out */
   release() {
     const t = this.getTurf();
     const g = airOf(t);
@@ -178,7 +178,7 @@ export class Tank extends Item {
   }
 }
 
-/** shows what the air is like. click a tile/canister/tank, or use in hand for your own tile */
+/** Shows what the air is like. Click a tile/canister/tank, or use in hand for your own tile */
 export class GasAnalyzer extends Item {
   override type = "/obj/item/analyzer";
   override attackSelf(user: Mob) {
@@ -242,7 +242,7 @@ export class Canister extends Machinery implements UIHost {
     const target = this.holding ? this.holding.air : airOf(this.getTurf());
     const t = this.getTurf();
     if (!target && t) {
-      // venting into space. bye bye gas
+      // Venting into space. Bye bye gas
       this.air.removeRatio(0.25);
       this.updateIcon();
       return undefined;
@@ -316,7 +316,7 @@ export class Canister extends Machinery implements UIHost {
 }
 
 // ---- vents & scrubbers ----
-/** level 1 = under the floor. hidden until someone pulls up the tile, like the original hide() */
+/** level 1 = under the floor. Hidden until someone pulls up the tile, like the original hide() */
 export function hideUnderfloor(o: Obj) {
   const t = o.getTurf() as Turf & { intact?: boolean };
   o.invisibility = t && t.intact && t.isType("/turf/open/floor") && !t.isType("/turf/open/floor/plating") ? 101 : 0;
@@ -328,7 +328,7 @@ export class VentPump extends Machinery {
   on = true;
   pumpDirection = 1; // 1 = release, 0 = siphon
   externalPressureBound = ONE_ATMOSPHERE;
-  /** siphons stop filling the pipe past this (the tank output vents use 4000) */
+  /** Siphons stop filling the pipe past this (the tank output vents use 4000) */
   internalPressureBound = 4500;
   /** Original id_tag, for the atmos tank consoles */
   idTag = "";
@@ -353,7 +353,7 @@ export class VentPump extends Machinery {
     const air = airOf(t);
     if (!air) return undefined;
     const p = air.pressure();
-    // hooked up to a pipe: real distro gas (atmos/pipenet.ts). release fills the room from the pipe,
+    // Hooked up to a pipe: real distro gas (atmos/pipenet.ts). release fills the room from the pipe,
     // siphon pulls the room into the pipe (the atmos gas chambers)
     const line = nodesOf(this)[0];
     if (line) {
@@ -368,7 +368,7 @@ export class VentPump extends Machinery {
       return undefined;
     }
     if (this.pumpDirection && p < this.externalPressureBound - 1) {
-      // not on any pipe: the old "distro is always running" fallback. up to ~a third of a tile of air per cycle
+      // Not on any pipe: the old "distro is always running" fallback. Up to ~a third of a tile of air per cycle
       const want = ((this.externalPressureBound - p) * air.volume) / (R_IDEAL_GAS_EQUATION * T20C);
       const add = standardAir();
       const scale = Math.min(want, MOLES_CELLSTANDARD * 0.35) / add.totalMoles();
@@ -419,9 +419,9 @@ export class Scrubber extends Machinery {
     const t = this.getTurf();
     const air = airOf(t);
     if (!air) return undefined;
-    // scrub the bad gases (and anything an admin added to the filter list) out to the waste loop
+    // Scrub the bad gases (and anything an admin added to the filter list) out to the waste loop
     const filters = new Set([...(this.filterTypes ?? []).map((p) => GAS_PATHS[p] ?? p), "co2", "plasma", "n2o", "miasma", "bz", "tritium"].filter(Boolean));
-    // hooked to the waste loop: the scrubbed gas goes in the pipe. otherwise it just vanishes like before
+    // Hooked to the waste loop: the scrubbed gas goes in the pipe. Otherwise it just vanishes like before
     const line = nodesOf(this)[0];
     if (this.scrubbing) {
       for (const g of filters) {
@@ -452,14 +452,14 @@ export class Scrubber extends Machinery {
   }
 }
 
-/** pipes and the rest of the atmos machinery: they exist and look right, they just don't pump yet */
+/** Pipes and the rest of the atmos machinery: they exist and look right, they just don't pump yet */
 export class AtmosMachinery extends Machinery {
   override type = "/obj/machinery/atmospherics";
   level = 2;
   override initialize() {
     super.initialize();
     this.usePower = 0;
-    // only pipes hide under floor tiles, vents and scrubbers stay visible. same as the original hide()
+    // Only pipes hide under floor tiles, vents and scrubbers stay visible. Same as the original hide()
     if (this.level === 1 && this.type.includes("/pipe")) hideUnderfloor(this);
   }
   override powerChange() {}
@@ -489,7 +489,7 @@ export class AirAlarm extends Machinery implements UIHost {
       const area = this.getTurf()?.area;
       if (area) {
         area.atmosAlarm = danger >= 2;
-        // atmos danger closes the firelocks in the area. same as the original
+        // Atmos danger closes the firelocks in the area. Same as the original
         if (danger >= 2) for (const tt of area.turfs) for (const c of tt.contents) if (c instanceof Firedoor) c.emergencyClose();
       }
       this.updateIcon();
@@ -569,7 +569,7 @@ export class FireAlarm extends Machinery {
   }
 }
 
-/** the fire. a little effect that sits on hot tiles */
+/** The fire. a little effect that sits on hot tiles */
 export class Hotspot extends Effect {
   override type = "/obj/effect/hotspot";
   override initialize() {
@@ -589,7 +589,7 @@ export class Hotspot extends Effect {
   }
 }
 
-// using a welder/lighter on a tile with plasma starts a fire
+// Using a welder/lighter on a tile with plasma starts a fire
 world.events.on("heatSource", (t: Turf, temp: number) => SSair.hotspotExpose(t, temp));
 
 registerType("/obj/item/tank", Tank);

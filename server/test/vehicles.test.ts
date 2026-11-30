@@ -1,4 +1,4 @@
-// vehicles: hop on a wheelchair and roll. the secway wants its keys
+// Vehicles: hop on a wheelchair and roll. The secway wants its keys
 import { test } from "node:test";
 import assert from "node:assert";
 

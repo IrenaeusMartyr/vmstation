@@ -1,4 +1,4 @@
-// footsteps (original footstep component), area ambience and lobby title music
+// Footsteps (original footstep component), area ambience and lobby title music
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -19,14 +19,14 @@ test("footsteps and ambience", async () => {
   // Original: every second step plays a sound
   for (let i = 0; i < 6; i++) playFootstep(h);
   assert.equal(played.length, 3, "one sound every other step");
-  // barefoot human on a floor: hardbarefoot
+  // Barefoot human on a floor: hardbarefoot
   assert.ok(played.every((p) => /hardbarefoot\d\.ogg$/.test(p.file)), `barefoot sounds: ${played.map((p) => p.file)}`);
   played.length = 0;
   assert.ok(h.equipToSlot(world.spawn("/obj/item/clothing/shoes/sneakers/black", t), "shoes", true));
   for (let i = 0; i < 2; i++) playFootstep(h);
   assert.ok(played.length === 1 && /footstep\/floor\d\.ogg$/.test(played[0].file), `shod sounds: ${played.map((p) => p.file)}`);
   assert.equal(played[0].volume, 75, "carbon volume 75 on floor");
-  // walking halves it
+  // Walking halves it
   played.length = 0;
   h.moveIntent = "walk";
   for (let i = 0; i < 2; i++) playFootstep(h);

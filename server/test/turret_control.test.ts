@@ -1,4 +1,4 @@
-// turret control panels find their turrets and boss them around
+// Turret control panels find their turrets and boss them around
 import { test } from "node:test";
 import assert from "node:assert";
 

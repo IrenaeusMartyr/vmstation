@@ -1,7 +1,7 @@
 // pAIs, made better (feature list). a ghost volunteers into a personal AI card, imprints on whoever's
-// holding it, and spends RAM on software. two trees:
+// holding it, and spends RAM on software. Two trees:
 //  - TABLET: the classic pAI. heals its owner, jacks doors, scans health, flashlight
-//  - GLASSES: the card folds into a pair of HUD glasses. it can point things out only the wearer sees,
+//  - GLASSES: the card folds into a pair of HUD glasses. It can point things out only the wearer sees,
 //    whisper to them, live translate every language, and show health/ID info when the wearer examines people
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -29,7 +29,7 @@ interface Software {
   desc: string;
   ram: number;
   tree: Tree | "both";
-  /** shows up as a hud button when bought */
+  /** Shows up as a hud button when bought */
   action?: boolean;
 }
 
@@ -81,7 +81,7 @@ export class PaiCard extends Item {
     return l;
   }
 
-  /** whoever is carrying/wearing the card, through bags and pockets */
+  /** Whoever is carrying/wearing the card, through bags and pockets */
   carrier(): Human | null {
     let a: Atom | null = this.loc;
     while (a && !a.isTurf()) {

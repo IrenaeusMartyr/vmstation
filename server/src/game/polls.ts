@@ -1,4 +1,4 @@
-// player polls. vm/station change: you need 5 hours played (configurable) to vote, and you can vote
+// Player polls. vm/station change: you need 5 hours played (configurable) to vote, and you can vote
 // from anywhere (ooc tab), not just the lobby
 import type { Player } from "../net/player";
 import { db } from "../database/db";

@@ -33,7 +33,7 @@ test("mulebot and ed-209", async () => {
   // a non-crate gets a sigh unless hacked
   const box = world.spawn<any>("/obj/item/toolbox", mule.getTurf());
   assert.equal(mule.load(box), false);
-  // run someone over
+  // Run someone over
   const h = world.spawn<any>("/mob/living/carbon/human", mule.getTurf().getStep(1) ?? mule.getTurf());
   h.setResting?.(true, true);
   h.lying = true;
@@ -67,7 +67,7 @@ test("mulebot and ed-209", async () => {
   const ed = t.contents.find((c: any) => c instanceof ED209) as any;
   assert.ok(ed, "ED-209 built");
   assert.equal(ed.iconState, "ed2091");
-  // emag it and watch it open fire on whoever is in view
+  // Emag it and watch it open fire on whoever is in view
   ed.open = true; ed.locked = false;
   ed.emagAct(null);
   const perp = world.spawn<any>("/mob/living/carbon/human", t);
@@ -83,7 +83,7 @@ test("mulebot and ed-209", async () => {
   assert.ok(seen, "found a spot in view");
   ed.botAction();
   assert.ok(fired > 0, "emagged ED-209 shoots");
-  // lasertag ED gets named and only hunts the other team
+  // Lasertag ED gets named and only hunts the other team
   const blue = world.spawn<any>("/mob/living/simple_animal/bot/ed209/bluetag", t);
   assert.ok(["BLUE BALLER", "SANIC", "BLUE KILLDEATH MURDERBOT"].includes(blue.name), blue.name);
   assert.equal(blue.threat(perp), 0);

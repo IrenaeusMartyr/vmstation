@@ -1,4 +1,4 @@
-// sign in with discord. that's the only way in (plus a dev login on testing servers)
+// Sign in with discord. That's the only way in (plus a dev login on testing servers)
 import type { Express, Request, Response } from "express";
 import crypto from "node:crypto";
 import { settings } from "../config";
@@ -14,7 +14,7 @@ function redirectUri() {
 
 function setSession(res: Response, s: Session) {
   res.cookie(COOKIE, signSession(s), {
-    httpOnly: true, // js can't touch it. the game page asks /api/token for the websocket token instead
+    httpOnly: true, // Js can't touch it. The game page asks /api/token for the websocket token instead
     sameSite: "lax",
     secure: settings.server.publicUrl.startsWith("https"),
     maxAge: 30 * 24 * 3600 * 1000,
@@ -86,7 +86,7 @@ export function installAuthRoutes(app: Express) {
     }
   });
 
-  // testing servers only. production refuses (see config.ts + session.ts)
+  // Testing servers only. Production refuses (see config.ts + session.ts)
   app.post("/auth/dev", (req, res) => {
     if (!settings.auth.devLogin) {
       res.status(403).json({ error: "dev login is off" });
@@ -103,7 +103,7 @@ export function installAuthRoutes(app: Express) {
     res.json({ ok: true });
   });
 
-  // the websocket join needs the token. same-origin fetch only (no cors headers anywhere)
+  // The websocket join needs the token. same-origin fetch only (no cors headers anywhere)
   app.get("/api/token", (req, res) => {
     const s = sessionFrom(req);
     if (!s) {

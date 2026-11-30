@@ -1,7 +1,7 @@
-// XENOMORPHS. ported (simplified) from modules/mob/living/carbon/alien. the life cycle:
-// egg -> facehugger jumps on a face -> embryo -> chestburster larva (a ghost volunteers) -> grows up ->
-// drone/sentinel/hunter -> one drone becomes the queen -> more eggs. they eat plasma off their weeds,
-// slash people, build resin, and talk on the hivemind (:a). the alien infestation event starts it all
+// XENOMORPHS. ported (simplified) from modules/mob/living/carbon/alien. The life cycle:
+// Egg -> facehugger jumps on a face -> embryo -> chestburster larva (a ghost volunteers) -> grows up ->
+// drone/sentinel/hunter -> one drone becomes the queen -> more eggs. They eat plasma off their weeds,
+// slash people, build resin, and talk on the hivemind (:a). The alien infestation event starts it all
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -27,7 +27,7 @@ const ACTIONS = "icons/mob/actions/actions_xeno";
 const HUGGER_TIME = 15_000; // ms on the face before it implants
 const GESTATION = 240_000; // ms from implant to chestburst
 
-/** what each caste can do */
+/** What each caste can do */
 interface Caste {
   id: string;
   name: string;
@@ -154,7 +154,7 @@ export class Alien extends Living {
     }
   }
 
-  /** slashing, tackling, pouncing, spitting */
+  /** Slashing, tackling, pouncing, spitting */
   clickOn(target: Atom) {
     if (this.stat !== Stat.Conscious || !this.canClick()) return;
     this.faceAtom(target);
@@ -173,7 +173,7 @@ export class Alien extends Living {
       const t = target.getTurf();
       const me = this.getTurf();
       if (!t || !me || t.z !== me.z || Math.max(Math.abs(t.x - me.x), Math.abs(t.y - me.y)) > 6) return;
-      // leap onto their tile and flatten them if they're alive
+      // Leap onto their tile and flatten them if they're alive
       this.forceMove(t);
       if (target instanceof Living && target !== this) {
         target.knockdown(100);
@@ -245,7 +245,7 @@ registerUI("xeno", (p, action, params) => {
   if (action === "evolve" && a instanceof Alien && a.caste.id === "larva" && a.grown >= 120 && ["drone", "sentinel", "hunter"].includes(String(params.caste))) evolve(a, String(params.caste));
 });
 
-// aliens click with claws, not hands
+// Aliens click with claws, not hands
 world.events.on("preClick", (mob: Mob, target: Atom, pre: { handled: boolean }) => {
   if (!(mob instanceof Alien)) return;
   pre.handled = true;
@@ -276,7 +276,7 @@ export class WeedNode extends Structure {
       if (t.density || t.isType("/turf/open/space") || t.contents.some((c) => c.isType("/obj/structure/alien/weeds"))) continue;
       if (Math.max(Math.abs(t.x - center.x), Math.abs(t.y - center.y)) > 3) continue;
       world.spawn("/obj/structure/alien/weeds", t);
-      return; // one tile per tick, slow creep
+      return; // One tile per tick, slow creep
     }
   }
 }
@@ -312,7 +312,7 @@ export class AlienEgg extends Structure {
 
 /** a facehugger latches on. 15 seconds later there's an embryo in there */
 function hug(h: Human) {
-  // sealed helmets (STOPSPRESSUREDAMAGE) keep the face safe
+  // Sealed helmets (STOPSPRESSUREDAMAGE) keep the face safe
   const helmetFlags = (h.slots.head as { clothingFlags?: number } | null)?.clothingFlags ?? 0;
   if (helmetFlags & 2) {
     h.visibleMessage(`<span class='warning'>A facehugger bounces off ${escapeHtml(h.name)}'s helmet!</span>`);
@@ -330,7 +330,7 @@ function hug(h: Human) {
   h.knockdown(150);
   log(LogCategory.Attack, `${h.ckey ?? "npc"}/${h.realName} was facehugged`);
   setTimeout(() => {
-    if (h.destroyed || h.slots.wear_mask !== hugger) return; // someone pulled it off in time
+    if (h.destroyed || h.slots.wear_mask !== hugger) return; // Someone pulled it off in time
     xenoState.embryos.set(h, Date.now());
     h.unequip(hugger, true);
     hugger.qdel();
@@ -376,7 +376,7 @@ class XenoSubsystem extends Subsystem {
 }
 export const SSxeno = Master.add(new XenoSubsystem());
 
-// surgery: implant removal also gets the embryo out (the original had its own surgery for it)
+// Surgery: implant removal also gets the embryo out (the original had its own surgery for it)
 world.events.on("surgeryImplantRemoval", (h: Human, result: { found: boolean }) => {
   if (xenoState.embryos.delete(h)) {
     result.found = true;
@@ -386,7 +386,7 @@ world.events.on("surgeryImplantRemoval", (h: Human, result: { found: boolean }) 
 
 world.events.on("roundStart", () => xenoState.embryos.clear());
 
-// the random event: a larva crawls out of a vent somewhere
+// The random event: a larva crawls out of a vent somewhere
 registerEvent({
   id: "alien_infestation",
   name: "Alien Infestation",

@@ -1,5 +1,5 @@
-// clicking on stuff. ported from _onclick/click.dm, which was 400 lines of if statements.
-// this is fewer if statements. still a lot of if statements though
+// Clicking on stuff. Ported from _onclick/click.dm, which was 400 lines of if statements.
+// This is fewer if statements. Still a lot of if statements though
 //
 // left click    = use what's in your hand on it (or your hand)
 // shift click   = examine
@@ -29,17 +29,17 @@ export interface ClickParams {
 }
 
 export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
-  // clicking stuff we can't even see is how wallhacks work. no
+  // Clicking stuff we can't even see is how wallhacks work. No
   if (!canSeeForClick(mob, target)) return;
 
   if (params.button === "middle") {
     if (params.shift) return pointAt(mob, target);
     if (params.alt) return;
-    // same as the original: humans do nothing unless they're a changeling with a sting ready (antag/changeling.ts listens)
+    // Same as the original: humans do nothing unless they're a changeling with a sting ready (antag/changeling.ts listens)
     world.events.emit("middleClick", mob, target);
     return;
   }
-  if (params.shift && params.ctrl) return; // reserved (tg used it for an obscure thing nobody knew about)
+  if (params.shift && params.ctrl) return; // Reserved (tg used it for an obscure thing nobody knew about)
   if (params.shift) {
     mob.examinate(target);
     return;
@@ -47,13 +47,13 @@ export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
   if (params.ctrl) return ctrlClick(mob, target);
   if (params.alt) return altClick(mob, target);
 
-  // things that eat the next click: targeted spells, aimed abilities
+  // Things that eat the next click: targeted spells, aimed abilities
   const pre = { handled: false };
   world.events.emit("preClick", mob, target, pre);
   if (pre.handled) return;
 
   if (mob instanceof Observer) return ghostClick(mob, target);
-  // the ai clicks things from anywhere it can see
+  // The ai clicks things from anywhere it can see
   if (mob instanceof AI) return mob.aiClick(target, params);
   if (mob.stat !== Stat.Conscious) return;
   if (mob.incapacitated(true)) return;
@@ -76,18 +76,18 @@ export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
     return;
   }
 
-  // stuff inside us (backpack contents, held items) or right next to us = melee range
+  // Stuff inside us (backpack contents, held items) or right next to us = melee range
   if (mob.adjacent(target) && target.canReach(mob)) {
     if (held) meleeAttackChain(held, mob, target, params);
     else unarmedAttack(mob, target, params);
     return;
   }
-  // too far
+  // Too far
   if (held) held.afterAttack(target, mob, false, params as unknown as Record<string, unknown>);
   else rangedAttack(mob, target, params);
 }
 
-/** byond only lets you click what's on your screen. we check view too so people can't click stuff behind walls */
+/** Byond only lets you click what's on your screen. We check view too so people can't click stuff behind walls */
 function canSeeForClick(mob: Mob, target: Atom) {
   if (target.holds(mob) || mob.holds(target) || target === mob) return true;
   const t = target.getTurf();
@@ -95,11 +95,11 @@ function canSeeForClick(mob: Mob, target: Atom) {
   if (!t || !eye || t.z !== eye.z) return false;
   if (Math.abs(t.x - eye.x) > 8 || Math.abs(t.y - eye.y) > 8) return false;
   if (mob instanceof Observer) return true;
-  // the target needs to be on a turf you can see (you can click walls themselves though)
+  // The target needs to be on a turf you can see (you can click walls themselves though)
   return world.lineOfSight(eye, t) || (Math.abs(t.x - eye.x) <= 1 && Math.abs(t.y - eye.y) <= 1);
 }
 
-/** tg's melee_attack_chain(): tool acts, attackby, then afterattack if nothing handled it */
+/** Tg's melee_attack_chain(): tool acts, attackby, then afterattack if nothing handled it */
 export function meleeAttackChain(item: Item, user: Mob, target: Atom, params: ClickParams) {
   const p = params as unknown as Record<string, unknown>;
   if (item.preAttack(target, user, p)) return;
@@ -111,14 +111,14 @@ export function meleeAttackChain(item: Item, user: Mob, target: Atom, params: Cl
   if (item.toolBehaviour) resolved = toolAct(item, user, target);
   if (!resolved) {
     const r = target.attackBy(item, user, p);
-    // async attackBy (stuff with a do_after) counts as handled right away
+    // Async attackBy (stuff with a do_after) counts as handled right away
     resolved = r instanceof Promise ? true : r;
   }
   if (!resolved && !item.destroyed && !target.destroyed) item.afterAttack(target, user, true, p);
   user.updateInhands();
 }
 
-/** screwdrivers, crowbars, wrenches... atoms implement screwdriverAct(user, tool) etc */
+/** Screwdrivers, crowbars, wrenches... atoms implement screwdriverAct(user, tool) etc */
 function toolAct(item: Item, user: Mob, target: Atom): boolean {
   const fn = `${item.toolBehaviour}Act` as const;
   const handler = (target as any)[fn];
@@ -126,13 +126,13 @@ function toolAct(item: Item, user: Mob, target: Atom): boolean {
     const r = handler.call(target, user, item);
     if (r === true || r instanceof Promise) return true;
   }
-  // generic fallbacks (machine deconstruction etc) for anything that didn't handle the tool itself
+  // Generic fallbacks (machine deconstruction etc) for anything that didn't handle the tool itself
   const out = { handled: false };
   if (item.toolBehaviour === "crowbar") world.events.emit("machineCrowbar", target, user, out);
   return out.handled;
 }
 
-/** clicking something next to you with an empty hand */
+/** Clicking something next to you with an empty hand */
 function unarmedAttack(mob: Mob, target: Atom, params: ClickParams) {
   if (!mob.hasHands() && !(mob instanceof Living && (mob as any).unarmedAttackSpecial)) {
     (mob as any).unarmedAttackSpecial?.(target);
@@ -142,20 +142,20 @@ function unarmedAttack(mob: Mob, target: Atom, params: ClickParams) {
   target.attackHand(mob);
 }
 
-/** clicking something far away with an empty hand. telekinesis, lasers eyes, etc go here */
+/** Clicking something far away with an empty hand. Telekinesis, lasers eyes, etc go here */
 function rangedAttack(mob: Mob, target: Atom, params: ClickParams) {
   (mob as any).rangedAttack?.(target, params);
 }
 
 function ghostClick(ghost: Observer, target: Atom) {
   if (ghost.adminGhost) {
-    // admin ghosts can poke stuff like the old aghost
+    // Admin ghosts can poke stuff like the old aghost
     const held = ghost.getActiveHeld();
     if (!held) target.attackHand(ghost);
     return;
   }
   if (target.attackGhost(ghost)) return;
-  // clicking a mob = follow them, clicking a turf = teleport there
+  // Clicking a mob = follow them, clicking a turf = teleport there
   if (target instanceof Movable && target !== ghost) {
     ghost.orbit(target);
     return;
@@ -176,7 +176,7 @@ function ctrlClick(mob: Mob, target: Atom) {
 
 function altClick(mob: Mob, target: Atom) {
   if ((target as any).altClick?.(mob)) return;
-  // default: show the stuff on that tile, like the old "turf contents" stat tab
+  // Default: show the stuff on that tile, like the old "turf contents" stat tab
   const t = target.getTurf();
   if (!t || !mob.canSee(t)) return;
   const names = t.contents.filter((c) => c.invisibility <= mob.seeInvisible && c.name).map((c) => escapeHtml(c.name));
@@ -198,7 +198,7 @@ function throwItem(mob: Mob, target: Atom) {
   const t = target.getTurf();
   const from = mob.getTurf();
   if (!t || !from) return;
-  // throwing someone you're aggressively grabbing (or worse)
+  // Throwing someone you're aggressively grabbing (or worse)
   const grabbed = mob instanceof Living && mob.pulling instanceof Living && mob.grabState >= GRAB_AGGRESSIVE ? mob.pulling : null;
   if (grabbed && !mob.getActiveHeld()) {
     mob.stopPulling();
@@ -217,7 +217,7 @@ function throwItem(mob: Mob, target: Atom) {
   log(LogCategory.Attack, `${mob.ckey}/${mob.name} threw ${item.name}`);
 }
 
-/** drag and drop: dragging stuff onto you (pick up), onto tables, onto hud slots, mobs into machines */
+/** Drag and drop: dragging stuff onto you (pick up), onto tables, onto hud slots, mobs into machines */
 export function dragDrop(mob: Mob, from: Atom, to: Atom | null, slot?: string) {
   if (mob.incapacitated()) return;
   if (slot && from instanceof Item) {
@@ -227,7 +227,7 @@ export function dragDrop(mob: Mob, from: Atom, to: Atom | null, slot?: string) {
   if (!to) return;
   if ((to as any).mouseDrop?.(from, mob)) return;
   if ((from as any).mouseDragTo?.(to, mob)) return;
-  // dragging an item onto urself picks it up
+  // Dragging an item onto yourself picks it up
   if (to === mob && from instanceof Item && mob.adjacent(from) && !from.anchored) {
     mob.putInActiveHand(from);
   }

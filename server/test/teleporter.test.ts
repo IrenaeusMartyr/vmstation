@@ -1,4 +1,4 @@
-// teleporter: lock a beacon, engage, walk in, land near the beacon
+// Teleporter: lock a beacon, engage, walk in, land near the beacon
 import { test } from "node:test";
 import assert from "node:assert";
 

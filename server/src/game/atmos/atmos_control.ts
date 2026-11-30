@@ -1,6 +1,6 @@
-// atmospherics monitoring: gas sensors in the tanks and the consoles that read them. the tank consoles also
-// switch the tank's input injector and output vent. ported from machinery/computer/atmos_control.dm.
-// the original passed this all around on radio frequencies; we just look the machines up by tag
+// Atmospherics monitoring: gas sensors in the tanks and the consoles that read them. The tank consoles also
+// switch the tank's input injector and output vent. Ported from machinery/computer/atmos_control.dm.
+// The original passed this all around on radio frequencies; we just look the machines up by tag
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";

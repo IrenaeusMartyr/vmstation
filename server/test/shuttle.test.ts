@@ -1,4 +1,4 @@
-// does the emergency shuttle actually show up and leave? the round depends on it
+// Does the emergency shuttle actually show up and leave? The round depends on it
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -17,7 +17,7 @@ test("emergency shuttle loads, docks and leaves", async () => {
   const before = em.turfs()[0];
   assert.ok(before.area.type.startsWith("/area/shuttle"), "shuttle area placed");
   SSshuttle.call("test", "test");
-  SSshuttle.timerEnd = world.time; // skip the 10 minutes
+  SSshuttle.timerEnd = world.time; // Skip the 10 minutes
   SSshuttle.fire();
   console.log("mode", SSshuttle.mode, "now at", em.x, em.y, em.z, "angle", em.angle, "first turf area", em.turfs()[0]?.area.type);
   assert.equal(SSshuttle.mode, "docked");

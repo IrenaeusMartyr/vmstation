@@ -1,4 +1,4 @@
-// paper + books. paper is markdown with a few extra tags:
+// Paper + books. Paper is markdown with a few extra tags:
 //   {font=typewriter|cursive|serif|sans}...{/font}   {size=small|large|huge}...{/size}   {sign}
 // stamps are positioned in % of the page so they land where you clicked
 import { h } from "../ui/dom";

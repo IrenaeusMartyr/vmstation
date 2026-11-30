@@ -1,4 +1,4 @@
-// SSticker. the round lifecycle: lobby countdown -> setup -> playing -> round end -> reboot
+// SSticker. The round lifecycle: lobby countdown -> setup -> playing -> round end -> reboot
 import { S2C, type LobbyPacket, ChatType } from "@vmstation/shared";
 import { cluwnify } from "./cluwne";
 import { Subsystem, Master } from "../controllers/master";
@@ -31,10 +31,10 @@ class TickerSubsystem extends Subsystem {
   roundId = 0;
   roundStartedAt = 0;
   mode: GameMode | null = null;
-  /** what admins forced, or "secret" */
+  /** What admins forced, or "secret" */
   modeChoice = "secret";
   delayed = false;
-  /** the title screen image url (admins can swap it) */
+  /** The title screen image url (admins can swap it) */
   titleScreen: string | null = null;
   tip = "";
   endedAt = 0;
@@ -115,7 +115,7 @@ class TickerSubsystem extends Subsystem {
     this.broadcastLobby();
   }
 
-  /** spawn a player as a crewmember. used at roundstart and for latejoin */
+  /** spawn a player as a crewmember. Used at roundstart and for latejoin */
   spawnCrew(p: Player, title: string, latejoin: boolean): Human | null {
     const job = JOBS.get(title);
     if (!job) return null;
@@ -139,7 +139,7 @@ class TickerSubsystem extends Subsystem {
     p.ready = false;
     p.setMob(h);
     if (p.cluwneUntil > Date.now()) {
-      // cluwne banned. no job for you. only honk
+      // cluwne banned. No job for you. Only honk
       cluwnify(h, p);
     } else {
       equipForJob(h, job, p);

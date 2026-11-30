@@ -1,4 +1,4 @@
-// virology: symptom viruses, mutating with virus food, vaccines from the pandemic
+// Virology: symptom viruses, mutating with virus food, vaccines from the pandemic
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -16,14 +16,14 @@ test("virology", async () => {
   const d = diseaseDef(id)!;
   assert.equal(d.symptomPaths!.length, 3);
   assert.ok(d.cures.length === 1, "has a cure");
-  // mutate: virus blood + virus food
+  // Mutate: virus blood + virus food
   const beaker = world.spawn<any>("/obj/item/reagent_containers/glass/beaker/large", floor);
   beaker.reagents.add("/datum/reagent/blood", 10, { viruses: [id], bloodType: "O-" });
   beaker.reagents.add("/datum/reagent/consumable/virus_food", 5);
   const mutated = beaker.reagents.get("/datum/reagent/blood").data.viruses[0];
   assert.notEqual(mutated, id, "mutated into a new disease");
   assert.equal(diseaseDef(mutated)!.symptomPaths!.length, 4);
-  // vaccine
+  // Vaccine
   const h = world.spawn<any>("/mob/living/carbon/human", floor);
   infect(h, mutated);
   assert.equal(diseasesOf(h).length, 1);

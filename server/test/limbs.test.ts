@@ -1,4 +1,4 @@
-// limbs: chop chop
+// Limbs: chop chop
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -29,7 +29,7 @@ test("limbs", async () => {
   assert.equal(v.stat, Stat.Dead, "no head = dead");
   const head = floor.contents.find((c: any) => c.isType("/obj/item/bodypart/head") && c.contents.some((o: any) => o.isType("/obj/item/organ/brain")));
   assert.ok(head, "brain went with the head");
-  // explosions now hurt people
+  // Explosions now hurt people
   const e = world.spawn<any>("/mob/living/carbon/human", floor);
   e.exAct(3);
   assert.ok(e.bruteLoss > 0, "light explosion hurts");

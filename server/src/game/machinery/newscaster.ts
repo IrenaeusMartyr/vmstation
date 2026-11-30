@@ -1,6 +1,6 @@
-// newscasters + the station news network. read the channels, post stories, make your own channel, comment,
+// Newscasters + the station news network. Read the channels, post stories, make your own channel, comment,
 // put out a wanted issue (security), censor stuff (security casters), and print a newspaper to swat people with.
-// ported from machinery/newscaster.dm. the Griffon: all the news that's fit to print (and some that isn't)
+// Ported from machinery/newscaster.dm. The Griffon: all the news that's fit to print (and some that isn't)
 import { cluwneDenied } from "../cluwne";
 import { world } from "../../engine/world";
 import { Photo, type Picture } from "../items/camera";
@@ -27,7 +27,7 @@ export interface FeedMessage {
   body: string;
   time: string;
   admin: boolean;
-  locked: boolean; // no comments
+  locked: boolean; // No comments
   comments: FeedComment[];
   censorAuthor: boolean;
   censorBody: boolean;
@@ -36,7 +36,7 @@ export interface FeedMessage {
 export interface FeedChannel {
   name: string;
   author: string;
-  locked: boolean; // only the author can post
+  locked: boolean; // Only the author can post
   admin: boolean;
   censored: boolean; // D-notice
   censorAuthor: boolean;
@@ -44,7 +44,7 @@ export interface FeedChannel {
 }
 const REDACTED = "[REDACTED]";
 
-/** the one station-wide news network (GLOB.news_network) */
+/** The one station-wide news network (GLOB.news_network) */
 export const newsNetwork = {
   channels: [] as FeedChannel[],
   wanted: { active: false, criminal: "", body: "", scannedUser: "", admin: false, photo: null as Picture | null },
@@ -88,7 +88,7 @@ world.events.on("newsArticle", (body: string, author: string, channel: string) =
 
 const casters = new Set<Newscaster>();
 
-/** who's standing at the caster, by their ID. the original scan_user */
+/** Who's standing at the caster, by their ID. the original scan_user */
 function scanUser(user: Mob): string {
   if (user instanceof Human) {
     const id = (user.slots.wear_id as (Item & { getId?: () => { registeredName: string | null; assignment: string | null } | null }) | null)?.getId?.();
@@ -283,7 +283,7 @@ function heldPhoto(user: Mob): Photo | null {
   return (user.held.find((i) => i instanceof Photo && !!i.picture) as Photo | undefined) ?? null;
 }
 
-/** a printed copy of the network as it was when you printed it */
+/** A printed copy of the network as it was when you printed it */
 export class Newspaper extends Item {
   override type = "/obj/item/newspaper";
   content: ReturnType<typeof channelView>[] = [];

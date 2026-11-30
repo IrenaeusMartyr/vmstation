@@ -1,5 +1,5 @@
-// breathing, pressure and temperature for living mobs. ported from carbon/life.dm and
-// human/species.dm handle_environment. same thresholds as the original so space still kills you just as fast
+// Breathing, pressure and temperature for living mobs. Ported from carbon/life.dm and
+// human/species.dm handle_environment. Same thresholds as the original so space still kills you just as fast
 import { world } from "../../engine/world";
 import { Living } from "../mobs/living";
 import { Human, Carbon } from "../mobs/human";
@@ -35,7 +35,7 @@ function alerts(m: Living & Alertable, list: { id: string; state: string; name: 
   }
 }
 
-/** is this mob's whole body sealed against pressure (hardsuit/space suit + helmet) */
+/** Is this mob's whole body sealed against pressure (hardsuit/space suit + helmet) */
 export function pressureProtected(h: Human): boolean {
   const suit = h.slots.wear_suit as any;
   const head = h.slots.head as any;
@@ -58,7 +58,7 @@ function heatProtection(h: Human, temp: number): number {
   return Math.min(1, p);
 }
 
-/** internals: a tank connected to a breathing mask */
+/** Internals: a tank connected to a breathing mask */
 export function getInternalsTank(c: Carbon): (Item & { air: GasMixture }) | null {
   const tank = c.internal as (Item & { air: GasMixture }) | null;
   if (!tank) return null;
@@ -90,7 +90,7 @@ function breathe(c: Carbon) {
     breath = new GasMixture(0.5);
   }
   breath.volume = 0.5;
-  // partial pressures, the original normalized to breath volume. we use the source mixture's pressure
+  // Partial pressures, the original normalized to breath volume. We use the source mixture's pressure
   const source = tank ? tank.air : env;
   const p = source ? Math.max(source.pressure(), tank ? 16 : 0) : 0;
   const total = breath.totalMoles();
@@ -118,7 +118,7 @@ function breathe(c: Carbon) {
     list.push({ id: "too_much_tox", state: "too_much_tox", name: "Choking (Plasma)", desc: "There's highly flammable, toxic plasma in the air and you're breathing it in. Find some fresh air." });
   }
   if (plasmaman && pp("o2") > 0.5) {
-    // plasmamen + oxygen = fire. their whole thing
+    // Plasmamen + oxygen = fire. Their whole thing
     c.adjustFireStacks(0.5);
     c.igniteMob();
   }
@@ -129,7 +129,7 @@ function breathe(c: Carbon) {
     c.toChat("<span class='warning'>Something smells terribly rotten here.</span>");
     if (prob(20)) (c as any).vomit?.(10);
   }
-  // breathing turns some o2 into co2. give the leftovers back
+  // Breathing turns some o2 into co2. Give the leftovers back
   const used = breath.get("o2") * 0.25;
   breath.set("o2", breath.get("o2") - used);
   breath.add("co2", used);
@@ -141,7 +141,7 @@ function breathe(c: Carbon) {
 function handleEnvironment(m: Living, seconds: number) {
   const t = m.getTurf();
   if (!t) return;
-  // inside a locker/mech/whatever, the original checked loc's own air. lockers just pass the turf through
+  // Inside a locker/mech/whatever, the original checked loc's own air. Lockers just pass the turf through
   const env = airOf(t);
   const inSpace = t instanceof Space;
   const pressure = env ? env.pressure() : 0;
@@ -171,7 +171,7 @@ function handleEnvironment(m: Living, seconds: number) {
 
   // ---- temperature ----
   if (m.stat !== Stat.Dead) {
-    // body heat recovers toward normal
+    // Body heat recovers toward normal
     const diff = BODYTEMP_NORMAL - m.bodytemperature;
     m.bodytemperature += diff > 0 ? Math.max(diff / 11, Math.min(diff, 12)) : Math.min(diff / 11, Math.max(diff, -12));
   }

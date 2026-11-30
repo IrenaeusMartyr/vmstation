@@ -1,6 +1,6 @@
-// the malfunctioning AI. ported (simplified) from modules/antagonists/traitor (malf) + malf_modules.dm.
-// the AI hacks APCs for processing power and spends it on very rude abilities. the doomsday device
-// is the big one: survive the countdown and the station is yours. in the traitor mode, a living AI with
+// The malfunctioning AI. ported (simplified) from modules/antagonists/traitor (malf) + malf_modules.dm.
+// The AI hacks APCs for processing power and spends it on very rude abilities. The doomsday device
+// is the big one: survive the countdown and the station is yours. In the traitor mode, a living AI with
 // traitor turned on in its prefs has a chance of going malf
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -30,7 +30,7 @@ interface Module {
   name: string;
   desc: string;
   cost: number;
-  /** can buy it more than once (uses) */
+  /** Can buy it more than once (uses) */
   uses?: number;
 }
 const MODULES: Module[] = [
@@ -72,7 +72,7 @@ export class MalfAI extends AntagDatum {
     allAntags.push(this);
     log(LogCategory.Game, `${this.ckey}/${this.ai.name} became a malfunctioning AI`);
     this.ai.laws.zeroth = MALF_ZEROTH;
-    // traitor AIs learn Codespeak (antagonist/traitor/finalize_traitor)
+    // Traitor AIs learn Codespeak (antagonist/traitor/finalize_traitor)
     this.ai.grantLanguage("codespeak");
     this.objectives.push(new AssassinateObjective(this), new AssassinateObjective(this), new SurviveObjective(this));
     this.refreshButtons();
@@ -242,7 +242,7 @@ world.events.on("preClick", (mob: Mob, target: Atom, pre: { handled: boolean }) 
   }
 });
 
-// the shop picker
+// The shop picker
 registerUI("malf", (p, action, params) => {
   const m = p.mob ? malfOf(p.mob) : null;
   if (m && action === "buy") m.buy(String(params.id));
@@ -257,7 +257,7 @@ class MalfSubsystem extends Subsystem {
 }
 Master.add(new MalfSubsystem());
 
-// traitor rounds: an AI that wants to be a traitor has a decent shot at going malf instead
+// Traitor rounds: an AI that wants to be a traitor has a decent shot at going malf instead
 world.events.on("traitorSetup", (crew: Player[]) => {
   for (const p of crew) if (p.mob instanceof AI && p.prefs.beSpecial.includes("traitor") && !p.roleBans.has("traitor") && prob(40)) makeMalf(p.mob);
 });

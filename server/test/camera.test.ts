@@ -1,4 +1,4 @@
-// cameras take photos of what they see
+// Cameras take photos of what they see
 import { test } from "node:test";
 import assert from "node:assert";
 

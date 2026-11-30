@@ -1,6 +1,6 @@
-// lavaland's loot: necropolis tendrils, their chests, and megafauna drops. ported (simplified) from
+// Lavaland's loot: necropolis tendrils, their chests, and megafauna drops. Ported (simplified) from
 // modules/mining/lavaland/necropolis_chests.dm + objects/structures/lavaland/necropolis_tendril.dm.
-// the original cave generator scattered tendrils + megafauna across lavaland at roundstart, populateLavaland does that
+// The original cave generator scattered tendrils + megafauna across lavaland at roundstart, populateLavaland does that
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -15,7 +15,7 @@ import { Subsystem, Master } from "../../controllers/master";
 import { log, LogCategory } from "../../log";
 import { pick, shuffle } from "../util";
 
-/** the tendril chest loot table (necropolis_chests.dm, the big switch(rand(1,22))) */
+/** The tendril chest loot table (necropolis_chests.dm, the big switch(rand(1,22))) */
 const TENDRIL_LOOT = [
   "/obj/item/shared_storage/red", "/obj/item/clothing/glasses/godeye", "/obj/item/pickaxe/diamond", "/obj/item/rod_of_asclepius",
   "/obj/item/organ/heart/cursed/wizard", "/obj/item/ship_in_a_bottle", "/obj/item/clothing/suit/space/hardsuit/cult", "/obj/item/jacobs_ladder",
@@ -42,7 +42,7 @@ export class NecropolisChest extends Crate {
   }
 }
 
-/** necropolis tendrils: keep spitting out monsters until someone kills them, then drop a chest */
+/** Necropolis tendrils: keep spitting out monsters until someone kills them, then drop a chest */
 export class Tendril extends Structure {
   override type = "/obj/structure/spawner/lavaland";
   spawned: Living[] = [];
@@ -88,7 +88,7 @@ class NecropolisSubsystem extends Subsystem {
 }
 export const SSnecropolis = Master.add(new NecropolisSubsystem());
 
-// mobs drop their original loot list when they die (megafauna chests, goliath plates...)
+// Mobs drop their original loot list when they die (megafauna chests, goliath plates...)
 world.events.on("mobDeath", (m: Atom) => {
   if (!(m instanceof Living) || !m.isType("/mob/living/simple_animal")) return;
   const loot = initial<unknown>(m.type, "loot");
@@ -98,7 +98,7 @@ world.events.on("mobDeath", (m: Atom) => {
   for (const [path, n] of entries) if (typeExists(path)) for (let i = 0; i < Math.max(1, Number(n) || 1); i++) world.spawn(path, t);
 });
 
-/** scatter tendrils and megafauna around lavaland, away from the mining base. the original cave gen did this */
+/** Scatter tendrils and megafauna around lavaland, away from the mining base. The original cave gen did this */
 export function populateLavaland() {
   const lvl = world.levelsWithTrait("mining")[0];
   if (!lvl) return;

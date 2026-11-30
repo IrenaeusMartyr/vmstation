@@ -1,4 +1,4 @@
-// paint a pixel, scrub it, carry the easel around with the canvas on it
+// Paint a pixel, scrub it, carry the easel around with the canvas on it
 import { test } from "node:test";
 import assert from "node:assert";
 

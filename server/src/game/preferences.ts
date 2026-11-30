@@ -1,4 +1,4 @@
-// character setup. the client sends a prefs object, we validate EVERYTHING because players
+// Character setup. The client sends a prefs object, we validate EVERYTHING because players
 import type { Player, Preferences } from "../net/player";
 import { defaultPreferences } from "../net/player";
 import type { Human } from "./mobs/human";
@@ -14,7 +14,7 @@ import { S2C } from "@vmstation/shared";
 const HEX = /^#[0-9a-f]{6}$/i;
 const BACKPACKS = ["Backpack", "Satchel", "Duffel Bag"];
 
-/** cleans a name like the original reject_bad_name(). letters, spaces, a few symbols, 2-42 chars */
+/** Cleans a name like the original reject_bad_name(). Letters, spaces, a few symbols, 2-42 chars */
 export function cleanName(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const n = raw.replace(/[^A-Za-z \-'.]/g, "").replace(/\s+/g, " ").trim();
@@ -50,7 +50,7 @@ export function updatePrefs(p: Player, raw: Record<string, unknown>) {
     let highs = 0;
     for (const [t, lvl] of Object.entries(raw.jobPrefs as Record<string, string>)) {
       if (!titles.has(t) || !["high", "medium", "low"].includes(lvl)) continue;
-      // only one job can be on high, like the original
+      // Only one job can be on high, like the original
       if (lvl === "high" && highs++ > 0) continue;
       jp[t] = lvl as "high" | "medium" | "low";
     }
@@ -59,7 +59,7 @@ export function updatePrefs(p: Player, raw: Record<string, unknown>) {
   if (typeof raw.joinAsAssistant === "boolean") prefs.joinAsAssistant = raw.joinAsAssistant;
   if (typeof raw.randomName === "boolean") prefs.randomName = raw.randomName;
   if (raw.randomizeName === true) {
-    // the "Random Name" link: a fresh name for the current species
+    // The "Random Name" link: a fresh name for the current species
     const cur = allSpecies().find((x) => x.id === prefs.species);
     prefs.realName = cur?.randomName?.(prefs.gender) ?? randomName(prefs.gender);
   }
@@ -92,7 +92,7 @@ export async function loadPrefs(p: Player) {
   p.prefs = { ...defaultPreferences(p.key), ...(saved ?? {}) } as Preferences;
 }
 
-/** the preview doll: a throwaway human wearing your prefs and the outfit of your top job. never touches the map */
+/** The preview doll: a throwaway human wearing your prefs and the outfit of your top job. never touches the map */
 function previewDoll(p: Player) {
   const h = world.spawn<Human>("/mob/living/carbon/human", null);
   try {
@@ -111,7 +111,7 @@ function previewDoll(p: Player) {
   }
 }
 
-/** everything the character setup window needs */
+/** Everything the character setup window needs */
 export function prefsWindowData(p: Player) {
   return {
     prefs: p.prefs,
@@ -142,7 +142,7 @@ function banText(p: Player, job: string, dept: string): string | null {
   return hours >= 48 ? `BANNED (${Math.ceil(hours / 24)} days left)` : `BANNED (${Math.ceil(hours)} hours left)`;
 }
 
-/** make a fresh human look like the player's character */
+/** Make a fresh human look like the player's character */
 export function applyPrefsToHuman(h: Human, p: Player) {
   const pr = p.prefs;
   h.gender = pr.gender;

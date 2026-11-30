@@ -1,4 +1,4 @@
-// ladders. ported from objects/structures/ladders.dm. plain ladders link to a ladder at the same spot one z up or
+// ladders. Ported from objects/structures/ladders.dm. Plain ladders link to a ladder at the same spot one z up or
 // down, sturdy (unbreakable) ones link by id + height, which is what the away missions use for their caves
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -63,7 +63,7 @@ export class Ladder extends Structure {
     const dragged = user.pulling;
     dragged?.forceMove(to.getTurf()!);
     user.forceMove(to.getTurf()!);
-    // bring your buddy along, ladders r a team sport
+    // Bring your buddy along, ladders r a team sport
     if (dragged && user instanceof Living) user.startPulling(dragged, true);
   }
   use(user: Mob) {
@@ -88,7 +88,7 @@ export class Ladder extends Structure {
 registerUI("ladder", (p, _action, params) => {
   const l = world.get(Number(params.l));
   const m = p.mob;
-  if (!(l instanceof Ladder) || !m || (!(m instanceof Observer) && !m.adjacent(l))) return; // nice try
+  if (!(l instanceof Ladder) || !m || (!(m instanceof Observer) && !m.adjacent(l))) return; // Nice try
   l.travel(params.dir === "up", m);
 });
 

@@ -1,5 +1,5 @@
-// species. humans, lizards, plasmamen, the works. ported from code/modules/mob/living/carbon/human/species_types
-// each species is a plain object with some numbers and a couple hooks. no 40-level inheritance tree today
+// species. Humans, lizards, plasmamen, the works. Ported from code/modules/mob/living/carbon/human/species_types
+// each species is a plain object with some numbers and a couple hooks. No 40-level inheritance tree today
 import type { Overlay } from "@vmstation/shared";
 import type { Human, SlotName } from "./human";
 import type { Item } from "../../engine/item";
@@ -11,20 +11,20 @@ import { pick } from "../util";
 export interface Species {
   id: string;
   name: string;
-  /** prefix for limb sprites in human_parts(_greyscale).dmi */
+  /** Prefix for limb sprites in human_parts(_greyscale).dmi */
   limbsId: string;
-  /** limbs are greyscale and get tinted */
+  /** Limbs are greyscale and get tinted */
   greyscale: boolean;
   useSkinTone: boolean;
   fixedColor?: string;
-  /** has male/female body sprites */
+  /** Has male/female body sprites */
   sexes: boolean;
   hasHair: boolean;
   hasEyes: boolean;
   roundstart: boolean;
   /** languages this species knows on top of the mob's language holder (Galactic Common) */
   languages: string[];
-  /** language selected by default, like the ashwalker spawner selecting Draconic */
+  /** Language selected by default, like the ashwalker spawner selecting Draconic */
   defaultLanguage?: string;
   attackVerb: string;
   attackSounds: string[];
@@ -33,24 +33,24 @@ export interface Species {
   punchDamageHigh: number;
   punchStunThreshold: number;
   speedMod: number;
-  /** damage multipliers */
+  /** Damage multipliers */
   bruteMod: number;
   burnMod: number;
   noUniformNeeded?: boolean;
   traits: Trait[];
-  /** body tinted with the player's mutant colour instead of a skin tone (lizards) */
+  /** Body tinted with the player's mutant colour instead of a skin tone (lizards) */
   useMutantColor?: boolean;
-  /** stuff they can't wear (lizards with digitigrade legs and shoes etc) */
+  /** Stuff they can't wear (lizards with digitigrade legs and shoes etc) */
   canWear(slot: SlotName, item: Item): boolean;
   extraOverlays?(h: Human): Overlay[];
   onGain?(h: Human): void;
   life?(h: Human, seconds: number): void;
-  /** vertical sprite scale. dwarves are short */
+  /** Vertical sprite scale. Dwarves are short */
   scaleY?: number;
-  /** text shown in the char setup */
+  /** Text shown in the char setup */
   /** Original special_step_sounds: footsteps that replace the floor's */
   stepSounds?: string[];
-  /** may be a head of staff when enforceHumanAuthority is on (species/qualifies_for_rank) */
+  /** May be a head of staff when enforceHumanAuthority is on (species/qualifies_for_rank) */
   qualifiesForCommand?: boolean;
   /** Original random_name: species with their own naming scheme */
   randomName?(gender: string): string;
@@ -94,7 +94,7 @@ add(base({
   name: "Human",
   useSkinTone: true,
   hasHair: true,
-  // humans get sol common, the language of earth. nobody else gets it, very exclusive club
+  // Humans get sol common, the language of earth. Nobody else gets it, very exclusive club
   languages: ["sol_common"],
 }));
 
@@ -110,10 +110,10 @@ add(base({
   attackSounds: ["sound/weapons/slash.ogg"],
   missSound: "sound/weapons/slashmiss.ogg",
   traits: [],
-  // lizard parts from the char setup (issue #25: the original char creator mangled these)
+  // Lizard parts from the char setup (issue #25: the original char creator mangled these)
   extraOverlays: (h) => lizardParts(h),
   life: (h) => {
-    // cold blooded: they get slow in the cold. the original made this way too harsh, this is chill (heh)
+    // Cold blooded: they get slow in the cold. The original made this way too harsh, this is chill ()
     if (h.bodytemperature < 280) h.confused = Math.max(h.confused, 1);
   },
 }));
@@ -144,7 +144,7 @@ add(base({
   languages: [],
   traits: [Trait.NoHunger, Trait.RadImmune],
   bruteMod: 1.5,
-  // plasmaman QoL (issue #3): the envirosuit puts you out when you catch fire, a few times per suit
+  // Plasmaman QoL (issue #3): the envirosuit puts you out when you catch fire, a few times per suit
   life: (h) => {
     const suit = h.slots.w_uniform as any;
     if (h.onFire && suit?.isType?.("/obj/item/clothing/under/plasmaman")) {
@@ -175,7 +175,7 @@ add(base({
   hasHair: true,
   languages: [],
   life: (h, seconds) => {
-    // photosynthesis! heal a bit in the light. lighting is client side so we use the area lights
+    // Photosynthesis! Heal a bit in the light. Lighting is client side so we use the area lights
     const t = h.getTurf();
     if (t && t.area.lightswitch && t.area.powerLight) {
       h.nutrition = Math.min(450, h.nutrition + 1 * seconds);
@@ -224,8 +224,8 @@ add(base({
   attackVerb: "slash",
   attackSounds: ["sound/weapons/slash.ogg"],
   missSound: "sound/weapons/slashmiss.ogg",
-  // ashwalker balance (from the issue list): they used to be weaker than a normal lizard which made no sense
-  // for lavaland natives. they're now a bit tougher to burns and slightly faster on foot
+  // Ashwalker balance (from the issue list): they used to be weaker than a normal lizard which made no sense
+  // for lavaland natives. They're now a bit tougher to burns and slightly faster on foot
   burnMod: 0.9,
   speedMod: -0.1,
 }));
@@ -233,14 +233,14 @@ add(base({
 add(base({
   id: "dwarf",
   name: "Lava Dwarf",
-  // Original dwarves are humans with dwarfism: human limbs, squished (scaleY). there are no dwarf_* body sprites
+  // Original dwarves are humans with dwarfism: human limbs, squished (scaleY). There are no dwarf_* body sprites
   limbsId: "human",
   useSkinTone: true,
   hasHair: true,
   roundstart: true,
   languages: [],
-  // lava dwarfs, the full tg treatment (issue #54): short, lavaproof, dwarvish, and they run on booze.
-  // a sober dwarf is a sad dwarf, and a sad dwarf eventually gets alcohol withdrawal
+  // Lava dwarfs, the full tg treatment (issue #54): short, lavaproof, dwarvish, and they run on booze.
+  // A sober dwarf is a sad dwarf, and a sad dwarf eventually gets alcohol withdrawal
   traits: [Trait.Dwarf, Trait.AlcoholTolerance, Trait.ResistHeat, Trait.Lavaproof],
   scaleY: 0.8,
   punchDamageLow: 3,
@@ -253,7 +253,7 @@ add(base({
   life: (h, seconds) => {
     const d = h as Human & { dwarfSober?: number; dwarfNag?: number };
     if (h.drunkenness >= 5) {
-      // a well-oiled dwarf patches up on its own
+      // A well-oiled dwarf patches up on its own
       d.dwarfSober = 0;
       h.adjustBruteLoss(-0.2 * seconds);
       h.adjustFireLoss(-0.2 * seconds);
@@ -280,12 +280,12 @@ add(base({
   sexes: false,
   hasHair: false,
   roundstart: false,
-  // they don't talk, they think at each other (antag/abductor.ts)
+  // They don't talk, they think at each other (antag/abductor.ts)
   languages: [],
   traits: [Trait.NoHunger, Trait.NoBreath],
 }));
 
-/** lizard tail/snout/horns/frills/spines from the sprite_accessory datums (mutant_bodyparts.dmi) */
+/** Lizard tail/snout/horns/frills/spines from the sprite_accessory datums (mutant_bodyparts.dmi) */
 export const LIZARD_PARTS: Record<string, { kind: string; layer: string; z: number }> = {
   tail: { kind: "tails/lizard", layer: "BEHIND", z: 0.5 },
   spines: { kind: "spines", layer: "BEHIND", z: 0.6 },

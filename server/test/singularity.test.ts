@@ -1,4 +1,4 @@
-// containment fields hold a singularity, the PA charges a generator, the tesla powers coils
+// Containment fields hold a singularity, the PA charges a generator, the tesla powers coils
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -31,7 +31,7 @@ test("singularity + tesla engines", async () => {
   const fields = [...world.atoms.values()].filter((a) => a instanceof S.ContainmentField);
   assert.equal(fields.length, 20, "5 field tiles per side");
   assert.ok(gens.every((g: any) => g.active === 2), "generators online");
-  // walking into a field hurts
+  // Walking into a field hurts
   const h = world.spawn<any>("/mob/living/carbon/human", T(3, 1));
   const f = T(3, 0).contents.find((c: any) => c instanceof S.ContainmentField);
   f.addTimer = () => 0;
@@ -47,7 +47,7 @@ test("singularity + tesla engines", async () => {
   for (let i = 0; i < 40; i++) sing.process();
   assert.ok(sing.x > x0 && sing.x < x0 + 6 && sing.y > y0 && sing.y < y0 + 6, `still inside the box (${sing.x - x0},${sing.y - y0})`);
   assert.equal([...world.atoms.values()].filter((a) => a instanceof S.ContainmentField && !a.destroyed).length, 20, "fields intact");
-  // the gens run dry eventually without emitters... but beams top them up
+  // The gens run dry eventually without emitters... but beams top them up
   const beam = world.spawn<any>("/obj/item/projectile/beam/emitter", null);
   gens[0].power = 0;
   gens[0].bulletAct(beam);
@@ -91,7 +91,7 @@ test("singularity + tesla engines", async () => {
   assert.ok(ball, "energy ball born");
   const coil = world.spawn<any>("/obj/machinery/power/tesla_coil", T(5, 3));
   coil.anchored = true;
-  // bounces off the coil land in a grounding rod, like a proper tesla setup
+  // Bounces off the coil land in a grounding rod, like a proper tesla setup
   const rod = world.spawn<any>("/obj/machinery/power/grounding_rod", T(5, 4));
   rod.anchored = true;
   const victim = world.spawn<any>("/mob/living/carbon/human", T(2, 3));

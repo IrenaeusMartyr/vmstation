@@ -1,4 +1,4 @@
-// cameras and photos. ported from modules/photography. snap a 3x3 of whatever's in view, the photo remembers
+// Cameras and photos. Ported from modules/photography. Snap a 3x3 of whatever's in view, the photo remembers
 // what everything looked like (we keep the appearances, the client paints them, no server-side image juggling)
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -100,7 +100,7 @@ export class Camera extends Item {
       this.iconState = String(this.iconState).replace(/_off$/, "");
     }, this.cooldownMs);
     if (this.flashEnabled) {
-      // the flash! a quick burst of light where you aimed
+      // The flash! a quick burst of light where you aimed
       const prev = t.lightRange;
       t.lightRange = 8;
       t.lightColor = "#ffffff";

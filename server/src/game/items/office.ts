@@ -1,5 +1,5 @@
-// odds and ends from all over the original: folders, clipboards, bedsheets + bins, toilets, urinals, curtains,
-// barricades, the kitchen meat spike, beartraps, electropacks, razors, lipstick, coins, cards. each one small,
+// Odds and ends from all over the original: folders, clipboards, bedsheets + bins, toilets, urinals, curtains,
+// barricades, the kitchen meat spike, beartraps, electropacks, razors, lipstick, coins, cards. Each one small,
 // together they're half the station's personality
 import { Stat } from "../../engine/mob";
 import { world } from "../../engine/world";
@@ -71,7 +71,7 @@ export class Clipboard extends Item {
       this.updateIcon();
       return true;
     }
-    // writing on the top paper with whatever's in your hand (pens, stamps)
+    // Writing on the top paper with whatever's in your hand (pens, stamps)
     if (this.top) return this.top.attackBy(item, user);
     return super.attackBy(item, user);
   }
@@ -124,7 +124,7 @@ registerUI("folder", (p, action, params) => {
 // ---- bedsheets ----
 export class Bedsheet extends Item {
   override type = "/obj/item/bedsheet";
-  /** Original: use it in hand to throw it over urself (it drops on your tile, above you) */
+  /** Original: use it in hand to throw it over yourself (it drops on your tile, above you) */
   override attackSelf(user: Mob) {
     if (!user.dropItem(this)) return;
     this.layer = 4.5;
@@ -194,7 +194,7 @@ export class Toilet extends Structure {
     this.updateIcon();
   }
   override attackHand(user: Mob) {
-    // swirly time
+    // Swirly time
     const victim = user.pulling;
     if (victim instanceof Living && user.intent === Intent.Grab && victim.adjacent(this)) {
       if (!this.open) return user.toChat("<span class='warning'>You need to lift the lid first!</span>"), true;
@@ -327,7 +327,7 @@ export class KitchenSpike extends Structure {
       return true;
     }
     if (this.occupant && user.adjacent(this)) {
-      // butcher the corpse for meat. only dead things, we're not monsters (mostly)
+      // Butcher the corpse for meat. Only dead things, we're not monsters (mostly)
       const v = this.occupant;
       if (v.stat !== Stat.Dead) {
         user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} pulls ${escapeHtml(v.name)} off the spike.</span>`);
@@ -385,7 +385,7 @@ world.events.on("humanMovementDelay", (h: Human, out: { delay: number }) => {
   if (h.slots.legcuffed) out.delay += 7; // Original legcuffs slowdown
 });
 
-// ---- electropacks: a signaler you wear. guess what the signal does ----
+// ---- electropacks: a signaler you wear. Guess what the signal does ----
 export class Electropack extends Signaler {
   override type = "/obj/item/electropack";
   override secured = true;
@@ -484,7 +484,7 @@ export class CardDeck extends Item {
     }
   }
   override attackSelf(user: Mob) {
-    // Original: use in hand to shuffle. draw by clicking it with an empty hand
+    // Original: use in hand to shuffle. Draw by clicking it with an empty hand
     this.shuffle();
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} shuffles the deck.</span>`);
     this.playSound("sound/items/cardshuffle.ogg", 50, true);

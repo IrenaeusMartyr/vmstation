@@ -1,4 +1,4 @@
-// atmos pipes. the original built every coloured pipe type (supply/scrubbers/cyan/... x visible/hidden x layer)
+// Atmos pipes. The original built every coloured pipe type (supply/scrubbers/cyan/... x visible/hidden x layer)
 // with macros, so they never made it into the typetree and the map loader skipped them. this makes them
 // up on demand so pipes show up again. hidden pipes stay out of sight under intact floor tiles, like the original.
 // (the pipes don't carry gas yet: vents and scrubbers still act like the loops are always running)
@@ -12,7 +12,7 @@ import { PROCESS_KILL } from "../../controllers/master";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 
-/** the original pipe colour helpers (code/modules/atmospherics/machinery/pipes/pipe_color_helper.dm) */
+/** The original pipe colour helpers (code/modules/atmospherics/machinery/pipes/pipe_color_helper.dm) */
 const PIPE_COLORS: Record<string, string> = {
   general: "#ffffff",
   supply: "#0000ff",
@@ -67,7 +67,7 @@ export class Pipe extends Machinery {
   }
 }
 
-// prying up a floor tile shows the pipes underneath, putting one back hides them
+// Prying up a floor tile shows the pipes underneath, putting one back hides them
 world.events.on("turfChanged", (fresh: Atom) => {
   for (const c of fresh.contents) if (c instanceof Pipe) c.updateHidden();
 });
@@ -75,7 +75,7 @@ world.events.on("turfChanged", (fresh: Atom) => {
 registerType("/obj/machinery/atmospherics/pipe", Pipe);
 
 // ---- gas flow meters (original atmospherics/machinery/other/meter.dm) ----
-/** the little dial on a pipe that shows how full it is. examine it for the exact number */
+/** The little dial on a pipe that shows how full it is. examine it for the exact number */
 export class Meter extends Machinery {
   override type = "/obj/machinery/meter";
   targetLayer = 2;

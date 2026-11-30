@@ -1,4 +1,4 @@
-// pad to pad holocalls: dial, answer, steer the hologram, talk both ways, hang up
+// Pad to pad holocalls: dial, answer, steer the hologram, talk both ways, hang up
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -28,7 +28,7 @@ test("holocalls", async () => {
   assert.equal(c.to, b, "connected");
   assert.ok(c.holo && c.holo.getTurf() === b.getTurf(), "hologram at the far pad");
   assert.equal(caller.eye, c.holo, "caller sees through the hologram");
-  // steering
+  // Steering
   const before = caller.getTurf();
   const pre = { blocked: false };
   const dir = [1, 2, 4, 8].find((d) => { const n = c.holo!.getTurf()!.getStep(d); return n && !n.density; })!;
@@ -36,13 +36,13 @@ test("holocalls", async () => {
   assert.ok(pre.blocked, "caller's body stays put");
   assert.equal(caller.getTurf(), before);
   assert.notEqual(c.holo!.getTurf(), b.getTurf(), "hologram moved");
-  // talking: callee hears caller via the hologram; caller hears callee
+  // Talking: callee hears caller via the hologram; caller hears callee
   const got: string[] = [];
   const orig = caller.toChat.bind(caller);
   caller.toChat = (m: string, ...r: any[]) => { got.push(m); return orig(m, ...r); };
   world.events.emit("hear", callee, "hi there", "galactic_common", "say");
   assert.ok(got.some((m) => m.includes("hi there") && m.includes("holocall")), "caller hears the far end");
-  // walking off the pad ends it
+  // Walking off the pad ends it
   caller.forceMove(a.getTurf().getStep(dir) ?? a.getTurf());
   if (caller.loc !== a.loc) {
     a.checkCalls();

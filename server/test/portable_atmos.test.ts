@@ -1,4 +1,4 @@
-// portable scrubbers eat plasma, portable pumps fill tanks
+// Portable scrubbers eat plasma, portable pumps fill tanks
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -22,7 +22,7 @@ test("portable pumps and scrubbers", async () => {
   assert.ok((air.gases.plasma ?? 0) < 1, `plasma scrubbed (${air.gases.plasma})`);
   assert.ok(s.air.gases.plasma > 19.8, "into the scrubber");
   assert.ok((air.gases.o2 ?? 0) > 1, "oxygen left alone");
-  // pump: tank in, direction in = suck the pump's air into the tank... set it up: pump holds the scrubbed plasma
+  // Pump: tank in, direction in = suck the pump's air into the tank... set it up: pump holds the scrubbed plasma
   const p = world.spawn<any>("/obj/machinery/portable_atmospherics/pump", floor);
   assert.ok(p instanceof PortablePump);
   p.air.merge(s.air.remove(s.air.totalMoles()));
@@ -31,7 +31,7 @@ test("portable pumps and scrubbers", async () => {
   h.putInHand(tank, h.activeHand);
   p.attackBy(tank, h);
   assert.equal(p.holding, tank);
-  p.uiAct(h, "direction", {}); // in: pump -> tank
+  p.uiAct(h, "direction", {}); // In: pump -> tank
   p.uiAct(h, "pressure", { value: 500 });
   p.uiAct(h, "power", {});
   p.process();

@@ -1,4 +1,4 @@
-// special reactions: potassium + water goes boom, flour + water makes dough, smoke powder smokes
+// Special reactions: potassium + water goes boom, flour + water makes dough, smoke powder smokes
 import { test } from "node:test";
 import assert from "node:assert";
 

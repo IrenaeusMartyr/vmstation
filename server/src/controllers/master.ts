@@ -1,22 +1,22 @@
-// the Master Controller. like tg's MC but way less scary.
-// every tick (50ms, 20fps like the original world.fps) we run the subsystems that are due.
-// each subsystem has a `wait` in deciseconds. SSmobs runs every 2s, SSinput every tick, etc
+// The Master Controller. Modelled on the /tg/ MC, in a simpler form.
+// Every tick (50ms, 20fps like the original world.fps) we run the subsystems that are due.
+// Each subsystem has a `wait` in deciseconds. SSmobs runs every 2s, SSinput every tick, etc
 import { world } from "../engine/world";
 import { info, warn } from "../log";
 import { settings } from "../config";
 
 export abstract class Subsystem {
   abstract name: string;
-  /** deciseconds between fires. 0.5 = every tick */
+  /** Deciseconds between fires. 0.5 = every tick */
   wait = 1;
-  /** lower runs first */
+  /** Lower runs first */
   priority = 50;
   nextFire = 0;
-  /** how long the last fire took, for the debug panel */
+  /** How long the last fire took, for the debug panel */
   lastCostMs = 0;
   totalCostMs = 0;
   fires = 0;
-  /** set false to pause it (admins can do this, rip atmos) */
+  /** Set false to pause it (admins can do this) */
   canFire = true;
   initialized = false;
 
@@ -32,7 +32,7 @@ class MasterController {
   subsystems: Subsystem[] = [];
   private timer: NodeJS.Timeout | null = null;
   tickMs = 50;
-  /** how bad is lag right now. 0-100 */
+  /** How bad is lag right now. 0-100 */
   tickUsage = 0;
   running = false;
 
@@ -88,7 +88,7 @@ class MasterController {
       try {
         ss.fire();
       } catch (e) {
-        // one busted subsystem shouldn't take the whole server down. log it and keep going
+        // One busted subsystem shouldn't take the whole server down. Log it and keep going
         warn(`subsystem ${ss.name} threw an error: ${(e as Error).stack}`);
       }
       ss.lastCostMs = performance.now() - t;
@@ -121,7 +121,7 @@ export class ProcessingSubsystem extends Subsystem {
         if (thing.process(secs) === PROCESS_KILL) this.processing.delete(thing);
       } catch (e) {
         warn(`process() threw an error on ${String(thing)}: ${(e as Error).message}`);
-        this.processing.delete(thing); // don't spam the same error 20 times a second
+        this.processing.delete(thing); // Don't spam the same error 20 times a second
       }
     }
   }

@@ -1,5 +1,5 @@
 // PDA cartridges: the little chips that turn a PDA from a pager into a records terminal, a bot remote,
-// a honk synthesizer or (with the right chip) a bomb detonator. ported from items/devices/PDA/cart.dm,
+// a honk synthesizer or (with the right chip) a bomb detonator. Ported from items/devices/PDA/cart.dm,
 // virus_cart.dm and the cartridge half of PDA.dm
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -358,7 +358,7 @@ function sendVirus(c: Cartridge, t: Pda, user: Mob) {
     t.ttone = "silence";
     user.toChat("<span class='notice'>Virus Sent!</span>");
   } else if (c.isType("/obj/item/cartridge/virus/syndicate")) {
-    // detomatix. fancier carts are harder to crack
+    // detomatix. Fancier carts are harder to crack
     const tc = cartOf(t);
     let difficulty = 0;
     if (tc) {

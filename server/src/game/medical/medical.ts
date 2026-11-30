@@ -1,4 +1,4 @@
-// medical: health analyzers, defibs, sleepers, cloning. ported from game/objects/items/devices/scanners.dm,
+// Medical: health analyzers, defibs, sleepers, cloning. Ported from game/objects/items/devices/scanners.dm,
 // defib.dm, machinery/sleeper.dm, machinery/cloning.dm + computer/cloning.dm
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
@@ -61,7 +61,7 @@ export class HealthAnalyzer extends Item {
   }
 }
 
-/** the ghost that used to be in this body, if they're still around */
+/** The ghost that used to be in this body, if they're still around */
 export function findGhost(body: Mob): Player | null {
   for (const p of world.players) if (p.mob instanceof Observer && p.mob.body === body && p.mob.canReenter) return p;
   return null;
@@ -106,7 +106,7 @@ export class Defibrillator extends Item {
     return o;
   }
 
-  /** take out / put away the paddles */
+  /** Take out / put away the paddles */
   override attackSelf(user: Mob) {
     if (!this.paddles) return;
     if (this.paddles.loc === this) {
@@ -128,8 +128,8 @@ export class Defibrillator extends Item {
   }
 
   override attackBy(item: Item, user: Mob) {
-    // swapping cells. NOTE: the original had a bug where a charger + a defib could farm infinite charge (issue list).
-    // here the cell is a real cell: it only holds what it holds, chargers just fill it to max
+    // Swapping cells. NOTE: the original had a bug where a charger + a defib could farm infinite charge (issue list).
+    // Here the cell is a real cell: it only holds what it holds, chargers just fill it to max
     if (item instanceof Cell) {
       if (this.cell) {
         user.toChat(`<span class='warning'>${escapeHtml(this.name)} already has a cell.</span>`);
@@ -189,7 +189,7 @@ export class Paddles extends Item {
       this.playSound("sound/machines/defib_failed.ogg", 50, false);
       return;
     }
-    // harm intent with safeties off = zap the living. tg called this the disarm/harm shock
+    // Harm intent with safeties off = zap the living. Tg called this the disarm/harm shock
     if (user.intent === Intent.Harm && !unit.safety && target.stat !== Stat.Dead) {
       this.busy = true;
       user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} begins to place the paddles on ${escapeHtml(target.name)}'s chest!</span>`);
@@ -217,7 +217,7 @@ export class Paddles extends Item {
     this.busy = true;
     user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} begins to place ${escapeHtml(this.name)} on ${escapeHtml(target.name)}'s chest.</span>`);
     this.playSound("sound/machines/defib_charge.ogg", 75, false);
-    // tell the ghost to get back in
+    // Tell the ghost to get back in
     const ghost = findGhost(target);
     if (ghost) {
       ghost.toChat("<span class='ghostalert'>Your heart is being defibrillated. Return to your body if you want to be revived! (Ghost tab: Re-enter Corpse)</span>");
@@ -242,7 +242,7 @@ export class Paddles extends Item {
       this.playSound("sound/machines/defib_failed.ogg", 50, false);
       return;
     }
-    // heal enough to get them over the line, then jumpstart
+    // Heal enough to get them over the line, then jumpstart
     const overkill = -(target.health) + 1;
     if (overkill > 0) target.adjustOxyLoss(-Math.min(target.oxyLoss, overkill));
     target.adjustOxyLoss(-Math.max(0, target.oxyLoss - 50));
@@ -372,7 +372,7 @@ let nextRecord = 1;
 
 export class DnaScanner extends OccupantMachine {
   override type = "/obj/machinery/dna_scannernew";
-  /** the genetics console can lock it shut with someone inside */
+  /** The genetics console can lock it shut with someone inside */
   locked = false;
   override relaymove(user: Mob) {
     if (this.locked) return user.toChat("<span class='warning'>The scanner door is locked!</span>");
@@ -469,9 +469,9 @@ export class ClonePod extends Machinery {
   started = 0;
   duration = 90_000; // ~1.5 minutes, the original varied with parts
   mess = false;
-  /** synthflesh tank for the science upgrade */
+  /** Synthflesh tank for the science upgrade */
   reagents: Reagents = new Reagents(300, this);
-  /** emagged pods brainwash the clones with whatever the emagger typed in. rest in peace, free will */
+  /** emagged pods brainwash the clones with whatever the emagger typed in. Rest in peace, free will */
   slaveLaws = "";
   slaveMaster = "";
   static readonly SYNTHFLESH = "/datum/reagent/medicine/synthflesh";
@@ -509,7 +509,7 @@ export class ClonePod extends Machinery {
     return this.occupant ? Math.min(100, Math.round(((Date.now() - this.started) / this.duration) * 100)) : 0;
   }
   growClone(r: CloneRecord): boolean {
-    // the person has to be dead (or a ghost) and still around
+    // The person has to be dead (or a ghost) and still around
     const player = [...world.players].find((p) => p.ckey === r.ckey);
     if (!player || (player.mob instanceof Living && player.mob.stat !== Stat.Dead)) return false;
     const h = create<Human>("/mob/living/carbon/human");
@@ -523,7 +523,7 @@ export class ClonePod extends Machinery {
     h.forceMove(this);
     h.initialize();
     h.setSpecies(r.species);
-    // the science upgrade: a tank of synthflesh makes a healthy body in half the time
+    // The science upgrade: a tank of synthflesh makes a healthy body in half the time
     const fleshy = this.upgraded() && this.reagents.amount(ClonePod.SYNTHFLESH) >= 100;
     if (fleshy) this.reagents.remove(ClonePod.SYNTHFLESH, 100);
     this.duration = fleshy ? 45_000 : 90_000;
@@ -532,7 +532,7 @@ export class ClonePod extends Machinery {
     this.occupant = h;
     this.started = Date.now();
     this.updateIcon();
-    // the ghost goes in straight away and wakes up when its done, like the original grab_ghost_when = mature (close enough)
+    // The ghost goes in straight away and wakes up when its done, like the original grab_ghost_when = mature (close enough)
     player.setMob(h);
     player.toChat("<span class='notice'><b>Consciousness slowly creeps over you as your body regenerates.</b><br><i>So this is what cloning feels like?</i></span>");
     player.notify("Cloning", "You are being cloned!");
@@ -549,7 +549,7 @@ export class ClonePod extends Machinery {
       return undefined;
     }
     if (this.stat & NOPOWER) {
-      // power loss mid clone: spit out a half baked mess like the original
+      // Power loss mid clone: spit out a half baked mess like the original
       this.ejectClone(true);
       return undefined;
     }
@@ -558,7 +558,7 @@ export class ClonePod extends Machinery {
     if (this.progress() >= 100) this.ejectClone(false);
     return undefined;
   }
-  /** the emag payload. they still have their memories, they just REALLY want to follow the directive */
+  /** The emag payload. They still have their memories, they just REALLY want to follow the directive */
   enslave(h: Human) {
     const directive = this.slaveLaws || `Serve ${this.slaveMaster} and obey their every command.`;
     (h as any).cloneDirective = directive;

@@ -1,6 +1,6 @@
-// station consoles: crew monitor, camera consoles, security & medical records. ported from
+// Station consoles: crew monitor, camera consoles, security & medical records. Ported from
 // game/machinery/computer/{crew,camera,security,medical}.dm + datacore.dm.
-// the medical record now includes your quirks (issue list: "implement quirk medical record")
+// The medical record now includes your quirks (issue list: "implement quirk medical record")
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -22,12 +22,12 @@ export interface CrewRecord {
   fingerprint: string;
   dna: string;
   bloodType: string;
-  // medical
+  // Medical
   physStatus: string;
   mentalStatus: string;
   quirks: string[];
   medNotes: string;
-  // security
+  // Security
   criminal: "None" | "*Arrest*" | "Incarcerated" | "Paroled" | "Discharged";
   crimes: { crime: string; details: string; author: string; time: string }[];
   secNotes: string;
@@ -140,7 +140,7 @@ export class CrewMonitor extends Computer implements UIHost {
   }
 }
 
-/** security cameras. your view jumps to the camera until you move or close the window */
+/** Security cameras. Your view jumps to the camera until you move or close the window */
 export class Camera extends Machinery {
   override type = "/obj/machinery/camera";
   cTag: string | null = null;

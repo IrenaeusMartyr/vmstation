@@ -1,5 +1,5 @@
-// radios! headsets, intercoms, station bounced radios. ported from modules/telecomms + game/objects/items/devices/radio.
-// headsets and intercoms route through the real telecomms chain (machinery/telecomms.ts): smash tcomms and the
+// Radios! Headsets, intercoms, station bounced radios. Ported from modules/telecomms + game/objects/items/devices/radio.
+// Headsets and intercoms route through the real telecomms chain (machinery/telecomms.ts): smash tcomms and the
 // station goes quiet, skip the processors and it all comes out garbled
 import { Item } from "../engine/item";
 import type { Mob } from "../engine/mob";
@@ -24,7 +24,7 @@ export const FREQS: Record<string, number> = {
   CentCom: 1337, Syndicate: 1213, Supply: 1347, Service: 1349, "AI Private": 1447,
 };
 const FREQ_NAMES: Record<number, string> = Object.fromEntries(Object.entries(FREQS).map(([k, v]) => [v, k]));
-/** css class per channel, the colours from the original goonchat css */
+/** Css class per channel, the colours from the original goonchat css */
 const CHANNEL_CLASS: Record<string, string> = {
   Common: "radio", Science: "sciradio", Command: "comradio", Medical: "medradio", Engineering: "engradio", Security: "secradio",
   CentCom: "centcomradio", Syndicate: "syndradio", Supply: "suppradio", Service: "servradio", "AI Private": "aiprivradio",
@@ -41,13 +41,13 @@ export class EncryptionKey extends Item {
 export class Radio extends Item implements UIHost {
   override type = "/obj/item/radio";
   frequency = 1459;
-  /** mic on: things said near it (canhearRange) get broadcast. intercoms mostly */
+  /** Mic on: things said near it (canhearRange) get broadcast. Intercoms mostly */
   broadcasting = false;
   /** speaker on */
   listening = true;
   on = true;
   canhearRange = 3;
-  /** headsets & stuff with encryption keys */
+  /** Headsets & stuff with encryption keys */
   keyslot: EncryptionKey | string | null = null;
   keyslot2: EncryptionKey | string | null = null;
   /** channel name -> enabled */
@@ -87,18 +87,18 @@ export class Radio extends Item implements UIHost {
     }
   }
 
-  /** can this radio send/hear on a frequency right now */
+  /** Can this radio send/hear on a frequency right now */
   hasFrequency(freq: number) {
     if (freq === this.frequency) return true;
     const name = FREQ_NAMES[freq];
     return !!name && !!this.channels[name];
   }
 
-  /** who hears what comes out of this radio */
+  /** Who hears what comes out of this radio */
   listeners(): Mob[] {
     const holder = this.holder;
     if (holder) {
-      // headsets only go in your ear. walkie talkies in your hand can be heard nearby
+      // Headsets only go in your ear. Walkie talkies in your hand can be heard nearby
       if (this.isType("/obj/item/radio/headset")) return [holder];
     }
     const t = this.getTurf();
@@ -134,7 +134,7 @@ export class Radio extends Item implements UIHost {
       case "frequency": {
         let f = Math.round(Number(params.value) || 1459);
         if (!this.freerange) f = Math.max(1441, Math.min(1489, f));
-        if (f % 2 === 0) f += 1; // byond radios only use odd frequencies
+        if (f % 2 === 0) f += 1; // Byond radios only use odd frequencies
         this.frequency = f;
         return true;
       }
@@ -181,7 +181,7 @@ export class Radio extends Item implements UIHost {
   }
 }
 
-/** intercoms on the wall. hear nearby speech when the mic is on */
+/** Intercoms on the wall. Hear nearby speech when the mic is on */
 export class Intercom extends Radio {
   override type = "/obj/item/radio/intercom";
   override anchored = true;
@@ -197,32 +197,32 @@ export class Intercom extends Radio {
 
 const SSradioList = new Set<Radio>();
 
-/** is telecomms up for common on this z? (events and other callers that just want a yes/no) */
+/** Is telecomms up for common on this z? (events and other callers that just want a yes/no) */
 export function telecommsOnline(z: number): boolean {
   if (z !== world.stationZ || !hasTelecomms()) return true;
   return transmit(z, FREQS.Common, { name: "", job: "", message: "" }).delivered;
 }
 
-/** send a message out over a frequency from a radio */
+/** Send a message out over a frequency from a radio */
 export function broadcast(source: Radio, speaker: Atom, text: string, language: string, freq: number) {
   const z = source.z;
   const channel = FREQ_NAMES[freq] ?? `${(freq / 10).toFixed(1)}`;
   const subspace = source.subspaceTransmission || source.isType("/obj/item/radio/headset") || source.isType("/obj/item/radio/intercom");
-  // headsets and intercoms go through the telecomms network (machinery/telecomms.ts). centcom and the syndies have their own
+  // Headsets and intercoms go through the telecomms network (machinery/telecomms.ts). Centcom and the syndies have their own
   let levels: Set<number> | null = null;
   let compression = 0;
   if (subspace && freq !== FREQS.CentCom && freq !== FREQS.Syndicate && hasTelecomms()) {
     const job = speaker instanceof Human ? speaker.getIdCard()?.assignment ?? "Unknown" : "Unknown";
     const r = transmit(z, freq, { name: speaker instanceof Human ? speaker.realName : speaker.name, job, message: text });
     if (!r.delivered) {
-      // tcomms is down. your headset just hisses at you
+      // Tcomms is down. Your headset just hisses at you
       if ((speaker as Mob).toChat) (speaker as Mob).toChat("<span class='warning'>Your radio crackles with static.</span>");
       return;
     }
     levels = r.levels;
     compression = r.compression;
   }
-  // no processors: the message comes out mangled, like the original compression
+  // No processors: the message comes out mangled, like the original compression
   if (compression > 0) text = gibberish(text, compression + 40);
   log(LogCategory.Radio, `[${channel}] ${(speaker as Mob).ckey ?? "?"}/${speaker.name}: ${text}`);
   const cls = CHANNEL_CLASS[channel] ?? "radio";
@@ -231,7 +231,7 @@ export function broadcast(source: Radio, speaker: Atom, text: string, language: 
   for (const r of SSradioList) {
     if (r.destroyed || !r.on || !r.listening || !r.hasFrequency(freq)) continue;
     if (freq === FREQS.Syndicate && !r.syndie) continue;
-    // subspace: only where the broadcasters/relays reach. otherwise the same z (centcom hears the station, its the "bluespace relay")
+    // subspace: only where the broadcasters/relays reach. Otherwise the same z (centcom hears the station, its the "bluespace relay")
     if (levels) {
       if (!levels.has(r.z) && !(r.z === 1 && levels.has(world.stationZ))) continue;
     } else if (r.z !== z && !(r.z === 1 && z === world.stationZ) && !(freq === FREQS.CentCom)) continue;
@@ -245,14 +245,14 @@ export function broadcast(source: Radio, speaker: Atom, text: string, language: 
       m.hearMessage(`<span class='${cls}'${loud}><span class='name'>[${escapeHtml(channel)}] ${escapeHtml(voice)}</span> ${langIcon}<span class='message'>says, "${escapeHtml(t)}"</span></span>`, ChatType.Radio, null);
     }
   }
-  // ghosts hear all radio, its one of the best parts of being dead
+  // Ghosts hear all radio, its one of the best parts of being dead
   for (const p of world.players) {
     const m = p.mob;
     if (m instanceof Observer && !heard.has(m)) m.hearMessage(`<span class='${cls}'><span class='name'>[${escapeHtml(channel)}] ${escapeHtml(voice)}</span> <span class='message'>says, "${escapeHtml(text)}"</span></span>`, ChatType.Radio, null);
   }
 }
 
-/** humans: route ";" and ":e" etc through their headset (or a radio in hand, or the intercom next to them) */
+/** Humans: route ";" and ":e" etc through their headset (or a radio in hand, or the intercom next to them) */
 export function talkIntoRadio(h: Human, text: string, key: string, language: string): boolean {
   // a headset, or failing that something built in (the antenna mutation)
   const ears = h.slots.ears instanceof Radio ? (h.slots.ears as Radio) : (h.contents.find((c) => c instanceof Radio && (c as Radio & { internal?: boolean }).internal) as Radio | undefined) ?? null;
@@ -276,12 +276,12 @@ export function talkIntoRadio(h: Human, text: string, key: string, language: str
   return true;
 }
 
-/** stuff said near an intercom/radio with its mic on gets broadcast */
+/** Stuff said near an intercom/radio with its mic on gets broadcast */
 world.events.on("hear", (speaker: Atom, text: string, language: string, mode: string) => {
   if (mode === "whisper") return;
   for (const r of SSradioList) {
     if (!r.broadcasting || !r.on || r.destroyed) continue;
-    if (r.holder === speaker) continue; // you already talked into it with a prefix
+    if (r.holder === speaker) continue; // You already talked into it with a prefix
     const t = r.getTurf();
     const st = speaker.getTurf();
     if (!t || !st || t.z !== st.z || Math.max(Math.abs(t.x - st.x), Math.abs(t.y - st.y)) > 1) continue;

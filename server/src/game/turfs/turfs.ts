@@ -1,5 +1,5 @@
-// turfs! space, floors, walls, lava, the whole floor plan.
-// ported from code/game/turfs/** (the parts that actually do things)
+// Turfs! Space, floors, walls, lava, the whole floor plan.
+// Ported from code/game/turfs/** (the parts that actually do things)
 import type { Overlay } from "@vmstation/shared";
 import { Turf } from "../../engine/turf";
 import type { Movable } from "../../engine/movable";
@@ -17,9 +17,9 @@ import { Trait } from "../../engine/traits";
 export class OpenTurf extends Turf {
   override type = "/turf/open";
   override density = false;
-  /** decals (tiles, warning stripes) baked onto the floor. the original used an element for this */
+  /** decals (tiles, warning stripes) baked onto the floor. The original used an element for this */
   decals: Overlay[] = [];
-  /** slipperiness: 0 dry, 1 water, 2 lube, 3 ice */
+  /** Slipperiness: 0 dry, 1 water, 2 lube, 3 ice */
   wetness = 0;
   wetUntil = 0;
   /** footstep sound category */
@@ -28,15 +28,15 @@ export class OpenTurf extends Turf {
   /** burnt/broken floors */
   broken = false;
   burnt = false;
-  /** can a mob fall into this (chasms) */
+  /** Can a mob fall into this (chasms) */
   canFallInto = false;
-  /** the air on this tile. SSair owns it (space never has any) */
+  /** The air on this tile. SSair owns it (space never has any) */
   air?: GasMixture;
-  /** cached list of turfs air can flow to, rebuilt by SSair */
+  /** Cached list of turfs air can flow to, rebuilt by SSair */
   atmosAdj?: Turf[];
-  /** visible gas overlays (plasma, n2o...) */
+  /** Visible gas overlays (plasma, n2o...) */
   gasOverlay?: string[];
-  /** the fire effect on this tile, if burning */
+  /** The fire effect on this tile, if burning */
   hotspot?: import("../../engine/atom").Atom | null;
 
   override buildOverlays(): Overlay[] {
@@ -46,7 +46,7 @@ export class OpenTurf extends Turf {
     return o;
   }
 
-  /** make the floor slippery for a while (deciseconds) */
+  /** Make the floor slippery for a while (deciseconds) */
   makeWet(level: number, ds: number) {
     this.wetness = Math.max(this.wetness, level);
     this.wetUntil = Math.max(this.wetUntil, Date.now() + ds * 100);
@@ -69,7 +69,7 @@ export class OpenTurf extends Turf {
     const shoes = (mob as any).slots?.shoes;
     const noslip = shoes?.noslip || mob.hasTrait(Trait.NoSlip);
     if (this.wetness === 1) {
-      // water: walking is safe, running isn't
+      // Water: walking is safe, running isn't
       if (mob.moveIntent === "walk" || noslip || mob.hasTrait(Trait.NoSlipWater)) return;
       mob.toChat("<span class='notice'>You slipped on the wet floor!</span>");
       mob.knockdown(40);
@@ -77,7 +77,7 @@ export class OpenTurf extends Turf {
       return;
     }
     if (this.wetness >= 2 && !(noslip && this.wetness === 3)) {
-      // lube. you're going for a ride
+      // lube. You're going for a ride
       mob.toChat("<span class='notice'>You slipped!</span>");
       mob.knockdown(this.wetness === 2 ? 70 : 40);
       mob.playSound("sound/misc/slip.ogg", 50, true);
@@ -96,7 +96,7 @@ export class OpenTurf extends Turf {
   }
 }
 
-/** space. cold, dark, and full of carp */
+/** space. Cold, dark, and full of carp */
 /** level traits that are crosslinked through space */
 export const SPACE_LINKED = ["station", "space"];
 
@@ -108,14 +108,14 @@ export class Space extends OpenTurf {
 
   override initialize() {
     super.initialize();
-    // same as SPACE_ICON_STATE in the original
+    // Same as SPACE_ICON_STATE in the original
     this.iconState = String(Math.abs((this.x + this.y) ^ (~(this.x * this.y) + this.z)) % 25);
     this.icon = "icons/turf/space";
     this.plane = -95;
     this.layer = 1.8;
   }
 
-  /** drifting off the edge of space takes you to another space level, like the original's crosslinked z-levels */
+  /** Drifting off the edge of space takes you to another space level, like the original's crosslinked z-levels */
   override entered(thing: Movable, oldLoc: import("../../engine/atom").Atom | null) {
     super.entered(thing, oldLoc);
     if (thing.anchored || thing.isType("/obj/effect") || thing.isType("/mob/dead") || world.loading) return;
@@ -126,14 +126,14 @@ export class Space extends OpenTurf {
     const others = world.levels.filter((l) => SPACE_LINKED.includes(l.trait) && l.z !== this.z);
     if (!others.length) return;
     const to = pick(others);
-    // come out the opposite side, a few tiles in so you don't bounce straight back
+    // Come out the opposite side, a few tiles in so you don't bounce straight back
     const fx = (v: number, max: number, toMax: number) => (v <= 1 ? toMax - 3 : v >= max ? 4 : Math.round((v / max) * toMax));
     const dest = world.turfAt(fx(this.x, lvl.width, to.width), fx(this.y, lvl.height, to.height), to.z);
     if (dest && !dest.density) thing.forceMove(dest);
   }
 
   override attackBy(item: Item, user: Mob): boolean {
-    // building lattice / catwalks / floor in space
+    // Building lattice / catwalks / floor in space
     if (item.isType("/obj/item/stack/rods")) {
       if (this.locate("/obj/structure/lattice")) return false;
       if ((item as any).use?.(1)) {
@@ -163,7 +163,7 @@ export class Space extends OpenTurf {
 
 export class Floor extends OpenTurf {
   override type = "/turf/open/floor";
-  /** the tile item you get back when you pry it */
+  /** The tile item you get back when you pry it */
   floorTile: string | null = "/obj/item/stack/tile/plasteel";
   brokenStates: string[] = ["damaged1", "damaged2", "damaged3", "damaged4", "damaged5"];
   burntStates: string[] = ["floorscorched1", "floorscorched2"];
@@ -193,7 +193,7 @@ export class Floor extends OpenTurf {
     this.updateIcon();
   }
 
-  /** crowbar the tile off */
+  /** Crowbar the tile off */
   crowbarAct(user: Mob, tool: Item) {
     if (!this.floorTile) return false;
     if (this.broken || this.burnt) {
@@ -235,7 +235,7 @@ export class Plating extends Floor {
       return true;
     }
     if (item.isType("/obj/item/stack/rods") && !this.locate("/obj/structure/lattice")) {
-      // reinforced floor needs 2 rods
+      // Reinforced floor needs 2 rods
       if ((item as any).amount >= 2) {
         user.toChat("<span class='notice'>You begin reinforcing the floor...</span>");
         void user.doAfter(30, this).then((ok) => {
@@ -264,7 +264,7 @@ export class Plating extends Floor {
   }
 }
 
-/** floors that are just a different texture with the same behaviour, the typetree gives them their icon */
+/** Floors that are just a different texture with the same behaviour, the typetree gives them their icon */
 export class CarpetFloor extends Floor implements Smoothable {
   override type = "/turf/open/floor/carpet";
   smooth = 1;
@@ -292,21 +292,21 @@ export class ClosedTurf extends Turf {
   override blocksAir = true;
 }
 
-/** walls. smoothable, deconstructable, explodeable */
+/** walls. Smoothable, deconstructable, explodeable */
 export class Wall extends ClosedTurf implements Smoothable {
   override type = "/turf/closed/wall";
   smooth = 1;
   canSmoothWith: string[] | null = null;
   smoothCorners?: Overlay[];
-  /** what you get when you take it apart */
+  /** What you get when you take it apart */
   sheetType = "/obj/item/stack/sheet/metal";
   sheetAmount = 2;
   girderType = "/obj/structure/girder";
-  /** how long welding through it takes (deciseconds) */
+  /** How long welding through it takes (deciseconds) */
   slicingDuration = 100;
   hardness = 40;
   explosionBlock = 1;
-  /** posters, signs, etc. */
+  /** Posters, signs, etc. */
 
   override initialize() {
     super.initialize();
@@ -373,7 +373,7 @@ export class Wall extends ClosedTurf implements Smoothable {
   }
 
   override attackHand(user: Mob): boolean {
-    // knocking on walls. very important feature
+    // Knocking on walls. Very important feature
     user.changeNextMove(8);
     user.visibleMessage(`${escapeHtml(user.name)} knocks on ${escapeHtml(this.name)}.`, `<span class='notice'>You knock on ${escapeHtml(this.name)}.</span>`, undefined, user);
     this.playSound("sound/effects/bang.ogg", 10, true);
@@ -381,7 +381,7 @@ export class Wall extends ClosedTurf implements Smoothable {
   }
 
   override attackBy(item: Item, user: Mob): boolean {
-    // putting posters and signs on walls goes through the item's afterAttack, so nothing here
+    // Putting posters and signs on walls goes through the item's afterAttack, so nothing here
     return false;
   }
 }
@@ -392,11 +392,11 @@ export class RWall extends Wall {
   override girderType = "/obj/structure/girder/reinforced";
   override hardness = 10;
   override slicingDuration = 200;
-  /** deconstruction stage. 0 = intact. the original had 7 steps, we keep them */
+  /** Deconstruction stage. 0 = intact. The original had 7 steps, we keep them */
   dState = 0;
 
   override async welderAct(user: Mob, tool: Item) {
-    // r walls need the full song and dance: wirecutters, screwdriver, welder, crowbar, wrench, welder, crowbar
+    // R walls need the full song and dance: wirecutters, screwdriver, welder, crowbar, wrench, welder, crowbar
     if (this.dState !== 2 && this.dState !== 5) {
       user.toChat("<span class='warning'>This wall is too sturdy to slice through right now!</span>");
       return true;
@@ -447,7 +447,7 @@ export class RWall extends Wall {
   }
 }
 
-/** asteroid/lavaland rock. mine it with a pickaxe/drill */
+/** asteroid/lavaland rock. Mine it with a pickaxe/drill */
 export class Mineral extends ClosedTurf implements Smoothable {
   override type = "/turf/closed/mineral";
   smooth = 1;
@@ -455,7 +455,7 @@ export class Mineral extends ClosedTurf implements Smoothable {
   smoothCorners?: Overlay[];
   mineralType: string | null = null;
   mineAmount = 1;
-  /** what a mining scanner pings this rock as ("rock_Iron" etc). empty = boring rock */
+  /** What a mining scanner pings this rock as ("rock_Iron" etc). Empty = boring rock */
   scanState = "";
   turfType = "/turf/open/floor/plating/asteroid/airless";
   override initialize() {

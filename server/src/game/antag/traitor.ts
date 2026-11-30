@@ -1,5 +1,5 @@
-// traitors and the syndicate uplink. ported from modules/antagonists/traitor + modules/uplink.
-// the uplink catalogue is the original /datum/uplink_item list from the typetree
+// Traitors and the syndicate uplink. Ported from modules/antagonists/traitor + modules/uplink.
+// The uplink catalogue is the original /datum/uplink_item list from the typetree
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -47,7 +47,7 @@ export function uplinkCatalogue(): UplinkItem[] {
   return catalogue;
 }
 
-/** an uplink hidden in an item (pda, headset, pen). TC lives here */
+/** An uplink hidden in an item (pda, headset, pen). TC lives here */
 export interface Uplink {
   telecrystals: number;
   owner: string | null;
@@ -99,7 +99,7 @@ registerUI("uplink", (p, action, params) => {
   p.updateWindow("uplink", uplinkData(u));
 });
 
-/** PDA ringtone = uplink code opens the uplink. the pda tells us whenever someone sets a ringtone */
+/** PDA ringtone = uplink code opens the uplink. The pda tells us whenever someone sets a ringtone */
 world.events.on("pdaRingtone", (pda: Pda, user: Mob, text: string, result: { handled: boolean }) => {
   const u = uplinks.get(pda);
   if (u && text.trim().toLowerCase() === u.code.toLowerCase()) {

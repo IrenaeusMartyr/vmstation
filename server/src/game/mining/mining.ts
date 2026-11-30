@@ -1,5 +1,5 @@
-// mining & lavaland. ported from modules/mining. random ore veins, ores, the ORM, mining points,
-// the equipment vendor and kinetic accelerators. lavaland gets loaded as its own z-level
+// Mining & lavaland. Ported from modules/mining. random ore veins, ores, the ORM, mining points,
+// the equipment vendor and kinetic accelerators. Lavaland gets loaded as its own z-level
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -39,7 +39,7 @@ export class RandomMineral extends Mineral {
         break;
       }
     }
-    // can't changeTurf mid-map-load safely, so we just steal the ore stats of the chosen type
+    // Can't changeTurf mid-map-load safely, so we just steal the ore stats of the chosen type
     const v = resolvedVars(chosen);
     const ore = (v.mineralType as any)?.$type ?? v.mineralType;
     if (typeof ore === "string") {
@@ -153,7 +153,7 @@ export class MiningVendor extends Machinery implements UIHost {
   }
 }
 
-/** the PKA: weak indoors (high pressure), strong out on lavaland. recharges itself */
+/** The PKA: weak indoors (high pressure), strong out on lavaland. Recharges itself */
 export class KineticAccelerator extends EnergyGun {
   override type = "/obj/item/gun/energy/kinetic_accelerator";
   override initialize() {
@@ -161,12 +161,12 @@ export class KineticAccelerator extends EnergyGun {
     this.selfcharge = 1;
   }
   override afterShot() {
-    // recharge after a bit, like the original overheat/recharge cycle
+    // Recharge after a bit, like the original overheat/recharge cycle
     this.addTimer(() => this.cell?.give(1000), 16);
   }
 }
 
-/** pickaxes get their mining speed from toolspeed, the turf code handles the rest */
+/** Pickaxes get their mining speed from toolspeed, the turf code handles the rest */
 
 registerType("/turf/closed/mineral/random", RandomMineral);
 registerType("/obj/item/stack/ore", Ore);

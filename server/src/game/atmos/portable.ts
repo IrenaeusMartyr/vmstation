@@ -1,5 +1,5 @@
-// portable pumps and scrubbers (and the huge stationary scrubbers). wheel them around, plug a tank in, or wrench
-// them onto a connector port. ported from atmospherics/machinery/portable/pump.dm + scrubber.dm
+// Portable pumps and scrubbers (and the huge stationary scrubbers). Wheel them around, plug a tank in, or wrench
+// them onto a connector port. Ported from atmospherics/machinery/portable/pump.dm + scrubber.dm
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -17,7 +17,7 @@ import { log, LogCategory } from "../../log";
 const PUMP_MAX = ONE_ATMOSPHERE * 25;
 const PUMP_MIN = ONE_ATMOSPHERE / 10;
 
-/** move gas from a to b until b hits the target pressure (the original binary pump in a box) */
+/** Move gas from a to b until b hits the target pressure (the original binary pump in a box) */
 function pumpGas(from: GasMixture, to: GasMixture, target: number): boolean {
   const delta = target - to.pressure();
   if (delta <= 0.01 || from.totalMoles() <= 0 || from.temperature <= 0) return false;
@@ -42,7 +42,7 @@ abstract class PortableAtmos extends Machinery implements UIHost {
     this.updateIcon();
   }
   override powerChange() {}
-  /** wrenched down onto a connector port? (the port itself does the sharing, see PortablesConnector) */
+  /** Wrenched down onto a connector port? (the port itself does the sharing, see PortablesConnector) */
   connected() {
     return this.anchored && !!this.getTurf()?.contents.some((c) => c.isType("/obj/machinery/atmospherics/components/unary/portables_connector"));
   }
@@ -150,7 +150,7 @@ export class PortableScrubber extends PortableAtmos {
   scrubbing = new Set(["plasma", "co2", "n2o", "bz", "no2", "tritium", "nob", "water_vapor"]);
   override initialize() {
     super.initialize();
-    // the typetree hands us the original list of gas paths. we talk in gas ids
+    // The typetree hands us the original list of gas paths. We talk in gas ids
     this.scrubbing = new Set([...this.scrubbing].map((g) => GAS_PATHS[g] ?? g));
     if (this.isType("/obj/machinery/portable_atmospherics/scrubber/huge")) {
       this.base = "scrubber";
@@ -169,7 +169,7 @@ export class PortableScrubber extends PortableAtmos {
     if (this.connected()) o.push({ icon: this.icon, state: "scrubber-connector" });
     return o;
   }
-  /** pull a slice of the mixture and keep the gases we filter for */
+  /** Pull a slice of the mixture and keep the gases we filter for */
   scrub(mixture: GasMixture | null) {
     if (!mixture || this.air.pressure() >= 9119) return;
     const n = Math.min(1, this.volumeRate / mixture.volume) * mixture.totalMoles();

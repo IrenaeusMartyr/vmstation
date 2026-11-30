@@ -1,6 +1,6 @@
-// the DNA modifier console. ported from machinery/computer/dna_console.dm (+ dna injectors and chromosomes).
-// stick a monkey (or your coworker) in the scanner next to it. fix the X's in a gene sequence to switch the
-// mutation on, store what you find, mix two into something new, print injectors. or pulse the unique identity
+// The DNA modifier console. Ported from machinery/computer/dna_console.dm (+ dna injectors and chromosomes).
+// Stick a monkey (or your coworker) in the scanner next to it. Fix the X's in a gene sequence to switch the
+// mutation on, store what you find, mix two into something new, print injectors. Or pulse the unique identity
 // to change how they look. radiation included free of charge
 import { Stat } from "../../engine/mob";
 import { world } from "../../engine/world";
@@ -56,7 +56,7 @@ export class DnaConsole extends Computer implements UIHost {
     for (const n of world.turfsInRange(this, 1)) for (const c of n.contents) if (c instanceof DnaScanner) return c;
     return null;
   }
-  /** whoever is in the scanner, if we can work on them */
+  /** Whoever is in the scanner, if we can work on them */
   subject(): Carbon | null {
     const o = this.scanner()?.occupant;
     if (!(o instanceof Carbon) || o.hasTrait(Trait.RadImmune) || o.stat === Stat.Dead) return null;
@@ -344,7 +344,7 @@ function applyBuffer(c: Carbon, b: Buffer, what: string) {
 export class Injector extends Item {
   override type = "/obj/item/dnainjector";
   used = false;
-  /** prebuilt ones (hulkmut etc) list their mutations in the typetree */
+  /** Prebuilt ones (hulkmut etc) list their mutations in the typetree */
   addMutations: unknown[] = [];
   removeMutations: unknown[] = [];
   mutations: MutationInst[] = [];

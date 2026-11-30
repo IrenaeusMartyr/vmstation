@@ -1,5 +1,5 @@
-// suit storage units: where the EVA suits live. open it, take the suit, helmet, mask and tank. close it with
-// someone inside and run the UV cycle to "decontaminate" them (rip). ported from machinery/suit_storage_unit.dm
+// suit storage units: where the EVA suits live. open it, take the suit, helmet, mask and tank. Close it with
+// someone inside and run the UV cycle to "decontaminate" them. Ported from machinery/suit_storage_unit.dm
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -92,7 +92,7 @@ export class SuitStorageUnit extends Machinery implements UIHost {
     this.occupantMob()?.forceMove(t);
     this.updateIcon();
   }
-  /** someone dragged into the open unit (or climbing in) */
+  /** Someone dragged into the open unit (or climbing in) */
   async mouseDrop(dropped: Atom, user: Mob) {
     if (!(dropped instanceof Living) || !this.stateOpen || this.stat & (NOPOWER | BROKEN)) return false;
     if (this.occupantMob() || SLOTS.some((s) => this.items[s])) return user.toChat(`<span class='warning'>It's too cluttered inside to fit in!</span>`), true;
@@ -104,7 +104,7 @@ export class SuitStorageUnit extends Machinery implements UIHost {
     log(LogCategory.Attack, `${user.ckey} put ${dropped.ckey ?? dropped.name} into a suit storage unit`);
     return true;
   }
-  /** trapped inside: bang on the door until it gives (original breakout_time 30s) */
+  /** Trapped inside: bang on the door until it gives (original breakout_time 30s) */
   relaymove(user: Mob) {
     if (this.locked || this.uv) {
       if (Date.now() < ((this as unknown as { lastBang?: number }).lastBang ?? 0)) return;
@@ -149,7 +149,7 @@ export class SuitStorageUnit extends Machinery implements UIHost {
     } else {
       this.visibleMessage(this.occupantMob() ? `<span class='warning'>${escapeHtml(this.name)}'s door slides open, barraging you with the nauseating smell of charred flesh.</span>` : `<span class='notice'>${escapeHtml(this.name)}'s door slides open. The glowing yellow lights dim to a gentle green.</span>`);
       this.playSound("sound/machines/airlockclose.ogg", 25, true);
-      // scrubs the blood off everything inside
+      // Scrubs the blood off everything inside
       for (const s of SLOTS) (this.items[s] as Movable & { clean?(): void } | null)?.clean?.();
     }
     this.openMachine();

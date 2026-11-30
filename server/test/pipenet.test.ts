@@ -1,4 +1,4 @@
-// pipenets on box: vents and scrubbers find their pipes, and the distro carries gas after atmos runs a bit
+// Pipenets on box: vents and scrubbers find their pipes, and the distro carries gas after atmos runs a bit
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -15,7 +15,7 @@ test("pipenets", async () => {
   const hooked = vents.filter((v) => nodesOf(v)[0]);
   console.log(`pipelines ${pipenet.pipelines.length}, vents ${vents.length}, hooked ${hooked.length}`);
   assert.ok(hooked.length / vents.length > 0.7, "most vents are on a pipe");
-  // run atmos for a bit and see if the distro got anything
+  // Run atmos for a bit and see if the distro got anything
   for (let i = 0; i < 60; i++) SSmachines.fire();
   const releasing = hooked.filter((v) => v.pumpDirection === 1);
   const fed = releasing.filter((v) => nodesOf(v)[0]!.air.totalMoles() > 0);

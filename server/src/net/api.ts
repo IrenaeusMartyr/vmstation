@@ -1,4 +1,4 @@
-// small http api for the web pages (sign in page, lobby screen, changelog)
+// Small http api for the web pages (sign in page, lobby screen, changelog)
 import type { Express } from "express";
 import fs from "node:fs";
 import path from "node:path";
@@ -17,7 +17,7 @@ export function installApiRoutes(app: Express) {
       devLogin: settings.auth.devLogin,
     });
   });
-  // the player facing changelog (docs/CHANGELOG.md), shown when joining like the original
+  // The player facing changelog (docs/CHANGELOG.md), shown when joining like the original
   app.get("/api/changelog", (_req, res) => {
     const file = path.join(ROOT, "docs/CHANGELOG.md");
     res.type("text/plain").send(fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "# Changelog\n\nnothing yet!");

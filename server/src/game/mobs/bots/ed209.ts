@@ -1,5 +1,5 @@
-// ED-209: beepsky's big brother. same judgement, but with a gun bolted on and walls are more of a suggestion.
-// ported from mob/living/simple_animal/bot/ed209bot.dm. YOU HAVE TWENTY SECONDS TO COMPLY
+// ED-209: beepsky's big brother. Same judgement, but with a gun bolted on and walls are more of a suggestion.
+// Ported from mob/living/simple_animal/bot/ed209bot.dm. YOU HAVE TWENTY SECONDS TO COMPLY
 import { world } from "../../../engine/world";
 import type { Atom } from "../../../engine/atom";
 import { registerType } from "../../../engine/registry";
@@ -18,10 +18,10 @@ export class ED209 extends Secbot {
   override type = "/mob/living/simple_animal/bot/ed209";
   /** "" for the real deal, "b" or "r" for the lasertag editions */
   lasercolor = "";
-  /** deciseconds between shots */
+  /** Deciseconds between shots */
   shotDelay = 15;
   lastFired = 0;
-  /** lasertag bots go limp for 10s when tagged by the other team */
+  /** Lasertag bots go limp for 10s when tagged by the other team */
   disabled = false;
   vestType = "/obj/item/clothing/suit/armor/vest";
   cellType = "/obj/item/stock_parts/cell";
@@ -30,10 +30,10 @@ export class ED209 extends Secbot {
     super.initialize();
     this.applyLasercolor();
   }
-  /** lasertag edition setup. construction calls it again after picking the team */
+  /** Lasertag edition setup. Construction calls it again after picking the team */
   applyLasercolor() {
     if (this.lasercolor) {
-      this.shotDelay = 6; // longer shot delay because JESUS CHRIST (the original comment, not ours. it's shorter)
+      this.shotDelay = 6; // Longer shot delay because JESUS CHRIST (the original comment, not ours. It's shorter)
       this.checkRecords = false;
       this.arrestType = true;
       if (/^ED-209 Security Robot$/.test(this.name)) {
@@ -51,7 +51,7 @@ export class ED209 extends Secbot {
   override unlockAccess() {
     return this.lasercolor ? [ACCESS.maint_tunnels, ACCESS.theatre] : [ACCESS.security];
   }
-  /** Original set_weapon. yes, a sane ED-209 fires nets with a laser noise */
+  /** Original set_weapon. Yes, a sane ED-209 fires nets with a laser noise */
   projectile(): [string, string] {
     if (this.botEmagged) return [this.lasercolor ? "/obj/item/projectile/beam/lasertag" : "/obj/item/projectile/beam", "sound/weapons/laser.ogg"];
     if (this.lasercolor === "b") return ["/obj/item/projectile/beam/lasertag/bluetag", "sound/weapons/laser.ogg"];
@@ -62,7 +62,7 @@ export class ED209 extends Secbot {
     if (this.botEmagged) return 10;
     if (!this.lasercolor) return super.threat(c);
     if (!(c instanceof Human)) return 0;
-    // lasertag bots hunt the other team, how great is that? -Sieve
+    // Lasertag bots hunt the other team, how great is that? -Sieve
     const foe = this.lasercolor === "b" ? "red" : "blue";
     let n = 0;
     if (c.slots.wear_suit?.isType(`/obj/item/clothing/suit/${foe}tag`)) n += 4;
@@ -96,7 +96,7 @@ export class ED209 extends Secbot {
       const t = pick(targets);
       if (t.stat !== Stat.Dead && !t.lying && !t.handcuffed) this.shootAt(t);
     }
-    // lasertag bots don't want to arrest anyone
+    // Lasertag bots don't want to arrest anyone
     if (this.lasercolor && this.mode === BotMode.Idle) {
       if (this.autoPatrol) this.mode = BotMode.StartPatrol;
       return;

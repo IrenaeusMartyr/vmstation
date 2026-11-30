@@ -35,7 +35,7 @@ class ShuttleSubsystem extends Subsystem {
   callReason = "";
   canRecall = true;
   emergencyNoEscape = false;
-  /** the station map's json says which shuttle templates to use (cargo_box etc) */
+  /** The station map's json says which shuttle templates to use (cargo_box etc) */
   mapShuttles: Record<string, string> = {};
   transitZ = 0;
   autoCallAfterDs = 2.5 * 60 * 60 * 10;
@@ -43,11 +43,11 @@ class ShuttleSubsystem extends Subsystem {
   override init() {
     const station = world.levelsWithTrait("station")[0];
     this.mapShuttles = this.readMapJson(station?.name ?? "");
-    // the hyperspace level. one empty z of transit turfs
+    // The hyperspace level. One empty z of transit turfs
     const lvl = world.addLevel("Transit", "transit", 64, 64);
     this.transitZ = lvl.z;
     for (let y = 1; y <= 64; y++) for (let x = 1; x <= 64; x++) world.spawnTurfRaw("/turf/open/space/transit", x, y, lvl.z, "/area/space");
-    // roundstart templates
+    // Roundstart templates
     const emergencyTemplate = this.mapShuttles.emergency ?? "emergency_box";
     const away = docks.get("emergency_away");
     if (away) {
@@ -89,7 +89,7 @@ class ShuttleSubsystem extends Subsystem {
   }
 
   moveToTransit(sh: Shuttle) {
-    // park it in the middle of hyperspace, pointing the way it was going
+    // Park it in the middle of hyperspace, pointing the way it was going
     sh.moveTo(32, 32, this.transitZ, sh.templateDir === NORTH || sh.templateDir === SOUTH ? sh.templateDir : sh.templateDir, null);
   }
 
@@ -113,7 +113,7 @@ class ShuttleSubsystem extends Subsystem {
   recall(by: string) {
     if (this.mode !== "called" || !this.canRecall) return false;
     this.mode = "recalled";
-    // it comes back home taking however long it had already flown
+    // It comes back home taking however long it had already flown
     const flown = CALL_TIME - (this.timerEnd - world.time);
     this.timerEnd = world.time + flown;
     log(LogCategory.Game, `${by} recalled the emergency shuttle`);
@@ -126,7 +126,7 @@ class ShuttleSubsystem extends Subsystem {
     const ticker = SSticker;
     switch (this.mode) {
       case "idle": {
-        // nobody alive on the station? send it anyway. and auto call after a long round
+        // Nobody alive on the station? Send it anyway. And auto call after a long round
         const roundTime = ticker.phase === "playing" ? (Date.now() - ticker.roundStartedAt) / 100 : 0;
         if (ticker.phase === "playing" && roundTime > this.autoCallAfterDs) this.call("Automatic shuttle call: the shift has gone on long enough.", "AUTO");
         else if (ticker.phase === "playing" && roundTime > 3000 && this.livingCrew() === 0 && this.anyoneEverJoined()) this.call("Automatic shuttle call: no signs of life aboard the station.", "AUTO");
@@ -174,7 +174,7 @@ class ShuttleSubsystem extends Subsystem {
     return this.everJoined;
   }
 
-  /** did this mob make it out on the shuttle (for objectives and the round end report) */
+  /** Did this mob make it out on the shuttle (for objectives and the round end report) */
   escaped(m: Living): boolean {
     if (this.mode !== "endgame" || !this.emergency) return false;
     return this.emergency.turfs().includes(m.getTurf()!) && m.stat !== Stat.Dead;

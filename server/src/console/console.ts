@@ -1,4 +1,4 @@
-// the server console. type `help`. works like a minecraft server console: you get logs scrolling
+// The server console. type `help`. works like a minecraft server console: you get logs scrolling
 // by and you can type admin commands at the bottom. ctrl+c (or `stop`) shuts down
 import readline from "node:readline";
 import { world } from "../engine/world";
@@ -13,7 +13,7 @@ import { R_PERMISSIONS } from "../admin/rights";
 export interface ConsoleCommand {
   name: string;
   help: string;
-  /** extra original R_* flags needed when an admin runs this from the in-game Server tab (R_SERVER is always needed) */
+  /** Extra original R_* flags needed when an admin runs this from the in-game Server tab (R_SERVER is always needed) */
   rights?: number;
   run(args: string[]): string | void | Promise<string | void>;
 }
@@ -27,7 +27,7 @@ export function consoleCommands() {
 }
 
 /**
- * runs one console line and returns what it printed. used by the terminal console and by the
+ * Runs one console line and returns what it printed. Used by the terminal console and by the
  * in-game Server tab. `rights` is the caller's original R_* flags, undefined for the real terminal
  */
 export async function runConsoleLine(line: string, rights?: number): Promise<string> {

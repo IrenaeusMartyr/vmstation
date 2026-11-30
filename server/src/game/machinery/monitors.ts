@@ -1,5 +1,5 @@
-// the engineering consoles: station alert (fire/atmos/power alarms everywhere), atmos alert (air alarms), and
-// the power monitor (every apc on the grid). ported from machinery/computer/station_alert.dm, atmos_alert.dm
+// The engineering consoles: station alert (fire/atmos/power alarms everywhere), atmos alert (air alarms), and
+// the power monitor (every apc on the grid). Ported from machinery/computer/station_alert.dm, atmos_alert.dm
 // and power/monitor.dm
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
@@ -22,7 +22,7 @@ function powerAlarms(z: number): Area[] {
 }
 const stationAreas = (z: number) => [...world.areas.values()].filter((a) => a.turfs.some((t) => t.z === z));
 
-/** every console asks every couple of seconds, so remember the answer for a bit instead of scanning the world each time */
+/** Every console asks every couple of seconds, so remember the answer for a bit instead of scanning the world each time */
 const cache = new Map<string, { at: number; v: unknown }>();
 function cached<T>(key: string, fn: () => T): T {
   const c = cache.get(key);

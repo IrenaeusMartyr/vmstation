@@ -1,6 +1,6 @@
-// reagents! the chemistry system. ported from modules/reagents.
-// the reagent list (names, colours, metabolism, overdose numbers) and every reaction recipe come from
-// the typetree. effects (what bicaridine actually DOES) are hand ported in effects.ts
+// reagents! The chemistry system. Ported from modules/reagents.
+// The reagent list (names, colours, metabolism, overdose numbers) and every reaction recipe come from
+// the typetree. Effects (what bicaridine actually DOES) are hand ported in effects.ts
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { subtypesOf, resolvedVars, typeExists } from "../../engine/typetree";
@@ -44,13 +44,13 @@ export interface Reaction {
   mixMessage: string;
   mixSound: string | null;
   requiredContainer: string | null;
-  /** slime cores and other "needs something special" reactions. the container decides */
+  /** Slime cores and other "needs something special" reactions. The container decides */
   requiredOther: boolean;
 }
 export const REACTIONS: Reaction[] = [];
 const reactionsByReagent = new Map<string, Reaction[]>();
 
-/** special reactions (explosions, smoke, foam...) hook in here by reaction path */
+/** Special reactions (explosions, smoke, foam...) hook in here by reaction path */
 export const SPECIAL_REACTIONS = new Map<string, (holder: Reagents, multiplier: number) => void>();
 
 export function loadReagents() {
@@ -117,7 +117,7 @@ export interface ReagentEntry {
   path: string;
   volume: number;
   data: Record<string, unknown> | null;
-  /** how many life ticks it's been in a mob */
+  /** How many life ticks it's been in a mob */
   cycle: number;
   overdosed: boolean;
 }
@@ -127,7 +127,7 @@ export class Reagents {
   maxVolume: number;
   temperature = 300;
   owner: Atom | null;
-  /** can't react (stasis beakers, cryo) */
+  /** Can't react (stasis beakers, cryo) */
   noReact = false;
 
   constructor(maxVolume: number, owner: Atom | null = null) {
@@ -158,7 +158,7 @@ export class Reagents {
     return this.get(path)?.volume ?? 0;
   }
 
-  /** add some. returns how much actually fit */
+  /** add some. Returns how much actually fit */
   add(path: string, amount: number, data: Record<string, unknown> | null = null, temp = 300, noReact = false): number {
     if (!typeExists(path) || amount <= 0) return 0;
     const space = this.free;
@@ -169,7 +169,7 @@ export class Reagents {
     const existing = this.get(path);
     if (existing) {
       existing.volume += add;
-      // blood and viruses carry data (dna, blood type). merging keeps the first
+      // Blood and viruses carry data (dna, blood type). Merging keeps the first
       if (data && !existing.data) existing.data = data;
     } else this.list.push({ path, volume: add, data, cycle: 0, overdosed: false });
     if (!noReact && !this.noReact) this.handleReactions();
@@ -206,7 +206,7 @@ export class Reagents {
     (this.owner as any)?.onReagentChange?.();
   }
 
-  /** move `amount` units (proportionally) into another holder. returns how much moved */
+  /** move `amount` units (proportionally) into another holder. Returns how much moved */
   transferTo(target: Reagents, amount: number, multiplier = 1, method: number = INGEST, preserveData = true): number {
     const total = this.total;
     if (total <= 0) return 0;
@@ -237,7 +237,7 @@ export class Reagents {
     this.handleReactions();
   }
 
-  /** check every reaction that could happen and do it until nothing else happens */
+  /** Check every reaction that could happen and do it until nothing else happens */
   handleReactions() {
     if (this.noReact) return;
     for (let guard = 0; guard < 20; guard++) {
@@ -272,7 +272,7 @@ export class Reagents {
     }
     if (rx.requiredContainer && !(this.owner && (this.owner as any).isType?.(rx.requiredContainer))) return 0;
     if (rx.requiredOther && !(this.owner as any)?.allowsSpecialReaction?.(rx)) return 0;
-    // special reactions need their handler to do anything
+    // Special reactions need their handler to do anything
     return Number.isFinite(mult) ? Math.floor(mult * 100) / 100 : 0;
   }
 
@@ -290,13 +290,13 @@ export class Reagents {
     if (Object.keys(rx.results).length === 0) log(LogCategory.Game, `special reaction ${rx.name} x${mult} at ${t?.x},${t?.y}`);
   }
 
-  /** what a scanner sees */
+  /** What a scanner sees */
   describe(): string {
     if (!this.list.length) return "Nothing.";
     return this.list.map((r) => `${r.volume.toFixed(1)} units of ${escapeHtml(REAGENTS.get(r.path)?.name ?? r.path)}`).join(", ");
   }
 
-  /** the colour of the mix (for beaker fill overlays) */
+  /** The colour of the mix (for beaker fill overlays) */
   mixColor(): string {
     const total = this.total;
     if (total <= 0) return "#ffffff";
@@ -312,7 +312,7 @@ export class Reagents {
     return `#${[r, g, b].map((x) => Math.round(x).toString(16).padStart(2, "0")).join("")}`;
   }
 
-  /** the biggest thing in here (for "a glass of beer") */
+  /** The biggest thing in here (for "a glass of beer") */
   majority(): string | null {
     let best: ReagentEntry | null = null;
     for (const r of this.list) if (!best || r.volume > best.volume) best = r;
@@ -324,7 +324,7 @@ export class Reagents {
     world.events.emit("reagentsTouch", this, target, method, volumeModifier);
   }
 
-  /** what does it taste like */
+  /** What does it taste like */
   tasteText(): string {
     const tastes = new Map<string, number>();
     for (const r of this.list) {

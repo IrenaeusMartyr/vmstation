@@ -10,7 +10,7 @@ test("space movement and jetpacks", async () => {
   const sm = await import("../src/game/mobs/spacemove");
   await bootGame();
   const deep = world.levelsWithTrait("space")[0]!;
-  // a patch of pure void, far from anything
+  // A patch of pure void, far from anything
   let t = null as any;
   for (const c of world.level(deep.z)!.turfs) {
     if (!c || c.x < 20 || c.y < 20 || c.x > deep.width - 20 || c.y > deep.height - 20) continue;
@@ -22,7 +22,7 @@ test("space movement and jetpacks", async () => {
   h.relayMove(4);
   assert.equal(h.x, t.x, "can't swim through space");
 
-  // a lattice to kick off from: push east and keep going
+  // A lattice to kick off from: push east and keep going
   const lat = world.spawn<any>("/obj/structure/lattice", world.turfAt(t.x - 1, t.y, t.z));
   h.nextStep = 0;
   h.relayMove(4);
@@ -34,7 +34,7 @@ test("space movement and jetpacks", async () => {
   sm.drifting.delete(h);
   lat.qdel();
 
-  // jetpack: turn it on and fly wherever
+  // Jetpack: turn it on and fly wherever
   const jet = world.spawn<any>("/obj/item/tank/jetpack/oxygen", h.getTurf());
   assert.ok(jet instanceof sm.Jetpack);
   assert.ok(h.equipToSlot(jet, "back", true));

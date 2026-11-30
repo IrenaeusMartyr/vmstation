@@ -1,4 +1,4 @@
-// the basic items: clothes, id cards, pdas, stacks, tools, bags. the typetree gives them
+// The basic items: clothes, id cards, pdas, stacks, tools, bags. The typetree gives them
 // names and sprites, these classes give them brains (small ones)
 import { cluwneDenied } from "../cluwne";
 import type { Overlay } from "@vmstation/shared";
@@ -22,26 +22,26 @@ import { ChatType } from "@vmstation/shared";
 // ---- clothing ----
 export class Clothing extends Item {
   override type = "/obj/item/clothing";
-  /** the original jumpsuit worn state */
+  /** The original jumpsuit worn state */
   itemColor: string | null = null;
   alternateWornIcon: string | null = null;
-  /** magboots, galoshes etc */
+  /** Magboots, galoshes etc */
   noslip = false;
-  /** sensor mode for jumpsuits: 0 off, 1 binary, 2 vitals, 3 tracking */
+  /** Sensor mode for jumpsuits: 0 off, 1 binary, 2 vitals, 3 tracking */
   sensorMode = 0;
   hasSensor = 1;
-  /** gas masks, welding helmets */
+  /** Gas masks, welding helmets */
   tint = 0;
-  /** flash protection: 1 = sunglasses, 2 = welding */
+  /** Flash protection: 1 = sunglasses, 2 = welding */
   flashProtect = 0;
   /** min/max temps this protects against */
   minColdProtectionTemperature = 0;
   maxHeatProtectionTemperature = 0;
-  /** stuff attached to a jumpsuit (ties, medals) */
+  /** Stuff attached to a jumpsuit (ties, medals) */
   attachedAccessory: Item | null = null;
-  /** muzzles stop speech */
+  /** Muzzles stop speech */
   muzzle = false;
-  /** visor toggles on welding helmets etc */
+  /** Visor toggles on welding helmets etc */
   up = false;
   override initialize() {
     super.initialize();
@@ -66,9 +66,9 @@ export class IdCard extends Item {
   access: number[] = [];
   registeredName: string | null = null;
   assignment: string | null = null;
-  /** bank account number for the economy */
+  /** Bank account number for the economy */
   account: number | null = null;
-  /** points from the ore redemption machine, spent at the mining vendor */
+  /** Points from the ore redemption machine, spent at the mining vendor */
   miningPoints = 0;
   override slotFlags = 1 << 8;
   getId() {
@@ -94,7 +94,7 @@ export class IdCard extends Item {
   }
 }
 
-/** emag. the cryptographic sequencer. ruins everyones day */
+/** emag. The cryptographic sequencer. Ruins everyones day */
 export class Emag extends Item {
   override type = "/obj/item/card/emag";
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
@@ -102,7 +102,7 @@ export class Emag extends Item {
     if (target.emagAct(user)) log(LogCategory.Game, `${user.ckey} emagged ${target.name} (${target.type}) at ${target.x},${target.y}`);
   }
   override preAttack(target: Atom, user: Mob) {
-    // emags don't whack things, they go straight to emagging. stops you hitting the door with it
+    // Emags don't whack things, they go straight to emagging. Stops you hitting the door with it
     if (target instanceof Living) return false;
     if (user.adjacent(target) && target.emagAct(user)) {
       log(LogCategory.Game, `${user.ckey} emagged ${target.name} (${target.type}) at ${target.x},${target.y}`);
@@ -195,7 +195,7 @@ export class Pda extends Item implements UIHost {
         return true;
       case "ringtone": {
         const text = String(params.text ?? "beep").slice(0, 20);
-        // traitor uplinks unlock when you type the code in here (see antag/traitor.ts)
+        // Traitor uplinks unlock when you type the code in here (see antag/traitor.ts)
         const result = { handled: false };
         world.events.emit("pdaRingtone", this, user, text, result);
         if (result.handled) return true;
@@ -222,7 +222,7 @@ export class Pda extends Item implements UIHost {
     if (!target.silent) target.audibleMessage(`<span class='notice'>${escapeHtml(target.name)} goes "${escapeHtml(target.ttone)}".</span>`, 2);
     holder?.toChat(`<span class='notice'><b>Message from ${escapeHtml(this.owner ?? "?")} (${escapeHtml(this.ownjob ?? "?")}), </b>"${escapeHtml(text)}"</span>`, ChatType.Pda);
     updateUIs(target);
-    // the original let ghosts read pdas. still a thing
+    // The original let ghosts read pdas. Still a thing
     for (const p of world.players) if (p.mob?.isType("/mob/dead") ) p.toChat(`<span class='deadsay'>PDA: ${escapeHtml(this.owner ?? "?")} -> ${escapeHtml(target.owner ?? "?")}: ${escapeHtml(text)}</span>`, ChatType.Deadchat);
   }
   override attackBy(item: Item, user: Mob) {
@@ -254,9 +254,9 @@ export class Stack extends Item implements UIHost {
   amount = 1;
   maxAmount = 50;
   singularName = "sheet";
-  /** the stack type to merge with */
+  /** The stack type to merge with */
   mergeType: string | null = null;
-  /** tiles place this floor */
+  /** Tiles place this floor */
   turfType: string | null = null;
   /** recipes for crafting walls/tables/chairs from sheets */
   recipes: { title: string; result: string; cost: number; time: number; oneInTurf?: boolean; onFloor?: boolean }[] = [];
@@ -285,7 +285,7 @@ export class Stack extends Item implements UIHost {
     this.updateIcon();
   }
 
-  /** clicking a stack with another stack of the same kind merges them */
+  /** Clicking a stack with another stack of the same kind merges them */
   override attackBy(item: Item, user: Mob) {
     if (item instanceof Stack && item.stackType === this.stackType && item !== this) {
       const space = this.maxAmount - this.amount;
@@ -314,7 +314,7 @@ export class Stack extends Item implements UIHost {
     return true;
   }
 
-  /** split off some (click an item in your other hand with an empty hand. or ctrl click in the original) */
+  /** split off some (click an item in your other hand with an empty hand. Or ctrl click in the original) */
   split(n: number): Stack | null {
     if (n >= this.amount || n <= 0) return null;
     const t = this.getTurf();
@@ -331,7 +331,7 @@ export class Stack extends Item implements UIHost {
     return l;
   }
 
-  /** the hand-crafting window sends this */
+  /** The hand-crafting window sends this */
   async build(user: Mob, index: number) {
     const r = this.recipes[index];
     if (!r || this.amount < r.cost || !user.holds(this)) return;
@@ -349,7 +349,7 @@ export class Stack extends Item implements UIHost {
   }
 }
 
-/** metal sheets know how to build the basics */
+/** Metal sheets know how to build the basics */
 export class MetalSheet extends Stack {
   override type = "/obj/item/stack/sheet/metal";
   override recipes = [
@@ -412,7 +412,7 @@ export class Welder extends Item {
   }
   process() {
     if (!this.welding) return PROCESS_KILL;
-    // burns a bit of fuel just being on, like the original
+    // Burns a bit of fuel just being on, like the original
     this.fuel = Math.max(0, this.fuel - 0.05);
     if (this.fuel <= 0) {
       this.toggle(this.holder);
@@ -435,7 +435,7 @@ export class Welder extends Item {
   }
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
     if (!proximity) return;
-    // refuel from a fuel tank
+    // Refuel from a fuel tank
     if (target.isType("/obj/structure/reagent_dispensers/fueltank")) {
       if (this.welding) {
         user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} welds the fuel tank. that was a bad idea.</span>`);
@@ -446,7 +446,7 @@ export class Welder extends Item {
       user.toChat("<span class='notice'>Welder refueled.</span>");
       this.playSound("sound/effects/refill.ogg", 50, true);
     }
-    // lighting cigs and people on fire
+    // Lighting cigs and people on fire
     if (this.isOn() && target instanceof Living && user.intent === Intent.Harm) {
       target.adjustFireStacks(1);
       target.igniteMob();
@@ -472,7 +472,7 @@ export class Flashlight extends Item {
     user.updateInhands();
   }
   override attack(target: Mob, user: Mob) {
-    // shining a light in someones eyes on help intent (doctors do this)
+    // Shining a light in someones eyes on help intent (doctors do this)
     if (this.on && user.intent === Intent.Help && user.zoneSelected === "eyes" && target instanceof Human) {
       user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} directs ${escapeHtml(this.name)} to ${escapeHtml(target.name)}'s eyes.</span>`);
       user.toChat(target.stat === Stat.Dead ? `<span class='danger'>${escapeHtml(target.name)}'s pupils don't react to the light!</span>` : `<span class='notice'>${escapeHtml(target.name)}'s pupils narrow.</span>`);
@@ -491,7 +491,7 @@ export class Shard extends Item {
     this.pixelY = Math.floor(Math.random() * 16) - 8;
   }
   override crossed(thing: import("../../engine/movable").Movable) {
-    // stepping on glass barefoot. ow
+    // Stepping on glass barefoot. Ow
     if (thing instanceof Human && !thing.slots.shoes && !thing.lying && !thing.hasTrait(Trait.PiercImmune)) {
       thing.adjustBruteLoss(5);
       thing.knockdown(30);

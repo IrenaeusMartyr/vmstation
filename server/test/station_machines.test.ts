@@ -1,4 +1,4 @@
-// station machines: buttons, rechargers, the chem heater, the grinder
+// Station machines: buttons, rechargers, the chem heater, the grinder
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -12,7 +12,7 @@ test("station machines", async () => {
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density)) { floor = t; break; }
   const u = world.spawn<any>("/mob/living/carbon/human", floor);
   u.hasUnlimitedAccess = () => true;
-  // button -> shutters
+  // Button -> shutters
   const pod = world.spawn<any>("/obj/machinery/door/poddoor/shutters", floor.getStep(1) ?? floor);
   pod.mapId = "testshutters";
   const btn = world.spawn<any>("/obj/machinery/button/door", floor);
@@ -22,7 +22,7 @@ test("station machines", async () => {
   btn.attackHand(u);
   await new Promise((r) => setTimeout(r, 1500));
   assert.notEqual(pod.density, wasDense, "button toggled the shutters");
-  // recharger
+  // Recharger
   const gun = world.spawn<any>("/obj/item/gun/energy/laser", floor);
   gun.cell.charge = 0;
   const rc = world.spawn<any>("/obj/machinery/recharger", floor);
@@ -31,7 +31,7 @@ test("station machines", async () => {
   rc.attackBy(gun, u);
   for (let i = 0; i < 5; i++) rc.process(2);
   assert.ok(gun.cell.charge > 0, "recharging");
-  // chem heater
+  // Chem heater
   const heater = world.spawn<any>("/obj/machinery/chem_heater", floor);
   heater.stat = 0;
   const beaker = world.spawn<any>("/obj/item/reagent_containers/glass/beaker", floor);
@@ -42,7 +42,7 @@ test("station machines", async () => {
   heater.targetTemperature = 400;
   for (let i = 0; i < 10; i++) heater.process(2);
   assert.ok(beaker.reagents.temperature > 350, `heated to ${beaker.reagents.temperature}`);
-  // grinder
+  // Grinder
   const gr = world.spawn<any>("/obj/machinery/reagentgrinder", floor);
   gr.stat = 0;
   const b2 = world.spawn<any>("/obj/item/reagent_containers/glass/beaker", floor);

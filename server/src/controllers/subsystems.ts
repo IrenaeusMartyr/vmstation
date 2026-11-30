@@ -1,11 +1,11 @@
-// the always-on subsystems. game specific ones (ticker, air, jobs) live in game/
+// The always-on subsystems. Game specific ones (ticker, air, jobs) live in game/
 import { Master, ProcessingSubsystem, Subsystem } from "./master";
 import { world } from "../engine/world";
 import type { Movable } from "../engine/movable";
 import { dirTo } from "@vmstation/shared";
 import type { Turf } from "../engine/turf";
 
-/** moves mobs while their player holds a direction key. no prediction, server says where you are */
+/** Moves mobs while their player holds a direction key. No prediction, server says where you are */
 class InputSubsystem extends Subsystem {
   override name = "input";
   override wait = 0.5;
@@ -31,7 +31,7 @@ class DoAfterSubsystem extends Subsystem {
   }
 }
 
-/** yeet physics. things fly one tile per (1/speed) ticks until they hit something or run out of range */
+/** Yeet physics. Things fly one tile per (1/speed) ticks until they hit something or run out of range */
 class ThrowingSubsystem extends Subsystem {
   override name = "throwing";
   override wait = 0.5;
@@ -85,11 +85,11 @@ class ThrowingSubsystem extends Subsystem {
 export const SSinput = Master.add(new InputSubsystem());
 export const SSdoAfter = Master.add(new DoAfterSubsystem());
 export const SSthrowing = Master.add(new ThrowingSubsystem());
-/** machines: process() every 2 seconds like tg */
+/** Machines: process() every 2 seconds like tg */
 export const SSmachines = Master.add(new ProcessingSubsystem("machines", 20, 40));
-/** fast stuff: process() every 1s (welders, cigs, burning things) */
+/** Fast stuff: process() every 1s (welders, cigs, burning things) */
 export const SSobj = Master.add(new ProcessingSubsystem("objects", 10, 41));
-/** really fast stuff every 0.2s (beams, conveyor belts) */
+/** Really fast stuff every 0.2s (beams, conveyor belts) */
 export const SSfastprocess = Master.add(new ProcessingSubsystem("fastprocess", 2, 42));
 
 /** mobs Life() every 2 seconds */
@@ -113,7 +113,7 @@ class MobsSubsystem extends Subsystem {
 }
 export const SSmobs = Master.add(new MobsSubsystem());
 
-/** sends everyone their frame at the end of every tick. runs LAST */
+/** Sends everyone their frame at the end of every tick. Runs LAST */
 class NetworkSubsystem extends Subsystem {
   override name = "network";
   override wait = 0.5;

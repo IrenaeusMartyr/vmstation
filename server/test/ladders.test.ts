@@ -1,4 +1,4 @@
-// ladders: climb up, climb down, drag your friend along
+// Ladders: climb up, climb down, drag your friend along
 import { test } from "node:test";
 import assert from "node:assert";
 

@@ -1,7 +1,7 @@
-// blood brothers and internal affairs, the other two 2019 traitor flavours.
-//  - blood brothers (traitorbro): teams of two with shared objectives and no uplink. they know each other
+// Blood brothers and internal affairs, the other two 2019 traitor flavours.
+//  - blood brothers (traitorbro): teams of two with shared objectives and no uplink. They know each other
 //  - internal affairs (traitorchan's evil cousin): every agent has an uplink and is hunting the next agent
-//    in the ring, while someone else is hunting them. trust nobody
+//    in the ring, while someone else is hunting them. Trust nobody
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Player } from "../../net/player";
@@ -26,7 +26,7 @@ export class BloodBrother extends AntagDatum {
 
 function makeTeam(members: Human[]) {
   const team = members.map((h) => new BloodBrother(h));
-  // shared objectives: the first brother rolls them, everyone gets the same ones
+  // Shared objectives: the first brother rolls them, everyone gets the same ones
   const lead = team[0];
   lead.objectives.push(new AssassinateObjective(lead), new StealObjective(lead), new EscapeObjective(lead));
   for (const b of team) {
@@ -45,7 +45,7 @@ registerMode("traitorbro", (): GameMode => ({
   postSetup(crew: Player[]) {
     const pool = pickCandidates(crew, "brother", Math.max(2, Math.floor(crew.length / 5)));
     for (let i = 0; i + 1 < pool.length; i += 2) makeTeam([pool[i], pool[i + 1]]);
-    // a couple of regular traitors too, like the original
+    // A couple of regular traitors too, like the original
     for (const h of pickCandidates(crew, "traitor", Math.max(1, Math.floor(crew.length / 10)))) makeTraitor(h);
   },
   announce() {
@@ -65,7 +65,7 @@ registerMode("internal_affairs", (): GameMode => ({
       return t;
     });
     if (agents.length < 2) return;
-    // the ring: everyone hunts the next one along
+    // The ring: everyone hunts the next one along
     agents.forEach((t: Traitor, i) => {
       const target = agents[(i + 1) % agents.length].body!;
       const kill = new AssassinateObjective(t);

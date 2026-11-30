@@ -1,5 +1,5 @@
-// mechs! ported (simplified) from modules/mecha. climb in (drag urself onto it), walk around in a big metal
-// suit, click to use the selected equipment, click the mech itself for its menu. robotics builds them from a
+// Mechs! Ported (simplified) from modules/mecha. Climb in (drag yourself onto it), walk around in a big metal
+// suit, click to use the selected equipment, click the mech itself for its menu. Robotics builds them from a
 // chassis + the matching limbs + a power cell, printed at the exosuit fabricator
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -16,7 +16,7 @@ import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { Lathe } from "../research/research";
 
-/** the original mecha_equipment types we know what to do with */
+/** The original mecha_equipment types we know what to do with */
 enum EquipKind {
   Weapon,
   Drill,
@@ -39,7 +39,7 @@ export class Mecha extends Obj {
   cell: Cell | null = null;
   equipment: Item[] = [];
   selected: Item | null = null;
-  /** crates the ripley is hauling */
+  /** Crates the ripley is hauling */
   cargo: Obj[] = [];
   stepIn = 10;
   stepEnergyDrain = 10;
@@ -65,7 +65,7 @@ export class Mecha extends Obj {
     if (!(await user.doAfter(40, this)) || this.pilot) return true;
     user.stopPulling();
     user.forceMove(this);
-    user.eye = this; // the camera rides along
+    user.eye = this; // The camera rides along
     this.pilot = user;
     this.updateIcon();
     this.playSound("sound/mecha/mechmove01.ogg", 50, true);
@@ -81,7 +81,7 @@ export class Mecha extends Obj {
     this.updateIcon();
   }
 
-  /** the pilot pressing directions */
+  /** The pilot pressing directions */
   relaymove(mob: Mob, dir: number) {
     if (mob !== this.pilot || Date.now() < this.nextStep) return;
     this.nextStep = Date.now() + Math.max(1, this.stepIn) * 100;
@@ -94,7 +94,7 @@ export class Mecha extends Obj {
       this.playSound("sound/mecha/mechturn.ogg", 30, true);
       return;
     }
-    // mechs are anchored so nobody can drag them around. let go just long enough to take our own step
+    // Mechs are anchored so nobody can drag them around. let go just long enough to take our own step
     this.anchored = false;
     const moved = this.step(dir);
     this.anchored = true;
@@ -143,7 +143,7 @@ export class Mecha extends Obj {
     user.client?.openWindow({ id: `picker:mech${this.id}`, kind: "picker", title: `${this.name}: ${Math.round((this.objIntegrity / this.maxIntegrity) * 100)}% hull, ${cell}`, width: 340, height: 300, data: { ui: "mecha", action: "menu", arg: "opt", extra: { mech: this.id }, options: opts } });
   }
 
-  /** the pilot clicked something */
+  /** The pilot clicked something */
   async use(target: Atom) {
     const pilot = this.pilot;
     if (!pilot) return;
@@ -221,7 +221,7 @@ registerUI("mecha", (p, action, params) => {
   } else if (opt.startsWith("sel:")) m.selected = m.equipment.find((e) => e.id === Number(opt.slice(4))) ?? m.selected;
 });
 
-// pilots click through the mech
+// Pilots click through the mech
 world.events.on("preClick", (mob: Mob, target: Atom, pre: { handled: boolean }) => {
   if (!(mob.loc instanceof Mecha) || mob.loc.pilot !== mob) return;
   pre.handled = true;
@@ -229,7 +229,7 @@ world.events.on("preClick", (mob: Mob, target: Atom, pre: { handled: boolean }) 
 });
 
 // ---- building them: chassis + limbs + a cell ----
-/** chassis name -> the mech it turns into, and the part name prefix it needs (firefighter uses ripley limbs) */
+/** Chassis name -> the mech it turns into, and the part name prefix it needs (firefighter uses ripley limbs) */
 function recipeFor(chassisType: string) {
   const name = chassisType.split("/").pop()!;
   const mech = subtypesOf("/obj/mecha").find((p) => p.endsWith(`/${name}`));
@@ -269,7 +269,7 @@ export class MechChassis extends Item {
   }
 }
 
-/** the exosuit fabricator is a lathe that prints MECHFAB designs */
+/** The exosuit fabricator is a lathe that prints MECHFAB designs */
 export const MECHFAB = 16;
 export class ExosuitFabricator extends Lathe {
   override type = "/obj/machinery/mecha_part_fabricator";

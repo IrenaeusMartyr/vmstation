@@ -1,5 +1,5 @@
-// requests consoles. message other departments, request help or supplies, verify with your ID or stamp it,
-// shout for security, and (heads only) make a station announcement. ported from machinery/requests_console.dm
+// Requests consoles. Message other departments, request help or supplies, verify with your ID or stamp it,
+// shout for security, and (heads only) make a station announcement. Ported from machinery/requests_console.dm
 import { cluwneDenied } from "../cluwne";
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
@@ -53,7 +53,7 @@ export class RequestsConsole extends Machinery implements UIHost {
   announcementConsole = false;
   open = false;
   hackState = false;
-  /** the message being written + its auth stamps */
+  /** The message being written + its auth stamps */
   draft = { to: "", text: "", priority: ReqPriority.Normal, verified: "", stamped: "" };
   announceAuth = false;
   emergency: string | null = null;

@@ -1,4 +1,4 @@
-// the communications console. call the shuttle, make announcements, set the alert level, yell at centcom
+// The communications console. call the shuttle, make announcements, set the alert level, yell at centcom
 import { Computer } from "./computer";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
@@ -20,7 +20,7 @@ export class CommsConsole extends Computer implements UIHost {
   override type = "/obj/machinery/computer/communications";
   uiKind = "comms";
   uiSize: [number, number] = [440, 460];
-  /** the original made you swipe your id to log in */
+  /** The original made you swipe your id to log in */
   authenticated: "none" | "head" | "captain" = "none";
   lastAnnounce = 0;
   lastCentcom = 0;
@@ -83,7 +83,7 @@ export class CommsConsole extends Computer implements UIHost {
       case "security": {
         const level = String(params.level) as SecLevel;
         if (!SEC_LEVELS.includes(level) || level === "delta") return false;
-        // red needs the captain (the original wanted two keycard swipes, close enough)
+        // Red needs the captain (the original wanted two keycard swipes, close enough)
         if (level === "red" && this.authenticated !== "captain") {
           user.toChat("<span class='warning'>Red alert requires captain-level authorization.</span>");
           return false;

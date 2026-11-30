@@ -1,4 +1,4 @@
-// mount an air alarm frame, wire it up, get an air alarm. light fixture frames too
+// Mount an air alarm frame, wire it up, get an air alarm. Light fixture frames too
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -28,7 +28,7 @@ test("wall frames", async () => {
   await build.attackBy(coil, h);
   await build.attackBy(give("/obj/item/screwdriver"), h);
   assert.ok(floor.contents.some((c: any) => c.isType("/obj/machinery/airalarm")), "air alarm built");
-  // mapped light frames work too
+  // Mapped light frames work too
   const lc = world.spawn<any>("/obj/structure/light_construct", floor);
   await lc.attackBy(coil, h);
   await lc.attackBy(give("/obj/item/screwdriver"), h);

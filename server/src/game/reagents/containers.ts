@@ -1,5 +1,5 @@
-// reagent containers: beakers, bottles, syringes, hypos, pills, patches, sprays, droppers, food and drinks.
-// ported from modules/reagents/reagent_containers + modules/food_and_drinks
+// Reagent containers: beakers, bottles, syringes, hypos, pills, patches, sprays, droppers, food and drinks.
+// Ported from modules/reagents/reagent_containers + modules/food_and_drinks
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
@@ -59,7 +59,7 @@ export class ReagentContainer extends Item {
   override examine(user: Mob) {
     const l = super.examine(user);
     if (this.reagents?.total) {
-      // science goggles show the exact contents in the original. we show them to everyone adjacent, the original was a pain
+      // Science goggles show the exact contents in the original. We show them to everyone adjacent, the original was a pain
       l.push(user.adjacent(this) ? `It contains: ${this.reagents.describe()}` : `It contains ${this.reagents.total.toFixed(0)} units of various reagents.`);
     } else l.push("It's empty.");
     return l;
@@ -81,7 +81,7 @@ export class ReagentContainer extends Item {
   }
 }
 
-/** beakers, bottles, buckets. open containers you can pour */
+/** Beakers, bottles, buckets. Open containers you can pour */
 export class GlassContainer extends ReagentContainer {
   override type = "/obj/item/reagent_containers/glass";
   override volume = 50;
@@ -105,7 +105,7 @@ export class GlassContainer extends ReagentContainer {
       user.toChat(`<span class='warning'>${escapeHtml(this.name)} is empty!</span>`);
       return;
     }
-    // feed it to them
+    // Feed it to them
     if (target !== user) {
       target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} attempts to feed ${escapeHtml(target.name)} something from ${escapeHtml(this.name)}.</span>`);
       if (!(await user.doAfter(30, target))) return;
@@ -122,7 +122,7 @@ export class GlassContainer extends ReagentContainer {
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
     if (!proximity) return;
     const other = (target as any).reagents as Reagents | undefined;
-    // filling from a dispenser/tank
+    // Filling from a dispenser/tank
     if (target.isType("/obj/structure/reagent_dispensers") && other) {
       if (!other.total) {
         user.toChat(`<span class='warning'>${escapeHtml(target.name)} is empty!</span>`);
@@ -132,7 +132,7 @@ export class GlassContainer extends ReagentContainer {
       user.toChat(`<span class='notice'>You fill ${escapeHtml(this.name)} with ${n.toFixed(0)} unit${n === 1 ? "" : "s"} of the contents of ${escapeHtml(target.name)}.</span>`);
       return;
     }
-    // pouring into another open container
+    // Pouring into another open container
     if (other && (target instanceof GlassContainer || target instanceof Drink || (target as any).acceptsReagents)) {
       if (!this.reagents.total) {
         user.toChat(`<span class='warning'>${escapeHtml(this.name)} is empty!</span>`);
@@ -154,7 +154,7 @@ export class GlassContainer extends ReagentContainer {
   }
 
   override attackBy(item: Item, user: Mob) {
-    // heating with a lighter/welder like the original
+    // Heating with a lighter/welder like the original
     if (item.heat > 0 && this.reagents.total) {
       this.reagents.heat(item.heat / 50);
       user.toChat(`<span class='notice'>You heat ${escapeHtml(this.name)} with ${escapeHtml(item.name)}.</span>`);
@@ -186,7 +186,7 @@ export class Syringe extends ReagentContainer {
     this.updateIcon();
   }
   override attack() {
-    // syringes do everything through afterattack, the original skipped the whack too
+    // Syringes do everything through afterattack, the original skipped the whack too
   }
   override preAttack(target: Atom, user: Mob) {
     void this.useOn(target, user);
@@ -201,7 +201,7 @@ export class Syringe extends ReagentContainer {
         return;
       }
       if (target instanceof Carbon) {
-        // drawing blood
+        // Drawing blood
         if (target !== user) {
           target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} is trying to take a blood sample from ${escapeHtml(target.name)}!</span>`);
           this.busy = true;
@@ -256,7 +256,7 @@ export class Syringe extends ReagentContainer {
   }
 }
 
-/** hyposprays and medipens: instant injection */
+/** Hyposprays and medipens: instant injection */
 export class Hypospray extends ReagentContainer {
   override type = "/obj/item/reagent_containers/hypospray";
   ignoreFlags = 0;
@@ -279,7 +279,7 @@ export class Hypospray extends ReagentContainer {
   }
 }
 
-/** pills (swallowed) and patches (stuck on, touch method) */
+/** Pills (swallowed) and patches (stuck on, touch method) */
 export class Pill extends ReagentContainer {
   override type = "/obj/item/reagent_containers/pill";
   apply = INGEST;
@@ -321,7 +321,7 @@ export class Spray extends ReagentContainer {
     const part = this.reagents.copy();
     part.removeAll(Math.max(0, part.total - this.amountPerTransferFromThis));
     this.reagents.removeAll(this.amountPerTransferFromThis);
-    // walk toward the target touching everything on the way
+    // Walk toward the target touching everything on the way
     let cur = from;
     for (let i = 0; i < this.sprayRange; i++) {
       const dx = Math.sign(t.x - cur.x), dy = Math.sign(t.y - cur.y);
@@ -353,7 +353,7 @@ export class Snack extends Food {
   override volume = 50;
 
   override initialize() {
-    // food without listed reagents still feeds you a little, the original always had some nutriment
+    // Food without listed reagents still feeds you a little, the original always had some nutriment
     super.initialize();
     if (!this.reagents.total) this.reagents.add("/datum/reagent/consumable/nutriment", 1);
   }
@@ -390,7 +390,7 @@ export class Snack extends Food {
     const taste = this.tastes ? Object.keys(this.tastes).slice(0, 3).join(", ") : this.reagents.tasteText();
     eater.toChat(`<span class='notice'>You can taste ${escapeHtml(taste)}.</span>`);
     if (this.foodtype & (GROSS | TOXIC)) {
-      // eating gross stuff. the original had a whole likes/dislikes system per species, this is the short version
+      // Eating gross stuff. The original had a whole likes/dislikes system per species, this is the short version
       eater.toChat("<span class='warning'>That didn't taste very good...</span>");
       if (eater instanceof Human) eater.disgust += 15;
     } else if (this.foodtype & JUNKFOOD && eater instanceof Human && eater.nutrition > 450) eater.disgust += 5;
@@ -446,7 +446,7 @@ export class Drink extends Food {
     GlassContainer.prototype.afterAttack.call(this, target, user, proximity);
   }
   override updateIconState() {
-    // drinking glasses take the look of whatever's in them, like the original glass_icon_state
+    // Drinking glasses take the look of whatever's in them, like the original glass_icon_state
     if (!this.isType("/obj/item/reagent_containers/food/drinks/drinkingglass")) return;
     const top = this.reagents?.majority();
     const def = top ? REAGENTS.get(top) : null;

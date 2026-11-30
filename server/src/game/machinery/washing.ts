@@ -1,5 +1,5 @@
-// the washing machine. stuff clothes in, maybe a crayon for colour, close it, alt-click, wait. comes out dyed.
-// put a corgi in and... well. ported from machinery/washing_machine.dm
+// The washing machine. Stuff clothes in, maybe a crayon for colour, close it, alt-click, wait. Comes out dyed.
+// Put a corgi in and... well. Ported from machinery/washing_machine.dm
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Overlay } from "@vmstation/shared";
@@ -55,7 +55,7 @@ export class WashingMachine extends Machinery {
     for (const c of [...this.contents]) {
       if (c === dye) continue;
       if (c.isType("/mob/living/simple_animal/pet/dog/corgi")) {
-        // rip ian. the original made a bloody mess and an ian costume
+        // The original made a bloody mess and an ian costume
         this.bloodyMess = true;
         (c as Living).gib?.();
         continue;
@@ -122,7 +122,7 @@ export class WashingMachine extends Machinery {
     }
     return true;
   }
-  /** soap it clean (the original cleaned it with any cleaning act) */
+  /** Soap it clean (the original cleaned it with any cleaning act) */
   cleanUp() {
     if (!this.busy) {
       this.bloodyMess = false;

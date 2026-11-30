@@ -1,6 +1,6 @@
-// assemblies: signalers, igniters, timers, proximity sensors, and the holder that pairs two of them up.
-// ported (simplified) from modules/assembly/*.dm. signal a door wire, rig a timer to an igniter, strap the
-// lot to a plasma tank... you know the drill. please don't bomb the bar
+// Assemblies: signalers, igniters, timers, proximity sensors, and the holder that pairs two of them up.
+// Ported (simplified) from modules/assembly/*.dm. signal a door wire, rig a timer to an igniter, strap the
+// lot to a plasma tank... you know the drill. Please don't bomb the bar
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
@@ -15,7 +15,7 @@ import { Living } from "../mobs/living";
 import { doSparks } from "../effects/effects";
 import { log, LogCategory } from "../../log";
 
-/** something an assembly (or assembly holder) can be plugged into */
+/** Something an assembly (or assembly holder) can be plugged into */
 export interface PulseTarget {
   assemblyPulsed(device: Item, from: Assembly): void;
 }
@@ -25,24 +25,24 @@ export const DEFAULT_SIGNALER_CODE = 30;
 
 export class Assembly extends Item implements UIHost {
   override type = "/obj/item/assembly";
-  /** secured = ready to use. unsecured (screwdriver) = can be attached to stuff */
+  /** secured = ready to use. Unsecured (screwdriver) = can be attached to stuff */
   secured = true;
-  /** the assembly_holder we're in, if any (not `holder`, that's the mob holding us) */
+  /** The assembly_holder we're in, if any (not `holder`, that's the mob holding us) */
   pair: AssemblyHolder | null = null;
   /** Original 3 second cooldown between activations, so you can't machine gun it */
   nextActivate = 0;
   uiKind = "assembly";
   uiSize: [number, number] = [300, 220];
 
-  /** do your thing. returns false if on cooldown or not ready */
+  /** Do your thing. Returns false if on cooldown or not ready */
   activate(): boolean {
     if (this.destroyed || !this.secured || Date.now() < this.nextActivate) return false;
     this.nextActivate = Date.now() + 3000;
     return true;
   }
-  /** we went off: tell whatever we're attached to */
+  /** We went off: tell whatever we're attached to */
   pulse() {
-    // whatever we're plugged into (a door wire, a transfer valve, a tank bomb) gets the pulse
+    // Whatever we're plugged into (a door wire, a transfer valve, a tank bomb) gets the pulse
     if (this.pair) this.pair.processActivation(this);
     else if (this.loc && (this.loc as Partial<PulseTarget>).assemblyPulsed) (this.loc as unknown as PulseTarget).assemblyPulsed(this, this);
     world.events.emit("assemblyPulse", this);
@@ -174,7 +174,7 @@ export class Igniter extends Assembly {
     const t = this.getTurf();
     if (t) world.events.emit("heatSource", t, 1000);
     doSparks(2, this);
-    // strapped to a tank? that's a tank bomb, and this is the moment of truth
+    // Strapped to a tank? That's a tank bomb, and this is the moment of truth
     const tank = this.pair?.loc as (Partial<{ ignite(): void }> & object) | null | undefined;
     if (tank?.ignite) tank.ignite();
     return true;
@@ -264,7 +264,7 @@ export class ProxSensor extends Assembly {
       return;
     }
     if (!this.scanning) return PROCESS_KILL;
-    // anyone walking around in range sets it off. don't stand next to your own mine
+    // Anyone walking around in range sets it off. Don't stand next to your own mine
     const t = this.getTurf();
     if (!t) return;
     for (const m of world.mobsInView(t, this.sensitivity)) {
@@ -327,11 +327,11 @@ export class AssemblyHolder extends Item {
     if (!this.left) this.left = a;
     else this.right = a;
   }
-  /** one side went off: the other side does its thing */
+  /** One side went off: the other side does its thing */
   processActivation(from: Assembly) {
     const other = from === this.left ? this.right : this.left;
     other?.activate();
-    // the tank (or whatever) we're strapped to might care too
+    // The tank (or whatever) we're strapped to might care too
     if (this.loc && (this.loc as Partial<PulseTarget>).assemblyPulsed) (this.loc as unknown as PulseTarget).assemblyPulsed(this, from);
   }
   override buildOverlays(): Overlay[] {
@@ -345,12 +345,12 @@ export class AssemblyHolder extends Item {
     this.right?.crossed(thing, old);
   }
   override attackSelf(user: Mob) {
-    // open whichever part has a window worth seeing
+    // Open whichever part has a window worth seeing
     for (const a of [this.left, this.right]) if (a && !(a instanceof Igniter)) return openUI(user, a);
   }
   override attackBy(item: Item, user: Mob) {
     if (item.isTool("screwdriver")) {
-      // pop it apart
+      // Pop it apart
       const t = this.getTurf();
       for (const a of [this.left, this.right]) if (a) {
         a.pair = null;

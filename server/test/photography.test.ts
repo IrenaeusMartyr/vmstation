@@ -35,7 +35,7 @@ test("photography odds and ends", async () => {
   assert.equal(album.canInsert(world.spawn<any>("/obj/item/pen", floor), null, true), false, "pens don't go in albums");
   assert.ok(album.canInsert(photo, null, true));
 
-  // newscaster story with the photo in hand
+  // Newscaster story with the photo in hand
   newsNetwork.createChannel("Station Pics", "Test", false);
   const nc = world.spawn<any>("/obj/machinery/newscaster", floor);
   nc.stat = 0;
@@ -55,12 +55,12 @@ test("photography odds and ends", async () => {
   assert.ok(hung, "frame on the wall");
   assert.equal(hung.framed, photo, "photo moved into the hung frame");
   assert.equal(photo.loc, hung);
-  // wirecutters get the photo back out
+  // Wirecutters get the photo back out
   h.putInHand(world.spawn<any>("/obj/item/wirecutters", floor), h.activeHand);
   await hung.attackBy(h.getActiveHeld(), h);
   assert.equal(hung.framed, null);
 
-  // the AI camera: toggle camera mode, click something, it lands in the library
+  // The AI camera: toggle camera mode, click something, it lands in the library
   const ai = world.spawn<any>("/mob/living/silicon/ai", floor.getStep(2) ?? floor);
   const fake = { mob: ai, openWindow: () => {} } as any;
   runVerb(fake, "siliconcameramode", {});
@@ -68,7 +68,7 @@ test("photography odds and ends", async () => {
   world.events.emit("preClick", ai, floor, pre);
   assert.ok(pre.handled, "camera mode ate the click");
   assert.equal(siliconLibrary(ai).pics.length, 1, "image recorded");
-  // borgs upload to the AI
+  // Borgs upload to the AI
   const borg = world.spawn<any>("/mob/living/silicon/robot", floor);
   runVerb({ mob: borg, openWindow: () => {} } as any, "siliconcameramode", {});
   const pre2 = { handled: false };

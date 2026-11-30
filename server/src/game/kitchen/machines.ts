@@ -1,5 +1,5 @@
-// more kitchen + botany machines: the gibber, the deep fryer, and the biogenerator.
-// ported (simplified) from kitchen_machinery/gibber.dm, deep_fryer.dm and hydroponics/biogenerator.dm
+// More kitchen + botany machines: the gibber, the deep fryer, and the biogenerator.
+// Ported (simplified) from kitchen_machinery/gibber.dm, deep_fryer.dm and hydroponics/biogenerator.dm
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -20,7 +20,7 @@ export class Gibber extends Machinery {
   override occupant: Living | null = null;
   busy = false;
 
-  /** stuff a grabbed (or dragged) body in. the original needed an aggressive grab, so do we */
+  /** Stuff a grabbed (or dragged) body in. The original needed an aggressive grab, so do we */
   async mouseDrop(dropped: Atom, user: Mob) {
     if (!(dropped instanceof Living) || this.occupant || this.busy || !user.adjacent(this) || !user.adjacent(dropped)) return false;
     if (dropped.stat !== Stat.Dead && dropped instanceof Human) {
@@ -72,7 +72,7 @@ export class DeepFryer extends Machinery {
   override attackBy(item: Item, user: Mob) {
     if (this.frying) return user.toChat("<span class='warning'>There's already something in the oil!</span>"), true;
     if (this.stat & (NOPOWER | BROKEN)) return super.attackBy(item, user);
-    // the original let you fry literally anything. so do we. a deep fried toolbox is a delicacy
+    // The original let you fry literally anything. So do we. A deep fried toolbox is a delicacy
     if (item.itemFlags & NODROP) return super.attackBy(item, user);
     if (!user.transferItemTo(item, this)) return true;
     this.frying = item;
@@ -91,7 +91,7 @@ export class DeepFryer extends Machinery {
     it.name = `deep fried ${it.name}`;
     it.color = "#c08040";
     it.desc = `${it.desc ?? ""} It's been deep fried.`.trim();
-    // food gets a bit more filling. non food just looks delicious (you still can't eat the toolbox)
+    // Food gets a bit more filling. Non food just looks delicious (you still can't eat the toolbox)
     if (it instanceof ReagentContainer) it.reagents.add("/datum/reagent/consumable/nutriment", 4);
     it.forceMove(this.getTurf());
     this.say("Ding!");
@@ -116,7 +116,7 @@ function recipes(): BioRecipe[] {
     if (Number(v.buildType) !== 32) continue; // BIOGENERATOR
     const cost = Number((v.materials as Record<string, number> | undefined)?.["/datum/material/biomass"] ?? 0);
     const path = (v.buildPath as any)?.$type;
-    // every design inherits an empty make_reagents list, only count it if there's actually something in it
+    // Every design inherits an empty make_reagents list, only count it if there's actually something in it
     const reagents = v.makeReagents && typeof v.makeReagents === "object" && Object.keys(v.makeReagents).length ? (v.makeReagents as Record<string, number>) : undefined;
     if (!cost || (!(typeof path === "string" && typeExists(path)) && !reagents)) continue;
     bioRecipes.push({ id: p, name: String(v.name ?? p), cost, path: typeof path === "string" ? path : undefined, reagents });
@@ -140,7 +140,7 @@ export class Biogenerator extends Machinery {
       this.updateIcon();
       return true;
     }
-    // plants go in, biomass comes out. the original used nutriment content, close enough
+    // Plants go in, biomass comes out. The original used nutriment content, close enough
     if (item.isType("/obj/item/reagent_containers/food/snacks/grown")) {
       const nut = (item as ReagentContainer).reagents?.amount("/datum/reagent/consumable/nutriment") ?? 0;
       const gained = Math.max(1, Math.round(nut * 10));

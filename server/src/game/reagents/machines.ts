@@ -1,4 +1,4 @@
-// chem machines: dispensers (chem, soda, booze), the chemmaster, and the big tanks (water, fuel).
+// Chem machines: dispensers (chem, soda, booze), the chemmaster, and the big tanks (water, fuel).
 import type { Overlay } from "@vmstation/shared";
 import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
 import { Structure } from "../objects/structures";
@@ -34,7 +34,7 @@ export class ChemDispenser extends Machinery implements UIHost {
 
   override process() {
     super.process(2);
-    // recharge like the original recharge_amount
+    // Recharge like the original recharge_amount
     if (!(this.stat & (NOPOWER | BROKEN))) this.energy = Math.min(this.maxEnergy, this.energy + 2);
     return undefined;
   }
@@ -202,7 +202,7 @@ export class ChemMaster extends Machinery implements UIHost {
   }
 }
 
-/** water tanks, fuel tanks, beer kegs, pepper spray refillers... */
+/** Water tanks, fuel tanks, beer kegs, pepper spray refillers... */
 export class ReagentDispenserTank extends Structure {
   override type = "/obj/structure/reagent_dispensers";
   tankVolume = 1000;
@@ -232,7 +232,7 @@ export class ReagentDispenserTank extends Structure {
   override fireAct() {
     if (this.isType("/obj/structure/reagent_dispensers/fueltank")) this.boom();
   }
-  /** the fuel tank go boom. classic */
+  /** The fuel tank go boom. Classic */
   boom() {
     if (this.destroyed) return;
     const t = this.getTurf();
@@ -246,8 +246,8 @@ export class ReagentDispenserTank extends Structure {
   }
 }
 
-/** prison tofu, from the issue list: it used to be flagged GROSS (instant disgust + vomiting).
- * now its just bland and sad, which is what prison food should be */
+/** Prison tofu, from the issue list: it used to be flagged GROSS (instant disgust + vomiting).
+ * Now its just bland and sad, which is what prison food should be */
 export class PrisonTofu extends Snack {
   override type = "/obj/item/reagent_containers/food/snacks/tofu/prison";
   override initialize() {

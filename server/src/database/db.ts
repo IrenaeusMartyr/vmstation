@@ -1,4 +1,4 @@
-// the database. MariaDB via mysql2. schema is in server/database/schema.sql
+// The database. MariaDB via mysql2. Schema is in server/database/schema.sql
 // if the db is turned off in settings everything still works, it just forgets stuff on reboot
 // (prefs get saved to json files in server/data/runtime so your character survives at least)
 import mysql from "mysql2/promise";
@@ -27,7 +27,7 @@ const RUNTIME = path.join(DATA, "runtime");
 
 class Database {
   pool: mysql.Pool | null = null;
-  /** memory fallbacks when the db is off */
+  /** Memory fallbacks when the db is off */
   private memBans: BanRow[] = [];
   private memPlaytime = new Map<string, Map<string, number>>();
   private memPolls: any[] = [];
@@ -108,7 +108,7 @@ class Database {
       this.memNotes = d.notes ?? [];
       for (const [ckey, jobs] of Object.entries(d.playtime ?? {})) this.memPlaytime.set(ckey, new Map(Object.entries(jobs as Record<string, number>)));
     } catch {
-      // no file yet, fresh start
+      // No file yet, fresh start
     }
   }
   saveMemory() {
@@ -137,7 +137,7 @@ class Database {
     if (!this.pool) return discordId.startsWith("dev:") ? wanted : `${wanted}`;
     const existing = await this.query(`SELECT ckey FROM ${this.t("player")} WHERE discord_id = ?`, [discordId]);
     if (existing[0]) return existing[0].ckey;
-    // ckey taken by someone else? stick numbers on it until its free
+    // ckey taken by someone else? Stick numbers on it until its free
     let ckey = wanted;
     for (let i = 2; (await this.query(`SELECT 1 FROM ${this.t("player")} WHERE ckey = ?`, [ckey])).length; i++) ckey = `${wanted}${i}`;
     await this.exec(`INSERT INTO ${this.t("player")} (ckey, discord_id, display_name, firstseen, lastseen) VALUES (?, ?, ?, NOW(), NOW())`, [ckey, discordId, displayName]);
@@ -184,7 +184,7 @@ class Database {
   }
 
   // ---- playtime ----
-  /** adds minutes to a job (and the Living/Ghost totals). this is what the original forgot to actually do */
+  /** Adds minutes to a job (and the Living/Ghost totals). this is what the original forgot to actually do */
   async addPlaytime(ckey: string, job: string, minutes: number) {
     if (!this.pool) {
       const m = this.memPlaytime.get(ckey) ?? new Map<string, number>();

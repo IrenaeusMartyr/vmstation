@@ -1,5 +1,5 @@
-// limbs and dismemberment. ported (simplified) from modules/surgery/bodyparts. sharp weapons on a badly
-// hurt limb, or a big explosion, can take an arm, a leg or (oof) the head off. a missing arm can't hold
+// Limbs and dismemberment. Ported (simplified) from modules/surgery/bodyparts. sharp weapons on a badly
+// hurt limb, or a big explosion, can take an arm, a leg or (oof) the head off. A missing arm can't hold
 // anything, missing legs slow you down (no legs = crawling), no head = dead. limb attachment surgery
 // sticks a limb back on, organic or robotic
 import { world } from "../../engine/world";
@@ -15,12 +15,12 @@ import { prob } from "../util";
 
 export const LIMBS = ["head", "l_arm", "r_arm", "l_leg", "r_leg"] as const;
 const LIMB_NAME: Record<string, string> = { head: "head", l_arm: "left arm", r_arm: "right arm", l_leg: "left leg", r_leg: "right leg" };
-/** which hand index each arm holds */
+/** Which hand index each arm holds */
 const ARM_HAND: Record<string, number> = { l_arm: 0, r_arm: 1 };
 
 export class Bodypart extends Item {
   override type = "/obj/item/bodypart";
-  /** whose it was, for flavour */
+  /** Whose it was, for flavour */
   ownerName = "";
   get limb(): string | null {
     const m = this.type.match(/^\/obj\/item\/bodypart\/(head|l_arm|r_arm|l_leg|r_leg)/);
@@ -36,7 +36,7 @@ export function dismember(h: Human, limb: string, cause: string) {
   const t = h.getTurf();
   h.missingLimbs.add(limb);
   const wasRobotic = h.roboticLimbs.delete(limb);
-  // drop whatever that hand was holding
+  // Drop whatever that hand was holding
   if (limb in ARM_HAND) {
     const held = h.held[ARM_HAND[limb]];
     if (held) h.dropItem(held);
@@ -45,7 +45,7 @@ export function dismember(h: Human, limb: string, cause: string) {
   part.name = `${h.realName}'s ${LIMB_NAME[limb]}`;
   part.ownerName = h.realName;
   if (limb === "head") {
-    // the brain and friends go with the head
+    // The brain and friends go with the head
     for (const o of organs(h)) if (ORGAN_ZONE[o.slot] === "head") o.forceMove(part);
     if (h.stat !== Stat.Dead) h.death();
   }
@@ -61,7 +61,7 @@ export function attachLimb(h: Human, part: Bodypart, user: Mob | null) {
   const limb = part.limb;
   if (!limb || !h.missingLimbs.has(limb)) return false;
   user?.unequip(part, true);
-  // a head brings its brain back (good luck with the defib)
+  // A head brings its brain back (good luck with the defib)
   for (const c of [...part.contents]) c.forceMove(h);
   h.missingLimbs.delete(limb);
   if (part.robotic) h.roboticLimbs.add(limb);
@@ -70,7 +70,7 @@ export function attachLimb(h: Human, part: Bodypart, user: Mob | null) {
   return true;
 }
 
-// sharp things chop. only when the target's already pretty beat up, and only sometimes
+// sharp things chop. Only when the target's already pretty beat up, and only sometimes
 world.events.on("meleeHit", (target: Atom, item: Item, user: Mob, zone: string) => {
   if (!(target instanceof Human)) return;
   const limb = zone === "eyes" || zone === "mouth" ? "head" : zone;
@@ -80,20 +80,20 @@ world.events.on("meleeHit", (target: Atom, item: Item, user: Mob, zone: string) 
   if (prob(limb === "head" ? (item.force - 10) / 3 : item.force - 10)) dismember(target, limb, "sliced clean off");
 });
 
-// big booms rip things off
+// Big booms goodbye things off
 world.events.on("mobExploded", (m: Atom, severity: number) => {
   if (!(m instanceof Human) || m.destroyed || severity > 2) return;
   for (const limb of ["l_arm", "r_arm", "l_leg", "r_leg"]) if (prob(severity === 1 ? 50 : 15)) dismember(m, limb, "blown off");
 });
 
-/** no legs = slow, robot legs = a bit faster than nothing */
+/** No legs = slow, robot legs = a bit faster than nothing */
 world.events.on("humanMovementDelay", (h: Human, out: { delay: number }) => {
   const legs = ["l_leg", "r_leg"].filter((l) => !h.missingLimbs.has(l)).length;
   if (legs === 1) out.delay += 2;
   if (legs === 0) out.delay += 6;
 });
 
-/** no arm, no holding stuff with that hand */
+/** No arm, no holding stuff with that hand */
 world.events.on("tryPutInHand", (h: Mob, hand: number, result: { blocked: boolean }) => {
   if (!(h instanceof Human)) return;
   const arm = hand === 0 ? "l_arm" : "r_arm";

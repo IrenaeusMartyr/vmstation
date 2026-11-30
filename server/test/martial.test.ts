@@ -1,4 +1,4 @@
-// martial arts: krav gloves, carp scroll + deflect, CQC combo, boxing, the cook, the spell implant
+// Martial arts: krav gloves, carp scroll + deflect, CQC combo, boxing, the cook, the spell implant
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -20,7 +20,7 @@ test("martial arts", async () => {
   A.doAfter = async () => true;
   const fresh = () => { D.revive?.(true); D.bruteLoss = D.fireLoss = D.oxyLoss = D.staminaLoss = 0; D.paralyzedUntil = D.stunnedUntil = D.knockdownUntil = D.unconsciousUntil = 0; D.updateHealth?.(); };
 
-  // krav maga gloves teach while worn
+  // Krav maga gloves teach while worn
   A.equipToSlot(world.spawn<any>("/obj/item/clothing/gloves/krav_maga/sec", floor), "gloves", true);
   world.events.emit("equipChanged", A);
   assert.ok(M.martialArtOf(A) instanceof M.KravMaga, "gloves taught krav maga");
@@ -38,19 +38,19 @@ test("martial arts", async () => {
   world.events.emit("equipChanged", A);
   assert.equal(M.martialArtOf(A), null, "gloves off, krav forgotten");
 
-  // the carp scroll
+  // The carp scroll
   const scroll = world.spawn<any>("/obj/item/book/granter/martial/carp", floor);
   A.putInHand(scroll, A.activeHand);
   await scroll.attackSelf(A);
   assert.ok(M.martialArtOf(A) instanceof M.SleepingCarp, "scroll taught sleeping carp");
   assert.equal(scroll.name, "empty scroll");
-  // carp won't be overridden by temporary arts
+  // Carp won't be overridden by temporary arts
   assert.equal(new M.KravMaga().teach(A, true), false);
   // deflect
   const out = { deflect: false };
   world.events.emit("mobProjectileHit", A, world.spawn<any>("/obj/item/projectile/bullet", null), out);
   assert.ok(out.deflect, "carp deflects bullets");
-  // wrist wrench: disarm disarm
+  // Wrist wrench: disarm disarm
   fresh();
   const knife = world.spawn<any>("/obj/item/kitchen/knife", floor);
   D.putInHand(knife, D.activeHand);
@@ -67,7 +67,7 @@ test("martial arts", async () => {
   for (let i = 0; i < 20; i++) { const o = { handled: false }; const hp = B.bruteLoss; world.events.emit("martialAttack", D, B, Intent.Harm, o); if (o.handled && B.bruteLoss === hp) blocked++; }
   assert.ok(blocked > 5, `cqc blocks punches in throw mode (${blocked}/20)`);
 
-  // boxing is stamina only
+  // Boxing is stamina only
   const C = world.spawn<any>("/mob/living/carbon/human", floor);
   new M.Boxing().teach(C);
   fresh();
@@ -75,17 +75,17 @@ test("martial arts", async () => {
   D.attackHand(C);
   assert.ok(D.staminaLoss > 0 && D.bruteLoss === 0, "boxing does stamina damage");
 
-  // the cook
+  // The cook
   world.events.emit("jobEquipped", C, "Cook");
   assert.ok(M.martialArtOf(C) instanceof M.CloseQuartersCooking, "the cook knows CQC");
   assert.equal(M.martialArtOf(C)!.canUse(C), !!C.getTurf().area.isType("/area/crew_quarters/kitchen"));
 
-  // spell implant (robeless)
+  // Spell implant (robeless)
   const imp = world.spawn<any>("/obj/item/implant/spell", null);
   imp.spellId = "smoke";
   imp.implant(D, null, true);
   assert.ok(knowsSpell(D, "smoke"), "spell implant granted the spell");
-  // krav implant toggles
+  // Krav implant toggles
   const kimp = world.spawn<any>("/obj/item/implant/krav_maga", null);
   kimp.implant(C, null, true);
   kimp.activate();

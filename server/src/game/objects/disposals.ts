@@ -1,7 +1,7 @@
-// disposals: the pneumatic tube network under the floor. bins flush a holder down the trunk, it zooms pipe to pipe
+// Disposals: the pneumatic tube network under the floor. Bins flush a holder down the trunk, it zooms pipe to pipe
 // (junctions pick a way, mail sorters read the package's tag), and pops out at an outlet, back up a bin, or out of a
-// broken pipe. plus package wrapping and the destination tagger so cargo can actually deliver mail.
-// ported from modules/recycling/disposal/*.dm and sortingmachinery.dm
+// broken pipe. Plus package wrapping and the destination tagger so cargo can actually deliver mail.
+// Ported from modules/recycling/disposal/*.dm and sortingmachinery.dm
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -22,14 +22,14 @@ import { log, LogCategory } from "../../log";
 import { Intent } from "../../engine/mob";
 import { prob } from "../util";
 
-// byond dirs. DOWN is the original's "just came out of a bin" marker
+// Byond dirs. DOWN is the original's "just came out of a bin" marker
 const N = 1, S = 2, E = 4, W = 8, DOWN = 32;
 const CARDINALS = [N, S, E, W];
 const LEFT: Record<number, number> = { [N]: W, [W]: S, [S]: E, [E]: N }; // turn(dir, 90)
 const RIGHT: Record<number, number> = { [N]: E, [E]: S, [S]: W, [W]: N }; // turn(dir, -90)
 const FLIP: Record<number, number> = { [N]: S, [S]: N, [E]: W, [W]: E };
 const DISP_DIR_LEFT = 1, DISP_DIR_RIGHT = 2, DISP_DIR_FLIP = 4, DISP_DIR_NONE = 8;
-/** play an icon state once (the original flick()) */
+/** Play an icon state once (the original flick()) */
 function flickState(a: Atom, state: string, ms: number) {
   world.fx({ kind: "flick", id: a.id, state, duration: ms }, a);
 }
@@ -43,7 +43,7 @@ export const TAGGER_LOCATIONS = ["Disposals", "Cargo Bay", "QM Office", "Enginee
 export class DisposalHolder extends Obj {
   override type = "/obj/structure/disposalholder";
   active = false;
-  /** steps left before giving up (pipe loops) */
+  /** Steps left before giving up (pipe loops) */
   count = 1000;
   destinationTag = 0;
   tomail = false;
@@ -52,7 +52,7 @@ export class DisposalHolder extends Obj {
     super.initialize();
     this.invisibility = 101;
   }
-  /** suck up everything in the bin. Original newHolderDestination + init: bins and chutes tag everything for
+  /** Suck up everything in the bin. Original newHolderDestination + init: bins and chutes tag everything for
    * Disposals (1) so the trash finds its way to the disposals room; a tagged package overrides that */
   fill(from: Atom) {
     if (from.isType("/obj/machinery/disposal/bin") || from.isType("/obj/machinery/disposal/deliveryChute")) this.destinationTag = 1;
@@ -65,7 +65,7 @@ export class DisposalHolder extends Obj {
       if (tag && !this.hasMob) this.destinationTag = tag;
     }
   }
-  /** the next pipe in our direction that has an opening facing us */
+  /** The next pipe in our direction that has an opening facing us */
   findPipe(t: Turf | null): DisposalPipe | null {
     if (!t) return null;
     const back = FLIP[this.dir];
@@ -76,7 +76,7 @@ export class DisposalHolder extends Obj {
     if (other.hasMob) this.hasMob = true;
     other.qdel();
   }
-  /** someone inside banging on the pipes */
+  /** Someone inside banging on the pipes */
   relaymove(user: Mob) {
     if (user.incapacitated() || Date.now() < (this as unknown as { lastClang?: number }).lastClang! + 1000) return;
     (this as unknown as { lastClang: number }).lastClang = Date.now();
@@ -98,7 +98,7 @@ export class DisposalPipe extends Structure {
   }
   computeDirs() {
     let flags = this.initializeDirs;
-    if ([5, 6, 9, 10].includes(this.dir)) flags = 0; // bent pipes: the diagonal dir already IS both openings
+    if ([5, 6, 9, 10].includes(this.dir)) flags = 0; // Bent pipes: the diagonal dir already IS both openings
     if (flags === DISP_DIR_NONE) return void (this.dpdir = 0);
     let d = this.dir;
     if (flags & DISP_DIR_LEFT) d |= LEFT[this.dir] ?? 0;
@@ -109,7 +109,7 @@ export class DisposalPipe extends Structure {
   nextDir(h: DisposalHolder): number {
     return this.dpdir & ~FLIP[h.dir];
   }
-  /** move the holder on. returns the pipe it went into, or null if it fell out */
+  /** Move the holder on. Returns the pipe it went into, or null if it fell out */
   transfer(h: DisposalHolder): DisposalPipe | null {
     return this.transferToDir(h, this.nextDir(h));
   }
@@ -127,7 +127,7 @@ export class DisposalPipe extends Structure {
     h.forceMove(this.getTurf());
     return null;
   }
-  /** spit the holder's contents out here, flinging them in `dir` (or randomly if 0) */
+  /** Spit the holder's contents out here, flinging them in `dir` (or randomly if 0) */
   expel(h: DisposalHolder, t: Turf | null, dir: number) {
     t ??= this.getTurf();
     if (!t) return;
@@ -180,7 +180,7 @@ export class DisposalJunction extends DisposalPipe {
   }
 }
 
-/** sorting junctions: matching stuff goes out the side, everything else carries on */
+/** Sorting junctions: matching stuff goes out the side, everything else carries on */
 export class DisposalSorter extends DisposalPipe {
   override type = "/obj/structure/disposalpipe/sorting";
   sortType: number | string = 0;
@@ -224,7 +224,7 @@ export class DisposalSorter extends DisposalPipe {
   }
 }
 
-/** the end of a line: under a bin or an outlet */
+/** The end of a line: under a bin or an outlet */
 export class DisposalTrunk extends DisposalPipe {
   override type = "/obj/structure/disposalpipe/trunk";
   linked: DisposalBin | DisposalOutlet | null = null;
@@ -286,7 +286,7 @@ export class DisposalBin extends Machinery {
   override type = "/obj/machinery/disposal";
   trunk: DisposalTrunk | null = null;
   flushing = false;
-  /** 0-100. the pump charges it back up after a flush */
+  /** 0-100. The pump charges it back up after a flush */
   pressure = 100;
   override initialize() {
     super.initialize();
@@ -311,7 +311,7 @@ export class DisposalBin extends Machinery {
     this.updateIcon();
     return true;
   }
-  /** dragging someone (or urself) into the bin */
+  /** Dragging someone (or yourself) into the bin */
   async mouseDrop(dropped: Atom, user: Mob) {
     if (!this.canTakeIn()) return false;
     if (dropped instanceof Item && user.adjacent(this) && user.adjacent(dropped) && !dropped.anchored) {
@@ -343,7 +343,7 @@ export class DisposalBin extends Machinery {
     for (const c of [...this.contents]) if (c instanceof Movable && !(c instanceof DisposalHolder)) c.forceMove(this.getTurf());
     this.updateIcon();
   }
-  /** wriggling out */
+  /** Wriggling out */
   relaymove(user: Mob) {
     if (this.flushing) return;
     user.forceMove(this.getTurf());
@@ -363,12 +363,12 @@ export class DisposalBin extends Machinery {
         this.pressure = 0;
         SSdisposalsBins.add(this);
         this.updateIcon();
-        if (!this.trunk || this.trunk.destroyed) return this.expel(h); // no trunk: it all comes right back out
+        if (!this.trunk || this.trunk.destroyed) return this.expel(h); // No trunk: it all comes right back out
         launch(h, this.trunk);
       }, 5);
     }, 10);
   }
-  /** stuff coming back up the pipe into us (or the no-trunk case) */
+  /** Stuff coming back up the pipe into us (or the no-trunk case) */
   expel(h: DisposalHolder) {
     h.active = false;
     const t = this.getTurf();
@@ -396,7 +396,7 @@ export class DisposalBin extends Machinery {
     return l;
   }
 }
-/** bins recharging their pressure */
+/** Bins recharging their pressure */
 const SSdisposalsBins = new Set<DisposalBin>();
 class BinPressure extends Subsystem {
   name = "Disposal pressure";
@@ -405,7 +405,7 @@ class BinPressure extends Subsystem {
     for (const b of SSdisposalsBins) {
       if (b.destroyed) SSdisposalsBins.delete(b);
       else if (!(b.stat & NOPOWER)) {
-        b.pressure = Math.min(100, b.pressure + 10); // ten seconds to full, roughly the original pump
+        b.pressure = Math.min(100, b.pressure + 10); // Ten seconds to full, roughly the original pump
         if (b.pressure >= 100) {
           SSdisposalsBins.delete(b);
           b.updateIcon();
@@ -416,7 +416,7 @@ class BinPressure extends Subsystem {
 }
 Master.add(new BinPressure());
 
-/** cargo's chute: stuff pushed in from the front gets flushed right away */
+/** Cargo's chute: stuff pushed in from the front gets flushed right away */
 export class DeliveryChute extends DisposalBin {
   override type = "/obj/machinery/disposal/deliveryChute";
   override updateIconState() {
@@ -430,7 +430,7 @@ export class DeliveryChute extends DisposalBin {
   }
   override bumpedBy(thing: Movable) {
     if (thing.anchored || this.flushing || thing instanceof DisposalHolder) return;
-    // only from the front, like the original (it checks the dir you came from)
+    // Only from the front, like the original (it checks the dir you came from)
     const from = thing.getTurf();
     if (from && from !== this.getTurf()) {
       const fx = Math.sign(from.x - this.x), fy = Math.sign(from.y - this.y);
@@ -478,7 +478,7 @@ export class DisposalOutlet extends Structure {
 }
 
 // ---- mail ----
-/** wraps small things into parcels and closets/crates into big packages */
+/** Wraps small things into parcels and closets/crates into big packages */
 export class PackageWrap extends Stack {
   override type = "/obj/item/stack/packageWrap";
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {

@@ -1,4 +1,4 @@
-// verbs! the clickable commands in the stat panel tabs (OOC, IC, Ghost, Admin...) and the right click menu
+// verbs! The clickable commands in the stat panel tabs (OOC, IC, Ghost, Admin...) and the right click menu
 import type { Player } from "../net/player";
 import type { StatTab } from "@vmstation/shared";
 import { world } from "../engine/world";
@@ -20,11 +20,11 @@ export interface Verb {
   name: string;
   label: string;
   category: string;
-  /** admin verb: needs any of these original R_* flags (0 = any admin), like the original admin_verbs_* lists */
+  /** Admin verb: needs any of these original R_* flags (0 = any admin), like the original admin_verbs_* lists */
   rights?: number;
   /** mentor verb: mentors and admins */
   mentor?: boolean;
-  /** only show if this says yes */
+  /** Only show if this says yes */
   available?(p: Player): boolean;
   run(p: Player, args: Record<string, unknown>): void | Promise<void>;
 }
@@ -77,7 +77,7 @@ export function statTabsFor(p: Player): StatTab[] {
   return tabs;
 }
 
-/** right click menu for an atom */
+/** Right click menu for an atom */
 function contextMenu(p: Player, id: number) {
   const mob = p.mob;
   const target = world.get(id);
@@ -130,7 +130,7 @@ addVerb({ name: "ghost", label: "Ghost", category: "OOC", available: (p) => p.mo
   const m = p.mob as Living;
   if (m.stat === Stat.Dead || m.stat >= Stat.SoftCrit) ghostize(m, true);
   else {
-    // ghosting while alive = you're out of the round. tg made you confirm this, the client asks
+    // Ghosting while alive = you're out of the round. Tg made you confirm this, the client asks
     ghostize(m, false);
     p.toChat("<span class='warning'>You have ghosted while alive. You can't go back into that body.</span>");
   }
@@ -142,7 +142,7 @@ addVerb({ name: "succumb", label: "Succumb", category: "IC", available: (p) => p
   m.toChat("<span class='notice'>You have given up life and succumbed to death.</span>");
 } });
 
-// right click verbs. these are hidden from the tabs but the context menu uses them
+// Right click verbs. These are hidden from the tabs but the context menu uses them
 const HIDDEN: Verb[] = [
   { name: "examine", label: "Examine", category: "hidden", run: (p, a) => { const t = world.get(Number(a.id)); if (t && p.mob) p.mob.examinate(t); } },
   { name: "pull", label: "Pull", category: "hidden", run: (p, a) => { const t = world.get(Number(a.id)); if (t && p.mob instanceof Living && p.mob.adjacent(t)) p.mob.startPulling(t as any); } },

@@ -1,5 +1,5 @@
-// the connection to the server. colyseus does the socket, we do the yelling.
-// handles reconnecting when your wifi flakes out (or when the server reboots between rounds)
+// The connection to the server. Colyseus does the socket, we do the yelling.
+// Handles reconnecting when your wifi flakes out (or when the server reboots between rounds)
 import { Client, type Room } from "colyseus.js";
 import { C2S, CloseCode } from "@vmstation/shared";
 
@@ -9,11 +9,11 @@ class Net {
   room: Room | null = null;
   private handlers = new Map<string, Handler[]>();
   private client: Client;
-  /** set when the server told us to go away (ban, kick). don't auto reconnect then */
+  /** set when the server told us to go away (ban, kick). Don't auto reconnect then */
   noReconnect = false;
   status: "connecting" | "connected" | "reconnecting" | "dead" = "connecting";
   onStatus: (s: Net["status"], detail?: string) => void = () => {};
-  /** reconnect attempts since we last had a connection, and when the next one fires (for the overlay countdown) */
+  /** Reconnect attempts since we last had a connection, and when the next one fires (for the overlay countdown) */
   attempts = 0;
   nextRetryAt = 0;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -25,7 +25,7 @@ class Net {
     this.nextRetryAt = Date.now() + ms;
     this.retryTimer = setTimeout(() => void this.connect(), ms);
   }
-  /** the "reconnect now" button */
+  /** The "reconnect now" button */
   retryNow() {
     if (this.room || this.noReconnect) return;
     if (this.retryTimer) clearTimeout(this.retryTimer);
@@ -34,7 +34,7 @@ class Net {
   }
 
   constructor() {
-    // the game server serves the page too (in dev it runs vite inside itself), so the websocket is on the same host
+    // The game server serves the page too (in dev it runs vite inside itself), so the websocket is on the same host
     const proto = location.protocol === "https:" ? "wss" : "ws";
     this.client = new Client(`${proto}://${location.host}`);
   }
@@ -58,7 +58,7 @@ class Net {
   async connect() {
     this.setStatus(this.room ? "reconnecting" : "connecting");
     try {
-      // the token fetch fails too while the server is down, so it lives inside the try
+      // The token fetch fails too while the server is down, so it lives inside the try
       const res = await fetch("/api/token");
       if (res.status === 401) {
         location.href = "/signin";
@@ -90,7 +90,7 @@ class Net {
         this.setStatus("dead");
         return;
       }
-      // the server reboots between rounds. keep trying until it comes back
+      // The server reboots between rounds. Keep trying until it comes back
       if (code === CloseCode.LoggedInElsewhere) {
         this.setStatus("dead", "you logged in somewhere else");
         return;
@@ -109,11 +109,11 @@ class Net {
     try {
       this.room?.send(type, payload);
     } catch {
-      // not connected, whatever
+      // Not connected, whatever
     }
   }
 
-  // shortcuts
+  // Shortcuts
   move(dir: number) {
     this.send(C2S.move, { dir });
   }

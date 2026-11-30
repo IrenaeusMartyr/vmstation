@@ -1,5 +1,5 @@
-// the tank transfer valve: two tanks, one valve, one attached device. open the valve and the gases mix.
-// hot plasma + cold oxygen = the toxins scientist's favourite maxcap. ported from devices/transfer_valve.dm
+// The tank transfer valve: two tanks, one valve, one attached device. Open the valve and the gases mix.
+// Hot plasma + cold oxygen = the toxins scientist's favourite maxcap. Ported from devices/transfer_valve.dm
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
@@ -86,7 +86,7 @@ export class TransferValve extends Item implements PulseTarget {
     this.updateIcon();
   }
 
-  /** everything goes into tank two, which gets both tanks' volume. then it cooks */
+  /** Everything goes into tank two, which gets both tanks' volume. Then it cooks */
   mergeGases() {
     const a = this.tankOne!, b = this.tankTwo!;
     b.air.volume += a.air.volume;
@@ -104,7 +104,7 @@ export class TransferValve extends Item implements PulseTarget {
   override buildOverlays(): Overlay[] {
     const o: Overlay[] = [];
     if (this.tankOne) o.push({ icon: this.icon, state: this.tankOne.iconState });
-    if (this.tankTwo) o.push({ icon: this.icon, state: this.tankTwo.iconState, px: 0 }); // the original flipped it, close enough
+    if (this.tankTwo) o.push({ icon: this.icon, state: this.tankTwo.iconState, px: 0 }); // The original flipped it, close enough
     return o;
   }
   override updateIconState() {

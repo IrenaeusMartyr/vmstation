@@ -1,4 +1,4 @@
-// two heads, two keycard devices: red alert and emergency maint access
+// Two heads, two keycard devices: red alert and emergency maint access
 import { test } from "node:test";
 import assert from "node:assert";
 

@@ -1,4 +1,4 @@
-// lobby: Ready / Not Ready / Observe, and the late join categories
+// Lobby: Ready / Not Ready / Observe, and the late join categories
 import { test } from "node:test";
 import assert from "node:assert";
 

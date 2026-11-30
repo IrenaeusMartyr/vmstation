@@ -1,4 +1,4 @@
-// atmos tank consoles read their sensor and drive the tank's injector and vent
+// Atmos tank consoles read their sensor and drive the tank's injector and vent
 import { test } from "node:test";
 import assert from "node:assert";
 

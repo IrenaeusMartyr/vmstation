@@ -26,7 +26,7 @@ const CHANNELS: PowerChannel[] = ["equip", "equip", "light", "environ"]; // Orig
 export class Machinery extends Obj {
   override type = "/obj/machinery";
   override anchored = true;
-  /** the original `id` var (buttons, shutters, brig doors, timers, flashers link up by it). renamed so it doesn't fight our atom ids */
+  /** The original `id` var (buttons, shutters, brig doors, timers, flashers link up by it). Renamed so it doesn't fight our atom ids */
   mapId: string | number | null = null;
   stat = 0;
   usePower = IDLE_POWER_USE;
@@ -35,7 +35,7 @@ export class Machinery extends Obj {
   /** 1 = equip, 2 = light, 3 = environ (original numbers so the typetree works) */
   powerChannel = 1;
   panelOpen = false;
-  /** a mob inside us (cryo, sleeper, cloner) */
+  /** A mob inside us (cryo, sleeper, cloner) */
   occupant: Mob | null = null;
   /** circuit board this was built from */
   circuit: string | null = null;
@@ -57,14 +57,14 @@ export class Machinery extends Obj {
     return CHANNELS[this.powerChannel] ?? "equip";
   }
 
-  /** is the area this machine is in powered on our channel */
+  /** Is the area this machine is in powered on our channel */
   powered(chan: PowerChannel = this.channel): boolean {
     const area = this.getTurf()?.area;
     if (!area) return false;
     return area.powered(chan);
   }
 
-  /** the apc flipped. recheck NOPOWER */
+  /** The apc flipped. Recheck NOPOWER */
   powerChange() {
     const had = !(this.stat & NOPOWER);
     if (this.powered()) this.stat &= ~NOPOWER;
@@ -72,7 +72,7 @@ export class Machinery extends Obj {
     if (had !== !(this.stat & NOPOWER)) this.updateIcon();
   }
 
-  /** draw power for something (one shot) */
+  /** Draw power for something (one shot) */
   usePowerOnce(amount: number, chan: PowerChannel = this.channel) {
     this.getTurf()?.area.usePower(amount, chan);
   }
@@ -81,7 +81,7 @@ export class Machinery extends Obj {
     return !(this.stat & (NOPOWER | BROKEN | MAINT));
   }
 
-  /** called every 2 seconds. return PROCESS_KILL to stop */
+  /** Called every 2 seconds. return PROCESS_KILL to stop */
   process(seconds: number): unknown {
     if (this.usePower === IDLE_POWER_USE && this.idlePowerUsage) this.usePowerOnce(this.idlePowerUsage);
     else if (this.usePower === ACTIVE_POWER_USE && this.activePowerUsage) this.usePowerOnce(this.activePowerUsage);
@@ -106,7 +106,7 @@ export class Machinery extends Obj {
     }
   }
 
-  /** open the panel */
+  /** Open the panel */
   screwdriverAct(user: Mob, tool: Item): boolean | Promise<boolean> {
     if (!this.circuit) return false;
     this.panelOpen = !this.panelOpen;
@@ -116,7 +116,7 @@ export class Machinery extends Obj {
     return true;
   }
 
-  /** a machine with a window does this on click */
+  /** A machine with a window does this on click */
   override attackHand(user: Mob): boolean {
     if ((this as unknown as UIHost).uiKind) {
       if (!this.isOperational() && !(this as any).uiWorksUnpowered) return false;
@@ -130,7 +130,7 @@ export class Machinery extends Obj {
     return this.attackHand(user);
   }
 
-  /** helper: beep and refuse */
+  /** Helper: beep and refuse */
   deny(user: Mob, msg = "Access denied.") {
     this.playSound("sound/machines/terminal_prompt_deny.ogg", 30, true);
     user.toChat(`<span class='warning'>${msg}</span>`);

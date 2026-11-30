@@ -1,4 +1,4 @@
-// disposals on a real map: trash ends up at the disposals outlet, tagged mail finds its department
+// Disposals on a real map: trash ends up at the disposals outlet, tagged mail finds its department
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -17,7 +17,7 @@ test("disposals and mail", async () => {
     for (let i = 0; i < 600; i++) D.SSdisposals.fire();
     await new Promise((r) => setTimeout(r, 2300));
   };
-  // trash from the bar rides the loop to cargo's delivery office outlet (that's how box is plumbed)
+  // Trash from the bar rides the loop to cargo's delivery office outlet (that's how box is plumbed)
   const bar = bins.find((b) => b.getTurf().area?.name === "Bar") ?? bins[0];
   bar.stat = 0;
   const junk = world.spawn<any>("/obj/item/toy/crayon/red", bar);
@@ -28,7 +28,7 @@ test("disposals and mail", async () => {
   assert.ok(junk.loc?.isTurf(), "out of the pipes");
   assert.ok([...world.turfsInRange(jt, 3)].some((n: any) => n.contents.some((c: any) => c instanceof D.DisposalOutlet)), `trash came out an outlet (got ${jt.area.name})`);
 
-  // wrapped + tagged for Medbay
+  // Wrapped + tagged for Medbay
   const h = world.spawn<any>("/mob/living/carbon/human", bar.getTurf());
   const wrap = world.spawn<any>("/obj/item/stack/packageWrap", bar.getTurf());
   const thing = world.spawn<any>("/obj/item/toy/crayon/blue", bar.getTurf());
@@ -49,7 +49,7 @@ test("disposals and mail", async () => {
   console.log("parcel landed in", pt?.area?.name);
   assert.ok(parcel.loc?.isTurf(), "parcel out of the pipes");
   assert.ok(/med/i.test(pt.area.name), `parcel reached medbay (got ${pt.area.name})`);
-  // unwrap it
+  // Unwrap it
   h.putInHand(parcel, h.activeHand);
   parcel.attackSelf(h);
   assert.ok(parcel.destroyed && h.isHolding(thing), "unwrapped into your hand");

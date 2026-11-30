@@ -1,5 +1,5 @@
-// MULEbot: the Multiple Utility Load Effector. carries crates between delivery beacons for cargo and
-// occasionally drives over the clown. ported from mob/living/simple_animal/bot/mulebot.dm (no wire panel:
+// MULEbot: the Multiple Utility Load Effector. Carries crates between delivery beacons for cargo and
+// occasionally drives over the clown. Ported from mob/living/simple_animal/bot/mulebot.dm (no wire panel:
 // emagging/AI hacking cuts the load check + avoidance like snipping those wires would)
 import { world } from "../../../engine/world";
 import { escapeHtml, type Atom } from "../../../engine/atom";
@@ -38,7 +38,7 @@ export class Mulebot extends Bot {
   navTarget: Turf | null = null;
   destination = "";
   homeDestination = "";
-  /** which way to unload onto / load from (the beacon's dir code) */
+  /** Which way to unload onto / load from (the beacon's dir code) */
   loaddir = 0;
   reachedTarget = true;
   autoReturn = true;
@@ -92,7 +92,7 @@ export class Mulebot extends Bot {
   load(am: Movable) {
     if (this.cargo || am.anchored || !am.loc?.isTurf() || am === this) return false;
     const crate = am instanceof Closet && am.isType("/obj/structure/closet/crate") ? am : null;
-    // only crates, unless someone's been at the load check
+    // Only crates, unless someone's been at the load check
     if (!crate && !this.botEmagged) return this.buzz(Buzz.Sigh), false;
     if (crate?.opened) crate.close(null);
     if (!(am instanceof Living) && am.contents.some((c) => c instanceof Living)) return this.buzz(Buzz.Sigh), false;
@@ -122,7 +122,7 @@ export class Mulebot extends Bot {
     }
     updateUIs(this);
   }
-  // riders come along for the drive
+  // Riders come along for the drive
   override onLocChanged(old: Atom | null) {
     super.onLocChanged(old);
     const c = this.cargo;
@@ -208,7 +208,7 @@ export class Mulebot extends Bot {
       this.muleMode = "Blocked";
       if (++this.blockcount === 3) this.buzz(Buzz.Annoyed);
       if (this.blockcount > 10) {
-        // try again in a bit with a fresh path
+        // Try again in a bit with a fresh path
         this.buzz(Buzz.Sigh);
         this.blockcount = 0;
         this.path = [];
@@ -262,7 +262,7 @@ export class Mulebot extends Bot {
       log(LogCategory.Attack, `${this.name} ran over ${m.ckey ?? m.name}`);
     }
   }
-  /** with avoidance cut (emagged) we knock people flat instead of politely waiting */
+  /** With avoidance cut (emagged) we knock people flat instead of politely waiting */
   override bump(obs: Atom) {
     if (this.botEmagged && obs instanceof Living && !obs.isType("/mob/living/silicon/robot")) {
       this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} knocks over ${escapeHtml(obs.name)}!</span>`);
@@ -293,7 +293,7 @@ export class Mulebot extends Bot {
       return true;
     }
     if (this.cargo instanceof Living && item.force > 0) {
-      // chance to knock off the rider
+      // Chance to knock off the rider
       if (Math.random() * 100 < 1 + item.force * 2) {
         const r = this.cargo;
         this.unload(0);
@@ -348,7 +348,7 @@ export class Mulebot extends Bot {
     if (this.locked && !this.silicon(user)) return false;
     return this.botControl(action, user, params);
   }
-  /** shared by the panel and the PDA remote */
+  /** Shared by the panel and the PDA remote */
   botControl(action: string, user: Mob, params: Record<string, unknown> = {}) {
     switch (action) {
       case "lock":

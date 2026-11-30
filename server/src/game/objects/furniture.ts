@@ -1,5 +1,5 @@
-// the rest of the furniture: cabinets and cases that hold stuff, the tank dispenser, wooden/mineral doors,
-// plastic flaps, transit tubes, mirrors and dressers. ported (simplified) from objects/structures/*.dm
+// The rest of the furniture: cabinets and cases that hold stuff, the tank dispenser, wooden/mineral doors,
+// plastic flaps, transit tubes, mirrors and dressers. Ported (simplified) from objects/structures/*.dm
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -15,10 +15,10 @@ import { Human } from "../mobs/human";
 import { accessories } from "../mobs/appearance_data";
 import { registerUI } from "../ui";
 
-/** a structure that holds a few items of certain kinds. click to pick one out, click with one to put it in */
+/** a structure that holds a few items of certain kinds. Click to pick one out, click with one to put it in */
 abstract class Holder extends Structure {
   abstract accepts: string[];
-  /** what it starts with */
+  /** What it starts with */
   starts: string[] = [];
   capacity = 10;
   override initialize() {
@@ -72,7 +72,7 @@ export class ExtinguisherCabinet extends Holder {
   }
 }
 
-/** the fire axe lives behind glass. break it (or have the right access) to get the axe */
+/** The fire axe lives behind glass. Break it (or have the right access) to get the axe */
 export class FireaxeCabinet extends Holder {
   override type = "/obj/structure/fireaxecabinet";
   accepts = ["/obj/item/twohanded/fireaxe"];
@@ -186,7 +186,7 @@ export class PlasticFlaps extends Structure {
 // ---- transit tubes: hop in at a station, pop out at the other end ----
 export class TransitTubeStation extends Structure {
   override type = "/obj/structure/transit_tube/station";
-  /** follow the tube segments to the next station */
+  /** Follow the tube segments to the next station */
   destination(): TransitTubeStation | null {
     const start = this.getTurf();
     if (!start) return null;

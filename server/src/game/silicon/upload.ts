@@ -1,6 +1,6 @@
-// AI law uploads. ported (simplified) from modules/mob/living/silicon/ai/ai_modules.dm + computer/law.dm.
-// the RD's favourite room: grab a law board, swipe it in the upload console, ruin the AI's whole day.
-// cyborgs are slaved to the AI here, so whatever goes into the AI goes into the borgs too
+// AI law uploads. Ported (simplified) from modules/mob/living/silicon/ai/ai_modules.dm + computer/law.dm.
+// The RD's favourite room: grab a law board, swipe it in the upload console, ruin the AI's whole day.
+// Cyborgs are slaved to the AI here, so whatever goes into the AI goes into the borgs too
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -32,7 +32,7 @@ export class AiModule extends Item {
   targetName = "";
   subject = "human being";
 
-  /** boards that want a name or a law typed in */
+  /** Boards that want a name or a law typed in */
   needsInput() {
     return this.isType("/obj/item/aiModule/supplied/freeform") || this.isType("/obj/item/aiModule/core/freeformcore") || this.isType("/obj/item/aiModule/syndicate")
       || this.isType("/obj/item/aiModule/supplied/safeguard") || this.isType("/obj/item/aiModule/zeroth/oneHuman");
@@ -44,12 +44,12 @@ export class AiModule extends Item {
     user.client?.openWindow({ id: `textinput:aimod${this.id}`, kind: "textinput", title: this.name, width: 360, height: 200, data: { ui: "aimodule", action: "set", arg: "text", extra: { board: this.id }, prompt: wantsName ? "Who is the subject of this law?" : "Write the law:", maxLength: 300 } });
   }
 
-  /** the law text with SUBJECT filled in */
+  /** The law text with SUBJECT filled in */
   lawText(): string[] {
     return this.laws.filter((l) => l.trim()).map((l) => l.replace(/SUBJECT/g, this.targetName || "SUBJECT"));
   }
 
-  /** apply to a silicon. returns a reason it didn't work, or null */
+  /** Apply to a silicon. Returns a reason it didn't work, or null */
   install(s: Silicon): string | null {
     const L = s.laws;
     if (this.isType("/obj/item/aiModule/core/full")) {
@@ -90,7 +90,7 @@ export class AiModule extends Item {
     if (this.isType("/obj/item/aiModule/syndicate")) {
       const t = this.lawText();
       if (!t.length) return "no law written";
-      // hacked laws show up glitched like ion laws
+      // Hacked laws show up glitched like ion laws
       L.ion.push(...t);
       return null;
     }
@@ -116,7 +116,7 @@ registerUI("aimodule", (p, action, params) => {
   u.toChat(`<span class='notice'>Board programmed: ${escapeHtml(b.lawText().join(" / "))}</span>`);
 });
 
-/** the AI upload (and borg upload) console */
+/** The AI upload (and borg upload) console */
 export class UploadConsole extends Computer {
   override type = "/obj/machinery/computer/upload";
   target: Silicon | null = null;
@@ -156,7 +156,7 @@ export class UploadConsole extends Computer {
     user.toChat(`<span class='notice'>Upload complete. ${escapeHtml(t.name)}'s laws have been updated.</span>`);
     t.toChat("<span class='userdanger'>Your laws have been changed.</span>");
     t.showLaws();
-    // borgs follow their master AI's laws
+    // Borgs follow their master AI's laws
     if (t instanceof AI) for (const b of world.mobs) if (b instanceof Cyborg && b.stat !== Stat.Dead && !b.emagged) {
       b.laws = { zeroth: t.laws.zeroth, inherent: [...t.laws.inherent], supplied: [...t.laws.supplied], ion: [...t.laws.ion] };
       b.toChat("<span class='warning'>Law sync with your master AI complete.</span>");

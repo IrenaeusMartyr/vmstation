@@ -24,7 +24,7 @@ test("genetics", async () => {
   scanner.closeWith(sub);
   const data = con.uiData();
   assert.equal(data.mutations.length, G.DNA_MUTATION_BLOCKS, "8 gene blocks");
-  // fix the first non-race gene letter by letter
+  // Fix the first non-race gene letter by letter
   const gene = data.mutations.find((m: any) => m.id !== "race" && !m.active) as any;
   const truth = G.trueSequence(gene.id);
   const seq: string = G.getDNA(sub).index.get(gene.id)!;
@@ -32,14 +32,14 @@ test("genetics", async () => {
   assert.ok(G.getDNA(sub).has(gene.id), `fixing ${gene.id} switches it on`);
   assert.ok(sub.radiation > 0, "a little radiation for your trouble");
   assert.ok(G.genetics.discovered.has(gene.id) || (con.uiData().mutations.find((m: any) => m.id === gene.id) as any)?.name, "named");
-  // storage + combining
+  // Storage + combining
   con.uiAct(doc, "savemut", { id: gene.id });
   assert.equal(con.stored.length, 1);
   con.stored = [G.newInst("strong", G.MutClass.Extra), G.newInst("radioactive", G.MutClass.Extra)];
   con.uiAct(doc, "combine", { num: 0 });
   con.uiAct(doc, "combine", { num: 1 });
   assert.ok(con.stored.some((m: any) => m.id === "hulk"), "strength + radioactive = hulk");
-  // mutator injector of hulk into someone without the gene: extra mutation, costs stability
+  // Mutator injector of hulk into someone without the gene: extra mutation, costs stability
   const victim = world.spawn<any>("/mob/living/carbon/human", floor);
   con.injectorReady = 0;
   con.uiAct(doc, "mutator", { id: "hulk" });
@@ -50,12 +50,12 @@ test("genetics", async () => {
   assert.ok(vd.has("hulk"), "hulked");
   assert.ok(victim.hasTrait("hulk"));
   assert.equal(vd.stability, 60, "hulk costs 40 stability");
-  // mutadone clears it
+  // Mutadone clears it
   victim.reagents.add("/datum/reagent/medicine/mutadone", 5);
   const { metabolize } = await import("../src/game/reagents/effects");
   metabolize(victim, 2);
   assert.ok(!vd.has("hulk"), "mutadone");
-  // monkeys: race gene active. fix it the other way (mutadone) and they become human
+  // Monkeys: race gene active. Fix it the other way (mutadone) and they become human
   const monkey = world.spawn<any>("/mob/living/carbon/monkey", floor);
   const md = G.getDNA(monkey);
   assert.ok(md.has("race"), "monkeys are monkeys");

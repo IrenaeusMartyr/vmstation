@@ -1,7 +1,7 @@
 // ABDUCTORS. ported (simplified) from modules/antagonists/abductor. teams of two grey aliens in a ship on the
 // centcom level: the agent beams down, stuns someone with the baton, the scientist marks them with the gizmo
 // and beams them up, the experiment machine sticks a weird gland in them and drops them back on the station.
-// they can't talk out loud, everything they say goes over their team's mind link
+// They can't talk out loud, everything they say goes over their team's mind link
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -205,7 +205,7 @@ class AbductorSubsystem extends Subsystem {
 }
 Master.add(new AbductorSubsystem());
 
-// the mind link: abductors only "talk" to their teammate
+// The mind link: abductors only "talk" to their teammate
 world.events.on("preSpeak", (mob: Mob, text: string, result: { handled: boolean }) => {
   const team = teamOf(mob);
   if (!team) return;

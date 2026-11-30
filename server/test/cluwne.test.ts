@@ -1,4 +1,4 @@
-// cluwne bans: in-world speech only, and the clumsiness can't be cured
+// Cluwne bans: in-world speech only, and the clumsiness can't be cured
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -25,7 +25,7 @@ test("cluwne ban", async () => {
   assert.ok(msgs.some((m) => m.includes("cluwne banned")), "ooc blocked");
   handleSay(p, "; help on radio", "say");
   assert.deepEqual(said, ["help on radio"], "radio prefix stripped, spoken aloud instead");
-  // genetics can't cure it
+  // Genetics can't cure it
   getDNA(h).add("clumsy");
   assert.equal(getDNA(h).remove("clumsy"), false, "mutation stays");
   h.traits.delete(Trait.Clumsy);

@@ -1,4 +1,4 @@
-// cabinets, tank dispensers, wooden doors
+// Cabinets, tank dispensers, wooden doors
 import { test } from "node:test";
 import assert from "node:assert";
 
