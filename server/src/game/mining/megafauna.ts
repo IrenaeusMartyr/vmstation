@@ -9,6 +9,9 @@ import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { HostileAnimal } from "../mobs/simple";
 import { Living } from "../mobs/living";
+import { Human } from "../mobs/human";
+import { martialArtOf } from "../combat/martial";
+import type { Projectile } from "../combat/weapons";
 import { ALL_DIRS } from "@vmstation/shared";
 import { pick, prob, rand } from "../util";
 
@@ -242,3 +245,105 @@ function dirBetween(a: Atom, b: Atom) {
 
 registerType("/mob/living/simple_animal/hostile/megafauna", Megafauna);
 registerType("/mob/living/simple_animal/hostile/megafauna/dragon", AshDrake);
+
+// ---- the colossus: a bullet hell. Sleeping carp users who'd deflect it all make it angry ----
+export class Colossus extends Megafauna {
+  override type = "/mob/living/simple_animal/hostile/megafauna/colossus";
+  baseMoveDelay = 10;
+  override initialize() {
+    super.initialize();
+    this.baseMoveDelay = this.moveToDelay;
+  }
+  enrage(t: Atom | null) {
+    return t instanceof Human && martialArtOf(t)?.id === "sleeping_carp";
+  }
+  override openFire(t: Atom) {
+    this.angerModifier = Math.max(0, Math.min(20, (this.maxHealth - this.health) / 50));
+    this.rangedCooldown = world.time + 120;
+    if (this.enrage(t)) {
+      if (this.moveToDelay === this.baseMoveDelay) this.visibleMessage(`<span class='colossus'>"<b>You can't dodge.</b>"</span>`);
+      this.rangedCooldown = world.time + 30;
+      this.telegraph();
+      this.dirShots([...ALL_DIRS]);
+      this.moveToDelay = 3;
+      return;
+    }
+    this.moveToDelay = this.baseMoveDelay;
+    if (prob(20 + this.angerModifier)) this.selectSpiralAttack();
+    else if (prob(20)) this.randomShots();
+    else if (prob(70)) this.blast(t);
+    else this.alternatingDirShots();
+  }
+  telegraph() {
+    for (const p of world.players) {
+      const m = p.mob;
+      if (m && m.z === this.z && Math.max(Math.abs(m.x - this.x), Math.abs(m.y - this.y)) <= 10) {
+        p.sendFx?.({ kind: "shake", duration: 400 });
+        p.sendFx?.({ kind: "flash", duration: 100, color: "#C80000" } as never);
+      }
+    }
+    this.playSound("sound/magic/clockwork/narsie_attack.ogg", 200, true);
+  }
+  /** A colossus bolt at a turf, or at a BYOND angle (0 = north, clockwise) */
+  shootProjectile(marker: Turf | null, angle?: number) {
+    const from = this.getTurf();
+    if (!from || (angle === undefined && (!marker || marker === from))) return;
+    const p = world.spawn<Projectile>("/obj/item/projectile/colossus", null);
+    p.fire(from, marker ?? from, this);
+    if (angle !== undefined) p.setAngle(angle);
+    if (this.target) p.original = this.target;
+  }
+  dirShots(dirs: number[]) {
+    this.playSound("sound/magic/clockwork/invoke_general.ogg", 200, true);
+    for (const d of dirs) this.shootProjectile(this.getTurf()?.getStep(d) ?? null);
+  }
+  alternatingDirShots() {
+    this.rangedCooldown = world.time + 40;
+    const diag = [5, 6, 9, 10], card = [1, 2, 4, 8];
+    [diag, card, diag, card].forEach((dirs, i) => this.later(i * 10, () => this.dirShots(dirs)));
+  }
+  selectSpiralAttack() {
+    this.telegraph();
+    if (this.health < this.maxHealth / 3) {
+      this.visibleMessage(`<span class='colossus'>"<b>Die.</b>"</span>`);
+      this.later(10, () => {
+        this.spiralShoot(false);
+        this.spiralShoot(true);
+      });
+      return;
+    }
+    this.visibleMessage(`<span class='colossus'>"<b>Judgement.</b>"</span>`);
+    this.spiralShoot(prob(50));
+  }
+  /** 80 bolts sweeping round in 22.5 degree steps */
+  spiralShoot(negative: boolean, counterStart = 8) {
+    let counter = counterStart;
+    for (let i = 0; i < 80; i++) {
+      counter += negative ? -1 : 1;
+      if (counter > 16) counter = 1;
+      if (counter < 1) counter = 16;
+      const angle = counter * 22.5;
+      this.later(i, () => {
+        this.shootProjectile(null, angle);
+        this.playSound("sound/magic/clockwork/invoke_general.ogg", 20, true);
+      });
+    }
+  }
+  randomShots() {
+    this.rangedCooldown = world.time + 30;
+    this.playSound("sound/magic/clockwork/invoke_general.ogg", 300, true);
+    const here = this.getTurf();
+    for (const t of world.turfsInRange(this, 12)) if (t !== here && prob(5)) this.shootProjectile(t);
+  }
+  /** A shotgun spread of six at the target */
+  blast(t: Atom | null = this.target) {
+    this.rangedCooldown = world.time + 20;
+    const tt = t?.getTurf();
+    if (!tt) return;
+    this.playSound("sound/magic/clockwork/invoke_general.ogg", 200, true);
+    const angle = ((Math.atan2(tt.x - this.x, tt.y - this.y) * 180) / Math.PI + 360) % 360;
+    for (const off of [12.5, 7.5, 2.5, -2.5, -7.5, -12.5]) this.shootProjectile(tt, angle + off);
+  }
+}
+
+registerType("/mob/living/simple_animal/hostile/megafauna/colossus", Colossus);

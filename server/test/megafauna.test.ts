@@ -36,3 +36,23 @@ test("ash drake", async () => {
   assert.ok(!drake.swooping, "landed");
   assert.ok(miner.bruteLoss >= brute + 75 || miner.destroyed, `crushed (${miner.bruteLoss})`);
 });
+
+test("colossus", async () => {
+  const { world } = await import("../src/engine/world");
+  const { Master } = await import("../src/controllers/master");
+  let floor: any = null;
+  for (const t of world.level(world.stationZ)!.turfs) {
+    if (!t || !t.isType("/turf/open/floor") || t.density) continue;
+    let ok = true;
+    for (let i = 0; i <= 6 && ok; i++) { const n = world.turfAt(t.x + i, t.y, t.z) as any; if (!n || n.density || n.contents.some((c: any) => c.density || c.isMob?.())) ok = false; }
+    if (ok) { floor = t; break; }
+  }
+  const miner = world.spawn<any>("/mob/living/carbon/human", floor);
+  const col = world.spawn<any>("/mob/living/simple_animal/hostile/megafauna/colossus", world.turfAt(floor.x + 5, floor.y, floor.z));
+  col.target = miner;
+  const hp = miner.health;
+  col.blast(miner);
+  for (let i = 0; i < 30 && miner.health >= hp; i++) Master.tick();
+  assert.ok(miner.health < hp, `hit by the blast (${hp} -> ${miner.health})`);
+  col.qdel();
+});
