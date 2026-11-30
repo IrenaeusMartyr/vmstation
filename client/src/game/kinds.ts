@@ -46,10 +46,33 @@ registerWindow("stack", (c) => {
 registerWindow("pda", (c) => {
   const d = c.data;
   const tab = (c.state.tab ??= "home");
-  const tabs = h("div", { class: "row" }, ...["home", "messenger", "notes"].map((t) => h("button", { class: t === tab ? "selected" : "", onclick: () => { c.state.tab = t; rerender(c); } }, t)));
+  const tabs = h("div", { class: "row" }, ...["home", "programs", "messenger", "notes"].map((t) => h("button", { class: t === tab ? "selected" : "", onclick: () => { c.state.tab = t; rerender(c); } }, t)));
   c.body.append(h("div", { class: "section" }, h("b", null, `${d.owner ?? "Unknown"}`), ` - ${d.job ?? ""}`, h("div", { class: "dim" }, d.time ? `Station time: ${d.time}` : ""), d.id ? h("div", null, `ID: ${d.id.name} (${d.id.assignment})`, " ", h("button", { onclick: () => c.act("eject") }, "Eject")) : h("div", { class: "dim" }, "No ID inserted")), tabs);
   if (tab === "home") {
     c.body.append(h("div", { class: "row" }, h("button", { onclick: () => c.act("silent") }, d.silent ? "Ringer: off" : "Ringer: on"), h("input", { "data-key": "tone", value: d.ringtone, style: "width:80px" }), h("button", { onclick: () => c.act("ringtone", { text: (c.body.querySelector("[data-key=tone]") as HTMLInputElement).value }) }, "Set ringtone")));
+    c.body.append(h("div", { class: "row" }, d.cart ? h("span", null, `Cartridge: ${d.cart.name} `, h("button", { onclick: () => c.act("ejectcart") }, "Eject")) : h("span", { class: "dim" }, "No cartridge inserted")));
+  } else if (tab === "programs") {
+    // cartridge programs. the server sends pre-escaped rows, we just lay them out
+    const sc = d.screen as { title: string; rows: { text?: string; buttons?: { label: string; act: string; params?: Record<string, unknown>; on?: boolean }[]; input?: { key: string; placeholder: string } }[] } | null;
+    if (sc) {
+      const box = h("div", { class: "section" }, h("div", { class: "row" }, h("button", { onclick: () => c.act("prog", { id: "" }) }, "Main Menu")), h("h3", null, sc.title));
+      for (const r of sc.rows) {
+        const row = h("div", { class: "row", style: "margin:3px 0" });
+        if (r.text) row.append(h("span", { html: r.text }));
+        if (r.input) row.append(h("input", { "data-key": `pi_${r.input.key}`, placeholder: r.input.placeholder, style: "width:180px" }));
+        for (const b of r.buttons ?? []) row.append(h("button", { class: b.on ? "selected" : "", onclick: () => {
+          const params: Record<string, unknown> = {};
+          for (const [k, v] of Object.entries(b.params ?? {})) params[k] = typeof v === "string" && v.startsWith("$") ? (c.body.querySelector(`[data-key=pi_${v.slice(1)}]`) as HTMLInputElement | null)?.value ?? "" : v;
+          c.act(b.act, params);
+        } }, b.label));
+        box.append(row);
+      }
+      c.body.append(box);
+    } else {
+      const secs = new Map<string, { id: string; label: string }[]>();
+      for (const p of d.programs as { id: string; label: string; section: string }[]) (secs.get(p.section) ?? secs.set(p.section, []).get(p.section)!).push(p);
+      for (const [name, progs] of secs) c.body.append(h("div", { class: "section" }, h("h3", null, name), ...progs.map((p) => h("div", null, h("a", { href: "#", onclick: (ev: Event) => { ev.preventDefault(); c.act("prog", { id: p.id }); } }, p.label)))));
+    }
   } else if (tab === "messenger") {
     const input = h("input", { "data-key": "msg", placeholder: "message...", style: "width:100%", value: c.state.msg ?? "" }) as HTMLInputElement;
     input.addEventListener("input", () => (c.state.msg = input.value));

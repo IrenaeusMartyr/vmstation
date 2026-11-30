@@ -123,10 +123,20 @@ export class Pda extends Item implements UIHost {
   /** messages received, newest first */
   messages: { from: string; text: string; time: string }[] = [];
   note = "Congratulations, your station has chosen the Thinktronic 5230 Personal Data Assistant!";
+  /** cartridge bits live in items/cartridges.ts, hooked in through the pda* events */
+  cartridge: Item | null = null;
+  scanmode = 0;
+  fon = false;
+  honkamt = 0;
+  program = "";
   uiKind = "pda";
   uiSize: [number, number] = [380, 520];
   getId() {
     return this.idCard;
+  }
+  override initialize() {
+    super.initialize();
+    world.events.emit("pdaInit", this);
   }
   setOwner(name: string, job: string) {
     this.owner = name;
@@ -151,9 +161,18 @@ export class Pda extends Item implements UIHost {
       time: stationTime(world.time),
       silent: this.silent,
       ringtone: this.ttone,
+      ...this.extData(user),
     };
   }
+  extData(user: Mob) {
+    const out: Record<string, unknown> = {};
+    world.events.emit("pdaData", this, user, out);
+    return out;
+  }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    const ext = { handled: false, changed: false };
+    world.events.emit("pdaAct", this, user, action, params, ext);
+    if (ext.handled) return ext.changed;
     switch (action) {
       case "note":
         this.note = String(params.text ?? "").slice(0, 2048);
@@ -209,7 +228,12 @@ export class Pda extends Item implements UIHost {
       updateUIs(this);
       return true;
     }
-    return false;
+    const ext = { handled: false };
+    world.events.emit("pdaAttackBy", this, item, user, ext);
+    return ext.handled;
+  }
+  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
+    if (proximity) world.events.emit("pdaAfterAttack", this, target, user);
   }
   override buildOverlays(): Overlay[] {
     return this.idCard ? [{ icon: this.icon, state: "pda-id", layer: 0.1 }] : [];

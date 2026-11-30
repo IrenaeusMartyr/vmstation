@@ -140,6 +140,7 @@ import "./mobs/bots/types";
 import "./mobs/bots/construction";
 import "./mobs/bots/ed209";
 import "./mobs/bots/mulebot";
+import "./items/cartridges";
 import "./silicon/aicore";
 import "./silicon/holopad";
 import "./items/camera";
