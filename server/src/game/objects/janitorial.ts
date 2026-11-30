@@ -1,20 +1,14 @@
-// mops, soap, disposal bins. ported from game/objects/items/mop.dm, soap.dm and modules/recycling/disposal.
-// disposals: the og had a whole pipe network. our bins flush to the outlets on the same z (the conveyor
-// room / space outlet), which is where the stuff ends up anyway 99% of the time
-import { world } from "../../engine/world";
+// mops and soap. ported from game/objects/items/mop.dm and soap.dm. (disposals live in disposals.ts now,
+// with the whole pipe network)
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { Machinery, NOPOWER } from "../machinery/machinery";
 import { Structure } from "./structures";
 import { Living } from "../mobs/living";
 import { Reagents, TOUCH } from "../reagents/holder";
 import { OpenTurf } from "../turfs/turfs";
-import { log, LogCategory } from "../../log";
-import { pick } from "../util";
-import { Intent } from "../../engine/mob";
 
 function cleanTurf(t: Atom) {
   for (const c of [...t.contents]) if (c.isType("/obj/effect/decal/cleanable")) c.qdel();
@@ -77,61 +71,6 @@ export class Soap extends Item {
   }
 }
 
-export class DisposalBin extends Machinery {
-  override type = "/obj/machinery/disposal";
-  flushing = false;
-  override attackBy(item: Item, user: Mob) {
-    if (!user.transferItemTo(item, this)) return true;
-    user.visibleMessage(`${escapeHtml(user.name)} places ${escapeHtml(item.name)} into ${escapeHtml(this.name)}.`);
-    this.playSound("sound/machines/disposalflush.ogg", 0, false);
-    return true;
-  }
-  /** dragging someone (or urself) into the bin */
-  async mouseDrop(dropped: Atom, user: Mob) {
-    if (!(dropped instanceof Living) || !user.adjacent(this) || !user.adjacent(dropped)) return false;
-    user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} starts ${dropped === user ? "climbing into" : `stuffing ${escapeHtml(dropped.name)} into`} ${escapeHtml(this.name)}.</span>`);
-    if (!(await user.doAfter(dropped === user ? 10 : 20, dropped, { needHands: false }))) return true;
-    dropped.forceMove(this);
-    log(LogCategory.Attack, `${user.ckey} put ${dropped.ckey ?? "npc"}/${dropped.name} into a disposal bin`);
-    return true;
-  }
-  override attackHand(user: Mob) {
-    if (user.loc === this) return true;
-    if (this.flushing) return true;
-    if (!this.contents.length) {
-      user.toChat("<span class='notice'>It's empty.</span>");
-      return true;
-    }
-    if (user.intent === Intent.Disarm) {
-      for (const c of [...this.contents]) c.forceMove(this.getTurf());
-      return true;
-    }
-    this.flush();
-    return true;
-  }
-  relaymove(user: Mob) {
-    user.forceMove(this.getTurf());
-  }
-  flush() {
-    if (this.stat & NOPOWER) return;
-    this.flushing = true;
-    this.iconState = "disposal-flush";
-    this.playSound("sound/machines/disposalflush.ogg", 50, false);
-    this.addTimer(() => {
-      const outlets = [...world.atoms.values()].filter((a) => a.isType("/obj/structure/disposaloutlet") && a.z === this.z);
-      const dest = outlets.length ? pick(outlets).getTurf() : null;
-      for (const c of [...this.contents]) {
-        if (dest) c.forceMove(dest);
-        else c.qdel();
-        if (c instanceof Living) c.adjustBruteLoss(5);
-      }
-      this.flushing = false;
-      this.iconState = "disposal";
-    }, 20);
-  }
-}
-
 registerType("/obj/item/mop", Mop);
 registerType("/obj/item/soap", Soap);
-registerType("/obj/machinery/disposal", DisposalBin);
 void Structure;

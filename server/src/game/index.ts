@@ -67,6 +67,7 @@ import "./kitchen/kitchen";
 import "./botany/botany";
 import "./mining/mining";
 import "./objects/janitorial";
+import "./objects/disposals";
 import { loadResearch } from "./research/research";
 import "./machinery/consoles";
 import "./power/engine";
