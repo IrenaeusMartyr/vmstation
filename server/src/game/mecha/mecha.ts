@@ -168,7 +168,7 @@ export class Mecha extends Obj {
       }
       case EquipKind.Drill: {
         if (!world.adjacent(this, target)) return;
-        this.playSound("sound/mecha/mechdrill.ogg", 50, true);
+        this.playSound("sound/weapons/drill.ogg", 50, true);
         if (target instanceof Mineral) target.gets_drilled(pilot);
         else if (target instanceof Living) {
           target.adjustBruteLoss(15);
