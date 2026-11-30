@@ -14,7 +14,7 @@ import { Living } from "../mobs/living";
 import { prob } from "../util";
 import { Trait } from "../../engine/traits";
 
-/** turfs that have air: open turfs that arent space */
+/** turfs that have air: open turfs that aren't space */
 export function airOf(t: Turf | null | undefined): GasMixture | null {
   if (!t || !(t instanceof OpenTurf) || t instanceof Space) return null;
   return (t as AirTurf).air ?? null;
@@ -23,7 +23,7 @@ export function airOf(t: Turf | null | undefined): GasMixture | null {
 type AirTurf = OpenTurf;
 
 /** the og CanAtmosPass var, straight from the typetree (it keeps its capital C there, so applyVars never
- * put it on a field and fans/foamed metal/etc used to let air straight thru). cached per type */
+ * put it on a field and fans/foamed metal/etc used to let air straight through). cached per type */
 const atmosPassCache = new Map<string, number | undefined>();
 function typeAtmosPass(type: string): number | undefined {
   if (!atmosPassCache.has(type)) {
@@ -235,7 +235,7 @@ class AirSubsystem extends Subsystem {
     }
   }
 
-  /** heat a spot up (welders, lighters, igniters). starts fires if theres fuel */
+  /** heat a spot up (welders, lighters, igniters). starts fires if there's fuel */
   hotspotExpose(t: Turf, temp: number, volume = 5) {
     const air = airOf(t);
     if (!air) return;
@@ -262,7 +262,7 @@ world.events.on("turfChanged", (fresh: Turf, old: Turf) => {
   const oldAir = airOf(old);
   SSair.setupTurf(fresh as AirTurf);
   const fa = (fresh as AirTurf).air;
-  // building a floor over space doesnt magic up air. it starts as vacuum (or keeps the old air)
+  // building a floor over space doesn't magic up air. it starts as vacuum (or keeps the old air)
   if (fa) {
     if (oldAir) {
       fa.gases = { ...oldAir.gases };

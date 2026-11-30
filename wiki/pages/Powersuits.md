@@ -11,7 +11,7 @@ Powersuits are the endgame of research. A whole armored suit folds up inside a b
 
 ## Using it
 * Click a module on the control unit to slot it in (4 slots, one of each kind).
-* Wear the control unit on your **back**. You cant be wearing a helmet, suit, gloves or shoes.
+* Wear the control unit on your **back**. You can't be wearing a helmet, suit, gloves or shoes.
 * Use it in hand and choose **Deploy**. Three seconds later you're sealed in: helmet, chassis, gauntlets and boots. It's spaceproof.
 * Use it again to **Retract**.
 * The suit **drains its power cell** while its deployed (more modules = more drain). When the cell runs dry the suit peels open. Swap the cell when retracted.

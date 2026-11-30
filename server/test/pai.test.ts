@@ -1,4 +1,4 @@
-// pAI glasses: wear them with the translator installed and u understand everything
+// pAI glasses: wear them with the translator installed and you understand everything
 import { test } from "node:test";
 import assert from "node:assert";
 

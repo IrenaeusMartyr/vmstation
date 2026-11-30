@@ -374,7 +374,7 @@ export class MapScene extends Phaser.Scene {
     }
   }
 
-  /** black out tiles we cant see (behind walls) */
+  /** black out tiles we can't see (behind walls) */
   drawMask() {
     const m = this.mask;
     m.clear();
@@ -389,7 +389,7 @@ export class MapScene extends Phaser.Scene {
         m.fillRect((x - 1) * TILE, -y * TILE, TILE, TILE);
       }
     }
-    // and a fat border around the view so gliding doesnt show stale tiles
+    // and a fat border around the view so gliding doesn't show stale tiles
     const left = (vis.x0 - 1) * TILE, top = -vis.y0 * TILE, w = vis.w * TILE, h = vis.h * TILE;
     m.fillRect(left - TILE * 3, top - TILE * 3, w + TILE * 6, TILE * 3);
     m.fillRect(left - TILE * 3, top + h, w + TILE * 6, TILE * 3);
@@ -397,7 +397,7 @@ export class MapScene extends Phaser.Scene {
     m.fillRect(left + w, top, TILE * 3, h);
   }
 
-  /** cheap lighting. darkness everywhere thats not fullbright, then erase circles around light sources */
+  /** cheap lighting. darkness everywhere that's not fullbright, then erase circles around light sources */
   drawLighting() {
     const vis = this.visible;
     const rt = this.light;
@@ -433,7 +433,7 @@ export class MapScene extends Phaser.Scene {
       brush.setDisplaySize(size, size);
       brush.setAlpha(Math.min(1, 0.55 + l.power * 0.45));
       rt.erase(brush, v.container.x - ox, v.container.y - oy);
-      // shadows: every tile in range that the light can actually see. walls themselves get lit, whats behind them doesnt
+      // shadows: every tile in range that the light can actually see. walls themselves get lit, what's behind them doesn't
       const lx = v.snap.x;
       const ly = v.snap.y;
       const r = Math.ceil(l.range);
@@ -445,7 +445,7 @@ export class MapScene extends Phaser.Scene {
         }
       }
     }
-    // put the darkness back on tiles a brush leaked onto thru a wall
+    // put the darkness back on tiles a brush leaked onto through a wall
     for (const k of touched) {
       if (litTiles.has(k)) continue;
       const [x, y] = k.split(",").map(Number);

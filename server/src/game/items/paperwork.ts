@@ -1,6 +1,6 @@
 // paperwork, refactored (feature list: "the current writing system sucks").
 // paper is a tiny markdown document now: bold, italics, headers, a couple of fonts and sizes, signatures,
-// and stamps that go exactly where u click on the page. books + the library computer live here too
+// and stamps that go exactly where you click on the page. books + the library computer live here too
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
@@ -26,7 +26,7 @@ export interface Stamp {
   rot: number;
 }
 
-/** strips anything that isnt our tiny markdown dialect. no raw html allowed on paper, sorry graffiti artists */
+/** strips anything that isn't our tiny markdown dialect. no raw html allowed on paper, sorry graffiti artists */
 export function cleanPaperText(s: string) {
   return s.replace(/<[^>]*>/g, "").slice(0, MAX_LEN);
 }

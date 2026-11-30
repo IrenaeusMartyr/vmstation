@@ -42,7 +42,7 @@ export class Powernet {
   surplus() {
     return Math.max(0, this.avail - this.load);
   }
-  /** take power if we can. returns how much u actually got */
+  /** take power if we can. returns how much you actually got */
   draw(amount: number) {
     const got = Math.min(amount, this.surplus());
     this.load += got;
@@ -105,7 +105,7 @@ export class Cable extends Obj {
     return true;
   }
 
-  /** zap whoever touched us if theres juice in the net */
+  /** zap whoever touched us if there's juice in the net */
   shock(user: Mob, chance: number) {
     if (!this.powernet || this.powernet.avail <= 0 || !prob(chance)) return false;
     return electrocute(user, this.powernet, this);
@@ -249,7 +249,7 @@ export class Apc extends PowerMachine implements UIHost {
     const caps: Record<string, number> = { "/obj/item/stock_parts/cell/upgraded": 2500, "/obj/item/stock_parts/cell/high": 10000, "/obj/item/stock_parts/cell/upgraded/plus": 5000, "/obj/item/stock_parts/cell": 1000 };
     this.cellMax = this.type.includes("highcap/ten_k") ? 10000 : this.type.includes("highcap/five_k") ? 5000 : this.type.includes("highcap") ? 10000 : caps[this.cellType] ?? 2500;
     this.cellCharge = (this.cellMax * this.startCharge) / 100;
-    // make our terminal if the map didnt
+    // make our terminal if the map didn't
     const t = this.getTurf();
     if (t) {
       this.terminal = t.contents.find((c) => c instanceof Terminal) as Terminal | undefined ?? null;

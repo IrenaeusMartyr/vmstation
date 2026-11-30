@@ -30,7 +30,7 @@ test("genetics", async () => {
   const seq: string = G.getDNA(sub).index.get(gene.id)!;
   for (let i = 0; i < seq.length; i++) if (seq[i] === "X") con.uiAct(doc, "pulsegene", { id: gene.id, num: i + 1, gene: truth[i] });
   assert.ok(G.getDNA(sub).has(gene.id), `fixing ${gene.id} switches it on`);
-  assert.ok(sub.radiation > 0, "a little radiation for ur trouble");
+  assert.ok(sub.radiation > 0, "a little radiation for your trouble");
   assert.ok(G.genetics.discovered.has(gene.id) || (con.uiData().mutations.find((m: any) => m.id === gene.id) as any)?.name, "named");
   // storage + combining
   con.uiAct(doc, "savemut", { id: gene.id });

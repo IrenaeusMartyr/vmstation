@@ -85,7 +85,7 @@ def convert(src):
         rows = m.group(4).split("\n")
         keylen = len(next(iter(keys)))
         if len(rows[0]) > keylen:
-            # old non-tgm style: one block holds whole rows. chop em into columns
+            # old non-tgm style: one block holds whole rows. chop them into columns
             for r, row in enumerate(rows):
                 for cx in range(len(row) // keylen):
                     columns.setdefault((x + cx, z), []).append(row[cx * keylen:(cx + 1) * keylen])
@@ -149,7 +149,7 @@ def main():
                     dump(convert(src), os.path.join(out, rel))
                     ok += 1
                 except Exception as e:
-                    print("  !! %s: %s" % (src, e))
+                    print("  error: %s: %s" % (src, e))
                     bad += 1
         print("converted %d maps, %d failed" % (ok, bad))
     elif len(sys.argv) == 3:

@@ -1,5 +1,5 @@
 // jukeboxes. the og streamed .ogg files from config/jukebox_music to everyone in range. we do the same
-// with urls from appsettings (songs u host urself or youtube links), since we cant ship copyrighted tunes.
+// with urls from appsettings (songs you host urself or youtube links), since we can't ship copyrighted tunes.
 // plus the LOST RADIO (feature list): a pink jukebox at the russian DJ station that only plays lost media
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";

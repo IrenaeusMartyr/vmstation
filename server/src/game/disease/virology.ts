@@ -160,7 +160,7 @@ world.events.on("reaction", (holder: Reagents, rx: Reaction) => {
   blood.data!.viruses = viruses.map((id) => {
     const d = diseaseDef(id);
     const have = d?.symptomPaths ?? [];
-    // a new symptom it doesnt have yet, like the og
+    // a new symptom it doesn't have yet, like the og
     const fresh = pool.filter((s) => !have.includes(s.path));
     if (!fresh.length) return id;
     const next = [...have, pick(fresh).path];

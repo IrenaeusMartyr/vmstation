@@ -49,7 +49,7 @@ def parse_dmi_description(text):
             elif key == "frames":
                 current["frames"] = int(value)
             elif key == "delay":
-                # delays are in deciseconds, we keep em that way. client converts.
+                # delays are in deciseconds, we keep them that way. client converts.
                 current["delay"] = [float(x) for x in value.split(",")]
             elif key == "loop":
                 current["loop"] = int(value)
@@ -58,7 +58,7 @@ def parse_dmi_description(text):
             elif key == "movement":
                 current["movement"] = int(value)
             elif key == "hotspot":
-                pass  # mouse cursor stuff, we dont care
+                pass  # mouse cursor stuff, we don't care
     return width, height, states
 
 
@@ -118,7 +118,7 @@ def main():
                 try:
                     states += convert(src, os.path.join(out, rel + ".png"), os.path.join(out, rel + ".json"))
                     total += 1
-                except Exception as e:  # noqa - we just wanna know which ones are borked
+                except Exception as e:  # noqa - we just want to know which ones are borked
                     failed.append((src, str(e)))
     # index of every icon path. byond paths are case insensitive (thanks windows) so the server
     # uses this to fix up stuff like 'icons/obj/doors/Doorfireglass.dmi' -> doorfireglass
@@ -135,7 +135,7 @@ def main():
         json.dump(sorted(index), f, indent=0)
     print(f"converted {total} dmi files ({states} icon states)")
     for src, err in failed:
-        print(f"  !! failed {src}: {err}")
+        print(f"  error: failed {src}: {err}")
 
 
 if __name__ == "__main__":

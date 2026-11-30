@@ -1,6 +1,6 @@
 # PORT LEDGER
 
-what got ported from the DM codebase (`vmstation-original`, ~518k lines of DM) and what didnt (yet).
+what got ported from the DM codebase (`vmstation-original`, ~518k lines of DM) and what didn't (yet).
 every ported change gets committed + pushed to the `port` branch and ticked off here.
 
 legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ not yet
@@ -31,7 +31,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | pulling | ✅ | |
 | throwing | ✅ | |
 | line of sight (view) | ✅ | recursive shadowcasting, 15x15 view |
-| per-client vision sync | ✅ | only stuff in ur view gets sent |
+| per-client vision sync | ✅ | only stuff in your view gets sent |
 | do_after progress bars | ✅ | |
 | icon smoothing (walls, windows, tables, carpet) | ✅ | |
 | lighting | ✅ | client side radial lights with wall/door occlusion (line of sight per light) |
@@ -58,7 +58,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | reconnect screen | ✅ | |
 | MariaDB schema + db layer | ✅ | falls back to memory+json when off |
 | playtime tracking | ✅ | actually saved to the db this time |
-| bans (server, role w/ expiry, cluwne) | ✅ | cluwne bans transform u on the spot and on every spawn (arrivals) |
+| bans (server, role w/ expiry, cluwne) | ✅ | cluwne bans transform you on the spot and on every spawn (arrivals) |
 | polls (5h playtime minimum, votable from OOC tab) | ✅ | |
 | browser tab notifications (ahelp, pm) | ✅ | |
 
@@ -76,7 +76,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | keybinds (rebindable, alt+arrows to face) | ✅ | |
 | runechat | ✅ | shorter linger than the og |
 | lobby (title screen, ready, latejoin, observe) | ✅ | |
-| character setup | ✅ | incl. preview doll (4 dirs, dressed for ur top job) |
+| character setup | ✅ | incl. preview doll (4 dirs, dressed for your top job) |
 
 ## game systems (code/modules)
 
@@ -85,7 +85,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | mob/living, carbon, human | 🟡 | zero-g movement (push off + drift, jetpacks; game/mobs/spacemove.ts), damage, crit, death, stuns, intents, punching, disarm, grabs, cpr, equipment slots, examine, breathing (internals, o2/co2/plasma/n2o/miasma), pressure + temperature damage, explosions (fixed: mobs used to ignore them), organs, limbs and surgery (see medical) |
 | species | 🟡 | human, lizard, plasmaman, pod, fly, skeleton, zombie, ashwalker, lava dwarf (data + basic hooks) |
 | mob/dead/observer (ghosts) | ✅ | orbit, teleport, reenter, deadchat |
-| speech, languages, radio prefixes | ✅ | say/whisper/languages, radio routed thru the real telecomms chain (machinery/telecomms.ts: autolinks, freq filters, processors/compression, server logs, relays, monitor + log consoles, multitool menus). sol common added for humans |
+| speech, languages, radio prefixes | ✅ | say/whisper/languages, radio routed through the real telecomms chain (machinery/telecomms.ts: autolinks, freq filters, processors/compression, server logs, relays, monitor + log consoles, multitool menus). sol common added for humans |
 | emotes | ✅ | from the og emote datums |
 | jobs + outfits + access | ✅ | job slots, prefs, outfits from typetree, id access |
 | ticker / round lifecycle | ✅ | |
@@ -160,13 +160,13 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | mining / lavaland | 🟡 | lavaland z-level (planetary atmos), random ore veins, ores, ORM (sheets + points), mining vendor, PKA, mining shuttle, tendrils + megafauna scattered at boot (like the og cave gen), tendril mob spawning, necropolis chests with the og loot tables, megafauna drops, random lava ruins |
 | vending machines | ✅ | all vendors from typetree product lists, prices paid from id accounts, contraband/premium, emag, slogans, restock |
 | economy | ✅ | id bank accounts, paychecks every 5 min, vending charges, department budgets (cargo), market events |
-| paperwork / library | ✅ | REFACTORED (feature list): paper is markdown with fonts/sizes/bold/italic/headers/signatures, stamps placed where u click. books, binding, bookcases, library computer with the db archive (search/print/upload) |
+| paperwork / library | ✅ | REFACTORED (feature list): paper is markdown with fonts/sizes/bold/italic/headers/signatures, stamps placed where you click. books, binding, bookcases, library computer with the db archive (search/print/upload) |
 | telecomms / radio | 🟡 | headsets, intercoms, channels, radio goes down when telecomms loses power. no telecomms machine chain/scripting |
 | simple animals | 🟡 | shared brain: wander, chatter, hostile targeting/melee/smashing, pets, butchering. carp/mice/ian etc all from typetree |
 | diseases / virology | 🟡 | stages, symptoms, airborne/contact/blood spread, cure reagents, health analyzer readout, culture bottles (cold, flu, random), ancient coronavirus (feature list), advanced diseases (all 45 og symptoms, stats -> speed/spread/cure/stealth, og cure table), mutation via the mix_virus reactions (virus food, mutagen, plasma, uranium...), PanD.E.M.I.C (cultures, vaccines, naming), vaccines |
 | chaplain / religion | 🟡 | REFACTORED to newer tg sects (feature list): Puritanism, Technophile, Ever-Burning Candle, Greedy God, favor, offerings, altar rites. bibles heal/bonk |
 | powersuits (vm/station original, issue #67) | ✅ | control unit + 4 modules, research node + protolathe designs, deploy/seal/retract, arm cannon on suit cell, power drain |
 | space levels / ruins | 🟡 | edge crosslinking between the station z and a Deep Space z, ruin templates stamped into space levels (DJ station + Lost Radio from the feature list) + random space ruins, random lava ruins stamped onto lavaland |
-| jukeboxes | ✅ | url playlists from appsettings (we cant ship copyrighted music), range based listening with distance fade, Lost Radio |
+| jukeboxes | ✅ | url playlists from appsettings (we can't ship copyrighted music), range based listening with distance fade, Lost Radio |
 | vehicles, mechs | 🟡 | mechs: piloting, cell power, hull integrity/armor, wreckage, equipment (weapons fire their og projectiles, drills mine, clamps haul crates), building from chassis + limbs + cell, exosuit fabricator. ridden vehicles (janicart, secway, atv, scooters, wheelchairs, speedbike) with keys. no mech sleepers yet |
 | holodeck, VR, away missions | 🟡 | holodeck (all og programs from the centcom templates, restricted ones via emag, holograms cleared on switch), gateway + all 11 og away missions (one random per boot). no VR |

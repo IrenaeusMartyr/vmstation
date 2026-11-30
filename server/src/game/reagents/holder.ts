@@ -237,7 +237,7 @@ export class Reagents {
     this.handleReactions();
   }
 
-  /** check every reaction that could happen and do it til nothing else happens */
+  /** check every reaction that could happen and do it until nothing else happens */
   handleReactions() {
     if (this.noReact) return;
     for (let guard = 0; guard < 20; guard++) {

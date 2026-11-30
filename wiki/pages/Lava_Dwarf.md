@@ -5,7 +5,7 @@ Lava dwarfs are stout folk from the lava planet. They were on /tg/station, and n
 ## Traits
 * **Short.** Like, actually short. Your sprite is squished.
 * **Lavaproof.** Walk through lava like its carpet. Also resistant to heat and burns.
-* **Bearded.** You spawn with a dwarf beard if you didnt pick one.
+* **Bearded.** You spawn with a dwarf beard if you didn't pick one.
 * **Dwarvish.** You speak Dwarvish (and Galactic Common).
 * **Strong punches.**
 * A bit slower on their short little legs.

@@ -44,7 +44,7 @@ export class Light extends Machinery {
     if (shouldBeOn !== this.on) {
       this.on = shouldBeOn;
       if (this.on && prob(Math.min(60, this.switchcount * this.switchcount * 0.01))) {
-        // bulbs burn out if u flick em on and off too much. old school
+        // bulbs burn out if you flick them on and off too much. old school
         this.status = LIGHT_BURNED;
         this.on = false;
       }

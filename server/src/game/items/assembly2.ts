@@ -1,5 +1,5 @@
 // the rest of the assembly family: voice analyzers, health sensors, infrared emitters and mousetraps.
-// ported from modules/assembly/{voice,health,infrared,mousetrap}.dm. now u can make a bomb that goes off
+// ported from modules/assembly/{voice,health,infrared,mousetrap}.dm. now you can make a bomb that goes off
 // when someone says "hello", which is a normal thing to want
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";

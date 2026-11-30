@@ -1,5 +1,5 @@
 // sounds. positional stuff gets panned and quieter with distance like byond's playsound().
-// lobby music + admin music go on their own channels so u can mute them
+// lobby music + admin music go on their own channels so you can mute them
 import type { SoundPacket } from "@vmstation/shared";
 
 class Sound {
@@ -85,7 +85,7 @@ class Sound {
     this.music = a;
   }
 
-  // ---- jukebox: its own channel, gets quieter as u walk away from the box ----
+  // ---- jukebox: its own channel, gets quieter as you walk away from the box ----
   private jukebox: { audio: HTMLAudioElement | null; yt: HTMLIFrameElement | null; x: number; y: number; volume: number } | null = null;
   private playJukebox(s: SoundPacket) {
     this.stopJukebox();
@@ -93,7 +93,7 @@ class Sound {
     const yt = s.url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/);
     const jb = { audio: null as HTMLAudioElement | null, yt: null as HTMLIFrameElement | null, x: s.x ?? 0, y: s.y ?? 0, volume: s.volume / 100 };
     if (yt) {
-      // youtube cant be faded from out here, so it just plays while ur in range
+      // youtube can't be faded from out here, so it just plays while you're in range
       const f = document.createElement("iframe");
       f.src = `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&controls=0${s.loop ? `&loop=1&playlist=${yt[1]}` : ""}`;
       f.allow = "autoplay";

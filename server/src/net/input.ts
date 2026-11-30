@@ -14,7 +14,7 @@ import { Stat } from "../engine/mob";
 
 const VALID_DIRS = new Set<number>([0, ...ALL_DIRS]);
 
-/** tiny rate limiter so one guy cant flood us with 10k clicks a second */
+/** tiny rate limiter so one guy can't flood us with 10k clicks a second */
 const buckets = new WeakMap<Player, { t: number; n: number }>();
 function rateLimited(p: Player, max = 60) {
   const now = Date.now();
@@ -41,7 +41,7 @@ export function handleInput(p: Player, type: string, payload: any) {
     case C2S.face: {
       const dir = Number(payload?.dir) | 0;
       if (!mob || !VALID_DIRS.has(dir) || !dir) return;
-      // alt+arrows: turn in place. not while ur out cold or strapped to a chair
+      // alt+arrows: turn in place. not while you're out cold or strapped to a chair
       if (mob.stat === Stat.Conscious && !mob.buckledTo && !mob.incapacitated()) mob.dir = dir;
       return;
     }

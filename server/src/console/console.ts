@@ -1,5 +1,5 @@
-// the server console. type `help`. works like a minecraft server console: u get logs scrolling
-// by and u can type admin commands at the bottom. ctrl+c (or `stop`) shuts down
+// the server console. type `help`. works like a minecraft server console: you get logs scrolling
+// by and you can type admin commands at the bottom. ctrl+c (or `stop`) shuts down
 import readline from "node:readline";
 import { world } from "../engine/world";
 import { info, onLog } from "../log";
@@ -116,13 +116,13 @@ export function startConsole() {
     const [cmd, ...args] = line.trim().split(/\s+/);
     if (cmd) {
       const c = commands.get(cmd.toLowerCase());
-      if (!c) console.log(`unknown command "${cmd}". type help`);
+      if (!c) console.log(`unknown command "${cmd}" (type help for a list)`);
       else {
         try {
           const out = await c.run(args);
           if (out) console.log(out);
         } catch (e) {
-          console.log(`command blew up: ${(e as Error).message}`);
+          console.log(`command failed: ${(e as Error).message}`);
         }
       }
     }

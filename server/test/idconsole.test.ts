@@ -44,7 +44,7 @@ test("id console", async () => {
   con.uiAct(h, "openSlot", { job: "Cook" });
   assert.equal(chef.totalPositions, before + 1);
   con.uiAct(h, "closeSlot", { job: "Cook" });
-  assert.equal(chef.totalPositions, before, "can close what u just opened");
+  assert.equal(chef.totalPositions, before, "can close what you just opened");
   // a CMO on a minor console can only touch medbay access
   con.uiAct(h, "logout", {});
   con.uiAct(h, "ejectScan", {});
@@ -55,10 +55,10 @@ test("id console", async () => {
   con.uiAct(h, "login", {});
   assert.equal(con.authenticated, 1);
   con.uiAct(h, "access", { access: ACCESS.armory, on: true });
-  assert.ok(!victim.access.includes(ACCESS.armory), "cmo cant give armory");
+  assert.ok(!victim.access.includes(ACCESS.armory), "cmo can't give armory");
   con.uiAct(h, "access", { access: ACCESS.surgery, on: true });
   assert.ok(victim.access.includes(ACCESS.surgery));
-  assert.equal(con.uiAct(h, "assign", { job: "Captain" }), false, "heads cant assign jobs");
+  assert.equal(con.uiAct(h, "assign", { job: "Captain" }), false, "heads can't assign jobs");
   victim.assignment = "Medical Doctor";
   con.uiAct(h, "demote", {});
   assert.equal(victim.assignment, "Unassigned", "cmo demotes a doctor");

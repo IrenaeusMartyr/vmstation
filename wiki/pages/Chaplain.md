@@ -9,4 +9,4 @@ The first time you use your bible in hand you pick the station's **sect**. Each 
 | **Ever-Burning Candle** | temporary fire immunity, puts people out | offering candles | *Rite of the Pyre* (150): sets everyone near the altar on fire except you |
 | **The Greedy God** | nothing | offering cash | *Holy Vending* (100): summons a snack machine |
 
-If your sect cant heal someone, help intent with the bible bonks them over the head instead. Sometimes that gives brain damage. Its tradition.
+If your sect can't heal someone, help intent with the bible bonks them over the head instead. Sometimes that gives brain damage. Its tradition.

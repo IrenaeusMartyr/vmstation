@@ -1,5 +1,5 @@
 // gas mixtures. ported from modules/atmospherics/gasmixtures. same gases, same specific heats,
-// same ideal gas law (pV = nRT, we didnt change physics, sorry)
+// same ideal gas law (pV = nRT, we didn't change physics, sorry)
 
 export const R_IDEAL_GAS_EQUATION = 8.31;
 export const ONE_ATMOSPHERE = 101.325;
@@ -236,7 +236,7 @@ export class GasMixture {
     return true;
   }
 
-  /** gases u can see (plasma is purple etc) */
+  /** gases you can see (plasma is purple etc) */
   visibleGases(): string[] {
     const out: string[] = [];
     for (const k in this.gases) {

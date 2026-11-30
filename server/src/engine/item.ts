@@ -1,11 +1,11 @@
-// /obj/item - stuff u can pick up. toolboxes, ids, crayons, the clown's dignity
+// /obj/item - stuff you can pick up. toolboxes, ids, crayons, the clown's dignity
 import type { Overlay } from "@vmstation/shared";
 import { Obj } from "./obj";
 import { dmiPath } from "./iconpaths";
 import type { Mob } from "./mob";
 import type { Atom } from "./atom";
 
-// weight classes. bigger = cant fit in ur pocket
+// weight classes. bigger = can't fit in your pocket
 export const WEIGHT_CLASS_TINY = 1;
 export const WEIGHT_CLASS_SMALL = 2;
 export const WEIGHT_CLASS_NORMAL = 3;
@@ -67,7 +67,7 @@ export class Item extends Obj {
   coldProtection = 0;
   /** gets heat > 0 when its a lighter or welder or whatever */
   heat = 0;
-  /** stuff u can put in our suit storage slot (the og var was called `allowed`, renamed so it doesnt fight Obj.allowed()) */
+  /** stuff you can put in our suit storage slot (the og var was called `allowed`, renamed so it doesn't fight Obj.allowed()) */
   allowedItems: string[] | null = null;
   equipDelaySelf = 0;
   equipDelayOther = 20;
@@ -90,7 +90,7 @@ export class Item extends Obj {
     return l && (l as Mob).isMob?.() ? (l as Mob) : null;
   }
 
-  /** using it in ur hand (Z key / clicking it while holding it) */
+  /** using it in your hand (Z key / clicking it while holding it) */
   attackSelf(user: Mob): void {}
 
   /** about to hit something. return true to cancel the normal attack */
@@ -178,7 +178,7 @@ export class Item extends Obj {
   }
 
   override attackHand(user: Mob): boolean {
-    // picking things up. the og put this in attack_hand too so we're faithful lol
+    // picking things up. the og put this in attack_hand too so we're faithful
     if (this.anchored) return false;
     return user.putInActiveHand(this, true);
   }

@@ -280,7 +280,7 @@ game.playerConnected = (p: Player) => {
   }
   // admins get told
   for (const a of world.players) if (a.isAdmin() && a !== p) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} has connected.</span>`, ChatType.Admin);
-  // cluwne bans apply the second u log in, even mid round
+  // cluwne bans apply the second you log in, even mid round
   if (p.cluwneUntil > Date.now() && p.mob instanceof Human) cluwnify(p.mob, p);
 };
 
@@ -314,7 +314,7 @@ class PlaytimeSubsystem extends Subsystem {
 }
 Master.add(new PlaytimeSubsystem());
 
-/** keeps orbiting ghosts glued to what theyre orbiting */
+/** keeps orbiting ghosts glued to what they're orbiting */
 class GhostSubsystem extends Subsystem {
   override name = "orbit";
   override wait = 1;

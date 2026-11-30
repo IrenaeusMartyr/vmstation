@@ -1,4 +1,4 @@
-// grenades that arent flashbangs. the og had a dozen kinds and they all used to just explode here, oops.
+// grenades that aren't flashbangs. the og had a dozen kinds and they all used to just explode here, oops.
 // emp grenades pulse, smoke grenades smoke, delivery grenades spawn their payload, clusterbangs scatter
 // more grenades, chem grenades mix their beakers (or their prebuilt payload) and let the chemistry happen
 import { world } from "../../engine/world";
@@ -57,14 +57,14 @@ function chem(g: Grenade, t: Turf) {
     }
   }
   holder.handleReactions();
-  // whatever didnt react gets splashed on everyone close
+  // whatever didn't react gets splashed on everyone close
   if (holder.total > 0) {
     cloud(t, 1, "/obj/effect/particle_effect/smoke", 5);
     dose(holder, t, 2, "get splashed by the grenade");
   }
 }
 
-/** returns true if it handled the grenade (so the caller doesnt do the generic boom) */
+/** returns true if it handled the grenade (so the caller doesn't do the generic boom) */
 export function detonateSpecial(g: Grenade): boolean {
   const t = g.getTurf();
   if (!t) return true;

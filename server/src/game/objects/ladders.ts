@@ -63,7 +63,7 @@ export class Ladder extends Structure {
     const dragged = user.pulling;
     dragged?.forceMove(to.getTurf()!);
     user.forceMove(to.getTurf()!);
-    // bring ur buddy along, ladders r a team sport
+    // bring your buddy along, ladders r a team sport
     if (dragged && user instanceof Living) user.startPulling(dragged, true);
   }
   use(user: Mob) {

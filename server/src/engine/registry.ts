@@ -3,7 +3,7 @@
 // when something spawns "/obj/machinery/door/airlock/engineering", we walk up the path
 // (engineering -> airlock -> door -> machinery -> obj) until we find a class someone
 // registered, make one of those, then slap on the typetree vars for the exact type.
-// so u only write a class when the thing actually DOES something different. based
+// so you only write a class when the thing actually DOES something different. based
 import type { Atom } from "./atom";
 import type { Datum } from "./datum";
 import { parentOf, resolvedVars, typeExists } from "./typetree";
@@ -12,10 +12,10 @@ type Ctor = new () => Datum;
 const classes = new Map<string, Ctor>();
 const lookupCache = new Map<string, Ctor>();
 
-/** hook a class up to a type path. call this at the bottom of ur file */
+/** hook a class up to a type path. call this at the bottom of your file */
 export function registerType(path: string, cls: Ctor) {
   if (classes.has(path) && classes.get(path) !== cls) {
-    console.warn(`[registry] ${path} registered twice?? last one wins, hope thats what u wanted`);
+    console.warn(`[registry] ${path} registered twice; the last registration is used`);
   }
   classes.set(path, cls);
   lookupCache.clear();
@@ -54,7 +54,7 @@ function normalize(v: unknown): unknown {
     const o = v as Record<string, unknown>;
     if ("$type" in o) return o.$type;
     if ("$new" in o) return o.$new; // "new /obj/foo" defaults: the class spawns one from the path
-    if ("$raw" in o) return undefined; // couldnt be parsed, keep the class default
+    if ("$raw" in o) return undefined; // couldn't be parsed, keep the class default
     const out: Record<string, unknown> = {};
     for (const [k, x] of Object.entries(o)) out[k] = normalize(x);
     return out;
@@ -98,14 +98,14 @@ export function applyVars(thing: Datum, vars: Record<string, unknown>) {
     const v = normalize(raw);
     if (v === undefined) continue;
     const cur = t[k];
-    // the og loves "var/list/foo = null" (lazy lists, datums made in New()). our lists and objects always exist, so keep em
+    // the og loves "var/list/foo = null" (lazy lists, datums made in New()). our lists and objects always exist, so keep them
     if (v === null && cur !== null && typeof cur === "object") continue;
     // a dm list going into a Set field: keep it a Set
     if (cur instanceof Set && Array.isArray(v)) {
       t[k] = new Set(v);
       continue;
     }
-    // dont stuff a string into a number field or whatever. dm is loosey goosey, ts is not
+    // don't stuff a string into a number field or whatever. dm is loosey goosey, ts is not
     if (typeof cur === "number" && typeof v === "string" && v.trim() !== "" && !isNaN(Number(v))) {
       t[k] = Number(v);
     } else if (typeof cur === "number" && typeof v === "boolean") {
@@ -113,7 +113,7 @@ export function applyVars(thing: Datum, vars: Record<string, unknown>) {
     } else if (typeof cur === "boolean" && typeof v === "number") {
       t[k] = v !== 0;
     } else if (typeof cur === "function") {
-      continue; // a var named the same as a method. nope
+      continue; // a var named the same as a method. no
     } else {
       t[k] = v;
     }

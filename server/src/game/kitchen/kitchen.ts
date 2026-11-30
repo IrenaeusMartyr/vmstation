@@ -55,7 +55,7 @@ function loadRecipes(): Recipe[] {
   return recipes;
 }
 
-/** everything u can reach for crafting: hands, inventory, adjacent floor */
+/** everything you can reach for crafting: hands, inventory, adjacent floor */
 function reachable(user: Mob): Atom[] {
   const out: Atom[] = [];
   const walk = (a: Atom) => {
@@ -195,7 +195,7 @@ export class Microwave extends Machinery {
           world.spawn("/obj/item/reagent_containers/food/snacks/badrecipe", this.getTurf());
           c.qdel();
         } else {
-          // metal in the microwave. u know what happens
+          // metal in the microwave. you know what happens
           if ((c as Item).materials && prob10()) {
             this.say("Warning: metal detected!");
             (world as any).explosion?.(this, 0, 0, 1, 2);

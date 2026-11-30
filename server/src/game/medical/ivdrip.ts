@@ -151,7 +151,7 @@ export class IVDrip extends Machinery {
       const r = (m as Living & { reagents?: import("../reagents/holder").Reagents }).reagents;
       if (r) b.reagents.transferTo(r, n, 1, INJECT);
       else b.reagents.remove("/datum/reagent/blood", n);
-      // the blood went into ur veins, not ur stomach: dont let it sit in the reagent list forever
+      // the blood went into your veins, not your stomach: don't let it sit in the reagent list forever
       if (r && b.isType("/obj/item/reagent_containers/blood")) r.remove("/datum/reagent/blood", n);
       this.updateIcon();
     } else if (m instanceof Human) {

@@ -1,6 +1,6 @@
 // holopads. the AI clicks one and appears there as a hologram that follows its camera eye around the pad's
-// range (hopping to the next pad if theres one). people near the pad can talk to it, and it talks back.
-// anyone can stand at a pad and request the AI, or call another pad: whoever answers sees ur hologram and u
+// range (hopping to the next pad if there's one). people near the pad can talk to it, and it talks back.
+// anyone can stand at a pad and request the AI, or call another pad: whoever answers sees your hologram and you
 // steer it around their pad. ported from machinery/hologram.dm + datums/holocall.dm
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -255,7 +255,7 @@ export class Holopad extends Machinery implements UIHost {
       }
       return undefined;
     }
-    // walked off the edge: hop to another pad if theres a free one nearby
+    // walked off the edge: hop to another pad if there's a free one nearby
     const next = [...world.atoms.values()].find((a): a is Holopad => a instanceof Holopad && a !== this && !a.hologram && !(a.stat & (NOPOWER | BROKEN)) && a.inRange(eye));
     this.clear();
     if (next) next.project(ai);
@@ -284,7 +284,7 @@ world.events.on("hear", (speaker: Atom, text: string, language: string, mode: "s
     ai.toChat(`<span class='game say'><span class='name'>${escapeHtml(speaker.name)}</span> <span class='message'>says, "${escapeHtml(text)}"</span> <span class='dim'>(holopad)</span></span>`, ChatType.Say);
   }
 });
-// while connected, walking steers the hologram around the far pad instead of ur body
+// while connected, walking steers the hologram around the far pad instead of your body
 world.events.on("preMove", (mob: Mob, dir: number, pre: { blocked: boolean }) => {
   const c = callOf(mob);
   if (!c?.to || !c.holo) return;

@@ -1,4 +1,4 @@
-// deep space: the DJ station ruin + lost radio exist, and drifting off the station edge takes u there
+// deep space: the DJ station ruin + lost radio exist, and drifting off the station edge takes you there
 import { test } from "node:test";
 import assert from "node:assert";
 

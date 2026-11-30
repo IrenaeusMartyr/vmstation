@@ -34,7 +34,7 @@ export interface Job {
   paycheck: number;
   isHead: boolean;
   silicon: boolean;
-  /** og department_head: who's ur boss (titles). the ID console uses it for demotions */
+  /** og department_head: who's your boss (titles). the ID console uses it for demotions */
   departmentHead: string[];
 }
 
@@ -85,7 +85,7 @@ export function loadJobs() {
       silicon: title === "AI" || title === "Cyborg",
       departmentHead: (Array.isArray(v.departmentHead) ? v.departmentHead : []).map(String),
     };
-    // the captain's access was a proc call (get_all_accesses) so the typetree couldnt see it
+    // the captain's access was a proc call (get_all_accesses) so the typetree couldn't see it
     if (title === "Captain") job.access = job.minimalAccess = allStationAccess();
     if (title === "Head of Personnel" && !job.access.length) job.access = job.minimalAccess = allStationAccess().filter((a) => a !== ACCESS.captain);
     // assistants have infinite slots in the og config (-1)
@@ -191,7 +191,7 @@ export function spawnPointFor(title: string, latejoin: boolean): Turf | null {
 }
 
 const landmarkCache = new Map<string, import("../engine/atom").Atom[]>();
-/** all landmarks of a type on the map. cached cuz walking 140k atoms every latejoin is a bit much */
+/** all landmarks of a type on the map. cached because walking 140k atoms every latejoin is a bit much */
 export function landmarks(type: string) {
   let list = landmarkCache.get(type);
   if (!list) {
@@ -260,7 +260,7 @@ export function equipForJob(h: Human, job: Job, p: Player | null) {
   world.events.emit("jobEquipped", h, job.title);
   // plasmamen QoL (issue #3): spawn sealed in an envirosuit with internals already running
   if (h.speciesId === "plasmaman") {
-    // taking off the jumpsuit drops whatever clips onto it, so hold onto those and put em back after
+    // taking off the jumpsuit drops whatever clips onto it, so hold onto those and put them back after
     const keep: [SlotName, Item][] = [];
     for (const slot of ["wear_id", "belt", "l_store", "r_store"] as SlotName[]) {
       const it = h.slots[slot];

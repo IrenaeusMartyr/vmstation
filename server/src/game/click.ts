@@ -1,7 +1,7 @@
 // clicking on stuff. ported from _onclick/click.dm, which was 400 lines of if statements.
-// this is fewer if statements. still a lot of if statements tho
+// this is fewer if statements. still a lot of if statements though
 //
-// left click    = use whats in ur hand on it (or ur hand)
+// left click    = use what's in your hand on it (or your hand)
 // shift click   = examine
 // ctrl click    = pull
 // alt click     = alt action / look at tile contents
@@ -29,7 +29,7 @@ export interface ClickParams {
 }
 
 export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
-  // clicking stuff we cant even see is how wallhacks work. nope
+  // clicking stuff we can't even see is how wallhacks work. no
   if (!canSeeForClick(mob, target)) return;
 
   if (params.button === "middle") {
@@ -87,7 +87,7 @@ export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
   else rangedAttack(mob, target, params);
 }
 
-/** byond only lets u click what's on ur screen. we check view too so ppl cant click stuff behind walls */
+/** byond only lets you click what's on your screen. we check view too so people can't click stuff behind walls */
 function canSeeForClick(mob: Mob, target: Atom) {
   if (target.holds(mob) || mob.holds(target) || target === mob) return true;
   const t = target.getTurf();
@@ -95,7 +95,7 @@ function canSeeForClick(mob: Mob, target: Atom) {
   if (!t || !eye || t.z !== eye.z) return false;
   if (Math.abs(t.x - eye.x) > 8 || Math.abs(t.y - eye.y) > 8) return false;
   if (mob instanceof Observer) return true;
-  // the target needs to be on a turf u can see (u can click walls themselves tho)
+  // the target needs to be on a turf you can see (you can click walls themselves though)
   return world.lineOfSight(eye, t) || (Math.abs(t.x - eye.x) <= 1 && Math.abs(t.y - eye.y) <= 1);
 }
 
@@ -132,7 +132,7 @@ function toolAct(item: Item, user: Mob, target: Atom): boolean {
   return out.handled;
 }
 
-/** clicking something next to u with an empty hand */
+/** clicking something next to you with an empty hand */
 function unarmedAttack(mob: Mob, target: Atom, params: ClickParams) {
   if (!mob.hasHands() && !(mob instanceof Living && (mob as any).unarmedAttackSpecial)) {
     (mob as any).unarmedAttackSpecial?.(target);
@@ -198,7 +198,7 @@ function throwItem(mob: Mob, target: Atom) {
   const t = target.getTurf();
   const from = mob.getTurf();
   if (!t || !from) return;
-  // throwing someone ur aggressively grabbing (or worse). yeet
+  // throwing someone you're aggressively grabbing (or worse)
   const grabbed = mob instanceof Living && mob.pulling instanceof Living && mob.grabState >= GRAB_AGGRESSIVE ? mob.pulling : null;
   if (grabbed && !mob.getActiveHeld()) {
     mob.stopPulling();
@@ -217,7 +217,7 @@ function throwItem(mob: Mob, target: Atom) {
   log(LogCategory.Attack, `${mob.ckey}/${mob.name} threw ${item.name}`);
 }
 
-/** drag and drop: dragging stuff onto u (pick up), onto tables, onto hud slots, mobs into machines */
+/** drag and drop: dragging stuff onto you (pick up), onto tables, onto hud slots, mobs into machines */
 export function dragDrop(mob: Mob, from: Atom, to: Atom | null, slot?: string) {
   if (mob.incapacitated()) return;
   if (slot && from instanceof Item) {

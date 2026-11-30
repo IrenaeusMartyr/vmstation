@@ -1,4 +1,4 @@
-// admin windows. the revamped admin panel: a player list u can click, tickets, logs, round
+// admin windows. the revamped admin panel: a player list you can click, tickets, logs, round
 // controls and the fun buttons, all in one place. the og had 40 popups for this. we have tabs
 import { h, clear } from "../ui/dom";
 import { registerWindow, type WinCtx } from "./windows";

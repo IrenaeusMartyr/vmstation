@@ -1,4 +1,4 @@
-// byond icon paths are case insensitive and end in .dmi. ours are case sensitive and dont.
+// byond icon paths are case insensitive and end in .dmi. ours are case sensitive and don't.
 // dmiPath() fixes both using the icon index that dmi2sheet.py writes
 import fs from "node:fs";
 import path from "node:path";

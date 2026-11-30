@@ -1,5 +1,5 @@
 // surgery! ported (simplified) from modules/surgery. use surgical drapes on someone lying down to pick a
-// procedure for the body part ur aiming at, then follow the steps with the right tools.
+// procedure for the body part you're aiming at, then follow the steps with the right tools.
 // operating tables are best, normal tables are ok, the floor is a bad idea, and awake patients squirm
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -106,7 +106,7 @@ const PROCEDURES: Procedure[] = [
       tools: { "/obj/item/hemostat": 100, "/obj/item/crowbar": 55 },
       time: 32,
       begin: "starts poking around inside",
-      // u pick what to take out (or put in, with the organ in ur other hand... active hand, its fine) in a menu
+      // you pick what to take out (or put in, with the organ in your other hand... active hand, its fine) in a menu
       success: (t, user, zone) => void organMenu(user, t, zone),
     }, close],
   },
@@ -260,7 +260,7 @@ registerUI("surgery", (p, action, params) => {
 });
 
 
-/** read-only peek at whats going on with a patient (the operating computer shows this) */
+/** read-only peek at what's going on with a patient (the operating computer shows this) */
 export function activeOperations(t: Human) {
   const ops = operations.get(t);
   if (!ops) return [];

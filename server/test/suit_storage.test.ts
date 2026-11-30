@@ -1,4 +1,4 @@
-// suit storage units: grab the eva suit, or cook ur coworker
+// suit storage units: grab the eva suit, or cook your coworker
 import { test } from "node:test";
 import assert from "node:assert";
 

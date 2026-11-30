@@ -1,6 +1,6 @@
 // the DNA modifier console. ported from machinery/computer/dna_console.dm (+ dna injectors and chromosomes).
-// stick a monkey (or ur coworker) in the scanner next to it. fix the X's in a gene sequence to switch the
-// mutation on, store what u find, mix two into something new, print injectors. or pulse the unique identity
+// stick a monkey (or your coworker) in the scanner next to it. fix the X's in a gene sequence to switch the
+// mutation on, store what you find, mix two into something new, print injectors. or pulse the unique identity
 // to change how they look. radiation included free of charge
 import { Stat } from "../../engine/mob";
 import { world } from "../../engine/world";
@@ -259,7 +259,7 @@ export class DnaConsole extends Computer implements UIHost {
           if (this.subject() !== occ) return;
           occ.radiation += this.radDuration * this.radStrength;
           const len = d.ui.length;
-          // og randomize_radiation_accuracy: longer pulses hit closer to where u aimed
+          // og randomize_radiation_accuracy: longer pulses hit closer to where you aimed
           const pos = wrap(Math.round(gaussian(3 / this.radDuration) + wrap(num, 1, len + 1)), 1, len + 1);
           const hex = d.ui[pos - 1];
           let ran = gaussian(this.radStrength);

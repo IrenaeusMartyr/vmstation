@@ -88,8 +88,8 @@ class MasterController {
       try {
         ss.fire();
       } catch (e) {
-        // one busted subsystem shouldnt take the whole server down. log it and keep going
-        warn(`subsystem ${ss.name} runtimed: ${(e as Error).stack}`);
+        // one busted subsystem shouldn't take the whole server down. log it and keep going
+        warn(`subsystem ${ss.name} threw an error: ${(e as Error).stack}`);
       }
       ss.lastCostMs = performance.now() - t;
       ss.totalCostMs += ss.lastCostMs;
@@ -120,8 +120,8 @@ export class ProcessingSubsystem extends Subsystem {
       try {
         if (thing.process(secs) === PROCESS_KILL) this.processing.delete(thing);
       } catch (e) {
-        warn(`process() runtimed on ${String(thing)}: ${(e as Error).message}`);
-        this.processing.delete(thing); // dont spam the same error 20 times a second
+        warn(`process() threw an error on ${String(thing)}: ${(e as Error).message}`);
+        this.processing.delete(thing); // don't spam the same error 20 times a second
       }
     }
   }

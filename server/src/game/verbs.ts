@@ -122,7 +122,7 @@ addVerb({ name: "ghost", label: "Ghost", category: "OOC", available: (p) => p.mo
   const m = p.mob as Living;
   if (m.stat === Stat.Dead || m.stat >= Stat.SoftCrit) ghostize(m, true);
   else {
-    // ghosting while alive = ur out of the round. tg made u confirm this, the client asks
+    // ghosting while alive = you're out of the round. tg made you confirm this, the client asks
     ghostize(m, false);
     p.toChat("<span class='warning'>You have ghosted while alive. You can't go back into that body.</span>");
   }

@@ -1,5 +1,5 @@
 // the rest of modules/photography: photo albums (the heads' ones remember their photos between rounds), picture
-// frames for ur wall, and the AI / cyborg cameras. say cheese, it's for the album
+// frames for your wall, and the AI / cyborg cameras. say cheese, it's for the album
 import fs from "node:fs";
 import path from "node:path";
 import { world } from "../../engine/world";
@@ -98,7 +98,7 @@ export class PictureWallframe extends Wallframe {
     return super.attackBy(item, user);
   }
   override attackHand(user: Mob) {
-    // pull the photo out with ur other hand
+    // pull the photo out with your other hand
     if (user.isHolding(this) && user.getActiveHeld() !== this && this.displayed) {
       const p = this.displayed;
       this.displayed = null;

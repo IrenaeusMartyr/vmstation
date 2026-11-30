@@ -1,5 +1,5 @@
 // cargo! supply packs, the supply console, the supply shuttle, exports.
-// ported from modules/cargo. the pack list (212 of em) comes straight from the og /datum/supply_pack vars
+// ported from modules/cargo. the pack list (212 of them) comes straight from the og /datum/supply_pack vars
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -98,7 +98,7 @@ function supplyShuttle() {
 export function sendSupplyShuttle(user: Mob | null) {
   const sh = supplyShuttle();
   if (!sh || cargo.moving) return false;
-  // living things cant ride the supply shuttle, same as the og safety check
+  // living things can't ride the supply shuttle, same as the og safety check
   if (sh.turfs().some((t) => t.contents.some((c) => c instanceof Living && c.stat !== Stat.Dead))) {
     user?.toChat("<span class='warning'>For safety reasons, the automated supply shuttle cannot transport live organisms.</span>");
     return false;

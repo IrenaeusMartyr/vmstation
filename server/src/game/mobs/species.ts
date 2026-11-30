@@ -35,7 +35,7 @@ export interface Species {
   traits: Trait[];
   /** body tinted with the player's mutant colour instead of a skin tone (lizards) */
   useMutantColor?: boolean;
-  /** stuff they cant wear (lizards with digitigrade legs and shoes etc) */
+  /** stuff they can't wear (lizards with digitigrade legs and shoes etc) */
   canWear(slot: SlotName, item: Item): boolean;
   extraOverlays?(h: Human): Overlay[];
   onGain?(h: Human): void;
@@ -119,7 +119,7 @@ add(base({
   languages: ["galactic_common", "calcic"],
   traits: [Trait.NoHunger, Trait.RadImmune],
   bruteMod: 1.5,
-  // plasmaman QoL (issue #3): the envirosuit puts u out when u catch fire, a few times per suit
+  // plasmaman QoL (issue #3): the envirosuit puts you out when you catch fire, a few times per suit
   life: (h) => {
     const suit = h.slots.w_uniform as any;
     if (h.onFire && suit?.isType?.("/obj/item/clothing/under/plasmaman")) {
@@ -259,7 +259,7 @@ add(base({
   sexes: false,
   hasHair: false,
   roundstart: false,
-  // they dont talk, they think at each other (antag/abductor.ts)
+  // they don't talk, they think at each other (antag/abductor.ts)
   languages: [],
   traits: [Trait.NoHunger, Trait.NoBreath],
   blurb: "Grey, quiet, curious. Very curious. Uncomfortably curious.",

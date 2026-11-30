@@ -1,4 +1,4 @@
-// the lobby screen that sits over the map before u join. title screen, ready button, latejoin menu
+// the lobby screen that sits over the map before you join. title screen, ready button, latejoin menu
 import type { LobbyPacket } from "@vmstation/shared";
 import { C2S } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";

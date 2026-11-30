@@ -1,6 +1,6 @@
-// zero-g. ported (simplified) from the og Process_Spacemove + newtonian movement: in space u cant just walk,
-// u need something to push off from (a wall, a lattice, a table...). push off into the void and u drift in
-// that direction until u hit something or reach gravity. a jetpack (turned on) lets u fly around properly
+// zero-g. ported (simplified) from the og Process_Spacemove + newtonian movement: in space you can't just walk,
+// you need something to push off from (a wall, a lattice, a table...). push off into the void and you drift in
+// that direction until you hit something or reach gravity. a jetpack (turned on) lets you fly around properly
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
@@ -18,7 +18,7 @@ export function noGravity(t: Turf | null): boolean {
   return !hasGravity(t);
 }
 
-/** something solid next to u to kick off from */
+/** something solid next to you to kick off from */
 function canPushOff(t: Turf): boolean {
   // og: with gravity, any floor is fine (exterior plating included)
   if (!t.isType("/turf/open/space") && hasGravity(t)) return true;
@@ -70,11 +70,11 @@ world.events.on("preMove", (m: Mob, dir: number, out: { blocked: boolean }) => {
     return;
   }
   if (!canPushOff(t)) {
-    // no handholds: u go where newton says, not where u want
+    // no handholds: you go where newton says, not where you want
     out.blocked = true;
     return;
   }
-  // pushing off: this step goes ahead, and if it lands u in the void u keep going
+  // pushing off: this step goes ahead, and if it lands you in the void you keep going
   setTimeout(() => {
     const now = m.getTurf();
     if (noGravity(now) && now && !canPushOff(now) && !jetpackOf(m)?.on) drifting.set(m, dir);

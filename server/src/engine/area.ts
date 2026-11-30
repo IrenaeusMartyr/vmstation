@@ -1,5 +1,5 @@
 // /area - a named zone on the map like "Bar" or "Maintenance". owns power, lights, alarms.
-// areas arent really "on" the map like other atoms, they're more like a sticker on a bunch of turfs
+// areas aren't really "on" the map like other atoms, they're more like a sticker on a bunch of turfs
 import { Atom } from "./atom";
 import type { Turf } from "./turf";
 

@@ -49,7 +49,7 @@ export class AiModule extends Item {
     return this.laws.filter((l) => l.trim()).map((l) => l.replace(/SUBJECT/g, this.targetName || "SUBJECT"));
   }
 
-  /** apply to a silicon. returns a reason it didnt work, or null */
+  /** apply to a silicon. returns a reason it didn't work, or null */
   install(s: Silicon): string | null {
     const L = s.laws;
     if (this.isType("/obj/item/aiModule/core/full")) {

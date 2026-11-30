@@ -308,7 +308,7 @@ world.events.on("modifySpeech", (mob: Mob, out: { text: string }) => {
 const RAD_MOB_SAFE = 500, RAD_MOB_HAIRLOSS = 800, RAD_MOB_MUTATE = 1250, RAD_MOB_VOMIT = 2000, RAD_MOB_KNOCKDOWN = 2000;
 world.events.on("lifeEnvironment", (m: Living) => {
   if (!(m instanceof Carbon)) {
-    m.radiation = 0; // simple animals dont keep rads
+    m.radiation = 0; // simple animals don't keep rads
     return;
   }
   if (m.stat === Stat.Dead) return;
@@ -322,7 +322,7 @@ world.events.on("lifeEnvironment", (m: Living) => {
       FX[mu.id]?.life?.(m, mu);
     }
     if (d.meltingSince && Date.now() - d.meltingSince > 60_000) {
-      // og STATUS_EFFECT_DNA_MELT: ur cells give up
+      // og STATUS_EFFECT_DNA_MELT: your cells give up
       m.visibleMessage(`<span class='danger'>${escapeHtml(m.name)}'s body melts into a puddle of goo!</span>`);
       log(LogCategory.Attack, `${m.ckey ?? m.name} melted from genetic instability`);
       d.meltingSince = 0;
@@ -362,7 +362,7 @@ export function monkeyize(h: Human) {
   const box = h.loc as (Atom & { occupant?: unknown }) | null;
   mk.initialize();
   mk.name = mk.realName = "monkey";
-  for (const it of [...h.held, ...Object.values(h.slots)]) if (it) it.forceMove(t); // og TR_KEEPITEMS drops it all at ur feet
+  for (const it of [...h.held, ...Object.values(h.slots)]) if (it) it.forceMove(t); // og TR_KEEPITEMS drops it all at your feet
   shareDNA(h, mk);
   mk.storedHuman = h;
   // transformed inside a scanner/sleeper: the monkey stays in there

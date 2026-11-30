@@ -145,7 +145,7 @@ const EVENTS: RoundEvent[] = [
     const logs = supplyPacks().find((p) => p.contains.some((c) => c.includes("grown/log")));
     if (logs) cargo.orders.push({ id: cargo.nextId++, pack: logs, orderer: "CentCom", reason: "leftover logs, sorry", approved: true });
   } },
-  // economy events (issue list). centcom fiddles with ur department budgets
+  // economy events (issue list). centcom fiddles with your department budgets
   { id: "economy_boom", name: "Market Boom", path: "/datum/round_event_control/economy_boom", fallbackWeight: 8, run: () => {
     for (const k of Object.keys(departmentBudgets)) departmentBudgets[k] += 1000;
     priorityAnnounce("A boom in the galactic market has resulted in increased funding for all station departments. Enjoy!", "Nanotrasen Economics Division", null);
@@ -207,7 +207,7 @@ class EventSubsystem extends Subsystem {
     try {
       e.run();
     } catch (err) {
-      console.warn(`event ${e.id} blew up`, err);
+      console.warn(`event ${e.id} failed`, err);
     }
     return true;
   }

@@ -29,11 +29,11 @@ export class Door extends Machinery {
   welded = false;
   locked = false;
   autoclose = false;
-  /** how long til it closes itself (deciseconds) */
+  /** how long until it closes itself (deciseconds) */
   autocloseDelay = 150;
   closingLayer = 3.1;
   openLayer = 2.7;
-  /** the door wont close on people */
+  /** the door won't close on people */
   safe = true;
   emergency = false;
   heatProof = false;
@@ -76,7 +76,7 @@ export class Door extends Machinery {
       this.tryOpen(thing);
       return;
     }
-    // bots, thrown id cards (lol) etc
+    // bots, thrown id cards () etc
     const anyThing = thing as any;
     if (anyThing.botAccess && this.checkAccessList(anyThing.botAccess)) this.open();
   }
@@ -273,8 +273,8 @@ export class Airlock extends Door implements UIHost {
   }
 
   override allowed(user: Mob | null) {
-    if (this.aiDisabledIdScanner) return true; // the idscan wire is cut, so it doesnt check. classic hack
-    // unrestricted side: anyone coming from this side gets thru (maint doors into hallways etc)
+    if (this.aiDisabledIdScanner) return true; // the idscan wire is cut, so it doesn't check. classic hack
+    // unrestricted side: anyone coming from this side gets through (maint doors into hallways etc)
     if (user && this.unresSides && this.hasPower() && (dirTo(this.x, this.y, user.x, user.y) & this.unresSides)) return true;
     return super.allowed(user);
   }
@@ -326,7 +326,7 @@ export class Airlock extends Door implements UIHost {
       return false;
     }
     const opened = super.tryOpen(user);
-    // cycling airlock: opening this one shuts its partner, so u dont vent the hallway
+    // cycling airlock: opening this one shuts its partner, so you don't vent the hallway
     const other = this.cycleLinked;
     if (opened && other && !other.destroyed && !other.emergency && !this.emergency && !other.density && !other.locked) this.addTimer(() => other.close(), 2);
     return opened;
@@ -428,7 +428,7 @@ export class Airlock extends Door implements UIHost {
       this.locked = false;
       this.open(true);
       this.lights = false;
-      // emag fries the board so it stays open. thats how emags have always worked
+      // emag fries the board so it stays open. that's how emags have always worked
       this.mainPowerLostUntil = this.backupPowerLostUntil = Date.now() + 999_999_999;
       this.updateIcon();
     }, 6);
@@ -440,7 +440,7 @@ export class Airlock extends Door implements UIHost {
   /** signalers clipped onto wires (wire -> signaler). a signal pulses that wire. classic door prank */
   signalers = new Map<string, Item>();
   wireColors(): string[] {
-    // each door gets a shuffled colour order seeded off its id so u have to actually figure it out
+    // each door gets a shuffled colour order seeded off its id so you have to actually figure it out
     const colors = ["red", "blue", "green", "yellow", "orange", "brown", "gold", "gray", "cyan", "navy", "purple", "pink"];
     let seed = this.id * 9301 + 49297;
     const out = [...colors];
@@ -547,7 +547,7 @@ export class Airlock extends Door implements UIHost {
       case "lights": this.lights = !this.lights; break;
       case "ai": this.aiControlDisabled = this.aiControlDisabled ? 0 : 1; break;
       case "open":
-        // og WIRE_OPEN: needs power and no bolts. dont make the AI sad
+        // og WIRE_OPEN: needs power and no bolts. don't make the AI sad
         if (!this.hasPower() || this.locked || this.wiresCut.has("open")) break;
         if (this.density) this.open();
         else this.close();
@@ -569,7 +569,7 @@ export class Airlock extends Door implements UIHost {
   }
 }
 
-/** firelocks. close when theres a fire or pressure alarm. crowbar to open */
+/** firelocks. close when there's a fire or pressure alarm. crowbar to open */
 export class Firedoor extends Door {
   override type = "/obj/machinery/door/firedoor";
   override density = false;

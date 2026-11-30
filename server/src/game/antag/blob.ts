@@ -174,7 +174,7 @@ export class Overmind extends Mob {
   }
 }
 
-// overminds click thru the normal click code, catch it before
+// overminds click through the normal click code, catch it before
 world.events.on("preClick", (user: Mob, target: Atom, result: { handled: boolean }) => {
   if (user instanceof Overmind) {
     user.blobClick(target);

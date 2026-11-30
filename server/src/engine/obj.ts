@@ -1,4 +1,4 @@
-// /obj - things that arent mobs or turfs. tables, items, machines, effects, the lot
+// /obj - things that aren't mobs or turfs. tables, items, machines, effects, the lot
 import { Movable } from "./movable";
 import type { Mob } from "./mob";
 import type { Item } from "./item";
@@ -75,7 +75,7 @@ export class Obj extends Movable {
     this.objFlags = v ? this.objFlags | EMAGGED : this.objFlags & ~EMAGGED;
   }
 
-  /** does this access list let u in? */
+  /** does this access list let you in? */
   checkAccessList(access: number[]): boolean {
     if (this.emagged) return true;
     const req = this.reqAccess ?? [];

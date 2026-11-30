@@ -17,7 +17,7 @@ test("disposals and mail", async () => {
     for (let i = 0; i < 600; i++) D.SSdisposals.fire();
     await new Promise((r) => setTimeout(r, 2300));
   };
-  // trash from the bar rides the loop to cargo's delivery office outlet (thats how box is plumbed)
+  // trash from the bar rides the loop to cargo's delivery office outlet (that's how box is plumbed)
   const bar = bins.find((b) => b.getTurf().area?.name === "Bar") ?? bins[0];
   bar.stat = 0;
   const junk = world.spawn<any>("/obj/item/toy/crayon/red", bar);
@@ -52,5 +52,5 @@ test("disposals and mail", async () => {
   // unwrap it
   h.putInHand(parcel, h.activeHand);
   parcel.attackSelf(h);
-  assert.ok(parcel.destroyed && h.isHolding(thing), "unwrapped into ur hand");
+  assert.ok(parcel.destroyed && h.isHolding(thing), "unwrapped into your hand");
 });

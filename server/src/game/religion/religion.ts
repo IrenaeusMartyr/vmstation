@@ -21,7 +21,7 @@ interface Sect {
   id: string;
   name: string;
   desc: string;
-  /** what the bible does when u whack someone on help intent */
+  /** what the bible does when you whack someone on help intent */
   bless(user: Human, target: Living): boolean;
   /** offering something on the altar. returns favor gained */
   offer?(item: Item, user: Human): number;
@@ -99,7 +99,7 @@ const SECTS: Sect[] = [
       return item.isType("/obj/item/candle") ? 10 : 0;
     },
     rites: [
-      { id: "flame", name: "Rite of the Pyre", desc: "Ignites everyone except the faithful around the altar. Use responsibly (dont).", cost: 150, run(user, altar) {
+      { id: "flame", name: "Rite of the Pyre", desc: "Ignites everyone except the faithful around the altar. Use responsibly (don't).", cost: 150, run(user, altar) {
         for (const m of world.mobsInView(altar, 2)) if (m instanceof Living && m !== user) { m.adjustFireStacks(3); m.igniteMob(); }
         log(LogCategory.Attack, `${user.ckey} used the Rite of the Pyre`);
       } },

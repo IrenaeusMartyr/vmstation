@@ -173,7 +173,7 @@ export class Paddles extends Item {
 
   override dropped(user: Mob) {
     super.dropped(user);
-    // paddles snap back into the unit if u let go of them
+    // paddles snap back into the unit if you let go of them
     this.addTimer(() => this.unit?.retractPaddles(), 1);
   }
 

@@ -101,7 +101,7 @@ export class RobotSuit extends Item {
       item.qdel();
       user.unequip(this, true);
       const borg = spawnSilicon(p, "Cyborg", t);
-      // fresh borgs come slaved to the AI if theres one
+      // fresh borgs come slaved to the AI if there's one
       const ai = [...world.mobs].find((m): m is AI => m instanceof AI && m.stat !== Stat.Dead);
       if (ai) {
         borg.laws = { zeroth: ai.laws.zeroth, inherent: [...ai.laws.inherent], supplied: [...ai.laws.supplied], ion: [...ai.laws.ion] };

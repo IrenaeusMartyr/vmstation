@@ -119,7 +119,7 @@ export class Pai extends Silicon {
 
   override initialize() {
     super.initialize();
-    // pAIs dont get the whole station's radio, just common like a normal headset
+    // pAIs don't get the whole station's radio, just common like a normal headset
     if (this.radio) for (const ch of Object.keys(this.radio.channels)) this.radio.channels[ch] = false;
     this.updateLaws();
   }

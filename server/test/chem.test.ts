@@ -1,4 +1,4 @@
-// mixing chems and drinking them. bicaridine should heal, beer should get u drunk
+// mixing chems and drinking them. bicaridine should heal, beer should get you drunk
 import { test } from "node:test";
 import assert from "node:assert";
 

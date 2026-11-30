@@ -156,7 +156,7 @@ function applyAccents(mob: Mob, text: string): string {
   if (!(mob instanceof Living)) return text;
   if (mob.stuttering) text = text.replace(/\b([b-df-hj-np-tv-z])/gi, (m) => (prob(40) ? `${m}-${m}` : m));
   if (mob.slurring || mob.drunkenness > 30) text = text.replace(/[aeiou]/gi, (m) => (prob(25) ? m + m : m)).replace(/s/g, () => (prob(30) ? "sh" : "s"));
-  if (mob.brainLoss >= 60 && prob(20)) text = text.toUpperCase() + pick(["", " LOL", " XD", " WHAT"]);
+  if (mob.brainLoss >= 60 && prob(20)) text = text.toUpperCase() + pick(["", "", " XD", " WHAT"]);
   // genetics (smile, swedish, chav, elvis, hulk...) and anything else that wants to mangle speech
   const out = { text };
   world.events.emit("modifySpeech", mob, out);
@@ -169,7 +169,7 @@ export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say"
   if (p && isMuted(p, MUTE_IC)) return;
   if (mob.stat === Stat.Dead) return deadchatFrom(mob.realName || mob.name, message, null, p);
   if (mob.stat !== Stat.Conscious) {
-    // crit whisper, ur last words
+    // crit whisper, your last words
     if (mob.stat === Stat.SoftCrit) mode = "whisper";
     else return;
   }
@@ -209,7 +209,7 @@ export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say"
   if (!/[.!?~]$/.test(text)) text += ".";
   log(mode === "whisper" ? LogCategory.Whisper : LogCategory.Say, `${mob.ckey ?? "npc"}/${mob.name}: ${radio ? `[${radio}] ` : ""}${text}`);
 
-  // hiveminds (:g changelings, :a xenos) dont make a sound
+  // hiveminds (:g changelings, :a xenos) don't make a sound
   if (radio === "changeling" || radio === "alien") {
     const result = { handled: false };
     world.events.emit("hivemindSay", mob, text, result);
@@ -218,7 +218,7 @@ export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say"
   }
   if (radio) {
     const sent = (mob as any).talkIntoRadio?.(text, radio, language);
-    if (sent) mode = "whisper"; // people next to u still hear u mumble into ur headset
+    if (sent) mode = "whisper"; // people next to you still hear you mumble into your headset
   }
   const range = mode === "whisper" ? 1 : 7;
   hearSay(mob, text, language, mode, range);

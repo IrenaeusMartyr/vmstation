@@ -1,4 +1,4 @@
-// The Orion Trail. ported from machinery/computer/arcade.dm (orion_trail). get ur crew to Orion: manage food
+// The Orion Trail. ported from machinery/computer/arcade.dm (orion_trail). get your crew to Orion: manage food
 // and fuel, survive raiders, breakdowns, flux, collisions, changelings, black holes and the odd spaceport.
 // emag it for Realism Mode, where the trail fights back
 import { world } from "../../engine/world";

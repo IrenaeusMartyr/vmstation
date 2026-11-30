@@ -64,7 +64,7 @@ export class Silicon extends Living {
   override getAccess() {
     return [];
   }
-  /** silicons dont breathe or feel temperature */
+  /** silicons don't breathe or feel temperature */
   override handleEnvironment() {}
 
   lawText(): string[] {
@@ -142,7 +142,7 @@ export class AI extends Silicon {
   battery = 200;
   /** carded: no remote control of machines (the intellicard's wireless toggle) */
   controlDisabled = false;
-  /** carded: no radio unless the card lets u */
+  /** carded: no radio unless the card lets you */
   radioEnabled = true;
 
   override initialize() {
@@ -326,7 +326,7 @@ export class Cyborg extends Silicon {
   }
 
   override dropItem(item: Item | null) {
-    // borgs cant drop their module tools, they just store them
+    // borgs can't drop their module tools, they just store them
     if (!item) return false;
     const i = this.held.indexOf(item);
     if (i >= 0) this.held[i] = null;

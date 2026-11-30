@@ -1,5 +1,5 @@
 // anti-breach shield projectors and laser reflectors. ported from machinery/shieldgen.dm and
-// structures/reflector.dm. one keeps the air in, the other bounces emitter beams wherever u point it
+// structures/reflector.dm. one keeps the air in, the other bounces emitter beams wherever you point it
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";

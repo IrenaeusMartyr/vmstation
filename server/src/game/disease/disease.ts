@@ -42,7 +42,7 @@ export interface DiseaseDef {
   selfCure: number;
   /** symptoms by stage (index 0 = stage 1). each stage also gets everything from the stages below */
   symptoms: Symptom[][];
-  /** stealthy advanced diseases dont show up on health analyzers */
+  /** stealthy advanced diseases don't show up on health analyzers */
   hidden?: boolean;
   /** advanced (virology) diseases: the og symptom paths it's made of */
   symptomPaths?: string[];
@@ -245,7 +245,7 @@ class DiseaseSubsystem extends Subsystem {
             sym.effect?.(m);
           }
         }
-        // spreading. airborne goes to anyone breathing nearby, contact only to the tile next to u
+        // spreading. airborne goes to anyone breathing nearby, contact only to the tile next to you
         if (d.spread !== "blood" && prob(inf.stage * 3)) {
           const range = d.spread === "airborne" ? 2 : 1;
           for (const o of world.mobsInView(m, range)) {

@@ -1,6 +1,6 @@
-// newscasters + the station news network. read the channels, post stories, make ur own channel, comment,
+// newscasters + the station news network. read the channels, post stories, make your own channel, comment,
 // put out a wanted issue (security), censor stuff (security casters), and print a newspaper to swat people with.
-// ported from machinery/newscaster.dm. the Griffon: all the news thats fit to print (and some that isnt)
+// ported from machinery/newscaster.dm. the Griffon: all the news that's fit to print (and some that isn't)
 import { world } from "../../engine/world";
 import { Photo, type Picture } from "../items/camera";
 import { escapeHtml } from "../../engine/atom";
@@ -281,7 +281,7 @@ function heldPhoto(user: Mob): Photo | null {
   return (user.held.find((i) => i instanceof Photo && !!i.picture) as Photo | undefined) ?? null;
 }
 
-/** a printed copy of the network as it was when u printed it */
+/** a printed copy of the network as it was when you printed it */
 export class Newspaper extends Item {
   override type = "/obj/item/newspaper";
   content: ReturnType<typeof channelView>[] = [];

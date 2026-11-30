@@ -79,13 +79,13 @@ export class BotAssembly extends Item {
   }
   override attackBy(item: Item, user: Mob) {
     if (item.isType("/obj/item/pen")) {
-      user.client?.openWindow({ id: `botname${this.id}`, kind: "textinput", title: "Name ur bot", width: 300, height: 160, data: { ui: "botassembly", action: "name", arg: "text", extra: { a: this.id }, prompt: "Enter new robot name", maxLength: 42 } });
+      user.client?.openWindow({ id: `botname${this.id}`, kind: "textinput", title: "Name your bot", width: 300, height: 160, data: { ui: "botassembly", action: "name", arg: "text", extra: { a: this.id }, prompt: "Enter new robot name", maxLength: 42 } });
       return true;
     }
     const r = RECIPES[this.kind];
     const st = r?.steps[this.buildStep];
     if (!r || !st || !st.match(item, this)) return super.attackBy(item, user);
-    // tools stay in ur hand, cable gets measured out, everything else goes into the bot
+    // tools stay in your hand, cable gets measured out, everything else goes into the bot
     if (item.isType("/obj/item/stack")) {
       if (!(item as Item & { use(n: number): boolean }).use(1)) return true;
     } else if (!item.isTool("welder") && !item.isTool("screwdriver")) {
@@ -119,7 +119,7 @@ registerUI("botassembly", (p, _a, params) => {
   if (a instanceof BotAssembly && p.mob?.adjacent(a) && n) a.createdName = n;
 });
 
-/** swap the base item in ur hand for an assembly */
+/** swap the base item in your hand for an assembly */
 function start(kind: string, base: Item, part: Item, user: Mob, extra?: (a: BotAssembly) => void) {
   const t = user.getTurf();
   if (!t) return;

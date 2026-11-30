@@ -870,7 +870,7 @@ export class Granter extends Item {
   reading = false;
   remarks: string[] = [];
   pagesToMastery = 3;
-  /** what u learn */
+  /** what you learn */
   learnId(): string {
     return "";
   }

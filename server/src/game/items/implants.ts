@@ -137,7 +137,7 @@ export class ExplosiveImplant extends Implant {
     } else boom();
   }
 }
-// microbombs go off when u die, like the og death trigger
+// microbombs go off when you die, like the og death trigger
 world.events.on("mobDeath", (m: Living) => {
   if (!(m instanceof Human)) return;
   for (const c of [...m.contents]) {
@@ -217,7 +217,7 @@ export class RadioImplant extends Implant {
     this.radio = null;
   }
 }
-/** a bluespace pocket: two small things, hidden inside u */
+/** a bluespace pocket: two small things, hidden inside you */
 export class StorageImplant extends Implant {
   override type = "/obj/item/implant/storage";
   override activated = true;
@@ -317,14 +317,14 @@ export class ImplantCase extends Implanter {
   override updateIconState() {
     this.iconState = this.implantInside() ? "implantcase-b" : "implantcase-0";
   }
-  /** cases dont implant people, they just hold the chip */
+  /** cases don't implant people, they just hold the chip */
   override async attack(target: Mob, user: Mob) {
     void target;
     user.toChat("<span class='warning'>You need an implanter for that.</span>");
     return undefined;
   }
   override attackBy(item: Item, user: Mob) {
-    // fill a chem implant thru the case
+    // fill a chem implant through the case
     const imp = this.implantInside();
     if (imp instanceof ChemImplant && item.isType("/obj/item/reagent_containers/syringe")) return imp.attackBy(item, user);
     return super.attackBy(item, user);

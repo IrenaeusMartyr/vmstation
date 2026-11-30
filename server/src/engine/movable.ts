@@ -1,6 +1,6 @@
 // /atom/movable - anything that can move around. objs and mobs.
-// movement works like byond: u ask the destination turf "can i come in?", it asks
-// everything on it "can this guy pass?", and if anyone says no u Bump() them.
+// movement works like byond: you ask the destination turf "can i come in?", it asks
+// everything on it "can this guy pass?", and if anyone says no you Bump() them.
 import { dirOffset, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
 import { Atom } from "./atom";
 import type { Turf } from "./turf";
@@ -26,7 +26,7 @@ export class Movable extends Atom {
   throwing: { target: Turf; speed: number; range: number; thrower: Atom | null } | null = null;
   /** move_resist from tg, how hard it is to shove us */
   moveResist = 1000;
-  /** pass_flags: what kinda stuff we can slip thru (tables, glass, grilles) */
+  /** pass_flags: what kind of stuff we can slip through (tables, glass, grilles) */
   passFlags = 0;
   /** weight-ish for throwing, items override */
   throwSpeed = 2;
@@ -87,7 +87,7 @@ export class Movable extends Atom {
 
   /** hook for after a successful step. pulling, buckled mobs, footstep sounds etc */
   afterMove(oldLoc: Atom | null, dir: number) {
-    // drag ur buckled buddies with u
+    // drag anyone buckled to you along
     for (const m of this.buckledMobs) if (m.loc !== this.loc && this.loc) m.setLoc(this.loc, true);
     // pull stuff behind us
     const pulled = this.pulling;

@@ -18,7 +18,7 @@ test("orion trail", async () => {
   assert.equal(o.uiData(h).title, "The Orion Trail");
   o.uiAct(h, "newgame", {});
   assert.equal(o.settlers.length, 4);
-  assert.ok(o.settlers.includes(h.name), "ur on the crew");
+  assert.ok(o.settlers.includes(h.name), "you're on the crew");
   assert.equal(o.uiData(h).title, "Pluto");
   // play: always pick the first sensible button until the game ends or we hit orion
   let steps = 0;

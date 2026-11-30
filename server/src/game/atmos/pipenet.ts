@@ -2,7 +2,7 @@
 // after the maps load, every pipe and atmos component figures out what its neighbours are, connected pipes
 // become pipelines (one shared gas mixture each), and components move gas between pipelines and rooms:
 // vents push the distro into rooms, scrubbers pull the bad stuff into the waste loop, pumps/filters/mixers
-// in atmospherics shuffle it all around. vents/scrubbers that arent hooked to any pipe keep the old
+// in atmospherics shuffle it all around. vents/scrubbers that aren't hooked to any pipe keep the old
 // "always fed" behaviour so ruins and odd maps still breathe
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";

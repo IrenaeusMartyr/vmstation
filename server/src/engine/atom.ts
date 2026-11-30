@@ -1,5 +1,5 @@
 // /atom - anything that exists on the map. turfs, areas, objs, mobs.
-// the visual vars are getters/setters so when u go `door.iconState = "open"` the
+// the visual vars are getters/setters so when you go `door.iconState = "open"` the
 // network layer notices and tells everyone who can see it. just like byond did by magic
 import type { Appearance, Overlay } from "@vmstation/shared";
 import { Datum } from "./datum";
@@ -57,7 +57,7 @@ export class Atom extends Datum {
   set name(v: string) { if (v !== this._name) { this._name = v ?? ""; this.changed(); } }
   get icon() { return this._icon; }
   set icon(v: string) {
-    // map/typetree data has the .dmi on the end, client dont want it
+    // map/typetree data has the .dmi on the end, client don't want it
     const clean = typeof v === "string" ? dmiPath(v) : "";
     if (clean !== this._icon) { this._icon = clean; this.changed(); }
   }
@@ -105,7 +105,7 @@ export class Atom extends Datum {
     this._overlays = this.buildOverlays();
     this.changed();
   }
-  /** set iconState based on whatever state ur in */
+  /** set iconState based on whatever state you're in */
   updateIconState() {}
   /** return the overlays this atom should have right now */
   buildOverlays(): Overlay[] {
@@ -162,21 +162,21 @@ export class Atom extends Datum {
   }
 
   // ---- interactions. override these! ----
-  /** what u see when u shift click */
+  /** what you see when you shift click */
   examine(user: Mob): string[] {
     const article = /^[aeiou]/i.test(this.name) ? "an" : "a";
     const lines = [`That's ${this.properName ? "" : article + " "}<b>${escapeHtml(this.name)}</b>.`];
     if (this.desc) lines.push(escapeHtml(this.desc));
     return lines;
   }
-  /** set true for named things like "Ian" so we dont say "a Ian" lol */
+  /** set true for named things like "Ian" so we don't say "a Ian" */
   properName = false;
 
   /** empty hand click */
   attackHand(user: Mob): boolean {
     return false;
   }
-  /** clicked by a mob holding `item`. return true if u handled it */
+  /** clicked by a mob holding `item`. return true if you handled it */
   attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
     return false;
   }
@@ -198,11 +198,11 @@ export class Atom extends Datum {
   bulletAct(proj: Atom): boolean {
     return true;
   }
-  /** fire touching u */
+  /** fire touching you */
   fireAct(temp: number, volume: number): void {}
   /** emp pulse. severity 1 = heavy, 2 = light */
   empAct(severity: number): void {}
-  /** acid lol */
+  /** acid */
   acidAct(power: number, volume: number): boolean {
     return false;
   }

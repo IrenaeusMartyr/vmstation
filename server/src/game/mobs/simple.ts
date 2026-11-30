@@ -36,7 +36,7 @@ export class SimpleAnimal extends Living {
   friendlyVerb = "nuzzles";
   faction: string[] = ["neutral"];
   butcherResults: Record<string, number> | null = null;
-  /** dont need air/temperature (carp live in space) */
+  /** don't need air/temperature (carp live in space) */
   atmosRequirements: Record<string, number> | null = null;
   minbodytemp = 250;
   maxbodytemp = 350;
@@ -112,7 +112,7 @@ export class SimpleAnimal extends Living {
   onAttacked(user: Mob) {}
 
   override handleEnvironment() {
-    // space proof critters (carp) dont care
+    // space proof critters (carp) don't care
     if (this.atmosRequirements === null) return;
     super.handleEnvironment(2);
   }
@@ -220,7 +220,7 @@ export class HostileAnimal extends SimpleAnimal {
   }
 }
 
-/** pets: ian, runtime, poly etc. they're simple animals that dont fight back */
+/** pets: ian, runtime, poly etc. they're simple animals that don't fight back */
 export class Pet extends SimpleAnimal {
   override type = "/mob/living/simple_animal/pet";
 }
@@ -236,7 +236,7 @@ class SimpleAISubsystem extends Subsystem {
       try {
         m.aiTick();
       } catch (e) {
-        console.warn(`npc ${m.type} ai runtimed`, e);
+        console.warn(`npc ${m.type} AI threw an error`, e);
       }
     }
   }

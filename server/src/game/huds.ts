@@ -1,4 +1,4 @@
-// medical and security huds. wear the glasses and u see health bars / job icons / wanted status over
+// medical and security huds. wear the glasses and you see health bars / job icons / wanted status over
 // peoples heads, like the og data huds. only the wearer gets the icons (sent per player, see Player.buildFrame)
 import type { Overlay } from "@vmstation/shared";
 import type { Atom } from "../engine/atom";

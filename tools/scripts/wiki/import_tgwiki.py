@@ -26,7 +26,7 @@ SEEDS = [
     "Main_Page", "New_Players", "Jobs", "Guides", "Objects", "Locations", "Maps", "Game_Mode", "Rules", "Space_Law",
     "What_is_SS13", "Backstory", "Frequently_Asked_Questions", "Administrators", "Reporting_Issues",
 ]
-# namespaces/pages we dont want (tgmc is a different game, special pages are dynamic)
+# namespaces/pages we don't want (tgmc is a different game, special pages are dynamic)
 SKIP = re.compile(r"^(TGMC|Special|Talk|User|User_talk|File|Template|Category|MediaWiki|Help|.*_talk)(:|$)|index\.php")
 
 
@@ -49,10 +49,10 @@ def fetch(url, cache, binary=False):
             break
         except Exception as e:  # archive.org gets grumpy sometimes. wait and try again
             if getattr(e, "code", None) == 404:  # not archived, no point asking again
-                print("   !! %s: not archived" % url)
+                print("   warning: %s: not archived" % url)
                 return None
             if attempt == 3:
-                print("   !! %s: %s" % (url, e))
+                print("   error: %s: %s" % (url, e))
                 return None
             time.sleep(5 * (attempt + 1))
     with open(path, "wb") as f:
@@ -175,7 +175,7 @@ def save_index(titles, images):
     with open(os.path.join(OUT, "index.json"), "w") as f:
         json.dump(old_titles, f, indent=1, sort_keys=True)
     # images get downloaded separately (archive.org is slow and grumpy), the builder links the archived
-    # copy for anything we dont have locally yet
+    # copy for anything we don't have locally yet
     old = {}
     if os.path.exists(os.path.join(OUT, "images.json")):
         with open(os.path.join(OUT, "images.json")) as f:
@@ -189,7 +189,7 @@ MAX_LOCAL_IMAGE = 150_000
 
 
 def download_images(cache):
-    """python3 import_tgwiki.py --images: fetch every referenced image we dont have yet, slowly"""
+    """python3 import_tgwiki.py --images: fetch every referenced image we don't have yet, slowly"""
     with open(os.path.join(OUT, "images.json")) as f:
         images = json.load(f)
     got = 0

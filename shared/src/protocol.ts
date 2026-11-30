@@ -1,5 +1,5 @@
 // the wire protocol. everything the server and client yell at each other lives here.
-// if u add a message, add it here first so both sides agree. no freestyling!!
+// if you add a message, add it here first so both sides agree. no freestyling!!
 
 /** a picture stuck on top of (or under) an atom. like BYOND overlays/underlays */
 export interface Overlay {
@@ -14,7 +14,7 @@ export interface Overlay {
   plane?: number;        // set to LIGHTING_PLANE etc for glowy bits
 }
 
-/** what an atom looks like. sent once when u first see it and then as diffs */
+/** what an atom looks like. sent once when you first see it and then as diffs */
 export interface Appearance {
   name: string;
   icon: string;
@@ -32,7 +32,7 @@ export interface Appearance {
   /** vertical scale, bottom anchored (short people) */
   scale?: number;
   invisible?: boolean;
-  /** 0 = clicks go thru, 1 = pixel perfect, 2 = whole tile. same as byond mouse_opacity */
+  /** 0 = clicks go through, 1 = pixel perfect, 2 = whole tile. same as byond mouse_opacity */
   mouseOpacity?: number;
   /** maptext shown under the atom (runechat bubbles live elsewhere) */
   maptext?: string;
@@ -62,7 +62,7 @@ export interface AtomMove {
   dir: number;
 }
 
-/** sent every tick that something changed in ur view */
+/** sent every tick that something changed in your view */
 export interface FramePacket {
   /** per-viewer hud icons (med/sec huds) drawn on top of an atom. an empty list clears it */
   huds?: Record<number, Overlay[]>;
@@ -108,7 +108,7 @@ export interface ChatMessage {
   tts?: string;
 }
 
-/** websocket close codes we use. colyseus owns 4000-4099 (4000 = normal leave, which is also what u get when the server shuts down) */
+/** websocket close codes we use. colyseus owns 4000-4099 (4000 = normal leave, which is also what you get when the server shuts down) */
 export enum CloseCode {
   LoggedInElsewhere = 4100,
 }
@@ -165,7 +165,7 @@ export interface HudPacket {
 export interface StatTab {
   name: string;
   lines: [string, string][];
-  /** verbs u can click in this tab */
+  /** verbs you can click in this tab */
   verbs?: { name: string; label: string }[];
 }
 
@@ -250,7 +250,7 @@ export const C2S = {
   typing: "typing",
 } as const;
 
-/** visual effects that dont need an atom: flashes, emotes over heads, damage numbers, item attack anims */
+/** visual effects that don't need an atom: flashes, emotes over heads, damage numbers, item attack anims */
 export interface FxPacket {
   kind: "attack" | "flick" | "shake" | "flash" | "beam" | "speech";
   id?: number;

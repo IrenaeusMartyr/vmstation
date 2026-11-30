@@ -20,7 +20,7 @@ test("space movement and jetpacks", async () => {
   const h = world.spawn<any>("/mob/living/carbon/human", t);
   h.nextStep = 0;
   h.relayMove(4);
-  assert.equal(h.x, t.x, "cant swim thru space");
+  assert.equal(h.x, t.x, "can't swim through space");
 
   // a lattice to kick off from: push east and keep going
   const lat = world.spawn<any>("/obj/structure/lattice", world.turfAt(t.x - 1, t.y, t.z));

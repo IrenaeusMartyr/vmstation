@@ -1,5 +1,5 @@
 // hooks the network/auth layer calls into. the game layer fills these in at boot.
-// this way net/ doesnt have to import half the game just to log someone in
+// this way net/ doesn't have to import half the game just to log someone in
 import type { Player } from "../net/player";
 
 export interface BanInfo {

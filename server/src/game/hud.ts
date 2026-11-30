@@ -111,7 +111,7 @@ function slotClick(p: Player, slot: string, payload: Record<string, unknown>) {
   if (slot === "l_hand" || slot === "r_hand") {
     const hand = slot === "l_hand" ? 0 : 1;
     if (hand !== mob.activeHand) {
-      // clicking ur other hand: if its got an item and ur active hand has one too, use it on it
+      // clicking your other hand: if its got an item and your active hand has one too, use it on it
       if (inSlot && held) {
         meleeAttackChain(held, mob, inSlot, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
         return;
@@ -128,7 +128,7 @@ function slotClick(p: Player, slot: string, payload: Record<string, unknown>) {
   }
   if (inSlot) {
     if (held) {
-      // using the held thing on the worn thing (putting stuff in ur backpack mostly)
+      // using the held thing on the worn thing (putting stuff in your backpack mostly)
       meleeAttackChain(held, mob, inSlot, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
       return;
     }

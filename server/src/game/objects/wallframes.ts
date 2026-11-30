@@ -19,7 +19,7 @@ interface Need {
   match(i: Item): boolean;
   /** stacks: how many get used */
   amount?: number;
-  /** tools stay in ur hand */
+  /** tools stay in your hand */
   tool?: boolean;
 }
 const electronics = (p: string, label: string): Need => ({ label, match: (i) => i.isType(p) });

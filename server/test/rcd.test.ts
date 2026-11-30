@@ -62,7 +62,7 @@ test("rcd and scanners", async () => {
   await rcd.afterAttack(t3, h, true);
   assert.ok(world.turfAt(X + 2, Y, deep.z)!.isType("/turf/open/space"), "no matter no floor");
 
-  // t-ray: carrying it switched on lets u see underfloor stuff
+  // t-ray: carrying it switched on lets you see underfloor stuff
   const tray = world.spawn<any>("/obj/item/t_scanner", h.getTurf());
   assert.ok(tray instanceof S.TRayScanner);
   h.putInHand(tray, 1 - h.activeHand);

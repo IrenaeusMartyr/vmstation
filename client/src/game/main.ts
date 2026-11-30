@@ -170,7 +170,7 @@ net.on(S2C.hud, (d: HudPacket) => scene?.hud.set(d));
 net.on(S2C.stat, (tabs: StatTab[]) => stat.set(tabs));
 net.on(S2C.lobby, (d: LobbyPacket) => {
   lobby.set(d);
-  // the lobby packet only comes when ur not in a mob on the map
+  // the lobby packet only comes when you're not in a mob on the map
   if (!scene?.atoms.size) lobby.show(true);
 });
 net.on(S2C.uiOpen, (w: UIWindowPacket) => windows.open(w));
@@ -244,7 +244,7 @@ function notify(title: string, body: string) {
   }
 }
 
-// ---- changelog, shown when u join if theres something new ----
+// ---- changelog, shown when you join if there's something new ----
 async function showChangelog() {
   const md = await fetch("/api/changelog").then((r) => r.text());
   windows.open({ id: "changelog", kind: "markdown", title: "Changelog", width: 560, height: 520, data: { md } });
@@ -328,7 +328,7 @@ window.addEventListener("settings-changed", (e) => {
 });
 chat.applySettings();
 
-// browsers dont let u play audio until u click something
+// browsers don't let you play audio until you click something
 window.addEventListener("mousedown", () => sound.ctx?.resume(), { once: true });
 
 // poke around from the browser console: vm.scene().atoms etc

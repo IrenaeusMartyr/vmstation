@@ -1,5 +1,5 @@
-// the Automated Announcement System. tells the whole station "X has signed up as Y" when u latejoin, and pings
-// ur department when a new head shows up. ported from machinery/announcement_system.dm. smash it to silence it
+// the Automated Announcement System. tells the whole station "X has signed up as Y" when you latejoin, and pings
+// your department when a new head shows up. ported from machinery/announcement_system.dm. smash it to silence it
 import { world } from "../../engine/world";
 import { registerType } from "../../engine/registry";
 import { Machinery } from "./machinery";

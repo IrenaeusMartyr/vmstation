@@ -1,4 +1,4 @@
-// space is cold and empty. if this test passes, so is ur room after u breach it
+// space is cold and empty. if this test passes, so is your room after you breach it
 import { test } from "node:test";
 import assert from "node:assert";
 

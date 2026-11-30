@@ -1,5 +1,5 @@
-// portable pumps and scrubbers (and the huge stationary scrubbers). wheel em around, plug a tank in, or wrench
-// em onto a connector port. ported from atmospherics/machinery/portable/pump.dm + scrubber.dm
+// portable pumps and scrubbers (and the huge stationary scrubbers). wheel them around, plug a tank in, or wrench
+// them onto a connector port. ported from atmospherics/machinery/portable/pump.dm + scrubber.dm
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";

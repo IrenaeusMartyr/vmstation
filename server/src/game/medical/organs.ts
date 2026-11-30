@@ -1,6 +1,6 @@
 // organs. ported (simplified) from modules/surgery/organs. every human gets a brain, heart, lungs, liver,
 // stomach, eyes, tongue, ears and an appendix as real items inside them. take one out (organ manipulation
-// surgery) and u find out what it was for. brains go in MMIs, MMIs go in cyborgs (silicon/assembly.ts)
+// surgery) and you find out what it was for. brains go in MMIs, MMIs go in cyborgs (silicon/assembly.ts)
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
@@ -103,7 +103,7 @@ class OrganSubsystem extends Subsystem {
 }
 Master.add(new OrganSubsystem());
 
-// defibs cant restart a heart that isnt there
+// defibs can't restart a heart that isn't there
 world.events.on("defibCheck", (h: Human, result: { reason: string | null }) => {
   if (!getOrgan(h, "heart")) result.reason = "Resuscitation failed - Patient's heart is missing.";
   else if (!getOrgan(h, "brain")) result.reason = "Resuscitation failed - No brain activity detected.";

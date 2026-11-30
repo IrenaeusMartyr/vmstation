@@ -20,7 +20,7 @@ export class CommsConsole extends Computer implements UIHost {
   override type = "/obj/machinery/computer/communications";
   uiKind = "comms";
   uiSize: [number, number] = [440, 460];
-  /** the og made u swipe ur id to log in */
+  /** the og made you swipe your id to log in */
   authenticated: "none" | "head" | "captain" = "none";
   lastAnnounce = 0;
   lastCentcom = 0;

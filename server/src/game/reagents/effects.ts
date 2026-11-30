@@ -1,9 +1,9 @@
-// what reagents do inside u (and on u). ported from modules/reagents/chemistry/reagents/*.dm
+// what reagents do inside you (and on you). ported from modules/reagents/chemistry/reagents/*.dm
 //
 // three generic rules cover most of the 500 reagents:
-//   - food (consumable/*) feeds u by its nutriment_factor
-//   - booze (ethanol/*) gets u drunk by its boozepwr
-//   - toxins (toxin/*) hurt u by their toxpwr
+//   - food (consumable/*) feeds you by its nutriment_factor
+//   - booze (ethanol/*) gets you drunk by its boozepwr
+//   - toxins (toxin/*) hurt you by their toxpwr
 // and then the interesting ones get their own hand ported effects below. REM = 0.5 like the og
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
@@ -121,7 +121,7 @@ E("toxin/initropidril", { life: (m) => { if (prob(25)) { m.adjustToxLoss(2.5); i
 E("toxin/lipolicide", { life: (m) => { if (m instanceof Human) m.nutrition = Math.max(0, m.nutrition - 10); if (m instanceof Human && m.nutrition <= 0) m.adjustToxLoss(1); } });
 E("toxin/acid", { touch: (m, method, vol) => { if (method === TOUCH || method === VAPOR) { m.adjustFireLoss(Math.min(vol, 25) * 0.6); m.toChat("<span class='userdanger'>The acid burns you!</span>"); } } });
 E("toxin/plasma", { life: (m) => { if (m instanceof Human && m.species.id === "plasmaman") { m.adjustBruteLoss(-0.5); m.adjustFireLoss(-0.5); } } });
-// genetics. og mutagen: injected/drunk = scrambled ui + a (98% bad) random mutation, plus rads while its in u
+// genetics. og mutagen: injected/drunk = scrambled ui + a (98% bad) random mutation, plus rads while its in you
 E("toxin/mutagen", {
   touch: (m, method, vol) => {
     if (!(m instanceof Carbon)) return;
@@ -155,7 +155,7 @@ const SAFE_BLOOD: Record<string, string[]> = {
   "AB-": ["O-", "A-", "B-", "AB-"], "AB+": ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"],
 };
 E("blood", {
-  // transfusions: matching blood tops u up, the wrong type poisons u. og blood/reaction_mob
+  // transfusions: matching blood tops you up, the wrong type poisons you. og blood/reaction_mob
   touch: (m, method, vol, data) => {
     if (method !== INJECT || !(m instanceof Human)) return;
     const type = String(data?.bloodType ?? "O-");
@@ -254,7 +254,7 @@ export function metabolize(m: Carbon, seconds: number) {
         }
       }
     } catch (err) {
-      console.warn(`reagent ${r.path} runtimed:`, err);
+      console.warn(`reagent ${r.path} threw an error:`, err);
     }
     h.remove(r.path, def.metabolizationRate * (seconds / 2));
   }

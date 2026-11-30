@@ -1,6 +1,6 @@
 // the one and only Colyseus room. everyone on the server is in here together.
 // colyseus does the websocket + reconnect plumbing, we do everything else ourselves
-// (we dont use colyseus Schema state cuz SS13 needs per-player vision. u cant see thru walls!!)
+// (we don't use colyseus Schema state because SS13 needs per-player vision. you can't see through walls!!)
 import { Room, type Client, type AuthContext } from "@colyseus/core";
 import { S2C, CloseCode, type HelloPacket } from "@vmstation/shared";
 import { settings, type AdminRank } from "../config";
@@ -12,7 +12,7 @@ import { log, info, LogCategory } from "../log";
 import { Master } from "../controllers/master";
 import { game } from "../game/hooks";
 
-/** players by ckey, survives disconnects so u can reconnect to ur body */
+/** players by ckey, survives disconnects so you can reconnect to your body */
 export const playersByCkey = new Map<string, Player>();
 
 export class StationRoom extends Room {
@@ -26,7 +26,7 @@ export class StationRoom extends Room {
       try {
         handleInput(p, String(type), payload);
       } catch (e) {
-        console.warn(`input "${String(type)}" from ${p.ckey} blew up: ${(e as Error).stack}`);
+        console.warn(`input "${String(type)}" from ${p.ckey} threw an error: ${(e as Error).stack}`);
       }
     });
   }
@@ -102,7 +102,7 @@ export class StationRoom extends Room {
         game.playerConnected(player);
         return;
       } catch {
-        // didnt come back. their mob stays SSD on the station like the og
+        // didn't come back. their mob stays SSD on the station like the og
       }
     }
     world.players.delete(player);

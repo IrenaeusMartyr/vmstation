@@ -1,4 +1,4 @@
-// requests consoles. message other departments, request help or supplies, verify with ur ID or stamp it,
+// requests consoles. message other departments, request help or supplies, verify with your ID or stamp it,
 // shout for security, and (heads only) make a station announcement. ported from machinery/requests_console.dm
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";

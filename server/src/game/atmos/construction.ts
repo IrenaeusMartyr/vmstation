@@ -1,6 +1,6 @@
 // building pipes. ported (simplified) from modules/atmospherics/machinery/pipes/construction.dm + RPD.dm.
-// the RPD prints a pipe fitting (or a disposal pipe segment) in front of u; wrench a fitting down and it
-// becomes a real pipe, wrench a real pipe off (if the pressure isnt crazy) and it pops back into a fitting
+// the RPD prints a pipe fitting (or a disposal pipe segment) in front of you; wrench a fitting down and it
+// becomes a real pipe, wrench a real pipe off (if the pressure isn't crazy) and it pops back into a fitting
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -85,7 +85,7 @@ export class PipeFitting extends Item {
   }
 }
 
-/** wrench an installed pipe/component off. the og threw u across the room if the pressure was over 2 atm */
+/** wrench an installed pipe/component off. the og threw you across the room if the pressure was over 2 atm */
 world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
   if (!item.isTool("wrench") || !(target instanceof Machinery) || !target.type.startsWith("/obj/machinery/atmospherics")) return;
   if (!(target instanceof Pipe) && !nodesOf(target as never).length) return;

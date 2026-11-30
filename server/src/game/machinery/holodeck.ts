@@ -1,7 +1,7 @@
 // the holodeck. ported (simplified) from modules/holodeck. the programs are areas on the centcom z-level
 // (/area/holodeck/rec_center/beach etc), loading one copies its floors and stuff into the station's holodeck
 // room as holograms. switching programs (or turning it off) deletes every hologram, wherever it wandered off to.
-// emag the console for the restricted programs. hope u like the thunderdome
+// emag the console for the restricted programs. hope you like the thunderdome
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -82,7 +82,7 @@ export class HolodeckComputer extends Computer {
       let dst = t;
       if (src.type !== t.type) dst = world.changeTurf(t, src.type);
       for (const c of src.contents) {
-        if (c instanceof Living && c.client) continue; // dont clone admins standing in the template lol
+        if (c instanceof Living && c.client) continue; // don't clone admins standing in the template
         const copy = world.spawn(c.type, dst);
         copy.name = c.name;
         copy.dir = c.dir;

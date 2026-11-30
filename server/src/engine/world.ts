@@ -37,7 +37,7 @@ interface MapJson {
   levels: string[][];
 }
 
-/** the speech and emote systems plug in here (see game/speech.ts) so the engine doesnt import game code */
+/** the speech and emote systems plug in here (see game/speech.ts) so the engine doesn't import game code */
 export interface SpeechSystem {
   say(speaker: Mob, message: string): void;
   deadchat(speaker: Mob, message: string): void;
@@ -53,14 +53,14 @@ class World {
   players = new Set<Player>();
   mobs = new Set<Mob>();
   doAfters = new Set<Mob>();
-  /** stuff currently flying thru the air. SSthrowing moves it */
+  /** stuff currently flying through the air. SSthrowing moves it */
   flying = new Set<Movable>();
   /** deciseconds since the server started. like world.time */
   time = 0;
   tick = 0;
   startedAt = Date.now();
   /** game wide events: "mobDeath", "roundStart", "roundEnd", "playerJoined" etc */
-  /** the game wide hook bus. lots of systems listen for the same events (roundStart has a dozen), thats fine */
+  /** the game wide hook bus. lots of systems listen for the same events (roundStart has a dozen), that's fine */
   events = (() => {
     const e = new EventEmitter();
     e.setMaxListeners(200);
@@ -117,10 +117,10 @@ class World {
 
   /** make a thing at a place. like new /obj/foo(loc). vars override typetree defaults */
   spawn<T extends Atom = Atom>(type: string, loc: Atom | null, vars?: Record<string, unknown>): T {
-    if (!typeExists(type)) warn(`spawning unknown type ${type}, it'll just be a generic whatever`);
+    if (!typeExists(type)) warn(`spawning unknown type ${type}; using a generic atom`);
     if (isSubtype(type, "/turf")) {
       const t = loc?.getTurf();
-      if (!t) throw new Error("cant spawn a turf in nullspace");
+      if (!t) throw new Error("can't spawn a turf in nullspace");
       return this.changeTurf(t, type, vars) as unknown as T;
     }
     if (isSubtype(type, "/area")) return this.getArea(type) as unknown as T;
@@ -248,7 +248,7 @@ class World {
       try {
         a.initialize();
       } catch (e) {
-        warn(`initialize() blew up for ${a.type}: ${(e as Error).stack}`);
+        warn(`initialize() failed for ${a.type}: ${(e as Error).stack}`);
       }
     }
     // a second pass for things that need all their neighbours to exist (smoothing, cables, pipes)
@@ -334,7 +334,7 @@ class World {
   // ---- vision ----
   /**
    * which turfs can be seen from (cx,cy) within a box of halfW x halfH. uses recursive
-   * shadowcasting. opaque turfs are visible themselves, they just hide whats behind them.
+   * shadowcasting. opaque turfs are visible themselves, they just hide what's behind them.
    * returns a Uint8Array mask, row major, (2*halfW+1) wide, top row = highest y
    */
   visibleMask(cx: number, cy: number, z: number, halfW: number, halfH: number, xray = false): Uint8Array {
@@ -409,7 +409,7 @@ class World {
     return this.lineOfSight(a, b);
   }
 
-  /** simple bresenham line check. the last tile can be opaque (u can see a wall) */
+  /** simple bresenham line check. the last tile can be opaque (you can see a wall) */
   lineOfSight(a: Turf, b: Turf): boolean {
     let x0 = a.x, y0 = a.y;
     const x1 = b.x, y1 = b.y;
@@ -468,7 +468,7 @@ class World {
   adjacent(a: Atom, b: Atom): boolean {
     if (a === b) return true;
     if (a.holds(b) || b.holds(a)) {
-      // stuff in ur backpack is adjacent but stuff in a box in ur backpack isnt. tg rules
+      // stuff in your backpack is adjacent but stuff in a box in your backpack isn't. tg rules
       let depth = 0;
       let cur: Atom | null = b.loc;
       while (cur && cur !== a) {
@@ -480,7 +480,7 @@ class World {
     const ta = a.getTurf();
     const tb = b.getTurf();
     if (!ta || !tb || ta.z !== tb.z) return false;
-    // b must be on a turf (or in something on a turf thats directly on the turf)
+    // b must be on a turf (or in something on a turf that's directly on the turf)
     if (b.loc && !b.loc.isTurf() && !b.isTurf()) {
       if (!b.loc.loc?.isTurf()) return false;
     }
@@ -488,7 +488,7 @@ class World {
     const dy = tb.y - ta.y;
     if (Math.abs(dx) > 1 || Math.abs(dy) > 1) return false;
     if (!dx || !dy) return true;
-    // diagonal: at least one of the two corners has to be open, so u cant reach thru a wall corner
+    // diagonal: at least one of the two corners has to be open, so you can't reach through a wall corner
     const c1 = this.turfAt(ta.x + dx, ta.y, ta.z);
     const c2 = this.turfAt(ta.x, ta.y + dy, ta.z);
     const clear = (t: Turf | null) => !!t && !t.density && !t.contents.some((x) => x.density && x.opacity);
@@ -507,7 +507,7 @@ class World {
     }
   }
 
-  /** everyone in hearing range (walls dont block sound much in ss13 lol) */
+  /** everyone in hearing range (walls don't block sound much in ss13) */
   audibleMessage(source: Atom, msg: string, range = 7) {
     const c = source.getTurf();
     if (!c) return;
@@ -529,7 +529,7 @@ class World {
         this.sfx = {};
       }
     }
-    // a couple of keys the guns use that arent in get_sfx() in this version
+    // a couple of keys the guns use that aren't in get_sfx() in this version
     const aliases: Record<string, string[]> = { gunshot: ["sound/weapons/gunshot"] };
     const list = this.sfx![file] ?? aliases[file];
     return list?.length ? list[Math.floor(Math.random() * list.length)] : file;
@@ -549,7 +549,7 @@ class World {
       const t = p.eyeTurf();
       if (!t || t.z !== c.z) continue;
       if (Math.abs(t.x - c.x) > range || Math.abs(t.y - c.y) > range) continue;
-      // no sound in space. well, kinda. tg muffles it based on pressure, we'll do that in atmos
+      // no sound in space. well, kind of. tg muffles it based on pressure, we'll do that in atmos
       p.sendSound(pkt);
     }
   }

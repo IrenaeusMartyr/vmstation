@@ -59,7 +59,7 @@ export class ReagentContainer extends Item {
   override examine(user: Mob) {
     const l = super.examine(user);
     if (this.reagents?.total) {
-      // science goggles show the exact contents in the og. we show em to everyone adjacent, the og was a pain
+      // science goggles show the exact contents in the og. we show them to everyone adjacent, the og was a pain
       l.push(user.adjacent(this) ? `It contains: ${this.reagents.describe()}` : `It contains ${this.reagents.total.toFixed(0)} units of various reagents.`);
     } else l.push("It's empty.");
     return l;
@@ -81,7 +81,7 @@ export class ReagentContainer extends Item {
   }
 }
 
-/** beakers, bottles, buckets. open containers u can pour */
+/** beakers, bottles, buckets. open containers you can pour */
 export class GlassContainer extends ReagentContainer {
   override type = "/obj/item/reagent_containers/glass";
   override volume = 50;
@@ -186,7 +186,7 @@ export class Syringe extends ReagentContainer {
     this.updateIcon();
   }
   override attack() {
-    // syringes do everything thru afterattack, the og skipped the whack too
+    // syringes do everything through afterattack, the og skipped the whack too
   }
   override preAttack(target: Atom, user: Mob) {
     void this.useOn(target, user);
@@ -353,7 +353,7 @@ export class Snack extends Food {
   override volume = 50;
 
   override initialize() {
-    // food without listed reagents still feeds u a little, the og always had some nutriment
+    // food without listed reagents still feeds you a little, the og always had some nutriment
     super.initialize();
     if (!this.reagents.total) this.reagents.add("/datum/reagent/consumable/nutriment", 1);
   }

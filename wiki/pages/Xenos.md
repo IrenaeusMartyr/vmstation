@@ -5,5 +5,5 @@ A simpler version of the og xenos: the **alien infestation** event drops a larva
 * **Drone**: plants weeds, secretes resin walls, can become the **queen** (500 plasma, only one queen).
 * **Sentinel**: spits neurotoxin.
 * **Hunter**: fast, pounces.
-* **Queen**: lays eggs. Eggs pop a facehugger onto anyone who walks next to them (sealed helmets stop it). 15 seconds on the face and theres an embryo; 4 minutes later it bursts out as a new larva. **Implant removal surgery** gets it out first.
+* **Queen**: lays eggs. Eggs pop a facehugger onto anyone who walks next to them (sealed helmets stop it). 15 seconds on the face and there's an embryo; 4 minutes later it bursts out as a new larva. **Implant removal surgery** gets it out first.
 * Aliens get plasma and heal on weeds, slash on harm intent, tackle on disarm, and talk on the hivemind with `:a`.

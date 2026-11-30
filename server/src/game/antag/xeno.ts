@@ -174,7 +174,7 @@ export class Alien extends Living {
       const t = target.getTurf();
       const me = this.getTurf();
       if (!t || !me || t.z !== me.z || Math.max(Math.abs(t.x - me.x), Math.abs(t.y - me.y)) > 6) return;
-      // leap onto their tile and flatten them if theyre alive
+      // leap onto their tile and flatten them if they're alive
       this.forceMove(t);
       if (target instanceof Living && target !== this) {
         target.knockdown(100);
@@ -311,7 +311,7 @@ export class AlienEgg extends Structure {
   }
 }
 
-/** a facehugger latches on. 15 seconds later theres an embryo in there */
+/** a facehugger latches on. 15 seconds later there's an embryo in there */
 function hug(h: Human) {
   // sealed helmets (STOPSPRESSUREDAMAGE) keep the face safe
   const helmetFlags = (h.slots.head as { clothingFlags?: number } | null)?.clothingFlags ?? 0;

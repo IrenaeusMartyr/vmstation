@@ -131,7 +131,7 @@ export class Projectile extends Obj {
     for (const c of next.contents) {
       if (c === this || c === this.firer) continue;
       if (c instanceof Living) {
-        // lying people only get hit if u aimed right at em, like the og
+        // lying people only get hit if you aimed right at them, like the og
         if (c.lying && this.original !== c) continue;
         if (c.stat === Stat.Dead && this.original !== c) continue;
         this.glideMs = 40;
@@ -241,7 +241,7 @@ export class Gun extends Item {
   recoil = 0;
   suppressed: Item | null = null;
   lastFire = 0;
-  /** true for automatic weapons, we treat em like semi with burst */
+  /** true for automatic weapons, we treat them like semi with burst */
   automatic = 0;
 
   /** what to shoot next (null = click, empty) */
@@ -251,7 +251,7 @@ export class Gun extends Item {
   afterShot() {}
 
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if (proximity && !(target instanceof Living)) return; // shooting the table next to u is silly
+    if (proximity && !(target instanceof Living)) return; // shooting the table next to you is silly
     if (proximity && user.intent !== Intent.Harm && target instanceof Living) return; // point blank only on harm
     this.shoot(target, user);
   }

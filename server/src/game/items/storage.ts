@@ -1,4 +1,4 @@
-// backpacks, boxes, belts, satchels... anything u can put stuff in.
+// backpacks, boxes, belts, satchels... anything you can put stuff in.
 // the og used a storage component with a hud strip. we use a little in-game window instead
 import { populate } from "../objects/populate";
 import { Item, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_SMALL } from "../../engine/item";
@@ -32,7 +32,7 @@ export class Storage extends Item implements UIHost {
     this.populate();
   }
 
-  /** the og set storage limits in ComponentInitialize, so the typetree cant see them. we hand-port the common ones */
+  /** the og set storage limits in ComponentInitialize, so the typetree can't see them. we hand-port the common ones */
   applyStorageDefaults() {
     if (this.isType("/obj/item/storage/backpack")) {
       this.maxWClass = WEIGHT_CLASS_NORMAL;
@@ -86,7 +86,7 @@ export class Storage extends Item implements UIHost {
       say(`${escapeHtml(item.name)} won't fit in ${escapeHtml(this.name)}, make some space!`);
       return false;
     }
-    // no bag of holding in a bag of holding. the universe thanks u
+    // no bag of holding in a bag of holding. the universe thanks you
     if (item instanceof Storage && item.wClass >= this.wClass) {
       say(`${escapeHtml(item.name)} is too big for ${escapeHtml(this.name)}!`);
       return false;
@@ -115,7 +115,7 @@ export class Storage extends Item implements UIHost {
     return this.storageInsert(item, user);
   }
 
-  /** empty hand click while its in ur hand or worn opens it, on the floor picks it up */
+  /** empty hand click while its in your hand or worn opens it, on the floor picks it up */
   override attackHand(user: Mob) {
     if (user.holds(this)) {
       this.openStorage(user);
@@ -150,7 +150,7 @@ export class Storage extends Item implements UIHost {
     if (action === "take") {
       const held = user.getActiveHeld();
       if (held) {
-        // using ur held thing on an item in the bag (like a pen on paper)
+        // using your held thing on an item in the bag (like a pen on paper)
         import("../click").then((m) => m.meleeAttackChain(held, user, item, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 }));
         return true;
       }

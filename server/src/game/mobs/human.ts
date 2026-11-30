@@ -30,7 +30,7 @@ export type SlotName =
   | "back" | "wear_mask" | "neck" | "handcuffed" | "belt" | "wear_id" | "ears" | "glasses" | "gloves"
   | "head" | "shoes" | "wear_suit" | "w_uniform" | "l_store" | "r_store" | "s_store" | "legcuffed";
 
-/** slot -> which item slot_flags bit lets u put stuff there */
+/** slot -> which item slot_flags bit lets you put stuff there */
 export const SLOT_FLAG: Partial<Record<SlotName, number>> = {
   back: SLOT_BACK, wear_mask: SLOT_MASK, neck: SLOT_NECK, belt: SLOT_BELT, wear_id: SLOT_ID, ears: SLOT_EARS,
   glasses: SLOT_EYES, gloves: SLOT_GLOVES, head: SLOT_HEAD, shoes: SLOT_FEET, wear_suit: SLOT_OCLOTHING, w_uniform: SLOT_ICLOTHING,
@@ -62,7 +62,7 @@ export class Carbon extends Living {
   losebreath = 0;
   /** the internals tank we're breathing from */
   internal: Item | null = null;
-  /** whats in ur bloodstream (and stomach, the og didnt bother separating them in 2019 either) */
+  /** what's in your bloodstream (and stomach, the og didn't bother separating them in 2019 either) */
   reagents = new Reagents(1000, this);
   /** gets added to by gross food. too much = puke */
   disgust = 0;
@@ -85,7 +85,7 @@ export class Carbon extends Living {
     return !!this.handcuffed;
   }
 
-  /** the internals button. hooks a tank up to ur breath mask (or sealed helmet) */
+  /** the internals button. hooks a tank up to your breath mask (or sealed helmet) */
   toggleInternals() {
     if (this.internal) {
       this.internal = null;
@@ -170,7 +170,7 @@ export class Human extends Carbon {
   fingerprint = "";
   /** quirks picked in prefs */
   quirks: string[] = [];
-  /** for the "Unknown" thing when ur face is covered */
+  /** for the "Unknown" thing when your face is covered */
   faceHidden = false;
   /** humans who are husked/disfigured */
   husked = false;
@@ -324,7 +324,7 @@ export class Human extends Carbon {
         if (s === "legcuffed") this.legcuffed = null;
         if (!silent) item.dropped(this);
         world.events.emit("equipChanged", this);
-        // taking off ur jumpsuit drops the stuff that clips onto it. tg did this too
+        // taking off your jumpsuit drops the stuff that clips onto it. tg did this too
         if (s === "w_uniform") {
           for (const dep of ["l_store", "r_store", "wear_id", "belt"] as SlotName[]) {
             const d = this.slots[dep];
@@ -373,7 +373,7 @@ export class Human extends Carbon {
     return out.access;
   }
 
-  /** what name shows up when someone looks at u. id name if face is hidden */
+  /** what name shows up when someone looks at you. id name if face is hidden */
   visibleName(): string {
     const face = this.isFaceVisible();
     const id = this.slots.wear_id ? (this.slots.wear_id as any).getId?.() : null;
@@ -429,7 +429,7 @@ export class Human extends Carbon {
     } else {
       const parts = ["chest", "head", "l_arm", "r_arm", "l_leg", "r_leg", "l_hand", "r_hand"];
       for (const part of parts) {
-        // lost limbs dont get drawn (hands go with their arm), robot limbs use the augment sprites
+        // lost limbs don't get drawn (hands go with their arm), robot limbs use the augment sprites
         const limb = part === "l_hand" ? "l_arm" : part === "r_hand" ? "r_arm" : part;
         if (this.missingLimbs.has(limb)) continue;
         if (this.roboticLimbs.has(limb)) {
@@ -761,7 +761,7 @@ export class Human extends Carbon {
 
   override say(message: string) {
     if (this.hasTrait(Trait.Cluwne)) {
-      // cluwnes cant talk. only honk. forever (or until the ban expires)
+      // cluwnes can't talk. only honk. forever (or until the ban expires)
       message = message.replace(/[^\s]+/g, () => pick(["HONK", "HOOOONK", "HONK!", "HOOOOOOONK!!"]));
     }
     super.say(message);
@@ -796,7 +796,7 @@ export class Human extends Carbon {
     return super.canSpeak();
   }
 
-  /** u start pulling with ctrl click, upgrading needs the grab intent */
+  /** you start pulling with ctrl click, upgrading needs the grab intent */
   override startPulling(target: any, silent = false) {
     const ok = super.startPulling(target, silent);
     if (ok && this.pulling === target && this.grabState >= GRAB_AGGRESSIVE) this.stun(0);

@@ -1,5 +1,5 @@
 // breathing, pressure and temperature for living mobs. ported from carbon/life.dm and
-// human/species.dm handle_environment. same thresholds as the og so space still kills u just as fast
+// human/species.dm handle_environment. same thresholds as the og so space still kills you just as fast
 import { world } from "../../engine/world";
 import { Living } from "../mobs/living";
 import { Human, Carbon } from "../mobs/human";
@@ -64,7 +64,7 @@ export function getInternalsTank(c: Carbon): (Item & { air: GasMixture }) | null
   if (!tank) return null;
   const h = c as Human;
   const mask = h.slots?.wear_mask as any;
-  // tank has to still be on u and u need a mask that connects (or a sealed helmet)
+  // tank has to still be on you and you need a mask that connects (or a sealed helmet)
   const helmet = h.slots?.head as any;
   if (!c.holds(tank) || !((mask?.clothingFlags & MASKINTERNALS) || (helmet?.clothingFlags & STOPSPRESSUREDAMAGE))) {
     c.internal = null;
@@ -141,7 +141,7 @@ function breathe(c: Carbon) {
 function handleEnvironment(m: Living, seconds: number) {
   const t = m.getTurf();
   if (!t) return;
-  // inside a locker/mech/whatever, the og checked loc's own air. lockers just pass the turf thru
+  // inside a locker/mech/whatever, the og checked loc's own air. lockers just pass the turf through
   const env = airOf(t);
   const inSpace = t instanceof Space;
   const pressure = env ? env.pressure() : 0;

@@ -114,7 +114,7 @@ export class DisposalPipe extends Structure {
     return this.transferToDir(h, this.nextDir(h));
   }
   transferToDir(h: DisposalHolder, dir: number): DisposalPipe | null {
-    // a pipe with more than one way out (shouldnt happen on straights) picks the first
+    // a pipe with more than one way out (shouldn't happen on straights) picks the first
     h.dir = CARDINALS.find((c) => dir & c) ?? 0;
     const t = h.dir ? this.getTurf()?.getStep(h.dir) ?? null : null;
     const p = h.findPipe(t);
@@ -430,7 +430,7 @@ export class DeliveryChute extends DisposalBin {
   }
   override bumpedBy(thing: Movable) {
     if (thing.anchored || this.flushing || thing instanceof DisposalHolder) return;
-    // only from the front, like the og (it checks the dir u came from)
+    // only from the front, like the og (it checks the dir you came from)
     const from = thing.getTurf();
     if (from && from !== this.getTurf()) {
       const fx = Math.sign(from.x - this.x), fy = Math.sign(from.y - this.y);

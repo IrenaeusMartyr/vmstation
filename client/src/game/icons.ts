@@ -56,7 +56,7 @@ export function loadIcon(icon: string): Promise<DmiMeta | null> {
       metas.set(icon, meta);
       return meta;
     } catch {
-      metas.set(icon, null); // missing icon. its fine, we just dont draw it
+      metas.set(icon, null); // missing icon. its fine, we just don't draw it
       return null;
     } finally {
       pending.delete(icon);

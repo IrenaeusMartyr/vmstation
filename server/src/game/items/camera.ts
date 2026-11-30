@@ -100,7 +100,7 @@ export class Camera extends Item {
       this.iconState = String(this.iconState).replace(/_off$/, "");
     }, this.cooldownMs);
     if (this.flashEnabled) {
-      // the flash! a quick burst of light where u aimed
+      // the flash! a quick burst of light where you aimed
       const prev = t.lightRange;
       t.lightRange = 8;
       t.lightColor = "#ffffff";

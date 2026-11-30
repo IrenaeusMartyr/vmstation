@@ -37,7 +37,7 @@ export class Mob extends Movable {
   realName = "";
   stat: Stat = Stat.Conscious;
   intent: Intent = Intent.Help;
-  /** which body part u target. "chest", "head", "eyes", "mouth", "l_arm" ... */
+  /** which body part you target. "chest", "head", "eyes", "mouth", "l_arm" ... */
   zoneSelected = "chest";
   moveIntent: "run" | "walk" = "run";
   /** t-ray scanner: until this ms timestamp we see underfloor pipes + cables within trayRange tiles */
@@ -46,9 +46,9 @@ export class Mob extends Movable {
   /** two hands, left then right. index 0 = left */
   held: (Item | null)[] = [null, null];
   activeHand = 1;
-  /** ms timestamp: cant click again until this */
+  /** ms timestamp: can't click again until this */
   nextMove = 0;
-  /** ms timestamp: cant move again until this */
+  /** ms timestamp: can't move again until this */
   nextStep = 0;
   /** the direction key(s) currently held by the player */
   heldDir = 0;
@@ -90,7 +90,7 @@ export class Mob extends Movable {
   }
 
   // ---- speech ----
-  /** u say something out loud. subclasses do language, radios, accents */
+  /** you say something out loud. subclasses do language, radios, accents */
   say(message: string) {
     message = message.trim().slice(0, 1024);
     if (!message) return;
@@ -150,7 +150,7 @@ export class Mob extends Movable {
   /** the player pressed a direction. walk, or wiggle in whatever we're stuck in */
   relayMove(dir: number) {
     const now = Date.now();
-    // watching a camera? walking snaps ur view back to urself
+    // watching a camera? walking snaps your view back to urself
     if (this.eye && this.eye.isType("/obj/machinery/camera")) {
       this.eye = null;
       return;
@@ -161,7 +161,7 @@ export class Mob extends Movable {
       this.nextStep = now + 500;
       return;
     }
-    // ethereal jaunt and friends: drift thru walls like a ghost
+    // ethereal jaunt and friends: drift through walls like a ghost
     if ((this as { traits?: Set<Trait> }).traits?.has(Trait.Jaunting)) {
       const dest = (this.loc as any).getStep?.(dir);
       this.dir = dir;
@@ -187,7 +187,7 @@ export class Mob extends Movable {
       return;
     }
     if (!this.canMove()) {
-      // cant move but we can still turn to look around if we're not out cold
+      // can't move but we can still turn to look around if we're not out cold
       if (this.stat === Stat.Conscious && !this.buckledTo) this.dir = dir;
       return;
     }
@@ -298,7 +298,7 @@ export class Mob extends Movable {
   }
 
   /** something left our contents. if it was in a hand (someone forceMove'd it away), let go of it, or
-   * we end up holding a ghost of an item thats actually across the station */
+   * we end up holding a ghost of an item that's actually across the station */
   override exited(thing: Movable, newLoc: Atom | null) {
     super.exited(thing, newLoc);
     if (this.isEquipped(thing)) this.unequip(thing as unknown as Item, true);
@@ -307,7 +307,7 @@ export class Mob extends Movable {
     return this.held.includes(thing as unknown as Item);
   }
 
-  /** take an item off us (hands or worn). doesnt move it anywhere. returns slot it was in */
+  /** take an item off us (hands or worn). doesn't move it anywhere. returns slot it was in */
   unequip(item: Item, silent = false): string | null {
     const hi = this.held.indexOf(item);
     if (hi >= 0) {
@@ -350,7 +350,7 @@ export class Mob extends Movable {
     this.updateIcon();
   }
 
-  /** whats the access on our id card */
+  /** what's the access on our id card */
   getAccess(): number[] {
     return [];
   }
@@ -456,7 +456,7 @@ export class Mob extends Movable {
     return 7;
   }
 
-  /** can u see `target` with ur eyes (not just in the view box) */
+  /** can you see `target` with your eyes (not just in the view box) */
   canSee(target: Atom): boolean {
     return world.inView(this, target);
   }

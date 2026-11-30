@@ -220,12 +220,12 @@ export class Living extends Mob {
     if (shouldLie !== this.lying) {
       this.lying = shouldLie;
       if (shouldLie && this.pulling) this.stopPulling();
-      // lying people dont block the corridor (much)
+      // lying people don't block the corridor (much)
       this.density = !shouldLie;
       this.layer = shouldLie ? 3.8 : 4;
       this.turn = shouldLie ? (this.dir & 8 ? 270 : 90) : 0;
       if (shouldLie) {
-        // drop whatever ur holding when u fall over, except when resting on purpose
+        // drop whatever you're holding when you fall over, except when resting on purpose
         if (this.stat !== Stat.Conscious || this.knockdownUntil > now || this.paralyzedUntil > now) this.dropAllHeld();
       }
       this.updateIcon();
@@ -315,7 +315,7 @@ export class Living extends Mob {
     if (this.onFire && this.fireStacks <= 0) this.extinguish();
   }
 
-  /** how well ur eyes are covered vs flashes. 1 = sunglasses, 2 = welding */
+  /** how well your eyes are covered vs flashes. 1 = sunglasses, 2 = welding */
   flashProtection(): number {
     return 0;
   }
@@ -327,7 +327,7 @@ export class Living extends Mob {
     this.eyeBlurry = Math.max(this.eyeBlurry, ds / 20);
   }
 
-  /** standing in fire (or a hot enough room) sets u on fire */
+  /** standing in fire (or a hot enough room) sets you on fire */
   override fireAct(temp: number, volume: number) {
     if (temp > 373 && !this.hasTrait(Trait.ResistHeat)) {
       this.adjustFireStacks(1);
@@ -361,8 +361,8 @@ export class Living extends Mob {
     return true;
   }
 
-  /** explosions. the og carbon ex_act: devastation gibs (unless ur bomb armor is very good), heavy and light
-   * hurt and knock u down. bomb armor soaks it */
+  /** explosions. the og carbon ex_act: devastation gibs (unless your bomb armor is very good), heavy and light
+   * hurt and knock you down. bomb armor soaks it */
   override exAct(severity: number) {
     if (this.stat === Stat.Dead && severity === 1) return this.gib();
     const armor = Math.min(100, Math.max(0, this.getArmor("chest", "bomb")));
@@ -382,7 +382,7 @@ export class Living extends Mob {
     world.events.emit("mobExploded", this, severity);
   }
 
-  /** EMPs fry whatever u carry (cells, radios, guns). silicons override this to get properly zapped */
+  /** EMPs fry whatever you carry (cells, radios, guns). silicons override this to get properly zapped */
   override empAct(severity: number) {
     world.events.emit("mobEmp", this, severity);
     for (const c of this.contents) c.empAct(severity);
@@ -442,7 +442,7 @@ export class Living extends Mob {
     this.updateMobility();
   }
 
-  /** atmos hurting u. filled in by the atmos module (pressure, temperature) */
+  /** atmos hurting you. filled in by the atmos module (pressure, temperature) */
   handleEnvironment(seconds: number) {
     world.events.emit("lifeEnvironment", this, seconds);
   }

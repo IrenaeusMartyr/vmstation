@@ -1,7 +1,7 @@
 // the 2019 genetics model. ported from datums/dna.dm + datums/mutations.dm.
 // every carbon has 8 mutation blocks (gene sequences, some letters scrambled to X), a unique identity string
 // (hair, colours, gender in hex), and a list of active mutations. fix a sequence on the DNA console and the
-// mutation switches on. inject too many non-native ones and ur DNA gets unstable. then it melts. dont do that
+// mutation switches on. inject too many non-native ones and your DNA gets unstable. then it melts. don't do that
 import { Stat } from "../../engine/mob";
 import { world } from "../../engine/world";
 import { subtypesOf, resolvedVars } from "../../engine/typetree";
@@ -163,7 +163,7 @@ export class DNA {
   isGeneActive(id: string) {
     return this.index.get(id) === trueSequence(id);
   }
-  /** og domutcheck(): genes that read right switch on, ones that dont switch off */
+  /** og domutcheck(): genes that read right switch on, ones that don't switch off */
   check() {
     for (const [id] of this.index) {
       const m = this.get(id);

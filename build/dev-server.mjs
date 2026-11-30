@@ -18,7 +18,7 @@ function start() {
     child = null;
     if (restartQueued) return start();
     if (code === 77) {
-      console.log("== round over, rebooting world ==");
+      console.log("== round over, restarting server ==");
       return setTimeout(start, 1000);
     }
     if (signal !== "SIGTERM") console.log(`server exited (${signal ?? `code ${code}`}), waiting for a file change to restart`);

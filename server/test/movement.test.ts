@@ -1,4 +1,4 @@
-// can a human walk? can a ghost fly thru walls? important questions
+// can a human walk? can a ghost fly through walls? important questions
 import { test } from "node:test";
 import assert from "node:assert";
 

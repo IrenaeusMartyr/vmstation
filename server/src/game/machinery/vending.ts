@@ -1,5 +1,5 @@
 // vending machines. ported from modules/vending. products/contraband/premium lists come from the typetree.
-// they cost money now like the og 2019 economy (ur id card pays). emag them for the good stuff
+// they cost money now like the og 2019 economy (your id card pays). emag them for the good stuff
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
@@ -37,7 +37,7 @@ export class Vending extends Machinery implements UIHost {
   iconDeny: string | null = null;
   iconVend: string | null = null;
   scanId = 1;
-  /** perma vendors are free and need no id (issue #6: prisoners couldnt use them) */
+  /** perma vendors are free and need no id (issue #6: prisoners couldn't use them) */
   freeVend = false;
   extendedInventory = 0;
   shutUp = 0;

@@ -28,7 +28,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dmvalue import camel, parse_value, Unresolved  # noqa: E402
 
-# the built in types that dont declare their parents in code
+# the built in types that don't declare their parents in code
 BUILTIN_PARENTS = {
     "/datum": None,
     "/atom": "/datum",
@@ -51,7 +51,7 @@ BUILTIN_PARENTS = {
 }
 SHORT_ROOTS = {"/obj", "/mob", "/turf", "/area"}  # these live under /atom in reality
 
-# stuff BYOND defines internally so its never in the code. without these half the layers dont resolve
+# stuff BYOND defines internally so its never in the code. without these half the layers don't resolve
 BYOND_DEFINES = {
     "NORTH": 1, "SOUTH": 2, "EAST": 4, "WEST": 8, "NORTHEAST": 5, "NORTHWEST": 9,
     "SOUTHEAST": 6, "SOUTHWEST": 10, "UP": 16, "DOWN": 32,
@@ -95,7 +95,7 @@ def normalize_path(p):
 
 
 def strip_comments(text):
-    """removes // and /* */ comments without eating strings. dm comments nest btw lol"""
+    """removes // and /* */ comments without eating strings. dm comments nest btw"""
     out = []
     i, n = 0, len(text)
     quote = None
@@ -219,7 +219,7 @@ def indent_of(line):
         if c == "\t":
             n += 1
         elif c == " ":
-            n += 0.25  # some ppl use spaces. heathens. 4 spaces ~ 1 tab
+            n += 0.25  # some people use spaces. heathens. 4 spaces ~ 1 tab
         else:
             break
     return n
@@ -276,7 +276,7 @@ def parse_types(files, defines):
         try:
             text = open(fp, encoding="utf-8", errors="replace").read()
         except FileNotFoundError:
-            print("  !! missing include", fp)
+            print("  warning: missing include", fp)
             continue
         text = strip_comments(text)
         stack = []  # (indent, path)

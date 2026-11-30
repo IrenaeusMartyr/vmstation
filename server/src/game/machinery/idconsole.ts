@@ -1,6 +1,6 @@
-// the identification console (and the heads' department management consoles). stick ur ID in the top slot to
+// the identification console (and the heads' department management consoles). stick your ID in the top slot to
 // log in, the victim's ID in the bottom slot, then hand out access like candy. also job slot management and
-// printing the manifest. ported from machinery/computer/card.dm. HoP, this is ur whole job
+// printing the manifest. ported from machinery/computer/card.dm. HoP, this is your whole job
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -34,7 +34,7 @@ export function regions() {
 }
 const allRegionAccess = () => [...new Set(regions().flatMap((r) => r.access))];
 
-/** og blacklist: jobs u cant open extra slots for */
+/** og blacklist: jobs you can't open extra slots for */
 const BLACKLISTED = new Set(["AI", "Assistant", "Cyborg", "Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer"]);
 const HEAD_REGIONS: [string, string, number][] = [
   // [access name, head title, region index (1-based like the og)]
@@ -89,7 +89,7 @@ export class IdConsole extends Computer implements UIHost {
   eject(slot: "scan" | "modify", user: Mob) {
     const card = slot === "scan" ? this.scanId : this.modifyId;
     if (!card) {
-      // empty slot: put the ID in ur hand in
+      // empty slot: put the ID in your hand in
       const held = user.getActiveHeld();
       if (held instanceof IdCard) this.attackBy(held, user);
       return;

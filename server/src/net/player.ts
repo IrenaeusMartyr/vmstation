@@ -113,7 +113,7 @@ export class Player {
   /** they're in the lobby (not in a mob on the map) */
   inLobby = true;
   ready = false;
-  /** active cluwne ban, if any (forced to be a cluwne til this time) */
+  /** active cluwne ban, if any (forced to be a cluwne until this time) */
   cluwneUntil = 0;
   /** role bans: role -> expiry ms (0 = forever) */
   roleBans = new Map<string, { until: number; reason: string }>();

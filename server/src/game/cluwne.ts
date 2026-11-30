@@ -1,6 +1,6 @@
 // CLUWNE BANS (feature list). a cluwne-banned player is forced to be a cluwne for the length of the ban:
-// cursed green clown, airhorns welded to both hands, can only HONK, walks slow, cant take anything off.
-// the og codebase didnt have cluwne items in 2019 so they're built out of clown gear here
+// cursed green clown, airhorns welded to both hands, can only HONK, walks slow, can't take anything off.
+// the og codebase didn't have cluwne items in 2019 so they're built out of clown gear here
 import type { Player } from "../net/player";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
@@ -49,7 +49,7 @@ export function cluwnify(h: Human, p: Player | null) {
   h.updateIcon();
 }
 
-/** cluwnes cant unequip their cursed gear */
+/** cluwnes can't unequip their cursed gear */
 world.events.on("tryUnequip", (h: Human, item: Item, result: { blocked: boolean }) => {
   if (h.hasTrait(Trait.Cluwne) && item.itemFlags & NODROP) result.blocked = true;
 });

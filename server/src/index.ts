@@ -1,5 +1,5 @@
 // /vm/station server entry point. boots the game, starts the web server + websocket,
-// and opens the admin console so u can type commands like a minecraft server operator
+// and opens the admin console so you can type commands like a minecraft server operator
 import express from "express";
 import cookieParser from "cookie-parser";
 import http from "node:http";
@@ -18,8 +18,8 @@ import { installApiRoutes } from "./net/api";
 
 const DEV_CLIENT = process.env.VMSTATION_DEV_CLIENT === "1";
 
-process.on("uncaughtException", (e) => warn(`uncaught exception (we keep going): ${e.stack}`));
-process.on("unhandledRejection", (e) => warn(`unhandled rejection (we keep going): ${(e as Error)?.stack ?? e}`));
+process.on("uncaughtException", (e) => warn(`uncaught exception (continuing): ${e.stack}`));
+process.on("unhandledRejection", (e) => warn(`unhandled rejection (continuing): ${(e as Error)?.stack ?? e}`));
 
 async function main() {
   info(`starting /vm/station in ${ENVIRONMENT} mode`);
@@ -69,7 +69,7 @@ async function main() {
   await matchMaker.createRoom("station", {});
   Master.start();
   info(`listening on ${settings.server.publicUrl} (port ${settings.server.port})`);
-  if (!vite && !fs.existsSync(dist)) warn("client/dist is missing, run build/build.sh first or the website will 404");
+  if (!vite && !fs.existsSync(dist)) warn("client/dist is missing; run build/build.sh first or the website will return 404");
   startConsole();
 }
 

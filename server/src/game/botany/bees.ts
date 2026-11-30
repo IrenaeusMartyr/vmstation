@@ -1,6 +1,6 @@
 // bees! ported (simplified) from modules/hydroponics/beekeeping. an apiary with a queen pollinates the
 // plants around it (+1 harvest) and slowly fills with honeycomb. grab the honeycomb without a beekeeper
-// suit and the bees will let u know how they feel about that
+// suit and the bees will let you know how they feel about that
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";

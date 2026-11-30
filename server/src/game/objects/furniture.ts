@@ -173,7 +173,7 @@ export class MineralDoor extends Structure {
   }
 }
 
-// ---- plastic flaps: crates go through, people dont (unless they crawl) ----
+// ---- plastic flaps: crates go through, people don't (unless they crawl) ----
 export class PlasticFlaps extends Structure {
   override type = "/obj/structure/plasticflaps";
   override density = false;

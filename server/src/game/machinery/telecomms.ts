@@ -160,7 +160,7 @@ export function hasTelecomms(): boolean {
   return false;
 }
 
-/** run a message thru the network. og receiver.receive_signal -> ... -> broadcaster.receive_information */
+/** run a message through the network. og receiver.receive_signal -> ... -> broadcaster.receive_information */
 export function transmit(sourceZ: number, freq: number, entry: Omit<LogEntry, "freq" | "time" | "corrupt">): Transmission {
   const out: Transmission = { delivered: false, levels: new Set(), compression: 35 + Math.floor(Math.random() * 31) };
   let processed = false;

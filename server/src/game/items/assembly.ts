@@ -1,6 +1,6 @@
 // assemblies: signalers, igniters, timers, proximity sensors, and the holder that pairs two of them up.
 // ported (simplified) from modules/assembly/*.dm. signal a door wire, rig a timer to an igniter, strap the
-// lot to a plasma tank... u know the drill. pls dont bomb the bar
+// lot to a plasma tank... you know the drill. please don't bomb the bar
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
@@ -27,14 +27,14 @@ export class Assembly extends Item implements UIHost {
   override type = "/obj/item/assembly";
   /** secured = ready to use. unsecured (screwdriver) = can be attached to stuff */
   secured = true;
-  /** the assembly_holder we're in, if any (not `holder`, thats the mob holding us) */
+  /** the assembly_holder we're in, if any (not `holder`, that's the mob holding us) */
   pair: AssemblyHolder | null = null;
-  /** og 3 second cooldown between activations, so u cant machine gun it */
+  /** og 3 second cooldown between activations, so you can't machine gun it */
   nextActivate = 0;
   uiKind = "assembly";
   uiSize: [number, number] = [300, 220];
 
-  /** do ur thing. returns false if on cooldown or not ready */
+  /** do your thing. returns false if on cooldown or not ready */
   activate(): boolean {
     if (this.destroyed || !this.secured || Date.now() < this.nextActivate) return false;
     this.nextActivate = Date.now() + 3000;
@@ -174,7 +174,7 @@ export class Igniter extends Assembly {
     const t = this.getTurf();
     if (t) world.events.emit("heatSource", t, 1000);
     doSparks(2, this);
-    // strapped to a tank? thats a tank bomb, and this is the moment of truth
+    // strapped to a tank? that's a tank bomb, and this is the moment of truth
     const tank = this.pair?.loc as (Partial<{ ignite(): void }> & object) | null | undefined;
     if (tank?.ignite) tank.ignite();
     return true;
@@ -264,7 +264,7 @@ export class ProxSensor extends Assembly {
       return;
     }
     if (!this.scanning) return PROCESS_KILL;
-    // anyone walking around in range sets it off. dont stand next to ur own mine
+    // anyone walking around in range sets it off. don't stand next to your own mine
     const t = this.getTurf();
     if (!t) return;
     for (const m of world.mobsInView(t, this.sensitivity)) {

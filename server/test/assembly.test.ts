@@ -49,7 +49,7 @@ test("assemblies, door wires, transfer valves", async () => {
   h.putInHand(tm, h.activeHand);
   tm.attackBy(s3, h);
   const holder = tm.pair;
-  holder.forceMove(h.getTurf()); // used to leave a phantom in ur hand
+  holder.forceMove(h.getTurf()); // used to leave a phantom in your hand
   assert.ok(holder instanceof A.AssemblyHolder, "holder made");
   tm.uiAct(h, "time", { value: 1 });
   tm.uiAct(h, "toggle", {});

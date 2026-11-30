@@ -13,7 +13,7 @@ test("requests consoles and the news", async () => {
   const rcs = [...world.atoms.values()].filter((a) => a instanceof RequestsConsole) as any[];
   console.log("requests consoles:", rcs.map((r) => `${r.department}/${r.departmentType}/${r.announcementConsole}`).join(", "));
   const h = world.spawn<any>("/mob/living/carbon/human", world.turfAt(rcs[0]?.x ?? 10, rcs[0]?.y ?? 10, world.stationZ));
-  // spawn two of our own so the test doesnt depend on the map
+  // spawn two of our own so the test doesn't depend on the map
   let floor = null as any;
   for (const t of world.level(world.stationZ)!.turfs) if (t && !t.density && t.isType("/turf/open/floor") && !t.isBlocked()) { floor = t; break; }
   const a = world.spawn<any>("/obj/machinery/requests_console", floor, { department: "Bridge", departmentType: 5, announcementConsole: true });
@@ -49,7 +49,7 @@ test("requests consoles and the news", async () => {
   a.announceAuth = true;
   a.uiAct(h, "announce", { text: "pizza in the bridge" });
   assert.ok(newsNetwork.channels[0].messages.some((m: any) => m.body === "pizza in the bridge"));
-  // the clown cant put out a wanted issue
+  // the clown can't put out a wanted issue
   assert.equal(n.uiAct(h, "wanted", { criminal: "the hos", body: "stole my horn" }), false);
   id.access = [1];
   n.uiAct(h, "wanted", { criminal: "the hos", body: "stole my horn" });

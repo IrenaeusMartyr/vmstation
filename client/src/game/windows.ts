@@ -121,7 +121,7 @@ class WindowManager {
       const again = w.body.querySelector(`[data-key="${activeName}"]`) as HTMLInputElement | null;
       if (again) {
         again.focus();
-        if (caret !== null && "setSelectionRange" in again) try { again.setSelectionRange(caret, caret); } catch { /* number inputs dont do this */ }
+        if (caret !== null && "setSelectionRange" in again) try { again.setSelectionRange(caret, caret); } catch { /* number inputs don't do this */ }
       }
     }
   }
@@ -154,7 +154,7 @@ function drag(handle: HTMLElement, el: HTMLElement, resize: boolean) {
 
 export const windows = new WindowManager();
 
-// the fallback: just dump the data so at least u can see something
+// the fallback: just dump the data so at least you can see something
 registerWindow("generic", (c) => {
   c.body.append(h("pre", { style: "white-space: pre-wrap; font-size: 11px" }, JSON.stringify(c.data, null, 2)));
 });

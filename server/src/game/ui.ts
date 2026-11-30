@@ -27,7 +27,7 @@ interface Open {
 const openByPlayer = new WeakMap<Player, Map<string, Open>>();
 const playersWithUI = new Set<Player>();
 
-/** player-level windows that arent tied to an atom (prefs, polls, admin panels) */
+/** player-level windows that aren't tied to an atom (prefs, polls, admin panels) */
 const globalHandlers = new Map<string, (p: Player, action: string, params: Record<string, unknown>) => void | Promise<void>>();
 export function registerUI(id: string, fn: (p: Player, action: string, params: Record<string, unknown>) => void | Promise<void>) {
   globalHandlers.set(id, fn);
@@ -107,7 +107,7 @@ export async function handleUIAction(p: Player, id: string, action: string, para
   if (changed !== false) updateUIs(o.host);
 }
 
-/** every second: refresh open windows and close the ones u walked away from */
+/** every second: refresh open windows and close the ones you walked away from */
 class UISubsystem extends Subsystem {
   override name = "tgui";
   override wait = 10;

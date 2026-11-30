@@ -1,5 +1,5 @@
 // the sign in page. discord only (plus a dev login on testing servers).
-// shows ur ban if ur banned, links to the wiki and source code
+// shows your ban if you're banned, links to the wiki and source code
 import "./styles/base.css";
 import "./styles/signin.css";
 import { h, clear } from "./ui/dom";

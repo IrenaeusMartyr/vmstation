@@ -48,13 +48,13 @@ export function loadLanguages() {
   };
   // the monkey language took key 1 in the og. monkeys get bumped to 2, sorry monkeys
   if (LANGUAGES.monkey) LANGUAGES.monkey.key = "2";
-  // a couple of species languages the og didnt define as datums but we use
+  // a couple of species languages the og didn't define as datums but we use
   for (const [id, name, icon] of [["calcic", "Calcic", "calcic"], ["sylvan", "Sylvan", "plant"], ["buzzwords", "Buzzwords", "buzz"], ["dwarvish", "Dwarvish", "golem"]] as const) {
     if (!LANGUAGES[id]) LANGUAGES[id] = { id, name, key: "", syllables: ["kra", "dum", "gor", "zak", "bzz", "sk", "ar"], spaceChance: 50, sentenceChance: 5, icon, iconFile: "icons/misc/language" };
   }
 }
 
-/** turns a sentence into gibberish for people who dont speak the language */
+/** turns a sentence into gibberish for people who don't speak the language */
 export function scramble(text: string, language: string): string {
   const lang = LANGUAGES[language];
   if (!lang) return text;

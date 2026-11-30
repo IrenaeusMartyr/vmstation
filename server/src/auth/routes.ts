@@ -14,7 +14,7 @@ function redirectUri() {
 
 function setSession(res: Response, s: Session) {
   res.cookie(COOKIE, signSession(s), {
-    httpOnly: true, // js cant touch it. the game page asks /api/token for the websocket token instead
+    httpOnly: true, // js can't touch it. the game page asks /api/token for the websocket token instead
     sameSite: "lax",
     secure: settings.server.publicUrl.startsWith("https"),
     maxAge: 30 * 24 * 3600 * 1000,
@@ -29,7 +29,7 @@ export function installAuthRoutes(app: Express) {
   app.get("/auth/discord", (req, res) => {
     const { clientId } = settings.auth.discord;
     if (!clientId) {
-      res.status(500).send("discord login isnt set up. put auth.discord.clientId/clientSecret in config/appsettings.local.json");
+      res.status(500).send("discord login isn't set up. put auth.discord.clientId/clientSecret in config/appsettings.local.json");
       return;
     }
     const state = crypto.randomBytes(16).toString("hex");

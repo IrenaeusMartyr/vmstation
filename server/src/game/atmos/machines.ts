@@ -1,8 +1,8 @@
-// atmos stuff u can touch: tanks, canisters, vents, scrubbers, air alarms, fire alarms, analyzers.
+// atmos stuff you can touch: tanks, canisters, vents, scrubbers, air alarms, fire alarms, analyzers.
 //
-// NOTE: the og had full pipe networks. we dont (yet). vents and scrubbers act like the distro loop
+// NOTE: the og had full pipe networks. we don't (yet). vents and scrubbers act like the distro loop
 // and waste loop are always hooked up and powered by the area. so: no power = no vents. its close
-// enough that a breached room refills once u patch it, which is what players actually notice
+// enough that a breached room refills once you patch it, which is what players actually notice
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
 import { Obj } from "../../engine/obj";
@@ -77,7 +77,7 @@ export class Tank extends Item {
     if (this.destroyed) return false;
     let p = this.air.pressure();
     if (p > 40 * ONE_ATMOSPHERE) {
-      // give the gas a chance to build up more pressure thru reacting
+      // give the gas a chance to build up more pressure through reacting
       this.air.react();
       p = this.air.pressure();
       const range = (p - 40 * ONE_ATMOSPHERE) / (6 * ONE_ATMOSPHERE);
@@ -178,7 +178,7 @@ export class Tank extends Item {
   }
 }
 
-/** shows what the air is like. click a tile/canister/tank, or use in hand for ur own tile */
+/** shows what the air is like. click a tile/canister/tank, or use in hand for your own tile */
 export class GasAnalyzer extends Item {
   override type = "/obj/item/analyzer";
   override attackSelf(user: Mob) {
@@ -452,7 +452,7 @@ export class Scrubber extends Machinery {
   }
 }
 
-/** pipes and the rest of the atmos machinery: they exist and look right, they just dont pump yet */
+/** pipes and the rest of the atmos machinery: they exist and look right, they just don't pump yet */
 export class AtmosMachinery extends Machinery {
   override type = "/obj/machinery/atmospherics";
   level = 2;

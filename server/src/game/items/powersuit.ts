@@ -1,8 +1,8 @@
 // POWERSUITS (issue #67). the endgame of R&D: a modular suit that lives in a backpack-sized control unit.
-// put it on ur back, hit the button, and the whole suit deploys around u and seals shut (henshin!).
-// slot modules into the control unit to make it better: armor plating, an arm cannon that turns ur hand
-// into a laser using the suit's own cell, a nanite interface that patches u up, servos that undo the slowdown.
-// once its sealed u cant take the parts off without retracting the whole thing, so nobody can steal ur gloves
+// put it on your back, hit the button, and the whole suit deploys around you and seals shut (henshin!).
+// slot modules into the control unit to make it better: armor plating, an arm cannon that turns your hand
+// into a laser using the suit's own cell, a nanite interface that patches you up, servos that undo the slowdown.
+// once its sealed you can't take the parts off without retracting the whole thing, so nobody can steal your gloves
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -55,7 +55,7 @@ defineType(UNIT, "/obj/item", {
 defineType(MODULE, "/obj/item", { name: "powersuit module", desc: "Goes in a powersuit.", icon: "icons/obj/module", iconState: "cyborg_upgrade3", wClass: 2 });
 for (const m of MODULES) defineType(`${MODULE}/${m.id}`, MODULE, { name: m.name, desc: m.desc });
 
-// the tech: needs advanced weapons, power and nanite bio research before u get to be iron man
+// the tech: needs advanced weapons, power and nanite bio research before you get to be iron man
 addNode({
   id: "powersuits",
   name: "Powersuits",
@@ -170,7 +170,7 @@ export class Powersuit extends Item {
 
   retract(user: Human | null) {
     if (!this.deployed) return;
-    // unseal first or the tryUnequip guard below blocks our own retraction lol
+    // unseal first or the tryUnequip guard below blocks our own retraction
     this.deployed = false;
     if (this.cannon) {
       this.cannon.loc && (this.cannon.loc as Mob).unequip?.(this.cannon, true);
@@ -239,7 +239,7 @@ export class Powersuit extends Item {
   }
 }
 
-// the suit's sealed parts dont come off by hand
+// the suit's sealed parts don't come off by hand
 world.events.on("tryUnequip", (h: Human, item: Item, result: { blocked: boolean }) => {
   const back = h.slots.back;
   if (back instanceof Powersuit && back.deployed && (back.parts.includes(item) || item === back || item === back.cannon)) result.blocked = true;

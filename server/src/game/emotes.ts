@@ -47,7 +47,7 @@ export function loadEmotes() {
       EMOTES.set(k, list);
     }
   }
-  // scream got special sounds per gender in the og. hardcoded there too lol
+  // scream got special sounds per gender in the og. hardcoded there too
   return EMOTES.size;
 }
 

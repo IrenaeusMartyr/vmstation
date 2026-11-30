@@ -65,11 +65,11 @@ export class CryoCell extends OccupantMachine {
     // chill
     o.bodytemperature = Math.max(TARGET_TEMP, o.bodytemperature - 40 * seconds);
     if (o.bodytemperature < 225) o.unconscious(40);
-    // drip the beaker in, but only once theyre cold enough for it to do anything (same as the og)
+    // drip the beaker in, but only once they're cold enough for it to do anything (same as the og)
     if (this.beaker && o instanceof Carbon && o.bodytemperature < 270 && this.beaker.reagents.total > 0) {
       this.beaker.reagents.transferTo(o.reagents, 0.5 * seconds);
     }
-    // all better? pop them out, warm em up a bit so they dont freeze on the floor
+    // all better? pop them out, warm them up a bit so they don't freeze on the floor
     if (o.stat !== Stat.Dead && o.health >= o.maxHealth && o.cloneLoss <= 0) {
       this.say("Patient fully restored.");
       this.playSound("sound/machines/ding.ogg", 50, false);

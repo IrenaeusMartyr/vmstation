@@ -39,7 +39,7 @@ export class RandomMineral extends Mineral {
         break;
       }
     }
-    // cant changeTurf mid-map-load safely, so we just steal the ore stats of the chosen type
+    // can't changeTurf mid-map-load safely, so we just steal the ore stats of the chosen type
     const v = resolvedVars(chosen);
     const ore = (v.mineralType as any)?.$type ?? v.mineralType;
     if (typeof ore === "string") {

@@ -1,4 +1,4 @@
-// /mob/dead/observer - ghosts! u died (or observed) and now u float around being nosy
+// /mob/dead/observer - ghosts! you died (or observed) and now you float around being nosy
 import type { HudPacket } from "@vmstation/shared";
 import { dirOffset } from "@vmstation/shared";
 import { Mob, Stat } from "../../engine/mob";
@@ -29,7 +29,7 @@ export class Observer extends Mob {
     super.initialize();
     this.invisibility = INVISIBILITY_OBSERVER;
     this.seeInvisible = INVISIBILITY_OBSERVER;
-    this.sight = 4 | 8 | 16; // SEE_MOBS | SEE_OBJS | SEE_TURFS. ghosts see thru walls
+    this.sight = 4 | 8 | 16; // SEE_MOBS | SEE_OBJS | SEE_TURFS. ghosts see through walls
     this.icon = "icons/mob/mob";
     this.iconState = "ghost";
     this.alpha = 150;
@@ -83,7 +83,7 @@ export class Observer extends Mob {
   }
 
   override life() {
-    // nothing to do, ur dead. follow ur orbit target tho
+    // nothing to do, you're dead. follow your orbit target though
   }
 
   /** called every tick by the ghost subsystem to keep orbiters glued to their target */

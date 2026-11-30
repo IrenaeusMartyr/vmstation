@@ -1,4 +1,4 @@
-// gateway: every away mission loads, and walking into an active gateway takes u there
+// gateway: every away mission loads, and walking into an active gateway takes you there
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -21,5 +21,5 @@ test("gateway + away missions", async () => {
   station.setOn(true);
   const h = world.spawn<any>("/mob/living/carbon/human", station.getTurf().getStep(2));
   station.bumpedBy(h);
-  assert.equal(h.z, away.z, "went thru");
+  assert.equal(h.z, away.z, "went through");
 });

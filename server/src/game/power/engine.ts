@@ -47,7 +47,7 @@ export class Supermatter extends PowerMachine {
     return true;
   }
   override attackHand(user: Mob) {
-    // touching the supermatter. please dont
+    // touching the supermatter. please don't
     if (user instanceof Living) {
       user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} reaches out and touches ${escapeHtml(this.name)}, inducing a resonance... ${escapeHtml(user.name)}'s body starts to glow and burst into flames before flashing into dust!</span>`);
       log(LogCategory.Attack, `${user.ckey}/${user.name} touched the supermatter and was dusted`);

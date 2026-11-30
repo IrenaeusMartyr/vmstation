@@ -1,5 +1,5 @@
 // radios! headsets, intercoms, station bounced radios. ported from modules/telecomms + game/objects/items/devices/radio.
-// headsets and intercoms route thru the real telecomms chain (machinery/telecomms.ts): smash tcomms and the
+// headsets and intercoms route through the real telecomms chain (machinery/telecomms.ts): smash tcomms and the
 // station goes quiet, skip the processors and it all comes out garbled
 import { Item } from "../engine/item";
 import type { Mob } from "../engine/mob";
@@ -53,7 +53,7 @@ export class Radio extends Item implements UIHost {
   /** channel name -> enabled */
   channels: Record<string, boolean> = {};
   subspaceTransmission = false;
-  /** loud mode for command headsets (:h when ur head of staff) */
+  /** loud mode for command headsets (:h when your head of staff) */
   useCommand = false;
   freerange = false;
   syndie = false;
@@ -98,7 +98,7 @@ export class Radio extends Item implements UIHost {
   listeners(): Mob[] {
     const holder = this.holder;
     if (holder) {
-      // headsets only go in ur ear. walkie talkies in ur hand can be heard nearby
+      // headsets only go in your ear. walkie talkies in your hand can be heard nearby
       if (this.isType("/obj/item/radio/headset")) return [holder];
     }
     const t = this.getTurf();
@@ -134,7 +134,7 @@ export class Radio extends Item implements UIHost {
       case "frequency": {
         let f = Math.round(Number(params.value) || 1459);
         if (!this.freerange) f = Math.max(1441, Math.min(1489, f));
-        if (f % 2 === 0) f += 1; // byond radios only use odd frequencies lol
+        if (f % 2 === 0) f += 1; // byond radios only use odd frequencies
         this.frequency = f;
         return true;
       }
@@ -208,14 +208,14 @@ export function broadcast(source: Radio, speaker: Atom, text: string, language: 
   const z = source.z;
   const channel = FREQ_NAMES[freq] ?? `${(freq / 10).toFixed(1)}`;
   const subspace = source.subspaceTransmission || source.isType("/obj/item/radio/headset") || source.isType("/obj/item/radio/intercom");
-  // headsets and intercoms go thru the telecomms network (machinery/telecomms.ts). centcom and the syndies have their own
+  // headsets and intercoms go through the telecomms network (machinery/telecomms.ts). centcom and the syndies have their own
   let levels: Set<number> | null = null;
   let compression = 0;
   if (subspace && freq !== FREQS.CentCom && freq !== FREQS.Syndicate && hasTelecomms()) {
     const job = speaker instanceof Human ? speaker.getIdCard()?.assignment ?? "Unknown" : "Unknown";
     const r = transmit(z, freq, { name: speaker instanceof Human ? speaker.realName : speaker.name, job, message: text });
     if (!r.delivered) {
-      // tcomms is down. ur headset just hisses at u
+      // tcomms is down. your headset just hisses at you
       if ((speaker as Mob).toChat) (speaker as Mob).toChat("<span class='warning'>Your radio crackles with static.</span>");
       return;
     }
@@ -252,7 +252,7 @@ export function broadcast(source: Radio, speaker: Atom, text: string, language: 
   }
 }
 
-/** humans: route ";" and ":e" etc thru their headset (or a radio in hand, or the intercom next to them) */
+/** humans: route ";" and ":e" etc through their headset (or a radio in hand, or the intercom next to them) */
 export function talkIntoRadio(h: Human, text: string, key: string, language: string): boolean {
   // a headset, or failing that something built in (the antenna mutation)
   const ears = h.slots.ears instanceof Radio ? (h.slots.ears as Radio) : (h.contents.find((c) => c instanceof Radio && (c as Radio & { internal?: boolean }).internal) as Radio | undefined) ?? null;
@@ -281,7 +281,7 @@ world.events.on("hear", (speaker: Atom, text: string, language: string, mode: st
   if (mode === "whisper") return;
   for (const r of SSradioList) {
     if (!r.broadcasting || !r.on || r.destroyed) continue;
-    if (r.holder === speaker) continue; // u already talked into it with a prefix
+    if (r.holder === speaker) continue; // you already talked into it with a prefix
     const t = r.getTurf();
     const st = speaker.getTurf();
     if (!t || !st || t.z !== st.z || Math.max(Math.abs(t.x - st.x), Math.abs(t.y - st.y)) > 1) continue;

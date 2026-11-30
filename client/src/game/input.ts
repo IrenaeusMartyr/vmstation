@@ -1,5 +1,5 @@
 // keyboard. hotkey mode by default like tg: WASD to move, the usual letters for actions.
-// everything is rebindable from the keybinds window (saved in ur prefs)
+// everything is rebindable from the keybinds window (saved in your prefs)
 import { NORTH, SOUTH, EAST, WEST, C2S } from "@vmstation/shared";
 import { net } from "./net";
 import { chat } from "./chat";

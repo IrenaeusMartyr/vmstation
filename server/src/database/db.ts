@@ -1,6 +1,6 @@
 // the database. MariaDB via mysql2. schema is in server/database/schema.sql
 // if the db is turned off in settings everything still works, it just forgets stuff on reboot
-// (prefs get saved to json files in server/data/runtime so ur character survives at least)
+// (prefs get saved to json files in server/data/runtime so your character survives at least)
 import mysql from "mysql2/promise";
 import fs from "node:fs";
 import path from "node:path";
@@ -48,7 +48,7 @@ class Database {
     fs.mkdirSync(path.join(RUNTIME, "prefs"), { recursive: true });
     this.loadMemory();
     if (!settings.database.enabled) {
-      info("database is disabled in settings. running on vibes and json files");
+      info("database is disabled in settings; using JSON file storage");
       return;
     }
     try {
@@ -64,7 +64,7 @@ class Database {
       await this.pool.query("SELECT 1");
       info(`connected to mariadb at ${settings.database.host}:${settings.database.port}/${settings.database.database}`);
     } catch (e) {
-      warn(`couldnt connect to the database (${(e as Error).message}). falling back to memory mode`);
+      warn(`couldn't connect to the database (${(e as Error).message}). falling back to file storage`);
       this.pool = null;
     }
   }
@@ -136,7 +136,7 @@ class Database {
     if (!this.pool) return discordId.startsWith("dev:") ? wanted : `${wanted}`;
     const existing = await this.query(`SELECT ckey FROM ${this.t("player")} WHERE discord_id = ?`, [discordId]);
     if (existing[0]) return existing[0].ckey;
-    // ckey taken by someone else? stick numbers on it til its free
+    // ckey taken by someone else? stick numbers on it until its free
     let ckey = wanted;
     for (let i = 2; (await this.query(`SELECT 1 FROM ${this.t("player")} WHERE ckey = ?`, [ckey])).length; i++) ckey = `${wanted}${i}`;
     await this.exec(`INSERT INTO ${this.t("player")} (ckey, discord_id, display_name, firstseen, lastseen) VALUES (?, ?, ?, NOW(), NOW())`, [ckey, discordId, displayName]);
@@ -183,7 +183,7 @@ class Database {
   }
 
   // ---- playtime ----
-  /** adds minutes to a job (and the Living/Ghost totals). this is what the og forgot to actually do lol */
+  /** adds minutes to a job (and the Living/Ghost totals). this is what the og forgot to actually do */
   async addPlaytime(ckey: string, job: string, minutes: number) {
     if (!this.pool) {
       const m = this.memPlaytime.get(ckey) ?? new Map<string, number>();

@@ -71,7 +71,7 @@ export class Clipboard extends Item {
       this.updateIcon();
       return true;
     }
-    // writing on the top paper with whatever's in ur hand (pens, stamps)
+    // writing on the top paper with whatever's in your hand (pens, stamps)
     if (this.top) return this.top.attackBy(item, user);
     return super.attackBy(item, user);
   }
@@ -124,7 +124,7 @@ registerUI("folder", (p, action, params) => {
 // ---- bedsheets ----
 export class Bedsheet extends Item {
   override type = "/obj/item/bedsheet";
-  /** og: use it in hand to throw it over urself (it drops on ur tile, above u) */
+  /** og: use it in hand to throw it over urself (it drops on your tile, above you) */
   override attackSelf(user: Mob) {
     if (!user.dropItem(this)) return;
     this.layer = 4.5;
@@ -385,7 +385,7 @@ world.events.on("humanMovementDelay", (h: Human, out: { delay: number }) => {
   if (h.slots.legcuffed) out.delay += 7; // og legcuffs slowdown
 });
 
-// ---- electropacks: a signaler u wear. guess what the signal does ----
+// ---- electropacks: a signaler you wear. guess what the signal does ----
 export class Electropack extends Signaler {
   override type = "/obj/item/electropack";
   override secured = true;
@@ -453,7 +453,7 @@ export class Lipstick extends Item {
   }
 }
 
-// ---- coins: flip em ----
+// ---- coins: flip them ----
 export class Coin extends Item {
   override type = "/obj/item/coin";
   private nextFlip = 0;

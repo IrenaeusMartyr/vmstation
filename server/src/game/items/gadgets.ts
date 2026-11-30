@@ -68,7 +68,7 @@ export class Tape extends Item {
     if (this.isType("/obj/item/tape/random")) this.iconState = `tape_${pick(["white", "blue", "red", "yellow", "purple"])}`;
   }
 }
-/** only recorders that are actually recording, so we dont scan the world on every word */
+/** only recorders that are actually recording, so we don't scan the world on every word */
 const recordingNow = new Set<TapeRecorder>();
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
@@ -90,7 +90,7 @@ export class TapeRecorder extends Item {
   override updateIconState() {
     this.iconState = !this.tape ? "taperecorder_empty" : this.recording ? "taperecorder_recording" : this.playing ? "taperecorder_playing" : "taperecorder_idle";
   }
-  /** seconds of tape used, counting the bit thats recording right now */
+  /** seconds of tape used, counting the bit that's recording right now */
   used() {
     if (!this.tape) return 0;
     return this.tape.usedCapacity + (this.recording ? (Date.now() - this.recStart) / 1000 : 0);

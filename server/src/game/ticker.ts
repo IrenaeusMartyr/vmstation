@@ -138,7 +138,7 @@ class TickerSubsystem extends Subsystem {
     p.ready = false;
     p.setMob(h);
     if (p.cluwneUntil > Date.now()) {
-      // cluwne banned. no job for u. only honk
+      // cluwne banned. no job for you. only honk
       cluwnify(h, p);
     } else {
       equipForJob(h, job, p);

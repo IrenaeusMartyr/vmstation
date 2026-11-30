@@ -157,7 +157,7 @@ export class Gangtool extends Item {
   override type = "/obj/item/device/gangtool";
   override initialize() {
     super.initialize();
-    // this type doesnt exist in the 2019 typetree (gangs were deleted), so we set the looks here
+    // this type doesn't exist in the 2019 typetree (gangs were deleted), so we set the looks here
     this.name = "suspicious device";
     this.desc = "A strange device of sorts. Hard to really make out what it actually does.";
     this.icon = "icons/obj/device";
@@ -197,7 +197,7 @@ registerUI("gangtool", (p, action, params) => {
   log(LogCategory.Game, `${u.ckey} bought ${item.name} for ${g.name}`);
 });
 
-/** hold one of these for the timer in ur territory and ur gang wins */
+/** hold one of these for the timer in your territory and your gang wins */
 export class Dominator extends Machinery {
   override type = "/obj/machinery/dominator";
   gang: Gang | null = null;

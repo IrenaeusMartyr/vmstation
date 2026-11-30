@@ -76,7 +76,7 @@ export class IdCard extends Item {
   updateLabel() {
     this.name = `${this.registeredName ?? "Unknown"}'s ID Card${this.assignment ? ` (${this.assignment})` : ""}`;
   }
-  /** og: alt-click ur id to pull credits out as a holochip (the "cash" ui lives in machinery/slots.ts) */
+  /** og: alt-click your id to pull credits out as a holochip (the "cash" ui lives in machinery/slots.ts) */
   altClick(user: Mob) {
     if (!user.isHolding(this) && this.loc !== user) return false;
     if (!this.account) return user.toChat("<span class='warning'>This card has no account.</span>"), true;
@@ -101,7 +101,7 @@ export class Emag extends Item {
     if (target.emagAct(user)) log(LogCategory.Game, `${user.ckey} emagged ${target.name} (${target.type}) at ${target.x},${target.y}`);
   }
   override preAttack(target: Atom, user: Mob) {
-    // emags dont whack things, they go straight to emagging. stops u hitting the door with it
+    // emags don't whack things, they go straight to emagging. stops you hitting the door with it
     if (target instanceof Living) return false;
     if (user.adjacent(target) && target.emagAct(user)) {
       log(LogCategory.Game, `${user.ckey} emagged ${target.name} (${target.type}) at ${target.x},${target.y}`);
@@ -190,7 +190,7 @@ export class Pda extends Item implements UIHost {
         return true;
       case "ringtone": {
         const text = String(params.text ?? "beep").slice(0, 20);
-        // traitor uplinks unlock when u type the code in here (see antag/traitor.ts)
+        // traitor uplinks unlock when you type the code in here (see antag/traitor.ts)
         const result = { handled: false };
         world.events.emit("pdaRingtone", this, user, text, result);
         if (result.handled) return true;
@@ -308,7 +308,7 @@ export class Stack extends Item implements UIHost {
     return true;
   }
 
-  /** split off some (click an item in ur other hand with an empty hand. or ctrl click in the og) */
+  /** split off some (click an item in your other hand with an empty hand. or ctrl click in the og) */
   split(n: number): Stack | null {
     if (n >= this.amount || n <= 0) return null;
     const t = this.getTurf();

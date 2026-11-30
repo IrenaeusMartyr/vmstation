@@ -1,5 +1,5 @@
 // the connection to the server. colyseus does the socket, we do the yelling.
-// handles reconnecting when ur wifi flakes out (or when the server reboots between rounds)
+// handles reconnecting when your wifi flakes out (or when the server reboots between rounds)
 import { Client, type Room } from "colyseus.js";
 import { C2S, CloseCode } from "@vmstation/shared";
 
@@ -9,7 +9,7 @@ class Net {
   room: Room | null = null;
   private handlers = new Map<string, Handler[]>();
   private client: Client;
-  /** set when the server told us to go away (ban, kick). dont auto reconnect then */
+  /** set when the server told us to go away (ban, kick). don't auto reconnect then */
   noReconnect = false;
   status: "connecting" | "connected" | "reconnecting" | "dead" = "connecting";
   onStatus: (s: Net["status"], detail?: string) => void = () => {};
@@ -18,7 +18,7 @@ class Net {
   nextRetryAt = 0;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
 
-  /** try again in `ms`. the delay backs off a bit so a dead server doesnt get hammered */
+  /** try again in `ms`. the delay backs off a bit so a dead server doesn't get hammered */
   private retry(ms: number) {
     if (this.retryTimer) clearTimeout(this.retryTimer);
     this.attempts++;
@@ -90,7 +90,7 @@ class Net {
         this.setStatus("dead");
         return;
       }
-      // the server reboots between rounds. keep trying til it comes back
+      // the server reboots between rounds. keep trying until it comes back
       if (code === CloseCode.LoggedInElsewhere) {
         this.setStatus("dead", "you logged in somewhere else");
         return;

@@ -1,4 +1,4 @@
-// character setup. the client sends a prefs object, we validate EVERYTHING cuz players
+// character setup. the client sends a prefs object, we validate EVERYTHING because players
 import type { Player, Preferences } from "../net/player";
 import { defaultPreferences } from "../net/player";
 import type { Human } from "./mobs/human";
@@ -87,7 +87,7 @@ export async function loadPrefs(p: Player) {
   p.prefs = { ...defaultPreferences(p.key), ...(saved ?? {}) } as Preferences;
 }
 
-/** the preview doll: a throwaway human wearing ur prefs and the outfit of ur top job. never touches the map */
+/** the preview doll: a throwaway human wearing your prefs and the outfit of your top job. never touches the map */
 function previewDoll(p: Player) {
   const h = world.spawn<Human>("/mob/living/carbon/human", null);
   try {

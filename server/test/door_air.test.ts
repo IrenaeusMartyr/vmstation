@@ -1,4 +1,4 @@
-// closed doors (and fans, foamed metal, false walls...) hold air. they didnt, for a while. oops
+// closed doors (and fans, foamed metal, false walls...) hold air. they didn't, for a while. oops
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -16,7 +16,7 @@ test("closed doors block air", async () => {
   const n = world.neighbours(t).find((x: any) => x.isType("/turf/open") && !x.density)!;
   assert.equal(atmosCanPass(t, n), false, "closed door blocks");
   door.density = false;
-  assert.equal(atmosCanPass(t, n), true, "open door lets air thru");
+  assert.equal(atmosCanPass(t, n), true, "open door lets air through");
   door.density = true;
   const fan = world.spawn<any>("/obj/structure/fans/tiny", n);
   const m = world.neighbours(n).find((x: any) => x !== t && x.isType("/turf/open") && !x.density)!;

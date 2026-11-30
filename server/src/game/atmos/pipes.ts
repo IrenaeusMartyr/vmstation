@@ -1,7 +1,7 @@
 // atmos pipes. the og built every coloured pipe type (supply/scrubbers/cyan/... x visible/hidden x layer)
 // with macros, so they never made it into the typetree and the map loader skipped them. this makes them
 // up on demand so pipes show up again. hidden pipes stay out of sight under intact floor tiles, like the og.
-// (the pipes dont carry gas yet: vents and scrubbers still act like the loops are always running)
+// (the pipes don't carry gas yet: vents and scrubbers still act like the loops are always running)
 import { addTypeFallback, typeExists } from "../../engine/typetree";
 import { registerType } from "../../engine/registry";
 import { Machinery, BROKEN, NOPOWER } from "../machinery/machinery";
@@ -55,7 +55,7 @@ export class Pipe extends Machinery {
     super.initialize();
     this.updateHidden();
   }
-  /** pipes dont need ticking */
+  /** pipes don't need ticking */
   override process() {
     return PROCESS_KILL;
   }

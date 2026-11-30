@@ -32,7 +32,7 @@ export class Structure extends Obj {
   override type = "/obj/structure";
   override anchored = true;
   climbable = false;
-  /** what u get when u take it apart */
+  /** what you get when you take it apart */
   buildingMaterial: string | null = null;
   buildingAmount = 0;
 
@@ -84,7 +84,7 @@ export class Grille extends Structure {
   override canPass(mover: Movable, target: Turf, from: Turf | null) {
     if (!this.density) return true;
     if (mover.passFlags & PASSGRILLE) return true;
-    // small thrown stuff and bullets can sometimes get thru
+    // small thrown stuff and bullets can sometimes get through
     if (mover.throwing && prob(20)) return true;
     return false;
   }
@@ -177,7 +177,7 @@ export class Window extends Structure implements Smoothable {
     if (this.fulltile) return false;
     const here = this.getTurf();
     if (!here || !from) return true;
-    // blocks if ur coming in thru the edge the window is on
+    // blocks if you're coming in through the edge the window is on
     return dirTo(here.x, here.y, from.x, from.y) !== this.dir;
   }
   override checkExit(mover: Movable, target: Turf) {
@@ -287,12 +287,12 @@ export class Table extends Structure implements Smoothable {
   override canPass(mover: Movable, target: Turf, from: Turf | null) {
     if (mover.passFlags & PASSTABLE) return true;
     if (mover.throwing) return true; // stuff flies over tables
-    // if ur already on a table u can walk to another table
+    // if you're already on a table you can walk to another table
     if (from && from.contents.some((c) => c instanceof Table)) return true;
     return !this.density;
   }
 
-  /** clicking the table with something in ur hand puts it on the table. the click pixel decides where */
+  /** clicking the table with something in your hand puts it on the table. the click pixel decides where */
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
     if (user.intent === Intent.Harm && item.force > 0) return super.attackBy(item, user, params);
     if (item.isType("/obj/item/stack") && false) return false;
@@ -308,7 +308,7 @@ export class Table extends Structure implements Smoothable {
     return false;
   }
 
-  /** dragging someone onto a table = table slam if u got em grabbed aggressively */
+  /** dragging someone onto a table = table slam if you got them grabbed aggressively */
   override async mouseDrop(dropped: Atom, user: Mob) {
     if (dropped instanceof Living && dropped !== user && user instanceof Living && user.pulling === dropped && user.grabState >= 1) {
       const t = this.getTurf();
@@ -379,13 +379,13 @@ export class Rack extends Structure {
   }
 }
 
-/** chairs, stools, beds. things u buckle into */
+/** chairs, stools, beds. things you buckle into */
 export class Chair extends Structure {
   override type = "/obj/structure/chair";
   override canBuckle = true;
   override density = false;
   buckleLying = false;
-  /** stools dont have backs so they draw under u */
+  /** stools don't have backs so they draw under you */
   override buildingMaterial = "/obj/item/stack/sheet/metal";
   override buildingAmount = 1;
 
@@ -732,7 +732,7 @@ export class Closet extends Structure {
   }
 }
 
-/** signs on walls. just pictures, but u can examine them */
+/** signs on walls. just pictures, but you can examine them */
 export class Sign extends Structure {
   override type = "/obj/structure/sign";
   override density = false;

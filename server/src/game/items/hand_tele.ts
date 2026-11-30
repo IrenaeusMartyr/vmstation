@@ -26,7 +26,7 @@ export class Portal extends Effect {
     if (!p || p.destroyed || thing.anchored || thing instanceof Effect) return;
     const dest = p.getTurf();
     if (!dest) return;
-    // dont bounce straight back thru the other portal
+    // don't bounce straight back through the other portal
     (thing as Movable & { lastPortal?: number }).lastPortal = Date.now();
     if (Date.now() - ((thing as Movable & { portalLock?: number }).portalLock ?? 0) < 500) return;
     (thing as Movable & { portalLock?: number }).portalLock = Date.now();

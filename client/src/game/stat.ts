@@ -1,4 +1,4 @@
-// the stat panel (top right). tabs for Status, OOC, IC, Ghost, Admin etc. click verbs to run em
+// the stat panel (top right). tabs for Status, OOC, IC, Ghost, Admin etc. click verbs to run them
 import type { StatTab } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
 import { net } from "./net";

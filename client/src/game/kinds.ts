@@ -125,7 +125,7 @@ registerWindow("prefs", (c) => {
   };
   const color = (key: string, value: string) => h("input", { type: "color", value, onchange: (e: Event) => send({ [key]: (e.target as HTMLInputElement).value }) });
   if (tab === "character") {
-    // the preview doll, all four directions, dressed for ur top job
+    // the preview doll, all four directions, dressed for your top job
     if (d.preview) {
       const pv = d.preview as { job: string; icon: string; state: string; overlays: { icon: string; state: string; color?: string }[] };
       c.body.append(h("div", { class: "section preview-doll" },

@@ -21,7 +21,7 @@ export interface AppSettings {
   game: { jobPlaytimeRequirements: boolean; bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean;
     /** away mission maps (paths under server/data/maps), one gets picked each boot. empty = no gateway trips */
     awayMissions: string[]; gatewayDelayMinutes: number };
-  /** songs are urls (direct .ogg/.mp3 or youtube). we cant ship copyrighted music, so bring ur own */
+  /** songs are urls (direct .ogg/.mp3 or youtube). we can't ship copyrighted music, so bring your own */
   jukebox: { songs: JukeboxSong[]; lostRadio: JukeboxSong[] };
 }
 export interface JukeboxSong { title: string; url: string; lengthSeconds?: number }
@@ -42,7 +42,7 @@ function readJson(file: string): any {
   try {
     return JSON.parse(fs.readFileSync(file, "utf8"));
   } catch (e) {
-    throw new Error(`ur config file ${file} is busted json: ${(e as Error).message}`);
+    throw new Error(`your config file ${file} is busted json: ${(e as Error).message}`);
   }
 }
 
@@ -59,9 +59,9 @@ export function loadSettings(): AppSettings {
     cfg.server.publicUrl = cfg.server.publicUrl.replace(/:\d+(?=\/?$)/, `:${cfg.server.port}`);
   }
   if (process.env.VMSTATION_LOBBY_SECONDS) cfg.server.lobbyCountdownSeconds = Number(process.env.VMSTATION_LOBBY_SECONDS);
-  // NO dev login in prod. not even if u ask nicely. not even if ur config says so
+  // NO dev login in prod. not even if you ask nicely. not even if your config says so
   if (IS_PRODUCTION && cfg.auth.devLogin) {
-    console.warn("[config] devLogin is on but we're in production. turning it off, nice try");
+    console.warn("[config] devLogin is not allowed in production; disabling it");
     cfg.auth.devLogin = false;
   }
   return cfg as AppSettings;

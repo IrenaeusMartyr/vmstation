@@ -69,7 +69,7 @@ export class OpenTurf extends Turf {
     const shoes = (mob as any).slots?.shoes;
     const noslip = shoes?.noslip || mob.hasTrait(Trait.NoSlip);
     if (this.wetness === 1) {
-      // water: walking is safe, running isnt
+      // water: walking is safe, running isn't
       if (mob.moveIntent === "walk" || noslip) return;
       mob.toChat("<span class='notice'>You slipped on the wet floor!</span>");
       mob.knockdown(40);
@@ -77,7 +77,7 @@ export class OpenTurf extends Turf {
       return;
     }
     if (this.wetness >= 2 && !(noslip && this.wetness === 3)) {
-      // lube. ur going for a ride
+      // lube. you're going for a ride
       mob.toChat("<span class='notice'>You slipped!</span>");
       mob.knockdown(this.wetness === 2 ? 70 : 40);
       mob.playSound("sound/misc/slip.ogg", 50, true);
@@ -115,7 +115,7 @@ export class Space extends OpenTurf {
     this.layer = 1.8;
   }
 
-  /** drifting off the edge of space takes u to another space level, like the og's crosslinked z-levels */
+  /** drifting off the edge of space takes you to another space level, like the og's crosslinked z-levels */
   override entered(thing: Movable, oldLoc: import("../../engine/atom").Atom | null) {
     super.entered(thing, oldLoc);
     if (thing.anchored || thing.isType("/obj/effect") || thing.isType("/mob/dead") || world.loading) return;
@@ -126,7 +126,7 @@ export class Space extends OpenTurf {
     const others = world.levels.filter((l) => SPACE_LINKED.includes(l.trait) && l.z !== this.z);
     if (!others.length) return;
     const to = pick(others);
-    // come out the opposite side, a few tiles in so u dont bounce straight back
+    // come out the opposite side, a few tiles in so you don't bounce straight back
     const fx = (v: number, max: number, toMax: number) => (v <= 1 ? toMax - 3 : v >= max ? 4 : Math.round((v / max) * toMax));
     const dest = world.turfAt(fx(this.x, lvl.width, to.width), fx(this.y, lvl.height, to.height), to.z);
     if (dest && !dest.density) thing.forceMove(dest);
@@ -163,7 +163,7 @@ export class Space extends OpenTurf {
 
 export class Floor extends OpenTurf {
   override type = "/turf/open/floor";
-  /** the tile item u get back when u pry it */
+  /** the tile item you get back when you pry it */
   floorTile: string | null = "/obj/item/stack/tile/plasteel";
   brokenStates: string[] = ["damaged1", "damaged2", "damaged3", "damaged4", "damaged5"];
   burntStates: string[] = ["floorscorched1", "floorscorched2"];
@@ -264,7 +264,7 @@ export class Plating extends Floor {
   }
 }
 
-/** floors that are just a different texture with the same behaviour, the typetree gives em their icon */
+/** floors that are just a different texture with the same behaviour, the typetree gives them their icon */
 export class CarpetFloor extends Floor implements Smoothable {
   override type = "/turf/open/floor/carpet";
   smooth = 1;
@@ -298,11 +298,11 @@ export class Wall extends ClosedTurf implements Smoothable {
   smooth = 1;
   canSmoothWith: string[] | null = null;
   smoothCorners?: Overlay[];
-  /** what u get when u take it apart */
+  /** what you get when you take it apart */
   sheetType = "/obj/item/stack/sheet/metal";
   sheetAmount = 2;
   girderType = "/obj/structure/girder";
-  /** how long welding thru it takes (deciseconds) */
+  /** how long welding through it takes (deciseconds) */
   slicingDuration = 100;
   hardness = 40;
   explosionBlock = 1;
@@ -392,7 +392,7 @@ export class RWall extends Wall {
   override girderType = "/obj/structure/girder/reinforced";
   override hardness = 10;
   override slicingDuration = 200;
-  /** deconstruction stage. 0 = intact. the og had 7 steps, we keep em */
+  /** deconstruction stage. 0 = intact. the og had 7 steps, we keep them */
   dState = 0;
 
   override async welderAct(user: Mob, tool: Item) {
@@ -493,7 +493,7 @@ export class Mineral extends ClosedTurf implements Smoothable {
   }
 }
 
-/** lava. dont. */
+/** lava. don't. */
 export class Lava extends OpenTurf {
   override type = "/turf/open/lava";
   override footstep: string | null = "lava";

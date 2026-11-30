@@ -1,5 +1,5 @@
 // the cult of Nar'Sie. ported from modules/antagonists/cult (2019 blood cult).
-// draw runes in ur own blood with the ritual dagger, convert the crew, sacrifice the target, summon the geometer
+// draw runes in your own blood with the ritual dagger, convert the crew, sacrifice the target, summon the geometer
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";

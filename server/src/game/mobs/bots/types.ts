@@ -155,7 +155,7 @@ export class Secbot extends Bot {
   }
   override attackedBy(item: Item, user: Mob) {
     super.attackedBy(item, user);
-    // u hit beepsky. beepsky remembers
+    // you hit beepsky. beepsky remembers
     if (item.force > 0 && user instanceof Carbon && !this.target && this.on) {
       this.target = user;
       this.mode = BotMode.Hunt;

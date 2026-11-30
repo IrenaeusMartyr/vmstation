@@ -211,7 +211,7 @@ export class Hud {
 
   update(_now: number) {}
 
-  /** whats under the pointer on the hud */
+  /** what's under the pointer on the hud */
   pick(p: Phaser.Input.Pointer): HudHit | null {
     const wp = this.scene.hudCam.getWorldPoint(p.x, p.y);
     for (let i = this.els.length - 1; i >= 0; i--) {

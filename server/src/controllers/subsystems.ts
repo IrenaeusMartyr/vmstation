@@ -5,7 +5,7 @@ import type { Movable } from "../engine/movable";
 import { dirTo } from "@vmstation/shared";
 import type { Turf } from "../engine/turf";
 
-/** moves mobs while their player holds a direction key. no prediction, server says where u are */
+/** moves mobs while their player holds a direction key. no prediction, server says where you are */
 class InputSubsystem extends Subsystem {
   override name = "input";
   override wait = 0.5;
@@ -31,7 +31,7 @@ class DoAfterSubsystem extends Subsystem {
   }
 }
 
-/** yeet physics. things fly one tile per (1/speed) ticks til they hit something or run out of range */
+/** yeet physics. things fly one tile per (1/speed) ticks until they hit something or run out of range */
 class ThrowingSubsystem extends Subsystem {
   override name = "throwing";
   override wait = 0.5;
@@ -60,7 +60,7 @@ class ThrowingSubsystem extends Subsystem {
     if (!next) return this.land(thing, null);
     const blocker = next.blockerFor(thing, here);
     if (blocker) return this.land(thing, blocker);
-    // hit any mob standing in the way that isnt the thrower
+    // hit any mob standing in the way that isn't the thrower
     thing.glideMs = 50;
     const oldLoc = thing.loc;
     thing.setLoc(next, true);
@@ -106,7 +106,7 @@ class MobsSubsystem extends Subsystem {
       try {
         m.life(2);
       } catch (e) {
-        console.warn(`life() runtimed on ${m}: ${(e as Error).stack}`);
+        console.warn(`life() threw an error on ${m}: ${(e as Error).stack}`);
       }
     }
   }

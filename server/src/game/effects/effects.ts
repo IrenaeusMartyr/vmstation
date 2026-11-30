@@ -1,4 +1,4 @@
-// /obj/effect - decals, landmarks, spawners, blood, sparks. stuff that isnt really "stuff"
+// /obj/effect - decals, landmarks, spawners, blood, sparks. stuff that isn't really "stuff"
 import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";

@@ -22,7 +22,7 @@ export const departmentBudgets: Record<string, number> = { CIV: 5000, ENG: 5000,
 
 export function openAccount(holder: string, job: string): Account {
   const acc: Account = { id: nextAccount++, holder, job, balance: 0 };
-  // a little starting money so u can buy a soda on ur first minute
+  // a little starting money so you can buy a soda on your first minute
   acc.balance = (JOBS.get(job)?.paycheck ?? 5) * 5;
   accounts.set(acc.id, acc);
   return acc;

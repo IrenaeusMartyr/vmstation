@@ -1,4 +1,4 @@
-// pew pew. lasers hurt, disablers tire u out, batons drop u
+// pew pew. lasers hurt, disablers tire you out, batons drop you
 import { test } from "node:test";
 import assert from "node:assert";
 

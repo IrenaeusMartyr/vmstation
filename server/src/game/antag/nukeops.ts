@@ -1,5 +1,5 @@
 // nuclear operatives + the nuke. ported from modules/antagonists/nukeop + game/machinery/nuclearbomb.dm
-// ops spawn at the syndicate base with the infiltrator shuttle, the station has the disk. u know the drill
+// ops spawn at the syndicate base with the infiltrator shuttle, the station has the disk. you know the drill
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";

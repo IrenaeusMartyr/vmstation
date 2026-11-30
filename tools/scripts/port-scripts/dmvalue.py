@@ -54,13 +54,13 @@ class Unresolved(Exception):
 
 def unescape_dm(s):
     s = s.replace('\\"', '"').replace("\\n", "\n").replace("\\t", "\t")
-    # byond text macros, we just nuke em, the browser dont need \the or \improper
+    # byond text macros, we just nuke them, the browser don't need \the or \improper
     s = re.sub(r"\\(improper|proper|the|The|a|an|A|An|he|she|his|her|him|himself|herself|hers|th|s|icon|ref|roman|Roman|ordinal|red|blue|green|black|bold|italic|b|i|u|xfe|x|\s)", "", s)
     return s.replace("\\\\", "\\")
 
 
 def parse_value(raw, defines=None):
-    """turns a DM literal into a python/json value. raises Unresolved if its an expression we cant do"""
+    """turns a DM literal into a python/json value. raises Unresolved if its an expression we can't do"""
     v = raw.strip()
     defines = defines or {}
     if v == "" :

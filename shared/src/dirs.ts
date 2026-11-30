@@ -1,4 +1,4 @@
-// directions. same bitflag numbers as BYOND cuz they're actually pretty smart:
+// directions. same bitflag numbers as BYOND because they're actually pretty smart:
 // diagonals are just two cardinals OR'd together. NORTH|EAST = NORTHEAST. neat
 export const NORTH = 1;
 export const SOUTH = 2;
@@ -33,7 +33,7 @@ export function turnAround(dir: number): number {
   return out;
 }
 
-/** rotates a dir by degrees (multiples of 45), positive = clockwise like byond's turn() is NOT. byond is ccw. we do clockwise cuz its less confusing */
+/** rotates a dir by degrees (multiples of 45), positive = clockwise like byond's turn() is NOT. byond is ccw. we do clockwise because its less confusing */
 export function turnDir(dir: number, degrees: number): number {
   const order = [NORTH, NORTHEAST, EAST, SOUTHEAST, SOUTH, SOUTHWEST, WEST, NORTHWEST];
   const i = order.indexOf(dir);
@@ -42,7 +42,7 @@ export function turnDir(dir: number, degrees: number): number {
   return order[(((i + steps) % 8) + 8) % 8];
 }
 
-/** which way do u have to go from a to b */
+/** which way do you have to go from a to b */
 export function dirTo(ax: number, ay: number, bx: number, by: number): number {
   let d = 0;
   if (by > ay) d |= NORTH;

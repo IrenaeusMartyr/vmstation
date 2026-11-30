@@ -1,6 +1,6 @@
 // limbs and dismemberment. ported (simplified) from modules/surgery/bodyparts. sharp weapons on a badly
-// hurt limb, or a big explosion, can take an arm, a leg or (oof) the head off. a missing arm cant hold
-// anything, missing legs slow u down (no legs = crawling), no head = dead. limb attachment surgery
+// hurt limb, or a big explosion, can take an arm, a leg or (oof) the head off. a missing arm can't hold
+// anything, missing legs slow you down (no legs = crawling), no head = dead. limb attachment surgery
 // sticks a limb back on, organic or robotic
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";

@@ -1,4 +1,4 @@
-// ladders: climb up, climb down, drag ur friend along
+// ladders: climb up, climb down, drag your friend along
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -30,5 +30,5 @@ test("sturdy ladders link by id and height", async () => {
   assert.equal(h.z, z, "climbed down");
   const lone = world.spawn<any>("/obj/structure/ladder", world.turfAt(a.x, a.y, a.z));
   lone.link();
-  assert.equal(lone.iconState, "ladder00", "wtf make ur ladders properly");
+  assert.equal(lone.iconState, "ladder00", " make your ladders properly");
 });
