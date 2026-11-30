@@ -84,6 +84,7 @@ import "./antag/malf";
 import "./antag/brothers";
 import "./antag/xeno";
 import "./machinery/gateway";
+import { populateLavaland } from "./mining/necropolis";
 import { placeLostRadio } from "./machinery/jukebox";
 import "./gamemodes/meteor";
 import "./reagents/holder";
@@ -136,7 +137,10 @@ export async function bootGame() {
   const file = MAPS[mapName] ?? MAPS.BoxStation;
   world.loadMap(file, "station");
   // lavaland, for the miners (and the ashwalkers, and the lava dwarfs)
-  if (process.env.VMSTATION_NO_LAVALAND !== "1") world.loadMap("map_files/Mining/Lavaland.json", "mining");
+  if (process.env.VMSTATION_NO_LAVALAND !== "1") {
+    world.loadMap("map_files/Mining/Lavaland.json", "mining");
+    populateLavaland();
+  }
   // deep space: an empty z crosslinked with the station through the map edges, with the russian DJ station
   world.loadSpaceLevel("Deep Space", "space", 128, 128, [["RandomRuins/SpaceRuins/DJstation.json", 55, 52]]);
   placeLostRadio();
