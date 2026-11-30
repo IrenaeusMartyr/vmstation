@@ -185,6 +185,9 @@ def save_index(titles, images):
         json.dump(old, f, indent=1, sort_keys=True)
 
 
+MAX_LOCAL_IMAGE = 150_000
+
+
 def download_images(cache):
     """python3 import_tgwiki.py --images: fetch every referenced image we dont have yet, slowly"""
     with open(os.path.join(OUT, "images.json")) as f:
@@ -195,7 +198,8 @@ def download_images(cache):
         if os.path.exists(dst):
             continue
         data = fetch(url, cache, binary=True)
-        if data and not data.lstrip().startswith(b"<"):
+        # big screenshots stay on the archive (the builder links them), the repo only keeps the small stuff
+        if data and not data.lstrip().startswith(b"<") and len(data) <= MAX_LOCAL_IMAGE:
             with open(dst, "wb") as f:
                 f.write(data)
             got += 1
