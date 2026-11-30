@@ -427,7 +427,9 @@ export class CloningConsole extends Computer implements UIHost {
           this.status = "Error: No humanoid occupant.";
           return true;
         }
-        if (occ.husked || occ.suiciding) {
+        const cloneCheck = { reason: null as string | null };
+        world.events.emit("defibCheck", occ, cloneCheck);
+        if (occ.husked || occ.suiciding || cloneCheck.reason) {
           this.status = "Error: Subject's brain is not responding. Further attempts unlikely to succeed.";
           return true;
         }

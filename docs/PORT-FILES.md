@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 795 ported, 1586 typetree only, 547 not ported, 2928 files.
+Totals: 806 ported, 1577 typetree only, 545 not ported, 2928 files.
 
 ## code
 
@@ -848,9 +848,9 @@ Totals: 795 ported, 1586 typetree only, 547 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| devil_game_mode.dm | typetree only | 1 | - |
-| game_mode.dm | typetree only | 1 | - |
-| objectives.dm | typetree only | 6 | - |
+| devil_game_mode.dm | ported | 1 | [src/game/antag/devil.ts](../server/src/game/antag/devil.ts) |
+| game_mode.dm | ported | 1 | [src/game/antag/devil.ts](../server/src/game/antag/devil.ts) |
+| objectives.dm | ported | 6 | [src/game/antag/devil.ts](../server/src/game/antag/devil.ts) |
 
 ## code/game/gamemodes/devil/devil agent
 
@@ -1332,7 +1332,7 @@ Totals: 795 ported, 1586 typetree only, 547 not ported, 2928 files.
 | theft_tools.dm | typetree only | 9 | - |
 | toys.dm | ported | 87 | [src/game/items/office.ts](../server/src/game/items/office.ts) |
 | trash.dm | typetree only | 17 | - |
-| twohanded.dm | ported | 22 | [src/game/items/gear.ts](../server/src/game/items/gear.ts) |
+| twohanded.dm | ported | 22 | [src/game/antag/devil.ts](../server/src/game/antag/devil.ts), [src/game/items/gear.ts](../server/src/game/items/gear.ts) |
 | vending_items.dm | typetree only | 1 | - |
 | weaponry.dm | typetree only | 32 | - |
 
@@ -2149,14 +2149,14 @@ Totals: 795 ported, 1586 typetree only, 547 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| devil.dm | typetree only | 2 | - |
-| devil_helpers.dm | not ported | 0 | - |
+| devil.dm | ported | 2 | [src/game/antag/devil.ts](../server/src/game/antag/devil.ts) |
+| devil_helpers.dm | ported | 0 | [src/game/antag/devil.ts](../server/src/game/antag/devil.ts) |
 
 ## code/modules/antagonists/devil/imp
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| imp.dm | typetree only | 2 | - |
+| imp.dm | ported | 2 | [src/game/antag/devil.ts](../server/src/game/antag/devil.ts) |
 
 ## code/modules/antagonists/devil/sintouched
 
@@ -2169,7 +2169,7 @@ Totals: 795 ported, 1586 typetree only, 547 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| _true_devil.dm | typetree only | 1 | - |
+| _true_devil.dm | ported | 1 | [src/game/antag/devil.ts](../server/src/game/antag/devil.ts) |
 | inventory.dm | not ported | 0 | - |
 
 ## code/modules/antagonists/disease
@@ -3219,7 +3219,7 @@ Totals: 795 ported, 1586 typetree only, 547 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| lib_codex_gigas.dm | typetree only | 1 | - |
+| lib_codex_gigas.dm | ported | 1 | [src/game/antag/devil.ts](../server/src/game/antag/devil.ts) |
 | lib_items.dm | ported | 6 | [src/game/items/library.ts](../server/src/game/items/library.ts), [src/game/items/paperwork.ts](../server/src/game/items/paperwork.ts) |
 | lib_machines.dm | ported | 6 | [src/game/items/library.ts](../server/src/game/items/library.ts) |
 | random_books.dm | typetree only | 9 | - |
@@ -3940,7 +3940,7 @@ Totals: 795 ported, 1586 typetree only, 547 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | clipboard.dm | ported | 1 | [src/game/items/office.ts](../server/src/game/items/office.ts) |
-| contract.dm | typetree only | 11 | - |
+| contract.dm | ported | 11 | [src/game/antag/devil.ts](../server/src/game/antag/devil.ts) |
 | filingcabinet.dm | ported | 7 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | folders.dm | ported | 9 | [src/game/items/office.ts](../server/src/game/items/office.ts) |
 | handlabeler.dm | ported | 3 | [src/game/items/gadgets.ts](../server/src/game/items/gadgets.ts) |
@@ -4597,8 +4597,8 @@ Totals: 795 ported, 1586 typetree only, 547 not ported, 2928 files.
 | conjure.dm | not ported | 0 | - |
 | construct_spells.dm | typetree only | 2 | - |
 | curse.dm | not ported | 0 | - |
-| devil.dm | typetree only | 2 | - |
-| devil_boons.dm | not ported | 0 | - |
+| devil.dm | ported | 2 | [src/game/antag/devil.ts](../server/src/game/antag/devil.ts) |
+| devil_boons.dm | ported | 0 | [src/game/antag/devil.ts](../server/src/game/antag/devil.ts) |
 | emplosion.dm | not ported | 0 | - |
 | ethereal_jaunt.dm | typetree only | 1 | - |
 | explosion.dm | not ported | 0 | - |

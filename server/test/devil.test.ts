@@ -1,0 +1,107 @@
+// Devils: contracts, souls, forms, banes, banishment and the Codex Gigas (modules/antagonists/devil)
+import { test } from "node:test";
+import assert from "node:assert";
+
+process.env.VMSTATION_ENV = "testing";
+
+test("devils", async () => {
+  const { bootGame } = await import("../src/game/index");
+  const { world } = await import("../src/engine/world");
+  const { Stat } = await import("../src/engine/mob");
+  const dv = await import("../src/game/antag/devil");
+  const { knowsSpell } = await import("../src/game/antag/wizard");
+  const { getDNA } = await import("../src/game/genetics/dna");
+  await bootGame();
+  const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
+  let here: any = null;
+  for (const t of world.level(world.stationZ)!.turfs) {
+    if (t && t.area.type.includes("hallway") && free(t) && [1, 2, 3, 4].every((dx) => free(world.turfAt(t!.x + dx, t!.y, t!.z)))) { here = t; break; }
+  }
+  const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
+  const stub = () => new Proxy({}, { get: () => () => {} }) as any;
+  const human = (dx: number, ckey: string) => {
+    const h = world.spawn<any>("/mob/living/carbon/human", at(dx));
+    h.client = stub();
+    h.ckey = ckey;
+    h.doAfter = async () => true;
+    return h;
+  };
+
+  // A devil with a true name and four rules
+  const devilBody = human(0, "devil");
+  const d = dv.makeDevil(devilBody, true);
+  assert.ok(d.truename && dv.isDevil(devilBody), "a devil");
+  assert.ok(knowsSpell(devilBody, "summon_contract") && knowsSpell(devilBody, "hellfire"), "with its starting powers");
+  // The codex knows its true name
+  assert.equal(dv.devilInfo(d.truename).bane, d.bane, "the codex reads the real devil");
+
+  // A contract for power: the signer gets hulk, the devil gets a soul
+  const mark = human(1, "mark");
+  const c = world.spawn<any>("/obj/item/paper/contract/infernal/power", at(1));
+  c.setup(mark, d);
+  assert.ok(c.info.includes(d.truename), "names the devil");
+  const pen = world.spawn<any>("/obj/item/pen", at(1));
+  c.attackBy(pen, mark);
+  assert.ok(c.signed && getDNA(mark).has("hulk"), "signed for power");
+  assert.equal(dv.soulOwnerOf(mark), d, "the devil owns the soul");
+  assert.ok(dv.isHellbound(mark) && d.souls.has("mark"));
+  // Someone else can't sign it
+  const other = human(2, "other");
+  const c2 = world.spawn<any>("/obj/item/paper/contract/infernal/wealth", at(2));
+  c2.setup(mark, d);
+  assert.equal(c2.attemptSignature(other), false, "not their contract");
+
+  // A lawyer can win the soul back for Nanotrasen
+  const lawyer = human(2, "lawyer");
+  lawyer.job = "Lawyer";
+  const employment = world.spawn<any>("/obj/item/paper/contract/employment", at(2));
+  const out = { handled: false };
+  world.events.emit("itemUsedOn", employment, lawyer, mark, out);
+  assert.ok(out.handled && dv.ownsSoul(mark) && !d.souls.has("mark"), "the soul returned");
+
+  // Three souls make a blood lizard
+  for (let i = 0; i < 3; i++) {
+    const s = human(3, `soul${i}`);
+    const k = world.spawn<any>("/obj/item/paper/contract/infernal/wealth", at(3));
+    k.setup(s, d);
+    k.attackBy(world.spawn<any>("/obj/item/pen", at(3)), s);
+  }
+  await new Promise((r) => setTimeout(r, 120));
+  assert.equal(devilBody.speciesId, "lizard", "a blood lizard");
+  assert.ok(knowsSpell(devilBody, "infernal_jaunt"), "with infernal jaunt");
+
+  // Banishment: the right ritual keeps it dead
+  d.banish = "water";
+  devilBody.reagents.add("/datum/reagent/water/holywater", 5);
+  assert.ok(d.checkBanishment(devilBody), "holy water banishes this one");
+  d.banish = "coffin";
+  assert.equal(d.checkBanishment(devilBody), false, "not in a coffin");
+
+  // Resurrection costs souls
+  const before = d.soulValue;
+  devilBody.death();
+  d.banish = "coffin";
+  d.hellishResurrection(devilBody);
+  assert.ok(devilBody.stat !== Stat.Dead && d.soulValue === before - 2, "rises again, weaker");
+
+  // A toolbox bane hurts more
+  d.bane = "toolbox";
+  const brute = devilBody.getBruteLoss();
+  const toolbox = world.spawn<any>("/obj/item/storage/toolbox/mechanical", at(1));
+  world.events.emit("meleeHit", devilBody, toolbox, other, "chest");
+  assert.ok(devilBody.getBruteLoss() > brute, "the toolbox is its unmaking");
+
+  // Sin touch
+  const sinner = human(1, "sinner");
+  const st = new dv.Sintouched(sinner);
+  st.onGain();
+  assert.ok(sinner.antags.has("sintouched") && st.objectives.length === 1, "sintouched");
+
+  // The codex builds a name from its parts
+  const codex = world.spawn<any>("/obj/item/book/codex_gigas", at(0));
+  codex.add("Lord ");
+  codex.add("hal");
+  codex.add("ve");
+  assert.equal(codex.current, "Lord halve");
+  assert.equal(codex.section, 4);
+});
