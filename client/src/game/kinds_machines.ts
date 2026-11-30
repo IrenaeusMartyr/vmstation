@@ -952,3 +952,13 @@ registerWindow("gravgen", (c) => {
   c.body.append(h("div", { class: "row" }, "Gravity Generator Breaker: ", h("button", { class: d.breaker ? "selected" : "", onclick: () => !d.breaker && c.act("toggle") }, "ON"), h("button", { class: d.breaker ? "" : "selected", onclick: () => d.breaker && c.act("toggle") }, "OFF")),
     h("div", { class: "section" }, d.charging ? h("div", null, h("span", { class: "bad" }, "WARNING"), ` Radiation Detected. ${d.charging}`) : h("div", null, d.on ? "Powered." : "Unpowered."), h("div", null, `Gravity Charge: ${d.charge}%`)));
 });
+
+// teleporter console
+registerWindow("teleporter", (c) => {
+  const d = c.data;
+  if (!d.station) return void c.body.append(h("div", { class: "bad" }, "No power station linked."));
+  if (!d.hub) return void c.body.append(h("div", { class: "bad" }, "No hub linked."));
+  c.body.append(h("div", { class: "section" }, h("div", null, `Current regime: ${d.regime}`), h("div", null, `Current target: ${d.target ?? "None"}`), h("div", null, "Calibration: ", h("span", { class: d.calibration === "Optimal" ? "good" : d.calibration === "In Progress" ? "average" : "bad" }, d.calibration))),
+    h("div", { class: "row" }, h("button", { onclick: () => c.act("regime") }, "Change regime"), h("button", { onclick: () => c.act("calibrate") }, "Calibrate Hub")),
+    h("div", { class: "section" }, h("h3", null, "Set target"), ...(d.options.length ? d.options.map((o: any) => h("div", null, h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.act("target", { id: o.id }); } }, o.name))) : [h("div", { class: "dim" }, "Nothing to lock onto.")])));
+});

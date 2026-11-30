@@ -490,48 +490,6 @@ export class Grinder extends Machinery {
   }
 }
 
-// ---- the teleporter: pick a beacon at the console, step into the hub ----
-export class TeleporterConsole extends Machinery {
-  override type = "/obj/machinery/computer/teleporter";
-  target: Atom | null = null;
-  override attackHand(user: Mob) {
-    if (this.stat & (NOPOWER | BROKEN)) return false;
-    const beacons = [...world.atoms.values()].filter((a) => (a.isType("/obj/item/beacon") || a.isType("/obj/machinery/bluespace_beacon")) && a.getTurf() && a.z !== 1);
-    const options = beacons.map((b) => ({ id: String(b.id), name: `${b.name} (${b.getTurf()!.area.name})` }));
-    if (!options.length) return user.toChat("<span class='warning'>No tracking beacons found.</span>"), true;
-    user.client?.openWindow({ id: `picker:teleconsole${this.id}`, kind: "picker", title: "Teleporter: lock onto", width: 340, height: 300, data: { ui: "teleconsole", action: "lock", arg: "beacon", extra: { m: this.id }, options } });
-    return true;
-  }
-}
-registerUI("teleconsole", (p, action, params) => {
-  const c = world.get(Number(params.m));
-  const b = world.get(Number(params.beacon));
-  if (!(c instanceof TeleporterConsole) || !b || !p.mob?.adjacent(c)) return;
-  c.target = b;
-  p.toChat(`<span class='notice'>Locked onto ${escapeHtml(b.name)}.</span>`);
-  for (const hub of world.turfsInRange(c, 5)) for (const h of hub.contents) if (h instanceof TeleporterHub) h.updateIcon();
-});
-
-export class TeleporterHub extends Machinery {
-  override type = "/obj/machinery/teleport/hub";
-  console(): TeleporterConsole | null {
-    for (const t of world.turfsInRange(this, 5)) for (const c of t.contents) if (c instanceof TeleporterConsole) return c;
-    return null;
-  }
-  override updateIconState() {
-    this.iconState = this.console()?.target ? "tele1" : "tele0";
-  }
-  override bumpedBy(thing: Atom) {
-    const target = this.console()?.target;
-    const t = target?.getTurf();
-    if (!t || target!.destroyed || this.stat & (NOPOWER | BROKEN)) return;
-    // a little bit of bluespace slop, like the og
-    const land = pick([...world.turfsInRange(t, 1)].filter((n) => !n.density)) ?? t;
-    (thing as Atom & { forceMove(a: Atom): void }).forceMove(land);
-    land.playSound("sound/weapons/emitter2.ogg", 30, true);
-  }
-}
-
 // ---- smartfridges: shove stuff in, pick stuff out ----
 export class SmartFridge extends Machinery {
   override type = "/obj/machinery/smartfridge";
@@ -671,8 +629,6 @@ registerType("/obj/machinery/recharger", Recharger);
 registerType("/obj/machinery/cell_charger", Recharger);
 registerType("/obj/machinery/chem_heater", ChemHeater);
 registerType("/obj/machinery/reagentgrinder", Grinder);
-registerType("/obj/machinery/computer/teleporter", TeleporterConsole);
-registerType("/obj/machinery/teleport/hub", TeleporterHub);
 registerType("/obj/machinery/smartfridge", SmartFridge);
 registerType("/obj/structure/bodycontainer", BodyContainer);
 registerType("/obj/structure/sink", Sink);
