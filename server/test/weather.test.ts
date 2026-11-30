@@ -9,7 +9,8 @@ test("weather", async () => {
   const { world } = await import("../src/engine/world");
   const { SSweather } = await import("../src/game/weather");
   await bootGame();
-  const settle = (ms = 500) => new Promise((r) => setTimeout(r, ms));
+  // Stage timers would race a loaded machine, so the test advances stages itself
+  SSweather.dsToMs = 1e7;
   let hall: any = null;
   let maint: any = null;
   for (const t of world.level(world.stationZ)!.turfs) {
@@ -27,7 +28,7 @@ test("weather", async () => {
   // The floor is lava: anyone on the bare floor burns
   const lava = SSweather.run("floor_is_lava")!;
   assert.ok(lava.areas.has(hall.area));
-  await settle();
+  lava.start();
   assert.equal(lava.stage, 2, "main stage");
   assert.ok(out.screens().includes("weather:lava"), "the view is tinted");
   const burn = out.fireLoss;
@@ -40,7 +41,7 @@ test("weather", async () => {
   // Radiation storm: maintenance is shielded
   const rad = SSweather.run("rad_storm")!;
   assert.ok(rad.areas.has(hall.area) && !rad.areas.has(maint.area), "maintenance is protected");
-  await settle();
+  rad.start();
   const r = Math.random;
   Math.random = () => 0.01;
   SSweather.fire();

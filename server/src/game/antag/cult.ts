@@ -64,6 +64,7 @@ export class Cultist extends AntagDatum {
     this.objectives.push(new SacrificeObjective(this), new SummonObjective(this));
     this.body!.addAction({ id: "cult_comm", name: "Communicate", icon: "icons/mob/actions/actions_cult", state: "cult_comms", use: () => this.body?.client?.send("open:say", { mode: "say" }) });
     this.body!.grantLanguage("narsie");
+    world.events.emit("cultistGained", this.body);
   }
   override greet() {
     super.greet();
@@ -95,6 +96,7 @@ world.events.on("metabolize", (m: Mob) => {
   const holy = (m as any).reagents?.amount("/datum/reagent/water/holywater") ?? 0;
   if (holy > 0 && prob(Math.min(30, holy * 2))) {
     m.antags.delete("cultist");
+    world.events.emit("cultistLost", m);
     m.toChat("<span class='userdanger'>A cooling water washes over your mind. The whispers of the Geometer fade... You are free!</span>");
     log(LogCategory.Game, `${m.ckey} was deconverted from the cult with holy water`);
   }

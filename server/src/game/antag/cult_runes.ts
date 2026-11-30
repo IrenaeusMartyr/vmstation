@@ -15,7 +15,7 @@ import { registerType } from "../../engine/registry";
 import { Effect } from "../effects/effects";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { Observer, ghostize } from "../mobs/observer";
+import { Observer, ghostize, INVISIBILITY_OBSERVER } from "../mobs/observer";
 import { isCultist, makeCultist, cultState } from "./cult";
 import { Soulstone } from "./constructs";
 import { equipOutfit } from "../jobs";
@@ -67,6 +67,19 @@ export class Rune extends Effect {
   recharging = false;
   densityTimer: ReturnType<typeof setTimeout> | null = null;
   ghosts = 0;
+  /** Conceal Presence: hidden runes are only visible to ghosts (drawn faint so they can tell) */
+  conceal() {
+    if (this.kind === "narsie" || this.invisibility) return; // You can't hide this, and you wouldn't want to
+    this.visibleMessage(`<span class='danger'>${e(this.name)} fades away.</span>`);
+    this.invisibility = INVISIBILITY_OBSERVER;
+    this.alpha = 100;
+  }
+  reveal() {
+    if (!this.invisibility) return;
+    this.invisibility = 0;
+    this.visibleMessage(`<span class='danger'>${e(this.name)} suddenly appears!</span>`);
+    this.alpha = 255;
+  }
   setup(kind: string, keyword = "") {
     this.kind = kind;
     this.keyword = keyword;
@@ -124,6 +137,8 @@ export class Rune extends Effect {
     return super.attackBy(item, user);
   }
   override attackHand(user: Mob) {
+    // A concealed rune can't be touched until it's revealed
+    if (this.invisibility) return false;
     if (!isCultist(user)) {
       user.toChat(`<span class='warning'>You aren't able to understand the words of ${e(this.name)}.</span>`);
       return true;

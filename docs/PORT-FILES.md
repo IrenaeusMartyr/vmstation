@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 659 ported, 1712 typetree only, 557 not ported, 2928 files.
+Totals: 661 ported, 1710 typetree only, 557 not ported, 2928 files.
 
 ## code
 
@@ -1024,7 +1024,7 @@ Totals: 659 ported, 1712 typetree only, 557 not ported, 2928 files.
 |---|---|---|---|
 | airlock.dm | typetree only | 1 | - |
 | airlock_electronics.dm | ported | 1 | [src/game/machinery/door_assembly.ts](../server/src/game/machinery/door_assembly.ts) |
-| airlock_types.dm | typetree only | 78 | - |
+| airlock_types.dm | ported | 78 | [src/game/antag/cult_structures.ts](../server/src/game/antag/cult_structures.ts) |
 | alarmlock.dm | typetree only | 1 | - |
 | brigdoors.dm | ported | 1 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
 | checkForMultipleDoors.dm | not ported | 0 | - |
@@ -2136,7 +2136,7 @@ Totals: 659 ported, 1712 typetree only, 557 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| blood_magic.dm | typetree only | 19 | - |
+| blood_magic.dm | ported | 19 | [src/game/antag/cult_magic.ts](../server/src/game/antag/cult_magic.ts) |
 | cult.dm | typetree only | 5 | - |
 | cult_comms.dm | typetree only | 9 | - |
 | cult_items.dm | ported | 36 | [src/game/antag/cult_runes.ts](../server/src/game/antag/cult_runes.ts) |
