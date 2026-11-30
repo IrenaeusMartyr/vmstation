@@ -52,3 +52,32 @@ test("wizard spells", async () => {
   trap.crossed(foe);
   assert.equal(trap.charges, 0, "the foe does");
 });
+
+test("more wizard spells", async () => {
+  const { world } = await import("../src/engine/world");
+  const W = (await import("../src/game/antag/wizard")) as any;
+  const spell = (id: string) => W.SPELLS.find((s: any) => s.id === id);
+  let floor: any = null;
+  for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density || c.isMob?.())) { floor = t; break; }
+  const wiz = world.spawn<any>("/mob/living/carbon/human", floor);
+  const foe = world.spawn<any>("/mob/living/carbon/human", floor);
+  // Flesh to stone
+  spell("fleshtostone").cast(wiz, foe);
+  assert.ok(foe.loc?.isType?.("/obj/structure/statue/petrified"), "turned to stone");
+  // Soul tap
+  const max = wiz.maxHealth;
+  W.casterOf(wiz).spells.set("fireball", Date.now() + 60_000);
+  spell("tap").cast(wiz, null);
+  assert.equal(wiz.maxHealth, max - 20, "paid with the soul");
+  assert.equal(W.casterOf(wiz).spells.get("fireball"), 0, "cooldowns reset");
+  // Lesser summon guns
+  spell("infinite_guns").cast(wiz, null);
+  assert.ok(wiz.held.some((h: any) => h?.isType("/obj/item/gun/ballistic/shotgun/boltaction/enchanted")), "a magic rifle in hand");
+  // Bind soul
+  for (const h of [...wiz.held]) if (h) { wiz.unequip(h, true); h.qdel(); }
+  const pen = world.spawn<any>("/obj/item/pen", floor);
+  wiz.putInHand(pen, wiz.activeHand);
+  spell("lichdom").cast(wiz, null);
+  assert.equal(wiz.phylactery, pen, "a phylactery");
+  assert.match(pen.name, /ensouled/);
+});

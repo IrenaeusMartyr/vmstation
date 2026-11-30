@@ -89,6 +89,21 @@ export class Trap extends Item {
   }
 }
 
+/** Wild Shapeshift's forms */
+const SHAPES: [string, string][] = [
+  ["/mob/living/simple_animal/pet/dog/corgi", "Corgi"],
+  ["/mob/living/simple_animal/hostile/carp/ranged/chaos", "Chaos Magicarp"],
+  ["/mob/living/simple_animal/hostile/poison/giant_spider/hunter/viper", "Viper Spider"],
+  ["/mob/living/simple_animal/hostile/construct/armored", "Juggernaut"],
+  ["/mob/living/simple_animal/bot/ed209", "ED-209"],
+];
+/** infinite_guns: a magic rifle in your empty hand, again and again */
+function summonGun(u: Human, path: string) {
+  for (const h of [u.getActiveHeld(), u.getInactiveHeld()]) if (h?.isType(path)) { u.unequip(h, true); h.qdel(); }
+  const gun = world.spawn<Item>(path, u.getTurf());
+  if (!u.putInHands(gun)) gun.qdel();
+}
+
 export const SPELLS: Spell[] = [
   { id: "fireball", name: "Fireball", desc: "Fires an explosive fireball at a target. Considered a classic among all wizards.", cost: 2, cooldown: 6, icon: "fireball", invocation: "ONI SOMA", targeted: true,
     cast(u, t) { if (t) { const p = fireProjectile("/obj/item/projectile/magic/aoe/fireball", u.getTurf()!, t, u); if (!p) explosion(t, 0, 1, 2, 2); } } },
@@ -251,6 +266,77 @@ export const SPELLS: Spell[] = [
         from = next;
       }
     } },
+  { id: "rodform", name: "Rod Form", desc: "Take on the form of an immovable rod, destroying everything in your path.", cost: 2, cooldown: 25, icon: "immrod", invocation: "CLANG!",
+    cast(u) {
+      // Fly straight ahead as the rod for thirteen tiles, smashing through everything but the caster
+      const dir = u.dir || 1;
+      u.traits.add(Trait.Godmode);
+      u.invisibility = 60;
+      u.density = false;
+      for (let i = 1; i <= 13; i++) {
+        u.addTimer(() => {
+          const next = u.getTurf()?.getStep(dir);
+          if (!next) return;
+          for (const c of [...next.contents]) if (c !== u) c.exAct(c instanceof Living ? 2 : 1);
+          if (next.density && !next.isType("/turf/closed/indestructible")) next.changeTurf("/turf/open/floor/plating");
+          u.forceMove(world.turfAt(next.x, next.y, next.z));
+          u.playSound("sound/effects/bang.ogg", 50, true);
+        }, i);
+      }
+      u.addTimer(() => {
+        u.traits.delete(Trait.Godmode);
+        u.invisibility = 0;
+        u.density = true;
+      }, 15);
+    } },
+  { id: "fleshtostone", name: "Flesh to Stone", desc: "Charges your hand with the power to turn victims into inert statues for a long period of time.", cost: 2, cooldown: 60, icon: "statue", invocation: "STAUN EI!!", targeted: true,
+    cast(u, t) {
+      if (!(t instanceof Human) || t === u || !world.adjacent(u, t)) return u.toChat("<span class='warning'>You need to touch someone to turn them to stone!</span>");
+      // A statue with them inside it for eight minutes. Break the statue, and they break with it
+      const statue = world.spawn<Item & { petrified?: Human }>("/obj/structure/statue/petrified", t.getTurf());
+      statue.name = `statue of ${t.name}`;
+      statue.petrified = t;
+      t.forceMove(statue);
+      t.traits.add(Trait.Godmode);
+      t.toChat("<span class='userdanger'>You have been turned to stone!</span>");
+      u.visibleMessage(`<span class='danger'>${escapeHtml(t.name)} turns to stone!</span>`);
+      statue.addTimer(() => {
+        if (statue.destroyed || t.loc !== statue) return;
+        t.traits.delete(Trait.Godmode);
+        t.forceMove(statue.getTurf());
+        t.toChat("<span class='notice'>You can move again!</span>");
+        statue.qdel();
+      }, 4800);
+    } },
+  { id: "tap", name: "Soul Tap", desc: "Fuel your spells using your own soul! Each use permanently lowers your maximum health, but resets every spell's cooldown.", cost: 3, cooldown: 1, icon: "soultap", invocation: "AT ANY COST!",
+    cast(u) {
+      u.maxHealth -= 20;
+      u.updateHealth();
+      u.toChat(u.maxHealth <= 0 ? "<span class='userdanger'>Your body feels like it's being torn apart!</span>" : "<span class='danger'>Your body feels drained and there is a burning pain in your chest.</span>");
+      if (u.maxHealth <= 0) return u.dust();
+      const c = casterOf(u);
+      for (const k of [...c.spells.keys()]) c.spells.set(k, 0);
+    } },
+  { id: "shapeshift", name: "Wild Shapeshift", desc: "Take on the shape of another for a time to use their natural abilities. Cast again to return to your true form.", cost: 1, cooldown: 20, icon: "shapeshift", invocation: "RAC'WA NO!",
+    cast(u) {
+      u.client?.openWindow({ id: "picker:wizshift", kind: "picker", title: "Choose your form", width: 280, height: 240, data: { ui: "wizspell", action: "shapeshift", arg: "form", options: SHAPES.map(([p, n]) => ({ id: p, name: n })) } });
+    } },
+  { id: "arcane_barrage", name: "Arcane Barrage", desc: "Fire a torrent of arcane energy at your foes with this (powerful) spell. Each cast summons a single-use magic rifle into your hands.", cost: 3, cooldown: 30, icon: "arcane_barrage", invocation: "",
+    cast(u) { summonGun(u, "/obj/item/gun/ballistic/shotgun/boltaction/enchanted/arcane_barrage"); } },
+  { id: "infinite_guns", name: "Lesser Summon Guns", desc: "Why reload when you have infinite guns? Summons an unending stream of bolt action rifles that deal little damage, but will knock targets down.", cost: 3, cooldown: 60, icon: "bolt_action", invocation: "",
+    cast(u) { summonGun(u, "/obj/item/gun/ballistic/shotgun/boltaction/enchanted"); } },
+  { id: "lichdom", name: "Bind Soul", desc: "A dark necromantic pact that can forever bind your soul to an item of your choosing, turning you into an immortal Lich.", cost: 2, cooldown: 1, icon: "skeleton", invocation: "NECREM IMORTIUM!",
+    cast(u) {
+      const held = u.getActiveHeld();
+      if (!held) return u.toChat("<span class='warning'>You must hold an item you wish to make your phylactery!</span>");
+      if ((u as Human & { phylactery?: Item }).phylactery) return u.toChat("<span class='warning'>Your soul is already bound!</span>");
+      (u as Human & { phylactery?: Item }).phylactery = held;
+      held.name = `ensouled ${held.name}`;
+      held.desc = "A shard of your soul burns within, binding you to it.";
+      held.color = "#003300";
+      u.toChat(`<span class='userdanger'>With a hideous feeling of emptiness you watch in horrified fascination as skin sloughs off bone! Blood boils, nerves disintegrate, eyes boil in their sockets! As your organs crumble to dust in your fleshless chest you come to terms with your choice. You're a lich!</span>`);
+      world.events.emit("setSpecies", u, "skeleton");
+    } },
 ];
 
 /** Who knows which spells. Wizards, scroll readers and the odd spell implant all go through here */
@@ -374,8 +460,75 @@ registerUI("spellbook", (p, action, params) => {
   w.learn(s);
   p.updateWindow("spellbook", bookData(w));
 });
+/** lichdom.dm phylactery: three minutes after the lich dies, a new skeletal body rises where the phylactery is,
+ * paralysed longer with every resurrection, while the old corpse falls apart */
+world.events.on("mobDeath", (m: Atom) => {
+  if (!(m instanceof Human)) return;
+  const phylactery = (m as Human & { phylactery?: Item }).phylactery;
+  if (!phylactery || phylactery.destroyed) return;
+  const ckey = m.ckey;
+  const name = m.realName;
+  const rises = ((m as Human & { resurrections?: number }).resurrections ?? 0);
+  setTimeout(() => {
+    if (phylactery.destroyed) return;
+    const at = phylactery.getTurf();
+    if (!at) return;
+    const player = [...world.players].find((pl) => pl.ckey === ckey);
+    if (player?.mob instanceof Human && player.mob.stat !== Stat.Dead && player.mob !== m) return;
+    const lich = world.spawn<Human>("/mob/living/carbon/human", at);
+    lich.realName = lich.name = name;
+    world.events.emit("setSpecies", lich, "skeleton");
+    for (const [path, slot] of [["/obj/item/clothing/shoes/sandal/magic", "shoes"], ["/obj/item/clothing/under/color/black", "w_uniform"], ["/obj/item/clothing/suit/wizrobe/black", "wear_suit"], ["/obj/item/clothing/head/wizard/black", "head"]] as const) {
+      lich.equipToSlot(world.spawn<Item>(path, lich), slot, true);
+    }
+    (lich as Human & { phylactery?: Item; resurrections?: number }).phylactery = phylactery;
+    (lich as Human & { resurrections?: number }).resurrections = rises + 1;
+    const wiz = m.antags.get("wizard") as AntagDatum | undefined;
+    if (wiz) {
+      m.antags.delete("wizard");
+      lich.antags.set("wizard", wiz);
+      wiz.body = lich;
+    }
+    player?.setMob(lich);
+    lich.toChat("<span class='warning'>Your bones clatter and shudder as you are pulled back into this world!</span>");
+    lich.paralyze(200 + 200 * rises);
+    if (!m.destroyed && m.loc) {
+      m.visibleMessage(`<span class='warning'>Suddenly ${escapeHtml(m.name)}'s corpse falls to pieces! You see a strange energy rise from the remains, and speed off!</span>`);
+      m.dust();
+    }
+  }, 1800 * 100);
+});
+
+/** Wild Shapeshift: the caster rides inside the form; the form dying takes them with it */
+function shapeshift(u: Human, form: string) {
+  if (!SHAPES.some(([p]) => p === form)) return;
+  const shape = world.spawn<Living>(form, u.getTurf());
+  const player = [...world.players].find((pl) => pl.mob === u);
+  u.forceMove(shape);
+  player?.setMob(shape);
+  shape.name = `${shape.name} (${u.realName})`;
+  shape.visibleMessage(`<span class='danger'>${escapeHtml(u.name)} transforms into ${escapeHtml(shape.name)}!</span>`);
+  shape.actions.push({ id: "unshift", name: "Return to your true form", icon: "icons/mob/actions/actions_spells.dmi", state: "shapeshift", bg: "bg_spell", use: () => unshift(shape, u) });
+  const onDeath = (m: Atom) => {
+    if (m !== shape) return;
+    world.events.off?.("mobDeath", onDeath);
+    unshift(shape, u);
+    u.death();
+  };
+  world.events.on("mobDeath", onDeath);
+}
+function unshift(shape: Living, u: Human) {
+  if (shape.destroyed || u.loc !== shape) return;
+  const player = [...world.players].find((pl) => pl.mob === shape);
+  u.forceMove(shape.getTurf());
+  player?.setMob(u);
+  shape.visibleMessage(`<span class='notice'>${escapeHtml(shape.name)} turns back into ${escapeHtml(u.name)}!</span>`);
+  shape.qdel();
+}
+
 registerUI("wizspell", (p, action, params) => {
   const u = p.mob;
+  if (action === "shapeshift" && u instanceof Human && u.antags.has("wizard")) return shapeshift(u, String(params.form));
   if (action !== "teleport" || !(u instanceof Human) || !u.antags.has("wizard")) return;
   const area = world.areas.get(String(params.area));
   const t = area?.turfs.filter((x) => !x.isBlocked());

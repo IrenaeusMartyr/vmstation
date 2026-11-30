@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 583 ported, 1786 typetree only, 559 not ported, 2928 files.
+Totals: 584 ported, 1785 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -4608,7 +4608,7 @@ Totals: 583 ported, 1786 typetree only, 559 not ported, 2928 files.
 | infinite_guns.dm | not ported | 0 | - |
 | inflict_handler.dm | not ported | 0 | - |
 | knock.dm | not ported | 0 | - |
-| lichdom.dm | typetree only | 1 | - |
+| lichdom.dm | ported | 1 | [src/game/antag/wizard.ts](../server/src/game/antag/wizard.ts) |
 | lightning.dm | not ported | 0 | - |
 | mime.dm | typetree only | 2 | - |
 | mind_transfer.dm | not ported | 0 | - |
