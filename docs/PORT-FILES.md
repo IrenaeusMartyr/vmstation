@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 597 ported, 1772 typetree only, 559 not ported, 2928 files.
+Totals: 598 ported, 1771 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -1315,7 +1315,7 @@ Totals: 597 ported, 1772 typetree only, 559 not ported, 2928 files.
 | paiwire.dm | typetree only | 1 | - |
 | pet_carrier.dm | typetree only | 1 | - |
 | pinpointer.dm | ported | 5 | [src/game/items/gear.ts](../server/src/game/items/gear.ts) |
-| plushes.dm | typetree only | 11 | - |
+| plushes.dm | ported | 11 | [src/game/items/plushes.ts](../server/src/game/items/plushes.ts) |
 | pneumaticCannon.dm | typetree only | 7 | - |
 | powerfist.dm | typetree only | 1 | - |
 | religion.dm | typetree only | 45 | - |
