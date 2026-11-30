@@ -133,8 +133,36 @@ export class RubberStamp extends Item {
 }
 
 /** books! Written by players, saved to the library database, printed again next round */
+const IOU = "There once was a book from Nantucket<br>But the database failed us, so f*$! it.<br>I tried to be good to you<br>Now this is an I.O.U<br>If you're feeling entitled, well, stuff it!<br><br><font color='gray'>~</font>";
 export class Book extends Item implements UIHost {
   override type = "/obj/item/book";
+  override initialize() {
+    super.initialize();
+    // A random book is a placeholder for a few real ones from the archive
+    if (this.isType("/obj/item/book/random")) {
+      const v = resolvedVars(this.type) as { amount?: number; category?: string | null };
+      const t = this.loc;
+      this.addTimer(() => this.qdel(), 0);
+      void db.listBooks("", "", v.category ?? "Any", 0, 100_000).then(async (res) => {
+        if (!t) return;
+        if (!res?.rows.length) {
+          const p = world.spawn<Item & { info?: string }>("/obj/item/paper", t);
+          p.info = IOU;
+          return;
+        }
+        for (let i = 0; i < Number(v.amount ?? 1); i++) {
+          const row = res.rows[Math.floor(Math.random() * res.rows.length)];
+          const full = row.content ? row : await db.getBook(row.id).catch(() => null);
+          if (!full) continue;
+          const b = world.spawn<Book>("/obj/item/book", t);
+          b.title = full.title;
+          b.author = full.author;
+          b.content = full.content;
+          b.name = `Book: ${full.title}`;
+        }
+      }).catch(() => {});
+    }
+  }
   title = "";
   author = "";
   content = "";
@@ -186,7 +214,6 @@ const MANUAL_SHELVES: Record<string, string[]> = {
   "/obj/structure/bookcase/manuals/engineering": ["/obj/item/book/manual/wiki/engineering_construction", "/obj/item/book/manual/wiki/engineering_hacking", "/obj/item/book/manual/wiki/engineering_guide", "/obj/item/book/manual/wiki/engineering_singulo_tesla", "/obj/item/book/manual/wiki/robotics_cyborgs"],
   "/obj/structure/bookcase/manuals/research_and_development": ["/obj/item/book/manual/wiki/research_and_development"],
 };
-const IOU = "There once was a book from Nantucket<br>But the database failed us, so f*$! it.<br>I tried to be good to you<br>Now this is an I.O.U<br>If you're feeling entitled, well, stuff it!<br><br><font color='gray'>~</font>";
 export class Bookcase extends Structure {
   override type = "/obj/structure/bookcase";
   override initialize() {

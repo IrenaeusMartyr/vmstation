@@ -9,7 +9,7 @@ import type { Mob } from "../../engine/mob";
 import { Movable } from "../../engine/movable";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { typeExists, initial } from "../../engine/typetree";
+import { typeExists, initial, subtypesOf } from "../../engine/typetree";
 import { Structure, Chair } from "../objects/structures";
 import { POWER_EQUIP } from "../../engine/area";
 import { doSparks } from "../effects/effects";
@@ -124,8 +124,22 @@ registerUI("folder", (p, action, params) => {
 });
 
 // ---- bedsheets ----
+const DORM_COLOURS = ["/obj/item/bedsheet", "/obj/item/bedsheet/blue", "/obj/item/bedsheet/green", "/obj/item/bedsheet/grey", "/obj/item/bedsheet/orange", "/obj/item/bedsheet/purple", "/obj/item/bedsheet/red", "/obj/item/bedsheet/yellow", "/obj/item/bedsheet/brown", "/obj/item/bedsheet/black"];
+const DORM_SPECIALS = ["/obj/item/bedsheet/patriot", "/obj/item/bedsheet/rainbow", "/obj/item/bedsheet/ian", "/obj/item/bedsheet/cosmos", "/obj/item/bedsheet/nanotrasen"];
 export class Bedsheet extends Item {
   override type = "/obj/item/bedsheet";
+  override initialize() {
+    super.initialize();
+    // Random and dorm sheets become a real sheet (80% plain colours, 20% special in the dorms)
+    let path: string | null = null;
+    if (this.isType("/obj/item/bedsheet/random")) path = pick(subtypesOf("/obj/item/bedsheet").concat("/obj/item/bedsheet").filter((p) => !p.startsWith("/obj/item/bedsheet/random") && !p.startsWith("/obj/item/bedsheet/dorms")));
+    else if (this.isType("/obj/item/bedsheet/dorms")) path = prob(80) ? pick(DORM_COLOURS) : pick(DORM_SPECIALS);
+    const t = this.loc;
+    if (path && t && typeExists(path)) {
+      world.spawn(path, t);
+      this.addTimer(() => this.qdel(), 0);
+    }
+  }
   /** Original: use it in hand to throw it over yourself (it drops on your tile, above you) */
   override attackSelf(user: Mob) {
     if (!user.dropItem(this)) return;

@@ -1,5 +1,6 @@
 // Holochips (the 2019 cash) and the slot machine. Ported from objects/items/holochip.dm, id card
 // insert/withdraw, and machinery/slotmachine.dm. 5 credits a spin. The house always wins (mostly)
+import { Storage } from "../items/storage";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -234,3 +235,15 @@ export class SlotMachine extends Computer implements UIHost {
 
 registerType("/obj/item/holochip", Holochip);
 registerType("/obj/machinery/computer/slot_machine", SlotMachine);
+
+/** A random wallet comes with a little cash in it (wallets.dm) */
+export class RandomWallet extends Storage {
+  override type = "/obj/item/storage/wallet/random";
+  override initialize() {
+    super.initialize();
+    // Credits go in at spawn time: an empty chip deletes itself
+    world.spawn<Holochip>("/obj/item/holochip", this, { credits: 5 + Math.floor(Math.random() * 26) });
+    this.iconState = "wallet";
+  }
+}
+registerType("/obj/item/storage/wallet/random", RandomWallet);

@@ -25,4 +25,14 @@ test("random map objects", async () => {
   }
   assert.ok(vend.destroyed, "the placeholder is gone");
   assert.ok(here.contents.some((c: any) => c.isType("/obj/machinery/vending/cola") && !c.isType("/obj/machinery/vending/cola/random")), "a real cola machine stands there");
+  // Bedsheets and wallets
+  const sheet = world.spawn<any>("/obj/item/bedsheet/dorms", here);
+  for (let i = 0; i < 20 && !sheet.destroyed; i++) {
+    Master.tick();
+    await new Promise((r) => setTimeout(r, 5));
+  }
+  assert.ok(sheet.destroyed && here.contents.some((c: any) => c.isType("/obj/item/bedsheet") && !c.isType("/obj/item/bedsheet/dorms")), "a real bedsheet");
+  const wallet = world.spawn<any>("/obj/item/storage/wallet/random", here);
+  const chip = wallet.contents.find((c: any) => c.isType("/obj/item/holochip"));
+  assert.ok(chip && chip.credits >= 5 && chip.credits <= 30, "a little cash");
 });

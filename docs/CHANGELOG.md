@@ -17,6 +17,7 @@ Welcome to /vm/station!
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix your hair in the mirror.
 - **rscadd** space is space again: no walking through the void. push off a wall or lattice and drift until you hit something, or strap on a jetpack and turn it on to fly around.
+- **bugfix** dorm and random bedsheets turn into real bedsheets, random books fetch real books from the archive, and random wallets come with a little cash.
 - **bugfix** random bookcases fill themselves from the library archive (or apologise in verse), manual bookcases come stocked, bookcases show how full they are, and Random Drinkies and Random Snackies machines turn into real vending machines instead of placeholders.
 - **bugfix** random potted plants show an actual plant instead of the placeholder, bushes, grass, rocks and trees vary their sprites again, and trees can be cut down for logs.
 - **rscadd** posters work: random posters pick a real design, you can rip one off the wall or take it down carefully with wirecutters, and put rolled-up posters up on any wall that isn't too cluttered.
