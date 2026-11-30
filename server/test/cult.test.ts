@@ -1,0 +1,83 @@
+// The blood cult: runes, soulstones, shades and constructs (runes.dm, soulstone.dm, constructs.dm)
+import { test } from "node:test";
+import assert from "node:assert";
+
+process.env.VMSTATION_ENV = "testing";
+
+test("blood cult runes and constructs", async () => {
+  const { bootGame } = await import("../src/game/index");
+  const { world } = await import("../src/engine/world");
+  const { Stat } = await import("../src/engine/mob");
+  const { makeCultist, isCultist, cultState } = await import("../src/game/antag/cult");
+  const { makeNewConstruct } = await import("../src/game/antag/constructs");
+  await bootGame();
+  const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
+  let here: any = null;
+  for (const t of world.level(world.stationZ)!.turfs) {
+    if (free(t) && [1, 2, 3, 4].every((dx) => free(world.turfAt(t!.x + dx, t!.y, t!.z)))) { here = t; break; }
+  }
+  const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
+  const stub = () => new Proxy({}, { get: () => () => {} }) as any;
+  const a = world.spawn<any>("/mob/living/carbon/human", at(1));
+  const b = world.spawn<any>("/mob/living/carbon/human", at(2));
+  a.client = stub();
+  b.client = stub();
+  makeCultist(a);
+  makeCultist(b);
+  assert.ok(isCultist(a) && isCultist(b));
+
+  // An Offer rune converts with two
+  const offer = world.spawn<any>("/obj/effect/rune", here);
+  offer.setup("convert");
+  const crew = world.spawn<any>("/mob/living/carbon/human", here);
+  crew.client = stub();
+  crew.job = "Assistant";
+  await offer.invoke([a, b]);
+  assert.ok(isCultist(crew), "converted");
+  assert.ok(here.contents.some((c: any) => c.isType("/obj/item/melee/cultblade/dagger")), "a new dagger");
+
+  // A dead body is sacrificed instead, and counts towards revives
+  const corpse = world.spawn<any>("/mob/living/carbon/human", here);
+  corpse.death();
+  const before = cultState.sacrifices;
+  await offer.invoke([a, b]);
+  assert.equal(cultState.sacrifices, before + 1, "a sacrifice");
+  assert.ok(corpse.destroyed, "gibbed");
+  assert.ok(here.contents.some((c: any) => c.isType("/obj/item/soulstone")), "a soulstone left behind");
+
+  // Teleport runes
+  const t1 = world.spawn<any>("/obj/effect/rune", at(3));
+  t1.setup("teleport", "alpha");
+  const t2 = world.spawn<any>("/obj/effect/rune", at(4));
+  t2.setup("teleport", "beta");
+  const crate = world.spawn<any>("/obj/item/toy/crayon/red", at(3));
+  a.forceMove(at(3));
+  t1.doTeleport(a, t2);
+  assert.equal(crate.getTurf(), at(4));
+  assert.equal(a.getTurf(), at(4), "and the invoker");
+
+  // Barrier: up, and a nearby barrier rune goes up with it
+  const w1 = world.spawn<any>("/obj/effect/rune", at(1));
+  w1.setup("wall");
+  const w2 = world.spawn<any>("/obj/effect/rune", at(2));
+  w2.setup("wall");
+  w1.setBarrier(true);
+  assert.ok(w1.density && w2.density, "barriers spread");
+  w1.setBarrier(false);
+  w2.setBarrier(false);
+
+  // Revive a dead cultist (the first one is free)
+  const rev = world.spawn<any>("/obj/effect/rune", at(2));
+  rev.setup("raise_dead");
+  b.forceMove(at(2));
+  b.death();
+  rev.raiseDead(a, [a]);
+  assert.notEqual(b.stat, Stat.Dead, "revived");
+
+  // A shade becomes a construct
+  const shade = world.spawn<any>("/mob/living/simple_animal/shade", here);
+  const jug = makeNewConstruct("/mob/living/simple_animal/hostile/construct/armored", shade, a, false, here);
+  assert.ok(jug && isCultist(jug) && shade.destroyed, "a cult juggernaut");
+  assert.ok(jug!.actions.some((x: any) => x.name === "Shield"), "with its abilities");
+  for (const m of [a, b, crew]) m.client = null;
+});

@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 656 ported, 1715 typetree only, 557 not ported, 2928 files.
+Totals: 659 ported, 1712 typetree only, 557 not ported, 2928 files.
 
 ## code
 
@@ -2139,11 +2139,11 @@ Totals: 656 ported, 1715 typetree only, 557 not ported, 2928 files.
 | blood_magic.dm | typetree only | 19 | - |
 | cult.dm | typetree only | 5 | - |
 | cult_comms.dm | typetree only | 9 | - |
-| cult_items.dm | ported | 36 | [src/game/antag/cult.ts](../server/src/game/antag/cult.ts) |
+| cult_items.dm | ported | 36 | [src/game/antag/cult_runes.ts](../server/src/game/antag/cult_runes.ts) |
 | cult_structures.dm | typetree only | 6 | - |
 | ritual.dm | not ported | 0 | - |
 | rune_spawn_action.dm | typetree only | 4 | - |
-| runes.dm | ported | 12 | [src/game/antag/cult.ts](../server/src/game/antag/cult.ts) |
+| runes.dm | ported | 12 | [src/game/antag/cult_runes.ts](../server/src/game/antag/cult_runes.ts) |
 
 ## code/modules/antagonists/devil
 
@@ -2367,7 +2367,7 @@ Totals: 656 ported, 1715 typetree only, 557 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | artefact.dm | ported | 13 | [src/game/antag/artefacts.ts](../server/src/game/antag/artefacts.ts) |
-| soulstone.dm | typetree only | 5 | - |
+| soulstone.dm | ported | 5 | [src/game/antag/constructs.ts](../server/src/game/antag/constructs.ts) |
 | spellbook.dm | ported | 61 | [src/game/antag/wizard.ts](../server/src/game/antag/wizard.ts) |
 
 ## code/modules/antagonists/xeno
@@ -3621,11 +3621,11 @@ Totals: 656 ported, 1715 typetree only, 557 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | animal_defense.dm | not ported | 0 | - |
-| constructs.dm | typetree only | 16 | - |
+| constructs.dm | ported | 16 | [src/game/antag/constructs.ts](../server/src/game/antag/constructs.ts) |
 | corpse.dm | typetree only | 27 | - |
 | damage_procs.dm | not ported | 0 | - |
 | parrot.dm | ported | 4 | [src/game/mobs/animals/parrot.ts](../server/src/game/mobs/animals/parrot.ts) |
-| shade.dm | typetree only | 1 | - |
+| shade.dm | ported | 1 | [src/game/antag/constructs.ts](../server/src/game/antag/constructs.ts) |
 | simple_animal.dm | ported | 1 | [src/game/mobs/animals/pets.ts](../server/src/game/mobs/animals/pets.ts), [src/game/mobs/simple.ts](../server/src/game/mobs/simple.ts) |
 | status_procs.dm | not ported | 0 | - |
 

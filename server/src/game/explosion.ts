@@ -60,3 +60,15 @@ export function explosion(epicenter: Atom | null, devastation: number, heavy: nu
 }
 
 (world as any).explosion = explosion;
+
+/** empulse(): everything within heavyRange takes a strong pulse, out to lightRange a weak one */
+export function empulse(epicenter: Atom | null, heavyRange: number, lightRange: number) {
+  const t = epicenter?.getTurf();
+  if (!t) return;
+  const range = Math.max(heavyRange, lightRange);
+  log(LogCategory.Game, `EMP with size (${heavyRange}, ${lightRange}) at ${t.x},${t.y},${t.z}`);
+  for (const n of world.turfsInRange(t, range)) {
+    const d = Math.max(Math.abs(n.x - t.x), Math.abs(n.y - t.y));
+    for (const c of [...n.contents]) c.empAct(d <= heavyRange ? 1 : 2);
+  }
+}

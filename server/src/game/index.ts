@@ -153,6 +153,8 @@ import "./objects/flora";
 import "./combat/shields";
 import "./machinery/access_controller";
 import "./objects/oddments";
+import "./antag/constructs";
+import "./antag/cult_runes";
 import "./antag/revenant";
 import "./mobs/monkey";
 import "./antag/swarmer";
