@@ -9,7 +9,7 @@ import type { Turf } from "../../engine/turf";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { typeExists } from "../../engine/typetree";
-import { Machinery } from "../machinery/machinery";
+import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
 import { Pipe } from "./pipes";
 import { rebuildPipenets, pipelineOf, nodesOf } from "./pipenet";
 import { ONE_ATMOSPHERE } from "./gas";
@@ -193,6 +193,63 @@ export class RPD extends Item {
     this.playSound("sound/items/deconstruct.ogg", 50, true);
   }
 }
+// ---- pipe dispensers (og machinery/pipe/pipe_dispenser.dm): the RPD's menu, as a big anchored box ----
+export class PipeDispenser extends Machinery {
+  override type = "/obj/machinery/pipedispenser";
+  wait = 0;
+  get disposal() {
+    return this.isType("/obj/machinery/pipedispenser/disposal");
+  }
+  override attackHand(user: Mob) {
+    if (this.stat & (NOPOWER | BROKEN)) return false;
+    const list = this.disposal ? RPD_DISPOSAL : RPD_ATMOS;
+    user.client?.openWindow({ id: `picker:pipedisp${this.id}`, kind: "picker", title: this.name, width: 280, height: 420, data: { ui: "pipedispenser", action: "make", arg: "n", extra: { d: this.id }, options: list.map(([label], i) => ({ id: String(i), name: label })) } });
+    return true;
+  }
+  /** feed fittings back in to recycle them */
+  override attackBy(item: Item, user: Mob) {
+    if (item instanceof PipeFitting || item instanceof DisposalConstruct || item.isType("/obj/item/pipe_meter")) {
+      user.toChat(`<span class='notice'>You put ${escapeHtml(item.name)} back into ${escapeHtml(this.name)}.</span>`);
+      if (user.isHolding(item)) user.unequip(item, true);
+      item.qdel();
+      return true;
+    }
+    if (item.isTool("wrench")) {
+      this.anchored = !this.anchored;
+      item.playSound("sound/items/ratchet.ogg", 50, true);
+      user.toChat(`<span class='notice'>You ${this.anchored ? "fasten" : "unfasten"} ${escapeHtml(this.name)}.</span>`);
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+  make(user: Mob, n: number) {
+    if (Date.now() < this.wait || !this.anchored) return;
+    const [label, path, bent] = (this.disposal ? RPD_DISPOSAL : RPD_ATMOS)[n] ?? [];
+    const t = this.getTurf();
+    if (!path || !typeExists(path) || !t) return;
+    // og: 1 second between pipes, 15 for disposal bits
+    this.wait = Date.now() + (this.disposal ? 1500 : 1000);
+    const dir = bent ? 5 : 2;
+    if (!this.disposal) {
+      const f = world.spawn<PipeFitting>("/obj/item/pipe", t);
+      Object.assign(f, { pipeType: path, pipeDir: dir, bent: !!bent, name: `${label!.toLowerCase()} fitting` });
+      f.dir = dir;
+    } else {
+      const c = world.spawn<DisposalConstruct>("/obj/structure/disposalconstruct", t);
+      c.pipeType = path;
+      c.dir = dir;
+      c.name = `disposal ${label!.toLowerCase()} (unanchored)`;
+    }
+    this.playSound("sound/machines/click.ogg", 50, true);
+    log(LogCategory.Game, `${user.ckey} dispensed a ${label} at ${t.x},${t.y},${t.z}`);
+  }
+}
+registerUI("pipedispenser", (p, _a, params) => {
+  const d = world.get(Number(params.d));
+  if (d instanceof PipeDispenser && p.mob?.adjacent(d)) d.make(p.mob, Number(params.n));
+});
+registerType("/obj/machinery/pipedispenser", PipeDispenser);
+
 registerUI("rpd", (p, _a, params) => {
   const r = world.get(Number(params.r));
   const m = p.mob;
