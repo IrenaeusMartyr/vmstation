@@ -126,4 +126,4 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | space levels / ruins | 🟡 | edge crosslinking between the station z and a Deep Space z, ruin templates stamped into space levels (DJ station + Lost Radio from the feature list). no random ruin placement yet |
 | jukeboxes | ✅ | url playlists from appsettings (we cant ship copyrighted music), range based listening with distance fade, Lost Radio |
 | vehicles, mechs | ❌ | |
-| holodeck, VR, away missions | ❌ | |
+| holodeck, VR, away missions | 🟡 | holodeck (all og programs from the centcom templates, restricted ones via emag, holograms cleared on switch). no VR/away missions |

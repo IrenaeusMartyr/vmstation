@@ -76,6 +76,7 @@ import "./medical/surgery";
 import "./medical/cryo";
 import "./kitchen/machines";
 import "./huds";
+import "./machinery/holodeck";
 import { placeLostRadio } from "./machinery/jukebox";
 import "./gamemodes/meteor";
 import "./reagents/holder";
