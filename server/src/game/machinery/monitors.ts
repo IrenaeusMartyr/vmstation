@@ -11,7 +11,7 @@ import { Apc, Cable, type Powernet } from "../power/power";
 import { AirAlarm } from "../atmos/machines";
 
 /** areas on our z with an apc that's dead or nearly flat: the original "Power" alarm */
-function powerAlarms(z: number): Area[] {
+export function powerAlarms(z: number): Area[] {
   const out = new Set<Area>();
   for (const a of world.atoms.values()) {
     if (!(a instanceof Apc) || a.z !== z || !a.area) continue;
@@ -20,7 +20,7 @@ function powerAlarms(z: number): Area[] {
   }
   return [...out];
 }
-const stationAreas = (z: number) => [...world.areas.values()].filter((a) => a.turfs.some((t) => t.z === z));
+export const stationAreas = (z: number) => [...world.areas.values()].filter((a) => a.turfs.some((t) => t.z === z));
 
 /** Every console asks every couple of seconds, so remember the answer for a bit instead of scanning the world each time */
 const cache = new Map<string, { at: number; v: unknown }>();

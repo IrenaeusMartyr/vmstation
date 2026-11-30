@@ -252,6 +252,7 @@ import "./computers/ntnet";
 import "./computers/programs";
 import "./computers/hardware";
 import "./computers/computer";
+import "./computers/station_programs";
 import "./research/experimentor";
 import "./silicon/aicore";
 import "./silicon/holopad";

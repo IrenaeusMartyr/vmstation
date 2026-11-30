@@ -32,11 +32,11 @@ export function regions() {
     access: list.map((n) => define<number>(`ACCESS_${n.toUpperCase()}`)).filter((n): n is number => typeof n === "number"),
   })));
 }
-const allRegionAccess = () => [...new Set(regions().flatMap((r) => r.access))];
+export const allRegionAccess = () => [...new Set(regions().flatMap((r) => r.access))];
 
 /** Original blacklist: jobs you can't open extra slots for */
-const BLACKLISTED = new Set(["AI", "Assistant", "Cyborg", "Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer"]);
-const HEAD_REGIONS: [string, string, number][] = [
+export const BLACKLISTED = new Set(["AI", "Assistant", "Cyborg", "Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer"]);
+export const HEAD_REGIONS: [string, string, number][] = [
   // [access name, head title, region index (1-based like the original)]
   ["hos", "Head of Security", 2], ["cmo", "Chief Medical Officer", 3], ["rd", "Research Director", 4], ["ce", "Chief Engineer", 5],
 ];
