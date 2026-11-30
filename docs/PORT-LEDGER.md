@@ -82,7 +82,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 
 | module | status | notes |
 |---|---|---|
-| mob/living, carbon, human | 🟡 | damage, crit, death, stuns, intents, punching, disarm, grabs, cpr, equipment slots, examine, breathing (internals, o2/co2/plasma/n2o/miasma), pressure + temperature damage, explosions (fixed: mobs used to ignore them), organs and limbs. no bodyparts/surgery yet |
+| mob/living, carbon, human | 🟡 | damage, crit, death, stuns, intents, punching, disarm, grabs, cpr, equipment slots, examine, breathing (internals, o2/co2/plasma/n2o/miasma), pressure + temperature damage, explosions (fixed: mobs used to ignore them), organs, limbs and surgery (see medical) |
 | species | 🟡 | human, lizard, plasmaman, pod, fly, skeleton, zombie, ashwalker, lava dwarf (data + basic hooks) |
 | mob/dead/observer (ghosts) | ✅ | orbit, teleport, reenter, deadchat |
 | speech, languages, radio prefixes | 🟡 | say/whisper/languages work, radio works thru the simplified telecomms check. sol common added for humans |
@@ -99,10 +99,10 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | items: clothing, id cards, pda, stacks, welder, flashlight, shards, storage | 🟡 | |
 | lights + light switches | ✅ | |
 | admin: panel, player panel, VV, logs, bans, notes, tickets/ahelp, spawn, smite | 🟡 | revamped single panel |
-| reagents / chemistry | 🟡 | all 502 reagents + 372 reactions from the typetree, holders, transfers, temperature, metabolism, overdoses, touch effects. ~60 reagents with hand ported effects + generic food/booze/toxin rules. chem dispenser, chemmaster, tanks. no foam/smoke/explosive reactions yet |
+| reagents / chemistry | 🟡 | all 502 reagents + 372 reactions from the typetree, holders, transfers, temperature, metabolism, overdoses, touch effects. ~60 reagents with hand ported effects + generic food/booze/toxin rules. chem dispenser, chemmaster, tanks, special reactions (explosives incl. potassium/nitroglycerin/black powder/meth, teslium, smoke, foam, metal foam, flash/sonic powder, EMP, sorium/LDM vortexes, item-making reactions like dough/cheese/gold/soap/candles/synthmeat, life/corgium/beesplosion) |
 | crafting (hud craft button) | ✅ | every /datum/crafting_recipe from the typetree (food + weapons + misc), items/reagents/tools in reach |
 | kitchen | 🟡 | microwave (cooked_type, burnt messes, metal = bad idea), food processor, gibber, deep fryer (fry anything) |
-| food & drinks | 🟡 | eating (bites, trash, disgust), drinking (gulps), drinking glasses take the drink's look, soda/booze dispensers. prison tofu un-grossed (issue list), nuka cola nerfed (issue list). no kitchen machines yet |
+| food & drinks | 🟡 | eating (bites, trash, disgust), drinking (gulps), drinking glasses take the drink's look, soda/booze dispensers, kitchen machines (see kitchen). prison tofu un-grossed (issue list), nuka cola nerfed (issue list) |
 | hydroponics | 🟡 | trays (water/nutrients/weeds/toxicity, growth stages, harvest scaled by potency, repeat harvest, mutagen mutations), seed extractor, plant analyzer, biogenerator (all og biogen recipes), bees (apiaries, pollination, honeycomb, stings), plant genes + DNA manipulator (trait/stat disks; glow, densified/separated chemicals, perennial) |
 | atmospherics machines | 🟡 | tanks (internals), canisters (valve/release/tank), vents + scrubbers (act as if distro/waste are always fed), air alarms, fire alarms, firelocks auto-close, gas analyzer. real pipe networks: pipes (macro types synthesized, layers, hidden under floors) form pipelines; vents/scrubbers/pumps/volume pumps/passive gates/valves/filters/mixers/injectors/connectors/thermomachines/heat exchange pipes move gas. vents not on any pipe keep the always-fed fallback |
 | power machines (apc, smes, generators, engine) | 🟡 | apc (ui, id lock, cover, cell swap, emag), smes (ui), solars, pacman, cable coils/cutting. supermatter (simplified power/heat/damage/delamination + engineering radio warnings), emitters (anchor, id lock, beams), radiation collectors with plasma tanks |
