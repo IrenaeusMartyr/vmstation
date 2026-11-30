@@ -96,6 +96,7 @@ import "./silicon/assembly";
 import "./botany/genes";
 import "./medical/organs";
 import "./combat/pins";
+import "./mobs/limbs";
 import { placeLostRadio } from "./machinery/jukebox";
 import "./gamemodes/meteor";
 import "./reagents/holder";

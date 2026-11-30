@@ -14,6 +14,8 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **tweak** lights don't shine through walls anymore.
 - **rscadd** ATMOS PIPES ACTUALLY WORK. the distro carries real gas from the atmos chambers through the pumps and mixers to every vent, scrubbers dump into the waste loop, and atmos techs can set pumps, filters, mixers and freezers. max those pumps at roundstart like the old days.
 - **bugfix** atmos pipes show up again (they were missing from every map), and a bunch of mapped items that only existed as code in the og (loaded defibs, filled belts, fire closets...) spawn properly now.
+- **bugfix** explosions actually hurt people now (they used to only wreck the floor around u). devastation gibs unless ur wearing serious bomb armor.
+- **rscadd** limbs and dismemberment: big sharp weapons and explosions can take limbs (or heads) off. limb attachment surgery puts them back, organic or robotic.
 - **rscadd** ORGANS. everyone has a brain, heart, lungs, liver and friends. organ manipulation surgery takes them out or puts them in. a brain in an MMI goes into a cyborg.
 - **rscadd** robotics can build cyborgs: robot suit, six robot limbs, a cell and a positronic brain (ghosts volunteer to be the brain).
 - **rscadd** the DNA manipulator works: move plant traits and stats between seeds with gene disks. glowing wheat, anyone?

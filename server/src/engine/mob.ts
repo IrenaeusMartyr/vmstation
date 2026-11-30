@@ -250,6 +250,10 @@ export class Mob extends Movable {
   /** put something in a specific hand. returns false if its full or we have no hands */
   putInHand(item: Item, hand: number, playSound = false): boolean {
     if (!this.hasHands() || this.held[hand]) return false;
+    // missing arms and the like get a veto (game/mobs/limbs.ts)
+    const veto = { blocked: false };
+    world.events.emit("tryPutInHand", this, hand, veto);
+    if (veto.blocked) return false;
     if (item.anchored) return false;
     const holder = item.holder;
     if (holder && holder !== this) return false;

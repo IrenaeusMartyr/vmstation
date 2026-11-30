@@ -353,6 +353,27 @@ export class Living extends Mob {
     return true;
   }
 
+  /** explosions. the og carbon ex_act: devastation gibs (unless ur bomb armor is very good), heavy and light
+   * hurt and knock u down. bomb armor soaks it */
+  override exAct(severity: number) {
+    if (this.stat === Stat.Dead && severity === 1) return this.gib();
+    const armor = Math.min(100, Math.max(0, this.getArmor("chest", "bomb")));
+    const soak = 1 - armor / 100;
+    if (severity === 1) {
+      if (armor < 100 && Math.random() * 100 >= armor) return this.gib();
+      this.applyDamage(200 * soak, "brute", "chest", 0);
+      this.knockdown(200);
+    } else if (severity === 2) {
+      this.applyDamage(60 * soak, "brute", "chest", 0);
+      this.applyDamage(60 * soak, "burn", "chest", 0);
+      this.knockdown(160);
+    } else {
+      this.applyDamage(30 * soak, "brute", "chest", 0);
+      if (soak > 0.5) this.knockdown(80);
+    }
+    world.events.emit("mobExploded", this, severity);
+  }
+
   /** gib. bits everywhere */
   gib() {
     const t = this.getTurf();
@@ -434,6 +455,7 @@ export class Living extends Mob {
     this.lastAttacker = user.ckey;
     log(LogCategory.Attack, `${user.ckey}/${user.name} attacked ${this.ckey ?? "npc"}/${this.name} with ${item.name} (${item.force} ${item.damtype}, ${zone})`);
     if (item.damtype === "stamina") this.adjustStaminaLoss(item.force);
+    world.events.emit("meleeHit", this, item, user, zone);
   }
 
   getArmor(zone: string, kind: string): number {

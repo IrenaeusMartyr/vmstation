@@ -13,6 +13,7 @@ import { log, LogCategory } from "../../log";
 import { prob, pick } from "../util";
 import { namesFile } from "../strings";
 import { organMenu } from "./organs";
+import { Bodypart, attachLimb } from "../mobs/limbs";
 
 interface Step {
   name: string;
@@ -111,6 +112,21 @@ const PROCEDURES: Procedure[] = [
       success: (t, user, zone) => void organMenu(user, t, zone),
     }, close],
   },
+  ...(["l_arm", "r_arm", "l_leg", "r_leg", "head"] as const).map((limb): Procedure => ({
+    id: `attach_${limb}`,
+    name: `Limb Attachment (${limb.replace("_", " ")})`,
+    zones: [limb],
+    steps: [{
+      name: "attach limb",
+      tools: { [`/obj/item/bodypart/${limb}`]: 100 },
+      time: 32,
+      begin: "starts attaching a limb to",
+      success: (t, user) => {
+        const part = user.getActiveHeld();
+        if (!(part instanceof Bodypart) || !attachLimb(t, part, user)) return "but there's nothing to attach it to";
+      },
+    }, close],
+  })),
   {
     id: "lipoplasty",
     name: "Lipoplasty",

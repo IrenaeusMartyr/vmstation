@@ -135,6 +135,9 @@ export class Human extends Carbon {
   underwear = "Nude";
   undershirt = "Nude";
   socks = "Nude";
+  /** limbs that got chopped off / are prosthetics (mobs/limbs.ts) */
+  missingLimbs = new Set<string>();
+  roboticLimbs = new Set<string>();
   /** lizard bits (issue #25). mutant colour tints the body + parts */
   mutantColor = "#66cc66";
   features: Record<string, string> = { tail: "Smooth", snout: "Round", horns: "None", frills: "None", spines: "None" };
@@ -405,6 +408,14 @@ export class Human extends Carbon {
     } else {
       const parts = ["chest", "head", "l_arm", "r_arm", "l_leg", "r_leg", "l_hand", "r_hand"];
       for (const part of parts) {
+        // lost limbs dont get drawn (hands go with their arm), robot limbs use the augment sprites
+        const limb = part === "l_hand" ? "l_arm" : part === "r_hand" ? "r_arm" : part;
+        if (this.missingLimbs.has(limb)) continue;
+        if (this.roboticLimbs.has(limb)) {
+          const st = part === "chest" || part === "head" ? `${part}_${g}` : part;
+          o.push({ icon: "icons/mob/augmentation/augments", state: st, layer: 1 });
+          continue;
+        }
         const gendered = part === "chest" || part === "head";
         const state = `${sp.limbsId}_${part}${gendered ? (sp.sexes ? `_${g}` : "") : ""}`;
         o.push({ icon: sp.greyscale ? "icons/mob/human_parts_greyscale" : "icons/mob/human_parts", state, layer: 1, color: sp.greyscale ? skin : undefined });
@@ -417,7 +428,7 @@ export class Human extends Carbon {
     if (us) o.push({ icon: "icons/mob/underwear", state: us, layer: 2.1 });
     const so = underwearState(this.socks);
     if (so) o.push({ icon: "icons/mob/underwear", state: so, layer: 2.2 });
-    if (!this.husked && sp.hasEyes) o.push({ icon: "icons/mob/human_face", state: "eyes", layer: 3, color: this.eyeColor });
+    if (!this.husked && sp.hasEyes && !this.missingLimbs.has("head")) o.push({ icon: "icons/mob/human_face", state: "eyes", layer: 3, color: this.eyeColor });
     for (const extra of sp.extraOverlays?.(this) ?? []) o.push(extra);
 
     // worn stuff
@@ -445,7 +456,7 @@ export class Human extends Carbon {
     // hair, unless a hat eats it. HIDEHAIR = 256, HIDEFACIALHAIR = 512 in the og flags_inv
     const hidesHair = [this.slots.head, this.slots.wear_mask, this.slots.wear_suit].some((i) => i && i.flagsInv & 256);
     const hidesFacial = [this.slots.head, this.slots.wear_mask].some((i) => i && i.flagsInv & 512);
-    if (!this.husked && sp.hasHair) {
+    if (!this.husked && sp.hasHair && !this.missingLimbs.has("head")) {
       const fh = facialHairState(this.facialHairStyle);
       if (fh && !hidesFacial) o.push({ icon: "icons/mob/human_face", state: fh, layer: 14, color: this.facialHairColor });
       const h = hairState(this.hairStyle);
@@ -611,7 +622,10 @@ export class Human extends Carbon {
     d += this.species.speedMod;
     if (this.nutrition < 50) d += 1;
     if (this.hasTrait(Trait.Cluwne)) d += 2;
-    return d;
+    // missing legs and such (mobs/limbs.ts)
+    const out = { delay: d };
+    world.events.emit("humanMovementDelay", this, out);
+    return out.delay;
   }
 
   override theyAre() {
