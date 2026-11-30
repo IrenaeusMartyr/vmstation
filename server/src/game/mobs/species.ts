@@ -44,6 +44,12 @@ export interface Species {
   canWear(slot: SlotName, item: Item): boolean;
   extraOverlays?(h: Human): Overlay[];
   onGain?(h: Human): void;
+  /** on_species_loss() */
+  onLose?(h: Human): void;
+  /** spec_death(): return true if the body is gone (sand, glass) */
+  onDeath?(h: Human): boolean | void;
+  /** The species' own armour, on every zone (golems) */
+  armor?: number;
   life?(h: Human, seconds: number): void;
   /** Vertical sprite scale. Dwarves are short */
   scaleY?: number;
@@ -58,6 +64,13 @@ export interface Species {
 
 const PUNCH_SOUNDS = ["sound/weapons/punch1.ogg", "sound/weapons/punch2.ogg", "sound/weapons/punch3.ogg", "sound/weapons/punch4.ogg"];
 
+export function speciesBase(over: Partial<Species> & { id: string; name: string }): Species {
+  return base(over);
+}
+/** Other modules add species of their own (golems) */
+export function addSpecies(s: Species) {
+  SPECIES[s.id] = s;
+}
 function base(over: Partial<Species> & { id: string; name: string }): Species {
   return {
     limbsId: over.id,

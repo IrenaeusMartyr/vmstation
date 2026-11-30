@@ -167,6 +167,7 @@ import "./combat/magic_bolts_extra";
 import "./objects/barsign";
 import "./items/geiger";
 import "./holidays";
+import "./mobs/golems";
 import "./mobs/guardian";
 import "./items/fantasy";
 import "./antag/revenant";

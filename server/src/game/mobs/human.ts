@@ -218,8 +218,12 @@ export class Human extends Carbon {
   setSpecies(id: string) {
     // species languages are extras on top of what the mob knows; swap the old species' set for the new one
     for (const l of this.species.languages) if (!getSpecies(id).languages.includes(l)) this.removeLanguage(l);
+    this.species.onLose?.(this);
+    // The species' inherent traits come and go with it
+    for (const t of this.species.traits) if (!getSpecies(id).traits.includes(t)) this.traits.delete(t);
     this.speciesId = id;
     this.species = getSpecies(id);
+    for (const t of this.species.traits) this.traits.add(t);
     this.species.onGain?.(this);
     for (const l of this.species.languages) this.grantLanguage(l);
     if (this.species.defaultLanguage) this.selectedLanguage = this.species.defaultLanguage;
@@ -683,6 +687,8 @@ export class Human extends Carbon {
     }
     if (user.hasTrait(Trait.Hulk)) damage += 15;
     this.attackedUnarmed(user, damage, `has ${verb}ed`, pick(sp.attackSounds));
+    // spec_unarmedattacked() and friends (golems: game/mobs/golems.ts)
+    if (user instanceof Human) world.events.emit("humanPunched", user, this);
     if (damage >= sp.punchStunThreshold && this.stat !== Stat.Dead) {
       this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} has knocked ${escapeHtml(this.name)} down!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} has knocked you down!</span>`, undefined, this);
       this.knockdown(damage * 10);
@@ -699,7 +705,7 @@ export class Human extends Carbon {
       const i = this.slots[s];
       if (i && i.bodyPartsCovered & bit) total += (i.armor as any)?.[kind] ?? 0;
     }
-    return total + (this.armorMods[kind] ?? 0);
+    return total + (this.armorMods[kind] ?? 0) + (kind !== "bio" && kind !== "rad" ? this.species.armor ?? 0 : 0);
   }
 
   override movementDelay() {

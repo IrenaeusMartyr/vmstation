@@ -269,6 +269,8 @@ export class Gun extends Item {
   lastFire = 0;
   /** true for automatic weapons, we treat them like semi with burst */
   automatic = 0;
+  /** trigger_guard: 1 = normal (no chunky fingers), -1 = anyone, 0 = none at all */
+  triggerGuard = 1;
 
   /** What to shoot next (null = click, empty) */
   nextShot(): string | null {
@@ -296,6 +298,11 @@ export class Gun extends Item {
   shoot(target: Atom, user: Mob) {
     const now = Date.now();
     if (now - this.lastFire < this.fireDelay * 100 + 200) return;
+    // Golems and the like can't fit a finger in most trigger guards
+    if (user instanceof Living && user.hasTrait(Trait.ChunkyFingers) && this.triggerGuard === 1 && !(this as Gun & { triggerGuardAll?: boolean }).triggerGuardAll) {
+      user.toChat("<span class='warning'>Your fingers don't fit in the trigger guard!</span>");
+      return;
+    }
     if (user instanceof Living && user.hasTrait(Trait.Pacifism) && this.harmful()) {
       user.toChat("<span class='warning'>You don't want to risk harming anyone!</span>");
       return;

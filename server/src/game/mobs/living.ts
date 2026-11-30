@@ -303,6 +303,7 @@ export class Living extends Mob {
 
   // ---- fire ----
   igniteMob() {
+    if (this.hasTrait(Trait.NoFire)) return false;
     if (this.fireStacks > 0 && !this.onFire) {
       this.onFire = true;
       this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} catches fire!</span>`, "<span class='userdanger'>You're set on fire!</span>", undefined, this);

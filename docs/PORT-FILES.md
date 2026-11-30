@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 708 ported, 1666 typetree only, 554 not ported, 2928 files.
+Totals: 710 ported, 1664 typetree only, 554 not ported, 2928 files.
 
 ## code
 
@@ -1548,7 +1548,7 @@ Totals: 708 ported, 1666 typetree only, 554 not ported, 2928 files.
 | flora.dm | ported | 48 | [src/game/objects/flora.ts](../server/src/game/objects/flora.ts) |
 | fluff.dm | typetree only | 35 | - |
 | fugitive_role_spawners.dm | typetree only | 7 | - |
-| ghost_role_spawners.dm | ported | 33 | [src/game/mob_spawn.ts](../server/src/game/mob_spawn.ts) |
+| ghost_role_spawners.dm | ported | 33 | [src/game/mob_spawn.ts](../server/src/game/mob_spawn.ts), [src/game/mobs/golems.ts](../server/src/game/mobs/golems.ts) |
 | girders.dm | ported | 5 | [src/game/antag/cult_structures.ts](../server/src/game/antag/cult_structures.ts), [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 | grille.dm | ported | 4 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 | guillotine.dm | typetree only | 1 | - |
@@ -3519,7 +3519,7 @@ Totals: 708 ported, 1666 typetree only, 554 not ported, 2928 files.
 | ethereal.dm | typetree only | 1 | - |
 | felinid.dm | typetree only | 1 | - |
 | flypeople.dm | typetree only | 1 | - |
-| golems.dm | typetree only | 33 | - |
+| golems.dm | ported | 33 | [src/game/mobs/golems.ts](../server/src/game/mobs/golems.ts) |
 | humans.dm | typetree only | 1 | - |
 | jellypeople.dm | typetree only | 14 | - |
 | lizardpeople.dm | typetree only | 2 | - |
@@ -4506,7 +4506,7 @@ Totals: 708 ported, 1666 typetree only, 554 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| lavaland_ruin_code.dm | typetree only | 11 | - |
+| lavaland_ruin_code.dm | ported | 11 | [src/game/mobs/golems.ts](../server/src/game/mobs/golems.ts) |
 
 ## code/modules/ruins/lavalandruin_code
 

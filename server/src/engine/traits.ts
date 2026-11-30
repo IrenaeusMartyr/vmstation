@@ -42,4 +42,12 @@ export enum Trait {
   Cluwne = "cluwne",
   /** Original TRAIT_ANTIMAGIC: spells and magic projectiles don't take */
   AntiMagic = "anti_magic",
+  /** TRAIT_NOFIRE: can't be set alight */
+  NoFire = "nofire",
+  /** TRAIT_CHUNKYFINGERS: too big for most trigger guards */
+  ChunkyFingers = "chunkyfingers",
+  /** TRAIT_HOLY: blessed, like a chaplain */
+  Holy = "holy",
+  /** TRAIT_NOMOBSWAP: nobody swaps places with you */
+  NoMobSwap = "nomobswap",
 }
