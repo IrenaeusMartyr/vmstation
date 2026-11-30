@@ -122,6 +122,7 @@ import "./machinery/suit_storage";
 import "./items/gadgets";
 import "./machinery/washing";
 import "./machinery/arcade";
+import "./machinery/orion";
 import "./items/office";
 import "./genetics/mutations";
 import "./genetics/console";

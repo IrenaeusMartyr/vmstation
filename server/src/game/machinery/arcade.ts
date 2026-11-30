@@ -40,6 +40,10 @@ export class BattleArcade extends Computer implements UIHost {
     super.initialize();
     this.reset();
   }
+  /** the generic arcade rolls battle vs orion trail once the map is in */
+  lateInitialize() {
+    world.events.emit("arcadeRoll", this);
+  }
   reset() {
     const action = pick(["Defeat ", "Annihilate ", "Save ", "Strike ", "Stop ", "Destroy ", "Robust ", "Romance ", "Pwn ", "Own ", "Ban "]);
     const p1 = pick(["the Automatic ", "Farmer ", "Lord ", "Professor ", "the Cuban ", "the Evil ", "the Dread King ", "the Space ", "Lord ", "the Great ", "Duke ", "General "]);

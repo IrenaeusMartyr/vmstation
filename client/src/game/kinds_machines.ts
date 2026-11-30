@@ -705,3 +705,13 @@ registerWindow("photo", (c) => {
   })();
   c.body.append(canvas, h("div", { class: "dim", style: "margin-top:6px" }, p.desc), p.caption ? h("div", { style: "font-style:italic" }, `"${p.caption}"`) : "");
 });
+
+// text adventure screens (orion trail). the server escapes everything it puts in lines
+registerWindow("textgame", (c) => {
+  const d = c.data;
+  c.body.append(h("h2", { style: "text-align:center; margin:4px 0 8px" }, d.title));
+  for (const l of d.lines as string[]) c.body.append(h("div", { style: "margin:4px 0", html: l }));
+  const btns = h("div", { style: "display:flex; flex-direction:column; align-items:flex-end; gap:4px; margin-top:10px" });
+  for (const b of d.buttons as { act: string; label: string; params?: Record<string, unknown> }[]) btns.append(h("button", { onclick: () => c.act(b.act, b.params ?? {}) }, b.label));
+  c.body.append(btns);
+});

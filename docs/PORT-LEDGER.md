@@ -112,7 +112,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | genetics (dna_console.dm, datums/dna.dm, mutations, injectors, chromosomes) | ✅ | 2019 sequence genetics: 8 gene blocks per carbon, per-round true sequences + aliases + discovery, console (genes, storage, combine recipes, activators/mutators, chromosomes, UI pulsing w/ og accuracy, buffers, disks, scramble, joker), instability + DNA melt, 46 mutations incl. powers, race gene monkeyize/humanize, mutadone/mutagen, mob radiation (genetics/*.ts) |
 | folders, clipboards, bedsheets/bins, toilets, urinals, curtains, barricades, meat spike, beartraps/legcuffs, electropacks, razors, lipstick, coins, card decks | ✅ | items/office.ts. lipstick renders on the face |
 | mass drivers, igniters, sparkers, massdriver/ignition/crematorium buttons | ✅ | og control assembly sequences (machinery/station.ts) |
-| hand labeler, tape recorder, washing machine, battle arcade | ✅ | items/gadgets.ts, machinery/washing.ts, machinery/arcade.ts. orion trail not yet (random arcades are all battle) |
+| hand labeler, tape recorder, washing machine, arcades | ✅ | items/gadgets.ts, machinery/washing.ts, machinery/arcade.ts (Space Villain) + machinery/orion.ts (Orion Trail incl. realism mode + orion ship). random arcades roll one |
 | suit storage units | ✅ | stocked from typetree types, open/close/lock, UV cycle cooks occupants, emag super-UV, breakout, dispense/load (machinery/suit_storage.ts) |
 | station alert, atmos alert, power monitor consoles | ✅ | area alarm flags + apc power alarms, air alarm danger levels, powernet via cable or local apc (machinery/monitors.ts) |
 | turret control panels | ✅ | control_area linking, lock/unlock by access, emag, AI use, multitool linking (machinery/station.ts) |
