@@ -107,6 +107,8 @@ import "./items/assembly";
 import "./atmos/bombs";
 import "./items/rcd";
 import "./items/scanners";
+import "./machinery/requests";
+import "./machinery/newscaster";
 import "./objects/furniture";
 import "./mobs/spacemove";
 import "./objects/ladders";

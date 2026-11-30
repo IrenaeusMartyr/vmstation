@@ -17,6 +17,8 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix ur hair in the mirror.
 - **rscadd** space is space again: no walking thru the void. push off a wall or lattice and drift until u hit something, or strap on a jetpack and turn it on to fly around.
+- **rscadd** requests consoles work: message other departments (verify with ur ID or stamp it), call security/engineering/medical to ur location, and heads can make announcements.
+- **rscadd** newscasters are back: read the news, post stories, make ur own channel, leave comments, print a copy of the Griffon. security can put out wanted issues and slap D-Notices on channels.
 - **rscadd** the RCD works: floors, walls, airlocks (pick the type), grilles and windows, deconstruction. load it with sheets or matter cartridges.
 - **rscadd** T-ray scanners show the pipes and cables under the floor. mining scanners ping nearby ore again.
 - **rscadd** assemblies are back: signalers, igniters, timers and proximity sensors. screwdriver two together, clip a signaler to a door wire, strap an igniter assembly to a tank, or build a tank transfer valve bomb in toxins. admins get told when a valve opens.

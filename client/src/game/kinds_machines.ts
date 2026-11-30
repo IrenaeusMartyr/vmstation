@@ -312,3 +312,108 @@ registerWindow("assembly", (c) => {
     );
   } else c.body.append(h("div", { class: "dim" }, "Nothing to configure."));
 });
+
+// requests consoles: inbox + compose + emergency buttons + (heads) announcements
+registerWindow("requests", (c) => {
+  const d = c.data;
+  const prioName = ["", "Normal", "High", "Extreme"];
+  c.state.tab ??= "inbox";
+  const tabs = h("div", { class: "row" }, ...["inbox", "write", "emergency", ...(d.announcementConsole ? ["announce"] : [])].map((t) =>
+    h("button", { class: c.state.tab === t ? "selected" : "", onclick: () => { c.state.tab = t; if (t === "inbox") c.act("read"); else window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, t[0].toUpperCase() + t.slice(1))),
+    h("button", { class: d.silent ? "selected" : "", onclick: () => c.act("silent") }, d.silent ? "Speaker: off" : "Speaker: on"));
+  c.body.append(h("div", { class: "dim" }, `${d.department} Requests Console`), tabs);
+  if (c.state.tab === "inbox") {
+    if (!d.messages.length) c.body.append(h("div", { class: "dim" }, "No messages."));
+    for (const m of d.messages) c.body.append(h("div", { class: "section" },
+      m.priority > 1 ? h("div", { class: "bad" }, m.priority === 3 ? "!!!Extreme Priority!!!" : "High Priority") : "",
+      h("div", null, h("b", null, "From: "), m.from, h("span", { class: "dim" }, ` Received: ${m.time}`)),
+      h("div", null, m.text),
+      m.verified ? h("div", { class: "good" }, m.verified) : "", m.stamped ? h("div", { class: "good" }, m.stamped) : ""));
+  } else if (c.state.tab === "write") {
+    const all = [...new Set([...d.assistance, ...d.supplies, ...d.information])].sort();
+    const to = h("select", { "data-key": "to" }, ...all.map((x: string) => h("option", { value: x }, x))) as HTMLSelectElement;
+    if (c.state.to) to.value = c.state.to;
+    to.addEventListener("change", () => (c.state.to = to.value));
+    const pr = h("select", { "data-key": "pr" }, ...[1, 2, 3].map((p) => h("option", { value: String(p) }, prioName[p]))) as HTMLSelectElement;
+    const text = h("textarea", { "data-key": "text", style: "width:100%;height:80px", placeholder: "Write your message..." }) as HTMLTextAreaElement;
+    text.value = c.state.text ?? "";
+    text.addEventListener("input", () => (c.state.text = text.value));
+    c.body.append(
+      h("div", { class: "row" }, "To: ", to, " Priority: ", pr),
+      text,
+      h("div", { class: "dim" }, "Swipe your ID to verify the message, or stamp it."),
+      d.draft.verified ? h("div", { class: "good" }, d.draft.verified) : "", d.draft.stamped ? h("div", { class: "good" }, d.draft.stamped) : "",
+      h("div", { class: "row" }, h("button", { onclick: () => { c.act("send", { to: to.value, text: text.value, priority: Number(pr.value) }); c.state.text = ""; } }, "Send"), " ", h("button", { onclick: () => c.act("clearAuth") }, "Clear Auth")),
+    );
+  } else if (c.state.tab === "emergency") {
+    c.body.append(d.emergency ? h("div", { class: "bad" }, `${d.emergency} has been dispatched to this location.`) :
+      h("div", { class: "row" }, ...["Security", "Engineering", "Medical"].map((k) => h("button", { onclick: () => c.act("emergency", { kind: k }) }, k))));
+  } else {
+    const text = h("textarea", { "data-key": "ann", style: "width:100%;height:80px" }) as HTMLTextAreaElement;
+    c.body.append(d.announceAuth ? h("div", { class: "good" }, "ID verified. Authentication accepted.") : h("div", { class: "dim" }, "Swipe your ID card to authenticate yourself."),
+      text, h("button", { disabled: !d.announceAuth, onclick: () => c.act("announce", { text: text.value }) }, "Announce"));
+  }
+});
+
+// newscaster: read channels, post, comment, wanted issues, censorship (security units), print the Griffon
+registerWindow("newscaster", (c) => {
+  const d = c.data;
+  const redraw = () => window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id }));
+  c.state.tab ??= "read";
+  const tabs = ["read", "submit", "channel", ...(d.canWanted ? ["wanted"] : [])];
+  const names: Record<string, string> = { read: "View Feed Channels", submit: "Submit Story", channel: "Create Channel", wanted: "Wanted Issue" };
+  c.body.append(
+    h("div", { class: "dim" }, `Welcome, ${d.user}. ${d.paper} sheets of paper left.`),
+    h("div", { class: "row" }, ...tabs.map((t) => h("button", { class: c.state.tab === t ? "selected" : "", onclick: () => { c.state.tab = t; redraw(); } }, names[t])), h("button", { onclick: () => c.act("print") }, "Print Newspaper")),
+  );
+  if (d.wanted.active) c.body.append(h("div", { class: "section", style: "border:1px solid #c33" }, h("b", { class: "bad" }, `WANTED: ${d.wanted.criminal}`), h("div", null, d.wanted.body), h("div", { class: "dim" }, `Issued by ${d.wanted.scannedUser}`)));
+  const channelSelect = (key: string) => {
+    const s = h("select", { "data-key": key }, ...d.channels.map((ch: any) => h("option", { value: ch.name }, ch.name))) as HTMLSelectElement;
+    if (c.state[key]) s.value = c.state[key];
+    s.addEventListener("change", () => (c.state[key] = s.value));
+    return s;
+  };
+  const area = (key: string, ph: string, height = 80) => {
+    const a = h("textarea", { "data-key": key, placeholder: ph, style: `width:100%;height:${height}px` }) as HTMLTextAreaElement;
+    a.value = c.state[key] ?? "";
+    a.addEventListener("input", () => (c.state[key] = a.value));
+    return a;
+  };
+  if (c.state.tab === "read") {
+    const cur = d.channels.find((ch: any) => ch.name === c.state.view);
+    if (!cur) {
+      for (const ch of d.channels) c.body.append(h("div", { class: "row" }, h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.state.view = ch.name; redraw(); } }, ch.name), ch.censored ? h("span", { class: "bad" }, " ***") : "", h("span", { class: "dim" }, ` (${ch.messages.length})`)));
+      return;
+    }
+    c.body.append(h("div", { class: "row" }, h("button", { onclick: () => { c.state.view = null; redraw(); } }, "Back"), h("b", null, ` ${cur.name}`), h("span", { class: "dim" }, ` [created by: ${cur.author}]`)));
+    if (d.security) c.body.append(h("div", { class: "row" }, h("button", { onclick: () => c.act("censor", { channel: cur.name, what: "dnotice" }) }, cur.censored ? "Lift D-Notice" : "Issue D-Notice"), h("button", { onclick: () => c.act("censor", { channel: cur.name, what: "channelAuthor" }) }, cur.censorAuthor ? "Uncensor author" : "Censor author")));
+    if (cur.censored && !d.security) c.body.append(h("div", { class: "bad" }, "ATTENTION: This channel has been deemed as threatening to the welfare of the station, and marked with a Nanotrasen D-Notice."));
+    if (!cur.messages.length) c.body.append(h("div", { class: "dim" }, "No feed messages found in channel..."));
+    for (const m of [...cur.messages].reverse()) {
+      const box = h("div", { class: "section" }, h("div", null, `-${m.body}`), h("div", { class: "dim" }, `[Story by ${m.author} - ${m.time}]`));
+      if (d.security) box.append(h("div", { class: "row" }, h("button", { onclick: () => c.act("censor", { channel: cur.name, what: "author", id: m.id }) }, m.censorAuthor ? "Uncensor author" : "Censor author"), h("button", { onclick: () => c.act("censor", { channel: cur.name, what: "body", id: m.id }) }, m.censorBody ? "Uncensor story" : "Censor story")));
+      for (const cm of m.comments) box.append(h("div", { style: "margin-left:12px" }, h("span", { class: "dim" }, `${cm.author} (${cm.time}): `), cm.body));
+      if (!m.locked) {
+        const inp = h("input", { "data-key": `cm${m.id}`, placeholder: "comment...", style: "width:70%" }) as HTMLInputElement;
+        box.append(h("div", { class: "row" }, inp, h("button", { onclick: () => c.act("comment", { channel: cur.name, id: m.id, body: inp.value }) }, "Post")));
+      }
+      c.body.append(box);
+    }
+  } else if (c.state.tab === "submit") {
+    const ch = channelSelect("subCh");
+    const body = area("subBody", "Message body");
+    const allow = h("input", { type: "checkbox", checked: true }) as HTMLInputElement;
+    c.body.append(h("div", { class: "row" }, "Channel: ", ch), body, h("label", null, allow, " Allow comments"),
+      h("div", null, h("button", { onclick: () => { c.act("submit", { channel: ch.value, body: body.value, comments: allow.checked }); c.state.subBody = ""; } }, "Submit")));
+  } else if (c.state.tab === "channel") {
+    const name = h("input", { "data-key": "chName", placeholder: "Channel name", value: c.state.chName ?? "" }) as HTMLInputElement;
+    name.addEventListener("input", () => (c.state.chName = name.value));
+    const lock = h("input", { type: "checkbox" }) as HTMLInputElement;
+    c.body.append(h("div", { class: "row" }, name), h("label", null, lock, " Only I can post (locked)"), h("div", null, h("button", { onclick: () => { c.act("createChannel", { name: name.value, locked: lock.checked }); c.state.chName = ""; } }, "Create Channel")));
+  } else if (c.state.tab === "wanted") {
+    const crim = h("input", { "data-key": "wCrim", placeholder: "Criminal name", value: c.state.wCrim ?? "" }) as HTMLInputElement;
+    crim.addEventListener("input", () => (c.state.wCrim = crim.value));
+    const body = area("wBody", "Description of crimes");
+    c.body.append(h("div", { class: "row" }, crim), body, h("div", { class: "row" }, h("button", { onclick: () => c.act("wanted", { criminal: crim.value, body: body.value }) }, d.wanted.active ? "Edit Wanted Issue" : "Publish Wanted Issue"), d.wanted.active ? h("button", { onclick: () => c.act("clearWanted") }, "Take Down Wanted Issue") : ""));
+  }
+});
