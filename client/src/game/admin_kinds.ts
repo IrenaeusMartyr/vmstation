@@ -84,6 +84,7 @@ registerWindow("adminpanel", (c) => {
         h("button", { onclick: () => { const u = prompt2("Lobby title screen image URL"); if (u) c.act("titlescreen", { url: u }); } }, "Set Title Screen"),
       )),
       h("div", { class: "section" }, h("h3", null, "Spawning"), h("div", { class: "row" }, h("button", { onclick: () => c.act("aghost") }, "Aghost"))),
+      h("div", { class: "section" }, h("h3", null, "Trigger Event"), h("div", { class: "row" }, ...(d.events ?? []).map((e: any) => h("button", { onclick: () => confirm(`Trigger ${e.name}?`) && c.act("event", { event: e.id }) }, e.name)))),
     );
   } else {
     c.body.append(h("div", { class: "dim" }, `Your rank: ${d.rank}. Server stuff lives in the console (type help).`));

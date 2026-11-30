@@ -22,6 +22,12 @@ import { chatState } from "../game/speech";
 import { settings } from "../config";
 import { equipOutfit } from "../game/jobs";
 
+let evCache: { id: string; name: string }[] = [];
+function eventListCached() {
+  return evCache;
+}
+void import("../game/events/events").then((m) => (evCache = m.eventList()));
+
 function adminLog(p: Player, op: string, target: string, text: string) {
   log("ADMIN", `${p.ckey} ${op} ${target}: ${text}`);
   void db.adminLog(p.ckey, op, target, text, SSticker.roundId);
@@ -116,6 +122,7 @@ function adminPanelData(p: Player) {
     tickets: tickets.slice(-50).reverse(),
     round: { id: SSticker.roundId, phase: SSticker.phase, mode: SSticker.mode?.name ?? SSticker.modeChoice, delayed: SSticker.delayed },
     modes: ["secret", ...modes.keys()],
+    events: eventListCached(),
     chat: chatState,
   };
 }
@@ -282,6 +289,12 @@ registerUI("admin", async (p, action, params) => {
       if (typeof params.url === "string" && /^https?:\/\//.test(params.url)) {
         for (const x of world.players) x.sendSound({ file: "", url: params.url, volume: 50, channel: "admin" });
         adminLog(p, "playurl", "everyone", `played ${params.url}`);
+      }
+      return;
+    case "event":
+      if (p.isAdmin("admin") && typeof params.event === "string") {
+        const { SSevents } = await import("../game/events/events");
+        if (SSevents.trigger(params.event)) adminLog(p, "event", params.event, `triggered event ${params.event}`);
       }
       return;
     case "stopsound":
