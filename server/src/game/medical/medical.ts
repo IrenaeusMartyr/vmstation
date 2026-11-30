@@ -234,8 +234,10 @@ export class Paddles extends Item {
     const tooLong = Date.now() - target.timeOfDeath > DEFIB_TIME_LIMIT;
     const tooHurt = target.bruteLoss >= 180 || target.fireLoss >= 180;
     const noSoul = target.ckey && !target.client && !findGhost(target);
-    if (tooLong || tooHurt || target.husked || target.suiciding || noSoul) {
-      const why = tooLong ? "Resuscitation failed - Heart tissue damage beyond point of no return." : tooHurt ? "Resuscitation failed - Severe tissue damage makes recovery of patient impossible via defibrillator. Further attempts futile." : noSoul ? "Resuscitation failed - Patient's brain is unresponsive. Further attempts may succeed." : "Resuscitation failed - Patient is unsuitable for resuscitation.";
+    const organCheck = { reason: null as string | null };
+    world.events.emit("defibCheck", target, organCheck);
+    if (tooLong || tooHurt || target.husked || target.suiciding || noSoul || organCheck.reason) {
+      const why = organCheck.reason ? organCheck.reason : tooLong ? "Resuscitation failed - Heart tissue damage beyond point of no return." : tooHurt ? "Resuscitation failed - Severe tissue damage makes recovery of patient impossible via defibrillator. Further attempts futile." : noSoul ? "Resuscitation failed - Patient's brain is unresponsive. Further attempts may succeed." : "Resuscitation failed - Patient is unsuitable for resuscitation.";
       unit.say(why);
       this.playSound("sound/machines/defib_failed.ogg", 50, false);
       return;

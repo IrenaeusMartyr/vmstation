@@ -10,6 +10,7 @@ import { initial } from "../../engine/typetree";
 import { Observer } from "../mobs/observer";
 import { AI, spawnSilicon } from "../mobs/silicon";
 import { Cell } from "../combat/weapons";
+import { MMI } from "../medical/organs";
 import { registerUI } from "../ui";
 import { playersByCkey } from "../../net/room";
 import { log, LogCategory } from "../../log";
@@ -75,10 +76,11 @@ export class RobotSuit extends Item {
       user.toChat("<span class='notice'>You put the power cell in the chest.</span>");
       return true;
     }
-    if (item instanceof Posibrain) {
+    if (item instanceof Posibrain || item instanceof MMI) {
       if (this.limbs.size < 6 || !this.cell) return user.toChat(`<span class='warning'>The frame isn't finished: ${[...LIMBS.filter((l) => !this.limbs.has(l)), ...(this.cell ? [] : ["a power cell"])].join(", ")} missing.</span>`), true;
-      const p = item.ghostCkey ? playersByCkey.get(item.ghostCkey) : undefined;
-      if (!p || !(p.mob instanceof Observer)) return user.toChat("<span class='warning'>The positronic brain is inactive. Boot it first.</span>"), true;
+      const ck = item instanceof Posibrain ? item.ghostCkey : item.brain?.ownerCkey ?? null;
+      const p = ck ? playersByCkey.get(ck) : undefined;
+      if (!p || !(p.mob instanceof Observer)) return user.toChat(item instanceof MMI ? "<span class='warning'>The brain in the MMI doesn't respond.</span>" : "<span class='warning'>The positronic brain is inactive. Boot it first.</span>"), true;
       const t = this.getTurf() ?? user.getTurf();
       if (!t) return true;
       user.unequip(item);

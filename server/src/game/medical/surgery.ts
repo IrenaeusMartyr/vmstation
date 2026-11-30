@@ -12,6 +12,7 @@ import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { prob, pick } from "../util";
 import { namesFile } from "../strings";
+import { organMenu } from "./organs";
 
 interface Step {
   name: string;
@@ -20,7 +21,7 @@ interface Step {
   /** deciseconds */
   time: number;
   begin: string;
-  success(target: Human, user: Mob): string | void;
+  success(target: Human, user: Mob, zone: string): string | void;
   fail?: string;
 }
 
@@ -95,6 +96,19 @@ const PROCEDURES: Procedure[] = [
         t.traits.delete(Trait.Mindshield);
         t.toChat("<span class='notice'>Your mindshield implant has been removed.</span>");
       },
+    }, close],
+  },
+  {
+    id: "organs",
+    name: "Organ Manipulation",
+    zones: ["chest", "head"],
+    steps: [incise, retract, saw, clamp, {
+      name: "manipulate organs",
+      tools: { "/obj/item/hemostat": 100, "/obj/item/crowbar": 55 },
+      time: 32,
+      begin: "starts poking around inside",
+      // u pick what to take out (or put in, with the organ in ur other hand... active hand, its fine) in a menu
+      success: (t, user, zone) => void organMenu(user, t, zone),
     }, close],
   },
   {
@@ -177,7 +191,7 @@ async function doStep(user: Mob, target: Human, op: Operation, item: Item) {
     if (awake) target.emote("scream", false);
     return true;
   }
-  const note = step.success(target, user);
+  const note = step.success(target, user, op.zone);
   user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} succeeds: ${step.name}${note ? `, ${note}` : ""}.</span>`);
   op.step++;
   if (op.step >= op.proc.steps.length) {

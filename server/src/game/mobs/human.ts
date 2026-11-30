@@ -167,6 +167,8 @@ export class Human extends Carbon {
     this.name = this.realName;
     if (!this.dnaUE) this.dnaUE = randomHex(32);
     if (!this.fingerprint) this.fingerprint = randomHex(32);
+    // organs and anything else that wants to set up a fresh body (medical/organs.ts)
+    world.events.emit("humanCreated", this);
     this.updateIcon();
   }
 

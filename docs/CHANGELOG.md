@@ -12,6 +12,7 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** Alt + arrow keys (or Alt + WASD) turns ur character on the spot.
 - **rscadd** Keybinds tab in Character Setup. rebind anything.
 - **tweak** lights don't shine through walls anymore.
+- **rscadd** ORGANS. everyone has a brain, heart, lungs, liver and friends. organ manipulation surgery takes them out or puts them in. a brain in an MMI goes into a cyborg.
 - **rscadd** robotics can build cyborgs: robot suit, six robot limbs, a cell and a positronic brain (ghosts volunteer to be the brain).
 - **rscadd** the DNA manipulator works: move plant traits and stats between seeds with gene disks. glowing wheat, anyone?
 - **rscadd** bees. put a queen in an apiary near some plants, get honeycomb and a better harvest. wear the suit.

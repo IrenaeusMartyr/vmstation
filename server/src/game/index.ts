@@ -90,6 +90,7 @@ import "./antag/abductor";
 import "./botany/bees";
 import "./silicon/assembly";
 import "./botany/genes";
+import "./medical/organs";
 import { placeLostRadio } from "./machinery/jukebox";
 import "./gamemodes/meteor";
 import "./reagents/holder";
