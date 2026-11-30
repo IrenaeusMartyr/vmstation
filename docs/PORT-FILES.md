@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 593 ported, 1776 typetree only, 559 not ported, 2928 files.
+Totals: 594 ported, 1775 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -1512,7 +1512,7 @@ Totals: 593 ported, 1776 typetree only, 559 not ported, 2928 files.
 | jetpack.dm | ported | 9 | [src/game/mobs/spacemove.ts](../server/src/game/mobs/spacemove.ts) |
 | tank_types.dm | typetree only | 11 | - |
 | tanks.dm | ported | 1 | [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts) |
-| watertank.dm | typetree only | 10 | - |
+| watertank.dm | ported | 10 | [src/game/items/watertank.ts](../server/src/game/items/watertank.ts) |
 
 ## code/game/objects/items/tools
 
