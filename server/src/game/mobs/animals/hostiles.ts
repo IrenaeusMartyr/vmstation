@@ -7,7 +7,9 @@ import { Stat, type Mob, type MobAction } from "../../../engine/mob";
 import { Item } from "../../../engine/item";
 import type { Turf } from "../../../engine/turf";
 import { registerType } from "../../../engine/registry";
-import { HostileAnimal } from "../simple";
+import { HostileAnimal, SimpleAnimal } from "../simple";
+import type { Movable } from "../../../engine/movable";
+import { Beam, BeamSegment, beam } from "../../effects/beam";
 import { Living } from "../living";
 import { Carbon } from "../human";
 import { Light } from "../../machinery/lights";
@@ -300,7 +302,8 @@ world.events.on("preClick", (m: Mob, target: Atom, pre: { handled: boolean }) =>
 // ---- the venus human trap (venus_human_trap.dm): entangles up to four victims and reels them in ----
 export class VenusHumanTrap extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/venus_human_trap";
-  grasping = new Set<Living>();
+  /** Each victim and the vine holding them */
+  entangled = new Map<Living, Beam>();
   maxGrasps = 4;
   graspChance = 20;
   graspPullChance = 85;
@@ -311,14 +314,16 @@ export class VenusHumanTrap extends HostileAnimal {
   }
   override findTarget() {
     const t = super.findTarget();
-    return t && this.grasping.has(t) ? null : t;
+    return t && this.entangled.has(t) ? null : t;
   }
   override aiTick() {
     super.aiTick();
-    if (this.client || this.stat !== Stat.Conscious) return;
-    for (const l of [...this.grasping]) {
-      if (l.destroyed || l.stat === Stat.Dead || Math.max(Math.abs(l.x - this.x), Math.abs(l.y - this.y)) > this.graspRange + 1) {
-        this.grasping.delete(l);
+    if (this.client || this.stat !== Stat.Conscious) return this.releaseAll();
+    for (const l of [...this.entangled.keys()]) {
+      const vine = this.entangled.get(l);
+      if (l.destroyed || l.stat === Stat.Dead || vine?.finished || Math.max(Math.abs(l.x - this.x), Math.abs(l.y - this.y)) > this.graspRange + 1) {
+        vine?.end();
+        this.entangled.delete(l);
         continue;
       }
       if (this.adjacent(l)) this.attackTarget(l);
@@ -328,15 +333,27 @@ export class VenusHumanTrap extends HostileAnimal {
         l.paralyze(60); // you can't get away now
       }
     }
-    if (this.grasping.size >= this.maxGrasps) return;
+    if (this.entangled.size >= this.maxGrasps) return;
     for (const l of world.mobsInView(this, this.graspRange)) {
-      if (!(l instanceof Living) || l === this || this.grasping.has(l) || l === this.target || l.stat === Stat.Dead) continue;
+      if (!(l instanceof Living) || l === this || this.entangled.has(l) || l === this.target || l.stat === Stat.Dead) continue;
       if (l instanceof HostileAnimal && l.faction.some((f) => this.faction.includes(f))) continue;
       if (!this.clearLine(l) || !prob(this.graspChance)) continue;
       l.toChat(`<span class='userdanger'>${e(this.name)} has you entangled!</span>`);
-      this.grasping.add(l);
+      this.entangled.set(l, beam(this, l, "vine", "icons/effects/beam.dmi", Infinity, 5, "/obj/effect/ebeam/vine"));
       break; // one new victim per cycle
     }
+  }
+  releaseAll() {
+    for (const v of this.entangled.values()) v.end();
+    this.entangled.clear();
+  }
+  override death(gibbed = false) {
+    this.releaseAll();
+    super.death(gibbed);
+  }
+  override qdel() {
+    this.releaseAll();
+    super.qdel();
   }
   /** A lash of vines at range */
   override openFire(t: Atom) {
@@ -352,8 +369,15 @@ function dirBetweenAtoms(a: Atom, b: Atom) {
 /** The flower bud: two minutes after it appears, it bears fruit */
 export class FlowerBud extends Structure {
   override type = "/obj/structure/alien/resin/flower_bud_enemy";
+  vines: Beam[] = [];
   override initialize() {
     super.initialize();
+    // Anchored by four vines to the corners around it
+    for (const [dx, dy] of [[-2, 2], [2, 2], [-2, -2], [2, -2]]) {
+      const t = world.turfAt(this.x + dx, this.y + dy, this.z);
+      // These don't move, so a second between updates is plenty
+      if (t) this.vines.push(beam(this, t, "vine", "icons/effects/beam.dmi", Infinity, 5, "/obj/effect/ebeam/vine", 10));
+    }
     this.addTimer(() => {
       if (this.destroyed) return;
       this.visibleMessage("<span class='danger'>the plant has borne fruit!</span>");
@@ -363,6 +387,20 @@ export class FlowerBud extends Structure {
   }
 }
 
+/** A thick, thorny vine: it hurts to walk through */
+export class VineSegment extends BeamSegment {
+  override type = "/obj/effect/ebeam/vine";
+  override initialize() {
+    super.initialize();
+    this.mouseOpacity = 1;
+  }
+  override crossed(thing: Movable) {
+    if (!(thing instanceof Living) || (thing instanceof SimpleAnimal && thing.faction.includes("vines"))) return;
+    thing.adjustBruteLoss(5);
+    thing.toChat("<span class='alert'>You cut yourself on the thorny vines.</span>");
+  }
+}
+registerType("/obj/effect/ebeam/vine", VineSegment);
 registerType("/mob/living/simple_animal/hostile/venus_human_trap", VenusHumanTrap);
 registerType("/obj/structure/alien/resin/flower_bud_enemy", FlowerBud);
 registerType("/mob/living/simple_animal/hostile/regalrat", RegalRat);

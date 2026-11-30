@@ -2,6 +2,7 @@
 // the singularity generator, the singularity itself, the energy ball, tesla coils and grounding rods.
 // Ported from modules/power/singularity/*.dm and modules/power/tesla/*.dm. "the singulo is contained", said
 // the engineer, moments before the singulo was not contained
+import { beam } from "../effects/beam";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -1000,6 +1001,7 @@ export function teslaZap(source: Atom, range: number, power: number, flags = TES
   }
   if (!best || !world.lineOfSight(source.getTurf()!, best.getTurf()!)) return;
   shocked.add(best);
+  beam(source, best, `lightning${rand(1, 12)}`, "icons/effects/beam.dmi", 5, Infinity);
   best.playSound("sound/magic/lightningshock.ogg", 50, true);
   world.events.emit("teslaZap", source, best, power);
   if (best instanceof TeslaCoil || best instanceof GroundingRod) best.teslaAct(power, flags, shocked);

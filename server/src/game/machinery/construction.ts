@@ -1,6 +1,7 @@
 // Building and unbuilding machines. Ported from machinery/constructable_frame.dm, computer/buildandrepair.dm,
 // items/circuitboards/circuitboard.dm and the default_deconstruction_* procs in machinery/_machinery.dm.
 // Metal -> frame -> cable -> board -> parts -> screwdriver -> a brand new machine. And back again with a crowbar
+import { beam } from "../effects/beam";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -208,6 +209,8 @@ export class MachineFrame extends Structure {
   }
   /** Original: the RPED dumps whatever fits, best parts first */
   rped(r: PartReplacer, user: Mob) {
+    // The bluespace RPED works at range, with a beam to show for it
+    if (!user.adjacent(this)) beam(user, this, "rped_upgrade", "icons/effects/beam.dmi", 5);
     const pool = [...r.contents].filter((c): c is Item => c instanceof Item).sort((a, b) => (Number(initial(b.type, "rating")) || 0) - (Number(initial(a.type, "rating")) || 0));
     let any = false;
     for (const path of Object.keys(this.req)) {

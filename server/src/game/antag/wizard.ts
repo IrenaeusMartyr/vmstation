@@ -1,6 +1,7 @@
 // The wizard federation sends its regards. Ported from modules/antagonists/wizard + modules/spells.
 // Spellbook with the classics: fireball, magic missile, blink, teleport, smoke, disintegrate, knock,
 // mutate, ethereal jaunt. EI NATH!
+import { beam } from "../effects/beam";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob, MobAction } from "../../engine/mob";
@@ -240,6 +241,7 @@ export const SPELLS: Spell[] = [
           const next = world.mobsInView(from, 7).find((m) => m instanceof Living && !hit.has(m) && m.stat !== Stat.Dead) as Living | undefined;
           if (!next) break;
           hit.add(next);
+          beam(from, next, `lightning${rand(1, 12)}`, "icons/effects/beam.dmi", 5);
           next.adjustFireLoss(power);
           next.knockdown(30);
           next.visibleMessage(`<span class='danger'>${escapeHtml(next.name)} is struck by a bolt of electricity!</span>`);

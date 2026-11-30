@@ -3,6 +3,7 @@
 // stolen essence unlocks its powers (Defile, Overload Lights, Malfunction, Blight), but using them or feeding
 // reveals it, and only then can it be hurt. A chaplain's null rod suppresses it. When it dies it leaves
 // ectoplasm behind, which reforms into it a minute later unless someone scatters it
+import { beam } from "../effects/beam";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, type Mob, type MobAction } from "../../engine/mob";
@@ -354,6 +355,7 @@ const ABILITIES: Ability[] = [
           if (!l.on) return;
           for (const m of world.mobsInView(l, 2)) {
             if (!(m instanceof Human) || m === (r as Mob)) continue;
+            beam(l, m, "purple_lightning", "icons/effects/beam.dmi", 5);
             m.adjustFireLoss(15);
             m.paralyze(40);
             m.visibleMessage(`<span class='danger'>${e(m.name)} is struck by a bolt from ${e(l.name)}!</span>`, `<span class='userdanger'>You're struck by a bolt of purple lightning!</span>`);

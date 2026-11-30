@@ -93,7 +93,7 @@ test("venus human trap", async () => {
   trap.target = null;
   trap.findTarget = () => null; // keep it from simply attacking, to see the grasping
   trap.aiTick();
-  assert.ok(trap.grasping.has(victim), "entangled");
+  assert.ok(trap.entangled.has(victim), "entangled");
   trap.aiTick();
   Math.random = realRandom;
   assert.equal(victim.getTurf().x, floor.x + 1, "reeled in a step");
