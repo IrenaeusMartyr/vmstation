@@ -4,7 +4,10 @@
 // (the pipes dont carry gas yet: vents and scrubbers still act like the loops are always running)
 import { addTypeFallback, typeExists } from "../../engine/typetree";
 import { registerType } from "../../engine/registry";
-import { Machinery } from "../machinery/machinery";
+import { Machinery, BROKEN, NOPOWER } from "../machinery/machinery";
+import type { Mob } from "../../engine/mob";
+import { ONE_ATMOSPHERE } from "./gas";
+import { pipelineOf } from "./pipenet";
 import { PROCESS_KILL } from "../../controllers/master";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
@@ -70,3 +73,47 @@ world.events.on("turfChanged", (fresh: Atom) => {
 });
 
 registerType("/obj/machinery/atmospherics/pipe", Pipe);
+
+// ---- gas flow meters (og atmospherics/machinery/other/meter.dm) ----
+/** the little dial on a pipe that shows how full it is. examine it for the exact number */
+export class Meter extends Machinery {
+  override type = "/obj/machinery/meter";
+  targetLayer = 2;
+  target: Pipe | null = null;
+  lateInitialize() {
+    const pipes = this.getTurf()?.contents.filter((c): c is Pipe => c instanceof Pipe && c.pipingLayer === this.targetLayer) ?? [];
+    this.target = pipes.find((p) => p.level === 2) ?? pipes[0] ?? null;
+  }
+  air() {
+    return this.target ? pipelineOf(this.target)?.air ?? null : null;
+  }
+  override process() {
+    const air = this.air();
+    if (!this.target || !air) return void (this.iconState = "meterX");
+    if (this.stat & (BROKEN | NOPOWER)) return void (this.iconState = "meter0");
+    const p = air.pressure();
+    const A = ONE_ATMOSPHERE;
+    if (p <= 0.15 * A) this.iconState = "meter0";
+    else if (p <= 1.8 * A) this.iconState = `meter1_${Math.round(p / (A * 0.3) + 0.5)}`;
+    else if (p <= 30 * A) this.iconState = `meter2_${Math.round(p / (A * 5) - 0.35) + 1}`;
+    else if (p <= 59 * A) this.iconState = `meter3_${Math.round(p / (A * 5) - 6) + 1}`;
+    else this.iconState = "meter4";
+  }
+  status() {
+    const air = this.air();
+    if (!this.target || !air) return "The sensor error light is blinking.";
+    return `The pressure gauge reads ${air.pressure().toFixed(1)} kPa; ${air.temperature.toFixed(1)} K (${(air.temperature - 273.15).toFixed(1)}&deg;C).`;
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (this.stat & (BROKEN | NOPOWER)) l.push("The display is off.");
+    else l.push(this.status());
+    return l;
+  }
+  override attackHand(user: Mob) {
+    // og: clicking reads it out loud-ish
+    user.toChat(`<span class='notice'>${this.stat & (BROKEN | NOPOWER) ? "The display is off." : this.status()}</span>`);
+    return true;
+  }
+}
+registerType("/obj/machinery/meter", Meter);

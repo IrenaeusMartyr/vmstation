@@ -212,7 +212,7 @@ export class Syringe extends ReagentContainer {
         if (target instanceof Human && target.bloodVolume > 0) {
           const n = Math.min(this.reagents.free, this.amountPerTransferFromThis);
           target.bloodVolume -= n;
-          this.reagents.add("/datum/reagent/blood", n, { donor: target.realName, dna: target.dnaUE, bloodType: (target as any).bloodType ?? "O+" });
+          this.reagents.add("/datum/reagent/blood", n, { donor: target.realName, dna: target.dnaUE, bloodType: (target as Human).bloodType });
           user.toChat(`<span class='notice'>You take a blood sample from ${escapeHtml(target.name)}.</span>`);
         }
         return;

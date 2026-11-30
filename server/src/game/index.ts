@@ -112,6 +112,8 @@ import "./machinery/requests";
 import "./machinery/newscaster";
 import "./effects/mapping_helpers";
 import "./machinery/idconsole";
+import "./machinery/status_display";
+import "./medical/ivdrip";
 import "./objects/furniture";
 import "./mobs/spacemove";
 import "./objects/ladders";

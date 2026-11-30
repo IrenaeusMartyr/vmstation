@@ -38,6 +38,8 @@ interface AtomView {
   flick: { state: string; until: number } | null;
   bubble: Phaser.GameObjects.Text[];
   progress: { bar: Phaser.GameObjects.Graphics; start: number; dur: number } | null;
+  /** status display text and friends (og maptext). plain text, "\n" for new lines, optional "#rrggbb|" color prefix */
+  maptext?: Phaser.GameObjects.Text;
 }
 
 /** tile coords -> world pixel center */
@@ -250,6 +252,14 @@ export class MapScene extends Phaser.Scene {
     }
     v.sprites = [];
     v.emissive = [];
+    v.maptext?.destroy();
+    v.maptext = undefined;
+    if (s.maptext) {
+      const m = /^(#[0-9a-fA-F]{3,6})\|/.exec(s.maptext);
+      const txt = this.make.text({ x: 0, y: 1, add: false, text: m ? s.maptext.slice(m[0].length) : s.maptext, style: { fontFamily: "monospace", fontSize: "7px", color: m ? m[1] : "#ffffff", align: "center", resolution: 3 } });
+      txt.setOrigin(0.5, 0.5);
+      v.maptext = txt;
+    }
     v.container.setVisible(!s.invisible);
     v.container.setAngle(s.turn ?? 0);
     v.container.setAlpha((s.alpha ?? 255) / 255);
@@ -264,6 +274,7 @@ export class MapScene extends Phaser.Scene {
       if (info.emissive) v.emissive.push(info);
       else v.sprites.push(info);
     }
+    if (v.maptext) v.container.add(v.maptext); // on top of the icon
     this.updateDepth(v);
   }
 

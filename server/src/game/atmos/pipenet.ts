@@ -82,6 +82,12 @@ export const pipenet = {
   pipelines: [] as Pipeline[],
 };
 
+/** which pipeline a pipe belongs to (meters, analyzers) */
+const pipeLines = new Map<Pipe, Pipeline>();
+export function pipelineOf(p: Pipe): Pipeline | null {
+  return pipeLines.get(p) ?? null;
+}
+
 /** wire up everything. called once all maps are loaded */
 export function buildPipenets() {
   const devices = [...world.atoms.values()].filter((a): a is Device => a instanceof Machinery && a.type.startsWith("/obj/machinery/atmospherics/") && !!a.getTurf());
@@ -99,7 +105,8 @@ export function buildPipenets() {
     return null;
   };
   // pipes flood fill into pipelines
-  const lineOf = new Map<Pipe, Pipeline>();
+  const lineOf = pipeLines;
+  lineOf.clear();
   pipenet.pipelines = [];
   for (const d of devices) {
     if (!(d instanceof Pipe) || lineOf.has(d)) continue;

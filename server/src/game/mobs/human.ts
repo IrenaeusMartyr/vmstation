@@ -19,6 +19,13 @@ import { Reagents } from "../reagents/holder";
 import { resistRestraints } from "../combat/weapons";
 import { Trait } from "../../engine/traits";
 
+/** weighted pick from {thing: weight} */
+function pickWeighted(w: Record<string, number>): string {
+  let r = Math.random() * Object.values(w).reduce((a, b) => a + b, 0);
+  for (const [k, n] of Object.entries(w)) if ((r -= n) <= 0) return k;
+  return Object.keys(w)[0];
+}
+
 export type SlotName =
   | "back" | "wear_mask" | "neck" | "handcuffed" | "belt" | "wear_id" | "ears" | "glasses" | "gloves"
   | "head" | "shoes" | "wear_suit" | "w_uniform" | "l_store" | "r_store" | "s_store" | "legcuffed";
@@ -146,6 +153,8 @@ export class Human extends Carbon {
   nutrition = 400;
   /** blood in cl. 560 is normal */
   bloodVolume = 560;
+  /** og random_blood_type(), same weights */
+  bloodType = pickWeighted({ "O-": 4, "O+": 36, "A-": 28, "A+": 3, "B-": 20, "B+": 1, "AB-": 5, "AB+": 1 });
   /** job title, set by SSjob */
   job: string | null = null;
   mindRole: string | null = null;

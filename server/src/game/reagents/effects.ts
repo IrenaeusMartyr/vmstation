@@ -26,7 +26,7 @@ export interface Effect {
   life?(m: Carbon, r: ReagentEntry, holder: Reagents): void;
   overdose?(m: Carbon, r: ReagentEntry, holder: Reagents): void;
   /** splashed/sprayed/patched onto a mob */
-  touch?(m: Living, method: number, volume: number): void;
+  touch?(m: Living, method: number, volume: number, data?: Record<string, unknown> | null): void;
   turf?(t: Turf, volume: number): void;
 }
 
@@ -130,7 +130,20 @@ E("water", {
 E("water/holywater", { life: (m) => { m.jitteriness = Math.max(0, m.jitteriness - 1); } });
 E("lube", { turf: (t, vol) => { if (t instanceof OpenTurf && vol >= 1) t.makeWet(2, vol * 20); } });
 E("space_cleaner", { turf: (t) => { for (const c of [...t.contents]) if (c.isType("/obj/effect/decal/cleanable")) c.qdel(); }, touch: (m) => { (m as any).cleanBlood?.(); } });
-E("blood", { turf: (t, vol) => { if (vol >= 3 && !t.contents.some((c) => c.isType("/obj/effect/decal/cleanable/blood"))) world.spawn("/obj/effect/decal/cleanable/blood", t); } });
+/** og get_safe_blood(): what each blood type can safely receive */
+const SAFE_BLOOD: Record<string, string[]> = {
+  "O-": ["O-"], "O+": ["O-", "O+"], "A-": ["O-", "A-"], "A+": ["O-", "O+", "A-", "A+"], "B-": ["O-", "B-"], "B+": ["O-", "O+", "B-", "B+"],
+  "AB-": ["O-", "A-", "B-", "AB-"], "AB+": ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"],
+};
+E("blood", {
+  // transfusions: matching blood tops u up, the wrong type poisons u. og blood/reaction_mob
+  touch: (m, method, vol, data) => {
+    if (method !== INJECT || !(m instanceof Human)) return;
+    const type = String(data?.bloodType ?? "O-");
+    if (type === "U" || (SAFE_BLOOD[m.bloodType] ?? [m.bloodType]).includes(type)) m.bloodVolume = Math.min(2000, m.bloodVolume + Math.round(vol * 10) / 10);
+    else m.reagents.add("/datum/reagent/toxin", vol * 0.5);
+  },
+  turf: (t, vol) => { if (vol >= 3 && !t.contents.some((c) => c.isType("/obj/effect/decal/cleanable/blood"))) world.spawn("/obj/effect/decal/cleanable/blood", t); } });
 E("fuel", { touch: (m, method, vol) => { if (method === TOUCH || method === VAPOR) m.adjustFireStacks(vol / 10); }, life: (m) => m.adjustToxLoss(REM) });
 E("consumable/condensedcapsaicin", { touch: (m, method) => {
   // pepper spray. right in the eyes
@@ -264,7 +277,7 @@ export function touchReagents(h: Reagents, target: Atom, method: number, volumeM
     const e = effectFor(r.path);
     const vol = r.volume * volumeModifier;
     if (target instanceof Living) {
-      e?.touch?.(target, method, vol);
+      e?.touch?.(target, method, vol, r.data);
       if ((method === INGEST || method === INJECT) && target instanceof Carbon) {
         // goes straight in. handled by the transfer itself
       }
