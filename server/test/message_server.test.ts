@@ -17,7 +17,7 @@ test("message server and monitor", async () => {
   assert.ok(server.decryptkey, "it has a key");
   assert.ok(!server.isCalibrating(), "a mapped server doesn't calibrate");
   // the key paper only reads the preset server (MiniStation maps the plain one, keyed "password")
-  const paper = all.find((a) => a instanceof MS.MonitorKey);
+  const paper = all.find((a) => a instanceof MS.MonitorKey && a.z === world.stationZ); // random ruins can carry their own
   if (paper) assert.ok(paper.info.includes(server.decryptkey), "the key paper has the key");
   const monitor = all.find((a) => a instanceof MS.MessageMonitor && a.z === world.stationZ);
   assert.equal(monitor.linkedServer, server, "the monitor links to it");
