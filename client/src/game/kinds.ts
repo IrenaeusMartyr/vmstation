@@ -24,11 +24,11 @@ registerWindow("storage", (c) => {
 // ---- airlock wires (hacking!) ----
 registerWindow("airlock_wires", (c) => {
   const t = h("table");
-  for (const w of c.data.wires as { color: string; cut: boolean }[]) {
+  for (const w of c.data.wires as { color: string; cut: boolean; signaler?: boolean }[]) {
     t.append(h("tr", null,
       h("td", { style: `color:${w.color}; font-weight:bold` }, w.color),
       h("td", null, w.cut ? h("span", { class: "bad" }, "cut") : ""),
-      h("td", null, h("button", { onclick: () => c.act("cut", { color: w.color }) }, w.cut ? "Mend" : "Cut"), " ", h("button", { onclick: () => c.act("pulse", { color: w.color }) }, "Pulse")),
+      h("td", null, h("button", { onclick: () => c.act("cut", { color: w.color }) }, w.cut ? "Mend" : "Cut"), " ", h("button", { onclick: () => c.act("pulse", { color: w.color }) }, "Pulse"), " ", h("button", { onclick: () => c.act("attach", { color: w.color }) }, w.signaler ? "Detach" : "Attach")),
     ));
   }
   c.body.append(h("div", { class: "section" }, h("h3", null, "Wires"), t), h("div", { class: "section" }, ...(c.data.status as string[]).map((s) => h("div", null, s))));

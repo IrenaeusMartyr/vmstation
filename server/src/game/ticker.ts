@@ -149,7 +149,7 @@ class TickerSubsystem extends Subsystem {
     p.toChat(`<b>You are the ${escapeHtml(title)}.</b><br><b>As the ${escapeHtml(title)} you answer directly to ${escapeHtml(job.supervisors)}. Special circumstances may change this.</b>`);
     if (latejoin) {
       world.events.emit("latejoin", h, job);
-      (world as any).announceArrival?.(h, title);
+      world.events.emit("announceArrival", h, title, job.isHead);
     }
     p.send(S2C.lobby, this.lobbyPacket(p));
     return h;

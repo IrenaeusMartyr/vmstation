@@ -13,7 +13,7 @@ import { openUI, updateUIs, type UIHost } from "../ui";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { log, LogCategory } from "../../log";
-import { prob } from "../util";
+import { prob, stationTime } from "../util";
 import { Stat, Intent } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 import { ChatType } from "@vmstation/shared";
@@ -141,7 +141,7 @@ export class Pda extends Item implements UIHost {
       note: this.note,
       messages: this.messages.slice(0, 30),
       contacts: pdas.map((p) => ({ ref: p.id, name: `${p.owner} (${p.ownjob})` })),
-      time: (world as any).stationTimeText?.() ?? "",
+      time: stationTime(world.time),
       silent: this.silent,
       ringtone: this.ttone,
     };
@@ -182,7 +182,7 @@ export class Pda extends Item implements UIHost {
     return false;
   }
   sendMessage(user: Mob, target: Pda, text: string) {
-    const time = (world as any).stationTimeText?.() ?? "";
+    const time = stationTime(world.time);
     target.messages.unshift({ from: `${this.owner} (${this.ownjob})`, text, time });
     this.messages.unshift({ from: `→ ${target.owner}`, text, time });
     log(LogCategory.Pda, `${user.ckey}/${this.owner} -> ${target.owner}: ${text}`);

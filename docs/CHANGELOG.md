@@ -17,6 +17,10 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix ur hair in the mirror.
 - **rscadd** space is space again: no walking thru the void. push off a wall or lattice and drift until u hit something, or strap on a jetpack and turn it on to fly around.
+- **rscadd** assemblies are back: signalers, igniters, timers and proximity sensors. screwdriver two together, clip a signaler to a door wire, strap an igniter assembly to a tank, or build a tank transfer valve bomb in toxins. admins get told when a valve opens.
+- **rscadd** ladders work (the away mission caves have them).
+- **bugfix** the Automated Announcement System announces latejoiners again, and pings ur department when a new head arrives.
+- **bugfix** PDA messages show the station time again.
 - **bugfix** station machines that were just decoration work now: shutter buttons, brig cell timers, flashers, turrets, rechargers, the chem heater, the grinder, the teleporter, smartfridges, the morgue and crematorium, sinks, showers and space heaters.
 - **bugfix** a pile of everyday items actually do their thing now: bruise packs/ointment/gauze heal, fire extinguishers put out fires, paper bins hand out paper, energy swords turn on, fire axes wield, lighters light cigarettes, bike horns honk, pinpointers point at the disk, mesons see walls and thermals see people.
 - **bugfix** grenades do what they say on the tin: EMP grenades pulse, smoke grenades smoke, delivery grenades deliver (carp!), clusterbangs scatter, chem grenades mix their chems. they used to all just explode.

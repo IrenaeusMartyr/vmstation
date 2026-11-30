@@ -390,7 +390,9 @@ export class Airlock extends Door implements UIHost {
   }
 
   // ---- wires window (hacking) ----
-  static WIRES = ["main", "backup", "bolts", "idscan", "ai", "shock", "safety", "timing", "lights"];
+  static WIRES = ["main", "backup", "bolts", "idscan", "ai", "shock", "safety", "timing", "lights", "open"];
+  /** signalers clipped onto wires (wire -> signaler). a signal pulses that wire. classic door prank */
+  signalers = new Map<string, Item>();
   wireColors(): string[] {
     // each door gets a shuffled colour order seeded off its id so u have to actually figure it out
     const colors = ["red", "blue", "green", "yellow", "orange", "brown", "gold", "gray", "cyan", "navy", "purple", "pink"];
@@ -406,7 +408,7 @@ export class Airlock extends Door implements UIHost {
   uiData(user: Mob) {
     const colors = this.wireColors();
     return {
-      wires: Airlock.WIRES.map((w, i) => ({ color: colors[i], cut: this.wiresCut.has(w) })),
+      wires: Airlock.WIRES.map((w, i) => ({ color: colors[i], cut: this.wiresCut.has(w), signaler: this.signalers.has(w) })),
       status: [
         `The door bolts ${this.locked ? "have fallen!" : "look up."}`,
         `The test light is ${this.hasPower() ? "on" : "off"}.`,
@@ -439,6 +441,17 @@ export class Airlock extends Door implements UIHost {
         this.wiresCut.add(wire);
         this.onWireCut(wire, user);
       }
+    } else if (action === "attach") {
+      const sig = this.signalers.get(wire);
+      if (sig) {
+        this.signalers.delete(wire);
+        sig.forceMove(this.getTurf());
+        user.putInHand(sig, user.activeHand);
+        user.toChat(`<span class='notice'>You detach ${escapeHtml(sig.name)} from the wire.</span>`);
+      } else if (held?.isType("/obj/item/assembly/signaler") && user.transferItemTo(held, this)) {
+        this.signalers.set(wire, held);
+        user.toChat(`<span class='notice'>You attach ${escapeHtml(held.name)} to the wire.</span>`);
+      } else user.toChat("<span class='warning'>You need a signaler to attach!</span>");
     } else if (action === "pulse") {
       if (!held?.isTool("multitool")) {
         user.toChat("<span class='warning'>You need a multitool!</span>");
@@ -476,7 +489,7 @@ export class Airlock extends Door implements UIHost {
       case "lights": this.lights = true; break;
     }
   }
-  onWirePulse(w: string, user: Mob) {
+  onWirePulse(w: string, user: Mob | null) {
     switch (w) {
       case "main": this.mainPowerLostUntil = Date.now() + 60_000; break;
       case "backup": this.backupPowerLostUntil = Date.now() + 60_000; break;
@@ -487,8 +500,19 @@ export class Airlock extends Door implements UIHost {
       case "timing": this.autoclose = !this.autoclose; if (this.autoclose && !this.density) this.scheduleClose(); break;
       case "lights": this.lights = !this.lights; break;
       case "ai": this.aiControlDisabled = this.aiControlDisabled ? 0 : 1; break;
+      case "open":
+        // og WIRE_OPEN: needs power and no bolts. dont make the AI sad
+        if (!this.hasPower() || this.locked || this.wiresCut.has("open")) break;
+        if (this.density) this.open();
+        else this.close();
+        break;
     }
     void user;
+  }
+  /** an attached signaler went off */
+  assemblyPulsed(sig: Item) {
+    for (const [w, s] of this.signalers) if (s === sig && !this.wiresCut.has(w)) this.onWirePulse(w, null);
+    this.updateIcon();
   }
 
   override examine(user: Mob) {

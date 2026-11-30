@@ -294,6 +294,16 @@ export class Mob extends Movable {
     return false;
   }
 
+  /** something left our contents. if it was in a hand (someone forceMove'd it away), let go of it, or
+   * we end up holding a ghost of an item thats actually across the station */
+  override exited(thing: Movable, newLoc: Atom | null) {
+    super.exited(thing, newLoc);
+    if (this.isEquipped(thing)) this.unequip(thing as unknown as Item, true);
+  }
+  isEquipped(thing: Movable): boolean {
+    return this.held.includes(thing as unknown as Item);
+  }
+
   /** take an item off us (hands or worn). doesnt move it anywhere. returns slot it was in */
   unequip(item: Item, silent = false): string | null {
     const hi = this.held.indexOf(item);

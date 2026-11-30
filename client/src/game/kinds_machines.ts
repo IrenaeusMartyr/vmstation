@@ -282,3 +282,33 @@ registerWindow("crewmonitor", (c) => {
 registerWindow("cameras", (c) => {
   c.body.append(h("button", { onclick: () => c.act("stop") }, "Stop watching"), ...c.data.cameras.map((cam: any) => h("div", null, h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.act("view", { id: cam.id }); } }, cam.name))));
 });
+
+// signalers, timers, proximity sensors (one window kind, the server tells us which)
+registerWindow("assembly", (c) => {
+  const d = c.data;
+  const num = (key: string, value: number, min: number, max: number, step: number, act: string, scale = 1) => {
+    const i = h("input", { type: "number", min: String(min), max: String(max), step: String(step), value: String(value / scale), style: "width:70px", "data-key": key }) as HTMLInputElement;
+    i.addEventListener("change", () => c.act(act, { value: Math.round(Number(i.value) * scale) }));
+    return i;
+  };
+  if (d.kind === "signaler") {
+    c.body.append(
+      h("div", { class: "row" }, h("button", { onclick: () => c.act("send") }, "Send Signal")),
+      h("div", { class: "row" }, "Frequency: ", num("f", d.frequency, 120.1, 159.9, 0.2, "freq", 10)),
+      h("div", { class: "row" }, "Code: ", num("c", d.code, 1, 100, 1, "code")),
+    );
+  } else if (d.kind === "timer") {
+    c.body.append(
+      h("div", { class: "row" }, h("button", { class: d.timing ? "selected" : "", onclick: () => c.act("toggle") }, d.timing ? "Timing" : "Not Timing"), ` ${Math.floor(d.time / 60)}:${String(d.time % 60).padStart(2, "0")}`),
+      h("div", { class: "row" }, "Seconds: ", num("t", d.time, 1, 600, 1, "time")),
+      h("div", { class: "row" }, h("button", { class: d.loop ? "selected" : "", onclick: () => c.act("loop") }, d.loop ? "Repeating" : "Once")),
+    );
+  } else if (d.kind === "prox") {
+    c.body.append(
+      h("div", { class: "row" }, h("button", { class: d.timing ? "selected" : "", onclick: () => c.act("arm") }, d.timing ? "Arming" : "Not Arming"), ` ${Math.floor(d.time / 60)}:${String(d.time % 60).padStart(2, "0")}`),
+      h("div", { class: "row" }, "Arming delay: ", num("t", d.time, 1, 600, 1, "time")),
+      h("div", { class: "row" }, h("button", { class: d.scanning ? "selected" : "", onclick: () => c.act("scan") }, d.scanning ? "Armed" : "Unarmed")),
+      h("div", { class: "row" }, "Detection range: ", h("button", { onclick: () => c.act("sense", { value: "down" }) }, "-"), ` ${d.sensitivity} `, h("button", { onclick: () => c.act("sense", { value: "up" }) }, "+")),
+    );
+  } else c.body.append(h("div", { class: "dim" }, "Nothing to configure."));
+});

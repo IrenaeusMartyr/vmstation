@@ -39,3 +39,9 @@ export function setSecurityLevel(level: SecLevel) {
   priorityAnnounce(up ? t.up : t.down || t.up, `Attention! Security level ${up ? "elevated" : "lowered"} to ${level}:`, level === "delta" ? "sound/misc/airraid" : "sound/misc/notice1");
   world.events.emit("securityLevel", level);
 }
+
+/** the og message_admins(): a heads-up line in every online admin's chat */
+export function messageAdmins(text: string) {
+  log(LogCategory.Admin, text);
+  for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='admin'><span class='prefix'>ADMIN LOG:</span> <span class='message'>${escapeHtml(text)}</span></span>`, ChatType.Admin);
+}

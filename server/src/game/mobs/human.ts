@@ -4,6 +4,7 @@ import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
 import { Living, HEALTH_THRESHOLD_CRIT, GRAB_AGGRESSIVE } from "./living";
 import { type Mob, Stat, Intent } from "../../engine/mob";
 import { Item, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY } from "../../engine/item";
+import type { Movable } from "../../engine/movable";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { dmiPath } from "../../engine/iconpaths";
@@ -196,6 +197,9 @@ export class Human extends Carbon {
     return this.slots[slot as SlotName] ?? null;
   }
 
+  override isEquipped(thing: Movable): boolean {
+    return thing instanceof Item && this.slotOf(thing) !== null;
+  }
   slotOf(item: Item): string | null {
     const hi = this.held.indexOf(item);
     if (hi >= 0) return this.handSlotName(hi);
