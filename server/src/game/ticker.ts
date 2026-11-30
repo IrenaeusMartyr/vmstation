@@ -118,8 +118,10 @@ class TickerSubsystem extends Subsystem {
   spawnCrew(p: Player, title: string, latejoin: boolean): Human | null {
     const job = JOBS.get(title);
     if (!job) return null;
-    const t = spawnPointFor(title, latejoin);
-    if (job.silicon) {
+    // cluwne banned folks always come in on the arrivals shuttle, whatever job they rolled
+    const cluwne = p.cluwneUntil > Date.now();
+    const t = cluwne ? spawnPointFor(title, true) : spawnPointFor(title, latejoin);
+    if (job.silicon && !cluwne) {
       if (!t) return null;
       p.inLobby = false;
       p.ready = false;
