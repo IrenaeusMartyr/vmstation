@@ -245,8 +245,8 @@ registerWindow("markdown", (c) => c.body.append(renderMarkdown(String(c.data.md 
 function showKeybinds() {
   windows.open({ id: "keybinds", kind: "keybinds", title: "Keybindings", width: 380, height: 520, data: { binds: input.binds } });
 }
-registerWindow("keybinds", (c) => {
-  c.body.append(h("div", { class: "dim" }, "Click a key, then press the new key. Alt+arrows turns on the spot."));
+function renderKeybinds(body: HTMLElement, rerender: () => void) {
+  body.append(h("div", { class: "dim" }, "Click a key, then press the new key. Alt+arrows turns on the spot."));
   const t = h("table");
   for (const [action, label] of Object.entries(BIND_LABELS)) {
     const btn = h("button", null, input.binds[action] ?? "-") as HTMLButtonElement;
@@ -256,17 +256,18 @@ registerWindow("keybinds", (c) => {
         e.preventDefault();
         e.stopPropagation();
         window.removeEventListener("keydown", grab, true);
-        const k = e.key === "Control" ? "ctrl" : e.key.toLowerCase();
-        input.binds[action] = k;
-        btn.textContent = k;
+        input.binds[action] = e.key === "Control" ? "ctrl" : e.key.toLowerCase();
+        btn.textContent = input.binds[action];
         net.send("prefs", { keybinds: input.binds });
       };
       window.addEventListener("keydown", grab, true);
     });
     t.append(h("tr", null, h("td", null, label), h("td", null, btn)));
   }
-  c.body.append(t, h("button", { onclick: () => { input.binds = { ...DEFAULT_BINDS }; net.send("prefs", { keybinds: input.binds }); windows.update("keybinds", { binds: input.binds }); } }, "Reset to defaults"));
-});
+  body.append(t, h("button", { onclick: () => { input.binds = { ...DEFAULT_BINDS }; net.send("prefs", { keybinds: input.binds }); rerender(); } }, "Reset to defaults"));
+}
+window.addEventListener("render-keybinds", (e) => renderKeybinds((e as CustomEvent).detail, () => {}));
+registerWindow("keybinds", (c) => renderKeybinds(c.body, () => windows.update("keybinds", { binds: input.binds })));
 window.addEventListener("open-keybinds", () => showKeybinds());
 net.on(S2C.uiOpen, (w: UIWindowPacket) => {
   if (w.kind === "prefs") input.setBinds((w.data as any)?.prefs?.keybinds);

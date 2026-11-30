@@ -420,7 +420,7 @@ export class CloningConsole extends Computer implements UIHost {
           return true;
         }
         this.records = this.records.filter((r) => r.ckey !== occ.ckey);
-        this.records.push({ id: nextRecord++, name: occ.realName, ckey: occ.ckey, ue: occ.dnaUE, species: occ.speciesId, gender: occ.gender, quirks: [...occ.quirks], appearance: { skinTone: occ.skinTone, hairStyle: occ.hairStyle, hairColor: occ.hairColor, facialHairStyle: occ.facialHairStyle, facialHairColor: occ.facialHairColor, eyeColor: occ.eyeColor, age: occ.age } });
+        this.records.push({ id: nextRecord++, name: occ.realName, ckey: occ.ckey, ue: occ.dnaUE, species: occ.speciesId, gender: occ.gender, quirks: [...occ.quirks], appearance: { skinTone: occ.skinTone, hairStyle: occ.hairStyle, hairColor: occ.hairColor, facialHairStyle: occ.facialHairStyle, facialHairColor: occ.facialHairColor, eyeColor: occ.eyeColor, age: occ.age, mutantColor: occ.mutantColor, features: { ...occ.features } } });
         this.status = `Subject successfully scanned: ${occ.realName}.`;
         log("GAME", `${user.ckey} clone-scanned ${occ.ckey}/${occ.realName}`);
         return true;

@@ -216,7 +216,7 @@ export function equipOutfit(h: Human, outfitPath: string, opts: { backpack?: str
   if (back && back === "/obj/item/storage/backpack" && path(v.backpack)) back = path(v.backpack);
   for (const [key, slot] of OUTFIT_SLOTS) {
     const t = key === "back" ? back : path(v[key]);
-    if (!t || !typeExists(t)) continue;
+    if (!t || !typeExists(t) || t.startsWith("/obj/item/modular_computer")) continue;
     const item = world.spawn<Item>(t, null);
     if (slot === "l_hand" || slot === "r_hand") h.putInHand(item, slot === "l_hand" ? 0 : 1);
     else if (!h.equipToSlot(item, slot, true)) item.forceMove(h.getTurf());
@@ -249,5 +249,31 @@ export function equipForJob(h: Human, job: Job, p: Player | null) {
   }
   const pda = h.slots.belt as any;
   if (pda?.setOwner) pda.setOwner(h.realName, job.title);
+  // plasmamen QoL (issue #3): spawn sealed in an envirosuit with internals already running
+  if (h.speciesId === "plasmaman") {
+    // taking off the jumpsuit drops whatever clips onto it, so hold onto those and put em back after
+    const keep: [SlotName, Item][] = [];
+    for (const slot of ["wear_id", "belt", "l_store", "r_store"] as SlotName[]) {
+      const it = h.slots[slot];
+      if (it) {
+        h.unequip(it, true);
+        keep.push([slot, it]);
+      }
+    }
+    for (const slot of ["w_uniform", "head", "wear_mask"] as SlotName[]) {
+      const old = h.slots[slot];
+      if (!old) continue;
+      h.unequip(old, true);
+      old.qdel();
+    }
+    equipOutfit(h, "/datum/outfit/plasmaman");
+    for (const [slot, it] of keep) if (!h.equipToSlot(it, slot, true)) h.putInHands(it);
+    const tank = [h.getActiveHeld(), h.getInactiveHeld()].find((i) => i?.isType("/obj/item/tank"));
+    if (tank) {
+      h.unequip(tank, true);
+      if (!h.equipToSlot(tank, "belt", true) && !h.equipToSlot(tank, "s_store", true)) h.putInHands(tank);
+    }
+    h.toggleInternals();
+  }
   log("GAME", `${p?.ckey ?? "?"} spawned as ${h.realName}, the ${job.title}`);
 }

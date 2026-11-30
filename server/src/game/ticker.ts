@@ -1,5 +1,6 @@
 // SSticker. the round lifecycle: lobby countdown -> setup -> playing -> round end -> reboot
 import { S2C, type LobbyPacket } from "@vmstation/shared";
+import { cluwnify } from "./cluwne";
 import { Subsystem, Master } from "../controllers/master";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
@@ -135,7 +136,7 @@ class TickerSubsystem extends Subsystem {
     p.setMob(h);
     if (p.cluwneUntil > Date.now()) {
       // cluwne banned. no job for u. only honk
-      (world as any).cluwnify?.(h, p);
+      cluwnify(h, p);
     } else {
       equipForJob(h, job, p);
       if (latejoin) job.currentPositions++;

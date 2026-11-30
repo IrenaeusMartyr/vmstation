@@ -134,6 +134,9 @@ export class Human extends Carbon {
   underwear = "Nude";
   undershirt = "Nude";
   socks = "Nude";
+  /** lizard bits (issue #25). mutant colour tints the body + parts */
+  mutantColor = "#66cc66";
+  features: Record<string, string> = { tail: "Smooth", snout: "Round", horns: "None", frills: "None", spines: "None" };
   /** hunger. 400 = fed, 0 = starving */
   nutrition = 400;
   /** blood in cl. 560 is normal */
@@ -280,6 +283,9 @@ export class Human extends Carbon {
   }
 
   override unequip(item: Item, silent = false): string | null {
+    const res = { blocked: false };
+    world.events.emit("tryUnequip", this, item, res);
+    if (res.blocked && !this.destroyed) return null;
     const handSlot = super.unequip(item, silent);
     if (handSlot) return handSlot;
     for (const s of ALL_SLOTS) {
@@ -383,7 +389,7 @@ export class Human extends Carbon {
   override buildOverlays(): Overlay[] {
     const o: Overlay[] = [];
     const sp = this.species;
-    const skin = sp.useSkinTone ? skinToneHex(this.skinTone) : (sp.fixedColor ?? undefined);
+    const skin = sp.useSkinTone ? skinToneHex(this.skinTone) : sp.useMutantColor ? this.mutantColor : (sp.fixedColor ?? undefined);
     const g = this.gender === "female" && sp.sexes ? "f" : "m";
     if (this.husked) {
       o.push({ icon: "icons/mob/human", state: "husk", layer: 1 });

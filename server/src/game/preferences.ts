@@ -4,7 +4,8 @@ import { defaultPreferences } from "../net/player";
 import type { Human } from "./mobs/human";
 import { randomName } from "./mobs/human";
 import { SKIN_TONES, accessories } from "./mobs/appearance_data";
-import { allSpecies } from "./mobs/species";
+import { allSpecies, LIZARD_PARTS, lizardOptions } from "./mobs/species";
+import { GHOST_FORMS } from "./mobs/observer";
 import { jobList } from "./jobs";
 import { db } from "../database/db";
 import { S2C } from "@vmstation/shared";
@@ -66,7 +67,16 @@ export function updatePrefs(p: Player, raw: Record<string, unknown>) {
     prefs.keybinds = kb;
   }
   if (["ai", "claude", "chatgpt", "gemini", "grok"].includes(String(raw.aiCore))) prefs.aiCore = String(raw.aiCore);
-  if (typeof raw.ghostForm === "string" && raw.ghostForm.length < 30) prefs.ghostForm = raw.ghostForm;
+  if (typeof raw.ghostForm === "string" && GHOST_FORMS.includes(raw.ghostForm)) prefs.ghostForm = raw.ghostForm;
+  if (typeof raw.mutantColor === "string" && HEX.test(raw.mutantColor)) prefs.mutantColor = raw.mutantColor;
+  if (raw.features && typeof raw.features === "object") {
+    const f: Record<string, string> = { ...(prefs.features ?? {}) };
+    for (const part of Object.keys(LIZARD_PARTS)) {
+      const v = (raw.features as Record<string, unknown>)[part];
+      if (typeof v === "string" && lizardOptions(part).some((o) => o.name === v)) f[part] = v;
+    }
+    prefs.features = f;
+  }
   void db.savePrefs(p.ckey, prefs);
   p.send(S2C.uiUpdate, { id: "prefs", data: prefsWindowData(p) });
 }
@@ -90,6 +100,8 @@ export function prefsWindowData(p: Player) {
     backpacks: BACKPACKS,
     jobs: jobList().map((j) => ({ title: j.title, department: j.department, color: j.selectionColor, ban: banText(p, j.title, j.department) })),
     quirks: ["Light Drinker", "Nearsighted", "Night Vision", "Prosthetic Limb", "Social Anxiety", "Alcohol Tolerance", "Freerunning", "Skittish", "Voracious", "Nyctophobia", "Heavy Sleeper", "Pacifist", "Blind", "Deaf", "Mute"],
+    ghostForms: GHOST_FORMS,
+    lizard: Object.fromEntries(Object.keys(LIZARD_PARTS).map((k) => [k, lizardOptions(k).map((o) => o.name)])),
     antagRoles: ["traitor", "changeling", "wizard", "cultist", "revolutionary", "operative", "gangster", "blob", "abductor", "alien", "monkey"],
   };
 }
@@ -122,6 +134,8 @@ export function applyPrefsToHuman(h: Human, p: Player) {
   h.undershirt = pr.undershirt;
   h.socks = pr.socks;
   h.quirks = [...pr.quirks];
+  h.mutantColor = pr.mutantColor ?? "#66cc66";
+  h.features = { ...(pr.features ?? {}) };
   (h as any).applyQuirks?.();
   h.updateIcon();
 }

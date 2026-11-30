@@ -1,5 +1,6 @@
 // boots the game layer: registers every content module, wires the hooks the net layer uses,
 // loads the station map. import order matters a bit (base classes before subclasses)
+import { cluwnify } from "./cluwne";
 import { world } from "../engine/world";
 import { loadTypetree } from "../engine/typetree";
 import { registerType } from "../engine/registry";
@@ -166,7 +167,7 @@ game.playerConnected = (p: Player) => {
   // admins get told
   for (const a of world.players) if (a.isAdmin() && a !== p) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} has connected.</span>`, "admin");
   // cluwne bans apply the second u log in, even mid round
-  if (p.cluwneUntil > Date.now() && p.mob instanceof Human) (world as any).cluwnify?.(p.mob, p);
+  if (p.cluwneUntil > Date.now() && p.mob instanceof Human) cluwnify(p.mob, p);
 };
 
 game.playerDisconnected = (p: Player) => {

@@ -9,6 +9,9 @@ import { world } from "../../engine/world";
 
 export const INVISIBILITY_OBSERVER = 60;
 
+/** ghost looks. the og locked most of these behind byond membership (issue #26), now everyone gets them */
+export const GHOST_FORMS = ["ghost", "ghost_red", "ghost_black", "ghost_blue", "ghost_yellow", "ghost_green", "ghost_pink", "ghost_cyan", "ghost_dblue", "ghost_dred", "ghost_dgreen", "ghost_dcyan", "ghost_grey", "ghost_dyellow", "ghost_dpink", "skeleghost", "ghost_purpleswirl", "ghost_rainbow", "ghost_fire", "ghost_funkypurp", "ghost_pinksherbert", "ghost_blazeit", "ghost_mellow", "ghost_camo", "ghostian2", "ghostking", "catghost"];
+
 export class Observer extends Mob {
   override type = "/mob/dead/observer";
   override density = false;
@@ -149,6 +152,7 @@ export function ghostize(mob: Mob, canReenter: boolean): Mob | null {
   ghost.body = mob instanceof Observer ? null : mob;
   ghost.canReenter = canReenter;
   ghost.ckey = p.ckey;
+  if (GHOST_FORMS.includes(p.prefs.ghostForm)) ghost.iconState = p.prefs.ghostForm;
   if (p.isAdmin("admin")) ghost.adminGhost = false;
   p.setMob(ghost);
   if (mob instanceof Observer) mob.qdel();

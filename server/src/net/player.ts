@@ -61,6 +61,8 @@ export interface Preferences {
   /** AI display skin ("claude", "chatgpt", "gemini", "grok" or the og ones) */
   aiCore: string;
   randomName: boolean;
+  mutantColor: string;
+  features: Record<string, string>;
   [k: string]: unknown;
 }
 
@@ -92,6 +94,8 @@ export function defaultPreferences(name: string): Preferences {
     keybinds: {},
     aiCore: "ai",
     randomName: true,
+    mutantColor: "#66cc66",
+    features: { tail: "Smooth", snout: "Round", horns: "None", frills: "None", spines: "None" },
   };
 }
 

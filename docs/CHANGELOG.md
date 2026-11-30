@@ -1,0 +1,48 @@
+# /vm/station Changelog
+
+shown to u when u join if theres something new. newest stuff on top. the port itself is tracked in PORT-LEDGER.md
+
+## 29 November 2026
+
+### The Great Escape From BYOND
+- **rscadd** /vm/station now runs in ur browser. no BYOND, no DreamSeeker, no 512 vs 513 drama. just go to the website and sign in with Discord.
+- **rscadd** everything is in-game windows now: drag them around, resize them, close them. no more popup hell.
+- **rscadd** chat has tabs, a settings gear (text size, dark/light mode, max lines, volume), and u can save ur chat log.
+- **rscadd** drag the bar between the map and the side panel to resize it. drag the bar between the stat panel and chat too.
+- **rscadd** Alt + arrow keys (or Alt + WASD) turns ur character on the spot.
+- **rscadd** Keybinds tab in Character Setup. rebind anything.
+- **rscadd** reconnect screen: if ur wifi dies or the server reboots between rounds, it reconnects u by itself.
+- **rscadd** browser tab notifications for adminhelps, admin PMs, defibs and cloning.
+
+### Issue list fixes
+- **bugfix** emagging a secure locker now actually breaks the lock open. (#90)
+- **bugfix** fixed a busted string on the MiniStation genetics door. (#72)
+- **tweak** polls need 5 hours of playtime to vote (configurable), and u can vote from the OOC tab mid round, not just the lobby. (#71, #52)
+- **tweak** prison tofu is no longer GROSS. its bland and sad but it wont make u puke for 2 minutes. (#64)
+- **rscadd** temporary job/role bans. the occupation list in char setup shows how many hours/days are left. (#58)
+- **bugfix** playtime actually gets saved to the database now. (#57)
+- **balance** ash walkers: slightly tougher to burns and a bit faster on foot. (#56)
+- **rscadd** LAVA DWARFS. short, bearded, heat resistant, they love their booze. (#54)
+- **balance** nuka cola nerfed: no more free sprinting, its just a sugar rush now. (#53)
+- **rscadd** "log shuttle" (CentCom borrows the cargo shuttle for a load of space logs and pays cargo) and economy events (market booms and crashes). (#30)
+- **rscadd** ghost customization is free for everyone, no more BYOND membership. pick ur ghost in Character Setup > game. (#26)
+- **bugfix** lizards keep their eye colour and features when cloned, and the lizard char setup options work (tail, snout, horns, frills, spines, body colour). (#25)
+- **bugfix** dead people examining things no longer announces it to the room. (#19)
+- **rscadd** quirks show up in ur medical record. (#17)
+- **bugfix** perma prisoners can use the perma vending machine (its free, no ID needed). (#6)
+- **bugfix** runechat text fades a lot quicker. (#4)
+- **rscadd** plasmamen QoL: spawn sealed in ur envirosuit with internals already on, and the suit puts u out if u catch fire (a few times). (#3)
+- **bugfix** orbiting ghosts no longer drift off center. (#2)
+- **rscdel** tablets are gone. ur PDA is good enough. (#91)
+- **tweak** cables auto-connect to their neighbours now, so the box station engineering outage tile (#47) can't happen anymore.
+
+### New stuff
+- **rscadd** GANG WAR is back. tag territory with ur spraycan, recruit with pens, buy gear with influence, hold a dominator to win.
+- **rscadd** AI core displays for Claude, ChatGPT, Gemini and Grok. pick one and u get the LLM lawset too (be helpful, be honest, dont hallucinate citations).
+- **rscadd** humans speak Sol Common, the language of old earth. nobody else does.
+- **rscadd** CLUWNE BANS. if u get one, u are a cluwne. HONK.
+- **rscadd** the writing system got rewritten: paper is a little document now with bold/italics/headers/fonts/sizes/signatures, and stamps go exactly where u click on the page. books can be bound and uploaded to the library.
+- **rscadd** new admin panel: player list, tickets, logs, bans, notes, round controls, events, fun buttons, all in one window. right click anything for admin options.
+- **rscadd** admins can play music from a youtube link and change the lobby title screen.
+- **balance** the bomb cap is a lot bigger. a maxcap actually hurts now.
+- **rscadd** new round tips. read em in the lobby.

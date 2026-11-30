@@ -38,7 +38,7 @@ export function supplyPacks(): SupplyPack[] {
   for (const p of subtypesOf("/datum/supply_pack")) {
     const v = resolvedVars(p);
     const contains = (Array.isArray(v.contains) ? v.contains : []).map((x: any) => x?.$type ?? x).filter((x: unknown) => typeof x === "string" && typeExists(x)) as string[];
-    if (!contains.length || v.special || v.adminSpawned) continue;
+    if (!contains.length || v.special || v.adminSpawned || contains.some((c) => c.startsWith("/obj/item/modular_computer"))) continue;
     packs.push({
       id: p,
       name: String(v.name ?? p),

@@ -37,6 +37,8 @@ export class Vending extends Machinery implements UIHost {
   iconDeny: string | null = null;
   iconVend: string | null = null;
   scanId = 1;
+  /** perma vendors are free and need no id (issue #6: prisoners couldnt use them) */
+  freeVend = false;
   extendedInventory = 0;
   shutUp = 0;
   records: Record_[] = [];
@@ -46,10 +48,15 @@ export class Vending extends Machinery implements UIHost {
 
   override initialize() {
     super.initialize();
+    if (this.isType("/obj/machinery/vending/sustenance")) {
+      this.freeVend = true;
+      this.scanId = 0;
+    }
     const add = (map: Record<string, number> | unknown, category: Record_["category"]) => {
       if (!map || typeof map !== "object" || Array.isArray(map)) return;
       for (const [p, n] of Object.entries(map as Record<string, number>)) {
-        if (!typeExists(p)) continue;
+        // no tablets (issue #91: "your PDA is good enough")
+        if (!typeExists(p) || p.startsWith("/obj/item/modular_computer")) continue;
         const v = resolvedVars(p);
         this.records.push({ path: p, name: String(v.name ?? p), icon: String(v.icon ?? "").replace(/\.dmi$/, ""), state: String(v.iconState ?? ""), amount: Number(n) || 1, max: Number(n) || 1, category });
       }
@@ -91,7 +98,7 @@ export class Vending extends Machinery implements UIHost {
     return {
       name: this.name,
       account: acc ? { holder: acc.holder, balance: acc.balance } : null,
-      free: user.hasUnlimitedAccess(),
+      free: user.hasUnlimitedAccess() || this.freeVend,
       items: show.map((r, i) => ({ i: this.records.indexOf(r), name: r.name, icon: r.icon, state: r.state, amount: r.amount, price: this.priceOf(r), category: r.category })),
     };
   }
@@ -107,7 +114,7 @@ export class Vending extends Machinery implements UIHost {
       return false;
     }
     const price = this.priceOf(r);
-    if (!user.hasUnlimitedAccess() && !this.emagged) {
+    if (!user.hasUnlimitedAccess() && !this.emagged && !this.freeVend) {
       const card = (user as any).getIdCard?.();
       if (!card) {
         this.say("No card found.");

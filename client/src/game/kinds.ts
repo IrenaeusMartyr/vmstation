@@ -94,7 +94,7 @@ registerWindow("prefs", (c) => {
   const p = d.prefs;
   const send = (patch: Record<string, unknown>) => net.send(C2S.prefs, patch);
   const tab = (c.state.tab ??= "character");
-  const tabs = h("div", { class: "row" }, ...["character", "occupation", "antagonists", "quirks", "game"].map((t) => h("button", { class: t === tab ? "selected" : "", onclick: () => { c.state.tab = t; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, t)));
+  const tabs = h("div", { class: "row" }, ...["character", "occupation", "antagonists", "quirks", "game", "keybinds"].map((t) => h("button", { class: t === tab ? "selected" : "", onclick: () => { c.state.tab = t; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, t)));
   c.body.append(tabs);
   const select = (key: string, options: string[], value: string) => {
     const s = h("select", { onchange: (e: Event) => send({ [key]: (e.target as HTMLSelectElement).value }) }, ...options.map((o) => h("option", { value: o, selected: o === value }, o)));
@@ -119,7 +119,11 @@ registerWindow("prefs", (c) => {
       h("div", { class: "row" }, "Undershirt: ", select("undershirt", d.undershirt, p.undershirt)),
       h("div", { class: "row" }, "Socks: ", select("socks", d.socks, p.socks)),
       h("div", { class: "row" }, "Backpack: ", select("backpack", d.backpacks, p.backpack)),
-    ));
+    ), p.species === "lizard" ? h("div", { class: "section" },
+      h("h3", null, "Lizard features"),
+      h("div", { class: "row" }, "Body colour: ", color("mutantColor", p.mutantColor ?? "#66cc66")),
+      ...Object.entries(d.lizard as Record<string, string[]>).map(([part, opts]) => h("div", { class: "row" }, `${part}: `, h("select", { onchange: (e: Event) => send({ features: { ...(p.features ?? {}), [part]: (e.target as HTMLSelectElement).value } }) }, ...opts.map((o) => h("option", { value: o, selected: (p.features ?? {})[part] === o }, o))))),
+    ) : "");
   } else if (tab === "occupation") {
     const levels = ["never", "low", "medium", "high"];
     const t = h("table");
@@ -157,13 +161,16 @@ registerWindow("prefs", (c) => {
       const on = p.quirks.includes(q);
       c.body.append(h("div", { class: "row" }, h("button", { class: on ? "selected" : "", onclick: () => send({ quirks: on ? p.quirks.filter((x: string) => x !== q) : [...p.quirks, q] }) }, on ? "Yes" : "No"), q));
     }
-  } else {
+  } else if (tab === "game") {
     c.body.append(h("div", { class: "section" },
       h("h3", null, "Game"),
       h("div", { class: "row" }, "OOC colour: ", color("ooccolor", p.ooccolor)),
       h("div", { class: "row" }, "AI core display: ", select("aiCore", ["ai", "claude", "chatgpt", "gemini", "grok"], p.aiCore)),
-      h("div", { class: "row" }, h("button", { onclick: () => window.dispatchEvent(new CustomEvent("open-keybinds")) }, "Keybindings...")),
+      h("div", { class: "row" }, "Ghost form: ", select("ghostForm", d.ghostForms, p.ghostForm)),
     ));
+  } else if (tab === "keybinds") {
+    // issue #9: keybinds live right in the preferences now
+    window.dispatchEvent(new CustomEvent("render-keybinds", { detail: c.body }));
   }
 });
 

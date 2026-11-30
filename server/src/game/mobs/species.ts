@@ -3,6 +3,7 @@
 import type { Overlay } from "@vmstation/shared";
 import type { Human, SlotName } from "./human";
 import type { Item } from "../../engine/item";
+import { accessories } from "./appearance_data";
 
 export interface Species {
   id: string;
@@ -31,6 +32,8 @@ export interface Species {
   burnMod: number;
   noUniformNeeded?: boolean;
   traits: string[];
+  /** body tinted with the player's mutant colour instead of a skin tone (lizards) */
+  useMutantColor?: boolean;
   /** stuff they cant wear (lizards with digitigrade legs and shoes etc) */
   canWear(slot: SlotName, item: Item): boolean;
   extraOverlays?(h: Human): Overlay[];
@@ -87,6 +90,7 @@ add(base({
   id: "lizard",
   name: "Lizardperson",
   fixedColor: "#66cc66",
+  useMutantColor: true,
   sexes: true,
   hasHair: false,
   languages: ["galactic_common", "draconic"],
@@ -95,10 +99,8 @@ add(base({
   missSound: "sound/weapons/slashmiss.ogg",
   traits: [],
   blurb: "Scaly, cold blooded and absolutely not just here for the warm floor tiles.",
-  extraOverlays: (h) => [
-    { icon: "icons/mob/mutant_bodyparts", state: `m_tail_smooth_BEHIND`, layer: 0.5, color: h.hairColor !== "#000000" ? h.hairColor : "#66cc66" },
-    { icon: "icons/mob/mutant_bodyparts", state: `m_snout_round_ADJ`, layer: 3.5, color: h.hairColor !== "#000000" ? h.hairColor : "#66cc66" },
-  ],
+  // lizard parts from the char setup (issue #25: the og char creator mangled these)
+  extraOverlays: (h) => lizardParts(h),
   life: (h) => {
     // cold blooded: they get slow in the cold. the og made this way too harsh, this is chill (heh)
     if (h.bodytemperature < 280) h.confused = Math.max(h.confused, 1);
@@ -114,6 +116,18 @@ add(base({
   languages: ["galactic_common", "calcic"],
   traits: ["nohunger", "radimmune"],
   bruteMod: 1.5,
+  // plasmaman QoL (issue #3): the envirosuit puts u out when u catch fire, a few times per suit
+  life: (h) => {
+    const suit = h.slots.w_uniform as any;
+    if (h.onFire && suit?.isType?.("/obj/item/clothing/under/plasmaman")) {
+      suit.extinguishesLeft = suit.extinguishesLeft ?? 5;
+      if (suit.extinguishesLeft > 0) {
+        suit.extinguishesLeft--;
+        h.extinguish();
+        h.visibleMessage(`<span class='warning'>${h.name}'s suit automatically extinguishes them!</span>`);
+      }
+    }
+  },
   blurb: "Walking skeletons full of plasma. Please keep away from oxygen. And fire. And especially both.",
 }));
 
@@ -210,6 +224,29 @@ add(base({
     if (h.facialHairStyle === "Shaved") h.facialHairStyle = "Beard (Dwarf)";
   },
 }));
+
+/** lizard tail/snout/horns/frills/spines from the sprite_accessory datums (mutant_bodyparts.dmi) */
+export const LIZARD_PARTS: Record<string, { kind: string; layer: string; z: number }> = {
+  tail: { kind: "tails/lizard", layer: "BEHIND", z: 0.5 },
+  spines: { kind: "spines", layer: "BEHIND", z: 0.6 },
+  snout: { kind: "snouts", layer: "ADJ", z: 3.5 },
+  horns: { kind: "horns", layer: "ADJ", z: 3.6 },
+  frills: { kind: "frills", layer: "ADJ", z: 3.7 },
+};
+export function lizardOptions(part: string): { name: string; state: string }[] {
+  const def = LIZARD_PARTS[part];
+  return [{ name: "None", state: "" }, ...accessories(def.kind)];
+}
+function lizardParts(h: Human): Overlay[] {
+  const out: Overlay[] = [];
+  for (const [part, def] of Object.entries(LIZARD_PARTS)) {
+    const pick = lizardOptions(part).find((o) => o.name === h.features[part]);
+    if (!pick?.state) continue;
+    const short = part === "tail" ? "tail" : part;
+    out.push({ icon: "icons/mob/mutant_bodyparts", state: `m_${short}_${pick.state}_${def.layer}`, layer: def.z, color: h.mutantColor });
+  }
+  return out;
+}
 
 export function getSpecies(id: string): Species {
   return SPECIES[id] ?? SPECIES.human;

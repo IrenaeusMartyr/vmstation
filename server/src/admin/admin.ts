@@ -1,6 +1,7 @@
 // admin verbs. the ranks (low to high): mentor, moderator, admin,
 // superadmin, developer, gamemaster. set em in appsettings admins.users
 import { addVerb } from "../game/verbs";
+import { cluwnify } from "../game/cluwne";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import type { Atom } from "../engine/atom";
@@ -338,7 +339,7 @@ async function doBan(p: Player, ckey: string, params: Record<string, unknown>) {
   } else if (kind === "cluwne") {
     tp.cluwneUntil = minutes ? Date.now() + minutes * 60000 : Number.MAX_SAFE_INTEGER;
     tp.toChat(`<span class='userdanger'>You have been CLUWNE BANNED. Reason: ${escapeHtml(reason)}. HONK.</span>`);
-    if (tp.mob instanceof Human) (world as any).cluwnify?.(tp.mob, tp);
+    if (tp.mob instanceof Human) cluwnify(tp.mob, tp);
   }
 }
 
@@ -370,7 +371,7 @@ function smite(p: Player, target: Living, kind: string) {
       target.dust();
       break;
     case "cluwne":
-      (world as any).cluwnify?.(target, target.client);
+      if (target instanceof Human) cluwnify(target, target.client);
       break;
     default:
       return;
