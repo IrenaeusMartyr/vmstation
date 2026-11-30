@@ -101,6 +101,7 @@ import "./reagents/special";
 import "./combat/grenades";
 import "./items/gear";
 import "./machinery/station";
+import "./machinery/conveyors";
 import { placeLostRadio } from "./machinery/jukebox";
 import "./gamemodes/meteor";
 import "./reagents/holder";
