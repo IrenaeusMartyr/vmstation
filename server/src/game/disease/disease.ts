@@ -141,7 +141,7 @@ def({
   id: "ancient_coronavirus",
   name: "Ancient Coronavirus",
   agent: "SARS-CoV-2 (Preserved Sol Strain)",
-  desc: "An ancient virus from the early 21st century that once locked down nearly the entire world of old Earth. Highly contagious, mostly survivable, deeply annoying.",
+  desc: "An ancient virus from the early 21st century that once locked down nearly the entire world of old Earth.",
   severity: "Medium",
   cureText: "Spaceacillin",
   cures: ["/datum/reagent/medicine/spaceacillin"],

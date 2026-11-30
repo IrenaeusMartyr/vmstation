@@ -103,6 +103,7 @@ import "./items/gear";
 import "./machinery/station";
 import "./machinery/conveyors";
 import "./objects/furniture";
+import "./mobs/spacemove";
 import { placeLostRadio } from "./machinery/jukebox";
 import "./gamemodes/meteor";
 import "./reagents/holder";

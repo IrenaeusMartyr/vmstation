@@ -82,7 +82,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 
 | module | status | notes |
 |---|---|---|
-| mob/living, carbon, human | 🟡 | damage, crit, death, stuns, intents, punching, disarm, grabs, cpr, equipment slots, examine, breathing (internals, o2/co2/plasma/n2o/miasma), pressure + temperature damage, explosions (fixed: mobs used to ignore them), organs, limbs and surgery (see medical) |
+| mob/living, carbon, human | 🟡 | zero-g movement (push off + drift, jetpacks; game/mobs/spacemove.ts), damage, crit, death, stuns, intents, punching, disarm, grabs, cpr, equipment slots, examine, breathing (internals, o2/co2/plasma/n2o/miasma), pressure + temperature damage, explosions (fixed: mobs used to ignore them), organs, limbs and surgery (see medical) |
 | species | 🟡 | human, lizard, plasmaman, pod, fly, skeleton, zombie, ashwalker, lava dwarf (data + basic hooks) |
 | mob/dead/observer (ghosts) | ✅ | orbit, teleport, reenter, deadchat |
 | speech, languages, radio prefixes | 🟡 | say/whisper/languages work, radio works thru the simplified telecomms check. sol common added for humans |

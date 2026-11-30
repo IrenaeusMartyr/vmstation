@@ -176,6 +176,13 @@ export class Mob extends Movable {
       this.nextStep = now + 50;
       return;
     }
+    // space movement and anything else that wants a say (game/mobs/spacemove.ts)
+    const pre = { blocked: false };
+    world.events.emit("preMove", this, dir, pre);
+    if (pre.blocked) {
+      this.nextStep = now + 200;
+      return;
+    }
     if (!this.canMove()) {
       // cant move but we can still turn to look around if we're not out cold
       if (this.stat === Stat.Conscious && !this.buckledTo) this.dir = dir;

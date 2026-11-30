@@ -1,0 +1,95 @@
+// zero-g. ported (simplified) from the og Process_Spacemove + newtonian movement: in space u cant just walk,
+// u need something to push off from (a wall, a lattice, a table...). push off into the void and u drift in
+// that direction until u hit something or reach gravity. a jetpack (turned on) lets u fly around properly
+import { world } from "../../engine/world";
+import type { Mob } from "../../engine/mob";
+import type { Turf } from "../../engine/turf";
+import { registerType } from "../../engine/registry";
+import { Living } from "./living";
+import { Human } from "./human";
+import { Tank } from "../atmos/machines";
+import { Subsystem, Master } from "../../controllers/master";
+
+export function noGravity(t: Turf | null): boolean {
+  return !!t && (t.isType("/turf/open/space") || t.area.type.startsWith("/area/space"));
+}
+
+/** something solid next to u to kick off from */
+function canPushOff(t: Turf): boolean {
+  // og: any turf that isnt space counts, so walking exterior plating is fine
+  if (!t.isType("/turf/open/space")) return true;
+  for (const n of world.neighbours(t, true)) {
+    if (n.density || !n.isType("/turf/open/space")) return true;
+    if (n.contents.some((c) => c.density || c.isType("/obj/structure/lattice") || c.isType("/obj/structure/grille") || c.isType("/obj/structure/table"))) return true;
+  }
+  return t.contents.some((c) => c.isType("/obj/structure/lattice"));
+}
+
+export class Jetpack extends Tank {
+  override type = "/obj/item/tank/jetpack";
+  on = false;
+  override attackSelf(user: Mob) {
+    this.on = !this.on;
+    user.toChat(`<span class='notice'>You turn ${this.on ? "on" : "off"} the jetpack.</span>`);
+    this.iconState = this.iconState.replace(/-on$/, "") + (this.on ? "-on" : "");
+  }
+  /** one puff of gas per move */
+  thrust(): boolean {
+    if (!this.on) return false;
+    if (this.air.totalMoles() < 0.005) return false;
+    this.air.remove(0.005);
+    return true;
+  }
+}
+
+function jetpackOf(m: Mob): Jetpack | null {
+  if (!(m instanceof Human)) return null;
+  const back = m.slots.back;
+  if (back instanceof Jetpack) return back;
+  const suit = m.slots.s_store;
+  return suit instanceof Jetpack ? suit : null;
+}
+
+export const drifting = new Map<Living, number>();
+
+world.events.on("preMove", (m: Mob, dir: number, out: { blocked: boolean }) => {
+  if (!(m instanceof Living) || m.isType("/mob/dead") || m.buckledTo) return;
+  const t = m.getTurf();
+  if (!noGravity(t) || !t) {
+    drifting.delete(m);
+    return;
+  }
+  if (jetpackOf(m)?.thrust()) {
+    drifting.delete(m);
+    return;
+  }
+  if (!canPushOff(t)) {
+    // no handholds: u go where newton says, not where u want
+    out.blocked = true;
+    return;
+  }
+  // pushing off: this step goes ahead, and if it lands u in the void u keep going
+  setTimeout(() => {
+    const now = m.getTurf();
+    if (noGravity(now) && now && !canPushOff(now) && !jetpackOf(m)?.on) drifting.set(m, dir);
+  }, 0);
+});
+
+export class DriftSubsystem extends Subsystem {
+  name = "Drift";
+  override wait = 5; // half a second per tile
+  fire() {
+    for (const [m, dir] of drifting) {
+      const t = m.getTurf();
+      if (m.destroyed || !noGravity(t) || m.anchored || m.buckledTo || m.pulledBy) {
+        drifting.delete(m);
+        continue;
+      }
+      if (!m.step(dir)) drifting.delete(m); // bonk
+    }
+  }
+}
+export const SSdrift = new DriftSubsystem();
+Master.add(SSdrift);
+
+registerType("/obj/item/tank/jetpack", Jetpack);
