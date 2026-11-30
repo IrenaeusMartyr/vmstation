@@ -20,6 +20,7 @@ import { DATA } from "../../../config";
 import { readJson } from "../../../util/json";
 import { CARDINALS } from "@vmstation/shared";
 import { pick, prob } from "../../util";
+import { openUI } from "../../ui";
 
 const e = escapeHtml;
 const SMALL = 2;
@@ -58,6 +59,7 @@ export class Parrot extends SimpleAnimal {
     super.initialize();
     if (!Array.isArray(this.speechBuffer)) this.speechBuffer = [];
     if (!this.ears) this.ears = world.spawn<Radio>(pick(HEADSETS), this);
+    if (!this.availableChannels.length) this.updateChannels();
   }
   override examine(user: Mob) {
     const out = super.examine(user);
@@ -74,6 +76,57 @@ export class Parrot extends SimpleAnimal {
     if (speaker === this || this.stat !== Stat.Conscious || !prob(50) || !text?.trim()) return;
     if (this.speechBuffer.length >= 500) this.speechBuffer.splice(Math.floor(Math.random() * this.speechBuffer.length), 1);
     if (!this.speechBuffer.includes(text)) this.speechBuffer.push(text);
+  }
+  /** Off the radio it's harder to catch: only one phrase in ten sticks */
+  heardRadio(speaker: Atom, text: string) {
+    if (prob(10)) this.heardSpeech(speaker, text);
+  }
+  /** available_channels: the radio keys its headset can use */
+  updateChannels() {
+    const keyOf: Record<string, string> = { Engineering: ":e", Command: ":c", Security: ":s", Science: ":n", Medical: ":m", Supply: ":u", Service: ":v" };
+    this.availableChannels = this.ears ? Object.keys(this.ears.channels).map((c) => keyOf[c]).filter(Boolean) : [];
+  }
+  /** Drag the parrot onto yourself to see its headset (show_inv) */
+  mouseDragTo(to: Atom, user: Mob) {
+    if (to !== user || !user.adjacent(this) || !(user instanceof Human || user.isType("/mob/living/silicon/robot"))) return false;
+    openUI(user, this);
+    return true;
+  }
+  uiKind = "browse";
+  uiSize: [number, number] = [325, 500];
+  uiTitle() {
+    return this.name;
+  }
+  uiCanUse(user: Mob) {
+    return user.adjacent(this) && !user.incapacitated() && (user instanceof Human || user.isType("/mob/living/silicon/robot"));
+  }
+  uiData() {
+    const a = this.ears ? `<a href='#' data-act='remove_inv'>${escapeHtml(this.ears.name)}</a>` : "<a href='#' data-act='add_inv'>Nothing</a>";
+    return { html: `<div align='center'><b>Inventory of ${escapeHtml(this.name)}</b></div><p><br><b>Headset:</b> ${a}` };
+  }
+  uiAct(user: Mob, action: string) {
+    if (action === "remove_inv") {
+      if (!this.ears) return user.toChat("<span class='warning'>There is nothing to remove from its ears!</span>"), false;
+      if (this.stat === Stat.Conscious) this.say(`${this.availableChannels.length ? `${pick(this.availableChannels)} ` : ""}BAWWWWWK LEAVE THE HEADSET BAWKKKKK!`);
+      this.ears.forceMove(this.getTurf());
+      this.ears = null;
+      // Its phrases lose their radio keys
+      this.speak = this.speak.map((p) => p.replace(/^[:.#]\w\s*/, ""));
+      this.updateChannels();
+      return true;
+    }
+    if (action === "add_inv") {
+      const item = user.getActiveHeld();
+      if (!item) return user.toChat("<span class='warning'>You have nothing in your hand to put on its ears!</span>"), false;
+      if (this.ears) return user.toChat("<span class='warning'>It's already wearing something!</span>"), false;
+      if (!(item instanceof Radio) || !item.isType("/obj/item/radio/headset")) return user.toChat("<span class='warning'>This object won't fit!</span>"), false;
+      if (!user.transferItemTo(item, this)) return false;
+      this.ears = item;
+      user.toChat(`<span class='notice'>You fit the headset onto ${escapeHtml(this.name)}.</span>`);
+      this.updateChannels();
+      return true;
+    }
+    return false;
   }
   /** ":e Check the crystal" goes out on the engineering channel, if we have a headset for it */
   override say(message: string) {

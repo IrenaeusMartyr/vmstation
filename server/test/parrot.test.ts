@@ -45,4 +45,22 @@ test("parrots", async () => {
   poly.attackHand(human);
   assert.equal(poly.state, "attack");
   assert.equal(poly.interest, human);
+
+  // Radio learning: one in ten of the half it hears
+  const r = Math.random;
+  Math.random = () => 0.01;
+  poly.speechBuffer = [];
+  poly.heardRadio(human, "Delam in five");
+  assert.ok(poly.speechBuffer.includes("Delam in five"), "learned off the radio");
+  Math.random = r;
+  // The inventory: take the headset off and put one back
+  poly.uiAct(human, "remove_inv");
+  assert.equal(poly.ears, null);
+  assert.equal(poly.availableChannels.length, 0);
+  for (const h of [...human.held]) if (h) human.dropItem(h);
+  const sec = world.spawn<any>("/obj/item/radio/headset/headset_sec", human.getTurf());
+  human.putInHands(sec);
+  poly.uiAct(human, "add_inv");
+  assert.equal(poly.ears, sec);
+  assert.ok(poly.availableChannels.includes(":s"));
 });

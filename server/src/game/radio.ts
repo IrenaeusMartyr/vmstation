@@ -243,6 +243,8 @@ export function broadcast(source: Radio, speaker: Atom, text: string, language: 
       const langIcon = languageIcon(language, m);
       const loud = source.useCommand ? " style='font-size:1.25em; font-weight:bold'" : "";
       m.hearMessage(`<span class='${cls}'${loud}><span class='name'>[${escapeHtml(channel)}] ${escapeHtml(voice)}</span> ${langIcon}<span class='message'>says, "${escapeHtml(t)}"</span></span>`, ChatType.Radio, null);
+      // Mimics (parrots) get the words themselves
+      (m as Mob & { heardRadio?(speaker: Atom, text: string): void }).heardRadio?.(speaker, t);
     }
   }
   // Ghosts hear all radio, its one of the best parts of being dead
