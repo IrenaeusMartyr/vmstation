@@ -451,7 +451,7 @@ export class Human extends Carbon {
 
   /** Cuffed? Resisting means wriggling out of them (takes a minute) */
   override resist() {
-    if (this.handcuffed && this.canClick()) {
+    if ((this.handcuffed || this.legcuffed) && this.canClick()) {
       this.changeNextMove(20);
       void resistRestraints(this);
       return;
@@ -516,6 +516,8 @@ export class Human extends Carbon {
         o.push({ icon: "icons/mob/mob", state: "id", layer });
         continue;
       }
+      // worn_overlays(): extra layers an item draws on top of itself (the cult's shield aura)
+      for (const extra of (item as Item & { wornOverlays?(): Overlay[] }).wornOverlays?.() ?? []) o.push(extra);
       const worn = item.wornOverlay(dmiPath((item as any).alternateWornIcon || WORN_ICON[slot] || "icons/mob/mob"), layer);
       if (slot === "w_uniform" && (item as any).itemColor) worn.state = (item as any).wornIconState ?? (item as any).itemColor;
       o.push(worn);

@@ -1,0 +1,856 @@
+// The cult's gear. Ported from modules/antagonists/cult/cult_items.dm (plus the enchanted rifles from
+// rifle.dm, the dash action from dash_weapon.dm, illusions from illusion.dm and whetstones from sharpener.dm).
+// Most of it punishes anyone outside the cult who tries to use it.
+import { dirOffset } from "@vmstation/shared";
+import { world } from "../../engine/world";
+import { escapeHtml, type Atom } from "../../engine/atom";
+import type { Overlay } from "@vmstation/shared";
+import { Mob, NODROP, Stat } from "../../engine/mob";
+import { Item } from "../../engine/item";
+import type { Turf } from "../../engine/turf";
+import type { Movable } from "../../engine/movable";
+import { Trait } from "../../engine/traits";
+import { registerType } from "../../engine/registry";
+import { Human } from "../mobs/human";
+import { Living } from "../mobs/living";
+import { HostileAnimal } from "../mobs/simple";
+import { Flashlight } from "../items/items";
+import { TwoHanded } from "../items/gear";
+import { HoodedSuit } from "../items/clothing_toggles";
+import { BallisticGun, Bola, type Projectile } from "../combat/weapons";
+import { beam } from "../effects/beam";
+import { registerReagentEffect } from "../reagents/effects";
+import { SSshuttle } from "../shuttle/emergency";
+import { security, priorityAnnounce } from "../announce";
+import { registerUI } from "../ui";
+import { log, LogCategory } from "../../log";
+import { pick, prob, rand } from "../util";
+import { isCultist } from "./cult";
+import { Soulstone, ConstructShell, Construct, Shade } from "./constructs";
+
+const e = escapeHtml;
+const RICOCHETS = ["sound/weapons/effects/ric1.ogg", "sound/weapons/effects/ric2.ogg", "sound/weapons/effects/ric3.ogg", "sound/weapons/effects/ric4.ogg", "sound/weapons/effects/ric5.ogg"];
+const arm = () => pick(["l_arm", "r_arm"]) as "l_arm" | "r_arm";
+
+/** Shoved away from cult gear: drop it and fall down */
+function rejectItem(user: Mob, item: Item, paralyze = 100) {
+  if (user.isHolding(item) || item.loc === user) user.unequip(item);
+  if (item.loc === user) item.forceMove(user.getTurf());
+  if (user instanceof Living && paralyze) user.paralyze(paralyze);
+}
+
+// ---- blades ----
+export class CultBlade extends Item {
+  override type = "/obj/item/melee/cultblade";
+  override attack(target: Mob, user: Mob) {
+    if (!isCultist(user)) {
+      user.visibleMessage(`<span class='warning'>A powerful force shoves ${e(user.name)} away from ${e(target.name)}!</span>`, "<span class='cultlarge'>\"You shouldn't play with sharp things. You'll poke someone's eye out.\"</span>");
+      rejectItem(user, this);
+      if (user instanceof Living) user.applyDamage(rand(this.force / 2, this.force), "brute", arm());
+      return;
+    }
+    super.attack(target, user);
+  }
+  override pickup(user: Mob) {
+    super.pickup(user);
+    if (!isCultist(user)) user.toChat("<span class='cultlarge'>\"I wouldn't advise that.\"</span>");
+  }
+}
+/** The blade summoned with a Spirit Realm ghost: bound to their hand */
+export class GhostBlade extends CultBlade {
+  override type = "/obj/item/melee/cultblade/ghost";
+  override initialize() {
+    super.initialize();
+    this.itemFlags |= NODROP;
+  }
+  override dropped(user: Mob) {
+    super.dropped(user);
+    if (!this.destroyed) this.qdel();
+  }
+}
+
+/** The dash action (dash_weapon.dm): teleport to a spot you can see, then wait for the charge */
+class Dash {
+  charges = 1;
+  maxCharges = 1;
+  chargeRate = 250;
+  constructor(readonly item: Item) {}
+  teleport(user: Living, target: Atom) {
+    if (this.charges <= 0) return false;
+    const t = target.getTurf();
+    const from = user.getTurf();
+    if (!t || !from || t.density || !world.inView(user, t, 7)) return false;
+    const out = world.spawn("/obj/effect/temp_visual/dir_setting/cult/phase/out", from, { dir: user.dir });
+    user.forceMove(t);
+    t.playSound("sound/magic/enter_blood.ogg", 25, true);
+    const inn = world.spawn("/obj/effect/temp_visual/dir_setting/cult/phase", t, { dir: user.dir });
+    beam(out, inn, "sendbeam", "icons/effects/beam.dmi", 20);
+    this.charges--;
+    this.item.addTimer(() => {
+      this.charges = Math.min(this.maxCharges, this.charges + 1);
+      this.item.playSound("sound/magic/exit_blood.ogg", 50, true);
+      const holder = this.item.loc;
+      if (holder instanceof Mob) holder.toChat(`<span class='notice'>Rend the Veil now has ${this.charges}/${this.maxCharges} charges.</span>`);
+    }, this.chargeRate);
+    return true;
+  }
+}
+
+export class CultBastard extends Item {
+  override type = "/obj/item/twohanded/required/cult_bastard";
+  blocksProjectiles = true;
+  spinning = false;
+  spinCooldown = 250;
+  nextSpin = 0;
+  dashToggled = true;
+  dash = new Dash(this);
+  override initialize() {
+    super.initialize();
+    this.lightRange = 4;
+    this.lightColor = "#ff0000";
+  }
+  souls() {
+    return this.contents.filter((c): c is Soulstone => c instanceof Soulstone);
+  }
+  override examine(user: Mob) {
+    const n = this.souls().length;
+    return [...super.examine(user), n ? `<b>There are ${n} souls trapped within the sword's core.</b>` : "The sword appears to be quite lifeless."];
+  }
+  override attackSelf(user: Mob) {
+    this.dashToggled = !this.dashToggled;
+    user.toChat(this.dashToggled ? `<span class='notice'>You raise ${e(this.name)} and prepare to jaunt with it.</span>` : `<span class='notice'>You lower ${e(this.name)} and prepare to swing it normally.</span>`);
+  }
+  override pickup(user: Mob) {
+    super.pickup(user);
+    if (!isCultist(user)) {
+      user.toChat("<span class='cultlarge'>\"I wouldn't advise that.\"</span>");
+      this.force = 5;
+      return;
+    }
+    this.force = 35;
+    user.addAction({ id: `bastard_dash_${this.id}`, name: "Rend the Veil", icon: "icons/mob/actions/actions_cult", state: "phaseshift", use: () => this.attackSelf(user) });
+    user.addAction({ id: `bastard_spin_${this.id}`, name: "Geometer's Fury", icon: "icons/mob/actions/actions_cult", state: "sintouch", bg: "bg_demon", use: () => this.spin(user) });
+  }
+  override dropped(user: Mob) {
+    super.dropped(user);
+    user.removeAction(`bastard_dash_${this.id}`);
+    user.removeAction(`bastard_spin_${this.id}`);
+  }
+  /** Geometer's Fury: five seconds of spinning, striking everyone adjacent and turning every blow */
+  spin(user: Mob) {
+    if (!(user instanceof Living) || !isCultist(user) || Date.now() < this.nextSpin || !user.isHolding(this)) return;
+    this.nextSpin = Date.now() + this.spinCooldown * 100;
+    user.changeNextMove(50);
+    this.spinning = true;
+    this.slowdown += 1.5;
+    user.visibleMessage(`<span class='danger'>${e(user.name)} begins swinging the sword with inhuman strength!</span>`);
+    user.playSound("sound/weapons/fwoosh.ogg", 75);
+    const oldColor = user.color;
+    user.color = "#ff0000";
+    for (let tick = 8; tick <= 50; tick += 8) {
+      user.addTimer(() => {
+        if (!this.spinning || !user.isHolding(this)) return;
+        user.playSound("sound/weapons/fwoosh.ogg", 75);
+        user.dir = [1, 4, 2, 8][(tick / 8) % 4];
+        for (const t of world.turfsInRange(user, 1)) for (const m of [...t.contents]) if (m instanceof Living && m !== user) this.attack(m, user);
+      }, tick);
+    }
+    user.addTimer(() => {
+      this.spinning = false;
+      this.slowdown -= 1.5;
+      user.color = oldColor;
+      user.visibleMessage(`<span class='warning'>${e(user.name)}'s inhuman strength dissipates and the sword's runes grow cold!</span>`);
+    }, 50);
+  }
+  blockReaction() {
+    // While spinning, everything is turned aside
+    return this.spinning ? 50 : 0;
+  }
+  onShieldBlock(owner: Living, _by: Atom, _damage: number) {
+    this.playSound(this.spinning ? pick(RICOCHETS) : "sound/weapons/parry.ogg", 75, true);
+    return true;
+  }
+  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
+    if (!(user instanceof Living)) return;
+    if (this.dashToggled && !proximity) {
+      if (isCultist(user)) this.dash.teleport(user, target);
+      return;
+    }
+    if (!proximity) return;
+    if (target instanceof Human && target.stat !== Stat.Conscious) {
+      const ss = world.spawn<Soulstone>("/obj/item/soulstone", this);
+      void ss.captureVictim(target, user).then((ok) => {
+        if (!ok && !ss.destroyed) ss.qdel();
+      });
+    }
+    if (target instanceof ConstructShell) {
+      const ss = this.souls().find((s) => s.shade());
+      if (ss) target.attackBy(ss, user);
+    }
+  }
+}
+
+// ---- restraints ----
+export class CultBola extends Bola {
+  override type = "/obj/item/restraints/legcuffs/bola/cult";
+  override breakouttime = 60;
+  override knockdown = 20;
+  override pickup(user: Mob) {
+    super.pickup(user);
+    if (!isCultist(user) && user instanceof Human) {
+      user.toChat("<span class='warning'>The bola seems to take on a life of its own!</span>");
+      this.ensnare(user);
+    }
+  }
+  override throwImpact(hit: Atom, thrower: Atom | null) {
+    if (isCultist(hit as Mob)) return;
+    super.throwImpact(hit, thrower);
+  }
+}
+
+// ---- clothing ----
+/** equipped() on the empowered armour, flagellant robes and zealot's blindfold */
+function punishWearer(user: Mob, item: Item, blind = false) {
+  if (isCultist(user) || !(user instanceof Living)) return false;
+  user.toChat(blind ? "<span class='cultlarge'>\"You want to be blind, do you?\"</span>" : "<span class='cultlarge'>\"I wouldn't advise that.\"</span>");
+  if (!blind) user.toChat("<span class='warning'>An overwhelming sense of nausea overpowers you!</span>");
+  // Let the equip finish before throwing it off
+  item.addTimer(() => {
+    if (user.destroyed) return;
+    rejectItem(user, item);
+    user.dizziness += 30;
+    if (blind) user.eyeBlind = Math.max(user.eyeBlind, 30);
+  }, 0);
+  return true;
+}
+export class CultShieldArmor extends HoodedSuit {
+  override type = "/obj/item/clothing/suit/hooded/cultrobes/cult_shield";
+  currentCharges = 3;
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    if (slot === "wear_suit") punishWearer(user, this);
+  }
+  wornHitReaction(owner: Living, _by: Atom, text: string) {
+    if (!this.currentCharges) return false;
+    owner.visibleMessage(`<span class='danger'>${text[0].toUpperCase()}${text.slice(1)} is deflected in a burst of blood-red sparks!</span>`);
+    this.currentCharges--;
+    world.spawn("/obj/effect/temp_visual/cult/sparks", owner.getTurf()!);
+    if (!this.currentCharges) {
+      owner.visibleMessage(`<span class='danger'>The runed shield around ${e(owner.name)} suddenly disappears!</span>`);
+      owner.updateIcon();
+    }
+    return true;
+  }
+  wornOverlays(): Overlay[] {
+    return this.currentCharges ? [{ icon: "icons/effects/cult_effects.dmi", state: "shield-cult", layer: 4.01 }] : [];
+  }
+}
+export class BerserkerRobes extends HoodedSuit {
+  override type = "/obj/item/clothing/suit/hooded/cultrobes/berserker";
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    if (slot === "wear_suit") punishWearer(user, this);
+  }
+}
+export class CultBlindfold extends Item {
+  override type = "/obj/item/clothing/glasses/hud/health/night/cultblind";
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    if (slot === "glasses") punishWearer(user, this, true);
+  }
+}
+
+// ---- unholy water: mends the faithful, burns everyone else ----
+registerReagentEffect("fuel/unholywater", {
+  touch: (m, method, volume) => {
+    // Splashed or sprayed, a quarter of it soaks in
+    if ((method === 0 || method === 3) && m instanceof Human) m.reagents?.add("/datum/reagent/fuel/unholywater", volume / 4);
+  },
+  life: (m, _r, holder) => {
+    if (isCultist(m)) {
+      const now = Date.now();
+      for (const k of ["stunnedUntil", "knockdownUntil", "paralyzedUntil", "unconsciousUntil"] as const) if (m[k] > now) m[k] = Math.max(now, m[k] - 4000);
+      m.adjustStaminaLoss(-10, false);
+      m.adjustToxLoss(-2, false);
+      m.adjustOxyLoss(-2, false);
+      m.adjustBruteLoss(-2, false);
+      m.adjustFireLoss(-2, false);
+      if (m instanceof Human && m.bloodVolume < 560) m.bloodVolume += 3;
+    } else {
+      // About 90 damage when 50 units are thrown
+      m.adjustBrainLoss(3);
+      m.adjustToxLoss(2, false);
+      m.adjustFireLoss(2, false);
+      m.adjustOxyLoss(2, false);
+      m.adjustBruteLoss(2, false);
+    }
+    m.updateHealth();
+    holder.remove("/datum/reagent/fuel/unholywater", 1);
+  },
+});
+
+// ---- the cursed orb: delays the escape shuttle ----
+let curseLimit = 0;
+const CURSES = [
+  "A fuel technician just slit his own throat and begged for death.",
+  "The shuttle's navigation programming was replaced by a file containing just two words: IT COMES.",
+  "The shuttle's custodian was found washing the windows with their own blood.",
+  "A shuttle engineer began screaming 'DEATH IS NOT THE END' and ripped out wires until an arc flash seared off her flesh.",
+  "A shuttle inspector started laughing madly over the radio and then threw herself into an engine turbine.",
+  "The shuttle dispatcher was found dead with bloody symbols carved into their flesh.",
+  "The shuttle's transponder is emitting the encoded message 'FEAR THE OLD BLOOD' in lieu of its assigned identification signal.",
+];
+export function resetShuttleCurses() {
+  curseLimit = 0;
+}
+export class ShuttleCurse extends Item {
+  override type = "/obj/item/shuttle_curse";
+  override attackSelf(user: Mob) {
+    if (!isCultist(user)) {
+      rejectItem(user, this);
+      return user.toChat(`<span class='warning'>A powerful force shoves you away from ${e(this.name)}!</span>`);
+    }
+    if (curseLimit > 1) return user.toChat("<span class='notice'>We have exhausted our ability to curse the shuttle.</span>");
+    if ([...world.atoms.values()].some((a) => a.isType("/obj/singularity/narsie") && !a.destroyed)) return user.toChat("<span class='warning'>Nar'Sie is already on this plane, there is no delaying the end of all things.</span>");
+    if (SSshuttle.mode !== "called") return;
+    const curseTime = 1800;
+    SSshuttle.timerEnd += curseTime;
+    const coefficient = security.level === "green" ? 2 : security.level === "blue" ? 1 : 0.5;
+    const surplus = SSshuttle.timerEnd - world.time - 6000 * coefficient;
+    if (surplus > 0) {
+      SSshuttle.canRecall = false;
+      setTimeout(() => (SSshuttle.canRecall = true), surplus * 100);
+    }
+    user.toChat("<span class='danger'>You shatter the orb! A dark essence spirals into the air, then disappears.</span>");
+    user.playSound("sound/effects/glassbr1.ogg", 50, true);
+    log(LogCategory.Game, `${user.ckey} cursed the emergency shuttle`);
+    curseLimit++;
+    this.qdel();
+    setTimeout(() => {
+      const left = CURSES.filter((c) => !usedCurses.has(c));
+      const msg = pick(left.length ? left : CURSES);
+      usedCurses.add(msg);
+      priorityAnnounce(`${msg} The shuttle will be delayed by three minutes.`, "System Failure", "sound/misc/notice1.ogg");
+    }, 2000);
+  }
+}
+const usedCurses = new Set<string>();
+
+// ---- veil shifter: a short hop forward, taking whatever you're pulling along ----
+export class VeilShifter extends Item {
+  override type = "/obj/item/cult_shift";
+  uses = 4;
+  override examine(user: Mob) {
+    return [...super.examine(user), this.uses ? `<span class='cult'>It has ${this.uses} use${this.uses === 1 ? "" : "s"} remaining.</span>` : "<span class='cult'>It seems drained.</span>"];
+  }
+  /** get_teleport_loc(): nine tiles ahead, give or take */
+  destination(user: Living): Turf | null {
+    const from = user.getTurf();
+    if (!from) return null;
+    const [dx, dy] = dirOffset(user.dir || 2);
+    const options: Turf[] = [];
+    for (let along = 9; along <= 10; along++) {
+      for (let side = -1; side <= 1; side++) {
+        const x = from.x + dx * along + (dx ? 0 : side);
+        const y = from.y + dy * along + (dy ? 0 : side);
+        const t = world.turfAt(x, y, from.z);
+        if (t && !t.density && !t.contents.some((c) => c.density && (c as Movable).anchored)) options.push(t);
+      }
+    }
+    return options.length ? pick(options) : null;
+  }
+  override attackSelf(user: Mob) {
+    if (!this.uses || !(user instanceof Human)) return user.toChat(`<span class='warning'>${e(this.name)} is dull and unmoving in your hands.</span>`);
+    if (!isCultist(user)) {
+      rejectItem(user, this, 0);
+      return user.toChat(`<span class='warning'>${e(this.name)} flickers out of your hands, your connection to this dimension is too strong!</span>`);
+    }
+    const from = user.getTurf()!;
+    const dest = this.destination(user);
+    if (!dest) return user.toChat("<span class='warning'>The veil cannot be torn here!</span>");
+    this.uses--;
+    if (this.uses <= 0) this.iconState = "shifter_drained";
+    from.playSound("sparks", 50, true);
+    world.spawn("/obj/effect/temp_visual/dir_setting/cult/phase/out", from, { dir: user.dir });
+    const pulled = user.pulling;
+    if (pulled) pulled.forceMove(dest);
+    user.forceMove(dest);
+    if (pulled && !pulled.destroyed) user.startPulling(pulled, true);
+    world.spawn("/obj/effect/temp_visual/dir_setting/cult/phase", dest, { dir: user.dir });
+    dest.playSound("sound/effects/phasein.ogg", 25, true);
+  }
+}
+
+// ---- void torch: send an item straight into a fellow cultist's hands ----
+export class VoidTorch extends Flashlight {
+  override type = "/obj/item/flashlight/flare/culttorch";
+  charges = 5;
+  override initialize() {
+    super.initialize();
+    this.on = true;
+    this.lightRange = 1;
+    this.lightColor = "#ff0000";
+  }
+  override attackSelf() {}
+  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
+    if (!proximity) return;
+    if (!isCultist(user)) return user.toChat("That doesn't seem to do anything useful.");
+    if (!(target instanceof Item)) return user.toChat(`<span class='warning'>${e(this.name)} can only transport items!</span>`);
+    const cultists = [...world.players].map((p) => p.mob).filter((m): m is Living => m instanceof Living && m !== user && isCultist(m) && m.stat !== Stat.Dead);
+    user.client?.openWindow({ id: "picker:culttorch", kind: "picker", title: `Who do you wish to call to ${this.name}?`, width: 280, height: 320, data: { ui: "cultitems", action: "torch", arg: "target", extra: { torch: this.id, item: target.id }, options: cultists.map((c) => ({ id: String(c.id), name: c.name })) } });
+  }
+  send(user: Mob, item: Item, to: Mob | null) {
+    if (this.destroyed || !user.adjacent(this) || (user instanceof Living && user.incapacitated())) return;
+    if (!(to instanceof Living)) return user.toChat("<span class='cult italic'>You require a destination!</span>");
+    if (to.stat === Stat.Dead) return user.toChat(`<span class='cult italic'>${e(to.name)} has died!</span>`);
+    if (!isCultist(to)) return user.toChat(`<span class='cult italic'>${e(to.name)} is not a follower of the Geometer!</span>`);
+    if (user.holds(item)) return user.toChat(`<span class='cult italic'>${e(item.name)} must be on a surface in order to teleport it!</span>`);
+    if (!item.loc?.isTurf() || !user.adjacent(item)) return;
+    user.toChat(`<span class='cult italic'>You ignite ${e(item.name)} with ${e(this.name)}, turning it to ash, but through the torch's flames you see that ${e(item.name)} has reached ${e(to.name)}!</span>`);
+    if (!to.putInHands(item, false)) item.forceMove(to.getTurf());
+    this.charges--;
+    user.toChat(`${e(this.name)} now has ${this.charges} charge${this.charges === 1 ? "" : "s"}.`);
+    if (this.charges <= 0) this.qdel();
+  }
+}
+
+// ---- the blood halberd (a greater blood rite) ----
+export class CultSpear extends TwoHanded {
+  override type = "/obj/item/twohanded/cult_spear";
+  override forceUnwielded = 17;
+  override forceWielded = 24;
+  blocksProjectiles = true;
+  owner: Living | null = null;
+  bondCooldown = 0;
+  bind(user: Living) {
+    this.owner = user;
+    user.addAction({ id: `bloodspear_${this.id}`, name: "Bloody Bond", icon: "icons/mob/actions/actions_cult", state: "bloodspear", bg: "bg_demon", use: () => this.recall() });
+  }
+  /** Bloody Bond: call the spear back to your hand */
+  recall() {
+    const o = this.owner;
+    if (!o || o.holds(this) || Date.now() < this.bondCooldown) return;
+    const st = this.getTurf();
+    const ot = o.getTurf();
+    if (!st || !ot || st.z !== ot.z || Math.max(Math.abs(st.x - ot.x), Math.abs(st.y - ot.y)) > 10) return o.toChat("<span class='cult'>The spear is too far away!</span>");
+    this.bondCooldown = Date.now() + 2000;
+    const holder = this.loc;
+    if (holder instanceof Living) {
+      holder.unequip(this, true);
+      this.forceMove(holder.getTurf());
+      holder.visibleMessage(`<span class='warning'>An unseen force pulls the blood spear from ${e(holder.name)}'s hands!</span>`);
+    }
+    this.throwAt(ot, 10, 2, o);
+  }
+  override destroy() {
+    this.owner?.removeAction(`bloodspear_${this.id}`);
+    this.owner = null;
+    super.destroy();
+  }
+  override updateIconState() {
+    this.iconState = `bloodspear${this.wielded ? 1 : 0}`;
+  }
+  blockReaction() {
+    // Wielded, the block chance doubles
+    return this.wielded ? this.blockChance : 0;
+  }
+  onShieldBlock(_owner: Living, by: Atom) {
+    this.playSound(by.isType("/obj/item/projectile") ? pick(RICOCHETS) : "sound/weapons/parry.ogg", 100, true);
+    return true;
+  }
+  throwImpact(hit: Atom, _thrower: Atom | null) {
+    if (!(hit instanceof Living)) return;
+    if (isCultist(hit)) {
+      this.playSound("sound/weapons/throwtap.ogg", 50);
+      if (hit.putInHands(this, false)) hit.visibleMessage(`<span class='warning'>${e(hit.name)} catches ${e(this.name)} out of the air!</span>`);
+      else hit.visibleMessage(`<span class='warning'>${e(this.name)} bounces off of ${e(hit.name)}, as if repelled by an unseen force!</span>`);
+      return;
+    }
+    if (!hit.traits.has(Trait.AntiMagic)) hit.paralyze(50);
+    this.breakSpear(hit.getTurf());
+  }
+  breakSpear(t: Turf | null) {
+    t ??= this.getTurf();
+    if (t) {
+      t.visibleMessage(`<span class='warning'>${e(this.name)} shatters and melts back into blood!</span>`);
+      world.spawn("/obj/effect/temp_visual/cult/sparks", t);
+      world.spawn("/obj/effect/decal/cleanable/blood/splatter", t);
+      t.playSound("sound/effects/glassbr3.ogg", 100);
+    }
+    this.qdel();
+  }
+}
+world.events.on("cultSpearBound", (spear: Item, user: Living) => {
+  if (spear instanceof CultSpear) spear.bind(user);
+});
+
+// ---- enchanted rifles: fire once, then a fresh one takes its place ----
+export class EnchantedRifle extends BallisticGun {
+  override type = "/obj/item/gun/ballistic/rifle/boltaction/enchanted";
+  gunsLeft = 30;
+  private firedThisClick = false;
+  override attackSelf() {}
+  override afterShot() {
+    super.afterShot();
+    this.firedThisClick = true;
+  }
+  override shoot(target: Atom, user: Mob) {
+    this.firedThisClick = false;
+    super.shoot(target, user);
+    if (!this.firedThisClick || this.destroyed) return;
+    if (this.gunsLeft > 0) {
+      const next = world.spawn<EnchantedRifle>(this.type, user.getTurf()!);
+      next.gunsLeft = this.gunsLeft - 1;
+      this.discard(user);
+      user.swapHand?.();
+      if (!user.putInHands(next, false)) next.qdel();
+    } else {
+      rejectItem(user, this, 0);
+    }
+  }
+  /** The plain rifle gets thrown aside; magic ones just vanish */
+  discard(user: Mob) {
+    user.unequip(this, true);
+    const from = user.getTurf();
+    if (!from) return this.qdel();
+    this.forceMove(from);
+    const t = pick([...world.turfsInRange(from, 7)].filter((x) => x !== from));
+    if (t) this.throwAt(t, 7, 1, user);
+  }
+  override dropped(user: Mob) {
+    super.dropped(user);
+    this.gunsLeft = 0;
+  }
+}
+export class ArcaneBarrage extends EnchantedRifle {
+  override type = "/obj/item/gun/ballistic/rifle/boltaction/enchanted/arcane_barrage";
+  override initialize() {
+    super.initialize();
+    this.itemFlags |= NODROP;
+  }
+  override discard(user: Mob) {
+    user.unequip(this, true);
+    this.qdel();
+  }
+  override dropped(user: Mob) {
+    super.dropped(user);
+    if (!this.destroyed) this.qdel();
+  }
+}
+/** Blood bolts pass harmlessly into cultists, mending them instead */
+world.events.on("mobProjectileHit", (target: Living, p: Projectile, out: { blocked: boolean }) => {
+  if (!p.isType("/obj/item/projectile/magic/arcane_barrage/blood") || !isCultist(target)) return;
+  const t = target.getTurf();
+  t?.playSound("sound/effects/splat.ogg", 50, true);
+  if (target instanceof Human && target.stat !== Stat.Dead) target.reagents?.add("/datum/reagent/fuel/unholywater", 4);
+  if ((target instanceof Shade || target instanceof Construct) && target.health + 5 < target.maxHealth) target.adjustBruteLoss(-5);
+  if (t) world.spawn("/obj/effect/temp_visual/cult/sparks", t);
+  out.blocked = true;
+});
+
+// ---- the blood beam (the greatest blood rite) ----
+export class BloodBeam extends Item {
+  override type = "/obj/item/blood_beam";
+  charging = false;
+  firing = false;
+  angle = 0;
+  override initialize() {
+    super.initialize();
+    this.itemFlags |= NODROP;
+  }
+  override dropped(user: Mob) {
+    super.dropped(user);
+    if (!this.destroyed) this.qdel();
+  }
+  override async afterAttack(target: Atom, user: Mob) {
+    if (this.firing || this.charging) return;
+    if (!(user instanceof Human)) return this.qdel();
+    this.angle = (Math.atan2(target.x - user.x, target.y - user.y) * 180) / Math.PI;
+    this.charging = true;
+    this.charge(user);
+    if (await user.doAfter(90, user)) {
+      this.firing = true;
+      void this.pewpew(user);
+      const shield = world.spawn("/obj/structure/emergency_shield/invoker", user.getTurf()!);
+      if (await user.doAfter(90, user)) {
+        user.paralyze(40);
+        user.toChat("<span class='cult italic'>You have exhausted the power of this spell!</span>");
+      }
+      this.firing = false;
+      if (!shield.destroyed) shield.qdel();
+      if (!this.destroyed) {
+        user.unequip(this, true);
+        this.qdel();
+      }
+    }
+    this.charging = false;
+  }
+  charge(user: Living) {
+    this.playSound("sound/magic/lightning_chargeup.ogg", 100, true);
+    for (let i = 1; i <= 12; i++) {
+      this.addTimer(() => {
+        if (!this.charging || this.destroyed) return;
+        const t = user.getTurf();
+        if (!t) return;
+        if (i < 4) world.spawn("/obj/effect/temp_visual/cult/rune_spawn/rune1/inner", t, { color: "#ff0000" });
+        else {
+          world.spawn("/obj/effect/temp_visual/cult/rune_spawn/rune5", t, { color: "#ff0000" });
+          world.spawn("/obj/effect/temp_visual/dir_setting/cult/phase/out", t, { dir: user.dir });
+        }
+      }, (i - 1) * 15);
+    }
+  }
+  async pewpew(user: Living) {
+    const from = this.getTurf();
+    if (!from) return;
+    let spread = 40;
+    let second = false;
+    for (let i = 1; i <= 12; i++) {
+      let setAngle: number;
+      if (second) {
+        setAngle = this.angle - spread;
+        spread -= 8;
+      } else {
+        await new Promise((r) => setTimeout(r, 1500));
+        setAngle = this.angle + spread;
+      }
+      second = !second; // The beams fire in pairs
+      if (!this.firing) break;
+      this.playSound("sound/magic/exit_blood.ogg", 75, true);
+      const here = user.getTurf();
+      if (here) world.spawn("/obj/effect/temp_visual/dir_setting/cult/phase", here, { dir: user.dir });
+      const rad = (setAngle * Math.PI) / 180;
+      let end: Turf = from;
+      for (let step = 1; step <= 40; step++) {
+        const t = world.turfAt(Math.round(from.x + Math.sin(rad) * step), Math.round(from.y + Math.cos(rad) * step), from.z);
+        if (!t) break;
+        end = t;
+        if (t.contents.some((c) => c.isType("/obj/effect/blessing"))) {
+          t.playSound("sound/machines/clockcult/ark_damage.ogg", 50, true);
+          break;
+        }
+        world.events.emit("narsieAct", t);
+        for (const m of [...t.contents]) {
+          if (!(m instanceof Living)) continue;
+          if (isCultist(m)) {
+            world.spawn("/obj/effect/temp_visual/cult/sparks", t);
+            if (m instanceof Human && m.stat !== Stat.Dead) m.reagents?.add("/datum/reagent/fuel/unholywater", 7);
+            if (m instanceof Shade || m instanceof Construct) m.adjustBruteLoss(-Math.min(15, m.maxHealth - m.health));
+          } else if (m.density) {
+            m.paralyze(20);
+            m.adjustBruteLoss(45);
+            m.playSound("sound/hallucinations/wail.ogg", 50, true);
+            m.emote?.("scream");
+          }
+        }
+      }
+      beam(user, end, "blood_beam", "icons/effects/beam.dmi", 7, 50, "/obj/effect/ebeam/blood");
+    }
+  }
+}
+
+// ---- the mirror shield ----
+export class MirrorShield extends Item {
+  override type = "/obj/item/shield/mirror";
+  illusions = 2;
+  blockReaction(owner: Living, by: Atom) {
+    if (!isCultist(owner)) {
+      if (prob(50)) {
+        const h = world.spawn<Illusion>("/mob/living/simple_animal/hostile/illusion", owner.getTurf()!);
+        h.copyParent(owner, 100, 20, 5);
+        h.faction = ["cult"];
+        h.target = owner;
+        owner.toChat(`<span class='danger'><b>${e(this.name)} betrays you!</b></span>`);
+      }
+      return false;
+    }
+    const p = by as Atom & { damage?: number; damageType?: string; reflectable?: number };
+    if (by.isType("/obj/item/projectile") && (p.damageType === "brute" || p.damageType === "burn") && (p.damage ?? 0) >= 30) {
+      const t = owner.getTurf()!;
+      t.visibleMessage(`<span class='warning'>The sheer force from ${e(by.name)} shatters the mirror shield!</span>`);
+      world.spawn("/obj/effect/temp_visual/cult/sparks", t);
+      t.playSound("sound/effects/glassbr3.ogg", 100);
+      owner.paralyze(25);
+      owner.unequip(this, true);
+      this.qdel();
+      return false;
+    }
+    return 0;
+  }
+  onShieldBlock(owner: Living) {
+    this.playSound("sound/weapons/parry.ogg", 100, true);
+    if (this.illusions > 0) {
+      this.illusions--;
+      this.addTimer(() => this.readd(), 450);
+      if (prob(60)) {
+        const m = world.spawn<Illusion>("/mob/living/simple_animal/hostile/illusion", owner.getTurf()!);
+        m.faction = ["cult"];
+        m.copyParent(owner, 70, 10, 5);
+      } else {
+        const m = world.spawn<Illusion>("/mob/living/simple_animal/hostile/illusion/escape", owner.getTurf()!);
+        m.copyParent(owner, 70, 10);
+        m.target = owner;
+      }
+    }
+    return true;
+  }
+  readd() {
+    this.illusions++;
+    if (this.illusions === 2 && this.loc instanceof Living) this.loc.toChat("<span class='cult italic'>The shield's illusions are back at full strength!</span>");
+  }
+  throwImpact(hit: Atom, thrower: Atom | null) {
+    if (!(hit instanceof Living)) return;
+    if (isCultist(hit)) {
+      this.playSound("sound/weapons/throwtap.ogg", 50);
+      if (hit.putInHands(this, false)) hit.visibleMessage(`<span class='warning'>${e(hit.name)} catches ${e(this.name)} out of the air!</span>`);
+      else hit.visibleMessage(`<span class='warning'>${e(this.name)} bounces off of ${e(hit.name)}, as if repelled by an unseen force!</span>`);
+      return;
+    }
+    if (hit.traits.has(Trait.AntiMagic)) return;
+    hit.paralyze(30);
+    if (!(thrower instanceof Mob)) return;
+    // It ricochets on to the next unbeliever, or back to its thrower
+    const t = hit.getTurf()!;
+    this.addTimer(() => {
+      if (this.destroyed || !this.loc?.isTurf()) return;
+      for (const n of world.turfsInRange(t, 2)) {
+        const next = n.contents.find((c): c is Living => c instanceof Living && c !== hit && c.density && !isCultist(c));
+        if (next) return void this.throwAt(next.getTurf()!, 3, 1, thrower);
+      }
+      const back = thrower.getTurf();
+      if (back) this.throwAt(back, 7, 1, null);
+    }, 1);
+  }
+}
+
+/** Illusions (illusion.dm): copies of someone that fight, or run, then vanish */
+export class Illusion extends HostileAnimal {
+  override type = "/mob/living/simple_animal/hostile/illusion";
+  lifeEnd = Infinity;
+  parentMob: Living | null = null;
+  multiplyChance = 0;
+  private copied: Overlay[] = [];
+  override faction = ["illusion"];
+  copyParent(original: Living, life = 50, hp = 100, damage = 0, replicate = 0) {
+    this.parentMob = original;
+    this.name = original.name;
+    this.icon = original.icon;
+    this.iconState = original.iconState;
+    this.copied = original.buildOverlays();
+    this.dir = original.dir;
+    this.lifeEnd = Date.now() + life * 100;
+    this.maxHealth = this.health = hp;
+    this.meleeDamageLower = this.meleeDamageUpper = damage;
+    this.multiplyChance = replicate;
+    this.faction = this.faction.filter((f) => f !== "neutral");
+    this.updateIcon();
+    this.addTimer(() => this.destroyed || this.death(), life);
+  }
+  override buildOverlays() {
+    return this.copied.length ? this.copied : super.buildOverlays();
+  }
+  override examine(user: Mob) {
+    return this.parentMob && !this.parentMob.destroyed ? this.parentMob.examine(user) : super.examine(user);
+  }
+  override death(gibbed = false) {
+    this.visibleMessage(`<span class='danger'>${e(this.name)} vanishes into thin air! It was a fake!</span>`);
+    super.death(gibbed);
+    if (!this.destroyed) this.qdel();
+  }
+  override attackTarget(t: Living) {
+    super.attackTarget(t);
+    if (!prob(this.multiplyChance) || t.stat === Stat.Dead || !this.parentMob) return;
+    const m = world.spawn<Illusion>(this.type, this.getTurf()!);
+    m.faction = [...this.faction];
+    m.copyParent(this.parentMob, 80, this.health / 2, this.meleeDamageUpper, this.multiplyChance / 2);
+    m.target = t;
+  }
+}
+export class EscapeIllusion extends Illusion {
+  override type = "/mob/living/simple_animal/hostile/illusion/escape";
+  override retreatDistance = 10;
+  override minimumDistance = 10;
+  override attackTarget() {}
+}
+// Cult illusions leave the faithful alone
+world.events.on("hostileTargetFilter", (mob: HostileAnimal, candidate: Living, out: { skip: boolean }) => {
+  if (mob instanceof Illusion && mob.faction.includes("cult") && isCultist(candidate)) out.skip = true;
+});
+
+// ---- whetstones (sharpener.dm) ----
+export class Sharpener extends Item {
+  override type = "/obj/item/sharpener";
+  used = 0;
+  increment = 4;
+  max = 30;
+  prefix = "sharpened";
+  requiresSharpness = 1;
+  override attackBy(item: Item, user: Mob) {
+    if (this.used) return user.toChat("<span class='warning'>The sharpening block is too worn to use again!</span>"), true;
+    if (item.force >= this.max || item.throwforce >= this.max) return user.toChat(`<span class='warning'>${e(item.name)} is much too powerful to sharpen further!</span>`), true;
+    if (this.requiresSharpness && !item.sharpness) return user.toChat("<span class='warning'>You can only sharpen items that are already sharp, such as knives!</span>"), true;
+    if (item.isType("/obj/item/melee/transforming/energy")) return user.toChat(`<span class='warning'>You don't think ${e(item.name)} will be the thing getting modified if you use it on ${e(this.name)}!</span>`), true;
+    const refined = sharpened.has(item);
+    if (item instanceof TwoHanded && item.forceWielded) {
+      if (item.forceWielded >= this.max) return user.toChat(`<span class='warning'>${e(item.name)} is much too powerful to sharpen further!</span>`), true;
+      if (item.wielded) return user.toChat(`<span class='warning'>${e(item.name)} must be unwielded before it can be sharpened!</span>`), true;
+      if (refined) return user.toChat(`<span class='warning'>${e(item.name)} has already been refined before. It cannot be sharpened further!</span>`), true;
+      item.forceWielded = Math.min(this.max, item.forceWielded + this.increment);
+    }
+    if (refined) return user.toChat(`<span class='warning'>${e(item.name)} has already been refined before. It cannot be sharpened further!</span>`), true;
+    user.visibleMessage(`<span class='notice'>${e(user.name)} sharpens ${e(item.name)} with ${e(this.name)}!</span>`, `<span class='notice'>You sharpen ${e(item.name)}, making it much more deadly than before.</span>`);
+    this.playSound("sound/items/unsheath.ogg", 25, true);
+    sharpened.add(item);
+    item.sharpness = 2; // IS_SHARP_ACCURATE
+    item.force = Math.min(this.max, item.force + this.increment);
+    item.throwforce = Math.min(this.max, item.throwforce + this.increment);
+    if (item instanceof TwoHanded && !item.wielded) item.forceUnwielded = item.force;
+    item.name = `${this.prefix} ${item.name}`;
+    this.name = `worn out ${this.name}`;
+    this.desc = `${this.desc} At least, it used to.`;
+    this.used = 1;
+    this.updateIcon();
+    return true;
+  }
+}
+const sharpened = new WeakSet<Item>();
+export class CultSharpener extends Sharpener {
+  override type = "/obj/item/sharpener/cult";
+  override increment = 5;
+  override max = 40;
+  override prefix = "darkened";
+  override updateIconState() {
+    this.iconState = `cult_sharpener${this.used ? "_used" : ""}`;
+  }
+}
+
+registerUI("cultitems", (p, action, params) => {
+  const u = p.mob;
+  if (!u || !isCultist(u)) return;
+  if (action === "torch") {
+    const torch = world.get(Number(params.torch));
+    const item = world.get(Number(params.item));
+    const to = world.get(Number(params.target));
+    if (torch instanceof VoidTorch && item instanceof Item) torch.send(u, item, to instanceof Mob ? to : null);
+  }
+});
+
+registerType("/obj/item/melee/cultblade", CultBlade);
+registerType("/obj/item/melee/cultblade/ghost", GhostBlade);
+registerType("/obj/item/twohanded/required/cult_bastard", CultBastard);
+registerType("/obj/item/restraints/legcuffs/bola/cult", CultBola);
+registerType("/obj/item/clothing/suit/hooded/cultrobes/cult_shield", CultShieldArmor);
+registerType("/obj/item/clothing/suit/hooded/cultrobes/berserker", BerserkerRobes);
+registerType("/obj/item/clothing/glasses/hud/health/night/cultblind", CultBlindfold);
+registerType("/obj/item/shuttle_curse", ShuttleCurse);
+registerType("/obj/item/cult_shift", VeilShifter);
+registerType("/obj/item/flashlight/flare/culttorch", VoidTorch);
+registerType("/obj/item/twohanded/cult_spear", CultSpear);
+registerType("/obj/item/gun/ballistic/rifle/boltaction/enchanted", EnchantedRifle);
+registerType("/obj/item/gun/ballistic/rifle/boltaction/enchanted/arcane_barrage", ArcaneBarrage);
+registerType("/obj/item/blood_beam", BloodBeam);
+registerType("/obj/item/shield/mirror", MirrorShield);
+registerType("/mob/living/simple_animal/hostile/illusion", Illusion);
+registerType("/mob/living/simple_animal/hostile/illusion/escape", EscapeIllusion);
+registerType("/obj/item/sharpener", Sharpener);
+registerType("/obj/item/sharpener/cult", CultSharpener);

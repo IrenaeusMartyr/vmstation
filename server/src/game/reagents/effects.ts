@@ -35,6 +35,8 @@ const EFFECTS = new Map<string, Effect>();
 function E(path: string, e: Effect) {
   EFFECTS.set(path.startsWith("/") ? path : `/datum/reagent/${path}`, e);
 }
+/** For reagents whose effects live with their antagonist (unholy water needs to know who's in the cult) */
+export const registerReagentEffect = E;
 
 /** Removes some of every reagent in a list (antitoxin/charcoal purging) */
 function purge(h: Reagents, prefix: string, amount: number, except?: string) {

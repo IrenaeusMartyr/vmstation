@@ -18,6 +18,7 @@ import { Living } from "../mobs/living";
 import { Observer, ghostize, INVISIBILITY_OBSERVER } from "../mobs/observer";
 import { isCultist, makeCultist, cultState } from "./cult";
 import { Soulstone } from "./constructs";
+import { CultBlade } from "./cult_items";
 import { equipOutfit } from "../jobs";
 import { pollGhosts } from "../ghost_poll";
 import { registerUI } from "../ui";
@@ -596,7 +597,7 @@ export class Rune extends Effect {
 }
 
 // ---- scribing with the ritual dagger ----
-export class RitualDagger extends Item {
+export class RitualDagger extends CultBlade {
   override type = "/obj/item/melee/cultblade/dagger";
   override attackSelf(user: Mob) {
     if (!isCultist(user)) return user.toChat("<span class='warning'>You can't make sense of the markings on the blade.</span>");

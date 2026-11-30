@@ -155,6 +155,7 @@ import "./machinery/access_controller";
 import "./objects/oddments";
 import "./antag/constructs";
 import "./antag/cult_runes";
+import "./antag/cult_items";
 import "./antag/cult_magic";
 import "./antag/cult_structures";
 import "./antag/revenant";

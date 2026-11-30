@@ -327,9 +327,9 @@ export const SPELLS: Spell[] = [
       u.client?.openWindow({ id: "picker:wizshift", kind: "picker", title: "Choose your form", width: 280, height: 240, data: { ui: "wizspell", action: "shapeshift", arg: "form", options: SHAPES.map(([p, n]) => ({ id: p, name: n })) } });
     } },
   { id: "arcane_barrage", name: "Arcane Barrage", desc: "Fire a torrent of arcane energy at your foes with this (powerful) spell. Each cast summons a single-use magic rifle into your hands.", cost: 3, cooldown: 30, icon: "arcane_barrage", invocation: "",
-    cast(u) { summonGun(u, "/obj/item/gun/ballistic/shotgun/boltaction/enchanted/arcane_barrage"); } },
+    cast(u) { summonGun(u, "/obj/item/gun/ballistic/rifle/boltaction/enchanted/arcane_barrage"); } },
   { id: "infinite_guns", name: "Lesser Summon Guns", desc: "Why reload when you have infinite guns? Summons an unending stream of bolt action rifles that deal little damage, but will knock targets down.", cost: 3, cooldown: 60, icon: "bolt_action", invocation: "",
-    cast(u) { summonGun(u, "/obj/item/gun/ballistic/shotgun/boltaction/enchanted"); } },
+    cast(u) { summonGun(u, "/obj/item/gun/ballistic/rifle/boltaction/enchanted"); } },
   { id: "lichdom", name: "Bind Soul", desc: "A dark necromantic pact that can forever bind your soul to an item of your choosing, turning you into an immortal Lich.", cost: 2, cooldown: 1, icon: "skeleton", invocation: "NECREM IMORTIUM!",
     cast(u) {
       const held = u.getActiveHeld();

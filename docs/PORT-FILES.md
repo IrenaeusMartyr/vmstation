@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 661 ported, 1710 typetree only, 557 not ported, 2928 files.
+Totals: 665 ported, 1706 typetree only, 557 not ported, 2928 files.
 
 ## code
 
@@ -375,7 +375,7 @@ Totals: 661 ported, 1710 typetree only, 557 not ported, 2928 files.
 | callback.dm | typetree only | 2 | - |
 | chatmessage.dm | typetree only | 1 | - |
 | cinematic.dm | typetree only | 14 | - |
-| dash_weapon.dm | typetree only | 1 | - |
+| dash_weapon.dm | ported | 1 | [src/game/antag/cult_items.ts](../server/src/game/antag/cult_items.ts) |
 | datacore.dm | ported | 4 | [src/game/machinery/consoles.ts](../server/src/game/machinery/consoles.ts) |
 | datum.dm | ported | 1 | [src/game/index.ts](../server/src/game/index.ts) |
 | datumvars.dm | not ported | 0 | - |
@@ -1320,7 +1320,7 @@ Totals: 661 ported, 1710 typetree only, 557 not ported, 2928 files.
 | powerfist.dm | typetree only | 1 | - |
 | religion.dm | typetree only | 45 | - |
 | scrolls.dm | typetree only | 2 | - |
-| sharpener.dm | typetree only | 2 | - |
+| sharpener.dm | ported | 2 | [src/game/antag/cult_items.ts](../server/src/game/antag/cult_items.ts) |
 | shields.dm | ported | 8 | [src/game/combat/shields.ts](../server/src/game/combat/shields.ts) |
 | shooting_range.dm | ported | 5 | [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts) |
 | signs.dm | typetree only | 3 | - |
@@ -2139,7 +2139,7 @@ Totals: 661 ported, 1710 typetree only, 557 not ported, 2928 files.
 | blood_magic.dm | ported | 19 | [src/game/antag/cult_magic.ts](../server/src/game/antag/cult_magic.ts) |
 | cult.dm | typetree only | 5 | - |
 | cult_comms.dm | typetree only | 9 | - |
-| cult_items.dm | ported | 36 | [src/game/antag/cult_runes.ts](../server/src/game/antag/cult_runes.ts) |
+| cult_items.dm | ported | 36 | [src/game/antag/cult_items.ts](../server/src/game/antag/cult_items.ts), [src/game/antag/cult_runes.ts](../server/src/game/antag/cult_runes.ts) |
 | cult_structures.dm | typetree only | 6 | - |
 | ritual.dm | not ported | 0 | - |
 | rune_spawn_action.dm | typetree only | 4 | - |
@@ -3716,7 +3716,7 @@ Totals: 661 ported, 1710 typetree only, 557 not ported, 2928 files.
 | headcrab.dm | typetree only | 2 | - |
 | hivebot.dm | typetree only | 5 | - |
 | hostile.dm | ported | 1 | [src/game/mobs/simple.ts](../server/src/game/mobs/simple.ts) |
-| illusion.dm | typetree only | 2 | - |
+| illusion.dm | ported | 2 | [src/game/antag/cult_items.ts](../server/src/game/antag/cult_items.ts) |
 | killertomato.dm | typetree only | 1 | - |
 | mecha_pilot.dm | typetree only | 4 | - |
 | mimic.dm | ported | 5 | [src/game/combat/magic.ts](../server/src/game/combat/magic.ts), [src/game/mobs/animals/hostiles.ts](../server/src/game/mobs/animals/hostiles.ts) |
@@ -4191,7 +4191,7 @@ Totals: 661 ported, 1710 typetree only, 557 not ported, 2928 files.
 | launchers.dm | typetree only | 6 | - |
 | pistol.dm | typetree only | 9 | - |
 | revolver.dm | typetree only | 8 | - |
-| rifle.dm | typetree only | 4 | - |
+| rifle.dm | ported | 4 | [src/game/antag/cult_items.ts](../server/src/game/antag/cult_items.ts) |
 | shotgun.dm | typetree only | 13 | - |
 | toy.dm | typetree only | 15 | - |
 

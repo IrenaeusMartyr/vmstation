@@ -465,7 +465,7 @@ export class Living extends Mob {
       if (!i || (!i.blockChance && !(i as Item & { blockReaction?: unknown }).blockReaction) || i.isType("/obj/item/clothing")) continue;
       // Energy weapons only block while lit, and only shields stop bullets
       if ((i as Item & { active?: boolean }).active === false && i.isType("/obj/item/melee/transforming")) continue;
-      if (kind === "projectile" && !i.isType("/obj/item/shield")) continue;
+      if (kind === "projectile" && !i.isType("/obj/item/shield") && !(i as Item & { blocksProjectiles?: boolean }).blocksProjectiles) continue;
       // hit_reaction(): the item can refuse (false) or adjust its block chance (shields vs thrown things, beams through glass)
       const reaction = (i as Item & { blockReaction?(owner: Living, by: Atom, kind: string): number | false }).blockReaction?.(this, by, kind);
       if (reaction === false) continue;
@@ -477,6 +477,9 @@ export class Living extends Mob {
       if (i.isType("/obj/item/shield")) this.playSound("sound/weapons/genhit.ogg", 50, true);
       return true;
     }
+    // Worn armour with its own hit_reaction() (the cult's empowered armour)
+    const suit = (this as Living & { slots?: Record<string, Item | null> }).slots?.wear_suit as (Item & { wornHitReaction?(owner: Living, by: Atom, text: string, kind: string): boolean }) | null | undefined;
+    if (suit?.wornHitReaction?.(this, by, text, kind)) return true;
     return false;
   }
 

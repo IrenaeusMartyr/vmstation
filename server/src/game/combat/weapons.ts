@@ -3,7 +3,7 @@
 import { dirTo } from "@vmstation/shared";
 import { Item } from "../../engine/item";
 import { Obj } from "../../engine/obj";
-import type { Mob } from "../../engine/mob";
+
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import type { Movable } from "../../engine/movable";
@@ -17,7 +17,7 @@ import { combatHooks } from "../mobs/simple";
 import { Carbon, Human } from "../mobs/human";
 import { log, LogCategory } from "../../log";
 import { prob, rand, pick } from "../util";
-import { Stat, Intent } from "../../engine/mob";
+import { Stat, Intent, Mob } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 
 // ---- power cells ----
@@ -625,14 +625,49 @@ export class Handcuffs extends Item {
   }
 }
 
+/** Bolas (handcuffs.dm): thrown at someone, they wrap around their legs */
+export class Bola extends Item {
+  override type = "/obj/item/restraints/legcuffs/bola";
+  breakouttime = 35;
+  knockdown = 0;
+  override throwAt(target: Turf, range: number, speed: number, thrower: Atom | null) {
+    const ok = super.throwAt(target, range, speed, thrower);
+    if (ok) this.playSound("sound/weapons/bolathrow.ogg", 75, true);
+    return ok;
+  }
+  throwImpact(hit: Atom, _thrower: Atom | null) {
+    if (!(hit instanceof Human)) return;
+    // The energy bola leaves a hard-light trap around their legs instead
+    if (this.isType("/obj/item/restraints/legcuffs/bola/energy")) {
+      const t = hit.getTurf();
+      if (t && typeExists("/obj/item/restraints/legcuffs/beartrap/energy/cyborg")) {
+        const trap = world.spawn<Item & { crossed?(m: Atom): void }>("/obj/item/restraints/legcuffs/beartrap/energy/cyborg", t);
+        trap.crossed?.(hit);
+      }
+      this.qdel();
+      return;
+    }
+    this.ensnare(hit);
+  }
+  ensnare(c: Human) {
+    if (c.legcuffed) return;
+    this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} ensnares ${escapeHtml(c.name)}!</span>`);
+    if (this.loc instanceof Mob) this.loc.unequip(this, true);
+    c.equipToSlot(this, "legcuffed", true);
+    c.toChat(`<span class='userdanger'>${escapeHtml(this.name)} ensnares you!</span>`);
+    if (this.knockdown) c.paralyze(this.knockdown);
+    this.playSound("sound/effects/snap.ogg", 50, true);
+  }
+}
+
 /** Resisting out of cuffs: Living.resist() calls this */
 export async function resistRestraints(m: Human) {
-  const cuffs = m.handcuffed as Handcuffs | null;
+  const cuffs = (m.handcuffed ?? m.legcuffed) as Handcuffs | null;
   if (!cuffs) return false;
   const time = Number((cuffs as any).breakouttime) || 600;
-  m.visibleMessage(`<span class='warning'>${escapeHtml(m.name)} attempts to remove ${escapeHtml(cuffs.name)}!</span>`, `<span class='notice'>You attempt to remove ${escapeHtml(cuffs.name)}... (This will take around ${Math.round(time / 600)} minute${time >= 1200 ? "s" : ""} and you need to stand still.)</span>`, undefined, m);
+  m.visibleMessage(`<span class='warning'>${escapeHtml(m.name)} attempts to remove ${escapeHtml(cuffs.name)}!</span>`, `<span class='notice'>You attempt to remove ${escapeHtml(cuffs.name)}... (This will take around ${time < 600 ? `${Math.round(time / 10)} seconds` : `${Math.round(time / 600)} minute${time >= 1200 ? "s" : ""}`} and you need to stand still.)</span>`, undefined, m);
   if (!(await m.doAfter(time, null, { needHands: false }))) return true;
-  if (m.handcuffed !== cuffs) return true;
+  if (m.handcuffed !== cuffs && m.legcuffed !== cuffs) return true;
   m.unequip(cuffs);
   if ((cuffs as any).trashtype || cuffs.isType("/obj/item/restraints/handcuffs/cable")) cuffs.qdel();
   else cuffs.forceMove(m.getTurf());
@@ -788,6 +823,7 @@ registerType("/obj/item/gun/ballistic", BallisticGun);
 registerType("/obj/item/ammo_box", AmmoBox);
 registerType("/obj/item/melee/baton", StunBaton);
 registerType("/obj/item/restraints/handcuffs", Handcuffs);
+registerType("/obj/item/restraints/legcuffs/bola", Bola);
 registerType("/obj/item/assembly/flash", Flash);
 registerType("/obj/item/grenade", Grenade);
 registerType("/obj/item/assembly/flash/hypnotic", HypnoticFlash);
