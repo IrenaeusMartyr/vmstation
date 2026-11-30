@@ -49,7 +49,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | discord oauth sign in | ✅ | `/auth/discord`. dev login only in testing config |
 | sign in page with ban display + wiki/source links | ✅ | |
 | map editor (tools/map-editor, python/tkinter, real sprites, place/erase/inspect/vars/undo, lossless save) | ✅ | build/mapedit.sh |
-| wiki (/wiki, wiki/ folder, 2019 mediawiki look, generated chem/cargo/research tables, in-game manuals open it) | ✅ | wiki/build.sh -> wiki/dist |
+| wiki (/wiki, wiki/ folder) | ✅ | 229 pages of the 2019 /tg/station wiki imported from the Internet Archive (tools/scripts/wiki/import_tgwiki.py) + our additions in wiki/pages, Vector skin, search, generated data tables, in-game manuals open it. wiki/build.sh -> wiki/dist |
 | appsettings.json / .testing / .local | ✅ | |
 | admin ranks from settings | ✅ | mentor < moderator < admin < developer < superadmin < gamemaster |
 | server player limit (admins bypass) | ✅ | default 80 |

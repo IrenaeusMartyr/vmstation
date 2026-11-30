@@ -1,0 +1,88 @@
+<!-- imported from https://tgstation13.org/wiki/Coding_Standards (wayback 20190901000000). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<h1><span class="mw-headline" id="Specification">Specification</span></h1>
+<p>You are expected to follow these specifications in order to make everyone's lives easier, it will also save you and us time, with having to make the changes and us having to tell you what to change. Thank you for reading this section.
+</p>
+<ul>
+<li> As BYOND's Dream Maker is an object oriented language, code must be object oriented when possible in order to be more flexible when adding content to it. If you are unfamiliar with this concept, it is highly recommended you look it up.
+</li>
+</ul>
+<ul>
+<li> You must not use colons to override safety checks on an object's variable/function, instead of using proper type casting, unless the code in question is a known resource hog.
+</li>
+</ul>
+<ul>
+<li> It is rarely allowed to put type paths in a text format, as there are no compile errors if the type path no longer exists. Here is an example:
+</li>
+</ul>
+<pre>
+//Good
+var/path_type = /obj/item/weapon/baseball_bat
+
+//Bad
+var/path_type = &quot;/obj/item/weapon/baseball_bat&quot;
+</pre>
+<ul>
+<li> You must use tabs to indent your code, NOT SPACES.
+</li>
+</ul>
+<ul>
+<li> Hacky code, such as adding specific checks, is highly discouraged and only allowed when there is no other option. You can avoid hacky code by using object oriented methodologies, such as overriding a function (called procs in DM) or sectioning code into functions and then overriding them as required.
+</li>
+</ul>
+<ul>
+<li> Duplicated code is 99% of the time never allowed. Copying code from one place to another maybe suitable for small short time projects but /tg/station focuses on the long term and thus discourages this. Instead you can use object orientation, or simply placing repeated code in a function, to obey this specification easily.
+</li>
+</ul>
+<ul>
+<li> Code should be modular where possible, if you are working on a new class then it is best if you put it in a new file.
+</li>
+</ul>
+<ul>
+<li> Bloated code may be necessary to add a certain feature, which means there has to be a judgement over whether the feature is worth having or not. You can help make this decision easier by making sure your code is modular.
+</li>
+</ul>
+<ul>
+<li> You are expected to help maintain the code that you add, meaning if there is a problem then you are likely to be approached in order to fix any issues, runtimes or bugs.
+</li>
+</ul>
+<ul>
+<li> Follow the stylesheet. Changing formatting with \red or other tags is not allowed. You must use <a href="/wiki/Text_Formatting" title="Text Formatting">span classes</a>, which are defined in interface/stylesheet.dm.
+</li>
+</ul>
+<table style="background-color:#e7e7ff" width="100%">
+<tr>
+<td colspan="2" style="background-color:#d8d8ff"><div align="center"><b>Contribution guides</b></div>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>General</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Hosting_a_server" title="Downloading the source code">Hosting a server</a>, <a href="/wiki/Setting_up_git" title="Setting up git">Setting up git</a>, <a href="/wiki/Guide_to_working_with_tgstation_as_an_upstream_repository" title="Guide to working with tgstation as an upstream repository">Guide to working with tgstation as an upstream repository</a>, <a href="/wiki/Downloading_the_source_code" title="Downloading the source code">Downloading the source code</a>, <a href="/wiki/Guide_to_contributing_to_the_game" title="Guide to contributing to the game">Guide to contributing to the game</a>, <a href="/wiki/Reporting_Issues" title="Reporting Issues">Reporting issues</a>, <a href="/wiki/Category:Game_Resources" title="Category:Game Resources">Game resources category</a>, <a href="/wiki/Guide_to_Changelogs" title="Guide to Changelogs">Guide to changelogs</a>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Database (MySQL)</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Setting_up_the_database" title="Downloading the source code">Setting up the database</a>, <a href="/wiki/MySQL" title="MySQL">MySQL</a>
+</td></tr>
+<tr>
+<td align="center"><b>Coding</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><strong class="selflink">Coding standards</strong>, <a href="/wiki/Understanding_SS13_code" title="Understanding SS13 code">Understanding SS13 code</a>, <a href="/wiki/SS13_for_experienced_programmers" title="SS13 for experienced programmers">SS13 for experienced programmers</a>, <a href="/wiki/Binary_flags" title="Binary flags">Binary flags‎</a>, <a href="/wiki/Getting_Your_Pull_Accepted" title="Getting Your Pull Accepted">Getting Your Pull Accepted</a>, <a href="/wiki/Text_Formatting" title="Text Formatting">Text Formatting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Mapping</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_mapping" title="Guide to mapping">Guide to mapping</a>, <a href="/wiki/Map_Merger" title="Map Merger">Map merger</a>
+</td></tr>
+<tr>
+<td align="center"><b>Spriting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_spriting" title="Guide to spriting">Guide to spriting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Wiki</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_wiki" title="Guide to contributing to the wiki">Guide to contributing to the wiki</a>, <a href="/wiki/Wikicode" title="Wikicode">Wikicode</a>
+</td></tr></table>
+
+
+</div> 

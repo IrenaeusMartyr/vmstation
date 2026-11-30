@@ -1,43 +1,11 @@
-# Personal AI
+<!-- mode: prepend -->
+## pAIs on /vm/station
+pAIs got a rework. Use the card in hand to ask the ghosts for a personality (a ghost clicks **Volunteer**), then use it again to imprint your DNA, set a directive, or wipe it. The pAI has **100 RAM** and picks a **form** the first time it opens Software:
 
-{{icon|icons/obj/aicards|pai|2}}
+| Form | Software |
+|---|---|
+| **Tablet** (the classic) | Nanite Repair (heal your holder, 35), Door Jack (hack an airlock next to your holder in 20 seconds, 30), Loud Speaker (5) |
+| **Glasses** (you wear it) | Universal Translator (wearer understands every language, 35), Medical/ID HUD (health + job when the wearer examines people, 25), Pointer (arrows only the wearer sees, 10) |
+| both | Host Bioscan (10), Flashlight (5) |
 
-A **pAI** (personal AI) is a little AI that lives in a card. Its player is a ghost who volunteered. You can buy pAI cards from vending machines.
-
-## Getting one (as the owner)
-1. Use the pAI card in your hand to **request a personality**.
-2. Ghosts get a message with a **(Volunteer)** link. The first one to click it becomes your pAI.
-3. Use the card again to **imprint your DNA** (you become its master) and to set its **prime directive**.
-4. You can also **wipe** the pAI. Its gone forever.
-
-## Playing as a pAI
-* You live in the card. You cant move on your own, you see and hear whatever is around your card.
-* Your laws: serve your master, and follow your directive.
-* **Talk to holder** whispers to whoever is carrying you. Nobody else hears it.
-* You start with **100 RAM**. Hit **Software** to spend it.
-
-## The two forms
-The first time you open Software you pick a **form**. You cant change it later.
-
-### Tablet (the classic pAI)
-| Software | RAM | What it does |
-|---|---|---|
-| Nanite Repair | 35 | heal your holder's brute and burn a bit, once a minute |
-| Door Jack | 30 | a cable snakes out and hacks an airlock next to your holder. 20 seconds, everyone sees it, dont move |
-| Loud Speaker | 5 | beep loudly |
-
-### Glasses
-The card folds into a pair of **HUD glasses** your master wears. More interactive, more helpful.
-| Software | RAM | What it does |
-|---|---|---|
-| Universal Translator | 35 | the wearer understands every language while wearing you |
-| Medical/ID HUD | 25 | when the wearer examines someone they also see their health and job |
-| Pointer | 10 | click on things to point them out. Only the wearer sees the arrow |
-
-### Both forms
-| Software | RAM | What it does |
-|---|---|---|
-| Host Bioscan | 10 | health scan whoever is holding you |
-| Flashlight | 5 | your card glows |
-
-[[Category:Silicons]]
+The pAI can always whisper to whoever is carrying it.

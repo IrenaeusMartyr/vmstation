@@ -245,88 +245,169 @@ function render(md, known) {
   return { body, cats };
 }
 
-function page(title, name, body, cats) {
+// ---------------------------------------------------------------- the skin ----
+// mediawiki vector, 2019 style, same sidebar as the /tg/station wiki had (pointing at our pages)
+const LINKS = JSON.parse(fs.readFileSync(path.join(ROOT, "..", "config", "appsettings.json"), "utf8")).links ?? {};
+const SIDEBAR = [
+  ["/vm/station 13", [["Wiki home page", "/wiki/Main_Page"], ["Play!", "/game"], ["Tutorial", "/wiki/New_Players"], ["Jobs", "/wiki/Jobs"], ["Guides", "/wiki/Guides"], ["Objects", "/wiki/Objects"], ["Locations", "/wiki/Locations"], ["Maps", "/wiki/Maps"], ["Game modes", "/wiki/Game_Mode"], ["Rules", "/wiki/Rules"], ["Changelog", "/wiki/Changelog"]]],
+  ["Contribution", [["Code (github)", LINKS.sourceCode || "#"], ["Report a bug", LINKS.bugReport || "#"], ["Contributing to the wiki", "/wiki/Guide_to_contributing_to_the_wiki"], ["Map editor", "/wiki/Guide_to_mapping"]]],
+  ["Wiki", [["Recent changes", `${LINKS.sourceCode || ""}/commits/port/wiki`], ["Random page", "/wiki/Special:Random"], ["All pages", "/wiki/Special:AllPages"]]],
+];
+const BUILT = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+function page(title, name, body, cats, extra = {}) {
   const nice = title.replace(/_/g, " ");
-  return `<!doctype html>
-<html lang="en">
+  const src = extra.imported ? `wiki/tg2019/pages/${name}.html` : `wiki/pages/${name}.md`;
+  const gh = LINKS.sourceCode || "";
+  return `<!DOCTYPE html>
+<html lang="en" dir="ltr" class="client-nojs">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(nice)} - /vm/station 13 Wiki</title>
 <link rel="icon" href="/favicon.png">
 <link rel="stylesheet" href="/wiki/wiki.css">
 </head>
-<body>
-<div id="globalWrapper">
-  <div id="column-one">
-    <div class="portlet" id="p-logo"><a href="/wiki/Main_Page" title="Visit the main page"><img src="/favicon.png" alt=""><span>/vm/station 13</span></a></div>
-    <div class="portlet"><h3>Navigation</h3><ul>
-      <li><a href="/wiki/Main_Page">Main page</a></li>
-      <li><a href="/wiki/Rules">Rules</a></li>
-      <li><a href="/wiki/New_Player_Guide">New player guide</a></li>
-      <li><a href="/wiki/Jobs">Jobs</a></li>
-      <li><a href="/wiki/Antagonists">Antagonists</a></li>
-      <li><a href="/wiki/Books">Books</a></li>
-      <li><a href="/wiki/Special:AllPages">All pages</a></li>
-      <li><a href="/game">Play!</a></li>
-    </ul></div>
-    <div class="portlet"><h3>Toolbox</h3><ul>
-      <li><a href="/wiki/Changelog">Changelog</a></li>
-      <li><a href="https://github.com/IrenaeusMartyr/vmstation/tree/port/wiki/pages/${esc(name)}.md" target="_blank" rel="noopener">Edit this page (git)</a></li>
-    </ul></div>
-  </div>
-  <div id="column-content">
-    <div id="p-cactions"><ul><li class="selected"><a href="/wiki/${esc(name)}">Page</a></li><li><a class="new">Discussion</a></li><li><a href="https://github.com/IrenaeusMartyr/vmstation/tree/port/wiki/pages/${esc(name)}.md" target="_blank" rel="noopener">View source</a></li><li><a href="https://github.com/IrenaeusMartyr/vmstation/commits/port/wiki/pages/${esc(name)}.md" target="_blank" rel="noopener">History</a></li></ul></div>
-    <div id="content">
-      <h1 class="firstHeading">${esc(nice)}</h1>
-      <div id="siteSub">From /vm/station 13 Wiki</div>
-      <div id="bodyContent">
+<body class="mediawiki ltr sitedir-ltr skin-vector action-view page-${esc(name)}">
+<div id="mw-page-base" class="noprint"></div>
+<div id="mw-head-base" class="noprint"></div>
+<div id="content" class="mw-body" role="main">
+  <a id="top"></a>
+  <h1 id="firstHeading" class="firstHeading" lang="en">${esc(nice)}</h1>
+  <div id="bodyContent" class="mw-body-content">
+    <div id="siteSub">From /vm/station 13 Wiki</div>
+    <div id="contentSub">${extra.redirectedFrom ? `(Redirected from <a href="/wiki/${esc(extra.redirectedFrom)}">${esc(extra.redirectedFrom.replace(/_/g, " "))}</a>)` : ""}</div>
+    <div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
 ${body}
-      </div>
-      ${cats.length ? `<div class="catlinks">Categories: ${cats.map((c) => `<a href="/wiki/Category:${esc(slug(c))}">${esc(c)}</a>`).join(" | ")}</div>` : ""}
     </div>
-    <div id="footer">This page lives in the git repo. Content is AGPLv3 like the rest of the code unless it says otherwise. Sprites are from /tg/station (CC BY-SA 3.0).</div>
+    ${cats.length ? `<div id="catlinks" class="catlinks"><a href="/wiki/Special:AllPages">Categories</a>: <ul>${cats.map((c) => `<li><a href="/wiki/Category:${esc(slug(c))}">${esc(c)}</a></li>`).join("")}</ul></div>` : ""}
   </div>
 </div>
+<div id="mw-navigation">
+  <div id="mw-head">
+    <div id="p-personal" role="navigation"><ul><li id="pt-play"><a href="/game">Play</a></li><li id="pt-login"><a href="/signin">Log in</a></li></ul></div>
+    <div id="left-navigation">
+      <div id="p-namespaces" class="vectorTabs"><ul><li class="selected"><span><a href="/wiki/${esc(name)}">${name.startsWith("Category:") ? "Category" : name.startsWith("Special:") ? "Special page" : "Page"}</a></span></li>${name.startsWith("Special:") ? "" : `<li class="new"><span><a href="${gh}/issues" target="_blank" rel="noopener">Discussion</a></span></li>`}</ul></div>
+    </div>
+    <div id="right-navigation">
+      <div id="p-views" class="vectorTabs"><ul><li class="selected"><span><a href="/wiki/${esc(name)}">Read</a></span></li>${name.includes(":") ? "" : `<li><span><a href="${gh}/blob/port/${src}" target="_blank" rel="noopener">View source</a></span></li><li><span><a href="${gh}/commits/port/${src}" target="_blank" rel="noopener">View history</a></span></li>`}</ul></div>
+      <div id="p-search" role="search"><h3><label for="searchInput">Search</label></h3>
+        <div id="simpleSearch"><input type="search" name="search" placeholder="Search /vm/station 13 Wiki" id="searchInput" autocomplete="off"><div id="searchResults"></div></div>
+      </div>
+    </div>
+  </div>
+  <div id="mw-panel">
+    <div id="p-logo" role="banner"><a href="/wiki/Main_Page" title="Visit the main page" style="background-image: url(/favicon.png);"></a></div>
+${SIDEBAR.map(([h, links], i) => `    <div class="portal${i === 0 ? " first" : ""}" role="navigation"><h3>${esc(h)}</h3><div class="body"><ul>${links.map(([t, u]) => `<li><a href="${esc(u)}"${u.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${esc(t)}</a></li>`).join("")}</ul></div></div>`).join("\n")}
+  </div>
+</div>
+<div id="footer" role="contentinfo">
+  <ul id="footer-info"><li id="footer-info-lastmod"> This page was last built on ${BUILT}.</li><li>${extra.imported ? 'Content is from the 2019 /tg/station 13 wiki (<a class="external" href="https://tgstation13.org/wiki/' + esc(name) + '" rel="noopener">original page</a>), available under <a class="external" href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener">CC BY-SA 3.0</a>, with /vm/station changes.' : 'Content is available under <a class="external" href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener">CC BY-SA 3.0</a> unless otherwise noted.'} Sprites are from /tg/station (CC BY-SA 3.0).</li></ul>
+  <ul id="footer-places"><li><a href="/wiki/Rules">Rules</a></li><li><a href="/wiki/Main_Page">About /vm/station 13 Wiki</a></li><li><a href="${esc(gh)}" rel="noopener">Source code</a></li></ul>
+</div>
+<script src="/wiki/wiki.js"></script>
 </body>
 </html>
 `;
 }
 
+// ---------------------------------------------------------------- build ----
+const TG = path.join(ROOT, "tg2019");
+const norm = (n) => {
+  n = decodeURIComponent(n).replace(/ /g, "_");
+  return n.charAt(0).toUpperCase() + n.slice(1); // mediawiki titles dont care about the first letter
+};
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 // the player changelog doubles as a wiki page
-fs.writeFileSync(path.join(PAGES, "Changelog.md"), "# Changelog\n\n" + fs.readFileSync(path.join(ROOT, "..", "docs", "CHANGELOG.md"), "utf8").replace(/^# .*\n/, "").replace(/^(#{1,2}) /gm, "## ") + "\n[[Category:Meta]]\n");
-const files = fs.readdirSync(PAGES).filter((f) => f.endsWith(".md"));
-const known = new Set(files.map((f) => f.replace(/\.md$/, "")));
-known.add("Special:AllPages");
-const byCat = new Map();
-const titles = new Map();
-for (const f of files) {
-  const name = f.replace(/\.md$/, "");
+fs.writeFileSync(path.join(PAGES, "Changelog.md"), "<!-- mode: replace -->\n# Changelog\n\n" + fs.readFileSync(path.join(ROOT, "..", "docs", "CHANGELOG.md"), "utf8").replace(/^# .*\n/, "").replace(/^(#{1,2}) /gm, "## ") + "\n[[Category:Meta]]\n");
+
+/** name -> { title, html?, imported, cats } */
+const pages = new Map();
+const redirects = new Map();
+const tgIndex = fs.existsSync(path.join(TG, "index.json")) ? JSON.parse(fs.readFileSync(path.join(TG, "index.json"), "utf8")) : {};
+if (fs.existsSync(path.join(TG, "pages"))) {
+  for (const f of fs.readdirSync(path.join(TG, "pages"))) {
+    if (!f.endsWith(".html")) continue;
+    const name = f.slice(0, -5);
+    let html = fs.readFileSync(path.join(TG, "pages", f), "utf8");
+    const cm = html.match(/<!-- categories: (.*?) -->/);
+    const cats = cm ? cm[1].split("|").filter((c) => c !== "SS13") : [];
+    html = html.replace(/<!-- .*? -->\n?/g, "");
+    pages.set(name, { title: tgIndex[name]?.title ?? name, html, imported: true, cats });
+  }
+  for (const [from, v] of Object.entries(tgIndex)) if (v.redirect) redirects.set(norm(from), norm(v.redirect));
+}
+// our pages: new pages, or changes on top of an imported one.
+// <!-- mode: append --> (the default) adds a "/vm/station" box at the end, prepend puts it at the top,
+// replace throws the og page away (server specific stuff like the main page)
+const ours = fs.readdirSync(PAGES).filter((f) => f.endsWith(".md") || f.endsWith(".html"));
+const known = new Set([...pages.keys(), ...ours.map((f) => f.replace(/\.(md|html)$/, "")), ...redirects.keys(), "Special:AllPages", "Special:Random"]);
+for (const f of ours) {
+  const isHtml = f.endsWith(".html");
+  const name = f.replace(/\.(md|html)$/, "");
   let md = fs.readFileSync(path.join(PAGES, f), "utf8");
-  // an optional "# Title" first line overrides the file name
+  const mode = md.match(/^<!-- mode: (\w+) -->\n/)?.[1] ?? "append";
+  md = md.replace(/^<!-- mode: \w+ -->\n/, "");
   let title = name;
   const m = md.match(/^# (.+)\n/);
   if (m) {
     title = m[1].trim();
     md = md.slice(m[0].length);
   }
-  titles.set(name, title);
-  const { body, cats } = render(md, known);
-  for (const c of cats) {
+  // .html pages are raw mediawiki-ish html (the main page), categories in a <!-- categories: a|b --> comment
+  const { body, cats } = isHtml ? { body: md.replace(/<!-- categories: .*? -->/, ""), cats: (md.match(/<!-- categories: (.*?) -->/)?.[1] ?? "").split("|").filter(Boolean) } : render(md, known);
+  const og = pages.get(name);
+  if (!og || mode === "replace") {
+    pages.set(name, { title: og && mode !== "replace" ? og.title : title, html: body, imported: false, cats: [...new Set([...(og && mode !== "replace" ? og.cats : []), ...cats])] });
+    continue;
+  }
+  const box = `<div class="vm-changes">${body}</div>`;
+  og.html = mode === "prepend" ? box + og.html : og.html + box;
+  og.cats = [...new Set([...og.cats, ...cats])];
+}
+
+// links to pages that dont exist go red, like the og wiki full of red links
+const exists = (n) => pages.has(n) || redirects.has(n) || n.startsWith("Category:") || n.startsWith("Special:");
+const imageUrls = fs.existsSync(path.join(TG, "images.json")) ? JSON.parse(fs.readFileSync(path.join(TG, "images.json"), "utf8")) : {};
+const haveImage = (fn) => fs.existsSync(path.join(TG, "images", fn));
+function fixLinks(html) {
+  // 2019 images we havent downloaded yet come straight from the archived wiki
+  html = html.replace(/(src|href)="\/wiki\/images\/([^"]+)"/g, (all, attr, fn) => (haveImage(fn) || !imageUrls[fn] ? all : `${attr}="https://web.archive.org/web/2019im_/${imageUrls[fn]}"`));
+  return html.replace(/<a ([^>]*?)href="\/wiki\/([^"#?]*)([^"]*)"([^>]*)>/g, (all, pre, target, rest, post) => {
+    if (!target || target.startsWith("images/") || /\.(css|js)$/.test(target)) return all;
+    const n = norm(target);
+    if (exists(n)) return `<a ${pre.replace(/class="new"\s*/, "")}href="/wiki/${n}${rest}"${post.replace(/\s*class="new"/, "")}>`;
+    return /class="new"/.test(pre + post) ? all : `<a ${pre}href="/wiki/${n}${rest}" class="new"${post}>`;
+  });
+}
+
+const byCat = new Map();
+for (const [name, p] of pages) {
+  for (const c of p.cats) {
     if (!byCat.has(c)) byCat.set(c, []);
     byCat.get(c).push(name);
-    known.add(`Category:${slug(c)}`);
   }
-  fs.writeFileSync(path.join(OUT, `${name}.html`), page(title, name, body, cats));
+  fs.writeFileSync(path.join(OUT, `${name}.html`), page(p.title, name, fixLinks(p.html), p.cats, { imported: p.imported }));
 }
+// redirects: a copy of the target page with "(Redirected from ...)", same as mediawiki
+for (const [from, to] of redirects) {
+  if (pages.has(from) || !pages.has(to)) continue;
+  const p = pages.get(to);
+  fs.writeFileSync(path.join(OUT, `${from}.html`), page(p.title, to, fixLinks(p.html), p.cats, { imported: p.imported, redirectedFrom: from }));
+}
+const li = (n) => `<li><a href="/wiki/${n}">${esc((pages.get(n)?.title ?? n).replace(/_/g, " "))}</a></li>`;
 for (const [c, list] of byCat) {
-  const body = `<p>Pages in category "${esc(c)}":</p><ul>${list.sort().map((n) => `<li><a href="/wiki/${n}">${esc(titles.get(n).replace(/_/g, " "))}</a></li>`).join("")}</ul>`;
+  const body = `<p>The following ${list.length} pages are in this category.</p><ul>${list.sort().map(li).join("")}</ul>`;
   fs.writeFileSync(path.join(OUT, `Category:${slug(c)}.html`), page(`Category:${c}`, `Category:${slug(c)}`, body, []));
 }
-const all = `<ul>${[...titles.keys()].sort().map((n) => `<li><a href="/wiki/${n}">${esc(titles.get(n).replace(/_/g, " "))}</a></li>`).join("")}</ul>`;
-fs.writeFileSync(path.join(OUT, "Special:AllPages.html"), page("Special:AllPages", "Special:AllPages", all, []));
+const names = [...pages.keys()].sort();
+fs.writeFileSync(path.join(OUT, "Special:AllPages.html"), page("All pages", "Special:AllPages", `<ul>${names.map(li).join("")}</ul>`, []));
+fs.writeFileSync(path.join(OUT, "Special:Random.html"), page("Random page", "Special:Random", "<p>Picking a page...</p><script>fetch('/wiki/search.json').then(r=>r.json()).then(l=>location.replace('/wiki/'+l[Math.floor(Math.random()*l.length)][0]))</script>", []));
+// search index for the search box: [name, title]
+fs.writeFileSync(path.join(OUT, "search.json"), JSON.stringify(names.map((n) => [n, pages.get(n).title])));
 fs.copyFileSync(path.join(ROOT, "wiki.css"), path.join(OUT, "wiki.css"));
+fs.copyFileSync(path.join(ROOT, "wiki.js"), path.join(OUT, "wiki.js"));
+if (fs.existsSync(path.join(TG, "images"))) fs.cpSync(path.join(TG, "images"), path.join(OUT, "images"), { recursive: true });
 fs.copyFileSync(path.join(OUT, "Main_Page.html"), path.join(OUT, "index.html"));
-console.log(`wiki: built ${files.length} pages, ${byCat.size} categories`);
+console.log(`wiki: built ${pages.size} pages (${[...pages.values()].filter((p) => p.imported).length} from the 2019 /tg/ wiki), ${redirects.size} redirects, ${byCat.size} categories`);

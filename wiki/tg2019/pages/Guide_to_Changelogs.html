@@ -1,0 +1,169 @@
+<!-- imported from https://tgstation13.org/wiki/Guide_to_Changelogs (wayback 20190901000000). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<table class="ambox noprint" style="border-left-color: #1e90ff">
+<tr>
+<td class="mbox-image"> <img alt="" src="/wiki/images/40px-Notice.png" width="40" height="40" />
+</td>
+<td class="mbox-text"> <b>Note:</b> This guide thanks to friends from <a rel="nofollow" class="external text" href="http://ss13.nexisonline.net/wiki/Guide_to_Changelogs">/vg/</a>.
+</td></tr></table>
+<p>Changelogs are small YAML files that developers create to add their pull requests' changes to the master changelog.html file. A python script run by a maintainer collects all the changes specified and generates the HTML necessary, merging changes by the same author during the same day.
+</p><p>On the /tg/station Github changelogs can be automatically generated from special formatting in the body of a PR's description.
+</p><p>The idea is to reduce merge conflicts caused by two PRs trying to edit the same file.
+</p>
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#Creating_a_Changelog"><span class="tocnumber">1</span> <span class="toctext">Creating a Changelog</span></a>
+<ul>
+<li class="toclevel-2 tocsection-2"><a href="#Online_auto-creation"><span class="tocnumber">1.1</span> <span class="toctext">Online auto-creation</span></a></li>
+<li class="toclevel-2 tocsection-3"><a href="#Committing_a_.yml_file"><span class="tocnumber">1.2</span> <span class="toctext">Committing a .yml file</span></a></li>
+<li class="toclevel-2 tocsection-4"><a href="#Updating_the_Changelog"><span class="tocnumber">1.3</span> <span class="toctext">Updating the Changelog</span></a></li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-5"><a href="#Screwed_up_Changelog"><span class="tocnumber">2</span> <span class="toctext">Screwed up Changelog</span></a></li>
+<li class="toclevel-1 tocsection-6"><a href="#Valid_Prefixes"><span class="tocnumber">3</span> <span class="toctext">Valid Prefixes</span></a></li>
+</ul>
+</div>
+<h2><span class="mw-headline" id="Creating_a_Changelog">Creating a Changelog</span></h2>
+<h3><span class="mw-headline" id="Online_auto-creation">Online auto-creation</span></h3>
+<p>By formatting text in the body of your PR description you can have a changelog .yml file automatically generated for you.
+Declare the start of a changelog entry with&#160;:cl: and close it with /:cl:; anything in between these two tags will included, remember to use prefixes for each line. See below for a list of valid prefixes.
+An author can be set after the&#160;:cl: tag, if omitted your Github username will be used by default.
+</p><p><b>Format example:</b>
+</p>
+<pre>  &#160;:cl: Deantwo
+   rscadd: Added laser rifles for everyone.
+   rscdel: Removed everyone's brains.
+   /:cl:
+</pre>
+<h3><span class="mw-headline" id="Committing_a_.yml_file">Committing a .yml file</span></h3>
+<p>PR changelogs are temporary and just get deleted after they're merged into the master changelog.
+</p>
+<ol>
+<li> Create <code>html/changelogs/<i>USERNAME-BRANCHNAME</i>.yml</code>.
+<ol>
+<li> Go to <code>/master/html/changelogs/</code> on your branch.
+</li>
+<li> Create file <code><i>USERNAME-BRANCHNAME</i>.yml</code> in the folder, where 'BRANCHNAME' the name of the branch on your fork and 'USERNAME' is your github username.
+<ul>
+<li> Example: <code>Deantwo-BrainlessShooting.yml</code>
+</li>
+<li> File name is not super important but helps the maintainers know who made the file and which PR it is related to. Also prevents conflicts since two files won't have the same name.
+</li>
+</ul>
+</li>
+</ol>
+</li>
+<li> Copy the contents of <a rel="nofollow" class="external text" href="https://github.com/tgstation/-tg-station/blob/master/html/changelogs/example.yml">this</a>.
+</li>
+<li> Fill it out.
+<ul>
+<li> Make sure to set delete-after to true.
+</li>
+<li> Also ensure you update the author name so you get credited appropriately.
+</li>
+</ul>
+</li>
+<li> <b>PROOFREAD.</b> Changelog entries are final after they're merged.
+</li>
+<li> Add it to git so it's included with your PR.
+</li>
+</ol>
+<p><b>File content example:</b>
+</p>
+<pre>   author: Deantwo
+   
+   delete-after: True
+   
+   changes: 
+     - rscadd: "Added laser rifles for everyone."
+     - rscdel: "Removed everyone's brains."
+</pre>
+<h3><span class="mw-headline" id="Updating_the_Changelog">Updating the Changelog</span></h3>
+<dl>
+<dd><i>Only maintainers need to do this.</i>
+</dd>
+</dl>
+<ul>
+<li> First, install python3, pip, and PyYaml:
+<ul>
+<li> After installing python and ensuring it and its Scripts/ folder is in PATH, download and run <a rel="nofollow" class="external text" href="https://raw.githubusercontent.com/pypa/pip/master/contrib/get-pip.py">get-pip.py</a> with python.
+</li>
+<li> Once pip is installed run the following commands in your terminal
+</li>
+<li> <code>pip install PyYaml</code>
+</li>
+<li> <code>pip install beautifulsoup4</code>
+</li>
+</ul>
+</li>
+<li> With /tg/station's code, simply run makeChangelog.bat.
+</li>
+<li> On Linux or other codebases, run <code>python tools/ss13_genchangelog.py html/changelog.html html/changelogs</code>
+</li>
+</ul>
+<h2><span class="mw-headline" id="Screwed_up_Changelog">Screwed up Changelog</span></h2>
+<p>If a changelog needs to be edited after merge, a maintainer will need to edit the html/changelogs/.all_changelog.yml file in order to fix the database. (This file is hidden on Linux and Mac OSX.)
+</p>
+<h2><span class="mw-headline" id="Valid_Prefixes">Valid Prefixes</span></h2>
+<p>Any of these prefixes can be used when creating a changelog.
+</p>
+<ul>
+<li><a href="/wiki/images/Bug-minus.png" class="image"><img alt="Bug-minus.png" src="/wiki/images/Bug-minus.png" width="16" height="16" /></a> bugfix
+</li>
+<li><a href="/wiki/images/Hard-hat-exclamation.png" class="image"><img alt="Hard-hat-exclamation.png" src="/wiki/images/Hard-hat-exclamation.png" width="16" height="16" /></a> wip
+</li>
+<li><a href="/wiki/images/Wrench-screwdriver.png" class="image"><img alt="Wrench-screwdriver.png" src="/wiki/images/Wrench-screwdriver.png" width="16" height="16" /></a> tweak
+</li>
+<li><a href="/wiki/images/Music-plus.png" class="image"><img alt="Music-plus.png" src="/wiki/images/Music-plus.png" width="16" height="16" /></a> soundadd
+</li>
+<li><a href="/wiki/images/Music-minus.png" class="image"><img alt="Music-minus.png" src="/wiki/images/Music-minus.png" width="16" height="16" /></a> sounddel
+</li>
+<li><a href="/wiki/images/Tick-circle.png" class="image"><img alt="Tick-circle.png" src="/wiki/images/Tick-circle.png" width="16" height="16" /></a> rscadd
+</li>
+<li><a href="/wiki/images/Cross-circle.png" class="image"><img alt="Cross-circle.png" src="/wiki/images/Cross-circle.png" width="16" height="16" /></a> rscdel
+</li>
+<li><a href="/wiki/images/Image-plus.png" class="image"><img alt="Image-plus.png" src="/wiki/images/Image-plus.png" width="16" height="16" /></a> imageadd
+</li>
+<li><a href="/wiki/images/Image-minus.png" class="image"><img alt="Image-minus.png" src="/wiki/images/Image-minus.png" width="16" height="16" /></a> imagedel
+</li>
+<li><a href="/wiki/images/Spell-check.png" class="image"><img alt="Spell-check.png" src="/wiki/images/Spell-check.png" width="16" height="16" /></a> spellcheck
+</li>
+<li><a href="/wiki/images/Burn-exclamation.png" class="image"><img alt="Burn-exclamation.png" src="/wiki/images/Burn-exclamation.png" width="16" height="16" /></a> experiment
+</li>
+</ul>
+<table style="background-color:#e7e7ff" width="100%">
+<tr>
+<td colspan="2" style="background-color:#d8d8ff"><div align="center"><b>Contribution guides</b></div>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>General</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Hosting_a_server" title="Downloading the source code">Hosting a server</a>, <a href="/wiki/Setting_up_git" title="Setting up git">Setting up git</a>, <a href="/wiki/Guide_to_working_with_tgstation_as_an_upstream_repository" title="Guide to working with tgstation as an upstream repository">Guide to working with tgstation as an upstream repository</a>, <a href="/wiki/Downloading_the_source_code" title="Downloading the source code">Downloading the source code</a>, <a href="/wiki/Guide_to_contributing_to_the_game" title="Guide to contributing to the game">Guide to contributing to the game</a>, <a href="/wiki/Reporting_Issues" title="Reporting Issues">Reporting issues</a>, <a href="/wiki/Category:Game_Resources" title="Category:Game Resources">Game resources category</a>, <strong class="selflink">Guide to changelogs</strong>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Database (MySQL)</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Setting_up_the_database" title="Downloading the source code">Setting up the database</a>, <a href="/wiki/MySQL" title="MySQL">MySQL</a>
+</td></tr>
+<tr>
+<td align="center"><b>Coding</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Coding_Standards" title="Coding Standards">Coding standards</a>, <a href="/wiki/Understanding_SS13_code" title="Understanding SS13 code">Understanding SS13 code</a>, <a href="/wiki/SS13_for_experienced_programmers" title="SS13 for experienced programmers">SS13 for experienced programmers</a>, <a href="/wiki/Binary_flags" title="Binary flags">Binary flags‎</a>, <a href="/wiki/Getting_Your_Pull_Accepted" title="Getting Your Pull Accepted">Getting Your Pull Accepted</a>, <a href="/wiki/Text_Formatting" title="Text Formatting">Text Formatting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Mapping</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_mapping" title="Guide to mapping">Guide to mapping</a>, <a href="/wiki/Map_Merger" title="Map Merger">Map merger</a>
+</td></tr>
+<tr>
+<td align="center"><b>Spriting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_spriting" title="Guide to spriting">Guide to spriting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Wiki</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_wiki" title="Guide to contributing to the wiki">Guide to contributing to the wiki</a>, <a href="/wiki/Wikicode" title="Wikicode">Wikicode</a>
+</td></tr></table>
+
+
+</div> 

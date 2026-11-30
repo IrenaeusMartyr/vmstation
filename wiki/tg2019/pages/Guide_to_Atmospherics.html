@@ -1,0 +1,848 @@
+<!-- imported from https://tgstation13.org/wiki/Guide_to_Atmospherics (wayback 20190901000000). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<p>This is the Guide to <a href="/wiki/Atmospherics" title="Atmospherics">Atmospherics</a>. When properly initialized, Atmosia can keep the station aired-up through nearly any emergency. Improperly initialized, it's a waste of space at best and an outright fire hazard at worst.
+</p><p><br />
+If you're new to the job, feel free to jump straight to the <a href="#Setting_Up_Atmospherics">how to set up Atmos -section</a>. If you're ready to really learn about the atmospheric system, read on. By reading this guide you will learn how to transform Atmos from a waste of space to an actually useful addition. We will go through all kinds of theory, so this may be tough, but it will also ensure you know exactly how and more importantly <b>how</b> Atmos works the way it does, making you ready for all kinds of situations.
+</p>
+<div class="thumb tright"><div class="thumbinner" style="width:602px;"><a href="/wiki/images/Atmos_runs2.png" class="image"><img alt="" src="/wiki/images/600px-Atmos_runs2.png" width="600" height="711" class="thumbimage" /></a> <div class="thumbcaption"><div class="magnify"><a href="/wiki/images/Atmos_runs2.png" class="internal" title="Enlarge"><img src="/wiki/images/magnify-clip.png" width="15" height="11" alt="" /></a></div>Better start learning Russian kiddo.</div></div></div>
+<p>See also:
+</p><p><a href="/wiki/images/PortablePump.png" class="image"><img alt="PortablePump.png" src="/wiki/images/PortablePump.png" width="64" height="64" /></a> <b><a href="/wiki/Atmospherics_items" title="Atmospherics items">Atmospherics items</a></b>
+</p><p><br />
+</p>
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#The_Gases_and_Their_Functions"><span class="tocnumber">1</span> <span class="toctext">The Gases and Their Functions</span></a>
+<ul>
+<li class="toclevel-2 tocsection-2"><a href="#O2"><span class="tocnumber">1.1</span> <span class="toctext">O<sub>2</sub></span></a></li>
+<li class="toclevel-2 tocsection-3"><a href="#N2"><span class="tocnumber">1.2</span> <span class="toctext">N<sub>2</sub></span></a></li>
+<li class="toclevel-2 tocsection-4"><a href="#Air"><span class="tocnumber">1.3</span> <span class="toctext">Air</span></a></li>
+<li class="toclevel-2 tocsection-5"><a href="#Water_Vapor"><span class="tocnumber">1.4</span> <span class="toctext">Water Vapor</span></a></li>
+<li class="toclevel-2 tocsection-6"><a href="#CO2"><span class="tocnumber">1.5</span> <span class="toctext">CO<sub>2</sub></span></a></li>
+<li class="toclevel-2 tocsection-7"><a href="#N2O"><span class="tocnumber">1.6</span> <span class="toctext">N<sub>2</sub>O</span></a></li>
+<li class="toclevel-2 tocsection-8"><a href="#Plasma"><span class="tocnumber">1.7</span> <span class="toctext">Plasma</span></a></li>
+<li class="toclevel-2 tocsection-9"><a href="#BZ"><span class="tocnumber">1.8</span> <span class="toctext">BZ</span></a></li>
+<li class="toclevel-2 tocsection-10"><a href="#Miasma"><span class="tocnumber">1.9</span> <span class="toctext">Miasma</span></a></li>
+<li class="toclevel-2 tocsection-11"><a href="#Nitryl_.28NO2.29"><span class="tocnumber">1.10</span> <span class="toctext">Nitryl (NO<sub>2</sub>)</span></a></li>
+<li class="toclevel-2 tocsection-12"><a href="#Tritium"><span class="tocnumber">1.11</span> <span class="toctext">Tritium</span></a></li>
+<li class="toclevel-2 tocsection-13"><a href="#Hyper-Noblium"><span class="tocnumber">1.12</span> <span class="toctext">Hyper-Noblium</span></a></li>
+<li class="toclevel-2 tocsection-14"><a href="#Stimulum"><span class="tocnumber">1.13</span> <span class="toctext">Stimulum</span></a></li>
+<li class="toclevel-2 tocsection-15"><a href="#Pluoxium"><span class="tocnumber">1.14</span> <span class="toctext">Pluoxium</span></a></li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-16"><a href="#Physical_Characteristics_of_Gases"><span class="tocnumber">2</span> <span class="toctext">Physical Characteristics of Gases</span></a></li>
+<li class="toclevel-1 tocsection-17"><a href="#Atmospherics_Layout"><span class="tocnumber">3</span> <span class="toctext">Atmospherics Layout</span></a></li>
+<li class="toclevel-1 tocsection-18"><a href="#Setting_Up_Atmospherics"><span class="tocnumber">4</span> <span class="toctext">Setting Up Atmospherics</span></a></li>
+<li class="toclevel-1 tocsection-19"><a href="#After_the_Work_is_Done"><span class="tocnumber">5</span> <span class="toctext">After the Work is Done</span></a>
+<ul>
+<li class="toclevel-2 tocsection-20"><a href="#Optimizing_Internals"><span class="tocnumber">5.1</span> <span class="toctext">Optimizing Internals</span></a></li>
+<li class="toclevel-2 tocsection-21"><a href="#Your_Very_Own_Customized_Mix"><span class="tocnumber">5.2</span> <span class="toctext">Your Very Own Customized Mix</span></a></li>
+<li class="toclevel-2 tocsection-22"><a href="#Fun_Projects"><span class="tocnumber">5.3</span> <span class="toctext">Fun Projects</span></a></li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-23"><a href="#The_Less_Well_Known_Hazards_of_Gases"><span class="tocnumber">6</span> <span class="toctext">The Less Well Known Hazards of Gases</span></a></li>
+<li class="toclevel-1 tocsection-24"><a href="#ATMOS_Resin"><span class="tocnumber">7</span> <span class="toctext">ATMOS Resin</span></a></li>
+<li class="toclevel-1 tocsection-25"><a href="#Useful_Atmos_Trivia"><span class="tocnumber">8</span> <span class="toctext">Useful Atmos Trivia</span></a></li>
+<li class="toclevel-1 tocsection-26"><a href="#Fusion"><span class="tocnumber">9</span> <span class="toctext">Fusion</span></a>
+<ul>
+<li class="toclevel-2 tocsection-27"><a href="#Power_tier"><span class="tocnumber">9.1</span> <span class="toctext">Power tier</span></a></li>
+<li class="toclevel-2 tocsection-28"><a href="#Example"><span class="tocnumber">9.2</span> <span class="toctext">Example</span></a></li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-29"><a href="#Being_a_Traitorous_Scum"><span class="tocnumber">10</span> <span class="toctext">Being a Traitorous Scum</span></a></li>
+</ul>
+</div>
+<h2><span class="mw-headline" id="The_Gases_and_Their_Functions">The Gases and Their Functions</span></h2>
+<p>Let's start with some theory about the gases. Below are the different gases that can be found in-game.
+</p>
+<h3><span class="mw-headline" id="O2"><a href="/wiki/images/O2_Canister.png" class="image"><img alt="O2 Canister.png" src="/wiki/images/O2_Canister.png" width="32" height="32" /></a>O<sub>2</sub></span></h3>
+<p>Oxygen. All humans, pets, and lizard-people need more than 16 kPa of oxygen in the air or internals to breathe. Any less and the creature starts to suffocate.
+</p><p>It is required to oxidize a <a href="/wiki/Plasma" title="Plasma">plasma</a> fire. A room with 100% plasma will not burn. More oxygen causes plasma fires to increase in heat and size. Oxygen mixed suddenly with heated plasma causes explosions when in a tank. See <a href="/wiki/Temperature" title="Temperature">Temperature</a>.
+</p><p>Oxygen is an invisible gas. To detect it, use your <a href="/wiki/PDA" title="PDA">PDA</a> or a wall mounted <a href="/wiki/Air_Alarm" title="Air Alarm" class="mw-redirect">Air Alarm</a>. Oxygen <a href="/wiki/Canister" title="Canister" class="mw-redirect">canisters</a> are marked in blue. <a href="/wiki/Emergency_Oxygen_Tank" title="Emergency Oxygen Tank" class="mw-redirect">Emergency Oxygen Tanks</a>, filled with about 300 kPa, spawn in your emergency <a href="/wiki/Internals_Box" title="Internals Box" class="mw-redirect">Internals Box</a>. Larger <a href="/wiki/Oxygen_Tank" title="Oxygen Tank" class="mw-redirect">Oxygen Tanks</a> are in <a href="/wiki/Emergency_Locker" title="Emergency Locker" class="mw-redirect">Emergency Lockers</a> all across ship, which start with about 600 kPa.
+</p><p><br />
+</p>
+<h3><span class="mw-headline" id="N2"><a href="/wiki/images/N2_Canister.png" class="image"><img alt="N2 Canister.png" src="/wiki/images/N2_Canister.png" width="32" height="32" /></a>N<sub>2</sub></span></h3>
+<p>Nitrogen. Not particularly more heat absorbant than any other gas. However, it cannot burn at all, which may slow down fires simply by taking up space. It can reduce the heat penalty on the SM, which will keep temperatures down.
+</p><p>Can be found in Atmospherics in red canisters.
+</p><p><br />
+</p>
+<h3><span class="mw-headline" id="Air"><a href="/wiki/images/Air_Canister.png" class="image"><img alt="Air Canister.png" src="/wiki/images/Air_Canister.png" width="32" height="32" /></a>Air</span></h3>
+<p>A 1:4 gasmix of O2 and N2 (20% O2, 80% N2). The station is filled with this.
+</p><p>Air in SS13 can be seen, strangely enough, as a 'watered down'-O2, with N2 being the water. Optimal atmospheric pressure for humans is 101.3 kPa. Due to the minimum of 16 kPa of O2, the pressure of 101.3 kPa cannot be changed too much without the situation becoming excessively lethal. Under 16&#160;% oxygen? You start dying. Under 90 kPa due to fire from a while ago? You start dying. Be mindful of this.
+</p><p>Air canisters, marked in white, can be found in emergency storages.
+</p><p><br />
+</p>
+<h3><span class="mw-headline" id="Water_Vapor"><a href="/wiki/images/Water_vapor.png" class="image"><img alt="Water vapor.png" src="/wiki/images/Water_vapor.png" width="32" height="32" /></a>Water Vapor</span></h3>
+<p>Pure H<sub>2</sub>O. Keep away from the <a href="/wiki/Clown" title="Clown">Clown</a> - this slips people and even freezes tiles when released at low temperatures.
+</p><p>The <a href="/wiki/Janitor" title="Janitor">Janitor</a> starts with a tank in his closet; created as a waste product when tritium burns.
+</p><p><br />
+</p>
+<h3><span class="mw-headline" id="CO2"><a href="/wiki/images/CO2_Canister.png" class="image"><img alt="CO2 Canister.png" src="/wiki/images/CO2_Canister.png" width="32" height="32" /></a>CO<sub>2</sub></span></h3>
+<p>What the fuck is Carbon Dioxide!? It's an invisible, heavy gas. It chokes people effectively and quickly, and if you can be bothered to set the alarms up, will result in a invisible room that kills those in it. Takes some setup and can be very, very annoying. Causes people to <i>gasp</i> at low levels.
+</p><p>Can be found in Atmospherics in black canisters.
+</p><p><br />
+</p>
+<h3><span class="mw-headline" id="N2O"><a href="/wiki/images/N2O_Canister.png" class="image"><img alt="N2O Canister.png" src="/wiki/images/N2O_Canister.png" width="32" height="32" /></a>N<sub>2</sub>O</span></h3>
+<p>Nitrous Oxide, a.k.a. Sleeping Agent. A white-flecked gas.
+</p><p>Makes you laugh at low doses and at higher ones puts you to sleep. If using this as a sleep gas mix <b>do not forget</b> to mix in at least 16 kPa of O2, or you will suffocate someone. This decomposes into Nitrogen and Oxygen at temperatures at or over 1400K, creating Nitrogen equal to the amount of N2O used, and half that amount in Oxygen.
+</p><p>Can be found in Atmospherics in red canisters with a white stripe on them.
+</p>
+<h3><span class="mw-headline" id="Plasma"><a href="/wiki/images/Plasma_Canister.png" class="image"><img alt="Plasma Canister.png" src="/wiki/images/Plasma_Canister.png" width="32" height="32" /></a><a href="/wiki/Plasma" title="Plasma">Plasma</a></span></h3>
+<p>Toxins. One of the two flammable gases on the station, plasma is purple and highly toxic.
+</p><p>Heating this enough with Tritium present will cause Plasma fusion. Make sure to take care of the absurd amount of waste products!
+</p><p><br />
+</p>
+<h3><span class="mw-headline" id="BZ"><a href="/wiki/images/BZ_canister.png" class="image"><img alt="BZ canister.png" src="/wiki/images/BZ_canister.png" width="32" height="32" /></a>BZ</span></h3>
+<p>BZ gas is a potent hallucinogenic that also put slimes into stasis, degenerates changeling chemicals and supresses their hivemind. As a side effect, affected people will take low brain damage.
+</p><p>BZ is formed when N2O and Plasma are combined at low pressures. The optimal pressure for this is 0.1 atmosphere, or about 10 kPa. Efficiency might be higher if you get it even lower somehow, though.
+</p><p>If mixed in a tank with oxygen, it can be used for internals, to <a href="/wiki/Chaplain" title="Chaplain">encourage spiritual development</a>. Breathing it also produces <a href="/wiki/Guide_to_chemistry#BZ_Metabolites" title="Guide to chemistry">BZ Metabolites</a>.
+</p>
+<h3><span class="mw-headline" id="Miasma"><a href="/wiki/images/Miasma_canister.png" class="image"><img alt="Miasma canister.png" src="/wiki/images/Miasma_canister.png" width="32" height="32" /></a>Miasma</span></h3>
+<p>Miasma is created from rotting corpses, gibs, and <a href="/wiki/Guide_to_hydroponics#Corpse_Flower" title="Guide to hydroponics">other things</a>. Miasma smells bad and can cause <a href="/wiki/Infections#Advanced_Diseases" title="Infections">diseases</a> to spontaneously appear. The higher concentration of miasma in the air, the higher level <a href="/wiki/Infections#Symptoms_Table" title="Infections">symptoms</a> can appear.
+</p>
+<h3><span class="mw-headline" id="Nitryl_.28NO2.29"><a href="/wiki/images/Nitryl_no2.png" class="image"><img alt="Nitryl no2.png" src="/wiki/images/Nitryl_no2.png" width="32" height="32" /></a>Nitryl (NO<sub>2</sub>)</span></h3>
+<p>Nitryl (formerly Brown Gas) speeds you up - pretty good until the acid eats your lungs.
+</p><p>The result of heating Oxygen and Nitrogen to approximately 22500K at a 1:1 ratio, with at least 5 moles of N2O. Higher heat improves efficiency.
+</p>
+<h3><span class="mw-headline" id="Tritium"><a href="/wiki/images/Tritium.png" class="image"><img alt="Tritium.png" src="/wiki/images/Tritium.png" width="32" height="32" /></a>Tritium</span></h3>
+<p>Radioactive, flammable gas that is used in plenty of chemical reactions. Created by heating loadsa O2 with Plasma. Also, radiation collectors convert plasma into this. Tritium, though not naturally radioactive, releases radiation when it is burned. Might not want to put this into any engine unless you plan to set it on fire.
+</p><p>250 moles can be used as a catalyst for Plasma fusion.
+</p><p>Tritium is created in fires that are highly oxygenated, or, in fires where oxygen takes up a vast majority of the gasses. For example, 97% oxygen and 3% plasma. Different ratios may be used, and sometimes different ratios will end up being better for the highest level of efficiency depending on space in the incinerator and temperature of the fire. Experiment! Important to remember is that tritium will likely be very hot, and if allowed to react with oxygen will burn up into water vapor. Keep this in mind when attempting to get sizeable amounts of it.
+</p>
+<h3><span class="mw-headline" id="Hyper-Noblium"><a href="/wiki/images/Freon_canister.png" class="image"><img alt="Freon canister.png" src="/wiki/images/Freon_canister.png" width="32" height="32" /></a>Hyper-Noblium</span></h3>
+<p>Extremely inert, Hyper-Noblium stops other gases from reacting. (Specifically, it stops reactions when &gt;5 moles)
+</p><p>Can be created when Nitrogen is combined with Tritium at extremely high temperatures. BZ works as a catalyst. 2:1 Nitrogen to Tritium is about optimal here. Counter to the Nitryl reaction, BZ is not a requirement at all. But rather, it decreases how much the temperature / energy drops of your gas mix during the reaction. As such, BZ can often be entirely ignored. The minimum temperature for this reaction to occur is 5000000K
+</p><p><br />
+</p>
+<h3><span class="mw-headline" id="Stimulum"><a href="/wiki/images/Stimulum.png" class="image"><img alt="Stimulum.png" src="/wiki/images/Stimulum.png" width="32" height="32" /></a>Stimulum</span></h3>
+<p>An experimental gas that makes you stun and sleep immune and slightly regenerates stamina, but also causes toxin damage the longer you've been breathing it (current cycle x 0.1 toxin).
+</p><p>Formed by combining Tritium with Plasma, BZ and Nitryl, then heating it. Also formed in high quantities by fusion.
+</p>
+<h3><span class="mw-headline" id="Pluoxium"><a href="/wiki/images/Pluoxium.png" class="image"><img alt="Pluoxium.png" src="/wiki/images/Pluoxium.png" width="32" height="32" /></a>Pluoxium</span></h3>
+<p>A non-reactive Oxygen substitute that delivers eight times as much O2 to the bloodstream, with as little 3 kPa minimum pressure required for internals!
+</p><p>Formed by irradiating tiles with 2 part CO2 1 part O2 in the air. The <a href="/wiki/Supermatter" title="Supermatter" class="mw-redirect">Supermatter</a> can be used to naturally generate a small amount of pluoxium if CO2 is added to the cooling loop, but this is risky.
+</p>
+<h2><span class="mw-headline" id="Physical_Characteristics_of_Gases">Physical Characteristics of Gases</span></h2>
+<p>TL;DR
+Gas flows from high pressure areas, to low pressure areas. Gas uses up more room when hot, less room when cold.
+</p><p>Ideal gas law: <i><b>PV = nRT</b></i>
+</p><p>Where <b>R (ideal, or universal, gas constant) = 8.31</b>, the following are linked by this equation.
+</p><p><br />
+<b>Pressure (P)</b>: Measured in kPa, <a rel="nofollow" class="external text" href="https://en.wikipedia.org/wiki/Pascal_(unit)">kiloPascals</a>, Pressure is lethal above 750 kPa's. A pressure in a room above 1000 kPa's necessitates internals to breathe properly.
+</p><p><br />
+<b>Volume (V)</b>: Another unseen variable, <a rel="nofollow" class="external text" href="https://en.wikipedia.org/wiki/Volume">Volume</a> is how much the area/canister/tank or piped tank has space inside it. This helps dictate how much gas it can hold. Volume is essentially the 'mole divider' when converting between a canister/air pump to your tank; having a higher volume essentially makes the tank that much more efficient, proportionally, so an Extended Emergency Oxygen Tank has twice the contained air per kPa in comparison to a regular Emergency Oxygen Tank.
+</p><p><br />
+</p>
+<table class="wikitable sortable mw-collapsible mw-collapsed">
+<tr>
+<th>Item
+</th>
+<th>Volume
+</th></tr>
+<tr>
+<td><a href="/wiki/images/AirTank.png" class="image"><img alt="AirTank.png" src="/wiki/images/AirTank.png" width="32" height="32" /></a> Emergency Oxygen Tank
+</td>
+<td style="text-align:right;">3
+</td></tr>
+<tr>
+<td><a href="/wiki/images/Extended_Emergency_Oxygen_Tank.png" class="image"><img alt="Extended Emergency Oxygen Tank.png" src="/wiki/images/Extended_Emergency_Oxygen_Tank.png" width="32" height="32" /></a> Extended Emergency Oxygen Tank
+</td>
+<td style="text-align:right;">6
+</td></tr>
+<tr>
+<td><a href="/wiki/images/Extended_Emergency_Oxygen_Tank.png" class="image"><img alt="Extended Emergency Oxygen Tank.png" src="/wiki/images/Extended_Emergency_Oxygen_Tank.png" width="32" height="32" /></a> Double Emergency Oxygen Tank
+</td>
+<td style="text-align:right;">10
+</td></tr>
+<tr>
+<td><a href="/wiki/images/OxygenTank.png" class="image"><img alt="OxygenTank.png" src="/wiki/images/OxygenTank.png" width="32" height="32" /></a> Oxygen Tank (blue/red)
+</td>
+<td style="text-align:right;">70
+</td></tr>
+<tr>
+<td><a href="/wiki/images/Plasma_tank.png" class="image"><img alt="Plasma tank.png" src="/wiki/images/Plasma_tank.png" width="32" height="32" /></a> Plasma Tank
+</td>
+<td style="text-align:right;">70
+</td></tr>
+<tr>
+<td><a href="/wiki/images/Atmospheric_Pipe.png" class="image"><img alt="Atmospheric Pipe.png" src="/wiki/images/Atmospheric_Pipe.png" width="32" height="32" /></a> All pipes
+</td>
+<td style="text-align:right;">70
+</td></tr>
+<tr>
+<td><a href="/wiki/images/Gaspipe.png" class="image"><img alt="Gaspipe.png" src="/wiki/images/Gaspipe.png" width="33" height="33" /></a> Pipe manifold
+</td>
+<td style="text-align:right;">105
+</td></tr>
+<tr>
+<td><a href="/wiki/images/Locker.png" class="image"><img alt="Locker.png" src="/wiki/images/Locker.png" width="32" height="32" /></a> Locker
+</td>
+<td style="text-align:right;">200
+</td></tr>
+<tr>
+<td><a href="/wiki/images/Coffin.png" class="image"><img alt="Coffin.png" src="/wiki/images/Coffin.png" width="32" height="32" /></a> Coffin
+</td>
+<td style="text-align:right;">200
+</td></tr>
+<tr>
+<td>Gas Pump (each side)
+</td>
+<td style="text-align:right;">200
+</td></tr>
+<tr>
+<td>Volumpe Pump (each side)
+</td>
+<td style="text-align:right;">200
+</td></tr>
+<tr>
+<td>Passive Gate (each side)
+</td>
+<td style="text-align:right;">200
+</td></tr>
+<tr>
+<td>Heat Exchanger
+</td>
+<td style="text-align:right;">200
+</td></tr>
+<tr>
+<td>Gas Filter
+</td>
+<td style="text-align:right;">200
+</td></tr>
+<tr>
+<td>Vent
+</td>
+<td style="text-align:right;">200
+</td></tr>
+<tr>
+<td>Scrubber
+</td>
+<td style="text-align:right;">200
+</td></tr>
+<tr>
+<td><a href="/wiki/images/PortableScrubber.png" class="image"><img alt="PortableScrubber.png" src="/wiki/images/PortableScrubber.png" width="32" height="32" /></a> Portable Scrubber
+</td>
+<td style="text-align:right;">750
+</td></tr>
+<tr>
+<td><a href="/wiki/images/Canister.png" class="image"><img alt="Canister.png" src="/wiki/images/Canister.png" width="32" height="32" /></a> Gas Canister
+</td>
+<td style="text-align:right;">1 000
+</td></tr>
+<tr>
+<td><a href="/wiki/images/Wire_1_1.PNG" class="image"><img alt="Wire 1 1.PNG" src="/wiki/images/Wire_1_1.PNG" width="32" height="32" /></a> Tile / turf (any area)
+</td>
+<td style="text-align:right;">2 500
+</td></tr>
+<tr>
+<td><a href="/wiki/images/PortablePump.png" class="image"><img alt="PortablePump.png" src="/wiki/images/PortablePump.png" width="32" height="32" /></a> Portable Pump
+</td>
+<td style="text-align:right;">1 000
+</td></tr>
+<tr>
+<td><a href="/wiki/images/Pressure_Tank.png" class="image"><img alt="Pressure Tank.png" src="/wiki/images/Pressure_Tank.png" width="32" height="32" /></a> Unmovable pressure tank
+</td>
+<td style="text-align:right;">10 000
+</td></tr>
+<tr>
+<td><a href="/wiki/images/Huge_Scrubber.png" class="image"><img alt="Huge Scrubber.png" src="/wiki/images/Huge_Scrubber.png" width="32" height="32" /></a> Huge scrubber
+</td>
+<td style="text-align:right;">50 000
+</td></tr></table>
+<p><br />
+<b>Moles (n)</b>: <a rel="nofollow" class="external text" href="https://en.wikipedia.org/wiki/Mole_(unit)">Moles</a> are the amount of particles of a gas in the air. It is moles that cause odd effects with a certain chemical. As it dumps so many moles to a tile, to keep the pressure acceptable, the moles have to be very, very cold, causing the infectious effect. Moles can be calculated by a form of the ideal gas law. n=(P*V)/(R*T)
+</p><p><br />
+<b>Temperature (T)</b>: Measures in K, <a rel="nofollow" class="external text" href="https://en.wikipedia.org/wiki/Kelvin">Kelvin</a>, Temperature above 360 K and below 260 K causes burn damage to humans. Bomb making usually relies on a temperature at or in excess of 90 000 K. Canisters rupture when the air surrounding them is over 1550 K.
+</p><p><br />
+<b>Heat Capacity</b>: A gasmix has heat capacity, and it is calculated by taking into account the quantity of all of the gases in the air and their specific heat. Heat capacity defines how much energy it takes to raise the temperature of a gas. The normal air mix (%30 O2,&#160;%70 N2) has a specific heat capacity of about 20 which doesn't impede heat transfer very much. Fires spreads quicker in gases with low heat capacity, and slower in gases with high heat capacity.
+</p>
+<table class="wikitable sortable mw-collapsible mw-collapsed">
+<tr>
+<th> Gas
+</th>
+<th> Heat capacity
+</th></tr>
+<tr>
+<td> O2
+</td>
+<td style="width: fit-content; text-align:right;"> 20
+</td></tr>
+<tr>
+<td> N2
+</td>
+<td style="width: fit-content; text-align:right;"> 20
+</td></tr>
+<tr>
+<td> CO2
+</td>
+<td style="width: fit-content; text-align:right;"> 30
+</td></tr>
+<tr>
+<td> N2O
+</td>
+<td style="width: fit-content; text-align:right;"> 40
+</td></tr>
+<tr>
+<td> Plasma
+</td>
+<td style="width: fit-content; text-align:right;"> 200
+</td></tr>
+<tr>
+<td> Water Vapor
+</td>
+<td style="width: fit-content; text-align:right;"> 40
+</td></tr>
+<tr>
+<td> Hypernoblium
+</td>
+<td style="width: fit-content; text-align:right;"> 2000
+</td></tr>
+<tr>
+<td> Nitryl
+</td>
+<td style="width: fit-content; text-align:right;"> 20
+</td></tr>
+<tr>
+<td> Tritium
+</td>
+<td style="width: fit-content; text-align:right;"> 10
+</td></tr>
+<tr>
+<td> BZ
+</td>
+<td style="width: fit-content; text-align:right;"> 20
+</td></tr>
+<tr>
+<td> Stimulum
+</td>
+<td style="width: fit-content; text-align:right;"> 5
+</td></tr>
+<tr>
+<td> Pluoxium
+</td>
+<td style="width: fit-content; text-align:right;"> 80
+</td></tr>
+<tr>
+<td> Miasma
+</td>
+<td style="width: fit-content; text-align:right;"> 20
+</td></tr></table>
+<p><b>Fire</b>: An effect caused by burning plasma, fire comes in two different forms of hotspot. It causes massive burn damage, and a strong fire will not be stopped by standard firesuits. Plumbing N2 into a room might work, but heavy firefighting is not the point of this section. Fire will ignite any form of combustibles in near tiles. Sufficiently hot fires use less oxygen as they rise in temperature. This is due to the fact that fires remove X plasma and X*(1.4-Y, Y&lt; or = 1) oxygen. X CO2 is produced. Ideal Burnmix is: 10x more O2 than plasma, and with as high a temperature as can achieve.
+</p><p><br />
+<b>In short the colder the gas and the higher the container volume, the more moles you can fit inside.</b> This is why hot gases clog the red waste pipes - they expand, allowing fewer moles to be transported.
+</p>
+<h2><span class="mw-headline" id="Atmospherics_Layout">Atmospherics Layout</span></h2>
+<table class="wikitable">
+<tr>
+<td> <div class="thumb tright"><div class="thumbinner" style="width:501px;"><a href="/wiki/images/Atmos.png" class="image"><img alt="" src="/wiki/images/Atmos.png" width="499" height="820" class="thumbimage" /></a> <div class="thumbcaption"><div class="magnify"><a href="/wiki/images/Atmos.png" class="internal" title="Enlarge"><img src="/wiki/images/magnify-clip.png" width="15" height="11" alt="" /></a></div>A wise Atmos Tech once said: "just stare at the pipes until you get it."</div></div></div>
+</td>
+<td> <div class="thumb tright"><div class="thumbinner" style="width:501px;"><a href="/wiki/images/Atmos_simplified_v2.png" class="image"><img alt="" src="/wiki/images/Atmos_simplified_v2.png" width="499" height="820" class="thumbimage" /></a> <div class="thumbcaption"><div class="magnify"><a href="/wiki/images/Atmos_simplified_v2.png" class="internal" title="Enlarge"><img src="/wiki/images/magnify-clip.png" width="15" height="11" alt="" /></a></div>"Simplified" picture of the Atmospherics pipe system. Yellow circles represent filters and the lightbrown circle represents the mixer.</div></div></div>
+</td></tr></table>
+<p><b>Here are two pictures of the atmospheric pipe system. Right one is a "simplified" version of the left picture. Yellow circles representing the filters which filter out a certain gas from the Waste In -gasmix. The light yellow circle near the lower middle represents the mixer which mixes N2 and O2 into a breathable air mix.</b>
+</p><p><br />
+Atmospherics is pretty simple, but the pipe layout makes it slightly confusing for the untrained eye. There are 4 major pipe "loops":
+<br /><br />
+</p>
+<ul>
+<li> The <b><span style="color:blue">dark blue pipe loop</span></b> is the distribution loop. It sends air to all the vents on the station for the crew to breathe.
+</li>
+</ul>
+<p><br />
+</p>
+<ul>
+<li> The <b><span style="color:cyan">cyan air mix pipe loop</span></b>, which is specialized to mix and provide the air mix to the distribution loop, and is used to fill air pumps outside the front door of Atmospherics.
+</li>
+</ul>
+<p><br />
+</p>
+<ul>
+<li> The <b><span style="color:red">red/<span style="color:green">green</span></span> pipe loop</b>, which retrieves the gas in the station via the air scrubbers (red loop) and passes them through a set of filters (green loop).
+</li>
+</ul>
+<p><br />
+</p>
+<ul>
+<li> The <b><span style="color:yellow">yellow</span> pipe loop</b>, internal to Atmospherics, which is used for custom gas mixes that can be fed into the canister charging station in the middle of atmospherics, or fed into the mixing tank.
+</li>
+</ul>
+<p><br />
+The tanks (the small rooms in space just outside of Atmos) of the station's atmospherics network, unlike in the rest of the station, are rooms filled with very high pressure of the appropriate gas. The output of these rooms are controlled by their respective Supply Control Computer, an on/off valve, and an output pump for each loop. Note that <b>these rooms can be depleted</b>, especially if <a href="/wiki/Traitor" title="Traitor">someone</a> makes a hole in a tank's external wall.
+</p><p><br />
+To understand how the breatheable air mix is mixed, try following these steps and looking at the map at the same time, it starts on the south end of Atmospherics, like so:
+</p>
+<ol>
+<li> The gasses are pumped through the <b><span style="color:cyan">cyan tubes</span></b> from their respective tanks (<b>N2</b>, <b>O2</b>).
+</li>
+<li> They are mixed in the air tank (<b>Air</b>) to a 1/5 mix of O2 and N2.
+</li>
+<li> The breathable gas is then pumped through the <b><span style="color:cyan">cyan loop</span></b> to the north of Atmospherics.
+</li>
+<li> And finally it's pumped into the <b><span style="color:blue">dark blue distro loop</span></b> and out to the station for everyone to breathe.
+</li>
+</ol>
+<p><br />
+Next let's make up an example situation to see how the waste system works in action:
+</p>
+<ol>
+<li> Scientist Bill messes up and fills the <a href="/wiki/Toxins_Lab" title="Toxins Lab">Toxins Lab</a> with plasma but fortunately manages to evacuate the room safely.
+</li>
+<li> Being an otherwise ideal situation Atmos-wise, the Toxins Lab's air scrubbers have been set to filter out all hazardous gases (they're not set by default, this has to be done through the Air Alarm manually or by asking the AI to do it) and plasma starts to get sucked through the scrubber into the waste pipes.
+</li>
+<li> The plasma arrives to the Waste In -loop (the red pipe loop) at Atmos. It travels south through the pipes, its first stop being the N2 Filter.
+</li>
+<li> If there was any Nitrogen in the waste gas, it would get filtered out here, and the rest of the gas continues its journey through the waste loop, same thing happening at every filter.
+</li>
+<li> The plasma finally reaches the Plasma Filter.
+</li>
+<li> Here the plasma gets extracted from the waste gas and pushed into the big plasma tank-room outside the windows.
+</li>
+<li> The plasma stays in the room until someone decides to pump it out.
+</li>
+<li> Scientist Bill by now notices that the Toxins Lab has no plasma anymore and is able to safely continue his work. Yay!
+</li>
+</ol>
+<p><br />
+</p>
+<h2><span class="mw-headline" id="Setting_Up_Atmospherics">Setting Up Atmospherics</span></h2>
+<p>It's about time we stop with the theory <s>and throw it out the window</s> and get down to business. The two machines at the top can dispense infinite pipes, and your wrench can disconnect and connect pipes to each other. Remember, you cannot disconnect pumps if they have too much pressure in them.
+</p>
+<div class="thumb tright"><div class="thumbinner" style="width:302px;"><a href="/wiki/images/AtmosDerp.png" class="image"><img alt="" src="/wiki/images/300px-AtmosDerp.png" width="300" height="411" class="thumbimage" /></a> <div class="thumbcaption"><div class="magnify"><a href="/wiki/images/AtmosDerp.png" class="internal" title="Enlarge"><img src="/wiki/images/magnify-clip.png" width="15" height="11" alt="" /></a></div>The dumbass-version of the Atmospheric pipe system. See the steps what each colored circle means.</div></div></div>
+<p>Next up is a very simple step by step guide how to set up the Atmospherics pipe system to be (nearly) as efficient as possible. Note that this is only one style how to set up the pipes, there are many ways and they all have their own pros and cons!
+</p><p><br />
+</p>
+<ul>
+<li> <b>For the love of Nanotrasen, at least do this:</b>
+</li>
+</ul>
+<ol>
+<li> Get a Volume Pump from the <a href="/wiki/Pipe_Dispenser" title="Pipe Dispenser" class="mw-redirect">Pipe Dispenser</a> at the north side of Atmos and replace the <b><span style="color:green">green circled</span></b> normal pump with a volume pump, making the waste gas -system &gt;100x more efficient. We want the waste gas sucked from the station into the waste system as soon as possible!
+</li>
+<li> Set all <b><span style="color:red">red circled</span></b> filters ON and set them to maximum pressure (4500 kPa) so waste gases will actually be moved.
+</li>
+</ol>
+<p><br />
+</p>
+<ul>
+<li> <b>This is good as well:</b>
+</li>
+</ul>
+<ol>
+<li> Go through the N2 and O2 (besides southern wall) and set their output to 4500 kPa.
+</li>
+<li> Set the pumps next to the computers at 4500 kPa also, so the gases being pushed out of the gas-room get moved fast too.
+</li>
+<li> Set the Air-computer's output to maximum (5066.25 kPa).
+</li>
+<li> Replace the <b><span style="color:blue">blue circled</span></b> normal pump with a Volume Pump as well, but notice; there are risks involved and all of them are covered at the pros and cons -section below.
+</li>
+</ol>
+<p><br />
+<b>Pros and cons of this whole setup:</b>
+</p>
+<dl>
+<dd><dl>
+<dd><b>+ Quick toxin filtering:</b> In case of a toxin leak, waste gas will be sucked out quickly (if the area's air alarms are set to filter out all the toxins, that is, by default they are NOT filtering anything).
+</dd>
+</dl>
+</dd>
+</dl>
+<dl>
+<dd><dl>
+<dd><b>+ Quick repressurization:</b> In case of a breach, air will be poured out with a nice pace, helping you re-pressurize the room quicker after the breach is fixed.
+</dd>
+</dl>
+</dd>
+</dl>
+<dl>
+<dd><dl>
+<dd><b>+ Reduced pipe sabotaging:</b> With this setup, its harder for the grifflords to fuck up pipes in the maintenance tunnels. In a room with the default 101.3 kPa atmospheric pressure, pipes with more than 303.9 kPa pressure fling the unwrencher in a random direction.
+</dd>
+</dl>
+</dd>
+</dl>
+<dl>
+<dd><dl>
+<dd><b>- Air Alarm sabotages:</b> The station is more vulnerable for sabotage through <a href="/wiki/Air_alarm" title="Air alarm" class="mw-redirect">air alarms</a>. Someone can quite easily hack an air alarm somewhere and set the vents to push out air at maximum pressure, resulting in overpressurization.
+</dd>
+</dl>
+</dd>
+</dl>
+<dl>
+<dd><dl>
+<dd><b>- Space wind:</b> In case of a breach, until the hole is fixed, you'll probably spend a small while fighting against the huge air current, a.k.a. "space wind", if you don't switch the vents off during the repair. This is mostly just annoying.
+</dd>
+</dl>
+</dd>
+</dl>
+<dl>
+<dd><dl>
+<dd><b>- Very slow pipe manipulating:</b> If you suddenly have to modify any of the distribution pipes around the station, you need to lower the pressure to under 303.9 kPa if you don't want to be flung around like a leaf in the space wind, which can take a long time.
+</dd>
+</dl>
+</dd>
+</dl>
+<p><br />
+A little safer, but not as efficient, way of setting up the system is leaving the <b><span style="color:blue">blue circled</span></b> normal pumps completely alone or maybe raising the pressure to 315 kPa. This pressure is enough for quick pipe manipulating and for a sufficient air distribution.
+</p><p><br />
+Done correctly, Atmosia should be pumping good air just faster than it's lost, and draining bad air away as fast as the traitors can set it on fire or alternatively draining good air away as fast as a malf AI can siphon it. You can go kick back in the bar like a boss and wait for the inevitable minor station damage and cries of "Call the shuttle!" on the radio from folks who don't even know it ain't a big deal.
+</p><p><br />
+</p>
+<h2><span class="mw-headline" id="After_the_Work_is_Done">After the Work is Done</span></h2>
+<p>There is a short list of things which fall under your stead:
+</p>
+<ul>
+<li> First and by far most important: make sure pipes don't get broken and if they do, fix them.
+</li>
+<li> Go around swiping your ID on <a href="/wiki/Air_Alarm" title="Air Alarm" class="mw-redirect">Air Alarms</a>, setting the operating mode to contaminated, and then re-swiping to lock it. You can ask the AI to do this as well, and probably should.
+</li>
+<li> Fill all the air pumps with air using a volume pump (more air pumps can be found from the locker room).
+</li>
+<li> Make extremely extended oxygen tanks for internals use (instructions below).
+</li>
+</ul>
+<ol>
+<li> Go to the red lockers, get a hard hat, gas mask and everything else that might be of use. Remember that you need both a fire suit and a hard hat to be resistant to weak fires. One will be useless without the other.
+</li>
+<li> Go grab the Fire Axe from the wall mount and hide it somewhere so the <a href="/wiki/Clown" title="Clown">chucklefucks</a> won't get it and go killing. DON'T take it with you and go walking through the hallways trying to look like a badass, you'll be the prime target of any antagonist/griffon who needs an efficient weapon.
+</li>
+</ol>
+<ul>
+<li> Least importantly, maintain the disposals system. You can generate pipes, but it needs welding and is generally a pain in the ass. You can also make fun slides, though.
+</li>
+</ul>
+<p><br />
+</p>
+<h3><span class="mw-headline" id="Optimizing_Internals">Optimizing Internals</span></h3>
+<ul>
+<li> On a basic view, a 16 kPa minimum O2 requirement in internals. Pure O2 is theoretically toxic in real life, but has no representation for this in code, and takes a while to be really dangerous anyway (they use it to treat certain diseases, for example), and thus using a tank filled with air for internals is fairly inefficient.
+</li>
+<li> Cold O2 has more moles per kPa, and because people breathe in moles, and filling tanks usefully for internals are largely capped by the 1000 kPa release pressure, means cooling your O2 before using it in internals is important! Cooled down O2, such as from a freezer-ed canister, is the most efficient way to set up internals. Cooling it below 264 K will result in icicles inside in your lungs, though!
+</li>
+<li> If you need to empty an internal tank to make space for better, colder O2, you can use an Air Pump. Set it to <i>"pump in"</i> and <i>"turn on"</i> then <i>"off"</i> with the tank inside it, making it completely empty, thus allowing you to refill the tank more effectively.
+</li>
+<li> An emergency oxygen tank with normal settings lasts for about 12 minutes. Same tank, but with optimized gas temperature and output settings reduced, lasts about 50 minutes. If you don't have resources to get cooled O2 right now, set your output pressure to 16 kPa, it will give you 31&#160;% more time to breathe.
+</li>
+</ul>
+<p><br />
+</p>
+<h3><span class="mw-headline" id="Your_Very_Own_Customized_Mix">Your Very Own Customized Mix</span></h3>
+<p>To create a custom mix of gas, turn on the output of the supply control computers, open the manual valves, and turn the output of the pump to what you wish it to be. The gas will travel through the orange pipes into the mixing chamber. The gas mix is pumped into the mixing chamber via a pump north of the orange loop.
+</p><p>The mix obtained can then be pumped into the distribution and filtering loop or used to fill canisters. Remember to turn off the pump between the yellow and red pipe network or your custom mix will just go into the red waste loop.
+</p><p><br />
+</p>
+<h3><span class="mw-headline" id="Fun_Projects">Fun Projects</span></h3>
+<ul>
+<li> The Atmospherics system is far from optimal, and we're talking about just the pipe configuration! Break out that wrench and start experimenting (just make sure you know what's what)!
+</li>
+<li> Extremely high-temperature gases (like those from a panic siphoned fire) can really clog the waste loop. Could you do something to correct that?
+</li>
+<li> No one uses the ports outside of the 'refilling' station, but that doesn't mean that functionality can't be added onto them!
+</li>
+<li> The wall section that looks like the letter 'I' can be dismantled if you need more working space for pipes.
+</li>
+<li> Don't count out the grated window areas, they can be a great (har har) way to utilize the vacuum of space without an EVA suit.
+</li>
+<li> Speaking of EVA suits, your engineering buddies can potentially help you with anything you might want to do in space, be it adding or modifying pipes. Watch the hilarity as that incompetent engineer fumbles with the huge crate of pipes he dragged out into space for you!
+</li>
+<li> The main cargo area inside Cargo has a laughably small number of vents, and how many times have those dumb dumbs sent the shuttle off while the doors are open?
+</li>
+<li> The brigs distribution system is set up to be potentially independent of the rest of the station's distribution loop, maybe other places can be set up like this as well?
+</li>
+<li> The mining station doesn't have air recycling. Very long rounds might make this a problem for any miners working there.
+</li>
+</ul>
+<h2><span class="mw-headline" id="The_Less_Well_Known_Hazards_of_Gases">The Less Well Known Hazards of Gases</span></h2>
+<ul>
+<li> Any gas at pressure over 1000 kPa will cause you to start suffocating as in a vacuum. You can just use internals, though.
+</li>
+<li> N2O is invisible at low pressures. If you start giggling, put on your internals to avoid passing out.
+</li>
+<li> Any gas can displace O2, and less than <i>16</i> (also useful for optimizing internals) kPa of oxygen starts the Oxyloss. CO2 can be removed with the scrubbers, but to get rid of N2 simply apply some way of removing gas from the air and adding O2. My personal favorite is 2 air pumps, 3 connectors and an Air Filter and a canister: 1 pump draws in, goes through the connection and filters N2 into the canister, and the rest to the other pump, which expels it. Can also be used for N2O which is only sluggishly scrubbed otherwise.
+</li>
+<li> Pressures above 750 kPa do 10 DPS + 5 DPS for every extra 375 kPa above that mark, rounded off. Space suits completely block it all, but there is no other defense.
+</li>
+</ul>
+<p><br />
+<span id="Atmos_Resin"></span>
+</p>
+<h2><span class="mw-headline" id="ATMOS_Resin">ATMOS Resin</span></h2>
+<p>The Backpack Firefighter Tank<a href="/wiki/images/Waterbackpack_atmos.png" class="image"><img alt="Waterbackpack atmos.png" src="/wiki/images/Waterbackpack_atmos.png" width="32" height="32" /></a> can switch modes to launch transparent ATMOS resin instead of extinguisher. This resin has the following effects:
+</p>
+<ul>
+<li> Repairs hull breaches similarly to <a href="/wiki/Guide_to_chemistry#Smart_Metal_Foam" title="Guide to chemistry">Metal Foam</a>.
+</li>
+<li> Cleans the air from toxins.
+</li>
+<li> Normalises air temperature to room temperature (20°C or 293.15K).
+</li>
+<li> Removes slipperiness from floors (from water etc).
+</li>
+<li> The foam itself is not slippery.
+</li>
+</ul>
+<p><br />
+To use the Backpack Firefighter Tank, equip it on your backpack slot and click the new hud icon to take out the nozzle<a href="/wiki/images/Atmos_nozzle.png" class="image"><img alt="Atmos nozzle.png" src="/wiki/images/Atmos_nozzle.png" width="32" height="32" /></a> . You can then cycle modes between extinguisher, resin launcher and single tile resin launcher (foamer) by activating the nozzle in your hand. It spends water when used. Examine the nozzle to see water remaining. This anti-breach and firefighting tool can be ordered from <a href="/wiki/Supply_crates#Backpack_Firefighting_Crate" title="Supply crates">cargo</a> or found in atmospheric lockers.
+</p><p><br />
+</p>
+<h2><span class="mw-headline" id="Useful_Atmos_Trivia">Useful Atmos Trivia</span></h2>
+<ul>
+<li> Your holobarriers let people walk through, yet block gases. Very useful for cleaning up Plasma spills, fixing hull breaches and keeping fires in check.
+</li>
+<li> Using H/E pipes in space you can cool things down to a very low temperature very quickly. By making a cross with two off them you can have two on one tile, which is known as 'sequesteral' cooling.
+</li>
+<li> Air Filters on currently burning mixes can siphon out heated but PURE O2 and Plasma. Do the O2 first then the plasma, as there is less O2 in a fire and thus it functions faster. This (and H/E) allow you to reach really obscene temperatures.
+</li>
+<li> Air Filters and H/E allow you to expose gases to the heat of fires (or their CO2 product) but keep/make them pure, allowing for hot N2O or similar.
+</li>
+<li> Using a small starter flame/heater you can have in pipe combustion.
+</li>
+<li> Canister bombs are heated Plasma in a canister, with an O2 tank placed in the canister, and then open the valve between them. You will also need to run very, very fast.
+</li>
+<li> Pipes at around 300 kPa pressure can't be unwrenched, however, devices such as pumps and filters don't really 'hold' pressure and can be unwrenched at any time (assuming they're off)!
+</li>
+<li> Gas pumps are for precise pressure control, volumetric pumps are for really fast pumping, and passive gates are for having 'one way' manual valves.
+</li>
+</ul>
+<p><br />
+</p>
+<h2><span class="mw-headline" id="Fusion">Fusion</span></h2>
+<p>So you want to operate a fusion reactor? Well, it's about as dangerous as it sounds. On /tg/station, fusion has been redesigned several times and is currently on <b>version 6:</b> <a rel="nofollow" class="external text" href="https://github.com/tgstation/tgstation/pull/42748">"Chaos Hyper-Torus Edition"</a>. <br />
+</p><p><b>The quick guide to make fusion in version 6 is:</b> <br />
+</p>
+<ul>
+<li>Mix at least 250 mols of CO2, at least 250 mols of plasma and a "good amount" of tritium. Then heat it all to over 10000K. <br /><br />
+</li>
+</ul>
+<p>For a more detailed description of how fusion works and what you can create with it, you may need to try to understand the <a rel="nofollow" class="external text" href="https://github.com/tgstation/tgstation/pull/42748">"original pull request"</a> or find other sources, such as Youtube.
+</p><p><br />
+</p>
+<div class="toccolours mw-collapsible mw-collapsed">
+<p>Click expand to see the old outdated <b>version 5:</b> "Power Tiered" fusion system.
+</p>
+<div class="mw-collapsible-content">
+<p>Fusion occurs when you give plasma and tritium a lot of heat energy. It'll quickly convert all of the gases to an extremely hot mixture based on the power of the reacting mixture. This power can be increased or decreased depending on what exactly is in the mix. The ratio of plasma is kept at exactly half of the mix for higher power and the rest of the gas, the mediation gas, should have a high fusion power and a low average specific heat.
+</p><p><br />
+<b>Gas fusion power</b>: Each gas has a different amount of power it can contribute to the fusion process per mole, typically the rarer it is the stronger it will be. If it isnt listed here, it doesn't provide any power to the equation but can still be used to lower the average heat capacity or required temperature.
+</p>
+<table class="wikitable sortable">
+<tr>
+<th> Gas
+</th>
+<th> Fusion power
+</th></tr>
+<tr>
+<td> CO2
+</td>
+<td style="width: fit-content; text-align:right;"> 1.25
+</td></tr>
+<tr>
+<td> Water Vapor
+</td>
+<td style="width: fit-content; text-align:right;"> 8
+</td></tr>
+<tr>
+<td> Nitryl
+</td>
+<td style="width: fit-content; text-align:right;"> 16
+</td></tr>
+<tr>
+<td> BZ
+</td>
+<td style="width: fit-content; text-align:right;"> 8
+</td></tr>
+<tr>
+<td> Stimulum
+</td>
+<td style="width: fit-content; text-align:right;"> 7
+</td></tr>
+<tr>
+<td> Pluxonium
+</td>
+<td style="width: fit-content; text-align:right;"> 10
+</td></tr>
+</table>
+<p><br />
+<b>Power ratio formula</b>: When fusion occurs and plasma is exactly half of the mix, the following formula is used to find the tier of the fusion:
+</p><p><a href="/wiki/images/PowerRatioFormula.PNG" class="image"><img alt="PowerRatioFormula.PNG" src="/wiki/images/PowerRatioFormula.PNG" width="713" height="59" /></a>
+</p><p>If plasma is not half of the mix, it will begin a bell curve decay in the power ratio.
+</p><p><br />
+<b>Required Temperature</b>: 3e9 joules must exist in the mix for the fusion to occur
+</p><p><a href="/wiki/images/Required_temp_formula.PNG" class="image"><img alt="Required temp formula.PNG" src="/wiki/images/Required_temp_formula.PNG" width="573" height="60" /></a>
+</p><p><br />
+</p>
+<h4><span class="mw-headline" id="Power_tier">Power tier</span></h4>
+<p>Depending on the power you create from the mixture, fusion can go into 4 different tiers scaling to have typically higher rarity in produced gas, energy produced, and dangerous side effects such as radiation bolts, lingering radiation, tesla shocks, and an explosion. A portion of the gas is converted to raw energy, growing depending on tier.
+</p>
+<ul>
+<li> <b>Low tier</b>:
+<ul>
+<li> 0-5 power ratio
+</li>
+<li>Low chance of explosion and short range shock
+</li>
+<li> Produces 10% BZ and 90% CO2 with a high enough heat to make a tiny amount of hyper noblium
+</li>
+</ul>
+</li>
+</ul>
+<p><br />
+</p>
+<ul>
+<li> <b>Medium tier</b>:
+<ul>
+<li> 5-20 power ratio
+</li>
+<li> Moderate chance of explosion and medium range shock
+</li>
+<li> Produces 25% Nitryl and 75% N2O with a high enough heat to make several hyper noblium bombs
+</li>
+</ul>
+</li>
+</ul>
+<p><br />
+</p>
+<ul>
+<li> <b>High tier</b>:
+<ul>
+<li> 20-50 power ratio
+</li>
+<li> High chance of explosion and wide range shock
+</li>
+<li> Produces 1/12th Stimulum and 11/12th pluxonium with a large amount of heat
+</li>
+</ul>
+</li>
+</ul>
+<p><br />
+</p>
+<ul>
+<li> <b>Super tier</b>:
+<ul>
+<li> 50+ power ratio
+</li>
+<li> 100% chance of explosion and very wide range shock
+</li>
+<li> Produces 100% Tritium with a massive amount of heat
+</li>
+</ul>
+</li>
+</ul>
+<p><br />
+</p>
+<h4><span class="mw-headline" id="Example">Example</span></h4>
+<p>Since fusion tends to be a little difficult for people to find entry to, a sample for doing so will be provided here.
+</p>
+<ul>
+<li><b>mix:</b> 5000 moles of trit, 5000 moles of plasma.
+</li>
+<li><b>Average mediation specific heat:</b> 10
+</li>
+<li><b>Average mediation fusion power:</b> 1
+</li>
+<li><b>Mediation mole count:</b> 5000
+</li>
+<li><b>Fusion power:</b>(5000*1)/(10*80) = 6.25 = medium tier
+</li>
+<li><b>Required heat:</b> (3e9)/((average specific heat)(total moles)) = 2857.14 k
+</li>
+</ul>
+<p><br />
+<b>Tips for working with fusion</b>:
+</p>
+<ul>
+<li>at the highest efficiency roughly 30% of the gas you use will be lost to the pump to the canister and to the heat exchanger to the can so prepare accordingly.
+</li>
+<li> <b>Work with friends.</b> It has high setup and maintenance requirements, and your fellow atmos techs, engineers and toxins scientists are all valuable resources in your pursuit of very hot things.
+</li>
+<li> Although some gases may have high fusion power they might have too high specific heats to give you the tier you want, as a rule of thumb Stimulum, Nitryl, and BZ are all very useful for reaching higher tiers of fusion.
+</li>
+<li> Fusion requires <i>Heat energy</i> not <i>Temperature</i> meaning the more moles you can fit into an area, the lower the temp is for you to start fusion.
+</li>
+<li> It is recommended to have a sacrificial lamb preform the finale in an unused area such as space, if not be wearing radiation protection and have an excuse for the <a rel="nofollow" class="external text" href="/wiki/Administrators">gods</a> you are about to anger.
+</li>
+<li> It is intended to preform fusion in a canister but doing it in a pipe net or incinerator is possible.
+</li>
+<li> Heat exchanges are your friend for starting your reaction. Connect it to tritium burn chamber or canister to get the heat needed to start it.
+</li>
+<li> Typically gases with high power but also high specific heats like water vapor or pluxonium will become exponentially more efficient the more you use due to the average specific heat increasing less and less the more you use.
+</li>
+<li> Should you want to release a canister that you used for fusion in a room full of people, consider shooting it to break it open so you arent right next to it.
+</li>
+</ul>
+<p><b>Beyond the basics</b>:
+</p>
+<ul>
+<li> You can harness the radiation produced from fusion to produce power using rad collectors. Earn your keep as a member of engineering. Or just use it for pluoxium production.
+</li>
+<li> The higher the temperature, the prettier the fire. See if you can get the prettiest color fire.
+</li>
+<li> Traitors can harness fusion reactions to devastating results if done correctly.
+</li>
+</ul>
+</div>
+</div>
+<h2><span class="mw-headline" id="Being_a_Traitorous_Scum">Being a Traitorous Scum</span></h2>
+<p>Or: How to get the AI lynched; How to call the shuttle as Atmos Tech, step-by-step:
+</p>
+<ol>
+<li> Open valves connected to harmful gas you want to add to the station.
+</li>
+<li> Set pumps to the distribution loop to maximum pressure output (4500 kPa).
+</li>
+<li> Set filters to not filter harmful gasses you want to add to the station OR set the waste-in pump to 0 kPa (but leave it on to confuse the crew).
+</li>
+<li> Open valve from custom mix chamber.
+</li>
+<li> Turn on pump leading to distribution loop.
+</li>
+<li> Wait for vents to slowly kick out your deathgas mix as regular atmos drains out through the inevitable hull breaches (alternatively turn off pressure checks on air alarms' vents to speed things up).
+</li>
+<li> If you need to kill someone for your objective, and you want to be more proactive, the <a href="/wiki/Fire_Axe" title="Fire Axe" class="mw-redirect">Fire Axe</a> mounted in the wall is surprisingly effective. Just don't leave it lying around, because it's one of only two on the station.
+</li>
+</ol>
+<p><br />
+To hurry this process up, you can set the air vents at local control panels to maximum output pressure. Not doing so gives the AI and Atmos Techs more time to notice what you've done and shut it off before it takes effect.
+</p><p><br />
+A faster process for achieving the same result is to do the following:
+</p>
+<ol>
+<li> Disconnect, change the direction of, and reconnect the pump that feeds from the air mix to the mix tank in the north-eastern room of atmosia.
+</li>
+<li> Open the valves for your deathgas mixture of choice.
+</li>
+<li> Power on and max the pressure on every pump in the mix pipes (yellow pipes) from the storage tanks out to the station output (blue pipes).
+</li>
+</ol>
+<p><br />
+This simply means that instead of the air mix being put into the mix tank as it normally does, the air mix (which may or may not contain death gasses) is fed into the station output.
+</p><p><br />
+Crafty atmos traitors will want to cut cameras, replace pumps with pipes, use tricky pipe configurations to avoid the AI interfering or the detective trying to fix it and make a hole in the station's oxygen and air tanks, venting the entire round's supply of oxygen into space.
+</p><p><br />
+An extremely fast method that involves a clever use of the waste system is the following:
+</p>
+<ol>
+<li> Reconfigure the piping to connect the waste system directly into the pure pipes.
+</li>
+<li> Find a place with a waste pipe next to a distro pipe, then configure them so that they can be united later.
+</li>
+<li> Open the valves for your deathgas mixture of choice, the waste piping should now begin to fill with your gases.
+</li>
+<li> Set as many air alarms as you can to have every vent at Internal 0.
+</li>
+<li> When ready, go back to your distro/waste pipe spot and unite them.
+</li>
+<li> Listen to screams over the radio.
+</li>
+</ol>
+<p><br />
+Other antagonistic things to do:
+</p>
+<ul>
+<li> You can hack an air alarm to use it as a non-Atmos Tech.
+</li>
+<li> You can C4 the digital valves to let you remove them and shut down AI control, or save a C4 and disable the cameras if you know there are no Cyborgs on the station.
+</li>
+<li> Using a gas filter turned on to pour large, ever increasing, amounts of gas onto a single connector port has no visible effects, but if you wrench a canister onto it then the canister will almost immediately fill up with the massive pressure buildup, letting you get super-high pressure plasma/CO2/etc canisters to hit area's with.
+</li>
+</ul>
+
+
+</div> 

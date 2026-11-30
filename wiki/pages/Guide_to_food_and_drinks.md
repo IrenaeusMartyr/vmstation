@@ -1,22 +1,6 @@
-# Guide to food and drinks
-
-{{icon|icons/obj/drinks|beerglass}} *Barman Recipes* and *To Serve Man*
-
-## Bartending
-* The **booze dispenser** and **soda dispenser** give you the basics. Mix them in a glass to make cocktails.
-* Drinking glasses take the look of whatever drink is in them.
-* Too much booze makes you drunk. [[Lava Dwarf|Lava dwarfs]] need booze to stay happy.
-
-### Drink recipes
-{{generated|reactions|consumable/ethanol}}
-
-### Non alcoholic
-{{generated|reactions|consumable/}}
-
-## Cooking
-* The **microwave** cooks things. Put ingredients in and turn it on. Metal in the microwave is a bad idea.
-* The **food processor** turns some foods into other foods.
-* Click the crafting button on your HUD to see every food recipe you can make with whats around you.
-
-[[Category:Books]]
-[[Category:Service]]
+## /vm/station kitchen
+* The **deep fryer** fries ANYTHING. Food gets more filling. Non food just looks delicious.
+* The **gibber** turns (dead) bodies into meat. Dont.
+* The **biogenerator** turns grown plants into biomass and biomass into nutrients, cloth, cardboard, milk and the rest of the og list.
+* Prison tofu isnt gross anymore and nuka cola doesnt make you sprint.
+* [[Lava Dwarf|Lava dwarfs]] need booze to function.

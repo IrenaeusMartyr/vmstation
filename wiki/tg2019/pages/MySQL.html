@@ -1,0 +1,277 @@
+<!-- imported from https://tgstation13.org/wiki/MySQL (wayback 20190901000000). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<p>MySQL is a language you use with databases. Queries are however not interpreted 'one line at a time', instead they are best described as a single instruction, with lots of arguments, some of which can be conditions.
+</p>
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#Software"><span class="tocnumber">1</span> <span class="toctext">Software</span></a></li>
+<li class="toclevel-1 tocsection-2"><a href="#Types_of_queries"><span class="tocnumber">2</span> <span class="toctext">Types of queries</span></a></li>
+<li class="toclevel-1 tocsection-3"><a href="#Table_Naming_Convention"><span class="tocnumber">3</span> <span class="toctext">Table Naming Convention</span></a></li>
+<li class="toclevel-1 tocsection-4"><a href="#SELECT"><span class="tocnumber">4</span> <span class="toctext">SELECT</span></a>
+<ul>
+<li class="toclevel-2 tocsection-5"><a href="#Everything"><span class="tocnumber">4.1</span> <span class="toctext">Everything</span></a></li>
+<li class="toclevel-2 tocsection-6"><a href="#Filter_columns"><span class="tocnumber">4.2</span> <span class="toctext">Filter columns</span></a></li>
+<li class="toclevel-2 tocsection-7"><a href="#Filter_rows"><span class="tocnumber">4.3</span> <span class="toctext">Filter rows</span></a>
+<ul>
+<li class="toclevel-3 tocsection-8"><a href="#Strings"><span class="tocnumber">4.3.1</span> <span class="toctext">Strings</span></a></li>
+<li class="toclevel-3 tocsection-9"><a href="#LIKE"><span class="tocnumber">4.3.2</span> <span class="toctext">LIKE</span></a></li>
+<li class="toclevel-3 tocsection-10"><a href="#Numbers"><span class="tocnumber">4.3.3</span> <span class="toctext">Numbers</span></a></li>
+<li class="toclevel-3 tocsection-11"><a href="#Date_and_time"><span class="tocnumber">4.3.4</span> <span class="toctext">Date and time</span></a>
+<ul>
+<li class="toclevel-4 tocsection-12"><a href="#DATE.28.29"><span class="tocnumber">4.3.4.1</span> <span class="toctext">DATE()</span></a></li>
+<li class="toclevel-4 tocsection-13"><a href="#DATEDIFF.28.29.2C_NOW.28.29"><span class="tocnumber">4.3.4.2</span> <span class="toctext">DATEDIFF(), NOW()</span></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toclevel-2 tocsection-14"><a href="#Combining_column_and_row_filtering"><span class="tocnumber">4.4</span> <span class="toctext">Combining column and row filtering</span></a></li>
+<li class="toclevel-2 tocsection-15"><a href="#Multiple_conditions.2C_AND_and_OR"><span class="tocnumber">4.5</span> <span class="toctext">Multiple conditions, AND and OR</span></a></li>
+<li class="toclevel-2 tocsection-16"><a href="#Joining_tables"><span class="tocnumber">4.6</span> <span class="toctext">Joining tables</span></a></li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-17"><a href="#INSERT"><span class="tocnumber">5</span> <span class="toctext">INSERT</span></a>
+<ul>
+<li class="toclevel-2 tocsection-18"><a href="#In_MySQL_Workbench"><span class="tocnumber">5.1</span> <span class="toctext">In MySQL Workbench</span></a></li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-19"><a href="#UPDATE"><span class="tocnumber">6</span> <span class="toctext">UPDATE</span></a>
+<ul>
+<li class="toclevel-2 tocsection-20"><a href="#In_MySQL_Workbench_2"><span class="tocnumber">6.1</span> <span class="toctext">In MySQL Workbench</span></a></li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-21"><a href="#DELETE"><span class="tocnumber">7</span> <span class="toctext">DELETE</span></a>
+<ul>
+<li class="toclevel-2 tocsection-22"><a href="#In_MySQL_Workbench_3"><span class="tocnumber">7.1</span> <span class="toctext">In MySQL Workbench</span></a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+<h2><span class="mw-headline" id="Software">Software</span></h2>
+<ol>
+<li>Xampp (<a rel="nofollow" class="external text" href="http://www.apachefriends.org/en/xampp.html">link</a>) (See our <a href="/wiki/Downloading_the_source_code#Setting_up_the_database" title="Downloading the source code">Setting up the database</a> guide)
+</li>
+<li>MySQL Workbench (<a rel="nofollow" class="external text" href="http://www.mysql.com/products/workbench/">link</a>)
+</li>
+</ol>
+<p>Set up MySQL Workbench:
+</p>
+<ul>
+<li>Once you have the database set up, open MySQL Workbench
+</li>
+<li>Select 'New Connection'
+</li>
+</ul>
+<dl>
+<dd><ul>
+<li>Connection name: My Database (or whatever you want)
+</li>
+<li>Hostname: 127.0.0.1
+</li>
+<li>Port: 3306
+</li>
+<li>Username: root
+</li>
+</ul>
+</dd>
+</dl>
+<ul>
+<li>Ok
+</li>
+<li>Doubleclick the new connection in the list
+</li>
+</ul>
+<h2><span class="mw-headline" id="Types_of_queries">Types of queries</span></h2>
+<p>Their names describe what you want to do.
+</p><p>SELECT - Selects data from the database<br />
+INSERT - Inserts data into a table<br />
+UPDATE - Updates existing data in a table<br />
+DELETE - Deletes existing data from a table
+</p><p>There are more, but this guide doesn't deal with them:<br />
+CREATE - Creates databases, tables, views, procedures, triggers, etc. Whatever you define <br />
+ALTER - Changes the properties of something you created (for example, which columns a table has)<br />
+DROP - Deletes something you created (DELETE only deletes the data, DROP deletes the table itself.)
+</p>
+<h2><span class="mw-headline" id="Table_Naming_Convention">Table Naming Convention</span></h2>
+<p>Tables are usually named in lower case, they use the underscore as a word separator and the first word is usually the name of the project the table is a part of. Most tables in the tgs database are called ss13_X. The last common thing is to always use singular. So 'user_reports' is not a good name, 'user_report' is. These naming conventions are there to help you down the road, so you will not be in doubt whether a table is called 'ss13_players' or 'ss13_player', etc. Examples: ss13_player, ss13_connection_log, ss13_poll_question, etc.
+</p>
+<h2><span class="mw-headline" id="SELECT">SELECT</span></h2>
+<p>Let's select something. This assumes you have the tgs database set up and that you played a few rounds with it enabled.
+</p>
+<h3><span class="mw-headline" id="Everything">Everything</span></h3>
+<p>Execute the following statement:
+</p><p>SELECT *<br />
+FROM ss13_player
+</p><p>You now have a list of players who played on your server so far. I can't provide you with a screenshot for privacy reasons, but you can see what you get in your output. The * in the statement defines that you want to select all columns.
+</p>
+<h3><span class="mw-headline" id="Filter_columns">Filter columns</span></h3>
+<p>The problem is that when you are selecting something from the database in programs, you'll want as little data transfer as possible. So selecting all columns is rarely needed. Let's suppose we want a list of players and what their last admin rank was:
+</p><p>SELECT ckey, lastadminrank<br />
+FROM ss13_player
+</p><p>Voila. Once you execute this, you will get a table, which has a list of all the players who played on your server. The returned table will contain two columns: Their ckey and the admin rank they held when they last connected.
+</p>
+<h3><span class="mw-headline" id="Filter_rows">Filter rows</span></h3>
+<p>Well, now that we managed to isolate a few columns, let's see about filtering through rows. We'll return to selecting all columns tho. Conditions for which rows you want returned and which you don't are defined in the WHERE portion of the SELECT statement.
+</p>
+<h4><span class="mw-headline" id="Strings">Strings</span></h4>
+<p>Execute this:
+</p><p>SELECT *<br />
+FROM ss13_player<br />
+WHERE lastadminrank = "Player"
+</p><p>This will return a list of people, who have their 'lastadminrank' column set to "Player". <b>Note the single =</b> So no admins will be in the returned list. So how do we get admins? Simple.
+</p><p>SELECT *<br />
+FROM ss13_player<br />
+WHERE lastadminrank&#160;!= "Player"
+</p><p>As you know&#160;!= means "not equal". It is however case sensitive. It also doesn't allow you to do any clever filtering. Let's look at LIKE:
+</p>
+<h4><span class="mw-headline" id="LIKE">LIKE</span></h4>
+<p>SELECT *<br />
+FROM ss13_player<br />
+WHERE ckey LIKE "%abc%"
+</p><p>This will return a list of players, whose ckey contains the letters 'abc'. The&#160;% signs before and after abc mean that anything can be located before or after abc. LIKE also ignores case, so all of the following will work: "<b>abc</b>n", "aocwegijaw<b>abc</b>maobr", "<b>abc</b>", "<b>ABC</b>", "<b>AbC</b>", "E<b>Abc</b>", "aWAEGaewgaWEG<b>aBc</b>aegawe". Your example might require you to replace the string abc with a different character combination, depending on which ckeys you have logged.
+</p>
+<h4><span class="mw-headline" id="Numbers">Numbers</span></h4>
+<p>Numbers use what you'd expect. &gt;, &gt;=, &lt;=, &lt;, =,&#160;!=
+</p><p>SELECT *<br />
+FROM ss13_player<br />
+WHERE id &lt; 50
+</p><p>will return all lines where the id is lower than 50.
+</p>
+<h4><span class="mw-headline" id="Date_and_time">Date and time</span></h4>
+<p>The ss13_player table contains two fields which are of type 'datetime': firstseen and lastseen.
+</p><p>You can compare them directly with &gt;, &lt;, =,&#160;!=. <b>Note the single =</b>. For example: If you want to only select people who have only logged in once, and then never again:
+</p><p>SELECT *<br />
+FROM ss13_player<br />
+WHERE firstseen = lastseen
+</p>
+<h5><span class="mw-headline" id="DATE.28.29">DATE()</span></h5>
+<p>You can however also select people who were first seen on a particular date. You'll need to use a function for that tho:
+</p><p>SELECT *<br />
+FROM ss13_player<br />
+WHERE DATE(firstseen) = "2013-04-19"
+</p><p>This will return a list of players who were first seen on 19 April 2013. If you want to get people who joined after April 17 2013, execute the following: (NOTE, This will only show people who joined on 18 April or later! Use &gt;= if you want to include 17 April.)
+</p><p>SELECT *<br />
+FROM ss13_player<br />
+WHERE DATE(firstseen) &gt; "2013-04-17"
+</p>
+<h5><span class="mw-headline" id="DATEDIFF.28.29.2C_NOW.28.29">DATEDIFF(), NOW()</span></h5>
+<p>Okay, so now you know how to select people who joined after a constant date. But what about if you want to only select people who joined in the last 7 days? The date keeps changing all the time, the date in the select statement, however, remains the same. The fix is pretty easy:
+</p><p>SELECT *<br />
+FROM ss13_player<br />
+WHERE DATEDIFF(Now(),firstseen) &lt; 7
+</p><p>This will select everyone who joined 7 or fewer days ago.
+</p>
+<h3><span class="mw-headline" id="Combining_column_and_row_filtering">Combining column and row filtering</span></h3>
+<p>Easy:
+</p><p>SELECT ckey, firstseen<br />
+FROM ss13_player<br />
+WHERE DATEDIFF(Now(),firstseen) &lt; 7
+</p><p>Does the same as the statement a few lines above, but also filters columns. Note that you don't have to select all the columns you use in your where section. For example, even if you are not returning 'firstseen', but are using it in the WHERE section, this will still work:
+</p><p>SELECT ckey<br />
+FROM ss13_player<br />
+WHERE DATEDIFF(Now(),firstseen) &lt; 7
+</p>
+<h3><span class="mw-headline" id="Multiple_conditions.2C_AND_and_OR">Multiple conditions, AND and OR</span></h3>
+<p>So from here on, when we talk about conditions, we mean stuff in the WHERE section. You learned pretty much everything about filtering by columns already, so we'll concentrate on how to get the data you want. Let's suppose you want to select people who joined between 2 weeks ago and a week ago. So people who were already here 7 days ago, but were not yet here 14 days ago. Their DATEDIFF(Now(),firstseen) has to be higher than 7, but lower than 14. Well, the section title gave it away:
+</p><p>SELECT *<br />
+FROM ss13_player<br />
+WHERE DATEDIFF(Now(),firstseen) &gt;= 7
+</p>
+<dl>
+<dd>AND DATEDIFF(Now(),firstseen) &lt; 14
+</dd>
+</dl>
+<p>You can use AND, OR, NOT and XOR. &amp;&amp;, || and&#160;! also work, but it is more common to use the words, so I encourage you to do that. Brackets ( and ) also work.
+</p>
+<h3><span class="mw-headline" id="Joining_tables">Joining tables</span></h3>
+<p>This is where the magic of MySQL happens... But I'm still writing it.
+</p>
+<h2><span class="mw-headline" id="INSERT">INSERT</span></h2>
+<p>INSERT is used to insert a new entry into a table.
+</p><p>If you have MySQL workbench opened, click "create a new SQL tab for executing queries" in the upper left, then right click the table you wish to insert into and select "Send to sql editor &gt; insert statement". Edit the grayed out section with actual data.
+</p>
+<ul>
+<li> For columns marked 'id', use null. They have auto increment enabled, so they will just add the next value.
+</li>
+<li> For numbers, just write the number
+</li>
+<li> For strings, use single or double quotes to define them. Multiline strings work.
+</li>
+<li> If you wish to add the current date, use Now()
+</li>
+<li> If you wish to do a date based on Now(), do NOW() + INTERVAL 1 DAY (You can use SECOND, MINUTE, HOUR, DAY, WEEK,... Use google.)
+</li>
+<li> If you wish to add a date, use the format (with quotes) "2013-04-19 12:05:27"
+</li>
+<li> You can also add null for columns that don't need a value, for example: ss13_ban inserts null into the 'unbanned', which is set to 1 when the person gets unbanned.
+</li>
+</ul>
+<p>Here's an example of a working insert statement:
+</p><p>INSERT INTO `ss13_player`
+(`id`,`ckey`,`firstseen`,`lastseen`,`ip`,`computerid`,`lastadminrank`)
+VALUES
+(null, "myusername", Now() - INTERVAL 7 DAY, Now(), "123.123.123.123", "12345", "GameAdmin");
+</p>
+<h3><span class="mw-headline" id="In_MySQL_Workbench">In MySQL Workbench</span></h3>
+<p>In the menu on the left, expand the database (probably called 'feedback'), right click the table you wish to delete from, select 'edit table data', at the end of the table, there is a row of 'null' values, click on it, it'll change the entry you clicked on to an input field. Fill out the rest of the line, and repeat until you entered all the lines you want. Then hit 'Apply' in the bottom right and execute. Look at the output you get when you hit 'Apply' if you want more examples for the INSERT statement.
+</p>
+<h2><span class="mw-headline" id="UPDATE">UPDATE</span></h2>
+<p>Guide not made yet. What I want to point out is that UPDATE is very dangerous. If you do UPDATE ss13_player SET ckey = "someone", it will set the value "someone" to the ckey column for EVERY SINGLE ROW.
+</p><p>Here is an example of how to do this right, but you REALLY need to be careful with the UPDATE statement:
+</p><p>UPDATE ss13_player SET ckey = "someone" WHERE id = 6
+</p>
+<h3><span class="mw-headline" id="In_MySQL_Workbench_2">In MySQL Workbench</span></h3>
+<p>In the menu on the left, expand the database (probably called 'feedback'), right click the table you wish to delete from, select 'edit table data', doubleclick any field, edit it, select something else (so the 'Apply' button in the bottom right is enabled), hit the 'Apply' button and execute it. If you wish to see more examples of how UPDATE works, you can see the statements it provides you with.
+</p>
+<h2><span class="mw-headline" id="DELETE">DELETE</span></h2>
+<p>Don't even use. DELETE FROM ss13_player will delete the entire player log (forever). 
+</p><p>Here is an example of how to use it if you ever need to:
+</p><p>DELETE FROM ss13_player WHERE id = 6
+</p><p>The way you should handle this when making new databases is to include a 'deleted' column in a table. For example:
+</p><p>ss13_player: ckey, lastadminrank, firstseen, lastseen, deleted
+</p><p>Then, instead of using DELETE FROM ss13_player WHERE id = 6, you'd delete it by doing UPDATE ss13_player SET deleted = 1 WHERE id = 6.<br />
+When selecting data from it, instead of doing SELECT * FROM ss13_player, you'd do SELECT * FROM ss13_player WHERE ISNULL(deleted)<br />
+So you'd only 'effectively' be deleting them, they would however still remain in the database. This allows you to fix potential issues, allowing you to restore entries by editing the 'deleted' column. If you'd have used the DELETE statement, the data would be pretty much lost, if you hadn't previously backed it up.
+</p>
+<h3><span class="mw-headline" id="In_MySQL_Workbench_3">In MySQL Workbench</span></h3>
+<p>In the menu on the left, expand the database (probably called 'feedback'), right click the table you wish to delete from, select 'edit table data', select any number of entries you wish to delete (don't have to select the entire row, just have something in the row selected), right click the selected area and select 'Delete Row(s)', select something else (so the 'Apply' button in the bottom right is enabled), hit the 'Apply' button and execute it. If you wish to see more examples of how DELETE works, you can see the statements it provides you with.
+</p><p><br />
+</p>
+<table style="background-color:#e7e7ff" width="100%">
+<tr>
+<td colspan="2" style="background-color:#d8d8ff"><div align="center"><b>Contribution guides</b></div>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>General</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Hosting_a_server" title="Downloading the source code">Hosting a server</a>, <a href="/wiki/Setting_up_git" title="Setting up git">Setting up git</a>, <a href="/wiki/Downloading_the_source_code" title="Downloading the source code">Downloading the source code</a>, <a href="/wiki/Guide_to_contributing_to_the_game" title="Guide to contributing to the game">Guide to contributing to the game</a>, <a href="/wiki/Reporting_Issues" title="Reporting Issues">Reporting issues</a>,  <a href="/wiki/Category:Game_Resources" title="Category:Game Resources">Game resources category</a>, <a href="/wiki/Guide_to_Changelogs" title="Guide to Changelogs">Guide to changelogs</a>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Database (MySQL)</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Setting_up_the_database" title="Downloading the source code">Setting up the database</a>, <a href="/wiki/Working_with_the_database" class="new" class="new" title="Working with the database (page does not exist)">Working with the database</a>, <strong class="selflink">MySQL</strong>
+</td></tr>
+<tr>
+<td align="center"><b>Coding</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Coding_Standards" title="Coding Standards">Coding standards</a>, <a href="/wiki/Understanding_SS13_code" title="Understanding SS13 code">Understanding SS13 code</a>, <a href="/wiki/SS13_for_experienced_programmers" title="SS13 for experienced programmers">SS13 for experienced programmers</a>, <a href="/wiki/Binary_flags" title="Binary flags">Binary flags‎</a>, <a href="/wiki/Getting_Your_Pull_Accepted" title="Getting Your Pull Accepted">Getting Your Pull Accepted</a>, <a href="/wiki/Guide_to_snpc" title="Guide to snpc"> Guide to SNPC's</a>, <a href="/wiki/Text_Formatting" title="Text Formatting">Text Formatting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Mapping</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_mapping" title="Guide to mapping">Guide to mapping</a>, <a href="/wiki/Map_Merger" title="Map Merger">Map merger</a>
+</td></tr>
+<tr>
+<td align="center"><b>Spriting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_spriting" title="Guide to spriting">Guide to spriting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Wiki</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_wiki" title="Guide to contributing to the wiki">Guide to contributing to the wiki</a>, <a href="/wiki/Wikicode" title="Wikicode">Wikicode</a>
+</td></tr></table>
+
+
+
+
+</div>								

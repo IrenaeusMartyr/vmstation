@@ -1,31 +1,16 @@
 # Species
 
-Pick your species in Character Setup. Some species can only be got during the round.
+{{note|The 2019 /tg/station Species page was never saved by the Internet Archive, so this one was written for /vm/station.}}
 
-| Species | Roundstart | Notes |
+| Species | Roundstart | |
 |---|---|---|
-| Human | yes | the default. only species that speaks **Sol Common**, the old language of Earth |
-| Lizardperson | yes | speaks Draconic. cold blooded: gets sluggish in the cold. pick your tail, snout, horns, frills, spines and body colour |
-| Plasmaman | yes | breathes plasma, catches fire in oxygen. spawns sealed in an envirosuit with internals already on, and the suit puts out fires a few times |
-| Podperson | yes | plant people. heal in the light, starve in the dark, hate weed killer |
+| [[Humans|Human]] | yes | the default. only species that speaks **Sol Common**, the old language of Earth |
+| [[Lizardperson]] | yes | Draconic. cold blooded. tail, snout, horns, frills, spines and body colour in char setup |
+| [[Plasmaman]] | yes | breathes plasma. spawns sealed in an envirosuit with internals on, the suit puts out fires a few times |
+| [[Podman|Podperson]] | yes | plant people. heal in the light, starve in the dark |
 | [[Lava Dwarf]] | yes | short, lavaproof, bearded, needs booze |
-| Ash Walker | no | lavaland natives. a bit tougher to burns and a bit faster than normal lizards |
-| Flyperson | no | bzzz |
-| Skeleton | no | spooky scary |
-| Zombie | no | BRAAAINS |
-
-## Languages
-| Language | Who speaks it |
-|---|---|
-| Galactic Common | basically everyone |
-| Sol Common | humans only |
-| Draconic | lizards, ash walkers |
-| Calcic | plasmamen, skeletons |
-| Sylvan | podpeople |
-| Buzzwords | flypeople |
-| Dwarvish | [[Lava Dwarf|lava dwarfs]] |
-| Binary/machine | silicons |
-
-If you dont understand a language you hear gibberish. A [[Personal AI|pAI]] in glasses form can translate everything.
+| Ash Walker | no | lavaland lizards. a bit tougher to burns and faster than normal lizards |
+| [[Abductor]] | no | antag only |
+| Flyperson, Skeleton, Zombie | no | you know |
 
 [[Category:Species]]

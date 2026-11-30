@@ -1,8 +1,10 @@
 # Guide to Telecommunications
 
+{{note|The 2019 /tg/station telecomms guide was never saved by the Internet Archive, so this one was written for /vm/station.}}
+
 *Subspace Telecommunications And You*
 
-The radio works as long as the station's telecomms machinery has power. If the telecomms room loses power, or someone smashes it, the station radio goes quiet except for people standing next to each other.
+The station radio runs through the telecomms machinery in the [[Telecommunications]] room. On /vm/station it's simplified: as long as the telecomms room has power, the radio works. Cut the power (or blow it up) and the station radio goes quiet, people can only hear each other in person.
 
 ## Radio channels
 | Key | Channel |
@@ -15,12 +17,14 @@ The radio works as long as the station's telecomms machinery has power. If the t
 | `:n` | Science |
 | `:u` | Supply |
 | `:v` | Service |
-| `:b` | binary (silicons only) |
-| `:t` | Syndicate (if your headset has it) |
+| `:b` | binary (silicons) |
+| `:t` | Syndicate (if your headset has the key) |
+| `:g` | changeling hivemind |
+| `:a` | xenomorph hivemind |
 
-Heads of staff can use loud mode on their headsets.
+Heads of staff can turn on loud mode on their headsets.
 
-{{note|The full telecomms machine chain (servers, processors, scripting) isnt ported yet.}}
+{{note|The servers, processors, buses and NTSL scripting aren't ported yet.}}
 
+[[Category:Guides]]
 [[Category:Books]]
-[[Category:Engineering]]

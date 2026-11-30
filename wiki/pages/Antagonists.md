@@ -1,19 +1,23 @@
 # Antagonists
 
-Antagonists are the bad guys. Each round, depending on the [[Game Modes|game mode]], some players get picked to be antagonists. Set which ones you want in Character Setup.
+{{note|The 2019 /tg/station Antagonists page was never saved by the Internet Archive, so this one was written for /vm/station.}}
 
-| Antagonist | Summary |
+Antagonists are the people trying to ruin the shift. Which ones show up depends on the [[Game Mode|game mode]]. Turn the ones you want on in Character Setup.
+
+| Antagonist | |
 |---|---|
-| [[Traitor]] | a syndicate agent with an uplink full of toys and some objectives |
-| [[Changeling]] | an alien shapeshifter that eats people's DNA |
-| [[Gangs|Gangster]] | gang war! tag territory, recruit, hold the dominator |
-| Cultist | worships Nar-Sie, draws runes, sacrifices people, summons their god |
-| Revolutionary | overthrow the heads of staff. flash people to convert them |
-| Nuclear Operative | a team of syndicate operatives here to blow up the station with a nuke |
-| Wizard | a space wizard with a spellbook. no explanation needed |
-| Blob | a giant spreading blob that wants to eat the station |
+| [[Traitor]] | syndicate agent with an uplink. Includes blood brothers and internal affairs on /vm/station |
+| [[Changeling]] | alien shapeshifter |
+| [[Blood Cult]] | worshippers of Nar-Sie |
+| [[Revolutionary]] | overthrow the heads of staff |
+| [[Nuclear Operative]] | blow up the station with a nuke |
+| [[Wizard]] | a space wizard |
+| [[Blob]] | a giant blob |
+| [[Gang War|Gangster]] | gang war, back on /vm/station |
+| [[Guide to malfunction|Malfunctioning AI]] | the AI goes rogue |
+| [[Xenos|Xenomorph]] | the alien infestation event |
+| [[Abductor]] | grey aliens with a ship and a lot of questions |
 
-## Rules for antagonists
-See [[Rules#Rule_6:_Antagonists]]. Short version: go after your objectives, chaos is fine within reason, dont be a dick.
+Read the [[Rules]] for what antagonists can and can't do.
 
 [[Category:Antagonists]]

@@ -1,0 +1,1758 @@
+<!-- imported from https://tgstation13.org/wiki/Guide_to_robotics (wayback 20190901000000). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<p>Are you a <a href="/wiki/Roboticist" title="Roboticist">Roboticist</a>? This guide will explain the creation and maintenance of <a href="/wiki/Cyborg" title="Cyborg">Cyborgs</a>, bots, and stocky exosuits.
+</p>
+<div class="thumb tright"><div class="thumbinner" style="width:402px;"><a href="/wiki/images/Robotics.png" class="image"><img alt="Robotics" src="/wiki/images/400px-Robotics.png" width="400" height="293" class="thumbimage" /></a> <div class="thumbcaption"><div class="magnify"><a href="/wiki/images/Robotics.png" class="internal" title="Enlarge"><img src="/wiki/images/magnify-clip.png" width="15" height="11" alt="" /></a></div><a href="/wiki/Robotics_and_Mech_Bay" title="Robotics and Mech Bay" class="mw-redirect">Robotics and Mech Bay</a></div></div></div><br />
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#Exosuit_Fabricators"><span class="tocnumber">1</span> <span class="toctext">Exosuit Fabricators</span></a>
+<ul>
+<li class="toclevel-2 tocsection-2"><a href="#Cyborgs"><span class="tocnumber">1.1</span> <span class="toctext">Cyborgs</span></a></li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-3"><a href="#Cyborg_Maintenance"><span class="tocnumber">2</span> <span class="toctext">Cyborg Maintenance</span></a>
+<ul>
+<li class="toclevel-2 tocsection-4"><a href="#Cyborg_Repairs"><span class="tocnumber">2.1</span> <span class="toctext">Cyborg Repairs</span></a></li>
+<li class="toclevel-2 tocsection-5"><a href="#Cyborg_Batteries"><span class="tocnumber">2.2</span> <span class="toctext">Cyborg Batteries</span></a></li>
+<li class="toclevel-2 tocsection-6"><a href="#Cyborg_Radios"><span class="tocnumber">2.3</span> <span class="toctext">Cyborg Radios</span></a></li>
+<li class="toclevel-2 tocsection-7"><a href="#Reviving_Cyborgs"><span class="tocnumber">2.4</span> <span class="toctext">Reviving Cyborgs</span></a></li>
+<li class="toclevel-2 tocsection-8"><a href="#Upgrading_Cyborgs"><span class="tocnumber">2.5</span> <span class="toctext">Upgrading Cyborgs</span></a></li>
+<li class="toclevel-2 tocsection-9"><a href="#Resetting_Cyborg_models"><span class="tocnumber">2.6</span> <span class="toctext">Resetting Cyborg models</span></a></li>
+<li class="toclevel-2 tocsection-10"><a href="#Deconstructing_Cyborgs"><span class="tocnumber">2.7</span> <span class="toctext">Deconstructing Cyborgs</span></a>
+<ul>
+<li class="toclevel-3 tocsection-11"><a href="#Upgrades"><span class="tocnumber">2.7.1</span> <span class="toctext">Upgrades</span></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-12"><a href="#Surgery"><span class="tocnumber">3</span> <span class="toctext">Surgery</span></a>
+<ul>
+<li class="toclevel-2 tocsection-13"><a href="#Removing_Brains"><span class="tocnumber">3.1</span> <span class="toctext">Removing Brains</span></a></li>
+<li class="toclevel-2 tocsection-14"><a href="#Limb_Augmentation"><span class="tocnumber">3.2</span> <span class="toctext">Limb Augmentation</span></a></li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-15"><a href="#Bots"><span class="tocnumber">4</span> <span class="toctext">Bots</span></a>
+<ul>
+<li class="toclevel-2 tocsection-16"><a href="#Medibot"><span class="tocnumber">4.1</span> <span class="toctext">Medibot</span></a></li>
+<li class="toclevel-2 tocsection-17"><a href="#Cleanbot"><span class="tocnumber">4.2</span> <span class="toctext">Cleanbot</span></a></li>
+<li class="toclevel-2 tocsection-18"><a href="#Floorbot"><span class="tocnumber">4.3</span> <span class="toctext">Floorbot</span></a></li>
+<li class="toclevel-2 tocsection-19"><a href="#Firebot"><span class="tocnumber">4.4</span> <span class="toctext">Firebot</span></a></li>
+<li class="toclevel-2 tocsection-20"><a href="#Honkbot"><span class="tocnumber">4.5</span> <span class="toctext">Honkbot</span></a></li>
+<li class="toclevel-2 tocsection-21"><a href="#Securitron"><span class="tocnumber">4.6</span> <span class="toctext">Securitron</span></a></li>
+<li class="toclevel-2 tocsection-22"><a href="#General_Beepsky"><span class="tocnumber">4.7</span> <span class="toctext">General Beepsky</span></a></li>
+<li class="toclevel-2 tocsection-23"><a href="#ED-209"><span class="tocnumber">4.8</span> <span class="toctext">ED-209</span></a></li>
+<li class="toclevel-2 tocsection-24"><a href="#Drone"><span class="tocnumber">4.9</span> <span class="toctext">Drone</span></a></li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-25"><a href="#Exosuits"><span class="tocnumber">5</span> <span class="toctext">Exosuits</span></a>
+<ul>
+<li class="toclevel-2 tocsection-26"><a href="#List_of_Exosuits"><span class="tocnumber">5.1</span> <span class="toctext">List of Exosuits</span></a>
+<ul>
+<li class="toclevel-3 tocsection-27"><a href="#Ripley_APLU"><span class="tocnumber">5.1.1</span> <span class="toctext">Ripley APLU</span></a></li>
+<li class="toclevel-3 tocsection-28"><a href="#Ripley_APLU_MK-II"><span class="tocnumber">5.1.2</span> <span class="toctext">Ripley APLU MK-II</span></a></li>
+<li class="toclevel-3 tocsection-29"><a href="#Firefighter_APLU"><span class="tocnumber">5.1.3</span> <span class="toctext">Firefighter APLU</span></a></li>
+<li class="toclevel-3 tocsection-30"><a href="#Odysseus"><span class="tocnumber">5.1.4</span> <span class="toctext">Odysseus</span></a></li>
+<li class="toclevel-3 tocsection-31"><a href="#Gygax"><span class="tocnumber">5.1.5</span> <span class="toctext">Gygax</span></a></li>
+<li class="toclevel-3 tocsection-32"><a href="#Durand"><span class="tocnumber">5.1.6</span> <span class="toctext">Durand</span></a>
+<ul>
+<li class="toclevel-4 tocsection-33"><a href="#Durand_Shield"><span class="tocnumber">5.1.6.1</span> <span class="toctext">Durand Shield</span></a></li>
+</ul>
+</li>
+<li class="toclevel-3 tocsection-34"><a href="#Phazon"><span class="tocnumber">5.1.7</span> <span class="toctext">Phazon</span></a></li>
+<li class="toclevel-3 tocsection-35"><a href="#H.O.N.K."><span class="tocnumber">5.1.8</span> <span class="toctext">H.O.N.K.</span></a></li>
+</ul>
+</li>
+<li class="toclevel-2 tocsection-36"><a href="#CentCom_Exosuits"><span class="tocnumber">5.2</span> <span class="toctext">CentCom Exosuits</span></a>
+<ul>
+<li class="toclevel-3 tocsection-37"><a href="#Marauder"><span class="tocnumber">5.2.1</span> <span class="toctext">Marauder</span></a></li>
+<li class="toclevel-3 tocsection-38"><a href="#Seraph"><span class="tocnumber">5.2.2</span> <span class="toctext">Seraph</span></a></li>
+</ul>
+</li>
+<li class="toclevel-2 tocsection-39"><a href="#Syndicate_Exosuits"><span class="tocnumber">5.3</span> <span class="toctext">Syndicate Exosuits</span></a>
+<ul>
+<li class="toclevel-3 tocsection-40"><a href="#Dark_Gygax"><span class="tocnumber">5.3.1</span> <span class="toctext">Dark Gygax</span></a></li>
+<li class="toclevel-3 tocsection-41"><a href="#Mauler"><span class="tocnumber">5.3.2</span> <span class="toctext">Mauler</span></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-42"><a href="#Exosuit_operation_and_maintenance"><span class="tocnumber">6</span> <span class="toctext">Exosuit operation and maintenance</span></a>
+<ul>
+<li class="toclevel-2 tocsection-43"><a href="#Exosuit_beacons"><span class="tocnumber">6.1</span> <span class="toctext">Exosuit beacons</span></a></li>
+<li class="toclevel-2 tocsection-44"><a href="#EMP"><span class="tocnumber">6.2</span> <span class="toctext">EMP</span></a></li>
+<li class="toclevel-2 tocsection-45"><a href="#Locking.2Funlocking_Exosuits"><span class="tocnumber">6.3</span> <span class="toctext">Locking/unlocking Exosuits</span></a></li>
+<li class="toclevel-2 tocsection-46"><a href="#Exosuit_Damage_and_Repairs"><span class="tocnumber">6.4</span> <span class="toctext">Exosuit Damage and Repairs</span></a></li>
+<li class="toclevel-2 tocsection-47"><a href="#Exosuit_Battery_Replacement"><span class="tocnumber">6.5</span> <span class="toctext">Exosuit Battery Replacement</span></a></li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-48"><a href="#Exosuit_Equipment"><span class="tocnumber">7</span> <span class="toctext">Exosuit Equipment</span></a>
+<ul>
+<li class="toclevel-2 tocsection-49"><a href="#Generic_Exosuit_Equipment"><span class="tocnumber">7.1</span> <span class="toctext">Generic Exosuit Equipment</span></a></li>
+<li class="toclevel-2 tocsection-50"><a href="#Specialized_Exosuit_Equipment"><span class="tocnumber">7.2</span> <span class="toctext">Specialized Exosuit Equipment</span></a></li>
+<li class="toclevel-2 tocsection-51"><a href="#Exosuit_Weapons"><span class="tocnumber">7.3</span> <span class="toctext">Exosuit Weapons</span></a></li>
+</ul>
+</li>
+</ul>
+</div>
+<h2><span class="mw-headline" id="Exosuit_Fabricators"><a href="/wiki/Exosuit_Fabricator" title="Exosuit Fabricator" class="mw-redirect">Exosuit Fabricators</a></span></h2>
+<p>These are the main machines used in <a href="/wiki/Robotics" title="Robotics" class="mw-redirect">Robotics</a>, with them you can create various exosuit and cyborg parts and their upgrade modules.
+Remember to sync these with the R&amp;D servers frequently for new equipment designs and increased production speeds.
+</p><p>If one (or more) of the Exosuit Fabricators gets stuck at updating from R&amp;D servers, use a screwdriver on it and then crowbar that fucker!
+Remove any metal/glass sheets and then put all the components back into the machine frame, use a screwdriver at the end to reassemble the Exosuit Fabricator.
+</p>
+<h4><span class="mw-headline" id="Cyborgs"><a href="/wiki/images/Generic_borg.png" class="image"><img alt="Generic borg.png" src="/wiki/images/Generic_borg.png" width="64" height="64" /></a> <a href="/wiki/Cyborg" title="Cyborg">Cyborgs</a></span></h4>
+<p>Total Part Cost: 100000 <a href="/wiki/images/Metal.png" class="image" title="Metal"><img alt="Metal" src="/wiki/images/Metal.png" width="32" height="32" /></a>
+</p>
+<table style="background-color:#EEEEEE" width="300">
+<tr>
+<th>Requires
+</th></tr>
+<tr>
+<td>1 x each Cyborg part (made with the <a href="/wiki/Exosuit_Fabricator" title="Exosuit Fabricator" class="mw-redirect">Exosuit Fabricator</a>)<br />
+<p>2 x <a href="/wiki/images/Flash.gif" class="image" title="Flash"><img alt="Flash" src="/wiki/images/Flash.gif" width="32" height="32" /></a> (<a href="/wiki/Exosuit_Fabricator" title="Exosuit Fabricator" class="mw-redirect">Exosuit Fabricator</a>)<br />
+1 x <a href="/wiki/images/CableCoils.png" class="image" title="Cable Coil"><img alt="Cable Coil" src="/wiki/images/CableCoils.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Power_cell.png" class="image" title="Power Cell"><img alt="Power Cell" src="/wiki/images/Power_cell.png" width="32" height="32" /></a> (preferably at least High-Capacity)<br />
+1 x <a href="/wiki/images/Brain.png" class="image" title="Brain"><img alt="Brain" src="/wiki/images/Brain.png" width="32" height="32" /></a>→ <a href="/wiki/images/MMI.png" class="image" title="MMI"><img alt="MMI" src="/wiki/images/MMI.png" width="32" height="32" /></a> OR positronic brain OR B.O.R.I.S. module
+</p>
+</td></tr></table>
+<p><br />
+The <a href="/wiki/Cyborg" title="Cyborg">Cyborg</a> is the Roboticist's primary creation. They are tasked with helping the station's inhabitants in their daily life and trying to kill everyone when the <a href="/wiki/AI" title="AI">AI</a> is insane. Each cyborg is required to follow the AI's laws, and may choose one of the AIs in the event that more than one exists.
+</p><p>Assuming you already have the necessary components:
+</p>
+<ol>
+<li> <a href="/wiki/images/Power_cell.png" class="image" title="Power Cell"><img alt="Power Cell" src="/wiki/images/Power_cell.png" width="32" height="32" /></a> Insert a charged power cell into the cyborg's chest
+</li>
+<li> <a href="/wiki/images/CableCoils.png" class="image" title="Cable Coil"><img alt="Cable Coil" src="/wiki/images/CableCoils.png" width="32" height="32" /></a> Insert a coil of wire into the cyborg's chest
+</li>
+<li> <a href="/wiki/images/Flash.gif" class="image" title="Flash"><img alt="Flash" src="/wiki/images/Flash.gif" width="32" height="32" /></a> Insert two flashes in the cyborg's head (one for each eye socket)
+</li>
+<li> For final assembly, take each component and apply it to the cyborg endoskeleton
+</li>
+<li> <a href="/wiki/images/Multitool.png" class="image" title="Multitool"><img alt="Multitool" src="/wiki/images/Multitool.png" width="32" height="32" /></a> Multitools can be used to give cyborgs names. Simply apply the multitool before the brain is installed. Note that calling a borg 'PenisShitter 5000' will not net you any new friends, however, if your borg leaves the name up to you, be sure to name it 'PenisShitter 5000'. For some hilarity and general confusion, try giving the borg the same name as the AI.
+</li>
+<li> <a href="/wiki/images/Brain.png" class="image" title="Brain"><img alt="Brain" src="/wiki/images/Brain.png" width="32" height="32" /></a> Once it's complete, it's time for the brain. <a href="/wiki/Surgery#Brain_Removal" title="Surgery">See here how to remove your volunteer's brain.</a> (If the brain has been removed from the head without surgery, you will need to pour <a href="/wiki/Guide_to_chemistry#Mannitol" title="Guide to chemistry">mannitol</a> on it to fix it)
+</li>
+<li> <a href="/wiki/images/MMI.png" class="image" title="MMI"><img alt="MMI" src="/wiki/images/MMI.png" width="32" height="32" /></a> Now put the brain into your <a href="/wiki/MMI" title="MMI" class="mw-redirect">MMI</a>, and then the MMI into the cyborg suit. Congratulations, your cyborg is complete. Put the brainless corpse into a body bag and deliver it to the <a href="/wiki/Morgue" title="Morgue">Morgue</a> (or throw it down the disposals because ROBOTICS!). If when you insert the MMI into the cyborg it says "This MMI does not seem to fit." it means the user is job banned from cyborg.
+</li>
+<li> Instead of a brain, you can insert a positronic brain (controlled by a ghost) or B.O.R.I.S. module (controlled by the AI) into the cyborg as well.
+</li>
+</ol>
+<h2><span class="mw-headline" id="Cyborg_Maintenance">Cyborg Maintenance</span></h2>
+<p>In the beginning of a maintenance process, you need to open the Cyborg's maintenance cover. To open it:
+</p>
+<ol>
+<li><a href="/wiki/images/Id_regular.png" class="image"><img alt="Id regular.png" src="/wiki/images/Id_regular.png" width="32" height="32" /></a> Use an ID Card, <a href="/wiki/images/Emag.png" class="image"><img alt="Emag.png" src="/wiki/images/Emag.png" width="32" height="32" /></a> <a href="/wiki/Emag" title="Emag">Emag</a> it or just ask the Cyborg to unlock its panel
+</li>
+<li><a href="/wiki/images/Crowbar.png" class="image"><img alt="Crowbar.png" src="/wiki/images/Crowbar.png" width="32" height="32" /></a> Use a Crowbar to open the cover.
+</li>
+</ol>
+<p>After the maintenance process use the same tools in reverse order so the Cyborg doesn't run around with its cover open, like so:
+</p>
+<ol>
+<li><a href="/wiki/images/Crowbar.png" class="image"><img alt="Crowbar.png" src="/wiki/images/Crowbar.png" width="32" height="32" /></a> Use a Crowbar to close the cover.
+</li>
+<li><a href="/wiki/images/Id_regular.png" class="image"><img alt="Id regular.png" src="/wiki/images/Id_regular.png" width="32" height="32" /></a> Use your ID Card to lock the Cyborg. Borgs can't lock their panel.
+</li>
+</ol>
+<h3><span class="mw-headline" id="Cyborg_Repairs">Cyborg Repairs</span></h3>
+<p>Cyborgs will often come to you for repairs if damaged.
+</p><p>For brute damage:
+</p>
+<ol>
+<li> <a href="/wiki/images/Welder.png" class="image"><img alt="Welder.png" src="/wiki/images/Welder.png" width="32" height="32" /></a><a href="/wiki/Welding_Tool" title="Welding Tool" class="mw-redirect">Weld</a> them to fix the dents.
+</li>
+</ol>
+<p>For burn damage:
+</p>
+<ol>
+<li> Unlock and open the Cyborg's cover.
+</li>
+<li> <a href="/wiki/images/Hud-hands.gif" class="image"><img alt="Hud-hands.gif" src="/wiki/images/Hud-hands.gif" width="64" height="32" /></a> Use an Empty Hand to remove the battery.
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image"><img alt="Screwdriver tool.png" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver to expose wiring.
+</li>
+<li> <a href="/wiki/images/CableCoils.png" class="image" title="Cable Coil"><img alt="Cable Coil" src="/wiki/images/CableCoils.png" width="32" height="32" /></a> Rewire the damaged circuits. You may have to do this step more than once.
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image"><img alt="Screwdriver tool.png" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver to hide wiring.
+</li>
+<li> Re-insert the old battery or insert a new one.
+</li>
+<li> Close the cover and lock the Cyborg.
+</li>
+</ol>
+<p>Engineering cyborgs can repair dents on themselves and on their fellow cyborgs. They cannot repair burn damage though, since they cannot remove power cells to reach the wiring.
+</p>
+<h3><span class="mw-headline" id="Cyborg_Batteries">Cyborg Batteries</span></h3>
+<p>You will often see at least one Cyborg come to your assembly line to ask for an upgrade.
+</p>
+<ol>
+<li> Unlock and open the Cyborg's cover.
+</li>
+<li> <a href="/wiki/images/Hud-hands.gif" class="image"><img alt="Hud-hands.gif" src="/wiki/images/Hud-hands.gif" width="64" height="32" /></a> With an Empty Hand, remove the old battery.
+</li>
+<li> <a href="/wiki/images/Power_cell.png" class="image"><img alt="Power cell.png" src="/wiki/images/Power_cell.png" width="32" height="32" /></a> Insert a New Battery.
+</li>
+<li> Close the cover and lock the Cyborg.
+</li>
+</ol>
+<h3><span class="mw-headline" id="Cyborg_Radios">Cyborg Radios</span></h3>
+<p>Cyborgs can be installed with radio encryption keys, allowing them to communicate on secure department channels.
+</p>
+<ol>
+<li> Unlock and open the Cyborg's cover.
+</li>
+<li> <a href="/wiki/images/Encryption_key.png" class="image"><img alt="Encryption key.png" src="/wiki/images/Encryption_key.png" width="32" height="32" /></a> Insert a New Encryption Key (or Screwdriver to remove the current Key).
+</li>
+<li> Close the cover and lock the Cyborg.
+</li>
+</ol>
+<h3><span class="mw-headline" id="Reviving_Cyborgs">Reviving Cyborgs</span></h3>
+<p>A cyborg that has failed but not been turned into scrap can be repaired back to working order.
+</p>
+<ol>
+<li> Create an Emergency Restart Module at the Exosuit Fabricator (under Cyborg Upgrade Modules).
+</li>
+<li> Repair the Cyborg with a welder and/or replace wires.
+</li>
+<li> Unlock and open the Cyborg's cover.
+</li>
+<li> <a href="/wiki/images/Circuitboard.png" class="image"><img alt="Circuitboard.png" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a> Insert the Emergency Restart Module.
+</li>
+<li> Close the cover and lock the Cyborg.
+</li>
+</ol>
+<h3><span class="mw-headline" id="Upgrading_Cyborgs">Upgrading Cyborgs</span></h3>
+<ol>
+<li> Unlock and open the Cyborg's cover.
+</li>
+<li> <a href="/wiki/images/Circuitboard.png" class="image"><img alt="Circuitboard.png" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a> Insert the Upgrade Module (or emag to subvert).
+</li>
+<li> Close the cover and lock the Cyborg.
+</li>
+</ol>
+<h3><span class="mw-headline" id="Resetting_Cyborg_models">Resetting Cyborg models</span></h3>
+<p>For info on how to reset a cyborg's model, check out the <a href="/wiki/Hacking#Cyborgs" title="Hacking">Guide to Hacking</a>.
+</p>
+<h3><span class="mw-headline" id="Deconstructing_Cyborgs">Deconstructing Cyborgs</span></h3>
+<p>Cyborgs can be deconstructed to remove their MMI and get their parts back.
+</p>
+<ol>
+<li> Unlock and open the Cyborg's cover.
+</li>
+<li> <a href="/wiki/images/Hud-hands.gif" class="image"><img alt="Hud-hands.gif" src="/wiki/images/Hud-hands.gif" width="64" height="32" /></a> Use an Empty Hand to remove battery.
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image"><img alt="Screwdriver tool.png" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver to open wiring.
+</li>
+<li> <a href="/wiki/images/Wirecutters.png" class="image"><img alt="Wirecutters.png" src="/wiki/images/Wirecutters.png" width="32" height="32" /></a> Cut every wire until the <b>lockdown</b> light turns on.
+</li>
+<li> <a href="/wiki/images/Wrench.png" class="image"><img alt="Wrench.png" src="/wiki/images/Wrench.png" width="32" height="32" /></a> Wrench to disassemble.
+</li>
+</ol>
+<p>(Alternatively, for steps 4 and 5, you can use a Robotics console)
+</p>
+<h4><span class="mw-headline" id="Upgrades">Upgrades</span></h4>
+<p><a href="/wiki/Roboticist" title="Roboticist">Roboticists</a> can construct upgrade modules for cyborgs, such as one that increases your movement speed. Should you wish to change models, ask the roboticist to cut and mend your reset wire.
+</p>
+<table class="wikitable">
+<tr>
+<th>Name
+</th>
+<th>Description
+</th>
+<th>Materials to produce<br />(unupgraded fabricator)
+</th></tr>
+<tr>
+<th>Cyborg Reclassification Module
+</th>
+<td>Allows you to rename the borg. Use it in hand to set the name, then apply it to the cyborg.
+</td>
+<td>35000 Metal
+</td></tr>
+<tr>
+<th>Cyborg Emergency Restart Module
+</th>
+<td>Used to force a restart of a disabled-but-repaired borg, bringing it back online.<br />
+<p>An important module! This will allow you to bring a dead, but not blown, Cyborg back to life.
+</p>
+</td>
+<td>60000 Metal, 5000 Glass
+</td></tr>
+<tr>
+<th>Borg Expander
+</th>
+<td>A cyborg resizer, it makes a cyborg huge.
+</td>
+<td>200000 metal, 5000 titanium
+</td></tr>
+<tr>
+<th>Cyborg Ion Thrusters Module
+</th>
+<td>An ion-powered thruster system that works like a jetpack for movement in no gravity.
+</td>
+<td>80000 Metal, 6000 Glass, 6000 Uranium
+</td></tr>
+<tr>
+<th>Cyborg Self-Repair Module
+</th>
+<td>Allows the cyborg to slowly repair iteself over time, increasing power consumption.
+</td>
+<td>15000 Metal, 15000 Glass
+</td></tr>
+<tr>
+<th>Illegal Equipment Modules
+</th>
+<td>Enables illegal modules, the same that are enabled when cyborgs are emagged.<br />
+<p>Only obtainable through admin shenanigans or through researching illegal tech. (deconstruct <a href="/wiki/Syndicate_Items" title="Syndicate Items">Syndicate Items</a>!!)
+</p>
+</td>
+<td>10000 Metal, 15000 Glass, 10000 Diamond
+</td></tr>
+<tr>
+<th>Engineering Cyborg RPED
+</th>
+<td>A rapid part exchange device for the engineering cyborg.
+</td>
+<td>10000 metal, 5000 glass
+</td></tr>
+<tr>
+<th>Cyborg Diamond Drill
+</th>
+<td>Upgrades a mining cyborg's drill to be faster.
+</td>
+<td>10000 Metal, 2000 Diamond
+</td></tr>
+<tr>
+<th>Cyborg Ore Satchel of Holding
+</th>
+<td>Upgrades a mining cyborg's satchel to hold infinite minerals.
+</td>
+<td>10000 Metal, 250 Gold, 500 Uranium
+</td></tr>
+<tr>
+<th>Cyborg Lava-proof Tracks
+</th>
+<td>Allows a mining cyborg to walk over lava undamaged.
+</td>
+<td>8000 Metal, 10000 Plasma
+</td></tr>
+<tr>
+<th>Medical Cyborg Crew Pinpointer
+</th>
+<td>A crew pinpointer module for the medical cyborg.
+</td>
+<td>15000 Metal, 500 Glass
+</td></tr>
+<tr>
+<th>Medical Cyborg Expanded Hypospray
+</th>
+<td>Adds <a href="/wiki/Oculine" title="Oculine" class="mw-redirect">Oculine</a>, <a href="/wiki/Inacusiate" title="Inacusiate" class="mw-redirect">Inacusiate</a>, <a href="/wiki/Mutadone" title="Mutadone" class="mw-redirect">Mutadone</a>, <a href="/wiki/Mannitol" title="Mannitol" class="mw-redirect">Mannitol</a>, and <a href="/wiki/Haloperidol" title="Haloperidol" class="mw-redirect">Haloperidol</a> to a Medical Cyborg's hypospray chemicals.
+</td>
+<td>15000 Metal, 15000 Glass, 5000 Plasma
+</td></tr>
+<tr>
+<th>Medical Cyborg High-Strength Hypospray
+</th>
+<td>Adds <a href="/wiki/Salicyclic_Acid" title="Salicyclic Acid" class="mw-redirect">Salicyclic Acid</a>, <a href="/wiki/Oxandrolone" title="Oxandrolone" class="mw-redirect">Oxandrolone</a>, <a href="/wiki/Rezadone" title="Rezadone" class="mw-redirect">Rezadone</a>, and <a href="/wiki/Pentetic_Acid" title="Pentetic Acid" class="mw-redirect">Pentetic Acid</a> to a Medical Cyborg's hypospray chemicals.
+</td>
+<td>15000 Metal, 15000 Glass, 10000 Plasma, 5000 Uranium
+</td></tr>
+<tr>
+<th>Cyborg Piercing Hypospray
+</th>
+<td>Allows cyborg hyposprays to pierce through thick clothing and hardsuits.
+</td>
+<td>15000 Metal, 15000 Glass, 10000 Titanium, 5000 Diamond
+</td></tr>
+<tr>
+<th>Medical Cyborg Defibrillator
+</th>
+<td>Gives a Medical Cyborg a defibrillator.
+</td>
+<td>15000 Metal, 15000 Glass, 10000 Silver, 10000 Gold, 5000 Titanium, 5000 Diamond
+</td></tr>
+<tr>
+<th>Medical Cyborg Surgical Processor
+</th>
+<td>Gives a Medical Cyborg a Surgical Processor, which can be used on an operating computer to permanently learn any advanced surgeries that were synched on it. These surgeries can then be performed by the cyborg anywhere.
+</td>
+<td>5000 Metal, 4000 Glass, 4000 Silver
+</td></tr>
+<tr>
+<th>Rapid Disabler Cooling Module
+</th>
+<td>Increases the recharge rate of security cyborg disablers. (<i>Secborgs are no longer in game. Instead there are peacekeeper cyborgs.</i>)
+</td>
+<td>80000 metal, 6000 glass, 2000 gold, 500 diamond
+</td></tr></table>
+<p>Mining Cyborgs can also have their KA upgraded with kinetic accelerator upgrades.
+</p>
+<h2><span class="mw-headline" id="Surgery">Surgery</span></h2>
+<p>To initiate most surgeries, first place <a href="/wiki/images/Drapes.png" class="image" title="Drapes"><img alt="Drapes" src="/wiki/images/Drapes.png" width="32" height="32" /></a><b>drapes</b> over the part of the body you are operating on.
+</p>
+<h3><span class="mw-headline" id="Removing_Brains">Removing Brains</span></h3>
+<table>
+<tr>
+<td style="width: 400px;"><b>Procedure</b></td>
+<td><b>Ghetto Analogues</b>
+</td></tr>
+<tr>
+<td>Step 1: <a href="/wiki/images/Scalpel.png" class="image" title="Scalpel"><img alt="Scalpel" src="/wiki/images/Scalpel.png" width="32" height="32" /></a> <b>Scalpel</b>: make an incision.</td>
+<td><a href="/wiki/images/Knife.png" class="image" title="Kitchen Knife"><img alt="Kitchen Knife" src="/wiki/images/Knife.png" width="32" height="32" /></a> (65%) <a href="/wiki/images/Shard.png" class="image" title="Shard"><img alt="Shard" src="/wiki/images/Shard.png" width="32" height="32" /></a> (45%) <a href="/wiki/images/Sword.gif" class="image" title="Energy Sword"><img alt="Energy Sword" src="/wiki/images/Sword.gif" width="32" height="32" /></a> (75%) Any other sharp item (30%)
+</td></tr>
+<tr>
+<td>Step 2: <a href="/wiki/images/Retractor.png" class="image" title="Retractor"><img alt="Retractor" src="/wiki/images/Retractor.png" width="32" height="32" /></a> <b>Retractor</b>: retract the skin.</td>
+<td><a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> (45%) <a href="/wiki/images/Wirecutters.png" class="image" title="Wirecutters"><img alt="Wirecutters" src="/wiki/images/Wirecutters.png" width="32" height="32" /></a> (35%)
+</td></tr>
+<tr>
+<td>Step 3: <a href="/wiki/images/Saw.png" class="image" title="Circular Saw"><img alt="Circular Saw" src="/wiki/images/Saw.png" width="32" height="32" /></a> <b>Circular Saw</b>: saw through bones.</td>
+<td><a href="/wiki/images/Chainsaw.gif" class="image" title="Chainsaw (arm-mounted)"><img alt="Chainsaw (arm-mounted)" src="/wiki/images/Chainsaw.gif" width="32" height="32" /></a> (65%) <a href="/wiki/images/Fireaxe.png" class="image" title="Fire Axe"><img alt="Fire Axe" src="/wiki/images/Fireaxe.png" width="32" height="32" /></a> (50%) <a href="/wiki/images/Chainsaw.gif" class="image" title="Chainsaw (unmounted)"><img alt="Chainsaw (unmounted)" src="/wiki/images/Chainsaw.gif" width="32" height="32" /></a> (50%) <a href="/wiki/images/Hatchet.png" class="image" title="Hatchet"><img alt="Hatchet" src="/wiki/images/Hatchet.png" width="32" height="32" /></a> (35%) <a href="/wiki/images/Butcherknife.png" class="image" title="Butcher&#39;s Knife"><img alt="Butcher&#39;s Knife" src="/wiki/images/Butcherknife.png" width="32" height="32" /></a> (25%) <a href="/wiki/images/Arm_blade.png" class="image" title="Changeling&#39;s Arm Blade"><img alt="Changeling&#39;s Arm Blade" src="/wiki/images/Arm_blade.png" width="32" height="32" /></a> (75%)
+</td></tr>
+<tr>
+<td>Step 4: <a href="/wiki/images/Hemostat.png" class="image" title="Hemostat"><img alt="Hemostat" src="/wiki/images/Hemostat.png" width="32" height="32" /></a> <b>Hemostat</b>: clamp the bleeders.</td>
+<td><a href="/wiki/images/Wirecutters.png" class="image" title="Wirecutters"><img alt="Wirecutters" src="/wiki/images/Wirecutters.png" width="32" height="32" /></a> (60%) <a href="/wiki/images/Package_Wrapper.png" class="image" title="Package Wrap"><img alt="Package Wrap" src="/wiki/images/Package_Wrapper.png" width="32" height="32" /></a> (35%) <a href="/wiki/images/CableCoils.png" class="image" title="Cable"><img alt="Cable" src="/wiki/images/CableCoils.png" width="32" height="32" /></a> (15%)
+</td></tr>
+<tr>
+<td>Step 5: <a href="/wiki/images/Scalpel.png" class="image" title="Scalpel"><img alt="Scalpel" src="/wiki/images/Scalpel.png" width="32" height="32" /></a> <b>Scalpel</b>: make an incision.</td>
+<td><a href="/wiki/images/Knife.png" class="image" title="Kitchen Knife"><img alt="Kitchen Knife" src="/wiki/images/Knife.png" width="32" height="32" /></a> (65%) <a href="/wiki/images/Shard.png" class="image" title="Shard"><img alt="Shard" src="/wiki/images/Shard.png" width="32" height="32" /></a> (45%) <a href="/wiki/images/Sword.gif" class="image" title="Energy Sword"><img alt="Energy Sword" src="/wiki/images/Sword.gif" width="32" height="32" /></a> (75%) Any other sharp item (30%)
+</td></tr>
+<tr>
+<td>Step 6: <a href="/wiki/images/Hemostat.png" class="image" title="Hemostat"><img alt="Hemostat" src="/wiki/images/Hemostat.png" width="32" height="32" /></a> <b>Hemostat</b>: remove the brain.</td>
+<td><a href="/wiki/images/Crowbar.png" class="image" title="Crowbar"><img alt="Crowbar" src="/wiki/images/Crowbar.png" width="32" height="32" /></a> (55%)
+</td></tr>
+<tr>
+<td>Step 7: <a href="/wiki/images/MMI.png" class="image"><img alt="MMI.png" src="/wiki/images/MMI.png" width="32" height="32" /></a>Have an MMI in hand.
+</td></tr>
+<tr>
+<td>Step 8: Click to remove the brain.
+</td></tr>
+</table>
+<p>Despite what some old-timer Roboticists may tell you, <b>DO NOT JUST TAKE THE BONESAW AND CUT THEIR HEAD OFF WITHOUT SURGERY.</b> Removing a brain without surgery will damage it and may result in the immediate death of the brain.
+</p><p>In case this happens, you will need to ask the <a href="/wiki/Chemist" title="Chemist">Chemist</a> to make some <a href="/wiki/Mannitol" title="Mannitol" class="mw-redirect">Mannitol</a> to fix it. Once you have a beaker of it, just splash it on the brain and it should be good to go. You can always examine the brain to see if it is still damaged.
+</p><p><br />
+If a head is not attached to a body, you can simply use a <a href="/wiki/images/Scalpel.png" class="image" title="Scalpel"><img alt="Scalpel" src="/wiki/images/Scalpel.png" width="32" height="32" /></a>scalpel or some other slicing/cutting item on it to cut the brain out. No need for drapes or table.
+</p>
+<h3><span class="mw-headline" id="Limb_Augmentation">Limb Augmentation</span></h3>
+<p>Replace a limb with a robot part. The head, torso, arms, and legs can all be augmented. Augmenting torso makes you immune to appendicitis and xeno larva.<br /> Robot limbs are tougher. They need welding to "heal" brute damage and wires for burn damage, and cannot be otherwise healed. EMP pulses will hurt augmented humans.
+</p>
+<div class="thumb tright"><div class="thumbinner" style="width:34px;"><a href="/wiki/images/Cyborg_head.png" class="image"><img alt="" src="/wiki/images/Cyborg_head.png" width="32" height="32" class="thumbimage" /></a> <div class="thumbcaption"><div class="magnify"><a href="/wiki/images/Cyborg_head.png" class="internal" title="Enlarge"><img src="/wiki/images/magnify-clip.png" width="15" height="11" alt="" /></a></div>Cyborg head</div></div></div><div class="thumb tright"><div class="thumbinner" style="width:34px;"><a href="/wiki/images/Cyborg_torso.png" class="image"><img alt="" src="/wiki/images/Cyborg_torso.png" width="32" height="32" class="thumbimage" /></a> <div class="thumbcaption"><div class="magnify"><a href="/wiki/images/Cyborg_torso.png" class="internal" title="Enlarge"><img src="/wiki/images/magnify-clip.png" width="15" height="11" alt="" /></a></div>Cyborg torso</div></div></div><div class="thumb tright"><div class="thumbinner" style="width:34px;"><a href="/wiki/images/Cyborg_left_arm.png" class="image"><img alt="" src="/wiki/images/Cyborg_left_arm.png" width="32" height="32" class="thumbimage" /></a> <div class="thumbcaption"><div class="magnify"><a href="/wiki/images/Cyborg_left_arm.png" class="internal" title="Enlarge"><img src="/wiki/images/magnify-clip.png" width="15" height="11" alt="" /></a></div>Cyborg arm</div></div></div>
+<p><i>We can rebuild him. We have the technology.</i>
+</p><p><a href="/wiki/images/Hud-target.gif" class="image" title="Target"><img alt="Target" src="/wiki/images/Hud-target.gif" width="32" height="32" /></a> <b>Target: Head, chest, legs or arms</b>
+</p>
+<table>
+<tr>
+<td style="width: 400px;"><b>Procedure</b></td>
+<td><b>Ghetto Analogues</b>
+</td></tr>
+<tr>
+<td colspan="2">Step 0: <b>Create</b> the <b>cyborg limb(s)</b> using an <b>Exosuit Fabricator</b>.
+</td></tr>
+<tr>
+<td>Step 1: <a href="/wiki/images/Scalpel.png" class="image" title="Scalpel"><img alt="Scalpel" src="/wiki/images/Scalpel.png" width="32" height="32" /></a> <b>Scalpel</b>: make an incision.</td>
+<td><a href="/wiki/images/Knife.png" class="image" title="Kitchen Knife"><img alt="Kitchen Knife" src="/wiki/images/Knife.png" width="32" height="32" /></a> (65%) <a href="/wiki/images/Shard.png" class="image" title="Shard"><img alt="Shard" src="/wiki/images/Shard.png" width="32" height="32" /></a> (45%) <a href="/wiki/images/Sword.gif" class="image" title="Energy Sword"><img alt="Energy Sword" src="/wiki/images/Sword.gif" width="32" height="32" /></a> (75%) Any other sharp item (30%)
+</td></tr>
+<tr>
+<td>Step 2: <a href="/wiki/images/Hemostat.png" class="image" title="Hemostat"><img alt="Hemostat" src="/wiki/images/Hemostat.png" width="32" height="32" /></a> <b>Hemostat</b>: clamp bleeders.</td>
+<td><a href="/wiki/images/Wirecutters.png" class="image" title="Wirecutters"><img alt="Wirecutters" src="/wiki/images/Wirecutters.png" width="32" height="32" /></a> (60%) <a href="/wiki/images/Package_Wrapper.png" class="image" title="Package Wrap"><img alt="Package Wrap" src="/wiki/images/Package_Wrapper.png" width="32" height="32" /></a> (35%) <a href="/wiki/images/CableCoils.png" class="image" title="Cable"><img alt="Cable" src="/wiki/images/CableCoils.png" width="32" height="32" /></a> (15%)
+</td></tr>
+<tr>
+<td>Step 3: <a href="/wiki/images/Retractor.png" class="image" title="Retractor"><img alt="Retractor" src="/wiki/images/Retractor.png" width="32" height="32" /></a> <b>Retractor</b>: retract the skin.</td>
+<td><a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> (45%) <a href="/wiki/images/Wirecutters.png" class="image" title="Wirecutters"><img alt="Wirecutters" src="/wiki/images/Wirecutters.png" width="32" height="32" /></a> (35%)
+</td></tr>
+<tr>
+<td>Step 4: <a href="/wiki/images/Scalpel.png" class="image" title="Scalpel"><img alt="Scalpel" src="/wiki/images/Scalpel.png" width="32" height="32" /></a> <b>Scalpel</b>: sever the muscles.</td>
+<td><a href="/wiki/images/Wirecutters.png" class="image" title="Wirecutters"><img alt="Wirecutters" src="/wiki/images/Wirecutters.png" width="32" height="32" /></a> (55%)
+</td></tr>
+<tr>
+<td>Step 5: <a href="/wiki/images/Saw.png" class="image" title="Circular Saw"><img alt="Circular Saw" src="/wiki/images/Saw.png" width="32" height="32" /></a> <b>Circular Saw</b>: cut through the bone.</td>
+<td><a href="/wiki/images/Chainsaw.gif" class="image" title="Chainsaw (arm-mounted)"><img alt="Chainsaw (arm-mounted)" src="/wiki/images/Chainsaw.gif" width="32" height="32" /></a> (65%) <a href="/wiki/images/Fireaxe.png" class="image" title="Fire Axe"><img alt="Fire Axe" src="/wiki/images/Fireaxe.png" width="32" height="32" /></a> (50%) <a href="/wiki/images/Chainsaw.gif" class="image" title="Chainsaw (unmounted)"><img alt="Chainsaw (unmounted)" src="/wiki/images/Chainsaw.gif" width="32" height="32" /></a> (50%) <a href="/wiki/images/Hatchet.png" class="image" title="Hatchet"><img alt="Hatchet" src="/wiki/images/Hatchet.png" width="32" height="32" /></a> (35%) <a href="/wiki/images/Butcherknife.png" class="image" title="Butcher&#39;s Knife"><img alt="Butcher&#39;s Knife" src="/wiki/images/Butcherknife.png" width="32" height="32" /></a> (25%) <a href="/wiki/images/Arm_blade.png" class="image" title="Changeling&#39;s Arm Blade"><img alt="Changeling&#39;s Arm Blade" src="/wiki/images/Arm_blade.png" width="32" height="32" /></a> (75%)
+</td></tr>
+<tr>
+<td colspan="2">Step 7: <b>Cyborg limb</b>: augment the limb.
+</td></tr></table>
+<h2><span class="mw-headline" id="Bots">Bots</span></h2>
+<p>As a Roboticist, you serve another important purpose: making robots. Robots can benefit the station in many ways, and are really damned easy to create. The current list of robots, and how to make them, is as follows:
+</p><p><b>Remember:</b> All bots can be made through the crafting menu (T-like hammer hud-icon). This can save a lot of time during construction, especially if Robotics is busy!
+</p>
+<h4><span class="mw-headline" id="Medibot"><a href="/wiki/images/Medibot.gif" class="image"><img alt="Medibot.gif" src="/wiki/images/Medibot.gif" width="64" height="64" /></a> Medibot</span></h4>
+<p>Heals anyone nearby. Can be equipped with a beaker to stick people with instead of the default medicine, and when <a href="/wiki/Syndicate_Items#Cryptographic_Sequencer" title="Syndicate Items">emagged</a> it will inject people with toxins, repeatedly.
+</p><p>To manufacture:
+</p>
+<table style="background-color:#EEEEEE" width="300">
+<tr>
+<th>Requires
+</th></tr>
+1 x <a href="/wiki/images/Cyborg_right_arm.png" class="image"><img alt="Cyborg right arm.png" src="/wiki/images/Cyborg_right_arm.png" width="32" height="32" /></a> Borg Right Arm<br />
+1 x <a href="/wiki/images/SMed.png" class="image" title="Med-kit"><img alt="Med-kit" src="/wiki/images/SMed.png" width="32" height="32" /></a> (EMPTY, any color)<br />
+1 x <a href="/wiki/images/Healthanalyzer.png" class="image" title="Health Analyzer"><img alt="Health Analyzer" src="/wiki/images/Healthanalyzer.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Prox_Sensor.png" class="image" title="Proximity Sensor"><img alt="Proximity Sensor" src="/wiki/images/Prox_Sensor.png" width="32" height="32" /></a>
+</table>
+<ol>
+<li> Attach the Borg Arm (left or right, doesn't matter) to an empty <a href="/wiki/Med-kit" title="Med-kit" class="mw-redirect">Med-kit</a>. Color of the Med-kit doesn't matter, although it will affect the colour of the Medbot.
+</li>
+<li> You can pick the assembly up in your hand at this point and name it something clever/funny/stupid by holding your <a href="/wiki/Pen" title="Pen" class="mw-redirect">Pen</a> in the other hand and clicking on it, if you wish.
+</li>
+<li> Add a <a href="/wiki/Medical_Analyzer" title="Medical Analyzer" class="mw-redirect">Medical Analyzer</a>.
+</li>
+<li> Insert the <a href="/wiki/Proximity_Sensor" title="Proximity Sensor" class="mw-redirect">Proximity Sensor</a> and your Medibot is ready!
+</li>
+</ol>
+<h4><span class="mw-headline" id="Cleanbot"><a href="/wiki/images/Cleanbot.gif" class="image"><img alt="Cleanbot.gif" src="/wiki/images/Cleanbot.gif" width="64" height="64" /></a> Cleanbot</span></h4>
+<p>Cleanbots are great, as they serve the exact same purpose as the Janitor. What makes it even better is that it uses Space Cleaner to mop, so no slipping on everything! When Emagged (or hacked) it will spew slippery foam and melt people with acid.
+</p><p>To make:
+</p>
+<table style="background-color:#EEEEEE" width="300">
+<tr>
+<th>Requires
+</th></tr>
+<tr>
+<td>1 x <a href="/wiki/images/Bucket.png" class="image" title="Bucket"><img alt="Bucket" src="/wiki/images/Bucket.png" width="32" height="32" /></a><br />
+<p>1 x <a href="/wiki/images/Prox_Sensor.png" class="image" title="Proximity Sensor"><img alt="Proximity Sensor" src="/wiki/images/Prox_Sensor.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Cyborg_left_arm.png" class="image"><img alt="Cyborg left arm.png" src="/wiki/images/Cyborg_left_arm.png" width="32" height="32" /></a> Borg Arm (left or right)
+</p>
+</td></tr></table>
+<ol>
+<li> Grab a <a href="/wiki/Bucket" title="Bucket" class="mw-redirect">bucket</a> from the <a href="/wiki/Janitor" title="Janitor">Janitor</a> or make with <a href="/wiki/Autolathe" title="Autolathe">Autolathe</a> and insert the <a href="/wiki/Proximity_Sensor" title="Proximity Sensor" class="mw-redirect">Proximity Sensor</a> to it
+</li>
+<li> Use a <a href="/wiki/Pen" title="Pen" class="mw-redirect">Pen</a> to name it if you wish.
+</li>
+<li> Attach a Borg Arm and your Cleanbot is ready!
+</li>
+</ol>
+<h4><span class="mw-headline" id="Floorbot"><a href="/wiki/images/Floorbot.gif" class="image"><img alt="Floorbot.gif" src="/wiki/images/Floorbot.gif" width="64" height="64" /></a> Floorbot</span></h4>
+<p>Floorbots are nice to have around when some asshole starts crowbarring up floor tiles or some traitor has blown apart a section of the station. They zoom around and repair busted floor tiles. Honestly, they're niche to the point of uselessness. But they make nice pets. Also, if emagged, they will deconstruct the floors into space.
+</p><p>To manufacture:
+</p>
+<table style="background-color:#EEEEEE" width="300">
+<tr>
+<th>Requires
+</th></tr>
+<tr>
+<td>1 x <a href="/wiki/images/BlueToolbox.png" class="image" title="Mechanical Toolbox"><img alt="Mechanical Toolbox" src="/wiki/images/BlueToolbox.png" width="32" height="32" /></a> Any toolbox<br />
+<p>10 x <a href="/wiki/images/Floor_Tiles.png" class="image" title="Floor Tile"><img alt="Floor Tile" src="/wiki/images/Floor_Tiles.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Prox_Sensor.png" class="image" title="Proximity Sensor"><img alt="Proximity Sensor" src="/wiki/images/Prox_Sensor.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Cyborg_left_arm.png" class="image"><img alt="Cyborg left arm.png" src="/wiki/images/Cyborg_left_arm.png" width="32" height="32" /></a> Borg Right Arm
+</p>
+</td></tr></table>
+<ol>
+<li> Attach a <a href="/wiki/Floor_tile" title="Floor tile" class="mw-redirect">Floor tile</a> to the <a href="/wiki/Storage_items#Mechanical_toolbox" title="Storage items" class="mw-redirect">Mechanical Toolbox</a>.
+</li>
+<li> Add the <a href="/wiki/Proximity_Sensor" title="Proximity Sensor" class="mw-redirect">Proximity Sensor</a>.
+</li>
+<li> Insert a Borg Right Arm and your Floorbot is ready!
+</li>
+</ol>
+<h4><span class="mw-headline" id="Firebot"><a href="/wiki/images/Firebot.gif" class="image"><img alt="Firebot.gif" src="/wiki/images/Firebot.gif" width="64" height="64" /></a> Firebot</span></h4>
+<p>This lil guy will scoot around and try his best to extinguish burning people and gases around him.
+If <a href="/wiki/Emag" title="Emag">emagged</a> he will spray <a href="/wiki/Guide_to_chemistry#Chlorine_Trifluoride" title="Guide to chemistry">Chlorine Trifluoride</a> at anyone who isn't on fire.
+</p><p>To manufacture:
+</p>
+<table style="background-color:#EEEEEE" width="300">
+<tr>
+<th>Requires
+</th></tr>
+<tr>
+<td>1 x <a href="/wiki/images/Fire_extinguisher.gif" class="image" title="Fire Extinguisher"><img alt="Fire Extinguisher" src="/wiki/images/Fire_extinguisher.gif" width="32" height="32" /></a><br />
+<p>1 x <a href="/wiki/images/Prox_Sensor.png" class="image" title="Proximity Sensor"><img alt="Proximity Sensor" src="/wiki/images/Prox_Sensor.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Fire_Helmet.png" class="image" title="Fire Helmet"><img alt="Fire Helmet" src="/wiki/images/Fire_Helmet.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Cyborg_right_arm.png" class="image"><img alt="Cyborg right arm.png" src="/wiki/images/Cyborg_right_arm.png" width="32" height="32" /></a> Borg Arm (left or right)
+</p>
+</td></tr></table>
+<ol>
+<li> <a href="/wiki/images/Cyborg_right_arm.png" class="image"><img alt="Cyborg right arm.png" src="/wiki/images/Cyborg_right_arm.png" width="32" height="32" /></a> Attach a Borg Arm (left or right) to the <a href="/wiki/images/Fire_extinguisher.gif" class="image"><img alt="Fire extinguisher.gif" src="/wiki/images/Fire_extinguisher.gif" width="32" height="32" /></a><a href="/wiki/Fire_Extinguisher" title="Fire Extinguisher" class="mw-redirect">Fire Extinguisher</a>. <a href="/wiki/images/Firebot_assembly1.png" class="image"><img alt="Firebot assembly1.png" src="/wiki/images/Firebot_assembly1.png" width="32" height="32" /></a>
+</li>
+<li> <a href="/wiki/images/Fire_Helmet.png" class="image"><img alt="Fire Helmet.png" src="/wiki/images/Fire_Helmet.png" width="32" height="32" /></a> Add a <a href="/wiki/Fire_Helmet" title="Fire Helmet" class="mw-redirect">Fire Helmet</a>. <a href="/wiki/images/Firebot_assembly2.png" class="image"><img alt="Firebot assembly2.png" src="/wiki/images/Firebot_assembly2.png" width="32" height="32" /></a>
+</li>
+<li> <a href="/wiki/images/Prox_Sensor.png" class="image"><img alt="Prox Sensor.png" src="/wiki/images/Prox_Sensor.png" width="32" height="32" /></a> Add a <a href="/wiki/Proximity_Sensor" title="Proximity Sensor" class="mw-redirect">Proximity Sensor</a> and your Firebot is ready.
+</li>
+</ol>
+<h4><span class="mw-headline" id="Honkbot"><a href="/wiki/images/Honkbot.png" class="image" title="HONK HONK"><img alt="HONK HONK" src="/wiki/images/Honkbot.png" width="64" height="64" /></a> <a href="/wiki/Honkbot" title="Honkbot" class="mw-redirect">Honkbot</a></span></h4>
+<p>It's annoying and useless, but the clown might bug you to make one of these in absence of a H.O.N.K. mech. God forbid if a traitor <a href="/wiki/Emag" title="Emag">emags</a> the thing.
+</p><p>To manufacture:
+</p>
+<table style="background-color:#EEEEEE" width="300">
+<tr>
+<th>Requires
+</th></tr>
+<tr>
+<td>1 x <a href="/wiki/images/Clownbox.png" class="image" title="Clown Box"><img alt="Clown Box" src="/wiki/images/Clownbox.png" width="32" height="32" /></a><br />
+<p>1 x <a href="/wiki/images/Clownstamp.png" class="image" title="Clown Stamp"><img alt="Clown Stamp" src="/wiki/images/Clownstamp.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Bike_horn.png" class="image" title="Bike Horn"><img alt="Bike Horn" src="/wiki/images/Bike_horn.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Prox_Sensor.png" class="image" title="Proximity Sensor"><img alt="Proximity Sensor" src="/wiki/images/Prox_Sensor.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Cyborg_left_arm.png" class="image"><img alt="Cyborg left arm.png" src="/wiki/images/Cyborg_left_arm.png" width="32" height="32" /></a> Borg Arm (left or right)<br />
+</p>
+</td></tr></table>
+<ol>
+<li> Stamp a piece of cardboard with the clown stamp. (You may need a clown for this step)
+</li>
+<li> Insert a Borg Arm
+</li>
+<li> Add a <a href="/wiki/Proximity_Sensor" title="Proximity Sensor" class="mw-redirect">Proximity Sensor</a>.
+</li>
+<li> Add a Bike Horn
+</li>
+</ol>
+<h4><span class="mw-headline" id="Securitron"><a href="/wiki/images/Securitron.gif" class="image" title="I AM THE LAW"><img alt="I AM THE LAW" src="/wiki/images/Securitron.gif" width="64" height="64" /></a> <a href="/wiki/Securitron" title="Securitron" class="mw-redirect">Securitron</a></span></h4>
+<p>Basically, Officer Beepsky without the personality. You usually won't need to build any of these, but they can be hilariously helpful for traitors who have invested in a <a href="/wiki/Syndicate_Items#Cryptographic_Sequencer" title="Syndicate Items">Cryptographic Sequencer</a>, as they tend to run around stunning and cuffing everyone in sight. Problem is, any of these that report a Level 10 Infraction when spotting people are obviously hacked.
+</p><p>To manufacture:
+</p>
+<table style="background-color:#EEEEEE" width="300">
+<tr>
+<th>Requires
+</th></tr>
+<tr>
+<td>1 x <a href="/wiki/images/Signaler.png" class="image" title="Remote Signaling Device"><img alt="Remote Signaling Device" src="/wiki/images/Signaler.png" width="32" height="32" /></a><br />
+<p>1 x <a href="/wiki/images/Helmet.png" class="image" title="Helmet"><img alt="Helmet" src="/wiki/images/Helmet.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Welder.png" class="image" title="Welding Tool"><img alt="Welding Tool" src="/wiki/images/Welder.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Prox_Sensor.png" class="image" title="Proximity Sensor"><img alt="Proximity Sensor" src="/wiki/images/Prox_Sensor.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Cyborg_right_arm.png" class="image"><img alt="Cyborg right arm.png" src="/wiki/images/Cyborg_right_arm.png" width="32" height="32" /></a> Borg Right Arm<br />
+1 x <a href="/wiki/images/StunBaton.gif" class="image" title="Stun Baton"><img alt="Stun Baton" src="/wiki/images/StunBaton.gif" width="32" height="32" /></a>
+</p>
+</td></tr></table>
+<ol>
+<li> Use a <a href="/wiki/Remote_Signaling_Device" title="Remote Signaling Device" class="mw-redirect">Remote Signaling Device</a> on a <a href="/wiki/Helmet" title="Helmet" class="mw-redirect">Helmet</a>.
+</li>
+<li> <a href="/wiki/Welding_Tool" title="Welding Tool" class="mw-redirect">Weld</a> them together
+</li>
+<li> Add a <a href="/wiki/Proximity_Sensor" title="Proximity Sensor" class="mw-redirect">Proximity Sensor</a>.
+</li>
+<li> Insert a Borg Arm.
+</li>
+<li> Toss in a <a href="/wiki/Stun_Baton" title="Stun Baton" class="mw-redirect">Stun Baton</a> and your Securitron is ready!
+</li>
+</ol>
+<p>Note: Destroying a Securitron or Officer Beepsky with a melee weapon is all but impossible by yourself; striking them causes them to immediately stun and cuff you. If you work with another person you can get several hits in while it is cuffing the other person, which is often enough to destroy it outright.
+</p>
+<h4><span class="mw-headline" id="General_Beepsky"><a href="/wiki/images/GeneralBeepsky.png" class="image" title="FOOLISH JEDI"><img alt="FOOLISH JEDI" src="/wiki/images/GeneralBeepsky.png" width="64" height="64" /></a> General Beepsky</span></h4>
+<p>This is General Beepsky (or General Grieffous, your pick). A terrifying 4 esword wielding nightmare-bot created by a mad roboticist with the help of some leftover eswords, this thing is a <a href="/wiki/Traitor" title="Traitor">traitor's</a> worst nightmare. It takes down criminals by delivering deadly spin attacks, instantly downing a target with it's rapidly rotating eswords. It gets even worse when a <a href="/wiki/Syndicate_Items#Cryptographic_Sequencer" title="Syndicate Items">Cryptographic Sequencer</a> gets involved, as General Beepskey will begin to mercilessly track, kill, maim and subsequently disembowel any target he comes across.
+</p><p>Unlike normal Securitrons, General Beepsky can deflect projectiles with it's eswords. It's only true weakness is an EMP.
+</p><p>To manufacture:
+</p>
+<table style="background-color:#EEEEEE" width="300">
+<tr>
+<th>Requires
+</th></tr>
+<tr>
+<td>1 x <a href="/wiki/images/Signaler.png" class="image" title="Remote Signaling Device"><img alt="Remote Signaling Device" src="/wiki/images/Signaler.png" width="32" height="32" /></a><br />
+<p>1 x <a href="/wiki/images/Welder.png" class="image" title="Welding Tool"><img alt="Welding Tool" src="/wiki/images/Welder.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Helmet.png" class="image" title="Helmet"><img alt="Helmet" src="/wiki/images/Helmet.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Prox_Sensor.png" class="image" title="Proximity Sensor"><img alt="Proximity Sensor" src="/wiki/images/Prox_Sensor.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Cyborg_left_arm.png" class="image"><img alt="Cyborg left arm.png" src="/wiki/images/Cyborg_left_arm.png" width="32" height="32" /></a> Borg Arm (left or right)<br />
+1 x <a href="/wiki/Wrench" title="Wrench"><img alt="Wrench" src="/wiki/images/Wrench.png" width="32" height="32" /></a> Wrench
+</p><p>4 x <a href="/wiki/images/ESword.png" class="image" title="Energy Sword"><img alt="Energy Sword" src="/wiki/images/ESword.png" width="32" height="32" /></a>
+</p>
+</td></tr></table>
+<ol>
+<li> Use a <a href="/wiki/Remote_Signaling_Device" title="Remote Signaling Device" class="mw-redirect">Remote Signaling Device</a> on a <a href="/wiki/Helmet" title="Helmet" class="mw-redirect">Helmet</a>.
+</li>
+<li> <a href="/wiki/Welding_Tool" title="Welding Tool" class="mw-redirect">Weld</a> them together
+</li>
+<li> Add a <a href="/wiki/Proximity_Sensor" title="Proximity Sensor" class="mw-redirect">Proximity Sensor</a>.
+</li>
+<li> Insert a Borg Arm.
+</li>
+<li> Use a <a href="/wiki/Wrench" title="Wrench" class="mw-redirect">Wrench</a> to adjust the arm slots for extra weapons.
+</li>
+<li> Attach 4 <a href="/wiki/Energy_Sword" title="Energy Sword" class="mw-redirect">Energy Swords</a> and your death machine is ready to maim.
+</li>
+</ol>
+<h4><span class="mw-headline" id="ED-209"><a href="/wiki/images/Ed209.png" class="image"><img alt="Ed209.png" src="/wiki/images/Ed209.png" width="64" height="64" /></a> <a href="/wiki/ED-209" title="ED-209" class="mw-redirect">ED-209</a></span></h4>
+<p><b>PUT DOWN YOUR WEAPON. YOU HAVE 15 SECONDS TO COMPLY.</b>
+</p><p>Beepsky's bigger brother. Has all of the abilities of a standard Securitron with the addition of a ranged attack.
+</p><p>To manufacture:
+</p>
+<table style="background-color:#EEEEEE" width="300">
+<tr>
+<th>Requires
+</th></tr>
+<tr>
+<td>1 x <a href="/wiki/images/Cyborg_endoskeleton.png" class="image" title="Cyborg Endoskeleton"><img alt="Cyborg Endoskeleton" src="/wiki/images/Cyborg_endoskeleton.png" width="32" height="32" /></a> Cyborg Endoskeleton<br />
+<p>1 x <a href="/wiki/images/Metal.png" class="image" title="Metal Sheet"><img alt="Metal Sheet" src="/wiki/images/Metal.png" width="32" height="32" /></a><br />
+2 x <a href="/wiki/images/Cyborg_left_leg.png" class="image" title="Cyborg Leg"><img alt="Cyborg Leg" src="/wiki/images/Cyborg_left_leg.png" width="32" height="32" /></a> Cyborg Leg<br />
+1 x <a href="/wiki/images/Armor.png" class="image" title="Body Armor"><img alt="Body Armor" src="/wiki/images/Armor.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Welder.png" class="image" title="Welding Tool"><img alt="Welding Tool" src="/wiki/images/Welder.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Helmet.png" class="image" title="Helmet"><img alt="Helmet" src="/wiki/images/Helmet.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Prox_Sensor.png" class="image" title="Proximity Sensor"><img alt="Proximity Sensor" src="/wiki/images/Prox_Sensor.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/CableCoils.png" class="image" title="Cable Coil"><img alt="Cable Coil" src="/wiki/images/CableCoils.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Disabler.png" class="image" title="Disabler"><img alt="Disabler" src="/wiki/images/Disabler.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Power_cell.png" class="image" title="Power Cell"><img alt="Power Cell" src="/wiki/images/Power_cell.png" width="32" height="32" /></a><br />
+</p>
+</td></tr></table>
+<ol>
+<li> <a href="/wiki/images/Cyborg_endoskeleton.png" class="image" title="Cyborg Endoskeleton"><img alt="Cyborg Endoskeleton" src="/wiki/images/Cyborg_endoskeleton.png" width="32" height="32" /></a> Build a Cyborg Endoskeleton from the Exosuit Fabricator.
+</li>
+<li> <a href="/wiki/images/Metal.png" class="image" title="Metal Sheet"><img alt="Metal Sheet" src="/wiki/images/Metal.png" width="32" height="32" /></a> Use a <a href="/wiki/Metal_Sheet" title="Metal Sheet" class="mw-redirect">Metal Sheet</a> on a Cyborg Endoskeleton to reinforce it.
+</li>
+<li> <a href="/wiki/images/Cyborg_left_leg.png" class="image" title="Cyborg Leg"><img alt="Cyborg Leg" src="/wiki/images/Cyborg_left_leg.png" width="32" height="32" /></a> Add two Robot Legs
+</li>
+<li> <a href="/wiki/images/Armor.png" class="image" title="Body Armor"><img alt="Body Armor" src="/wiki/images/Armor.png" width="32" height="32" /></a> Add a <a href="/wiki/Body_Armor" title="Body Armor" class="mw-redirect">Body Armor</a>
+</li>
+<li> <a href="/wiki/images/Welder.png" class="image" title="Welding Tool"><img alt="Welding Tool" src="/wiki/images/Welder.png" width="32" height="32" /></a> Weld everything together
+</li>
+<li> <a href="/wiki/images/Helmet.png" class="image" title="Helmet"><img alt="Helmet" src="/wiki/images/Helmet.png" width="32" height="32" /></a> Add in a security <a href="/wiki/Helmet" title="Helmet" class="mw-redirect">Helmet</a>
+</li>
+<li> <a href="/wiki/images/Prox_Sensor.png" class="image" title="Proximity Sensor"><img alt="Proximity Sensor" src="/wiki/images/Prox_Sensor.png" width="32" height="32" /></a> Attach a <a href="/wiki/Proximity_Sensor" title="Proximity Sensor" class="mw-redirect">Proximity Sensor</a> to the assembly
+</li>
+<li> <a href="/wiki/images/CableCoils.png" class="image" title="Cable Coil"><img alt="Cable Coil" src="/wiki/images/CableCoils.png" width="32" height="32" /></a> Insert wires
+</li>
+<li> <a href="/wiki/images/Disabler.png" class="image" title="DRAGnet"><img alt="DRAGnet" src="/wiki/images/Disabler.png" width="32" height="32" /></a> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Add a <a href="/wiki/Disabler" title="Disabler" class="mw-redirect">Disabler</a> and attach it with a <a href="/wiki/Screwdriver" title="Screwdriver" class="mw-redirect">Screwdriver</a>
+</li>
+<li> <a href="/wiki/images/Power_cell.png" class="image" title="Power Cell"><img alt="Power Cell" src="/wiki/images/Power_cell.png" width="32" height="32" /></a> Insert a <a href="/wiki/Power_Cell" title="Power Cell" class="mw-redirect">Power Cell</a>. Your own exosuit is complete!
+</li>
+</ol>
+<p>An emagged ED-209 fires deadly lasers AND attacks anyone on sight.
+</p>
+<h4><span class="mw-headline" id="Drone"><a href="/wiki/images/Generic_drone.png" class="image"><img alt="Generic drone.png" src="/wiki/images/Generic_drone.png" width="64" height="64" /></a> <a href="/wiki/Drone" title="Drone">Drone</a></span></h4>
+<p><b>Note that Drones are currently admin spawn only, outside of the three derelict drones.</b>
+</p><p>A disposable little drone that runs around and repairs things. Controlled by players, and can't interact with any other beings at all (besides other drones). Usually good to make lots of these to let ghosts get back into the round.
+</p>
+<ol>
+<li> <a href="/wiki/images/Droneshell.png" class="image" title="Drone Shell"><img alt="Drone Shell" src="/wiki/images/Droneshell.png" width="32" height="32" /></a> Build a drone shell from the Drone Shell Fabricator by inserting glass and metal.
+</li>
+</ol>
+<p>That's it! Any ghost can click on the drone shell to take control of it and start repairing the station.
+</p>
+<h2><span class="mw-headline" id="Exosuits">Exosuits</span></h2>
+<p>These can be tremendously helpful or tremendously annoying depending on who uses it. They take more work to make than robots and require special circuits, which are obtained through the <a href="/wiki/Quartermaster" title="Quartermaster">Quartermaster</a> or the Research and Development console.
+</p><p>With all Exosuits, <a href="/wiki/MMI" title="MMI" class="mw-redirect">MMIs</a> can be installed as drivers. But remember, MMIs are not bound to the AI or its laws, so don't put any <a href="/wiki/Traitor" title="Traitor">deranged</a> <a href="/wiki/Clown" title="Clown">maniacs</a> inside them. Remember to grant MMI controlled mechs access keys, because they don't have a keycard on them!
+</p>
+<h3><span class="mw-headline" id="List_of_Exosuits">List of Exosuits</span></h3>
+<p>The current list of exosuits is as follows.
+</p>
+<hr />
+<h4><span class="mw-headline" id="Ripley_APLU"><a href="/wiki/images/Ripley_MK-I.png" class="image"><img alt="Ripley MK-I.png" src="/wiki/images/Ripley_MK-I.png" width="64" height="64" /></a> Ripley APLU</span></h4>
+<p><b>Equipment slots</b>: 6
+</p><p><b>Movement speed</b>: Fast.
+</p><p><b>Special abilities</b>: Even faster movespeed in low pressure environments (Lavaland, space, etc.). Armor can be upgraded with Goliath plates.
+</p><p><b>Armor</b>: 40 melee, 20 bullet, 10 laser, 20 energy, 40 bomb. 20.000°K max temperature*.
+</p><p><b>Integrity:</b> 200
+</p><p><b>Description:</b> The Ripley APLU (Autonomous Power Loading Unit) is a fast moving exosuit with no atmospheric protection. Don't expect the wire screen to do much against ranged weapons. Useful for carrying boxes and as a lightweight platform for various exosuit tools.
+</p><p>While it lacks the Firefigher's lavaproofing and improved armor, the Ripley APLU can still go toe to toe with Lavaland mobs thanks to its good melee protection.
+</p><p>*The exosuit itself can withstand decently high temperatures without taking damage. It does not, however, offer protection to the pilot from fire or temperature hazards.
+</p>
+<table style="background-color:#EEEEEE" width="370">
+<tr>
+<th>Requires
+</th></tr>
+<tr>
+<td>Minerals: 100.000<a href="/wiki/images/Metal.png" class="image" title="Metal"><img alt="Metal" src="/wiki/images/Metal.png" width="32" height="32" /></a> 7.500<a href="/wiki/images/Glass.png" class="image" title="Glass"><img alt="Glass" src="/wiki/images/Glass.png" width="32" height="32" /></a>
+<p>10 x Metal rods<br />
+5 x Metal sheets <a href="/wiki/images/Metal.png" class="image" title="Metal"><img alt="Metal" src="/wiki/images/Metal.png" width="32" height="32" /></a><br />
+2 x Ripley circuit boards (also available through <a href="/wiki/Cargo" title="Cargo" class="mw-redirect">Cargo</a>) <a href="/wiki/images/Circuitboard.png" class="image"><img alt="Circuitboard.png" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a><br />
+1 x Scanning Module. <a href="/wiki/images/Scanning_Module.gif" class="image" title="Advanced Scanning Module"><img alt="Advanced Scanning Module" src="/wiki/images/Scanning_Module.gif" width="32" height="32" /></a><br />
+Higher tier = less power consumption.<br />
+1 x Capacitor. <a href="/wiki/images/Capacitor.png" class="image" title="Advanced Capacitor"><img alt="Advanced Capacitor" src="/wiki/images/Capacitor.png" width="32" height="32" /></a><br />
+Higher tier = better EMP resistance.<br />
+1 x <a href="/wiki/images/CableCoils.png" class="image" title="Cable Coil"><img alt="Cable Coil" src="/wiki/images/CableCoils.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Power_cell.png" class="image" title="Power Cell"><img alt="Power Cell" src="/wiki/images/Power_cell.png" width="32" height="32" /></a>
+</p>
+</td></tr></table>
+<p><br />
+<b>Construction steps</b>:
+</p>
+<ol>
+<li> Build all of the Ripley parts using the Exosuit Fabricator.
+</li>
+<li> Attach all of the parts to the Ripley chassis
+</li>
+<li> <a href="/wiki/images/Wrench.png" class="image" title="Wrench"><img alt="Wrench" src="/wiki/images/Wrench.png" width="32" height="32" /></a> Wrench
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/CableCoils.png" class="image" title="Cable Coil"><img alt="Cable Coil" src="/wiki/images/CableCoils.png" width="32" height="32" /></a> Cable Coil
+</li>
+<li> <a href="/wiki/images/Wirecutters.png" class="image" title="Wirecutters"><img alt="Wirecutters" src="/wiki/images/Wirecutters.png" width="32" height="32" /></a> Wirecutters
+</li>
+<li> <a href="/wiki/images/Circuitboard.png" class="image" title="Ripley Central Control Module"><img alt="Ripley Central Control Module" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a> Ripley Central Control Module
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Circuitboard.png" class="image" title="Ripley Peripherals Control Module"><img alt="Ripley Peripherals Control Module" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a> Ripley Peripherals Control Module
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Scanning_Module.gif" class="image" title="Advanced Scanning Module"><img alt="Advanced Scanning Module" src="/wiki/images/Scanning_Module.gif" width="32" height="32" /></a> Add a Scanning Module
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Capacitor.png" class="image" title="Advanced Capacitor"><img alt="Advanced Capacitor" src="/wiki/images/Capacitor.png" width="32" height="32" /></a> Add a Capacitor
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Power_cell.png" class="image" title="Power Cell"><img alt="Power Cell" src="/wiki/images/Power_cell.png" width="32" height="32" /></a> Power Cell
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Metal.png" class="image" title="Metal"><img alt="Metal" src="/wiki/images/Metal.png" width="32" height="32" /></a> 5 pieces of Metal
+</li>
+<li> <a href="/wiki/images/Wrench.png" class="image" title="Wrench"><img alt="Wrench" src="/wiki/images/Wrench.png" width="32" height="32" /></a> Wrench
+</li>
+<li> <a href="/wiki/images/Welder.png" class="image" title="Welding Tool"><img alt="Welding Tool" src="/wiki/images/Welder.png" width="32" height="32" /></a> Welding Tool
+</li>
+<li> <a href="/wiki/images/Rods.png" class="image" title="Plasteel"><img alt="Plasteel" src="/wiki/images/Rods.png" width="32" height="32" /></a> 10 metal Rods
+</li>
+<li> <a href="/wiki/images/Welder.png" class="image" title="Welding Tool"><img alt="Welding Tool" src="/wiki/images/Welder.png" width="32" height="32" /></a> Welding Tool
+</li>
+</ol>
+<hr />
+<h4><span class="mw-headline" id="Ripley_APLU_MK-II"><a href="/wiki/images/Ripley.png" class="image"><img alt="Ripley.png" src="/wiki/images/Ripley.png" width="64" height="64" /></a> Ripley APLU MK-II</span></h4>
+<p><b>Equipment slots</b>: 6
+</p><p><b>Movement speed</b>: Slow.
+</p><p><b>Special abilities</b>: Fast movespeed in low pressure environments (Lavaland, space, etc.). Armor can be upgraded with Goliath plates.
+</p><p><b>Armor</b>: 40 melee, 20 bullet, 10 laser, 20 energy, 40 bomb. 20.000°K max temperature.
+</p><p><b>Integrity:</b> 200
+</p><p><b>Description:</b> The Ripley APLU (Autonomous Power Loading Unit) Mark II is a slow moving, decently protected exosuit that's often used for construction, break&amp;entry or fighting Blobs.
+</p><p>The MK-II has a pressurized cabin for space operations, but the added weight has slowed it down. Whether the trade is fair or not depends solely on your purpose for the exosuit.
+</p>
+<table style="background-color:#EEEEEE" width="370">
+<tr>
+<th>Requires
+</th></tr>
+<tr>
+<td>Minerals: 10.000<a href="/wiki/images/Metal.png" class="image" title="Metal"><img alt="Metal" src="/wiki/images/Metal.png" width="32" height="32" /></a> 10.000<a href="/wiki/images/Plasmadone.png" class="image" title="Plasma"><img alt="Plasma" src="/wiki/images/Plasmadone.png" width="32" height="32" /></a>
+<p>1 x Ripley APLU MK-I <a href="/wiki/images/Ripley_MK-I.png" class="image" title="Ripley MK-I"><img alt="Ripley MK-I" src="/wiki/images/Ripley_MK-I.png" width="32" height="32" /></a>
+</p>
+</td></tr></table>
+<p><a href="/wiki/images/Ripley_conversionkit.png" class="image" title="MK-I to MK-II Conversion Kit"><img alt="MK-I to MK-II Conversion Kit" src="/wiki/images/Ripley_conversionkit.png" width="32" height="32" /></a> The Ripley MK-II is created by using a conversion kit on a Ripley MK-I exosuit. This kit is available from the Exosuit Fabricator. The conversion process requires the MK-I to have an empty cargo bay, no pilot sitting inside, and the Maintenance Procedures function permitted.<br /><b>Once converted to the MK-II design, the exosuit cannot be restored to MK-I.</b>
+</p>
+<hr />
+<h4><span class="mw-headline" id="Firefighter_APLU"><a href="/wiki/images/Firefighter.png" class="image"><img alt="Firefighter.png" src="/wiki/images/Firefighter.png" width="64" height="64" /></a> Firefighter APLU</span></h4>
+<p><b>Equipment slots</b>: 5
+</p><p><b>Movement speed</b>: Slow.
+</p><p><b>Special properties</b>: Fast movespeed in low pressure environments. Armor can be upgraded with Goliath plates. Completely heat- and lavaproof.
+</p><p><b>Armor</b>: 40 melee, 30 bullet, 30 laser, 30 energy, 60 bomb. 65.000°K max temperature.
+</p><p><b>Integrity:</b> 250
+</p><p><b>Description:</b> The Firefighter APLU (Autonomous Power Loading Unit) is the Ripley's big brother that has significantly improved armor and can walk on lava unscathed.
+</p><p>Once you outfit it with a plasma cutter and hydraulic clamp, it becomes great for mining and slaying <a href="/wiki/Megafauna" title="Megafauna">Megafauna</a> - miners love it!
+</p>
+<table style="background-color:#EEEEEE" width="370">
+<tr>
+<th>Requires
+</th></tr>
+<tr>
+<td>Minerals: 100.000<a href="/wiki/images/Metal.png" class="image" title="Metal"><img alt="Metal" src="/wiki/images/Metal.png" width="32" height="32" /></a> 7.500<a href="/wiki/images/Glass.png" class="image" title="Glass"><img alt="Glass" src="/wiki/images/Glass.png" width="32" height="32" /></a>
+<p>15 x Plasteel sheets <a href="/wiki/images/Metal_r.png" class="image" title="Plasteel"><img alt="Plasteel" src="/wiki/images/Metal_r.png" width="32" height="32" /></a><br />
+5 x Metal sheets <a href="/wiki/images/Metal.png" class="image" title="Metal"><img alt="Metal" src="/wiki/images/Metal.png" width="32" height="32" /></a><br />
+2 x Ripley circuit boards (also available through <a href="/wiki/Cargo" title="Cargo" class="mw-redirect">Cargo</a>) <a href="/wiki/images/Circuitboard.png" class="image"><img alt="Circuitboard.png" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a><br />
+1 x Firesuit <a href="/wiki/images/Firesuit.png" class="image" title="Firesuit"><img alt="Firesuit" src="/wiki/images/Firesuit.png" width="32" height="32" /></a><br />
+1 x Scanning Module. <a href="/wiki/images/Scanning_Module.gif" class="image" title="Advanced Scanning Module"><img alt="Advanced Scanning Module" src="/wiki/images/Scanning_Module.gif" width="32" height="32" /></a><br />
+Higher tier = less power consumption.<br />
+1 x Capacitor. <a href="/wiki/images/Capacitor.png" class="image" title="Advanced Capacitor"><img alt="Advanced Capacitor" src="/wiki/images/Capacitor.png" width="32" height="32" /></a><br />
+Higher tier = better EMP resistance.<br />
+1 x <a href="/wiki/images/CableCoils.png" class="image" title="Cable Coil"><img alt="Cable Coil" src="/wiki/images/CableCoils.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Power_cell.png" class="image" title="Power Cell"><img alt="Power Cell" src="/wiki/images/Power_cell.png" width="32" height="32" /></a>
+</p>
+</td></tr></table>
+<p><b>Construction steps</b>:
+</p>
+<ol>
+<li> Create a Firefighter APLU chassis using the Exosuit Fabricator.
+</li>
+<li> Create all parts of the Ripley APLU except for the chassis.
+</li>
+<li> Assemble all of the Ripley parts to the Firefighter chassis.
+</li>
+<li> <a href="/wiki/images/Firesuit.png" class="image" title="Firesuit"><img alt="Firesuit" src="/wiki/images/Firesuit.png" width="32" height="32" /></a> Add a Firesuit
+</li>
+<li> <a href="/wiki/images/Wrench.png" class="image" title="Wrench"><img alt="Wrench" src="/wiki/images/Wrench.png" width="32" height="32" /></a> Wrench
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/CableCoils.png" class="image" title="Cable Coil"><img alt="Cable Coil" src="/wiki/images/CableCoils.png" width="32" height="32" /></a> Cable Coil
+</li>
+<li> <a href="/wiki/images/Wirecutters.png" class="image" title="Wirecutters"><img alt="Wirecutters" src="/wiki/images/Wirecutters.png" width="32" height="32" /></a> Wirecutters
+</li>
+<li> <a href="/wiki/images/Circuitboard.png" class="image" title="Ripley Central Control Module"><img alt="Ripley Central Control Module" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a> Ripley Central Control Module (from <a href="/wiki/R%26D" title="R&amp;D" class="mw-redirect">R&amp;D</a> or <a href="/wiki/QM" title="QM" class="mw-redirect">QM</a>)
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Circuitboard.png" class="image" title="Ripley Peripherals Control Module"><img alt="Ripley Peripherals Control Module" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a> Ripley Peripherals Control Module (from <a href="/wiki/R%26D" title="R&amp;D" class="mw-redirect">R&amp;D</a> or <a href="/wiki/QM" title="QM" class="mw-redirect">QM</a>)
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Scanning_Module.gif" class="image" title="Advanced Scanning Module"><img alt="Advanced Scanning Module" src="/wiki/images/Scanning_Module.gif" width="32" height="32" /></a> Add a Scanning Module
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Capacitor.png" class="image" title="Advanced Capacitor"><img alt="Advanced Capacitor" src="/wiki/images/Capacitor.png" width="32" height="32" /></a> Add a Capacitor
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Power_cell.png" class="image" title="Power Cell"><img alt="Power Cell" src="/wiki/images/Power_cell.png" width="32" height="32" /></a> Power Cell
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Metal_r.png" class="image" title="Plasteel"><img alt="Plasteel" src="/wiki/images/Metal_r.png" width="32" height="32" /></a> 5 pieces of Plasteel
+</li>
+<li> <a href="/wiki/images/Wrench.png" class="image" title="Wrench"><img alt="Wrench" src="/wiki/images/Wrench.png" width="32" height="32" /></a> Wrench
+</li>
+<li> <a href="/wiki/images/Welder.png" class="image" title="Welding Tool"><img alt="Welding Tool" src="/wiki/images/Welder.png" width="32" height="32" /></a> Welding Tool
+</li>
+<li> <a href="/wiki/images/Metal_r.png" class="image" title="Plasteel"><img alt="Plasteel" src="/wiki/images/Metal_r.png" width="32" height="32" /></a> 5 pieces of Plasteel
+</li>
+<li> <a href="/wiki/images/Metal_r.png" class="image" title="Plasteel"><img alt="Plasteel" src="/wiki/images/Metal_r.png" width="32" height="32" /></a> 5 pieces of Plasteel
+</li>
+<li> <a href="/wiki/images/Wrench.png" class="image" title="Wrench"><img alt="Wrench" src="/wiki/images/Wrench.png" width="32" height="32" /></a> Wrench
+</li>
+<li> <a href="/wiki/images/Welder.png" class="image" title="Welding Tool"><img alt="Welding Tool" src="/wiki/images/Welder.png" width="32" height="32" /></a> Welding Tool
+</li>
+</ol>
+<hr />
+<h4><span class="mw-headline" id="Odysseus"><a href="/wiki/images/Odysseus.png" class="image"><img alt="Odysseus.png" src="/wiki/images/Odysseus.png" width="64" height="64" /></a> Odysseus</span></h4>
+<p><b>Equipment slots</b>: 3
+</p><p><b>Movement speed</b>: Fast.
+</p><p><b>Special abilities</b>: Can use unique medical equipment. Displays an advanced medical HUD to the pilot.
+</p><p><b>Armor</b>: 20 melee, 10 bullet. 25.000°K max temperature.
+</p><p><b>Integrity:</b> 120
+</p><p><b>Description:</b> A fast, lightly armored exosuit that can use unique medical equipment.
+</p><p>Examples are a mounted sleeper that can carry and stabilize patients, as well as a syringe gun that can scan and replicate most reagents.
+</p>
+<table style="background-color:#EEEEEE" width="370">
+<tr>
+<th>Requires
+</th></tr>
+<tr>
+<td>Minerals: 74.000<a href="/wiki/images/Metal.png" class="image" title="Metal"><img alt="Metal" src="/wiki/images/Metal.png" width="32" height="32" /></a> 10.000<a href="/wiki/images/Glass.png" class="image" title="Glass"><img alt="Glass" src="/wiki/images/Glass.png" width="32" height="32" /></a>
+<p>5 x Plasteel sheets <a href="/wiki/images/Metal_r.png" class="image" title="Plasteel"><img alt="Plasteel" src="/wiki/images/Metal_r.png" width="32" height="32" /></a><br />
+5 x Metal sheets <a href="/wiki/images/Metal.png" class="image" title="Metal"><img alt="Metal" src="/wiki/images/Metal.png" width="32" height="32" /></a><br />
+2 x Odysseus circuit boards <a href="/wiki/images/Circuitboard.png" class="image"><img alt="Circuitboard.png" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a><br />
+1 x Scanning Module. <a href="/wiki/images/Scanning_Module.gif" class="image" title="Advanced Scanning Module"><img alt="Advanced Scanning Module" src="/wiki/images/Scanning_Module.gif" width="32" height="32" /></a><br />
+Higher tier = less power consumption.<br />
+1 x Capacitor. <a href="/wiki/images/Capacitor.png" class="image" title="Advanced Capacitor"><img alt="Advanced Capacitor" src="/wiki/images/Capacitor.png" width="32" height="32" /></a><br />
+Higher tier = better EMP resistance.<br />
+1 x <a href="/wiki/images/CableCoils.png" class="image" title="Cable Coil"><img alt="Cable Coil" src="/wiki/images/CableCoils.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Power_cell.png" class="image" title="Power Cell"><img alt="Power Cell" src="/wiki/images/Power_cell.png" width="32" height="32" /></a>
+</p>
+</td></tr></table>
+<p><br />
+<b>Construction steps</b>:
+</p>
+<ol>
+<li> Create all of the Odysseus parts using the Exosuit Fabricator.
+</li>
+<li> Assemble all of the Odysseus parts to the chassis (excluding Carapace)
+</li>
+<li> <a href="/wiki/images/Wrench.png" class="image" title="Wrench"><img alt="Wrench" src="/wiki/images/Wrench.png" width="32" height="32" /></a> Wrench
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/CableCoils.png" class="image" title="Cable Coil"><img alt="Cable Coil" src="/wiki/images/CableCoils.png" width="32" height="32" /></a> Cable Coil
+</li>
+<li> <a href="/wiki/images/Wirecutters.png" class="image" title="Wirecutters"><img alt="Wirecutters" src="/wiki/images/Wirecutters.png" width="32" height="32" /></a> Wirecutters
+</li>
+<li> <a href="/wiki/images/Circuitboard.png" class="image" title="Odysseus Main Board"><img alt="Odysseus Main Board" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a> Odysseus Main Board (from <a href="/wiki/R%26D" title="R&amp;D" class="mw-redirect">R&amp;D</a> or <a href="/wiki/QM" title="QM" class="mw-redirect">QM</a>)
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Circuitboard.png" class="image" title="Odysseus Peripherals Board"><img alt="Odysseus Peripherals Board" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a> Odysseus Peripherals Board (from <a href="/wiki/R%26D" title="R&amp;D" class="mw-redirect">R&amp;D</a> or <a href="/wiki/QM" title="QM" class="mw-redirect">QM</a>)
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Scanning_Module.gif" class="image" title="Advanced Scanning Module"><img alt="Advanced Scanning Module" src="/wiki/images/Scanning_Module.gif" width="32" height="32" /></a> Add a Scanning Module
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Capacitor.png" class="image" title="Advanced Capacitor"><img alt="Advanced Capacitor" src="/wiki/images/Capacitor.png" width="32" height="32" /></a> Add a Capacitor
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Power_cell.png" class="image" title="Power Cell"><img alt="Power Cell" src="/wiki/images/Power_cell.png" width="32" height="32" /></a> Power Cell
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Metal.png" class="image" title="Metal"><img alt="Metal" src="/wiki/images/Metal.png" width="32" height="32" /></a> 5 pieces of Metal
+</li>
+<li> <a href="/wiki/images/Wrench.png" class="image" title="Wrench"><img alt="Wrench" src="/wiki/images/Wrench.png" width="32" height="32" /></a> Wrench
+</li>
+<li> <a href="/wiki/images/Welder.png" class="image" title="Welding Tool"><img alt="Welding Tool" src="/wiki/images/Welder.png" width="32" height="32" /></a> Welding Tool
+</li>
+<li> <a href="/wiki/images/Metal_r.png" class="image" title="Plasteel"><img alt="Plasteel" src="/wiki/images/Metal_r.png" width="32" height="32" /></a> 5 pieces of Plasteel
+</li>
+<li> <a href="/wiki/images/Wrench.png" class="image" title="Wrench"><img alt="Wrench" src="/wiki/images/Wrench.png" width="32" height="32" /></a> Wrench
+</li>
+<li> <a href="/wiki/images/Welder.png" class="image" title="Welding Tool"><img alt="Welding Tool" src="/wiki/images/Welder.png" width="32" height="32" /></a> Welding Tool
+</li>
+</ol>
+<hr />
+<h4><span class="mw-headline" id="Gygax"><a href="/wiki/images/Gygax.png" class="image"><img alt="Gygax.png" src="/wiki/images/Gygax.png" width="64" height="64" /></a> Gygax</span></h4>
+<p><b>Equipment slots</b>: 3
+</p><p><b>Movement speed</b>: Average.
+</p><p><b>Special abilities</b>: Its punches can smash through walls, <a href="/wiki/Status_Effects#Knockdown" title="Status Effects">knock people down</a> for 4 seconds and deal 25 damage. Can overload leg actuators to move at very high speeds at the cost of extreme energy consumption.
+</p><p><b>Armor</b>: 25 melee, 20 bullet, 30 laser, 15 energy. 25.000°K max temperature.
+</p><p><b>Integrity:</b> 250
+</p><p><b>Description:</b> While lightly armored, the Gygax has incredible mobility thanks to its ability that lets it smash through walls at high speeds.
+</p>
+<table style="background-color:#EEEEEE" width="380">
+<tr>
+<th>Requires
+</th></tr>
+<tr>
+<td>Minerals: 125.000<a href="/wiki/images/Metal.png" class="image" title="Metal"><img alt="Metal" src="/wiki/images/Metal.png" width="32" height="32" /></a> 15.000<a href="/wiki/images/Glass.png" class="image" title="Glass"><img alt="Glass" src="/wiki/images/Glass.png" width="32" height="32" /></a> 20.000<a href="/wiki/images/Diamonddone.png" class="image" title="Diamonds"><img alt="Diamonds" src="/wiki/images/Diamonddone.png" width="32" height="32" /></a> 10.000<a href="/wiki/images/Titaniumdone.png" class="image" title="Titanium"><img alt="Titanium" src="/wiki/images/Titaniumdone.png" width="32" height="32" /></a>
+<p>5 x Metal sheets <a href="/wiki/images/Metal.png" class="image" title="Metal"><img alt="Metal" src="/wiki/images/Metal.png" width="32" height="32" /></a><br />
+3 x Gygax circuit boards <a href="/wiki/images/Circuitboard.png" class="image"><img alt="Circuitboard.png" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a><br />
+1 x Scanning Module. <a href="/wiki/images/Scanning_Module.gif" class="image" title="Advanced Scanning Module"><img alt="Advanced Scanning Module" src="/wiki/images/Scanning_Module.gif" width="32" height="32" /></a><br />
+Higher tier = less power consumption.<br />
+1 x Capacitor. <a href="/wiki/images/Capacitor.png" class="image" title="Advanced Capacitor"><img alt="Advanced Capacitor" src="/wiki/images/Capacitor.png" width="32" height="32" /></a><br />
+Higher tier = better EMP resistance.<br />
+1 x <a href="/wiki/images/CableCoils.png" class="image" title="Cable Coil"><img alt="Cable Coil" src="/wiki/images/CableCoils.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Power_cell.png" class="image" title="Power Cell"><img alt="Power Cell" src="/wiki/images/Power_cell.png" width="32" height="32" /></a>
+</p>
+</td></tr></table>
+<p><br />
+<b>Construction steps</b>:
+</p>
+<ol>
+<li>Create all of the Gygax parts using the Exosuit Fabricator.
+</li>
+<li>Assemble all of the Gygax parts to the chassis (except the Armor plates)
+</li>
+<li> <a href="/wiki/images/Wrench.png" class="image" title="Wrench"><img alt="Wrench" src="/wiki/images/Wrench.png" width="32" height="32" /></a> Wrench
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/CableCoils.png" class="image" title="Cable Coil"><img alt="Cable Coil" src="/wiki/images/CableCoils.png" width="32" height="32" /></a> Cable Coil
+</li>
+<li> <a href="/wiki/images/Wirecutters.png" class="image" title="Wirecutters"><img alt="Wirecutters" src="/wiki/images/Wirecutters.png" width="32" height="32" /></a> Wirecutters
+</li>
+<li> <a href="/wiki/images/Circuitboard.png" class="image" title="Gygax Main Circuitboard"><img alt="Gygax Main Circuitboard" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a> Gygax Central Control module
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Circuitboard.png" class="image" title="Gygax Peripherals Circuitboard"><img alt="Gygax Peripherals Circuitboard" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a> Gygax Peripherals Control module
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Circuitboard.png" class="image" title="Gygax Targeting Circuitboard"><img alt="Gygax Targeting Circuitboard" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a> Gygax Weapon Control and Targeting module
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Scanning_Module.gif" class="image" title="Advanced Scanning Module"><img alt="Advanced Scanning Module" src="/wiki/images/Scanning_Module.gif" width="32" height="32" /></a> Add a Scanning Module
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Capacitor.png" class="image" title="Advanced Capacitor"><img alt="Advanced Capacitor" src="/wiki/images/Capacitor.png" width="32" height="32" /></a> Add a Capacitor
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Power_cell.png" class="image" title="Power Cell"><img alt="Power Cell" src="/wiki/images/Power_cell.png" width="32" height="32" /></a> Power Cell
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Metal.png" class="image" title="Metal"><img alt="Metal" src="/wiki/images/Metal.png" width="32" height="32" /></a> 5 pieces of Metal
+</li>
+<li> <a href="/wiki/images/Wrench.png" class="image" title="Wrench"><img alt="Wrench" src="/wiki/images/Wrench.png" width="32" height="32" /></a> Wrench
+</li>
+<li> <a href="/wiki/images/Welder.png" class="image" title="Welding Tool"><img alt="Welding Tool" src="/wiki/images/Welder.png" width="32" height="32" /></a> Welding Tool
+</li>
+<li> <a href="/wiki/images/Gygax_armor_plates.png" class="image" title="Gygax Armor Plates"><img alt="Gygax Armor Plates" src="/wiki/images/Gygax_armor_plates.png" width="32" height="32" /></a>Add Gygax Armor Plates (Made in the Exosuit Fabricator)
+</li>
+<li> <a href="/wiki/images/Wrench.png" class="image" title="Wrench"><img alt="Wrench" src="/wiki/images/Wrench.png" width="32" height="32" /></a> Wrench
+</li>
+<li> <a href="/wiki/images/Welder.png" class="image" title="Welding Tool"><img alt="Welding Tool" src="/wiki/images/Welder.png" width="32" height="32" /></a> Welding Tool
+</li>
+</ol>
+<hr />
+<h4><span class="mw-headline" id="Durand"><a href="/wiki/images/Durand.png" class="image"><img alt="Durand.png" src="/wiki/images/Durand.png" width="64" height="64" /></a> Durand</span></h4>
+<p><b>Equipment slots</b>: 3
+</p><p><b>Movement speed</b>: Slow.
+</p><p><b>Special abilities</b>: Has devastating punches that can knock people out. Can enable a shield, which rapidly drains energy and completely blocks attacks from the faced direction, except exposions and EMP.
+</p><p><b>Armor</b>: 40 melee, 35 bullet, 15 laser, 10 energy, 20 bomb. 30.000°K max temperature. Additional deflect chance.
+</p><p><b>Integrity:</b> 400
+</p><p><b>Description:</b> A slow but beefy combat exosuit that is extra scary in confined spaces due to its punches and defense mode. Xenos hate it!
+</p>
+<table style="background-color:#EEEEEE" width="440">
+<tr>
+<th>Requires
+</th></tr>
+<tr>
+<td>Minerals: 140.000<a href="/wiki/images/Metal.png" class="image" title="Metal"><img alt="Metal" src="/wiki/images/Metal.png" width="32" height="32" /></a> 25.000<a href="/wiki/images/Glass.png" class="image" title="Glass"><img alt="Glass" src="/wiki/images/Glass.png" width="32" height="32" /></a> 28.000<a href="/wiki/images/Silverdone.png" class="image" title="Silver"><img alt="Silver" src="/wiki/images/Silverdone.png" width="32" height="32" /></a> 25.000<a href="/wiki/images/Uraniumdone.png" class="image" title="Uranium"><img alt="Uranium" src="/wiki/images/Uraniumdone.png" width="32" height="32" /></a> 20.000<a href="/wiki/images/Titaniumdone.png" class="image" title="Titanium"><img alt="Titanium" src="/wiki/images/Titaniumdone.png" width="32" height="32" /></a>
+<p>5 x Metal sheets <a href="/wiki/images/Metal.png" class="image" title="Metal"><img alt="Metal" src="/wiki/images/Metal.png" width="32" height="32" /></a><br />
+3 x Durand circuit boards <a href="/wiki/images/Circuitboard.png" class="image"><img alt="Circuitboard.png" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a><br />
+1 x Scanning Module <a href="/wiki/images/Scanning_Module.gif" class="image" title="Phasic Scanning Module"><img alt="Phasic Scanning Module" src="/wiki/images/Scanning_Module.gif" width="32" height="32" /></a><br />
+Higher tier = less power consumption.<br />
+1 x Capacitor <a href="/wiki/images/Capacitor.png" class="image" title="Super Capacitor"><img alt="Super Capacitor" src="/wiki/images/Capacitor.png" width="32" height="32" /></a><br />
+Higher tier = better EMP resistance.<br />
+1 x <a href="/wiki/images/CableCoils.png" class="image" title="Cable Coil"><img alt="Cable Coil" src="/wiki/images/CableCoils.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Power_cell.png" class="image" title="Power Cell"><img alt="Power Cell" src="/wiki/images/Power_cell.png" width="32" height="32" /></a>
+</p>
+</td></tr></table>
+<p><br />
+<b>Construction steps</b>:
+</p>
+<ol>
+<li>Create all of the Durand parts using the exosuit fabricator.
+</li>
+<li>Assemble all of the Durand parts to the chassis (except the Armor plates)
+</li>
+<li> <a href="/wiki/images/Wrench.png" class="image" title="Wrench"><img alt="Wrench" src="/wiki/images/Wrench.png" width="32" height="32" /></a> Wrench
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/CableCoils.png" class="image" title="Cable Coil"><img alt="Cable Coil" src="/wiki/images/CableCoils.png" width="32" height="32" /></a> Cable Coil
+</li>
+<li> <a href="/wiki/images/Wirecutters.png" class="image" title="Wirecutters"><img alt="Wirecutters" src="/wiki/images/Wirecutters.png" width="32" height="32" /></a> Wirecutters
+</li>
+<li> <a href="/wiki/images/Circuitboard.png" class="image" title="Durand Main Circuitboard"><img alt="Durand Main Circuitboard" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a> Durand Main Circuitboard
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Circuitboard.png" class="image" title="Durand Peripherals Circuitboard"><img alt="Durand Peripherals Circuitboard" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a> Durand Peripherals Circuitboard
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Circuitboard.png" class="image" title="Durand Targeting Circuitboard"><img alt="Durand Targeting Circuitboard" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a> Durand Targeting Circuitboard
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Scanning_Module.gif" class="image" title="Phasic Scanning Module"><img alt="Phasic Scanning Module" src="/wiki/images/Scanning_Module.gif" width="32" height="32" /></a> Add a Scanning Module
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Capacitor.png" class="image" title="Super Capacitor"><img alt="Super Capacitor" src="/wiki/images/Capacitor.png" width="32" height="32" /></a> Add a Capacitor
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Power_cell.png" class="image" title="Power Cell"><img alt="Power Cell" src="/wiki/images/Power_cell.png" width="32" height="32" /></a> Power Cell
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Metal.png" class="image" title="Metal"><img alt="Metal" src="/wiki/images/Metal.png" width="32" height="32" /></a> 5 pieces of Metal
+</li>
+<li> <a href="/wiki/images/Wrench.png" class="image" title="Wrench"><img alt="Wrench" src="/wiki/images/Wrench.png" width="32" height="32" /></a> Wrench
+</li>
+<li> <a href="/wiki/images/Welder.png" class="image" title="Welding Tool"><img alt="Welding Tool" src="/wiki/images/Welder.png" width="32" height="32" /></a> Welding Tool
+</li>
+<li> <a href="/wiki/images/Durand_armor_plates.png" class="image" title="Durand Armor Plates"><img alt="Durand Armor Plates" src="/wiki/images/Durand_armor_plates.png" width="32" height="32" /></a> Add Durand Armor Plates (Made in the Exosuit Fabricator)
+</li>
+<li> <a href="/wiki/images/Wrench.png" class="image" title="Wrench"><img alt="Wrench" src="/wiki/images/Wrench.png" width="32" height="32" /></a> Wrench
+</li>
+<li> <a href="/wiki/images/Welder.png" class="image" title="Welding Tool"><img alt="Welding Tool" src="/wiki/images/Welder.png" width="32" height="32" /></a> Welding Tool
+</li>
+</ol>
+<h5><span class="mw-headline" id="Durand_Shield">Durand Shield</span></h5>
+<p>The shield can be enabled and disabled with a hud button. It drains energy very fast, and drains even more energy when blocking attacks. This is what the Durand shield looks like. The red area is not visible in-game, but shows which directions the shield will block attacks from. <br />
+<a href="/wiki/images/Durand_ability_block_directions.png" class="image"><img alt="Durand ability block directions.png" src="/wiki/images/Durand_ability_block_directions.png" width="428" height="167" /></a><br />
+</p><p>This is what the shield looks like in the dark: <br />
+<a href="/wiki/images/Durand_ability_dark.gif" class="image"><img alt="Durand ability dark.gif" src="/wiki/images/Durand_ability_dark.gif" width="64" height="64" /></a>
+</p>
+<hr />
+<h4><span class="mw-headline" id="Phazon"><a href="/wiki/images/Phazon.png" class="image"><img alt="Phazon.png" src="/wiki/images/Phazon.png" width="64" height="64" /></a> Phazon</span></h4>
+<p><b>Equipment slots</b>: 3
+</p><p><b>Movement speed</b>: Fast.
+</p><p><b>Special abilities</b>: Can phase through solid objects at reduced movespeed. Fist attacks can be reconfigured to deal brute, burn or toxin damage.
+</p><p><b>Armor</b>: 30 melee, 30 bullet, 30 laser, 30 energy, 30 bomb. 25.000°K max temperature.
+</p><p><b>Integrity:</b> 200
+</p><p><b>Description:</b> Phazons are the culmination of RnD - they have the highest base movespeed, good armor and can phase through anything thanks to bluespace technology.
+</p><p>Unless you manage to neutralize an anomaly, you won't be able to build one of these.
+</p>
+<table style="background-color:#EEEEEE" width="440">
+<tr>
+<th>Requires
+</th></tr>
+<tr>
+<td>Minerals: 175.000<a href="/wiki/images/Metal.png" class="image" title="Metal"><img alt="Metal" src="/wiki/images/Metal.png" width="32" height="32" /></a> 90.000<a href="/wiki/images/Plasmadone.png" class="image" title="Plasma"><img alt="Plasma" src="/wiki/images/Plasmadone.png" width="32" height="32" /></a> 20.000<a href="/wiki/images/Titaniumdone.png" class="image" title="Titanium"><img alt="Titanium" src="/wiki/images/Titaniumdone.png" width="32" height="32" /></a>
+<p>5 x Plasteel sheets <a href="/wiki/images/Metal_r.png" class="image" title="Plasteel"><img alt="Plasteel" src="/wiki/images/Metal_r.png" width="32" height="32" /></a><br />
+1 x Bluespace Crystal <a href="/wiki/images/Bluespace_Crystal.png" class="image" title="Bluespace Crystal"><img alt="Bluespace Crystal" src="/wiki/images/Bluespace_Crystal.png" width="32" height="32" /></a><br />
+1 x Neutralized Anomaly Core<br />
+3 x Phazon circuit boards <a href="/wiki/images/Circuitboard.png" class="image"><img alt="Circuitboard.png" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a><br />
+1 x Scanning Module <a href="/wiki/images/Scanning_Module.gif" class="image" title="Phasic Scanning Module"><img alt="Phasic Scanning Module" src="/wiki/images/Scanning_Module.gif" width="32" height="32" /></a><br />
+Higher tier = less power consumption.<br />
+1 x Capacitor <a href="/wiki/images/Capacitor.png" class="image" title="Super Capacitor"><img alt="Super Capacitor" src="/wiki/images/Capacitor.png" width="32" height="32" /></a><br />
+Higher tier = better EMP resistance.<br />
+1 x <a href="/wiki/images/CableCoils.png" class="image" title="Cable Coil"><img alt="Cable Coil" src="/wiki/images/CableCoils.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Power_cell.png" class="image" title="Power Cell"><img alt="Power Cell" src="/wiki/images/Power_cell.png" width="32" height="32" /></a>
+</p>
+</td></tr></table>
+<p><br />
+<b>Construction steps</b>:
+</p>
+<ol>
+<li>Create all of the Phazon parts using the exosuit fabricator.
+</li>
+<li>Assemble all of the Phazon parts to the chassis (except the Armor plates)
+</li>
+<li> <a href="/wiki/images/Wrench.png" class="image" title="Wrench"><img alt="Wrench" src="/wiki/images/Wrench.png" width="32" height="32" /></a> Wrench
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/CableCoils.png" class="image" title="Cable Coil"><img alt="Cable Coil" src="/wiki/images/CableCoils.png" width="32" height="32" /></a> Cable Coil
+</li>
+<li> <a href="/wiki/images/Wirecutters.png" class="image" title="Wirecutters"><img alt="Wirecutters" src="/wiki/images/Wirecutters.png" width="32" height="32" /></a> Wirecutters
+</li>
+<li> <a href="/wiki/images/Circuitboard.png" class="image" title="Durand Main Circuitboard"><img alt="Durand Main Circuitboard" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a> Phazon Main Circuitboard
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Circuitboard.png" class="image" title="Durand Peripherals Circuitboard"><img alt="Durand Peripherals Circuitboard" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a> Phazon Peripherals Circuitboard
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Circuitboard.png" class="image" title="Durand Targeting Circuitboard"><img alt="Durand Targeting Circuitboard" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a> Phazon Targeting Circuitboard
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Scanning_Module.gif" class="image" title="Advanced Scanning Module"><img alt="Advanced Scanning Module" src="/wiki/images/Scanning_Module.gif" width="32" height="32" /></a> Add a Scanning Module
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Capacitor.png" class="image" title="Advanced Capacitor"><img alt="Advanced Capacitor" src="/wiki/images/Capacitor.png" width="32" height="32" /></a> Add a Capacitor
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Bluespace_Crystal.png" class="image" title="Bluespace Crystal"><img alt="Bluespace Crystal" src="/wiki/images/Bluespace_Crystal.png" width="32" height="32" /></a> Add a Bluespace Crystal
+</li>
+<li> <a href="/wiki/images/CableCoils.png" class="image" title="Cable Coil"><img alt="Cable Coil" src="/wiki/images/CableCoils.png" width="32" height="32" /></a> Cable Coil
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Power_cell.png" class="image" title="Power Cell"><img alt="Power Cell" src="/wiki/images/Power_cell.png" width="32" height="32" /></a> Power Cell
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Metal_r.png" class="image" title="Plasteel"><img alt="Plasteel" src="/wiki/images/Metal_r.png" width="32" height="32" /></a> 5 pieces of Plasteel
+</li>
+<li> <a href="/wiki/images/Wrench.png" class="image" title="Wrench"><img alt="Wrench" src="/wiki/images/Wrench.png" width="32" height="32" /></a> Wrench
+</li>
+<li> <a href="/wiki/images/Welder.png" class="image" title="Welding Tool"><img alt="Welding Tool" src="/wiki/images/Welder.png" width="32" height="32" /></a> Welding Tool
+</li>
+<li> Add Phazon Armor Plates (Made in the Exosuit Fabricator)
+</li>
+<li> <a href="/wiki/images/Wrench.png" class="image" title="Wrench"><img alt="Wrench" src="/wiki/images/Wrench.png" width="32" height="32" /></a> Wrench
+</li>
+<li> <a href="/wiki/images/Welder.png" class="image" title="Welding Tool"><img alt="Welding Tool" src="/wiki/images/Welder.png" width="32" height="32" /></a> Welding Tool
+</li>
+<li> Add the Anomaly Core
+</li>
+</ol>
+<hr />
+<h4><span class="mw-headline" id="H.O.N.K."><a href="/wiki/images/Honk.png" class="image"><img alt="Honk.png" src="/wiki/images/Honk.png" width="64" height="64" /></a> H.O.N.K.</span></h4>
+<p><b>Equipment slots</b>: 3
+</p><p><b>Movement speed</b>: Average.
+</p><p><b>Special abilities</b>: Can equip Clown weapons of mass pranking. Makes squeaking noises while walking and has a special menu to play even more annoying sounds.
+</p><p><b>Armor</b>: -20 melee, 25.000°K max temperature. Yikes.
+</p><p><b>Integrity:</b> 140
+</p><p><b>Description:</b> What's worse than a Clown? A Clown inside a custom exosuit. This monstrosity can equip weapons of mass pranking and WILL annoy the hell out of people.
+</p>
+<table style="background-color:#EEEEEE" width="300">
+<tr>
+<th>Requires
+</th></tr>
+<tr>
+<td>Minerals: 120.000<a href="/wiki/images/Metal.png" class="image" title="Metal"><img alt="Metal" src="/wiki/images/Metal.png" width="32" height="32" /></a> 15.000<a href="/wiki/images/Glass.png" class="image" title="Glass"><img alt="Glass" src="/wiki/images/Glass.png" width="32" height="32" /></a> 35.000<a href="/wiki/images/Bananimumdone.png" class="image" title="Bananium"><img alt="Bananium" src="/wiki/images/Bananimumdone.png" width="32" height="32" /></a>
+<p>1 x Clown mask<br />
+1 x Clown shoes<br />
+1 x Bike horn <a href="/wiki/images/Bike_horn.png" class="image"><img alt="Bike horn.png" src="/wiki/images/Bike_horn.png" width="60" height="60" /></a><br />
+3 x H.O.N.K. circuit boards <a href="/wiki/images/Circuitboard.png" class="image"><img alt="Circuitboard.png" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a><br />
+1 x Scanning Module <a href="/wiki/images/Scanning_Module.gif" class="image" title="Phasic Scanning Module"><img alt="Phasic Scanning Module" src="/wiki/images/Scanning_Module.gif" width="32" height="32" /></a><br />
+Higher tier = less power consumption.<br />
+1 x Capacitor <a href="/wiki/images/Capacitor.png" class="image" title="Super Capacitor"><img alt="Super Capacitor" src="/wiki/images/Capacitor.png" width="32" height="32" /></a><br />
+Higher tier = better EMP resistance.<br />
+1 x <a href="/wiki/images/CableCoils.png" class="image" title="Cable Coil"><img alt="Cable Coil" src="/wiki/images/CableCoils.png" width="32" height="32" /></a><br />
+1 x <a href="/wiki/images/Power_cell.png" class="image" title="Power Cell"><img alt="Power Cell" src="/wiki/images/Power_cell.png" width="32" height="32" /></a>
+</p>
+</td></tr></table>
+<p><br />
+<b>Construction steps</b>::
+</p>
+<ol>
+<li>Create all of the H.O.N.K. exosuit parts in the Exosuit Fabricator.
+</li>
+<li>Attach all of the H.O.N.K. exosuit parts to the H.O.N.K. exosuit chassis.
+</li>
+<li><a href="/wiki/images/Bike_horn.png" class="image"><img alt="Bike horn.png" src="/wiki/images/Bike_horn.png" width="60" height="60" /></a> HONK at the exosuit with a bike horn.
+</li>
+<li><a href="/wiki/images/Circuitboard.png" class="image"><img alt="Circuitboard.png" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a> Add the main circuit board.
+</li>
+<li><a href="/wiki/images/Bike_horn.png" class="image"><img alt="Bike horn.png" src="/wiki/images/Bike_horn.png" width="60" height="60" /></a> HONK at the exosuit again.
+</li>
+<li><a href="/wiki/images/Circuitboard.png" class="image"><img alt="Circuitboard.png" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a> Add the peripherals circuit board.
+</li>
+<li><a href="/wiki/images/Bike_horn.png" class="image"><img alt="Bike horn.png" src="/wiki/images/Bike_horn.png" width="60" height="60" /></a> HONK
+</li>
+<li><a href="/wiki/images/Circuitboard.png" class="image"><img alt="Circuitboard.png" src="/wiki/images/Circuitboard.png" width="32" height="32" /></a> Add the targeting circuit board.
+</li>
+<li><a href="/wiki/images/Bike_horn.png" class="image"><img alt="Bike horn.png" src="/wiki/images/Bike_horn.png" width="60" height="60" /></a> HONK
+</li>
+<li> <a href="/wiki/images/Scanning_Module.gif" class="image" title="Advanced Scanning Module"><img alt="Advanced Scanning Module" src="/wiki/images/Scanning_Module.gif" width="32" height="32" /></a> Add a Scanning Module
+</li>
+<li><a href="/wiki/images/Bike_horn.png" class="image"><img alt="Bike horn.png" src="/wiki/images/Bike_horn.png" width="60" height="60" /></a> HONK
+</li>
+<li> <a href="/wiki/images/Capacitor.png" class="image" title="Advanced Capacitor"><img alt="Advanced Capacitor" src="/wiki/images/Capacitor.png" width="32" height="32" /></a> Add a Capacitor
+</li>
+<li><a href="/wiki/images/Bike_horn.png" class="image"><img alt="Bike horn.png" src="/wiki/images/Bike_horn.png" width="60" height="60" /></a> HONK
+</li>
+<li> <a href="/wiki/images/Power_cell.png" class="image" title="Power Cell"><img alt="Power Cell" src="/wiki/images/Power_cell.png" width="32" height="32" /></a> Power Cell
+</li>
+<li><a href="/wiki/images/Bike_horn.png" class="image"><img alt="Bike horn.png" src="/wiki/images/Bike_horn.png" width="60" height="60" /></a> <b>HONK</b>
+</li>
+<li>Add the clown's mask to the exosuit.
+</li>
+<li><a href="/wiki/images/Bike_horn.png" class="image"><img alt="Bike horn.png" src="/wiki/images/Bike_horn.png" width="60" height="60" /></a> <b>HENK</b>
+</li>
+<li>Add clown shoes to it.
+</li>
+<li><a href="/wiki/images/Bike_horn.png" class="image"><img alt="Bike horn.png" src="/wiki/images/Bike_horn.png" width="60" height="60" /></a> <b>I WILL GRAB ONE OF MY SIX BIKE HORNS, AND I WILL HONK THE SONG THAT ENDS THE EARTH</b> <a href="/wiki/images/Bike_horn.png" class="image"><img alt="Bike horn.png" src="/wiki/images/Bike_horn.png" width="60" height="60" /></a>
+</li>
+</ol>
+<p><br />
+Much like Epimetheus and Oppenheimer, you have unleashed unspeakable evil - a weapon that has lain dormant since the Honk Ages. I hope you're happy with yourself.
+</p>
+<hr />
+<h3><span class="mw-headline" id="CentCom_Exosuits">CentCom Exosuits</span></h3>
+<p>If you see these, you know that things have <b>really</b> gone to shit. These exosuits are typically only found in the repositories of the elite <a href="/wiki/Emergency_Response_Team" title="Emergency Response Team">Emergency Response Team</a> and <a href="/wiki/Death_Squad" title="Death Squad">Death Squad</a>.
+</p>
+<h4><span class="mw-headline" id="Marauder"><a href="/wiki/images/Marauder.png" class="image"><img alt="Marauder.png" src="/wiki/images/Marauder.png" width="64" height="64" /></a> Marauder</span></h4>
+<p><b>Equipment slots</b>: 4
+</p><p><b>Movement speed</b>: Very slow.
+</p><p><b>Special abilities</b>: Smoke grenades, thrusters (for space navigation), optical zoom. Destroys walls by running into them. Punches harder than a Durand. Lava- and fireproof.
+</p><p><b>Armor</b>: 50 melee, 55 bullet, 40 laser, 30 energy, 30 bomb. 60.000°K max temperature. Has a chance to deflect attacks.
+</p><p><b>Integrity:</b> 500
+</p><p><b>Description:</b> Standard issue exosuit for the <a href="/wiki/Death_Squad" title="Death Squad">Death Squad</a> when the going gets tough.<br /> It starts off with the eZ-13 MK2 heavy pulse rifle, the SRM-8 missile rack, a Tesla Energy Relay and an antiprojectile armor booster.
+</p>
+<h4><span class="mw-headline" id="Seraph"><a href="/wiki/images/Seraph.png" class="image"><img alt="Seraph.png" src="/wiki/images/Seraph.png" width="64" height="64" /></a> Seraph</span></h4>
+<p><b>Equipment slots</b>: 5
+</p><p><b>Movement speed</b>: Average.
+</p><p><b>Special abilities</b>: Same as the Marauder's, but punches even harder.
+</p><p><b>Armor</b>: Same as the Marauder's.
+</p><p><b>Integrity:</b> 550
+</p><p><b>Description:</b> An advanced <a href="/wiki/Death_Squad" title="Death Squad">Death Squad</a> exosuit for when the going gets seriously tough. Usually reserved for CentCom high command.<br /> It starts off with the LBX AC 10 "Scattershot", the SRM-8 missile rack, a teleporter, a Tesla Energy Relay, and an antiprojectile armor booster.
+</p>
+<hr />
+<p><br />
+</p>
+<h3><span class="mw-headline" id="Syndicate_Exosuits">Syndicate Exosuits</span></h3>
+<p>For dealing with particularly resilient obstacles. Typically only found in the arsenals of the famed <a href="/wiki/Nuclear_Operative" title="Nuclear Operative">Nuclear Operatives</a>.
+</p>
+<h4><span class="mw-headline" id="Dark_Gygax"><a href="/wiki/images/DarkGygax.png" class="image"><img alt="DarkGygax.png" src="/wiki/images/DarkGygax.png" width="64" height="64" /></a> Dark Gygax</span></h4>
+<p><b>Equipment slots</b>: 4
+</p><p><b>Movement speed</b>: Average.
+</p><p><b>Special abilities</b>: Same as the Gygax', but with additional thrusters for space navigation.
+</p><p><b>Armor</b>: 40 melee, 40 bullet, 50 laser, 35 energy, 20 bomb. 35.000°K max temperature. Has a low chance to deflect attacks.
+</p><p><b>Integrity:</b> 300
+</p><p><b>Description:</b> A modified Gygax used for nefarious purposes.<br /> It starts off with the FNX-99 "Hades" Carbine, the SGL-6 grenade launcher, a Teleporter, and a Tesla Energy Relay.
+</p>
+<h4><span class="mw-headline" id="Mauler"><a href="/wiki/images/DarkMarauder.png" class="image"><img alt="DarkMarauder.png" src="/wiki/images/DarkMarauder.png" width="64" height="64" /></a> Mauler</span></h4>
+<p><b>Equipment slots</b>: 5
+</p><p><b>Movement speed</b>: Very slow.
+</p><p><b>Special abilities</b>: Same as the Marauder's.
+</p><p><b>Armor</b>: Same as the Marauder's.
+</p><p><b>Integrity:</b> 500
+</p><p><b>Description:</b> A modified Marauder used by the Syndicate that's not as maneuverable as the Dark Gygax, but it makes up for that in armor and sheer firepower.<br /> Starts off with the Ultra AC 2 LMG, the LBX AC 10 "Scattershot", the SRM-8 missile rack, a Tesla Energy Relay, and an antiprojectile armor booster.
+</p>
+<hr />
+<h2><span class="mw-headline" id="Exosuit_operation_and_maintenance">Exosuit operation and maintenance</span></h2>
+<p>To climb into an exosuit, just drag and drop your character onto it.
+</p>
+<h4><span class="mw-headline" id="Exosuit_beacons">Exosuit beacons</span></h4>
+<p>Adding a tracking beacon (exofab "Misc" category) to a mech allows the RD's exosuit control console to track the mech, view detailed stats, message the pilot and even EMP it when neccessary. The EMP is reusable after a cooldown of 10 seconds.
+</p><p>Research can also unlock an AI control beacon that lets the AI - you guessed it - control the exosuit.
+</p>
+<h4><span class="mw-headline" id="EMP">EMP</span></h4>
+<p>When an exosuit is hit by an EMP-effect it will take burn damage, lose some battery charge and have all its equipment disabled for 3 seconds.
+</p>
+<h4><span class="mw-headline" id="Locking.2Funlocking_Exosuits">Locking/unlocking Exosuits</span></h4>
+<p>There are two ways to lock exosuit: A) ID ("keycode") lock or B) DNA lock.
+</p><p>A) <b>ID lock (keycode)</b>:
+</p><p>Adding a keycode to a mech will grant it access to that area, but will also prevent anyone without that access from entering the mech.
+</p><p>For example: A mech with "bridge" and "robotics" keycodes has access to both areas, but requires an ID card with at least bridge and robotics access to enter.
+</p>
+<ul>
+<li> Enter the exosuit and unlock the ID upload panel.
+</li>
+<li> Exit the exosuit.
+</li>
+<li> Use an ID card/PDA on exosuit and select "Edit operation keycodes".
+</li>
+</ul>
+<p>B) <b>DNA lock</b>:
+</p><p>DNA locking only allows the person matching the recorded Unique Enzymes (UE) to enter the mech.
+</p><p>This can be abused by Changelings and crafty Geneticists! Another downside is that you will be locked out if you swap bodies.
+</p>
+<ul>
+<li> Enter the exosuit and open the stats menu.
+</li>
+<li> Unter Permissions&amp;Logging, click "DNA-lock".
+</li>
+<li> To remove the lock, hit "[ Reset ]" next to your DNA string under "DNA-locked:".
+</li>
+</ul>
+<h4><span class="mw-headline" id="Exosuit_Damage_and_Repairs">Exosuit Damage and Repairs</span></h4>
+<p>For external damage to the exosuit, simply use a welder on it. When a mech takes damage while its integrity is below a certain threshold, it has a chance to break internally. The reports for internal damage can be seen in the stats window.
+</p><p><br />
+<b>Internal Fire:</b> An internal fire will heat the air in the cabin and in the air tank, potentially causing a breach. It has a chance to fix itself if the life support system is functional.
+</p><p><b>Life Support System Malfunction:</b> A malfunction in the life support system will prevent the mech from regulating the temperature brought into the cabin from the internal air tank. It can be fixed by using a screwdriver on it or with a repair droid.
+</p><p><b>Gas Tank Breach:</b> A gas tank breach will cause the contents of the internal tank to be leaked into the environment. It can be fixed by using a welder on the mech if it also has external damage or with a repair droid.
+</p><p><b>Coordination System Calibration Failure:</b> A failure in the coordination system will cause the mech to move randomly and can cause the mech to miss its targets. It can be fixed by clicking "Recalibrate" in the damage report.
+</p><p><b>Short Circuit:</b> A short circuit failure will cause the installed power cell to lose charge and damages it so that its maximum charge decreases. It also prevents repair droids and tesla relays from working. It can be repaired by using wires on the mech while its power unit hatch is open (see battery replacement steps).
+</p>
+<h4><span class="mw-headline" id="Exosuit_Battery_Replacement">Exosuit Battery Replacement</span></h4>
+<ol>
+<li> Make sure maintenance protocols are permitted (Permissions&amp;Logging inside the mech).
+</li>
+<li> <a href="/wiki/images/Id_regular.png" class="image"><img alt="Id regular.png" src="/wiki/images/Id_regular.png" width="32" height="32" /></a> Hit the exosuit with your ID card or PDA with ID inside and select "Initiate maintenance protocol".
+</li>
+<li> <a href="/wiki/images/Wrench.png" class="image" title="Wrench"><img alt="Wrench" src="/wiki/images/Wrench.png" width="32" height="32" /></a> Wrench
+</li>
+<li> <a href="/wiki/images/Crowbar.png" class="image" title="Crowbar"><img alt="Crowbar" src="/wiki/images/Crowbar.png" width="32" height="32" /></a> Crowbar
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Hud-hands.gif" class="image"><img alt="Hud-hands.gif" src="/wiki/images/Hud-hands.gif" width="64" height="32" /></a> Pick the old battery up from the floor
+</li>
+<li> <a href="/wiki/images/Power_cell.png" class="image"><img alt="Power cell.png" src="/wiki/images/Power_cell.png" width="32" height="32" /></a> New Battery
+</li>
+<li> <a href="/wiki/images/Screwdriver_tool.png" class="image" title="Screwdriver"><img alt="Screwdriver" src="/wiki/images/Screwdriver_tool.png" width="32" height="32" /></a> Screwdriver
+</li>
+<li> <a href="/wiki/images/Crowbar.png" class="image" title="Crowbar"><img alt="Crowbar" src="/wiki/images/Crowbar.png" width="32" height="32" /></a> Crowbar
+</li>
+<li> <a href="/wiki/images/Wrench.png" class="image" title="Wrench"><img alt="Wrench" src="/wiki/images/Wrench.png" width="32" height="32" /></a> Wrench
+</li>
+<li> <a href="/wiki/images/Id_regular.png" class="image"><img alt="Id regular.png" src="/wiki/images/Id_regular.png" width="32" height="32" /></a> ID Card and select "Initiate maintenance protocol" again.
+</li>
+<li> Optional: Forbid maintenance protocols inside the mech.
+</li>
+</ol>
+<h2><span class="mw-headline" id="Exosuit_Equipment">Exosuit Equipment</span></h2>
+<p>Various tools and weapons can be attached to exosuits, providng them with ability to perform different tasks. Exosuit equipment is built by Exosuit Fabricator ("Exosuit Equipment" menu).
+</p><p>To attach a tool or weapon, simply click with it on the exosuit.
+</p>
+<h4><span class="mw-headline" id="Generic_Exosuit_Equipment">Generic Exosuit Equipment</span></h4>
+<table border="1" cellspacing="0" cellpadding="2" width="80%" style="background-color:#EEEEFF;" class="wikitable sortable">
+<tr>
+<th style="background-color:#EEEEEF;" width="200">Equipment
+</th>
+<th style="background-color:#EEEEEF;">Description
+</th></tr>
+<tr>
+<th><a href="/wiki/images/Exosuit_drill.png" class="image"><img alt="Exosuit drill.png" src="/wiki/images/Exosuit_drill.png" width="32" height="32" /></a> Drill
+</th>
+<td>The drill can completely destroy most objects (with the exception of reinforced walls) and kill people who stand still within a few seconds.<br />
+<p>When used for mining, the targeted and two adjacent mineral deposits will be drilled. Drills are rarely used for mining once Plasma Cutters become available.<br />
+Can't be attached to the Odysseus.
+</p>
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Mecha_diamond_drill.png" class="image"><img alt="Mecha diamond drill.png" src="/wiki/images/Mecha_diamond_drill.png" width="32" height="32" /></a> Diamond Drill
+</th>
+<td>Essentially an upgraded drill that's faster and much stronger - you can go right through minerals and reinforced walls.<br />
+<p>Can't be attached to the Odysseus.
+</p>
+</td></tr>
+<tr>
+<th><a href="/wiki/images/MiningScanner.png" class="image"><img alt="MiningScanner.png" src="/wiki/images/MiningScanner.png" width="32" height="32" /></a> Exosuit Mining Scanner
+</th>
+<td>A mech-mounted version of an advanced mining scanner with the same range, but less than half the cooldown. Is always active once attached.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Mecha_teleporter.png" class="image"><img alt="Mecha teleporter.png" src="/wiki/images/Mecha_teleporter.png" width="32" height="32" /></a> Mounted Teleporter
+</th>
+<td>A mounted teleporter that can teleport the exosuit to any location in view.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Mecha_teleporter.png" class="image"><img alt="Mecha teleporter.png" src="/wiki/images/Mecha_teleporter.png" width="32" height="32" /></a> Mounted Gravitational Catapult
+</th>
+<td>Can be used to throw objects around (<b>S</b>ling mode) or blast anything away from a targeted area (<b>P</b>ush mode).
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Wormhole_generator.gif" class="image"><img alt="Wormhole generator.gif" src="/wiki/images/Wormhole_generator.gif" width="32" height="32" /></a> Exosuit Wormhole Generator
+</th>
+<td>As the name implies, the wormhole generator creates a wormhole (similar to ones spawned by Space-Time Anomaly events) at a targeted location.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Mounted_RCD.png" class="image"><img alt="Mounted RCD.png" src="/wiki/images/Mounted_RCD.png" width="32" height="32" /></a> Mounted RCD
+</th>
+<td>An exosuit-mounted Rapid Construction Device. Rapidly drains battery charge, but can deconstruct reinforced walls.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Armor_booster_module.png" class="image"><img alt="Armor booster module.png" src="/wiki/images/Armor_booster_module.png" width="32" height="32" /></a> Armor Booster Module (Close Combat Weaponry)
+</th>
+<td>Boosts exosuit armor against armed melee attacks. Requires energy to operate.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Armor_booster_module.png" class="image"><img alt="Armor booster module.png" src="/wiki/images/Armor_booster_module.png" width="32" height="32" /></a> Armor Booster Module (Ranged Weaponry)
+</th>
+<td>Boosts exosuit armor against ranged attacks. Completely blocks taser shots. Requires energy to operate.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Repair_droid.png" class="image"><img alt="Repair droid.png" src="/wiki/images/Repair_droid.png" width="32" height="32" /></a> Repair Droid
+</th>
+<td>Automated repair droid. Scans exosuit for damage and repairs it. Can fix almost all types of external or internal damage.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Energy_relay.png" class="image"><img alt="Energy relay.png" src="/wiki/images/Energy_relay.png" width="32" height="32" /></a> Exosuit Energy Relay
+</th>
+<td>Wirelessly drains energy from any APC's available power channel in the area. Not very effective.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Energy_relay.png" class="image"><img alt="Energy relay.png" src="/wiki/images/Energy_relay.png" width="32" height="32" /></a> Exosuit Plasma Converter
+</th>
+<td>Generates power using solid plasma sheets as fuel. Occasionally releases clouds of plasma that may catch on fire.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Energy_relay.png" class="image"><img alt="Energy relay.png" src="/wiki/images/Energy_relay.png" width="32" height="32" /></a> ExoNuclear Reactor
+</th>
+<td>Generates power using uranium sheets as fuel. Irradiates the environment.
+</td></tr></table>
+<h4><span class="mw-headline" id="Specialized_Exosuit_Equipment">Specialized Exosuit Equipment</span></h4>
+<table border="1" cellspacing="0" cellpadding="2" width="80%" style="background-color:#EEEEFF;" class="wikitable sortable">
+<tr>
+<th style="background-color:#EEEEEF;" width="200">Equipment
+</th>
+<th style="background-color:#EEEEEF;">Description
+</th>
+<th style="background-color:#EEEEEF;" width="200">Can be attached to
+</th></tr>
+<tr>
+<th><a href="/wiki/images/Hydraulic_clamp.png" class="image"><img alt="Hydraulic clamp.png" src="/wiki/images/Hydraulic_clamp.png" width="32" height="32" /></a> Hydraulic Clamp
+</th>
+<td>Gives it an ability to load objects into a cargo compartment, or lets you crush people with it.<br /> Great in combination with an ore box - nearby minerals will be loaded straight into the box.
+</td>
+<th>Ripley, Firefighter
+</th></tr>
+<tr>
+<th><a href="/wiki/images/Brokenbottle.png" class="image"><img alt="Brokenbottle.png" src="/wiki/images/Brokenbottle.png" width="32" height="32" /></a> 217-D Heavy Plasma Cutter
+</th>
+<td>Cuts through solid rock and can dismember unlucky targets. More effective in low pressure environments.<br /> Longer range and higher damage than portable cutters.
+</td>
+<th>Ripley, Firefighter
+</th></tr>
+<tr>
+<th><a href="/wiki/images/Exosuit_extinguisher.png" class="image"><img alt="Exosuit extinguisher.png" src="/wiki/images/Exosuit_extinguisher.png" width="32" height="32" /></a> Exosuit Extinguisher
+</th>
+<td>Exosuit-mounted extinguisher. Holds up to 1.000 units and can be refilled by clicking on a water tank.
+</td>
+<th>Ripley, Firefighter
+</th></tr>
+<tr>
+<th><a href="/wiki/images/Cable_layer.png" class="image"><img alt="Cable layer.png" src="/wiki/images/Cable_layer.png" width="32" height="32" /></a> Cable Layer
+</th>
+<td>Pries up floor tiles, lays cables and cuts them; similar to a rapid cable layer.
+</td>
+<th>Ripley, Firefighter
+</th></tr>
+<tr>
+<th><a href="/wiki/images/Sgun.png" class="image"><img alt="Sgun.png" src="/wiki/images/Sgun.png" width="32" height="32" /></a> Exosuit Syringe Gun
+</th>
+<td>Exosuit-mounted chem synthesizer with syringe gun. Reagents inside are held in stasis, so no reactions will occur until the syringe injects someone.<br /> Can scan and produce most reagents - these will be available for syringes and the mounted sleeper. To load syringes, click on syringe boxes or individual syringes with the gun selected.<br /> Reagent synthesis has to be manually started by opening the equipment tab of the mech's status menu.
+</td>
+<th>Odysseus
+</th></tr>
+<tr>
+<th><a href="/wiki/images/Sleeper.gif" class="image"><img alt="Sleeper.gif" src="/wiki/images/Sleeper.gif" width="32" height="32" /></a> Mounted Sleeper
+</th>
+<td>Exo-suit mounted sleeper that stabilizes patients inside and lets you inject chemicals that were produced by the mounted syringe gun.<br /> Can also be used to abduct people and keep them sedated.
+</td>
+<th>Odysseus
+</th></tr>
+<tr>
+<th><a href="/wiki/images/Mecha_medigun.png" class="image"><img alt="Mecha medigun.png" src="/wiki/images/Mecha_medigun.png" width="32" height="32" /></a> Medigun
+</th>
+<td>Exo-suit mounted medigun which gradually heals people it's used on. Don't cross the streams!
+</td>
+<th>Odysseus
+</th></tr>
+</table>
+<h4><span class="mw-headline" id="Exosuit_Weapons">Exosuit Weapons</span></h4>
+<p>Install a weapon by printing it from an exosuit fabricator and then hitting the finished mech with it. Some weapons require you to refill their ammo manually. To do this, print corresponding ammo boxes from an exosuit fabricator or from the security <a href="/wiki/Guide_to_Research_and_Development#Techfab" title="Guide to Research and Development">techfab</a>, and then use them on the fininished mech. Each ammo box will fill the weapon with the same amount as the "starting ammo".
+</p>
+<table border="1" cellspacing="0" cellpadding="2" width="80%" style="background-color:#EEEEFF;" class="wikitable sortable">
+<tr>
+<th style="background-color:#EEEEEF;" width="200">Weapon
+</th>
+<th style="background-color:#EEEEEF;">Description
+</th>
+<th style="background-color:#EEEEEF;">Energy drain or starting ammo/max ammo
+</th>
+<th style="background-color:#EEEEEF;">Cooldown in seconds
+</th>
+<th style="background-color:#EEEEEF;" width="200">Can be attached to
+</th></tr>
+<tr>
+<th><a href="/wiki/images/CH-LC__Solaris__laser_cannon.png" class="image"><img alt="CH-LC &quot;Solaris&quot; laser cannon.png" src="/wiki/images/CH-LC__Solaris__laser_cannon.png" width="32" height="32" /></a> CH-PS "Immolator" Laser
+</th>
+<td>Fires a Laser bolt, identical to laser rifles.
+</td>
+<td>30 energy per shot
+</td>
+<td>0.8
+</td>
+<th>Durand, Gygax, Honker, and Phazon
+</th></tr>
+<tr>
+<th><a href="/wiki/images/CH-LC__Solaris__laser_cannon.png" class="image"><img alt="CH-LC &quot;Solaris&quot; laser cannon.png" src="/wiki/images/CH-LC__Solaris__laser_cannon.png" width="32" height="32" /></a> CH-LC "Solaris" Laser Cannon
+</th>
+<td>Fires a Heavy Laser bolt, identical to the laser cannon.
+</td>
+<td>60 energy per shot
+</td>
+<td>1.5
+</td>
+<th>Durand, Gygax, Honker, and Phazon
+</th></tr>
+<tr>
+<th><a href="/wiki/images/MKIV_ion_heavy_cannon.png" class="image"><img alt="MKIV ion heavy cannon.png" src="/wiki/images/MKIV_ion_heavy_cannon.png" width="32" height="32" /></a> mkIV Ion Heavy Cannon
+</th>
+<td>Fires a Ion bolt, identical to ion rifles. Don't hit yourself!
+</td>
+<td>120 energy per shot
+</td>
+<td>2
+</td>
+<th>Durand, Gygax, Honker, and Phazon
+</th></tr>
+<tr>
+<th><a href="/wiki/images/EZ-13_MK2_heavy_pulse_rifle.png" class="image"><img alt="EZ-13 MK2 heavy pulse rifle.png" src="/wiki/images/EZ-13_MK2_heavy_pulse_rifle.png" width="32" height="32" /></a> eZ-13 mk2 Heavy pulse rifle
+</th>
+<td>Fires a heavy pulse laser. <a href="/wiki/Death_Squad" title="Death Squad">Death Squad</a> only.
+</td>
+<td>120 energy per shot
+</td>
+<td>3
+</td>
+<th>Durand, Gygax, Honker, and Phazon
+</th></tr>
+<tr>
+<th><a href="/wiki/images/Mecha_disabler.png" class="image"><img alt="Mecha disabler.png" src="/wiki/images/Mecha_disabler.png" width="32" height="32" /></a> "Peacemaker" Disabler
+</th>
+<td>Fires basic disabler beams.
+</td>
+<td>30 energy per shot
+</td>
+<td>0.8
+</td>
+<th>Durand, Gygax, Honker, and Phazon
+</th></tr>
+<tr>
+<th><a href="/wiki/images/LBX_AC_10__Scattershot_.png" class="image"><img alt="LBX AC 10 &quot;Scattershot&quot;.png" src="/wiki/images/LBX_AC_10__Scattershot_.png" width="32" height="32" /></a> LBX AC 10 "Scattershot"
+</th>
+<td>Fires four bullets in a spread pattern, 20 damage each.
+</td>
+<td>40 / 160
+</td>
+<td>2
+</td>
+<th>Durand, Gygax, Honker, and Phazon
+</th></tr>
+<tr>
+<th><a href="/wiki/images/Ultra_AC_2.png" class="image"><img alt="Ultra AC 2.png" src="/wiki/images/Ultra_AC_2.png" width="32" height="32" /></a> Ultra AC 2
+</th>
+<td>Fires a three shot burst of 20 damage bullets.
+</td>
+<td>300 / 1200
+</td>
+<td>1
+</td>
+<th>Durand, Gygax, Honker, and Phazon
+</th></tr>
+<tr>
+<th><a href="/wiki/images/SRM-8_missile_rack.png" class="image"><img alt="SRM-8 missile rack.png" src="/wiki/images/SRM-8_missile_rack.png" width="32" height="32" /></a> SRM-8 Missile Rack
+</th>
+<td>Fires a missile which will explode on impact. Tubes must be reloaded from the outside. Can not be researched or constructed by station.
+</td>
+<td>8 / 8
+</td>
+<td>6
+</td>
+<th>Durand, Gygax, Honker, and Phazon
+</th></tr>
+<tr>
+<th><a href="/wiki/images/BRM-6_missile_rack.png" class="image"><img alt="BRM-6 missile rack.png" src="/wiki/images/BRM-6_missile_rack.png" width="32" height="32" /></a> BRM-6 Missile Rack
+</th>
+<td>Launches low-explosive breaching missiles designed to explode only when striking a sturdy target. Does not explode unless hitting a wall, door, shutter, or another mech. Does 30 damage to soft targets. Tubes must be reloaded from the outside.
+</td>
+<td>6 / 6
+</td>
+<td>6
+</td>
+<th>Durand, Gygax, Honker, and Phazon
+</th></tr>
+<tr>
+<th><a href="/wiki/images/MKIV_ion_heavy_cannon.png" class="image"><img alt="MKIV ion heavy cannon.png" src="/wiki/images/MKIV_ion_heavy_cannon.png" width="32" height="32" /></a> MKI Tesla Cannon
+</th>
+<td>Fires a tesla ball that arcs off anything it hits. Causes EMP as well.
+</td>
+<td>500 energy per shot
+</td>
+<td>3.5
+</td>
+<th>Durand, Gygax, Honker, and Phazon
+</th></tr>
+<tr>
+<th><a href="/wiki/images/SGL-6_grenade_launcher.png" class="image"><img alt="SGL-6 grenade launcher.png" src="/wiki/images/SGL-6_grenade_launcher.png" width="32" height="32" /></a> SGL-6 Grenade Launcher
+</th>
+<td>Launches a flashbang at medium range.
+</td>
+<td>6 / 24
+</td>
+<td>6
+</td>
+<th>Durand, Gygax, Honker, and Phazon
+</th></tr>
+<tr>
+<th><a href="/wiki/images/SGL-6_grenade_launcher.png" class="image"><img alt="SGL-6 grenade launcher.png" src="/wiki/images/SGL-6_grenade_launcher.png" width="32" height="32" /></a> SOB-3 Grenade Launcher
+</th>
+<td>Launches a cluster of flashbangs at medium range. Must be reloaded from the outside.
+</td>
+<td>3 / 3
+</td>
+<td>9
+</td>
+<th>Durand, Gygax, Honker, and Phazon
+</th></tr>
+<tr>
+<th><a href="/wiki/images/Hades-Carbine.png" class="image"><img alt="Hades-Carbine.png" src="/wiki/images/Hades-Carbine.png" width="32" height="32" /></a> FNX-99 "Hades" Carbine
+</th>
+<td>Shoots incendiary bullets that leave a burning trail.
+</td>
+<td>24 / 96
+</td>
+<td>1
+</td>
+<th>Durand, Gygax, Honker, and Phazon
+</th></tr>
+<tr>
+<th><a href="/wiki/images/Banana_mortar.png" class="image"><img alt="Banana mortar.png" src="/wiki/images/Banana_mortar.png" width="32" height="32" /></a> Banana Mortar
+</th>
+<td>Launches a banana peel. Very annoying, thus, fun.
+</td>
+<td>100 energy per shot, 15 shots
+</td>
+<td>2
+</td>
+<th>H.O.N.K.
+</th></tr>
+<tr>
+<th><a href="/wiki/images/Mousetrap_mortar.png" class="image"><img alt="Mousetrap mortar.png" src="/wiki/images/Mousetrap_mortar.png" width="32" height="32" /></a> Mousetrap Mortar
+</th>
+<td>Launches an armed mousetrap.
+</td>
+<td>100 energy per shot, 15 shots
+</td>
+<td>2
+</td>
+<th>H.O.N.K.
+</th></tr>
+<tr>
+<th><a href="/wiki/images/HoNkER_BlAsT_5000.png" class="image"><img alt="HoNkER BlAsT 5000.png" src="/wiki/images/HoNkER_BlAsT_5000.png" width="32" height="32" /></a> HoNkER BlAsT 5000
+</th>
+<td>Creates a loud honk sound which will deafen, stun and paralyze your target and everybody around.
+</td>
+<td>200 energy per shot
+</td>
+<td>15
+</td>
+<th>H.O.N.K.
+</th></tr>
+<tr>
+<th><a href="/wiki/images/Mecha_punching_glove.png" class="image"><img alt="Mecha punching glove.png" src="/wiki/images/Mecha_punching_glove.png" width="32" height="32" /></a> Oingo Boingo Punch-face
+</th>
+<td>Launches a boxing glove that can punch airlocks right out of their frames.
+</td>
+<td>250 energy per punch or 500 per shot, 10 shots
+</td>
+<td>2
+</td>
+<th>H.O.N.K.
+</th></tr></table>
+
+
+</div> 

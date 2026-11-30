@@ -1,0 +1,201 @@
+<!-- imported from https://tgstation13.org/wiki/Downloading_the_source_code (wayback 20190901000000). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<p>This page contains the information and steps needed to download the latest version of the code, compile it and host your own server.
+</p>
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#Licensing"><span class="tocnumber">1</span> <span class="toctext">Licensing</span></a></li>
+<li class="toclevel-1 tocsection-2"><a href="#Downloading"><span class="tocnumber">2</span> <span class="toctext">Downloading</span></a></li>
+<li class="toclevel-1 tocsection-3"><a href="#.22I_did_not_change_anything.2C_but_the_code_does_not_work_anymore.21.22"><span class="tocnumber">3</span> <span class="toctext">"I did not change anything, but the code does not work anymore!"</span></a></li>
+<li class="toclevel-1 tocsection-4"><a href="#Hosting_a_server"><span class="tocnumber">4</span> <span class="toctext">Hosting a server</span></a></li>
+<li class="toclevel-1 tocsection-5"><a href="#Making_your_server_visible_on_byond.com"><span class="tocnumber">5</span> <span class="toctext">Making your server visible on byond.com</span></a></li>
+<li class="toclevel-1 tocsection-6"><a href="#Setting_up_the_database"><span class="tocnumber">6</span> <span class="toctext">Setting up the database</span></a>
+<ul>
+<li class="toclevel-2 tocsection-7"><a href="#Database_based_banning"><span class="tocnumber">6.1</span> <span class="toctext">Database based banning</span></a></li>
+<li class="toclevel-2 tocsection-8"><a href="#Database_based_administration"><span class="tocnumber">6.2</span> <span class="toctext">Database based administration</span></a></li>
+</ul>
+</li>
+</ul>
+</div>
+<h2><span class="mw-headline" id="Licensing">Licensing</span></h2>
+<p>The /tg/station 13 source code is under <a rel="nofollow" class="external text" href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL v3 license</a> and the assets are <a rel="nofollow" class="external text" href="https://freedomdefined.org/Licenses/CC-BY-SA">CC-BY-SA</a>.
+</p>
+<h2><span class="mw-headline" id="Downloading">Downloading</span></h2>
+<p>We use GitHub to host our project.
+</p><p>A zip download is available here: <a rel="nofollow" class="external autonumber" href="https://github.com/tgstation/-tg-station">[1]</a>
+</p><p>If you don't want to download 30MB of data every time an update is made, you can <a href="/wiki/Setting_up_git" title="Setting up git">follow this guide</a> to set up TortoiseGit.
+</p>
+<h2><span class="mw-headline" id=".22I_did_not_change_anything.2C_but_the_code_does_not_work_anymore.21.22">"I did not change anything, but the code does not work anymore!"</span></h2>
+<p>This is likely due to corrupted files.
+To fix this, you need to:
+</p>
+<ul>
+<li>Re-download everything
+</li>
+<li>Copy over your config folder and the data folder
+</li>
+<li>Clean compile
+</li>
+</ul>
+<p>If you're using git reset hard against the tgstation upstream master branch and then recompile
+</p>
+<h2><span class="mw-headline" id="Hosting_a_server">Hosting a server</span></h2>
+<p>To get a simple server running first
+</p>
+<ul>
+<li> Download the source code as explained <a href="/wiki/Downloading_the_source_code#Downloading" title="Downloading the source code">above</a>
+</li>
+<li> Open tgstation.dme in dream maker (double click it)
+</li>
+<li> Once it opens select Build &gt; Compile
+</li>
+<li> Wait until it compiles. Once it does a new file "tgstation.dmb" will be created in the same folder where "tgstation.dme" is. The dmb file has an orange icon. Compile time usually takes between 1 and 10 minutes, depending on your computer. Dream maker will show as 'not responding' during this time, but it is compiling.
+</li>
+<li> Open dream daemon (Win7: start menu &gt; all programs &gt; BYOND &gt; Dream Daemon; Win8: start &gt; type Dream Daemon &gt; Dream Daemon)
+</li>
+<li> Select the "..." in the lower right corner and select the file "tgstation.dmb".
+</li>
+<li> Click the "GO" button and wait until it changes to a red "stop" button. Starting the server usually takes between 1 and 5 minutes. It is fully started once you can normally interact with Dream Daemon and a byond://xxx.xxx.xxx.xxx:xxxxx link is present at the bottom.
+</li>
+<li> Click the yellow button (former "...") to auto-join
+</li>
+<li> Left click the link (byond://xxx.xxx.xxx.xxx:xxxxx) to copy it to clipboard
+</li>
+<li> Paste the link (ctrl+v) to your friends so they can join.
+</li>
+</ul>
+<h2><span class="mw-headline" id="Making_your_server_visible_on_byond.com">Making your server visible on byond.com</span></h2>
+<p>You <b>DO NOT NEED</b> to pay for membership to make your server visible on byond.com!
+</p><p>To make your server show up, edit the hub config option <a rel="nofollow" class="external free" href="https://github.com/tgstation/tgstation/blob/master/config/config.txt#L7">https://github.com/tgstation/tgstation/blob/master/config/config.txt#L7</a>
+</p>
+<h2><span class="mw-headline" id="Setting_up_the_database">Setting up the database</span></h2>
+<p>Also see <a href="/wiki/Working_with_the_database" class="new" class="new" title="Working with the database (page does not exist)">Working with the database</a>.
+</p>
+<ul>
+<li> Download and install <a rel="nofollow" class="external text" href="https://mariadb.com/downloads/mariadb-tx">MariaDB</a> for your operating system.
+<ul>
+<li> (Defaults should work, you need tcp enabled and to set a root password. if it offers do not set it up to use windows authentication)
+</li>
+</ul>
+</li>
+<li> Open HeidiSQL (comes with mariadb) and connect it to the database
+<ul>
+<li> Click on new to create a new session, check prompt for credentials and leave the rest as default.
+</li>
+<li> Click save, then click open and enter in root for the username and the password you setup during the installation.
+</li>
+</ul>
+</li>
+<li> Right click on the server entry in the left side plane (the area with information_schema, mysql, etc) (the server entry will be the first one) and go to create new -&gt; database
+<ul>
+<li> You can name it anything at this step, tg13, tgstation13, ss13.
+<ul>
+<li> (Don't name it 'test' unless you like security issues)
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li> Select the database you just created and then go to file -&gt; open sql file and Open the file tgstation_schema.sql file in the SQL directory of the game. You can also find it <a rel="nofollow" class="external text" href="https://raw.githubusercontent.com/tgstation/tgstation/master/SQL/tgstation_schema.sql">here</a>, but it may be newer than the version you are using.
+</li>
+<li> Press the blue play icon in the topic bar of icon hieroglyphs and pray. If the schema imported correctly you should have no errors in the message box on the bottom.
+</li>
+<li> Create a new user account for the server by going to tools -&gt; user manager
+<ul>
+<li> hostname should be 127.0.0.1, not localhost if hosted locally, other wise use the ip of the game server.
+</li>
+<li> For permissions, do not give it any global permissions, instead click add object, and then select the database you created for the server, hit ok, then give it select, update, insert, and delete permissions on that database.
+</li>
+<li> You can click the arrow on the password field to get a randomly generated password of certain lengths, copy the password before saving as it will be cleared the moment you hit save.
+</li>
+</ul>
+</li>
+<li> Open the file: <a rel="nofollow" class="external text" href="https://github.com/tgstation/-tg-station/blob/master/config/dbconfig.txt">config/dbconfig.txt</a> in notepad
+</li>
+<li> Make sure to set it so that
+<ul>
+<li> SQL_ENABLED does not have a # in front of it
+</li>
+<li> ADDRESS 127.0.0.1 (Replace with the database server's ip if not hosted locally)
+</li>
+<li> PORT 3306
+</li>
+<li> FEEDBACK_DATABASE tgs3 (replace with the database you created)
+</li>
+<li> FEEDBACK_LOGIN myuser (replace with the user you created)
+</li>
+<li> FEEDBACK_PASSWORD mypass (replace with the user you created)
+</li>
+</ul>
+</li>
+<li> The database is now set up for death logging, population logging, polls (<a href="/wiki/Working_with_the_database" class="new" class="new" title="Working with the database (page does not exist)">Tutorial</a>), library, privacy poll, connection logging and player logging. There are two more features which you should consider. And it's best to do so now, since adopting them later can be a pain.
+</li>
+</ul>
+<h3><span class="mw-headline" id="Database_based_banning">Database based banning</span></h3>
+<p>Offers temporary jobbans, admin bans, cross-server bans, keeps bans logged even after they've expired or were unbanned, and allows for the use of the off-server ban log.
+</p><p>To enable database based banning:
+</p>
+<ul>
+<li> Open config/config.txt
+</li>
+<li> Add a # in front of BAN_LEGACY_SYSTEM, so the line looks like "#BAN_LEGACY_SYSTEM"
+</li>
+<li> Done. Note that any legacy bans are no longer enforced once this is done! So it's a good idea to do it when you're starting up.
+</li>
+</ul>
+<h3><span class="mw-headline" id="Database_based_administration">Database based administration</span></h3>
+<p>Offers a changelog for changes done to admins, which increases accountability (adding/removing admins, adding/removing permissions, changing ranks); allows admins with +PERMISSIONS to edit other admins' permissions ingame, meaning they don't need remote desktop access to edit admins; Allows for custom ranks, with permissions not being tied to ranks, offering a better ability for the removal or addition of permissions to certain admins, if they need to be punished, or need extra permissions. Enabling this can be done any time, it's just a bit tedious the first time you do it, if you don't have direct access to the database.
+</p><p>To enable database based administration:
+</p>
+<ul>
+<li> Open config/config.txt
+</li>
+<li> Add a # in front of ADMIN_LEGACY_SYSTEM, so the line looks like "#ADMIN_LEGACY_SYSTEM"
+</li>
+<li> Do the steps described in <a href="/wiki/Working_with_the_database" class="new" class="new" title="Working with the database (page does not exist)">Adding your first admin</a>.
+</li>
+<li> Done. Note that anyone in admins.txt lost admin status, including you! So do the step above! You can repeat it for everyone, as it's a lot easier to do that and just correct permissions with the ingame panel called 'permissions panel'.
+</li>
+<li> If your database ever dies, your server will revert to the old admin system, so it is a good idea to have admins.txt and admin_ranks.txt set up with some admins too, just so the loss of the database doesn't completely destroy everything.
+</li>
+</ul>
+<p>If you need more help contact <a href="/wiki/Community" title="Community" class="mw-redirect">#coderbus</a>.
+</p><p>For additional database-related tutorials, see <a href="/wiki/Working_with_the_database" class="new" class="new" title="Working with the database (page does not exist)">Working with the database</a>.
+</p><p><br />
+</p>
+<table style="background-color:#e7e7ff" width="100%">
+<tr>
+<td colspan="2" style="background-color:#d8d8ff"><div align="center"><b>Contribution guides</b></div>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>General</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Hosting_a_server" title="Downloading the source code">Hosting a server</a>, <a href="/wiki/Setting_up_git" title="Setting up git">Setting up git</a>, <a href="/wiki/Guide_to_working_with_tgstation_as_an_upstream_repository" title="Guide to working with tgstation as an upstream repository">Guide to working with tgstation as an upstream repository</a>, <strong class="selflink">Downloading the source code</strong>, <a href="/wiki/Guide_to_contributing_to_the_game" title="Guide to contributing to the game">Guide to contributing to the game</a>, <a href="/wiki/Reporting_Issues" title="Reporting Issues">Reporting issues</a>, <a href="/wiki/Category:Game_Resources" title="Category:Game Resources">Game resources category</a>, <a href="/wiki/Guide_to_Changelogs" title="Guide to Changelogs">Guide to changelogs</a>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Database (MySQL)</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Setting_up_the_database" title="Downloading the source code">Setting up the database</a>, <a href="/wiki/MySQL" title="MySQL">MySQL</a>
+</td></tr>
+<tr>
+<td align="center"><b>Coding</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Coding_Standards" title="Coding Standards">Coding standards</a>, <a href="/wiki/Understanding_SS13_code" title="Understanding SS13 code">Understanding SS13 code</a>, <a href="/wiki/SS13_for_experienced_programmers" title="SS13 for experienced programmers">SS13 for experienced programmers</a>, <a href="/wiki/Binary_flags" title="Binary flags">Binary flags‎</a>, <a href="/wiki/Getting_Your_Pull_Accepted" title="Getting Your Pull Accepted">Getting Your Pull Accepted</a>, <a href="/wiki/Text_Formatting" title="Text Formatting">Text Formatting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Mapping</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_mapping" title="Guide to mapping">Guide to mapping</a>, <a href="/wiki/Map_Merger" title="Map Merger">Map merger</a>
+</td></tr>
+<tr>
+<td align="center"><b>Spriting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_spriting" title="Guide to spriting">Guide to spriting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Wiki</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_wiki" title="Guide to contributing to the wiki">Guide to contributing to the wiki</a>, <a href="/wiki/Wikicode" title="Wikicode">Wikicode</a>
+</td></tr></table>
+
+
+</div> 

@@ -1,0 +1,350 @@
+<!-- imported from https://tgstation13.org/wiki/Binary_flags (wayback 20190901000000). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<p>So you want to make a variable which only tells you whether something is true or false?
+</p><p>Well you could do it the easy way of:
+</p>
+<pre> var/on = 1
+</pre>
+<p>The problem comes when you want to work with something like disabilities. There are many disabilities and having one variable for each disability is both costly in terms of memory used, as well as tedious to work with. To solve such a problem we're going to use binary flags.
+</p>
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#A_quick_summary_of_binary"><span class="tocnumber">1</span> <span class="toctext">A quick summary of binary</span></a>
+<ul>
+<li class="toclevel-2 tocsection-2"><a href="#Counting_in_binary"><span class="tocnumber">1.1</span> <span class="toctext">Counting in binary</span></a></li>
+<li class="toclevel-2 tocsection-3"><a href="#Variable_representation_in_binary"><span class="tocnumber">1.2</span> <span class="toctext">Variable representation in binary</span></a></li>
+<li class="toclevel-2 tocsection-4"><a href="#Operations_in_binary"><span class="tocnumber">1.3</span> <span class="toctext">Operations in binary</span></a>
+<ul>
+<li class="toclevel-3 tocsection-5"><a href="#Binary_Not_.28_.7E_.29"><span class="tocnumber">1.3.1</span> <span class="toctext">Binary Not ( ~ )</span></a></li>
+<li class="toclevel-3 tocsection-6"><a href="#Binary_And_.28_.26_.29"><span class="tocnumber">1.3.2</span> <span class="toctext">Binary And ( &amp; )</span></a></li>
+<li class="toclevel-3 tocsection-7"><a href="#Binary_Or_.28_.7C_.29"><span class="tocnumber">1.3.3</span> <span class="toctext">Binary Or ( | )</span></a></li>
+<li class="toclevel-3 tocsection-8"><a href="#Binary_Xor_.28_.5E_.29"><span class="tocnumber">1.3.4</span> <span class="toctext">Binary Xor ( ^ )</span></a></li>
+</ul>
+</li>
+<li class="toclevel-2 tocsection-9"><a href="#Actual_use"><span class="tocnumber">1.4</span> <span class="toctext">Actual use</span></a></li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-10"><a href="#The_idea_behind_bitflags"><span class="tocnumber">2</span> <span class="toctext">The idea behind bitflags</span></a></li>
+<li class="toclevel-1 tocsection-11"><a href="#Changing_bitflags"><span class="tocnumber">3</span> <span class="toctext">Changing bitflags</span></a>
+<ul>
+<li class="toclevel-2 tocsection-12"><a href="#Setting_a_bitflag"><span class="tocnumber">3.1</span> <span class="toctext">Setting a bitflag</span></a></li>
+<li class="toclevel-2 tocsection-13"><a href="#Checking_bitflags"><span class="tocnumber">3.2</span> <span class="toctext">Checking bitflags</span></a></li>
+<li class="toclevel-2 tocsection-14"><a href="#Unsetting_Bitflags"><span class="tocnumber">3.3</span> <span class="toctext">Unsetting Bitflags</span></a></li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-15"><a href="#Shorter_forms_of_writing"><span class="tocnumber">4</span> <span class="toctext">Shorter forms of writing</span></a></li>
+<li class="toclevel-1 tocsection-16"><a href="#Code"><span class="tocnumber">5</span> <span class="toctext">Code</span></a></li>
+</ul>
+</div>
+
+<h2><span class="mw-headline" id="A_quick_summary_of_binary">A quick summary of binary</span></h2>
+<h3><span class="mw-headline" id="Counting_in_binary">Counting in binary</span></h3>
+<p>We are used to digits from 0 to 9. But did you ever think how we actually count?
+</p><p>When we start with 0 and keep adding 1 we get the following sequence:
+</p>
+<pre> 0
+ 1
+ 2
+ 3
+ ...
+ 8
+ 9
+</pre>
+<p>After this happens we run out of digits. So we reset the current digit and add 1 to the next one
+</p>
+<pre> 9
+ 10
+ 11
+ ...
+</pre>
+<p>This works the same in binary, however there are only two digits available: 0 and 1.
+</p><p>So if we want to count, we count:
+</p>
+<pre> 0
+ 1
+</pre>
+<p>And we're already out of digits, so we reset the current digit and add 1 to the next one:
+</p>
+<pre> 0
+ 1
+ 10
+ 11
+ 100
+ 101
+ 110
+ 111
+ ...
+</pre>
+<p>You may have heard about Hex or "Hexadecimal", which is the same principe as this, but it uses 16 different digits. 0-9, and after that, A-F.
+</p>
+<h3><span class="mw-headline" id="Variable_representation_in_binary">Variable representation in binary</span></h3>
+<p>Okay so now that we can count, I'll tell you something that you have probably never heard of. Computers use binary for everything! (No shit...) So yeah, computers do show us numbers like 1,2,3,4,5 and so on as decimal numbers, but in reality they store all of them as binary.
+</p><p>So if you write:
+</p>
+<pre> var/c = 8
+</pre>
+<p>the actual value that is stored is (The 0b only says that what follows is a binary number)
+c == 0b1000
+</p>
+<h3><span class="mw-headline" id="Operations_in_binary">Operations in binary</span></h3>
+<p>What can we do with these numbers tho? There are 3 binary operators available in byond: And (&amp;), Or (|) and Not (~). NOTE: These are binary operators, which means they do the operation on each individual bit.
+</p><p>A good way to understand how these work is to not think of these 1s and 0s as numbers, but as truth and lies (false). So wherever you have a 1, you can substitute it with a true statement, while where you have a 0 you substitute it with a lie (a false statement).
+</p>
+<h4><span class="mw-headline" id="Binary_Not_.28_.7E_.29">Binary Not ( ~ )</span></h4>
+<p><a href="/wiki/images/NOTgate.gif" class="image"><img alt="NOTgate.gif" src="/wiki/images/NOTgate.gif" width="100" height="50" /></a>
+</p><p>This is the simplest one. All it does it inverts the statement. 
+</p><p>~0 = 1
+~1 = 0
+</p><p>The easiest way to understand this is simply, if you have a true statement "The sky is blue" and you stick a not in it, the statement's meaning is inverted: "The sky is not blue". So if the original statement was true (1), then the inverted one is of course false (0). ~1 = 0.
+</p><p>The same applies if you negate a false statement. If you have a false statement: "The sky is green" and you negate it, it becomes the truth: "The sky is not green". ~0 = 1.
+</p>
+<h4><span class="mw-headline" id="Binary_And_.28_.26_.29">Binary And ( &amp; )</span></h4>
+<p><a href="/wiki/images/ANDgate.gif" class="image"><img alt="ANDgate.gif" src="/wiki/images/ANDgate.gif" width="100" height="50" /></a>
+</p><p><br />
+AND is defined with two statements. If you either of them is a lie, then the whole statement will be a lie. Because both the first AND the second must be true for the statement to be the truth.
+</p><p>0 &amp; 0 = 0 (If you tell a lie, and then tell another lie, overall you are lying)
+</p><p>0 &amp; 1 = 0 (If you tell a lie, and then tell some truth, you have still lied overall)
+</p><p>1 &amp; 0 = 0 (If you tell the truth, but then lie, you have lied overall)
+</p><p>1 &amp; 1 = 1 (If you tell the truth and then tell another truth, you have told the truth overall)
+</p>
+<h4><span class="mw-headline" id="Binary_Or_.28_.7C_.29">Binary Or ( | )</span></h4>
+<p><a href="/wiki/images/ORgate.gif" class="image"><img alt="ORgate.gif" src="/wiki/images/ORgate.gif" width="100" height="50" /></a>
+</p><p><br />
+OR is also defined with two statements. It however only requires one of the two to be true for the statement to be true.
+</p><p>0 | 0 = 0 ( The sky is green or the night is sunny. Both statements are lies, so it is still a lie overall )
+</p><p>0 | 1 = 1 ( The sky is green or the night is dark. One of the statements is true, so the overall statement is true )
+</p><p>1 | 0 = 1 ( the sky is blue or the night is sunny. One of the statements is true, so the overall statement is true )
+</p><p>1 | 1 = 1 ( the sky is blue or the night is dark. Both statements are true, meaning the overall statement is true )
+</p>
+<h4><span class="mw-headline" id="Binary_Xor_.28_.5E_.29">Binary Xor ( ^ )</span></h4>
+<p><a href="/wiki/images/XORgate.gif" class="image"><img alt="XORgate.gif" src="/wiki/images/XORgate.gif" width="100" height="50" /></a>
+</p><p>XOR is like OR, except if both statements are true, the output is false. XOR is also known as a difference detector, it'll output true if the two inputs are different from each other. 
+</p>
+<ul>
+<li>0 ^ 0 = 0
+</li>
+<li>0 ^ 1 = 1
+</li>
+<li>1 ^ 0 = 1
+</li>
+<li>1 ^ 1 = 0
+</li>
+</ul>
+<h3><span class="mw-headline" id="Actual_use">Actual use</span></h3>
+<p>In code you don't have 1b variables, let's suppose you have 8b variables (can store values from 0 to 255). In actual code they're larger, but let's suppose that to make this a bit shorter. Binary operators work on each individual bit so if you have a variable <b>d</b> defined as 230 (decimal), which is 11100110 (binary) - what would happen if you used binary operators on this and other values?
+</p>
+<pre> var/c = 230 // In binary this is 0b11100110
+ 
+ d = ~c //This inverts each bit, so 0b11100110 becomes 0b00011001 (25 decimal)
+ 
+</pre>
+<p>Okay, so negation is easy enough, but what about if you did the following:
+</p>
+<pre> var/f = 255 // full - this is 0b11111111
+ var/e = 0 // empty - this is 0b00000000
+ 
+ v1 = c | f  // In each of the binary operations the bit in v1 = bit in c OR 1. And we know that anything OR 1 = 1. v1 becomes 0b11111111. This is useful for <b>SETTING</b> bits.
+ v2 = c | e  // In each of the binary operations the bit in v2 = bit in c OR 0. We know that anything or 0 remains unchanged. so v2 == c (0b11100110)
+ v3 = c &amp; f  // In each of the binary operations the bit in v3 = bit in c AND 1. 1 does not change the outcome in AND operations, so v3 == c (0b11100110)
+ v4 = c &amp; e  // In each of the binary operations the bit in v4 = bit in c AND 0. Anything AND 0 = 0, so v4 becomes 0 (0b00000000). This is useful for <b>RESETTING</b> bits.
+</pre>
+<h2><span class="mw-headline" id="The_idea_behind_bitflags">The idea behind bitflags</span></h2>
+<p>Back to our disabilities. Let's assume we want to implement 4 disabilities. The only bit of information we need is whether a mob has a disability or not. We could do:
+</p>
+<pre> var/disability1 = 0
+ var/disability2 = 0
+ var/disability3 = 0
+ var/disability4 = 0
+</pre>
+<p>The problem however is that it would be very hard to add a 5th disability later on, as well as it requiring four integers, where we only really need 4 bits of information. (0b0000)
+</p><p>So we'll make a flag variable, you define them the same way as you define any numeric variable:
+</p>
+<pre> var/disabilities = 0
+</pre>
+<p>Remember, I mentioned all of these numeric variables are represented with bits, so we have just created a variable that actually has the value of 0b000000000000<b>0000</b>. We will use the four bits furthest to the right (bold) to determine our four disabilities. But first we will need to define numbers for them.
+</p><p>The numbers we will use have to be unique bits, so we'll use:
+</p>
+<pre> 0b0001 = poor eyesight
+ 0b0010 = poor hearing
+ 0b0100 = broken leg
+ 0b1000 = broken arm
+</pre>
+<p>This will give us enough information to tell if someone has a disability or not, since if someone has the value of 0b0000, we know he doesn't have any disability, if he has 0b0001, we know he has poor eyesight, if he has 0b0101, we know he has both a broken leg and poor eyesight.
+</p><p>For easier use we will define these values as preprocessor constants. How exactly these differ from program constants is not too important for now. You however define them by opening setup.dm (code folder) and adding lines that look like this:
+</p>
+<pre> #DEFINE DISABILITY_EYE 1
+ #DEFINE DISABILITY_EAR 2
+ #DEFINE DISABILITY_LEG 4
+ #DEFINE DISABILITY_ARM 8
+</pre>
+<p>Most often it is best to put these in setup.dm, because they are only defined from the spot where they're defined in the file on, and setup.dm is the first file loaded.
+</p><p>Why did we pick 1,2,4,8? Because the binary value of 0b0001 is 1 (decimal); 0b0010 is 2 (decimal); 0b0100 is 4 (decimal) and 0b1000 is 8 (decimal).
+</p><p>Okay, so now we have the constants defined that will allow us to manage disabilities and we have a variable to store the information about disabilities.
+</p>
+<h2><span class="mw-headline" id="Changing_bitflags">Changing bitflags</span></h2>
+<p>We defined our variable (disabilities) as 0, which means our mob will not have any disabilities when we start. How do we add some?
+</p><p>We're going to use those binary operators now.
+</p>
+<h3><span class="mw-headline" id="Setting_a_bitflag">Setting a bitflag</span></h3>
+<p>Above we did the following:
+</p>
+<pre> var/f = 255 //0b11111111
+ v3 = c &amp; f
+</pre>
+<p>What happened was that completely irrespective of what c was, v3 became 0b11111111, since anything OR 1 = 1.
+</p><p>But we don't have to have the entire row of ones. What if we just add a single 1 in there. After all 0 OR anything = anything. The 0 doesn't change the value.
+</p><p>So let's write a proc, where <i>dis</i> is the disability we want to add (DISABILITY_EYE, DISABILITY_EAR, etc):
+</p>
+<pre> mob/proc/add_disability(var/dis)
+   disabilities = disabilities | dis
+</pre>
+<p>So if disabilities were 0b0000 before we called it, and we called it with DISABILITY_EAR, which is 2, we would get the following calculation
+</p><p>calling M.add_disability(DISABILITY_EAR)
+</p><p>disabilities = 0b0000 | 0b0010
+</p>
+<pre>    0b0000
+ OR 0b0010
+  = 0b0010
+</pre>
+<p>So the <i>disabilities</i> variable now becomes 0010, which indicates it has the poor hearing disability. But what if we called the same proc again, with the same argument DISABILITY_EAR, would anything change?
+</p><p>calling M.add_disability(DISABILITY_EAR)
+</p><p>disabilities = 0b0010 | 0b0010
+</p>
+<pre>    0b0010
+ OR 0b0010
+  = 0b0010
+</pre>
+<p>Nope. It remains the same, as it should.
+</p><p>And if we want to add another leg disability (DISABILITY_LEG)?
+</p><p>calling M.add_disability(DISABILITY_LEG)
+</p><p>disabilities = 0b0010 | 0b0100
+</p>
+<pre>    0b0010
+ OR 0b0100
+  = 0b0110
+</pre>
+<p>The old ear disability remains untouched, and the new leg disability is added.
+</p>
+<h3><span class="mw-headline" id="Checking_bitflags">Checking bitflags</span></h3>
+<p>Okay, so now we learned how to add a flag, now to check for one. This time AND (&amp;) will come in handy.
+</p><p>Above we did...
+</p>
+<pre> var/f = 255 //0b11111111
+ var/e = 0   //0b11111111
+ v3 = c &amp; f  // since 1 and anything = anything, v3 didn't change from c.
+ v4 = c &amp; e  // since anything and 0 = 0, v4 was set to 0.
+</pre>
+<p>We can use a combination of both to help us. If we want to check for the leg disability, we can do it like this:
+</p>
+<pre> mob/proc/check_disability(var/dis)
+   if( disabilities &amp; dis )
+     return 1
+   else
+     return 0
+</pre>
+<p>The proc above takes a parameter and checks whether the bit is set. Let's suppose we have the same situation as we left off at above, with disabilities set to 0b0110. 
+</p><p>If we call check_disability(DISABILITY_EAR) the proc will check:
+</p><p>disabilities &amp; dis
+</p><p>0b0110 &amp; 0b0010 = 0b0010
+</p><p>So the value is positive, which means the if check will pass and the proc will return 1 (truth), otherwise it will return 0 (false). The value of disabilities in this proc is not changed.
+</p><p>If we however check for the eye disability by calling check_disability(DISABILITY_EYE)
+</p><p>0b0110 &amp; 0b0001 = 0b0000
+</p><p>The calculation yields a 0, so the if fails, and the proc returns a 0 (false)
+</p>
+<h3><span class="mw-headline" id="Unsetting_Bitflags">Unsetting Bitflags</span></h3>
+<p>The last thing we need to cover is how to unset bitflags. I mentioned that anything &amp; 0 = 0, so you can be sure we'll use this.
+</p><p>The problem however is that the values we have (disabilities as 0b0110, DISABILITY_EYE, _EAR, _ARM, _LEG) are not really sufficient, since, if we just do a simple &amp; between the disabilities variable and the constant for the disability, it will end up resetting everything else:
+</p><p>disabilities = disabilities &amp; DISABILITY_EAR
+</p><p>disabilities = 0b0110 &amp; 0b0010
+</p><p>disabilities = 0b0010
+</p><p>This is not what we want. We want the disability we add in to be reset. So we'll need a 0 in place of the disability flag, and a 1 everywhere else. This is because 1 AND anything = anything; at the same time anything AND 0 = 0.
+</p><p>So what we have to do is invert the DISABILITY_EAR constant. We do this with the NOT operator:
+</p>
+<pre> /mob/proc/remove_disability(var/dis)
+   disabilities = disabilities &amp; ~dis
+</pre>
+<p>So now when we call remove_disability(DISABILITY_EAR) we will get
+</p><p>disabilities = disabilities &amp; ~dis
+</p><p>disabilities = 0b0110 &amp; ~0b0010
+</p><p>disabilities = 0b0110 &amp; 0b1101
+</p><p>disabilities = 0b0100
+</p><p>In other words, disabilities will now no longer have the DISABILITY_EAR flag set.
+</p>
+<h2><span class="mw-headline" id="Shorter_forms_of_writing">Shorter forms of writing</span></h2>
+<p>If you noticed we have always written lines similar to
+</p>
+<pre> disabilities = disabilities &amp; dis
+ disabilities = disabilities | dis
+ disabilities = disabilities &amp; ~dis
+</pre>
+<p>There is a simpler way of writing:
+</p>
+<pre> disabilities |= dis
+ disabilities = disabilities | dis
+</pre>
+<p>The two lines above are identical, as are:
+</p>
+<pre> disabilities &amp;= dis
+ disabilities = disabilities &amp; dis
+</pre>
+<p>This is why you will frequently find code that is written with the abbreviated form.
+</p>
+<h2><span class="mw-headline" id="Code">Code</span></h2>
+<pre> #DEFINE DISABILITY_EYE 1
+ #DEFINE DISABILITY_EAR 2
+ #DEFINE DISABILITY_LEG 4
+ #DEFINE DISABILITY_ARM 8
+ 
+ /mob
+   var/disabilities = 0
+ 
+ /mob/proc/add_disability(var/dis)
+   disabilities |= dis
+ 
+ /mob/proc/check_disability(var/dis)
+   if( disabilities &amp; dis )
+     return 1
+   else
+     return 0
+ 
+ /mob/proc/remove_disability(var/dis)
+   disabilities &amp;= ~dis
+</pre>
+<table style="background-color:#e7e7ff" width="100%">
+<tr>
+<td colspan="2" style="background-color:#d8d8ff"><div align="center"><b>Contribution guides</b></div>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>General</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Hosting_a_server" title="Downloading the source code">Hosting a server</a>, <a href="/wiki/Setting_up_git" title="Setting up git">Setting up git</a>, <a href="/wiki/Downloading_the_source_code" title="Downloading the source code">Downloading the source code</a>, <a href="/wiki/Guide_to_contributing_to_the_game" title="Guide to contributing to the game">Guide to contributing to the game</a>, <a href="/wiki/Reporting_Issues" title="Reporting Issues">Reporting issues</a>,  <a href="/wiki/Category:Game_Resources" title="Category:Game Resources">Game resources category</a>, <a href="/wiki/Guide_to_Changelogs" title="Guide to Changelogs">Guide to changelogs</a>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Database (MySQL)</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Setting_up_the_database" title="Downloading the source code">Setting up the database</a>, <a href="/wiki/Working_with_the_database" class="new" class="new" title="Working with the database (page does not exist)">Working with the database</a>, <a href="/wiki/MySQL" title="MySQL">MySQL</a>
+</td></tr>
+<tr>
+<td align="center"><b>Coding</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Coding_Standards" title="Coding Standards">Coding standards</a>, <a href="/wiki/Understanding_SS13_code" title="Understanding SS13 code">Understanding SS13 code</a>, <a href="/wiki/SS13_for_experienced_programmers" title="SS13 for experienced programmers">SS13 for experienced programmers</a>, <strong class="selflink">Binary flags‎</strong>, <a href="/wiki/Getting_Your_Pull_Accepted" title="Getting Your Pull Accepted">Getting Your Pull Accepted</a>, <a href="/wiki/Guide_to_snpc" title="Guide to snpc"> Guide to SNPC's</a>, <a href="/wiki/Text_Formatting" title="Text Formatting">Text Formatting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Mapping</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_mapping" title="Guide to mapping">Guide to mapping</a>, <a href="/wiki/Map_Merger" title="Map Merger">Map merger</a>
+</td></tr>
+<tr>
+<td align="center"><b>Spriting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_spriting" title="Guide to spriting">Guide to spriting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Wiki</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_wiki" title="Guide to contributing to the wiki">Guide to contributing to the wiki</a>, <a href="/wiki/Wikicode" title="Wikicode">Wikicode</a>
+</td></tr></table>
+
+
+
+
+</div>								

@@ -34,7 +34,7 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** Character Setup has a preview doll now, wearing the outfit of ur top job.
 - **rscadd** reconnect screen: if ur wifi dies or the server reboots between rounds, it reconnects u by itself. shows how many tries and when the next one is, with a Reconnect Now button.
 - **bugfix** the client actually keeps retrying while the server is fully down (it used to give up), and a normal server shutdown no longer gets mistaken for "logged in somewhere else".
-- **rscadd** THE WIKI is at /wiki. 2019 style, every feature documented, rules included, chem/cargo/research tables generated straight from the game so they're never wrong. the station manuals open their wiki page in an in-game window.
+- **rscadd** THE WIKI is at /wiki, and it's the actual 2019 /tg/station wiki: 229 pages rescued from the Internet Archive, same look, same pages, same typos, with blue /vm/station boxes wherever our version is different. chem/cargo/research tables are generated straight from the game. the station manuals open their wiki page in an in-game window.
 - **rscadd** button row above the stat panel: Changelog, Rules, Wiki, Source, Report a Bug.
 - **rscadd** browser tab notifications for adminhelps, admin PMs, defibs and cloning.
 

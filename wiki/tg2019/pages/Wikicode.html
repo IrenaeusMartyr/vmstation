@@ -1,0 +1,551 @@
+<!-- imported from https://tgstation13.org/wiki/Wikicode (wayback 20190901000000). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#Wikicode"><span class="tocnumber">1</span> <span class="toctext">Wikicode</span></a></li>
+<li class="toclevel-1 tocsection-2"><a href="#Page_Links"><span class="tocnumber">2</span> <span class="toctext">Page Links</span></a></li>
+<li class="toclevel-1 tocsection-3"><a href="#Redirecting_pages"><span class="tocnumber">3</span> <span class="toctext">Redirecting pages</span></a></li>
+<li class="toclevel-1 tocsection-4"><a href="#Headers"><span class="tocnumber">4</span> <span class="toctext">Headers</span></a></li>
+<li class="toclevel-1 tocsection-5"><a href="#Heading"><span class="tocnumber">5</span> <span class="toctext">Heading</span></a></li>
+<li class="toclevel-1 tocsection-6"><a href="#Just"><span class="tocnumber">6</span> <span class="toctext">Just</span></a>
+<ul>
+<li class="toclevel-2 tocsection-7"><a href="#Like"><span class="tocnumber">6.1</span> <span class="toctext">Like</span></a>
+<ul>
+<li class="toclevel-3 tocsection-8"><a href="#This"><span class="tocnumber">6.1.1</span> <span class="toctext">This</span></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-9"><a href="#Page_Formatting"><span class="tocnumber">7</span> <span class="toctext">Page Formatting</span></a>
+<ul>
+<li class="toclevel-2 tocsection-10"><a href="#Text"><span class="tocnumber">7.1</span> <span class="toctext">Text</span></a></li>
+<li class="toclevel-2 tocsection-11"><a href="#Other_Than_Text"><span class="tocnumber">7.2</span> <span class="toctext">Other Than Text</span></a></li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-12"><a href="#Templates"><span class="tocnumber">8</span> <span class="toctext">Templates</span></a></li>
+<li class="toclevel-1 tocsection-13"><a href="#Tables"><span class="tocnumber">9</span> <span class="toctext">Tables</span></a></li>
+<li class="toclevel-1 tocsection-14"><a href="#Images"><span class="tocnumber">10</span> <span class="toctext">Images</span></a></li>
+<li class="toclevel-1 tocsection-15"><a href="#Hiding.2Fcollapsing_content"><span class="tocnumber">11</span> <span class="toctext">Hiding/collapsing content</span></a>
+<ul>
+<li class="toclevel-2 tocsection-16"><a href="#Example_1:_Table"><span class="tocnumber">11.1</span> <span class="toctext">Example 1: Table</span></a></li>
+<li class="toclevel-2 tocsection-17"><a href="#Example_2:_Text"><span class="tocnumber">11.2</span> <span class="toctext">Example 2: Text</span></a></li>
+<li class="toclevel-2 tocsection-18"><a href="#.5BShow.2Fhide.5D_Example_3:_Section"><span class="tocnumber">11.3</span> <span class="toctext"><span><span>[Show/hide]</span></span> Example 3: Section</span></a></li>
+</ul>
+</li>
+</ul>
+</div>
+<h2><span class="mw-headline" id="Wikicode">Wikicode</span></h2>
+<p>Wikicode is the strange syntax used by all wikipedias including this one. If you don't know it and are prepared to learn, continue reading. Otherwise, you can read the Wikipedia help page <a rel="nofollow" class="external text" href="https://en.wikipedia.org/wiki/Help:Wiki_markup">Here</a>, or read the MediaWiki help page <a rel="nofollow" class="external text" href="https://www.mediawiki.org/wiki/Help:Formatting">here</a>. <br />
+</p><p>This page is meant to be a much shorter list than one you would find on wikipedia, and also meant for some of our own internal templates or similar tools. Really, this will be some kind of list of some basic/advanced formatting techniques and how to use them.
+<br />
+</p>
+<h2><span class="mw-headline" id="Page_Links">Page Links</span></h2>
+<p>Page links are important because without them, finding pages becomes too hard. Linking to other pages minimizes the total amount of information needed on one page, but also chains pages together for ease of access. Note, any time a page has spaces in the title, they must be replaced with underscores {_}
+The easiest method to link to another page on our wiki is to use [[A_page_name]]. For example:
+</p>
+<table class="wikitable" style="text-align: center;">
+<tr>
+<th> This </th>
+<th> Gives us this
+</th></tr>
+<tr>
+<td>This will direct you to the [[Engineer]] page. </td>
+<td>
+<p>This will direct you to the <a href="/wiki/Engineer" title="Engineer" class="mw-redirect">Engineer</a> page.
+</p>
+</td></tr></table> <br />
+<p>But lets say you want to link to a specific header or part of the page. Instead, we add a # symbol with the header name. like this: [[Name_of_page#Header]]. An example:
+</p>
+<table class="wikitable" style="text-align: center;">
+<tr>
+<th> This </th>
+<th> Gives us this
+</th></tr>
+<tr>
+<td>This will direct you to the [[Engineer#Doing_your_duty]] header. </td>
+<td>
+<p>This will direct you to the <a href="/wiki/Engineer#Doing_your_duty" title="Engineer" class="mw-redirect">Engineer#Doing_your_duty</a> header.
+</p>
+</td></tr></table> <br />
+<p>Alternatively, you can use an {{anchor}} on your page. The <a href="/wiki/Template:Anchor" title="Template:Anchor">Anchor</a> is a template that creates an invisible anchor on the page for linking. All you do is type {{Anchor|Name_of_Anchor}}, and all you need to do is make a link to the anchor. See the <a href="/wiki/Wikicode#Templates" title="Wikicode">templates</a> section for more info. An example:
+</p>
+<table class="wikitable" style="text-align: center;">
+<tr>
+<th> This </th>
+<th> Gives us this
+</th></tr>
+<tr>
+<td>{{Anchor|donk}} This [[Wikicode#donk]] will bring you here. </td>
+<td>
+<p><span id="donk"></span> This <a href="/wiki/Wikicode#donk" title="Wikicode">Wikicode#donk</a> will bring you here.
+</p>
+</td></tr></table> <br />
+<p>In many cases, we don't want the actual page name to be in the link we make. So now we use [[Name_of_page|Name_of_link]]. An example:
+</p>
+<table class="wikitable" style="text-align: center;">
+<tr>
+<th> This </th>
+<th> Gives us this
+</th></tr>
+<tr>
+<td>Doing your [[Engineer#Doing_your_duty|doody]] </td>
+<td>
+<p>Doing your <a href="/wiki/Engineer#Doing_your_duty" title="Engineer" class="mw-redirect">doody</a>
+</p>
+</td></tr></table> <br />
+<h2><span class="mw-headline" id="Redirecting_pages">Redirecting pages</span></h2>
+<p>In some cases, creating a blank page to redirect to a similar named page or object is helpful. This especially helps when using the search function on the wiki. To make a redirect, create a new page of the word you need redirected, and only enter <b>#REDIRECT [[page_to_redirect_to]]</b>. This makes it so whenever someone loads the page, they will be automatically redirected to the indicated page.
+</p>
+<h2><span class="mw-headline" id="Headers">Headers</span></h2>
+<p>Headers separate the page into their respective sections (duh). As referenced earlier, headers can be linked to directly using the # symbol with the header name combined with the page name. ([[PageName#HeaderName]])
+Headers are created by using the equals symbol (=) before and after a header name. For example:
+</p>
+<table class="wikitable" style="text-align: center;">
+<tr>
+<th> This </th>
+<th> Gives us this
+</th></tr>
+<tr>
+<td>=Heading= </td>
+<td>
+<h2><span class="mw-headline" id="Heading">Heading</span></h2>
+</td></tr></table> <br />
+<p>If you want to make a sub-section, all you have to do is add another set of equals (=) symbols.
+</p>
+<h2><span class="mw-headline" id="Just">Just</span></h2>
+<p>==Just==
+</p>
+<h3><span class="mw-headline" id="Like">Like</span></h3>
+<p>===Like===
+</p>
+<h4><span class="mw-headline" id="This">This</span></h4>
+<p>====This====
+</p><p>Also, as you may have noticed at the top of most pages, there is a 'contents' menu. All of the headers and sub-headers are listed here for quick access.
+<br />
+</p>
+<h2><span class="mw-headline" id="Page_Formatting">Page Formatting</span></h2>
+<p>In most cases, just using the return/enter key and headers is good enough for a page. But sometimes, you just want to add some extra <i>flare</i> <b>to</b> <strike>your</strike> pages.
+</p>
+<h3><span class="mw-headline" id="Text">Text</span></h3>
+<p>Some text editing tools are built into the page editor. Some examples are:
+</p>
+<table class="wikitable" style="text-align: center;">
+<tr>
+<th> This </th>
+<th> Gives us this </th>
+<th> This </th>
+<th> Gives us this
+</th></tr>
+<tr>
+<td>'''bold''' </td>
+<td> <b>bold</b> </td>
+<td> &lt;small&gt;Small text&lt;/small&gt; </td>
+<td> <small>Small text</small>
+</td></tr>
+<tr>
+<td>''Italics'' </td>
+<td> <i>Italics</i> </td>
+<td> &lt;big&gt;Big text&lt;/big&gt; </td>
+<td> <big>Big text</big>
+</td></tr>
+<tr>
+<td>&lt;s&gt;striking text&lt;/s&gt; </td>
+<td> <strike>striking text</strike> </td>
+<td> &lt;u&gt;Underline&lt;/u&gt; </td>
+<td> <u>Underline</u>
+</td></tr></table>
+<h3><span class="mw-headline" id="Other_Than_Text">Other Than Text</span></h3>
+<p>&lt;br&gt; works similar to using the return/enter key, but sometimes works better. Forces the line of text to break off and leave space above it.
+</p>
+<table class="wikitable" style="text-align: center;">
+<tr>
+<th> This </th>
+<th> Gives us this
+</th></tr>
+<tr>
+<td>Spacing out &lt;br&gt; your text </td>
+<td>
+<p>Spacing out <br /> your text
+</p>
+</td></tr></table> <br />
+<p>Numbering and bullet points can also be used on a page without having to space it out. They both follow the same format, but use different symbols.
+</p>
+<table class="wikitable">
+<tr>
+<th> This </th>
+<th> Gives us this </th>
+<th> This </th>
+<th> Gives us this
+</th></tr>
+<tr>
+<td>
+<p># Line one <br />
+# Line two <br />
+## Sub <br />
+#: Continuing <br />
+Stopping <br />
+# Starting a new line <br />
+</p>
+</td>
+<td>
+<ol>
+<li> Line one
+</li>
+<li> Line two
+<ol>
+<li> Sub
+</li>
+</ol>
+<dl>
+<dd> Continuing
+</dd>
+</dl>
+</li>
+</ol>
+<p>Stopping
+</p>
+<ol>
+<li> Starting a new line
+</li>
+</ol>
+</td>
+<td>
+<p>* Line one <br />
+* Line two <br />
+** Sub <br />
+*: Continuing <br />
+Stopping <br />
+* Starting a new line <br />
+</p>
+</td>
+<td>
+<ul>
+<li> Line one
+</li>
+<li> Line two
+<ul>
+<li> Sub
+</li>
+</ul>
+<dl>
+<dd> Continuing
+</dd>
+</dl>
+</li>
+</ul>
+<p>Stopping
+</p>
+<ul>
+<li> Starting a new line
+</li>
+</ul>
+</td></tr></table>
+<p><br />
+</p>
+<h2><span class="mw-headline" id="Templates">Templates</span></h2>
+<p>Templates are exactly what they sound like; They are a predefined format for easy use. Similar to the <a href="/wiki/Template:Anchor" title="Template:Anchor">anchor</a> template listed <a href="/wiki/Wikicode#Page_Links" title="Wikicode">earlier</a>, templates are their own separate pages that are designed to only require variable data to be inserted. Most, if not all templates should have a detailed description of how to use it on its page.
+The currently used templates can be found <a href="/wiki/Special:MostLinkedTemplates" title="Special:MostLinkedTemplates">here</a>, and the currently unused templates can be found <a href="/wiki/Special:UnusedTemplates" title="Special:UnusedTemplates">here</a>. Note, just because a template is unused, doesn't mean it is useless. If you can find a use for one, use it!
+To use any template, you need to reference the name of it's page within double brackets {{}}, then define the variables. A good example of a useful template is the {{Item}} template. The {{Item}} template actually uses multiple templates within itself, but I won't go into much detail about that. When you want to use the {{Item}} template, paste the code from the page like so:
+</p>
+<div class="toccolours mw-collapsible mw-collapsed"><pre>
+ {{Item
+ |name=Test Item
+ |bgcolor1 = #FFEE88
+ |bgcolor2 = #FFDD66
+ |image = Redtoolbox.png
+ }} </pre></div>
+<p>Then your template (in this case, our item box) shows on the page like so:
+</p>
+<table style="border:1px solid #FFDD66;" cellpadding="0" cellspacing="0">
+<tr>
+<td>
+<table width="100%" cellspacing="0" cellpadding="2">
+<tr>
+<td align="center" width="150" style="background-color:#FFEE88"><a href="/wiki/images/Redtoolbox.png" class="image" title="Test Item"><img alt="Test Item" src="/wiki/images/Redtoolbox.png" width="64" height="64" /></a>
+</td>
+<td align="center" width="250">
+<table width="50%">
+<tr>
+<td> <b>Test Item</b>
+</td></tr></table>
+</td></tr></table>
+</td></tr></table> <br />
+<p>Basically, all this template did was define the <b>Name</b>, <b>Background Color 1</b> (bgcolor1), <b>Background Color 2</b>(bgcolor2), and the <b>Image</b>. The name is simply text defined by the user, and the backgrounds are colors that you pick. You can also replace the #FFEE88 with the actual name of the color like orange, red, blue, and so on. The image variable calls out the picture file on the wiki (so first you have to upload it). Capitalization and the file extension are important for this! Otherwise the code will think you want a different file. Normally when you try to use a image or similar file with wikicode, you need to define it as a file first. Depending on how the template is built, it can put the "File:" in for you, so all you have to type is the name of the file itself.
+</p>
+<h2><span class="mw-headline" id="Tables">Tables</span></h2>
+<p>Tables are a little tricky to cover in depth without taking up a ton of space. So for more detailed information, check out Wikipedia's table page <s><a rel="nofollow" class="external text" href="https://en.wikipedia.org/wiki/Table_%28furniture%29">here</a>.</s> <a rel="nofollow" class="external text" href="https://en.wikipedia.org/wiki/Help:Table">Here</a>.
+<br />
+Tables are similar to templates, mostly just because they are a type of coding that define stuff. Most templates end up using a table of some sort to make it look pretty anyways. An extremely simple table works like so:
+</p>
+<div class="toccolours mw-collapsible mw-collapsed"><pre>{| class=&quot;wikitable&quot; 
+|-
+! One || Two
+|-
+| Three || Four
+|}</pre></div>
+<p>Gives us
+</p>
+<table class="wikitable">
+<tr>
+<th> One </th>
+<th> Two
+</th></tr>
+<tr>
+<td> Three </td>
+<td> Four
+</td></tr></table>
+<p>Each part of the code defines where it belongs and what it does. The <b>{|</b> and <b>|}</b> are the opening and closing brackets of our table, they indicate the start and the end. The <b>class="wikitable"</b> defines the style of the table borders. Instead, you could replace the class with <b>border=</b> and define the size and style of the border. The <b>|-</b> indicates the end of a row, and adding a new line after it will make an extra row beneath it. The <b>!</b> defines the row to be a title of sorts, which also defaults the text to be centered in the box. In the case of the <b>class="wikitable"</b>, it makes the row a different color. The <b>||</b> marks the end of the box, and any data past it will be in the next box over.
+To add more to a table, simple add a column with <b>||</b>, or add a new row by making a new line and adding <b>|-</b> then another line and <b>|</b>.
+</p>
+<div class="toccolours mw-collapsible mw-collapsed"><pre>
+{| class=&quot;wikitable&quot; 
+|-
+! One || Two || Five 
+|-
+| Three || Four || Six
+|-
+| One || More || Time
+|}</pre></div>
+<table class="wikitable">
+<tr>
+<th> One </th>
+<th> Two </th>
+<th> Five
+</th></tr>
+<tr>
+<td> Three </td>
+<td> Four </td>
+<td> Six
+</td></tr>
+<tr>
+<td> One </td>
+<td> More </td>
+<td> Time
+</td></tr></table>
+<div class="toccolours mw-collapsible mw-collapsed"><pre>
+{| class=&quot;wikitable&quot; || style=&quot;text-align: center;&quot;
+|-
+|style=&quot;background: blue; color: white&quot; | X ||style=&quot;background: blue; color: white&quot; | One ||style=&quot;background: blue; color: white&quot; | Two ||style=&quot;background: blue; color: white&quot; | Three
+|-
+|style=&quot;background: blue; color: white&quot; | One || 1  || 2 || 3
+|-
+|style=&quot;background: blue; color: white&quot; | Two || 2 || 4 || 6
+|-
+|style=&quot;background: blue; color: white&quot; | Three || 3 || 6 || 9
+|}</pre></div>
+<table class="wikitable" style="text-align: center;">
+<tr>
+<td style="background: blue; color: white"> X </td>
+<td style="background: blue; color: white"> One </td>
+<td style="background: blue; color: white"> Two </td>
+<td style="background: blue; color: white"> Three
+</td></tr>
+<tr>
+<td style="background: blue; color: white"> One </td>
+<td> 1 </td>
+<td> 2 </td>
+<td> 3
+</td></tr>
+<tr>
+<td style="background: blue; color: white"> Two </td>
+<td> 2 </td>
+<td> 4 </td>
+<td> 6
+</td></tr>
+<tr>
+<td style="background: blue; color: white"> Three </td>
+<td> 3 </td>
+<td> 6 </td>
+<td> 9
+</td></tr></table>
+<p>And a sortable table:
+</p>
+<div class="toccolours mw-collapsible mw-collapsed"><pre>
+{| class=&quot;wikitable sortable&quot; border=&quot;1&quot;
+|-
+! scope=&quot;col&quot; | *
+! scope=&quot;col&quot; | A
+! scope=&quot;col&quot; | B
+! scope=&quot;col&quot; class=&quot;unsortable&quot; | C
+! scope=&quot;col&quot; class=&quot;unsortable&quot; | D
+|-
+!E
+| 1 || 4 || 2 || 6
+|-
+!F
+| 2 || 8 || 4 || 1
+|-
+!G
+| 0 || 4 || 1 || 2
+|-
+!H
+| 3 || 6 || 9 || 1
+|-
+|}</pre></div>
+<table class="wikitable sortable" border="1">
+<tr>
+<th scope="col"> *
+</th>
+<th scope="col"> A
+</th>
+<th scope="col"> B
+</th>
+<th scope="col" class="unsortable"> C
+</th>
+<th scope="col" class="unsortable"> D
+</th></tr>
+<tr>
+<th>E
+</th>
+<td> 1 </td>
+<td> 4 </td>
+<td> 2 </td>
+<td> 6
+</td></tr>
+<tr>
+<th>F
+</th>
+<td> 2 </td>
+<td> 8 </td>
+<td> 4 </td>
+<td> 1
+</td></tr>
+<tr>
+<th>G
+</th>
+<td> 0 </td>
+<td> 4 </td>
+<td> 1 </td>
+<td> 2
+</td></tr>
+<tr>
+<th>H
+</th>
+<td> 3 </td>
+<td> 6 </td>
+<td> 9 </td>
+<td> 1
+</td></tr>
+</table>
+<h2><span class="mw-headline" id="Images">Images</span></h2>
+<p>Unless you put an external link to an image on a image hosting site, you will be using images uploaded to the wiki. Mostly GIF and PNG formats are preferred. The best way to get an image from the game is to download the <a rel="nofollow" class="external text" href="https://github.com/NTStation/NTStation13">Source Code</a>, and export the image. Images can be placed by placing [[File:Example.png]]. An example:
+</p>
+<table class="wikitable" style="text-align: center;">
+<tr>
+<th> This </th>
+<th> Gives us this
+</th></tr>
+<tr>
+<td> [[File:Generic_engineer.png]] </td>
+<td> <a href="/wiki/images/Generic_engineer.png" class="image"><img alt="Generic engineer.png" src="/wiki/images/Generic_engineer.png" width="32" height="32" /></a>
+</td></tr></table>
+<p>When you simply call up an image, it will be in it's full sized format. Resizing the image is not simple anymore. Adding |thumb after the file name forces it to be a thumbnail size. If the image is already smaller than the thumbnail size, then the image will not be re-sized. Also, the image will be placed in a frame (which you can add without making the image a thumbnail by adding |frame instead) and default to the right side of the page. The location of the image can also be changed by adding |left or |center.
+</p>
+<table class="wikitable" style="text-align: center;">
+<tr>
+<th> This </th>
+<th> Gives us this
+</th></tr>
+<tr>
+<td> [[File:Generic_engineer.png|thumb|left]] </td>
+<td> <div class="thumb tleft"><div class="thumbinner" style="width:34px;"><a href="/wiki/images/Generic_engineer.png" class="image"><img alt="Generic engineer.png" src="/wiki/images/Generic_engineer.png" width="32" height="32" class="thumbimage" /></a> <div class="thumbcaption"><div class="magnify"><a href="/wiki/images/Generic_engineer.png" class="internal" title="Enlarge"><img src="/wiki/images/magnify-clip.png" width="15" height="11" alt="" /></a></div></div></div></div>
+</td></tr></table>
+<p><br />
+Sometimes the thumb is too big or too small. So instead, you can replace |thumb with <b>|30px</b>, where the 30 can be any sized number (assuming you don't want it larger than an average screen). The <b>px</b> stands for pixels, and does not need to be changed. For some reason the wiki seems to have issues shrinking images, so I have no clue how to properly thumbnail other than uploading a separate smaller version of the image.
+</p><p><br />
+When any image is placed on a page, clicking the picture will take you to another page. The default setting takes you to the images page, where you can view the upload history of that specific image. By adding a <b>|link=www.example.com</b> or <b>|link=Engineering</b>, you can make the image link to another internal or external page. Also, adding text such as <b>|text goes here</b> adds a small pop-up dialog that shows the defined text.
+</p>
+<table class="wikitable" style="text-align: center;">
+<tr>
+<th> This </th>
+<th> Gives us this
+</th></tr>
+<tr>
+<td> [[File:locker.png|link=Storage_items#Lockers|This is a locker]] </td>
+<td> <a href="/wiki/Storage_items#Lockers" title="This is a locker"><img alt="This is a locker" src="/wiki/images/Locker.png" width="32" height="32" /></a>
+</td></tr></table><br />
+<h2><span class="mw-headline" id="Hiding.2Fcollapsing_content">Hiding/collapsing content</span></h2>
+<p>Add "mw-collapsed" to the class to have it start collapsed. See examples 1 and 3.
+</p>
+<h3><span class="mw-headline" id="Example_1:_Table">Example 1: Table</span></h3>
+<p>{| class=&quot;mw-collapsible mw-collapsed wikitable&quot;<br />
+! The header || remains visible<br />
+|-<br />
+| This content || is hidden<br />
+|-<br />
+| at first || load time<br />
+|}
+</p>
+<table class="mw-collapsible mw-collapsed wikitable">
+<tr>
+<th> The header </th>
+<th> remains visible
+</th></tr>
+<tr>
+<td> This content </td>
+<td> is hidden
+</td></tr>
+<tr>
+<td> at first </td>
+<td> load time
+</td></tr></table>
+<h3><span class="mw-headline" id="Example_2:_Text">Example 2: Text</span></h3>
+<p>&lt;div class=&quot;toccolours mw-collapsible&quot; style=&quot;width:400px&quot;&gt;<br />
+This text is collapsible. {{Lorem}}<br />
+&lt;/div&gt;<br />
+</p>
+<div class="toccolours mw-collapsible" style="width:400px">
+<pre>This text is collapsible.
+</pre>
+</div>
+<p><br />
+</p>
+<h3><span class="mw-headline" id=".5BShow.2Fhide.5D_Example_3:_Section"><span class="mw-customtoggle-0" style="font-size:small; display:inline-block; float:right;"><span class="mw-customtoggletext">[Show/hide]</span></span> Example 3: Section</span></h3>
+<div id="mw-customcollapsible-0" class="mw-collapsible mw-collapsed">
+<p>Text
+</p><p>Text
+</p>
+</div>
+<p><br />
+== &lt;span class=&quot;mw-customtoggle-0&quot; style=&quot;font-size:small; display:inline-block; float:right;&quot;&gt;&lt;span class=&quot;mw-customtoggletext&quot;&gt;[Show/hide]&lt;/span&gt;&lt;/span&gt; Example 3: Section ==<br />
+&lt;div id=&quot;mw-customcollapsible-0&quot; class=&quot;mw-collapsible mw-collapsed&quot;&gt;<br />
+Text<br />
+Text<br />
+&lt;/div&gt;<br />
+</p>
+<table style="background-color:#e7e7ff" width="100%">
+<tr>
+<td colspan="2" style="background-color:#d8d8ff"><div align="center"><b>Contribution guides</b></div>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>General</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Hosting_a_server" title="Downloading the source code">Hosting a server</a>, <a href="/wiki/Setting_up_git" title="Setting up git">Setting up git</a>, <a href="/wiki/Guide_to_working_with_tgstation_as_an_upstream_repository" title="Guide to working with tgstation as an upstream repository">Guide to working with tgstation as an upstream repository</a>, <a href="/wiki/Downloading_the_source_code" title="Downloading the source code">Downloading the source code</a>, <a href="/wiki/Guide_to_contributing_to_the_game" title="Guide to contributing to the game">Guide to contributing to the game</a>, <a href="/wiki/Reporting_Issues" title="Reporting Issues">Reporting issues</a>, <a href="/wiki/Category:Game_Resources" title="Category:Game Resources">Game resources category</a>, <a href="/wiki/Guide_to_Changelogs" title="Guide to Changelogs">Guide to changelogs</a>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Database (MySQL)</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Setting_up_the_database" title="Downloading the source code">Setting up the database</a>, <a href="/wiki/MySQL" title="MySQL">MySQL</a>
+</td></tr>
+<tr>
+<td align="center"><b>Coding</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Coding_Standards" title="Coding Standards">Coding standards</a>, <a href="/wiki/Understanding_SS13_code" title="Understanding SS13 code">Understanding SS13 code</a>, <a href="/wiki/SS13_for_experienced_programmers" title="SS13 for experienced programmers">SS13 for experienced programmers</a>, <a href="/wiki/Binary_flags" title="Binary flags">Binary flags‎</a>, <a href="/wiki/Getting_Your_Pull_Accepted" title="Getting Your Pull Accepted">Getting Your Pull Accepted</a>, <a href="/wiki/Text_Formatting" title="Text Formatting">Text Formatting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Mapping</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_mapping" title="Guide to mapping">Guide to mapping</a>, <a href="/wiki/Map_Merger" title="Map Merger">Map merger</a>
+</td></tr>
+<tr>
+<td align="center"><b>Spriting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_spriting" title="Guide to spriting">Guide to spriting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Wiki</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_wiki" title="Guide to contributing to the wiki">Guide to contributing to the wiki</a>, <strong class="selflink">Wikicode</strong>
+</td></tr></table>
+
+
+</div> 

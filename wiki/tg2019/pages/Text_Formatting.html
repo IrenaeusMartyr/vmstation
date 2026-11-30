@@ -1,0 +1,83 @@
+<!-- imported from https://tgstation13.org/wiki/Text_Formatting (wayback 20190901000000). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<p>So you're making some code to do something, and you'd like to use a chat-pane text message to inform the players about it. Good for you! Now, there's a few things to know when doing this.
+</p>
+<h3><span class="mw-headline" id="Use_Span_Classes_Goddamn">Use Span Classes Goddamn</span></h3>
+<p>Span classes allow for <b>consistent</b> and informative text formatting.
+</p><p>You may be familiar with span classes if you have previous experience with HTML. There are various types of classes, which can all be found in interface/stylesheet.dm. Make sure to use the appropriate one for the situation!
+</p><p><br />
+</p>
+<table>
+<tr>
+<td><pre>user &lt;&lt; &quot;&lt;span class='notice'&gt;You begin welding the vent...&lt;/span&gt;&quot;</pre>
+</td>
+<td><span style="color:blue">You begin welding the vent...</span>
+</td></tr></table>
+<p>This is a notice. Notices show up in simple blue text, and are used for benign informational messages. This notice ends with "...", which implies that the action will take a period of time to complete.
+</p><p><br />
+</p>
+<table>
+<tr>
+<td><pre>user &lt;&lt; &quot;&lt;span class='warning'&gt;You can't vent crawl while you're stunned!&lt;/span&gt;&quot;</pre>
+</td>
+<td><span style="color:red"><i>You can't vent crawl while you're stunned!</i></span>
+</td></tr></table>
+<p>This is a warning! It shows up as simple red text, and are used for things like restriction notifications, machines malfunctioning, 
+</p><p><br />
+</p>
+<table>
+<tr>
+<td><pre>user.visible_message(&quot;&lt;span class='danger'&gt;[user.name] was shocked by the [src.name]!&lt;/span&gt;&quot;</pre>
+</td>
+<td><span style="color:red"><b>John Smith</b> was shocked by the door!</span>
+</td></tr></table>
+<p>This is danger! This is heavier red text, used in situations where someone other than yourself is being harmed or having some other potentionally harmful action taken against them, such as cuffing.
+</p><p><br />
+</p>
+<table>
+<tr>
+<td><pre>target &lt;&lt; &quot;&lt;span class='userdanger'&gt;You are absorbed by the changeling!&lt;/span&gt;&quot;</pre>
+</td>
+<td><span style="font-size:125%;color:red"><b>You are absorbed by the changeling!</b></span>
+</td></tr></table>
+<p>This is userdanger! Userdanger is used in only one situation: when the person receiving the text message is being directly harmed, such as from attacks or antagonist abilities.
+</p><p><br />
+</p>
+<table style="background-color:#e7e7ff" width="100%">
+<tr>
+<td colspan="2" style="background-color:#d8d8ff"><div align="center"><b>Contribution guides</b></div>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>General</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Hosting_a_server" title="Downloading the source code">Hosting a server</a>, <a href="/wiki/Setting_up_git" title="Setting up git">Setting up git</a>, <a href="/wiki/Downloading_the_source_code" title="Downloading the source code">Downloading the source code</a>, <a href="/wiki/Guide_to_contributing_to_the_game" title="Guide to contributing to the game">Guide to contributing to the game</a>, <a href="/wiki/Reporting_Issues" title="Reporting Issues">Reporting issues</a>,  <a href="/wiki/Category:Game_Resources" title="Category:Game Resources">Game resources category</a>, <a href="/wiki/Guide_to_Changelogs" title="Guide to Changelogs">Guide to changelogs</a>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Database (MySQL)</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Setting_up_the_database" title="Downloading the source code">Setting up the database</a>, <a href="/wiki/Working_with_the_database" class="new" class="new" title="Working with the database (page does not exist)">Working with the database</a>, <a href="/wiki/MySQL" title="MySQL">MySQL</a>
+</td></tr>
+<tr>
+<td align="center"><b>Coding</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Coding_Standards" title="Coding Standards">Coding standards</a>, <a href="/wiki/Understanding_SS13_code" title="Understanding SS13 code">Understanding SS13 code</a>, <a href="/wiki/SS13_for_experienced_programmers" title="SS13 for experienced programmers">SS13 for experienced programmers</a>, <a href="/wiki/Binary_flags" title="Binary flags">Binary flags‎</a>, <a href="/wiki/Getting_Your_Pull_Accepted" title="Getting Your Pull Accepted">Getting Your Pull Accepted</a>, <a href="/wiki/Guide_to_snpc" title="Guide to snpc"> Guide to SNPC's</a>, <strong class="selflink">Text Formatting</strong>
+</td></tr>
+<tr>
+<td align="center"><b>Mapping</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_mapping" title="Guide to mapping">Guide to mapping</a>, <a href="/wiki/Map_Merger" title="Map Merger">Map merger</a>
+</td></tr>
+<tr>
+<td align="center"><b>Spriting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_spriting" title="Guide to spriting">Guide to spriting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Wiki</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_wiki" title="Guide to contributing to the wiki">Guide to contributing to the wiki</a>, <a href="/wiki/Wikicode" title="Wikicode">Wikicode</a>
+</td></tr></table>
+
+
+
+
+</div>								

@@ -1,0 +1,187 @@
+<!-- imported from https://tgstation13.org/wiki/Guide_to_working_with_tgstation_as_an_upstream_repository (wayback 20190901000000). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#Foreword"><span class="tocnumber">1</span> <span class="toctext">Foreword</span></a></li>
+<li class="toclevel-1 tocsection-2"><a href="#Accepting_your_fate"><span class="tocnumber">2</span> <span class="toctext">Accepting your fate</span></a></li>
+<li class="toclevel-1 tocsection-3"><a href="#Contribute_as_much_as_possible"><span class="tocnumber">3</span> <span class="toctext">Contribute as much as possible</span></a></li>
+<li class="toclevel-1 tocsection-4"><a href="#A_brief_primer_on_Git_terminology"><span class="tocnumber">4</span> <span class="toctext">A brief primer on Git terminology</span></a></li>
+<li class="toclevel-1 tocsection-5"><a href="#Setting_up_your_project_in_a_few_easy_steps"><span class="tocnumber">5</span> <span class="toctext">Setting up your project in a few easy steps</span></a></li>
+<li class="toclevel-1 tocsection-6"><a href="#Contributing_to_.2Ftg.2Fstation"><span class="tocnumber">6</span> <span class="toctext">Contributing to /tg/station</span></a></li>
+<li class="toclevel-1 tocsection-7"><a href="#Topic_branches"><span class="tocnumber">7</span> <span class="toctext">Topic branches</span></a></li>
+<li class="toclevel-1 tocsection-8"><a href="#Rebase.2C_or:_how_to_update_from_.2Ftg.2Fstation_without_losing_your_modifications"><span class="tocnumber">8</span> <span class="toctext">Rebase, or: how to update from /tg/station without losing your modifications</span></a></li>
+<li class="toclevel-1 tocsection-9"><a href="#Git.27s_.22blame.22_feature"><span class="tocnumber">9</span> <span class="toctext">Git's "blame" feature</span></a></li>
+<li class="toclevel-1 tocsection-10"><a href="#Frequency_asked_questions"><span class="tocnumber">10</span> <span class="toctext">Frequency asked questions</span></a></li>
+</ul>
+</div>
+<h1><span class="mw-headline" id="Foreword">Foreword</span></h1>
+<p>Sorry about the long-winded title. I'm guess I'm not very good at naming things. <a href="/wiki/User:Nullquery" class="new" class="new" title="User:Nullquery (page does not exist)">Nullquery</a> (<a href="/wiki/User_talk:Nullquery" class="new" class="new" title="User talk:Nullquery (page does not exist)">talk</a>) 19:56, 14 January 2016 (UTC)
+</p><p>The information in this article will provide you with the knowledge you need to run and maintain your own "flavor" of /tg/station while retaining the ability to remain up-to-date with the latest <strike>bugs</strike> <ins>features</ins> that the /tg/station developers have to offer.
+</p><p><b>The most important take-away from using multiple Git repositories is this:</b> Watch your commit log. When merging from upstream you don't want to add new commit lines, because these will be added on every pull request you create. The result is that the commit log becomes flooded with "empty commits" (commits which contain no modifications). This also means that you shouldn't use Github to perform pull requests automatically -- only use this feature to create a pull request to another repository, not to get updates for yourself.
+</p>
+<h1><span class="mw-headline" id="Accepting_your_fate">Accepting your fate</span></h1>
+<p>The first step is accepting your fate, namely that you will never be able to make changes to the main /tg/station source-code without getting merge conflicts, and therefore headaches. If you want to do this you'll have to change your attitude.
+</p><p>When you first check out your repository create a folder for your version. For example, I named mine "nullstation". <b>Note that your folder should be alphabetically AFTER the code folder, or you're gonna have a bad time.</b>
+</p><p>All code and icons you don't share with /tg/ go in that folder. You shouldn't do anything outside that folder (apart from some exceptions listed below) to prevent conflicts between files. You DON'T want want to end up thousands of commits behind and unable to update without spending weeks sorting through all the changes. And since they tend to commit stuff all the time you WILL get out-of-date. My advice is to merge with upstream often to ensure you have the latest changes and don't suddenly have to rewrite all of your custom changes because the entire API's changed. Remember, the people you're dealing with go through UI managers on a bi-quarterly basis. If they're that uncertain about a freaking <i>browser encapsulation problem</i> then expect any and all API's to change at any time.
+</p>
+<h1><span class="mw-headline" id="Contribute_as_much_as_possible">Contribute as much as possible</span></h1>
+<p>I'm not an official member of the /tg/station development team but it's safe to say that if they've accepted my pull requests that they're pretty lenient on what's added so long as it doesn't break things or introduce a bad habit to the codebase. So far they've been willing to play ball and discuss things, though don't expect your pull request to be accepted even if you do everything right because the people in charge _will_ nitpick your changes and _will_ have conflicting opinions about how things need to be done.
+</p><p>I know. Why bother with this at all, right? Well, they are keen to fix bugs and improve the overall game, and unless you've got as much of a backing as they do you're not going to stand a chance.
+</p>
+<h1><span class="mw-headline" id="A_brief_primer_on_Git_terminology">A brief primer on Git terminology</span></h1>
+<p>The main difference between Git and other version control systems is that Git stores the repository on your local computer where other repositories would have them on a central server.
+</p><p>You *commit* your changes to your *local* repository. You then *push* those changes to a *remote* repository.
+</p>
+<ul>
+<li>Local* is your own computer. *Remote* is a remote server. *Origin* refers to the repository you're likely to push to (your original repository, before you made a local one). *Upstream* refers to your lord and masters, the parent repository which you inherit from.
+</li>
+</ul>
+<p>In the examples below the local repository resides in a folder on your computer, the origin repository is a forked repository on Github that you own, and the upstream repository is the main /tg/station repository.
+</p><p>A *fork* is a copy of another project, potentially with changes. A fork starts off as a duplicate of another project, but may change over time. There are some "forks" of SS13 that have changed so heavily that they're no longer part of the project they forked from, though (for licensing purposes) keep in mind that they did initially start out as a duplicate of the original project.
+</p><p>Now we move on to the tree analogy. A Git repository is like a tree. A tree has branches. A *branch* is a single copy of the source-code. Different branches may have different changes. One may be an entire rewrite of the atmospherics system. Another may be the same game but with only minor map modifications. The *master branch* is your default branch, your initial position within the tree.
+</p>
+<h1><span class="mw-headline" id="Setting_up_your_project_in_a_few_easy_steps">Setting up your project in a few easy steps</span></h1>
+<ol>
+<li> If you're not comfortable with Git and running on Windows then I advise to get the TortoiseGit program. It encapsulates a lot of commands in easy-to-use buttons and wizards. When in doubt, bug oranges, tkdrg, Mloc, neersighted or nullquery on IRC (in that order). This guide assumes you're using TortoiseGit.
+</li>
+<li> Fork from the main /tg/station Github repository. Go to <a rel="nofollow" class="external free" href="https://github.com/tgstation/-tg-station">https://github.com/tgstation/-tg-station</a> and hit the "Fork" button.
+</li>
+<li> You can now check out the repository. To clone a repository:
+<ol>
+<li> Copy the Git URL from your repository
+</li>
+<li> Create a new folder on your system for your projects (e.x., "My Documents\Projects")
+</li>
+<li> Right-click your new folder. Then click "Git Clone..."
+</li>
+<li> The URL should already be visible on a textbox near the top. Just click 'ok' to continue.
+</li>
+</ol>
+</li>
+<li> A new folder will have been created, e.x. "My Documents\Projects\-tg-station"
+</li>
+<li> Rename the "-tg-station" folder to "tgstation". If you don't, running the .dmb directly will run it in ultrasafe mode which will prevent it from reading/writing its own files.
+</li>
+<li> This next step is very important. Create a new branch for your version. Do this by right-clicking the "tgstation" folder and under the menu option "TortoiseGit" click "Create Branch..."
+</li>
+<li> You will now have to provide a name for your branch. In my case I named it "ns-master" (shorthand for "nullstation-master"). It doesn't matter what the name is, so long as you're comfortable with it. Note that the standard is to have "master" in the name if it's your main branch. <b>Make sure to tick "Switch to new branch".</b>
+</li>
+<li> If you forgot to tick "Switch to new branch": right-click the folder, under the "TortoiseGit" menu option search for "Switch/Checkout..." to change to a different branch.
+</li>
+<li> We'll now push the repository to Github, which will create your branch online. Right-click the folder and click "Git Sync...".
+</li>
+<li> Set the remote branch to the same name as your branch (you can manually type in the name) and click "Push...". You will now have to provide your login credentials for Github.
+</li>
+<li> Head over to your repository on Github and confirm that the branch is listed under the list of branches. (The list of branches is the dropdown that says "Branch: master").
+</li>
+<li> Click the "Branches" tab. Click "Change default branch" and specify your own "master" branch as the default.
+</li>
+</ol>
+<p>You now have the basics set up. In order to commit and push your changes to Github:
+</p>
+<ol>
+<li> Make changes to the project. I.e., add a new file, modify a file, delete files.
+</li>
+<li> Right-click the main project folder (the "tgstation" folder) and click "Git Commit..." (the actual name will vary as it will contain the name of the <i>local</i> branch you're committing to)
+</li>
+<li> Be sure to tick any files that you do want to include and untick any files you don't want to include.
+</li>
+<li> Type in a message explaining what you changed. This is important if you intend to push your changes to the main /tg/station repository as they'll want a short description of what you did. It's also helpful for you to know, and for the commit logs.
+</li>
+<li> Click "OK" to commit.
+</li>
+</ol>
+<p>Note that this will only commit changes to your local computer. To push your changes to Github:
+</p>
+<ol>
+<li> Right-click the main project folder and click "Git Sync..."
+</li>
+<li> Click "Pull" to ensure you're up-to-date with any changes from the remote server.
+</li>
+<li> Click "Push" to push your changes. It will ask for your credentials to authorize this action.
+</li>
+</ol>
+<h1><span class="mw-headline" id="Contributing_to_.2Ftg.2Fstation">Contributing to /tg/station</span></h1>
+<p>While plenty of articles offer more detail into this process, note that Github handles this part, so there's virtually no knowledge of Git required to create a pull request.
+</p>
+<h1><span class="mw-headline" id="Topic_branches">Topic branches</span></h1>
+<p>One thing to note is what is called "topic branches". I've previously explained what a branch is in the Git terminology section. From a technical point-of-view a "topic branch" is no different than a regular branch. The reason they're called "topic branches" is because the branch is intended to handle a particular topic, such as a bug fix or implementing a feature.
+</p><p>The point of splitting everything you do up into branches is to make it easy to submit multiple pull requests to other repositories for each change. If you made all of your changes under the default branch then there is no way to differentiate between your changes when you submit your pull request. Pull requests always submit every change in an entire branch, there's no way to exclude specific commits.
+</p>
+<h1><span class="mw-headline" id="Rebase.2C_or:_how_to_update_from_.2Ftg.2Fstation_without_losing_your_modifications">Rebase, or: how to update from /tg/station without losing your modifications</span></h1>
+<p>Rebase in a nutshell: start over from the current state of the /tg/station repository, then reapply all of your changes one-by-one. Except instead of doing it manually and losing a lot of time, the process is automated.
+</p><p>In order to perform a rebase <b>for the first time</b> do the following:
+</p>
+<ol>
+<li> Make sure you have no modifications that you still have to commit, because you'll lose them.
+</li>
+<li> Right-click your main project folder and click "Git Bash". This will give you a command prompt where you can type Git commands directly.
+</li>
+<li> Type "git remote -v" and check if you have an "upstream" remote listed.
+<ul>
+<li> If you don't: Type "git remote add upstream <a rel="nofollow" class="external free" href="https://github.com/tgstation/-tg-station.git">https://github.com/tgstation/-tg-station.git</a>". This will add a new remote called "upstream" set to the main /tg/station repository.
+</li>
+</ul>
+</li>
+</ol>
+<p>Assuming you have done so, use the following commands every time you want to update:
+</p>
+<ol>
+<li> Type "git fetch upstream" to fetch all the changes from /tg/station.
+</li>
+<li> Type "git rebase upstream/master" to re-apply your modifications. This will fail if there are conflicts. In that case, type "git rebase upstream/master --continue" after you've resolved the conflict.
+</li>
+</ol>
+<h1><span class="mw-headline" id="Git.27s_.22blame.22_feature">Git's "blame" feature</span></h1>
+<p>Ok. So you've found a bug in the code. But why is that line there? Who added it, and why? The best way to find out is to use the Git Blame feature. This allows you to point to any line of code and get a commit log for that line of code.
+</p><p>The easiest way to access this view is from Github. Go to the file you want to check, then click the "Blame" button in the top-right corner. Unlike the name suggests, you're not immediately accusing someone of writing something bad, but instead the view will change and split up each block of code with the commit that last changed it. This way, you can determine <i>who</i> is to blame.
+</p>
+<h1><span class="mw-headline" id="Frequency_asked_questions">Frequency asked questions</span></h1>
+<p>I'm leaving this section open for anyone who has any questions. Feel free to add them, and maybe when someone knowledgeable looks at this page they'll update this section with an answer.
+</p>
+<dl>
+<dt>Why don't you use <a rel="nofollow" class="external text" href="https://git-scm.com/book/en/v2/Git-Tools-Submodules">submodules</a>?
+</dt>
+<dd>Submodules work by storing the hash of a particular commit in the repository you're working on. This will work. It'll work great, and it'll never fail... assuming you work alone. If you don't, someone else will invariably commit the submodule with the wrong hash and cause it to point to either an outdated or newer version. Then you'll have to undo those changes again.
+</dd>
+<dd>Another reason is that while they remove a lot of ballast it becomes impossible to make changes to any files within the submodule without committing those. The only way out is to fork the /tg/station repository, but if you're going to do that then you may as well use the rebase method to remain up-to-date.
+</dd>
+</dl>
+<p><br />
+</p>
+<table style="background-color:#e7e7ff" width="100%">
+<tr>
+<td colspan="2" style="background-color:#d8d8ff"><div align="center"><b>Contribution guides</b></div>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>General</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Hosting_a_server" title="Downloading the source code">Hosting a server</a>, <a href="/wiki/Setting_up_git" title="Setting up git">Setting up git</a>, <strong class="selflink">Guide to working with tgstation as an upstream repository</strong>, <a href="/wiki/Downloading_the_source_code" title="Downloading the source code">Downloading the source code</a>, <a href="/wiki/Guide_to_contributing_to_the_game" title="Guide to contributing to the game">Guide to contributing to the game</a>, <a href="/wiki/Reporting_Issues" title="Reporting Issues">Reporting issues</a>, <a href="/wiki/Category:Game_Resources" title="Category:Game Resources">Game resources category</a>, <a href="/wiki/Guide_to_Changelogs" title="Guide to Changelogs">Guide to changelogs</a>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Database (MySQL)</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Setting_up_the_database" title="Downloading the source code">Setting up the database</a>, <a href="/wiki/MySQL" title="MySQL">MySQL</a>
+</td></tr>
+<tr>
+<td align="center"><b>Coding</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Coding_Standards" title="Coding Standards">Coding standards</a>, <a href="/wiki/Understanding_SS13_code" title="Understanding SS13 code">Understanding SS13 code</a>, <a href="/wiki/SS13_for_experienced_programmers" title="SS13 for experienced programmers">SS13 for experienced programmers</a>, <a href="/wiki/Binary_flags" title="Binary flags">Binary flags‎</a>, <a href="/wiki/Getting_Your_Pull_Accepted" title="Getting Your Pull Accepted">Getting Your Pull Accepted</a>, <a href="/wiki/Text_Formatting" title="Text Formatting">Text Formatting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Mapping</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_mapping" title="Guide to mapping">Guide to mapping</a>, <a href="/wiki/Map_Merger" title="Map Merger">Map merger</a>
+</td></tr>
+<tr>
+<td align="center"><b>Spriting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_spriting" title="Guide to spriting">Guide to spriting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Wiki</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_wiki" title="Guide to contributing to the wiki">Guide to contributing to the wiki</a>, <a href="/wiki/Wikicode" title="Wikicode">Wikicode</a>
+</td></tr></table>
+
+
+</div> 
