@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 667 ported, 1704 typetree only, 557 not ported, 2928 files.
+Totals: 668 ported, 1703 typetree only, 557 not ported, 2928 files.
 
 ## code
 
@@ -1175,7 +1175,7 @@ Totals: 667 ported, 1704 typetree only, 557 not ported, 2928 files.
 | bump_teleporter.dm | typetree only | 1 | - |
 | contraband.dm | ported | 91 | [src/game/objects/posters.ts](../server/src/game/objects/posters.ts) |
 | countdown.dm | typetree only | 10 | - |
-| effects.dm | ported | 1 | [src/game/effects/effects.ts](../server/src/game/effects/effects.ts) |
+| effects.dm | ported | 1 | [src/game/antag/cult_comms.ts](../server/src/game/antag/cult_comms.ts), [src/game/effects/effects.ts](../server/src/game/effects/effects.ts) |
 | forcefields.dm | ported | 4 | [src/game/mime.ts](../server/src/game/mime.ts) |
 | glowshroom.dm | typetree only | 3 | - |
 | landmarks.dm | ported | 62 | [src/game/effects/effects.ts](../server/src/game/effects/effects.ts) |
@@ -2138,7 +2138,7 @@ Totals: 667 ported, 1704 typetree only, 557 not ported, 2928 files.
 |---|---|---|---|
 | blood_magic.dm | ported | 19 | [src/game/antag/cult_magic.ts](../server/src/game/antag/cult_magic.ts) |
 | cult.dm | typetree only | 5 | - |
-| cult_comms.dm | typetree only | 9 | - |
+| cult_comms.dm | ported | 9 | [src/game/antag/cult_comms.ts](../server/src/game/antag/cult_comms.ts) |
 | cult_items.dm | ported | 36 | [src/game/antag/cult_items.ts](../server/src/game/antag/cult_items.ts), [src/game/antag/cult_runes.ts](../server/src/game/antag/cult_runes.ts) |
 | cult_structures.dm | ported | 6 | [src/game/antag/cult_structures.ts](../server/src/game/antag/cult_structures.ts) |
 | ritual.dm | not ported | 0 | - |

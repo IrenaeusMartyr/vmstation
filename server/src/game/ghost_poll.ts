@@ -18,10 +18,28 @@ export function pollGhosts(question: string, seconds = 30): Promise<Player[]> {
     resolve(out);
   }, seconds * (process.env.VMSTATION_ENV === "testing" ? 10 : 1000))); // tests don't wait half a minute
 }
+/** pollCandidates() with a group: ask these particular players a yes-or-no question */
+const groupPolls = new Set<number>();
+export function pollGroup(question: string, group: Player[], seconds = 30): Promise<Player[]> {
+  const id = nextPoll++;
+  polls.set(id, new Set());
+  groupPolls.add(id);
+  for (const p of group) p.toChat(`<span class='ghostalert'>${e(question)} <a href='#' data-action='ui' data-ui='ghostpoll' data-act='volunteer' data-poll='${id}'>(Yes)</a></span>`);
+  return new Promise((resolve) => setTimeout(() => {
+    const out = [...(polls.get(id) ?? [])].filter((p) => group.includes(p));
+    polls.delete(id);
+    groupPolls.delete(id);
+    resolve(out);
+  }, seconds * (process.env.VMSTATION_ENV === "testing" ? 10 : 1000)));
+}
+/** Answer a poll directly (tests and admin tools) */
+export function answerPoll(p: Player, id: number) {
+  polls.get(id)?.add(p);
+}
 registerUI("ghostpoll", (p, action, params) => {
   const set = polls.get(Number(params.poll));
   if (action !== "volunteer" || !set) return p.toChat("<span class='warning'>Too late.</span>");
-  if (!(p.mob instanceof Observer)) return;
+  if (!(p.mob instanceof Observer) && !groupPolls.has(Number(params.poll))) return;
   set.add(p);
   p.toChat("<span class='notice'>You have volunteered.</span>");
 });

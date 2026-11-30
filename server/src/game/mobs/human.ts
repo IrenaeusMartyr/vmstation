@@ -498,6 +498,8 @@ export class Human extends Carbon {
     // Lipstick (original lip_style/lip_color)
     if (this.lipStyle && !this.husked && !this.missingLimbs.has("head")) o.push({ icon: "icons/mob/human_face", state: `lips_${this.lipStyle}`, layer: 3.1, color: this.lipColor ?? undefined });
     for (const extra of sp.extraOverlays?.(this) ?? []) o.push(extra);
+    // Things that hang about a body without being worn (the cult's halos)
+    world.events.emit("humanOverlays", this, o);
 
     // worn stuff
     for (const slot of ALL_SLOTS) {
@@ -807,6 +809,7 @@ export class Human extends Carbon {
     if (this.buckledTo) out.push({ id: "buckled", icon: "icons/mob/screen_alert", state: "buckled", name: "Buckled", desc: "You've been buckled to something. Click to unbuckle." });
     for (const a of (this as any).extraAlerts ?? []) out.push(a);
     for (const a of Human.statusAlerts?.(this) ?? []) out.push(a);
+    world.events.emit("humanAlerts", this, out);
     return out;
   }
 

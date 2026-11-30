@@ -515,6 +515,8 @@ export class Rune extends Effect {
     if (g) {
       g.name = `Dark Spirit of ${g.name}`;
       g.color = "#FF0000";
+      // Spiritual Communion and the ghost's blood mark (cult_comms.ts)
+      world.events.emit("cultAscended", g, user);
     }
     const hold = () => {
       if (user.destroyed) return void (this.inUse = false);

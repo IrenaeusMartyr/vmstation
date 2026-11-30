@@ -30,6 +30,13 @@ export const cultState = {
   sacrifices: 0,
   /** Starts at minus one soul: the cult gets one free revive */
   revivesUsed: -1,
+  /** The cult team (cult_comms.ts): the elected master, the vote, the blood mark and how far it has risen */
+  master: null as Human | null,
+  voteCalled: false,
+  reckoningComplete: false,
+  bloodTarget: null as import("../../engine/atom").Atom | null,
+  risen: false,
+  ascendent: false,
 };
 /** Shades, constructs and the like: cultists without a Human body to hang the datum on */
 const cultMobs = new WeakSet<Mob>();
@@ -62,13 +69,23 @@ export class Cultist extends AntagDatum {
   override onGain() {
     super.onGain();
     this.objectives.push(new SacrificeObjective(this), new SummonObjective(this));
-    this.body!.addAction({ id: "cult_comm", name: "Communicate", icon: "icons/mob/actions/actions_cult", state: "cult_comms", use: () => this.body?.client?.send("open:say", { mode: "say" }) });
     this.body!.grantLanguage("narsie");
     world.events.emit("cultistGained", this.body);
   }
   override greet() {
     super.greet();
-    this.body?.toChat("<span class='cult'>You catch a glimpse of the Realm of Nar'Sie, The Geometer of Blood. You now see how flimsy your world is, you see that it should be open to the knowledge of Nar'Sie. Use your ritual dagger (use it in hand) to scribe runes. Talk to the cult with :n... er, with ',n' in their tongue.</span>");
+    this.body?.toChat("<span class='cult'>You catch a glimpse of the Realm of Nar'Sie, The Geometer of Blood. You now see how flimsy your world is, you see that it should be open to the knowledge of Nar'Sie. Use your ritual dagger (use it in hand) to scribe runes, and Communion to whisper to the rest of the cult.</span>");
+  }
+}
+
+/** equip_cultist(): a ritual dagger and ten sheets of runed metal, in the backpack or a pocket */
+export function equipCultist(h: Human, metal = true) {
+  const paths = ["/obj/item/melee/cultblade/dagger", ...(metal ? ["/obj/item/stack/sheet/runed_metal"] : [])];
+  for (const path of paths) {
+    const it = world.spawn<Item>(path, h.getTurf(), path.endsWith("runed_metal") ? { amount: 10 } : undefined);
+    const where = (h.slots.back as any)?.storageInsert?.(it, null, true) ? "backpack" : h.equipToSlot(it, "l_store") ? "left pocket" : h.equipToSlot(it, "r_store") ? "right pocket" : h.putInHands(it, false) ? "hands" : null;
+    if (where) h.toChat(`<span class='danger'>You have a ${escapeHtml(it.name)} in your ${where}.</span>`);
+    else h.toChat(`<span class='userdanger'>Unfortunately, you weren't able to get a ${escapeHtml(it.name)}. This is very bad and you should adminhelp immediately (press F1).</span>`);
   }
 }
 
@@ -82,6 +99,7 @@ export function makeCultist(h: Living) {
   if (!(h instanceof Human)) {
     cultMobs.add(h);
     h.grantLanguage("narsie");
+    world.events.emit("cultistGained", h);
     return;
   }
   const c = new Cultist(h);
@@ -120,8 +138,7 @@ registerMode("cult", () => ({
     cultState.summonAreas = areas.map((a) => a.type);
     for (const h of cultists) {
       makeCultist(h);
-      const dagger = world.spawn<Item>("/obj/item/melee/cultblade/dagger", h.getTurf());
-      if (!h.putInHands(dagger, false)) (h.slots.back as any)?.storageInsert?.(dagger, null, true);
+      equipCultist(h);
     }
   },
   announce() {
