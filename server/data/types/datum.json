@@ -3539,13 +3539,13 @@
    "spamcooldown": 0,
    "admincasterScreen": 0,
    "admincasterFeedMessage": {
-    "$raw": "new /datum/newscaster/feed_message"
+    "$new": "/datum/newscaster/feed_message"
    },
    "admincasterWantedMessage": {
-    "$raw": "new /datum/newscaster/wanted_message"
+    "$new": "/datum/newscaster/wanted_message"
    },
    "admincasterFeedChannel": {
-    "$raw": "new /datum/newscaster/feed_channel"
+    "$new": "/datum/newscaster/feed_channel"
    }
   },
   "parent": "/datum"
@@ -8820,13 +8820,13 @@
    "name": null,
    "id": null,
    "results": {
-    "$raw": "new/list()"
+    "$new": "/list"
    },
    "requiredReagents": {
-    "$raw": "new/list()"
+    "$new": "/list"
    },
    "requiredCatalysts": {
-    "$raw": "new/list()"
+    "$new": "/list"
    },
    "requiredContainer": null,
    "requiredOther": 0,
@@ -40048,7 +40048,7 @@
  "/datum/dna": {
   "vars": {
    "species": {
-    "$raw": "new /datum/species/human"
+    "$new": "/datum/species/human"
    },
    "features": [
     "FFF"
@@ -51712,13 +51712,13 @@
    "name": "Krav Maga",
    "id": "krav maga",
    "neckchop": {
-    "$raw": "new/datum/action/neck_chop()"
+    "$new": "/datum/action/neck_chop"
    },
    "legsweep": {
-    "$raw": "new/datum/action/leg_sweep()"
+    "$new": "/datum/action/leg_sweep"
    },
    "lungpunch": {
-    "$raw": "new/datum/action/lung_punch()"
+    "$new": "/datum/action/lung_punch"
    }
   },
   "parent": "/datum/martial_art"
@@ -51764,19 +51764,19 @@
    "name": "Wrestling",
    "id": "wrestling",
    "slam": {
-    "$raw": "new/datum/action/slam()"
+    "$new": "/datum/action/slam"
    },
    "throwWrassle": {
-    "$raw": "new/datum/action/throw_wrassle()"
+    "$new": "/datum/action/throw_wrassle"
    },
    "kick": {
-    "$raw": "new/datum/action/kick()"
+    "$new": "/datum/action/kick"
    },
    "strike": {
-    "$raw": "new/datum/action/strike()"
+    "$new": "/datum/action/strike"
    },
    "drop": {
-    "$raw": "new/datum/action/drop()"
+    "$new": "/datum/action/drop"
    }
   },
   "parent": "/datum/martial_art"
@@ -60541,7 +60541,7 @@
    "skinTone": "caucasian1",
    "eyeColor": "000",
    "prefSpecies": {
-    "$raw": "new /datum/species/human()"
+    "$new": "/datum/species/human"
    },
    "features": {
     "mcolor": "FFF",
@@ -67201,7 +67201,7 @@
  "/datum/reagents": {
   "vars": {
    "reagentList": {
-    "$raw": "new/list()"
+    "$new": "/list"
    },
    "totalVolume": 0,
    "maximumVolume": 100,
@@ -67210,7 +67210,7 @@
    "lastTick": 1,
    "addictionTick": 1,
    "addictionList": {
-    "$raw": "new/list()"
+    "$new": "/list"
    }
   },
   "parent": "/datum"

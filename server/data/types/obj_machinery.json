@@ -321,7 +321,51 @@
  "/obj/machinery/airalarm/server": {
   "vars": {
    "TLV": {
-    "$raw": "list( \"pressure\"\t\t\t\t\t= new/datum/tlv/no_checks, \"temperature\"\t\t\t\t= new/datum/tlv/no_checks, /datum/gas/oxygen\t\t\t= new/datum/tlv/no_checks, /datum/gas/nitrogen\t\t\t= new/datum/tlv/no_checks, /datum/gas/carbon_dioxide\t= new/datum/tlv/no_checks, /datum/gas/miasma\t\t\t= new/datum/tlv/no_checks, /datum/gas/p"
+    "pressure": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "temperature": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/oxygen": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/nitrogen": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/carbon_dioxide": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/miasma": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/plasma": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/nitrous_oxide": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/bz": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/hypernoblium": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/water_vapor": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/tritium": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/stimulum": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/nitryl": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/pluoxium": {
+     "$new": "/datum/tlv/no_checks"
+    }
    }
   },
   "parent": "/obj/machinery/airalarm"
@@ -4118,7 +4162,7 @@
     "$type": "/obj/item/circuitboard/computer/base_construction"
    },
    "offAction": {
-    "$raw": "new/datum/action/innate/camera_off/base_construction"
+    "$new": "/datum/action/innate/camera_off/base_construction"
    },
    "jumpAction": null,
    "switchModeAction": {
@@ -4810,7 +4854,7 @@
    },
    "linkedServer": null,
    "sparkSystem": {
-    "$raw": "new /datum/effect_system/spark_spread"
+    "$new": "/datum/effect_system/spark_spread"
    },
    "noserver": "<span class='alert'>ALERT: No server detected.</span>",
    "incorrectkey": "<span class='warning'>ALERT: Incorrect decryption key!</span>",

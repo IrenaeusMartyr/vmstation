@@ -109,3 +109,22 @@
 .context-menu a { display: block; padding: 3px 8px; cursor: pointer; color: var(--fg); text-decoration: none; }
 .context-menu a:hover { background: var(--accent); color: #fff; }
 .dmi-icon { image-rendering: pixelated; display: inline-block; vertical-align: middle; }
+
+/* radio channel colours (from the og goonchat css) */
+.sciradio { color: #993399; }
+.comradio { color: #948f02; }
+.medradio { color: #337296; }
+.engradio { color: #fb5613; }
+.secradio { color: #a30000; }
+.centcomradio { color: #686868; }
+.syndradio { color: #6d3f40; }
+.suppradio { color: #a8732b; }
+.servradio { color: #6eaa2c; }
+.aiprivradio { color: #ff00ff; }
+body:not(.theme-light) .radio { color: #31c431; }
+body:not(.theme-light) .comradio { color: #d4cb2a; }
+body:not(.theme-light) .medradio { color: #5ba7d6; }
+body:not(.theme-light) .sciradio { color: #c65bd6; }
+body:not(.theme-light) .secradio { color: #ff4040; }
+.bar { height: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; }
+.bar > div { height: 100%; background: var(--good); }

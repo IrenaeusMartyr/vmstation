@@ -1,0 +1,80 @@
+// windows for machines: apc, smes, canister, air alarm, radio
+import { h } from "../ui/dom";
+import { registerWindow } from "./windows";
+
+function bar(pct: number, color = "") {
+  return h("div", { class: "bar" }, h("div", { style: `width:${Math.max(0, Math.min(100, pct))}%;${color ? `background:${color}` : ""}` }));
+}
+
+registerWindow("apc", (c) => {
+  const d = c.data;
+  const names = ["Off", "Auto (Off)", "On", "Auto (On)"];
+  c.body.append(
+    h("div", { class: "section" },
+      h("div", { class: "row" }, d.locked ? h("span", { class: "bad" }, "Swipe an ID card to unlock this interface.") : h("span", { class: "good" }, "Interface unlocked.")),
+      h("div", { class: "row" }, "Main Breaker: ", h("button", { disabled: d.locked, class: d.operating ? "selected" : "", onclick: () => c.act("breaker") }, d.operating ? "On" : "Off")),
+      h("div", { class: "row" }, `Power Cell: ${d.hasCell ? d.charge + "%" : "Removed"}`), d.hasCell ? bar(d.charge, d.charge < 20 ? "#d33" : "") : null,
+      h("div", { class: "row" }, `Charge Mode: ${["Not Charging", "Charging", "Fully Charged"][d.charging]} `, h("button", { disabled: d.locked, onclick: () => c.act("charge") }, d.chargemode ? "Auto" : "Off")),
+      h("div", { class: "row" }, "External Power: ", d.externalPower ? h("span", { class: "good" }, "Good") : h("span", { class: "bad" }, "None")),
+    ),
+    h("div", { class: "section" }, h("h3", null, "Power Channels"),
+      ...d.channels.map((ch: any) => h("div", { class: "row" },
+        h("span", { style: "width:100px; display:inline-block" }, ch.name), h("span", { class: "dim", style: "width:60px" }, `${ch.load} W`),
+        h("span", { style: "width:80px" }, names[ch.value]),
+        ...[["Auto", 3], ["On", 2], ["Off", 0]].map(([label, v]) => h("button", { disabled: d.locked, onclick: () => c.act("channel", { channel: ch.key, value: v }) }, label as string)),
+      )),
+      h("div", { class: "row" }, `Total Load: ${d.totalLoad} W`),
+    ),
+    h("div", { class: "row" }, h("button", { disabled: d.locked, onclick: () => c.act("cover") }, d.coverlocked ? "Unlock Cover" : "Lock Cover")),
+  );
+});
+
+registerWindow("smes", (c) => {
+  const d = c.data;
+  const num = (key: string, value: number, max: number) => {
+    const inp = h("input", { type: "number", min: "0", max: String(max), step: "5000", value: String(value), style: "width:90px", "data-key": key }) as HTMLInputElement;
+    inp.addEventListener("change", () => c.act(key, { value: Number(inp.value) }));
+    return inp;
+  };
+  c.body.append(
+    h("div", { class: "section" }, h("h3", null, `Stored Energy: ${d.capacityPercent}%`), bar(d.capacityPercent)),
+    h("div", { class: "section" }, h("h3", null, "Input"),
+      h("div", { class: "row" }, h("button", { class: d.inputAttempt ? "selected" : "", onclick: () => c.act("tryinput") }, d.inputAttempt ? "Auto" : "Off"), d.inputting ? h("span", { class: "good" }, "Charging") : h("span", { class: "dim" }, "Not charging")),
+      h("div", { class: "row" }, "Target: ", num("input", d.inputLevel, d.inputLevelMax), ` W (max ${d.inputLevelMax})`), h("div", { class: "dim" }, `Available: ${d.inputAvailable} W`)),
+    h("div", { class: "section" }, h("h3", null, "Output"),
+      h("div", { class: "row" }, h("button", { class: d.outputAttempt ? "selected" : "", onclick: () => c.act("tryoutput") }, d.outputAttempt ? "On" : "Off"), d.outputting ? h("span", { class: "good" }, "Sending") : h("span", { class: "dim" }, "Not sending")),
+      h("div", { class: "row" }, "Target: ", num("output", d.outputLevel, d.outputLevelMax), ` W (max ${d.outputLevelMax})`), h("div", { class: "dim" }, `Outputting: ${d.outputUsed} W`)),
+  );
+});
+
+registerWindow("canister", (c) => {
+  const d = c.data;
+  const rp = h("input", { type: "range", min: String(d.min), max: String(d.max), value: String(d.releasePressure), "data-key": "rp" }) as HTMLInputElement;
+  rp.addEventListener("change", () => c.act("pressure", { value: Number(rp.value) }));
+  c.body.append(
+    h("div", { class: "section" }, h("div", null, `Tank Pressure: ${d.pressure} kPa`), ...d.contents.map((l: string) => h("div", { class: "dim", html: l }))),
+    h("div", { class: "section" }, h("div", { class: "row" }, `Release Pressure: ${d.releasePressure} kPa`), rp,
+      h("div", { class: "row" }, "Valve: ", h("button", { class: d.valveOpen ? "selected" : "", onclick: () => c.act("valve") }, d.valveOpen ? "Open" : "Closed"))),
+    h("div", { class: "section" }, d.holding ? h("div", { class: "row" }, `Holding: ${d.holding.name} (${d.holding.pressure} kPa) `, h("button", { onclick: () => c.act("eject") }, "Eject")) : h("div", { class: "dim" }, "No tank inserted.")),
+  );
+});
+
+registerWindow("airalarm", (c) => {
+  const d = c.data;
+  const status = ["Optimal", "Caution", "DANGER"][d.danger] ?? "?";
+  c.body.append(
+    h("div", { class: "section" }, h("h3", null, d.area ?? "Air Alarm"), h("div", { class: d.danger >= 2 ? "bad" : d.danger ? "" : "good" }, `Status: ${status}`), ...d.lines.map((l: string) => h("div", { html: l }))),
+    d.locked ? h("div", { class: "dim" }, "Swipe an ID to unlock the controls.") : h("button", { onclick: () => c.act("reset") }, "Reset Alarm"),
+  );
+});
+
+registerWindow("radio", (c) => {
+  const d = c.data;
+  const f = h("input", { type: "number", min: "144.1", max: "148.9", step: "0.2", value: (d.frequency / 10).toFixed(1), style: "width:70px", "data-key": "f" }) as HTMLInputElement;
+  f.addEventListener("change", () => c.act("frequency", { value: Math.round(Number(f.value) * 10) }));
+  c.body.append(
+    h("div", { class: "row" }, "Frequency: ", f, d.freqName ? h("span", { class: "dim" }, ` (${d.freqName})`) : null),
+    h("div", { class: "row" }, h("button", { class: d.broadcasting ? "selected" : "", onclick: () => c.act("broadcast") }, `Microphone: ${d.broadcasting ? "on" : "off"}`), h("button", { class: d.listening ? "selected" : "", onclick: () => c.act("listen") }, `Speaker: ${d.listening ? "on" : "off"}`)),
+    d.channels.length ? h("div", { class: "section" }, h("h3", null, "Channels"), ...d.channels.map((ch: any) => h("div", { class: "row" }, h("button", { class: ch.on ? "selected" : "", onclick: () => c.act("channel", { channel: ch.name }) }, ch.on ? "On" : "Off"), ch.name))) : "",
+  );
+});

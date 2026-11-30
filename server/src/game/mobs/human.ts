@@ -13,6 +13,7 @@ import { pick, prob, rand } from "../util";
 import { skinToneHex, hairState, facialHairState, underwearState } from "./appearance_data";
 import { getSpecies, type Species } from "./species";
 import { namesFile } from "../strings";
+import { talkIntoRadio } from "../radio";
 
 export type SlotName =
   | "back" | "wear_mask" | "neck" | "handcuffed" | "belt" | "wear_id" | "ears" | "glasses" | "gloves"
@@ -234,6 +235,11 @@ export class Human extends Carbon {
     this.updateIcon();
     this.updateHud();
     return true;
+  }
+
+  /** ; and :e prefixes end up here. see radio.ts */
+  talkIntoRadio(text: string, key: string, language: string): boolean {
+    return talkIntoRadio(this, text, key, language);
   }
 
   /** dragging an item onto a hud slot */

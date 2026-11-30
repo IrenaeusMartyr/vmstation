@@ -37319,7 +37319,7 @@
    "throwRange": 7,
    "force": 5,
    "grenades": {
-    "$raw": "new/list()"
+    "$new": "/list"
    },
    "maxGrenades": 3,
    "materials": {
@@ -50627,7 +50627,7 @@
   "vars": {
    "syndie": 1,
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/syndicate"
+    "$new": "/obj/item/encryptionkey/syndicate"
    }
   },
   "parent": "/obj/item/radio/borg"
@@ -50657,7 +50657,7 @@
    "iconState": "abductor_headset",
    "itemState": "abductor_headset",
    "keyslot2": {
-    "$raw": "new /obj/item/encryptionkey/heads/captain"
+    "$new": "/obj/item/encryptionkey/heads/captain"
    }
   },
   "parent": "/obj/item/radio/headset"
@@ -50684,7 +50684,7 @@
    "desc": "The headset of the king.",
    "iconState": "com_headset",
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/heads/captain"
+    "$new": "/obj/item/encryptionkey/heads/captain"
    }
   },
   "parent": "/obj/item/radio/headset/heads"
@@ -50704,7 +50704,7 @@
    "desc": "The headset of the guy in charge of keeping the station powered and undamaged.",
    "iconState": "com_headset",
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/heads/ce"
+    "$new": "/obj/item/encryptionkey/heads/ce"
    }
   },
   "parent": "/obj/item/radio/headset/heads"
@@ -50715,7 +50715,7 @@
    "desc": "The headset of the highly trained medical chief.",
    "iconState": "com_headset",
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/heads/cmo"
+    "$new": "/obj/item/encryptionkey/heads/cmo"
    }
   },
   "parent": "/obj/item/radio/headset/heads"
@@ -50726,7 +50726,7 @@
    "desc": "The headset of the guy who will one day be captain.",
    "iconState": "com_headset",
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/heads/hop"
+    "$new": "/obj/item/encryptionkey/heads/hop"
    }
   },
   "parent": "/obj/item/radio/headset/heads"
@@ -50737,7 +50737,7 @@
    "desc": "The headset of the man in charge of keeping order and protecting the station.",
    "iconState": "com_headset",
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/heads/hos"
+    "$new": "/obj/item/encryptionkey/heads/hos"
    }
   },
   "parent": "/obj/item/radio/headset/heads"
@@ -50757,7 +50757,7 @@
    "desc": "Headset of the fellow who keeps society marching towards technological singularity.",
    "iconState": "com_headset",
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/heads/rd"
+    "$new": "/obj/item/encryptionkey/heads/rd"
    }
   },
   "parent": "/obj/item/radio/headset/heads"
@@ -50768,7 +50768,7 @@
    "desc": "A headset used by the QM and his slaves.",
    "iconState": "cargo_headset",
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/headset_cargo"
+    "$new": "/obj/item/encryptionkey/headset_cargo"
    }
   },
   "parent": "/obj/item/radio/headset"
@@ -50779,7 +50779,7 @@
    "desc": "Headset used by shaft miners.",
    "iconState": "mine_headset",
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/headset_mining"
+    "$new": "/obj/item/encryptionkey/headset_mining"
    }
   },
   "parent": "/obj/item/radio/headset/headset_cargo"
@@ -50790,10 +50790,10 @@
    "desc": "A headset used by the upper echelons of Nanotrasen.",
    "iconState": "cent_headset",
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/headset_com"
+    "$new": "/obj/item/encryptionkey/headset_com"
    },
    "keyslot2": {
-    "$raw": "new /obj/item/encryptionkey/headset_cent"
+    "$new": "/obj/item/encryptionkey/headset_cent"
    }
   },
   "parent": "/obj/item/radio/headset"
@@ -50811,7 +50811,7 @@
  "/obj/item/radio/headset/headset_cent/commander": {
   "vars": {
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/heads/captain"
+    "$new": "/obj/item/encryptionkey/heads/captain"
    }
   },
   "parent": "/obj/item/radio/headset/headset_cent"
@@ -50829,7 +50829,7 @@
    "desc": "A headset with a commanding channel.",
    "iconState": "com_headset",
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/headset_com"
+    "$new": "/obj/item/encryptionkey/headset_com"
    }
   },
   "parent": "/obj/item/radio/headset"
@@ -50840,7 +50840,7 @@
    "desc": "When the engineers wish to chat like girls.",
    "iconState": "eng_headset",
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/headset_eng"
+    "$new": "/obj/item/encryptionkey/headset_eng"
    }
   },
   "parent": "/obj/item/radio/headset"
@@ -50851,7 +50851,7 @@
    "desc": "A headset for the trained staff of the medbay.",
    "iconState": "med_headset",
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/headset_med"
+    "$new": "/obj/item/encryptionkey/headset_med"
    }
   },
   "parent": "/obj/item/radio/headset"
@@ -50862,7 +50862,7 @@
    "desc": "A headset that is a result of the mating between medical and science.",
    "iconState": "medsci_headset",
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/headset_medsci"
+    "$new": "/obj/item/encryptionkey/headset_medsci"
    }
   },
   "parent": "/obj/item/radio/headset"
@@ -50873,7 +50873,7 @@
    "desc": "Made specifically for the roboticists, who cannot decide between departments.",
    "iconState": "rob_headset",
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/headset_rob"
+    "$new": "/obj/item/encryptionkey/headset_rob"
    }
   },
   "parent": "/obj/item/radio/headset"
@@ -50884,7 +50884,7 @@
    "desc": "A sciency headset. Like usual.",
    "iconState": "sci_headset",
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/headset_sci"
+    "$new": "/obj/item/encryptionkey/headset_sci"
    }
   },
   "parent": "/obj/item/radio/headset"
@@ -50895,7 +50895,7 @@
    "desc": "This is used by your elite security force.",
    "iconState": "sec_headset",
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/headset_sec"
+    "$new": "/obj/item/encryptionkey/headset_sec"
    }
   },
   "parent": "/obj/item/radio/headset"
@@ -50916,10 +50916,10 @@
  "/obj/item/radio/headset/headset_sec/alt/department/engi": {
   "vars": {
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/headset_sec"
+    "$new": "/obj/item/encryptionkey/headset_sec"
    },
    "keyslot2": {
-    "$raw": "new /obj/item/encryptionkey/headset_eng"
+    "$new": "/obj/item/encryptionkey/headset_eng"
    }
   },
   "parent": "/obj/item/radio/headset/headset_sec/alt/department"
@@ -50927,10 +50927,10 @@
  "/obj/item/radio/headset/headset_sec/alt/department/med": {
   "vars": {
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/headset_sec"
+    "$new": "/obj/item/encryptionkey/headset_sec"
    },
    "keyslot2": {
-    "$raw": "new /obj/item/encryptionkey/headset_med"
+    "$new": "/obj/item/encryptionkey/headset_med"
    }
   },
   "parent": "/obj/item/radio/headset/headset_sec/alt/department"
@@ -50938,10 +50938,10 @@
  "/obj/item/radio/headset/headset_sec/alt/department/sci": {
   "vars": {
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/headset_sec"
+    "$new": "/obj/item/encryptionkey/headset_sec"
    },
    "keyslot2": {
-    "$raw": "new /obj/item/encryptionkey/headset_sci"
+    "$new": "/obj/item/encryptionkey/headset_sci"
    }
   },
   "parent": "/obj/item/radio/headset/headset_sec/alt/department"
@@ -50949,10 +50949,10 @@
  "/obj/item/radio/headset/headset_sec/alt/department/supply": {
   "vars": {
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/headset_sec"
+    "$new": "/obj/item/encryptionkey/headset_sec"
    },
    "keyslot2": {
-    "$raw": "new /obj/item/encryptionkey/headset_cargo"
+    "$new": "/obj/item/encryptionkey/headset_cargo"
    }
   },
   "parent": "/obj/item/radio/headset/headset_sec/alt/department"
@@ -50963,7 +50963,7 @@
    "desc": "Headset used by the service staff, tasked with keeping the station full, happy and clean.",
    "iconState": "srv_headset",
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/headset_service"
+    "$new": "/obj/item/encryptionkey/headset_service"
    }
   },
   "parent": "/obj/item/radio/headset"
@@ -50974,7 +50974,7 @@
    "desc": "In the criminal justice headset, the encryption key represents two separate but equally important groups. Sec, who investigate crime, and Service, who provide services. These are their comms.",
    "iconState": "srvsec_headset",
    "keyslot": {
-    "$raw": "new /obj/item/encryptionkey/headset_srvsec"
+    "$new": "/obj/item/encryptionkey/headset_srvsec"
    }
   },
   "parent": "/obj/item/radio/headset"
@@ -50987,7 +50987,7 @@
   "vars": {
    "name": " Integrated Subspace Transceiver ",
    "keyslot2": {
-    "$raw": "new /obj/item/encryptionkey/ai"
+    "$new": "/obj/item/encryptionkey/ai"
    },
    "command": true
   },

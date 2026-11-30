@@ -53,6 +53,7 @@ function normalize(v: unknown): unknown {
   if (v && typeof v === "object") {
     const o = v as Record<string, unknown>;
     if ("$type" in o) return o.$type;
+    if ("$new" in o) return o.$new; // "new /obj/foo" defaults: the class spawns one from the path
     if ("$raw" in o) return undefined; // couldnt be parsed, keep the class default
     const out: Record<string, unknown> = {};
     for (const [k, x] of Object.entries(o)) out[k] = normalize(x);

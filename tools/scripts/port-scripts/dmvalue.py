@@ -83,6 +83,10 @@ def parse_value(raw, defines=None):
         return v[1:-1]
     if v.startswith("/") and re.match(r"^/[\w/]+$", v):
         return {"$type": v}
+    m_new = re.match(r"^new\s*(/[\w/]+)\s*(\(\s*\))?$", v)
+    if m_new:
+        # var/obj/item/foo = new /obj/item/foo -> "make one of these when spawned"
+        return {"$new": m_new.group(1)}
     m = re.match(r"^(list|alist)\((.*)\)$", v, re.S)
     if m:
         inner = m.group(2).strip()

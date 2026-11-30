@@ -687,7 +687,7 @@
    "health": 400,
    "iconState": "alienq",
    "smallsprite": {
-    "$raw": "new/datum/action/small_sprite/queen()"
+    "$new": "/datum/action/small_sprite/queen"
    }
   },
   "parent": "/mob/living/carbon/alien/humanoid/royal"
@@ -1286,7 +1286,7 @@
    "maxStepsTick": 6,
    "bestForce": 0,
    "martialArt": {
-    "$raw": "new/datum/martial_art"
+    "$new": "/datum/martial_art"
    },
    "resisting": false,
    "pickpocketing": false,
@@ -2105,7 +2105,7 @@
     "Unable to reach destination"
    ],
    "pathHud": {
-    "$raw": "new /datum/atom_hud/data/bot_path()"
+    "$new": "/datum/atom_hud/data/bot_path"
    },
    "pathImageIcon": "icons/mob/aibots.dmi",
    "pathImageIconState": "path_indicator",
@@ -5477,7 +5477,7 @@
     "$type": "/obj/screen/guardian/ToggleMode/Inactive"
    },
    "namedatum": {
-    "$raw": "new/datum/guardianname()"
+    "$new": "/datum/guardianname"
    },
    "playstyleString": "<span class='holoparasite bold'>You are a standard Guardian. You shouldn't exist!</span>",
    "magicFluffString": "<span class='holoparasite'>You draw the Coder, symbolizing bugs and errors. This shouldn't happen! Submit a bug report!</span>",

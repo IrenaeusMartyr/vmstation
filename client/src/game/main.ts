@@ -14,6 +14,7 @@ import { sound } from "./sound";
 import { input, BIND_LABELS, DEFAULT_BINDS } from "./input";
 import "./kinds";
 import "./admin_kinds";
+import "./kinds_machines";
 
 let hello: HelloPacket | null = null;
 let scene: MapScene | null = null;

@@ -16,8 +16,8 @@ import { adminHelp } from "../admin/ahelp";
 /** radio channel prefixes, same keys as the og (:e engineering, :s security...) */
 export const RADIO_KEYS: Record<string, string> = {
   h: "department", r: "right ear", l: "left ear", i: "intercom", c: "Command", s: "Security", e: "Engineering",
-  m: "Medical", n: "Science", u: "Supply", v: "Service", y: "CentCom", t: "Syndicate", x: "Centcom", b: "binary", g: "changeling",
-  o: "AI Private", p: "Entertainment",
+  m: "Medical", n: "Science", u: "Supply", v: "Service", y: "CentCom", t: "Syndicate", b: "binary", g: "changeling",
+  o: "AI Private",
 };
 
 export const MUTE_IC = 1;
