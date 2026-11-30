@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 537 ported, 1831 typetree only, 560 not ported, 2928 files.
+Totals: 539 ported, 1829 typetree only, 560 not ported, 2928 files.
 
 ## code
 
@@ -1539,7 +1539,7 @@ Totals: 537 ported, 1831 typetree only, 560 not ported, 2928 files.
 | door_assembly.dm | ported | 1 | [src/game/machinery/door_assembly.ts](../server/src/game/machinery/door_assembly.ts) |
 | door_assembly_types.dm | typetree only | 32 | - |
 | dresser.dm | ported | 1 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
-| electricchair.dm | typetree only | 1 | - |
+| electricchair.dm | ported | 1 | [src/game/items/office.ts](../server/src/game/items/office.ts) |
 | extinguisher.dm | ported | 2 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | false_walls.dm | ported | 15 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 | fence.dm | typetree only | 8 | - |
@@ -2391,7 +2391,7 @@ Totals: 537 ported, 1831 typetree only, 560 not ported, 2928 files.
 | infrared.dm | ported | 2 | [src/game/items/assembly2.ts](../server/src/game/items/assembly2.ts) |
 | mousetrap.dm | ported | 2 | [src/game/items/assembly2.ts](../server/src/game/items/assembly2.ts) |
 | proximity.dm | ported | 1 | [src/game/items/assembly.ts](../server/src/game/items/assembly.ts) |
-| shock_kit.dm | typetree only | 1 | - |
+| shock_kit.dm | ported | 1 | [src/game/items/office.ts](../server/src/game/items/office.ts) |
 | signaler.dm | ported | 4 | [src/game/items/assembly.ts](../server/src/game/items/assembly.ts) |
 | timer.dm | ported | 1 | [src/game/items/assembly.ts](../server/src/game/items/assembly.ts) |
 | voice.dm | ported | 1 | [src/game/items/assembly2.ts](../server/src/game/items/assembly2.ts) |

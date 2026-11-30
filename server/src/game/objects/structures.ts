@@ -447,6 +447,22 @@ export class Chair extends Structure {
     return false;
   }
 
+  /** chair.dm: a shock kit turns it into an electric chair (game/items/office.ts) */
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
+    if (item.isType("/obj/item/assembly/shock_kit") && !this.isType("/obj/structure/chair/e_chair")) {
+      const t = this.getTurf();
+      if (!t || !user.unequip(item, true)) return true;
+      const chair = world.spawn<Chair & { part: Item | null }>("/obj/structure/chair/e_chair", t);
+      this.playSound("sound/items/deconstruct.ogg", 50, true);
+      chair.dir = this.dir;
+      chair.part = item;
+      item.forceMove(chair);
+      this.qdel();
+      return true;
+    }
+    return super.attackBy(item, user, params);
+  }
+
   /** Dragging a mob onto the chair buckles them */
   override async mouseDrop(dropped: Atom, user: Mob) {
     if (dropped instanceof Living && user.adjacent(this) && user.adjacent(dropped) && !user.incapacitated()) {

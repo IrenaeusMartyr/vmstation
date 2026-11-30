@@ -10,7 +10,9 @@ import { Movable } from "../../engine/movable";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { typeExists, initial } from "../../engine/typetree";
-import { Structure } from "../objects/structures";
+import { Structure, Chair } from "../objects/structures";
+import { POWER_EQUIP } from "../../engine/area";
+import { doSparks } from "../effects/effects";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Signaler } from "./assembly";
@@ -390,6 +392,11 @@ export class Electropack extends Signaler {
   override type = "/obj/item/electropack";
   override secured = true;
   override receive() {
+    // Part of an electrohelmet assembly: the signal goes to the electric chair it's wired into
+    if (this.loc instanceof ShockKit) {
+      this.loc.receiveSignal();
+      return;
+    }
     const wearer = this.loc;
     if (!(wearer instanceof Living)) return;
     if (Date.now() < this.nextActivate) return;
@@ -398,6 +405,95 @@ export class Electropack extends Signaler {
     wearer.adjustFireLoss(5);
     wearer.knockdown(100);
     this.playSound("sound/effects/sparks4.ogg", 50, true);
+  }
+  override attackBy(item: Item, user: Mob) {
+    if (item.isType("/obj/item/clothing/head/helmet")) {
+      const kit = world.spawn<ShockKit>("/obj/item/assembly/shock_kit", user.getTurf());
+      if (!user.transferItemTo(item, kit)) {
+        user.toChat(`<span class='warning'>${escapeHtml(item.name)} is stuck to your hand, you cannot attach it to ${escapeHtml(this.name)}!</span>`);
+        kit.qdel();
+        return true;
+      }
+      kit.part1 = item;
+      if (user.isHolding(this)) user.unequip(this, true);
+      this.forceMove(kit);
+      kit.part2 = this;
+      user.putInHands(kit);
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+}
+
+// electropack.dm: put a helmet on it and you have the makings of an electric chair
+export class ShockKit extends Item {
+  override type = "/obj/item/assembly/shock_kit";
+  part1: Item | null = null;
+  part2: Electropack | null = null;
+  /** receive_signal(): fire the electric chair we're in */
+  receiveSignal() {
+    if (this.loc instanceof ElectricChair) this.loc.shock();
+  }
+  override attackSelf(user: Mob) {
+    this.part2?.attackSelf(user);
+  }
+  override attackBy(item: Item, user: Mob) {
+    if (item.isTool("wrench")) {
+      user.toChat(`<span class='notice'>You disassemble ${escapeHtml(this.name)}.</span>`);
+      const t = this.getTurf();
+      for (const p of [this.part1, this.part2]) p?.forceMove(t);
+      this.part1 = this.part2 = null;
+      this.qdel();
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+}
+
+/** electricchair.dm */
+export class ElectricChair extends Chair {
+  override type = "/obj/structure/chair/e_chair";
+  part: ShockKit | null = null;
+  lastTime = 0;
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
+    if (item.isTool("wrench")) {
+      const t = this.getTurf();
+      const chair = world.spawn("/obj/structure/chair", t);
+      item.playSound("sound/items/ratchet.ogg", 50, true);
+      chair.dir = this.dir;
+      this.part?.forceMove(t);
+      this.part = null;
+      this.qdel();
+      return true;
+    }
+    return super.attackBy(item, user, params);
+  }
+  /** Takes 5000W from the area's equipment channel and fries whoever is buckled in, twice */
+  shock() {
+    if (Date.now() < this.lastTime + 5000) return;
+    this.lastTime = Date.now();
+    const area = this.getTurf()?.area;
+    if (!area || !area.powered(POWER_EQUIP)) return;
+    area.usePower(5000, POWER_EQUIP);
+    world.fx({ kind: "flick", id: this.id, state: "echair_shock", duration: 1000 }, this);
+    doSparks(12, this);
+    for (const m of [...this.buckledMobs]) {
+      if (!(m instanceof Living)) continue;
+      const zap = () => {
+        const gloves = (m as Human).slots?.gloves;
+        const dmg = 85 * (gloves ? gloves.siemensCoefficient : 1);
+        if (dmg <= 0) return;
+        m.adjustFireLoss(dmg);
+        m.paralyze(Math.min(100, dmg * 2));
+        m.jitteriness += 20;
+        world.events.emit("mobShocked", m, dmg);
+      };
+      zap();
+      m.toChat("<span class='userdanger'>You feel a deep shock course through your body!</span>");
+      this.addTimer(zap, 1);
+      log(LogCategory.Attack, `${m.ckey ?? "npc"}/${m.name} was electrocuted by an electric chair`);
+    }
+    this.visibleMessage("<span class='danger'>The electric chair went off!</span>", "<span class='italics'>You hear a deep sharp shock!</span>");
   }
 }
 
@@ -523,6 +619,8 @@ registerType("/obj/structure/barricade/wooden", WoodenBarricade);
 registerType("/obj/structure/kitchenspike", KitchenSpike);
 registerType("/obj/item/restraints/legcuffs/beartrap", BearTrap);
 registerType("/obj/item/electropack", Electropack);
+registerType("/obj/item/assembly/shock_kit", ShockKit);
+registerType("/obj/structure/chair/e_chair", ElectricChair);
 registerType("/obj/item/razor", Razor);
 registerType("/obj/item/lipstick", Lipstick);
 registerType("/obj/item/coin", Coin);
