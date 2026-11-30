@@ -170,6 +170,8 @@ import "./holidays";
 import "./mobs/golems";
 import "./antag/ninja";
 import "./antag/sentient_disease";
+import "./antag/clockcult";
+import "./antag/clock_slab";
 import "./mobs/guardian";
 import "./items/fantasy";
 import "./antag/revenant";

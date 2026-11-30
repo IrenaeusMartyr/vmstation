@@ -205,7 +205,7 @@ export function prefsWindowData(p: Player) {
     quirks: quirkMenuData(p.prefs.quirks),
     ghostForms: GHOST_FORMS,
     lizard: Object.fromEntries(Object.keys(LIZARD_PARTS).map((k) => [k, lizardOptions(k).map((o) => o.name)])),
-    antagRoles: ["traitor", "brother", "changeling", "wizard", "cultist", "revolutionary", "operative", "gangster", "blob", "abductor", "alien", "monkey"],
+    antagRoles: ["traitor", "brother", "changeling", "wizard", "cultist", "servant of Ratvar", "revolutionary", "operative", "gangster", "blob", "abductor", "alien", "monkey"],
   };
 }
 

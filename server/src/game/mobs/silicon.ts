@@ -137,6 +137,8 @@ export class AI extends Silicon {
   override anchored = true;
   aiEye: AIEye | null = null;
   core = "ai";
+  /** can_be_carded: a servant of Ratvar's core is bolted into the brass */
+  canBeCarded = true;
   holding: Item | null = null;
   battery = 200;
   /** Carded: no remote control of machines (the intellicard's wireless toggle) */

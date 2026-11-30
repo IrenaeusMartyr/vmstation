@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 723 ported, 1652 typetree only, 553 not ported, 2928 files.
+Totals: 747 ported, 1633 typetree only, 548 not ported, 2928 files.
 
 ## code
 
@@ -37,7 +37,7 @@ Totals: 723 ported, 1652 typetree only, 553 not ported, 2928 files.
 | cargo.dm | not ported | 0 | - |
 | cinematics.dm | not ported | 0 | - |
 | cleaning.dm | not ported | 0 | - |
-| clockcult.dm | not ported | 0 | - |
+| clockcult.dm | ported | 0 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
 | colors.dm | not ported | 0 | - |
 | combat.dm | not ported | 0 | - |
 | components.dm | not ported | 0 | - |
@@ -265,7 +265,7 @@ Totals: 723 ported, 1652 typetree only, 553 not ported, 2928 files.
 | controller.dm | typetree only | 1 | - |
 | failsafe.dm | typetree only | 1 | - |
 | globals.dm | typetree only | 1 | - |
-| master.dm | ported | 1 | [src/admin/admin.ts](../server/src/admin/admin.ts), [src/console/console.ts](../server/src/console/console.ts), [src/game/antag/abductor.ts](../server/src/game/antag/abductor.ts), [src/game/antag/blob.ts](../server/src/game/antag/blob.ts), [src/game/antag/changeling.ts](../server/src/game/antag/changeling.ts), [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/antag/malf.ts](../server/src/game/antag/malf.ts), [src/game/antag/revolution.ts](../server/src/game/antag/revolution.ts), [src/game/antag/xeno.ts](../server/src/game/antag/xeno.ts), [src/game/atmos/air.ts](../server/src/game/atmos/air.ts), [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts), [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts), [src/game/atmos/pipes.ts](../server/src/game/atmos/pipes.ts), [src/game/botany/bees.ts](../server/src/game/botany/bees.ts), [src/game/combat/magic.ts](../server/src/game/combat/magic.ts), [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts), [src/game/disease/disease.ts](../server/src/game/disease/disease.ts), [src/game/economy.ts](../server/src/game/economy.ts), [src/game/events/events.ts](../server/src/game/events/events.ts), [src/game/gamemodes/meteor.ts](../server/src/game/gamemodes/meteor.ts), [src/game/index.ts](../server/src/game/index.ts), [src/game/items/assembly.ts](../server/src/game/items/assembly.ts), [src/game/items/assembly2.ts](../server/src/game/items/assembly2.ts), [src/game/items/flightsuit.ts](../server/src/game/items/flightsuit.ts), [src/game/items/gadgets.ts](../server/src/game/items/gadgets.ts), [src/game/items/gear.ts](../server/src/game/items/gear.ts), [src/game/items/items.ts](../server/src/game/items/items.ts), [src/game/items/powersuit.ts](../server/src/game/items/powersuit.ts), [src/game/items/scanners.ts](../server/src/game/items/scanners.ts), [src/game/machinery/syndicatebomb.ts](../server/src/game/machinery/syndicatebomb.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts), [src/game/mining/necropolis.ts](../server/src/game/mining/necropolis.ts), [src/game/mobs/animals/farm.ts](../server/src/game/mobs/animals/farm.ts), [src/game/mobs/animals/spiders.ts](../server/src/game/mobs/animals/spiders.ts), [src/game/mobs/monkey.ts](../server/src/game/mobs/monkey.ts), [src/game/mobs/simple.ts](../server/src/game/mobs/simple.ts), [src/game/mobs/spacemove.ts](../server/src/game/mobs/spacemove.ts), [src/game/mood.ts](../server/src/game/mood.ts), [src/game/objects/disposals.ts](../server/src/game/objects/disposals.ts), [src/game/power/power.ts](../server/src/game/power/power.ts), [src/game/power/singularity.ts](../server/src/game/power/singularity.ts), [src/game/research/nanites.ts](../server/src/game/research/nanites.ts), [src/game/research/research.ts](../server/src/game/research/research.ts), [src/game/shuttle/emergency.ts](../server/src/game/shuttle/emergency.ts), [src/game/status_effects.ts](../server/src/game/status_effects.ts), [src/game/ticker.ts](../server/src/game/ticker.ts), [src/game/ui.ts](../server/src/game/ui.ts), [src/game/weather.ts](../server/src/game/weather.ts), [src/index.ts](../server/src/index.ts), [src/net/room.ts](../server/src/net/room.ts) |
+| master.dm | ported | 1 | [src/admin/admin.ts](../server/src/admin/admin.ts), [src/console/console.ts](../server/src/console/console.ts), [src/game/antag/abductor.ts](../server/src/game/antag/abductor.ts), [src/game/antag/blob.ts](../server/src/game/antag/blob.ts), [src/game/antag/changeling.ts](../server/src/game/antag/changeling.ts), [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts), [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/antag/malf.ts](../server/src/game/antag/malf.ts), [src/game/antag/revolution.ts](../server/src/game/antag/revolution.ts), [src/game/antag/xeno.ts](../server/src/game/antag/xeno.ts), [src/game/atmos/air.ts](../server/src/game/atmos/air.ts), [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts), [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts), [src/game/atmos/pipes.ts](../server/src/game/atmos/pipes.ts), [src/game/botany/bees.ts](../server/src/game/botany/bees.ts), [src/game/combat/magic.ts](../server/src/game/combat/magic.ts), [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts), [src/game/disease/disease.ts](../server/src/game/disease/disease.ts), [src/game/economy.ts](../server/src/game/economy.ts), [src/game/events/events.ts](../server/src/game/events/events.ts), [src/game/gamemodes/meteor.ts](../server/src/game/gamemodes/meteor.ts), [src/game/index.ts](../server/src/game/index.ts), [src/game/items/assembly.ts](../server/src/game/items/assembly.ts), [src/game/items/assembly2.ts](../server/src/game/items/assembly2.ts), [src/game/items/flightsuit.ts](../server/src/game/items/flightsuit.ts), [src/game/items/gadgets.ts](../server/src/game/items/gadgets.ts), [src/game/items/gear.ts](../server/src/game/items/gear.ts), [src/game/items/items.ts](../server/src/game/items/items.ts), [src/game/items/powersuit.ts](../server/src/game/items/powersuit.ts), [src/game/items/scanners.ts](../server/src/game/items/scanners.ts), [src/game/machinery/syndicatebomb.ts](../server/src/game/machinery/syndicatebomb.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts), [src/game/mining/necropolis.ts](../server/src/game/mining/necropolis.ts), [src/game/mobs/animals/farm.ts](../server/src/game/mobs/animals/farm.ts), [src/game/mobs/animals/spiders.ts](../server/src/game/mobs/animals/spiders.ts), [src/game/mobs/monkey.ts](../server/src/game/mobs/monkey.ts), [src/game/mobs/simple.ts](../server/src/game/mobs/simple.ts), [src/game/mobs/spacemove.ts](../server/src/game/mobs/spacemove.ts), [src/game/mood.ts](../server/src/game/mood.ts), [src/game/objects/disposals.ts](../server/src/game/objects/disposals.ts), [src/game/power/power.ts](../server/src/game/power/power.ts), [src/game/power/singularity.ts](../server/src/game/power/singularity.ts), [src/game/research/nanites.ts](../server/src/game/research/nanites.ts), [src/game/research/research.ts](../server/src/game/research/research.ts), [src/game/shuttle/emergency.ts](../server/src/game/shuttle/emergency.ts), [src/game/status_effects.ts](../server/src/game/status_effects.ts), [src/game/ticker.ts](../server/src/game/ticker.ts), [src/game/ui.ts](../server/src/game/ui.ts), [src/game/weather.ts](../server/src/game/weather.ts), [src/index.ts](../server/src/index.ts), [src/net/room.ts](../server/src/net/room.ts) |
 | subsystem.dm | typetree only | 1 | - |
 
 ## code/controllers/configuration
@@ -828,7 +828,7 @@ Totals: 723 ported, 1652 typetree only, 553 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| clock_cult.dm | typetree only | 4 | - |
+| clock_cult.dm | ported | 4 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
 
 ## code/game/gamemodes/clown_ops
 
@@ -1246,7 +1246,7 @@ Totals: 723 ported, 1652 typetree only, 553 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| clockcult.dm | typetree only | 39 | - |
+| clockcult.dm | ported | 39 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
 | cult.dm | typetree only | 34 | - |
 | miscellaneous.dm | typetree only | 65 | - |
 | temporary_visual.dm | ported | 2 | [src/game/effects/effects.ts](../server/src/game/effects/effects.ts) |
@@ -2027,22 +2027,22 @@ Totals: 723 ported, 1652 typetree only, 553 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| clock_effect.dm | typetree only | 1 | - |
-| clock_item.dm | typetree only | 1 | - |
-| clock_mobs.dm | typetree only | 1 | - |
-| clock_scripture.dm | typetree only | 5 | - |
-| clock_structure.dm | typetree only | 3 | - |
-| clockcult.dm | typetree only | 3 | - |
+| clock_effect.dm | ported | 1 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
+| clock_item.dm | ported | 1 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts), [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
+| clock_mobs.dm | ported | 1 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
+| clock_scripture.dm | ported | 5 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts), [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
+| clock_structure.dm | ported | 3 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
+| clockcult.dm | ported | 3 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
 
 ## code/modules/antagonists/clockcult/clock_effects
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| city_of_cogs_rift.dm | typetree only | 1 | - |
+| city_of_cogs_rift.dm | ported | 1 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
 | clock_overlay.dm | typetree only | 4 | - |
-| clock_sigils.dm | typetree only | 5 | - |
+| clock_sigils.dm | ported | 5 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts) |
 | general_markers.dm | typetree only | 5 | - |
-| servant_blocker.dm | typetree only | 1 | - |
+| servant_blocker.dm | ported | 1 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
 | spatial_gateway.dm | typetree only | 1 | - |
 
 ## code/modules/antagonists/clockcult/clock_helpers
@@ -2050,13 +2050,13 @@ Totals: 723 ported, 1652 typetree only, 553 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | clock_powerdrain.dm | not ported | 0 | - |
-| component_helpers.dm | not ported | 0 | - |
+| component_helpers.dm | ported | 0 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
 | fabrication_helpers.dm | not ported | 0 | - |
-| hierophant_network.dm | typetree only | 1 | - |
-| power_helpers.dm | not ported | 0 | - |
-| ratvarian_language.dm | not ported | 0 | - |
-| scripture_checks.dm | not ported | 0 | - |
-| slab_abilities.dm | typetree only | 2 | - |
+| hierophant_network.dm | ported | 1 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
+| power_helpers.dm | ported | 0 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
+| ratvarian_language.dm | ported | 0 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
+| scripture_checks.dm | ported | 0 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
+| slab_abilities.dm | ported | 2 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts) |
 
 ## code/modules/antagonists/clockcult/clock_items
 
@@ -2064,14 +2064,14 @@ Totals: 723 ported, 1652 typetree only, 553 not ported, 2928 files.
 |---|---|---|---|
 | clock_components.dm | typetree only | 22 | - |
 | clockwork_armor.dm | typetree only | 4 | - |
-| clockwork_slab.dm | typetree only | 11 | - |
+| clockwork_slab.dm | ported | 11 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts) |
 | clockwork_weaponry.dm | typetree only | 1 | - |
 | construct_chassis.dm | typetree only | 3 | - |
-| integration_cog.dm | typetree only | 1 | - |
+| integration_cog.dm | ported | 1 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts) |
 | judicial_visor.dm | typetree only | 2 | - |
 | replica_fabricator.dm | typetree only | 4 | - |
 | soul_vessel.dm | typetree only | 1 | - |
-| wraith_spectacles.dm | typetree only | 3 | - |
+| wraith_spectacles.dm | ported | 3 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts) |
 
 ## code/modules/antagonists/clockcult/clock_items/clock_weapons
 
@@ -2093,7 +2093,7 @@ Totals: 723 ported, 1652 typetree only, 553 not ported, 2928 files.
 |---|---|---|---|
 | scripture_applications.dm | typetree only | 4 | - |
 | scripture_cyborg.dm | typetree only | 2 | - |
-| scripture_drivers.dm | typetree only | 10 | - |
+| scripture_drivers.dm | ported | 10 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts) |
 | scripture_scripts.dm | typetree only | 8 | - |
 
 ## code/modules/antagonists/clockcult/clock_structures
@@ -2101,13 +2101,13 @@ Totals: 723 ported, 1652 typetree only, 553 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | _trap_object.dm | typetree only | 2 | - |
-| ark_of_the_clockwork_justicar.dm | typetree only | 2 | - |
+| ark_of_the_clockwork_justicar.dm | ported | 2 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
 | clockwork_obelisk.dm | typetree only | 1 | - |
 | eminence_spire.dm | typetree only | 1 | - |
 | heralds_beacon.dm | typetree only | 1 | - |
 | mania_motor.dm | typetree only | 1 | - |
 | ocular_warden.dm | typetree only | 1 | - |
-| ratvar_the_clockwork_justicar.dm | typetree only | 1 | - |
+| ratvar_the_clockwork_justicar.dm | ported | 1 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
 | taunting_trail.dm | typetree only | 1 | - |
 | wall_gear.dm | typetree only | 2 | - |
 

@@ -363,3 +363,48 @@ registerWindow("crafting", (c) => {
     ...(d.recipes as any[]).filter((r) => r.category === cur && (!onlyCan || r.can)).map((r) => h("div", { class: "row" }, h("button", { disabled: !r.can, onclick: () => c.act("craft", { id: r.id }) }, "Craft"), h("b", null, r.name), h("span", { class: "dim" }, r.reqs))),
   );
 });
+
+// ---- the clockwork slab (clockcult tgui "clockwork_slab"): scripture by tier, quickbinds, and the Recollection ----
+registerWindow("clockwork_slab", (c) => {
+  const d = c.data;
+  const act = (action: string, params: Record<string, unknown> = {}) => c.act(action, { slab: d.slab, ...params });
+  const html = (s: string) => {
+    const el = h("div");
+    el.innerHTML = s;
+    return el;
+  };
+  const top = h("div", { class: "row" },
+    h("b", { style: "color:#B18B25" }, `${d.power} power is available for scripture and other consumers.`),
+    h("button", { onclick: () => act("toggle") }, d.recollection ? "Scripture" : "Recollection"));
+  if (d.recollection) {
+    c.body.append(top,
+      h("div", { class: "row" }, ...(d.categories as { name: string; desc: string }[]).map((k) => h("button", { title: k.desc, onclick: () => act("rec_category", { category: k.name }) }, k.name))),
+      html(d.recText), html(d.recBinds));
+    return;
+  }
+  const tiers = h("div", { class: "row" }, ...(d.tiers as string[]).map((t) => h("button", { class: t === d.selected ? "selected" : "", onclick: () => act("select", { tier: t }) }, t)));
+  const info = h("div", { style: "color:#B18B25" }, d.unlocked ? h("b", null, d.tierInfo) : h("i", null, d.tierInfo));
+  const legend = h("div", { class: "dim" },
+    h("span", { style: "color:#DAAA18" }, "Yellow: construction and building. "),
+    h("span", { style: "color:#880020" }, "Red: attacking and offense. "),
+    h("span", { style: "color:#1E8CE1" }, "Blue: healing and defense. "),
+    h("span", { style: "color:#AF0AAF" }, "Purple: niche but still important! "),
+    h("i", null, "Italic names are important to success."));
+  const rows = (d.scripture as any[]).map((s) => {
+    const name = h("b", { style: `color:${s.color}`, title: s.tip }, s.name);
+    return h("div", { class: "section" },
+      h("div", { class: "row" },
+        s.important ? h("i", null, name) : name,
+        h("span", { style: `color:${s.color}` }, `(${s.descname})`),
+        h("span", { class: "dim" }, s.required),
+        s.invokers ? h("span", { style: "color:#B18B25" }, `Invokers: ${s.invokers}`) : h("span"),
+        h("button", { disabled: !d.unlocked, onclick: () => act("recite", { id: s.id }) }, "Recite"),
+        s.quickbind ? h("button", { onclick: () => {
+          if (s.bound) return act("bind", { id: s.id });
+          const idx = window.prompt(`Position of ${s.name}, 1 to 5?`, "1");
+          if (idx) act("bind", { id: s.id, index: Number(idx) });
+        } }, s.bound ? `Unbind (${s.bound})` : "Quickbind") : h("span")),
+      h("div", { class: "dim" }, s.tip));
+  });
+  c.body.append(top, tiers, info, legend, ...rows);
+});

@@ -171,6 +171,7 @@ export class Intellicard extends Item {
     if (target instanceof AI) {
       if (this.ai) return user.toChat("<span class='warning'>The card already holds an AI!</span>");
       if (!target.ckey && !target.client) return user.toChat("<span class='warning'>No intelligence patterns detected.</span>");
+      if (!target.canBeCarded) return user.toChat("<span class='boldwarning'>Transfer failed.</span>");
       const t = target.getTurf();
       if (!t) return;
       const core = world.spawn<AICore>("/obj/structure/AIcore/deactivated", t);

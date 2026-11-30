@@ -260,23 +260,39 @@ export class Living extends Mob {
   }
 
   // ---- status effects ----
+  /** stun_absorption: named wards (Vanguard and friends) that eat stuns while active and keep count of what they ate */
+  stunAbsorption = new Map<string, { endTime: number; priority: number; absorbed: number; message: string; selfMessage: string; examine: string }>();
+  addStunAbsorption(key: string, durationDs: number, priority: number, message = "", selfMessage = "", examine = "") {
+    const old = this.stunAbsorption.get(key);
+    this.stunAbsorption.set(key, { endTime: durationDs === Infinity ? Infinity : Date.now() + durationDs * 100, priority, absorbed: old && old.endTime > Date.now() ? old.absorbed : 0, message, selfMessage, examine });
+  }
+  /** stun_absorb_check(): the highest priority active ward takes the stun */
+  absorbStun(ds: number) {
+    let best: { endTime: number; priority: number; absorbed: number; message: string; selfMessage: string } | null = null;
+    const now = Date.now();
+    for (const a of this.stunAbsorption.values()) if (a.endTime > now && (!best || a.priority > best.priority)) best = a;
+    if (!best) return false;
+    best.absorbed += ds;
+    if (best.message || best.selfMessage) this.visibleMessage(best.message ? `<span class='warning'>${escapeHtml(this.name)}${best.message}</span>` : "", best.selfMessage ? `<span class='boldwarning'>${best.selfMessage}</span>` : undefined, undefined, this);
+    return true;
+  }
   stun(ds: number) {
     ds *= this.stunMod;
-    if (this.hasTrait(Trait.StunImmune)) return;
+    if (this.hasTrait(Trait.StunImmune) || this.absorbStun(ds)) return;
     this.stunnedUntil = Math.max(this.stunnedUntil, Date.now() + ds * 100);
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
   }
   knockdown(ds: number) {
     ds *= this.stunMod;
-    if (this.hasTrait(Trait.StunImmune)) return;
+    if (this.hasTrait(Trait.StunImmune) || this.absorbStun(ds)) return;
     this.knockdownUntil = Math.max(this.knockdownUntil, Date.now() + ds * 100);
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
   }
   paralyze(ds: number) {
     ds *= this.stunMod;
-    if (this.hasTrait(Trait.StunImmune)) return;
+    if (this.hasTrait(Trait.StunImmune) || this.absorbStun(ds)) return;
     this.paralyzedUntil = Math.max(this.paralyzedUntil, Date.now() + ds * 100);
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
