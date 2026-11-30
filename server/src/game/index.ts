@@ -88,6 +88,7 @@ import "./antag/brothers";
 import "./antag/xeno";
 import "./machinery/gateway";
 import { populateLavaland } from "./mining/necropolis";
+import { pickSpaceRuins, placeLavaRuins } from "./ruins";
 import "./machinery/door_assembly";
 import "./antag/abductor";
 import "./botany/bees";
@@ -148,11 +149,13 @@ export async function bootGame() {
   world.loadMap(file, "station");
   // lavaland, for the miners (and the ashwalkers, and the lava dwarfs)
   if (process.env.VMSTATION_NO_LAVALAND !== "1") {
-    world.loadMap("map_files/Mining/Lavaland.json", "mining");
+    const [lava] = world.loadMap("map_files/Mining/Lavaland.json", "mining");
+    if (process.env.VMSTATION_NO_RUINS !== "1") placeLavaRuins(lava);
     populateLavaland();
   }
   // deep space: an empty z crosslinked with the station through the map edges, with the russian DJ station
-  world.loadSpaceLevel("Deep Space", "space", 128, 128, [["RandomRuins/SpaceRuins/DJstation.json", 55, 52]]);
+  const djStation: [string, number, number] = ["RandomRuins/SpaceRuins/DJstation.json", 118, 116];
+  world.loadSpaceLevel("Deep Space", "space", 255, 255, process.env.VMSTATION_NO_RUINS === "1" ? [djStation] : pickSpaceRuins(255, 255, [djStation]));
   placeLostRadio();
   // away mission for the gateway, one random pick per boot like the og awaymissionconfig
   const away = settings.game.awayMissions ?? [];

@@ -72,6 +72,7 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** VIROLOGY. advanced diseases made of the og symptoms, mutate them with virus food/mutagen/plasma/uranium, analyse them and make cultures and vaccines at the PanD.E.M.I.C. the experimental culture bottles in the virus crate are random advanced viruses.
 - **rscadd** diseases are real now. the virus crate's culture bottles make people sick, health analyzers spot infections, and the usual cures work. wear a mask.
 - **rscadd** the virus crate also comes with a culture of the Ancient Coronavirus, the bug that locked down the whole of old Earth. dont open it in the bar.
+- **rscadd** random ruins are back: every round scatters space ruins around Deep Space and drops lava ruins onto lavaland.
 - **rscadd** space is bigger: drift off the edge of the station and u end up in Deep Space, where the old russian DJ station is floating around.
 - **rscadd** the LOST RADIO: a pink jukebox at the DJ station that only plays lost media. jukeboxes work again in general (songs come from the server's settings).
 - **rscadd** POWERSUITS (#67). research the Powersuits node (needs advanced weapons, advanced power and nanite bio), print a control unit and some modules, wear it on ur back and hit the button. modules: armor plating, arm cannon (ur hand becomes a laser running off the suit cell), nanite interface (slow healing), servos (no slowdown). sealed suits cant be stripped piece by piece.

@@ -257,7 +257,7 @@ class World {
 
   /** writes map rows into a level with the bottom-left corner at (x0, y0). only fills empty cells, and
    * template_noop turfs stay empty so whatever fills the level later shows through */
-  private stampRows(map: MapJson, rows: string[], x0: number, y0: number, z: number): number {
+  private stampRows(map: MapJson, rows: string[], x0: number, y0: number, z: number, overwrite = false): number {
     const lvl = this.level(z)!;
     let atoms = 0;
     for (let r = 0; r < rows.length; r++) {
@@ -266,7 +266,9 @@ class World {
       for (let xi = 0; xi < keys.length; xi++) {
         const x = x0 + xi;
         const cell = map.keys[keys[xi]];
-        if (!cell || x > lvl.width || y > lvl.height || lvl.turfs[(y - 1) * lvl.width + (x - 1)]) continue;
+        if (!cell || x < 1 || y < 1 || x > lvl.width || y > lvl.height) continue;
+        const old = lvl.turfs[(y - 1) * lvl.width + (x - 1)];
+        if (old && !overwrite) continue;
         let turfDef: MapAtom | undefined;
         let areaDef: MapAtom | undefined;
         for (const a of cell) {
@@ -274,6 +276,15 @@ class World {
           else if (a.type.startsWith("/area")) areaDef = a;
         }
         if (turfDef?.type.startsWith("/turf/template_noop")) continue;
+        if (old) {
+          // ruins dropped onto an existing level at boot: the old turf and everything on it make way
+          for (const c of [...old.contents]) c.qdel();
+          const ai = old.area.turfs.indexOf(old);
+          if (ai >= 0) old.area.turfs.splice(ai, 1);
+          (old as { destroyed: boolean }).destroyed = true;
+          this.forget(old);
+          lvl.turfs[(y - 1) * lvl.width + (x - 1)] = null as unknown as Turf;
+        }
         const areaType = !areaDef || areaDef.type.startsWith("/area/template_noop") ? "/area/space" : areaDef.type;
         const area = this.getArea(areaType, areaDef?.vars);
         const turf = create<Turf>(turfDef?.type ?? "/turf/open/space", turfDef?.vars);
@@ -293,6 +304,17 @@ class World {
       }
     }
     return atoms;
+  }
+
+  /** stamp a template onto an existing level, replacing what's there (lavaland ruins). bottom-left at (x0, y0) */
+  placeTemplate(file: string, x0: number, y0: number, z: number): { w: number; h: number } | null {
+    const full = path.isAbsolute(file) ? file : path.join(DATA, "maps", file);
+    if (!fs.existsSync(full)) return null;
+    const map = JSON.parse(fs.readFileSync(full, "utf8")) as MapJson;
+    this.loading = true;
+    for (const rows of map.levels) this.stampRows(map, rows, x0, y0, z, true);
+    this.finishLoading();
+    return { w: map.size[0], h: map.size[1] };
   }
 
   /** an empty space level with ruin templates stamped into it. ruins = [file, x, y] (bottom-left corner) */
