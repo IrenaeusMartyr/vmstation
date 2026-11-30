@@ -13,7 +13,7 @@ test("gravity generator", async () => {
   const gen = [...world.atoms.values()].find((a) => a instanceof G.GravityGenerator) as any;
   assert.ok(gen, "map has a gravity generator");
   assert.equal(gen.parts.length, 8, "3x3 parts");
-  const floor = [...world.level(gen.z)!.turfs].find((t: any) => t && t.isType("/turf/open/floor") && !t.area.type.startsWith("/area/space"));
+  const floor: any = [...world.level(gen.z)!.turfs].find((t: any) => t && t.isType("/turf/open/floor") && !t.area.type.startsWith("/area/space"));
   assert.ok(G.hasGravity(floor), "gravity on");
   const u = world.spawn<any>("/mob/living/carbon/human", gen.getTurf());
   gen.stat = 0;
