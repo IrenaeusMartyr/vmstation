@@ -1,5 +1,5 @@
 // explosions. Ported from datums/explosion.dm. devastation / heavy / light / flash ranges like the original.
-// The bomb cap lives in appsettings (game.bombCap). vm/station raised it so a maxcap actually
+// The bomb cap lives in the settings (VMSTATION_BOMB_CAP_*). vm/station raised it so a maxcap actually
 // takes out a chunk of the station (the issue list said the old one was for losers)
 import { world } from "../engine/world";
 import type { Turf } from "../engine/turf";

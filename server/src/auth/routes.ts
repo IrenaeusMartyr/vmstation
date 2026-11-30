@@ -29,7 +29,7 @@ export function installAuthRoutes(app: Express) {
   app.get("/auth/discord", (req, res) => {
     const { clientId } = settings.auth.discord;
     if (!clientId) {
-      res.status(500).send("discord login isn't set up. put auth.discord.clientId/clientSecret in config/appsettings.local.json");
+      res.status(500).send("discord login isn't set up. put VMSTATION_DISCORD_CLIENT_ID and VMSTATION_DISCORD_CLIENT_SECRET in .env.local");
       return;
     }
     const state = crypto.randomBytes(16).toString("hex");

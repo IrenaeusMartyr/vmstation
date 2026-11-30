@@ -1,9 +1,8 @@
-// Loads config/appsettings.json, then appsettings.<env>.json, then appsettings.local.json on top.
-// Later files win. Objects get merged deep, arrays get replaced (merging arrays is cursed)
+// Server settings, from the .env files at the repository root (see .env for every setting and what it does)
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readJson as readJsonc } from "./util/json";
+import { parseEnv } from "node:util";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 export const DATA = path.join(ROOT, "server/data");
@@ -28,44 +27,108 @@ export interface AppSettings {
 }
 export interface JukeboxSong { title: string; url: string; lengthSeconds?: number }
 
-function deepMerge(base: any, over: any): any {
-  if (over === undefined) return base;
-  if (typeof base !== "object" || base === null || Array.isArray(base) || typeof over !== "object" || over === null || Array.isArray(over)) return over;
-  const out: any = { ...base };
-  for (const [k, v] of Object.entries(over)) {
-    out[k] = deepMerge(base[k], v);
+/** Keys that came from the .env files (not the real environment), so a reload can update them */
+const fromFiles = new Set<string>();
+
+/**
+ * Loads .env, then .env.<environment>, then .env.local from the repository root into process.env, the way
+ * dotenv-flow does it: later files win, and a variable set in the real environment beats every file.
+ */
+function loadEnvFiles(environment: string) {
+  const merged: Record<string, string> = {};
+  for (const name of [".env", `.env.${environment}`, ".env.local", `.env.${environment}.local`]) {
+    const file = path.join(ROOT, name);
+    if (!fs.existsSync(file)) continue;
+    try {
+      Object.assign(merged, parseEnv(fs.readFileSync(file, "utf8")));
+    } catch (e) {
+      throw new Error(`The settings file ${file} could not be read: ${(e as Error).message}`);
+    }
   }
-  return out;
+  for (const [k, v] of Object.entries(merged)) {
+    if (process.env[k] !== undefined && !fromFiles.has(k)) continue;
+    process.env[k] = v;
+    fromFiles.add(k);
+  }
+  if (fs.existsSync(path.join(ROOT, "config/appsettings.local.json"))) console.warn("[config] config/appsettings.local.json is no longer read; move its settings into .env.local");
 }
 
-function readJson(file: string): any {
-  if (!fs.existsSync(file)) return undefined;
-  try {
-    return readJsonc(file);
-  } catch (e) {
-    throw new Error(`The config file ${file} is not valid JSON: ${(e as Error).message}`);
-  }
-}
+const env = (k: string, fallback = "") => process.env[`VMSTATION_${k}`] ?? fallback;
+const num = (k: string, fallback: number) => {
+  const v = Number(env(k, String(fallback)));
+  return Number.isFinite(v) ? v : fallback;
+};
+const bool = (k: string, fallback: boolean) => {
+  const v = env(k, String(fallback)).trim().toLowerCase();
+  return v === "true" || v === "1" || v === "yes";
+};
+const list = (k: string) => env(k).split(",").map((x) => x.trim()).filter(Boolean);
+const RANKS: AdminRank[] = ["mentor", "moderator", "admin", "developer", "superadmin", "gamemaster"];
 
 export const ENVIRONMENT = process.env.VMSTATION_ENV ?? (process.env.NODE_ENV === "production" ? "production" : "development");
 export const IS_PRODUCTION = process.env.NODE_ENV === "production" || ENVIRONMENT === "production";
 
 export function loadSettings(): AppSettings {
-  const dir = path.join(ROOT, "config");
-  let cfg = readJson(path.join(dir, "appsettings.json"));
-  cfg = deepMerge(cfg, readJson(path.join(dir, `appsettings.${ENVIRONMENT}.json`)));
-  cfg = deepMerge(cfg, readJson(path.join(dir, "appsettings.local.json")));
-  if (process.env.VMSTATION_PORT) {
-    cfg.server.port = Number(process.env.VMSTATION_PORT);
-    cfg.server.publicUrl = cfg.server.publicUrl.replace(/:\d+(?=\/?$)/, `:${cfg.server.port}`);
+  loadEnvFiles(ENVIRONMENT);
+  const port = num("PORT", 3000);
+  const users: Record<string, AdminRank> = {};
+  for (const pair of list("ADMINS")) {
+    const i = pair.lastIndexOf(":");
+    const rank = pair.slice(i + 1).trim() as AdminRank;
+    if (i > 0 && RANKS.includes(rank)) users[pair.slice(0, i).trim()] = rank;
+    else console.warn(`[config] VMSTATION_ADMINS: "${pair}" should be name:rank`);
   }
-  if (process.env.VMSTATION_LOBBY_SECONDS) cfg.server.lobbyCountdownSeconds = Number(process.env.VMSTATION_LOBBY_SECONDS);
+  const ranks: Partial<Record<AdminRank, string>> = {};
+  for (const r of RANKS) if (process.env[`VMSTATION_RANK_${r.toUpperCase()}`] !== undefined) ranks[r] = env(`RANK_${r.toUpperCase()}`);
+  const devRank = env("DEV_LOGIN_RANK").trim() as AdminRank;
+  const cfg: AppSettings = {
+    server: {
+      name: env("SERVER_NAME", "/vm/station"),
+      port,
+      // A port given on its own (VMSTATION_PORT=3190 for a second copy) moves the public url along with it
+      publicUrl: env("PUBLIC_URL", `http://localhost:${port}`).replace(/:\d+(?=\/?$)/, `:${port}`),
+      tabTitle: env("TAB_TITLE", "/vm/station 13"),
+      maxPlayers: num("MAX_PLAYERS", 80),
+      tickRate: num("TICK_RATE", 20),
+      map: env("MAP", "BoxStation"),
+      mapRotation: list("MAP_ROTATION"),
+      lobbyCountdownSeconds: num("LOBBY_SECONDS", 180),
+      motd: env("MOTD"),
+    },
+    auth: {
+      discord: { clientId: env("DISCORD_CLIENT_ID"), clientSecret: env("DISCORD_CLIENT_SECRET"), redirectPath: env("DISCORD_REDIRECT_PATH", "/auth/discord/callback") },
+      sessionSecret: env("SESSION_SECRET"),
+      devLogin: bool("DEV_LOGIN", false),
+      devLoginRank: RANKS.includes(devRank) ? devRank : null,
+    },
+    admins: { users, ranks },
+    database: {
+      enabled: bool("DB_ENABLED", false),
+      host: env("DB_HOST", "127.0.0.1"),
+      port: num("DB_PORT", 3306),
+      user: env("DB_USER", "vmstation"),
+      password: env("DB_PASSWORD"),
+      database: env("DB_NAME", "vmstation"),
+      prefix: env("DB_PREFIX", "SS13_"),
+    },
+    links: { wiki: env("LINK_WIKI"), sourceCode: env("LINK_SOURCE_CODE"), bugReport: env("LINK_BUG_REPORT"), rules: env("LINK_RULES"), discord: env("LINK_DISCORD") },
+    game: {
+      jobPlaytimeRequirements: bool("JOB_PLAYTIME_REQUIREMENTS", true),
+      enforceHumanAuthority: bool("ENFORCE_HUMAN_AUTHORITY", true),
+      bombCap: { devastation: num("BOMB_CAP_DEVASTATION", 20), heavy: num("BOMB_CAP_HEAVY", 40), light: num("BOMB_CAP_LIGHT", 80), flash: num("BOMB_CAP_FLASH", 80) },
+      pollMinimumHours: num("POLL_MINIMUM_HOURS", 5),
+      allowedRandomEvents: bool("RANDOM_EVENTS", true),
+      allowHolidays: bool("ALLOW_HOLIDAYS", true),
+      awayMissions: list("AWAY_MISSIONS"),
+      gatewayDelayMinutes: num("GATEWAY_DELAY_MINUTES", 20),
+    },
+  };
   // NO dev login in prod. Not even if you ask nicely. Not even if your config says so
   if (IS_PRODUCTION && cfg.auth.devLogin) {
     console.warn("[config] devLogin is not allowed in production; disabling it");
     cfg.auth.devLogin = false;
   }
-  return cfg as AppSettings;
+  return cfg;
 }
 
 export let settings = loadSettings();

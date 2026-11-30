@@ -9,7 +9,7 @@ export interface Session {
   ckey: string;
   /** Display name */
   name: string;
-  /** The discord username (unique, lowercase). This is what the admin list in appsettings is keyed by */
+  /** The discord username (unique, lowercase). This is what VMSTATION_ADMINS is keyed by */
   username?: string;
   avatar: string | null;
 }

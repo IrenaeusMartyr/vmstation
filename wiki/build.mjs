@@ -9,6 +9,7 @@
 //
 // edits go through the git repo, no community editing. thats the whole permissions system lol
 import fs from "node:fs";
+import { parseEnv } from "node:util";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readJson } from "../server/src/util/json.ts";
@@ -248,7 +249,13 @@ function render(md, known) {
 
 // ---------------------------------------------------------------- the skin ----
 // mediawiki vector, 2019 style, same sidebar as the /tg/station wiki had (pointing at our pages)
-const LINKS = readJson(path.join(ROOT, "..", "config", "appsettings.json")).links ?? {};
+// The link bar settings from the .env files (base, then local overrides)
+const ENV = {};
+for (const f of [".env", ".env.local"]) {
+  const file = path.join(ROOT, "..", f);
+  if (fs.existsSync(file)) Object.assign(ENV, parseEnv(fs.readFileSync(file, "utf8")));
+}
+const LINKS = { sourceCode: process.env.VMSTATION_LINK_SOURCE_CODE ?? ENV.VMSTATION_LINK_SOURCE_CODE, bugReport: process.env.VMSTATION_LINK_BUG_REPORT ?? ENV.VMSTATION_LINK_BUG_REPORT };
 const SIDEBAR = [
   ["/vm/station 13", [["Wiki home page", "/wiki/Main_Page"], ["Play!", "/game"], ["Tutorial", "/wiki/New_Players"], ["Jobs", "/wiki/Jobs"], ["Guides", "/wiki/Guides"], ["Objects", "/wiki/Objects"], ["Locations", "/wiki/Locations"], ["Maps", "/wiki/Maps"], ["Game modes", "/wiki/Game_Mode"], ["Rules", "/wiki/Rules"], ["Changelog", "/wiki/Changelog"]]],
   ["Contribution", [["Code (github)", LINKS.sourceCode || "#"], ["Report a bug", LINKS.bugReport || "#"], ["Contributing to the wiki", "/wiki/Guide_to_contributing_to_the_wiki"], ["Map editor", "/wiki/Guide_to_mapping"]]],

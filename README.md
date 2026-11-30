@@ -19,7 +19,7 @@ www.vmstation.net/wiki     the wiki
 | `server/database/schema.sql` | MariaDB schema to import |
 | `server/data/` | converted maps (json), the typetree (every DM type + var defaults), strings |
 | `shared/` | the network protocol + constants both sides use |
-| `config/` | `appsettings.json` (+ `.testing.json`, `.local.json` overrides) |
+| `.env` | the settings (+ `.env.testing`, `.env.local` overrides) |
 | `build/` | shell scripts: install, build, run, dev, test, setup-db, port-assets, mapedit |
 | `tools/scripts/port-scripts/` | the scripts that converted the DM codebase (dmi/dmm/dm -> png/json) |
 | `tools/map-editor/` | python/tkinter map editor for the json maps (`build/mapedit.sh <map.json>`) |
@@ -44,26 +44,25 @@ server exits with code 77 and `run.sh` boots it straight back up for the next ro
 
 ## Settings
 
-`config/appsettings.json` is the base. `config/appsettings.<environment>.json` goes on top
-(`VMSTATION_ENV=testing` for example), then `config/appsettings.local.json` on top of that.
-The local file is gitignored, put your secrets there (copy `appsettings.local.example.json`).
+Settings are Node-style `.env` files at the repository root, loaded in this order (later wins):
+`.env` (the base, every setting is listed there with what it does), `.env.<environment>`
+(`VMSTATION_ENV=testing` loads `.env.testing`), then `.env.local`. Real environment variables beat all of them.
+`.env.local` is gitignored, put your secrets there (copy `.env.local.example`).
 
 * **Discord login:** make an application at https://discord.com/developers, add the redirect
-  `<publicUrl>/auth/discord/callback`, put the client id/secret in `auth.discord`.
-* **Admins:** `admins.users` maps discord usernames (or ids) to ranks:
+  `<VMSTATION_PUBLIC_URL>/auth/discord/callback`, and set `VMSTATION_DISCORD_CLIENT_ID` and `VMSTATION_DISCORD_CLIENT_SECRET`.
+* **Admins:** `VMSTATION_ADMINS` is a list of `name:rank` pairs (discord usernames or ids), with the ranks
   `mentor`, `moderator`, `admin`, `developer`, `superadmin`, `gamemaster`.
   The defaults (`spessmanmaster`, `spessmansuperadmin`, `spessmandev`) are placeholder users.
-  `admins.ranks` sets the rights of each rank with the original admin_ranks.txt flags
+  `VMSTATION_RANK_<RANK>` sets the rights of each rank with the original admin_ranks.txt flags
   (ADMIN BAN FUN SERVER DEBUG ...). Only superadmin and gamemaster have SERVER, which grants the
   in-game Server tab (the console commands, in game).
 * **Database:** MariaDB. `build/setup-db.sh` creates the db + user and imports the schema,
-  then set `database.enabled` to true. With the database off the game still runs (bans, playtime and
+  then set `VMSTATION_DB_ENABLED=true`. With the database off the game still runs (bans, playtime and
   polls go to `server/data/runtime/memory-db.json`, prefs to json files).
-* **Links:** wiki, rules, source code and the bug report url are all in `links`.
-* **Game:** bomb cap, poll playtime minimum, random events, the away mission list and how long the
-  gateway takes to warm up are in `game`.
-* **Jukeboxes:** song urls (direct audio or youtube) in `jukebox.songs`, and the Lost Radio's in
-  `jukebox.lostRadio`. We can't ship copyrighted music, so bring your own.
+* **Links:** wiki, rules, source code and the bug report url are the `VMSTATION_LINK_*` settings.
+* **Game:** the bomb cap, poll playtime minimum, random events, the away mission list and how long the
+  gateway takes to warm up are in the game section of `.env`.
 
 ## The wiki
 

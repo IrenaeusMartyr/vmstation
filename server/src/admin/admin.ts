@@ -1,5 +1,5 @@
 // admin verbs. The ranks (low to high): mentor, moderator, admin,
-// superadmin, developer, gamemaster. set them in appsettings admins.users
+// superadmin, developer, gamemaster. set them in VMSTATION_ADMINS
 import { addVerb } from "../game/verbs";
 import { cluwnify } from "../game/cluwne";
 import { world } from "../engine/world";

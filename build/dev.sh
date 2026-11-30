@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # dev mode: one server on one port. the client is served live from source (vite hot reload),
 # and the server restarts itself when server/shared/config files change or a round ends.
-# uses config/appsettings.testing.json (dev login on, MiniStation). open the url it prints.
+# uses .env.testing (dev login on, MiniStation). open the url it prints.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export VMSTATION_ENV="${VMSTATION_ENV:-testing}"

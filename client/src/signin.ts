@@ -52,7 +52,7 @@ async function main() {
     );
   } else {
     if (cfg.discord) box.append(h("a", { class: "btn discord", href: "/auth/discord" }, "Sign in with Discord"));
-    else box.append(h("div", { class: "notice" }, "Discord login isn't configured on this server yet (auth.discord in appsettings.local.json)."));
+    else box.append(h("div", { class: "notice" }, "Discord login isn't configured on this server yet (VMSTATION_DISCORD_CLIENT_ID and VMSTATION_DISCORD_CLIENT_SECRET in .env.local)."));
     if (me.devLogin) {
       const input = h("input", { placeholder: "test name", maxlength: "30" }) as HTMLInputElement;
       const go = async () => {

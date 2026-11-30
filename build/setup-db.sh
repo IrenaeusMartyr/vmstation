@@ -14,5 +14,7 @@ FLUSH PRIVILEGES;
 SQL
 sudo mariadb vmstation < server/database/schema.sql
 echo
-echo "done! put this in config/appsettings.local.json:"
-echo "  \"database\": { \"enabled\": true, \"user\": \"$USER_NAME\", \"password\": \"$PASS\" }"
+echo "done! put this in .env.local:"
+echo "VMSTATION_DB_ENABLED=true"
+echo "VMSTATION_DB_USER=$USER_NAME"
+echo "VMSTATION_DB_PASSWORD=$PASS"

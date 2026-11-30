@@ -1,5 +1,5 @@
 // The gateway + away missions. Ported (simplified) from modules/awaymissions/gateway.dm. One random away
-// mission gets loaded as its own z-level at boot (list in appsettings game.awayMissions). Once the station
+// mission gets loaded as its own z-level at boot (the list is VMSTATION_AWAY_MISSIONS). Once the station
 // gateway warms up (game.gatewayDelayMinutes after roundstart) anyone can switch it on and walk through
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";

@@ -1,6 +1,6 @@
 // admin rights, ported from the original vmstation (code/__DEFINES/admin.dm and config/admin_ranks.txt).
 // Every rank is a set of R_* flags and every admin tool checks the flag it needs, exactly like
-// check_rights() in the original. The rank to flags table can be overridden in appsettings (admins.ranks)
+// check_rights() in the original. The rank to flags table can be overridden in the settings (VMSTATION_RANK_*)
 import { settings, type AdminRank } from "../config";
 
 export const R_BUILD = 1 << 0;

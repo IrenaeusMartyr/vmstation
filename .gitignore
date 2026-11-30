@@ -1,10 +1,10 @@
 node_modules/
 dist/
 *.log
-config/appsettings.local.json
 server/data/runtime/
 logs/
-.env
+.env.local
+.env.*.local
 .DS_Store
 *.tsbuildinfo
 wiki/pages/Changelog.md

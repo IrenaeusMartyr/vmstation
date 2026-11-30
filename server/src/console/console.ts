@@ -83,7 +83,7 @@ addConsoleCommand({
 addConsoleCommand({
   name: "op",
   rights: R_PERMISSIONS,
-  help: "op <ckey> <rank> - give someone a rank until restart (mentor moderator admin developer superadmin gamemaster). put it in appsettings.local.json to keep it",
+  help: "op <ckey> <rank> - give someone a rank until restart (mentor moderator admin developer superadmin gamemaster). put it in VMSTATION_ADMINS in .env.local to keep it",
   run: (a) => {
     const p = playersByCkey.get(a[0]);
     if (!p) return "no such player";
@@ -107,7 +107,7 @@ addConsoleCommand({
     return `${a[0]} is no longer an admin`;
   },
 });
-addConsoleCommand({ name: "reload", help: "reload appsettings", run: () => { reloadSettings(); return "settings reloaded"; } });
+addConsoleCommand({ name: "reload", help: "reload the .env settings", run: () => { reloadSettings(); return "settings reloaded"; } });
 addConsoleCommand({
   name: "stop",
   help: "shut down the server (no restart)",

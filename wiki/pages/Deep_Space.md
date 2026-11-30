@@ -13,6 +13,6 @@ Inside the DJ station is the **Lost Radio**: a battered pink jukebox that only p
 
 Everyone within about 10 tiles hears it, and it gets quieter as you walk away.
 
-{{note|For server owners: the songs come from the jukebox section of appsettings.json, since the game can't ship copyrighted music. Normal jukeboxes use the songs list, the Lost Radio uses the lostRadio list.}}
+{{note|For server owners: the playlists are in server/src/game/machinery/jukebox.ts (SONGS for normal jukeboxes, LOST_RADIO for the Lost Radio), since the game can't ship copyrighted music.}}
 
 [[Category:Places]]
