@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 485 ported, 1878 typetree only, 565 not ported, 2928 files.
+Totals: 492 ported, 1873 typetree only, 563 not ported, 2928 files.
 
 ## code
 
@@ -917,7 +917,7 @@ Totals: 485 ported, 1878 typetree only, 565 not ported, 2928 files.
 | Beacon.dm | typetree only | 1 | - |
 | PDApainter.dm | typetree only | 1 | - |
 | Sleeper.dm | ported | 5 | [src/game/medical/medical.ts](../server/src/game/medical/medical.ts) |
-| _machinery.dm | ported | 1 | [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/kitchen/kitchen.ts](../server/src/game/kitchen/kitchen.ts), [src/game/machinery/construction.ts](../server/src/game/machinery/construction.ts), [src/game/machinery/machinery.ts](../server/src/game/machinery/machinery.ts) |
+| _machinery.dm | ported | 1 | [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/kitchen/kitchen.ts](../server/src/game/kitchen/kitchen.ts), [src/game/machinery/construction.ts](../server/src/game/machinery/construction.ts), [src/game/machinery/machinery.ts](../server/src/game/machinery/machinery.ts), [src/game/research/xenobiology.ts](../server/src/game/research/xenobiology.ts) |
 | ai_slipper.dm | typetree only | 1 | - |
 | airlock_control.dm | ported | 5 | [src/game/machinery/doors.ts](../server/src/game/machinery/doors.ts) |
 | announcement_system.dm | ported | 1 | [src/game/machinery/announcer.ts](../server/src/game/machinery/announcer.ts) |
@@ -2999,8 +2999,8 @@ Totals: 485 ported, 1878 typetree only, 565 not ported, 2928 files.
 | gibber.dm | ported | 2 | [src/game/kitchen/machines.ts](../server/src/game/kitchen/machines.ts) |
 | icecream_vat.dm | typetree only | 2 | - |
 | microwave.dm | ported | 1 | [src/game/kitchen/kitchen.ts](../server/src/game/kitchen/kitchen.ts) |
-| monkeyrecycler.dm | typetree only | 1 | - |
-| processor.dm | not ported | 0 | - |
+| monkeyrecycler.dm | ported | 1 | [src/game/research/xenobiology.ts](../server/src/game/research/xenobiology.ts) |
+| processor.dm | ported | 0 | [src/game/research/xenobiology.ts](../server/src/game/research/xenobiology.ts) |
 | smartfridge.dm | ported | 12 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
 
 ## code/modules/food_and_drinks/recipes
@@ -3803,11 +3803,11 @@ Totals: 485 ported, 1878 typetree only, 565 not ported, 2928 files.
 |---|---|---|---|
 | death.dm | not ported | 0 | - |
 | emote.dm | typetree only | 12 | - |
-| life.dm | typetree only | 1 | - |
+| life.dm | ported | 1 | [src/game/mobs/slime.ts](../server/src/game/mobs/slime.ts) |
 | powers.dm | typetree only | 4 | - |
 | say.dm | not ported | 0 | - |
-| slime.dm | typetree only | 2 | - |
-| subtypes.dm | not ported | 0 | - |
+| slime.dm | ported | 2 | [src/game/mobs/slime.ts](../server/src/game/mobs/slime.ts) |
+| subtypes.dm | ported | 0 | [src/game/mobs/slime.ts](../server/src/game/mobs/slime.ts) |
 
 ## code/modules/modular_computers
 
@@ -4343,7 +4343,7 @@ Totals: 485 ported, 1878 typetree only, 565 not ported, 2928 files.
 | medicine.dm | typetree only | 42 | - |
 | others.dm | typetree only | 76 | - |
 | pyrotechnics.dm | typetree only | 36 | - |
-| slime_extracts.dm | typetree only | 54 | - |
+| slime_extracts.dm | ported | 54 | [src/game/reagents/slime_reactions.ts](../server/src/game/reagents/slime_reactions.ts) |
 | special.dm | typetree only | 3 | - |
 | toxins.dm | typetree only | 20 | - |
 
@@ -4477,7 +4477,7 @@ Totals: 485 ported, 1878 typetree only, 565 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | xenobio_camera.dm | typetree only | 9 | - |
-| xenobiology.dm | typetree only | 40 | - |
+| xenobiology.dm | ported | 40 | [src/game/research/xenobiology.ts](../server/src/game/research/xenobiology.ts) |
 
 ## code/modules/research/xenobiology/crossbreeding
 

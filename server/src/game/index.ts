@@ -68,6 +68,8 @@ import "./items/paperwork";
 import "./items/library";
 import "./mobs/simple";
 import "./mobs/slime";
+import "./research/xenobiology";
+import { registerSlimeReactions } from "./reagents/slime_reactions";
 import "./events/events";
 import "./kitchen/kitchen";
 import "./botany/botany";
@@ -211,6 +213,7 @@ export async function bootGame() {
   info(`emotes: ${loadEmotes()}`);
   info(`jobs: ${loadJobs()}`);
   const chem = loadReagents();
+  registerSlimeReactions();
   info(`reagents: ${chem.reagents}, reactions: ${chem.reactions}`);
   const rnd = loadResearch();
   loadNaniteDesigns();
