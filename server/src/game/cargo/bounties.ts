@@ -1,0 +1,90 @@
+// cargo bounties. centcom wants weird stuff; ship it on the supply shuttle for big money. ported from
+// modules/cargo/bounty*.dm (the item bounties; their wanted types and rewards come straight from the typetree)
+import { world } from "../../engine/world";
+import type { Atom } from "../../engine/atom";
+import type { Mob } from "../../engine/mob";
+import type { Item } from "../../engine/item";
+import { registerType } from "../../engine/registry";
+import { subtypesOf, resolvedVars, typeExists } from "../../engine/typetree";
+import { Computer } from "../machinery/computer";
+import { openUI, type UIHost } from "../ui";
+import { departmentBudgets } from "../economy";
+import { minorAnnounce } from "../announce";
+import { log, LogCategory } from "../../log";
+import { shuffle } from "../util";
+
+export interface Bounty {
+  id: string;
+  name: string;
+  description: string;
+  reward: number;
+  required: number;
+  shipped: number;
+  wanted: string[];
+  includeSubtypes: boolean;
+  claimed: boolean;
+}
+
+export const bounties: Bounty[] = [];
+export function setupBounties(n = 12) {
+  bounties.length = 0;
+  const pool = shuffle(subtypesOf("/datum/bounty/item").filter((p) => {
+    const v = resolvedVars(p);
+    return v.name && Array.isArray(v.wantedTypes) && (v.wantedTypes as unknown[]).length;
+  }));
+  const seen = new Set<string>();
+  for (const p of pool) {
+    if (bounties.length >= n) break;
+    const v = resolvedVars(p);
+    const name = String(v.name);
+    if (seen.has(name)) continue;
+    seen.add(name);
+    const wanted = (v.wantedTypes as unknown[]).map((w) => String((w as { $type?: string })?.$type ?? w)).filter((w) => typeExists(w));
+    if (!wanted.length) continue;
+    bounties.push({ id: p, name, description: String(v.description ?? ""), reward: Number(v.reward ?? 1000), required: Number(v.requiredCount ?? 1), shipped: 0, wanted, includeSubtypes: v.includeSubtypes !== false, claimed: false });
+  }
+}
+const matches = (b: Bounty, a: Atom) => b.wanted.some((w) => (b.includeSubtypes ? a.isType(w) : a.type === w));
+
+world.events.on("cargoShipped", (a: Atom) => {
+  for (const b of bounties) {
+    if (b.claimed || b.shipped >= b.required || !matches(b, a)) continue;
+    b.shipped += Math.max(1, Number((a as Atom & { amount?: number }).amount ?? 1));
+    if (b.shipped >= b.required) {
+      b.claimed = true;
+      departmentBudgets.CAR += b.reward;
+      minorAnnounce(`Bounty "${b.name}" completed. ${b.reward} credits have been added to the cargo budget.`, "Central Command Bounty Program");
+      log(LogCategory.Economy, `bounty ${b.name} completed for ${b.reward}`);
+    }
+    return;
+  }
+});
+world.events.on("roundStart", () => setupBounties());
+
+export class BountyConsole extends Computer implements UIHost {
+  override type = "/obj/machinery/computer/bounty";
+  private lastPrint = 0;
+  uiKind = "bounties";
+  uiSize: [number, number] = [520, 560];
+  override attackHand(user: Mob) {
+    if (this.stat) return false;
+    if (!bounties.length) setupBounties();
+    openUI(user, this);
+    return true;
+  }
+  uiData() {
+    return { budget: departmentBudgets.CAR, bounties: bounties.map((b) => ({ name: b.name, description: b.description, reward: b.reward, shipped: b.shipped, required: b.required, claimed: b.claimed })) };
+  }
+  uiAct(user: Mob, action: string) {
+    if (action !== "print" || Date.now() < this.lastPrint + 10_000) return false;
+    this.lastPrint = Date.now();
+    const p = world.spawn<Item & { info: string; name: string }>("/obj/item/paper", this.getTurf());
+    p.name = "paper - Bounties";
+    p.info = "**Nanotrasen Cargo Bounties**\n\n" + bounties.map((b) => `**${b.name}** (${b.claimed ? "COMPLETED" : `${b.shipped}/${b.required}`}) - ${b.reward} credits  \n${b.description}`).join("\n\n");
+    user.putInHands(p);
+    this.playSound("sound/items/poster_being_created.ogg", 50, true);
+    return true;
+  }
+}
+
+registerType("/obj/machinery/computer/bounty", BountyConsole);

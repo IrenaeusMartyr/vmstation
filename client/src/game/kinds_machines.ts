@@ -750,3 +750,32 @@ registerWindow("prisoner", (c) => {
   } else id.append(h("div", { class: "dim" }, "Insert a prisoner ID."));
   c.body.append(chem, tr, id);
 });
+
+// operating computer + mech bay console
+registerWindow("operating", (c) => {
+  const p = c.data.patient;
+  if (!p) return void c.body.append(h("div", { class: "dim" }, "No patient detected on the operating table."));
+  c.body.append(h("div", { class: "section" },
+    h("div", null, h("b", null, p.name), ` - ${p.stat}`),
+    h("div", null, `Health: ${p.health}%`), bar(p.health, p.health < 0 ? "#d33" : ""),
+    h("div", null, `Brute: ${p.brute} | Burn: ${p.burn} | Toxin: ${p.tox} | Oxygen: ${p.oxy}`),
+    h("div", null, `Blood: ${p.blood}% (${p.bloodType})`)));
+  const s = h("div", { class: "section" }, h("h3", null, "Procedures"));
+  if (!c.data.procedures.length) s.append(h("div", { class: "dim" }, "No active procedures."));
+  for (const o of c.data.procedures) s.append(h("div", null, `${o.name} (${o.zone}): step ${o.stepNum}/${o.steps} - next: ${o.step}`));
+  c.body.append(s);
+});
+registerWindow("mechbay", (c) => {
+  const d = c.data;
+  if (!d.port) return void c.body.append(h("div", { class: "bad" }, "No recharge port detected."));
+  if (!d.mech) return void c.body.append(h("div", { class: "dim" }, "No exosuit in the bay."));
+  c.body.append(h("div", null, h("b", null, d.mech.name)), h("div", null, `Integrity: ${d.mech.integrity}%`), bar(d.mech.integrity),
+    h("div", null, d.mech.charge === null ? "No power cell installed." : `Power: ${d.mech.charge}%`), d.mech.charge !== null ? bar(d.mech.charge) : "");
+});
+
+// cargo bounty console
+registerWindow("bounties", (c) => {
+  const d = c.data;
+  c.body.append(h("div", { class: "row" }, `Cargo budget: ${d.budget} credits `, h("button", { onclick: () => c.act("print") }, "Print bounty list")));
+  for (const b of d.bounties) c.body.append(h("div", { class: "section" }, h("b", { class: b.claimed ? "good" : "" }, `${b.name} - ${b.reward} cr`), h("span", { class: "dim" }, b.claimed ? " (completed)" : ` (${b.shipped}/${b.required})`), h("div", { class: "dim" }, b.description)));
+});

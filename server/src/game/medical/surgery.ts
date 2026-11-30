@@ -259,3 +259,10 @@ registerUI("surgery", (p, action, params) => {
   user.toChat(`<span class='notice'>First step: ${proc.steps[0].name}.</span>`);
 });
 
+
+/** read-only peek at whats going on with a patient (the operating computer shows this) */
+export function activeOperations(t: Human) {
+  const ops = operations.get(t);
+  if (!ops) return [];
+  return [...ops.values()].map((o) => ({ name: o.proc.name, zone: o.zone, step: o.proc.steps[o.step]?.name ?? "finishing", stepNum: o.step + 1, steps: o.proc.steps.length }));
+}

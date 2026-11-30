@@ -126,6 +126,8 @@ import "./machinery/orion";
 import "./machinery/slots";
 import "./items/implants";
 import "./machinery/prisoner";
+import "./machinery/medtech";
+import "./cargo/bounties";
 import "./items/office";
 import "./genetics/mutations";
 import "./genetics/console";

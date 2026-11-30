@@ -116,6 +116,8 @@ export function sendSupplyShuttle(user: Mob | null) {
         const sold: string[] = [];
         for (const t of sh.turfs()) for (const c of [...t.contents]) {
           if (c instanceof Living || (c as any).anchored) continue;
+          // bounties get first look (cargo/bounties.ts)
+          for (const x of [c, ...c.contents]) world.events.emit("cargoShipped", x);
           const v = exportValue(c) + c.contents.reduce((a, x) => a + exportValue(x), 0);
           if (v > 0) {
             earned += v;
