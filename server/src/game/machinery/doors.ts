@@ -196,6 +196,8 @@ export class Airlock extends Door implements UIHost {
   aiControlDisabled = 0;
   /** Idscan disabled by a hacker = it lets anyone through... no wait, the original made it deny everyone. Hmm, it opens for anyone. Faithful */
   aiDisabledIdScanner = false;
+  /** id_tag: what door buttons and access controllers know this airlock by */
+  idTag = "";
   /** Visual state for the animation: "closed" | "opening" | "open" | "closing" | "deny" */
   animState = "closed";
   normalIntegrity = 300;

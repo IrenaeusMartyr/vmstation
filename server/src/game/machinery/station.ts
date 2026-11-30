@@ -32,6 +32,9 @@ const machinesWithId = <T extends Machinery>(from: Machinery, cls: abstract new 
 export class Button extends Machinery {
   override type = "/obj/machinery/button";
   cooldownUntil = 0;
+  /** Airlock control instead of shutters, and what it does to them (assembly/control/airlock) */
+  normaldoorcontrol = 0;
+  specialfunctions = 1;
   override attackHand(user: Mob) {
     if (this.stat & (NOPOWER | BROKEN)) return false;
     if (!this.allowed(user)) return user.toChat("<span class='warning'>Access denied.</span>"), true;
@@ -68,13 +71,33 @@ export class Button extends Machinery {
       for (const a of world.atoms.values()) if (a instanceof BodyContainer && a.mapId !== null && String(a.mapId) === String(this.mapId) && a.z === this.z) a.cremate(user);
       return true;
     }
-    // Shutters / blast doors with our id flip together. Airlocks with our id open or close
+    if (this.normaldoorcontrol) {
+      this.airlockControl(user);
+      log(LogCategory.Game, `${user.ckey} pressed ${this.name} (${this.mapId})`);
+      return true;
+    }
+    // Shutters / blast doors with our id flip together
     const pods = machinesWithId(this, PodDoor);
     const closing = pods.some((p) => !p.density);
     for (const p of pods) closing ? p.close(true) : p.open(true);
-    for (const d of machinesWithId(this, Airlock)) d.density ? d.open(true) : d.close(true);
     log(LogCategory.Game, `${user.ckey} pressed ${this.name} (${this.mapId})`);
     return true;
+  }
+  /** The airlock controller inside: open/close, ID scan, bolts, shock and safeties on every airlock tagged with our id */
+  airlockControl(user: Mob) {
+    if (Date.now() < this.cooldownUntil) return;
+    this.cooldownUntil = Date.now() + 1000;
+    const doors = [...world.atoms.values()].filter((a): a is Airlock => a instanceof Airlock && a.idTag !== "" && a.idTag === String(this.mapId));
+    const f = this.specialfunctions;
+    const needClosing = !!(f & 1) && doors.some((d) => !d.density);
+    for (const d of doors) {
+      if (f & 2) d.aiDisabledIdScanner = !d.aiDisabledIdScanner;
+      if (f & 4 && !d.wiresCut.has("bolts") && d.hasPower()) d.locked ? d.unbolt() : d.bolt();
+      if (f & 8) d.secondsElectrified = d.secondsElectrified ? 0 : -1;
+      if (f & 16) d.safe = !d.safe;
+      if (f & 1) needClosing ? d.close() : d.open();
+    }
+    void user;
   }
 }
 

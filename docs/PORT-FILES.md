@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 651 ported, 1720 typetree only, 557 not ported, 2928 files.
+Totals: 652 ported, 1719 typetree only, 557 not ported, 2928 files.
 
 ## code
 
@@ -1040,7 +1040,7 @@ Totals: 651 ported, 1720 typetree only, 557 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| access_controller.dm | typetree only | 3 | - |
+| access_controller.dm | ported | 3 | [src/game/machinery/access_controller.ts](../server/src/game/machinery/access_controller.ts) |
 | airlock_controller.dm | typetree only | 5 | - |
 | embedded_controller_base.dm | typetree only | 3 | - |
 | simple_vent_controller.dm | typetree only | 2 | - |
