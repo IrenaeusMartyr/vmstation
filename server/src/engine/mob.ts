@@ -169,6 +169,13 @@ export class Mob extends Movable {
       this.nextStep = now + 100;
       return;
     }
+    // riding something that drives (vehicles): it moves, we come along
+    const ride = this.buckledTo as { drive?(m: Mob, dir: number): boolean } | null;
+    if (ride?.drive && this.stat === Stat.Conscious && !this.incapacitated()) {
+      ride.drive(this, dir);
+      this.nextStep = now + 50;
+      return;
+    }
     if (!this.canMove()) {
       // cant move but we can still turn to look around if we're not out cold
       if (this.stat === Stat.Conscious && !this.buckledTo) this.dir = dir;

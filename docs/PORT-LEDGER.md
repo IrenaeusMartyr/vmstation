@@ -125,5 +125,5 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | powersuits (vm/station original, issue #67) | ✅ | control unit + 4 modules, research node + protolathe designs, deploy/seal/retract, arm cannon on suit cell, power drain |
 | space levels / ruins | 🟡 | edge crosslinking between the station z and a Deep Space z, ruin templates stamped into space levels (DJ station + Lost Radio from the feature list). no random ruin placement yet |
 | jukeboxes | ✅ | url playlists from appsettings (we cant ship copyrighted music), range based listening with distance fade, Lost Radio |
-| vehicles, mechs | 🟡 | mechs: piloting, cell power, hull integrity/armor, wreckage, equipment (weapons fire their og projectiles, drills mine, clamps haul crates), building from chassis + limbs + cell, exosuit fabricator. no vehicles (atv/janicart)/mech sleepers yet |
+| vehicles, mechs | 🟡 | mechs: piloting, cell power, hull integrity/armor, wreckage, equipment (weapons fire their og projectiles, drills mine, clamps haul crates), building from chassis + limbs + cell, exosuit fabricator. ridden vehicles (janicart, secway, atv, scooters, wheelchairs, speedbike) with keys. no mech sleepers yet |
 | holodeck, VR, away missions | 🟡 | holodeck (all og programs from the centcom templates, restricted ones via emag, holograms cleared on switch). no VR/away missions |
