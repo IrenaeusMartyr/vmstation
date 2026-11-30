@@ -188,3 +188,9 @@ registerWindow("lingevo", (c) => {
   c.body.append(h("div", { class: "row" }, h("b", null, `Genetic points: ${d.points}`)),
     ...d.powers.map((p: any) => h("div", { class: "section" }, h("div", { class: "row" }, h("b", null, p.name), p.owned ? h("span", { class: "good" }, "Evolved") : h("button", { disabled: p.cost > d.points, onclick: () => c.act("buy", { id: p.id }) }, `Evolve (${p.cost})`)), h("div", { class: "dim" }, p.desc))));
 });
+
+registerWindow("spellbook", (c) => {
+  const d = c.data;
+  c.body.append(h("div", { class: "row" }, h("b", null, `Spell points: ${d.points}`)),
+    ...d.spells.map((s: any) => h("div", { class: "section" }, h("div", { class: "row" }, h("b", null, s.name), h("span", { class: "dim" }, `cooldown ${s.cooldown}s`), s.owned ? h("span", { class: "good" }, "Learned") : h("button", { disabled: s.cost > d.points, onclick: () => c.act("learn", { id: s.id }) }, `Learn (${s.cost})`)), h("div", { class: "dim" }, s.desc))));
+});

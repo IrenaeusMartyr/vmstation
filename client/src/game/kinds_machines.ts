@@ -177,3 +177,21 @@ registerWindow("cloning", (c) => {
     h("div", { class: "section" }, h("h3", null, "Records"), ...d.records.map((r: any) => h("div", { class: "row" }, r.name, h("button", { onclick: () => c.act("clone", { id: r.id }) }, "Clone"), h("button", { onclick: () => c.act("delete", { id: r.id }) }, "Delete")))),
   );
 });
+
+registerWindow("nuke", (c) => {
+  const d = c.data;
+  const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "E"];
+  c.body.append(
+    h("div", { class: "section" },
+      h("div", null, `Disk: ${d.disk ? "inserted" : "none"} `, d.disk ? h("button", { onclick: () => c.act("eject") }, "Eject") : ""),
+      h("div", null, `Status: ${d.authorized ? "AUTHORIZED" : "Locked"} [${d.entered}]`),
+      h("div", { class: d.timing ? "bad" : "" }, `Timer: ${d.timeLeft}s ${d.timing ? "(COUNTING DOWN)" : ""}`)),
+    h("div", { style: "display:grid; grid-template-columns: repeat(3, 60px); gap: 4px" }, ...keys.map((k) => h("button", { onclick: () => c.act("key", { key: k }) }, k))),
+    h("div", { class: "row" }, h("button", { disabled: !d.authorized, onclick: () => c.act("safety") }, `Safety: ${d.safety ? "on" : "OFF"}`), h("button", { disabled: !d.authorized, onclick: () => c.act("anchor") }, d.anchored ? "Unanchor" : "Anchor"), h("button", { disabled: !d.authorized, onclick: () => c.act("toggle") }, d.timing ? "STOP" : "ARM")),
+  );
+});
+
+registerWindow("shuttleconsole", (c) => {
+  const d = c.data;
+  c.body.append(h("div", { class: "section" }, d.status), ...d.destinations.map((x: any) => h("div", { class: "row" }, h("button", { disabled: x.current, onclick: () => c.act("move", { dest: x.id }) }, x.current ? `${x.name} (here)` : `Send to ${x.name}`))));
+});

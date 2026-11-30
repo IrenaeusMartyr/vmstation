@@ -143,6 +143,17 @@ export class Mob extends Movable {
       this.nextStep = now + 500;
       return;
     }
+    // ethereal jaunt and friends: drift thru walls like a ghost
+    if ((this as any).traits?.has?.("jaunting")) {
+      const dest = (this.loc as any).getStep?.(dir);
+      this.dir = dir;
+      if (dest) {
+        this.glideMs = 100;
+        this.setLoc(dest, true);
+      }
+      this.nextStep = now + 100;
+      return;
+    }
     if (!this.canMove()) {
       // cant move but we can still turn to look around if we're not out cold
       if (this.stat === CONSCIOUS && !this.buckledTo) this.dir = dir;

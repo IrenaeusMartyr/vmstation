@@ -45,6 +45,11 @@ export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
   if (params.ctrl) return ctrlClick(mob, target);
   if (params.alt) return altClick(mob, target);
 
+  // things that eat the next click: targeted spells, aimed abilities
+  const pre = { handled: false };
+  world.events.emit("preClick", mob, target, pre);
+  if (pre.handled) return;
+
   if (mob instanceof Observer) return ghostClick(mob, target);
   if (mob.stat !== 0) return;
   if (mob.incapacitated(true)) return;
