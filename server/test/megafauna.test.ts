@@ -1,0 +1,38 @@
+// Megafauna (megafauna.dm, drake.dm): half damage from burns, no gibbing a living boss, and the ash drake's
+// fire cone and swoop
+import { test } from "node:test";
+import assert from "node:assert";
+
+process.env.VMSTATION_ENV = "testing";
+
+test("ash drake", async () => {
+  const { bootGame } = await import("../src/game/index");
+  const { world } = await import("../src/engine/world");
+  await bootGame();
+  let floor: any = null;
+  for (const t of world.level(world.stationZ)!.turfs) {
+    if (!t || !t.isType("/turf/open/floor") || t.density) continue;
+    let ok = true;
+    for (let i = 0; i <= 6 && ok; i++) { const n = world.turfAt(t.x + i, t.y, t.z) as any; if (!n || n.density || n.contents.some((c: any) => c.density)) ok = false; }
+    if (ok) { floor = t; break; }
+  }
+  const miner = world.spawn<any>("/mob/living/carbon/human", floor);
+  const drake = world.spawn<any>("/mob/living/simple_animal/hostile/megafauna/dragon", world.turfAt(floor.x + 5, floor.y, floor.z));
+  drake.adjustFireLoss(100);
+  assert.equal(drake.fireLoss, 50, "burns do half");
+  drake.gib();
+  assert.ok(!drake.destroyed, "can't gib a living boss");
+  const realRandom = Math.random;
+  Math.random = () => 0.99; // no meteors, straight cone
+  drake.fireCone(miner, false);
+  Math.random = realRandom;
+  await new Promise((r) => setTimeout(r, 1500));
+  assert.ok(miner.fireLoss >= 20, `burned by the breath (${miner.fireLoss})`);
+  const brute = miner.bruteLoss;
+  drake.target = miner;
+  drake.swoop(miner, 10);
+  assert.ok(drake.swooping);
+  await new Promise((r) => setTimeout(r, 3800));
+  assert.ok(!drake.swooping, "landed");
+  assert.ok(miner.bruteLoss >= brute + 75 || miner.destroyed, `crushed (${miner.bruteLoss})`);
+});

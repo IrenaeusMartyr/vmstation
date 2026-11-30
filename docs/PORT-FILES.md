@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 556 ported, 1812 typetree only, 560 not ported, 2928 files.
+Totals: 558 ported, 1810 typetree only, 560 not ported, 2928 files.
 
 ## code
 
@@ -3768,10 +3768,10 @@ Totals: 556 ported, 1812 typetree only, 560 not ported, 2928 files.
 | blood_drunk_miner.dm | typetree only | 8 | - |
 | bubblegum.dm | typetree only | 16 | - |
 | colossus.dm | typetree only | 18 | - |
-| drake.dm | typetree only | 14 | - |
+| drake.dm | ported | 14 | [src/game/mining/megafauna.ts](../server/src/game/mining/megafauna.ts) |
 | hierophant.dm | typetree only | 16 | - |
 | legion.dm | typetree only | 9 | - |
-| megafauna.dm | typetree only | 2 | - |
+| megafauna.dm | ported | 2 | [src/game/mining/megafauna.ts](../server/src/game/mining/megafauna.ts) |
 | swarmer.dm | typetree only | 6 | - |
 
 ## code/modules/mob/living/simple_animal/hostile/mining_mobs

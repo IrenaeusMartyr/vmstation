@@ -128,6 +128,7 @@ import "./mobs/animals/pets";
 import "./mobs/animals/spiders";
 import "./mobs/animals/parrot";
 import "./mining/mobs";
+import "./mining/megafauna";
 import "./machinery/newscaster";
 import "./effects/mapping_helpers";
 import "./machinery/idconsole";
