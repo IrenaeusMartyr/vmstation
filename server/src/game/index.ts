@@ -242,6 +242,7 @@ import "./machinery/teleporter";
 import "./objects/shields";
 import "./atmos/atmos_control";
 import "./research/servers";
+import "./research/experimentor";
 import "./silicon/aicore";
 import "./silicon/holopad";
 import "./items/camera";

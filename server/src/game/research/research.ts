@@ -36,6 +36,8 @@ export interface Node {
   cost: number;
   starting: boolean;
   hidden: boolean;
+  /** Items that reveal this node when an experimentor or destructive analyzer works on them (boost_item_paths) */
+  boostPaths?: string[];
 }
 
 const designs = new Map<string, Design>();
@@ -82,6 +84,7 @@ export function loadResearch() {
       cost: costs.reduce((a: number, b) => a + Number(b), 0),
       starting: !!v.startingNode,
       hidden: !!v.hidden,
+      boostPaths: (Array.isArray(v.boostItemPaths) ? v.boostItemPaths : []).map((b: unknown) => (typeof b === "string" ? b : (b as { $type?: string })?.$type)).filter((b: unknown): b is string => typeof b === "string"),
     });
   }
   // vm/station extras that never existed as techweb datums
@@ -93,6 +96,15 @@ export function loadResearch() {
     designs: [],
     cost: 4000,
   });
+  // Syndicate research: anything illegal from an uplink can be taken apart to reveal it
+  const syndie = nodes.get("syndicate_basic");
+  if (syndie) {
+    for (const u of subtypesOf("/datum/uplink_item")) {
+      const v = resolvedVars(u) as { item?: unknown; illegalTech?: boolean };
+      const item = typeof v.item === "string" ? v.item : (v.item as { $type?: string } | null)?.$type;
+      if (item && v.illegalTech && !syndie.boostPaths!.includes(item)) syndie.boostPaths!.push(item);
+    }
+  }
   for (const n of nodes.values()) if (n.starting) station.researched.add(n.id);
   return { designs: designs.size, nodes: nodes.size };
 }
@@ -124,6 +136,20 @@ export function researchedDesignIds(): Set<string> {
   const out = new Set<string>();
   for (const id of station.researched) for (const d of nodes.get(id)?.designs ?? []) out.add(d);
   return out;
+}
+
+/** techweb_item_boost_check: the nodes this item would boost */
+export function boostableNodes(itemType: string): Node[] {
+  return [...nodes.values()].filter((n) => n.boostPaths?.includes(itemType));
+}
+/** boost_with_path: boosting a hidden node reveals it (autounlock_by_boost) */
+export function boostWithPath(itemType: string): Node[] {
+  const out = boostableNodes(itemType).filter((n) => !station.boosted.has(n.id));
+  for (const n of out) station.boosted.add(n.id);
+  return out;
+}
+export function nodeVisible(n: Node) {
+  return !n.hidden || station.researched.has(n.id) || station.boosted.has(n.id);
 }
 
 export function available(n: Node) {
@@ -256,13 +282,13 @@ export class RndConsole extends Computer implements UIHost {
   uiData() {
     return {
       points: Math.floor(station.points),
-      nodes: [...nodes.values()].filter((n) => !n.hidden || station.researched.has(n.id)).map((n) => ({ id: n.id, name: n.name, desc: n.desc, cost: n.cost, researched: station.researched.has(n.id), available: available(n), designs: n.designs.map((d) => designs.get(d)?.name ?? d).slice(0, 12) })),
+      nodes: [...nodes.values()].filter(nodeVisible).map((n) => ({ id: n.id, name: n.name, desc: n.desc, cost: n.cost, researched: station.researched.has(n.id), available: available(n), designs: n.designs.map((d) => designs.get(d)?.name ?? d).slice(0, 12) })),
     };
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     if (action !== "research") return false;
     const n = nodes.get(String(params.id));
-    if (!n || !available(n) || station.points < n.cost) return false;
+    if (!n || !nodeVisible(n) || !available(n) || station.points < n.cost) return false;
     station.points -= n.cost;
     station.researched.add(n.id);
     station.log.push({ name: n.name, cost: n.cost, who: (user as Mob & { realName?: string }).realName ?? user.name, where: this.getTurf()?.area?.name ?? "?" });
@@ -282,6 +308,7 @@ export class DestructiveAnalyzer extends Machinery {
     item.qdel();
     station.points += value;
     user.toChat(`<span class='notice'>${escapeHtml(this.name)} destroys ${escapeHtml(item.name)}, yielding ${Math.round(value)} research points.</span>`);
+    for (const n of boostWithPath(item.type)) user.toChat(`<span class='notice'>The analysis reveals new research: ${escapeHtml(n.name)}.</span>`);
     this.playSound("sound/machines/terminal_processing.ogg", 30, true);
     return true;
   }
@@ -291,4 +318,7 @@ registerType("/obj/machinery/rnd/production", Lathe);
 registerType("/obj/machinery/autolathe", Lathe);
 registerType("/obj/machinery/computer/rdconsole", RndConsole);
 registerType("/obj/machinery/rnd/destructive_analyzer", DestructiveAnalyzer);
-world.events.on("roundStart", () => (station.points = 0));
+world.events.on("roundStart", () => {
+  station.points = 0;
+  station.boosted.clear();
+});
