@@ -24,6 +24,24 @@ class Sound {
     return this.ctx;
   }
 
+  /**
+   * Call from a click: browsers only allow audio after the player has interacted with the page.
+   * Plays one silent sample so the context is definitely running. Resolves true if audio is allowed.
+   */
+  async unlock(): Promise<boolean> {
+    try {
+      const ctx = this.audio();
+      const src = ctx.createBufferSource();
+      src.buffer = ctx.createBuffer(1, 1, 22050);
+      src.connect(ctx.destination);
+      src.start();
+      await ctx.resume();
+      return ctx.state === "running";
+    } catch {
+      return false;
+    }
+  }
+
   private load(file: string) {
     let p = this.buffers.get(file);
     if (!p) {

@@ -1,6 +1,6 @@
 # /vm/station Changelog
 
-shown to you when you join if there's something new. newest stuff on top. the port itself is tracked in PORT-LEDGER.md
+Welcome to /vm/station!
 
 ## 29 November 2026
 
@@ -17,12 +17,13 @@ shown to you when you join if there's something new. newest stuff on top. the po
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix your hair in the mirror.
 - **rscadd** space is space again: no walking through the void. push off a wall or lattice and drift until you hit something, or strap on a jetpack and turn it on to fly around.
+- **tweak** opening the game asks for audio and HTML5 canvas permissions up front with one click, so the lobby music plays and sprites draw from the start (Firefox's canvas prompt shows up right away instead of mid-game).
 - **tweak** the lobby looks like it used to: the New Player Options window over the title screen with [ Ready | Not Ready | Observe ], and the Choose Profession window sorted by department in their colours.
 - **tweak** windows look like the original again: tgui machines (APCs, air alarms, canisters, chem machines, SMES, sleepers...) get the Nanotrasen theme, everything else gets the classic popup style. The PDA is the olive Thinktronic screen with its icons, and character setup is back to Character Settings / Game Preferences / OOC Preferences.
 - **server** docs/PORT-FILES.md maps every file of the original code to where it went.
 - **rscadd** languages work like they used to: every language from the original (Draconic, Uncommon, Codespeak, EAL, Chimpanzee, Nar'Sian, Ratvarian, Slime, Xenomorph, Piratespeak, Beachtongue...), the Language Menu in the IC tab to pick your default, real language icons in chat, and tongues that decide what you can say. Squidpeople speak Squipple. The made-up Calcic, Sylvan, Buzzwords and Dwarvish are gone, and Sol Common moved to ,e.
 - **bugfix** the target doll starts on the chest again instead of selecting nothing.
-- **tweak** heads of staff are human again (squidpeople also qualify), like the original's ENFORCE_HUMAN_AUTHORITY. Server owners can turn it off with game.enforceHumanAuthority.
+- **tweak** heads of staff are human again, like the original's ENFORCE_HUMAN_AUTHORITY. Server owners can turn it off with game.enforceHumanAuthority.
 - **tweak** species descriptions are gone from character setup.
 - **server** config files take // and /* */ comments and trailing commas, so the "_comment" keys are gone.
 - **soundadd** footsteps! shoes, bare feet, claws and heavy stomps sound different on floor, plating, carpet, wood, sand, grass, water and lava, and walking is quieter. the lobby plays the title music again, the station hums, and areas play their ambience when you walk in (toggles for both in the chat settings).

@@ -2,6 +2,7 @@
 import "../styles/base.css";
 import "../styles/game.css";
 import "../styles/ui-themes.css";
+import { askPermissions } from "./permissions";
 import Phaser from "phaser";
 import { S2C, ChatType, type FramePacket, type ChatMessage, type HudPacket, type StatTab, type LobbyPacket, type UIWindowPacket, type SoundPacket, type FxPacket, type HelloPacket } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
@@ -341,4 +342,5 @@ window.addEventListener("mousedown", () => sound.ctx?.resume(), { once: true });
 (window as any).vm = { scene: () => scene, net, windows, chat };
 
 input.install();
-void net.connect();
+// Audio and canvas permissions first, so the lobby music and sprites work from the start
+void askPermissions().then(() => net.connect());

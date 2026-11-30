@@ -27,7 +27,7 @@ test("human authority", async () => {
   const squid = world.spawn<any>("/mob/living/carbon/human", t);
   squid.setSpecies("squid");
   equipForJob(squid, JOBS.get("Captain")!, null);
-  assert.equal(squid.speciesId, "squid", "squidpeople qualify");
+  assert.equal(squid.speciesId, "human", "heads of staff are human only");
   const lz2 = world.spawn<any>("/mob/living/carbon/human", t);
   lz2.setSpecies("lizard");
   equipForJob(lz2, JOBS.get("Assistant")!, null);
