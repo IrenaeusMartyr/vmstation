@@ -142,6 +142,7 @@ import "./mobs/bots/ed209";
 import "./mobs/bots/mulebot";
 import "./items/cartridges";
 import "./items/assembly2";
+import "./power/singularity";
 import "./silicon/aicore";
 import "./silicon/holopad";
 import "./items/camera";
