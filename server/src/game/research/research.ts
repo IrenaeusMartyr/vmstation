@@ -123,7 +123,8 @@ const SHEET_VALUE = 2000; // MINERAL_MATERIAL_AMOUNT
 export class Lathe extends Machinery implements UIHost {
   override type = "/obj/machinery/rnd/production";
   buildType = PROTOLATHE;
-  materials = new Map<string, number>();
+  /** what the lathe has inside (material path -> amount). obj.materials is what the lathe is made of */
+  storedMaterials = new Map<string, number>();
   busy = false;
   uiKind = "lathe";
   uiSize: [number, number] = [520, 580];
@@ -140,7 +141,7 @@ export class Lathe extends Machinery implements UIHost {
     for (const [mat, sheet] of Object.entries(MATERIAL_SHEETS)) {
       if (item.isType(sheet) && item instanceof Stack) {
         const n = item.amount;
-        this.materials.set(mat, (this.materials.get(mat) ?? 0) + n * SHEET_VALUE);
+        this.storedMaterials.set(mat, (this.storedMaterials.get(mat) ?? 0) + n * SHEET_VALUE);
         user.unequip(item);
         item.qdel();
         user.toChat(`<span class='notice'>You insert ${n} sheet${n === 1 ? "" : "s"} into ${escapeHtml(this.name)}.</span>`);
@@ -150,7 +151,7 @@ export class Lathe extends Machinery implements UIHost {
     }
     // the og autolathe also ate any item made of materials (recycling)
     if (this.buildType === AUTOLATHE && item.materials && Object.keys(item.materials).length && user.intent !== "harm") {
-      for (const [m, n] of Object.entries(item.materials)) this.materials.set(m, (this.materials.get(m) ?? 0) + Number(n));
+      for (const [m, n] of Object.entries(item.materials)) this.storedMaterials.set(m, (this.storedMaterials.get(m) ?? 0) + Number(n));
       user.unequip(item);
       item.qdel();
       user.toChat(`<span class='notice'>You recycle ${escapeHtml(item.name)}.</span>`);
@@ -162,30 +163,30 @@ export class Lathe extends Machinery implements UIHost {
   uiData() {
     const list = unlockedDesigns().filter((d) => d.buildType & this.buildType);
     return {
-      materials: [...this.materials.entries()].map(([m, n]) => ({ id: m, name: m.split("/").pop(), sheets: Math.floor(n / SHEET_VALUE), amount: n })),
+      materials: [...this.storedMaterials.entries()].map(([m, n]) => ({ id: m, name: m.split("/").pop(), sheets: Math.floor(n / SHEET_VALUE), amount: n })),
       designs: list.map((d) => ({ id: d.id, name: d.name, category: d.category.filter((c) => c !== "initial")[0] ?? "Misc", cost: Object.entries(d.materials).map(([m, n]) => `${Math.round(Number(n))} ${m.split("/").pop()}`).join(", "), can: this.canBuild(d) })),
       busy: this.busy,
     };
   }
   canBuild(d: Design) {
-    return Object.entries(d.materials).every(([m, n]) => (this.materials.get(m) ?? 0) >= Number(n));
+    return Object.entries(d.materials).every(([m, n]) => (this.storedMaterials.get(m) ?? 0) >= Number(n));
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     if (action === "eject") {
       const m = String(params.id);
       const sheet = MATERIAL_SHEETS[m];
-      const have = Math.floor((this.materials.get(m) ?? 0) / SHEET_VALUE);
+      const have = Math.floor((this.storedMaterials.get(m) ?? 0) / SHEET_VALUE);
       if (!sheet || !have) return false;
       const s = world.spawn<Stack>(sheet, this.getTurf());
       s.amount = Math.min(50, have);
-      this.materials.set(m, (this.materials.get(m) ?? 0) - s.amount * SHEET_VALUE);
+      this.storedMaterials.set(m, (this.storedMaterials.get(m) ?? 0) - s.amount * SHEET_VALUE);
       return true;
     }
     if (action !== "build" || this.busy || this.stat & (NOPOWER | BROKEN)) return false;
     const d = designs.get(String(params.id));
     if (!d || !(d.buildType & this.buildType) || !unlockedDesigns().includes(d) || !this.canBuild(d)) return false;
     const count = Math.max(1, Math.min(10, Number(params.count) || 1));
-    for (let i = 0; i < count && this.canBuild(d); i++) for (const [m, n] of Object.entries(d.materials)) this.materials.set(m, (this.materials.get(m) ?? 0) - Number(n));
+    for (let i = 0; i < count && this.canBuild(d); i++) for (const [m, n] of Object.entries(d.materials)) this.storedMaterials.set(m, (this.storedMaterials.get(m) ?? 0) - Number(n));
     this.busy = true;
     this.playSound("sound/machines/terminal_processing.ogg", 30, true);
     this.addTimer(() => {
