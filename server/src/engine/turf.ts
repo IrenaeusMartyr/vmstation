@@ -29,8 +29,11 @@ export class Turf extends Atom {
   intact = true;
   /** the turf to change to when this one gets destroyed (walls -> plating etc) */
   baseturfs: string | string[] = "/turf/open/space";
-  /** footstep sound category */
+  /** footstep sound categories (og FOOTSTEP_*), see game/footsteps.ts */
   footstep: string | null = null;
+  barefootstep: string | null = null;
+  clawfootstep: string | null = null;
+  heavyfootstep: string | null = null;
   /** slippery? 0 = no. set by water/lube */
   wet = 0;
   /** turfs are on the floor plane */

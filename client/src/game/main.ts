@@ -321,6 +321,10 @@ window.addEventListener("settings-changed", (e) => {
   const s = (e as CustomEvent).detail;
   sound.volume = s.volume / 100;
   sound.musicOn = s.music;
+  sound.ambienceOn = s.ambience !== false;
+  sound.shipAmbienceOn = s.shipAmbience !== false;
+  if (!sound.ambienceOn) sound.stopChannel("ambience");
+  if (!sound.shipAmbienceOn) sound.stopChannel("buzz");
   if (!s.music) {
     sound.stopMusic();
     sound.stopJukebox();

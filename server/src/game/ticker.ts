@@ -104,11 +104,6 @@ class TickerSubsystem extends Subsystem {
     this.roundStartedAt = Date.now();
     world.events.emit("roundStart");
     world.broadcast(`<span class='boldnotice'><font size=3>Welcome to ${escapeHtml(settings.server.name)}, enjoy your stay!</font></span>`);
-    const sound = pick(stringsFile("round_start_sounds.txt"));
-    for (const p of world.players) {
-      if (sound) p.sendSound({ file: sound.replace(/\.ogg$/, ""), volume: 50, channel: "lobby" });
-      p.sendSound({ file: "", volume: 0, channel: "lobby", stop: true });
-    }
     this.mode.announce?.();
     this.broadcastLobby();
   }

@@ -357,6 +357,7 @@ export class Player {
       if (mob.client && mob.client !== this) mob.client.setMob(null);
       mob.client = this;
       mob.ckey = this.ckey;
+      if (this.inLobby) world.events.emit("leftLobby", this);
       this.inLobby = false;
       mob.possessedBy(this);
       log(LogCategory.Game, `${this.ckey} took control of ${mob.name} (${mob.type})`);

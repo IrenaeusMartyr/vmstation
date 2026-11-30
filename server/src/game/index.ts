@@ -24,6 +24,8 @@ import "./mobs/living";
 import "./mobs/human";
 import { ghostize, Observer } from "./mobs/observer";
 import "./turfs/turfs";
+import "./footsteps";
+import "./ambience";
 import "./effects/effects";
 import "./objects/structures";
 import "./machinery/machinery";
@@ -278,6 +280,7 @@ game.playerConnected = (p: Player) => {
     p.toChat(`<div class='motd'>${escapeHtml(settings.server.motd)}</div>`);
     p.toChat(`<span class='notice'>Tip of the round: ${escapeHtml(SSticker.tip)}</span>`);
   }
+  world.events.emit("playerConnected", p);
   // admins get told
   for (const a of world.players) if (a.isAdmin() && a !== p) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} has connected.</span>`, ChatType.Admin);
   // cluwne bans apply the second you log in, even mid round

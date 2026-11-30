@@ -436,6 +436,8 @@ export class Mob extends Movable {
 
   override onLocChanged(old: Atom | null) {
     super.onLocChanged(old);
+    // og COMSIG_MOVABLE_MOVED + area/Entered: footsteps and ambience listen for this
+    world.events.emit("mobMoved", this, old);
     // walking away from a bag closes it (og hides storage on mob Move)
     if (this.viewingStorage) this.updateHud();
   }

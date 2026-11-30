@@ -7,6 +7,12 @@ class Sound {
   private buffers = new Map<string, Promise<AudioBuffer | null>>();
   volume = 0.7;
   musicOn = true;
+  /** og SOUND_AMBIENCE: the random area sounds */
+  ambienceOn = true;
+  /** og SOUND_SHIP_AMBIENCE: the looping station hum */
+  shipAmbienceOn = true;
+  /** sounds playing on a named channel (ambience, buzz). a new sound on a channel replaces the old one, like byond channels */
+  private channels = new Map<string, AudioBufferSourceNode>();
   /** where the listener is (the eye), tile coords */
   listener = { x: 0, y: 0 };
   private music: HTMLAudioElement | null = null;
@@ -33,6 +39,9 @@ class Sound {
   async play(s: SoundPacket) {
     if (s.channel === "jukebox") return this.playJukebox(s);
     if (s.channel === "admin" || s.channel === "lobby" || s.url) return this.playMusic(s);
+    if (s.channel && s.stop) return this.stopChannel(s.channel);
+    if (s.channel === "ambience" && !this.ambienceOn) return;
+    if (s.channel === "buzz" && !this.shipAmbienceOn) return;
     if (!s.file) return;
     const buf = await this.load(s.file);
     if (!buf) return;
@@ -56,7 +65,26 @@ class Sound {
     const panner = ctx.createStereoPanner();
     panner.pan.value = pan;
     src.connect(gain).connect(panner).connect(ctx.destination);
+    if (s.loop) src.loop = true;
+    if (s.channel) {
+      this.stopChannel(s.channel);
+      this.channels.set(s.channel, src);
+      src.onended = () => {
+        if (this.channels.get(s.channel!) === src) this.channels.delete(s.channel!);
+      };
+    }
     src.start();
+  }
+
+  stopChannel(ch: string) {
+    const old = this.channels.get(ch);
+    if (!old) return;
+    this.channels.delete(ch);
+    try {
+      old.stop();
+    } catch {
+      // already stopped
+    }
   }
 
   private playMusic(s: SoundPacket) {

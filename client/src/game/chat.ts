@@ -145,6 +145,8 @@ class Chat {
       h("label", null, "Max lines ", lines),
       h("label", null, "Volume ", vol),
       h("label", null, music, " Lobby/admin music"),
+      h("label", null, h("input", { type: "checkbox", checked: s.ambience, onchange: (e: Event) => { s.ambience = (e.target as HTMLInputElement).checked; this.applySettings(); } }), " Ambience"),
+      h("label", null, h("input", { type: "checkbox", checked: s.shipAmbience, onchange: (e: Event) => { s.shipAmbience = (e.target as HTMLInputElement).checked; this.applySettings(); } }), " Ship ambience (station hum)"),
       h("label", null, h("input", { type: "checkbox", checked: s.aiVoice, onchange: (e: Event) => { s.aiVoice = (e.target as HTMLInputElement).checked; this.applySettings(); } }), " AI voice (text to speech)"),
       h("button", { onclick: () => clear(this.log) }, "Clear chat"),
       " ",
@@ -191,10 +193,12 @@ export interface ChatSettings {
   volume: number;
   music: boolean;
   aiVoice: boolean;
+  ambience: boolean;
+  shipAmbience: boolean;
 }
 
 function loadSettings(): ChatSettings {
-  const def: ChatSettings = { fontSize: 13, theme: "dark", maxLines: 1500, volume: 70, music: true, aiVoice: true };
+  const def: ChatSettings = { fontSize: 13, theme: "dark", maxLines: 1500, volume: 70, music: true, aiVoice: true, ambience: true, shipAmbience: true };
   try {
     return { ...def, ...JSON.parse(localStorage.getItem("vm-chat-settings") ?? "{}") };
   } catch {
