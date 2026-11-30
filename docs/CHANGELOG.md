@@ -13,6 +13,7 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** Keybinds tab in Character Setup. rebind anything.
 - **tweak** lights don't shine through walls anymore.
 - **rscadd** robotics can build cyborgs: robot suit, six robot limbs, a cell and a positronic brain (ghosts volunteer to be the brain).
+- **rscadd** the DNA manipulator works: move plant traits and stats between seeds with gene disks. glowing wheat, anyone?
 - **rscadd** bees. put a queen in an apiary near some plants, get honeycomb and a better harvest. wear the suit.
 - **rscadd** engineers can build airlocks again (door assemblies + airlock electronics with access settings).
 - **bugfix** screwdrivers (and anything else with more than one use sound) no longer break when used.

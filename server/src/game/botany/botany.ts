@@ -203,6 +203,7 @@ export class HydroTray extends Machinery {
           for (const [r, f] of Object.entries(s.reagentsAdd)) prod.reagents.add(r, Math.max(1, Math.round(Number(f) * s.potency)));
         }
         (prod as any).seed = { ...s };
+        world.events.emit("plantProduct", prod, s);
       }
     }
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} harvests ${n} ${escapeHtml(s.plantname)}.</span>`);
