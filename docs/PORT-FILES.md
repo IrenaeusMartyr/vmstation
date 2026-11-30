@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 834 ported, 1549 typetree only, 545 not ported, 2928 files.
+Totals: 858 ported, 1527 typetree only, 543 not ported, 2928 files.
 
 ## code
 
@@ -1744,8 +1744,8 @@ Totals: 834 ported, 1549 typetree only, 545 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | netdata.dm | typetree only | 1 | - |
-| network.dm | typetree only | 2 | - |
-| relays.dm | typetree only | 1 | - |
+| network.dm | ported | 2 | [src/game/computers/ntnet.ts](../server/src/game/computers/ntnet.ts) |
+| relays.dm | ported | 1 | [src/game/computers/ntnet.ts](../server/src/game/computers/ntnet.ts) |
 
 ## code/modules/NTNet/services
 
@@ -3825,21 +3825,21 @@ Totals: 834 ported, 1549 typetree only, 545 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| _modular_computer_shared.dm | not ported | 0 | - |
+| _modular_computer_shared.dm | ported | 0 | [src/game/computers/computer.ts](../server/src/game/computers/computer.ts) |
 
 ## code/modules/modular_computers/computers/item
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| computer.dm | typetree only | 1 | - |
+| computer.dm | ported | 1 | [src/game/computers/computer.ts](../server/src/game/computers/computer.ts) |
 | computer_components.dm | not ported | 0 | - |
 | computer_damage.dm | not ported | 0 | - |
 | computer_power.dm | not ported | 0 | - |
 | computer_ui.dm | not ported | 0 | - |
-| laptop.dm | typetree only | 2 | - |
+| laptop.dm | ported | 2 | [src/game/computers/computer.ts](../server/src/game/computers/computer.ts) |
 | laptop_presets.dm | typetree only | 1 | - |
 | processor.dm | not ported | 0 | - |
-| tablet.dm | typetree only | 2 | - |
+| tablet.dm | ported | 2 | [src/game/computers/computer.ts](../server/src/game/computers/computer.ts) |
 | tablet_presets.dm | typetree only | 1 | - |
 
 ## code/modules/modular_computers/computers/machinery
@@ -3847,17 +3847,17 @@ Totals: 834 ported, 1549 typetree only, 545 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | console_presets.dm | typetree only | 5 | - |
-| modular_computer.dm | typetree only | 1 | - |
-| modular_console.dm | typetree only | 1 | - |
+| modular_computer.dm | ported | 1 | [src/game/computers/computer.ts](../server/src/game/computers/computer.ts) |
+| modular_console.dm | ported | 1 | [src/game/computers/computer.ts](../server/src/game/computers/computer.ts) |
 
 ## code/modules/modular_computers/file_system
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| computer_file.dm | typetree only | 1 | - |
-| data.dm | typetree only | 2 | - |
-| program.dm | typetree only | 1 | - |
-| program_events.dm | not ported | 0 | - |
+| computer_file.dm | ported | 1 | [src/game/computers/programs.ts](../server/src/game/computers/programs.ts) |
+| data.dm | ported | 2 | [src/game/computers/programs.ts](../server/src/game/computers/programs.ts) |
+| program.dm | ported | 1 | [src/game/computers/programs.ts](../server/src/game/computers/programs.ts) |
+| program_events.dm | ported | 0 | [src/game/computers/programs.ts](../server/src/game/computers/programs.ts) |
 
 ## code/modules/modular_computers/file_system/programs
 
@@ -3866,9 +3866,9 @@ Totals: 834 ported, 1549 typetree only, 545 not ported, 2928 files.
 | airestorer.dm | typetree only | 1 | - |
 | alarm.dm | typetree only | 1 | - |
 | card.dm | typetree only | 1 | - |
-| configurator.dm | typetree only | 1 | - |
-| file_browser.dm | typetree only | 1 | - |
-| ntdownloader.dm | typetree only | 1 | - |
+| configurator.dm | ported | 1 | [src/game/computers/programs.ts](../server/src/game/computers/programs.ts) |
+| file_browser.dm | ported | 1 | [src/game/computers/programs.ts](../server/src/game/computers/programs.ts) |
+| ntdownloader.dm | ported | 1 | [src/game/computers/programs.ts](../server/src/game/computers/programs.ts) |
 | ntmonitor.dm | typetree only | 1 | - |
 | ntnrc_client.dm | typetree only | 1 | - |
 | nttransfer.dm | typetree only | 1 | - |
@@ -3888,15 +3888,15 @@ Totals: 834 ported, 1549 typetree only, 545 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | CPU.dm | not ported | 0 | - |
-| _hardware.dm | typetree only | 1 | - |
-| ai_slot.dm | typetree only | 1 | - |
-| battery_module.dm | typetree only | 6 | - |
-| card_slot.dm | typetree only | 1 | - |
-| hard_drive.dm | typetree only | 7 | - |
-| network_card.dm | typetree only | 3 | - |
-| portable_disk.dm | typetree only | 3 | - |
-| printer.dm | typetree only | 2 | - |
-| recharger.dm | typetree only | 4 | - |
+| _hardware.dm | ported | 1 | [src/game/computers/hardware.ts](../server/src/game/computers/hardware.ts) |
+| ai_slot.dm | ported | 1 | [src/game/computers/hardware.ts](../server/src/game/computers/hardware.ts) |
+| battery_module.dm | ported | 6 | [src/game/computers/hardware.ts](../server/src/game/computers/hardware.ts) |
+| card_slot.dm | ported | 1 | [src/game/computers/hardware.ts](../server/src/game/computers/hardware.ts) |
+| hard_drive.dm | ported | 7 | [src/game/computers/hardware.ts](../server/src/game/computers/hardware.ts) |
+| network_card.dm | ported | 3 | [src/game/computers/hardware.ts](../server/src/game/computers/hardware.ts) |
+| portable_disk.dm | ported | 3 | [src/game/computers/hardware.ts](../server/src/game/computers/hardware.ts) |
+| printer.dm | ported | 2 | [src/game/computers/hardware.ts](../server/src/game/computers/hardware.ts) |
+| recharger.dm | ported | 4 | [src/game/computers/hardware.ts](../server/src/game/computers/hardware.ts) |
 
 ## code/modules/ninja
 

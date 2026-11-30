@@ -1,0 +1,112 @@
+// Modular computers, part one: hardware, NTOS, the default programs, consoles and NTNet relays
+import { test } from "node:test";
+import assert from "node:assert";
+
+process.env.VMSTATION_ENV = "testing";
+
+test("modular computers", async () => {
+  const { bootGame } = await import("../src/game/index");
+  const { world } = await import("../src/engine/world");
+  const mc = await import("../src/game/computers/computer");
+  const hw = await import("../src/game/computers/hardware");
+  const { ntnet, NTNetRelay } = await import("../src/game/computers/ntnet");
+  const { DataFile } = await import("../src/game/computers/programs");
+  await bootGame();
+  const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
+  let here: any = null;
+  for (const t of world.level(world.stationZ)!.turfs) {
+    if (t && t.area.type.includes("hallway") && free(t) && [1, 2, 3, 4].every((dx) => free(world.turfAt(t!.x + dx, t!.y, t!.z)))) { here = t; break; }
+  }
+  const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
+  const stub = () => new Proxy({}, { get: () => () => {} }) as any;
+  const u = world.spawn<any>("/mob/living/carbon/human", at(0));
+  u.client = stub();
+  u.ckey = "user";
+
+  // NTNet is up once there's a relay (MiniStation has none of its own)
+  if (!ntnet.relays.length) world.spawn("/obj/machinery/ntnet_relay", at(4));
+  for (const r of ntnet.relays) r.stat = 0;
+  assert.ok(ntnet.relays.length >= 1 && ntnet.checkFunction(), "NTNet online");
+
+  // A preset tablet comes with its hardware and the three default programs
+  const tab = world.spawn<any>("/obj/item/modular_computer/tablet/preset/advanced", at(0));
+  assert.equal(tab instanceof mc.Tablet, true);
+  assert.ok(tab.cpu() && tab.hardDrive() && tab.battery()?.cell && tab.networkCard() && tab.cardSlot() && tab.printer(), "hardware installed");
+  assert.deepEqual(tab.hardDrive().storedFiles.map((f: any) => f.filename).sort(), ["compconfig", "filemanager", "ntndownloader"]);
+  u.putInHands(tab);
+  tab.attackSelf(u);
+  assert.ok(tab.enabled, "booted");
+  assert.ok((tab.uiData(u).html as string).includes("NTOS Main menu"));
+  assert.equal(tab.getNtnetStatus(), 1, "low signal on station");
+
+  // The configurator lists the hardware and toggles the printer
+  tab.uiAct(u, "PC_runprogram", { name: "compconfig" });
+  assert.equal(tab.activeProgram?.filename, "compconfig");
+  assert.ok((tab.uiData(u).html as string).includes("printer"), "hardware listed");
+  tab.uiAct(u, "PC_toggle_component", { name: tab.printer().name });
+  assert.equal(tab.printer().enabled, false, "printer off");
+  tab.uiAct(u, "PC_toggle_component", { name: tab.printer().name });
+  // Minimize it, then open the file manager alongside
+  tab.uiAct(u, "PC_minimize", {});
+  assert.ok(!tab.activeProgram && tab.idleThreads.length === 1, "in the background");
+  tab.uiAct(u, "PC_runprogram", { name: "filemanager" });
+  tab.uiAct(u, "PRG_newtextfile", { value: "memo" });
+  const memo = tab.hardDrive().findFileByName("memo");
+  assert.ok(memo instanceof DataFile, "a new text file");
+  tab.uiAct(u, "PRG_openfile", { name: "memo" });
+  tab.uiAct(u, "PRG_edit", { value: "[b]Hello[/b] world" });
+  assert.ok((tab.uiData(u).html as string).includes("<B>Hello</B> world"), "edited and rendered");
+  const paperBefore = tab.printer().storedPaper;
+  tab.uiAct(u, "PRG_printfile", {});
+  assert.equal(tab.printer().storedPaper, paperBefore - 1, "printed");
+  assert.ok(u.getTurf().contents.some((c: any) => c.isType("/obj/item/paper") && c.name === "memo"), "the printout");
+
+  // The downloader needs NTNet: take the relays down and it crashes
+  tab.uiAct(u, "PC_exit", {});
+  tab.uiAct(u, "PC_runprogram", { name: "ntndownloader" });
+  assert.equal(tab.activeProgram?.filename, "ntndownloader");
+  for (const r of ntnet.relays) r.enabled = false;
+  assert.equal(tab.getNtnetStatus(), 0, "no signal");
+  tab.lastProcess = 0;
+  tab.process();
+  assert.ok(!tab.activeProgram, "the downloader crashed");
+  for (const r of ntnet.relays) r.enabled = true;
+
+  // An ID card goes into the slot, alt-click takes it out
+  const id = world.spawn<any>("/obj/item/card/id", at(0));
+  u.putInHands(id);
+  await tab.attackBy(id, u);
+  assert.equal(tab.cardSlot().storedCard, id, "card in");
+  tab.altClick(u);
+  assert.ok(!tab.cardSlot().storedCard, "card out");
+
+  // A dead battery shuts it down
+  tab.battery().cell.charge = 0;
+  tab.lastProcess = 0;
+  tab.process();
+  assert.ok(!tab.enabled, "out of power");
+
+  // Command consoles: wired, APC powered, preset programs as they're ported
+  const cons: any = world.spawn<any>("/obj/machinery/modular_computer/console/preset/command", at(2));
+  assert.equal(cons instanceof mc.ModularConsole, true);
+  assert.ok(cons.cpu.networkCard().ethernet && cons.cpu.cardSlot() && cons.cpu.printer(), "command hardware");
+  assert.ok(cons.cpu.networkCard().identificationString.endsWith("Command_Console"));
+  assert.equal(cons.cpu.getNtnetStatus(), 3, "wired");
+
+  // Relays log, toggle and survive a restart
+  const relay = ntnet.relays[0];
+  assert.equal(relay instanceof NTNetRelay, true);
+  relay.dosOverload = 600;
+  relay.process();
+  assert.ok(relay.dosFailure && ntnet.logs.some((l: string) => l.includes("overload recovery")), "overloaded");
+  relay.uiAct(u, "restart");
+  assert.ok(!relay.dosFailure && relay.isOperational() === !(relay.stat & 3));
+
+  // Hardware: a multitool reads diagnostics, cable repairs it
+  const hdd = world.spawn<any>("/obj/item/computer_hardware/hard_drive", at(1));
+  assert.equal(hdd instanceof hw.HardDrive, true);
+  hdd.damage = 30;
+  const coil = world.spawn<any>("/obj/item/stack/cable_coil", at(1), { amount: 5 });
+  hdd.attackBy(coil, u);
+  assert.equal(hdd.damage, 20, "patched");
+});
