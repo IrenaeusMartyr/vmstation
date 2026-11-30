@@ -26,7 +26,9 @@ const app = document.getElementById("app")!;
 const mapPane = h("div", { class: "map-pane" });
 const statPane = h("div", { class: "stat-pane" });
 const chatPane = h("div", { class: "chat-pane" });
-const side = h("div", { class: "side" }, statPane, h("div", { class: "splitter-h" }), chatPane);
+// the classic skin button row: rules, wiki, source, bug report. filled in once the server says hello
+const linkBar = h("div", { class: "link-bar" });
+const side = h("div", { class: "side" }, linkBar, statPane, h("div", { class: "splitter-h" }), chatPane);
 const windowsLayer = h("div", { class: "windows" });
 app.append(h("div", { class: "layout" }, mapPane, h("div", { class: "splitter-v" }), side), windowsLayer);
 windows.mount(windowsLayer);
@@ -108,7 +110,10 @@ mapHooks.ready = (s) => {
 // ---- network handlers ----
 net.on(S2C.hello, (d: HelloPacket) => {
   hello = d;
-  document.title = d.serverName;
+  document.title = d.tabTitle || d.serverName;
+  linkBar.replaceChildren(...([["Changelog", ""], ["Rules", d.links.rules], ["Wiki", d.links.wiki], ["Source", d.links.sourceCode], ["Discord", d.links.discord], ["Report a Bug", d.links.bugReport]] as const)
+    .filter(([label, url]) => label === "Changelog" || url)
+    .map(([label, url]) => h("button", { class: label === "Report a Bug" ? "bug" : "", onclick: () => (url ? openLink(url) : void showChangelog()) }, label)));
   scene?.setViewSize(d.viewWidth, d.viewHeight);
   scene?.clearAll();
   maybeShowChangelog();
@@ -184,7 +189,7 @@ function openLink(url: string, ask = true) {
 let flashTimer: number | null = null;
 function flashTab(text: string) {
   if (flashTimer) return;
-  const orig = hello?.serverName ?? document.title;
+  const orig = hello?.tabTitle || hello?.serverName || document.title;
   let on = false;
   flashTimer = window.setInterval(() => {
     document.title = (on = !on) ? text : orig;

@@ -12,6 +12,7 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** Alt + arrow keys (or Alt + WASD) turns ur character on the spot.
 - **rscadd** Keybinds tab in Character Setup. rebind anything.
 - **rscadd** reconnect screen: if ur wifi dies or the server reboots between rounds, it reconnects u by itself.
+- **rscadd** button row above the stat panel: Changelog, Rules, Wiki, Source, Report a Bug.
 - **rscadd** browser tab notifications for adminhelps, admin PMs, defibs and cloning.
 
 ### Issue list fixes

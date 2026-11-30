@@ -156,6 +156,8 @@ export interface LobbyPacket {
 
 export interface HelloPacket {
   serverName: string;
+  /** browser tab title (settings.server.tabTitle) */
+  tabTitle: string;
   ckey: string;
   displayName: string;
   rank: string | null;

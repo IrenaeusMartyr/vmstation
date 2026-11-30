@@ -69,6 +69,7 @@ export class StationRoom extends Room {
     player.resetView();
     const hello: HelloPacket = {
       serverName: settings.server.name,
+      tabTitle: settings.server.tabTitle,
       ckey: player.ckey,
       displayName: player.key,
       rank: player.rank,

@@ -8,6 +8,10 @@
 .splitter-h { height: 5px; cursor: row-resize; background: var(--border); flex: 0 0 auto; }
 .splitter-v:hover, .splitter-h:hover { background: var(--accent); }
 .side { display: flex; flex-direction: column; flex: 0 0 auto; width: 520px; min-width: 260px; background: var(--bg); }
+.link-bar { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-bottom: 1px solid #333; flex: 0 0 auto; }
+.link-bar button { flex: 1 1 auto; font-size: 11px; padding: 2px 6px; background: #40628a; color: #fff; border: 1px solid #2a4560; cursor: pointer; }
+.link-bar button:hover { background: #4f78a8; }
+.link-bar button.bug { background: #8a4040; border-color: #602a2a; }
 .stat-pane { height: 38%; min-height: 60px; display: flex; flex-direction: column; overflow: hidden; }
 .chat-pane { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 100px; overflow: hidden; }
 
