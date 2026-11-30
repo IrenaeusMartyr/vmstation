@@ -42,7 +42,7 @@ function deleteLater(h: Reagents, rx: Reaction) {
 
 /** chemical_mob_spawn(): gold extracts summon creatures */
 let hostile: string[] | null = null, friendly: string[] | null = null;
-function chemicalMobSpawn(h: Reagents, amount: number, reactionName: string, mobClass: 1 | 2 | string, faction = "chemicalsummon") {
+export function chemicalMobSpawn(h: Reagents, amount: number, reactionName: string, mobClass: 1 | 2 | string, faction = "chemicalsummon") {
   const t = turfOf(h);
   if (!t) return;
   if (!hostile || !friendly) {
@@ -67,7 +67,7 @@ function chemicalMobSpawn(h: Reagents, amount: number, reactionName: string, mob
 }
 
 /** atmos_spawn_air(): dump gas on the turf */
-function spawnAir(t: Turf | null, gas: string, moles: number, temp: number) {
+export function spawnAir(t: Turf | null, gas: string, moles: number, temp: number) {
   const air = airOf(t);
   if (!t || !air) return;
   const g = new GasMixture();

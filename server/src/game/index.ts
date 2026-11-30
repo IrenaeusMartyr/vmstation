@@ -69,6 +69,7 @@ import "./items/library";
 import "./mobs/simple";
 import "./mobs/slime";
 import "./research/xenobiology";
+import "./research/crossbreeding";
 import "./research/xenobio_console";
 import { registerSlimeReactions } from "./reagents/slime_reactions";
 import "./events/events";

@@ -667,6 +667,10 @@ world.events.on("mobDeath", (m: Atom) => {
 /** Wild Shapeshift: the caster rides inside the form; the form dying takes them with it */
 function shapeshift(u: Human, form: string) {
   if (!SHAPES.some(([p]) => p === form)) return;
+  shapeshiftInto(u, form);
+}
+/** Become a creature, riding inside it until you turn back or it dies (Wild Shapeshift, the slime form) */
+export function shapeshiftInto(u: Human, form: string) {
   const shape = world.spawn<Living>(form, u.getTurf());
   const player = [...world.players].find((pl) => pl.mob === u);
   u.forceMove(shape);
