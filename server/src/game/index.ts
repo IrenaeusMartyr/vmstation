@@ -146,6 +146,7 @@ import "./medical/traumas_magic";
 import "./combat/magic";
 import "./forensics";
 import "./antag/artefacts";
+import "./events/wizard_events";
 import "./antag/revenant";
 import "./mobs/monkey";
 import "./antag/swarmer";

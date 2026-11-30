@@ -329,8 +329,19 @@ registerWindow("lingevo", (c) => {
 
 registerWindow("spellbook", (c) => {
   const d = c.data;
-  c.body.append(h("div", { class: "row" }, h("b", null, `Spell points: ${d.points}`)),
-    ...d.spells.map((s: any) => h("div", { class: "section" }, h("div", { class: "row" }, h("b", null, s.name), h("span", { class: "dim" }, `cooldown ${s.cooldown}s`), s.owned ? h("span", { class: "good" }, "Learned") : h("button", { disabled: s.cost > d.points, onclick: () => c.act("learn", { id: s.id }) }, `Learn (${s.cost})`)), h("div", { class: "dim" }, s.desc))));
+  const tabs: [string, string][] = [["spells", "Spells"], ["items", "Artefacts"], ["rituals", "Rituals"]];
+  const tab = (c.state.tab ??= "spells");
+  const rerender = () => window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id }));
+  const entry = (name: string, desc: string, right: Node[]) => h("div", { class: "section" }, h("div", { class: "row" }, h("b", null, name), ...right), h("div", { class: "dim" }, desc));
+  let list: Node[] = [];
+  if (tab === "spells") list = d.spells.map((s: any) => entry(s.name, s.desc, [h("span", { class: "dim" }, `cooldown ${s.cooldown}s`), s.owned ? h("span", { class: "good" }, "Learned") : h("button", { disabled: s.cost > d.points, onclick: () => c.act("learn", { id: s.id }) }, `Learn (${s.cost})`)]));
+  else if (tab === "items") list = (d.items ?? []).map((i: any) => entry(i.name, i.desc, [h("button", { disabled: i.cost > d.points, onclick: () => c.act("buy", { id: i.id }) }, `Summon (${i.cost})`)]));
+  else list = (d.rituals ?? []).map((r: any) => entry(r.name, r.desc, [r.times ? h("span", { class: "dim" }, `cast ${r.times}x`) : h("span"), r.active ? h("span", { class: "good" }, "Already cast!") : h("button", { disabled: r.cost > d.points, onclick: () => c.act("cast", { id: r.id }) }, r.cost ? `Cast (${r.cost})` : "Cast (free)")]));
+  c.body.append(
+    h("div", { class: "row" }, h("b", null, `Spell points: ${d.points}`)),
+    h("div", { class: "row" }, ...tabs.map(([k, label]) => h("button", { class: k === tab ? "selected" : "", onclick: () => { c.state.tab = k; rerender(); } }, label))),
+    ...list,
+  );
 });
 
 registerWindow("gangtool", (c) => {

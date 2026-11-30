@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 643 ported, 1727 typetree only, 558 not ported, 2928 files.
+Totals: 645 ported, 1725 typetree only, 558 not ported, 2928 files.
 
 ## code
 
@@ -2910,12 +2910,12 @@ Totals: 643 ported, 1727 typetree only, 558 not ported, 2928 files.
 | departmentrevolt.dm | typetree only | 1 | - |
 | fakeexplosion.dm | typetree only | 1 | - |
 | ghost.dm | typetree only | 2 | - |
-| greentext.dm | typetree only | 3 | - |
+| greentext.dm | ported | 3 | [src/game/events/wizard_events.ts](../server/src/game/events/wizard_events.ts) |
 | imposter.dm | typetree only | 1 | - |
 | invincible.dm | typetree only | 1 | - |
 | lava.dm | typetree only | 2 | - |
 | madness.dm | typetree only | 1 | - |
-| magicarp.dm | typetree only | 4 | - |
+| magicarp.dm | ported | 4 | [src/game/events/wizard_events.ts](../server/src/game/events/wizard_events.ts) |
 | petsplosion.dm | typetree only | 2 | - |
 | race.dm | typetree only | 1 | - |
 | rpgloot.dm | typetree only | 3 | - |

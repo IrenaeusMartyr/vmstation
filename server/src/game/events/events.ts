@@ -33,6 +33,8 @@ export interface RoundEvent {
   /** minutes into the round before this can happen */
   earliest?: number;
   maxOccurrences?: number;
+  /** /datum/round_event_control/wizard: only runs once Summon Events has replaced the normal pool */
+  wizard?: boolean;
 }
 
 function stationTurfs() {
@@ -168,18 +170,35 @@ class EventSubsystem extends Subsystem {
   override priority = 95;
   nextEvent = 0;
   counts = new Map<string, number>();
+  /** Summon Events: wizard events only, between these many minutes apart */
+  wizardMode = false;
+  frequencyLower = 5;
+  frequencyUpper = 10;
+  /** summonevents(): the first casting turns wizard mode on, every later one makes events come faster */
+  summonEvents() {
+    if (!this.wizardMode) {
+      this.frequencyLower = 1;
+      this.frequencyUpper = 5;
+      this.wizardMode = true;
+    } else {
+      this.frequencyUpper = Math.max(this.frequencyLower, this.frequencyUpper - 1);
+      log(LogCategory.Game, `Summon Events was increased: every ${this.frequencyLower} to ${this.frequencyUpper} minutes`);
+    }
+    this.nextEvent = Date.now() + rand(this.frequencyLower, this.frequencyUpper) * 60_000;
+  }
   override fire() {
     if (SSticker.phase !== "playing") return;
     const now = Date.now();
-    if (!this.nextEvent) this.nextEvent = now + rand(5, 10) * 60_000;
+    if (!this.nextEvent) this.nextEvent = now + rand(this.frequencyLower, this.frequencyUpper) * 60_000;
     if (now < this.nextEvent) return;
-    this.nextEvent = now + rand(5, 10) * 60_000;
+    this.nextEvent = now + rand(this.frequencyLower, this.frequencyUpper) * 60_000;
     this.runRandom();
   }
   runRandom() {
     const players = [...world.players].filter((p) => p.connected && !p.inLobby).length;
     const minutes = (Date.now() - SSticker.roundStartedAt) / 60000;
     const pool = EVENTS.filter((e) => {
+      if (!!e.wizard !== this.wizardMode) return false;
       const v = resolvedVars(e.path);
       const min = Number(v.minPlayers ?? e.minPlayers ?? 0);
       const max = Number(v.maxOccurrences ?? e.maxOccurrences ?? 20);

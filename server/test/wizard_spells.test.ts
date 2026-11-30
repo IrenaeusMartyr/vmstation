@@ -80,4 +80,41 @@ test("more wizard spells", async () => {
   spell("lichdom").cast(wiz, null);
   assert.equal(wiz.phylactery, pen, "a phylactery");
   assert.match(pen.name, /ensouled/);
+
+  // ---- the spellbook's artefacts and rituals, and Summon Events ----
+  {
+    const { Wizard } = await import("../src/game/antag/wizard");
+    const { SSevents } = await import("../src/game/events/events");
+    const { handleUIAction } = await import("../src/game/ui");
+    const mage = world.spawn<any>("/mob/living/carbon/human", floor);
+    const w = new Wizard(mage);
+    w.onGain();
+    const windows: any[] = [];
+    const player: any = { mob: mage, updateWindow: (_id: string, d: any) => windows.push(d), toChat() {} };
+    await handleUIAction(player, "spellbook", "buy", { id: "staffhealing" });
+    assert.ok(floor.contents.some((c: any) => c.isType("/obj/item/gun/magic/staff/healing")), "the staff appears");
+    assert.equal(w.points, 9);
+    assert.ok(windows.at(-1).items.length > 5 && windows.at(-1).rituals.length >= 5, "artefact and ritual pages");
+    await handleUIAction(player, "spellbook", "cast", { id: "ghosts" });
+    assert.ok(w.rituals.has("ghosts"));
+    // Summon Events switches the event pool over to wizard events
+    const before = SSevents.wizardMode;
+    world.events.emit("summonEvents");
+    assert.ok(SSevents.wizardMode && !before);
+    const upper = SSevents.frequencyUpper;
+    world.events.emit("summonEvents");
+    assert.ok(SSevents.frequencyUpper < upper, "faster each casting");
+    // A couple of the wizard events themselves
+    world.spawn<any>("/mob/living/carbon/human", floor);
+    const { Human } = await import("../src/game/mobs/human");
+    const allNames = () => [...world.mobs].filter((m: any) => m instanceof Human && m.stat !== 3).map((h: any) => h.realName).sort();
+    const names = allNames();
+    SSevents.trigger("wiz_shufflenames");
+    assert.deepEqual(allNames(), names, "names shuffled among the living");
+    const ghost = world.spawn<any>("/mob/dead/observer", floor);
+    SSevents.trigger("wiz_ghost");
+    assert.equal(ghost.invisibility, 0, "ghosts revealed");
+    SSevents.trigger("wiz_cursed_items");
+    void w;
+  }
 });

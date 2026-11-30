@@ -157,5 +157,6 @@ export function ghostize(mob: Mob, canReenter: boolean): Mob | null {
   if (p.checkRights(R_ADMIN)) ghost.adminGhost = false;
   p.setMob(ghost);
   if (mob instanceof Observer) mob.qdel();
+  world.events.emit("ghostCreated", ghost);
   return ghost;
 }

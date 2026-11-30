@@ -19,7 +19,10 @@ import { registerUI } from "../ui";
 import { Airlock } from "../machinery/doors";
 import { Closet } from "../objects/structures";
 import { log, LogCategory } from "../../log";
-import { pick, rand, shuffle } from "../util";
+import { pick, prob, rand, shuffle } from "../util";
+import { typeExists } from "../../engine/typetree";
+import { Observer } from "../mobs/observer";
+import { gainTraumaType } from "../medical/traumas";
 import { namesFile } from "../strings";
 import type { Player } from "../../net/player";
 import { Stat, NODROP } from "../../engine/mob";
@@ -407,6 +410,9 @@ export class Wizard extends AntagDatum {
   override name = "Wizard";
   override roleColor = "#7b2cbf";
   points = 10;
+  /** Rituals already cast, and how many times (Summon Events stacks) */
+  rituals = new Set<string>();
+  ritualCounts = new Map<string, number>();
   get spells(): Map<string, number> {
     return this.body ? casterOf(this.body).spells : new Map();
   }
@@ -449,13 +455,142 @@ export class Spellbook extends Item {
     user.client?.openWindow({ id: "spellbook", kind: "spellbook", title: "Spell Book", width: 460, height: 520, data: bookData(w) });
   }
 }
-function bookData(w: Wizard) {
-  return { points: w.points, spells: SPELLS.map((s) => ({ id: s.id, name: s.name, desc: s.desc, cost: s.cost, cooldown: s.cooldown, owned: w.spells.has(s.id) })) };
+// ---- the spellbook's artefacts and rituals (spellbook.dm item and summon entries) ----
+interface BookItem { id: string; name: string; desc: string; cost: number; path: string; also?: string[] }
+const BOOK_ITEMS: BookItem[] = [
+  { id: "staffchange", name: "Staff of Change", desc: "An artefact that spits bolts of coruscating energy which cause the target's very form to reshape itself.", cost: 2, path: "/obj/item/gun/magic/staff/change" },
+  { id: "staffanimation", name: "Staff of Animation", desc: "An arcane staff capable of shooting bolts of eldritch energy which cause inanimate objects to come to life. This magic doesn't affect machines.", cost: 2, path: "/obj/item/gun/magic/staff/animate" },
+  { id: "staffchaos", name: "Staff of Chaos", desc: "A caprious tool that can fire all sorts of magic without any rhyme or reason. Using it on people you care about is not recommended.", cost: 2, path: "/obj/item/gun/magic/staff/chaos" },
+  { id: "spellblade", name: "Spellblade", desc: "A sword capable of firing blasts of energy which rip targets limb from limb.", cost: 2, path: "/obj/item/gun/magic/staff/spellblade" },
+  { id: "staffdoor", name: "Staff of Door Creation", desc: "A particular staff that can mold solid walls into ornate doors. Useful for getting around in the absence of other transportation. Does not work on glass.", cost: 1, path: "/obj/item/gun/magic/staff/door" },
+  { id: "staffhealing", name: "Staff of Healing", desc: "An altruistic staff that can heal the lame and raise the dead.", cost: 1, path: "/obj/item/gun/magic/staff/healing" },
+  { id: "lockerstaff", name: "Staff of the Locker", desc: "A staff that shoots lockers. It eats anyone it hits on its way, leaving a welded locker with your victims behind.", cost: 2, path: "/obj/item/gun/magic/staff/locker" },
+  { id: "scryingorb", name: "Scrying Orb", desc: "An incandescent orb of crackling energy. Using it will allow you to release your ghost while alive, allowing you to spy upon the station and talk to the deceased. In addition, buying it will permanently grant you X-ray vision.", cost: 2, path: "/obj/item/scrying" },
+  { id: "necrostone", name: "A Necromantic Stone", desc: "A Necromantic stone is able to resurrect three dead individuals as skeletal thralls for you to command.", cost: 2, path: "/obj/item/necromantic_stone" },
+  { id: "wands", name: "Wand Assortment", desc: "A collection of wands that allow for a wide variety of utility. Wands have a limited number of charges, so be conservative with their use. Comes in a handy belt.", cost: 2, path: "/obj/item/storage/belt/wands", also: ["/obj/item/gun/magic/wand/death", "/obj/item/gun/magic/wand/resurrection", "/obj/item/gun/magic/wand/polymorph", "/obj/item/gun/magic/wand/teleport", "/obj/item/gun/magic/wand/door", "/obj/item/gun/magic/wand/fireball"] },
+  { id: "armor", name: "Mastercrafted Armor Set", desc: "An artefact suit of armor that allows you to cast spells while providing more protection against attacks and the void of space.", cost: 2, path: "/obj/item/clothing/suit/space/hardsuit/wizard", also: ["/obj/item/clothing/shoes/sandal/magic", "/obj/item/clothing/gloves/combat/wizard"] },
+  { id: "warpwhistle", name: "Warp Whistle", desc: "A strange whistle that will transport you to a distant safe place on the station. There is a window of vulnerability at the beginning of every use.", cost: 1, path: "/obj/item/warpwhistle" },
+];
+interface Ritual { id: string; name: string; desc: string; cost: number; repeatable?: boolean; cast(u: Human, w: Wizard): boolean }
+const RITUALS: Ritual[] = [
+  { id: "ghosts", name: "Summon Ghosts", desc: "Spook the crew out by making them see dead people. Be warned, ghosts are capricious and occasionally vindicative, and some will use their incredibly minor abilities to frustrate you.", cost: 0, cast(u) {
+    world.events.emit("summonGhosts");
+    u.toChat("<span class='notice'>You have cast summon ghosts!</span>");
+    u.playSound("sound/effects/ghost2.ogg", 50, true);
+    return true;
+  } },
+  { id: "guns", name: "Summon Guns", desc: "Nothing could possibly go wrong with arming a crew of lunatics just itching for an excuse to kill you. There is a good chance that they will shoot each other first.", cost: 2, cast(u) {
+    rightAndWrong("guns", u);
+    u.toChat("<span class='notice'>You have cast summon guns!</span>");
+    return true;
+  } },
+  { id: "magic", name: "Summon Magic", desc: "Share the wonders of magic with the crew and show them why they aren't to be trusted with it at the same time.", cost: 2, cast(u) {
+    rightAndWrong("magic", u);
+    u.toChat("<span class='notice'>You have cast summon magic!</span>");
+    return true;
+  } },
+  { id: "events", name: "Summon Events", desc: "Give Murphy's law a little push and replace all events with special wizard ones that will confound and confuse everyone. Multiple castings increase the rate of these events.", cost: 2, repeatable: true, cast(u) {
+    world.events.emit("summonEvents");
+    u.playSound("sound/magic/castsummon.ogg", 50, true);
+    u.toChat("<span class='notice'>You have cast summon events.</span>");
+    return true;
+  } },
+  { id: "madness", name: "Curse of Madness", desc: "Curses the station, warping the minds of everyone inside, causing lasting traumas. Warning: this spell can affect you if not cast from a safe distance.", cost: 4, cast(u) {
+    u.client?.openWindow({ id: "madness", kind: "textinput", title: "Whispers of Madness", width: 340, height: 160, data: { ui: "spellbook_madness", action: "curse", arg: "text", prompt: "Whisper a secret truth to drive your victims to madness.", maxLength: 200 } });
+    return false; // Paid for when the whisper is chosen
+  } },
+];
+const SUMMONED_GUNS = ["/obj/item/gun/energy/disabler", "/obj/item/gun/energy/e_gun", "/obj/item/gun/energy/e_gun/advtaser", "/obj/item/gun/energy/laser", "/obj/item/gun/ballistic/revolver", "/obj/item/gun/ballistic/revolver/detective", "/obj/item/gun/ballistic/automatic/pistol/deagle/camo", "/obj/item/gun/ballistic/automatic/gyropistol", "/obj/item/gun/energy/pulse", "/obj/item/gun/ballistic/automatic/pistol/suppressed", "/obj/item/gun/ballistic/shotgun/doublebarrel", "/obj/item/gun/ballistic/shotgun", "/obj/item/gun/ballistic/shotgun/automatic/combat", "/obj/item/gun/ballistic/automatic/ar", "/obj/item/gun/ballistic/revolver/mateba", "/obj/item/gun/ballistic/rifle/boltaction", "/obj/item/gun/ballistic/automatic/mini_uzi", "/obj/item/gun/energy/lasercannon", "/obj/item/gun/energy/e_gun/nuclear", "/obj/item/gun/ballistic/automatic/proto", "/obj/item/gun/ballistic/automatic/c20r", "/obj/item/gun/ballistic/automatic/l6_saw", "/obj/item/gun/ballistic/automatic/m90", "/obj/item/gun/energy/alien", "/obj/item/gun/energy/e_gun/dragnet", "/obj/item/gun/energy/pulse/carbine", "/obj/item/gun/energy/decloner", "/obj/item/gun/energy/kinetic_accelerator", "/obj/item/gun/energy/plasmacutter/adv", "/obj/item/gun/ballistic/automatic/wt550", "/obj/item/gun/ballistic/shotgun/bulldog", "/obj/item/gun/ballistic/revolver/grenadelauncher", "/obj/item/gun/ballistic/revolver/golden", "/obj/item/gun/ballistic/automatic/sniper_rifle", "/obj/item/gun/ballistic/rocketlauncher", "/obj/item/gun/energy/laser/scatter"];
+const SUMMONED_MAGIC = ["/obj/item/gun/magic/wand", "/obj/item/gun/magic/wand/death", "/obj/item/gun/magic/wand/resurrection", "/obj/item/gun/magic/wand/polymorph", "/obj/item/gun/magic/wand/teleport", "/obj/item/gun/magic/wand/door", "/obj/item/gun/magic/wand/fireball", "/obj/item/gun/magic/staff/healing", "/obj/item/gun/magic/staff/door", "/obj/item/scrying", "/obj/item/voodoo", "/obj/item/warpwhistle"];
+const SUMMONED_SPECIAL_MAGIC = ["/obj/item/gun/magic/staff/change", "/obj/item/gun/magic/staff/animate", "/obj/item/gun/magic/staff/chaos", "/obj/item/necromantic_stone"];
+/** rightandwrong(): a gun or a bit of magic for everyone alive on the station (wizards excepted) */
+export function rightAndWrong(kind: "guns" | "magic", user: Mob | null) {
+  log(LogCategory.Game, `${user?.ckey ?? "?"} cast summon ${kind}`);
+  for (const p of world.players) {
+    const h = p.mob;
+    if (!(h instanceof Human) || h.stat === Stat.Dead || h.antags.has("wizard")) continue;
+    let path = kind === "guns" ? pick(SUMMONED_GUNS) : pick(SUMMONED_MAGIC);
+    if (kind === "magic" && prob(2)) path = pick(SUMMONED_SPECIAL_MAGIC);
+    if (!typeExists(path)) continue;
+    const it = world.spawn<Item>(path, h.getTurf());
+    h.playSound(kind === "guns" ? "sound/magic/summon_guns.ogg" : "sound/magic/summon_magic.ogg", 50, true);
+    const inHand = h.putInHands(it);
+    h.toChat(`<span class='warning'>A ${escapeHtml(it.name)} appears ${inHand ? "in your hand" : "at your feet"}!</span>`);
+  }
 }
+/** curse_of_madness(): everyone on the station hears the secret, and their minds shatter */
+export function curseOfMadness(user: Mob | null, message: string) {
+  log(LogCategory.Game, `${user?.ckey ?? "?"} sent a curse of madness: ${message}`);
+  for (const p of world.players) {
+    const h = p.mob;
+    if (!(h instanceof Human) || h.stat === Stat.Dead || h.z !== world.stationZ) continue;
+    if (h.traits.has(Trait.AntiMagic)) {
+      h.toChat("<span class='notice'>You have a strange feeling for a moment, but then it passes.</span>");
+      continue;
+    }
+    h.client?.sendSound({ file: "sound/magic/curse", volume: 40 });
+    h.toChat(`<span class='reallybig hypnophrase'>${escapeHtml(message)}</span>`);
+    h.toChat("<span class='warning'>Your mind shatters!</span>");
+    const r = rand(1, 10);
+    if (r <= 3) {
+      gainTraumaType(h, "/datum/brain_trauma/mild", 3);
+      gainTraumaType(h, "/datum/brain_trauma/mild", 3);
+    } else if (r <= 6) gainTraumaType(h, "/datum/brain_trauma/severe", 3);
+    else if (r <= 8) gainTraumaType(h, "/datum/brain_trauma/magic", 3);
+    else gainTraumaType(h, "/datum/brain_trauma/special", 3);
+  }
+  for (const p of world.players) if (p.mob instanceof Observer) p.toChat(`A <span class='name'>Curse of Madness</span> has stricken the station, shattering their minds with the awful secret: "<span class='big hypnophrase'>${escapeHtml(message)}</span>"`);
+}
+
+function bookData(w: Wizard) {
+  return {
+    points: w.points,
+    spells: SPELLS.map((s) => ({ id: s.id, name: s.name, desc: s.desc, cost: s.cost, cooldown: s.cooldown, owned: w.spells.has(s.id) })),
+    items: BOOK_ITEMS.filter((i) => typeExists(i.path)).map((i) => ({ id: i.id, name: i.name, desc: i.desc, cost: i.cost })),
+    rituals: RITUALS.map((r) => ({ id: r.id, name: r.name, desc: r.desc, cost: r.cost, active: w.rituals.has(r.id) && !r.repeatable, times: w.ritualCounts.get(r.id) ?? 0 })),
+  };
+}
+registerUI("spellbook_madness", (p, _action, params) => {
+  const u = p.mob;
+  const w = u instanceof Human ? (u.antags.get("wizard") as Wizard | undefined) : undefined;
+  const text = String(params.text ?? "").trim().slice(0, 200);
+  if (!w || !text || w.rituals.has("madness") || w.points < 4) return;
+  w.points -= 4;
+  w.rituals.add("madness");
+  u!.toChat(`<span class='warning'>You sent a curse of madness with the message "${escapeHtml(text)}"!</span>`);
+  curseOfMadness(u!, text);
+  u!.toChat("<span class='notice'>You have cast the curse of insanity!</span>");
+  u!.playSound("sound/magic/mandswap.ogg", 50, true);
+});
 registerUI("spellbook", (p, action, params) => {
   const u = p.mob;
   const w = u instanceof Human ? (u.antags.get("wizard") as Wizard | undefined) : undefined;
-  if (!w || action !== "learn") return;
+  if (!w || !(u instanceof Human)) return;
+  if (action === "buy") {
+    const it = BOOK_ITEMS.find((x) => x.id === params.id);
+    if (!it || w.points < it.cost || !typeExists(it.path)) return;
+    w.points -= it.cost;
+    const t = u.getTurf();
+    const main = world.spawn<Item>(it.path, t);
+    // The wand belt comes full, the armour with its boots and gloves
+    for (const extra of it.also ?? []) if (typeExists(extra)) world.spawn(extra, it.id === "wands" ? main : t);
+    if (it.id === "scryingorb") u.sight |= 4 | 8 | 16; // Permanent X-ray vision
+    log(LogCategory.Game, `${u.ckey} bought ${it.name} from their spellbook`);
+    p.updateWindow("spellbook", bookData(w));
+    return;
+  }
+  if (action === "cast") {
+    const r = RITUALS.find((x) => x.id === params.id);
+    if (!r || w.points < r.cost || (w.rituals.has(r.id) && !r.repeatable)) return;
+    if (r.cast(u, w)) {
+      w.points -= r.cost;
+      w.rituals.add(r.id);
+      w.ritualCounts.set(r.id, (w.ritualCounts.get(r.id) ?? 0) + 1);
+    }
+    p.updateWindow("spellbook", bookData(w));
+    return;
+  }
+  if (action !== "learn") return;
   const s = SPELLS.find((x) => x.id === params.id);
   if (!s || w.spells.has(s.id) || w.points < s.cost) return;
   w.points -= s.cost;
