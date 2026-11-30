@@ -57,6 +57,7 @@ import "./antag/gang";
 import "./antag/blob";
 import "./mobs/silicon";
 import "./cargo/cargo";
+import "./items/paperwork";
 import "./gamemodes/meteor";
 import "./reagents/holder";
 import "./reagents/effects";

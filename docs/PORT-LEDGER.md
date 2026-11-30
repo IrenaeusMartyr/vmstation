@@ -112,7 +112,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | mining / lavaland | ❌ | |
 | vending machines | ✅ | all vendors from typetree product lists, prices paid from id accounts, contraband/premium, emag, slogans, restock |
 | economy | 🟡 | id bank accounts, paychecks every 5 min, vending charges. no cargo budget yet |
-| paperwork / library | ❌ | |
+| paperwork / library | ✅ | REFACTORED (feature list): paper is markdown with fonts/sizes/bold/italic/headers/signatures, stamps placed where u click. books, binding, bookcases, library computer with the db archive (search/print/upload) |
 | telecomms / radio | ❌ | |
 | simple animals | ❌ | |
 | vehicles, mechs | ❌ | |
