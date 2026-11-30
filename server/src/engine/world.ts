@@ -60,7 +60,12 @@ class World {
   tick = 0;
   startedAt = Date.now();
   /** game wide events: "mobDeath", "roundStart", "roundEnd", "playerJoined" etc */
-  events = new EventEmitter();
+  /** the game wide hook bus. lots of systems listen for the same events (roundStart has a dozen), thats fine */
+  events = (() => {
+    const e = new EventEmitter();
+    e.setMaxListeners(200);
+    return e;
+  })();
   speech!: SpeechSystem;
   emotes!: EmoteSystem;
   /** hooks the game layer fills in */
