@@ -199,15 +199,25 @@ net.on("ai:announce", () => {
   const t = prompt("A.I. Announcement (read out loud to the station):");
   if (t) net.verb("ai_announce", { text: t });
 });
-net.on("context", (d: { id: number; name: string; items: { label: string; verb: string; args?: Record<string, unknown> }[] }) => showContext(d));
+type ContextItem = { label: string; verb: string; args?: Record<string, unknown> };
+net.on("context", (d: { id: number; name: string; items: ContextItem[]; atoms?: { id: number; name: string; items: ContextItem[] }[] }) => showContext(d));
 
 // ---- right click menu ----
 let contextPos = { x: 0, y: 0 };
 let contextEl: HTMLElement | null = null;
-function showContext(d: { name: string; items: { label: string; verb: string; args?: Record<string, unknown> }[] }) {
+function showContext(d: { name: string; items: ContextItem[]; atoms?: { id: number; name: string; items: ContextItem[] }[] }) {
   contextEl?.remove();
-  const el = h("div", { class: "context-menu", style: { left: `${contextPos.x}px`, top: `${contextPos.y}px` } }, h("div", { class: "head" }, d.name));
-  for (const it of d.items) el.append(h("a", { onclick: () => { net.verb(it.verb, it.args ?? {}); el.remove(); } }, it.label));
+  const el = h("div", { class: "context-menu", style: { left: `${contextPos.x}px`, top: `${contextPos.y}px` } });
+  const verbLink = (it: ContextItem) => h("a", { onclick: () => { net.verb(it.verb, it.args ?? {}); el.remove(); } }, it.label);
+  if (!d.atoms || d.atoms.length < 2) {
+    el.append(h("div", { class: "head" }, d.name), ...d.items.map(verbLink));
+  } else {
+    // Several things on the tile: one entry each, its verbs in a submenu (BYOND's right click)
+    for (const a of d.atoms) {
+      const sub = h("div", { class: "context-menu sub" }, ...a.items.map(verbLink));
+      el.append(h("div", { class: "entry" }, h("span", null, a.name), h("span", { class: "arrow" }, "\u25B8"), sub));
+    }
+  }
   document.body.append(el);
   contextEl = el;
   setTimeout(() => window.addEventListener("mousedown", function close(e) {

@@ -140,6 +140,17 @@ function slotClick(p: Player, slot: string, payload: Record<string, unknown>) {
         meleeAttackChain(held, mob, inSlot, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
         return;
       }
+      // An empty hand on the item in your other hand: attack_hand, so a bag opens and anything else moves across
+      if (inSlot && !held) {
+        if ((inSlot as any).openStorage && !payload.ctrl) {
+          (inSlot as any).openStorage(mob);
+          return;
+        }
+        mob.unequip(inSlot, true);
+        mob.putInActiveHand(inSlot);
+        mob.updateHud();
+        return;
+      }
       mob.activeHand = hand;
       mob.updateHud();
       return;

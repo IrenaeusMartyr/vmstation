@@ -171,6 +171,10 @@ export interface StatTab {
   lines: [string, string][];
   /** verbs you can click in this tab */
   verbs?: { name: string; label: string }[];
+  /** Things listed with their icons; clicking one clicks it in the world (the alt-click turf listing) */
+  atoms?: { id: number; name: string; icon: string; state: string }[];
+  /** Switch to this tab when it first appears */
+  focus?: boolean;
 }
 
 export interface LobbyPacket {

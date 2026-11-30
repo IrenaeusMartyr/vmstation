@@ -560,6 +560,8 @@ export class Mob extends Movable {
   }
 
   /** stat panel tabs. Living adds health, ghosts add the orbit list etc */
+  /** The alt-clicked turf whose contents show in the stat panel */
+  listedTurf: import("./turf").Turf | null = null;
   statTabs(): { name: string; lines: [string, string][] }[] {
     return [];
   }

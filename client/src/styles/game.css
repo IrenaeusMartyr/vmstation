@@ -119,6 +119,10 @@
 .context-menu .head { padding: 3px 8px; background: #2b3a5c; color: #fff; font-weight: bold; }
 .context-menu a { display: block; padding: 3px 8px; cursor: pointer; color: var(--fg); text-decoration: none; }
 .context-menu a:hover { background: var(--accent); color: #fff; }
+.context-menu .entry { position: relative; display: flex; justify-content: space-between; padding: 3px 8px; cursor: default; color: var(--fg); }
+.context-menu .entry:hover { background: var(--accent); color: #fff; }
+.context-menu .entry .sub { display: none; position: absolute; left: 100%; top: -1px; }
+.context-menu .entry:hover .sub { display: block; }
 .dmi-icon { image-rendering: pixelated; display: inline-block; vertical-align: middle; }
 
 /* radio channel colours (from the og goonchat css) */
@@ -141,3 +145,8 @@ body:not(.theme-light) .secradio { color: #ff4040; }
 .bar > div { height: 100%; background: var(--good); }
 .preview-doll { display: flex; align-items: center; gap: 6px; } .preview-doll img { background: #20242e; border: 1px solid #333; }
 .overlay.permissions { background: #05080f; z-index: 200; }
+
+/* the alt-clicked turf's contents in the stat panel */
+.stat-atoms { display: flex; flex-direction: column; }
+.stat-atom { display: flex; align-items: center; gap: 6px; padding: 1px 4px; cursor: pointer; }
+.stat-atom:hover { background: var(--accent); color: #fff; }

@@ -203,6 +203,35 @@ export class Storage extends Item implements UIHost {
     return true;
   }
 
+  /** storage mousedrop_onto: dragged onto you it opens, onto a floor, table or another bag it empties there */
+  mouseDragTo(to: Atom, user: Mob) {
+    if (!user.adjacent(this) && !user.holds(this)) return false;
+    if (to === user) {
+      this.openStorage(user);
+      return true;
+    }
+    // get_dumping_location(): turfs and tables take it on the floor, other bags take it inside
+    const dest = to instanceof Storage ? to : to.isTurf() ? to : to.isType("/obj/structure/table") ? to.getTurf() : null;
+    if (!dest || dest === this || !user.adjacent(to)) return false;
+    void this.dumpInto(dest, user);
+    return true;
+  }
+  async dumpInto(dest: Atom, user: Mob) {
+    if (!this.contents.length) return;
+    if (dest instanceof Storage) {
+      // Bag to bag takes a moment, and only what fits goes across
+      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} dumps the contents of ${escapeHtml(this.name)} into ${escapeHtml(dest.name)}.</span>`, `<span class='notice'>You start dumping the contents of ${escapeHtml(this.name)} into ${escapeHtml(dest.name)}...</span>`);
+      if (!(await user.doAfter(Math.min(40, this.contents.length * 5), dest))) return;
+      for (const c of [...this.contents]) if (c instanceof Item && dest.canInsert(c, null, true)) dest.storageInsert(c, null, true);
+      updateUIs(dest);
+    } else {
+      for (const c of [...this.contents]) c.forceMove(dest);
+      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} dumps the contents of ${escapeHtml(this.name)} onto ${escapeHtml(dest.name)}.</span>`, `<span class='notice'>You dump the contents of ${escapeHtml(this.name)} onto ${escapeHtml(dest.name)}.</span>`);
+    }
+    updateUIs(this);
+    user.updateHud();
+  }
+
   /** Dump everything out (the original "empty" verb on boxes) */
   contextVerbs() {
     return [{ name: "dump", label: "Empty Contents" }];

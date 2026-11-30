@@ -2,6 +2,7 @@
 import type { StatTab } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
 import { net } from "./net";
+import { iconImg } from "./icons";
 
 class StatPanel {
   tabsEl!: HTMLElement;
@@ -16,6 +17,9 @@ class StatPanel {
   }
 
   set(tabs: StatTab[]) {
+    // A tab that asks for focus gets it when it first shows up (the alt-clicked turf)
+    const fresh = tabs.find((t) => t.focus && !this.tabs.some((o) => o.name === t.name));
+    if (fresh) this.current = fresh.name;
     this.tabs = tabs;
     if (!tabs.some((t) => t.name === this.current)) this.current = tabs[0]?.name ?? "Status";
     this.render();
@@ -33,6 +37,21 @@ class StatPanel {
       const table = h("table");
       for (const [k, v] of tab.lines) table.append(h("tr", null, h("td", null, k), h("td", null, v)));
       this.body.append(table);
+    }
+    if (tab.atoms?.length) {
+      const list = h("div", { class: "stat-atoms" });
+      for (const a of tab.atoms) {
+        const row = h("div", { class: "stat-atom" }, iconImg(a.icon, a.state, { size: 32 }), h("span", null, a.name));
+        // Clicking an entry clicks the thing itself, modifiers and all
+        row.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          const button = e.button === 2 ? "right" : e.button === 1 ? "middle" : "left";
+          net.send("click", { id: a.id, button, shift: e.shiftKey, ctrl: e.ctrlKey, alt: e.altKey, px: 16, py: 16 });
+        });
+        row.addEventListener("contextmenu", (e) => e.preventDefault());
+        list.append(row);
+      }
+      this.body.append(list);
     }
     if (tab.verbs?.length) {
       const grid = h("div", { class: "stat-verbs" });

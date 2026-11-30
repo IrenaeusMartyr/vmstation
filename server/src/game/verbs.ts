@@ -74,17 +74,21 @@ export function statTabsFor(p: Player): StatTab[] {
     if (t) tabs.push(t);
   }
   for (const t of cats.values()) if (!tabs.includes(t)) tabs.push(t);
+  // listed_turf: the alt-clicked turf's contents, until you can't see it any more
+  const mob = p.mob;
+  const t = mob?.listedTurf;
+  if (mob && t) {
+    if (t.destroyed || !mob.canSee(t)) mob.listedTurf = null;
+    else tabs.push({ name: t.name, lines: [], focus: true, atoms: [t, ...t.contents].filter((a) => a.invisibility <= mob.seeInvisible && a.name && a.icon).map((a) => ({ id: a.id, name: a.name, icon: a.icon, state: a.iconState })) });
+  }
   return tabs;
 }
 
-/** Right click menu for an atom */
-function contextMenu(p: Player, id: number) {
-  const mob = p.mob;
-  const target = world.get(id);
-  if (!mob || !target) return;
-  const items: { label: string; verb: string; args?: Record<string, unknown> }[] = [
-    { label: "Examine", verb: "examine", args: { id } },
-  ];
+/** The verbs one atom offers on the right click menu */
+function contextItems(p: Player, target: Atom) {
+  const mob = p.mob!;
+  const id = target.id;
+  const items: { label: string; verb: string; args?: Record<string, unknown> }[] = [{ label: "Examine", verb: "examine", args: { id } }];
   if (mob instanceof Living && !(target as any).anchored && target !== mob && (target as any).setLoc) items.push({ label: "Pull", verb: "pull", args: { id } });
   items.push({ label: "Point To", verb: "point", args: { id } });
   for (const v of (target as any).contextVerbs?.(mob) ?? []) items.push({ label: v.label, verb: "atomverb", args: { id, name: v.name } });
@@ -96,7 +100,19 @@ function contextMenu(p: Player, id: number) {
     if (p.checkRights(R_ADMIN)) items.push({ label: "Jump To", verb: "admin_jumpto", args: { id } });
     if (p.checkRights(R_SPAWN | R_DEBUG)) items.push({ label: "Delete", verb: "admin_delete", args: { id } });
   }
-  p.send("context", { id, name: target.name, items });
+  return items;
+}
+
+/** Right click menu. Like BYOND's, it lists everything on the tile you can see, the clicked thing first */
+function contextMenu(p: Player, id: number) {
+  const mob = p.mob;
+  const target = world.get(id);
+  if (!mob || !target) return;
+  const t = target.getTurf();
+  const others: Atom[] = t ? [...t.contents].reverse().filter((a) => a !== target && a.name && a.invisibility <= mob.seeInvisible && !a.isType("/obj/effect/landmark")) : [];
+  if (t && t !== target) others.push(t);
+  const atoms = [target, ...others].slice(0, 20).map((a) => ({ id: a.id, name: a.name, items: contextItems(p, a) }));
+  p.send("context", { id, name: target.name, items: atoms[0].items, atoms });
 }
 
 function needsMob(p: Player) {

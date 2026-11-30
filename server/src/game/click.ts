@@ -8,6 +8,7 @@
 // middle click  = changeling stings (and drones swap hands), shift+middle = point
 // right click   = context menu (client side) -> sends a verb
 import type { Atom } from "../engine/atom";
+import { Storage } from "./items/storage";
 import { escapeHtml } from "../engine/atom";
 import type { Mob } from "../engine/mob";
 import { Item } from "../engine/item";
@@ -192,11 +193,13 @@ function altClick(mob: Mob, target: Atom) {
   // AltClickOn(): some mobs have their own alt click (guardians' bombs and beacons)
   if ((mob as Mob & { altClickOn?(t: Atom): boolean }).altClickOn?.(target)) return;
   if ((target as any).altClick?.(mob)) return;
-  // Default: show the stuff on that tile, like the old "turf contents" stat tab
+  // Default (turf AltClick): list that tile's contents in a stat panel tab, or stop listing it
   const t = target.getTurf();
   if (!t || !mob.canSee(t)) return;
-  const names = t.contents.filter((c) => c.invisibility <= mob.seeInvisible && c.name).map((c) => escapeHtml(c.name));
-  mob.toChat(`<span class='notice'>On ${escapeHtml(t.name)}: ${names.length ? names.join(", ") : "nothing"}.</span>`);
+  // TurfAdjacent(): next to it, unless you see everything anyway (the AI, ghosts)
+  if (!mob.adjacent(t) && !mob.isType("/mob/living/silicon/ai") && !mob.isType("/mob/dead")) return;
+  mob.listedTurf = mob.listedTurf === t ? null : t;
+  if (mob.client) mob.client.statTick = 19;
 }
 
 export function pointAt(mob: Mob, target: Atom) {
@@ -241,6 +244,8 @@ export function dragDrop(mob: Mob, from: Atom, to: Atom | null, slot?: string) {
     return;
   }
   if (!to) return;
+  // A dragged bag decides first (the storage component's COMPONENT_NO_MOUSEDROP): it opens or empties
+  if (from instanceof Storage && from.mouseDragTo(to, mob)) return;
   if ((to as any).mouseDrop?.(from, mob)) return;
   if ((from as any).mouseDragTo?.(to, mob)) return;
   // Modules that add drag behaviour to things they don't own (folding chairs up)
