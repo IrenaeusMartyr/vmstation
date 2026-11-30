@@ -79,6 +79,7 @@ import "./huds";
 import "./machinery/holodeck";
 import "./mecha/mecha";
 import "./vehicles/vehicles";
+import "./silicon/upload";
 import { placeLostRadio } from "./machinery/jukebox";
 import "./gamemodes/meteor";
 import "./reagents/holder";
