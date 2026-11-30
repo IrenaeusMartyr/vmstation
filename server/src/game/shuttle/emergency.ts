@@ -48,7 +48,10 @@ class ShuttleSubsystem extends Subsystem {
     // roundstart templates
     const emergencyTemplate = this.mapShuttles.emergency ?? "emergency_box";
     const away = docks.get("emergency_away");
-    if (away) this.emergency = this.load("emergency", emergencyTemplate, away);
+    if (away) {
+      this.emergency = this.load("emergency", emergencyTemplate, away);
+      if (this.emergency) this.shuttles.set("emergency", this.emergency);
+    }
     const cargo = docks.get("supply_away");
     if (cargo) this.load("supply", this.mapShuttles.cargo ?? "cargo_box", cargo);
     for (const dock of [...docks.values()]) {
@@ -72,7 +75,7 @@ class ShuttleSubsystem extends Subsystem {
 
   load(id: string, template: string, dock: DockingPort) {
     const sh = Shuttle.fromTemplate(id, template, dock);
-    if (sh) this.shuttles.set(id, sh);
+    if (sh) this.shuttles.set(sh.id, sh);
     return sh;
   }
 

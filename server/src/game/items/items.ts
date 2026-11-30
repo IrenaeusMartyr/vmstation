@@ -64,6 +64,8 @@ export class IdCard extends Item {
   assignment: string | null = null;
   /** bank account number for the economy */
   account: number | null = null;
+  /** points from the ore redemption machine, spent at the mining vendor */
+  miningPoints = 0;
   override slotFlags = 1 << 8;
   getId() {
     return this;

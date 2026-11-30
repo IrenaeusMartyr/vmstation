@@ -62,6 +62,7 @@ import "./mobs/simple";
 import "./events/events";
 import "./kitchen/kitchen";
 import "./botany/botany";
+import "./mining/mining";
 import "./gamemodes/meteor";
 import "./reagents/holder";
 import "./reagents/effects";
@@ -110,6 +111,8 @@ export async function bootGame() {
   const mapName = process.env.VMSTATION_MAP ?? settings.server.map;
   const file = MAPS[mapName] ?? MAPS.BoxStation;
   world.loadMap(file, "station");
+  // lavaland, for the miners (and the ashwalkers, and the lava dwarfs)
+  if (process.env.VMSTATION_NO_LAVALAND !== "1") world.loadMap("map_files/Mining/Lavaland.json", "mining");
   info(`game booted in ${Date.now() - t0}ms`);
   Master.initAll();
 }

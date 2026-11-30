@@ -213,3 +213,17 @@ registerWindow("cargo", (c) => {
     ...(d.packs as any[]).filter((p) => p.group === cur).map((p) => h("div", { class: "row", title: p.desc }, h("span", { style: "flex:1" }, p.name), h("button", { onclick: () => c.act("order", { id: p.id, reason: c.state.reason ?? "" }) }, `${p.cost}cr`))),
   );
 });
+
+registerWindow("orm", (c) => {
+  const d = c.data;
+  c.body.append(
+    h("div", { class: "section" }, `Unclaimed points: ${d.points} `, h("button", { disabled: !d.card, onclick: () => c.act("claim") }, d.card ? `Claim to ${d.card.name}'s ID (${d.card.points})` : "No ID")),
+    ...d.sheets.map((s: any) => h("div", { class: "row" }, `${s.name}: ${s.amount} `, h("button", { disabled: !s.amount, onclick: () => c.act("release", { path: s.path, amount: s.amount }) }, "Release all"), h("button", { disabled: !s.amount, onclick: () => c.act("release", { path: s.path, amount: 5 }) }, "5"))),
+  );
+});
+
+registerWindow("miningvendor", (c) => {
+  const d = c.data;
+  c.body.append(h("div", { class: "section" }, d.hasCard ? `Mining points: ${d.points}` : h("span", { class: "bad" }, "No ID card detected.")),
+    ...d.prizes.map((p: any) => h("div", { class: "row" }, h("span", { style: "flex:1" }, p.name), h("button", { disabled: p.cost > d.points, onclick: () => c.act("buy", { path: p.path }) }, `${p.cost} pts`))));
+});

@@ -111,7 +111,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | silicons (AI, borgs, pAI) | 🟡 | AI (core + eye, remote doors/bolts/shock, machine windows, laws, binary chat, built in radio, LLM core displays + LLM lawset), cyborgs (modules, cells, recharge stations, emag = syndicate laws, flash weakness). no law upload/pAI/robotics assembly yet |
 | antagonists (traitor, changeling, cult, revs, nukeops, wizard, blob, ...) | 🟡 | traitor (+uplink, codewords), traitor+changeling, changeling (absorb/transform/stasis/armblade/stings/hivemind/evolution), revolution (flash conversion, mindshields), nuke ops (+nuke, infiltrator shuttle), wizard (+spellbook), cult (runes, sacrifice, summon), GANG WAR (re-added), blob, meteor mode. no brothers/IAA/abductors/aliens/malf yet |
 | events | 🟡 | weighted random events from og weights: dust, meteors, carp, comms blackout, electrical storm, grid check, ion storm, brand intelligence, false alarm, heart attack, immovable rod, mass hallucination, shuttle loan (log shipment), market boom/crash. admin trigger |
-| mining / lavaland | ❌ | |
+| mining / lavaland | 🟡 | lavaland z-level (planetary atmos), random ore veins, ores, ORM (sheets + points), mining vendor, PKA, mining shuttle. no megafauna loot/ruins/necropolis chests yet |
 | vending machines | ✅ | all vendors from typetree product lists, prices paid from id accounts, contraband/premium, emag, slogans, restock |
 | economy | 🟡 | id bank accounts, paychecks every 5 min, vending charges. no cargo budget yet |
 | paperwork / library | ✅ | REFACTORED (feature list): paper is markdown with fonts/sizes/bold/italic/headers/signatures, stamps placed where u click. books, binding, bookcases, library computer with the db archive (search/print/upload) |

@@ -81,8 +81,11 @@ class AirSubsystem extends Subsystem {
       if (t instanceof OpenTurf) t.air = undefined;
       return;
     }
-    const mix = (t as any).initialGasMix as string | undefined;
+    let mix = (t as any).initialGasMix as string | undefined;
+    // the og used defines for planet air. lavaland is thin and warm, icebox would go here too
+    if (mix === "LAVALAND_ATMOS" || mix === "LAVALAND_DEFAULT_ATMOS") mix = "o2=14;n2=23;TEMP=300";
     t.air = GasMixture.parse(mix || "o2=22;n2=82;TEMP=293.15");
+    (t as any).planetMix = (t as any).planetaryAtmos ? mix : null;
     t.atmosAdj = undefined;
   }
 
@@ -140,6 +143,13 @@ class AirSubsystem extends Subsystem {
         maxDp = Math.max(maxDp, Math.abs(dp));
       }
       done.add(t);
+      // planetary turfs (lavaland) slowly go back to the planet's air, the og planetary_atmos
+      const planet = (t as any).planetMix as string | null;
+      if (planet) {
+        const want = GasMixture.parse(planet);
+        for (const k of new Set([...Object.keys(want.gases), ...Object.keys(t.air.gases)])) t.air.set(k, t.air.get(k) + (want.get(k) - t.air.get(k)) * 0.2);
+        t.air.temperature += (want.temperature - t.air.temperature) * 0.2;
+      }
       if (t.air.react()) {
         moved += 1;
         this.hotspots.add(t);

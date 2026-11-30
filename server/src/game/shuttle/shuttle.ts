@@ -10,7 +10,7 @@ import type { Area } from "../../engine/area";
 import type { Movable } from "../../engine/movable";
 import { registerType, create } from "../../engine/registry";
 import { world } from "../../engine/world";
-import { typeExists } from "../../engine/typetree";
+import { typeExists, resolvedVars } from "../../engine/typetree";
 import { DATA } from "../../config";
 import { info, warn, log } from "../../log";
 import { Space } from "../turfs/turfs";
@@ -192,6 +192,7 @@ export class Shuttle {
     const rows = map.levels[0];
     // find the mobile port. its position is our pivot
     let px = 0, py = 0, pdir = NORTH, pname = id;
+    let portId = id;
     for (let r = 0; r < rows.length; r++) {
       const keys = rows[r].split(" ");
       for (let c = 0; c < keys.length; c++) {
@@ -201,11 +202,14 @@ export class Shuttle {
             py = h - r;
             pdir = Number(a.vars?.dir ?? (create(a.type) as any).dir ?? NORTH);
             pname = String(a.vars?.name ?? pname);
+            // the mobile port's id ("mining", "arrivals", "syndicate"...) is what consoles look for
+            const pid = a.vars?.id ?? resolvedVars(a.type).id;
+            if (typeof pid === "string" && pid) portId = pid;
           }
         }
       }
     }
-    const sh = new Shuttle(id, pname);
+    const sh = new Shuttle(portId, pname);
     sh.templateDir = pdir;
     sh.angle = (ANGLE[dock.dir] ?? 0) - (ANGLE[pdir] ?? 0);
     sh.x = dock.x;
