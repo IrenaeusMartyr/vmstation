@@ -1,0 +1,480 @@
+// atmos stuff u can touch: tanks, canisters, vents, scrubbers, air alarms, fire alarms, analyzers.
+//
+// NOTE: the og had full pipe networks. we dont (yet). vents and scrubbers act like the distro loop
+// and waste loop are always hooked up and powered by the area. so: no power = no vents. its close
+// enough that a breached room refills once u patch it, which is what players actually notice
+import type { Overlay } from "@vmstation/shared";
+import { Item } from "../../engine/item";
+import { Obj } from "../../engine/obj";
+import type { Mob } from "../../engine/mob";
+import type { Atom } from "../../engine/atom";
+import type { Turf } from "../../engine/turf";
+import { escapeHtml } from "../../engine/atom";
+import { registerType } from "../../engine/registry";
+import { world } from "../../engine/world";
+import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
+import { Effect } from "../effects/effects";
+import { Firedoor } from "../machinery/doors";
+import { Living } from "../mobs/living";
+import { GasMixture, standardAir, ONE_ATMOSPHERE, R_IDEAL_GAS_EQUATION, T20C, T0C, MOLES_CELLSTANDARD, HAZARD_LOW_PRESSURE } from "./gas";
+import { SSair, airOf } from "./air";
+import { SSobj } from "../../controllers/subsystems";
+import type { UIHost } from "../ui";
+import { openUI } from "../ui";
+import { log } from "../../log";
+import { prob } from "../util";
+
+const GAS_PATHS: Record<string, string> = {
+  "/datum/gas/oxygen": "o2", "/datum/gas/nitrogen": "n2", "/datum/gas/carbon_dioxide": "co2", "/datum/gas/plasma": "plasma",
+  "/datum/gas/nitrous_oxide": "n2o", "/datum/gas/water_vapor": "water_vapor", "/datum/gas/bz": "bz", "/datum/gas/tritium": "tritium",
+  "/datum/gas/hypernoblium": "nob", "/datum/gas/nitryl": "no2", "/datum/gas/stimulum": "stim", "/datum/gas/pluoxium": "pluox", "/datum/gas/miasma": "miasma",
+};
+
+function molesFor(pressure: number, volume: number, temp = T20C) {
+  return (pressure * volume) / (R_IDEAL_GAS_EQUATION * temp);
+}
+
+// ---- tanks ----
+export class Tank extends Item {
+  override type = "/obj/item/tank";
+  air = new GasMixture(70);
+  volume = 70;
+  distributePressure = ONE_ATMOSPHERE;
+
+  override initialize() {
+    super.initialize();
+    this.air.volume = this.volume;
+    this.fill();
+  }
+
+  /** the og did this in each subtype's New(). hand ported here, same pressures */
+  fill() {
+    const v = this.volume;
+    const t = this.type;
+    if (t.includes("emergency_oxygen")) this.air.gases.o2 = molesFor(10 * ONE_ATMOSPHERE, v);
+    else if (t.includes("/oxygen")) this.air.gases.o2 = molesFor(6 * ONE_ATMOSPHERE, v);
+    else if (t.includes("plasmaman")) this.air.gases.plasma = molesFor(6 * ONE_ATMOSPHERE, v);
+    else if (t.includes("/plasma")) this.air.gases.plasma = molesFor(3 * ONE_ATMOSPHERE, v);
+    else if (t.includes("/air")) {
+      const m = molesFor(6 * ONE_ATMOSPHERE, v);
+      this.air.gases = { o2: m * 0.21, n2: m * 0.79 };
+    } else if (t.includes("anesthetic")) {
+      const m = molesFor(3 * ONE_ATMOSPHERE, v);
+      this.air.gases = { o2: m * 0.65, n2o: m * 0.35 };
+    } else if (t.includes("nitrogen")) this.air.gases.n2 = molesFor(6 * ONE_ATMOSPHERE, v);
+  }
+
+  override attackSelf(user: Mob) {
+    (user as any).toggleInternals?.();
+  }
+
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (user.adjacent(this)) l.push(`<span class='notice'>The pressure gauge reads ${this.air.pressure().toFixed(1)} kPa.</span>`);
+    return l;
+  }
+
+  /** over 10 atmospheres and heated up = tank bomb. the og ttv logic lives on */
+  checkStatus() {
+    const p = this.air.pressure();
+    if (p > 50 * ONE_ATMOSPHERE) {
+      const range = Math.min(12, Math.floor((p - 50 * ONE_ATMOSPHERE) / 50));
+      log("GAME", `tank exploded at ${this.x},${this.y} pressure ${p}`);
+      (world as any).explosion?.(this.getTurf(), Math.floor(range * 0.25), Math.floor(range * 0.5), range, Math.floor(range * 1.5));
+      this.qdel();
+    }
+  }
+}
+
+/** shows what the air is like. click a tile/canister/tank, or use in hand for ur own tile */
+export class GasAnalyzer extends Item {
+  override type = "/obj/item/analyzer";
+  override attackSelf(user: Mob) {
+    const air = airOf(user.getTurf());
+    this.report(user, air, "the area");
+  }
+  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
+    if (!proximity) return;
+    const air = (target as any).air instanceof GasMixture ? (target as any).air : target.isTurf() ? airOf(target) : null;
+    if (air) this.report(user, air, target.name);
+  }
+  report(user: Mob, air: GasMixture | null, what: string) {
+    if (!air) {
+      user.toChat(`<span class='notice'>Results of analysis of ${escapeHtml(what)}: it's a vacuum.</span>`);
+      return;
+    }
+    user.toChat(`<span class='notice'><b>Results of analysis of ${escapeHtml(what)}:</b><br>${air.describe().join("<br>")}</span>`);
+  }
+}
+
+// ---- canisters ----
+export class Canister extends Machinery implements UIHost {
+  override type = "/obj/machinery/portable_atmospherics/canister";
+  air = new GasMixture(1000);
+  volume = 1000;
+  filled = 0.5;
+  maximumPressure = 9119.25;
+  gasType: string | null = null;
+  valveOpen = false;
+  releasePressure = ONE_ATMOSPHERE;
+  holding: Tank | null = null;
+  uiKind = "canister";
+  uiSize: [number, number] = [340, 300];
+  uiWorksUnpowered = true;
+
+  override initialize() {
+    super.initialize();
+    this.air.volume = this.volume;
+    const g = this.gasType ? GAS_PATHS[this.gasType] : null;
+    if (this.type.endsWith("/air")) {
+      const m = molesFor(this.maximumPressure * this.filled, this.volume);
+      this.air.gases = { o2: m * 0.21, n2: m * 0.79 };
+    } else if (g) this.air.gases[g] = molesFor(this.maximumPressure * this.filled, this.volume);
+    this.usePower = 0;
+    this.updateIcon();
+  }
+
+  override powerChange() {}
+
+  override buildOverlays(): Overlay[] {
+    const o: Overlay[] = [];
+    if (this.valveOpen) o.push({ icon: this.icon, state: "can-open", layer: 0.1 });
+    const p = this.air.pressure();
+    o.push({ icon: this.icon, state: p < 10 ? "can-o0" : p < 5 * ONE_ATMOSPHERE ? "can-o1" : p < 10 * ONE_ATMOSPHERE ? "can-o2" : "can-o3", layer: 0.2 });
+    if (this.holding) o.push({ icon: this.icon, state: "can-open", layer: 0.3 });
+    return o;
+  }
+
+  override process() {
+    if (!this.valveOpen) return undefined;
+    const target = this.holding ? this.holding.air : airOf(this.getTurf());
+    const t = this.getTurf();
+    if (!target && t) {
+      // venting into space. bye bye gas
+      this.air.removeRatio(0.25);
+      this.updateIcon();
+      return undefined;
+    }
+    if (!target) return undefined;
+    const delta = this.releasePressure - target.pressure();
+    if (delta > 0 && this.air.pressure() > 0) {
+      const moles = Math.min(this.air.totalMoles(), (delta * target.volume) / (R_IDEAL_GAS_EQUATION * Math.max(this.air.temperature, 1)));
+      target.merge(this.air.remove(moles));
+      if (t && !this.holding) SSair.active.add(t as any);
+      this.updateIcon();
+    }
+    return undefined;
+  }
+
+  override attackBy(item: Item, user: Mob) {
+    if (item instanceof Tank && !this.holding) {
+      if (!user.transferItemTo(item, this)) return true;
+      this.holding = item;
+      this.updateIcon();
+      return true;
+    }
+    if (item.isTool("wrench")) {
+      this.anchored = !this.anchored;
+      item.playSound("sound/items/ratchet.ogg", 50, true);
+      user.toChat(`<span class='notice'>You ${this.anchored ? "wrench" : "unwrench"} ${escapeHtml(this.name)}.</span>`);
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+
+  override attackHand(user: Mob) {
+    openUI(user, this);
+    return true;
+  }
+
+  uiData() {
+    return {
+      pressure: Math.round(this.air.pressure() * 10) / 10,
+      releasePressure: Math.round(this.releasePressure),
+      min: 10,
+      max: 1013,
+      valveOpen: this.valveOpen,
+      holding: this.holding ? { name: this.holding.name, pressure: Math.round(this.holding.air.pressure()) } : null,
+      contents: this.air.describe(),
+    };
+  }
+  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    switch (action) {
+      case "valve":
+        this.valveOpen = !this.valveOpen;
+        log("GAME", `${user.ckey} ${this.valveOpen ? "opened" : "closed"} ${this.name} valve at ${this.x},${this.y} (${Object.keys(this.air.gases).join(",")})`);
+        if (this.valveOpen && !this.holding && this.air.get("plasma") > 1) for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(user.ckey ?? "?")} opened a plasma canister at ${escapeHtml(this.getTurf()?.area.name ?? "?")}</span>`, "admin");
+        this.updateIcon();
+        return true;
+      case "pressure":
+        this.releasePressure = Math.max(10, Math.min(1013, Number(params.value) || ONE_ATMOSPHERE));
+        return true;
+      case "eject":
+        if (this.holding) {
+          const tank = this.holding;
+          this.holding = null;
+          tank.forceMove(this.getTurf());
+          user.putInHands(tank);
+          this.updateIcon();
+        }
+        return true;
+    }
+    return false;
+  }
+}
+
+// ---- vents & scrubbers ----
+/** level 1 = under the floor. hidden until someone pulls up the tile, like the og hide() */
+export function hideUnderfloor(o: Obj) {
+  const t = o.getTurf() as Turf & { intact?: boolean };
+  o.invisibility = t && t.intact && t.isType("/turf/open/floor") && !t.isType("/turf/open/floor/plating") ? 101 : 0;
+}
+
+export class VentPump extends Machinery {
+  override type = "/obj/machinery/atmospherics/components/unary/vent_pump";
+  welded = false;
+  on = true;
+  pumpDirection = 1; // 1 = release, 0 = siphon
+  externalPressureBound = ONE_ATMOSPHERE;
+  override initialize() {
+    super.initialize();
+    this.icon = "icons/obj/atmospherics/components/unary_devices";
+    this.updateIcon();
+  }
+  override updateIconState() {
+    if (this.welded) this.iconState = "vent_welded";
+    else if (!this.on || this.stat & (NOPOWER | BROKEN)) this.iconState = "vent_off";
+    else this.iconState = this.pumpDirection ? "vent_out" : "vent_in";
+  }
+  override powerChange() {
+    super.powerChange();
+    this.updateIcon();
+  }
+  override process() {
+    super.process(2);
+    if (this.welded || !this.on || this.stat & (NOPOWER | BROKEN)) return undefined;
+    const t = this.getTurf();
+    const air = airOf(t);
+    if (!air) return undefined;
+    const p = air.pressure();
+    if (this.pumpDirection && p < this.externalPressureBound - 1) {
+      // the distro loop pushing fresh air. up to ~a third of a tile of air per cycle
+      const want = ((this.externalPressureBound - p) * air.volume) / (R_IDEAL_GAS_EQUATION * T20C);
+      const add = standardAir();
+      const scale = Math.min(want, MOLES_CELLSTANDARD * 0.35) / add.totalMoles();
+      for (const k in add.gases) add.gases[k] *= scale;
+      air.merge(add);
+      SSair.active.add(t as any);
+    } else if (!this.pumpDirection && p > 0) {
+      air.removeRatio(0.1);
+      SSair.active.add(t as any);
+    }
+    return undefined;
+  }
+  async welderAct(user: Mob, tool: Item) {
+    if (!(tool as any).isOn?.()) return false;
+    user.toChat("<span class='notice'>You begin welding the vent...</span>");
+    if (!(await tool.useTool(this, user, 20, 50))) return true;
+    this.welded = !this.welded;
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.welded ? "welds" : "unwelds"} the vent.</span>`);
+    this.updateIcon();
+    return true;
+  }
+}
+
+export class Scrubber extends Machinery {
+  override type = "/obj/machinery/atmospherics/components/unary/vent_scrubber";
+  welded = false;
+  on = true;
+  scrubbing = 1;
+  filterTypes: string[] = ["/datum/gas/carbon_dioxide"];
+  widenet = 0;
+  override initialize() {
+    super.initialize();
+    this.icon = "icons/obj/atmospherics/components/unary_devices";
+    this.updateIcon();
+  }
+  override updateIconState() {
+    if (this.welded) this.iconState = "scrub_welded";
+    else if (!this.on || this.stat & (NOPOWER | BROKEN)) this.iconState = "scrub_off";
+    else this.iconState = this.scrubbing ? (this.widenet ? "scrub_wide" : "scrub_on") : "scrub_purge";
+  }
+  override powerChange() {
+    super.powerChange();
+    this.updateIcon();
+  }
+  override process() {
+    super.process(2);
+    if (this.welded || !this.on || this.stat & (NOPOWER | BROKEN)) return undefined;
+    const t = this.getTurf();
+    const air = airOf(t);
+    if (!air) return undefined;
+    // scrub the bad gases (and anything an admin added to the filter list) out to the waste loop
+    const filters = new Set([...(this.filterTypes ?? []).map((p) => GAS_PATHS[p] ?? p), "co2", "plasma", "n2o", "miasma", "bz", "tritium"].filter(Boolean));
+    if (this.scrubbing) {
+      for (const g of filters) if (air.get(g) > 0) air.set(g, air.get(g) * 0.5);
+    } else air.removeRatio(0.1);
+    SSair.active.add(t as any);
+    return undefined;
+  }
+  async welderAct(user: Mob, tool: Item) {
+    if (!(tool as any).isOn?.()) return false;
+    if (!(await tool.useTool(this, user, 20, 50))) return true;
+    this.welded = !this.welded;
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.welded ? "welds" : "unwelds"} the scrubber.</span>`);
+    this.updateIcon();
+    return true;
+  }
+}
+
+/** pipes and the rest of the atmos machinery: they exist and look right, they just dont pump yet */
+export class AtmosMachinery extends Machinery {
+  override type = "/obj/machinery/atmospherics";
+  level = 2;
+  override initialize() {
+    super.initialize();
+    this.usePower = 0;
+    // only pipes hide under floor tiles, vents and scrubbers stay visible. same as the og hide()
+    if (this.level === 1 && this.type.includes("/pipe")) hideUnderfloor(this);
+  }
+  override powerChange() {}
+}
+
+// ---- alarms ----
+export class AirAlarm extends Machinery implements UIHost {
+  override type = "/obj/machinery/airalarm";
+  dangerLevel = 0;
+  locked = true;
+  uiKind = "airalarm";
+  uiSize: [number, number] = [380, 380];
+
+  override process() {
+    super.process(2);
+    if (this.stat & (NOPOWER | BROKEN)) return undefined;
+    const air = airOf(this.getTurf());
+    let danger = 0;
+    if (air) {
+      const p = air.pressure();
+      const t = air.temperature;
+      if (p < 40 || p > 450 || t < T0C - 10 || t > T0C + 60 || air.partialPressure("plasma") > 0.5 || air.partialPressure("o2") < 15) danger = 2;
+      else if (p < 80 || p > 280 || t < T0C || t > T0C + 40 || air.partialPressure("co2") > 5) danger = 1;
+    } else danger = 2;
+    if (danger !== this.dangerLevel) {
+      this.dangerLevel = danger;
+      const area = this.getTurf()?.area;
+      if (area) {
+        area.atmosAlarm = danger >= 2;
+        // atmos danger closes the firelocks in the area. same as the og
+        if (danger >= 2) for (const tt of area.turfs) for (const c of tt.contents) if (c instanceof Firedoor) c.emergencyClose();
+      }
+      this.updateIcon();
+    }
+    return undefined;
+  }
+  override updateIconState() {
+    this.iconState = this.stat & NOPOWER ? "alarmp" : `alarm${this.dangerLevel}`;
+  }
+  override powerChange() {
+    super.powerChange();
+    this.updateIcon();
+  }
+  uiData(user: Mob) {
+    const air = airOf(this.getTurf());
+    return { danger: this.dangerLevel, locked: this.locked && !user.hasUnlimitedAccess(), lines: air ? air.describe() : ["Vacuum"], area: this.getTurf()?.area.name };
+  }
+  uiAct(user: Mob, action: string) {
+    if (action === "reset") {
+      const area = this.getTurf()?.area;
+      if (area) area.atmosAlarm = false;
+      return true;
+    }
+    return false;
+  }
+  override attackBy(item: Item, user: Mob) {
+    if ((item as any).getId?.()) {
+      if (!this.allowed(user)) user.toChat("<span class='warning'>Access denied.</span>");
+      else {
+        this.locked = !this.locked;
+        user.toChat(`<span class='notice'>You ${this.locked ? "lock" : "unlock"} the air alarm interface.</span>`);
+      }
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+}
+
+export class FireAlarm extends Machinery {
+  override type = "/obj/machinery/firealarm";
+  detecting = true;
+  override updateIconState() {
+    const area = this.getTurf()?.area;
+    this.iconState = this.stat & NOPOWER ? "firep" : area?.fireAlarm ? "fire1" : "fire0";
+    this.lightRange = area?.fireAlarm && !(this.stat & NOPOWER) ? 3 : 0;
+  }
+  override initialize() {
+    super.initialize();
+    this.updateIcon();
+  }
+  override powerChange() {
+    super.powerChange();
+    this.updateIcon();
+  }
+  override attackHand(user: Mob) {
+    const area = this.getTurf()?.area;
+    if (!area || this.stat & NOPOWER) return false;
+    this.setAlarm(!area.fireAlarm, user);
+    return true;
+  }
+  setAlarm(on: boolean, user: Mob | null) {
+    const area = this.getTurf()?.area;
+    if (!area) return;
+    area.fireAlarm = on;
+    log("GAME", `${user?.ckey ?? "auto"} ${on ? "triggered" : "reset"} fire alarm in ${area.name}`);
+    for (const t of area.turfs) for (const c of t.contents) {
+      if (c instanceof Firedoor && on) c.emergencyClose();
+      if (c instanceof FireAlarm) c.updateIcon();
+    }
+    if (on) this.playSound("sound/machines/alarm.ogg", 30, false);
+  }
+  override fireAct(temp: number) {
+    if (this.detecting && temp > T0C + 200) {
+      const area = this.getTurf()?.area;
+      if (area && !area.fireAlarm) this.setAlarm(true, null);
+    }
+  }
+}
+
+/** the fire. a little effect that sits on hot tiles */
+export class Hotspot extends Effect {
+  override type = "/obj/effect/hotspot";
+  override initialize() {
+    super.initialize();
+    this.icon = "icons/effects/fire";
+    this.iconState = "1";
+    this.lightRange = 3;
+    this.lightColor = "#ff9030";
+    this.layer = 5;
+    this.mouseOpacity = 0;
+  }
+  override crossed(thing: import("../../engine/movable").Movable) {
+    if (thing instanceof Living) {
+      thing.adjustFireStacks(1);
+      thing.igniteMob();
+    }
+  }
+}
+
+// using a welder/lighter on a tile with plasma starts a fire
+world.events.on("heatSource", (t: Turf, temp: number) => SSair.hotspotExpose(t, temp));
+
+registerType("/obj/item/tank", Tank);
+registerType("/obj/item/analyzer", GasAnalyzer);
+registerType("/obj/machinery/portable_atmospherics/canister", Canister);
+registerType("/obj/machinery/atmospherics", AtmosMachinery);
+registerType("/obj/machinery/atmospherics/components/unary/vent_pump", VentPump);
+registerType("/obj/machinery/atmospherics/components/unary/vent_scrubber", Scrubber);
+registerType("/obj/machinery/airalarm", AirAlarm);
+registerType("/obj/machinery/firealarm", FireAlarm);
+registerType("/obj/effect/hotspot", Hotspot);
+void SSobj;
+void prob;

@@ -157,6 +157,7 @@ class World {
     (old as { destroyed: boolean }).destroyed = true;
     this.forget(old);
     fresh.initialize();
+    this.events.emit("turfChanged", fresh, old);
     (fresh as any).afterChangeTurf?.(old);
     // wake up neighbours so smoothing walls and atmos notice
     for (const n of this.neighbours(fresh)) (n as any).neighbourChanged?.(fresh);

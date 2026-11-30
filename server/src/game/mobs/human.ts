@@ -58,6 +58,34 @@ export class Carbon extends Living {
     return !!this.handcuffed;
   }
 
+  /** the internals button. hooks a tank up to ur breath mask (or sealed helmet) */
+  toggleInternals() {
+    if (this.internal) {
+      this.internal = null;
+      this.toChat("<span class='notice'>You are no longer running on internals.</span>");
+      this.updateHud();
+      return;
+    }
+    const h = this as unknown as Human;
+    const mask = h.slots?.wear_mask as any;
+    const helmet = h.slots?.head as any;
+    // MASKINTERNALS = 8, STOPSPRESSUREDAMAGE = 2 (og clothing_flags)
+    if (!((mask?.clothingFlags & 8) || (helmet?.clothingFlags & 2))) {
+      this.toChat("<span class='warning'>You are not wearing an internals mask!</span>");
+      return;
+    }
+    // hands first, then back, belt, suit storage, pockets. same order as the og
+    const candidates = [this.getActiveHeld(), this.getInactiveHeld(), h.slots?.back, h.slots?.belt, h.slots?.s_store, h.slots?.l_store, h.slots?.r_store];
+    const tank = candidates.find((i) => i && (i as any).air && i.isType("/obj/item/tank"));
+    if (!tank) {
+      this.toChat("<span class='warning'>You don't have a tank!</span>");
+      return;
+    }
+    this.internal = tank;
+    this.toChat(`<span class='notice'>You are now running on internals from ${escapeHtml(tank.name)}.</span>`);
+    this.updateHud();
+  }
+
   /** puke. used by nasty food, prison tofu, nuka cola etc */
   vomit(lostNutrition = 10, blood = false, stun = true) {
     if (this.stat === DEAD) return;
@@ -296,7 +324,7 @@ export class Human extends Carbon {
   }
 
   isFaceVisible(): boolean {
-    const HIDEFACE = 1 << 3;
+    const HIDEFACE = 128; // same bits as the og flags_inv
     if (this.husked) return false;
     if (this.slots.wear_mask && this.slots.wear_mask.flagsInv & HIDEFACE) return false;
     if (this.slots.head && this.slots.head.flagsInv & HIDEFACE) return false;
@@ -360,9 +388,9 @@ export class Human extends Carbon {
       o.push(worn);
     }
 
-    // hair, unless a hat eats it. HIDEHAIR = 1<<4, HIDEFACIALHAIR = 1<<5 in tg flags_inv
-    const hidesHair = [this.slots.head, this.slots.wear_mask, this.slots.wear_suit].some((i) => i && i.flagsInv & (1 << 4));
-    const hidesFacial = [this.slots.head, this.slots.wear_mask].some((i) => i && i.flagsInv & (1 << 5));
+    // hair, unless a hat eats it. HIDEHAIR = 256, HIDEFACIALHAIR = 512 in the og flags_inv
+    const hidesHair = [this.slots.head, this.slots.wear_mask, this.slots.wear_suit].some((i) => i && i.flagsInv & 256);
+    const hidesFacial = [this.slots.head, this.slots.wear_mask].some((i) => i && i.flagsInv & 512);
     if (!this.husked && sp.hasHair) {
       const fh = facialHairState(this.facialHairStyle);
       if (fh && !hidesFacial) o.push({ icon: "icons/mob/human_face", state: fh, layer: 14, color: this.facialHairColor });

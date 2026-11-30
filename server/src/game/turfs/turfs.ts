@@ -11,6 +11,7 @@ import { world } from "../../engine/world";
 import { smoothIcon, smoothNeighbors, type Smoothable } from "../smoothing";
 import { Living } from "../mobs/living";
 import { prob, pick } from "../util";
+import type { GasMixture } from "../atmos/gas";
 
 export class OpenTurf extends Turf {
   override type = "/turf/open";
@@ -28,9 +29,18 @@ export class OpenTurf extends Turf {
   burnt = false;
   /** can a mob fall into this (chasms) */
   canFallInto = false;
+  /** the air on this tile. SSair owns it (space never has any) */
+  air?: GasMixture;
+  /** cached list of turfs air can flow to, rebuilt by SSair */
+  atmosAdj?: Turf[];
+  /** visible gas overlays (plasma, n2o...) */
+  gasOverlay?: string[];
+  /** the fire effect on this tile, if burning */
+  hotspot?: import("../../engine/atom").Atom | null;
 
   override buildOverlays(): Overlay[] {
     const o = [...this.decals];
+    for (const g of this.gasOverlay ?? []) o.push({ icon: "icons/effects/atmospherics", state: g, layer: 4 });
     if (this.wetness && this.wetUntil > Date.now()) o.push({ icon: "icons/effects/water", state: this.wetness >= 3 ? "ice_floor" : "wet_floor_static", layer: 0.5 });
     return o;
   }

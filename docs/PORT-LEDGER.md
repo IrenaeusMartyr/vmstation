@@ -36,7 +36,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | icon smoothing (walls, windows, tables, carpet) | ✅ | |
 | lighting | 🟡 | client side radial lights, no wall occlusion yet |
 | sound (positional) | ✅ | |
-| atmospherics (LINDA) | ❌ | next big one |
+| atmospherics (LINDA) | 🟡 | gas mixtures (all 13 gases), active-turf sharing, space venting, spacewind, plasma fires + hotspots, visible gas overlays. no excited groups / superconduction / pipe networks yet |
 | power (powernets, apcs, smes) | ❌ | areas are always powered for now |
 | shuttles | ❌ | arrivals/emergency/cargo |
 | z-levels beyond centcom + station (lavaland, space ruins) | ❌ | |
@@ -79,7 +79,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 
 | module | status | notes |
 |---|---|---|
-| mob/living, carbon, human | 🟡 | damage, crit, death, stuns, intents, punching, disarm, grabs, cpr, equipment slots, examine. no organs/bodyparts/surgery yet |
+| mob/living, carbon, human | 🟡 | damage, crit, death, stuns, intents, punching, disarm, grabs, cpr, equipment slots, examine, breathing (internals, o2/co2/plasma/n2o/miasma), pressure + temperature damage. no organs/bodyparts/surgery yet |
 | species | 🟡 | human, lizard, plasmaman, pod, fly, skeleton, zombie, ashwalker, lava dwarf (data + basic hooks) |
 | mob/dead/observer (ghosts) | ✅ | orbit, teleport, reenter, deadchat |
 | speech, languages, radio prefixes | 🟡 | say/whisper/languages work, radio needs the telecomms port. sol common added for humans |
@@ -97,7 +97,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | reagents / chemistry | ❌ | |
 | food & drinks | ❌ | |
 | hydroponics | ❌ | |
-| atmospherics machines | ❌ | |
+| atmospherics machines | 🟡 | tanks (internals), canisters (valve/release/tank), vents + scrubbers (act as if distro/waste are always fed), air alarms, fire alarms, firelocks auto-close, gas analyzer. pipes are visual only |
 | power machines (apc, smes, generators, engine) | ❌ | |
 | medical (health analyzers, sleepers, cloning, defibs, surgery) | ❌ | |
 | security (cuffs, batons, flashes, guns, projectiles) | ❌ | |

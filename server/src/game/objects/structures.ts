@@ -15,6 +15,7 @@ import { Human } from "../mobs/human";
 import { smoothIcon, smoothNeighbors, type Smoothable } from "../smoothing";
 import { doSparks } from "../effects/effects";
 import { prob, rand } from "../util";
+import { airUpdate } from "../atmos/air";
 import { log } from "../../log";
 
 export const PASSTABLE = 1;
@@ -145,12 +146,18 @@ export class Window extends Structure implements Smoothable {
       this.opacity = false;
     }
     if (this.smooth) smoothIcon(this);
+    airUpdate(this);
   }
   neighbourChanged() {
     if (this.smooth) smoothIcon(this);
   }
   lateInitialize() {
     if (this.smooth) smoothIcon(this);
+  }
+  override afterMove(oldLoc: Atom | null, dir: number) {
+    super.afterMove(oldLoc, dir);
+    if (oldLoc) airUpdate(oldLoc);
+    airUpdate(this);
   }
   override updateIconState() {
     if (this.smoothCorners) this.iconState = "";
@@ -240,6 +247,7 @@ export class Window extends Structure implements Smoothable {
     const t = this.getTurf();
     super.destroy();
     if (t && this.smooth) smoothNeighbors(t);
+    if (t) airUpdate(t);
   }
 }
 

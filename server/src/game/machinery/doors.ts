@@ -17,6 +17,7 @@ import { log } from "../../log";
 import { prob } from "../util";
 import type { UIHost } from "../ui";
 import { openUI } from "../ui";
+import { airUpdate, airOf } from "../atmos/air";
 
 export class Door extends Machinery {
   override type = "/obj/machinery/door";
@@ -113,6 +114,7 @@ export class Door extends Machinery {
       this.layer = this.openLayer;
       this.operating = false;
       this.updateIcon();
+      airUpdate(this);
       if (this.autoclose) this.scheduleClose();
       world.events.emit("doorOpened", this);
     }, 5 * this.normalspeed);
@@ -130,6 +132,7 @@ export class Door extends Machinery {
     this.operating = true;
     this.density = true;
     this.layer = this.closingLayer;
+    airUpdate(this);
     this.onClosing();
     this.addTimer(() => {
       if (!this.glass) this.opacity = true;
@@ -546,6 +549,24 @@ export class Firedoor extends Door {
   /** the fire alarm says close */
   emergencyClose() {
     if (!this.density) this.close(true);
+  }
+
+  /** firelocks also slam shut on their own if one side is a lot different from the other */
+  override process(seconds: number) {
+    super.process(seconds);
+    if (this.density || this.operating) return undefined;
+    const t = this.getTurf();
+    const here = airOf(t);
+    if (!t || !here) return undefined;
+    for (const n of world.neighbours(t)) {
+      const a = airOf(n);
+      const p = a ? a.pressure() : 0;
+      if (Math.abs(p - here.pressure()) > 30 || (a && a.temperature > 373) || here.pressure() < 40) {
+        this.emergencyClose();
+        break;
+      }
+    }
+    return undefined;
   }
 }
 
