@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 830 ported, 1553 typetree only, 545 not ported, 2928 files.
+Totals: 831 ported, 1552 typetree only, 545 not ported, 2928 files.
 
 ## code
 
@@ -948,7 +948,7 @@ Totals: 830 ported, 1553 typetree only, 545 not ported, 2928 files.
 | launch_pad.dm | ported | 4 | [src/game/machinery/launchpad.ts](../server/src/game/machinery/launchpad.ts) |
 | lightswitch.dm | ported | 1 | [src/game/machinery/lights.ts](../server/src/game/machinery/lights.ts) |
 | limbgrower.dm | typetree only | 1 | - |
-| magnet.dm | typetree only | 2 | - |
+| magnet.dm | ported | 2 | [src/game/machinery/magnets.ts](../server/src/game/machinery/magnets.ts) |
 | mass_driver.dm | ported | 1 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
 | navbeacon.dm | ported | 1 | [src/game/mobs/bots/bot.ts](../server/src/game/mobs/bots/bot.ts) |
 | newscaster.dm | ported | 10 | [src/game/machinery/newscaster.ts](../server/src/game/machinery/newscaster.ts) |

@@ -89,6 +89,7 @@ import "./machinery/control_consoles";
 import "./machinery/service_machines";
 import "./machinery/gulag";
 import "./machinery/science_machines";
+import "./machinery/magnets";
 import "./power/engine";
 import "./religion/religion";
 import "./disease/disease";
