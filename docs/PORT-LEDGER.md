@@ -37,7 +37,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | lighting | 🟡 | client side radial lights, no wall occlusion yet |
 | sound (positional) | ✅ | |
 | atmospherics (LINDA) | 🟡 | gas mixtures (all 13 gases), active-turf sharing, space venting, spacewind, plasma fires + hotspots, visible gas overlays. no excited groups / superconduction / pipe networks yet |
-| power (powernets, apcs, smes) | ❌ | areas are always powered for now |
+| power (powernets, apcs, smes) | ✅ | smart cables -> powernets, apc cells/channels/auto shutoff, terminals, smes in/out, electrocution |
 | shuttles | ❌ | arrivals/emergency/cargo |
 | z-levels beyond centcom + station (lavaland, space ruins) | ❌ | |
 
@@ -98,7 +98,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | food & drinks | ❌ | |
 | hydroponics | ❌ | |
 | atmospherics machines | 🟡 | tanks (internals), canisters (valve/release/tank), vents + scrubbers (act as if distro/waste are always fed), air alarms, fire alarms, firelocks auto-close, gas analyzer. pipes are visual only |
-| power machines (apc, smes, generators, engine) | ❌ | |
+| power machines (apc, smes, generators, engine) | 🟡 | apc (ui, id lock, cover, cell swap, emag), smes (ui), solars, pacman, cable coils/cutting. no supermatter/emitters/rad collectors yet |
 | medical (health analyzers, sleepers, cloning, defibs, surgery) | ❌ | |
 | security (cuffs, batons, flashes, guns, projectiles) | ❌ | |
 | research (R&D, protolathe, techwebs) | ❌ | |

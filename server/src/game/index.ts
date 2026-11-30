@@ -34,6 +34,7 @@ import "./speech";
 import "./atmos/air";
 import "./atmos/breathing";
 import "./atmos/machines";
+import "./power/power";
 import "./content";
 import { SSticker } from "./ticker";
 import { statTabsFor } from "./verbs";
