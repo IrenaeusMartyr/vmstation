@@ -509,3 +509,19 @@ registerWindow("turretid", (c) => {
     h("div", { class: "row" }, `Currently set for ${d.lethal ? "lethal" : "stun repeatedly"} - `, h("button", { onclick: () => c.act("toggleLethal") }, d.lethal ? "Change to Stun repeatedly" : "Change to Lethal")),
   );
 });
+
+// station alert / atmos alert consoles
+registerWindow("alerts", (c) => {
+  for (const g of c.data.groups as { name: string; areas: string[] }[]) {
+    c.body.append(h("div", { class: "section" }, h("h3", null, `${g.name} Alarms`), ...(g.areas.length ? g.areas.map((a) => h("div", { class: "bad" }, a)) : [h("div", { class: "dim" }, "No alarms.")])));
+  }
+});
+
+// power monitor
+registerWindow("powermonitor", (c) => {
+  const d = c.data;
+  if (!d.connected) return void c.body.append(h("div", { class: "bad" }, "No connection."));
+  const t = h("table", { style: "width:100%" }, h("tr", null, ...["Area", "Charge", "Load", "Equip", "Light", "Environ"].map((x) => h("th", { style: "text-align:left" }, x))));
+  for (const a of d.apcs) t.append(h("tr", null, h("td", null, a.name), h("td", { class: a.charge !== null && a.charge < 20 ? "bad" : "" }, a.charge === null ? "N/C" : `${a.charge}%`), h("td", null, `${a.load} W`), h("td", null, a.equip), h("td", null, a.light), h("td", null, a.environ)));
+  c.body.append(h("div", { class: "section" }, `Total power: ${d.supply} W`, h("br"), `Total load: ${d.demand} W`), t);
+});
