@@ -19,7 +19,7 @@ import { Slime } from "../mobs/slime";
 import { dismember } from "../mobs/limbs";
 import { diseasesOf } from "../disease/disease";
 import { findGhost, Paddles } from "./medical";
-import { getOrgan } from "./organs";
+import { getOrgan, setOrganLoss, adjustOrganLoss } from "./organs";
 import { messageAdmins } from "../announce";
 import { StunBaton, EnergyGun } from "../combat/weapons";
 import { Bodypart, attachLimb } from "../mobs/limbs";
@@ -191,6 +191,7 @@ const PROCEDURES: Procedure[] = [
       begin: "begins to fix the eyes of",
       success: (t) => {
         // cure_blind(EYE_DAMAGE), cure_nearsighted(EYE_DAMAGE), and a blur that fades
+        setOrganLoss(t, "eye_sight", 0);
         t.eyeBlind = 0;
         t.eyeBlurry = Math.max(t.eyeBlurry, 35);
         world.events.emit("eyesFixed", t);
@@ -247,6 +248,75 @@ const PROCEDURES: Procedure[] = [
         user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} removes the wrong part, causing more damage!</span>`);
         t.adjustBrainLoss(80);
         lobotomySideEffect(t, Math.floor(Math.random() * 3) + 1);
+      },
+    }, close],
+  },
+  // coronary_bypass.dm: a badly damaged (or failed) heart gets a graft, once
+  {
+    id: "coronary_bypass",
+    name: "Coronary bypass",
+    zones: ["chest"],
+    canStart: (t) => {
+      const heart = getOrgan(t, "heart");
+      return !!heart && heart.damage > 60 && !heart.operated;
+    },
+    steps: [incise, retract, saw, clamp, {
+      name: "incise heart",
+      tools: { "/obj/item/scalpel": 90, "/obj/item/melee/transforming/energy/sword": 45, "/obj/item/kitchen/knife": 45, "/obj/item/shard": 25 },
+      time: 16,
+      begin: "begins to make an incision in the heart of",
+      // there is no bleeding yet, so the blood loss is brute damage
+      success: (t) => {
+        t.adjustBruteLoss(10);
+        return `blood pools around the incision in ${escapeHtml(t.name)}'s heart`;
+      },
+      failure: (t, user) => {
+        user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} screws up, causing blood to spurt out of ${escapeHtml(t.name)}'s chest!</span>`);
+        adjustOrganLoss(t, "heart", 10);
+        t.adjustBruteLoss(10);
+      },
+    }, {
+      name: "graft coronary bypass",
+      tools: { "/obj/item/hemostat": 90, "/obj/item/wirecutters": 35, "/obj/item/stack/packageWrap": 15, "/obj/item/stack/cable_coil": 5 },
+      time: 90,
+      begin: "begins to graft something onto the heart of",
+      success: (t) => {
+        setOrganLoss(t, "heart", 60);
+        const heart = getOrgan(t, "heart");
+        if (heart) heart.operated = true;
+        return "the bypass is grafted";
+      },
+      failure: (t, user) => {
+        user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} screws up, causing blood to spurt out of ${escapeHtml(t.name)}'s chest profusely!</span>`);
+        adjustOrganLoss(t, "heart", 20);
+        t.adjustBruteLoss(15);
+      },
+    }, close],
+  },
+  // lobectomy.dm (not to be confused with lobotomy): cut out the worst lobe of damaged lungs, once
+  {
+    id: "lobectomy",
+    name: "Lobectomy",
+    zones: ["chest"],
+    canStart: (t) => {
+      const lungs = getOrgan(t, "lungs");
+      return !!lungs && lungs.damage > 60 && !lungs.operated;
+    },
+    steps: [incise, retract, saw, clamp, {
+      name: "excise damaged lung node",
+      tools: { "/obj/item/scalpel": 95, "/obj/item/melee/transforming/energy/sword": 65, "/obj/item/kitchen/knife": 45, "/obj/item/shard": 35 },
+      time: 42,
+      begin: "begins to make an incision in the lungs of",
+      success: (t) => {
+        const lungs = getOrgan(t, "lungs");
+        if (lungs) lungs.operated = true;
+        setOrganLoss(t, "lungs", 60);
+        return `${escapeHtml(t.name)}'s most damaged lobe is excised`;
+      },
+      failure: (t, user) => {
+        user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} screws up!</span>`);
+        t.losebreath += 4;
+        adjustOrganLoss(t, "lungs", 10);
       },
     }, close],
   },

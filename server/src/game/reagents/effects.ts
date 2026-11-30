@@ -63,7 +63,7 @@ E("medicine/charcoal", { life: (m, r, h) => { m.adjustToxLoss(-2 * REM); for (co
 E("medicine/omnizine", { life: (m) => { m.adjustToxLoss(-0.5 * REM); m.adjustOxyLoss(-0.5 * REM); m.adjustBruteLoss(-0.5 * REM); m.adjustFireLoss(-0.5 * REM); }, overdose: (m) => { m.adjustToxLoss(1.5 * REM); m.adjustOxyLoss(1.5 * REM); m.adjustBruteLoss(1.5 * REM); m.adjustFireLoss(1.5 * REM); } });
 E("medicine/salglu_solution", { life: (m) => { if (prob(33)) { m.adjustBruteLoss(-0.5 * REM); m.adjustFireLoss(-0.5 * REM); } if (m instanceof Human && m.bloodVolume < 560) m.bloodVolume += 0.5; } });
 E("medicine/mannitol", { life: (m) => m.adjustBrainLoss(-2 * REM) });
-E("medicine/oculine", { life: (m) => { m.eyeBlind = Math.max(0, m.eyeBlind - 2); m.eyeBlurry = Math.max(0, m.eyeBlurry - 2); } });
+E("medicine/oculine", { life: (m) => { world.events.emit("adjustOrganLoss", m, "eye_sight", -2); m.eyeBlind = Math.max(0, m.eyeBlind - 2); m.eyeBlurry = Math.max(0, m.eyeBlurry - 2); } });
 E("medicine/inacusiate", { life: (m) => { m.earDeaf = 0; } });
 E("medicine/leporazine", { life: (m) => { m.bodytemperature += m.bodytemperature > 310 ? -20 : m.bodytemperature < 300 ? 20 : 0; } });
 E("medicine/spaceacillin", {});
@@ -100,6 +100,7 @@ E("medicine/strange_reagent", {
     m.adjustOxyLoss(-m.oxyLoss);
     m.adjustToxLoss(-m.toxLoss);
     if (m.maxHealth - m.bruteLoss - m.fireLoss - m.cloneLoss > -100) {
+      world.events.emit("healAllOrgans", m);
       m.revive(false);
       m.toChat("<span class='notice'>You feel yourself being dragged back into your body!</span>");
       log(LogCategory.Game, `${m.ckey ?? "npc"}/${m.name} revived by strange reagent`);
@@ -238,6 +239,8 @@ export function metabolize(m: Carbon, seconds: number) {
           // ALCOHOL_RATE 0.005 * sqrt(volume) * boozepwr; TRAIT_ALCOHOL_TOLERANCE x0.7, TRAIT_LIGHT_DRINKER x2
           const tolerance = (m.hasTrait(Trait.AlcoholTolerance) ? 0.7 : 1) * (m.hasTrait("light_drinker" as Trait) ? 2 : 1);
           m.drunkenness = Math.max(0, m.drunkenness + Math.sqrt(r.volume) * def.boozepwr * 0.005 * tolerance);
+          // ...and the liver takes sqrt(volume) * boozepwr^ALCOHOL_EXPONENT (1.6) * alcohol_tolerance / 150
+          world.events.emit("liverAlcohol", m, Math.sqrt(r.volume) * def.boozepwr ** 1.6);
         }
         if (r.path.startsWith("/datum/reagent/toxin")) {
           const p = toxpwr(r.path);

@@ -1,0 +1,96 @@
+// Organ damage (organ_internal.dm): thresholds, failure, decay out of a living body, the liver
+// filtering toxins, eyes going blind, the analyzer report, and the two surgeries that repair organs
+import { test } from "node:test";
+import assert from "node:assert";
+
+process.env.VMSTATION_ENV = "testing";
+
+test("organ damage", async () => {
+  const { bootGame } = await import("../src/game/index");
+  const { world } = await import("../src/engine/world");
+  const { Stat } = await import("../src/engine/mob");
+  await bootGame();
+  const O = (await import("../src/game/medical/organs")) as any;
+  let floor: any = null;
+  for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density)) { floor = t; break; }
+  const h = world.spawn<any>("/mob/living/carbon/human", floor);
+  const chat: string[] = [];
+  h.toChat = (s: string) => void chat.push(s);
+  const tick = () => O.SSorgans.fire();
+
+  // thresholds and the liver
+  const liver = O.getOrgan(h, "liver");
+  assert.equal(liver.maxHealth, 100);
+  h.reagents.add("/datum/reagent/toxin", 50);
+  tick();
+  assert.ok(liver.damage > 0, "a big dose of toxin hurts the liver");
+  const small = h.reagents.get("/datum/reagent/toxin");
+  h.reagents.remove("/datum/reagent/toxin", small.volume - 2);
+  tick();
+  assert.ok(!h.reagents.get("/datum/reagent/toxin") || h.reagents.get("/datum/reagent/toxin").volume < 2, "a small one is filtered");
+
+  // a failed heart stops
+  const heart = O.getOrgan(h, "heart");
+  O.adjustOrganLoss(h, "heart", 100);
+  tick();
+  assert.ok(heart.failing && heart.stopped, "heart attack");
+  const why = { reason: null as string | null };
+  world.events.emit("defibCheck", h, why);
+  assert.match(String(why.reason), /heart too damaged/);
+
+  // eyes past their max go blind
+  O.adjustOrganLoss(h, "eye_sight", 50);
+  tick();
+  assert.ok(h.eyeBlind > 0, "failed eyes are blind");
+
+  // the analyzer report
+  const lines: string[] = [];
+  world.events.emit("healthScan", h, lines);
+  assert.ok(lines.some((l) => l.includes("Non-Functional Organs") && l.includes("heart")), lines.join("\n"));
+
+  // a loose organ decays
+  const loose = world.spawn<any>("/obj/item/organ/liver", floor);
+  tick();
+  assert.ok(loose.damage > 0, "organs rot outside a body");
+
+  // coronary bypass and lobectomy
+  const doc = world.spawn<any>("/mob/living/carbon/human", floor);
+  world.spawn("/obj/structure/table/optable", floor);
+  doc.doAfter = async () => true;
+  heart.stopped = false;
+  h.unconscious(60000);
+  h.updateStat();
+  h.adjustOxyLoss(-h.oxyLoss);
+  const ui = (await import("../src/game/ui")) as any;
+  const tool = (p: string) => world.spawn<any>(p, floor);
+  const click = (item: any) => {
+    const old = doc.getActiveHeld();
+    if (old) { doc.unequip(old, true); old.forceMove(null); }
+    doc.putInHand(item, doc.activeHand);
+    const pre = { handled: false };
+    world.events.emit("preClick", doc, h, pre);
+    return pre.handled;
+  };
+  const run = async (proc: string, tools: string[]) => {
+    doc.zoneSelected = "chest";
+    assert.ok(click(tool("/obj/item/surgical_drapes")));
+    await ui.handleUIAction({ ckey: "x", mob: doc, toChat() {} }, "surgery", "start", { target: h.id, zone: "chest", proc });
+    for (const t of tools) {
+      assert.ok(click(tool(t)), `${proc}: ${t}`);
+      await new Promise((r) => setImmediate(r));
+    }
+  };
+  // the 90% steps: make every roll land so the test is deterministic
+  const realRandom = Math.random;
+  Math.random = () => 0;
+  assert.ok(h.stat !== Stat.Dead);
+  await run("coronary_bypass", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/scalpel", "/obj/item/hemostat", "/obj/item/cautery"]);
+  assert.ok(heart.operated && !heart.failing, `bypass grafted (damage ${heart.damage})`);
+  assert.ok(heart.damage <= 60);
+
+  const lungs = O.getOrgan(h, "lungs");
+  O.setOrganLoss(h, "lungs", 80);
+  await run("lobectomy", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/scalpel", "/obj/item/cautery"]);
+  Math.random = realRandom;
+  assert.ok(lungs.operated && lungs.damage <= 60, "lobe excised");
+});

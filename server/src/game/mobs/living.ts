@@ -329,6 +329,7 @@ export class Living extends Mob {
   /** Bright light in the face (explosions, flashes) */
   flash(intensity: number, ds: number) {
     if (this.flashProtection() >= intensity || this.isBlind()) return;
+    world.events.emit("eyesFlashed", this, intensity - this.flashProtection());
     this.client?.sendFx({ kind: "flash", duration: ds * 100 });
     this.eyeBlurry = Math.max(this.eyeBlurry, ds / 20);
   }
