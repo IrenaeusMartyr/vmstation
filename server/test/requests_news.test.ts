@@ -21,7 +21,7 @@ test("requests consoles and the news", async () => {
   a.stat = 0; b.stat = 0;
   assert.ok(a instanceof RequestsConsole);
   assert.equal(b.name, "Medbay requests console");
-  const data = a.uiData(h);
+  const data = a.uiData();
   assert.ok(data.assistance.includes("Medbay"));
   a.uiAct(h, "send", { to: "Medbay", text: "the captain fell over", priority: ReqPriority.High });
   assert.equal(b.messages[0].text, "the captain fell over");
@@ -40,7 +40,7 @@ test("requests consoles and the news", async () => {
   n.uiAct(h, "createChannel", { name: "Honk Times", locked: true });
   assert.ok(newsNetwork.channels.some((c: any) => c.name === "Honk Times" && c.author === "Spess Man (Clown)"));
   n.uiAct(h, "submit", { channel: "Honk Times", body: "clown elected captain" });
-  const ch = newsNetwork.channels.find((c: any) => c.name === "Honk Times")!;
+  const ch = newsNetwork.channels.find((c: any) => c.name === "Honk Times") as any;
   assert.equal(ch.messages.length, 1);
   assert.ok(n.alert, "breaking news light");
   n.uiAct(h, "comment", { channel: "Honk Times", id: ch.messages[0].id, body: "fake news" });
@@ -58,6 +58,6 @@ test("requests consoles and the news", async () => {
   const paper = n.paperRemaining;
   n.uiAct(h, "print", {});
   assert.equal(n.paperRemaining, paper - 1);
-  const np = n.getTurf().contents.find((c: any) => c.isType("/obj/item/newspaper")) as any;
+  const np = n.getTurf()!.contents.find((c: any) => c.isType("/obj/item/newspaper")) as any;
   assert.ok(np && np.wanted?.criminal === "the hos");
 });

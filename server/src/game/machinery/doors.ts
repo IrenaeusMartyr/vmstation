@@ -274,7 +274,49 @@ export class Airlock extends Door implements UIHost {
 
   override allowed(user: Mob | null) {
     if (this.aiDisabledIdScanner) return true; // the idscan wire is cut, so it doesnt check. classic hack
+    // unrestricted side: anyone coming from this side gets thru (maint doors into hallways etc)
+    if (user && this.unresSides && this.hasPower() && (dirTo(this.x, this.y, user.x, user.y) & this.unresSides)) return true;
     return super.allowed(user);
+  }
+
+  // ---- mapping helper stuff (cycling airlocks, unrestricted sides, abandoned maint doors) ----
+  /** set by the cyclelink helper: the direction our partner door is in */
+  cyclelinkeddir = 0;
+  cycleLinked: Airlock | null = null;
+  /** bitflag of sides anyone can open the door from */
+  unresSides = 0;
+  /** og cyclelinkairlock(): walk in our cyclelink dir until we find a door that points back at us */
+  linkCycle() {
+    if (this.cycleLinked?.cycleLinked === this) this.cycleLinked.cycleLinked = null;
+    this.cycleLinked = null;
+    if (!this.cyclelinkeddir) return;
+    let t = this.getTurf();
+    for (let i = 0; i < 7 && t; i++) {
+      t = t.getStep(this.cyclelinkeddir);
+      const d = t?.contents.find((c): c is Airlock => c instanceof Airlock);
+      if (d && d.cyclelinkeddir === dirTo(d.x, d.y, this.x, this.y)) {
+        this.cycleLinked = d;
+        d.cycleLinked = this;
+        return;
+      }
+    }
+  }
+  /** og abandoned var: maint doors that rolled badly at roundstart. walled over, bolted, welded, or just open */
+  makeAbandoned() {
+    const r = 1 + Math.floor(Math.random() * 100);
+    if (r <= 9) {
+      const t = this.getTurf();
+      this.qdel();
+      t?.changeTurf("/turf/closed/wall");
+      return;
+    }
+    if (r <= 11) {
+      this.lights = false;
+      this.locked = true;
+    } else if (r <= 15) this.locked = true;
+    else if (r <= 23) this.welded = true;
+    else if (r <= 30) this.panelOpen = true;
+    this.updateIcon();
   }
 
   override tryOpen(user: Mob) {
@@ -283,7 +325,11 @@ export class Airlock extends Door implements UIHost {
       if (this.locked && this.hasPower()) this.playSound("sound/machines/boltsup.ogg", 0);
       return false;
     }
-    return super.tryOpen(user);
+    const opened = super.tryOpen(user);
+    // cycling airlock: opening this one shuts its partner, so u dont vent the hallway
+    const other = this.cycleLinked;
+    if (opened && other && !other.destroyed && !other.emergency && !this.emergency && !other.density && !other.locked) this.addTimer(() => other.close(), 2);
+    return opened;
   }
 
   override attackHand(user: Mob) {
