@@ -36,7 +36,7 @@ export const APPRENTICE_SCHOOLS: Record<string, { name: string; desc: string; sp
   healing: { name: "Healing", desc: "Your apprentice is training to cast spells that will aid your survival. They know Forcewall and Charge and come with a Staff of Healing.", spells: ["charge", "forcewall"], learned: "you have learned life-saving survival spells. You are able to cast charge and forcewall.", extra: "/obj/item/gun/magic/staff/healing" },
   robeless: { name: "Robeless", desc: "Your apprentice is training to cast spells without their robes. They know Knock and Mindswap.", spells: ["knock", "mindswap"], robeless: true, learned: "you have learned stealthy, robeless spells. You are able to cast knock and mindswap." },
 };
-class ProtectMasterObjective extends Objective {
+export class ProtectMasterObjective extends Objective {
   explanation: string;
   constructor(owner: AntagDatum, readonly master: Human) {
     super(owner);
@@ -56,6 +56,9 @@ export class Apprentice extends AntagDatum {
   override onGain() {
     super.onGain();
     this.objectives.push(new ProtectMasterObjective(this, this.master));
+    this.equip();
+  }
+  equip() {
     const h = this.body!;
     equipOutfit(h, "/datum/outfit/wizard/apprentice");
     const s = APPRENTICE_SCHOOLS[this.school] ?? APPRENTICE_SCHOOLS.destruction;

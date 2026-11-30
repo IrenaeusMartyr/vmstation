@@ -20,7 +20,7 @@ import type { Player } from "../../net/player";
 import { Stat } from "../../engine/mob";
 import { ChatType } from "@vmstation/shared";
 
-interface Dna {
+export interface Dna {
   name: string;
   ue: string;
   species: string;
@@ -28,11 +28,11 @@ interface Dna {
   look: Record<string, unknown>;
 }
 
-function dnaOf(h: Human): Dna {
+export function dnaOf(h: Human): Dna {
   return { name: h.realName, ue: h.dnaUE, species: h.speciesId, gender: h.gender, look: { skinTone: h.skinTone, hairStyle: h.hairStyle, hairColor: h.hairColor, facialHairStyle: h.facialHairStyle, facialHairColor: h.facialHairColor, eyeColor: h.eyeColor } };
 }
 
-function applyDna(h: Human, d: Dna) {
+export function applyDna(h: Human, d: Dna) {
   h.realName = d.name;
   h.dnaUE = d.ue;
   h.gender = d.gender;

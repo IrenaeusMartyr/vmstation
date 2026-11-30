@@ -163,6 +163,7 @@ import "./antag/narsie";
 import "./antag/wizard_gear";
 import "./antag/wizard_summons";
 import "./mobs/guardian";
+import "./items/fantasy";
 import "./antag/revenant";
 import "./mobs/monkey";
 import "./antag/swarmer";

@@ -12,7 +12,14 @@ import { HostileAnimal, SimpleAnimal } from "../mobs/simple";
 import { Observer } from "../mobs/observer";
 import { Carp } from "../mobs/animals/hostiles";
 import { registerEvent, SSevents } from "./events";
-import { rightAndWrong, curseOfMadness, casterOf } from "../antag/wizard";
+import { rightAndWrong, curseOfMadness, casterOf, grantSpell } from "../antag/wizard";
+import { Apprentice } from "../antag/wizard_summons";
+import { dnaOf, applyDna } from "../antag/changeling";
+import { applyFantasy } from "../items/fantasy";
+import { pollGhosts } from "../ghost_poll";
+import { registerUI } from "../ui";
+import { Living } from "../mobs/living";
+import { log, LogCategory } from "../../log";
 import { priorityAnnounce } from "../announce";
 import { jsonStrings } from "../strings";
 import { pick, prob, shuffle } from "../util";
@@ -192,6 +199,132 @@ registerEvent({ id: "wiz_madness", name: "Curse of Madness", path: "/datum/round
   const truths = (jsonStrings<{ redpill_questions?: string[] }>("redpill.json").redpill_questions ?? ["Are you real?"]);
   curseOfMadness(null, pick(truths));
 } });
+
+// ---- the rest of the 2019 wizard events ----
+registerEvent({ id: "wiz_blobies", name: "Zombie Outbreak", path: "/datum/round_event_control/wizard/blobies", fallbackWeight: 3, maxOccurrences: 3, wizard: true, run: () => {
+  for (const m of [...world.mobs]) if (m instanceof Human && m.stat === Stat.Dead && m.getTurf()) world.spawn("/mob/living/simple_animal/hostile/blob/blobspore", m.getTurf());
+} });
+registerEvent({ id: "wiz_improvedcasting", name: "Improved Casting", path: "/datum/round_event_control/wizard/improvedcasting", fallbackWeight: 3, maxOccurrences: 4, wizard: true, run: () => {
+  for (const m of world.mobs) {
+    if (!(m instanceof Human)) continue;
+    const c = casterOf(m);
+    if (!c.spells.size || c.spellLevel >= 4) continue;
+    c.spellLevel++;
+    m.toChat(`<span class='notice'>Your spells feel ${["", "efficient", "quickened", "free", "instant"][c.spellLevel]}!</span>`);
+  }
+} });
+registerEvent({ id: "wiz_shuffleminds", name: "Change Minds!", path: "/datum/round_event_control/wizard/shuffleminds", fallbackWeight: 1, maxOccurrences: 3, wizard: true, run: () => {
+  // Basically a mass ranged mindswap. The wizards are spared
+  const bodies = shuffle(living().filter((h) => h.stat === Stat.Conscious && !h.antags.has("wizard") && [...world.players].some((p) => p.mob === h)));
+  while (bodies.length > 1) {
+    const a = bodies.pop()!;
+    const b = bodies.pop()!;
+    const pa = [...world.players].find((p) => p.mob === a);
+    const pb = [...world.players].find((p) => p.mob === b);
+    pa?.setMob(b);
+    pb?.setMob(a);
+  }
+  for (const h of living()) smokeAt(h);
+} });
+registerEvent({ id: "wiz_imposter", name: "Imposter Wizard", path: "/datum/round_event_control/wizard/imposter", fallbackWeight: 1, maxOccurrences: 1, wizard: true, run: () => void (async () => {
+  for (const w of living().filter((h) => h.antags.has("wizard"))) {
+    const ghosts = await pollGhosts("Would you like to be an imposter wizard?", 15);
+    const p = ghosts.length ? pick(ghosts) : null;
+    if (!p || w.destroyed) return;
+    smokeAt(w);
+    const twin = world.spawn<Human>("/mob/living/carbon/human", w.getTurf());
+    applyDna(twin, dnaOf(w));
+    const old = p.mob;
+    p.setMob(twin);
+    if (old && old !== twin && old.isType("/mob/dead")) old.qdel();
+    const imp = new Imposter(twin, w, "imposter");
+    imp.onGain();
+    imp.greet();
+    twin.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 100 });
+    log(LogCategory.Game, `${twin.ckey} is an imposter of the wizard ${w.realName}`);
+  }
+})() });
+/** The imposter: the wizard's twin, dressed the same, here to confuse the crew */
+export class Imposter extends Apprentice {
+  override name = "Wizard Imposter";
+  override equip() {
+    const h = this.body!;
+    const m = this.master;
+    for (const slot of ["ears", "w_uniform", "shoes", "wear_suit", "head", "back"] as const) {
+      const it = m.slots[slot];
+      if (!it) continue;
+      const copy = world.spawn<Item>(it.type, h.getTurf());
+      if (!h.equipToSlot(copy, slot, true)) copy.qdel();
+    }
+    // Operation: fly off and scare people
+    for (const id of ["teleport", "blink", "jaunt"]) grantSpell(h, id);
+  }
+  override greet() {
+    this.body?.toChat("<b>You are an imposter! Trick and confuse the crew to misdirect malice from your handsome original!</b>");
+    this.objectives.forEach((o, i) => this.body?.toChat(`<b>Objective #${i + 1}</b>: ${o.explanation}`));
+  }
+}
+registerEvent({ id: "wiz_rpgloot", name: "RPG Loot", path: "/datum/round_event_control/wizard/rpgloot", fallbackWeight: 3, maxOccurrences: 1, wizard: true, run: () => {
+  // It's time to minmax your gear
+  let scrollChance = 0;
+  for (const a of [...world.atoms.values()]) {
+    if (!(a instanceof Item) || a.destroyed) continue;
+    applyFantasy(a);
+    if (!a.isType("/obj/item/storage")) continue;
+    const box = a as Item & { storageSlots?: number; storageInsert?(i: Item, u: null, silent: boolean): boolean };
+    if (prob(scrollChance) && a.contents.length < (box.storageSlots ?? 7) && !a.invisibility) {
+      const scroll = world.spawn<Item>("/obj/item/upgradescroll", a.getTurf());
+      if (!box.storageInsert?.(scroll, null, true)) scroll.qdel();
+      scrollChance = Math.max(0, scrollChance - 100);
+    }
+    scrollChance += 25;
+  }
+  if (!rpgLootActive) world.events.on("atomSpawned", lootSpawned);
+  rpgLootActive = true;
+} });
+/** GLOB.rpg_loot_items: everything made from now on gets rolled too */
+let rpgLootActive = false;
+world.events.on("roundStart", () => {
+  if (rpgLootActive) world.events.removeListener("atomSpawned", lootSpawned);
+  rpgLootActive = false;
+});
+function lootSpawned(a: unknown) {
+  if (a instanceof Item && !a.destroyed) applyFantasy(a);
+}
+registerEvent({ id: "wiz_possession", name: "Possessing G-G-G-Ghosts!", path: "/datum/round_event_control/wizard/possession", fallbackWeight: 2, maxOccurrences: 5, wizard: true, run: () => {
+  for (const p of world.players) {
+    const g = p.mob;
+    if (!(g instanceof Observer)) continue;
+    grantGhostPowers(g);
+    g.toChat("You suddenly feel a welling of new spooky powers...");
+  }
+} });
+const booReady = new WeakMap<Observer, number>();
+function grantGhostPowers(g: Observer) {
+  g.addAction({ id: "ghost_boo", name: "Boo!", icon: "icons/mob/actions/actions_spells", state: "boo", use: () => {
+    if ((booReady.get(g) ?? 0) > Date.now()) return;
+    const t = g.getTurf();
+    const light = t ? [...world.turfsInRange(t, 1)].flatMap((n) => n.contents).find((c) => c.isType("/obj/machinery/light")) as (Item & { flicker?(): void }) | undefined : undefined;
+    if (!light) return;
+    light.flicker?.();
+    booReady.set(g, Date.now() + 60_000);
+  } });
+  g.addAction({ id: "ghost_possess", name: "Possess!", icon: "icons/mob/actions/actions_spells", state: "mindswap", use: () => {
+    const options = [...world.mobs].filter((m): m is Living => m instanceof Living && m.stat !== Stat.Dead && !!m.getTurf() && ![...world.players].some((p) => p.mob === m) && !m.isType("/mob/living/carbon/human/dummy"));
+    g.client?.openWindow({ id: "picker:possess", kind: "picker", title: "Your new life begins today!", width: 320, height: 380, data: { ui: "ghostpossess", action: "possess", arg: "target", options: options.slice(0, 200).map((m) => ({ id: String(m.id), name: `${m.name} (${m.getTurf()?.area.name ?? "?"})` })) } });
+  } });
+}
+registerUI("ghostpossess", (p, _action, params) => {
+  const g = p.mob;
+  const target = world.get(Number(params.target));
+  if (!(g instanceof Observer) || !(target instanceof Living) || target.stat === Stat.Dead) return;
+  if (target.isType("/mob/living/simple_animal/hostile/megafauna")) return g.toChat("<span class='warning'>This creature is too powerful for you to possess!</span>");
+  if ([...world.players].some((x) => x.mob === target)) return g.toChat("<span class='warning'>Someone has taken this body while you were choosing!</span>");
+  p.setMob(target);
+  if (target instanceof SimpleAnimal) target.faction = ["neutral"];
+  g.qdel();
+  log(LogCategory.Game, `${p.ckey} possessed ${target.name} as a ghost`);
+});
 
 registerType("/obj/item/greentext", Greentext);
 registerType("/mob/living/simple_animal/hostile/carp/ranged", Magicarp);

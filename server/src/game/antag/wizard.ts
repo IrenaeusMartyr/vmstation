@@ -359,11 +359,13 @@ interface Caster {
   pending: Spell | null;
   /** spells that work without the robe (implants, some scrolls) */
   robeless: Set<string>;
+  /** Improved Casting: each level shaves a quarter off every cooldown, up to four */
+  spellLevel: number;
 }
 const casters = new WeakMap<Human, Caster>();
 export function casterOf(h: Human): Caster {
   let c = casters.get(h);
-  if (!c) casters.set(h, (c = { spells: new Map(), pending: null, robeless: new Set() }));
+  if (!c) casters.set(h, (c = { spells: new Map(), pending: null, robeless: new Set(), spellLevel: 0 }));
   return c;
 }
 export const spellById = (id: string) => SPELLS.find((s) => s.id === id) ?? null;
@@ -410,7 +412,8 @@ function castSpell(u: Human, s: Spell) {
 function finishSpell(u: Human, s: Spell, target: Atom | null) {
   if (s.invocation) u.say(s.invocation);
   s.cast(u, target);
-  casterOf(u).spells.set(s.id, Date.now() + s.cooldown * 1000);
+  const c = casterOf(u);
+  c.spells.set(s.id, Date.now() + s.cooldown * 1000 * Math.max(0, 1 - c.spellLevel / 4));
   log(LogCategory.Attack, `${u.ckey} cast ${s.name}${target ? ` at ${target.name}` : ""}`);
 }
 

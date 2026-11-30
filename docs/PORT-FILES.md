@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 692 ported, 1681 typetree only, 555 not ported, 2928 files.
+Totals: 697 ported, 1676 typetree only, 555 not ported, 2928 files.
 
 ## code
 
@@ -524,10 +524,10 @@ Totals: 692 ported, 1681 typetree only, 555 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| _fantasy.dm | typetree only | 1 | - |
-| affix.dm | typetree only | 1 | - |
-| prefixes.dm | typetree only | 4 | - |
-| suffixes.dm | typetree only | 6 | - |
+| _fantasy.dm | ported | 1 | [src/game/items/fantasy.ts](../server/src/game/items/fantasy.ts) |
+| affix.dm | ported | 1 | [src/game/items/fantasy.ts](../server/src/game/items/fantasy.ts) |
+| prefixes.dm | ported | 4 | [src/game/items/fantasy.ts](../server/src/game/items/fantasy.ts) |
+| suffixes.dm | ported | 6 | [src/game/items/fantasy.ts](../server/src/game/items/fantasy.ts) |
 
 ## code/datums/components/storage
 
@@ -2918,7 +2918,7 @@ Totals: 692 ported, 1681 typetree only, 555 not ported, 2928 files.
 | magicarp.dm | ported | 4 | [src/game/events/wizard_events.ts](../server/src/game/events/wizard_events.ts) |
 | petsplosion.dm | typetree only | 2 | - |
 | race.dm | typetree only | 1 | - |
-| rpgloot.dm | typetree only | 3 | - |
+| rpgloot.dm | ported | 3 | [src/game/items/fantasy.ts](../server/src/game/items/fantasy.ts) |
 | shuffle.dm | typetree only | 3 | - |
 | summons.dm | typetree only | 2 | - |
 

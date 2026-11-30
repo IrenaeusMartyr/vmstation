@@ -130,6 +130,8 @@ class World {
     if (loc) (thing as unknown as Movable).setLoc(loc, false);
     if (this.loading) this.pendingInit.push(thing);
     else thing.initialize();
+    // For whatever wants to know about everything made from now on (RPG loot)
+    if (this.events.listenerCount("atomSpawned")) this.events.emit("atomSpawned", thing);
     return thing;
   }
 
