@@ -107,6 +107,8 @@ import "./silicon/assembly";
 import "./botany/genes";
 import "./medical/organs";
 import "./medical/traumas";
+import "./status_effects";
+import "./mining/regenerative_core";
 import "./combat/pins";
 import "./mobs/limbs";
 import "./reagents/special";

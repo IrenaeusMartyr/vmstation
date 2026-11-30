@@ -1,0 +1,56 @@
+// status effects: framework, trance -> hypnosis, pacify, regenerative core, loot drops
+import { test } from "node:test";
+import assert from "node:assert";
+
+process.env.VMSTATION_ENV = "testing";
+
+test("status effects", async () => {
+  const { bootGame } = await import("../src/game/index");
+  const { world } = await import("../src/engine/world");
+  const S = await import("../src/game/status_effects");
+  const T = await import("../src/game/medical/traumas");
+  await bootGame();
+  const t = [...world.level(world.stationZ)!.turfs].find((x: any) => x && x.isType("/turf/open/floor") && !x.isBlocked()) as any;
+  const h = world.spawn<any>("/mob/living/carbon/human", t);
+  h.toChat = () => {};
+  // refresh-type effect
+  S.applyStatus(h, "throat_soothed");
+  assert.ok(h.hasTrait("soothed_throat"));
+  assert.equal(S.applyStatus(h, "throat_soothed"), S.hasStatus(h, "throat_soothed"), "refreshed, not duplicated");
+  S.removeStatus(h, "throat_soothed");
+  assert.ok(!h.hasTrait("soothed_throat"));
+
+  // the hypnotic flash: a sane target is just pacified
+  const user = world.spawn<any>("/mob/living/carbon/human", t);
+  user.toChat = () => {};
+  const flash = world.spawn<any>("/obj/item/assembly/flash/hypnotic", t);
+  flash.tryUse = () => true;
+  flash.attack(h, user);
+  assert.ok(S.hasStatus(h, "pacify") && h.hasTrait("pacifism"));
+  // a hallucinating one falls into a trance, and the next words become a hypnosis
+  h.hallucination = 10;
+  flash.attack(h, user);
+  assert.ok(S.hasStatus(h, "trance"));
+  assert.ok(h.hasTrait("mute"));
+  const out = { text: "obey the clown" };
+  world.events.emit("modifyHeard", h, user, out);
+  assert.ok(!S.hasStatus(h, "trance"), "trance ends on hearing");
+  await new Promise((r) => setTimeout(r, 1200));
+  const hyp = T.traumasOf(h).find((x: any) => x.path === "/datum/brain_trauma/hypnosis");
+  assert.ok(hyp && hyp.data.phrase === "obey the clown");
+  assert.equal(h.hypnosis, "obey the clown");
+  assert.ok(h.hudData().alerts.some((a: any) => a.id === "hypnosis"));
+  world.events.emit("cureTraumas", h, 2);
+  assert.equal(h.hypnosis, undefined, "brain surgery clears it");
+
+  // legion: dies, drops a regenerative core; the core heals
+  const legion = world.spawn<any>("/mob/living/simple_animal/hostile/asteroid/hivelord/legion", t);
+  legion.death();
+  const core = t.contents.find((a: any) => a.isType("/obj/item/organ/regenerative_core/legion"));
+  assert.ok(core, "legion dropped its core");
+  h.adjustBruteLoss(60);
+  const before = h.bruteLoss;
+  core.applyTo(h, h);
+  assert.equal(h.bruteLoss, before - 25);
+  assert.ok(S.hasStatus(h, "Regenerative Core"));
+});

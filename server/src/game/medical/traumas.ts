@@ -17,6 +17,8 @@ import { DATA } from "../../config";
 import path from "node:path";
 import { CARDINALS } from "@vmstation/shared";
 import { pick, prob, rand } from "../util";
+import { escapeHtml } from "../../engine/atom";
+import { log, LogCategory } from "../../log";
 
 export const TRAUMA_RESILIENCE_BASIC = 1, TRAUMA_RESILIENCE_SURGERY = 2, TRAUMA_RESILIENCE_LOBOTOMY = 3, TRAUMA_RESILIENCE_MAGIC = 4, TRAUMA_RESILIENCE_ABSOLUTE = 5;
 const LIMITS: Record<number, number> = { 1: 3, 2: 2, 3: 3, 4: 3, 5: Infinity };
@@ -345,14 +347,9 @@ B[S + "monophobia"] = {
 B[S + "discoordination"] = { gain: (t) => void t.owner.traits.add("monkeylike" as Trait), lose: (t) => void t.owner.traits.delete("monkeylike" as Trait) };
 B[S + "pacifism"] = { gain: (t) => void t.owner.traits.add(Trait.Pacifism), lose: (t) => void t.owner.traits.delete(Trait.Pacifism) };
 B[S + "hypnotic_stupor"] = {
-  life: (t) => {
-    const o = t.owner as Human & { hypnoTrance?: number };
-    if (prob(1) && !(o.hypnoTrance && o.hypnoTrance > Date.now())) {
-      o.hypnoTrance = Date.now() + rand(100, 300) * 100;
-      o.toChat("<span class='warning'>Your mind goes blank, and you stare off into nothing...</span>");
-    }
-  },
-  lose: (t) => { (t.owner as Human & { hypnoTrance?: number }).hypnoTrance = 0; },
+  // now and then a trance without the stun (apply_status_effect(trance, rand(100,300), FALSE))
+  life: (t) => { if (prob(1)) world.events.emit("applyStatus", t.owner, "trance", rand(100, 300), false); },
+  lose: (t) => world.events.emit("removeStatus", t.owner, "trance"),
 };
 
 // ---- hooks ----
@@ -599,3 +596,42 @@ world.events.on("preClick", (user: Mob, target: Atom & { linkedTo?: Atom; seer?:
     user.visibleMessage(`<span class='warning'>${user.name} ${pick(["silently fades in", "leaps out of thin air", "appears", "walks out of an invisible doorway", "slides out of a fold in spacetime"])}.</span>`, "<span class='notice'>...and find your way to the other side.</span>");
   });
 });
+
+// ---- hypnosis (hypnosis.dm): the phrase heard in a trance becomes your highest priority ----
+B["/datum/brain_trauma/hypnosis"] = {
+  gain: (t) => {
+    const phrase = String(t.data.phrase ?? "");
+    const o = t.owner as Human & { hypnosis?: string; extraAlerts?: unknown[] };
+    if (!phrase) return void o.addTimer(() => cureTrauma(t, true), 1);
+    o.hypnosis = phrase;
+    log(LogCategory.Game, `${o.ckey ?? "npc"}/${o.name} was hypnotized with the phrase '${phrase}'.`);
+    o.toChat(`<span class='reallybig hypnophrase'>${escapeHtml(phrase)}</span>`);
+    o.toChat(`<span class='notice'>${pick(["You feel your thoughts focusing on this phrase... you can't seem to get it out of your head.", "Your head hurts, but this is all you can think of. It must be vitally important.",
+      "You feel a part of your mind repeating this over and over. You need to follow these words.", "Something about this sounds... right, for some reason. You feel like you should follow these words.",
+      "These words keep echoing in your mind. You find yourself completely fascinated by them."])}</span>`);
+    o.toChat("<span class='boldwarning'>You've been hypnotized by this sentence. You must follow these words. If it isn't a clear order, you can freely interpret how to do so, as long as you act like the words are your highest priority.</span>");
+    o.client?.notify("Hypnotized", phrase);
+    o.extraAlerts = [...(o.extraAlerts ?? []).filter((a) => (a as { id: string }).id !== "hypnosis"), { id: "hypnosis", icon: "icons/mob/screen_alert", state: "hypnosis", name: "Hypnosis", desc: `"${escapeHtml(phrase)}"... your mind seems to be fixated on this concept.` }];
+    o.updateHud();
+  },
+  lose: (t) => {
+    const o = t.owner as Human & { hypnosis?: string; extraAlerts?: unknown[] };
+    log(LogCategory.Game, `${o.ckey ?? "npc"}/${o.name} is no longer hypnotized with the phrase '${t.data.phrase}'.`);
+    o.toChat(`<span class='userdanger'>You suddenly snap out of your hypnosis. The phrase '${escapeHtml(String(t.data.phrase ?? ""))}' no longer feels important to you.</span>`);
+    o.hypnosis = undefined;
+    o.extraAlerts = (o.extraAlerts ?? []).filter((a) => (a as { id: string }).id !== "hypnosis");
+    o.updateHud();
+  },
+  life: (t) => {
+    if (!prob(2)) return;
+    const phrase = escapeHtml(String(t.data.phrase ?? ""));
+    if (prob(50)) t.owner.toChat(`<i>...${phrase.toLowerCase()}...</i>`);
+    else t.owner.toChat(`<span class='hypnophrase'>${phrase}</span>`);
+  },
+  hear: (t, _speaker, out) => {
+    const p = String(t.data.phrase ?? "");
+    if (!p) return;
+    const re = new RegExp(`(\\b${p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b)`, "ig");
+    out.text = out.text.replace(re, (m) => `*${m}*`);
+  },
+};

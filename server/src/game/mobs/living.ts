@@ -625,6 +625,8 @@ export class Living extends Mob {
     };
   }
 
+  /** set by game/status_effects.ts: carbon/hypnosis_vulnerable() */
+  static hypnosisVulnerable: ((m: Living) => boolean) | null = null;
   /** set_screwyhud(): "healthy" (anosognosia) always shows full health */
   screwyHud: "" | "healthy" = "";
   healthHud(): { state: string; value: number } {

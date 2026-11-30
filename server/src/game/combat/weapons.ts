@@ -690,25 +690,19 @@ export class HypnoticFlash extends Flash {
       return;
     }
     target.client?.sendFx({ kind: "flash", duration: 3000 });
-    target.toChat("<span class='hypnophrase' style='color:#ff00ff;font-size:1.3em'>Your mind goes blank... you feel like you should listen very carefully to the next thing you hear...</span>");
-    target.knockdown(30);
-    (target as any).hypnoTrance = Date.now() + 60_000;
-    (target as any).hypnoBy = user.ckey;
+    user.visibleMessage(`<span class='disarm'>${escapeHtml(user.name)} blinds ${escapeHtml(target.name)} with the flash!</span>`, `<span class='danger'>You hypno-flash ${escapeHtml(target.name)}!</span>`);
     log(LogCategory.Attack, `${user.ckey}/${user.name} hypno-flashed ${target.ckey ?? "npc"}/${target.name}`);
+    // flash_carbon(): a vulnerable mind falls into a trance, anyone else just relaxes
+    if (Living.hypnosisVulnerable?.(target)) {
+      world.events.emit("applyStatus", target, "trance", 200, true);
+    } else {
+      target.toChat("<span class='notice'>The light makes you feel oddly relaxed...</span>");
+      target.confused += Math.min(target.confused + 10, 20);
+      target.dizziness += Math.min(target.dizziness + 10, 20);
+      world.events.emit("applyStatus", target, "pacify", 100);
+    }
   }
 }
-
-world.events.on("hear", (speaker: Atom, text: string) => {
-  for (const m of world.mobsInView(speaker, 3)) {
-    const until = (m as any).hypnoTrance as number | undefined;
-    if (!until || until < Date.now() || m === speaker) continue;
-    (m as any).hypnoTrance = 0;
-    (m as any).hypnosis = text;
-    m.toChat(`<span class='hypnophrase' style='color:#ff00ff;font-size:1.4em;font-weight:bold'>${escapeHtml(text)}</span><br><span class='notice'>You feel an overwhelming urge to obey this. It is your top priority.</span>`);
-    m.client?.notify("Hypnotized", text);
-    log(LogCategory.Game, `${m.ckey ?? "npc"}/${m.name} was hypnotized with: ${text}`);
-  }
-});
 
 // ---- grenades ----
 export class Grenade extends Item {

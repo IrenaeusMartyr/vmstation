@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 500 ported, 1866 typetree only, 562 not ported, 2928 files.
+Totals: 508 ported, 1858 typetree only, 562 not ported, 2928 files.
 
 ## code
 
@@ -265,7 +265,7 @@ Totals: 500 ported, 1866 typetree only, 562 not ported, 2928 files.
 | controller.dm | typetree only | 1 | - |
 | failsafe.dm | typetree only | 1 | - |
 | globals.dm | typetree only | 1 | - |
-| master.dm | ported | 1 | [src/admin/admin.ts](../server/src/admin/admin.ts), [src/console/console.ts](../server/src/console/console.ts), [src/game/antag/abductor.ts](../server/src/game/antag/abductor.ts), [src/game/antag/blob.ts](../server/src/game/antag/blob.ts), [src/game/antag/changeling.ts](../server/src/game/antag/changeling.ts), [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/antag/malf.ts](../server/src/game/antag/malf.ts), [src/game/antag/revolution.ts](../server/src/game/antag/revolution.ts), [src/game/antag/xeno.ts](../server/src/game/antag/xeno.ts), [src/game/atmos/air.ts](../server/src/game/atmos/air.ts), [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts), [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts), [src/game/atmos/pipes.ts](../server/src/game/atmos/pipes.ts), [src/game/botany/bees.ts](../server/src/game/botany/bees.ts), [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts), [src/game/disease/disease.ts](../server/src/game/disease/disease.ts), [src/game/economy.ts](../server/src/game/economy.ts), [src/game/events/events.ts](../server/src/game/events/events.ts), [src/game/gamemodes/meteor.ts](../server/src/game/gamemodes/meteor.ts), [src/game/index.ts](../server/src/game/index.ts), [src/game/items/assembly.ts](../server/src/game/items/assembly.ts), [src/game/items/assembly2.ts](../server/src/game/items/assembly2.ts), [src/game/items/gadgets.ts](../server/src/game/items/gadgets.ts), [src/game/items/gear.ts](../server/src/game/items/gear.ts), [src/game/items/items.ts](../server/src/game/items/items.ts), [src/game/items/powersuit.ts](../server/src/game/items/powersuit.ts), [src/game/items/scanners.ts](../server/src/game/items/scanners.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts), [src/game/mining/necropolis.ts](../server/src/game/mining/necropolis.ts), [src/game/mobs/simple.ts](../server/src/game/mobs/simple.ts), [src/game/mobs/spacemove.ts](../server/src/game/mobs/spacemove.ts), [src/game/mood.ts](../server/src/game/mood.ts), [src/game/objects/disposals.ts](../server/src/game/objects/disposals.ts), [src/game/power/power.ts](../server/src/game/power/power.ts), [src/game/power/singularity.ts](../server/src/game/power/singularity.ts), [src/game/research/nanites.ts](../server/src/game/research/nanites.ts), [src/game/research/research.ts](../server/src/game/research/research.ts), [src/game/shuttle/emergency.ts](../server/src/game/shuttle/emergency.ts), [src/game/ticker.ts](../server/src/game/ticker.ts), [src/game/ui.ts](../server/src/game/ui.ts), [src/index.ts](../server/src/index.ts), [src/net/room.ts](../server/src/net/room.ts) |
+| master.dm | ported | 1 | [src/admin/admin.ts](../server/src/admin/admin.ts), [src/console/console.ts](../server/src/console/console.ts), [src/game/antag/abductor.ts](../server/src/game/antag/abductor.ts), [src/game/antag/blob.ts](../server/src/game/antag/blob.ts), [src/game/antag/changeling.ts](../server/src/game/antag/changeling.ts), [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/antag/malf.ts](../server/src/game/antag/malf.ts), [src/game/antag/revolution.ts](../server/src/game/antag/revolution.ts), [src/game/antag/xeno.ts](../server/src/game/antag/xeno.ts), [src/game/atmos/air.ts](../server/src/game/atmos/air.ts), [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts), [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts), [src/game/atmos/pipes.ts](../server/src/game/atmos/pipes.ts), [src/game/botany/bees.ts](../server/src/game/botany/bees.ts), [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts), [src/game/disease/disease.ts](../server/src/game/disease/disease.ts), [src/game/economy.ts](../server/src/game/economy.ts), [src/game/events/events.ts](../server/src/game/events/events.ts), [src/game/gamemodes/meteor.ts](../server/src/game/gamemodes/meteor.ts), [src/game/index.ts](../server/src/game/index.ts), [src/game/items/assembly.ts](../server/src/game/items/assembly.ts), [src/game/items/assembly2.ts](../server/src/game/items/assembly2.ts), [src/game/items/gadgets.ts](../server/src/game/items/gadgets.ts), [src/game/items/gear.ts](../server/src/game/items/gear.ts), [src/game/items/items.ts](../server/src/game/items/items.ts), [src/game/items/powersuit.ts](../server/src/game/items/powersuit.ts), [src/game/items/scanners.ts](../server/src/game/items/scanners.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts), [src/game/mining/necropolis.ts](../server/src/game/mining/necropolis.ts), [src/game/mobs/simple.ts](../server/src/game/mobs/simple.ts), [src/game/mobs/spacemove.ts](../server/src/game/mobs/spacemove.ts), [src/game/mood.ts](../server/src/game/mood.ts), [src/game/objects/disposals.ts](../server/src/game/objects/disposals.ts), [src/game/power/power.ts](../server/src/game/power/power.ts), [src/game/power/singularity.ts](../server/src/game/power/singularity.ts), [src/game/research/nanites.ts](../server/src/game/research/nanites.ts), [src/game/research/research.ts](../server/src/game/research/research.ts), [src/game/shuttle/emergency.ts](../server/src/game/shuttle/emergency.ts), [src/game/status_effects.ts](../server/src/game/status_effects.ts), [src/game/ticker.ts](../server/src/game/ticker.ts), [src/game/ui.ts](../server/src/game/ui.ts), [src/index.ts](../server/src/index.ts), [src/net/room.ts](../server/src/net/room.ts) |
 | subsystem.dm | typetree only | 1 | - |
 
 ## code/controllers/configuration
@@ -431,7 +431,7 @@ Totals: 500 ported, 1866 typetree only, 562 not ported, 2928 files.
 |---|---|---|---|
 | brain_trauma.dm | ported | 1 | [src/game/medical/traumas.ts](../server/src/game/medical/traumas.ts) |
 | creepy_trauma.dm | typetree only | 1 | - |
-| hypnosis.dm | typetree only | 1 | - |
+| hypnosis.dm | ported | 1 | [src/game/medical/traumas.ts](../server/src/game/medical/traumas.ts) |
 | imaginary_friend.dm | typetree only | 6 | - |
 | magic.dm | typetree only | 6 | - |
 | mild.dm | ported | 12 | [src/game/medical/traumas.ts](../server/src/game/medical/traumas.ts) |
@@ -708,11 +708,11 @@ Totals: 500 ported, 1866 typetree only, 562 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| buffs.dm | typetree only | 26 | - |
-| debuffs.dm | typetree only | 37 | - |
-| gas.dm | typetree only | 3 | - |
-| neutral.dm | typetree only | 8 | - |
-| status_effect.dm | typetree only | 3 | - |
+| buffs.dm | ported | 26 | [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
+| debuffs.dm | ported | 37 | [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
+| gas.dm | ported | 3 | [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
+| neutral.dm | ported | 8 | [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
+| status_effect.dm | ported | 3 | [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
 
 ## code/datums/traits
 
@@ -3292,7 +3292,7 @@ Totals: 500 ported, 1866 typetree only, 562 not ported, 2928 files.
 | marker_beacons.dm | typetree only | 4 | - |
 | mineral_scanner.dm | ported | 5 | [src/game/items/scanners.ts](../server/src/game/items/scanners.ts) |
 | mining_tools.dm | typetree only | 11 | - |
-| regenerative_core.dm | typetree only | 3 | - |
+| regenerative_core.dm | ported | 3 | [src/game/mining/regenerative_core.ts](../server/src/game/mining/regenerative_core.ts) |
 | resonator.dm | typetree only | 4 | - |
 | survival_pod.dm | typetree only | 26 | - |
 | vendor_items.dm | typetree only | 1 | - |
@@ -4326,7 +4326,7 @@ Totals: 500 ported, 1866 typetree only, 562 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| alcohol_reagents.dm | typetree only | 123 | - |
+| alcohol_reagents.dm | ported | 123 | [src/game/reagents/effects.ts](../server/src/game/reagents/effects.ts) |
 | drink_reagents.dm | ported | 56 | [src/game/reagents/effects.ts](../server/src/game/reagents/effects.ts) |
 | drug_reagents.dm | ported | 9 | [src/game/reagents/effects.ts](../server/src/game/reagents/effects.ts) |
 | food_reagents.dm | ported | 44 | [src/game/reagents/effects.ts](../server/src/game/reagents/effects.ts) |

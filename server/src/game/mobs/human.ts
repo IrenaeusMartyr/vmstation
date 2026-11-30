@@ -189,6 +189,8 @@ export class Human extends Carbon {
   likedFood = 0;
   dislikedFood = 1024;
   toxicFood = 2048;
+  /** set by game/status_effects.ts: the alerts for status effects and traumas */
+  static statusAlerts: ((h: Human) => { id: string; icon: string; state: string; name: string; desc: string }[]) | null = null;
   /** set by game/mood.ts: someone's sanity, for the Empath quirk */
   static sanityOf: ((h: Human) => number | undefined) | null = null;
   /** set by game/mood.ts: the mood + sanity HUD icons */
@@ -758,6 +760,7 @@ export class Human extends Carbon {
       if (this.hasTrait(Trait.Blind)) lines.push(`${he} ${plural ? "appear" : "appears"} to be staring off into space.`);
       if (this.hasTrait("deaf" as Trait)) lines.push(`${he} ${plural ? "appear" : "appears"} to not be responding to noises.`);
     }
+    world.events.emit("examineLiving", this, lines);
     if (this.quirks.length && (user as any).hasMedHud?.()) lines.push(`<span class='notice'>Medical record: ${escapeHtml(this.quirks.join(", "))}</span>`);
     return lines;
   }
@@ -798,6 +801,7 @@ export class Human extends Carbon {
     if (this.handcuffed) out.push({ id: "handcuffed", icon: "icons/mob/screen_alert", state: "handcuffed", name: "Handcuffed", desc: "You're handcuffed and can't act. Click to resist." });
     if (this.buckledTo) out.push({ id: "buckled", icon: "icons/mob/screen_alert", state: "buckled", name: "Buckled", desc: "You've been buckled to something. Click to unbuckle." });
     for (const a of (this as any).extraAlerts ?? []) out.push(a);
+    for (const a of Human.statusAlerts?.(this) ?? []) out.push(a);
     return out;
   }
 

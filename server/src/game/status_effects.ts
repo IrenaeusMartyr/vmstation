@@ -1,0 +1,229 @@
+// Status effects, ported from datums/status_effects (status_effect.dm and the effects whose sources exist
+// in /vm/station so far). A status effect sits on a living mob for a duration (or until removed), ticks
+// every tick_interval, can show a screen alert, and comes as unique, replace, refresh or multiple.
+import { world } from "../engine/world";
+import type { Mob } from "../engine/mob";
+import { Stat } from "../engine/mob";
+import { Trait } from "../engine/traits";
+import { resolvedVars } from "../engine/typetree";
+import { Subsystem, Master } from "../controllers/master";
+import { Living } from "./mobs/living";
+import { Human } from "./mobs/human";
+import { pick } from "./util";
+import { gainTrauma, cureTraumaType } from "./medical/traumas";
+
+export type StatusType = "unique" | "replace" | "refresh" | "multiple";
+export interface StatusDef {
+  id: string;
+  /** deciseconds, -1 for until removed */
+  duration: number;
+  tickInterval?: number;
+  statusType?: StatusType;
+  /** /obj/screen/alert/status_effect/<alert> for the name, desc and icon state */
+  alert?: string;
+  examineText?: string;
+  apply?(s: StatusEffect, ...args: unknown[]): boolean | void;
+  tick?(s: StatusEffect): void;
+  remove?(s: StatusEffect): void;
+}
+export interface StatusEffect {
+  def: StatusDef;
+  owner: Living;
+  expires: number;
+  nextTick: number;
+  data: Record<string, unknown>;
+}
+
+const DEFS = new Map<string, StatusDef>();
+export function defineStatus(d: StatusDef) {
+  DEFS.set(d.id, d);
+}
+const EFFECTS = new WeakMap<Living, StatusEffect[]>();
+const ACTIVE = new Set<StatusEffect>();
+
+export function statusEffects(m: Living): StatusEffect[] {
+  let l = EFFECTS.get(m);
+  if (!l) EFFECTS.set(m, (l = []));
+  return l;
+}
+
+/** apply_status_effect() */
+export function applyStatus(m: Living, id: string, ...args: unknown[]): StatusEffect | null {
+  const def = DEFS.get(id);
+  if (!def) return null;
+  const list = statusEffects(m);
+  const type = def.statusType ?? "unique";
+  for (const s of list) {
+    if (s.def.id !== id || type === "multiple") continue;
+    if (type === "replace") { removeOne(s, false); break; }
+    if (type === "refresh") { if (def.duration !== -1) s.expires = Date.now() + def.duration * 100; return s; }
+    return null;
+  }
+  const s: StatusEffect = { def, owner: m, expires: 0, nextTick: 0, data: {} };
+  list.push(s);
+  if (def.apply && def.apply(s, ...args) === false) {
+    list.splice(list.indexOf(s), 1);
+    return null;
+  }
+  const duration = typeof s.data.duration === "number" ? s.data.duration : def.duration;
+  s.expires = duration === -1 ? Infinity : Date.now() + duration * 100;
+  s.nextTick = Date.now() + (def.tickInterval ?? 10) * 100;
+  ACTIVE.add(s);
+  m.updateHud();
+  return s;
+}
+
+function removeOne(s: StatusEffect, callRemove = true) {
+  const list = statusEffects(s.owner);
+  const i = list.indexOf(s);
+  if (i >= 0) list.splice(i, 1);
+  ACTIVE.delete(s);
+  if (callRemove) s.def.remove?.(s);
+  s.owner.updateHud();
+}
+
+/** remove_status_effect() */
+export function removeStatus(m: Living, id: string) {
+  let any = false;
+  for (const s of [...statusEffects(m)]) if (s.def.id === id) { removeOne(s); any = true; }
+  return any;
+}
+export function hasStatus(m: Living, id: string) {
+  return statusEffects(m).find((s) => s.def.id === id) ?? null;
+}
+
+/** the screen alerts for a mob's effects */
+export function statusAlerts(m: Living) {
+  const out: { id: string; icon: string; state: string; name: string; desc: string }[] = [];
+  for (const s of statusEffects(m)) {
+    if (!s.def.alert) continue;
+    const v = resolvedVars(`/obj/screen/alert/status_effect/${s.def.alert}`);
+    out.push({ id: `status_${s.def.id}`, icon: "icons/mob/screen_alert", state: String(v.iconState ?? s.def.alert), name: String(v.name ?? s.def.id), desc: String(v.desc ?? "") });
+  }
+  return out;
+}
+
+class StatusSubsystem extends Subsystem {
+  override name = "Status effects";
+  override wait = 2;
+  override priority = 40;
+  override fire() {
+    const now = Date.now();
+    for (const s of [...ACTIVE]) {
+      if (s.owner.destroyed) { ACTIVE.delete(s); continue; }
+      if (s.nextTick <= now) {
+        s.def.tick?.(s);
+        s.nextTick = now + (s.def.tickInterval ?? 10) * 100;
+      }
+      if (s.expires <= now) removeOne(s);
+    }
+  }
+}
+Master.add(new StatusSubsystem());
+
+// examine text ("SUBJECTPRONOUN seems slow and unfocused.")
+world.events.on("examineLiving", (m: Living, lines: string[]) => {
+  for (const s of statusEffects(m)) if (s.def.examineText) lines.push(s.def.examineText.replace("SUBJECTPRONOUN", m instanceof Human ? (m.gender === "female" ? "She" : m.gender === "male" ? "He" : "They") : "It"));
+});
+
+// ---- trance (debuffs.dm): the hypnotic flash and hypnotic stupor; the next thing heard becomes a hypnosis ----
+defineStatus({
+  id: "trance",
+  duration: 300,
+  tickInterval: 10,
+  alert: "trance",
+  examineText: "<span class='warning'>SUBJECTPRONOUN seems slow and unfocused.</span>",
+  apply: (s, duration, stun = true) => {
+    if (!(s.owner instanceof Human)) return false;
+    if (typeof duration === "number") s.data.duration = duration;
+    s.data.stun = stun !== false;
+    s.owner.traits.add(Trait.Mute);
+    s.owner.clientColours.add("monochrome");
+    s.owner.visibleMessage(s.data.stun ? `<span class='warning'>${s.owner.name} stands still as their eyes seem to focus on a distant point.</span>` : "",
+      `<span class='warning'>${pick(["You feel your thoughts slow down...", "You suddenly feel extremely dizzy...", "You feel like you're in the middle of a dream...", "You feel incredibly relaxed..."])}</span>`);
+    return true;
+  },
+  tick: (s) => {
+    if (s.data.stun) s.owner.stun(60);
+    s.owner.dizziness = 20;
+  },
+  remove: (s) => {
+    s.owner.traits.delete(Trait.Mute);
+    if (s.owner instanceof Human) s.owner.clientColours.delete("monochrome");
+    s.owner.dizziness = 0;
+    s.owner.toChat("<span class='warning'>You snap out of your trance!</span>");
+  },
+});
+// hypnotize(): the next words heard while in a trance stick (weapons.ts and traumas.ts read hypnosis)
+world.events.on("modifyHeard", (m: Mob, speaker: Mob, out: { text: string }) => {
+  if (!(m instanceof Living) || speaker === m || m.earDeaf || !hasStatus(m, "trance")) return;
+  const text = out.text.replace(/<[^>]*>/g, "");
+  removeStatus(m, "trance");
+  // cure_trauma_type(hypnosis) then gain_trauma(hypnosis, phrase) a second later
+  if (m instanceof Human) {
+    cureTraumaType(m, "/datum/brain_trauma/hypnosis", 2);
+    m.addTimer(() => void gainTrauma(m as Human, "/datum/brain_trauma/hypnosis", 2, { phrase: text }), 10);
+  }
+  m.addTimer(() => m.stun(60), 15);
+});
+
+// ---- throat_soothed (neutral.dm): honey and menthol stop the nervous cough ----
+defineStatus({
+  id: "throat_soothed",
+  duration: 600,
+  statusType: "refresh",
+  apply: (s) => void s.owner.traits.add("soothed_throat" as Trait),
+  remove: (s) => void s.owner.traits.delete("soothed_throat" as Trait),
+});
+
+// ---- regenerative_core (buffs.dm): a legion core holds you together for a minute ----
+defineStatus({
+  id: "Regenerative Core",
+  duration: 600,
+  statusType: "replace",
+  alert: "regenerative_core",
+  apply: (s) => {
+    const o = s.owner;
+    o.traits.add("ignore_damage_slowdown" as Trait);
+    o.adjustBruteLoss(-25);
+    o.adjustFireLoss(-25);
+    // remove_CC(): stuns, knockdowns, sleep
+    o.stunnedUntil = 0;
+    o.knockdownUntil = 0;
+    o.unconsciousUntil = 0;
+    o.bodytemperature = 310.15;
+    o.updateStat();
+    return true;
+  },
+  remove: (s) => void s.owner.traits.delete("ignore_damage_slowdown" as Trait),
+});
+
+void Stat;
+
+// ---- pacify (debuffs.dm): the hypnotic flash's fallback ----
+defineStatus({
+  id: "pacify",
+  duration: 100,
+  statusType: "replace",
+  apply: (s, duration) => {
+    if (typeof duration === "number") s.data.duration = duration;
+    s.owner.traits.add(Trait.Pacifism);
+  },
+  remove: (s) => void s.owner.traits.delete(Trait.Pacifism),
+});
+
+/** carbon/hypnosis_vulnerable() */
+export function hypnosisVulnerable(m: Living) {
+  if (m.hasTrait(Trait.Mindshield)) return false;
+  if (((m as Living & { hallucination?: number }).hallucination ?? 0) > 0) return true;
+  if (m.stat === Stat.Unconscious) return true;
+  if (m.hasTrait(Trait.Dumb)) return true;
+  const sanity = (m instanceof Human ? Human.sanityOf?.(m) : undefined) ?? 100;
+  return sanity < 50;
+}
+
+// other modules apply effects through the event bus to avoid import cycles
+world.events.on("applyStatus", (m: Living, id: string, ...args: unknown[]) => void applyStatus(m, id, ...args));
+world.events.on("removeStatus", (m: Living, id: string) => void removeStatus(m, id));
+Human.statusAlerts = (h) => statusAlerts(h);
+Living.hypnosisVulnerable = hypnosisVulnerable;

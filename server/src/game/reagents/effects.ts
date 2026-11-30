@@ -315,3 +315,7 @@ void PATCH;
 
 // Space drugs: set_drugginess(15). While druggy, humans speak Beachtongue (game/language_sources.ts)
 E("drug/space_drugs", { life: (m) => { (m as Carbon & { druggy?: number }).druggy = Math.max((m as Carbon & { druggy?: number }).druggy ?? 0, 15); } });
+
+// menthol and peppermint patties soothe the throat (status_effect/throat_soothed), which stops a nervous cough
+E("consumable/menthol", { life: (m) => world.events.emit("applyStatus", m, "throat_soothed") });
+E("consumable/ethanol/peppermint_patty", { life: (m) => world.events.emit("applyStatus", m, "throat_soothed") });
