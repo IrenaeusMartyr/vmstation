@@ -99,6 +99,7 @@ export class Silicon extends Living {
   /** ; and :e go out over the built in radio */
   talkIntoRadio(text: string, key: string, language: string): boolean {
     if (!this.radio) return false;
+    if (this instanceof AI && !this.radioEnabled && key !== "binary") return false;
     if (key === "binary") {
       this.binarySay(text);
       return true;
@@ -139,6 +140,10 @@ export class AI extends Silicon {
   core = "ai";
   holding: Item | null = null;
   battery = 200;
+  /** carded: no remote control of machines (the intellicard's wireless toggle) */
+  controlDisabled = false;
+  /** carded: no radio unless the card lets u */
+  radioEnabled = true;
 
   override initialize() {
     super.initialize();
@@ -178,6 +183,7 @@ export class AI extends Silicon {
   /** clicking stuff as the AI: doors open/close, ctrl = bolts, machines open their window */
   aiClick(target: Atom, params: { shift: boolean; ctrl: boolean; alt: boolean }) {
     if (this.stat !== Stat.Conscious) return;
+    if (this.controlDisabled) return void this.toChat("<span class='warning'>You can't do that right now!</span>");
     if (target instanceof Airlock) {
       if (target.aiControlDisabled) {
         this.toChat("<span class='warning'>Unable to interface: Connection refused.</span>");

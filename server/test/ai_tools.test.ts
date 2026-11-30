@@ -1,0 +1,42 @@
+// intellicards and holopads
+import { test } from "node:test";
+import assert from "node:assert";
+
+process.env.VMSTATION_ENV = "testing";
+
+test("intellicard and holopad", async () => {
+  const { bootGame } = await import("../src/game/index");
+  const { world } = await import("../src/engine/world");
+  const { Intellicard, AICore, CoreState } = await import("../src/game/silicon/aicore");
+  const { Holopad } = await import("../src/game/silicon/holopad");
+  const { hearSay } = await import("../src/game/speech");
+  await bootGame();
+  let floor = null as any;
+  for (const t of world.level(world.stationZ)!.turfs) if (t && !t.density && t.isType("/turf/open/floor") && !t.isBlocked()) { floor = t; break; }
+  const ai = world.spawn<any>("/mob/living/silicon/ai", floor);
+  ai.ckey = "testai";
+  const said: string[] = [];
+  ai.toChat = (m: string) => said.push(m);
+  // holopad: project, hear people, talk back
+  const pad = world.spawn<any>("/obj/machinery/holopad", world.turfAt(floor.x + 1, floor.y, floor.z));
+  pad.stat = 0;
+  assert.ok(pad instanceof Holopad);
+  pad.attackAI(ai);
+  assert.ok(pad.hologram, "hologram up");
+  const h = world.spawn<any>("/mob/living/carbon/human", floor);
+  hearSay(h, "hello ai", "galactic_common", "say", 7);
+  assert.ok(said.some((m) => m.includes("hello ai") && m.includes("holopad")), "the AI hears thru the pad");
+  pad.attackAI(ai);
+  assert.equal(pad.hologram, null, "click again to end");
+  // intellicard: card it out, core left behind, card it back in
+  const card = world.spawn<any>("/obj/item/aicard", floor);
+  assert.ok(card instanceof Intellicard);
+  card.transfer(ai, h);
+  assert.equal(ai.loc, card, "carded");
+  assert.ok(ai.controlDisabled && !ai.radioEnabled, "no wireless in the card");
+  const core = floor.contents.find((c: any) => c instanceof AICore) as any;
+  assert.ok(core && core.state === CoreState.AIReady, "dead terminal left behind");
+  card.transfer(core, h);
+  assert.equal(ai.loc, floor, "uploaded back");
+  assert.ok(!ai.controlDisabled && core.destroyed);
+});

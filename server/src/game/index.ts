@@ -128,6 +128,8 @@ import "./genetics/console";
 import "./mobs/bots/bot";
 import "./mobs/bots/types";
 import "./mobs/bots/construction";
+import "./silicon/aicore";
+import "./silicon/holopad";
 import "./objects/furniture";
 import "./mobs/spacemove";
 import "./objects/ladders";
