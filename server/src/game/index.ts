@@ -143,6 +143,7 @@ import "./mobs/bots/mulebot";
 import "./items/cartridges";
 import "./items/assembly2";
 import "./power/singularity";
+import "./items/photography";
 import "./silicon/aicore";
 import "./silicon/holopad";
 import "./items/camera";

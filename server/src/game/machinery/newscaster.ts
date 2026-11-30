@@ -2,6 +2,7 @@
 // put out a wanted issue (security), censor stuff (security casters), and print a newspaper to swat people with.
 // ported from machinery/newscaster.dm. the Griffon: all the news thats fit to print (and some that isnt)
 import { world } from "../../engine/world";
+import { Photo, type Picture } from "../items/camera";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Overlay } from "@vmstation/shared";
@@ -29,6 +30,7 @@ export interface FeedMessage {
   comments: FeedComment[];
   censorAuthor: boolean;
   censorBody: boolean;
+  photo?: Picture | null;
 }
 export interface FeedChannel {
   name: string;
@@ -44,7 +46,7 @@ const REDACTED = "[REDACTED]";
 /** the one station-wide news network (GLOB.news_network) */
 export const newsNetwork = {
   channels: [] as FeedChannel[],
-  wanted: { active: false, criminal: "", body: "", scannedUser: "", admin: false },
+  wanted: { active: false, criminal: "", body: "", scannedUser: "", admin: false, photo: null as Picture | null },
   lastAction: 0,
   nextId: 1,
   createChannel(name: string, author: string, locked: boolean, admin = false): FeedChannel {
@@ -53,17 +55,17 @@ export const newsNetwork = {
     this.lastAction++;
     return c;
   },
-  submitArticle(body: string, author: string, channelName: string, admin = false, allowComments = true) {
+  submitArticle(body: string, author: string, channelName: string, admin = false, allowComments = true, photo: Picture | null = null) {
     const ch = this.channels.find((c) => c.name === channelName);
     if (!ch) return null;
-    const m: FeedMessage = { id: this.nextId++, author, body, time: stationTime(world.time), admin, locked: !allowComments, comments: [], censorAuthor: false, censorBody: false };
+    const m: FeedMessage = { id: this.nextId++, author, body, time: stationTime(world.time), admin, locked: !allowComments, comments: [], censorAuthor: false, censorBody: false, photo };
     ch.messages.push(m);
     this.lastAction++;
     for (const n of casters) n.newsAlert(channelName);
     return m;
   },
-  submitWanted(criminal: string, body: string, scannedUser: string, admin = false, isNew = true) {
-    Object.assign(this.wanted, { active: true, criminal, body, scannedUser, admin });
+  submitWanted(criminal: string, body: string, scannedUser: string, admin = false, isNew = true, photo: Picture | null = null) {
+    Object.assign(this.wanted, { active: true, criminal, body, scannedUser, admin, photo });
     this.lastAction++;
     for (const n of casters) {
       if (isNew) n.newsAlert(null);
@@ -113,6 +115,7 @@ function channelView(c: FeedChannel, censorView: boolean) {
       censorAuthor: m.censorAuthor,
       censorBody: m.censorBody,
       comments: m.comments,
+      hasPhoto: !!m.photo && (!m.censorBody || censorView),
     })),
   };
 }
@@ -191,7 +194,8 @@ export class Newscaster extends Machinery implements UIHost {
       paper: this.paperRemaining,
       security: this.securityCaster,
       canWanted: this.canWanted(user),
-      wanted: newsNetwork.wanted,
+      wanted: { ...newsNetwork.wanted, photo: undefined, hasPhoto: !!newsNetwork.wanted.photo },
+      heldPhoto: heldPhoto(user)?.name ?? null,
       channels: newsNetwork.channels.map((c) => channelView(c, this.securityCaster)),
     };
   }
@@ -214,7 +218,7 @@ export class Newscaster extends Machinery implements UIHost {
         if (!ch || !body || me === "Unknown") return void user.toChat("<span class='warning'>ERROR: Could not submit Feed story to Network.</span>");
         if (ch.locked && ch.author !== me) return void user.toChat("<span class='warning'>That channel is locked by its owner.</span>");
         if (ch.censored) return void user.toChat("<span class='warning'>That channel is under a D-Notice.</span>");
-        newsNetwork.submitArticle(body, me, ch.name, false, params.comments !== false);
+        newsNetwork.submitArticle(body, me, ch.name, false, params.comments !== false, params.photo ? heldPhoto(user)?.picture ?? null : null);
         log(LogCategory.Game, `${user.ckey} posted to news channel "${ch.name}": ${body}`);
         return true;
       }
@@ -232,9 +236,15 @@ export class Newscaster extends Machinery implements UIHost {
         const body = text("body");
         if (!criminal || !body) return false;
         const isNew = !newsNetwork.wanted.active;
-        newsNetwork.submitWanted(criminal, body, me, false, isNew);
+        newsNetwork.submitWanted(criminal, body, me, false, isNew, params.photo ? heldPhoto(user)?.picture ?? null : null);
         log(LogCategory.Game, `${user.ckey} issued a wanted notice for ${criminal}`);
         return true;
+      }
+      case "viewphoto": {
+        const pic = params.wanted ? newsNetwork.wanted.photo : channel()?.messages.find((x) => x.id === Number(params.id))?.photo;
+        if (!pic) return false;
+        user.client?.openWindow({ id: `newsphoto${this.id}`, kind: "photo", title: "Photo", width: Math.max(220, pic.w * 64 + 30), height: pic.h * 64 + 110, data: { picture: pic } });
+        return false;
       }
       case "clearWanted":
         if (!this.canWanted(user)) return false;
@@ -264,6 +274,11 @@ export class Newscaster extends Machinery implements UIHost {
     }
     return false;
   }
+}
+
+/** og: the photo you're holding gets scanned into the story */
+function heldPhoto(user: Mob): Photo | null {
+  return (user.held.find((i) => i instanceof Photo && !!i.picture) as Photo | undefined) ?? null;
 }
 
 /** a printed copy of the network as it was when u printed it */

@@ -372,7 +372,7 @@ registerWindow("newscaster", (c) => {
     h("div", { class: "dim" }, `Welcome, ${d.user}. ${d.paper} sheets of paper left.`),
     h("div", { class: "row" }, ...tabs.map((t) => h("button", { class: c.state.tab === t ? "selected" : "", onclick: () => { c.state.tab = t; redraw(); } }, names[t])), h("button", { onclick: () => c.act("print") }, "Print Newspaper")),
   );
-  if (d.wanted.active) c.body.append(h("div", { class: "section", style: "border:1px solid #c33" }, h("b", { class: "bad" }, `WANTED: ${d.wanted.criminal}`), h("div", null, d.wanted.body), h("div", { class: "dim" }, `Issued by ${d.wanted.scannedUser}`)));
+  if (d.wanted.active) c.body.append(h("div", { class: "section", style: "border:1px solid #c33" }, h("b", { class: "bad" }, `WANTED: ${d.wanted.criminal}`), h("div", null, d.wanted.body), h("div", { class: "dim" }, `Issued by ${d.wanted.scannedUser}`), d.wanted.hasPhoto ? h("button", { onclick: () => c.act("viewphoto", { wanted: true }) }, "View photo") : ""));
   const channelSelect = (key: string) => {
     const s = h("select", { "data-key": key }, ...d.channels.map((ch: any) => h("option", { value: ch.name }, ch.name))) as HTMLSelectElement;
     if (c.state[key]) s.value = c.state[key];
@@ -396,7 +396,7 @@ registerWindow("newscaster", (c) => {
     if (cur.censored && !d.security) c.body.append(h("div", { class: "bad" }, "ATTENTION: This channel has been deemed as threatening to the welfare of the station, and marked with a Nanotrasen D-Notice."));
     if (!cur.messages.length) c.body.append(h("div", { class: "dim" }, "No feed messages found in channel..."));
     for (const m of [...cur.messages].reverse()) {
-      const box = h("div", { class: "section" }, h("div", null, `-${m.body}`), h("div", { class: "dim" }, `[Story by ${m.author} - ${m.time}]`));
+      const box = h("div", { class: "section" }, h("div", null, `-${m.body}`), m.hasPhoto ? h("button", { onclick: () => c.act("viewphoto", { channel: cur.name, id: m.id }) }, "View photo") : "", h("div", { class: "dim" }, `[Story by ${m.author} - ${m.time}]`));
       if (d.security) box.append(h("div", { class: "row" }, h("button", { onclick: () => c.act("censor", { channel: cur.name, what: "author", id: m.id }) }, m.censorAuthor ? "Uncensor author" : "Censor author"), h("button", { onclick: () => c.act("censor", { channel: cur.name, what: "body", id: m.id }) }, m.censorBody ? "Uncensor story" : "Censor story")));
       for (const cm of m.comments) box.append(h("div", { style: "margin-left:12px" }, h("span", { class: "dim" }, `${cm.author} (${cm.time}): `), cm.body));
       if (!m.locked) {
@@ -409,8 +409,9 @@ registerWindow("newscaster", (c) => {
     const ch = channelSelect("subCh");
     const body = area("subBody", "Message body");
     const allow = h("input", { type: "checkbox", checked: true }) as HTMLInputElement;
-    c.body.append(h("div", { class: "row" }, "Channel: ", ch), body, h("label", null, allow, " Allow comments"),
-      h("div", null, h("button", { onclick: () => { c.act("submit", { channel: ch.value, body: body.value, comments: allow.checked }); c.state.subBody = ""; } }, "Submit")));
+    const photo = h("input", { type: "checkbox", disabled: !d.heldPhoto }) as HTMLInputElement;
+    c.body.append(h("div", { class: "row" }, "Channel: ", ch), body, h("label", null, allow, " Allow comments"), h("label", { style: "margin-left:10px" }, photo, d.heldPhoto ? ` Attach ${d.heldPhoto}` : " (hold a photo to attach it)"),
+      h("div", null, h("button", { onclick: () => { c.act("submit", { channel: ch.value, body: body.value, comments: allow.checked, photo: photo.checked }); c.state.subBody = ""; } }, "Submit")));
   } else if (c.state.tab === "channel") {
     const name = h("input", { "data-key": "chName", placeholder: "Channel name", value: c.state.chName ?? "" }) as HTMLInputElement;
     name.addEventListener("input", () => (c.state.chName = name.value));
@@ -420,7 +421,8 @@ registerWindow("newscaster", (c) => {
     const crim = h("input", { "data-key": "wCrim", placeholder: "Criminal name", value: c.state.wCrim ?? "" }) as HTMLInputElement;
     crim.addEventListener("input", () => (c.state.wCrim = crim.value));
     const body = area("wBody", "Description of crimes");
-    c.body.append(h("div", { class: "row" }, crim), body, h("div", { class: "row" }, h("button", { onclick: () => c.act("wanted", { criminal: crim.value, body: body.value }) }, d.wanted.active ? "Edit Wanted Issue" : "Publish Wanted Issue"), d.wanted.active ? h("button", { onclick: () => c.act("clearWanted") }, "Take Down Wanted Issue") : ""));
+    const wphoto = h("input", { type: "checkbox", disabled: !d.heldPhoto }) as HTMLInputElement;
+    c.body.append(h("div", { class: "row" }, crim), body, h("label", null, wphoto, d.heldPhoto ? ` Attach ${d.heldPhoto}` : " (hold a photo to attach it)"), h("div", { class: "row" }, h("button", { onclick: () => c.act("wanted", { criminal: crim.value, body: body.value, photo: wphoto.checked }) }, d.wanted.active ? "Edit Wanted Issue" : "Publish Wanted Issue"), d.wanted.active ? h("button", { onclick: () => c.act("clearWanted") }, "Take Down Wanted Issue") : ""));
   }
 });
 

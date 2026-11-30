@@ -136,7 +136,7 @@ export class Bedsheet extends Item {
     return super.pickup(user);
   }
   override attackBy(item: Item, user: Mob) {
-    if (item.isTool("wirecutters") || item.sharpness) {
+    if (item.isTool("wirecutter") || item.sharpness) {
       const t = this.getTurf();
       if (t && typeExists("/obj/item/stack/sheet/cloth")) world.spawn("/obj/item/stack/sheet/cloth", t, { amount: 3 });
       user.toChat(`<span class='notice'>You tear ${escapeHtml(this.name)} up.</span>`);

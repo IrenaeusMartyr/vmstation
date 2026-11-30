@@ -157,11 +157,14 @@ export class Wallframe extends Item {
     made.pixelX = px;
     made.pixelY = py;
     (made as Atom & { mountedOn?: number }).mountedOn = toWall;
+    this.afterAttach(made);
     user.toChat(`<span class='notice'>You attach ${escapeHtml(this.name)} to the wall.</span>`);
     this.playSound("sound/machines/click.ogg", 75, true);
     if (user.isHolding(this)) user.unequip(this, true);
     this.qdel();
   }
+  /** og after_attach: hand anything we were carrying over to the thing on the wall */
+  afterAttach(_made: Atom) {}
 }
 
 registerType("/obj/item/wallframe", Wallframe);

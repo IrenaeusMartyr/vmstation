@@ -89,7 +89,7 @@ export class AICore extends Structure {
         } else return super.attackBy(item, user);
         break;
       case CoreState.Cabled:
-        if (item.isTool("wirecutters") && !this.brain) {
+        if (item.isTool("wirecutter") && !this.brain) {
           world.spawn("/obj/item/stack/cable_coil", this.getTurf(), { amount: 5 });
           this.state = CoreState.Screwed;
           user.toChat("<span class='notice'>You remove the cables.</span>");

@@ -689,7 +689,7 @@ async function paConstruct(part: Obj & { construction: PA; panelChanged(): void 
       } else did = false;
       break;
     case PA.PanelOpen:
-      if (item.isTool("wirecutters")) {
+      if (item.isTool("wirecutter")) {
         msg(`removes some wires from the ${escapeHtml(part.name)}.`, "You remove some wires.");
         part.construction = PA.Unwired;
       } else if (item.isTool("screwdriver")) {

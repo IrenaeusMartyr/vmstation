@@ -34,9 +34,9 @@ export interface Picture {
 }
 
 /** og captureimage(): everything visible in a (2n+1) square around the target */
-export function capture(user: Mob, target: Atom, size = 1): Picture | null {
+export function capture(user: Mob, target: Atom, size = 1, from: Atom = user): Picture | null {
   const c = target.getTurf();
-  const eye = user.getTurf();
+  const eye = from.getTurf();
   if (!c || !eye) return null;
   const atoms: PictureAtom[] = [];
   const mobs: string[] = [];
