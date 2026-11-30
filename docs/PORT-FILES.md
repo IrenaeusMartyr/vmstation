@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 563 ported, 1805 typetree only, 560 not ported, 2928 files.
+Totals: 568 ported, 1801 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -2272,11 +2272,11 @@ Totals: 563 ported, 1805 typetree only, 560 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| revenant.dm | typetree only | 4 | - |
-| revenant_abilities.dm | not ported | 0 | - |
-| revenant_antag.dm | typetree only | 1 | - |
-| revenant_blight.dm | typetree only | 1 | - |
-| revenant_spawn_event.dm | typetree only | 2 | - |
+| revenant.dm | ported | 4 | [src/game/antag/revenant.ts](../server/src/game/antag/revenant.ts) |
+| revenant_abilities.dm | ported | 0 | [src/game/antag/revenant.ts](../server/src/game/antag/revenant.ts) |
+| revenant_antag.dm | ported | 1 | [src/game/antag/revenant.ts](../server/src/game/antag/revenant.ts) |
+| revenant_blight.dm | ported | 1 | [src/game/antag/revenant.ts](../server/src/game/antag/revenant.ts) |
+| revenant_spawn_event.dm | ported | 2 | [src/game/antag/revenant.ts](../server/src/game/antag/revenant.ts) |
 
 ## code/modules/antagonists/revolution
 

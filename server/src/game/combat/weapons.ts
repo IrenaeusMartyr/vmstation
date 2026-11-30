@@ -134,6 +134,8 @@ export class Projectile extends Obj {
     for (const c of next.contents) {
       if (c === this || c === this.firer) continue;
       if (c instanceof Living) {
+        // Incorporeal things (an unrevealed revenant) let shots straight through
+        if ((c as Living & { projectilesPassThrough?(): boolean }).projectilesPassThrough?.()) continue;
         // lying people only get hit if you aimed right at them, like the original
         if (c.lying && this.original !== c) continue;
         if (c.stat === Stat.Dead && this.original !== c) continue;
