@@ -7,6 +7,7 @@ import type { Item } from "../engine/item";
 import { meleeAttackChain } from "./click";
 import { world } from "../engine/world";
 import { Intent } from "../engine/mob";
+import { moodOf } from "./mood";
 
 const INTENTS = [Intent.Help, Intent.Disarm, Intent.Grab, Intent.Harm];
 const ZONES = ["head", "eyes", "mouth", "chest", "groin", "l_arm", "r_arm", "l_leg", "r_leg", "l_hand", "r_hand", "l_foot", "r_foot"];
@@ -28,6 +29,12 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
       const z = String(payload.zone);
       if (ZONES.includes(z)) mob.zoneSelected = z;
       mob.updateHud();
+      return;
+    }
+    case "mood": {
+      // obj/screen/mood: click to print_mood()
+      const m = moodOf(mob);
+      if (m) mob.toChat(m.print());
       return;
     }
     case "swap":

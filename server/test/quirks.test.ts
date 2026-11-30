@@ -24,9 +24,9 @@ test("quirks, slots and lobby music", async () => {
   assert.equal(Q.toggleQuirk(quirks, "Freerunning"), null);
   assert.match(Q.toggleQuirk(quirks, "Nearsighted")!, /incompatible/);
   assert.match(Q.toggleQuirk(quirks, "Blind")!, /below your balance/, "can't refund into debt");
-  assert.equal(Q.toggleQuirk(quirks, "Jolly"), null, "mood quirks are locked, toggling does nothing");
-  assert.ok(!quirks.includes("Jolly"));
-  assert.ok(Q.quirkMenuData(quirks).list.find((x) => x.name === "Jolly")!.locked);
+  assert.equal(Q.toggleQuirk(quirks, "Jolly"), null, "mood quirks are available now that mood is ported");
+  assert.ok(quirks.includes("Jolly"));
+  assert.equal(Q.quirkMenuData(quirks).list.find((x) => x.name === "Jolly")!.locked, null);
 
   // spawn effects
   const t = [...world.level(world.stationZ)!.turfs].find((x: any) => x && x.isType("/turf/open/floor") && !x.isBlocked()) as any;

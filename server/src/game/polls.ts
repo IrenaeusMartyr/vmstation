@@ -32,7 +32,7 @@ registerUI("polls", async (p, action, params) => {
   const need = Number(q.minimum_playtime ?? settings.game.pollMinimumHours * 60);
   const have = p.livingMinutes + p.ghostMinutes;
   if (have < need && !p.isAdmin()) {
-    p.toChat(`<span class='warning'>You need ${Math.ceil((need - have) / 60)} more hour(s) of playtime to vote in polls. Go play some rounds!</span>`);
+    p.toChat(`<span class='warning'>You need ${Math.ceil((need - have) / 60)} more hour(s) of playtime to vote in polls.</span>`);
     return;
   }
   await db.vote(pollid, optionid, p.ckey);

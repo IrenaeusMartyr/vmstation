@@ -130,6 +130,7 @@ export class Carbon extends Living {
     if (this.stat === Stat.Dead) return;
     this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} throws up!</span>`, "<span class='userdanger'>You throw up!</span>", undefined, this);
     this.playSound("sound/effects/splat.ogg", 50, true);
+    world.events.emit("vomited", this);
     if (stun) this.stun(40);
     const t = this.getTurf();
     if (t) world.spawn(blood ? "/obj/effect/decal/cleanable/blood" : "/obj/effect/decal/cleanable/vomit", t);
@@ -183,6 +184,8 @@ export class Human extends Carbon {
   fingerprint = "";
   /** quirk names this mob has (roundstart_quirks), see game/quirks.ts */
   quirks: string[] = [];
+  /** set by game/mood.ts: the mood + sanity HUD icons */
+  static moodHud: ((h: Human) => { state: string; color?: string; sanity: string } | null) | null = null;
   /** add_client_colour(): full screen colour filters, e.g. "monochrome" */
   clientColours = new Set<string>();
   /** for the "Unknown" thing when your face is covered */
@@ -585,6 +588,7 @@ export class Human extends Carbon {
       user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} gives ${escapeHtml(this.name)} a pat on the head to make them feel better!</span>`);
     } else {
       user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} hugs ${escapeHtml(this.name)} to make them feel better!</span>`);
+      world.events.emit("hugged", this, user);
     }
     this.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
     return true;
@@ -673,6 +677,8 @@ export class Human extends Carbon {
     if (this.nutrition < 50) d += 1;
     if (this.hasTrait(Trait.Cluwne)) d += 2;
     // Missing legs and such (mobs/limbs.ts)
+    // MOVESPEED_ID_SANITY: low sanity drags your feet (game/mood.ts)
+    d += (this as { sanitySlowdown?: number }).sanitySlowdown ?? 0;
     const out = { delay: d };
     world.events.emit("humanMovementDelay", this, out);
     return out.delay;
@@ -741,6 +747,7 @@ export class Human extends Carbon {
       internals: !!this.internal,
       alerts: this.alerts(),
       screens: this.screens(),
+      mood: Human.moodHud?.(this) ?? null,
       actions: this.actions.map((a) => ({ id: a.id, name: a.name, icon: a.icon, state: a.state })),
     };
   }

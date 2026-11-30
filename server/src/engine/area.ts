@@ -32,6 +32,9 @@ export class Area extends Atom {
   ambientsounds: string[] | null = null;
   /** Blocks teleports */
   noteleport = false;
+  /** mood_bonus / mood_message: a mood event for being here (the chapel, the bar...) */
+  moodBonus = 0;
+  moodMessage = "";
   /** Is this outdoors-ish (space, lavaland) */
   outdoors = false;
   /** Valid territory for gang spraypainting, blob, etc */

@@ -178,6 +178,12 @@ export class Hud {
         const internals = this.addEl({ key: "internals", tx: R, ox: -2, ty: 9, oy: 0, bg: null, action: "internals" });
         this.draw(internals, "icons/mob/screen_gen", d.internals ? "internal1" : "internal0");
       }
+      // ui_mood: EAST-1:28,CENTER-3:10, two rows under the health doll. Click to see your mood
+      if (d.mood) {
+        const mood = this.addEl({ key: "mood", tx: R, ox: -2, ty: 6, oy: 10, bg: null, action: "mood" });
+        this.draw(mood, "icons/mob/screen_gen", d.mood.state, { color: d.mood.color });
+        this.draw(mood, "icons/mob/screen_gen", d.mood.sanity, { depth: 1.5 });
+      }
       if (d.health) {
         const hp = this.addEl({ key: "health", tx: R, ox: -2, ty: 8, oy: 15, bg: null });
         this.draw(hp, "icons/mob/screen_gen", d.health.state);

@@ -233,6 +233,7 @@ export class BikeHorn extends Item {
   }
   override attack(target: Mob, user: Mob) {
     this.honk();
+    world.events.emit("honked", target, user); // mood: "I've been honked!"
     super.attack(target, user);
   }
 }

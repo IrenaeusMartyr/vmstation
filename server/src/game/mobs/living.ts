@@ -57,6 +57,8 @@ export class Living extends Mob {
   armorMods: Record<string, number> = {};
   confused = 0;
   stuttering = 0;
+  /** crit_threshold: health at or below this is soft crit. Low sanity raises it (game/mood.ts) */
+  critThreshold = HEALTH_THRESHOLD_CRIT;
   slurring = 0;
   silent = 0;
   eyeBlind = 0;
@@ -204,7 +206,7 @@ export class Living extends Mob {
     const now = Date.now();
     if (this.unconsciousUntil > now || this.health <= HEALTH_THRESHOLD_FULLCRIT || this.hasTrait(Trait.DeathComa)) {
       this.stat = Stat.Unconscious;
-    } else if (this.health <= HEALTH_THRESHOLD_CRIT && !this.hasTrait(Trait.NoSoftCrit)) {
+    } else if (this.health <= this.critThreshold && !this.hasTrait(Trait.NoSoftCrit)) {
       this.stat = Stat.SoftCrit;
     } else {
       this.stat = Stat.Conscious;
@@ -416,7 +418,7 @@ export class Living extends Mob {
     if (this.stat !== Stat.Dead) {
       // Crit = slowly suffocating. Old school ss13 style
       if (this.stat === Stat.SoftCrit || this.stat === Stat.Unconscious) {
-        if (this.health <= HEALTH_THRESHOLD_CRIT && !this.hasTrait(Trait.NoCritDamage)) this.adjustOxyLoss(1);
+        if (this.health <= this.critThreshold && !this.hasTrait(Trait.NoCritDamage)) this.adjustOxyLoss(1);
       }
       if (this.staminaLoss > 0 && this.knockdownUntil < now) this.adjustStaminaLoss(-3 * seconds);
       if (this.onFire) {

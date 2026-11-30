@@ -160,6 +160,8 @@ export interface HudPacket {
   actions?: { id: string; name: string; icon: string; state: string }[];
   /** Full screen overlays like blindness, flash, nearsighted, crit */
   screens?: string[];
+  /** obj/screen/mood and obj/screen/sanity icon states (screen_gen), click for print_mood() */
+  mood?: { state: string; color?: string; sanity: string } | null;
   /** The open backpack/box, drawn on the hud like the original storage boxes */
   storage?: { id: number; name: string; cols: number; rows: number; items: NonNullable<HudSlot["item"]>[] } | null;
 }

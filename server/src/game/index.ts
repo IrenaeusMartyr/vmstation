@@ -176,6 +176,8 @@ import { statTabsFor } from "./verbs";
 import { loadPrefs } from "./preferences";
 import { loadLanguages } from "./languages";
 import { loadQuirks } from "./quirks";
+import { loadMoodEvents } from "./mood";
+import "./mood_sources";
 import "./reagents/addiction";
 import { loadEmotes } from "./emotes";
 import { loadJobs, JOBS } from "./jobs";
@@ -203,6 +205,7 @@ export async function bootGame() {
   info(`typetree: ${loadTypetree()} types`);
   loadLanguages();
   info(`quirks: ${loadQuirks()}`);
+  info(`mood events: ${loadMoodEvents()}`);
   info(`emotes: ${loadEmotes()}`);
   info(`jobs: ${loadJobs()}`);
   const chem = loadReagents();

@@ -1,5 +1,6 @@
 // Mops and soap. Ported from game/objects/items/mop.dm and soap.dm. (disposals live in disposals.ts now,
 // with the whole pipe network)
+import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
@@ -68,6 +69,7 @@ export class Soap extends Item {
       if (t instanceof OpenTurf) t.trySlip(thing as any);
       thing.knockdown(30);
       thing.toChat("<span class='notice'>You slipped on the soap!</span>");
+      world.events.emit("slipped", thing);
       this.playSound("sound/misc/slip.ogg", 50, true);
     }
   }

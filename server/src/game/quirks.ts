@@ -15,11 +15,12 @@ import type { Player } from "../net/player";
 import { addAddiction, addictionsOf } from "./reagents/addiction";
 import { REAGENTS } from "./reagents/holder";
 import { prob, pick, rand } from "./util";
+import { addMoodEvent, clearMoodEvent, moodOf } from "./mood";
 
 /** MAX_QUIRKS: the most positive quirks one character can have */
 export const MAX_QUIRKS = 6;
-/** CONFIG_GET(flag/disable_human_mood). /vm/station's mood system is not ported yet, so mood quirks are locked */
-export const MOOD_DISABLED = true;
+/** CONFIG_GET(flag/disable_human_mood): off in the original config, so mood quirks are available */
+export const MOOD_DISABLED = false;
 /** SSquirks.quirk_blacklist: quirks that can't be taken together */
 const BLACKLIST = [["Blind", "Nearsighted"], ["Jolly", "Depression", "Apathetic", "Hypersensitive"], ["Ageusia", "Vegetarian", "Deviant Tastes"], ["Ananas Affinity", "Ananas Aversion"], ["Alcohol Tolerance", "Light Drinker"]];
 
@@ -169,7 +170,10 @@ function junkieSpawn(h: Human, q: Held, smoker: boolean) {
   q.data.reagent = reagent;
   addAddiction(h, reagent);
   let container: Item;
-  if (smoker) container = spawnAt(h, pick(CIG_PACKS));
+  if (smoker) {
+    container = spawnAt(h, pick(CIG_PACKS));
+    q.data.packType = container.type;
+  }
   else {
     container = spawnAt(h, "/obj/item/storage/pill_bottle");
     const state = `pill${rand(1, 20)}`;
@@ -188,7 +192,28 @@ function junkieSpawn(h: Human, q: Held, smoker: boolean) {
   } else h.toChat(`<span class='boldnotice'>There is a ${escapeHtml(container.name)} of ${name} ${whereDrug}. Better hope you don't run out...</span>`);
 }
 
+/** an item anywhere on the mob (GetAllContents) */
+function carrying(h: Human, item: Item): boolean {
+  for (let a = item.loc; a; a = a.loc) if (a === h) return true;
+  return false;
+}
+
 const B: Record<string, Behaviour> = {
+  // ---- mood quirks ----
+  "Bad Back": {
+    onProcess: (h) => {
+      if (h.getSlot("back")?.isType("/obj/item/storage/backpack")) addMoodEvent(h, "back_pain", "back_pain");
+      else clearMoodEvent(h, "back_pain");
+    },
+  },
+  "Depression": { onProcess: (h, _q, s) => { if (prob(0.05 * s)) addMoodEvent(h, "depression", "depression"); } },
+  "Jolly": { onProcess: (h, _q, s) => { if (prob(0.05 * s)) addMoodEvent(h, "jolly", "jolly"); } },
+  "Apathetic": {
+    add: (h) => { const m = moodOf(h); if (m) m.moodModifier -= 0.2; },
+  },
+  "Hypersensitive": {
+    add: (h) => { const m = moodOf(h); if (m) m.moodModifier += 0.5; },
+  },
   "Blind": {
     add: (h) => void h.traits.add(Trait.Blind),
     onSpawn: (h) => { const b = spawnAt(h, "/obj/item/clothing/glasses/blindfold/white"); if (!h.equipToSlot(b, "glasses" as never)) h.putInHands(b); },
@@ -202,11 +227,16 @@ const B: Record<string, Behaviour> = {
   },
   "Nyctophobia": {
     onProcess: (h) => {
+      if (h.speciesId === "shadow" || h.speciesId === "nightmare") return;
       const t = h.getTurf();
-      if (!t || lit(t) || h.moveIntent !== "run") return;
-      h.toChat("<span class='warning'>Easy, easy, take it slow... you're in the dark...</span>");
-      h.moveIntent = "walk";
-      h.updateHud();
+      if (!t) return;
+      if (lit(t)) return clearMoodEvent(h, "nyctophobia");
+      if (h.moveIntent === "run") {
+        h.toChat("<span class='warning'>Easy, easy, take it slow... you're in the dark...</span>");
+        h.moveIntent = "walk";
+        h.updateHud();
+      }
+      addMoodEvent(h, "nyctophobia", "nyctophobia");
     },
   },
   "Paraplegic": {
@@ -260,7 +290,16 @@ const B: Record<string, Behaviour> = {
   },
   "Smoker": {
     onSpawn: (h, q) => junkieSpawn(h, q, true),
-    onProcess: (h, q) => relapse(h, q),
+    onProcess: (h, q) => {
+      relapse(h, q);
+      // smoking another brand than your usual pack's spawn_type is upsetting
+      const mask = h.getSlot("wear_mask");
+      if (!mask?.isType("/obj/item/clothing/mask/cigarette")) return;
+      const own = q.data.packType ? (resolvedVars(String(q.data.packType)).spawnType as { $type?: string } | string | undefined) : undefined;
+      const brand = typeof own === "string" ? own : own?.$type;
+      if (!brand || mask.type === brand) clearMoodEvent(h, "wrong_cigs");
+      else addMoodEvent(h, "wrong_cigs", "wrong_brand");
+    },
   },
   "Illegal Immigrant": {
     add: (h) => { h.removeLanguage("galactic_common"); h.grantLanguage("galactic_uncommon"); },
@@ -284,6 +323,16 @@ const B: Record<string, Behaviour> = {
       const item = spawnAt(h, type);
       q.data.heirloom = item;
       q.data.where = stash(h, item);
+    },
+    onProcess: (h, q) => {
+      const item = q.data.heirloom as Item | undefined;
+      if (item && !item.destroyed && carrying(h, item)) {
+        clearMoodEvent(h, "family_heirloom_missing");
+        addMoodEvent(h, "family_heirloom", "family_heirloom");
+      } else {
+        clearMoodEvent(h, "family_heirloom");
+        addMoodEvent(h, "family_heirloom_missing", "family_heirloom_missing");
+      }
     },
     postAdd: (h, q) => {
       const item = q.data.heirloom as Item;
@@ -348,6 +397,8 @@ export function removeQuirk(h: Human, name: string) {
   if (name === "Illegal Immigrant") { h.grantLanguage("galactic_common"); h.removeLanguage("galactic_uncommon"); }
   if (name === "Monochromacy") { h.clientColours.delete("monochrome"); h.updateHud(); }
   if (name === "Blind") h.traits.delete(Trait.Blind);
+  if (name === "Apathetic") { const m = moodOf(h); if (m) m.moodModifier += 0.2; }
+  if (name === "Hypersensitive") { const m = moodOf(h); if (m) m.moodModifier -= 0.5; }
   if (q.def.loseText) h.toChat(q.def.loseText);
 }
 
