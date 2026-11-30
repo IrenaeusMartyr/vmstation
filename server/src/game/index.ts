@@ -150,6 +150,7 @@ import "./events/wizard_events";
 import "./weather";
 import "./objects/posters";
 import "./objects/flora";
+import "./combat/shields";
 import "./antag/revenant";
 import "./mobs/monkey";
 import "./antag/swarmer";

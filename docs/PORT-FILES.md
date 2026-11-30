@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 649 ported, 1722 typetree only, 557 not ported, 2928 files.
+Totals: 651 ported, 1720 typetree only, 557 not ported, 2928 files.
 
 ## code
 
@@ -1321,7 +1321,7 @@ Totals: 649 ported, 1722 typetree only, 557 not ported, 2928 files.
 | religion.dm | typetree only | 45 | - |
 | scrolls.dm | typetree only | 2 | - |
 | sharpener.dm | typetree only | 2 | - |
-| shields.dm | typetree only | 8 | - |
+| shields.dm | ported | 8 | [src/game/combat/shields.ts](../server/src/game/combat/shields.ts) |
 | shooting_range.dm | typetree only | 5 | - |
 | signs.dm | typetree only | 3 | - |
 | singularityhammer.dm | typetree only | 2 | - |
@@ -1503,7 +1503,7 @@ Totals: 649 ported, 1722 typetree only, 557 not ported, 2928 files.
 | storage.dm | ported | 1 | [src/game/items/storage.ts](../server/src/game/items/storage.ts) |
 | toolbox.dm | typetree only | 16 | - |
 | uplink_kits.dm | typetree only | 23 | - |
-| wallets.dm | typetree only | 2 | - |
+| wallets.dm | ported | 2 | [src/game/machinery/slots.ts](../server/src/game/machinery/slots.ts) |
 
 ## code/game/objects/items/tanks
 

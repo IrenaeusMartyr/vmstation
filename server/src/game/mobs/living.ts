@@ -466,8 +466,13 @@ export class Living extends Mob {
       // Energy weapons only block while lit, and only shields stop bullets
       if ((i as Item & { active?: boolean }).active === false && i.isType("/obj/item/melee/transforming")) continue;
       if (kind === "projectile" && !i.isType("/obj/item/shield")) continue;
-      const chance = i.blockChance - Math.max(0, Math.min(100, (armourPenetration - i.armourPenetration) / 2)) + mod;
+      // hit_reaction(): the item can refuse (false) or adjust its block chance (shields vs thrown things, beams through glass)
+      const reaction = (i as Item & { blockReaction?(owner: Living, by: Atom, kind: string): number | false }).blockReaction?.(this, by, kind);
+      if (reaction === false) continue;
+      const chance = i.blockChance + (reaction ?? 0) - Math.max(0, Math.min(100, (armourPenetration - i.armourPenetration) / 2)) + mod;
       if (!prob(chance)) continue;
+      // on_shield_block(): a riot shield can be smashed by the blow it stops
+      if ((i as Item & { onShieldBlock?(owner: Living, by: Atom, damage: number): boolean }).onShieldBlock?.(this, by, damage) === false) continue;
       this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} blocks ${text} with ${escapeHtml(i.name)}!</span>`);
       if (i.isType("/obj/item/shield")) this.playSound("sound/weapons/genhit.ogg", 50, true);
       return true;
