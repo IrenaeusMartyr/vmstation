@@ -46,9 +46,14 @@ const SUIT_TINT = "#a8b8ff";
 defineType(UNIT, "/obj/item", {
   name: "powersuit control unit",
   desc: "A heavy backpack with a big red button. Contains an entire powersuit folded up in a way that violates at least three laws of physics.",
-  icon: "icons/obj/tank",
-  iconState: "jetpack-black",
-  itemState: "jetpack-black",
+  // hand-drawn to match the RD hardsuit it deploys (tools/scripts/art/make_powersuit.py)
+  icon: "icons/vm/powersuit",
+  iconState: "powersuit",
+  itemState: "powersuit",
+  mobOverlayIcon: "icons/vm/powersuit",
+  wornIconState: "powersuit_worn",
+  lefthandFile: "icons/vm/powersuit_lefthand",
+  righthandFile: "icons/vm/powersuit_righthand",
   wClass: 4,
   slotFlags: 1024, // ITEM_SLOT_BACK
 });
