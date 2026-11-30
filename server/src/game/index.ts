@@ -82,6 +82,7 @@ import "./objects/disposals";
 import { loadResearch } from "./research/research";
 import { loadNaniteDesigns } from "./research/nanites";
 import "./machinery/consoles";
+import "./machinery/control_consoles";
 import "./power/engine";
 import "./religion/religion";
 import "./disease/disease";

@@ -236,6 +236,12 @@ export class Apc extends PowerMachine implements UIHost {
   nightshift = false;
   uiKind = "apc";
   uiSize: [number, number] = [420, 420];
+  /** The power flow control console that has this APC open remotely (apc_control.dm remote_control) */
+  remoteControl: { operator: Mob | null } | null = null;
+  uiCanUse(user: Mob) {
+    if (this.remoteControl?.operator === user) return true;
+    return user.adjacent(this) || user.isType("/mob/living/silicon") || user.isType("/mob/dead");
+  }
   override connectsToCable() {
     return false; // Apcs connect through their terminal
   }

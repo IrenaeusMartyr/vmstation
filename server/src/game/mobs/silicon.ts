@@ -9,6 +9,7 @@ import type { Item } from "../../engine/item";
 import { escapeHtml } from "../../engine/atom";
 import { registerType, create } from "../../engine/registry";
 import { world } from "../../engine/world";
+import { explosion } from "../explosion";
 import type { Turf } from "../../engine/turf";
 import type { Player } from "../../net/player";
 import { Airlock, Door } from "../machinery/doors";
@@ -272,6 +273,26 @@ export class Cyborg extends Silicon {
   cell: Cell | null = null;
   emagged = false;
   locked = true;
+  /** Locked down from the robotics console: can't move or use its tools */
+  lockcharge = false;
+  /** Syndicate and hacked units ignore the robotics console */
+  scrambledCodes = false;
+  override canMove() {
+    return !this.lockcharge && super.canMove();
+  }
+  setLockdown(on: boolean) {
+    this.lockcharge = on;
+    this.updateMobility?.();
+  }
+  /** self_destruct(): what the robotics console's Destroy does */
+  selfDestruct() {
+    const t = this.getTurf();
+    if (t) {
+      if (this.emagged) explosion(t, 1, 2, 4);
+      else explosion(t, -1, 0, 2);
+    }
+    if (!this.destroyed) this.gib();
+  }
 
   override initialize() {
     super.initialize();
