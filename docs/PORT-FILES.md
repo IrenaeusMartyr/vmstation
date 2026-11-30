@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 831 ported, 1552 typetree only, 545 not ported, 2928 files.
+Totals: 832 ported, 1551 typetree only, 545 not ported, 2928 files.
 
 ## code
 
@@ -4014,7 +4014,7 @@ Totals: 831 ported, 1552 typetree only, 545 not ported, 2928 files.
 | solar.dm | ported | 4 | [src/game/power/power.ts](../server/src/game/power/power.ts) |
 | terminal.dm | ported | 1 | [src/game/power/power.ts](../server/src/game/power/power.ts) |
 | tracker.dm | typetree only | 2 | - |
-| turbine.dm | typetree only | 3 | - |
+| turbine.dm | ported | 3 | [src/game/power/turbine.ts](../server/src/game/power/turbine.ts) |
 
 ## code/modules/power/singularity
 
