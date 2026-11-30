@@ -7,6 +7,7 @@ import { type Mob, Stat, Intent } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
+import { resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { Subsystem, Master } from "../../controllers/master";
 import { pick, prob, rand } from "../util";
@@ -43,9 +44,14 @@ export class SimpleAnimal extends Living {
   unsuitableAtmosDamage = 2;
   deathsound: string | null = null;
   override dextrous = false;
+  /** MALE/FEMALE/NEUTER/PLURAL from the typetree (Lisa, Ian, the cats); make_babies needs it */
+  gender: "male" | "female" | "neuter" | "plural" = "neuter";
 
   override initialize() {
     super.initialize();
+    const g = resolvedVars(this.type).gender as { $raw?: string } | string | undefined;
+    const raw = typeof g === "string" ? g : g?.$raw;
+    if (raw && ["MALE", "FEMALE", "NEUTER", "PLURAL"].includes(raw.toUpperCase())) this.gender = raw.toLowerCase() as SimpleAnimal["gender"];
     if (this.iconLiving) this.iconState = this.iconLiving;
   }
 
@@ -219,6 +225,62 @@ export class HostileAnimal extends SimpleAnimal {
   }
 }
 
+/**
+ * retaliate.dm: peaceful until hurt. Then everything it can see outside its faction (or inside it, for the
+ * attack_same ones like goats) becomes an enemy, its friends nearby join in, and it only ever fights enemies
+ */
+export class RetaliateAnimal extends HostileAnimal {
+  override type = "/mob/living/simple_animal/hostile/retaliate";
+  enemies = new Set<Living>();
+  attackSame = 0;
+  sameFaction(m: Living) {
+    return m instanceof SimpleAnimal && m.faction.some((f) => this.faction.includes(f));
+  }
+  override findTarget(): Living | null {
+    if (!this.enemies.size) return null;
+    let best: Living | null = null;
+    let bestD = Infinity;
+    for (const m of world.mobsInView(this, this.visionRange)) {
+      if (!(m instanceof Living) || !this.enemies.has(m) || m.stat === Stat.Dead) continue;
+      const d = Math.max(Math.abs(m.x - this.x), Math.abs(m.y - this.y));
+      if (d < bestD) {
+        bestD = d;
+        best = m;
+      }
+    }
+    return best;
+  }
+  retaliate() {
+    const around = world.mobsInView(this, this.visionRange);
+    for (const m of around) {
+      if (!(m instanceof Living) || m === this) continue;
+      if (!this.sameFaction(m) || this.attackSame) this.enemies.add(m);
+    }
+    for (const m of around) {
+      if (m instanceof RetaliateAnimal && m !== this && this.sameFaction(m) && !this.attackSame && !m.attackSame) for (const e of this.enemies) m.enemies.add(e);
+    }
+  }
+  override onAttacked(user: Mob) {
+    if (this.stat !== Stat.Conscious) return;
+    this.retaliate();
+    super.onAttacked(user);
+  }
+  loseTarget() {
+    this.target = null;
+  }
+  // adjustHealth(): any real damage while awake sets it off, not just melee
+  override adjustBruteLoss(amount: number, update = true) {
+    const r = super.adjustBruteLoss(amount, update);
+    if (amount > 0 && this.stat === Stat.Conscious) this.retaliate();
+    return r;
+  }
+  override adjustFireLoss(amount: number, update = true) {
+    const r = super.adjustFireLoss(amount, update);
+    if (amount > 0 && this.stat === Stat.Conscious) this.retaliate();
+    return r;
+  }
+}
+
 /** Pets: ian, runtime, poly etc. They're simple animals that don't fight back */
 export class Pet extends SimpleAnimal {
   override type = "/mob/living/simple_animal/pet";
@@ -245,3 +307,4 @@ Master.add(new SimpleAISubsystem());
 registerType("/mob/living/simple_animal", SimpleAnimal);
 registerType("/mob/living/simple_animal/hostile", HostileAnimal);
 registerType("/mob/living/simple_animal/pet", Pet);
+registerType("/mob/living/simple_animal/hostile/retaliate", RetaliateAnimal);

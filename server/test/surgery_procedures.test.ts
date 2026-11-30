@@ -60,7 +60,9 @@ test("surgery procedures", async () => {
   await run(pat, "dental_implant", "mouth", ["/obj/item/surgicaldrill", pill]);
   assert.equal(pat.actions.length, actions + 1, "pill activation action granted");
 
-  // Advanced surgeries, once researched
+  // Advanced surgeries, once researched. Some steps are under 100% (brainwash 85%, a baton 75%), so make every roll land
+  const realRandom = Math.random;
+  Math.random = () => 0;
   const R = (await import("../src/game/research/research")) as any;
   for (const n of ["adv_surgery", "exp_surgery", "alien_surgery"]) R.station.researched.add(n);
   const T = (await import("../src/game/medical/traumas")) as any;
@@ -98,6 +100,7 @@ test("surgery procedures", async () => {
   baton.status = 1;
   await run(pat, "revival", "head", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/scalpel", baton]);
   assert.notEqual(pat.stat, Stat.Dead, "revived");
+  Math.random = realRandom;
 
   const slime = world.spawn<any>("/mob/living/simple_animal/slime", floor);
   slime.cores = 2;
