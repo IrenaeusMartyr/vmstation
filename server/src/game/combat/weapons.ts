@@ -238,6 +238,13 @@ export class Gun extends Item {
     }
     const from = user.getTurf();
     if (!from) return;
+    // firing pins (combat/pins.ts) get a say in whether the trigger actually goes
+    const trigger = { blocked: false };
+    world.events.emit("gunTrigger", this, user, trigger);
+    if (trigger.blocked) {
+      this.lastFire = now;
+      return;
+    }
     this.lastFire = now;
     user.changeNextMove(4);
     let fired = 0;
