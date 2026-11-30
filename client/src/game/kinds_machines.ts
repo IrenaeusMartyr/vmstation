@@ -195,3 +195,21 @@ registerWindow("shuttleconsole", (c) => {
   const d = c.data;
   c.body.append(h("div", { class: "section" }, d.status), ...d.destinations.map((x: any) => h("div", { class: "row" }, h("button", { disabled: x.current, onclick: () => c.act("move", { dest: x.id }) }, x.current ? `${x.name} (here)` : `Send to ${x.name}`))));
 });
+
+registerWindow("cargo", (c) => {
+  const d = c.data;
+  const groups = [...new Set((d.packs as any[]).map((p) => p.group))].sort();
+  const cur = (c.state.group ??= groups[0]);
+  const reason = h("input", { "data-key": "reason", placeholder: "reason for order (optional)", style: "width:100%" }) as HTMLInputElement;
+  reason.value = c.state.reason ?? "";
+  reason.addEventListener("input", () => (c.state.reason = reason.value));
+  c.body.append(
+    h("div", { class: "section" }, h("div", null, `Cargo budget: ${d.budget} credits`), h("div", null, `Shuttle: ${d.status}`), d.lastExport ? h("div", { class: "dim" }, d.lastExport) : "",
+      d.requestOnly ? "" : h("button", { disabled: d.moving, onclick: () => c.act("send") }, "Send shuttle")),
+    d.requests.length ? h("div", { class: "section" }, h("h3", null, "Requests"), ...d.requests.map((o: any) => h("div", { class: "row" }, `#${o.id} ${o.name} (${o.cost}) by ${o.orderer}: ${o.reason}`, d.requestOnly ? "" : h("button", { onclick: () => c.act("approve", { id: o.id }) }, "Approve"), d.requestOnly ? "" : h("button", { onclick: () => c.act("deny", { id: o.id }) }, "Deny")))) : "",
+    d.orders.length ? h("div", { class: "section" }, h("h3", null, "Approved orders"), ...d.orders.map((o: any) => h("div", { class: "row" }, `#${o.id} ${o.name} (${o.cost}) by ${o.orderer}`, d.requestOnly ? "" : h("button", { onclick: () => c.act("cancel", { id: o.id }) }, "Cancel")))) : "",
+    reason,
+    h("div", { class: "row" }, ...groups.map((g) => h("button", { class: g === cur ? "selected" : "", onclick: () => { c.state.group = g; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, g))),
+    ...(d.packs as any[]).filter((p) => p.group === cur).map((p) => h("div", { class: "row", title: p.desc }, h("span", { style: "flex:1" }, p.name), h("button", { onclick: () => c.act("order", { id: p.id, reason: c.state.reason ?? "" }) }, `${p.cost}cr`))),
+  );
+});

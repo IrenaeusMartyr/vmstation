@@ -105,7 +105,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | medical (health analyzers, sleepers, cloning, defibs, surgery) | 🟡 | health analyzer, defibrillator (real cell, no infinite charge exploit from the issue list, emag harm-zap, ghost alert), sleepers, dna scanner + cloning console + cloning pod. no surgery/cryo/med huds yet |
 | security (cuffs, batons, flashes, guns, projectiles) | 🟡 | projectiles (armor, stuns, stamina), energy guns (cells, fire modes, charge overlays), ballistic guns (mags, chambering, speedloaders), stun batons, handcuffs (+resisting out), flashes (burnout, protection), flashbangs, grenades. no firing pins/sec huds yet |
 | research (R&D, protolathe, techwebs) | ❌ | |
-| cargo (supply shuttle, consoles, crates) | ❌ | |
+| cargo (supply shuttle, consoles, crates) | ✅ | 212 supply packs from the typetree, ordering/requests/approval, cargo budget, supply shuttle flights, exports, secure crates, shipping manifests |
 | silicons (AI, borgs, pAI) | 🟡 | AI (core + eye, remote doors/bolts/shock, machine windows, laws, binary chat, built in radio, LLM core displays + LLM lawset), cyborgs (modules, cells, recharge stations, emag = syndicate laws, flash weakness). no law upload/pAI/robotics assembly yet |
 | antagonists (traitor, changeling, cult, revs, nukeops, wizard, blob, ...) | 🟡 | traitor (+uplink, codewords), traitor+changeling, changeling (absorb/transform/stasis/armblade/stings/hivemind/evolution), revolution (flash conversion, mindshields), nuke ops (+nuke, infiltrator shuttle), wizard (+spellbook), cult (runes, sacrifice, summon), GANG WAR (re-added), blob, meteor mode. no brothers/IAA/abductors/aliens/malf yet |
 | events | ❌ | |
