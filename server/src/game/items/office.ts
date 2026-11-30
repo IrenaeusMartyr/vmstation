@@ -367,6 +367,19 @@ export class KitchenSpike extends Structure {
     this.occupant = null;
     this.iconState = "spike";
   }
+  /** kitchen_spike.dm crowbar_act: pry the spikes back out of the frame */
+  override async attackBy(item: Item, user: Mob) {
+    if (!item.isTool("crowbar")) return super.attackBy(item, user);
+    if (this.occupant) return user.toChat("<span class='warning'>You can't do that while something's on the spike!</span>"), true;
+    if (await item.useTool(this, user, 20, 100)) {
+      user.toChat("<span class='notice'>You pry the spikes out of the frame.</span>");
+      const t = this.getTurf()!;
+      world.spawn("/obj/structure/kitchenspike_frame", t);
+      world.spawn("/obj/item/stack/rods", t, { amount: 4 });
+      this.qdel();
+    }
+    return true;
+  }
 }
 
 // ---- beartraps (and legcuffs in general) ----

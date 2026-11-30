@@ -1,0 +1,205 @@
+// Frames you finish into something. Ported from game/objects/structures/table_frames.dm (metal, wooden and brass
+// table frames), kitchen_spike.dm (the meat spike frame) and modules/power/floodlight.dm (the floodlight frame
+// and the floodlight it becomes).
+import { world } from "../../engine/world";
+import { escapeHtml } from "../../engine/atom";
+import type { Mob } from "../../engine/mob";
+import type { Item } from "../../engine/item";
+import { registerType } from "../../engine/registry";
+import { Structure, Table } from "./structures";
+import { PowerMachine } from "../power/power";
+import { SSpower } from "../power/power";
+
+const e = escapeHtml;
+type Stack = Item & { amount: number; use(n: number): boolean };
+
+// ---- table frames ----
+/** What each sheet makes out of each kind of frame, and how long it takes (deciseconds) */
+const TABLE_RECIPES: Record<string, [string, string, number][]> = {
+  "/obj/structure/table_frame": [
+    ["/obj/item/stack/sheet/plasteel", "/obj/structure/table/reinforced", 50],
+    ["/obj/item/stack/sheet/metal", "/obj/structure/table", 20],
+    ["/obj/item/stack/sheet/glass", "/obj/structure/table/glass", 20],
+    ["/obj/item/stack/sheet/mineral/silver", "/obj/structure/table/optable", 20],
+    ["/obj/item/stack/tile/carpet/black", "/obj/structure/table/wood/fancy/black", 20],
+    ["/obj/item/stack/tile/carpet", "/obj/structure/table/wood/fancy", 20],
+    ["/obj/item/stack/tile/bronze", "/obj/structure/table/bronze", 20],
+  ],
+  "/obj/structure/table_frame/wood": [
+    ["/obj/item/stack/sheet/mineral/wood", "/obj/structure/table/wood", 20],
+    ["/obj/item/stack/tile/carpet", "/obj/structure/table/wood/poker", 20],
+  ],
+  "/obj/structure/table_frame/brass": [["/obj/item/stack/tile/brass", "/obj/structure/table/reinforced/brass", 20]],
+};
+
+export class TableFrame extends Structure {
+  override type = "/obj/structure/table_frame";
+  framestack = "/obj/item/stack/rods";
+  framestackamount = 2;
+  override attackBy(item: Item, user: Mob) {
+    if (item.isTool("wrench")) {
+      void this.disassemble(item, user);
+      return true;
+    }
+    const recipes = this.isType("/obj/structure/table_frame/wood") ? TABLE_RECIPES["/obj/structure/table_frame/wood"] : this.isType("/obj/structure/table_frame/brass") ? TABLE_RECIPES["/obj/structure/table_frame/brass"] : TABLE_RECIPES["/obj/structure/table_frame"];
+    const r = recipes.find(([sheet]) => item.isType(sheet));
+    if (r) {
+      void this.build(item as Stack, user, r[1], r[2]);
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+  async disassemble(tool: Item, user: Mob) {
+    user.toChat(`<span class='notice'>You start disassembling ${e(this.name)}...</span>`);
+    if (!(await tool.useTool(this, user, 30))) return;
+    this.playSound("sound/items/deconstruct.ogg", 50, true);
+    const s = world.spawn<Stack>(this.framestack, this.getTurf()!);
+    s.amount = this.framestackamount;
+    this.qdel();
+  }
+  async build(sheet: Stack, user: Mob, table: string, time: number) {
+    if (sheet.amount < 1) return user.toChat(`<span class='warning'>You need one ${e(sheet.name)} to do this!</span>`);
+    user.toChat(`<span class='notice'>You start adding ${e(sheet.name)} to ${e(this.name)}...</span>`);
+    if (!(await user.doAfter(time, this)) || this.destroyed || !sheet.use(1)) return;
+    // The new table remembers what frame it came from
+    const t = world.spawn<Table>(table, this.getTurf()!);
+    t.frame = this.type;
+    t.framestack = this.framestack;
+    t.framestackamount = this.framestackamount;
+    this.qdel();
+  }
+}
+
+// ---- the meat spike frame ----
+export class KitchenSpikeFrame extends Structure {
+  override type = "/obj/structure/kitchenspike_frame";
+  override attackBy(item: Item, user: Mob) {
+    if (item.isTool("wrench")) {
+      this.anchored = !this.anchored;
+      user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)}.</span>`);
+      item.playSound("sound/items/ratchet.ogg", 50, true);
+      return true;
+    }
+    if (item.isType("/obj/item/stack/rods")) {
+      const rods = item as Stack;
+      if (rods.amount >= 4 && rods.use(4)) {
+        user.toChat("<span class='notice'>You add spikes to the frame.</span>");
+        world.spawn("/obj/structure/kitchenspike", this.getTurf()!);
+        this.qdel();
+      }
+      return true;
+    }
+    if (item.isTool("welder")) {
+      void this.cutApart(item, user);
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+  async cutApart(tool: Item, user: Mob) {
+    user.toChat(`<span class='notice'>You begin cutting ${e(this.name)} apart...</span>`);
+    if (!(await tool.useTool(this, user, 50, 50))) return;
+    user.visibleMessage(`<span class='notice'>${e(user.name)} slices apart ${e(this.name)}.</span>`, `<span class='notice'>You cut ${e(this.name)} apart with ${e(tool.name)}.</span>`);
+    world.spawn<Stack>("/obj/item/stack/sheet/metal", this.getTurf()!).amount = 4;
+    this.qdel();
+  }
+}
+
+// ---- floodlights ----
+const NEEDS_WRENCHING = 1, NEEDS_WIRES = 2, NEEDS_SECURING = 3, NEEDS_LIGHTS = 4;
+export class FloodlightFrame extends Structure {
+  override type = "/obj/structure/floodlight_frame";
+  state = NEEDS_WRENCHING;
+  override attackBy(item: Item, user: Mob) {
+    if (item.isTool("wrench") && this.state === NEEDS_WRENCHING) {
+      user.toChat(`<span class='notice'>You secure ${e(this.name)}.</span>`);
+      this.anchored = true;
+      this.state = NEEDS_WIRES;
+      this.desc = "A bare metal frame looking vaguely like a floodlight. Requires wiring.";
+      return true;
+    }
+    if (item.isType("/obj/item/stack/cable_coil") && this.state === NEEDS_WIRES) {
+      if ((item as Stack).use(5)) {
+        user.toChat(`<span class='notice'>You wire ${e(this.name)}.</span>`);
+        this.name = `wired ${this.name}`;
+        this.desc = "A bare metal frame looking vaguely like a floodlight. Requires securing with a screwdriver.";
+        this.iconState = "floodlight_c2";
+        this.state = NEEDS_SECURING;
+      }
+      return true;
+    }
+    if (item.isType("/obj/item/light/tube") && this.state === NEEDS_LIGHTS) {
+      if (user.transferItemTo(item, this)) {
+        user.toChat(`<span class='notice'>You put lights in ${e(this.name)}.</span>`);
+        world.spawn("/obj/machinery/power/floodlight", this.getTurf()!);
+        this.qdel();
+      }
+      return true;
+    }
+    if (item.isTool("screwdriver") && this.state === NEEDS_SECURING) {
+      user.toChat(`<span class='notice'>You fasten the wiring and electronics in ${e(this.name)}.</span>`);
+      this.name = `secured ${this.name}`;
+      this.desc = "A bare metal frame that looks like a floodlight. Requires light tubes.";
+      this.iconState = "floodlight_c3";
+      this.state = NEEDS_LIGHTS;
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+}
+
+/** Light ranges and the power each setting draws, off to high */
+const SETTINGS = [0, 5, 10, 15];
+const SETTING_NAMES = ["OFF", "low power", "standard lighting", "high power"];
+
+export class Floodlight extends PowerMachine {
+  override type = "/obj/machinery/power/floodlight";
+  /** 1 to 4, like the original list index */
+  setting = 1;
+  override process() {
+    if (this.surplus() >= this.activePowerUsage) this.addLoad(this.activePowerUsage);
+    else this.changeSetting(1);
+    return undefined;
+  }
+  changeSetting(val: number, user?: Mob): void {
+    if (val < 1 || val > SETTINGS.length) return;
+    this.activePowerUsage = SETTINGS[val - 1];
+    if (val > 1 && this.surplus() < this.activePowerUsage) return this.changeSetting(val - 1, user);
+    this.setting = val;
+    this.lightRange = SETTINGS[val - 1];
+    this.lightPower = 1.75;
+    this.iconState = val > 1 ? "floodlight_on" : "floodlight";
+    user?.toChat(`You set ${e(this.name)} to ${SETTING_NAMES[val - 1]}.`);
+  }
+  override attackHand(user: Mob) {
+    this.changeSetting(this.setting === 1 ? SETTINGS.length : this.setting - 1, user);
+    return true;
+  }
+  override async attackBy(item: Item, user: Mob) {
+    if (item.isTool("wrench")) {
+      if (!(await item.useTool(this, user, 20))) return true;
+      this.anchored = !this.anchored;
+      user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)}.</span>`);
+      this.changeSetting(1);
+      SSpower.dirty = true;
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+  override connectsToCable() {
+    return this.anchored;
+  }
+  override objBreak() {
+    this.playSound("sound/effects/glassbr3.ogg", 100, true);
+    const f = world.spawn<FloodlightFrame>("/obj/structure/floodlight_frame", this.getTurf()!);
+    f.state = NEEDS_LIGHTS;
+    f.anchored = true;
+    f.iconState = "floodlight_c3";
+    world.spawn("/obj/item/light/tube/broken", this.getTurf()!);
+    this.qdel();
+  }
+}
+
+registerType("/obj/structure/table_frame", TableFrame);
+registerType("/obj/structure/kitchenspike_frame", KitchenSpikeFrame);
+registerType("/obj/structure/floodlight_frame", FloodlightFrame);
+registerType("/obj/machinery/power/floodlight", Floodlight);

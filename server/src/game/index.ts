@@ -80,6 +80,7 @@ import "./mining/mining";
 import "./objects/janitorial";
 import "./objects/safes_and_gym";
 import "./objects/hearths";
+import "./objects/frames";
 import "./objects/disposals";
 import { loadResearch } from "./research/research";
 import { loadNaniteDesigns } from "./research/nanites";

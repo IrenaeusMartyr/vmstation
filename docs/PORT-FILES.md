@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 828 ported, 1555 typetree only, 545 not ported, 2928 files.
+Totals: 830 ported, 1553 typetree only, 545 not ported, 2928 files.
 
 ## code
 
@@ -1557,7 +1557,7 @@ Totals: 828 ported, 1555 typetree only, 545 not ported, 2928 files.
 | hivebot.dm | typetree only | 1 | - |
 | holosign.dm | typetree only | 9 | - |
 | janicart.dm | ported | 1 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
-| kitchen_spike.dm | ported | 2 | [src/game/items/office.ts](../server/src/game/items/office.ts) |
+| kitchen_spike.dm | ported | 2 | [src/game/items/office.ts](../server/src/game/items/office.ts), [src/game/objects/frames.ts](../server/src/game/objects/frames.ts) |
 | ladders.dm | ported | 2 | [src/game/objects/ladders.ts](../server/src/game/objects/ladders.ts) |
 | lattice.dm | ported | 4 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 | life_candle.dm | typetree only | 1 | - |
@@ -1580,7 +1580,7 @@ Totals: 828 ported, 1555 typetree only, 545 not ported, 2928 files.
 | spirit_board.dm | typetree only | 1 | - |
 | stairs.dm | typetree only | 1 | - |
 | statues.dm | typetree only | 30 | - |
-| table_frames.dm | typetree only | 3 | - |
+| table_frames.dm | ported | 3 | [src/game/objects/frames.ts](../server/src/game/objects/frames.ts) |
 | tables_racks.dm | ported | 12 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 | tank_dispenser.dm | ported | 3 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | target_stake.dm | ported | 1 | [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts) |
@@ -4000,7 +4000,7 @@ Totals: 828 ported, 1555 typetree only, 545 not ported, 2928 files.
 | apc.dm | ported | 13 | [src/game/power/power.ts](../server/src/game/power/power.ts) |
 | cable.dm | ported | 5 | [src/game/power/power.ts](../server/src/game/power/power.ts) |
 | cell.dm | ported | 20 | [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts) |
-| floodlight.dm | typetree only | 2 | - |
+| floodlight.dm | ported | 2 | [src/game/objects/frames.ts](../server/src/game/objects/frames.ts) |
 | generator.dm | typetree only | 1 | - |
 | gravitygenerator.dm | ported | 5 | [src/game/power/gravity.ts](../server/src/game/power/gravity.ts) |
 | lighting.dm | ported | 16 | [src/game/machinery/lights.ts](../server/src/game/machinery/lights.ts), [src/game/objects/wallframes.ts](../server/src/game/objects/wallframes.ts) |
