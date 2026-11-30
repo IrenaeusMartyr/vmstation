@@ -1,0 +1,368 @@
+// Quirks, ported from code/datums/traits (_quirk.dm, good.dm, negative.dm, neutral.dm),
+// controllers/subsystem/processing/quirks.dm and the quirk menu in preferences.dm.
+// Names, descriptions, point values, gain/lose text, medical record text and mob traits come from
+// the /datum/quirk types in the typetree; the add/on_spawn/on_process behaviour is below.
+import { world } from "../engine/world";
+import type { Mob } from "../engine/mob";
+import { Stat } from "../engine/mob";
+import type { Item } from "../engine/item";
+import type { Turf } from "../engine/turf";
+import { escapeHtml } from "../engine/atom";
+import { Trait } from "../engine/traits";
+import { subtypesOf, resolvedVars } from "../engine/typetree";
+import { Human } from "./mobs/human";
+import type { Player } from "../net/player";
+import { addAddiction, addictionsOf } from "./reagents/addiction";
+import { REAGENTS } from "./reagents/holder";
+import { prob, pick, rand } from "./util";
+
+/** MAX_QUIRKS: the most positive quirks one character can have */
+export const MAX_QUIRKS = 6;
+/** CONFIG_GET(flag/disable_human_mood). /vm/station's mood system is not ported yet, so mood quirks are locked */
+export const MOOD_DISABLED = true;
+/** SSquirks.quirk_blacklist: quirks that can't be taken together */
+const BLACKLIST = [["Blind", "Nearsighted"], ["Jolly", "Depression", "Apathetic", "Hypersensitive"], ["Ageusia", "Vegetarian", "Deviant Tastes"], ["Ananas Affinity", "Ananas Aversion"], ["Alcohol Tolerance", "Light Drinker"]];
+
+export interface QuirkDef {
+  path: string;
+  name: string;
+  desc: string;
+  value: number;
+  gainText: string;
+  loseText: string;
+  medicalRecordText: string;
+  moodQuirk: boolean;
+  mobTrait: string | null;
+}
+
+export const QUIRKS = new Map<string, QuirkDef>();
+
+export function loadQuirks() {
+  const defs: QuirkDef[] = [];
+  for (const p of subtypesOf("/datum/quirk")) {
+    if (p === "/datum/quirk") continue;
+    const v = resolvedVars(p);
+    defs.push({
+      path: p,
+      name: String(v.name ?? p),
+      desc: String(v.desc ?? ""),
+      value: Number(v.value ?? 0),
+      gainText: String(v.gainText ?? ""),
+      loseText: String(v.loseText ?? ""),
+      medicalRecordText: String(v.medicalRecordText ?? ""),
+      moodQuirk: v.moodQuirk === true,
+      mobTrait: typeof v.mobTrait === "string" ? v.mobTrait : null,
+    });
+  }
+  // cmp_quirk_asc: positive, then negative, then neutral; by name within each
+  const group = (d: QuirkDef) => (d.value > 0 ? 0 : d.value < 0 ? 1 : 2);
+  defs.sort((a, b) => group(a) - group(b) || a.name.localeCompare(b.name));
+  QUIRKS.clear();
+  for (const d of defs) QUIRKS.set(d.name, d);
+  return QUIRKS.size;
+}
+
+// ---- the preferences side ----
+export function quirkBalance(quirks: string[]) {
+  return quirks.reduce((bal, q) => bal - (QUIRKS.get(q)?.value ?? 0), 0);
+}
+export function positiveQuirkCount(quirks: string[]) {
+  return quirks.filter((q) => (QUIRKS.get(q)?.value ?? 0) > 0).length;
+}
+function lockReason(d: QuirkDef): string | null {
+  return d.moodQuirk && MOOD_DISABLED ? "Mood is disabled." : null;
+}
+
+/** preferences.dm trait;task=update. returns a warning for the player, or null when it worked */
+export function toggleQuirk(quirks: string[], name: string): string | null {
+  const d = QUIRKS.get(name);
+  if (!d || lockReason(d)) return null;
+  for (const l of BLACKLIST) {
+    for (const q of quirks) if (l.includes(name) && l.includes(q) && q !== name) return `<span class='danger'>${escapeHtml(name)} is incompatible with ${escapeHtml(q)}.</span>`;
+  }
+  const balance = quirkBalance(quirks);
+  if (quirks.includes(name)) {
+    if (balance + d.value < 0) return "<span class='warning'>Refunding this would cause you to go below your balance!</span>";
+    quirks.splice(quirks.indexOf(name), 1);
+  } else {
+    if (d.value > 0 && positiveQuirkCount(quirks) >= MAX_QUIRKS) return `<span class='warning'>You can't have more than ${MAX_QUIRKS} positive quirks!</span>`;
+    if (balance - d.value < 0) return "<span class='warning'>You don't have enough balance to gain this quirk!</span>";
+    quirks.push(name);
+  }
+  return null;
+}
+
+/** what the Quirk Preferences page draws (SetQuirks) */
+export function quirkMenuData(quirks: string[]) {
+  return {
+    max: MAX_QUIRKS,
+    positive: positiveQuirkCount(quirks),
+    balance: quirkBalance(quirks),
+    list: [...QUIRKS.values()].map((d) => {
+      const has = quirks.includes(d.name);
+      return { name: d.name, desc: d.desc, value: d.value, cost: has ? d.value : -d.value, has, locked: lockReason(d) };
+    }),
+  };
+}
+
+// ---- the mob side ----
+interface Held { def: QuirkDef; data: Record<string, unknown> }
+const HELD = new WeakMap<Human, Held[]>();
+type Behaviour = {
+  add?(h: Human, q: Held): void;
+  onSpawn?(h: Human, q: Held): void;
+  postAdd?(h: Human, q: Held): void;
+  onProcess?(h: Human, q: Held, seconds: number): void;
+};
+
+const SLOTS_POCKETS_BAG: [string, string][] = [["in your left pocket", "l_store"], ["in your right pocket", "r_store"], ["in your backpack", "backpack"]];
+/** equip_in_one_of_slots(): pockets then backpack, else at your feet */
+function stash(h: Human, item: Item, slots = SLOTS_POCKETS_BAG): string {
+  for (const [where, slot] of slots) {
+    if (slot === "backpack") {
+      const bag = h.getSlot("back") as (Item & { storageInsert?(i: Item, u: unknown, silent?: boolean): boolean }) | null;
+      if (bag?.storageInsert?.(item, null, true)) return where;
+    } else if (slot === "hands") {
+      if (h.putInHands(item, false)) return where;
+    } else if (!h.getSlot(slot) && h.canEquip(item, slot as never, true) && h.equipToSlot(item, slot as never)) return where;
+  }
+  return "at your feet";
+}
+const spawnAt = (h: Human, type: string) => world.spawn<Item>(type, h.getTurf());
+
+/** a rough get_lumcount(): any light source reaching this turf */
+function lit(t: Turf): boolean {
+  for (let dx = -6; dx <= 6; dx++) for (let dy = -6; dy <= 6; dy++) {
+    const o = world.turfAt(t.x + dx, t.y + dy, t.z);
+    if (!o) continue;
+    const d = Math.max(Math.abs(dx), Math.abs(dy));
+    for (const a of [o, ...o.contents]) if (a.lightRange > 0 && a.lightRange >= d) return true;
+  }
+  return false;
+}
+
+const HEIRLOOMS: Record<string, string[]> = {
+  Clown: ["/obj/item/bikehorn/golden"], Mime: ["/obj/item/reagent_containers/food/snacks/baguette"],
+  Janitor: ["/obj/item/mop", "/obj/item/clothing/suit/caution", "/obj/item/reagent_containers/glass/bucket"],
+  Cook: ["/obj/item/reagent_containers/food/condiment/saltshaker", "/obj/item/kitchen/rollingpin", "/obj/item/clothing/head/chefhat"],
+  Botanist: ["/obj/item/cultivator", "/obj/item/reagent_containers/glass/bucket", "/obj/item/storage/bag/plants", "/obj/item/toy/plush/beeplushie"],
+  Bartender: ["/obj/item/reagent_containers/glass/rag", "/obj/item/clothing/head/that", "/obj/item/reagent_containers/food/drinks/shaker"],
+  Curator: ["/obj/item/pen/fountain", "/obj/item/storage/pill_bottle/dice"], Assistant: ["/obj/item/storage/toolbox/mechanical/old/heirloom"],
+  Captain: ["/obj/item/reagent_containers/food/drinks/flask/gold"], "Head of Security": ["/obj/item/book/manual/wiki/security_space_law"],
+  Warden: ["/obj/item/book/manual/wiki/security_space_law"], "Security Officer": ["/obj/item/book/manual/wiki/security_space_law", "/obj/item/clothing/head/beret/sec"],
+  Detective: ["/obj/item/reagent_containers/food/drinks/bottle/whiskey"], Lawyer: ["/obj/item/gavelhammer", "/obj/item/book/manual/wiki/security_space_law"],
+  "Research Director": ["/obj/item/toy/plush/slimeplushie"], Scientist: ["/obj/item/toy/plush/slimeplushie"],
+  "Chief Medical Officer": ["/obj/item/clothing/neck/stethoscope", "/obj/item/bodybag"], "Medical Doctor": ["/obj/item/clothing/neck/stethoscope", "/obj/item/bodybag"],
+  Chemist: ["/obj/item/book/manual/wiki/chemistry"], Virologist: ["/obj/item/reagent_containers/syringe"],
+  "Chief Engineer": ["/obj/item/clothing/head/hardhat/white", "/obj/item/screwdriver", "/obj/item/wrench", "/obj/item/weldingtool", "/obj/item/crowbar", "/obj/item/wirecutters"],
+  "Station Engineer": ["/obj/item/clothing/head/hardhat", "/obj/item/screwdriver", "/obj/item/wrench", "/obj/item/weldingtool", "/obj/item/crowbar", "/obj/item/wirecutters"],
+  "Atmospheric Technician": ["/obj/item/lighter", "/obj/item/lighter/greyscale", "/obj/item/storage/box/matches"],
+  Quartermaster: ["/obj/item/stamp", "/obj/item/stamp/denied"], "Cargo Technician": ["/obj/item/clipboard"], "Shaft Miner": ["/obj/item/pickaxe/mini", "/obj/item/shovel"],
+};
+const CIG_PACKS = ["/obj/item/storage/fancy/cigarettes", "/obj/item/storage/fancy/cigarettes/cigpack_midori", "/obj/item/storage/fancy/cigarettes/cigpack_uplift",
+  "/obj/item/storage/fancy/cigarettes/cigpack_robust", "/obj/item/storage/fancy/cigarettes/cigpack_robustgold", "/obj/item/storage/fancy/cigarettes/cigpack_carp",
+  "/obj/item/storage/fancy/cigarettes/cigars", "/obj/item/storage/fancy/cigarettes/cigars/cohiba", "/obj/item/storage/fancy/cigarettes/cigars/havana"];
+const JUNKIE_DRUGS = ["/datum/reagent/drug/crank", "/datum/reagent/drug/krokodil", "/datum/reagent/medicine/morphine", "/datum/reagent/drug/happiness", "/datum/reagent/drug/methamphetamine"];
+
+function junkieSpawn(h: Human, q: Held, smoker: boolean) {
+  const reagent = smoker ? "/datum/reagent/drug/nicotine" : pick(JUNKIE_DRUGS);
+  q.data.reagent = reagent;
+  addAddiction(h, reagent);
+  let container: Item;
+  if (smoker) container = spawnAt(h, pick(CIG_PACKS));
+  else {
+    container = spawnAt(h, "/obj/item/storage/pill_bottle");
+    const state = `pill${rand(1, 20)}`;
+    for (let i = 0; i < 7; i++) {
+      const pill = world.spawn<Item & { reagents?: { add(p: string, v: number): void } }>("/obj/item/reagent_containers/pill", container);
+      pill.iconState = state;
+      pill.reagents?.add(reagent, 1);
+    }
+  }
+  const whereDrug = stash(h, container);
+  const name = escapeHtml(REAGENTS.get(reagent)?.name ?? "something");
+  if (smoker) {
+    const lighter = spawnAt(h, "/obj/item/lighter/greyscale");
+    const whereLighter = stash(h, lighter);
+    h.toChat(`<span class='boldnotice'>There is a ${escapeHtml(container.name)} ${whereDrug}, and a lighter ${whereLighter}. Make sure you get your favorite brand when you run out.</span>`);
+  } else h.toChat(`<span class='boldnotice'>There is a ${escapeHtml(container.name)} of ${name} ${whereDrug}. Better hope you don't run out...</span>`);
+}
+
+const B: Record<string, Behaviour> = {
+  "Blind": {
+    add: (h) => void h.traits.add(Trait.Blind),
+    onSpawn: (h) => { const b = spawnAt(h, "/obj/item/clothing/glasses/blindfold/white"); if (!h.equipToSlot(b, "glasses" as never)) h.putInHands(b); },
+  },
+  "Blood Deficiency": { onProcess: (h, _q, s) => { if (h.bloodVolume > 475 - 25) h.bloodVolume -= 0.275 * (s / 2); } },
+  "Brain Tumor": { onProcess: (h, _q, s) => h.adjustBrainLoss(0.2 * (s / 2)) },
+  "Deaf": { onProcess: (h) => void (h.earDeaf = Math.max(h.earDeaf, 3)) },
+  "Nearsighted": {
+    onSpawn: (h) => { const g = spawnAt(h, "/obj/item/clothing/glasses/regular"); if (!h.equipToSlot(g, "glasses" as never)) h.putInHands(g); },
+    onProcess: (h) => { const g = h.getSlot("glasses"); if (!g?.isType("/obj/item/clothing/glasses/regular")) h.eyeBlurry = Math.max(h.eyeBlurry, 2); },
+  },
+  "Nyctophobia": {
+    onProcess: (h) => {
+      const t = h.getTurf();
+      if (!t || lit(t) || h.moveIntent !== "run") return;
+      h.toChat("<span class='warning'>Easy, easy, take it slow... you're in the dark...</span>");
+      h.moveIntent = "walk";
+      h.updateHud();
+    },
+  },
+  "Paraplegic": {
+    add: (h) => void h.traits.add("paraplegic" as Trait),
+    // legs that don't work can't hold you up: out of the wheelchair you're on the floor
+    onProcess: (h) => { if (!h.buckledTo && !h.lying) h.setResting(true, true); },
+    onSpawn: (h) => {
+      if (h.buckledTo) { const b = h.buckledTo as { buckledMobs: unknown[] }; b.buckledMobs.splice(b.buckledMobs.indexOf(h), 1); h.buckledTo = null; }
+      const t = h.getTurf();
+      if (!t) return;
+      const chair = t.contents.find((a) => a.isType("/obj/structure/chair"));
+      const wheels = world.spawn<Item & { buckleMob?(m: Human, u: Human): Promise<boolean> }>("/obj/vehicle/ridden/wheelchair", t);
+      if (chair) wheels.dir = chair.dir;
+      void wheels.buckleMob?.(h, h);
+    },
+  },
+  "Prosthetic Limb": {
+    onSpawn: (h, q) => {
+      const limb = pick(["l_arm", "r_arm", "l_leg", "r_leg"]);
+      q.data.where = { l_arm: "left arm", r_arm: "right arm", l_leg: "left leg", r_leg: "right leg" }[limb];
+      h.roboticLimbs.add(limb);
+      h.updateIcon();
+    },
+    postAdd: (h, q) => h.toChat(`<span class='boldannounce'>Your ${q.data.where} has been replaced with a surplus prosthetic. It is fragile and will easily come apart under duress. Additionally, you need to use a welding tool and cables to repair it, instead of bruise packs and ointment.</span>`),
+  },
+  "Reality Dissociation Syndrome": {
+    onProcess: (h) => {
+      const hh = h as Human & { hallucination?: number };
+      if (h.reagents.get("/datum/reagent/toxin/mindbreaker")) { hh.hallucination = 0; return; }
+      if (prob(2)) hh.hallucination = (hh.hallucination ?? 0) + rand(10, 25);
+    },
+    postAdd: (h) => h.toChat("<span class='big bold info'>Please note that your dissociation syndrome does NOT give you the right to attack people or otherwise cause any interference to the round. You are not an antagonist, and the rules will treat you the same as other crewmembers.</span>"),
+  },
+  "Social Anxiety": {
+    onProcess: (h, q) => {
+      const near = world.mobsInView(h, 3).filter((m) => m !== h && m instanceof Human && m.client).length;
+      if (prob(2 + near)) h.stuttering = Math.max(3, h.stuttering);
+      else if (prob(Math.min(3, near)) && !h.silent) {
+        h.toChat("<span class='danger'>You retreat into yourself. You <i>really</i> don't feel up to talking.</span>");
+        h.silent = Math.max(10, h.silent);
+      } else if (prob(0.5) && !q.data.dumbThing) {
+        h.toChat("<span class='userdanger'>You think of a dumb thing you said a long time ago and scream internally.</span>");
+        q.data.dumbThing = true;
+        if (prob(1)) spawnAt(h, "/obj/item/reagent_containers/food/snacks/spaghetti/pastatomato");
+      }
+    },
+  },
+  "Junkie": {
+    onSpawn: (h, q) => junkieSpawn(h, q, false),
+    onProcess: (h, q) => relapse(h, q),
+  },
+  "Smoker": {
+    onSpawn: (h, q) => junkieSpawn(h, q, true),
+    onProcess: (h, q) => relapse(h, q),
+  },
+  "Illegal Immigrant": {
+    add: (h) => { h.removeLanguage("galactic_common"); h.grantLanguage("galactic_uncommon"); },
+  },
+  "Monochromacy": {
+    add: (h) => { h.clientColours.add("monochrome"); h.updateHud(); },
+    postAdd: (h) => {
+      if (h.job !== "Detective") return;
+      h.toChat("<span class='boldannounce'>Mmm. Nothing's ever clear on this station. It's all shades of gray...</span>");
+      h.client?.sendSound({ file: "sound/ambience/ambidet1", volume: 50 });
+    },
+  },
+  "Musician": { onSpawn: (h) => { const b = spawnAt(h, "/obj/item/choice_beacon/music"); if (stash(h, b, [["backpack", "backpack"], ["hands", "hands"]]) === "at your feet") b.qdel(); } },
+  "Night Vision": { add: (h) => void (h.seeInDark = Math.max(h.seeInDark, 4)) },
+  "Photographer": { onSpawn: (h) => { const c = spawnAt(h, "/obj/item/camera"); if (!h.equipToSlot(c, "neck" as never)) h.putInHands(c); } },
+  "Spiritual": { onSpawn: (h) => { stash(h, spawnAt(h, "/obj/item/storage/fancy/candle_box"), [["backpack", "backpack"]]); stash(h, spawnAt(h, "/obj/item/storage/box/matches"), [["backpack", "backpack"]]); } },
+  "Tagger": { onSpawn: (h) => { const s = spawnAt(h, "/obj/item/toy/crayon/spraycan"); if (stash(h, s, [["backpack", "backpack"]]) === "at your feet") h.putInHands(s); } },
+  "Family Heirloom": {
+    onSpawn: (h, q) => {
+      const type = pick(HEIRLOOMS[h.job ?? ""] ?? ["/obj/item/toy/cards/deck", "/obj/item/lighter", "/obj/item/dice/d20"]);
+      const item = spawnAt(h, type);
+      q.data.heirloom = item;
+      q.data.where = stash(h, item);
+    },
+    postAdd: (h, q) => {
+      const item = q.data.heirloom as Item;
+      h.toChat(`<span class='boldnotice'>There is a precious family ${escapeHtml(item.name)} ${q.data.where}, passed down from generation to generation. Keep it safe!</span>`);
+    },
+  },
+};
+
+/** junkie/on_process: every 30 seconds, if you kicked the habit it comes back */
+function relapse(h: Human, q: Held) {
+  const now = Date.now();
+  if (now < Number(q.data.next ?? 0)) return;
+  q.data.next = now + 30_000;
+  const reagent = String(q.data.reagent ?? "");
+  if (!reagent || addictionsOf(h).some((a) => a.path === reagent)) return;
+  addAddiction(h, reagent);
+  h.toChat(`<span class='danger'>You thought you kicked it, but you suddenly feel like you need ${escapeHtml(REAGENTS.get(reagent)?.name ?? "it")} again...</span>`);
+}
+
+export function hasQuirk(h: Human, name: string) {
+  return (HELD.get(h) ?? []).some((q) => q.def.name === name);
+}
+
+/** SSquirks.AssignQuirks(): give a freshly spawned human the quirks from their character */
+export function assignQuirks(h: Human, p: Player, spawnEffects: boolean) {
+  const names = (p.prefs.quirks ?? []).filter((n) => QUIRKS.has(n));
+  // a character whose quirks no longer add up (a value changed) loses them, like the original's "invalid quirks" reset
+  if (quirkBalance(names) < 0) {
+    p.toChat("<span class='danger'>Your quirks have been reset.</span>");
+    p.prefs.quirks = [];
+    return;
+  }
+  for (const n of names) addQuirk(h, n, spawnEffects);
+}
+
+export function addQuirk(h: Human, name: string, spawnEffects: boolean) {
+  const def = QUIRKS.get(name);
+  if (!def || lockReason(def) || hasQuirk(h, name)) return;
+  const q: Held = { def, data: {} };
+  const list = HELD.get(h) ?? [];
+  list.push(q);
+  HELD.set(h, list);
+  if (!h.quirks.includes(name)) h.quirks.push(name);
+  if (def.gainText) h.toChat(def.gainText);
+  if (def.mobTrait) h.traits.add(def.mobTrait as Trait);
+  const b = B[name];
+  b?.add?.(h, q);
+  if (spawnEffects) {
+    b?.onSpawn?.(h, q);
+    // post_add after 3 seconds
+    if (b?.postAdd) setTimeout(() => { if (!h.destroyed) b.postAdd!(h, q); }, 3000);
+  }
+}
+
+export function removeQuirk(h: Human, name: string) {
+  const list = HELD.get(h) ?? [];
+  const q = list.find((x) => x.def.name === name);
+  if (!q) return;
+  list.splice(list.indexOf(q), 1);
+  h.quirks = h.quirks.filter((x) => x !== name);
+  if (q.def.mobTrait) h.traits.delete(q.def.mobTrait as Trait);
+  if (name === "Illegal Immigrant") { h.grantLanguage("galactic_common"); h.removeLanguage("galactic_uncommon"); }
+  if (name === "Monochromacy") { h.clientColours.delete("monochrome"); h.updateHud(); }
+  if (name === "Blind") h.traits.delete(Trait.Blind);
+  if (q.def.loseText) h.toChat(q.def.loseText);
+}
+
+/** get_trait_string(medical = TRUE): the medical record lines */
+export function medicalRecordText(h: Human): string[] {
+  return (HELD.get(h) ?? []).map((q) => q.def.medicalRecordText).filter(Boolean);
+}
+
+// SSquirks processing: on_process for living quirk holders
+world.events.on("lifeEnvironment", (m: Mob, seconds: number) => {
+  if (!(m instanceof Human) || m.stat === Stat.Dead) return;
+  for (const q of HELD.get(m) ?? []) B[q.def.name]?.onProcess?.(m, q, seconds);
+});
+
+// spawned as crew (roundstart or latejoin): AssignQuirks with spawn effects
+world.events.on("jobEquipped", (h: Mob) => {
+  if (h instanceof Human && h.client) assignQuirks(h, h.client, true);
+});

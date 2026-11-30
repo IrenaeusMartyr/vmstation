@@ -175,6 +175,8 @@ import { SSticker } from "./ticker";
 import { statTabsFor } from "./verbs";
 import { loadPrefs } from "./preferences";
 import { loadLanguages } from "./languages";
+import { loadQuirks } from "./quirks";
+import "./reagents/addiction";
 import { loadEmotes } from "./emotes";
 import { loadJobs, JOBS } from "./jobs";
 import "../admin/admin";
@@ -200,6 +202,7 @@ export async function bootGame() {
   const t0 = Date.now();
   info(`typetree: ${loadTypetree()} types`);
   loadLanguages();
+  info(`quirks: ${loadQuirks()}`);
   info(`emotes: ${loadEmotes()}`);
   info(`jobs: ${loadJobs()}`);
   const chem = loadReagents();

@@ -80,7 +80,10 @@ Legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | keybinds (rebindable, alt+arrows to face) | ✅ | |
 | runechat | ✅ | shorter linger than the original |
 | lobby (title screen, ready, latejoin, observe) | ✅ | |
-| character setup | ✅ | incl. preview doll (4 dirs, dressed for your top job) |
+| character setup | ✅ | ShowChoices layout, 3 character slots (max_save_slots, changeslot), random_character for new slots and new players, be_random_name per spawn, preview doll (4 dirs, dressed for your top job) |
+| quirks (datums/traits) | 🟡 | every /datum/quirk from the typetree with value/desc/gain/lose/medical record text and mob traits, SetQuirks menu + update rules (balance, MAX_QUIRKS 6, quirk_blacklist), AssignQuirks on spawn, on_clone, on_process (game/quirks.ts). Behaviour: blindness, deafness, nearsighted, blood deficiency, brain tumor, nyctophobia, paraplegic (wheelchair, crawling), prosthetic limb, insanity, social anxiety, junkie, smoker, illegal immigrant, monochromacy, musician, night vision, photographer, spiritual, tagger, family heirloom, light drinker, alcohol tolerance, drunken resilience, pacifist. Missing: mood quirks (locked: mood not ported), food preference quirks (no liked/disliked food yet), trait consumers for freerunning, skittish, voracious, light step, poor aim, prosopagnosia, empath, self-aware, heavy sleeper, frail, pushover, ageusia |
+| addictions (reagents holder addiction_list) | ✅ | threshold addiction, 6-tick stage progression, base addiction_act_stage1-4 messages, recovery at 40 (reagents/addiction.ts). Per-reagent withdrawal effects not yet |
+| mood (datum/component/mood, mood_events) | ❌ | not ported; mood quirks are locked like DISABLE_HUMAN_MOOD |
 
 ## game systems (code/modules)
 

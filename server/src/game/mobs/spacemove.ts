@@ -99,3 +99,8 @@ export const SSdrift = new DriftSubsystem();
 Master.add(SSdrift);
 
 registerType("/obj/item/tank/jetpack", Jetpack);
+
+// the Paraplegic quirk's paralysis trauma: legs don't work. a wheelchair (handled before this hook) still moves you
+world.events.on("preMove", (m: Mob, _dir: number, out: { blocked: boolean }) => {
+  if ((m as { traits?: Set<string> }).traits?.has("paraplegic") && !m.buckledTo && !(m as { lying?: boolean }).lying) out.blocked = true;
+});

@@ -181,8 +181,10 @@ export class Human extends Carbon {
   /** DNA unique enzymes, for forensics and cloning */
   dnaUE = "";
   fingerprint = "";
-  /** quirks picked in prefs */
+  /** quirk names this mob has (roundstart_quirks), see game/quirks.ts */
   quirks: string[] = [];
+  /** add_client_colour(): full screen colour filters, e.g. "monochrome" */
+  clientColours = new Set<string>();
   /** for the "Unknown" thing when your face is covered */
   faceHidden = false;
   /** Humans who are husked/disfigured */
@@ -760,6 +762,8 @@ export class Human extends Carbon {
     if (this.isBlind()) out.push("blind");
     if (this.eyeBlurry) out.push("blurry");
     if (this.drunkenness > 20) out.push("drunk");
+    // client colours (the Monochromacy quirk)
+    for (const c of this.clientColours) out.push(c);
     return out;
   }
 

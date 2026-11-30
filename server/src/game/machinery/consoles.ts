@@ -1,6 +1,7 @@
 // Station consoles: crew monitor, camera consoles, security & medical records. Ported from
 // game/machinery/computer/{crew,camera,security,medical}.dm + datacore.dm.
 // The medical record now includes your quirks (issue list: "implement quirk medical record")
+import { medicalRecordText } from "../quirks";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -47,7 +48,8 @@ export function addCrewRecord(h: Human) {
     physStatus: "Active",
     mentalStatus: "Stable",
     quirks: [...h.quirks],
-    medNotes: h.quirks.length ? `Known conditions: ${h.quirks.join(", ")}.` : "No notes.",
+    // get_trait_string(medical = TRUE): each quirk's medical_record_text
+    medNotes: medicalRecordText(h).join(" ") || "No notes.",
     criminal: "None",
     crimes: [],
     secNotes: "No notes.",

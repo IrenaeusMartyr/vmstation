@@ -83,7 +83,7 @@ export function defaultPreferences(name: string): Preferences {
     quirks: [],
     keybinds: {},
     aiCore: "ai",
-    randomName: true,
+    randomName: false,
     mutantColor: "#66cc66",
     features: { tail: "Smooth", snout: "Round", horns: "None", frills: "None", spines: "None" },
   };
@@ -353,13 +353,16 @@ export class Player {
 
   /** Stick this player into a mob */
   setMob(mob: Mob | null) {
+    // coming out of the lobby (no mob yet): the ticker may already have cleared inLobby
+    const fromLobby = this.inLobby || !this.mob;
     if (this.mob && this.mob.client === this) this.mob.client = null;
     this.mob = mob;
     if (mob) {
       if (mob.client && mob.client !== this) mob.client.setMob(null);
       mob.client = this;
       mob.ckey = this.ckey;
-      if (this.inLobby) world.events.emit("leftLobby", this);
+      // new_player/close_spawn_windows(): joining or observing stops the title music
+      if (fromLobby) world.events.emit("leftLobby", this);
       this.inLobby = false;
       mob.possessedBy(this);
       log(LogCategory.Game, `${this.ckey} took control of ${mob.name} (${mob.type})`);

@@ -1,5 +1,6 @@
 // Medical: health analyzers, defibs, sleepers, cloning. Ported from game/objects/items/devices/scanners.dm,
 // defib.dm, machinery/sleeper.dm, machinery/cloning.dm + computer/cloning.dm
+import { addQuirk } from "../quirks";
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
@@ -518,11 +519,12 @@ export class ClonePod extends Machinery {
     h.name = r.name;
     h.gender = r.gender as Human["gender"];
     h.dnaUE = r.ue;
-    h.quirks = [...r.quirks];
     Object.assign(h, r.appearance);
     h.forceMove(this);
     h.initialize();
     h.setSpecies(r.species);
+    // quirks come back with the clone (quirk/on_clone), without the spawn items
+    for (const q of r.quirks) addQuirk(h, q, false);
     // The science upgrade: a tank of synthflesh makes a healthy body in half the time
     const fleshy = this.upgraded() && this.reagents.amount(ClonePod.SYNTHFLESH) >= 100;
     if (fleshy) this.reagents.remove(ClonePod.SYNTHFLESH, 100);

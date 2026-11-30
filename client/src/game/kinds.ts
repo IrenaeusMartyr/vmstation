@@ -209,18 +209,39 @@ registerWindow("prefs", (c) => {
     return;
   }
   if (page === "quirks") {
-    c.body.append(h("div", { style: "text-align:center" }, h("h2", null, "Quirk Setup"), b("Current Quirks: "), p.quirks.length ? p.quirks.join(", ") : "None", br(), br(),
-      h("span", { class: "dim" }, "Quirks are listed in your medical records."), br(), br()));
-    for (const q of d.quirks) {
-      const on = p.quirks.includes(q);
-      c.body.append(h("div", null, b(`${q}: `), link(on ? "Remove" : "Take", () => send({ quirks: on ? p.quirks.filter((x: string) => x !== q) : [...p.quirks, q] }), on)));
+    // SetQuirks(): the original quirk menu
+    const q = d.quirks as { max: number; positive: number; balance: number; list: { name: string; desc: string; value: number; cost: number; has: boolean; locked: string | null }[] };
+    const done = () => { c.state.page = ""; redraw(); };
+    c.body.append(
+      h("div", { style: "text-align:center" }, b("Choose quirk setup")), br(),
+      h("div", { style: "text-align:center" }, "Left-click to add or remove quirks. You need negative quirks to have positive ones.", br(), "Quirks are applied at roundstart and cannot normally be removed."),
+      h("div", { style: "text-align:center" }, link("Done", done)),
+      h("hr"),
+      h("div", { style: "text-align:center" }, b("Current quirks:"), ` ${p.quirks.length ? p.quirks.join(", ") : "None"}`),
+      h("div", { style: "text-align:center" }, `${q.positive} / ${q.max} max positive quirks`, br(), b("Quirk balance remaining:"), ` ${q.balance}`), br(),
+    );
+    for (const x of q.list) {
+      const colour = x.value === 0 ? "#AAAAFF" : x.value > 0 ? "#AAFFAA" : "#FFAAAA";
+      const name = h("span", { style: `color:${colour}` }, x.name);
+      if (x.locked) {
+        c.body.append(h("div", null, name, ` - ${x.desc} `, h("span", { style: "color:red" }, b(`LOCKED: ${x.locked}`))));
+      } else {
+        const cost = x.cost > 0 ? `+${x.cost}` : String(x.cost);
+        c.body.append(h("div", null, link(`${x.has ? "Remove" : "Take"} (${cost} pts.)`, () => send({ toggleQuirk: x.name })), " ", x.has ? h("b", null, name) : name, ` - ${x.desc}`));
+      }
     }
-    c.body.append(br(), h("div", { style: "text-align:center" }, link("Done", () => { c.state.page = ""; redraw(); })));
+    c.body.append(br(), h("div", { style: "text-align:center" }, link("Reset Quirks", () => send({ resetQuirks: true }))));
     return;
   }
 
   if (tab === "character") {
-    c.body.append(h("div", { style: "text-align:center" }, link("Set Occupation Preferences", () => { c.state.page = "jobs"; redraw(); }), link("Configure Quirks", () => { c.state.page = "quirks"; redraw(); })));
+    // the character slots, the current one highlighted (preferences.dm changeslot)
+    c.body.append(h("div", { style: "text-align:center" }, ...(d.slotNames as string[]).map((n, i) => link(n, () => send({ changeSlot: i + 1 }), d.defaultSlot === i + 1))));
+    c.body.append(
+      h("div", { style: "text-align:center" }, h("h2", null, "Occupation Choices"), link("Set Occupation Preferences", () => { c.state.page = "jobs"; redraw(); })),
+      h("div", { style: "text-align:center" }, h("h2", null, "Quirk Setup"), link("Configure Quirks", () => { c.state.page = "quirks"; redraw(); })),
+      h("div", { style: "text-align:center" }, b("Current Quirks: "), p.quirks.length ? p.quirks.join(", ") : "None"),
+    );
     const preview = d.preview
       ? (() => {
         const pv = d.preview as { job: string; icon: string; state: string; overlays: { icon: string; state: string; color?: string }[] };

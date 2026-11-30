@@ -206,6 +206,9 @@ export class Hud {
     }
     if (screens.includes("blurry")) g.fillStyle(0x777777, 0.25).fillRect(0, 0, full, fh);
     if (screens.includes("drunk")) g.fillStyle(0x553311, 0.12).fillRect(0, 0, full, fh);
+    // client colour: monochrome (datum/client_colour/monochrome) greys out the whole game view
+    const canvas = this.scene.game.canvas;
+    canvas.style.filter = screens.includes("monochrome") ? "grayscale(100%)" : "";
     this.scene.hudLayer.add(g);
     g.setDepth(-1);
     this.screens.push(g);

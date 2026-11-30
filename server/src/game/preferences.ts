@@ -10,6 +10,7 @@ import { jobList, JOBS, equipOutfit } from "./jobs";
 import { world } from "../engine/world";
 import { db } from "../database/db";
 import { S2C } from "@vmstation/shared";
+import { toggleQuirk, quirkMenuData } from "./quirks";
 
 const HEX = /^#[0-9a-f]{6}$/i;
 const BACKPACKS = ["Backpack", "Satchel", "Duffel Bag"];
@@ -25,8 +26,63 @@ export function cleanName(raw: unknown): string | null {
     .join(" ");
 }
 
+// ---- character slots (preferences.dm max_save_slots = 3, default_slot) ----
+export const MAX_SAVE_SLOTS = 3;
+/** fields saved per character slot. everything else in Preferences is a game preference shared by all slots */
+const CHARACTER_KEYS = ["realName", "gender", "age", "species", "skinTone", "hairStyle", "hairColor", "facialHairStyle", "facialHairColor", "eyeColor",
+  "underwear", "undershirt", "socks", "backpack", "jobPrefs", "joinAsAssistant", "quirks", "randomName", "mutantColor", "features"] as const;
+type Character = Partial<Pick<Preferences, (typeof CHARACTER_KEYS)[number]>>;
+
+function characterOf(prefs: Preferences): Character {
+  return Object.fromEntries(CHARACTER_KEYS.map((k) => [k, structuredClone(prefs[k])])) as Character;
+}
+
+/** preferences/random_character(): a random look and a random name from the species' naming scheme */
+export function randomCharacter(base: Preferences): Character {
+  const pickOne = <T,>(l: readonly T[]) => l[Math.floor(Math.random() * l.length)];
+  const hex = () => "#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0");
+  const gender: "male" | "female" = Math.random() < 0.5 ? "male" : "female";
+  const sp = allSpecies().find((s) => s.id === base.species && s.roundstart) ?? allSpecies().find((s) => s.id === "human")!;
+  const hairColor = hex();
+  return {
+    ...characterOf(base),
+    realName: sp.randomName?.(gender) ?? randomName(gender),
+    gender,
+    age: 17 + Math.floor(Math.random() * (85 - 17 + 1)),
+    skinTone: pickOne(Object.keys(SKIN_TONES)),
+    hairStyle: pickOne(accessories("hair").map((a) => a.name)),
+    hairColor,
+    facialHairStyle: gender === "male" ? pickOne(["Shaved", ...accessories("facial_hair").map((a) => a.name)]) : "Shaved",
+    facialHairColor: hairColor,
+    eyeColor: hex(),
+    underwear: pickOne(["Nude", ...accessories("underwear").map((a) => a.name)]),
+    undershirt: pickOne(["Nude", ...accessories("undershirt").map((a) => a.name)]),
+    socks: pickOne(["Nude", ...accessories("socks").map((a) => a.name)]),
+  };
+}
+
+function saveAll(p: Player) {
+  const slots = (p.prefs.slots as (Character | null)[] | undefined) ?? [];
+  const idx = Number(p.prefs.defaultSlot ?? 1) - 1;
+  slots[idx] = characterOf(p.prefs);
+  p.prefs.slots = slots;
+  void db.savePrefs(p.ckey, p.prefs);
+}
+
+/** the "changeslot" link: load that slot, or roll a new random character into it */
+export function changeSlot(p: Player, n: number) {
+  if (!Number.isInteger(n) || n < 1 || n > MAX_SAVE_SLOTS) return;
+  saveAll(p);
+  const slots = p.prefs.slots as (Character | null)[];
+  const ch = slots[n - 1] ?? randomCharacter(p.prefs);
+  Object.assign(p.prefs, ch, { defaultSlot: n });
+  saveAll(p);
+  p.send(S2C.uiUpdate, { id: "prefs", data: prefsWindowData(p) });
+}
+
 export function updatePrefs(p: Player, raw: Record<string, unknown>) {
   const prefs = p.prefs;
+  if (typeof raw.changeSlot === "number") return changeSlot(p, raw.changeSlot);
   const str = (k: string) => (typeof raw[k] === "string" ? (raw[k] as string) : undefined);
   const name = cleanName(raw.realName);
   if (name) prefs.realName = name;
@@ -66,7 +122,12 @@ export function updatePrefs(p: Player, raw: Record<string, unknown>) {
   if (Array.isArray(raw.beSpecial)) prefs.beSpecial = (raw.beSpecial as unknown[]).filter((x) => typeof x === "string").slice(0, 30) as string[];
   if (typeof raw.chatFontSize === "number") prefs.chatFontSize = Math.max(8, Math.min(28, raw.chatFontSize));
   if (raw.theme === "dark" || raw.theme === "light") prefs.theme = raw.theme;
-  if (Array.isArray(raw.quirks)) prefs.quirks = (raw.quirks as unknown[]).filter((x) => typeof x === "string").slice(0, 10) as string[];
+  // quirks change one at a time through the original's rules (balance, MAX_QUIRKS, conflicts)
+  if (typeof raw.toggleQuirk === "string") {
+    const warn = toggleQuirk(prefs.quirks, raw.toggleQuirk);
+    if (warn) p.toChat(warn);
+  }
+  if (raw.resetQuirks === true) prefs.quirks = [];
   if (raw.keybinds && typeof raw.keybinds === "object") {
     const kb: Record<string, string> = {};
     for (const [k, v] of Object.entries(raw.keybinds as Record<string, unknown>)) if (typeof v === "string" && k.length < 40 && v.length < 30) kb[k] = v;
@@ -83,13 +144,26 @@ export function updatePrefs(p: Player, raw: Record<string, unknown>) {
     }
     prefs.features = f;
   }
-  void db.savePrefs(p.ckey, prefs);
+  saveAll(p);
   p.send(S2C.uiUpdate, { id: "prefs", data: prefsWindowData(p) });
 }
 
 export async function loadPrefs(p: Player) {
   const saved = await db.loadPrefs(p.ckey);
-  p.prefs = { ...defaultPreferences(p.key), ...(saved ?? {}) } as Preferences;
+  p.prefs = { ...defaultPreferences(""), ...(saved ?? {}) } as Preferences;
+  const slots = p.prefs.slots as (Character | null)[] | undefined;
+  if (!saved) {
+    // a new player: "let's create a random character then - rather than a fat, bald and naked man"
+    Object.assign(p.prefs, randomCharacter(p.prefs), { defaultSlot: 1 });
+  } else if (!slots) {
+    // saved before slots existed: that character becomes slot 1
+    p.prefs.defaultSlot = 1;
+    if (!p.prefs.realName || p.prefs.realName === p.key) p.prefs.realName = randomCharacter(p.prefs).realName!;
+  } else {
+    const n = Math.min(MAX_SAVE_SLOTS, Math.max(1, Number(p.prefs.defaultSlot) || 1));
+    Object.assign(p.prefs, slots[n - 1] ?? randomCharacter(p.prefs), { defaultSlot: n });
+  }
+  saveAll(p);
 }
 
 /** The preview doll: a throwaway human wearing your prefs and the outfit of your top job. never touches the map */
@@ -113,8 +187,11 @@ function previewDoll(p: Player) {
 
 /** Everything the character setup window needs */
 export function prefsWindowData(p: Player) {
+  const slots = (p.prefs.slots as (Character | null)[] | undefined) ?? [];
   return {
     prefs: p.prefs,
+    slotNames: Array.from({ length: MAX_SAVE_SLOTS }, (_, i) => slots[i]?.realName || `Character${i + 1}`),
+    defaultSlot: Number(p.prefs.defaultSlot) || 1,
     preview: previewDoll(p),
     species: allSpecies().filter((s) => s.roundstart).map((s) => ({ id: s.id, name: s.name })),
     skinTones: Object.keys(SKIN_TONES),
@@ -125,7 +202,7 @@ export function prefsWindowData(p: Player) {
     socks: ["Nude", ...accessories("socks").map((a) => a.name)],
     backpacks: BACKPACKS,
     jobs: jobList().map((j) => ({ title: j.title, department: j.department, color: j.selectionColor, ban: banText(p, j.title, j.department) })),
-    quirks: ["Light Drinker", "Nearsighted", "Night Vision", "Prosthetic Limb", "Social Anxiety", "Alcohol Tolerance", "Freerunning", "Skittish", "Voracious", "Nyctophobia", "Heavy Sleeper", "Pacifist", "Blind", "Deaf", "Mute"],
+    quirks: quirkMenuData(p.prefs.quirks),
     ghostForms: GHOST_FORMS,
     lizard: Object.fromEntries(Object.keys(LIZARD_PARTS).map((k) => [k, lizardOptions(k).map((o) => o.name)])),
     antagRoles: ["traitor", "brother", "changeling", "wizard", "cultist", "revolutionary", "operative", "gangster", "blob", "abductor", "alien", "monkey"],
@@ -149,7 +226,8 @@ export function applyPrefsToHuman(h: Human, p: Player) {
   h.age = pr.age;
   const sp = allSpecies().find((x) => x.id === pr.species);
   const rnd = () => sp?.randomName?.(pr.gender) ?? randomName(pr.gender);
-  h.realName = pr.randomName && !pr.realName ? rnd() : pr.realName || rnd();
+  // be_random_name: a fresh random name every time this character spawns
+  h.realName = pr.randomName ? rnd() : pr.realName || rnd();
   h.name = h.realName;
   h.setSpecies(pr.species);
   h.skinTone = pr.skinTone;
@@ -161,7 +239,6 @@ export function applyPrefsToHuman(h: Human, p: Player) {
   h.underwear = pr.underwear;
   h.undershirt = pr.undershirt;
   h.socks = pr.socks;
-  h.quirks = [...pr.quirks];
   h.mutantColor = pr.mutantColor ?? null;
   h.features = { ...(pr.features ?? {}) };
   (h as any).applyQuirks?.();

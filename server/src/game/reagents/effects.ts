@@ -235,8 +235,8 @@ export function metabolize(m: Carbon, seconds: number) {
           m.nutrition = Math.min(600, m.nutrition + def.nutrimentFactor * REM * 2);
         }
         if (r.path.startsWith("/datum/reagent/consumable/ethanol") && def.boozepwr) {
-          // ALCOHOL_RATE 0.005 * sqrt(volume) * boozepwr, dwarves barely notice
-          const tolerance = m.hasTrait(Trait.AlcoholTolerance) ? 0.3 : 1;
+          // ALCOHOL_RATE 0.005 * sqrt(volume) * boozepwr; TRAIT_ALCOHOL_TOLERANCE x0.7, TRAIT_LIGHT_DRINKER x2
+          const tolerance = (m.hasTrait(Trait.AlcoholTolerance) ? 0.7 : 1) * (m.hasTrait("light_drinker" as Trait) ? 2 : 1);
           m.drunkenness = Math.max(0, m.drunkenness + Math.sqrt(r.volume) * def.boozepwr * 0.005 * tolerance);
         }
         if (r.path.startsWith("/datum/reagent/toxin")) {
@@ -264,10 +264,15 @@ export function metabolize(m: Carbon, seconds: number) {
 /** The original's drunkenness thresholds (carbon/life.dm handle_status_effects) */
 function drunkEffects(m: Carbon) {
   const d = m.drunkenness;
+  // TRAIT_DRUNK_HEALING (Drunken Resilience): heals a little at 6+, more at 41+ and 61+
+  const heal = m.hasTrait("drunk_healing" as Trait);
   if (d >= 6) {
     if (prob(25)) m.slurring += 2;
     m.jitteriness = Math.max(m.jitteriness - 3, 0);
+    if (heal) { m.adjustBruteLoss(-0.12, false); m.adjustFireLoss(-0.06, false); }
   }
+  if (heal && d >= 41) { m.adjustBruteLoss(-0.3, false); m.adjustFireLoss(-0.15, false); }
+  if (heal && d >= 61) { m.adjustBruteLoss(-0.4, false); m.adjustFireLoss(-0.2, false); }
   if (d >= 11 && m.slurring < 5) m.slurring += 1.2;
   if (d >= 41) {
     if (prob(25)) m.confused += 2;

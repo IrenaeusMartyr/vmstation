@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1407 ported, 1062 typetree only, 459 not ported, 2928 files.
+Totals: 1412 ported, 1058 typetree only, 458 not ported, 2928 files.
 
 ## code
 
@@ -360,7 +360,7 @@ Totals: 1407 ported, 1062 typetree only, 459 not ported, 2928 files.
 | obj.dm | not ported | 0 | - |
 | processing.dm | not ported | 0 | - |
 | projectiles.dm | not ported | 0 | - |
-| quirks.dm | not ported | 0 | - |
+| quirks.dm | ported | 0 | [src/game/quirks.ts](../server/src/game/quirks.ts) |
 | wet_floors.dm | not ported | 0 | - |
 
 ## code/datums
@@ -718,10 +718,10 @@ Totals: 1407 ported, 1062 typetree only, 459 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| _quirk.dm | typetree only | 2 | - |
-| good.dm | typetree only | 16 | - |
-| negative.dm | typetree only | 24 | - |
-| neutral.dm | typetree only | 7 | - |
+| _quirk.dm | ported | 2 | [src/game/quirks.ts](../server/src/game/quirks.ts) |
+| good.dm | ported | 16 | [src/game/quirks.ts](../server/src/game/quirks.ts) |
+| negative.dm | ported | 24 | [src/game/quirks.ts](../server/src/game/quirks.ts) |
+| neutral.dm | ported | 7 | [src/game/quirks.ts](../server/src/game/quirks.ts) |
 
 ## code/datums/weather
 
@@ -2627,7 +2627,7 @@ Totals: 1407 ported, 1062 typetree only, 459 not ported, 2928 files.
 | darkmode.dm | not ported | 0 | - |
 | message.dm | not ported | 0 | - |
 | player_details.dm | typetree only | 1 | - |
-| preferences.dm | ported | 1 | [client/src/game/kinds.ts](../client/src/game/kinds.ts) |
+| preferences.dm | ported | 1 | [client/src/game/kinds.ts](../client/src/game/kinds.ts), [src/game/preferences.ts](../server/src/game/preferences.ts), [src/game/quirks.ts](../server/src/game/quirks.ts) |
 | preferences_savefile.dm | not ported | 0 | - |
 | preferences_toggles.dm | not ported | 0 | - |
 
@@ -4306,7 +4306,7 @@ Totals: 1407 ported, 1062 typetree only, 459 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | colors.dm | ported | 0 | [src/game/reagents/holder.ts](../server/src/game/reagents/holder.ts) |
-| holder.dm | ported | 1 | [src/game/reagents/holder.ts](../server/src/game/reagents/holder.ts) |
+| holder.dm | ported | 1 | [src/game/reagents/addiction.ts](../server/src/game/reagents/addiction.ts), [src/game/reagents/holder.ts](../server/src/game/reagents/holder.ts) |
 | reagents.dm | ported | 1 | [src/game/reagents/effects.ts](../server/src/game/reagents/effects.ts), [src/game/reagents/holder.ts](../server/src/game/reagents/holder.ts) |
 | recipes.dm | ported | 1 | [src/game/reagents/holder.ts](../server/src/game/reagents/holder.ts), [src/game/reagents/special.ts](../server/src/game/reagents/special.ts) |
 
