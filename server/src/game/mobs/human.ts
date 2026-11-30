@@ -505,6 +505,12 @@ export class Human extends Carbon {
       this.checkSelf();
       return true;
     }
+    // martial arts get first dibs on help-less intents (combat/martial.ts)
+    if (user.intent !== Intent.Help) {
+      const ma = { handled: false };
+      world.events.emit("martialAttack", user, this, user.intent, ma);
+      if (ma.handled) return true;
+    }
     switch (user.intent) {
       case Intent.Help:
         return this.helpedBy(user);

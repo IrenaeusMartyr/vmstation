@@ -144,6 +144,7 @@ import "./items/cartridges";
 import "./items/assembly2";
 import "./power/singularity";
 import "./items/photography";
+import "./combat/martial";
 import "./silicon/aicore";
 import "./silicon/holopad";
 import "./items/camera";

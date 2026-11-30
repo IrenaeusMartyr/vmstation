@@ -58,60 +58,100 @@ const SPELLS: Spell[] = [
     cast(u) { u.invisibility = 60; u.density = false; u.traits.add(Trait.Jaunting); u.addTimer(() => { u.invisibility = 0; u.density = true; u.traits.delete(Trait.Jaunting); }, 50); } },
 ];
 
+/** who knows which spells. wizards, scroll readers and the odd spell implant all go through here */
+interface Caster {
+  spells: Map<string, number>; // id -> ready at (ms)
+  pending: Spell | null;
+  /** spells that work without the robe (implants, some scrolls) */
+  robeless: Set<string>;
+}
+const casters = new WeakMap<Human, Caster>();
+export function casterOf(h: Human): Caster {
+  let c = casters.get(h);
+  if (!c) casters.set(h, (c = { spells: new Map(), pending: null, robeless: new Set() }));
+  return c;
+}
+export const spellById = (id: string) => SPELLS.find((s) => s.id === id) ?? null;
+export const spellIds = () => SPELLS.map((s) => s.id);
+export function knowsSpell(h: Human, id: string) {
+  return casters.get(h)?.spells.has(id) ?? false;
+}
+export function grantSpell(h: Human, id: string, robeless = false) {
+  const s = spellById(id);
+  if (!s) return false;
+  const c = casterOf(h);
+  if (robeless) c.robeless.add(id);
+  if (c.spells.has(id)) return true;
+  c.spells.set(id, 0);
+  h.addAction({ id: `spell_${s.id}`, name: s.name, icon: "icons/mob/actions/actions_spells", state: s.icon, use: () => castSpell(h, s) } as MobAction);
+  return true;
+}
+export function revokeSpell(h: Human, id: string) {
+  const c = casters.get(h);
+  if (!c?.spells.delete(id)) return;
+  c.robeless.delete(id);
+  h.removeAction(`spell_${id}`);
+}
+function castSpell(u: Human, s: Spell) {
+  if (u.stat !== Stat.Conscious) return;
+  const c = casterOf(u);
+  const ready = c.spells.get(s.id) ?? 0;
+  if (Date.now() < ready) {
+    u.toChat(`<span class='notice'>${escapeHtml(s.name)} is still recharging.</span>`);
+    return;
+  }
+  // no robes, no magic. the og rule
+  if (!c.robeless.has(s.id) && !(u.slots.wear_suit?.isType("/obj/item/clothing/suit/wizrobe") || u.slots.wear_suit?.isType("/obj/item/clothing/suit/space/hardsuit/wizard")) && s.id !== "blink") {
+    u.toChat("<span class='warning'>I don't feel strong enough without my robe.</span>");
+    return;
+  }
+  if (s.targeted) {
+    c.pending = s;
+    u.toChat(`<span class='notice'>Click a target for ${escapeHtml(s.name)}. (Click yourself to cancel.)</span>`);
+    return;
+  }
+  finishSpell(u, s, null);
+}
+function finishSpell(u: Human, s: Spell, target: Atom | null) {
+  if (s.invocation) u.say(s.invocation);
+  s.cast(u, target);
+  casterOf(u).spells.set(s.id, Date.now() + s.cooldown * 1000);
+  log(LogCategory.Attack, `${u.ckey} cast ${s.name}${target ? ` at ${target.name}` : ""}`);
+}
+
 export class Wizard extends AntagDatum {
   override id = "wizard";
   override name = "Wizard";
   override roleColor = "#7b2cbf";
   points = 10;
-  spells = new Map<string, number>(); // id -> ready at (ms)
-  pendingTarget: Spell | null = null;
+  get spells(): Map<string, number> {
+    return this.body ? casterOf(this.body).spells : new Map();
+  }
   override onGain() {
     super.onGain();
     this.rollObjectives(2);
   }
   learn(s: Spell) {
-    this.spells.set(s.id, 0);
-    this.body?.addAction({ id: `spell_${s.id}`, name: s.name, icon: "icons/mob/actions/actions_spells", state: s.icon, use: () => this.cast(s) } as MobAction);
+    if (this.body) grantSpell(this.body, s.id);
   }
   cast(s: Spell) {
-    const u = this.body;
-    if (!u || u.stat !== Stat.Conscious) return;
-    const ready = this.spells.get(s.id) ?? 0;
-    if (Date.now() < ready) {
-      u.toChat(`<span class='notice'>${escapeHtml(s.name)} is still recharging.</span>`);
-      return;
-    }
-    // no robes, no magic. the og rule
-    if (!(u.slots.wear_suit?.isType("/obj/item/clothing/suit/wizrobe") || u.slots.wear_suit?.isType("/obj/item/clothing/suit/space/hardsuit/wizard")) && s.id !== "blink") {
-      u.toChat("<span class='warning'>I don't feel strong enough without my robe.</span>");
-      return;
-    }
-    if (s.targeted) {
-      this.pendingTarget = s;
-      u.toChat(`<span class='notice'>Click a target for ${escapeHtml(s.name)}. (Click yourself to cancel.)</span>`);
-      return;
-    }
-    this.finish(s, null);
+    if (this.body) castSpell(this.body, s);
   }
   finish(s: Spell, target: Atom | null) {
-    const u = this.body!;
-    if (s.invocation) u.say(s.invocation);
-    s.cast(u, target);
-    this.spells.set(s.id, Date.now() + s.cooldown * 1000);
-    log(LogCategory.Attack, `${u.ckey} cast ${s.name}${target ? ` at ${target.name}` : ""}`);
+    if (this.body) finishSpell(this.body, s, target);
   }
 }
 
 /** targeted spells eat the next click (hooked from click.ts via the event) */
 world.events.on("preClick", (user: Mob, target: Atom, result: { handled: boolean }) => {
   if (!(user instanceof Human)) return;
-  const w = user.antags.get("wizard") as Wizard | undefined;
-  if (!w?.pendingTarget) return;
-  const s = w.pendingTarget;
-  w.pendingTarget = null;
+  const c = casters.get(user);
+  if (!c?.pending) return;
+  const s = c.pending;
+  c.pending = null;
   result.handled = true;
   if (target === user) return;
-  w.finish(s, target);
+  finishSpell(user, s, target);
 });
 
 export class Spellbook extends Item {

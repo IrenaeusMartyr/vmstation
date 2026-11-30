@@ -125,8 +125,8 @@ export class Projectile extends Obj {
         if (c.stat === Stat.Dead && this.original !== c) continue;
         this.glideMs = 40;
         this.setLoc(next, true);
-        this.hit(c);
-        return false;
+        // true = deflected (sleeping carp and friends), keep flying
+        return this.hit(c);
       }
       if (c.density && !(c as any).isType?.("/obj/structure/table") && !(c as any).isType?.("/obj/structure/grille") && !c.canPass(this as any, next, here)) {
         this.hit(c);
@@ -139,8 +139,20 @@ export class Projectile extends Obj {
     return true;
   }
 
-  hit(target: Atom) {
+  /** returns true if the projectile carries on (deflected) */
+  hit(target: Atom): boolean {
     if (target instanceof Living) {
+      const out = { deflect: false };
+      world.events.emit("mobProjectileHit", target, this, out);
+      if (out.deflect) {
+        // SHING. off it goes at a random angle, and now it's their bullet
+        const a = Math.random() * Math.PI * 2;
+        this.vx = Math.cos(a);
+        this.vy = Math.sin(a);
+        this.firer = target;
+        this.turn = Math.round((Math.atan2(this.vx, this.vy) * 180) / Math.PI);
+        return true;
+      }
       this.playSound(this.hitsound, 50, true);
       if (!this.nodamage) {
         const armor = target.getArmor(this.defZone, this.flag) - this.armourPenetration;
@@ -162,6 +174,7 @@ export class Projectile extends Obj {
       }
       if (target.isTurf()) this.playSound(this.flag === "bullet" ? "ricochet" : "sound/weapons/effects/searwall.ogg", 30, true);
     }
+    return false;
   }
 }
 

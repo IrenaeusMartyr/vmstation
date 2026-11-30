@@ -256,6 +256,8 @@ export function equipForJob(h: Human, job: Job, p: Player | null) {
   }
   const pda = h.slots.belt as any;
   if (pda?.setOwner) pda.setOwner(h.realName, job.title);
+  // job perks that aren't items (the cook's Close Quarters Cooking lives in combat/martial.ts)
+  world.events.emit("jobEquipped", h, job.title);
   // plasmamen QoL (issue #3): spawn sealed in an envirosuit with internals already running
   if (h.speciesId === "plasmaman") {
     // taking off the jumpsuit drops whatever clips onto it, so hold onto those and put em back after
