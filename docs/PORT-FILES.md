@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 668 ported, 1703 typetree only, 557 not ported, 2928 files.
+Totals: 670 ported, 1702 typetree only, 556 not ported, 2928 files.
 
 ## code
 
@@ -1811,7 +1811,7 @@ Totals: 668 ported, 1703 typetree only, 557 not ported, 2928 files.
 | beakerpanel.dm | not ported | 0 | - |
 | bluespacearty.dm | not ported | 0 | - |
 | borgpanel.dm | typetree only | 1 | - |
-| cinematic.dm | not ported | 0 | - |
+| cinematic.dm | ported | 0 | [src/game/antag/narsie.ts](../server/src/game/antag/narsie.ts) |
 | deadsay.dm | not ported | 0 | - |
 | debug.dm | not ported | 0 | - |
 | diagnostics.dm | not ported | 0 | - |
@@ -4027,7 +4027,7 @@ Totals: 668 ported, 1703 typetree only, 557 not ported, 2928 files.
 | field_generator.dm | ported | 1 | [src/game/power/singularity.ts](../server/src/game/power/singularity.ts) |
 | generator.dm | ported | 1 | [src/game/power/singularity.ts](../server/src/game/power/singularity.ts) |
 | investigate.dm | not ported | 0 | - |
-| narsie.dm | typetree only | 4 | - |
+| narsie.dm | ported | 4 | [src/game/antag/narsie.ts](../server/src/game/antag/narsie.ts) |
 | singularity.dm | ported | 1 | [src/game/power/singularity.ts](../server/src/game/power/singularity.ts) |
 
 ## code/modules/power/singularity/particle_accelerator

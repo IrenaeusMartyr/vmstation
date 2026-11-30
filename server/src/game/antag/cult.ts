@@ -12,7 +12,6 @@ import { AntagDatum, Objective, pickCandidates, possibleTargets } from "./antag"
 import { cultHooks } from "./constructs";
 import { registerMode } from "../gamemodes/modes";
 import { registerUI } from "../ui";
-import { SSticker } from "../ticker";
 import { priorityAnnounce } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick, shuffle, prob } from "../util";
@@ -145,12 +144,7 @@ registerMode("cult", () => ({
     world.broadcast("<b>The current game mode is - Cult!</b><br><b>Some crewmembers are attempting to start a cult!<br>Cultists - complete your objectives. Convert crewmembers to your cause by using the offer rune. Remember - there is no you, there is only the cult.<br>Personnel - Do not let the cult succeed in its mission. Brainwashing them with holy water reverts them to whatever CentCom-allowed faith they had.</b>");
   },
 }));
-// Until the Geometer herself walks the station, her arrival ends the round
-world.events.on("narsieSummoned", () => {
-  world.broadcast("<span class='cultlarge'>NAR'SIE HAS RISEN</span>");
-  for (const p of world.players) p.sendSound({ file: "sound/creatures/narsie_rises", volume: 100 });
-  SSticker.endRound("Nar'Sie has been summoned! The cult wins!");
-});
+// Nar'Sie's arrival (antag/narsie.ts) decides how the round ends
 // Soulstones and constructs (antag/constructs.ts) ask us who's in the cult
 cultHooks.isCultist = isCultist;
 cultHooks.makeCultist = (m) => void makeCultist(m);

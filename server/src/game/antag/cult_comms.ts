@@ -233,18 +233,18 @@ export class CultMark extends Effect {
 }
 let mark: CultMark | null = null;
 let markExpiry: ReturnType<typeof setTimeout> | null = null;
-export function setBloodTarget(target: Atom, by: Mob, durationDs: number) {
+export function setBloodTarget(target: Atom, by: Atom, durationDs: number, announce = true) {
   const t = target.getTurf();
   if (!t) return false;
   cultState.bloodTarget = target;
   mark = world.spawn<CultMark>("/obj/effect/cult_mark", t);
   mark.target = target;
-  for (const c of cultists()) {
+  if (announce) for (const c of cultists()) {
     if (c.stat === Stat.Dead) continue;
     c.toChat(`<span class='cultlarge'><b>${e(by.name)} has marked ${e(target.name)} in the ${e(t.area.name)} as the cult's top priority, get there immediately!</b></span>`);
     c.client?.sendSound({ file: pick(["sound/hallucinations/over_here2.ogg", "sound/hallucinations/over_here3.ogg"]), volume: 75 });
   }
-  log(LogCategory.Game, `${by.ckey} marked ${target.name} as the cult's blood target`);
+  log(LogCategory.Game, `${(by as Mob).ckey ?? by.name} marked ${target.name} as the cult's blood target`);
   if (markExpiry) clearTimeout(markExpiry);
   markExpiry = setTimeout(() => clearBloodTarget(true), durationDs * 100);
   return true;

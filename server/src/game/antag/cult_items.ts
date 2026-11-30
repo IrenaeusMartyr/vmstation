@@ -629,7 +629,7 @@ export class BloodBeam extends Item {
           t.playSound("sound/machines/clockcult/ark_damage.ogg", 50, true);
           break;
         }
-        world.events.emit("narsieAct", t);
+        world.events.emit("narsieAct", t, true, true);
         for (const m of [...t.contents]) {
           if (!(m instanceof Living)) continue;
           if (isCultist(m)) {

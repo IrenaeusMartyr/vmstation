@@ -34,6 +34,10 @@ class ShuttleSubsystem extends Subsystem {
   timerEnd = 0;
   callReason = "";
   canRecall = true;
+  /** SSshuttle.lockdown: nobody can call the shuttle (an extinction-class event is underway) */
+  lockdown = false;
+  /** registerHostileEnvironment(): while any of these exist, a docked shuttle won't leave */
+  hostileEnvironments = new Set<{ destroyed: boolean }>();
   emergencyNoEscape = false;
   /** The station map's json says which shuttle templates to use (cargo_box etc) */
   mapShuttles: Record<string, string> = {};
@@ -100,6 +104,7 @@ class ShuttleSubsystem extends Subsystem {
   // ---- the emergency shuttle ----
   call(reason: string, by: string) {
     if (!this.emergency || (this.mode !== "idle" && this.mode !== "recalled")) return false;
+    if (this.lockdown) return false;
     const red = security.level === "red" || security.level === "delta";
     const time = red ? CALL_TIME / 2 : CALL_TIME;
     this.mode = "called";
@@ -144,6 +149,9 @@ class ShuttleSubsystem extends Subsystem {
         }
         break;
       case "docked":
+        for (const h of [...this.hostileEnvironments]) if (h.destroyed) this.hostileEnvironments.delete(h);
+        // Something hostile on the station: the shuttle stays put
+        if (this.hostileEnvironments.size && world.time >= this.timerEnd) this.timerEnd = world.time + 100;
         if (world.time >= this.timerEnd) {
           this.moveToTransit(this.emergency);
           this.mode = "escape";
