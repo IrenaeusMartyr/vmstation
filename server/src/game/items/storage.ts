@@ -39,6 +39,9 @@ export class Storage extends Item implements UIHost {
       this.maxWClass = WEIGHT_CLASS_NORMAL;
       this.maxCombinedWClass = 21;
       this.storageSlots = 21;
+    } else if (this.isType("/obj/item/storage/belt/soulstone")) {
+      this.canHold = ["/obj/item/soulstone"];
+      this.storageSlots = 6;
     } else if (this.isType("/obj/item/storage/belt")) {
       this.maxWClass = WEIGHT_CLASS_NORMAL;
       this.storageSlots = 7;

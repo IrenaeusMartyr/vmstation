@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 671 ported, 1701 typetree only, 556 not ported, 2928 files.
+Totals: 673 ported, 1699 typetree only, 556 not ported, 2928 files.
 
 ## code
 
@@ -1324,7 +1324,7 @@ Totals: 671 ported, 1701 typetree only, 556 not ported, 2928 files.
 | shields.dm | ported | 8 | [src/game/combat/shields.ts](../server/src/game/combat/shields.ts) |
 | shooting_range.dm | ported | 5 | [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts) |
 | signs.dm | typetree only | 3 | - |
-| singularityhammer.dm | typetree only | 2 | - |
+| singularityhammer.dm | ported | 2 | [src/game/antag/wizard_gear.ts](../server/src/game/antag/wizard_gear.ts) |
 | stunbaton.dm | ported | 3 | [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts) |
 | taster.dm | typetree only | 1 | - |
 | teleportation.dm | ported | 2 | [src/game/items/hand_tele.ts](../server/src/game/items/hand_tele.ts) |
@@ -2730,7 +2730,7 @@ Totals: 671 ported, 1701 typetree only, 556 not ported, 2928 files.
 | _spacesuits.dm | typetree only | 2 | - |
 | chronosuit.dm | typetree only | 5 | - |
 | flightsuit.dm | ported | 4 | [src/game/items/flightsuit.ts](../server/src/game/items/flightsuit.ts) |
-| hardsuit.dm | ported | 46 | [src/game/items/clothing_toggles.ts](../server/src/game/items/clothing_toggles.ts) |
+| hardsuit.dm | ported | 46 | [src/game/antag/wizard_gear.ts](../server/src/game/antag/wizard_gear.ts), [src/game/items/clothing_toggles.ts](../server/src/game/items/clothing_toggles.ts) |
 | miscellaneous.dm | typetree only | 39 | - |
 | plasmamen.dm | typetree only | 21 | - |
 | syndi.dm | typetree only | 26 | - |
@@ -2750,7 +2750,7 @@ Totals: 671 ported, 1701 typetree only, 556 not ported, 2928 files.
 | reactive_armour.dm | typetree only | 8 | - |
 | toggles.dm | ported | 2 | [src/game/items/clothing_toggles.ts](../server/src/game/items/clothing_toggles.ts) |
 | utility.dm | typetree only | 12 | - |
-| wiz_robe.dm | typetree only | 23 | - |
+| wiz_robe.dm | ported | 23 | [src/game/antag/wizard_gear.ts](../server/src/game/antag/wizard_gear.ts) |
 
 ## code/modules/clothing/under
 

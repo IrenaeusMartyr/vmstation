@@ -29,6 +29,8 @@ import { Stat, NODROP } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 
 interface Spell {
+  /** Granted by something else (the soulstone shards' Artificer); not for sale in the book */
+  hidden?: boolean;
   id: string;
   name: string;
   desc: string;
@@ -330,6 +332,13 @@ export const SPELLS: Spell[] = [
     cast(u) { summonGun(u, "/obj/item/gun/ballistic/rifle/boltaction/enchanted/arcane_barrage"); } },
   { id: "infinite_guns", name: "Lesser Summon Guns", desc: "Why reload when you have infinite guns? Summons an unending stream of bolt action rifles that deal little damage, but will knock targets down.", cost: 3, cooldown: 60, icon: "bolt_action", invocation: "",
     cast(u) { summonGun(u, "/obj/item/gun/ballistic/rifle/boltaction/enchanted"); } },
+  { id: "artificer", hidden: true, name: "Artificer", desc: "This spell conjures a construct which may be controlled by Shades.", cost: 0, cooldown: 60, icon: "artificer", invocation: "",
+    cast(u) {
+      const t = u.getTurf();
+      if (!t) return;
+      world.spawn("/obj/structure/constructshell", t);
+      u.playSound("sound/magic/summonitems_generic.ogg", 50, true);
+    } },
   { id: "lichdom", name: "Bind Soul", desc: "A dark necromantic pact that can forever bind your soul to an item of your choosing, turning you into an immortal Lich.", cost: 2, cooldown: 1, icon: "skeleton", invocation: "NECREM IMORTIUM!",
     cast(u) {
       const held = u.getActiveHeld();
@@ -387,7 +396,7 @@ function castSpell(u: Human, s: Spell) {
     return;
   }
   // No robes, no magic. The original rule
-  if (!c.robeless.has(s.id) && !(u.slots.wear_suit?.isType("/obj/item/clothing/suit/wizrobe") || u.slots.wear_suit?.isType("/obj/item/clothing/suit/space/hardsuit/wizard")) && s.id !== "blink") {
+  if (!c.robeless.has(s.id) && !(u.slots.wear_suit?.isType("/obj/item/clothing/suit/wizrobe") || u.slots.wear_suit?.isType("/obj/item/clothing/suit/space/hardsuit/wizard") || u.slots.wear_suit?.isType("/obj/item/clothing/suit/space/hardsuit/shielded/wizard")) && s.id !== "blink") {
     u.toChat("<span class='warning'>I don't feel strong enough without my robe.</span>");
     return;
   }
@@ -413,6 +422,8 @@ export class Wizard extends AntagDatum {
   /** Rituals already cast, and how many times (Summon Events stacks) */
   rituals = new Set<string>();
   ritualCounts = new Map<string, number>();
+  /** How many of each limited artefact have been bought (blood bottles, battlemage armour) */
+  itemCounts = new Map<string, number>();
   get spells(): Map<string, number> {
     return this.body ? casterOf(this.body).spells : new Map();
   }
@@ -456,7 +467,7 @@ export class Spellbook extends Item {
   }
 }
 // ---- the spellbook's artefacts and rituals (spellbook.dm item and summon entries) ----
-interface BookItem { id: string; name: string; desc: string; cost: number; path: string; also?: string[] }
+interface BookItem { id: string; name: string; desc: string; cost: number; path: string; also?: string[]; limit?: number; onBuy?(u: Human, w: Wizard): void }
 const BOOK_ITEMS: BookItem[] = [
   { id: "staffchange", name: "Staff of Change", desc: "An artefact that spits bolts of coruscating energy which cause the target's very form to reshape itself.", cost: 2, path: "/obj/item/gun/magic/staff/change" },
   { id: "staffanimation", name: "Staff of Animation", desc: "An arcane staff capable of shooting bolts of eldritch energy which cause inanimate objects to come to life. This magic doesn't affect machines.", cost: 2, path: "/obj/item/gun/magic/staff/animate" },
@@ -469,6 +480,11 @@ const BOOK_ITEMS: BookItem[] = [
   { id: "necrostone", name: "A Necromantic Stone", desc: "A Necromantic stone is able to resurrect three dead individuals as skeletal thralls for you to command.", cost: 2, path: "/obj/item/necromantic_stone" },
   { id: "wands", name: "Wand Assortment", desc: "A collection of wands that allow for a wide variety of utility. Wands have a limited number of charges, so be conservative with their use. Comes in a handy belt.", cost: 2, path: "/obj/item/storage/belt/wands", also: ["/obj/item/gun/magic/wand/death", "/obj/item/gun/magic/wand/resurrection", "/obj/item/gun/magic/wand/polymorph", "/obj/item/gun/magic/wand/teleport", "/obj/item/gun/magic/wand/door", "/obj/item/gun/magic/wand/fireball"] },
   { id: "armor", name: "Mastercrafted Armor Set", desc: "An artefact suit of armor that allows you to cast spells while providing more protection against attacks and the void of space.", cost: 2, path: "/obj/item/clothing/suit/space/hardsuit/wizard", also: ["/obj/item/clothing/shoes/sandal/magic", "/obj/item/clothing/gloves/combat/wizard"] },
+  { id: "soulstones", name: "Six Soul Stone Shards and the spell Artificer", desc: "Soul Stone Shards are ancient tools capable of capturing and harnessing the spirits of the dead and dying. The spell Artificer allows you to create arcane machines for the captured souls to pilot.", cost: 2, path: "/obj/item/storage/belt/soulstone/full", onBuy: (u) => grantSpell(u, "artificer", true) },
+  { id: "mjolnir", name: "Mjolnir", desc: "A mighty hammer on loan from Thor, God of Thunder. It crackles with barely contained power.", cost: 2, path: "/obj/item/twohanded/mjollnir" },
+  { id: "singularity_hammer", name: "Singularity Hammer", desc: "A hammer that creates an intensely powerful field of gravity where it strikes, pulling everything nearby to the point of impact.", cost: 2, path: "/obj/item/twohanded/singularityhammer" },
+  { id: "battlemage", name: "Battlemage Armour", desc: "An ensorceled suit of armour, protected by a powerful shield. The shield can completely negate sixteen attacks before being permanently depleted.", cost: 2, path: "/obj/item/clothing/suit/space/hardsuit/shielded/wizard", limit: 1 },
+  { id: "battlemage_charge", name: "Battlemage Armour Charges", desc: "A powerful defensive rune, it will grant eight additional charges to a suit of battlemage armour.", cost: 1, path: "/obj/item/wizard_armour_charge" },
   { id: "warpwhistle", name: "Warp Whistle", desc: "A strange whistle that will transport you to a distant safe place on the station. There is a window of vulnerability at the beginning of every use.", cost: 1, path: "/obj/item/warpwhistle" },
 ];
 interface Ritual { id: string; name: string; desc: string; cost: number; repeatable?: boolean; cast(u: Human, w: Wizard): boolean }
@@ -545,8 +561,8 @@ export function curseOfMadness(user: Mob | null, message: string) {
 function bookData(w: Wizard) {
   return {
     points: w.points,
-    spells: SPELLS.map((s) => ({ id: s.id, name: s.name, desc: s.desc, cost: s.cost, cooldown: s.cooldown, owned: w.spells.has(s.id) })),
-    items: BOOK_ITEMS.filter((i) => typeExists(i.path)).map((i) => ({ id: i.id, name: i.name, desc: i.desc, cost: i.cost })),
+    spells: SPELLS.filter((s) => !s.hidden).map((s) => ({ id: s.id, name: s.name, desc: s.desc, cost: s.cost, cooldown: s.cooldown, owned: w.spells.has(s.id) })),
+    items: BOOK_ITEMS.filter((i) => typeExists(i.path)).map((i) => ({ id: i.id, name: i.name, desc: i.desc, cost: i.cost, soldOut: !!i.limit && (w.itemCounts.get(i.id) ?? 0) >= i.limit })),
     rituals: RITUALS.map((r) => ({ id: r.id, name: r.name, desc: r.desc, cost: r.cost, active: w.rituals.has(r.id) && !r.repeatable, times: w.ritualCounts.get(r.id) ?? 0 })),
   };
 }
@@ -569,12 +585,15 @@ registerUI("spellbook", (p, action, params) => {
   if (action === "buy") {
     const it = BOOK_ITEMS.find((x) => x.id === params.id);
     if (!it || w.points < it.cost || !typeExists(it.path)) return;
+    if (it.limit && (w.itemCounts.get(it.id) ?? 0) >= it.limit) return u.toChat("<span class='warning'>There are no more of those left in the book!</span>");
     w.points -= it.cost;
+    w.itemCounts.set(it.id, (w.itemCounts.get(it.id) ?? 0) + 1);
     const t = u.getTurf();
     const main = world.spawn<Item>(it.path, t);
     // The wand belt comes full, the armour with its boots and gloves
     for (const extra of it.also ?? []) if (typeExists(extra)) world.spawn(extra, it.id === "wands" ? main : t);
     if (it.id === "scryingorb") u.sight |= 4 | 8 | 16; // Permanent X-ray vision
+    it.onBuy?.(u, w);
     log(LogCategory.Game, `${u.ckey} bought ${it.name} from their spellbook`);
     p.updateWindow("spellbook", bookData(w));
     return;
