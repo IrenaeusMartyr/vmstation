@@ -13,6 +13,7 @@ import { log, LogCategory } from "../../log";
 import { prob, pick } from "../util";
 import { namesFile } from "../strings";
 import { organMenu } from "./organs";
+import { researchedDesignIds } from "../research/research";
 import { Bodypart, attachLimb } from "../mobs/limbs";
 
 interface Step {
@@ -24,11 +25,15 @@ interface Step {
   begin: string;
   success(target: Human, user: Mob, zone: string): string | void;
   fail?: string;
+  /** a failure with its own consequences, instead of the default slip */
+  failure?(target: Human, user: Mob): void;
 }
 
 interface Procedure {
   id: string;
   name: string;
+  /** /datum/surgery/advanced: only offered once the station has researched this design id */
+  design?: string;
   zones: string[];
   steps: Step[];
 }
@@ -45,7 +50,36 @@ const retract: Step = { name: "retract skin", tools: RETRACTOR, time: 24, begin:
 const saw: Step = { name: "saw through bone", tools: SAW, time: 54, begin: "begins to saw through the bone of", success: (t) => void t.adjustBruteLoss(10) };
 const close: Step = { name: "close incision", tools: CAUTERY, time: 24, begin: "begins to mend the incision in", success: () => {} };
 
+/** lobotomize: what hopefully-not-important part of the brain gets cut off */
+function lobotomySideEffect(t: Human, roll: number) {
+  const base = ["/datum/brain_trauma/mild", "/datum/brain_trauma/severe", "/datum/brain_trauma/special"][roll - 1];
+  if (base) world.events.emit("gainTraumaType", t, base, 4);
+}
+
 const PROCEDURES: Procedure[] = [
+  {
+    id: "lobotomy",
+    name: "Lobotomy",
+    design: "surgery_lobotomy",
+    zones: ["head"],
+    steps: [incise, retract, saw, clamp, {
+      name: "perform lobotomy",
+      tools: { "/obj/item/scalpel": 85, "/obj/item/melee/transforming/energy/sword": 55, "/obj/item/kitchen/knife": 35, "/obj/item/shard": 25 },
+      time: 100,
+      begin: "begins to perform a lobotomy on",
+      // cure_all_traumas(TRAUMA_RESILIENCE_LOBOTOMY), and a 3 in 4 chance of a magic-resilience trauma in return
+      success: (t) => {
+        world.events.emit("cureTraumas", t, 3);
+        lobotomySideEffect(t, Math.floor(Math.random() * 4) + 1);
+        return "the lobotomy is complete";
+      },
+      failure: (t, user) => {
+        user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} removes the wrong part, causing more damage!</span>`);
+        t.adjustBrainLoss(80);
+        lobotomySideEffect(t, Math.floor(Math.random() * 3) + 1);
+      },
+    }, close],
+  },
   {
     id: "tend_brute",
     name: "Tend Wounds (Brute)",
@@ -201,6 +235,10 @@ async function doStep(user: Mob, target: Human, op: Operation, item: Item) {
   // awake patients wriggle. painkillers/sleeping/crit make it easy
   const awake = target.stat === Stat.Conscious && !target.reagents?.has("/datum/reagent/medicine/morphine");
   const chance = base * surfaceModifier(target) * (awake ? 0.8 : 1);
+  if (!prob(chance) && step.failure) {
+    step.failure(target, user);
+    return true;
+  }
   if (!prob(chance)) {
     user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} ${step.fail ?? "screws up"}, hurting ${escapeHtml(target.name)}!</span>`);
     target.adjustBruteLoss(5);
@@ -236,7 +274,8 @@ world.events.on("preClick", (user: Mob, target: Atom, pre: { handled: boolean })
       } else user.toChat(`<span class='warning'>You're in the middle of ${escapeHtml(op.proc.name)}. Next: ${op.proc.steps[op.step].name}.</span>`);
       return;
     }
-    const options = PROCEDURES.filter((p) => p.zones.includes(zone)).map((p) => ({ id: p.id, name: p.name }));
+    const known = researchedDesignIds();
+    const options = PROCEDURES.filter((p) => p.zones.includes(zone) && (!p.design || known.has(p.design))).map((p) => ({ id: p.id, name: p.name }));
     if (!options.length) return user.toChat(`<span class='warning'>There are no procedures for the ${zone}. Aim at the head or chest.</span>`);
     user.client?.openWindow({ id: "picker:surgery", kind: "picker", title: `Surgery: ${target.name} (${zone})`, width: 300, height: 260, data: { ui: "surgery", action: "start", arg: "proc", extra: { target: target.id, zone }, options } });
     return;

@@ -93,3 +93,20 @@ test("phobias and special traumas", async () => {
   T.cureTrauma(dw);
   assert.ok(!h.hasTrait("sixthsense"));
 });
+
+test("lobotomy", async () => {
+  const { bootGame } = await import("../src/game/index");
+  const { world } = await import("../src/engine/world");
+  const T = await import("../src/game/medical/traumas");
+  const R = await import("../src/game/research/research");
+  await bootGame();
+  assert.ok(!R.researchedDesignIds().has("surgery_lobotomy"), "not known at roundstart");
+  R.station.researched.add("adv_surgery");
+  assert.ok(R.researchedDesignIds().has("surgery_lobotomy"));
+  const t = [...world.level(world.stationZ)!.turfs].find((x: any) => x && x.isType("/turf/open/floor") && !x.isBlocked()) as any;
+  const h = world.spawn<any>("/mob/living/carbon/human", t);
+  h.toChat = () => {};
+  T.gainTrauma(h, "/datum/brain_trauma/severe/mute", 3);
+  world.events.emit("cureTraumas", h, 3);
+  assert.ok(!h.hasTrait("mute"), "lobotomy-tier cure removes deep-rooted traumas");
+});
