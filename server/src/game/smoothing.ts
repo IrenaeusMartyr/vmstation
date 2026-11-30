@@ -34,7 +34,7 @@ function smoothsWith(a: Smoothable, t: Turf | null): boolean {
   return t.contents.some((c) => (c as Atom) !== a && c.anchored && matches(a, c));
 }
 
-/** which neighbours we smooth with, as the og bitfield */
+/** which neighbours we smooth with, as the original bitfield */
 export function adjacencies(a: Smoothable): number {
   const here = a.getTurf();
   if (!here) return 0;

@@ -1,0 +1,89 @@
+/*
+ * The two window looks from the original game.
+ *
+ * .theme-browser: BYOND browser popups (datum/browser + html/browser/common.css): the lobby panel,
+ *   character setup, PDA, vending, ID and communications consoles, records, newscasters...
+ * .theme-tgui: tgui v1 with the nanotrasen theme (tgui/src/styles, MIT, see assets/tgui/LICENSE.md):
+ *   APCs, air alarms, canisters, chem machines, SMES, sleepers, the crafting menu...
+ */
+
+/* ---------- browser popups (common.css) ---------- */
+.win.theme-browser { background: #272727; color: #fff; border: 1px solid #161616; border-radius: 0; font-family: Verdana, Geneva, sans-serif; font-size: 12px; line-height: 170%; }
+.win.theme-browser .win-title { background: #383838; color: #98b0c3; font-size: 16px; font-weight: normal; padding: 6px 8px; border-bottom: 2px solid #161616; }
+.win.theme-browser .win-title button { color: #98b0c3; font-size: 13px; background: transparent; border: 0; }
+.win.theme-browser .win-title button:hover { color: #fff; background: #9d0808; }
+.win.theme-browser .win-body { padding: 8px; font-size: 12px; }
+.win.theme-browser button,
+.win.theme-browser a.link,
+.win.theme-browser select,
+.win.theme-browser input[type=button] { color: #fff; background: #40628a; border: 1px solid #161616; padding: 1px 4px; margin: 0 2px 0 0; border-radius: 0; font: inherit; font-size: 12px; line-height: 150%; cursor: default; text-decoration: none; }
+.win.theme-browser button:hover:not(:disabled),
+.win.theme-browser a.link:hover { color: #40628a; background: #fff; }
+.win.theme-browser button.selected,
+.win.theme-browser .linkOn { color: #fff; background: #2f943c; border-color: #24722e; }
+.win.theme-browser button:disabled,
+.win.theme-browser .linkOff { color: #fff; background: #999; border-color: #666; }
+.win.theme-browser button.bad,
+.win.theme-browser button.danger { background: #9d0808; }
+.win.theme-browser input[type=text], .win.theme-browser input:not([type]), .win.theme-browser input[type=number], .win.theme-browser textarea { background: #fff; color: #000; border: 1px solid #161616; border-radius: 0; font: inherit; }
+.win.theme-browser hr { background-color: #40628a; height: 1px; border: 0; }
+.win.theme-browser h1, .win.theme-browser h2, .win.theme-browser h3, .win.theme-browser h4 { color: #517087; margin: 0; padding: 12px 0 6px; }
+.win.theme-browser h3 { font-size: 13px; }
+.win.theme-browser .section { border: 0; border-radius: 0; padding: 0; margin: 0 0 6px; }
+.win.theme-browser .section h3 { color: #517087; padding-top: 4px; }
+.win.theme-browser td, .win.theme-browser th { border-bottom: 0; padding: 1px 4px; }
+.win.theme-browser th { color: #98b0c3; }
+.win.theme-browser .good { color: #00ff00; }
+.win.theme-browser .average { color: #d09000; }
+.win.theme-browser .bad { color: #ff0000; }
+.win.theme-browser .highlight { color: #8ba5c4; }
+.win.theme-browser .dim { color: #999; }
+.win.theme-browser .notice { background: #e9c183; color: #15345a; font-size: 10px; font-style: italic; padding: 2px 4px; margin: 4px; }
+.win.theme-browser .win-resize { background: linear-gradient(135deg, transparent 50%, #555 50%); }
+
+/* ---------- tgui, nanotrasen theme ---------- */
+.win.theme-tgui { color: #fff; border: 1px solid #161616; border-radius: 0; font-family: Verdana, Geneva, sans-serif; font-size: 12px;
+  background: url(/assets/tgui/nanotrasen.svg) no-repeat center / 70% 70%, linear-gradient(to bottom, #2a2a2a 0%, #202020 100%); }
+.win.theme-tgui.syndicate { background: url(/assets/tgui/syndicate.svg) no-repeat center / 70% 70%, linear-gradient(to bottom, #750000 0%, #340404 100%); }
+.win.theme-tgui .win-title { height: 32px; box-sizing: border-box; background: #363636; color: #8ba5c4; font-size: 16px; font-weight: normal; padding: 0 12px; border-bottom: 1px solid #161616; box-shadow: 0 3px 3px rgba(0,0,0,.1); }
+.win.theme-tgui .win-title::before { content: "\25CF"; color: #2f943c; margin-right: 14px; font-size: 14px; }
+.win.theme-tgui .win-title button { color: #8ba5c4; font-size: 18px; background: transparent; border: 0; }
+.win.theme-tgui .win-title button:hover { color: #b3c6dd; background: transparent; }
+.win.theme-tgui .win-body { padding: 4px 6px; }
+.win.theme-tgui button,
+.win.theme-tgui select { display: inline-block; vertical-align: middle; min-height: 20px; line-height: 17px; padding: 0 5px; white-space: nowrap; color: #fff; background-color: #40628a;
+  border: 1px solid #272727; border-radius: 0; font: inherit; font-size: 12px; margin: 1px 2px 1px 0; transition: background-color .5s; }
+.win.theme-tgui button:hover:not(:disabled) { background-color: #5a80ac; transition: background-color .25s; }
+.win.theme-tgui button.selected { background-color: #2f943c; }
+.win.theme-tgui button.selected:hover { background-color: #3cb34c; }
+.win.theme-tgui button:disabled { background-color: #999; color: #fff;
+  background-image: repeating-linear-gradient(-45deg, #999, #999 1px, #888 1px, #888 2px); }
+.win.theme-tgui button.bad, .win.theme-tgui button.danger { background-color: #9d0808; }
+.win.theme-tgui button.caution { background-color: #9a9d00; }
+.win.theme-tgui input, .win.theme-tgui textarea { background: rgba(0,0,0,.33); color: #fff; border: 1px solid #40628a; border-radius: 0; font: inherit; }
+.win.theme-tgui hr { height: 2px; background-color: #40628a; border: none; }
+.win.theme-tgui .section { margin: 6px 0; padding: 4px; border: 0; border-radius: 0; background-color: rgba(0,0,0,.33); box-shadow: inset 0 0 5px rgba(0,0,0,.5); }
+.win.theme-tgui .section h3 { display: block; color: #fff; font-size: 12px; font-weight: normal; padding: 0 4px; margin: 0 0 6px; border-bottom: 2px solid #40628a; }
+.win.theme-tgui td, .win.theme-tgui th { border-bottom: 0; padding: 3px 2px; }
+.win.theme-tgui th, .win.theme-tgui .label { color: #8ba5c4; font-weight: normal; text-align: left; }
+.win.theme-tgui tr:nth-child(even) td { background-color: rgba(0,0,0,.2); }
+.win.theme-tgui .good { color: #537d29; }
+.win.theme-tgui .average { color: #be6209; }
+.win.theme-tgui .bad { color: #b00e0e; }
+.win.theme-tgui .highlight { color: #8ba5c4; }
+.win.theme-tgui .dim { color: #8ba5c4; opacity: .8; }
+.win.theme-tgui .notice { margin: 8px 0; padding: 4px; color: #000; font-weight: bold; font-style: italic;
+  background-image: repeating-linear-gradient(-45deg, #bb9b68, #bb9b68 10px, #b1905d 10px, #b1905d 20px); }
+.win.theme-tgui .bar { position: relative; display: inline-block; width: 100%; height: 20px; padding: 1px; border: 1px solid #40628a; background: #272727; box-sizing: border-box; vertical-align: middle; }
+.win.theme-tgui .win-resize { background: linear-gradient(135deg, transparent 50%, #363636 50%); }
+
+/* the PDA page (PDA.dm): olive background, monospace, black underlined links */
+.win.theme-browser .win-body.pda { background: #808000; color: #000; font-family: monospace; font-size: 13px; line-height: 140%; }
+.win.theme-browser .win-body.pda a { color: #000; text-decoration: underline; background: none; border: 0; padding: 0; }
+.win.theme-browser .win-body.pda a:hover { color: #000; background: none; }
+.win.theme-browser .win-body.pda h2, .win.theme-browser .win-body.pda h4 { color: #000; padding: 8px 0 4px; }
+.win.theme-browser .win-body.pda h2 { font-size: 1.5em; }
+.win.theme-browser .win-body.pda ul { list-style-type: none; padding-left: 20px; margin: 4px 0; }
+.win.theme-browser .win-body.pda .pda-img { padding-right: 9px; vertical-align: middle; border: 0; image-rendering: pixelated; }
+.win.theme-browser .win-body.pda hr { background-color: #000; }
+.win.theme-browser .win-body.pda textarea, .win.theme-browser .win-body.pda input { font-family: monospace; }

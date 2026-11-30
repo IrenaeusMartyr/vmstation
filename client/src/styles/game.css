@@ -92,11 +92,15 @@
 .win .dim { color: var(--dim); }
 
 /* lobby */
-.lobby { position: absolute; inset: 0; z-index: 30; background: #000 center/cover no-repeat; display: flex; align-items: flex-end; }
-.lobby-menu { margin: 24px; background: rgba(0,0,0,.75); border: 1px solid #444; padding: 14px; min-width: 240px; display: flex; flex-direction: column; gap: 6px; border-radius: 4px; }
-.lobby-menu .title { font-size: 18px; font-weight: bold; }
-.lobby-menu .info { font-size: 12px; color: #bbb; }
-.lobby-menu button { font-size: 14px; padding: 6px; }
+.lobby { position: absolute; inset: 0; z-index: 30; background: #000 center/cover no-repeat; display: flex; align-items: center; justify-content: center; }
+/* the original popups: fixed size, centred over the title screen (playeroptions.css for the job list) */
+.lobby .win.lobby-options { position: relative; width: 250px; height: 265px; z-index: 1; }
+.lobby .win.lobby-late { position: absolute; width: 680px; height: 580px; max-width: 96%; max-height: 96%; z-index: 2; }
+.lobby .win.lobby-options p { margin: 10px 0; }
+.lobby .job { display: block; width: 173px; margin: 1px 0; text-align: left; }
+.lobby .job.command { font-weight: bold; }
+.lobby .nopositions { font-style: italic; }
+.lobby legend { padding: 0 4px; }
 .joblist { max-height: 360px; overflow: auto; }
 
 /* loading / reconnecting */

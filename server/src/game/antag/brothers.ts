@@ -45,7 +45,7 @@ registerMode("traitorbro", (): GameMode => ({
   postSetup(crew: Player[]) {
     const pool = pickCandidates(crew, "brother", Math.max(2, Math.floor(crew.length / 5)));
     for (let i = 0; i + 1 < pool.length; i += 2) makeTeam([pool[i], pool[i + 1]]);
-    // a couple of regular traitors too, like the og
+    // a couple of regular traitors too, like the original
     for (const h of pickCandidates(crew, "traitor", Math.max(1, Math.floor(crew.length / 10)))) makeTraitor(h);
   },
   announce() {

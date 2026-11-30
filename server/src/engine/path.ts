@@ -1,4 +1,4 @@
-// A* over turfs, cardinal steps only (like the og get_path_to with Distance_cardinal). bots, mules and anything
+// A* over turfs, cardinal steps only (like the original get_path_to with Distance_cardinal). bots, mules and anything
 // else that wants to walk somewhere on purpose use this. it asks the same questions a real step would
 // (checkExit on the way out, blockerFor on the way in), and lets the caller wave through blockers it can open (doors)
 import type { Atom } from "./atom";

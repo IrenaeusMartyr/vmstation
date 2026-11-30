@@ -51,7 +51,7 @@ export class RndServer extends Machinery {
   }
   override process(seconds: number) {
     super.process(seconds);
-    // og produce_heat: like a space heater, up to heatGen degrees above freezing
+    // Original produce_heat: like a space heater, up to heatGen degrees above freezing
     const t = this.getTurf();
     const air = airOf(t);
     if (this.working() && air && air.temperature < this.heatGen + T0C) {

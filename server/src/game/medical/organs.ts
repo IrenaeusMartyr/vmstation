@@ -14,7 +14,7 @@ import { Subsystem, Master } from "../../controllers/master";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 
-/** slot -> og type path. the body gets one of each */
+/** slot -> original type path. the body gets one of each */
 const DEFAULT_ORGANS: Record<string, string> = {
   brain: "/obj/item/organ/brain",
   heart: "/obj/item/organ/heart",

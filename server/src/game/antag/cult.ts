@@ -208,7 +208,7 @@ export class Rune extends Effect {
   }
 }
 
-/** holy water slowly deconverts cultists, like the og */
+/** holy water slowly deconverts cultists, like the original */
 world.events.on("metabolize", (m: Mob) => {
   if (!(m instanceof Human) || !isCultist(m)) return;
   const holy = (m as any).reagents?.amount("/datum/reagent/water/holywater") ?? 0;

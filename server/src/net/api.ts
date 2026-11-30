@@ -17,7 +17,7 @@ export function installApiRoutes(app: Express) {
       devLogin: settings.auth.devLogin,
     });
   });
-  // the player facing changelog (docs/CHANGELOG.md), shown when joining like the og
+  // the player facing changelog (docs/CHANGELOG.md), shown when joining like the original
   app.get("/api/changelog", (_req, res) => {
     const file = path.join(ROOT, "docs/CHANGELOG.md");
     res.type("text/plain").send(fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "# Changelog\n\nnothing yet!");

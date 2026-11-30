@@ -50,9 +50,9 @@ export class Living extends Mob {
   jitteriness = 0;
   dizziness = 0;
   drunkenness = 0;
-  /** stored rads (og mob/living radiation). the genetics module does the effects */
+  /** stored rads (original mob/living radiation). the genetics module does the effects */
   radiation = 0;
-  /** og physiology: stun duration multiplier and flat armor bonuses (nanites, etc) */
+  /** Original physiology: stun duration multiplier and flat armor bonuses (nanites, etc) */
   stunMod = 1;
   armorMods: Record<string, number> = {};
   confused = 0;
@@ -361,7 +361,7 @@ export class Living extends Mob {
     return true;
   }
 
-  /** explosions. the og carbon ex_act: devastation gibs (unless your bomb armor is very good), heavy and light
+  /** explosions. the original carbon ex_act: devastation gibs (unless your bomb armor is very good), heavy and light
    * hurt and knock you down. bomb armor soaks it */
   override exAct(severity: number) {
     if (this.stat === Stat.Dead && severity === 1) return this.gib();
@@ -448,7 +448,7 @@ export class Living extends Mob {
   }
 
   // ---- combat ----
-  /** og check_shields: anything we're holding with a block chance might stop it. kind: melee/unarmed/thrown/projectile */
+  /** Original check_shields: anything we're holding with a block chance might stop it. kind: melee/unarmed/thrown/projectile */
   checkShields(by: Atom, damage: number, text: string, kind: "melee" | "unarmed" | "thrown" | "projectile", armourPenetration = 0): boolean {
     if (this.stat !== Stat.Conscious || this.incapacitated()) return false;
     const mod = Math.round(damage / -3);

@@ -32,7 +32,7 @@ abstract class GatewayCenter extends GatewayFrame {
   override bumpedBy(thing: Atom) {
     const dest = this.other();
     if (!this.active || !dest || !dest.getTurf()) return;
-    const out = dest.getTurf()!.getStep(2) ?? dest.getTurf()!; // come out the south side, like the og
+    const out = dest.getTurf()!.getStep(2) ?? dest.getTurf()!; // come out the south side, like the original
     (thing as Atom & { forceMove(a: Atom): void }).forceMove(out);
     if ((thing as Mob).ckey) log(LogCategory.Game, `${(thing as Mob).ckey} went through the gateway to z${out.z}`);
   }

@@ -1,6 +1,6 @@
 // atmos stuff you can touch: tanks, canisters, vents, scrubbers, air alarms, fire alarms, analyzers.
 //
-// NOTE: the og had full pipe networks. we don't (yet). vents and scrubbers act like the distro loop
+// NOTE: the original had full pipe networks. we don't (yet). vents and scrubbers act like the distro loop
 // and waste loop are always hooked up and powered by the area. so: no power = no vents. its close
 // enough that a breached room refills once you patch it, which is what players actually notice
 import type { Overlay } from "@vmstation/shared";
@@ -45,7 +45,7 @@ export class Tank extends Item {
     this.fill();
   }
 
-  /** the og did this in each subtype's New(). hand ported here, same pressures */
+  /** the original did this in each subtype's New(). hand ported here, same pressures */
   fill() {
     const v = this.volume;
     const t = this.type;
@@ -72,7 +72,7 @@ export class Tank extends Item {
     return l;
   }
 
-  /** og TANK_FRAGMENT_PRESSURE: past this the tank goes boom. returns true if it did */
+  /** Original TANK_FRAGMENT_PRESSURE: past this the tank goes boom. returns true if it did */
   checkStatus(): boolean {
     if (this.destroyed) return false;
     let p = this.air.pressure();
@@ -92,14 +92,14 @@ export class Tank extends Item {
     return false;
   }
 
-  /** og tank/process(): let the gas react, then see if it pops. only runs while something is cooking */
+  /** Original tank/process(): let the gas react, then see if it pops. only runs while something is cooking */
   process() {
     if (this.destroyed) return PROCESS_KILL;
     const burned = this.air.react();
     if (this.checkStatus() || !burned) return PROCESS_KILL;
   }
 
-  // ---- single tank bombs (og assembly/bomb.dm) ----
+  // ---- single tank bombs (original assembly/bomb.dm) ----
   /** igniter + something, strapped to the tank */
   bombAssembly: Item | null = null;
   /** welded valve: ignites instead of just spraying gas */
@@ -316,7 +316,7 @@ export class Canister extends Machinery implements UIHost {
 }
 
 // ---- vents & scrubbers ----
-/** level 1 = under the floor. hidden until someone pulls up the tile, like the og hide() */
+/** level 1 = under the floor. hidden until someone pulls up the tile, like the original hide() */
 export function hideUnderfloor(o: Obj) {
   const t = o.getTurf() as Turf & { intact?: boolean };
   o.invisibility = t && t.intact && t.isType("/turf/open/floor") && !t.isType("/turf/open/floor/plating") ? 101 : 0;
@@ -330,7 +330,7 @@ export class VentPump extends Machinery {
   externalPressureBound = ONE_ATMOSPHERE;
   /** siphons stop filling the pipe past this (the tank output vents use 4000) */
   internalPressureBound = 4500;
-  /** og id_tag, for the atmos tank consoles */
+  /** Original id_tag, for the atmos tank consoles */
   idTag = "";
   override initialize() {
     super.initialize();
@@ -459,7 +459,7 @@ export class AtmosMachinery extends Machinery {
   override initialize() {
     super.initialize();
     this.usePower = 0;
-    // only pipes hide under floor tiles, vents and scrubbers stay visible. same as the og hide()
+    // only pipes hide under floor tiles, vents and scrubbers stay visible. same as the original hide()
     if (this.level === 1 && this.type.includes("/pipe")) hideUnderfloor(this);
   }
   override powerChange() {}
@@ -489,7 +489,7 @@ export class AirAlarm extends Machinery implements UIHost {
       const area = this.getTurf()?.area;
       if (area) {
         area.atmosAlarm = danger >= 2;
-        // atmos danger closes the firelocks in the area. same as the og
+        // atmos danger closes the firelocks in the area. same as the original
         if (danger >= 2) for (const tt of area.turfs) for (const c of tt.contents) if (c instanceof Firedoor) c.emergencyClose();
       }
       this.updateIcon();

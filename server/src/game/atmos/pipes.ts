@@ -1,6 +1,6 @@
-// atmos pipes. the og built every coloured pipe type (supply/scrubbers/cyan/... x visible/hidden x layer)
+// atmos pipes. the original built every coloured pipe type (supply/scrubbers/cyan/... x visible/hidden x layer)
 // with macros, so they never made it into the typetree and the map loader skipped them. this makes them
-// up on demand so pipes show up again. hidden pipes stay out of sight under intact floor tiles, like the og.
+// up on demand so pipes show up again. hidden pipes stay out of sight under intact floor tiles, like the original.
 // (the pipes don't carry gas yet: vents and scrubbers still act like the loops are always running)
 import { addTypeFallback, typeExists } from "../../engine/typetree";
 import { registerType } from "../../engine/registry";
@@ -12,7 +12,7 @@ import { PROCESS_KILL } from "../../controllers/master";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 
-/** the og pipe colour helpers (code/modules/atmospherics/machinery/pipes/pipe_color_helper.dm) */
+/** the original pipe colour helpers (code/modules/atmospherics/machinery/pipes/pipe_color_helper.dm) */
 const PIPE_COLORS: Record<string, string> = {
   general: "#ffffff",
   supply: "#0000ff",
@@ -42,7 +42,7 @@ addTypeFallback((p) => {
   const state = shape === "simple" ? `pipe11-${pipingLayer}` : `${shape}-${pipingLayer}`;
   return {
     parent: typeExists(parent) ? parent : `/obj/machinery/atmospherics/pipe/${shape}`,
-    // og: level 1 = goes under the floor tiles, level 2 = the "visible" variants that sit on top
+    // Original: level 1 = goes under the floor tiles, level 2 = the "visible" variants that sit on top
     vars: { color, pipeColor: color, pipingLayer, iconState: state, level: vis === "visible" ? 2 : 1, name: `${colorName === "general" ? "" : `${colorName} `}pipe` },
   };
 });
@@ -74,7 +74,7 @@ world.events.on("turfChanged", (fresh: Atom) => {
 
 registerType("/obj/machinery/atmospherics/pipe", Pipe);
 
-// ---- gas flow meters (og atmospherics/machinery/other/meter.dm) ----
+// ---- gas flow meters (original atmospherics/machinery/other/meter.dm) ----
 /** the little dial on a pipe that shows how full it is. examine it for the exact number */
 export class Meter extends Machinery {
   override type = "/obj/machinery/meter";
@@ -111,7 +111,7 @@ export class Meter extends Machinery {
     return l;
   }
   override attackHand(user: Mob) {
-    // og: clicking reads it out loud-ish
+    // Original: clicking reads it out loud-ish
     user.toChat(`<span class='notice'>${this.stat & (BROKEN | NOPOWER) ? "The display is off." : this.status()}</span>`);
     return true;
   }

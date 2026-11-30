@@ -299,7 +299,7 @@ def parse_types(files, defines):
             # proc/verb definitions: anything with a ( in the path part before any =
             head = content.split("=", 1)[0]
             if "(" in head:
-                # a proc defined on a type still declares that type (lots of og types only exist through
+                # a proc defined on a type still declares that type (lots of original types only exist through
                 # their procs, like /obj/item/storage/box/survival/PopulateContents())
                 sig = head.split("(", 1)[0].strip()
                 full = sig if sig.startswith("/") else (base + "/" + sig if base else "/" + sig)
@@ -437,6 +437,10 @@ def main():
         sys.exit(1)
     root, out = sys.argv[1], sys.argv[2]
     files = collect_files(root)
+    # /vm/station's own types, written in DM so they land in the same generated files
+    extra = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vm_dm")
+    if os.path.isdir(extra):
+        files += sorted(os.path.join(extra, f) for f in os.listdir(extra) if f.endswith(".dm"))
     defines = parse_defines(files)
     types = parse_types(files, defines)
     os.makedirs(out, exist_ok=True)

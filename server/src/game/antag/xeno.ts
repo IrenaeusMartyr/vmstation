@@ -376,7 +376,7 @@ class XenoSubsystem extends Subsystem {
 }
 export const SSxeno = Master.add(new XenoSubsystem());
 
-// surgery: implant removal also gets the embryo out (the og had its own surgery for it)
+// surgery: implant removal also gets the embryo out (the original had its own surgery for it)
 world.events.on("surgeryImplantRemoval", (h: Human, result: { found: boolean }) => {
   if (xenoState.embryos.delete(h)) {
     result.found = true;

@@ -16,6 +16,19 @@ export interface WinCtx {
 }
 
 type Renderer = (ctx: WinCtx) => void;
+
+/**
+ * Window kinds that were tgui interfaces in the original (nanotrasen theme). Every other kind was a
+ * BYOND browser popup styled by html/browser/common.css.
+ */
+const TGUI_KINDS = new Set([
+  "airalarm", "apc", "canister", "portableatmos", "chemdispenser", "chemmaster", "crafting", "crewmonitor", "nuke", "operating",
+  "orm", "powermonitor", "radio", "smes", "sleeper", "ssu", "mulebot", "mechbay", "nanitechamber", "nanitecloud", "nanitehub",
+  "naniteprogrammer", "naniteremote", "atmoscontrol", "language_menu", "cargo", "uplink", "keycard", "airlock_wires", "alerts",
+]);
+export function themeFor(kind: string) {
+  return TGUI_KINDS.has(kind) ? "theme-tgui" : "theme-browser";
+}
 const renderers = new Map<string, Renderer>();
 export function registerWindow(kind: string, fn: Renderer) {
   renderers.set(kind, fn);
@@ -60,7 +73,7 @@ class WindowManager {
     const left = Math.max(0, (this.root.clientWidth - w) / 2 + (this.cascade % 6) * 24 - 60);
     const top = Math.max(0, (this.root.clientHeight - hh) / 2 + (this.cascade % 6) * 24 - 60);
     this.cascade++;
-    const el = h("div", { class: "win", style: { left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${hh}px` } }, title, body, resize);
+    const el = h("div", { class: `win ${themeFor(pkt.kind)}${pkt.kind === "uplink" ? " syndicate" : ""}`, style: { left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${hh}px` } }, title, body, resize);
     const win: Win = { pkt, el, body, state: {} };
     el.addEventListener("mousedown", () => this.focus(win));
     drag(title, el, false);

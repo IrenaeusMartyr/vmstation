@@ -4,7 +4,7 @@ imports the 2019 /tg/station wiki (from the wayback machine) into wiki/tg2019/.
 
   python3 tools/scripts/wiki/import_tgwiki.py [--max 300] [--cache DIR]
 
-the og wiki text is CC BY-SA 3.0 (tgstation13.org wiki contributors), so the imported pages keep that
+the original wiki text is CC BY-SA 3.0 (tgstation13.org wiki contributors), so the imported pages keep that
 license and say where they came from. images are the 2019 sprites the wiki used, downloaded once.
 our own changes go in wiki/pages/*.md and get merged on top by wiki/build.mjs. this script only
 needs to run again if u want to re-import from scratch. be nice to archive.org, it sleeps between requests

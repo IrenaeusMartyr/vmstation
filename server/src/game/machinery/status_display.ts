@@ -14,7 +14,7 @@ const FONT_COLOR = "#0099ff";
 const CHARS_PER_LINE = 5;
 const MODE_STR: Record<string, string> = { called: "ETA", recalled: "RCL", docked: "ETD", escape: "ESC" };
 
-/** what all the evac displays show when the comms console sets them (og "status display" topic) */
+/** what all the evac displays show when the comms console sets them (original "status display" topic) */
 export const statusDisplays = {
   mode: "shuttle" as "blank" | "shuttle" | "message" | "alert",
   message1: "",
@@ -30,14 +30,14 @@ export class StatusDisplay extends Machinery {
   message1 = "";
   message2 = "";
   picture = "";
-  /** ai displays: the emotion picked by the AI (og ai_emotion) */
+  /** ai displays: the emotion picked by the AI (original ai_emotion) */
   emotion = "";
   private scroll = 0;
   override initialize() {
     super.initialize();
     this.iconState = "frame";
   }
-  /** line 1 and 2. long messages scroll like the og */
+  /** line 1 and 2. long messages scroll like the original */
   show(l1: string, l2: string) {
     this.message1 = l1;
     this.message2 = l2;
@@ -102,13 +102,13 @@ export class StatusDisplay extends Machinery {
   }
 }
 
-/** og ai_emotions -> picture states */
+/** Original ai_emotions -> picture states */
 export const AI_EMOTIONS: Record<string, string> = {
   "Very Happy": "ai_veryhappy", Happy: "ai_happy", Neutral: "ai_neutral", Unsure: "ai_unsure", Confused: "ai_confused", Sad: "ai_sad",
   BSOD: "ai_bsod", Blank: "ai_off", "Problems?": "ai_trollface", Awesome: "ai_awesome", Facepalm: "ai_facepalm", Thinking: "ai_thinking",
   "Friend Computer": "ai_friend", Dorfy: "ai_urist", "Blue Glow": "ai_sal", "Red Glow": "ai_hal",
 };
-/** the AI picking a face for its displays (og ai_statuschange). friend computer takes over the evac ones too */
+/** the AI picking a face for its displays (original ai_statuschange). friend computer takes over the evac ones too */
 export function setAiEmotion(ai: Mob, emotion: string) {
   const state = AI_EMOTIONS[emotion];
   if (!state) return;

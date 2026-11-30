@@ -1,4 +1,4 @@
-// the "special" chemical reactions: the ones with no result reagent because the og did something in
+// the "special" chemical reactions: the ones with no result reagent because the original did something in
 // on_reaction() instead. explosions, smoke, foam, flashes, EMPs, vortexes, and the ones that spit out items
 // (dough, cheese, gold bars, soap...). hand ported from modules/reagents/chemistry/recipes/*.dm
 import { world } from "../../engine/world";

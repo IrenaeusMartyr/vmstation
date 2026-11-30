@@ -370,7 +370,7 @@ export class GasMixer extends Component {
     if (!this.on || !in1 || !in2 || !out || this.stat & NOPOWER) return undefined;
     const want = molesFor(out.air, Math.min(this.targetPressure, MAX_PIPE_PRESSURE));
     if (want <= 0) return undefined;
-    // like the og: aim for the ratio, and if an input can't keep up, scale both down so the mix stays right
+    // like the original: aim for the ratio, and if an input can't keep up, scale both down so the mix stays right
     let a = want * this.node1Concentration;
     let b = want * this.node2Concentration;
     const ratio = Math.min(1, a > 0 ? in1.air.totalMoles() / a : 1, b > 0 ? in2.air.totalMoles() / b : 1);

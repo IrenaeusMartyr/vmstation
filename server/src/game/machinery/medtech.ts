@@ -53,7 +53,7 @@ export class OperatingComputer extends Computer implements UIHost {
 
 export class MechBayPort extends Machinery {
   override type = "/obj/machinery/mech_bay_recharge_port";
-  rechargePower = 200; // per second, og max_charge scaled down for our cells
+  rechargePower = 200; // per second, original max_charge scaled down for our cells
   /** the mech sits on the floor in front of the port */
   mech(): Mecha | null {
     const t = this.getTurf()?.getStep(this.dir);

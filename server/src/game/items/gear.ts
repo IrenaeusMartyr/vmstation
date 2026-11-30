@@ -1,6 +1,6 @@
 // everyday gear that was just sitting there doing nothing: medical stacks, fire extinguishers, paper bins,
 // implanters, energy swords, two-handed weapons, lighters + cigarettes, the bike horn, pinpointers, the GPS,
-// mesons/thermals, monkey cubes, crayons and stethoscopes. each one a little port of its og .dm
+// mesons/thermals, monkey cubes, crayons and stethoscopes. each one a little port of its original .dm
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -27,7 +27,7 @@ export class MedicalStack extends Stack {
   stopBleeding = 0;
   override async attack(target: Mob, user: Mob) {
     if (!(target instanceof Living) || target.stat === Stat.Dead) return;
-    // doing urself takes a moment, someone else is quick (the og self_delay)
+    // doing urself takes a moment, someone else is quick (the original self_delay)
     if (target === user && !(await user.doAfter(20, target))) return;
     if (!this.use(1)) return;
     target.adjustBruteLoss(-this.healBrute);
@@ -131,7 +131,7 @@ export class TransformingWeapon extends Item {
   override attackSelf(user: Mob) {
     this.active = !this.active;
     this.force = this.active ? this.forceOn || this.baseForce : this.baseForce;
-    // og energy swords: "sword0" off, "sword" + colour on. other transforming weapons: "<thing>0" / "<thing>1"
+    // Original energy swords: "sword0" off, "sword" + colour on. other transforming weapons: "<thing>0" / "<thing>1"
     this.iconState = !this.active ? this.baseState : this.baseState === "sword0" ? `sword${this.bladeColor}` : this.baseState.replace(/0$/, "1");
     if (this.active && this.hitsoundOn) this.hitsound = this.hitsoundOn;
     this.lightRange = this.active ? 2 : 0;

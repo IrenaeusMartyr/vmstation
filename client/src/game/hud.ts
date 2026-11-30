@@ -1,5 +1,5 @@
 // the hud. inventory slots, hands, intent, zone selector, health doll, alerts.
-// positions use the og screen_loc grid ("CENTER-2:14,1:5") so it looks like home
+// positions use the original screen_loc grid ("CENTER-2:14,1:5") so it looks like home
 import Phaser from "phaser";
 import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
 import { SOUTH } from "@vmstation/shared";
@@ -154,7 +154,7 @@ export class Hud {
     }
     if (d.kind === "human" || d.kind === "simple") {
       const R = W;
-      // og act_intent never sets an icon, so it's the screen_gen four-square selector in every ui style
+      // Original act_intent never sets an icon, so it's the screen_gen four-square selector in every ui style
       const intent = this.addEl({ key: "intent", tx: R - 3, ox: 24, ty: 1, oy: 5, bg: d.intent ?? "help", action: "intent" });
       this.draw(intent, "icons/mob/screen_gen", d.intent ?? "help");
       const move = this.addEl({ key: "move", tx: R - 2, ox: 26, ty: 1, oy: 5, bg: "running", action: "walk" });
@@ -201,7 +201,7 @@ export class Hud {
     const g = this.scene.add.graphics();
     if (screens.includes("blind")) g.fillStyle(0x000000, 1).fillRect(0, 0, full, fh);
     else if (screens.includes("crit")) {
-      // dark vignette, the og used passage overlays from screen_full.dmi
+      // dark vignette, the original used passage overlays from screen_full.dmi
       for (let r = 0; r < 6; r++) g.lineStyle(TILE, 0x000000, 0.35).strokeRect(r * TILE * 0.7, r * TILE * 0.7, full - r * TILE * 1.4, fh - r * TILE * 1.4);
     }
     if (screens.includes("blurry")) g.fillStyle(0x777777, 0.25).fillRect(0, 0, full, fh);
@@ -226,7 +226,7 @@ export class Hud {
     return null;
   }
 
-  /** og storage boxes: block tiles from 4:16,2:16, items on them, the close button at the end of the row */
+  /** Original storage boxes: block tiles from 4:16,2:16, items on them, the close button at the end of the row */
   private drawStorage(st: NonNullable<HudPacket["storage"]>) {
     const GEN = "icons/mob/screen_gen";
     for (let r = 0; r < st.rows; r++) for (let c = 0; c < st.cols; c++) {
@@ -257,7 +257,7 @@ export class Hud {
         this.rebuild();
         return;
       case "intent": {
-        // same quadrants as the og act_intent: top left help, top right disarm, bottom left harm, bottom right grab
+        // same quadrants as the original act_intent: top left help, top right disarm, bottom left harm, bottom right grab
         const top = hit.ly > 15;
         const left = hit.lx <= 15;
         net.hud("intent", { intent: top ? (left ? "help" : "disarm") : left ? "harm" : "grab" });
@@ -276,7 +276,7 @@ export class Hud {
   }
 }
 
-/** the og zone selector pixel map, roughly. clicking the head twice cycles eyes/mouth */
+/** the original zone selector pixel map, roughly. clicking the head twice cycles eyes/mouth */
 function zoneAt(x: number, y: number, current: string): string {
   if (y >= 23 && x >= 12 && x <= 19) {
     if (y >= 25 && y <= 26 && x >= 13 && x <= 18) return "eyes";

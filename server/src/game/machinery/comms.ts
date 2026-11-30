@@ -20,7 +20,7 @@ export class CommsConsole extends Computer implements UIHost {
   override type = "/obj/machinery/computer/communications";
   uiKind = "comms";
   uiSize: [number, number] = [440, 460];
-  /** the og made you swipe your id to log in */
+  /** the original made you swipe your id to log in */
   authenticated: "none" | "head" | "captain" = "none";
   lastAnnounce = 0;
   lastCentcom = 0;
@@ -83,7 +83,7 @@ export class CommsConsole extends Computer implements UIHost {
       case "security": {
         const level = String(params.level) as SecLevel;
         if (!SEC_LEVELS.includes(level) || level === "delta") return false;
-        // red needs the captain (the og wanted two keycard swipes, close enough)
+        // red needs the captain (the original wanted two keycard swipes, close enough)
         if (level === "red" && this.authenticated !== "captain") {
           user.toChat("<span class='warning'>Red alert requires captain-level authorization.</span>");
           return false;

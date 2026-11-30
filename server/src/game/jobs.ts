@@ -1,4 +1,4 @@
-// jobs and outfits. the job list, slots, access and outfits come from the og /datum/job and
+// jobs and outfits. the job list, slots, access and outfits come from the original /datum/job and
 // /datum/outfit vars in the typetree. the "who gets what job" logic is ported from SSjob
 import { settings } from "../config";
 import { subtypesOf, resolvedVars, typeExists } from "../engine/typetree";
@@ -34,7 +34,7 @@ export interface Job {
   paycheck: number;
   isHead: boolean;
   silicon: boolean;
-  /** og department_head: who's your boss (titles). the ID console uses it for demotions */
+  /** Original department_head: who's your boss (titles). the ID console uses it for demotions */
   departmentHead: string[];
 }
 
@@ -88,7 +88,7 @@ export function loadJobs() {
     // the captain's access was a proc call (get_all_accesses) so the typetree couldn't see it
     if (title === "Captain") job.access = job.minimalAccess = allStationAccess();
     if (title === "Head of Personnel" && !job.access.length) job.access = job.minimalAccess = allStationAccess().filter((a) => a !== ACCESS.captain);
-    // assistants have infinite slots in the og config (-1)
+    // assistants have infinite slots in the original config (-1)
     if (title === "Assistant") job.totalPositions = job.spawnPositions = -1;
     JOBS.set(title, job);
   }
@@ -236,7 +236,7 @@ export function equipOutfit(h: Human, outfitPath: string, opts: { backpack?: str
       for (let i = 0; i < (Number(n) || 1); i++) bag.storageInsert(world.spawn(t, null), null, true);
     }
   }
-  // og outfit implants (sec and heads get mindshields). items/implants.ts does the implanting
+  // Original outfit implants (sec and heads get mindshields). items/implants.ts does the implanting
   const imps = Array.isArray(v.implants) ? (v.implants as unknown[]).map(path).filter((x): x is string => !!x && typeExists(x)) : [];
   if (imps.length) world.events.emit("outfitImplants", h, imps);
   return true;

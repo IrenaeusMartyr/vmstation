@@ -184,7 +184,7 @@ class Database {
   }
 
   // ---- playtime ----
-  /** adds minutes to a job (and the Living/Ghost totals). this is what the og forgot to actually do */
+  /** adds minutes to a job (and the Living/Ghost totals). this is what the original forgot to actually do */
   async addPlaytime(ckey: string, job: string, minutes: number) {
     if (!this.pool) {
       const m = this.memPlaytime.get(ckey) ?? new Map<string, number>();

@@ -194,7 +194,7 @@ export class Airlock extends Door implements UIHost {
   /** electrified for this many seconds. -1 = forever */
   secondsElectrified = 0;
   aiControlDisabled = 0;
-  /** idscan disabled by a hacker = it lets anyone through... no wait, the og made it deny everyone. hmm, it opens for anyone. faithful */
+  /** idscan disabled by a hacker = it lets anyone through... no wait, the original made it deny everyone. hmm, it opens for anyone. faithful */
   aiDisabledIdScanner = false;
   /** visual state for the animation: "closed" | "opening" | "open" | "closing" | "deny" */
   animState = "closed";
@@ -209,7 +209,7 @@ export class Airlock extends Door implements UIHost {
 
   override initialize() {
     super.initialize();
-    // map sets glass airlocks via airlock_material in the og, or glass = TRUE
+    // map sets glass airlocks via airlock_material in the original, or glass = TRUE
     if (this.glass && !this.airlockMaterial) this.airlockMaterial = "glass";
     if (this.airlockMaterial === "glass") this.opacity = false;
     this.animState = this.density ? "closed" : "open";
@@ -285,7 +285,7 @@ export class Airlock extends Door implements UIHost {
   cycleLinked: Airlock | null = null;
   /** bitflag of sides anyone can open the door from */
   unresSides = 0;
-  /** og cyclelinkairlock(): walk in our cyclelink dir until we find a door that points back at us */
+  /** Original cyclelinkairlock(): walk in our cyclelink dir until we find a door that points back at us */
   linkCycle() {
     if (this.cycleLinked?.cycleLinked === this) this.cycleLinked.cycleLinked = null;
     this.cycleLinked = null;
@@ -301,7 +301,7 @@ export class Airlock extends Door implements UIHost {
       }
     }
   }
-  /** og abandoned var: maint doors that rolled badly at roundstart. walled over, bolted, welded, or just open */
+  /** Original abandoned var: maint doors that rolled badly at roundstart. walled over, bolted, welded, or just open */
   makeAbandoned() {
     const r = 1 + Math.floor(Math.random() * 100);
     if (r <= 9) {
@@ -547,7 +547,7 @@ export class Airlock extends Door implements UIHost {
       case "lights": this.lights = !this.lights; break;
       case "ai": this.aiControlDisabled = this.aiControlDisabled ? 0 : 1; break;
       case "open":
-        // og WIRE_OPEN: needs power and no bolts. don't make the AI sad
+        // Original WIRE_OPEN: needs power and no bolts. don't make the AI sad
         if (!this.hasPower() || this.locked || this.wiresCut.has("open")) break;
         if (this.density) this.open();
         else this.close();

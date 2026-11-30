@@ -19,7 +19,7 @@ import { readJson } from "../../util/json";
 
 export type EmergencyMode = "idle" | "called" | "recalled" | "docked" | "escape" | "endgame";
 
-const CALL_TIME = 6000; // deciseconds. 10 minutes like the og
+const CALL_TIME = 6000; // deciseconds. 10 minutes like the original
 const DOCK_TIME = 1800; // 3 minutes at the station
 const ESCAPE_TIME = 1200; // 2 minutes in hyperspace
 
@@ -65,7 +65,7 @@ class ShuttleSubsystem extends Subsystem {
   }
 
   readMapJson(name: string): Record<string, string> {
-    // _maps/<map>.json from the og (boxstation.json -> shuttles: { emergency: "emergency_box" ... })
+    // _maps/<map>.json from the original (boxstation.json -> shuttles: { emergency: "emergency_box" ... })
     const files: Record<string, string> = { BoxStation: "boxstation", MetaStation: "metastation", DeltaStation2: "deltastation", PubbyStation: "pubbystation", ministation: "ministation", Donutstation: "donutstation" };
     const f = path.join(DATA, "maps", `${files[name] ?? name.toLowerCase()}.json`);
     try {

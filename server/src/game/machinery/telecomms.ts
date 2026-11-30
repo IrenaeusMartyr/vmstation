@@ -39,7 +39,7 @@ export class Telecomms extends Machinery {
   emped = false;
   override initialize() {
     super.initialize();
-    // og presets that listen to every common frequency
+    // Original presets that listen to every common frequency
     if (this.isType("/obj/machinery/telecomms/receiver/preset_right") || this.isType("/obj/machinery/telecomms/bus/preset_four")) {
       for (let f = MIN_FREQ; f <= MAX_FREQ; f += 2) if (!this.freqListening.includes(f)) this.freqListening.push(f);
     }
@@ -82,7 +82,7 @@ export class Telecomms extends Machinery {
   override buildOverlays(): Overlay[] {
     return [];
   }
-  // ---- the multitool menu (og machine_interactions.dm): power, frequencies ----
+  // ---- the multitool menu (original machine_interactions.dm): power, frequencies ----
   uiKind = "tcommsmachine";
   uiSize: [number, number] = [380, 360];
   override attackHand(user: Mob) {
@@ -160,7 +160,7 @@ export function hasTelecomms(): boolean {
   return false;
 }
 
-/** run a message through the network. og receiver.receive_signal -> ... -> broadcaster.receive_information */
+/** run a message through the network. Original receiver.receive_signal -> ... -> broadcaster.receive_information */
 export function transmit(sourceZ: number, freq: number, entry: Omit<LogEntry, "freq" | "time" | "corrupt">): Transmission {
   const out: Transmission = { delivered: false, levels: new Set(), compression: 35 + Math.floor(Math.random() * 31) };
   let processed = false;
@@ -174,7 +174,7 @@ export function transmit(sourceZ: number, freq: number, entry: Omit<LogEntry, "f
   };
   const busRoute = (bus: Bus) => {
     if (bus.linked(Processor, freq).some((p) => p.processMode)) processed = true;
-    // og try_send: the right server, else a hub, else a broadcaster
+    // Original try_send: the right server, else a hub, else a broadcaster
     const servers = bus.linked(Server, freq);
     if (servers.length) {
       for (const s of servers) {
@@ -211,7 +211,7 @@ export function transmit(sourceZ: number, freq: number, entry: Omit<LogEntry, "f
   return out;
 }
 
-/** og Gibberish() */
+/** Original Gibberish() */
 export function gibberish(t: string, p: number) {
   let s = "";
   for (const ch of t) {

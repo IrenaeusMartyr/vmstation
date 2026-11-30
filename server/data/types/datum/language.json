@@ -1344,6 +1344,76 @@
   },
   "parent": "/datum/language"
  },
+ "/datum/language/sol_common": {
+  "vars": {
+   "name": "Sol Common",
+   "desc": "The language of old Earth. A mixture of English, Chinese and Russian.",
+   "speechVerb": "says",
+   "whisperVerb": "whispers",
+   "key": "e",
+   "flags": 2,
+   "spaceChance": 45,
+   "sentenceChance": 5,
+   "defaultPriority": 95,
+   "icon": "icons/vm/language.dmi",
+   "iconState": "earth",
+   "syllables": [
+    "tra",
+    "nes",
+    "ver",
+    "lo",
+    "ka",
+    "mi",
+    "dor",
+    "sol",
+    "terr",
+    "ae",
+    "ul",
+    "ish",
+    "eng",
+    "lan",
+    "es",
+    "an",
+    "da",
+    "ri",
+    "pol"
+   ]
+  },
+  "parent": "/datum/language"
+ },
+ "/datum/language/squipple": {
+  "vars": {
+   "name": "Squipple",
+   "desc": "The burbling, bubbly language of squidpeople.",
+   "speechVerb": "burbles",
+   "askVerb": "bubbles",
+   "exclaimVerb": "squelches",
+   "whisperVerb": "gurgles",
+   "key": "q",
+   "spaceChance": 50,
+   "sentenceChance": 5,
+   "defaultPriority": 90,
+   "icon": "icons/vm/language.dmi",
+   "iconState": "squid",
+   "syllables": [
+    "blub",
+    "squi",
+    "pp",
+    "gl",
+    "orp",
+    "lub",
+    "bl",
+    "ip",
+    "squee",
+    "plip",
+    "glub",
+    "ub",
+    "oo",
+    "pop"
+   ]
+  },
+  "parent": "/datum/language"
+ },
  "/datum/language/swarmer": {
   "vars": {
    "name": "Swarmer",

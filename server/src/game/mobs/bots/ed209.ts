@@ -33,7 +33,7 @@ export class ED209 extends Secbot {
   /** lasertag edition setup. construction calls it again after picking the team */
   applyLasercolor() {
     if (this.lasercolor) {
-      this.shotDelay = 6; // longer shot delay because JESUS CHRIST (the og comment, not ours. it's shorter)
+      this.shotDelay = 6; // longer shot delay because JESUS CHRIST (the original comment, not ours. it's shorter)
       this.checkRecords = false;
       this.arrestType = true;
       if (/^ED-209 Security Robot$/.test(this.name)) {
@@ -51,7 +51,7 @@ export class ED209 extends Secbot {
   override unlockAccess() {
     return this.lasercolor ? [ACCESS.maint_tunnels, ACCESS.theatre] : [ACCESS.security];
   }
-  /** og set_weapon. yes, a sane ED-209 fires nets with a laser noise */
+  /** Original set_weapon. yes, a sane ED-209 fires nets with a laser noise */
   projectile(): [string, string] {
     if (this.botEmagged) return [this.lasercolor ? "/obj/item/projectile/beam/lasertag" : "/obj/item/projectile/beam", "sound/weapons/laser.ogg"];
     if (this.lasercolor === "b") return ["/obj/item/projectile/beam/lasertag/bluetag", "sound/weapons/laser.ogg"];

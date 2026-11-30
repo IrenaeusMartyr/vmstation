@@ -1,6 +1,6 @@
 // lavaland's loot: necropolis tendrils, their chests, and megafauna drops. ported (simplified) from
 // modules/mining/lavaland/necropolis_chests.dm + objects/structures/lavaland/necropolis_tendril.dm.
-// the og cave generator scattered tendrils + megafauna across lavaland at roundstart, populateLavaland does that
+// the original cave generator scattered tendrils + megafauna across lavaland at roundstart, populateLavaland does that
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -88,7 +88,7 @@ class NecropolisSubsystem extends Subsystem {
 }
 export const SSnecropolis = Master.add(new NecropolisSubsystem());
 
-// mobs drop their og loot list when they die (megafauna chests, goliath plates...)
+// mobs drop their original loot list when they die (megafauna chests, goliath plates...)
 world.events.on("mobDeath", (m: Atom) => {
   if (!(m instanceof Living) || !m.isType("/mob/living/simple_animal")) return;
   const loot = initial<unknown>(m.type, "loot");
@@ -98,7 +98,7 @@ world.events.on("mobDeath", (m: Atom) => {
   for (const [path, n] of entries) if (typeExists(path)) for (let i = 0; i < Math.max(1, Number(n) || 1); i++) world.spawn(path, t);
 });
 
-/** scatter tendrils and megafauna around lavaland, away from the mining base. the og cave gen did this */
+/** scatter tendrils and megafauna around lavaland, away from the mining base. the original cave gen did this */
 export function populateLavaland() {
   const lvl = world.levelsWithTrait("mining")[0];
   if (!lvl) return;

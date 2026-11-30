@@ -90,7 +90,7 @@ export class Supermatter extends PowerMachine {
     this.lightColor = this.damage > WARNING_POINT ? "#ff6040" : "#ffe080";
     // radiation feeds the collectors
     for (const c of world.inRange(this, 6)) if (c instanceof RadCollector) c.receive(this.power);
-    // og radiation_pulse: everyone in sight soaks up rads, falling off with distance. rad suits help a lot
+    // Original radiation_pulse: everyone in sight soaks up rads, falling off with distance. rad suits help a lot
     if (this.power > 0) for (const m of world.mobsInView(this, 8)) if (m instanceof Living) {
       const d = Math.max(1, Math.max(Math.abs(m.x - this.x), Math.abs(m.y - this.y)));
       const suit = (m as Living & { slots?: Record<string, { isType(p: string): boolean } | null> }).slots?.wear_suit;
@@ -126,7 +126,7 @@ export class Emitter extends PowerMachine {
   active = false;
   locked = false;
   lastShot = 0;
-  fireDelay = 40; // deciseconds, the og maximum_fire_delay ~ 4s
+  fireDelay = 40; // deciseconds, the original maximum_fire_delay ~ 4s
   override attackHand(user: Mob) {
     if (!this.anchored) {
       user.toChat(`<span class='warning'>${escapeHtml(this.name)} needs to be secured to the floor first!</span>`);
@@ -188,7 +188,7 @@ export class RadCollector extends PowerMachine {
       this.updateIcon();
       return;
     }
-    // the og burned a tiny bit of plasma per pulse and produced power from the radiation
+    // the original burned a tiny bit of plasma per pulse and produced power from the radiation
     this.loadedTank.air.set("plasma", plasma - 0.001 * power / 100);
     this.storedEnergy += power * 4;
   }

@@ -62,7 +62,7 @@ export class Carbon extends Living {
   losebreath = 0;
   /** the internals tank we're breathing from */
   internal: Item | null = null;
-  /** what's in your bloodstream (and stomach, the og didn't bother separating them in 2019 either) */
+  /** what's in your bloodstream (and stomach, the original didn't bother separating them in 2019 either) */
   reagents = new Reagents(1000, this);
   /** gets added to by gross food. too much = puke */
   disgust = 0;
@@ -108,12 +108,12 @@ export class Carbon extends Living {
     const h = this as unknown as Human;
     const mask = h.slots?.wear_mask as any;
     const helmet = h.slots?.head as any;
-    // MASKINTERNALS = 8, STOPSPRESSUREDAMAGE = 2 (og clothing_flags)
+    // MASKINTERNALS = 8, STOPSPRESSUREDAMAGE = 2 (original clothing_flags)
     if (!((mask?.clothingFlags & 8) || (helmet?.clothingFlags & 2))) {
       this.toChat("<span class='warning'>You are not wearing an internals mask!</span>");
       return;
     }
-    // hands first, then back, belt, suit storage, pockets. same order as the og
+    // hands first, then back, belt, suit storage, pockets. same order as the original
     const candidates = [this.getActiveHeld(), this.getInactiveHeld(), h.slots?.back, h.slots?.belt, h.slots?.s_store, h.slots?.l_store, h.slots?.r_store];
     const tank = candidates.find((i) => i && (i as any).air && i.isType("/obj/item/tank"));
     if (!tank) {
@@ -166,10 +166,10 @@ export class Human extends Carbon {
   nutrition = 400;
   /** blood in cl. 560 is normal */
   bloodVolume = 560;
-  /** makeup. og lip_style ("lipstick", "spray_face"...) and lip_color */
+  /** makeup. Original lip_style ("lipstick", "spray_face"...) and lip_color */
   lipStyle: string | null = null;
   lipColor: string | null = null;
-  /** og random_blood_type(), same weights */
+  /** Original random_blood_type(), same weights */
   bloodType = pickWeighted({ "O-": 4, "O+": 36, "A-": 28, "A+": 3, "B-": 20, "B+": 1, "AB-": 5, "AB+": 1 });
   /** job title, set by SSjob */
   job: string | null = null;
@@ -401,7 +401,7 @@ export class Human extends Carbon {
   }
 
   isFaceVisible(): boolean {
-    const HIDEFACE = 128; // same bits as the og flags_inv
+    const HIDEFACE = 128; // same bits as the original flags_inv
     if (this.husked) return false;
     if (this.slots.wear_mask && this.slots.wear_mask.flagsInv & HIDEFACE) return false;
     if (this.slots.head && this.slots.head.flagsInv & HIDEFACE) return false;
@@ -465,7 +465,7 @@ export class Human extends Carbon {
     const so = underwearState(this.socks);
     if (so) o.push({ icon: "icons/mob/underwear", state: so, layer: 2.2 });
     if (!this.husked && sp.hasEyes && !this.missingLimbs.has("head")) o.push({ icon: "icons/mob/human_face", state: "eyes", layer: 3, color: this.eyeColor });
-    // lipstick (og lip_style/lip_color)
+    // lipstick (original lip_style/lip_color)
     if (this.lipStyle && !this.husked && !this.missingLimbs.has("head")) o.push({ icon: "icons/mob/human_face", state: `lips_${this.lipStyle}`, layer: 3.1, color: this.lipColor ?? undefined });
     for (const extra of sp.extraOverlays?.(this) ?? []) o.push(extra);
 
@@ -491,7 +491,7 @@ export class Human extends Carbon {
       o.push(worn);
     }
 
-    // hair, unless a hat eats it. HIDEHAIR = 256, HIDEFACIALHAIR = 512 in the og flags_inv
+    // hair, unless a hat eats it. HIDEHAIR = 256, HIDEFACIALHAIR = 512 in the original flags_inv
     const hidesHair = [this.slots.head, this.slots.wear_mask, this.slots.wear_suit].some((i) => i && i.flagsInv & 256);
     const hidesFacial = [this.slots.head, this.slots.wear_mask].some((i) => i && i.flagsInv & 512);
     if (!this.husked && sp.hasHair && !this.missingLimbs.has("head")) {

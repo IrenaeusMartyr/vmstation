@@ -244,7 +244,7 @@ export class Dominator extends Machinery {
   }
 }
 
-/** influence: 1 per territory per minute-ish, like the og gangtool income */
+/** influence: 1 per territory per minute-ish, like the original gangtool income */
 class GangSubsystem extends Subsystem {
   override name = "gangs";
   override wait = 600;

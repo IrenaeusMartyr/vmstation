@@ -22,19 +22,19 @@ import { log, LogCategory } from "../../log";
 import { Intent } from "../../engine/mob";
 import { prob } from "../util";
 
-// byond dirs. DOWN is the og's "just came out of a bin" marker
+// byond dirs. DOWN is the original's "just came out of a bin" marker
 const N = 1, S = 2, E = 4, W = 8, DOWN = 32;
 const CARDINALS = [N, S, E, W];
 const LEFT: Record<number, number> = { [N]: W, [W]: S, [S]: E, [E]: N }; // turn(dir, 90)
 const RIGHT: Record<number, number> = { [N]: E, [E]: S, [S]: W, [W]: N }; // turn(dir, -90)
 const FLIP: Record<number, number> = { [N]: S, [S]: N, [E]: W, [W]: E };
 const DISP_DIR_LEFT = 1, DISP_DIR_RIGHT = 2, DISP_DIR_FLIP = 4, DISP_DIR_NONE = 8;
-/** play an icon state once (the og flick()) */
+/** play an icon state once (the original flick()) */
 function flickState(a: Atom, state: string, ms: number) {
   world.fx({ kind: "flick", id: a.id, state, duration: ms }, a);
 }
 
-/** og GLOB.TAGGERLOCATIONS (1-based in the og, the sortType numbers on the map match these) */
+/** Original GLOB.TAGGERLOCATIONS (1-based in the original, the sortType numbers on the map match these) */
 export const TAGGER_LOCATIONS = ["Disposals", "Cargo Bay", "QM Office", "Engineering", "CE Office", "Atmospherics", "Security", "HoS Office", "Medbay",
   "CMO Office", "Chemistry", "Research", "RD Office", "Robotics", "HoP Office", "Library", "Chapel", "Theatre", "Bar", "Kitchen", "Hydroponics",
   "Janitor Closet", "Genetics", "Testing Range", "Toxins", "Dormitories", "Virology", "Xenobiology", "Law Office", "Detective's Office"];
@@ -52,7 +52,7 @@ export class DisposalHolder extends Obj {
     super.initialize();
     this.invisibility = 101;
   }
-  /** suck up everything in the bin. og newHolderDestination + init: bins and chutes tag everything for
+  /** suck up everything in the bin. Original newHolderDestination + init: bins and chutes tag everything for
    * Disposals (1) so the trash finds its way to the disposals room; a tagged package overrides that */
   fill(from: Atom) {
     if (from.isType("/obj/machinery/disposal/bin") || from.isType("/obj/machinery/disposal/deliveryChute")) this.destinationTag = 1;
@@ -169,7 +169,7 @@ export class DisposalPipe extends Structure {
   }
 }
 
-/** og junction: from the main line pick either side branch (50/50), from a side branch go out the main dir */
+/** Original junction: from the main line pick either side branch (50/50), from a side branch go out the main dir */
 export class DisposalJunction extends DisposalPipe {
   override type = "/obj/structure/disposalpipe/junction";
   override nextDir(h: DisposalHolder) {
@@ -253,7 +253,7 @@ class DisposalsSubsystem extends Subsystem {
   override wait = 1;
   fire() {
     for (const h of [...moving]) {
-      // a couple of tiles per fire, about like the og's one tile per tick
+      // a couple of tiles per fire, about like the original's one tile per tick
       for (let i = 0; i < 2 && h.active; i++) {
         const cur = h.loc;
         if (!(cur instanceof DisposalPipe) || h.destroyed) {
@@ -405,7 +405,7 @@ class BinPressure extends Subsystem {
     for (const b of SSdisposalsBins) {
       if (b.destroyed) SSdisposalsBins.delete(b);
       else if (!(b.stat & NOPOWER)) {
-        b.pressure = Math.min(100, b.pressure + 10); // ten seconds to full, roughly the og pump
+        b.pressure = Math.min(100, b.pressure + 10); // ten seconds to full, roughly the original pump
         if (b.pressure >= 100) {
           SSdisposalsBins.delete(b);
           b.updateIcon();
@@ -430,7 +430,7 @@ export class DeliveryChute extends DisposalBin {
   }
   override bumpedBy(thing: Movable) {
     if (thing.anchored || this.flushing || thing instanceof DisposalHolder) return;
-    // only from the front, like the og (it checks the dir you came from)
+    // only from the front, like the original (it checks the dir you came from)
     const from = thing.getTurf();
     if (from && from !== this.getTurf()) {
       const fx = Math.sign(from.x - this.x), fy = Math.sign(from.y - this.y);

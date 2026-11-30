@@ -1,4 +1,4 @@
-// nanites. the og datum/component/nanites + every nanite program in modules/research/nanites/nanite_programs.
+// nanites. the original datum/component/nanites + every nanite program in modules/research/nanites/nanite_programs.
 // a host has a nanite volume that regenerates and gets spent by programs; programs have activation/deactivation/
 // kill/trigger codes that remotes and sensors send around; cloud backups keep everyone's programs in sync.
 // machines that put them in you live in nanite_machines.ts. what could possibly go wrong
@@ -23,7 +23,7 @@ export const NANITE_PROGRAM_LIMIT = 20;
 export enum TimerType { Deactivate = 1, SelfDelete, Trigger, Reset }
 export const TIMER_NAMES: Record<number, string> = { 1: "Deactivate", 2: "Self-Delete", 3: "Trigger", 4: "Reset Activation Timer" };
 
-// ---- extra settings (the og set_extra_setting / get_extra_setting pairs, as data) ----
+// ---- extra settings (the original set_extra_setting / get_extra_setting pairs, as data) ----
 export interface Setting {
   kind: "number" | "text" | "choice";
   min?: number;
@@ -44,14 +44,14 @@ interface Behaviour {
   death?(p: NaniteProgram): void;
   hear?(p: NaniteProgram, text: string): void;
   settings?: Record<string, Setting>;
-  /** emp/shock immune (og program_flags) */
+  /** emp/shock immune (original program_flags) */
   empImmune?: boolean;
   shockImmune?: boolean;
 }
 const chems = (m: Living) => (m instanceof Carbon ? [...m.reagents.list] : []);
 const hasAnyDamage = (m: Living) => m.bruteLoss > 0 || m.fireLoss > 0;
 const heal = (m: Living, n: number) => (m.adjustBruteLoss(-n), m.adjustFireLoss(-n));
-/** og sensor "spent" logic: fires once on the rising edge */
+/** Original sensor "spent" logic: fires once on the rising edge */
 function edge(p: NaniteProgram, detected: boolean) {
   if (!detected) return (p.state.spent = false), false;
   if (p.state.spent) return false;
@@ -476,7 +476,7 @@ function armor(h: Living, mods: Record<string, number>) {
   for (const [k, v] of Object.entries(mods)) h.armorMods[k] = (h.armorMods[k] ?? 0) + v;
 }
 
-/** the little bit of og hallucination we can fake without a whole hallucination system */
+/** the little bit of original hallucination we can fake without a whole hallucination system */
 function hallucinate(h: Living, kind: string, details: string) {
   switch (kind) {
     case "Message": {
@@ -686,7 +686,7 @@ export class NaniteProgram {
       this.remove();
     }
   }
-  /** for the UIs (og nanite_ui_data / disk data) */
+  /** for the UIs (original nanite_ui_data / disk data) */
   data(level = 4) {
     const d: Record<string, unknown> = { name: this.name, desc: this.desc };
     if (level >= 2) Object.assign(d, { activated: this.activated, useRate: this.useRate, canTrigger: this.canTrigger, triggerCost: this.triggerCost, triggerCooldown: this.triggerCooldown / 10 });
@@ -694,7 +694,7 @@ export class NaniteProgram {
     if (level >= 4) Object.assign(d, { activationCode: this.activationCode, deactivationCode: this.deactivationCode, killCode: this.killCode, triggerCode: this.triggerCode });
     return d;
   }
-  /** the programmer/remote setting an extra setting. clamps to the og limits */
+  /** the programmer/remote setting an extra setting. clamps to the original limits */
   setExtra(name: string, value: unknown) {
     const s = this.settings[name];
     if (!s) return false;
@@ -739,7 +739,7 @@ export class Nanites {
       this.nextSync = world.time + NANITE_SYNC_DELAY;
     }
   }
-  /** copy another set of nanites' programs onto ours (og sync) */
+  /** copy another set of nanites' programs onto ours (original sync) */
   sync(source: Nanites, fullOverwrite = true, copyActivation = false) {
     const toRemove = new Set(this.programs);
     const toAdd = [...source.programs];
@@ -794,7 +794,7 @@ export class Nanites {
       p.trigger(message);
     }
   }
-  /** og nanite_scan */
+  /** Original nanite_scan */
   scan(user: Mob, full: boolean) {
     if (!full) {
       if (this.stealth) return false;
@@ -813,7 +813,7 @@ export class Nanites {
   }
 }
 
-/** og AddComponent(/datum/component/nanites, amount): stacks onto existing nanites */
+/** Original AddComponent(/datum/component/nanites, amount): stacks onto existing nanites */
 export function addNanites(m: Living, amount = 100, cloud = 0): Nanites {
   const have = hosts.get(m);
   if (have) {
@@ -827,7 +827,7 @@ export function addNanites(m: Living, amount = 100, cloud = 0): Nanites {
   return n;
 }
 
-// ---- cloud backups (og datum/nanite_cloud_backup, owned by a cloud controller) ----
+// ---- cloud backups (original datum/nanite_cloud_backup, owned by a cloud controller) ----
 export interface CloudBackup {
   id: number;
   nanites: Nanites;
@@ -849,7 +849,7 @@ export function relayComm(commCode: number, channel: number, message: string, so
   for (const r of relays) if (r.activated && r.host && Number(r.extra["Relay Channel"]) === channel) naniteOf(r.host)?.receiveComm(commCode, message, source);
 }
 
-// ---- research: og /datum/design/nanites ----
+// ---- research: original /datum/design/nanites ----
 export interface NaniteDesign {
   id: string;
   name: string;
@@ -868,7 +868,7 @@ export function loadNaniteDesigns() {
   return naniteDesigns.size;
 }
 
-// ---- the subsystem (og SSnanites, 1 second) ----
+// ---- the subsystem (original SSnanites, 1 second) ----
 class NaniteSubsystem extends Subsystem {
   override name = "Nanites";
   override wait = 10;

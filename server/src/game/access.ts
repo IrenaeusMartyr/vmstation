@@ -1,7 +1,7 @@
-// access numbers. same numbers as the og (ACCESS_SECURITY = 1 etc) so map req_access_txt still works
+// access numbers. same numbers as the original (ACCESS_SECURITY = 1 etc) so map req_access_txt still works
 import { define } from "../engine/typetree";
 
-/** ACCESS.security, ACCESS.brig ... built from the og #defines */
+/** ACCESS.security, ACCESS.brig ... built from the original #defines */
 export const ACCESS: Record<string, number> = new Proxy({} as Record<string, number>, {
   get(_t, name: string) {
     return define<number>(`ACCESS_${name.toUpperCase()}`);

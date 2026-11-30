@@ -8,11 +8,15 @@ import { escapeHtml } from "../engine/atom";
 
 export function lobbyAction(p: Player, action: string, payload: Record<string, unknown>) {
   switch (action) {
-    case "ready":
+    case "ready": {
       if (!p.inLobby || SSticker.phase !== "lobby") return;
-      p.ready = !!payload.ready;
+      // Ready | Not Ready | Observe, like the original new player panel
+      const state = payload.state === "ready" || payload.state === "observe" ? payload.state : payload.ready === true ? "ready" : "notready";
+      p.ready = state === "ready";
+      p.readyObserve = state === "observe";
       p.send(S2C.lobby, SSticker.lobbyPacket(p));
       return;
+    }
     case "observe":
       if (p.inLobby) SSticker.observe(p);
       return;

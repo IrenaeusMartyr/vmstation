@@ -219,7 +219,7 @@ class World {
     return out;
   }
 
-  /** map types the converter never saw (the og only gave them procs, like /obj/item/defibrillator/loaded)
+  /** map types the converter never saw (the original only gave them procs, like /obj/item/defibrillator/loaded)
    * become copies of their closest ancestor. only for map loading, so typos elsewhere still fail */
   private mapType(path: string): boolean {
     if (typeExists(path)) return true;
@@ -520,7 +520,7 @@ class World {
   }
 
   private sfx: Record<string, string[]> | null = null;
-  /** "gunshot" -> one of the gunshot files. same sound sets as the og get_sfx() (server/data/sfx.json) */
+  /** "gunshot" -> one of the gunshot files. same sound sets as the original get_sfx() (server/data/sfx.json) */
   resolveSound(file: string): string {
     if (file.includes("/")) return file;
     if (!this.sfx) {
@@ -539,7 +539,7 @@ class World {
   /** play a sound at a place. falls off with distance. client handles panning */
   playSound(source: Atom, file: string, volume: number, vary = false, extraRange = 0) {
     const c = source.getTurf();
-    // typetree sound vars are sometimes lists (hitsound, usesound). pick one like the og pick() did
+    // typetree sound vars are sometimes lists (hitsound, usesound). pick one like the original pick() did
     const raw = file as unknown;
     if (Array.isArray(raw)) file = raw.length ? String(raw[Math.floor(Math.random() * raw.length)]) : "";
     if (!c || !file || typeof file !== "string") return;

@@ -1,6 +1,7 @@
 // the game page. builds the layout (map | stat + chat), starts phaser, wires the network up
 import "../styles/base.css";
 import "../styles/game.css";
+import "../styles/ui-themes.css";
 import Phaser from "phaser";
 import { S2C, ChatType, type FramePacket, type ChatMessage, type HudPacket, type StatTab, type LobbyPacket, type UIWindowPacket, type SoundPacket, type FxPacket, type HelloPacket } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";

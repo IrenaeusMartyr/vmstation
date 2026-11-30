@@ -85,7 +85,7 @@ export class PipeFitting extends Item {
   }
 }
 
-/** wrench an installed pipe/component off. the og threw you across the room if the pressure was over 2 atm */
+/** wrench an installed pipe/component off. the original threw you across the room if the pressure was over 2 atm */
 world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
   if (!item.isTool("wrench") || !(target instanceof Machinery) || !target.type.startsWith("/obj/machinery/atmospherics")) return;
   if (!(target instanceof Pipe) && !nodesOf(target as never).length) return;
@@ -119,7 +119,7 @@ async function unwrench(m: Machinery, user: Mob, tool: Item) {
   rebuildPipenets();
 }
 
-/** disposal segments from the RPD: wrench + weld to finish (og disposalconstruct) */
+/** disposal segments from the RPD: wrench + weld to finish (original disposalconstruct) */
 export class DisposalConstruct extends Item {
   override type = "/obj/structure/disposalconstruct";
   pipeType = "/obj/structure/disposalpipe/segment";
@@ -193,7 +193,7 @@ export class RPD extends Item {
     this.playSound("sound/items/deconstruct.ogg", 50, true);
   }
 }
-// ---- pipe dispensers (og machinery/pipe/pipe_dispenser.dm): the RPD's menu, as a big anchored box ----
+// ---- pipe dispensers (original machinery/pipe/pipe_dispenser.dm): the RPD's menu, as a big anchored box ----
 export class PipeDispenser extends Machinery {
   override type = "/obj/machinery/pipedispenser";
   wait = 0;
@@ -227,7 +227,7 @@ export class PipeDispenser extends Machinery {
     const [label, path, bent] = (this.disposal ? RPD_DISPOSAL : RPD_ATMOS)[n] ?? [];
     const t = this.getTurf();
     if (!path || !typeExists(path) || !t) return;
-    // og: 1 second between pipes, 15 for disposal bits
+    // Original: 1 second between pipes, 15 for disposal bits
     this.wait = Date.now() + (this.disposal ? 1500 : 1000);
     const dir = bent ? 5 : 2;
     if (!this.disposal) {

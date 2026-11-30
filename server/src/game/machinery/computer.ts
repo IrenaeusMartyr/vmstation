@@ -1,4 +1,4 @@
-// /obj/machinery/computer - the consoles. frame + keyboard + glowy screen overlays like the og
+// /obj/machinery/computer - the consoles. frame + keyboard + glowy screen overlays like the original
 import type { Overlay } from "@vmstation/shared";
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
 import { deconstructComputer } from "./construction";
@@ -32,7 +32,7 @@ export class Computer extends Machinery {
     o.push({ icon: this.icon, state: this.stat & BROKEN ? `${this.iconState}_broken` : this.iconScreen, layer: 0.2, plane: 16 });
     return o;
   }
-  /** screwdriver: take it apart into a frame. the og did it over time_to_screwdrive */
+  /** screwdriver: take it apart into a frame. the original did it over time_to_screwdrive */
   override async screwdriverAct(user: Mob, tool: Item) {
     if (!this.circuit) return false;
     user.toChat(`<span class='notice'>You start to disconnect the monitor...</span>`);

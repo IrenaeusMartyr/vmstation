@@ -1,4 +1,4 @@
-// game modes. secret picks one at random weighted by the og config probabilities.
+// game modes. secret picks one at random weighted by the original config probabilities.
 // each mode lives in its own file and registers itself here
 import type { Player } from "../../net/player";
 import { pick, shuffle } from "../util";
@@ -52,7 +52,7 @@ registerMode("extended", () => ({
   name: "extended",
   publicName: "extended",
   minPlayers: 0,
-  // the og config had extended at 0 in secret. it only happens if forced or nothing else fits
+  // the original config had extended at 0 in secret. it only happens if forced or nothing else fits
   probability: 0,
   announce() {
     world.broadcast("<b>The current game mode is - Extended Role-Playing!</b><br><b>Just have fun and role-play!</b>");

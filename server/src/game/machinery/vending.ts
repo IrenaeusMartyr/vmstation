@@ -1,5 +1,5 @@
 // vending machines. ported from modules/vending. products/contraband/premium lists come from the typetree.
-// they cost money now like the og 2019 economy (your id card pays). emag them for the good stuff
+// they cost money now like the original 2019 economy (your id card pays). emag them for the good stuff
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
@@ -78,7 +78,7 @@ export class Vending extends Machinery implements UIHost {
   override process(seconds: number) {
     super.process(seconds);
     if (this.stat & (NOPOWER | BROKEN) || this.shutUp) return undefined;
-    // slogans every 10 minutes or so, like the og slogan_delay
+    // slogans every 10 minutes or so, like the original slogan_delay
     if (Date.now() - this.lastSlogan > 600_000 && prob(10)) {
       const lines = this.productSlogans.split(";").filter(Boolean);
       if (lines.length && world.mobsInView(this, 7).some((m) => m.client)) this.say(pick(lines));
@@ -145,7 +145,7 @@ export class Vending extends Machinery implements UIHost {
   }
 
   override attackBy(item: Item, user: Mob) {
-    // restocking from a vendor refill canister, the og had this
+    // restocking from a vendor refill canister, the original had this
     if (item.isType("/obj/item/vending_refill")) {
       for (const r of this.records) r.amount = r.max;
       user.unequip(item);

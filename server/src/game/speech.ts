@@ -15,7 +15,7 @@ import { adminHelp } from "../admin/ahelp";
 import { cluwneBanned, cluwneDenied } from "./cluwne";
 import { ChatType } from "@vmstation/shared";
 
-/** radio channel prefixes, same keys as the og (:e engineering, :s security...) */
+/** radio channel prefixes, same keys as the original (:e engineering, :s security...) */
 export const RADIO_KEYS: Record<string, string> = {
   h: "department", r: "right ear", l: "left ear", i: "intercom", c: "Command", s: "Security", e: "Engineering",
   m: "Medical", n: "Science", u: "Supply", v: "Service", y: "CentCom", t: "Syndicate", b: "binary", g: "changeling", a: "alien",
@@ -63,7 +63,7 @@ export function handleSay(p: Player, raw: string, mode: string) {
       if (mob) return speak(mob, text, "whisper");
       return;
     default:
-      if (!mob) return ooc(p, text); // lobby people typing in the say bar get ooc. the og did this too
+      if (!mob) return ooc(p, text); // lobby people typing in the say bar get ooc. the original did this too
       if (text.startsWith("*")) return mob.emote(text.slice(1));
       mob.say(text);
   }
@@ -129,7 +129,7 @@ export function msay(p: Player, text: string) {
   for (const a of world.players) if (a.isMentor()) a.toChat(html, ChatType.AdminChat);
 }
 
-/** og deadchat_broadcast(): a game event line for the dead ("Bob triggered Red Alert at the Bridge.") */
+/** Original deadchat_broadcast(): a game event line for the dead ("Bob triggered Red Alert at the Bridge.") */
 export function deadchatBroadcast(message: string, speaker = "") {
   const html = `<span class='game deadsay'><span class='prefix'>DEAD:</span> ${speaker ? `<span class='name'>${escapeHtml(speaker)}</span>` : ""}${escapeHtml(message)}</span>`;
   for (const pl of world.players) {
@@ -150,7 +150,7 @@ export function deadchatFrom(name: string, text: string, rankLabel: string | nul
   }
 }
 
-/** says, asks, exclaims, yells. same verbs as the og */
+/** says, asks, exclaims, yells. same verbs as the original */
 function sayVerb(text: string, whisper: boolean) {
   if (whisper) return "whispers";
   if (text.endsWith("!!")) return "yells";

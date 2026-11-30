@@ -104,7 +104,7 @@ export class SuitStorageUnit extends Machinery implements UIHost {
     log(LogCategory.Attack, `${user.ckey} put ${dropped.ckey ?? dropped.name} into a suit storage unit`);
     return true;
   }
-  /** trapped inside: bang on the door until it gives (og breakout_time 30s) */
+  /** trapped inside: bang on the door until it gives (original breakout_time 30s) */
   relaymove(user: Mob) {
     if (this.locked || this.uv) {
       if (Date.now() < ((this as unknown as { lastBang?: number }).lastBang ?? 0)) return;

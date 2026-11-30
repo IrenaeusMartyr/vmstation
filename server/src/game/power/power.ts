@@ -245,7 +245,7 @@ export class Apc extends PowerMachine implements UIHost {
     this.usePower = 0;
     this.area = this.areastring ? world.areas.get(this.areastring) ?? this.getTurf()?.area ?? null : this.getTurf()?.area ?? null;
     if (this.area) this.area.apc = this;
-    // cells: the og used stock parts. capacity by type, same numbers
+    // cells: the original used stock parts. capacity by type, same numbers
     const caps: Record<string, number> = { "/obj/item/stock_parts/cell/upgraded": 2500, "/obj/item/stock_parts/cell/high": 10000, "/obj/item/stock_parts/cell/upgraded/plus": 5000, "/obj/item/stock_parts/cell": 1000 };
     this.cellMax = this.type.includes("highcap/ten_k") ? 10000 : this.type.includes("highcap/five_k") ? 5000 : this.type.includes("highcap") ? 10000 : caps[this.cellType] ?? 2500;
     this.cellCharge = (this.cellMax * this.startCharge) / 100;
@@ -307,7 +307,7 @@ export class Apc extends PowerMachine implements UIHost {
       return;
     }
     const net = this.terminal?.powernet ?? null;
-    // the og used W and cell units at a 0.002 CELLRATE. same here so cells drain at the same speed
+    // the original used W and cell units at a 0.002 CELLRATE. same here so cells drain at the same speed
     const CELLRATE = 0.002;
     const needCell = used * CELLRATE;
     const fromNet = net ? net.draw(used) : 0;
@@ -325,7 +325,7 @@ export class Apc extends PowerMachine implements UIHost {
     }
     if (this.cellCharge >= this.cellMax) this.charging = 2;
     void needCell;
-    // auto channel shutoff as the cell runs down. same thresholds as the og
+    // auto channel shutoff as the cell runs down. same thresholds as the original
     const pct = (this.cellCharge / this.cellMax) * 100;
     const auto = (ch: number, threshold: number) => (ch === CH_AUTOON && pct < threshold ? CH_AUTOOFF : ch === CH_AUTOOFF && pct >= threshold + 5 ? CH_AUTOON : ch);
     if (this.cellCharge <= 0) {
@@ -483,7 +483,7 @@ export class Smes extends PowerMachine implements UIHost {
   override initialize() {
     super.initialize();
     this.usePower = 0;
-    // the terminal is next to us (in the direction we face in the og)
+    // the terminal is next to us (in the direction we face in the original)
     for (const n of world.neighbours(this.getTurf()!)) {
       const term = n.contents.find((c) => c instanceof Terminal) as Terminal | undefined;
       if (term) {
@@ -492,7 +492,7 @@ export class Smes extends PowerMachine implements UIHost {
         break;
       }
     }
-    // roundstart smes come partly charged on station maps (the og set charge in the map/subtype)
+    // roundstart smes come partly charged on station maps (the original set charge in the map/subtype)
     if (!this.charge && !this.type.includes("empty")) this.charge = this.capacity * 0.3;
     this.updateIcon();
   }
@@ -575,7 +575,7 @@ export class SolarPanel extends PowerMachine {
   }
   powerTick() {
     if (this.stat & BROKEN) return;
-    // the sun rotates around the station in the og. here it shines a little unevenly instead
+    // the sun rotates around the station in the original. here it shines a little unevenly instead
     this.addAvail(1500 * this.sunfrac * (0.6 + 0.4 * Math.abs(Math.sin(world.time / 6000))));
   }
 }

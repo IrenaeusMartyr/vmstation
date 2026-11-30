@@ -1,5 +1,5 @@
 // the Master Controller. like tg's MC but way less scary.
-// every tick (50ms, 20fps like the og world.fps) we run the subsystems that are due.
+// every tick (50ms, 20fps like the original world.fps) we run the subsystems that are due.
 // each subsystem has a `wait` in deciseconds. SSmobs runs every 2s, SSinput every tick, etc
 import { world } from "../engine/world";
 import { info, warn } from "../log";

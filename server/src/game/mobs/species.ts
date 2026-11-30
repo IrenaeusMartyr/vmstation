@@ -48,11 +48,11 @@ export interface Species {
   /** vertical sprite scale. dwarves are short */
   scaleY?: number;
   /** text shown in the char setup */
-  /** og special_step_sounds: footsteps that replace the floor's */
+  /** Original special_step_sounds: footsteps that replace the floor's */
   stepSounds?: string[];
   /** may be a head of staff when enforceHumanAuthority is on (species/qualifies_for_rank) */
   qualifiesForCommand?: boolean;
-  /** og random_name: species with their own naming scheme */
+  /** Original random_name: species with their own naming scheme */
   randomName?(gender: string): string;
 }
 
@@ -110,10 +110,10 @@ add(base({
   attackSounds: ["sound/weapons/slash.ogg"],
   missSound: "sound/weapons/slashmiss.ogg",
   traits: [],
-  // lizard parts from the char setup (issue #25: the og char creator mangled these)
+  // lizard parts from the char setup (issue #25: the original char creator mangled these)
   extraOverlays: (h) => lizardParts(h),
   life: (h) => {
-    // cold blooded: they get slow in the cold. the og made this way too harsh, this is chill (heh)
+    // cold blooded: they get slow in the cold. the original made this way too harsh, this is chill (heh)
     if (h.bodytemperature < 280) h.confused = Math.max(h.confused, 1);
   },
 }));
@@ -121,12 +121,11 @@ add(base({
 add(base({
   id: "squid",
   languages: ["squipple"],
-  qualifiesForCommand: true,
   name: "Squidperson",
   fixedColor: "#b8dfda",
   useMutantColor: true,
   hasHair: false,
-  // og squidpeople: tentacles instead of feet, so no shoes, and wet floors don't bother them
+  // Original squidpeople: tentacles instead of feet, so no shoes, and wet floors don't bother them
   traits: [Trait.NoSlipWater],
   stepSounds: ["sound/effects/footstep/squidwalk1.ogg", "sound/effects/footstep/squidwalk2.ogg"],
   canWear: (slot) => slot !== "shoes",
@@ -234,7 +233,7 @@ add(base({
 add(base({
   id: "dwarf",
   name: "Lava Dwarf",
-  // og dwarves are humans with dwarfism: human limbs, squished (scaleY). there are no dwarf_* body sprites
+  // Original dwarves are humans with dwarfism: human limbs, squished (scaleY). there are no dwarf_* body sprites
   limbsId: "human",
   useSkinTone: true,
   hasHair: true,

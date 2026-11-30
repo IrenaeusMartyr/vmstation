@@ -13,7 +13,7 @@ import { R_PERMISSIONS } from "../admin/rights";
 export interface ConsoleCommand {
   name: string;
   help: string;
-  /** extra og R_* flags needed when an admin runs this from the in-game Server tab (R_SERVER is always needed) */
+  /** extra original R_* flags needed when an admin runs this from the in-game Server tab (R_SERVER is always needed) */
   rights?: number;
   run(args: string[]): string | void | Promise<string | void>;
 }
@@ -28,7 +28,7 @@ export function consoleCommands() {
 
 /**
  * runs one console line and returns what it printed. used by the terminal console and by the
- * in-game Server tab. `rights` is the caller's og R_* flags, undefined for the real terminal
+ * in-game Server tab. `rights` is the caller's original R_* flags, undefined for the real terminal
  */
 export async function runConsoleLine(line: string, rights?: number): Promise<string> {
   const [cmd, ...args] = line.trim().split(/\s+/);

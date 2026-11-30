@@ -31,7 +31,7 @@ interface RcdJob {
   act: () => string | false; // does the thing, returns the "You build a wall." line
 }
 
-/** og airlock types the RCD can lay down */
+/** Original airlock types the RCD can lay down */
 const AIRLOCKS: [string, string][] = [
   ["Standard", "/obj/machinery/door/airlock"], ["Public", "/obj/machinery/door/airlock/public"], ["Engineering", "/obj/machinery/door/airlock/engineering"],
   ["Atmospherics", "/obj/machinery/door/airlock/atmos"], ["Security", "/obj/machinery/door/airlock/security"], ["Command", "/obj/machinery/door/airlock/command"],
@@ -171,7 +171,7 @@ export class Rcd extends Item {
   }
 }
 
-/** what the rcd would do to this thing in its current mode, and what it costs. the og rcd_vals + rcd_act */
+/** what the rcd would do to this thing in its current mode, and what it costs. the original rcd_vals + rcd_act */
 export function rcdJob(rcd: Rcd, target: Atom): RcdJob | null {
   const mode = rcd.mode;
   const t = target.isTurf() ? (target as Turf) : target.getTurf();
@@ -217,7 +217,7 @@ export function rcdJob(rcd: Rcd, target: Atom): RcdJob | null {
     } };
   }
   if (!target.isTurf()) {
-    // clicked some random thing on a tile: work on the tile under it instead, like the og did
+    // clicked some random thing on a tile: work on the tile under it instead, like the original did
     return target.loc === t ? rcdJob(rcd, t) : null;
   }
 

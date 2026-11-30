@@ -173,7 +173,7 @@ class Chat {
 }
 
 /** the AI voice. plain browser speech synthesis, pitched down and flattened so it sounds like a machine.
- * (the og AI vox was prerecorded words, this can say anything) */
+ * (the original AI vox was prerecorded words, this can say anything) */
 function speakRobot(text: string) {
   if (!("speechSynthesis" in window)) return;
   const u = new SpeechSynthesisUtterance(text.replace(/[^\w\s.,!?'-]/g, " ").slice(0, 300));

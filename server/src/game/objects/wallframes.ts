@@ -109,7 +109,7 @@ export class WallBuild extends Structure {
   }
 }
 
-/** frame item -> what it finally makes (from the og result_path), so a half-built thing can drop its frame */
+/** frame item -> what it finally makes (from the original result_path), so a half-built thing can drop its frame */
 let FRAME_OF: Record<string, string> | null = null;
 function frameOf(): Record<string, string> {
   if (FRAME_OF) return FRAME_OF;
@@ -141,7 +141,7 @@ export class Wallframe extends Item {
     const toWall = dy > 0 ? 1 : dy < 0 ? 2 : dx > 0 ? 4 : 8;
     if (here.contents.some((c) => (c as Atom & { mountedOn?: number }).mountedOn === toWall && c.type === res)) return user.toChat("<span class='warning'>There's already one on that wall.</span>");
     const shift = this.pixelShift ?? 26;
-    const ndir = { 1: 2, 2: 1, 4: 8, 8: 4 }[toWall]!; // og: faces away from the wall
+    const ndir = { 1: 2, 2: 1, 4: 8, 8: 4 }[toWall]!; // Original: faces away from the wall
     const px = toWall === 4 ? shift : toWall === 8 ? -shift : 0;
     const py = toWall === 1 ? shift : toWall === 2 ? -shift : 0;
     let made: Atom;
@@ -163,7 +163,7 @@ export class Wallframe extends Item {
     if (user.isHolding(this)) user.unequip(this, true);
     this.qdel();
   }
-  /** og after_attach: hand anything we were carrying over to the thing on the wall */
+  /** Original after_attach: hand anything we were carrying over to the thing on the wall */
   afterAttach(_made: Atom) {}
 }
 

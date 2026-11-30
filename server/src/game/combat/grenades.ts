@@ -1,4 +1,4 @@
-// grenades that aren't flashbangs. the og had a dozen kinds and they all used to just explode here, oops.
+// grenades that aren't flashbangs. the original had a dozen kinds and they all used to just explode here, oops.
 // emp grenades pulse, smoke grenades smoke, delivery grenades spawn their payload, clusterbangs scatter
 // more grenades, chem grenades mix their beakers (or their prebuilt payload) and let the chemistry happen
 import { world } from "../../engine/world";
@@ -13,7 +13,7 @@ import { log, LogCategory } from "../../log";
 import { pick } from "../util";
 import type { Grenade } from "./weapons";
 
-/** the prebuilt chem grenade payloads (the og filled their beakers in Initialize) */
+/** the prebuilt chem grenade payloads (the original filled their beakers in Initialize) */
 const CHEM_PAYLOADS: Record<string, { reagents: Record<string, number>; heat?: number; fire?: boolean }> = {
   cleaner: { reagents: { "/datum/reagent/fluorosurfactant": 40, "/datum/reagent/water": 40, "/datum/reagent/space_cleaner": 10 } },
   ez_clean: { reagents: { "/datum/reagent/fluorosurfactant": 40, "/datum/reagent/water": 40, "/datum/reagent/space_cleaner": 10 } },

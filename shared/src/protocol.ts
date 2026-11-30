@@ -160,7 +160,7 @@ export interface HudPacket {
   actions?: { id: string; name: string; icon: string; state: string }[];
   /** full screen overlays like blindness, flash, nearsighted, crit */
   screens?: string[];
-  /** the open backpack/box, drawn on the hud like the og storage boxes */
+  /** the open backpack/box, drawn on the hud like the original storage boxes */
   storage?: { id: number; name: string; cols: number; rows: number; items: NonNullable<HudSlot["item"]>[] } | null;
 }
 
@@ -182,6 +182,14 @@ export interface LobbyPacket {
   titleScreen?: string;
   jobs?: { id: string; title: string; slots: number; filled: number; department: string; banned?: string }[];
   canJoinLate: boolean;
+  /** pregame choice: "ready", "notready" or "observe" */
+  readyState?: "ready" | "notready" | "observe";
+  /** late join menu (LateChoices): departments in the original order, coloured like their head's job */
+  lateJoin?: {
+    roundDuration: string;
+    notice: string | null;
+    categories: { name: string; color: string; jobs: { title: string; filled: number; command: boolean }[] }[];
+  };
 }
 
 export interface HelloPacket {

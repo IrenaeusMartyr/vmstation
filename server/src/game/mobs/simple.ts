@@ -54,7 +54,7 @@ export class SimpleAnimal extends Living {
   }
 
   override updateHealth() {
-    // simple animals just have one health bar, the og did health = max - brute - fire (roughly)
+    // simple animals just have one health bar, the original did health = max - brute - fire (roughly)
     this.health = this.maxHealth - this.bruteLoss - this.fireLoss - this.toxLoss - this.oxyLoss;
     if (this.health <= 0 && this.stat !== Stat.Dead) this.death();
     this.updateHud();
@@ -141,7 +141,7 @@ export class SimpleAnimal extends Living {
     return { kind: "simple", intent: this.intent, health: this.healthHud() };
   }
 
-  /** butchering with a sharp thing (the og needed a knife) */
+  /** butchering with a sharp thing (the original needed a knife) */
   override attackBy(item: Item, user: Mob) {
     if (this.stat === Stat.Dead && item.sharpness && this.butcherResults && user.intent === Intent.Harm) {
       void (async () => {
@@ -231,7 +231,7 @@ class SimpleAISubsystem extends Subsystem {
   override fire() {
     for (const m of world.mobs) {
       if (!(m instanceof SimpleAnimal) || m.client) continue;
-      // only think when someone could be watching, like the og's AI_IDLE when no clients nearby
+      // only think when someone could be watching, like the original's AI_IDLE when no clients nearby
       try {
         m.aiTick();
       } catch (e) {

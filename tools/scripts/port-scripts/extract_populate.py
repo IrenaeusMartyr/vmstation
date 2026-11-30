@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Pull every PopulateContents() proc out of the og DM code into a little JSON program the server can run.
+"""Pull every PopulateContents() proc out of the original DM code into a little JSON program the server can run.
 
-The og filled lockers, boxes, medkits, belts and toolboxes in code, so the typetree never saw any of it.
+The original filled lockers, boxes, medkits, belts and toolboxes in code, so the typetree never saw any of it.
 We understand the common shapes (new /x(src), loops, prob()/else, switch(rand/pickweight/pick), pick() vars,
 items_inside lists + generate_items_inside, ..() and qdel(src)) and skip the rest with a note.
 
-usage: extract_populate.py <og code dir> <out json>
+usage: extract_populate.py <original code dir> <out json>
 """
 import json
 import os
@@ -163,7 +163,7 @@ class Parser:
         m = re.match(r"^new\s+pick\((.*)\)\s*\(\s*src\s*\)$", s)
         if m:
             return [{"op": "newpick", "paths": [p for p, _ in self.parse_list(m.group(1))]}]
-        # if(empty) return: the og "empty" subtypes
+        # if(empty) return: the original "empty" subtypes
         m = re.match(r"^if\s*\(\s*(!?)\s*empty\s*\)(.*)$", s)
         if m:
             body = self.body_after(m.group(2), ind)

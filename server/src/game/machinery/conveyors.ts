@@ -57,7 +57,7 @@ export class ConveyorSwitch extends Machinery {
   position = 0;
   last = -1; // so the first pull goes forward
   override attackHand(user: Mob) {
-    // off -> forward -> off -> reverse -> off, like the og lever
+    // off -> forward -> off -> reverse -> off, like the original lever
     if (this.position === 0) {
       this.position = this.isType("/obj/machinery/conveyor_switch/oneway") ? 1 : this.last > 0 ? -1 : 1;
       this.last = this.position;

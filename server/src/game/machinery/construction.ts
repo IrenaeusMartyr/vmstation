@@ -59,7 +59,7 @@ export function componentParts(m: Machinery): Item[] {
   parts.set(m, p);
   return p;
 }
-/** og get_part_rating, summed over parts of a kind (for RefreshParts) */
+/** Original get_part_rating, summed over parts of a kind (for RefreshParts) */
 export function partRating(m: Machinery, base: string): number {
   return componentParts(m).filter((i) => i.isType(base)).reduce((a, i) => a + (Number(initial(i.type, "rating")) || 1), 0);
 }
@@ -206,7 +206,7 @@ export class MachineFrame extends Structure {
     this.anchored = !this.anchored;
     user.toChat(`<span class='notice'>You ${this.anchored ? "" : "un"}secure ${escapeHtml(this.name)}.</span>`);
   }
-  /** og: the RPED dumps whatever fits, best parts first */
+  /** Original: the RPED dumps whatever fits, best parts first */
   rped(r: PartReplacer, user: Mob) {
     const pool = [...r.contents].filter((c): c is Item => c instanceof Item).sort((a, b) => (Number(initial(b.type, "rating")) || 0) - (Number(initial(a.type, "rating")) || 0));
     let any = false;
@@ -406,7 +406,7 @@ export class ComputerFrame extends Structure {
   }
 }
 
-/** og computer/deconstruct: the frame keeps the board, and the glass unless the screen was smashed */
+/** Original computer/deconstruct: the frame keeps the board, and the glass unless the screen was smashed */
 export function deconstructComputer(m: Machinery, user: Mob | null) {
   const t = m.getTurf();
   if (!t) return;
@@ -440,7 +440,7 @@ export class PartReplacer extends Storage {
   get fromDistance() {
     return this.isType("/obj/item/storage/part_replacer/bluespace");
   }
-  /** og exchange_parts: swap in anything better than what the machine has */
+  /** Original exchange_parts: swap in anything better than what the machine has */
   exchange(m: Machinery, user: Mob) {
     if (!m.circuit?.startsWith("/obj/item/circuitboard/machine")) return false;
     const inside = componentParts(m);

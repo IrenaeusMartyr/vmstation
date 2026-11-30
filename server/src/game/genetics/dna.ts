@@ -47,7 +47,7 @@ export interface MutationDef {
   conflicts: string[];
   speciesAllowed: string[];
   healthReq: number | null;
-  /** which chromosomes can touch it. -1 = locked (og stabilizer_coeff etc) */
+  /** which chromosomes can touch it. -1 = locked (original stabilizer_coeff etc) */
   coeffs: { stabilizer: number; synchronizer: number; power: number; energy: number };
 }
 /** a mutation living in someone (or in console storage) */
@@ -55,7 +55,7 @@ export interface MutationInst {
   id: string;
   cls: MutClass;
   scrambled: boolean;
-  /** chromosome coefficients (og stabilizer/synchronizer/power/energy) */
+  /** chromosome coefficients (original stabilizer/synchronizer/power/energy) */
   stabilizer: number;
   synchronizer: number;
   power: number;
@@ -88,7 +88,7 @@ function loadDefs() {
 export const genetics = {
   sequences: new Map<string, string>(),
   aliases: new Map<string, string>(),
-  /** discovered by the station's research (the og techweb discovered_mutations) */
+  /** discovered by the station's research (the original techweb discovered_mutations) */
   discovered: new Set<string>(),
 };
 const ACTIVE_PAIRS = ["AT", "TA", "GC", "CG"];
@@ -109,7 +109,7 @@ export function initGenetics() {
 export const trueSequence = (id: string) => genetics.sequences.get(id) ?? "";
 export const mutationFromAlias = (alias: string) => [...genetics.aliases].find(([, a]) => a === alias)?.[0] ?? null;
 
-/** og create_sequence(): the true sequence with `difficulty` letters knocked out to X */
+/** Original create_sequence(): the true sequence with `difficulty` letters knocked out to X */
 export function createSequence(id: string, active: boolean, difficulty?: number) {
   const def = DEFS.get(id);
   let seq = trueSequence(id);
@@ -147,7 +147,7 @@ export class DNA {
     const monkey = this.holder.isType("/mob/living/carbon/monkey");
     this.index.set(RACEMUT, createSequence(RACEMUT, monkey));
     for (const d of pool.slice(0, DNA_MUTATION_BLOCKS - 1)) this.index.set(d.id, createSequence(d.id, false));
-    // shuffle the order like the og shuffle_inplace(mutation_index)
+    // shuffle the order like the original shuffle_inplace(mutation_index)
     this.index = new Map(shuffle([...this.index]));
     if (monkey && !this.has(RACEMUT)) this.mutations.push(newInst(RACEMUT, MutClass.Normal));
   }
@@ -163,7 +163,7 @@ export class DNA {
   isGeneActive(id: string) {
     return this.index.get(id) === trueSequence(id);
   }
-  /** og domutcheck(): genes that read right switch on, ones that don't switch off */
+  /** Original domutcheck(): genes that read right switch on, ones that don't switch off */
   check() {
     for (const [id] of this.index) {
       const m = this.get(id);
@@ -242,7 +242,7 @@ export class DNA {
     blocks[UI_BLOCK.Gender - 1] = constructBlock(h instanceof Human ? (h.gender === "male" ? 1 : h.gender === "female" ? 2 : 3) : 3, 3);
     this.ui = blocks.join("");
   }
-  /** og updateappearance(): read the UI back onto the body */
+  /** Original updateappearance(): read the UI back onto the body */
   applyUI() {
     const h = this.holder;
     if (!(h instanceof Human)) return;
@@ -265,7 +265,7 @@ export function newInst(id: string, cls: MutClass): MutationInst {
   return { id, cls, scrambled: false, stabilizer: 1, synchronizer: 1, power: 1, energy: 1, chromosome: null, mutadoneProof: false, expires: 0 };
 }
 
-// ---- hex block helpers (og construct_block / deconstruct_block / getblock / setblock) ----
+// ---- hex block helpers (original construct_block / deconstruct_block / getblock / setblock) ----
 export function randomHex(n: number) {
   let s = "";
   for (let i = 0; i < n; i++) s += "0123456789abcdef"[Math.floor(Math.random() * 16)];
@@ -286,7 +286,7 @@ export function getBlock(s: string, n: number, size = DNA_BLOCK_SIZE) {
 export function setBlock(s: string, n: number, rep: string, size = DNA_BLOCK_SIZE) {
   return s.slice(0, (n - 1) * size) + rep + s.slice(n * size);
 }
-/** "#a0b0c0" -> "abc" (the og kept 3-digit colours in the UI) */
+/** "#a0b0c0" -> "abc" (the original kept 3-digit colours in the UI) */
 function colorToBlock(c: string) {
   const m = /^#?([0-9a-f]{6})$/i.exec(c);
   if (m) return `${m[1][0]}${m[1][2]}${m[1][4]}`.toLowerCase();
@@ -317,7 +317,7 @@ export function hasDNA(c: Carbon) {
   return dnaOf.has(c);
 }
 
-/** og easy_randmut(): give someone a random mutation from their own sequence */
+/** Original easy_randmut(): give someone a random mutation from their own sequence */
 export function easyRandmut(c: Carbon, quality: number, scrambled = true, exclude = [RACEMUT]) {
   const d = getDNA(c);
   const pool = [...DEFS.values()].filter((m) => !m.locked && m.quality & quality && d.inSequence(m.id) && !d.has(m.id) && !exclude.includes(m.id));
@@ -328,7 +328,7 @@ export function easyRandmut(c: Carbon, quality: number, scrambled = true, exclud
   if (inst && scrambled) inst.scrambled = true;
   return true;
 }
-/** og randmuti(): scribble on a random UI block */
+/** Original randmuti(): scribble on a random UI block */
 export function randmutI(c: Carbon) {
   const d = getDNA(c);
   d.ui = setBlock(d.ui, 1 + Math.floor(Math.random() * DNA_UNI_IDENTITY_BLOCKS), randomHex(DNA_BLOCK_SIZE));

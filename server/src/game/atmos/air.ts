@@ -1,5 +1,5 @@
 // SSair. every open turf has a gas mixture, active turfs share with their neighbours a couple
-// times a second until things even out, then go to sleep. this is LINDA-lite: same idea as the og
+// times a second until things even out, then go to sleep. this is LINDA-lite: same idea as the original
 // (active turfs, sharing, space as an infinite sink, spacewind, fires) without excited groups
 import { dirTo, turnAround, CARDINALS } from "@vmstation/shared";
 import { Subsystem, Master } from "../../controllers/master";
@@ -22,7 +22,7 @@ export function airOf(t: Turf | null | undefined): GasMixture | null {
 
 type AirTurf = OpenTurf;
 
-/** the og CanAtmosPass var, straight from the typetree (it keeps its capital C there, so applyVars never
+/** the original CanAtmosPass var, straight from the typetree (it keeps its capital C there, so applyVars never
  * put it on a field and fans/foamed metal/etc used to let air straight through). cached per type */
 const atmosPassCache = new Map<string, number | undefined>();
 function typeAtmosPass(type: string): number | undefined {
@@ -66,7 +66,7 @@ class AirSubsystem extends Subsystem {
   dirty = new Set<Turf>();
 
   override init() {
-    // give every open turf its air from the og initial_gas_mix
+    // give every open turf its air from the original initial_gas_mix
     for (const lvl of world.levels) {
       for (const t of lvl.turfs) {
         if (!t) continue;
@@ -95,7 +95,7 @@ class AirSubsystem extends Subsystem {
       return;
     }
     let mix = (t as any).initialGasMix as string | undefined;
-    // the og used defines for planet air. lavaland is thin and warm, icebox would go here too
+    // the original used defines for planet air. lavaland is thin and warm, icebox would go here too
     if (mix === "LAVALAND_ATMOS" || mix === "LAVALAND_DEFAULT_ATMOS") mix = "o2=14;n2=23;TEMP=300";
     t.air = GasMixture.parse(mix || "o2=22;n2=82;TEMP=293.15");
     (t as any).planetMix = (t as any).planetaryAtmos ? mix : null;
@@ -156,7 +156,7 @@ class AirSubsystem extends Subsystem {
         maxDp = Math.max(maxDp, Math.abs(dp));
       }
       done.add(t);
-      // planetary turfs (lavaland) slowly go back to the planet's air, the og planetary_atmos
+      // planetary turfs (lavaland) slowly go back to the planet's air, the original planetary_atmos
       const planet = (t as any).planetMix as string | null;
       if (planet) {
         const want = GasMixture.parse(planet);

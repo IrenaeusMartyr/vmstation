@@ -145,7 +145,7 @@ export class Shuttle {
       const t = world.turfAt(nx, ny, z);
       if (!t) continue;
       this.underlying.set(`${nx},${ny}`, { type: t.type, area: t.area });
-      // anything standing where we land gets crushed. the og gibbed mobs too. don't stand in the dock
+      // anything standing where we land gets crushed. the original gibbed mobs too. don't stand in the dock
       for (const thing of [...t.contents] as Movable[]) {
         if (thing instanceof Living) {
           thing.toChat("<span class='userdanger'>You are crushed by the arriving shuttle!</span>");
@@ -165,7 +165,7 @@ export class Shuttle {
         m.glideMs = 0;
         m.moveVersion++;
         m.changed();
-        // movement_force KNOCKDOWN in the og. buckle up kids
+        // movement_force KNOCKDOWN in the original. buckle up kids
         if (m instanceof Living && !m.buckledTo && !m.lying) {
           m.toChat("<span class='warning'>The floor lurches beneath you!</span>");
           m.knockdown(30);
@@ -286,7 +286,7 @@ export class TransitTurf extends Space {
     const ns = this.dir === NORTH || this.dir === SOUTH;
     this.iconState = `speedspace_${ns ? "ns" : "ew"}_${((this.x + this.y * 3) % 15) + 1}`;
   }
-  // stepping off a moving shuttle into hyperspace yeets you to a random spot on the station z. the og did this too
+  // stepping off a moving shuttle into hyperspace yeets you to a random spot on the station z. the original did this too
   override entered(thing: Movable, oldLoc: import("../../engine/atom").Atom | null) {
     super.entered(thing, oldLoc);
     if ((thing as any).isType?.("/obj/effect") || (thing as any).isType?.("/mob/dead")) return;

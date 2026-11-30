@@ -44,7 +44,7 @@ export class Secbot extends Bot {
   override updateIconState() {
     this.iconState = this.mode === BotMode.Hunt ? `${this.baseState()}-c` : `${this.baseState()}${this.on ? 1 : 0}`;
   }
-  /** og human/assess_threat */
+  /** Original human/assess_threat */
   threat(c: Carbon): number {
     if (this.botEmagged) return 10;
     if (!(c instanceof Human)) return 0;
@@ -204,7 +204,7 @@ export class Medbot extends Bot {
   override buildOverlays() {
     return this.skin ? [{ icon: this.icon, state: `medskin_${this.skin}` }] : [];
   }
-  /** what would we inject (og medicate_patient picks the worst damage) */
+  /** what would we inject (original medicate_patient picks the worst damage) */
   treatment(c: Carbon): string | null {
     if (c.stat === Stat.Dead || c.isType("/mob/living/carbon/monkey") && false) return null;
     if (this.botEmagged) return "/datum/reagent/toxin/chloralhydrate";
@@ -319,7 +319,7 @@ export class Cleanbot extends Bot {
   botAction() {
     if (this.busy) return;
     if (this.botEmagged && prob(5)) {
-      // og: emagged cleanbots spray acid... or at least make a mess
+      // Original: emagged cleanbots spray acid... or at least make a mess
       const t = this.getTurf();
       if (t && typeExists("/obj/effect/decal/cleanable/oil")) world.spawn("/obj/effect/decal/cleanable/oil", t);
     }
@@ -385,7 +385,7 @@ export class Floorbot extends Bot {
   maxTiles = 100;
   autoTile = false; // places tiles over bare plating
   fixFloors = true;
-  replaceSpace = true; // og "place_floor"/"replace tiles in space"
+  replaceSpace = true; // Original "place_floor"/"replace tiles in space"
   target: import("../../../engine/turf").Turf | null = null;
   private busy = false;
   baseState() {
@@ -421,7 +421,7 @@ export class Floorbot extends Bot {
     if (this.busy) return;
     if (!this.target || !this.needsWork(this.target)) {
       this.target = null;
-      // pick up loose tiles first, like the og
+      // pick up loose tiles first, like the original
       for (const t of world.turfsInRange(this, 7)) {
         if (this.needsWork(t)) {
           this.target = t;

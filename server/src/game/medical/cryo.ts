@@ -1,6 +1,6 @@
 // the cryo cell. stick someone in, load a beaker of cryoxadone, turn it on. it freezes them, keeps them
 // asleep, and drips the beaker in so the cold-only chems (cryoxadone, clonexadone) actually work.
-// ported (simplified) from atmospherics/machinery/components/unary_devices/cryo.dm. the og wanted a
+// ported (simplified) from atmospherics/machinery/components/unary_devices/cryo.dm. the original wanted a
 // freezer pumping cold gas into it, here the cell has its own little cooling loop (pipes are visual only)
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -65,7 +65,7 @@ export class CryoCell extends OccupantMachine {
     // chill
     o.bodytemperature = Math.max(TARGET_TEMP, o.bodytemperature - 40 * seconds);
     if (o.bodytemperature < 225) o.unconscious(40);
-    // drip the beaker in, but only once they're cold enough for it to do anything (same as the og)
+    // drip the beaker in, but only once they're cold enough for it to do anything (same as the original)
     if (this.beaker && o instanceof Carbon && o.bodytemperature < 270 && this.beaker.reagents.total > 0) {
       this.beaker.reagents.transferTo(o.reagents, 0.5 * seconds);
     }

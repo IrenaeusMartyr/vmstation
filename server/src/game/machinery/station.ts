@@ -1,6 +1,6 @@
 // the everyday station machines that were just props: door/flasher buttons, brig cell timers, mounted
 // flashers, turrets, rechargers + cell chargers, the chem heater, the all-in-one grinder, the teleporter,
-// smartfridges, morgue trays, the crematorium, sinks, showers and space heaters. small ports of their og .dm
+// smartfridges, morgue trays, the crematorium, sinks, showers and space heaters. small ports of their original .dm
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -44,7 +44,7 @@ export class Button extends Machinery {
     }
     if (Date.now() < this.cooldownUntil) return true;
     if (this.isType("/obj/machinery/button/massdriver")) {
-      // og control/massdriver: open the blast doors, fire, wait, close
+      // Original control/massdriver: open the blast doors, fire, wait, close
       this.cooldownUntil = Date.now() + 8000;
       for (const p of machinesWithId(this, PodDoor)) p.open(true);
       this.addTimer(() => {
@@ -78,7 +78,7 @@ export class Button extends Machinery {
   }
 }
 
-// ---- mass drivers: the piston that yeets stuff into space (og mass_driver.dm) ----
+// ---- mass drivers: the piston that yeets stuff into space (original mass_driver.dm) ----
 export class MassDriver extends Machinery {
   override type = "/obj/machinery/mass_driver";
   power = 1;
@@ -88,7 +88,7 @@ export class MassDriver extends Machinery {
     this.usePowerOnce(500);
     const t = this.getTurf();
     if (!t) return;
-    // og get_edge_target_turf: straight out to the edge of the map
+    // Original get_edge_target_turf: straight out to the edge of the map
     let target: Turf = t;
     for (let i = 0; i < 255; i++) target = target.getStep(this.dir) ?? target;
     let n = 0;
@@ -110,7 +110,7 @@ export class MassDriver extends Machinery {
   }
 }
 
-// ---- igniters (floor, toggled) and sparkers (wall, one shot). the toxins/incinerator burn chambers (og igniter.dm) ----
+// ---- igniters (floor, toggled) and sparkers (wall, one shot). the toxins/incinerator burn chambers (original igniter.dm) ----
 export class Igniter extends Machinery {
   override type = "/obj/machinery/igniter";
   on = false;
@@ -258,7 +258,7 @@ export class Turret extends Machinery {
   }
 }
 
-/** the turret control panel: on/off and stun/kill for every turret in its area (og /obj/machinery/turretid) */
+/** the turret control panel: on/off and stun/kill for every turret in its area (original /obj/machinery/turretid) */
 export class TurretControl extends Machinery implements UIHost {
   override type = "/obj/machinery/turretid";
   enabled = true;
@@ -538,7 +538,7 @@ export class BodyContainer extends Structure {
     this.playSound("sound/items/deconstruct.ogg", 30, true);
     return true;
   }
-  /** the crematorium's button (alt click it, or the wall button in the og) */
+  /** the crematorium's button (alt click it, or the wall button in the original) */
   cremate(user: Mob) {
     if (!this.isType("/obj/structure/bodycontainer/crematorium") || this.isOpen || !this.contents.length) return;
     this.visibleMessage("<span class='danger'>You hear a roar as the crematorium activates.</span>");

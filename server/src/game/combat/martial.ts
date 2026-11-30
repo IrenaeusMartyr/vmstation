@@ -1,6 +1,6 @@
 // martial arts. ported from datums/martial.dm + datums/martial/*.dm (krav maga, sleeping carp, CQC, boxing,
 // wrestling, plasma fist, psychotic brawling, mushroom punch) and the granter scrolls/manuals that teach them.
-// the og kept the art on the mind; we keep it on the body, which is close enough until someone gets cloned mid-kata
+// the original kept the art on the mind; we keep it on the body, which is close enough until someone gets cloned mid-kata
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob, MobAction } from "../../engine/mob";
@@ -71,7 +71,7 @@ export abstract class MartialArt {
     this.currentTarget = D;
     this.streak = "";
   }
-  /** og basic_hit is just the species punch */
+  /** Original basic_hit is just the species punch */
   basicHit(A: Human, D: Human) {
     return D.punchedBy(A);
   }
@@ -104,7 +104,7 @@ export abstract class MartialArt {
   onRemove(h: Human) {
     for (const [key] of this.moves) h.removeAction(`martial_${key}`);
   }
-  /** og datum/action/*: set (or clear) the next move */
+  /** Original datum/action/*: set (or clear) the next move */
   stance(h: Human, key: string, label: string) {
     if (h.incapacitated()) return h.toChat(`<span class='warning'>You can't use ${escapeHtml(label)} while you're incapacitated.</span>`);
     const short = label.split(" - ")[0];
@@ -350,7 +350,7 @@ export class CQC extends MartialArt {
     for (const [c, fn] of combos) if (this.streak.includes(c)) {
       this.streak = "";
       fn.call(this, A, D);
-      // og quirk: consecutive doesn't count as "handled", the hit carries on
+      // Original quirk: consecutive doesn't count as "handled", the hit carries on
       return c !== "DDH";
     }
     return false;
@@ -639,7 +639,7 @@ export class PlasmaFist extends MartialArt {
     A.say("TORNADO SWEEP!");
     for (const d of [1, 2, 4, 8, 4, 2, 1, 2, 4, 8, 4, 2]) A.dir = d;
     A.playSound("sound/weapons/punch1.ogg", 15, true, -1);
-    // og: a repulse spell around ourselves
+    // Original: a repulse spell around ourselves
     for (const m of world.inRange(A, 1)) if (m instanceof Living && m !== A) {
       const [dx, dy] = away(A, m);
       const t = edgeTarget(m, dx, dy, 5);
@@ -782,7 +782,7 @@ export const newArt = (id: string) => ART_CTORS[id]?.() ?? null;
 // ---- the hooks ----
 world.events.on("martialAttack", (A: Mob, D: Human, intent: Intent, out: { handled: boolean }) => {
   if (!(A instanceof Human)) return;
-  // og check_block: their art + throw mode = a chance to just block the hit
+  // Original check_block: their art + throw mode = a chance to just block the hit
   const def = arts.get(D);
   if (def && def.blockChance && D.throwMode && !D.incapacitated() && def.canUse(D) && prob(def.blockChance)) {
     D.visibleMessage(`<span class='warning'>${escapeHtml(D.name)} blocks ${escapeHtml(A.name)}'s attack!</span>`, `<span class='userdanger'>You block ${escapeHtml(A.name)}'s attack!</span>`, undefined, D);
@@ -851,7 +851,7 @@ export class KravMagaImplant extends Implant {
     this.style.remove(h);
   }
 }
-/** og implant/spell: a spell in a chip. admins pick the spell (spellId); robeless by default */
+/** Original implant/spell: a spell in a chip. admins pick the spell (spellId); robeless by default */
 export class SpellImplant extends Implant {
   override type = "/obj/item/implant/spell";
   spellId = "";
@@ -862,7 +862,7 @@ export class SpellImplant extends Implant {
   }
 }
 
-// ---- granters: scrolls and manuals (og items/granters.dm) ----
+// ---- granters: scrolls and manuals (original items/granters.dm) ----
 export class Granter extends Item {
   override type = "/obj/item/book/granter";
   oneuse = true;
@@ -956,7 +956,7 @@ export class MartialGranter extends Granter {
   }
 }
 
-/** og granter/spell: we can teach the spells our wizards have (the rest of the og shelf turns up as random) */
+/** Original granter/spell: we can teach the spells our wizards have (the rest of the original shelf turns up as random) */
 const SPELL_BOOKS: Record<string, string> = {
   "/obj/item/book/granter/spell/fireball": "fireball",
   "/obj/item/book/granter/spell/smoke": "smoke",
@@ -997,7 +997,7 @@ export class SpellGranter extends Granter {
   }
 }
 
-/** og mushpunch: eat the odd mushroom, learn to punch like a mushroom */
+/** Original mushpunch: eat the odd mushroom, learn to punch like a mushroom */
 export class OddMushroom extends Item {
   override type = "/obj/item/mushpunch";
   override attackSelf(user: Mob) {
@@ -1009,7 +1009,7 @@ export class OddMushroom extends Item {
   }
 }
 
-// the cook gets Close Quarters Cooking, the og "justacook"
+// the cook gets Close Quarters Cooking, the original "justacook"
 world.events.on("jobEquipped", (h: Human, job: string) => {
   if (job === "Cook") newArt("under_siege")?.teach(h);
 });

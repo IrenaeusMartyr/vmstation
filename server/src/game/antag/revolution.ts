@@ -87,7 +87,7 @@ world.events.on("flashed", (target: Mob, user: Mob | null, targeted: boolean) =>
 
 
 
-// security and the captain get mindshields at roundstart like the og outfits
+// security and the captain get mindshields at roundstart like the original outfits
 world.events.on("roundStart", () => {
   for (const m of world.mobs) if (m instanceof Human && m.job && ["Captain", "Head of Security", "Warden", "Security Officer", "Detective", "Head of Personnel"].includes(m.job)) m.traits.add(Trait.Mindshield);
 });

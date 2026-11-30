@@ -22,7 +22,7 @@ import { ChatType } from "@vmstation/shared";
 // ---- clothing ----
 export class Clothing extends Item {
   override type = "/obj/item/clothing";
-  /** the og jumpsuit worn state */
+  /** the original jumpsuit worn state */
   itemColor: string | null = null;
   alternateWornIcon: string | null = null;
   /** magboots, galoshes etc */
@@ -77,7 +77,7 @@ export class IdCard extends Item {
   updateLabel() {
     this.name = `${this.registeredName ?? "Unknown"}'s ID Card${this.assignment ? ` (${this.assignment})` : ""}`;
   }
-  /** og: alt-click your id to pull credits out as a holochip (the "cash" ui lives in machinery/slots.ts) */
+  /** Original: alt-click your id to pull credits out as a holochip (the "cash" ui lives in machinery/slots.ts) */
   altClick(user: Mob) {
     if (!user.isHolding(this) && this.loc !== user) return false;
     if (!this.account) return user.toChat("<span class='warning'>This card has no account.</span>"), true;
@@ -131,7 +131,11 @@ export class Pda extends Item implements UIHost {
   honkamt = 0;
   program = "";
   uiKind = "pda";
-  uiSize: [number, number] = [380, 520];
+  // browse(dat, "window=pda;size=400x450") in the original
+  uiSize: [number, number] = [400, 450];
+  uiTitle() {
+    return "Personal Data Assistant";
+  }
   getId() {
     return this.idCard;
   }
@@ -218,7 +222,7 @@ export class Pda extends Item implements UIHost {
     if (!target.silent) target.audibleMessage(`<span class='notice'>${escapeHtml(target.name)} goes "${escapeHtml(target.ttone)}".</span>`, 2);
     holder?.toChat(`<span class='notice'><b>Message from ${escapeHtml(this.owner ?? "?")} (${escapeHtml(this.ownjob ?? "?")}), </b>"${escapeHtml(text)}"</span>`, ChatType.Pda);
     updateUIs(target);
-    // the og let ghosts read pdas. still a thing
+    // the original let ghosts read pdas. still a thing
     for (const p of world.players) if (p.mob?.isType("/mob/dead") ) p.toChat(`<span class='deadsay'>PDA: ${escapeHtml(this.owner ?? "?")} -> ${escapeHtml(target.owner ?? "?")}: ${escapeHtml(text)}</span>`, ChatType.Deadchat);
   }
   override attackBy(item: Item, user: Mob) {
@@ -310,7 +314,7 @@ export class Stack extends Item implements UIHost {
     return true;
   }
 
-  /** split off some (click an item in your other hand with an empty hand. or ctrl click in the og) */
+  /** split off some (click an item in your other hand with an empty hand. or ctrl click in the original) */
   split(n: number): Stack | null {
     if (n >= this.amount || n <= 0) return null;
     const t = this.getTurf();
@@ -408,7 +412,7 @@ export class Welder extends Item {
   }
   process() {
     if (!this.welding) return PROCESS_KILL;
-    // burns a bit of fuel just being on, like the og
+    // burns a bit of fuel just being on, like the original
     this.fuel = Math.max(0, this.fuel - 0.05);
     if (this.fuel <= 0) {
       this.toggle(this.holder);

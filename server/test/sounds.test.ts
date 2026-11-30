@@ -1,4 +1,4 @@
-// footsteps (og footstep component), area ambience and lobby title music
+// footsteps (original footstep component), area ambience and lobby title music
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -16,7 +16,7 @@ test("footsteps and ambience", async () => {
   const orig = world.playSound.bind(world);
   (world as any).playSound = (_s: any, file: string, volume: number) => played.push({ file, volume });
   const h = world.spawn<any>("/mob/living/carbon/human", t);
-  // og: every second step plays a sound
+  // Original: every second step plays a sound
   for (let i = 0; i < 6; i++) playFootstep(h);
   assert.equal(played.length, 3, "one sound every other step");
   // barefoot human on a floor: hardbarefoot

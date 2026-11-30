@@ -1,4 +1,4 @@
-// /mob - things that can be controlled by a player. humans, ghosts, borgs, ian.
+// /mob - things that can be controlled by a player. Humans, ghosts, borgs, ian.
 // this is the base, the meat (literally) is in game/mobs/
 import { dirTo, ChatType } from "@vmstation/shared";
 import type { HudPacket } from "@vmstation/shared";
@@ -10,7 +10,7 @@ import { world } from "./world";
 import { escapeHtml } from "./atom";
 import { Trait } from "./traits";
 
-/** how alive a mob is. same numbers as the og stat defines */
+/** How alive a mob is. Same numbers as the original stat defines */
 export enum Stat {
   Conscious = 0,
   SoftCrit = 1,
@@ -18,7 +18,7 @@ export enum Stat {
   Dead = 3,
 }
 
-/** what clicking someone with an empty hand does. the values go over the wire as is */
+/** What clicking someone with an empty hand does. The values go over the wire as is */
 export enum Intent {
   Help = "help",
   Disarm = "disarm",
@@ -30,7 +30,7 @@ export class Mob extends Movable {
   override type = "/mob";
   override density = true;
 
-  /** the player controlling us. null = braindead / npc */
+  /** The player controlling us. null = braindead / npc */
   client: Player | null = null;
   /** ckey of whoever last owned this mob, so we know whos body this is */
   ckey: string | null = null;
@@ -53,21 +53,21 @@ export class Mob extends Movable {
   /** t-ray scanner: until this ms timestamp we see underfloor pipes + cables within trayRange tiles */
   trayUntil = 0;
   trayRange = 3;
-  /** two hands, left then right. index 0 = left */
+  /** Two hands, left then right. Index 0 = left */
   held: (Item | null)[] = [null, null];
   activeHand = 1;
   /** ms timestamp: can't click again until this */
   nextMove = 0;
   /** ms timestamp: can't move again until this */
   nextStep = 0;
-  /** the direction key(s) currently held by the player */
+  /** The direction key(s) currently held by the player */
   heldDir = 0;
   throwMode = false;
-  /** how far we can see in the dark (tiles). 2 = normal humans */
+  /** How far we can see in the dark (tiles). 2 = normal humans */
   seeInDark = 2;
-  /** bitflags SEE_TURFS / SEE_MOBS / SEE_OBJS for xray-ish vision */
+  /** Bitflags SEE_TURFS / SEE_MOBS / SEE_OBJS for xray-ish vision */
   sight = 0;
-  /** lets ghosts see invisible stuff */
+  /** Lets ghosts see invisible stuff */
   seeInvisible = 0;
   // ---- languages (the original /datum/language_holder, kept on the mob) ----
   /** languages this mob knows */
@@ -76,11 +76,11 @@ export class Mob extends Movable {
   shadowLanguages: string[] = [];
   /** if set, the only language this mob can speak (slimes, drones, clockwork mobs) */
   onlySpeaksLanguage: string | null = null;
-  /** the default language picked in the Language Menu */
+  /** The default language picked in the Language Menu */
   selectedLanguage: string | null = null;
   /** can speak every language it knows, whatever its tongue says */
   omnitongue = false;
-  /** filled in by game/languages.ts: holder data per mob type and language properties */
+  /** Filled in by game/languages.ts: holder data per mob type and language properties */
   static languageInfo: {
     holderFor(type: string): { languages: string[]; shadow: string[]; onlySpeaks: string | null; all: boolean } | null;
     priority(id: string): number;
@@ -91,13 +91,13 @@ export class Mob extends Movable {
   eye: Atom | null = null;
   /** typing indicator */
   typing = false;
-  /** mobs that are pretending to be something else (holoparasites, changelings) */
+  /** Mobs that are pretending to be something else (holoparasites, changelings) */
   mobBiotypes: string[] = ["organic"];
   /** a list of the do_after() progress bars running on us */
   doAfters: DoAfter[] = [];
-  /** action buttons along the top of the hud (changeling powers, spells, flashlight toggles) */
+  /** Action buttons along the top of the hud (changeling powers, spells, flashlight toggles) */
   actions: MobAction[] = [];
-  /** ui windows we have open, by id */
+  /** Ui windows we have open, by id */
   openWindows = new Map<string, Atom | null>();
 
   isMob(): this is Mob {
@@ -110,13 +110,13 @@ export class Mob extends Movable {
     this.client?.toChat(html, type);
   }
 
-  /** sends a chat message from someone, with a runechat bubble */
+  /** Sends a chat message from someone, with a runechat bubble */
   hearMessage(html: string, type: ChatType, speaker: Atom | null, bubble?: string, tts?: string) {
     this.client?.toChat(html, type, speaker?.id, bubble, tts);
   }
 
   // ---- speech ----
-  /** you say something out loud. subclasses do language, radios, accents */
+  /** you say something out loud. Subclasses do language, radios, accents */
   say(message: string) {
     message = message.trim().slice(0, 1024);
     if (!message) return;
@@ -139,7 +139,7 @@ export class Mob extends Movable {
     return this.stat === Stat.Conscious;
   }
 
-  /** we heard someone talk. Living overrides to deal with deafness, languages etc */
+  /** We heard someone talk. Living overrides to deal with deafness, languages etc */
   hear(speaker: Atom, html: string, raw: string, language: string | null, radio: string | null) {
     this.hearMessage(html, radio ? ChatType.Radio : ChatType.Say, radio ? null : speaker, radio ? undefined : raw);
   }
@@ -163,12 +163,12 @@ export class Mob extends Movable {
     return false;
   }
 
-  /** do we understand this language */
+  /** Do we understand this language */
   understands(language: string | null): boolean {
     return !language || !!this.hasLanguage(language) || this.stat === Stat.Dead;
   }
 
-  /** could our body produce this language at all (tongues, soul vessels). see Carbon */
+  /** Could our body produce this language at all (tongues, soul vessels). see Carbon */
   couldSpeakLanguage(_id: string): boolean {
     return true;
   }
@@ -228,7 +228,7 @@ export class Mob extends Movable {
     return this.stat !== Stat.Conscious;
   }
 
-  /** cuffed? */
+  /** Cuffed? */
   restrained(): boolean {
     return false;
   }
@@ -238,21 +238,21 @@ export class Mob extends Movable {
     return this.stat === Stat.Conscious && !this.buckledTo;
   }
 
-  /** the player pressed a direction. walk, or wiggle in whatever we're stuck in */
+  /** The player pressed a direction. walk, or wiggle in whatever we're stuck in */
   relayMove(dir: number) {
     const now = Date.now();
-    // watching a camera? walking snaps your view back to urself
+    // Watching a camera? Walking snaps your view back to urself
     if (this.eye && this.eye.isType("/obj/machinery/camera")) {
       this.eye = null;
       return;
     }
     if (this.loc && !this.loc.isTurf()) {
-      // in a locker, a mech, a vent... let it decide
+      // In a locker, a mech, a vent... let it decide
       (this.loc as any).relaymove?.(this, dir);
       this.nextStep = now + 500;
       return;
     }
-    // ethereal jaunt and friends: drift through walls like a ghost
+    // Ethereal jaunt and friends: drift through walls like a ghost
     if ((this as { traits?: Set<Trait> }).traits?.has(Trait.Jaunting)) {
       const dest = (this.loc as any).getStep?.(dir);
       this.dir = dir;
@@ -263,14 +263,14 @@ export class Mob extends Movable {
       this.nextStep = now + 100;
       return;
     }
-    // riding something that drives (vehicles): it moves, we come along
+    // Riding something that drives (vehicles): it moves, we come along
     const ride = this.buckledTo as { drive?(m: Mob, dir: number): boolean } | null;
     if (ride?.drive && this.stat === Stat.Conscious && !this.incapacitated()) {
       ride.drive(this, dir);
       this.nextStep = now + 50;
       return;
     }
-    // space movement and anything else that wants a say (game/mobs/spacemove.ts)
+    // Space movement and anything else that wants a say (game/mobs/spacemove.ts)
     const pre = { blocked: false };
     world.events.emit("preMove", this, dir, pre);
     if (pre.blocked) {
@@ -278,7 +278,7 @@ export class Mob extends Movable {
       return;
     }
     if (!this.canMove()) {
-      // can't move but we can still turn to look around if we're not out cold
+      // Can't move but we can still turn to look around if we're not out cold
       if (this.stat === Stat.Conscious && !this.buckledTo) this.dir = dir;
       return;
     }
@@ -293,7 +293,7 @@ export class Mob extends Movable {
     return this.moveIntent === "walk" ? 4 : 1;
   }
 
-  /** face toward something */
+  /** Face toward something */
   faceAtom(target: Atom) {
     const me = this.getTurf();
     const t = target.getTurf();
@@ -301,12 +301,12 @@ export class Mob extends Movable {
     if (t === me) return;
     const dx = t.x - me.x;
     const dy = t.y - me.y;
-    // byond faces the dominant axis, not diagonals
+    // Byond faces the dominant axis, not diagonals
     const d = Math.abs(dx) >= Math.abs(dy) ? dirTo(me.x, 0, t.x, 0) : dirTo(0, me.y, 0, t.y);
     if (d) this.dir = d;
   }
 
-  /** wiggle at something we hit */
+  /** Wiggle at something we hit */
   doAttackAnimation(target: Atom, item?: Item | null) {
     world.fx({ kind: "attack", id: this.id, target: target.id, icon: item?.icon, state: item?.iconState }, this);
   }
@@ -348,10 +348,10 @@ export class Mob extends Movable {
     this.updateHud();
   }
 
-  /** put something in a specific hand. returns false if its full or we have no hands */
+  /** Put something in a specific hand. Returns false if its full or we have no hands */
   putInHand(item: Item, hand: number, playSound = false): boolean {
     if (!this.hasHands() || this.held[hand]) return false;
-    // missing arms and the like get a veto (game/mobs/limbs.ts)
+    // Missing arms and the like get a veto (game/mobs/limbs.ts)
     const veto = { blocked: false };
     world.events.emit("tryPutInHand", this, hand, veto);
     if (veto.blocked) return false;
@@ -360,7 +360,7 @@ export class Mob extends Movable {
     if (holder && holder !== this) return false;
     if (holder === this) this.unequip(item, true);
     else if (item.loc && !item.loc.isTurf()) {
-      // pulling it out of a container
+      // Pulling it out of a container
       (item.loc as any).removeFromStorage?.(item, this);
     }
     if (item.pulledBy) item.pulledBy.stopPulling();
@@ -378,7 +378,7 @@ export class Mob extends Movable {
     return this.putInHand(item, this.activeHand, playSound);
   }
 
-  /** active hand first, then the other one */
+  /** Active hand first, then the other one */
   putInHands(item: Item, dropIfFull = true): boolean {
     if (this.putInHand(item, this.activeHand) || this.putInHand(item, 1 - this.activeHand)) return true;
     if (dropIfFull) {
@@ -388,7 +388,7 @@ export class Mob extends Movable {
     return false;
   }
 
-  /** something left our contents. if it was in a hand (someone forceMove'd it away), let go of it, or
+  /** Something left our contents. if it was in a hand (someone forceMove'd it away), let go of it, or
    * we end up holding a ghost of an item that's actually across the station */
   override exited(thing: Movable, newLoc: Atom | null) {
     super.exited(thing, newLoc);
@@ -398,7 +398,7 @@ export class Mob extends Movable {
     return this.held.includes(thing as unknown as Item);
   }
 
-  /** take an item off us (hands or worn). doesn't move it anywhere. returns slot it was in */
+  /** Take an item off us (hands or worn). Doesn't move it anywhere. Returns slot it was in */
   unequip(item: Item, silent = false): string | null {
     const hi = this.held.indexOf(item);
     if (hi >= 0) {
@@ -411,7 +411,7 @@ export class Mob extends Movable {
     return null;
   }
 
-  /** drop something on the floor */
+  /** Drop something on the floor */
   dropItem(item: Item | null): boolean {
     if (!item || !this.isHolding(item)) return false;
     if (item.itemFlags & NODROP) {
@@ -427,7 +427,7 @@ export class Mob extends Movable {
     return true;
   }
 
-  /** drop it and send it somewhere else (a table, a bag) */
+  /** Drop it and send it somewhere else (a table, a bag) */
   transferItemTo(item: Item, dest: Atom): boolean {
     if (!this.isHolding(item) && item.loc !== this) return false;
     if (item.itemFlags & NODROP) return false;
@@ -441,16 +441,16 @@ export class Mob extends Movable {
     this.updateIcon();
   }
 
-  /** what's the access on our id card */
+  /** What's the access on our id card */
   getAccess(): number[] {
     return [];
   }
-  /** silicons, admin ghosts */
+  /** Silicons, admin ghosts */
   hasUnlimitedAccess(): boolean {
     return false;
   }
 
-  /** an item hit us (melee). living mobs override with damage */
+  /** An item hit us (melee). Living mobs override with damage */
   attackedBy(item: Item, user: Mob) {}
 
   override attackBy(item: Item, user: Mob): boolean | Promise<boolean> {
@@ -462,7 +462,7 @@ export class Mob extends Movable {
   }
 
   // ---- doing things that take time ----
-  /** the do_after() progress bar. resolves false if we moved, the target moved, or we got knocked out */
+  /** The do_after() progress bar. Resolves false if we moved, the target moved, or we got knocked out */
   doAfter(deciseconds: number, target: Atom | null = null, opts: { needHands?: boolean; ignoreMove?: boolean } = {}): Promise<boolean> {
     return new Promise((resolve) => {
       const d: DoAfter = {
@@ -482,7 +482,7 @@ export class Mob extends Movable {
     });
   }
 
-  /** called by the do-after subsystem every tick */
+  /** Called by the do-after subsystem every tick */
   tickDoAfters(now: number) {
     for (const d of [...this.doAfters]) {
       let fail = this.destroyed || this.incapacitated();
@@ -512,7 +512,7 @@ export class Mob extends Movable {
   }
 
   // ---- life ----
-  /** runs every 2 seconds like tg's Life() */
+  /** Runs every 2 seconds like tg's Life() */
   life(seconds: number) {}
 
   /** dies. Living overrides */
@@ -520,20 +520,20 @@ export class Mob extends Movable {
     this.stat = Stat.Dead;
   }
 
-  /** hud stuff the player needs. subclasses add health, slots etc */
+  /** Hud stuff the player needs. Subclasses add health, slots etc */
   hudData(): HudPacket {
     return { kind: "none" };
   }
 
   override onLocChanged(old: Atom | null) {
     super.onLocChanged(old);
-    // og COMSIG_MOVABLE_MOVED + area/Entered: footsteps and ambience listen for this
+    // Original COMSIG_MOVABLE_MOVED + area/Entered: footsteps and ambience listen for this
     world.events.emit("mobMoved", this, old);
-    // walking away from a bag closes it (og hides storage on mob Move)
+    // Walking away from a bag closes it (original hides storage on mob Move)
     if (this.viewingStorage) this.updateHud();
   }
 
-  /** the storage item whose contents are laid out on our hud (og storage show_to) */
+  /** The storage item whose contents are laid out on our hud (original storage show_to) */
   viewingStorage: (Atom & { storageHud(user: Mob): HudPacket["storage"] }) | null = null;
   storageView(): HudPacket["storage"] {
     const s = this.viewingStorage;
@@ -552,7 +552,7 @@ export class Mob extends Movable {
     return [];
   }
 
-  /** become a ghost, leaving this body behind */
+  /** Become a ghost, leaving this body behind */
   ghostize(canReenter = true): Mob | null {
     return world.ghostize(this, canReenter);
   }
@@ -560,7 +560,7 @@ export class Mob extends Movable {
   /** ckey swap: put `player` in this mob */
   possessedBy(player: Player) {}
 
-  /** how far until stuff is "in view" for this mob (half the view width) */
+  /** How far until stuff is "in view" for this mob (half the view width) */
   viewRange() {
     return 7;
   }
@@ -589,13 +589,13 @@ export class Mob extends Movable {
   }
 }
 
-/** an action button. use() runs when clicked */
+/** An action button. use() runs when clicked */
 export interface MobAction {
   id: string;
   name: string;
   icon: string;
   state: string;
-  /** optional background (bg_changeling, bg_spell...) */
+  /** Optional background (bg_changeling, bg_spell...) */
   bg?: string;
   use(m: Mob): void;
 }

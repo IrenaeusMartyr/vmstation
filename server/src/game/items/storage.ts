@@ -1,5 +1,5 @@
 // backpacks, boxes, belts, satchels... anything you can put stuff in.
-// the og used a storage component with a hud strip. we use a little in-game window instead
+// the original used a storage component with a hud strip. we use a little in-game window instead
 import { populate } from "../objects/populate";
 import { Item, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_SMALL } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
@@ -21,7 +21,7 @@ export class Storage extends Item implements UIHost {
   /** only these types can go in (null = anything that fits) */
   canHold: string[] | null = null;
   cantHold: string[] | null = null;
-  /** stuff to put in us on spawn (PopulateContents in the og) */
+  /** stuff to put in us on spawn (PopulateContents in the original) */
   startingContents: Record<string, number> | null = null;
   rustleSound = true;
   uiKind = "storage";
@@ -33,7 +33,7 @@ export class Storage extends Item implements UIHost {
     this.populate();
   }
 
-  /** the og set storage limits in ComponentInitialize, so the typetree can't see them. we hand-port the common ones */
+  /** the original set storage limits in ComponentInitialize, so the typetree can't see them. we hand-port the common ones */
   applyStorageDefaults() {
     if (this.isType("/obj/item/storage/backpack")) {
       this.maxWClass = WEIGHT_CLASS_NORMAL;
@@ -57,7 +57,7 @@ export class Storage extends Item implements UIHost {
 
   populate() {
     for (const [t, n] of Object.entries(this.startingContents ?? {})) for (let i = 0; i < (Number(n) || 1); i++) world.spawn(t, this);
-    // the og PopulateContents (objects/populate.ts)
+    // the original PopulateContents (objects/populate.ts)
     populate(this);
     ;(this as any).populateContents?.();
   }
@@ -125,7 +125,7 @@ export class Storage extends Item implements UIHost {
     return super.attackHand(user);
   }
 
-  /** mobs looking into us. og storage is drawn on the hud, not in a window */
+  /** mobs looking into us. Original storage is drawn on the hud, not in a window */
   viewers = new Set<Mob>();
   openStorage(user: Mob) {
     if (!this.uiCanUse(user)) return;
@@ -138,7 +138,7 @@ export class Storage extends Item implements UIHost {
     this.viewers.delete(user);
     user.updateHud();
   }
-  /** og orient2hud: up to 7 columns, as many rows as it takes */
+  /** Original orient2hud: up to 7 columns, as many rows as it takes */
   storageHud(user: Mob) {
     if (!this.uiCanUse(user)) {
       this.viewers.delete(user);
@@ -200,7 +200,7 @@ export class Storage extends Item implements UIHost {
     return true;
   }
 
-  /** dump everything out (the og "empty" verb on boxes) */
+  /** dump everything out (the original "empty" verb on boxes) */
   contextVerbs() {
     return [{ name: "dump", label: "Empty Contents" }];
   }

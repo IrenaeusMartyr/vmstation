@@ -140,7 +140,7 @@ export class Window extends Structure implements Smoothable {
   /** 0 intact, 1 unscrewed from frame, 2 pried out (reinforced only) */
   state = 0;
 
-  /** og window/CanAtmosPass: an unanchored or broken window lets air by, a fulltile one blocks every side,
+  /** Original window/CanAtmosPass: an unanchored or broken window lets air by, a fulltile one blocks every side,
    * a directional one only its own edge */
   atmosBlocks(dir: number) {
     if (!this.anchored || !this.density) return false;
@@ -541,14 +541,14 @@ export class Closet extends Structure {
   storageCapacity = 30;
   mobStorageCapacity = 3;
   canWeldShut = true;
-  /** what spawns inside on init. PopulateContents in the og. subtypes fill this */
+  /** what spawns inside on init. PopulateContents in the original. subtypes fill this */
   startingContents: Record<string, number> | null = null;
   delayedPopulate = false;
 
   override initialize() {
     super.initialize();
     this.populateContents();
-    // stuff the map put on the same tile gets sucked inside like the og
+    // stuff the map put on the same tile gets sucked inside like the original
     if (!this.opened) this.addTimer(() => this.takeContents(), 1);
     this.updateIcon();
   }

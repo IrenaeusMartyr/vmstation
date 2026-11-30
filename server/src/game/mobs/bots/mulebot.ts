@@ -132,7 +132,7 @@ export class Mulebot extends Bot {
       this.runOverCheck();
     } else this.runOverCheck();
   }
-  /** a rider trying to walk just hops off (og relaymove) */
+  /** a rider trying to walk just hops off (original relaymove) */
   drive(m: Mob) {
     if (this.cargo === m) this.unload(0);
     return true;
@@ -144,7 +144,7 @@ export class Mulebot extends Bot {
     return true;
   }
 
-  // ---- navigation (og get_nav/start/start_home/process_bot/at_target) ----
+  // ---- navigation (original get_nav/start/start_home/process_bot/at_target) ----
   setDestination(dest: string) {
     const b = deliveryBeacons().find((x) => x.location === dest);
     if (!b) return false;
@@ -245,7 +245,7 @@ export class Mulebot extends Bot {
     if (t && typeExists(p)) world.spawn(p, t).dir = this.dir;
     this.bloodiness--;
   }
-  /** og human Crossed -> RunOver: whoever's lying under us has a bad time */
+  /** Original human Crossed -> RunOver: whoever's lying under us has a bad time */
   runOverCheck() {
     if (!this.on || this.muleMode === "Ready") return;
     const t = this.getTurf();

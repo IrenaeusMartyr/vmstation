@@ -1,4 +1,4 @@
-// admin rights: og R_* flags per rank, the Server tab is superadmin/gamemaster only
+// admin rights: original R_* flags per rank, the Server tab is superadmin/gamemaster only
 import { test } from "node:test";
 import assert from "node:assert";
 

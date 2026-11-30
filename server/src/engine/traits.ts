@@ -1,4 +1,4 @@
-// mob traits. the og had TRAIT_* defines, these are those (the ones we actually use).
+// mob traits. the original had TRAIT_* defines, these are those (the ones we actually use).
 // the string values are what shows up in VV and logs
 export enum Trait {
   // damage and survival
@@ -24,7 +24,7 @@ export enum Trait {
   PushImmune = "pushimmune",
   Lavaproof = "lavaproof",
   NoSlip = "noslip",
-  /** og TRAIT_NOSLIPWATER: water puddles don't trip you (squidpeople) */
+  /** Original TRAIT_NOSLIPWATER: water puddles don't trip you (squidpeople) */
   NoSlipWater = "noslipwater",
   NegatesGravity = "negatesgravity",
   // conditions

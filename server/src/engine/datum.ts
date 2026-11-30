@@ -8,7 +8,7 @@ let nextId = 1;
 export class Datum {
   /** unique id, also used over the network to refer to atoms */
   readonly id = nextId++;
-  /** the og type path, like "/obj/item/toy/waterballoon". used for istype checks and map data */
+  /** the original type path, like "/obj/item/toy/waterballoon". used for istype checks and map data */
   type = "/datum";
   /** true once qdel'd. if you're holding a ref to something and this is true, LET GO */
   destroyed = false;
@@ -41,7 +41,7 @@ export class Datum {
     return t;
   }
 
-  /** istype(). checks the og type path tree so map types work too */
+  /** istype(). checks the original type path tree so map types work too */
   isType(base: string): boolean {
     return this.type === base || isSubtype(this.type, base);
   }

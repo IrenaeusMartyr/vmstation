@@ -70,6 +70,8 @@ class TickerSubsystem extends Subsystem {
       timeLeft: this.phase === "lobby" ? Math.max(0, Math.round((this.startAt - Date.now()) / 1000)) : 0,
       players: [...world.players].filter((x) => x.connected).length,
       ready: p.ready,
+      readyState: p.ready ? "ready" : p.readyObserve ? "observe" : "notready",
+      lateJoin: this.phase === "playing" ? lateJoinData(p, this.roundStartedAt) : undefined,
       roundId: this.roundId,
       map: world.levelsWithTrait("station")[0]?.name ?? "?",
       mode: this.phase === "lobby" ? "secret" : this.mode?.publicName ?? "secret",
@@ -91,6 +93,11 @@ class TickerSubsystem extends Subsystem {
     this.phase = "setup";
     this.roundId = (await db.newRound()) || this.roundId + 1;
     setRoundLog(this.roundId);
+    // players who chose Observe in the lobby become observers as the round starts
+    for (const p of [...world.players]) if (p.inLobby && p.readyObserve && p.connected) {
+      p.readyObserve = false;
+      this.observe(p);
+    }
     const ready = [...world.players].filter((p) => p.inLobby && p.ready && p.connected);
     this.mode = pickMode(this.modeChoice, ready.length);
     info(`setting up round ${this.roundId} with ${ready.length} ready players, mode ${this.mode.name}`);
@@ -234,3 +241,36 @@ export function reboot(reason: string) {
 
 void modes;
 void resetJobs;
+
+// LateChoices(): command, engineering, supply, silicon, service, medical, science, security, each
+// coloured like the first job in it (the department head), listing only the jobs this player can take
+const LATE_ORDER: [string, string[]][] = [
+  ["Command", ["Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer"]],
+  ["Engineering", ["Chief Engineer", "Station Engineer", "Atmospheric Technician"]],
+  ["Supply", ["Head of Personnel", "Quartermaster", "Cargo Technician", "Shaft Miner"]],
+  ["Silicon", ["AI", "Cyborg"]],
+  ["Service", ["Head of Personnel", "Bartender", "Botanist", "Cook", "Janitor", "Curator", "Lawyer", "Chaplain", "Clown", "Mime", "Assistant"]],
+  ["Medical", ["Chief Medical Officer", "Medical Doctor", "Geneticist", "Virologist", "Chemist"]],
+  ["Science", ["Research Director", "Scientist", "Roboticist"]],
+  ["Security", ["Head of Security", "Warden", "Detective", "Security Officer"]],
+];
+function lateJoinData(p: Player, startedAt: number): LobbyPacket["lateJoin"] {
+  const sh = SSshuttleRef();
+  const notice = sh?.mode === "escape" || sh?.mode === "endgame" ? "The station has been evacuated."
+    : sh?.mode === "called" && !sh.canRecall ? "The station is currently undergoing evacuation procedures." : null;
+  return {
+    roundDuration: timeText(Date.now() - startedAt),
+    notice,
+    categories: LATE_ORDER.map(([name, titles]) => ({
+      name,
+      color: JOBS.get(titles[0])?.selectionColor ?? "#ffffff",
+      jobs: titles.map((t) => JOBS.get(t)).filter((j): j is NonNullable<typeof j> => !!j && !jobAvailableTo(j, p) && (j.totalPositions < 0 || j.currentPositions < j.totalPositions))
+        .map((j) => ({ title: j.title, filled: j.currentPositions, command: LATE_ORDER[0][1].includes(j.title) })),
+    })),
+  };
+}
+let shuttleMod: { SSshuttle: { mode: string; canRecall: boolean } } | null = null;
+void import("./shuttle/emergency").then((m) => (shuttleMod = m as unknown as typeof shuttleMod));
+function SSshuttleRef() {
+  return shuttleMod?.SSshuttle ?? null;
+}

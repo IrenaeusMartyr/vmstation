@@ -1,4 +1,4 @@
-// zero-g. ported (simplified) from the og Process_Spacemove + newtonian movement: in space you can't just walk,
+// zero-g. ported (simplified) from the original Process_Spacemove + newtonian movement: in space you can't just walk,
 // you need something to push off from (a wall, a lattice, a table...). push off into the void and you drift in
 // that direction until you hit something or reach gravity. a jetpack (turned on) lets you fly around properly
 import { world } from "../../engine/world";
@@ -20,7 +20,7 @@ export function noGravity(t: Turf | null): boolean {
 
 /** something solid next to you to kick off from */
 function canPushOff(t: Turf): boolean {
-  // og: with gravity, any floor is fine (exterior plating included)
+  // Original: with gravity, any floor is fine (exterior plating included)
   if (!t.isType("/turf/open/space") && hasGravity(t)) return true;
   const floating = !t.isType("/turf/open/space");
   for (const n of world.neighbours(t, true)) {

@@ -350,7 +350,7 @@ export class OrionTrail extends Computer implements UIHost {
         return;
     }
   }
-  /** og event(): builds the event screen (and for realism mode, makes it hurt) */
+  /** Original event(): builds the event screen (and for realism mode, makes it hurt) */
   startEvent(e: Ev, user: Mob) {
     this.event = e;
     this.canContinueEvent = false;
@@ -562,7 +562,7 @@ export class OrionShip extends Item {
   }
 }
 
-/** the plain "random arcade" picks a game when the map loads, like the og (amputation adventure stays in the bin) */
+/** the plain "random arcade" picks a game when the map loads, like the original (amputation adventure stays in the bin) */
 world.events.on("arcadeRoll", (a: BattleArcade) => pickArcade(a));
 export function pickArcade(a: BattleArcade) {
   if (a.type !== "/obj/machinery/computer/arcade") return;

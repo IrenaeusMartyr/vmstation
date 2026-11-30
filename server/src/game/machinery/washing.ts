@@ -12,7 +12,7 @@ import { Living } from "../mobs/living";
 import { Intent } from "../../engine/mob";
 
 const COLOR_SOURCES = ["/obj/item/toy/crayon", "/obj/item/stamp", "/obj/item/reagent_containers/food/snacks/grown/rainbow_flower", "/obj/item/stack/ore/bluespace_crystal"];
-/** og jumpsuit_wash & friends: these come in colour variants, so a dye swaps the whole item over */
+/** Original jumpsuit_wash & friends: these come in colour variants, so a dye swaps the whole item over */
 const DYE_FAMILIES = ["/obj/item/clothing/under/color", "/obj/item/clothing/under/rank", "/obj/item/clothing/gloves/color", "/obj/item/clothing/shoes/sneakers", "/obj/item/bedsheet", "/obj/item/storage/belt/fannypack"];
 
 export class WashingMachine extends Machinery {
@@ -55,7 +55,7 @@ export class WashingMachine extends Machinery {
     for (const c of [...this.contents]) {
       if (c === dye) continue;
       if (c.isType("/mob/living/simple_animal/pet/dog/corgi")) {
-        // rip ian. the og made a bloody mess and an ian costume
+        // rip ian. the original made a bloody mess and an ian costume
         this.bloodyMess = true;
         (c as Living).gib?.();
         continue;
@@ -122,7 +122,7 @@ export class WashingMachine extends Machinery {
     }
     return true;
   }
-  /** soap it clean (the og cleaned it with any cleaning act) */
+  /** soap it clean (the original cleaned it with any cleaning act) */
   cleanUp() {
     if (!this.busy) {
       this.bloodyMess = false;

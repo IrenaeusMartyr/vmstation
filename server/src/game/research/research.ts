@@ -41,7 +41,7 @@ export interface Node {
 const designs = new Map<string, Design>();
 const nodes = new Map<string, Node>();
 
-/** design costs. a couple of og designs have costs the dm parser choked on ("list (a = 1, b = 2)" with a space,
+/** design costs. a couple of original designs have costs the dm parser choked on ("list (a = 1, b = 2)" with a space,
  * or tg's "rigid material" category). fix those up instead of showing ERROR: Report This in the lathe (issue #61) */
 function designMaterials(raw: unknown): Record<string, number> {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
@@ -97,7 +97,7 @@ export function loadResearch() {
   return { designs: designs.size, nodes: nodes.size };
 }
 
-/** vm/station originals: nodes and designs the og never had (powersuits etc). call at import time */
+/** vm/station originals: nodes and designs the original never had (powersuits etc). call at import time */
 export function addNode(n: Omit<Node, "starting" | "hidden"> & Partial<Node>) {
   nodes.set(n.id, { starting: false, hidden: false, ...n });
 }
@@ -130,20 +130,20 @@ export function available(n: Node) {
   return !station.researched.has(n.id) && n.prereqs.every((p) => station.researched.has(p));
 }
 
-/** points tick in from the r&d servers, like the og (more servers = more points) */
+/** points tick in from the r&d servers, like the original (more servers = more points) */
 class ResearchSubsystem extends Subsystem {
   override name = "research";
   override wait = 10;
   override priority = 92;
   override fire() {
     let servers = 0;
-    // each working server counts for its share: a hot server room mines less (og server/mine temperature penalty)
+    // each working server counts for its share: a hot server room mines less (original server/mine temperature penalty)
     for (const a of world.atoms.values()) {
       if (!a.isType("/obj/machinery/rnd/server") || (a as Machinery).stat & (NOPOWER | BROKEN)) continue;
       const f = (a as Machinery & { mine?(): number }).mine?.();
       servers += f ?? 1;
     }
-    station.points += 52.3 * Math.max(servers, 0.25) / 10; // ~52 points a second per server, the og general research rate
+    station.points += 52.3 * Math.max(servers, 0.25) / 10; // ~52 points a second per server, the original general research rate
   }
 }
 export const SSresearch = Master.add(new ResearchSubsystem());
@@ -193,7 +193,7 @@ export class Lathe extends Machinery implements UIHost {
         return true;
       }
     }
-    // the og autolathe also ate any item made of materials (recycling)
+    // the original autolathe also ate any item made of materials (recycling)
     if (this.buildType === AUTOLATHE && item.materials && Object.keys(item.materials).length && user.intent !== Intent.Harm) {
       for (const [m, n] of Object.entries(item.materials)) this.storedMaterials.set(m, (this.storedMaterials.get(m) ?? 0) + Number(n));
       user.unequip(item);

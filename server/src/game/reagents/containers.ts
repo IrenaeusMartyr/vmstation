@@ -14,7 +14,7 @@ import { log, LogCategory } from "../../log";
 import { prob } from "../util";
 import { Intent } from "../../engine/mob";
 
-const GROSS = 1024; // foodtype flags from the og
+const GROSS = 1024; // foodtype flags from the original
 const TOXIC = 2048;
 const JUNKFOOD = 512;
 
@@ -59,7 +59,7 @@ export class ReagentContainer extends Item {
   override examine(user: Mob) {
     const l = super.examine(user);
     if (this.reagents?.total) {
-      // science goggles show the exact contents in the og. we show them to everyone adjacent, the og was a pain
+      // science goggles show the exact contents in the original. we show them to everyone adjacent, the original was a pain
       l.push(user.adjacent(this) ? `It contains: ${this.reagents.describe()}` : `It contains ${this.reagents.total.toFixed(0)} units of various reagents.`);
     } else l.push("It's empty.");
     return l;
@@ -154,7 +154,7 @@ export class GlassContainer extends ReagentContainer {
   }
 
   override attackBy(item: Item, user: Mob) {
-    // heating with a lighter/welder like the og
+    // heating with a lighter/welder like the original
     if (item.heat > 0 && this.reagents.total) {
       this.reagents.heat(item.heat / 50);
       user.toChat(`<span class='notice'>You heat ${escapeHtml(this.name)} with ${escapeHtml(item.name)}.</span>`);
@@ -186,7 +186,7 @@ export class Syringe extends ReagentContainer {
     this.updateIcon();
   }
   override attack() {
-    // syringes do everything through afterattack, the og skipped the whack too
+    // syringes do everything through afterattack, the original skipped the whack too
   }
   override preAttack(target: Atom, user: Mob) {
     void this.useOn(target, user);
@@ -353,7 +353,7 @@ export class Snack extends Food {
   override volume = 50;
 
   override initialize() {
-    // food without listed reagents still feeds you a little, the og always had some nutriment
+    // food without listed reagents still feeds you a little, the original always had some nutriment
     super.initialize();
     if (!this.reagents.total) this.reagents.add("/datum/reagent/consumable/nutriment", 1);
   }
@@ -390,7 +390,7 @@ export class Snack extends Food {
     const taste = this.tastes ? Object.keys(this.tastes).slice(0, 3).join(", ") : this.reagents.tasteText();
     eater.toChat(`<span class='notice'>You can taste ${escapeHtml(taste)}.</span>`);
     if (this.foodtype & (GROSS | TOXIC)) {
-      // eating gross stuff. the og had a whole likes/dislikes system per species, this is the short version
+      // eating gross stuff. the original had a whole likes/dislikes system per species, this is the short version
       eater.toChat("<span class='warning'>That didn't taste very good...</span>");
       if (eater instanceof Human) eater.disgust += 15;
     } else if (this.foodtype & JUNKFOOD && eater instanceof Human && eater.nutrition > 450) eater.disgust += 5;
@@ -446,7 +446,7 @@ export class Drink extends Food {
     GlassContainer.prototype.afterAttack.call(this, target, user, proximity);
   }
   override updateIconState() {
-    // drinking glasses take the look of whatever's in them, like the og glass_icon_state
+    // drinking glasses take the look of whatever's in them, like the original glass_icon_state
     if (!this.isType("/obj/item/reagent_containers/food/drinks/drinkingglass")) return;
     const top = this.reagents?.majority();
     const def = top ? REAGENTS.get(top) : null;

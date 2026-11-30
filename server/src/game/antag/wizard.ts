@@ -100,7 +100,7 @@ function castSpell(u: Human, s: Spell) {
     u.toChat(`<span class='notice'>${escapeHtml(s.name)} is still recharging.</span>`);
     return;
   }
-  // no robes, no magic. the og rule
+  // no robes, no magic. the original rule
   if (!c.robeless.has(s.id) && !(u.slots.wear_suit?.isType("/obj/item/clothing/suit/wizrobe") || u.slots.wear_suit?.isType("/obj/item/clothing/suit/space/hardsuit/wizard")) && s.id !== "blink") {
     u.toChat("<span class='warning'>I don't feel strong enough without my robe.</span>");
     return;

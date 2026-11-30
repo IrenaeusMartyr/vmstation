@@ -1,4 +1,4 @@
-// random ruins, like the og seedRuins: a handful of space ruins scattered around Deep Space and a few lava
+// random ruins, like the original seedRuins: a handful of space ruins scattered around Deep Space and a few lava
 // ruins stamped onto lavaland's unexplored wastes. every round's a bit different out there
 import fs from "node:fs";
 import path from "node:path";

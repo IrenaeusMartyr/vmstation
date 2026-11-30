@@ -16,7 +16,7 @@ import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { Lathe } from "../research/research";
 
-/** the og mecha_equipment types we know what to do with */
+/** the original mecha_equipment types we know what to do with */
 enum EquipKind {
   Weapon,
   Drill,

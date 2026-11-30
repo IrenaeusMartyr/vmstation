@@ -128,7 +128,7 @@ export class Defibrillator extends Item {
   }
 
   override attackBy(item: Item, user: Mob) {
-    // swapping cells. NOTE: the og had a bug where a charger + a defib could farm infinite charge (issue list).
+    // swapping cells. NOTE: the original had a bug where a charger + a defib could farm infinite charge (issue list).
     // here the cell is a real cell: it only holds what it holds, chargers just fill it to max
     if (item instanceof Cell) {
       if (this.cell) {
@@ -467,7 +467,7 @@ export class ClonePod extends Machinery {
   override type = "/obj/machinery/clonepod";
   override occupant: Human | null = null;
   started = 0;
-  duration = 90_000; // ~1.5 minutes, the og varied with parts
+  duration = 90_000; // ~1.5 minutes, the original varied with parts
   mess = false;
   /** synthflesh tank for the science upgrade */
   reagents: Reagents = new Reagents(300, this);
@@ -532,7 +532,7 @@ export class ClonePod extends Machinery {
     this.occupant = h;
     this.started = Date.now();
     this.updateIcon();
-    // the ghost goes in straight away and wakes up when its done, like the og grab_ghost_when = mature (close enough)
+    // the ghost goes in straight away and wakes up when its done, like the original grab_ghost_when = mature (close enough)
     player.setMob(h);
     player.toChat("<span class='notice'><b>Consciousness slowly creeps over you as your body regenerates.</b><br><i>So this is what cloning feels like?</i></span>");
     player.notify("Cloning", "You are being cloned!");
@@ -549,7 +549,7 @@ export class ClonePod extends Machinery {
       return undefined;
     }
     if (this.stat & NOPOWER) {
-      // power loss mid clone: spit out a half baked mess like the og
+      // power loss mid clone: spit out a half baked mess like the original
       this.ejectClone(true);
       return undefined;
     }

@@ -29,7 +29,7 @@ export class Assembly extends Item implements UIHost {
   secured = true;
   /** the assembly_holder we're in, if any (not `holder`, that's the mob holding us) */
   pair: AssemblyHolder | null = null;
-  /** og 3 second cooldown between activations, so you can't machine gun it */
+  /** Original 3 second cooldown between activations, so you can't machine gun it */
   nextActivate = 0;
   uiKind = "assembly";
   uiSize: [number, number] = [300, 220];

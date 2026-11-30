@@ -315,7 +315,7 @@ const POWERS: Power[] = [
   },
 ];
 
-/** stinging: middle click (the og MiddleClickOn for carbons) */
+/** stinging: middle click (the original MiddleClickOn for carbons) */
 world.events.on("middleClick", (user: Mob, target: Mob) => {
   if (user instanceof Human) sting(user, target);
 });
@@ -381,7 +381,7 @@ registerUI("lingpick", (p, action, params) => {
   h.toChat(`<span class='notice'>We transform into ${escapeHtml(d.name)}.</span>`);
 });
 
-/** chem regen: 1 per second like the og */
+/** chem regen: 1 per second like the original */
 class ChangelingSubsystem extends Subsystem {
   override name = "changelings";
   override wait = 10;
@@ -425,7 +425,7 @@ export class ArmBlade extends BaseItem {
     super.initialize();
     this.force = 25;
     this.sharpness = 1;
-    this.toolBehaviour = "crowbar"; // armblades pry open airlocks in the og (with a delay, but whatever)
+    this.toolBehaviour = "crowbar"; // armblades pry open airlocks in the original (with a delay, but whatever)
     (this as any).forceOpenDoors = true;
   }
 }

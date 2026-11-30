@@ -88,7 +88,7 @@ world.events.on("newsArticle", (body: string, author: string, channel: string) =
 
 const casters = new Set<Newscaster>();
 
-/** who's standing at the caster, by their ID. the og scan_user */
+/** who's standing at the caster, by their ID. the original scan_user */
 function scanUser(user: Mob): string {
   if (user instanceof Human) {
     const id = (user.slots.wear_id as (Item & { getId?: () => { registeredName: string | null; assignment: string | null } | null }) | null)?.getId?.();
@@ -278,7 +278,7 @@ export class Newscaster extends Machinery implements UIHost {
   }
 }
 
-/** og: the photo you're holding gets scanned into the story */
+/** Original: the photo you're holding gets scanned into the story */
 function heldPhoto(user: Mob): Photo | null {
   return (user.held.find((i) => i instanceof Photo && !!i.picture) as Photo | undefined) ?? null;
 }

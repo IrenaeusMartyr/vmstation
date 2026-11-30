@@ -1,4 +1,4 @@
-// og PopulateContents: lockers, boxes and kits come with their stuff
+// Original PopulateContents: lockers, boxes and kits come with their stuff
 import { test } from "node:test";
 import assert from "node:assert";
 

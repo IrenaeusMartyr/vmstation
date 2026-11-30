@@ -10,7 +10,7 @@ import { openUI, type UIHost } from "../ui";
 import { Apc, Cable, type Powernet } from "../power/power";
 import { AirAlarm } from "../atmos/machines";
 
-/** areas on our z with an apc that's dead or nearly flat: the og "Power" alarm */
+/** areas on our z with an apc that's dead or nearly flat: the original "Power" alarm */
 function powerAlarms(z: number): Area[] {
   const out = new Set<Area>();
   for (const a of world.atoms.values()) {
@@ -99,7 +99,7 @@ export class PowerMonitor extends Computer implements UIHost {
   override type = "/obj/machinery/computer/monitor";
   uiKind = "powermonitor";
   uiSize: [number, number] = [560, 520];
-  /** og search(): the cable under the console, or failing that the grid our own area's apc hangs off */
+  /** Original search(): the cable under the console, or failing that the grid our own area's apc hangs off */
   net(): Powernet | null {
     const here = this.getTurf()?.contents.find((c): c is Cable => c instanceof Cable);
     if (here?.powernet) return here.powernet;

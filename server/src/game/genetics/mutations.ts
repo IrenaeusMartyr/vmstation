@@ -114,7 +114,7 @@ FX.acidflesh = { life(h) {
 } };
 FX.spastic = { life(h) {
   if (h.stat === Stat.Conscious && prob(15)) {
-    // og status_effect/spasms: random swing, random step, random throw
+    // Original status_effect/spasms: random swing, random step, random throw
     const t = h.getTurf()?.getStep(pick([1, 2, 4, 8]));
     if (t && prob(50)) h.step(pick([1, 2, 4, 8]));
     else h.toChat("<span class='warning'>Your arm spasms!</span>");
@@ -254,7 +254,7 @@ FX.shock = { power: { name: "Shock Touch", icon: "zap", cooldown: 10, targeted: 
 } } };
 FX.laser_eyes = { power: { name: "Laser Eyes", icon: "lasereyes", cooldown: 2, targeted: true, use: (h, t) => ray(h, t, "/obj/item/projectile/beam/laser") } };
 FX.telekinesis = { power: { name: "Telekinesis", icon: "telekinesis", cooldown: 1, targeted: true, use(h, t) {
-  // og attack_tk: grab an item from across the room
+  // Original attack_tk: grab an item from across the room
   if (!(t instanceof Item) || t.anchored || !t.loc?.isTurf() || !world.inView(h, t, 8)) return h.toChat("<span class='warning'>You can't get a mental grip on that.</span>");
   t.forceMove(h.getTurf());
   h.putInHands(t);
@@ -322,7 +322,7 @@ world.events.on("lifeEnvironment", (m: Living) => {
       FX[mu.id]?.life?.(m, mu);
     }
     if (d.meltingSince && Date.now() - d.meltingSince > 60_000) {
-      // og STATUS_EFFECT_DNA_MELT: your cells give up
+      // Original STATUS_EFFECT_DNA_MELT: your cells give up
       m.visibleMessage(`<span class='danger'>${escapeHtml(m.name)}'s body melts into a puddle of goo!</span>`);
       log(LogCategory.Attack, `${m.ckey ?? m.name} melted from genetic instability`);
       d.meltingSince = 0;
@@ -330,7 +330,7 @@ world.events.on("lifeEnvironment", (m: Living) => {
       return;
     }
   }
-  // og carbon/handle_mutations_and_radiation + species handling
+  // Original carbon/handle_mutations_and_radiation + species handling
   if (m.radiation <= 0 || m.hasTrait(Trait.RadImmune)) return void (m.radiation = 0);
   const r = m.radiation;
   if (r > RAD_MOB_KNOCKDOWN && prob(1)) {
@@ -362,7 +362,7 @@ export function monkeyize(h: Human) {
   const box = h.loc as (Atom & { occupant?: unknown }) | null;
   mk.initialize();
   mk.name = mk.realName = "monkey";
-  for (const it of [...h.held, ...Object.values(h.slots)]) if (it) it.forceMove(t); // og TR_KEEPITEMS drops it all at your feet
+  for (const it of [...h.held, ...Object.values(h.slots)]) if (it) it.forceMove(t); // Original TR_KEEPITEMS drops it all at your feet
   shareDNA(h, mk);
   mk.storedHuman = h;
   // transformed inside a scanner/sleeper: the monkey stays in there

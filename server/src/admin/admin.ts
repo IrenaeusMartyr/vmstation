@@ -151,7 +151,7 @@ export function openPlayerPanel(admin: Player, target: Mob) {
   });
 }
 
-/** the big admin panel. players, tickets, logs, round controls, fun buttons. a lot nicer than the og */
+/** the big admin panel. players, tickets, logs, round controls, fun buttons. a lot nicer than the original */
 export function openAdminPanel(p: Player) {
   p.openWindow({
     id: "admin:panel",
@@ -211,7 +211,7 @@ function debugData() {
   };
 }
 
-/** og check_rights() per panel action. 0 = any admin. actions missing here are refused */
+/** Original check_rights() per panel action. 0 = any admin. actions missing here are refused */
 const ACTION_RIGHTS: Record<string, number> = {
   refresh: 0, deadmin: 0, vv: 0, follow: 0, pm: 0, ticket: 0, stopsound: 0,
   pp: R_ADMIN, heal: R_ADMIN, jumpto: R_ADMIN, get: R_ADMIN, kick: R_ADMIN, mute: R_ADMIN, notes: R_ADMIN | R_BAN, logs: R_ADMIN,
@@ -438,7 +438,7 @@ registerUI("admin", async (p, action, params) => {
       adminLog(p, "poll", `#${id}`, `created poll #${id}: ${q}`);
       return;
     }
-    // ---- Debug tab (R_DEBUG): the og Debug verbs ----
+    // ---- Debug tab (R_DEBUG): the original Debug verbs ----
     case "sspause": {
       const ss = Master.get(String(params.name ?? ""));
       if (!ss) return;
@@ -578,7 +578,7 @@ function smite(p: Player, target: Living, kind: string) {
   adminLog(p, "smite", target.name, `smote ${target.name} with ${kind}`);
 }
 
-/** og deadmin / readmin. the rank is held back so you can take it again without a reconnect */
+/** Original deadmin / readmin. the rank is held back so you can take it again without a reconnect */
 export function toggleAdmin(p: Player) {
   if (p.rank) {
     p.holdRank = p.rank;
@@ -601,7 +601,7 @@ addVerb({ name: "admin_aghost", label: "Aghost", category: "Admin", rights: R_AD
 addVerb({ name: "admin_spawn", label: "Spawn", category: "Admin", rights: R_SPAWN, run: (p) => p.openWindow({ id: "admin:spawn", kind: "spawn", title: "Spawn Atom", width: 480, height: 520, data: { results: [], q: "" } }) });
 addVerb({ name: "admin_dsay", label: "Dsay", category: "Admin", rights: 0, run: (p) => p.send("open:say", { mode: "dsay" }) });
 addVerb({ name: "admin_asay", label: "Asay", category: "Admin", rights: 0, run: (p) => p.send("open:say", { mode: "asay" }) });
-// og deadmin/readmin as one toggle, shown in the Admin tab while you hold (or are holding back) a rank
+// Original deadmin/readmin as one toggle, shown in the Admin tab while you hold (or are holding back) a rank
 addVerb({ name: "admin_toggle", label: "Toggle Admin", category: "Admin", available: (p) => !!p.rank || !!p.holdRank, run: (p) => toggleAdmin(p) });
 
 // context menu actions route here

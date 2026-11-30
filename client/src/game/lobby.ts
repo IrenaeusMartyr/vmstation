@@ -58,34 +58,53 @@ class Lobby {
       this.el.style.backgroundImage = "";
       this.el.append(this.titleCanvas());
     }
-    const m = h("div", { class: "lobby-menu", style: "position:relative; z-index:1" },
-      h("div", { class: "title" }, "New Player Options"),
-      h("div", { class: "info" }, `Map: ${d.map}  Round: ${d.roundId || "-"}  Players: ${d.players}`),
-      d.phase === "lobby" ? h("div", { class: "info" }, `Game starts in: ${d.timeLeft}s`) : h("div", { class: "info" }, `Mode: ${d.mode}`),
-      h("button", { onclick: () => this.send("setup") }, "Setup Character"),
+    this.el.append(this.playerOptions(d));
+    if (this.showJobs && d.lateJoin) this.el.append(this.lateChoices(d.lateJoin));
+  }
+
+  /** new_player_panel(): the 250x265 "New Player Options" browser popup */
+  private playerOptions(d: LobbyPacket) {
+    const link = (text: string, fn: () => void) => h("button", { onclick: fn }, text);
+    const p = (...c: (Node | string)[]) => h("p", null, ...c);
+    const body = h("div", { class: "win-body", style: "text-align:center" }, p(link("Setup Character", () => this.send("setup"))));
+    if (d.phase === "lobby" || d.phase === "setup") {
+      const state = d.readyState ?? (d.ready ? "ready" : "notready");
+      const opt = (label: string, s: string) => (state === s ? h("b", null, label) : link(label, () => this.send("ready", { state: s })));
+      body.append(p("[ ", opt("Ready", "ready"), " | ", opt("Not Ready", "notready"), " | ", opt("Observe", "observe"), " ]"));
+    } else {
+      body.append(
+        p(link("View the Crew Manifest", () => this.send("manifest"))),
+        p(link("Join Game!", () => { this.showJobs = true; this.render(); })),
+        p(link("Observe", () => this.send("observe"))),
+      );
+    }
+    body.append(p(link("Show Player Polls", () => this.send("polls"))));
+    return h("div", { class: "win theme-browser lobby-options" },
+      h("div", { class: "win-title", style: "justify-content:center" }, h("span", { class: "t", style: "text-align:center" }, "New Player Options")),
+      body,
     );
-    if (d.phase === "lobby") {
-      m.append(h("button", { class: d.ready ? "selected" : "", onclick: () => this.send("ready", { ready: !d.ready }) }, d.ready ? "Ready ✔ (click to unready)" : "Ready Up"));
-    } else if (d.canJoinLate) {
-      m.append(h("button", { onclick: () => { this.showJobs = !this.showJobs; this.render(); } }, "Join Game!"));
-      m.append(h("button", { onclick: () => this.send("manifest") }, "View the Crew Manifest"));
-    }
-    m.append(h("button", { onclick: () => this.send("observe") }, "Observe"));
-    m.append(h("button", { onclick: () => this.send("polls") }, "Show Player Polls"));
-    if (this.showJobs && d.jobs) {
-      const list = h("div", { class: "joblist" });
-      let dept = "";
-      for (const j of d.jobs) {
-        if (j.department !== dept) {
-          dept = j.department;
-          list.append(h("div", { style: "font-weight:bold; margin-top:6px" }, dept));
-        }
-        const full = j.slots >= 0 && j.filled >= j.slots;
-        list.append(h("div", null, h("button", { disabled: full || !!j.banned, style: "width:100%; text-align:left", onclick: () => this.send("join", { job: j.title }) }, `${j.title} (${j.filled}${j.slots >= 0 ? "/" + j.slots : ""})${j.banned ? ` - ${j.banned}` : ""}`)));
-      }
-      m.append(list);
-    }
-    this.el.append(m);
+  }
+
+  /** LateChoices(): the "Choose Profession" popup */
+  private lateChoices(lj: NonNullable<LobbyPacket["lateJoin"]>) {
+    const cols: HTMLElement[] = [h("td", { valign: "top" }), h("td", { valign: "top" }), h("td", { valign: "top" })];
+    lj.categories.forEach((c, i) => {
+      const fs = h("fieldset", { style: `width:185px; border:2px solid ${c.color}; display:inline-block; margin:2px` },
+        h("legend", { align: "center", style: `color:${c.color}` }, c.name),
+        ...(c.jobs.length
+          ? c.jobs.map((j) => h("button", { class: `job${j.command ? " command" : ""}`, onclick: () => { this.showJobs = false; this.send("join", { job: j.title }); } }, `${j.title} (${j.filled})`))
+          : [h("span", { class: "nopositions" }, "No positions open.")]),
+      );
+      cols[Math.floor(i / 3)].append(fs, h("br"));
+    });
+    return h("div", { class: "win theme-browser lobby-late" },
+      h("div", { class: "win-title" }, h("span", { class: "t" }, "Choose Profession"), h("button", { onclick: () => { this.showJobs = false; this.render(); } }, "X")),
+      h("div", { class: "win-body" },
+        h("div", { class: "notice" }, `Round Duration: ${lj.roundDuration}`),
+        lj.notice ? h("div", { class: "notice", style: "color:#b00e0e" }, lj.notice) : "",
+        h("table", null, h("tr", null, ...cols)),
+      ),
+    );
   }
 }
 

@@ -336,7 +336,7 @@ export class Cyborg extends Silicon {
   override life(seconds: number) {
     super.life(seconds);
     if (!this.cell || this.stat === Stat.Dead) return;
-    // power drain like the og: more for each active module
+    // power drain like the original: more for each active module
     const drain = 2 + this.held.filter(Boolean).length * 3;
     if (!this.cell.use(drain)) {
       if (this.cell.charge <= 0 && this.stat === Stat.Conscious) {

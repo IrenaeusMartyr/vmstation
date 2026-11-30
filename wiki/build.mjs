@@ -341,7 +341,7 @@ if (fs.existsSync(path.join(TG, "pages"))) {
 }
 // our pages: new pages, or changes on top of an imported one.
 // <!-- mode: append --> (the default) adds a "/vm/station" box at the end, prepend puts it at the top,
-// replace throws the og page away (server specific stuff like the main page)
+// replace throws the imported page away (server specific stuff like the main page)
 const ours = fs.readdirSync(PAGES).filter((f) => f.endsWith(".md") || f.endsWith(".html"));
 const known = new Set([...pages.keys(), ...ours.map((f) => f.replace(/\.(md|html)$/, "")), ...redirects.keys(), "Special:AllPages", "Special:Random"]);
 for (const f of ours) {
@@ -358,17 +358,17 @@ for (const f of ours) {
   }
   // .html pages are raw mediawiki-ish html (the main page), categories in a <!-- categories: a|b --> comment
   const { body, cats } = isHtml ? { body: md.replace(/<!-- categories: .*? -->/, ""), cats: (md.match(/<!-- categories: (.*?) -->/)?.[1] ?? "").split("|").filter(Boolean) } : render(md, known);
-  const og = pages.get(name);
-  if (!og || mode === "replace") {
-    pages.set(name, { title: og && mode !== "replace" ? og.title : title, html: body, imported: false, cats: [...new Set([...(og && mode !== "replace" ? og.cats : []), ...cats])] });
+  const existing = pages.get(name);
+  if (!existing || mode === "replace") {
+    pages.set(name, { title: existing && mode !== "replace" ? existing.title : title, html: body, imported: false, cats: [...new Set([...(existing && mode !== "replace" ? existing.cats : []), ...cats])] });
     continue;
   }
   const box = `<div class="vm-changes">${body}</div>`;
-  og.html = mode === "prepend" ? box + og.html : og.html + box;
-  og.cats = [...new Set([...og.cats, ...cats])];
+  existing.html = mode === "prepend" ? box + existing.html : existing.html + box;
+  existing.cats = [...new Set([...existing.cats, ...cats])];
 }
 
-// links to pages that dont exist go red, like the og wiki full of red links
+// links to pages that dont exist go red, like the original wiki full of red links
 const exists = (n) => pages.has(n) || redirects.has(n) || n.startsWith("Category:") || n.startsWith("Special:");
 const imageUrls = fs.existsSync(path.join(TG, "images.json")) ? JSON.parse(fs.readFileSync(path.join(TG, "images.json"), "utf8")) : {};
 const haveImage = (fn) => fs.existsSync(path.join(TG, "images", fn));

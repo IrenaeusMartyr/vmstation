@@ -1,5 +1,5 @@
 // hydroponics. ported from modules/hydroponics. plant a seed, water it, feed it, wait, harvest.
-// seed stats (yield, potency, lifespan, maturation...) come from the og /obj/item/seeds vars
+// seed stats (yield, potency, lifespan, maturation...) come from the original /obj/item/seeds vars
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -75,7 +75,7 @@ export class HydroTray extends Machinery {
       return undefined;
     }
     if (this.dead) return undefined;
-    // the og ticked every 20 seconds (cycledelay 200), we do it every 2s at a tenth of the rate
+    // the original ticked every 20 seconds (cycledelay 200), we do it every 2s at a tenth of the rate
     if (!prob(10)) return undefined;
     this.age++;
     this.waterlevel = Math.max(0, this.waterlevel - 3);
@@ -197,7 +197,7 @@ export class HydroTray extends Machinery {
     if (s.product && typeExists(s.product)) {
       for (let i = 0; i < n; i++) {
         const prod = world.spawn<ReagentContainer>(s.product, t);
-        // grown reagents scale with potency, like the og reagents_add * potency
+        // grown reagents scale with potency, like the original reagents_add * potency
         if (prod.reagents && s.reagentsAdd) {
           prod.reagents.clear();
           for (const [r, f] of Object.entries(s.reagentsAdd)) prod.reagents.add(r, Math.max(1, Math.round(Number(f) * s.potency)));

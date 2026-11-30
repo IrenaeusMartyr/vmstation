@@ -33,7 +33,7 @@ export class Cell extends Item {
     this.charge -= amount;
     return true;
   }
-  /** EMPs drain cells, like the og cell emp_act (1000 / severity per pulse... roughly) */
+  /** EMPs drain cells, like the original cell emp_act (1000 / severity per pulse... roughly) */
   override empAct(severity: number) {
     this.charge = Math.max(0, this.charge - this.maxcharge / (severity * 2));
     this.holder?.updateInhands?.();
@@ -131,7 +131,7 @@ export class Projectile extends Obj {
     for (const c of next.contents) {
       if (c === this || c === this.firer) continue;
       if (c instanceof Living) {
-        // lying people only get hit if you aimed right at them, like the og
+        // lying people only get hit if you aimed right at them, like the original
         if (c.lying && this.original !== c) continue;
         if (c.stat === Stat.Dead && this.original !== c) continue;
         this.glideMs = 40;
@@ -203,7 +203,7 @@ class ProjectileSubsystem extends Subsystem {
   flying = new Set<Projectile>();
   override fire() {
     for (const p of [...this.flying]) {
-      // ~2 tiles per tick at speed 0.8 like the og pixel movement
+      // ~2 tiles per tick at speed 0.8 like the original pixel movement
       const steps = Math.max(1, Math.round(1.6 / Math.max(0.2, p.speed)));
       let alive = true;
       for (let i = 0; i < steps && alive; i++) alive = p.stepOnce();
@@ -627,7 +627,7 @@ export class Flash extends Item {
     if (Date.now() - this.lastUsed < 1000) return false;
     this.lastUsed = Date.now();
     this.times++;
-    // burnout chance, the og was prob(times*2) after 5 uses-ish
+    // burnout chance, the original was prob(times*2) after 5 uses-ish
     if (this.times > 4 && prob(this.times * 2)) {
       this.burnt = true;
       this.iconState = "flashburnt";
@@ -677,7 +677,7 @@ export function flashMob(m: Living, user: Mob | null, targeted: boolean) {
 }
 
 /** hypnotic flash (uplink, feature list). puts the target in a trance: the next thing they hear
- * said nearby becomes an irresistible compulsion, like the og hypnosis brain trauma */
+ * said nearby becomes an irresistible compulsion, like the original hypnosis brain trauma */
 export class HypnoticFlash extends Flash {
   override type = "/obj/item/assembly/flash/hypnotic";
   override attack(target: Mob, user: Mob) {

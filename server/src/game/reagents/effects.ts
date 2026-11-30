@@ -4,7 +4,7 @@
 //   - food (consumable/*) feeds you by its nutriment_factor
 //   - booze (ethanol/*) gets you drunk by its boozepwr
 //   - toxins (toxin/*) hurt you by their toxpwr
-// and then the interesting ones get their own hand ported effects below. REM = 0.5 like the og
+// and then the interesting ones get their own hand ported effects below. REM = 0.5 like the original
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import { escapeHtml } from "../../engine/atom";
@@ -90,7 +90,7 @@ E("medicine/pen_acid", { life: (m, r, h) => { m.radiation -= Math.max(m.radiatio
 E("medicine/insulin", { life: (m, r, h) => { h.remove("/datum/reagent/consumable/sugar", 3); } });
 E("medicine/strange_reagent", {
   touch: (m, method, vol) => {
-    // the og strange reagent brought people back from the dead if they werent too wrecked
+    // the original strange reagent brought people back from the dead if they werent too wrecked
     if (m.stat !== Stat.Dead || vol < 5) return;
     if (m.bruteLoss + m.fireLoss >= 200 || (m as Human).husked) {
       m.visibleMessage(`<span class='warning'>${escapeHtml(m.name)}'s body convulses a bit, and then falls still once more.</span>`);
@@ -121,7 +121,7 @@ E("toxin/initropidril", { life: (m) => { if (prob(25)) { m.adjustToxLoss(2.5); i
 E("toxin/lipolicide", { life: (m) => { if (m instanceof Human) m.nutrition = Math.max(0, m.nutrition - 10); if (m instanceof Human && m.nutrition <= 0) m.adjustToxLoss(1); } });
 E("toxin/acid", { touch: (m, method, vol) => { if (method === TOUCH || method === VAPOR) { m.adjustFireLoss(Math.min(vol, 25) * 0.6); m.toChat("<span class='userdanger'>The acid burns you!</span>"); } } });
 E("toxin/plasma", { life: (m) => { if (m instanceof Human && m.species.id === "plasmaman") { m.adjustBruteLoss(-0.5); m.adjustFireLoss(-0.5); } } });
-// genetics. og mutagen: injected/drunk = scrambled ui + a (98% bad) random mutation, plus rads while its in you
+// genetics. Original mutagen: injected/drunk = scrambled ui + a (98% bad) random mutation, plus rads while its in you
 E("toxin/mutagen", {
   touch: (m, method, vol) => {
     if (!(m instanceof Carbon)) return;
@@ -149,13 +149,13 @@ E("water", {
 E("water/holywater", { life: (m) => { m.jitteriness = Math.max(0, m.jitteriness - 1); } });
 E("lube", { turf: (t, vol) => { if (t instanceof OpenTurf && vol >= 1) t.makeWet(2, vol * 20); } });
 E("space_cleaner", { turf: (t) => { for (const c of [...t.contents]) if (c.isType("/obj/effect/decal/cleanable")) c.qdel(); }, touch: (m) => { (m as any).cleanBlood?.(); } });
-/** og get_safe_blood(): what each blood type can safely receive */
+/** Original get_safe_blood(): what each blood type can safely receive */
 const SAFE_BLOOD: Record<string, string[]> = {
   "O-": ["O-"], "O+": ["O-", "O+"], "A-": ["O-", "A-"], "A+": ["O-", "O+", "A-", "A+"], "B-": ["O-", "B-"], "B+": ["O-", "O+", "B-", "B+"],
   "AB-": ["O-", "A-", "B-", "AB-"], "AB+": ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"],
 };
 E("blood", {
-  // transfusions: matching blood tops you up, the wrong type poisons you. og blood/reaction_mob
+  // transfusions: matching blood tops you up, the wrong type poisons you. Original blood/reaction_mob
   touch: (m, method, vol, data) => {
     if (method !== INJECT || !(m instanceof Human)) return;
     const type = String(data?.bloodType ?? "O-");
@@ -182,7 +182,7 @@ E("consumable/frostoil", { life: (m) => { m.bodytemperature -= 10; } });
 E("consumable/coffee", { life: (m) => { m.dizziness = Math.max(0, m.dizziness - 2); m.jitteriness += 1; } });
 E("consumable/tea", { life: (m) => { m.dizziness = Math.max(0, m.dizziness - 2); m.jitteriness = Math.max(0, m.jitteriness - 1); if (prob(20)) m.adjustToxLoss(-0.5); } });
 E("consumable/space_cola", { life: (m) => { m.dizziness = Math.max(0, m.dizziness - 2); } });
-// NUKA COLA NERF (issue list). the og gave a big speed boost + jitters. now its just a sugar rush, no free sprint
+// NUKA COLA NERF (issue list). the original gave a big speed boost + jitters. now its just a sugar rush, no free sprint
 E("consumable/nuka_cola", { life: (m) => { m.jitteriness = Math.max(m.jitteriness, 5); m.dizziness += 1; m.adjustStaminaLoss(-1); if (prob(5)) m.toChat("<span class='notice'>You feel a bit too wired.</span>"); } });
 E("consumable/sugar", { overdose: (m) => { if (prob(10)) m.unconscious(20); } });
 E("consumable/nutriment", { life: (m) => { if (prob(50)) m.adjustBruteLoss(-0.5); } });
@@ -261,7 +261,7 @@ export function metabolize(m: Carbon, seconds: number) {
   drunkEffects(m);
 }
 
-/** the og's drunkenness thresholds (carbon/life.dm handle_status_effects) */
+/** the original's drunkenness thresholds (carbon/life.dm handle_status_effects) */
 function drunkEffects(m: Carbon) {
   const d = m.drunkenness;
   if (d >= 6) {

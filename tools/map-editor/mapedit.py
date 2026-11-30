@@ -155,7 +155,7 @@ def place(atoms, path, vars_=None):
     k = kind_of(path)
     if k in ("turf", "area"):
         out = [a for a in atoms if kind_of(a["type"]) != k]
-        # keep the og order: objs, then turf, then area
+        # keep the original order: objs, then turf, then area
         if k == "turf":
             areas = [a for a in out if kind_of(a["type"]) == "area"]
             out = [a for a in out if kind_of(a["type"]) == "obj"] + [atom] + areas

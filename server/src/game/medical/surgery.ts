@@ -17,7 +17,7 @@ import { Bodypart, attachLimb } from "../mobs/limbs";
 
 interface Step {
   name: string;
-  /** tool type paths that work, with their success chance (the og implements_step list) */
+  /** tool type paths that work, with their success chance (the original implements_step list) */
   tools: Record<string, number>;
   /** deciseconds */
   time: number;
@@ -67,7 +67,7 @@ const PROCEDURES: Procedure[] = [
       tools: HEMOSTAT,
       time: 120,
       begin: "begins to fix the brain of",
-      // also clears hypnosis and emagged clone pod directives, like curing a brain trauma in the og
+      // also clears hypnosis and emagged clone pod directives, like curing a brain trauma in the original
       success: (t) => {
         t.adjustBrainLoss(-60);
         const tt = t as Human & { hypnosis?: string; cloneDirective?: string; hypnoTrance?: number };
@@ -227,7 +227,7 @@ world.events.on("preClick", (user: Mob, target: Atom, pre: { handled: boolean })
   if (item.isType("/obj/item/surgical_drapes")) {
     pre.handled = true;
     if (op) {
-      // drapes again (with a cautery-free close) cancels before the first incision only, like the og
+      // drapes again (with a cautery-free close) cancels before the first incision only, like the original
       if (op.step === 0) {
         ops!.delete(zone);
         user.toChat(`<span class='notice'>You stop preparing ${escapeHtml(target.name)} for ${escapeHtml(op.proc.name)}.</span>`);

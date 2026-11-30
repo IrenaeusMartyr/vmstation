@@ -1,5 +1,5 @@
 // advanced diseases + the PanD.E.M.I.C. ported (simplified) from modules/diseases/advance.
-// an advanced disease is a bag of up to 6 symptoms (the og /datum/symptom list, stats from the typetree).
+// an advanced disease is a bag of up to 6 symptoms (the original /datum/symptom list, stats from the typetree).
 // the stats decide how fast it progresses, how it spreads, what cures it and whether scanners can see it.
 // virologists mutate them by mixing virus food / mutagen / plasma / uranium into virus blood
 import { world } from "../../engine/world";
@@ -41,7 +41,7 @@ function symptoms(): SymptomData[] {
 }
 const symptomByPath = (p: string) => symptoms().find((s) => s.path === p) ?? null;
 
-/** the og advance_cures table, from easiest to hardest. resistance picks the row */
+/** the original advance_cures table, from easiest to hardest. resistance picks the row */
 const CURE_TABLE = [
   ["/datum/reagent/water", "/datum/reagent/consumable/nutriment", "/datum/reagent/ash", "/datum/reagent/iron"],
   ["/datum/reagent/consumable/ethanol", "/datum/reagent/potassium", "/datum/reagent/consumable/sodiumchloride"],
@@ -54,7 +54,7 @@ const CURE_TABLE = [
   ["/datum/reagent/space_cleaner", "/datum/reagent/toxin/heparin", "/datum/reagent/medicine/pen_acid", "/datum/reagent/medicine/atropine"],
 ];
 
-/** what a symptom does once the disease is at `stage`. most only kick in from stage 3 like the og */
+/** what a symptom does once the disease is at `stage`. most only kick in from stage 3 like the original */
 function effect(path: string, stage: number): Symptom | null {
   const id = path.replace("/datum/symptom/", "");
   const msg = (m: string) => (mob: Living) => mob.toChat(`<span class='warning'>${m}</span>`);
@@ -160,11 +160,11 @@ world.events.on("reaction", (holder: Reagents, rx: Reaction) => {
   blood.data!.viruses = viruses.map((id) => {
     const d = diseaseDef(id);
     const have = d?.symptomPaths ?? [];
-    // a new symptom it doesn't have yet, like the og
+    // a new symptom it doesn't have yet, like the original
     const fresh = pool.filter((s) => !have.includes(s.path));
     if (!fresh.length) return id;
     const next = [...have, pick(fresh).path];
-    // too many symptoms: the oldest one gets bumped, like the og
+    // too many symptoms: the oldest one gets bumped, like the original
     while (next.length > MAX_SYMPTOMS) next.shift();
     return advanceDisease(next);
   });

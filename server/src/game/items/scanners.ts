@@ -35,7 +35,7 @@ export class TRayScanner extends Item {
   scan() {
     const m = carrier(this);
     if (!m) return;
-    // the og flicked images for 8 ds every 1s fire. we just keep the window open a bit past the next fire
+    // the original flicked images for 8 ds every 1s fire. we just keep the window open a bit past the next fire
     m.trayUntil = Date.now() + 1500;
     m.trayRange = 3;
   }

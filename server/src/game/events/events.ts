@@ -1,4 +1,4 @@
-// random events. ported from modules/events. weights + min players come from the og round_event_control vars.
+// random events. ported from modules/events. weights + min players come from the original round_event_control vars.
 // includes the "log shuttle" (shuttle loan) and economy events from the issue list
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -25,7 +25,7 @@ import { ChatType } from "@vmstation/shared";
 export interface RoundEvent {
   id: string;
   name: string;
-  /** og typepath for weight/min players */
+  /** Original typepath for weight/min players */
   path: string;
   run(): void;
   fallbackWeight: number;

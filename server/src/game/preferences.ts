@@ -14,7 +14,7 @@ import { S2C } from "@vmstation/shared";
 const HEX = /^#[0-9a-f]{6}$/i;
 const BACKPACKS = ["Backpack", "Satchel", "Duffel Bag"];
 
-/** cleans a name like the og reject_bad_name(). letters, spaces, a few symbols, 2-42 chars */
+/** cleans a name like the original reject_bad_name(). letters, spaces, a few symbols, 2-42 chars */
 export function cleanName(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const n = raw.replace(/[^A-Za-z \-'.]/g, "").replace(/\s+/g, " ").trim();
@@ -50,7 +50,7 @@ export function updatePrefs(p: Player, raw: Record<string, unknown>) {
     let highs = 0;
     for (const [t, lvl] of Object.entries(raw.jobPrefs as Record<string, string>)) {
       if (!titles.has(t) || !["high", "medium", "low"].includes(lvl)) continue;
-      // only one job can be on high, like the og
+      // only one job can be on high, like the original
       if (lvl === "high" && highs++ > 0) continue;
       jp[t] = lvl as "high" | "medium" | "low";
     }
@@ -58,6 +58,11 @@ export function updatePrefs(p: Player, raw: Record<string, unknown>) {
   }
   if (typeof raw.joinAsAssistant === "boolean") prefs.joinAsAssistant = raw.joinAsAssistant;
   if (typeof raw.randomName === "boolean") prefs.randomName = raw.randomName;
+  if (raw.randomizeName === true) {
+    // the "Random Name" link: a fresh name for the current species
+    const cur = allSpecies().find((x) => x.id === prefs.species);
+    prefs.realName = cur?.randomName?.(prefs.gender) ?? randomName(prefs.gender);
+  }
   if (Array.isArray(raw.beSpecial)) prefs.beSpecial = (raw.beSpecial as unknown[]).filter((x) => typeof x === "string").slice(0, 30) as string[];
   if (typeof raw.chatFontSize === "number") prefs.chatFontSize = Math.max(8, Math.min(28, raw.chatFontSize));
   if (raw.theme === "dark" || raw.theme === "light") prefs.theme = raw.theme;

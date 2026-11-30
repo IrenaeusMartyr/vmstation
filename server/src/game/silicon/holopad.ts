@@ -32,7 +32,7 @@ export class Hologram extends Effect {
   }
 }
 
-/** one pad ringing others. og datum/holocall */
+/** one pad ringing others. Original datum/holocall */
 export interface Holocall {
   user: Mob;
   from: Holopad;
@@ -210,7 +210,7 @@ export class Holopad extends Machinery implements UIHost {
     c.user.eye = holo;
     c.user.toChat("<span class='notice'>Call connected. Walk to move your hologram, or use <b>End Holocall</b> to hang up.</span>");
   }
-  /** og Check(): caller still standing on the pad, awake, pad still powered, someone picked up in time */
+  /** Original Check(): caller still standing on the pad, awake, pad still powered, someone picked up in time */
   checkCalls() {
     const c = this.outgoing;
     if (!c) return;

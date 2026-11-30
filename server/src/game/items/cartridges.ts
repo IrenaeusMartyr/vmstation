@@ -33,7 +33,7 @@ export const CART = {
   SECURITY: 1 << 0, ENGINE: 1 << 1, ATMOS: 1 << 2, MEDICAL: 1 << 3, MANIFEST: 1 << 4, CLOWN: 1 << 5, MIME: 1 << 6, JANITOR: 1 << 7,
   REAGENT_SCANNER: 1 << 8, NEWSCASTER: 1 << 9, REMOTE_DOOR: 1 << 10, STATUS_DISPLAY: 1 << 11, QUARTERMASTER: 1 << 12, HYDROPONICS: 1 << 13, DRONEPHONE: 1 << 14,
 };
-/** og __DEFINES/robots.dm bot_type flags */
+/** Original __DEFINES/robots.dm bot_type flags */
 const BOT_FLAGS: [string, number][] = [
   ["/mob/living/simple_animal/bot/secbot", 1], ["/mob/living/simple_animal/bot/ed209", 1], ["/mob/living/simple_animal/bot/mulebot", 2], ["/mob/living/simple_animal/bot/floorbot", 4],
   ["/mob/living/simple_animal/bot/cleanbot", 8], ["/mob/living/simple_animal/bot/medbot", 16], ["/mob/living/simple_animal/bot/honkbot", 32], ["/mob/living/simple_animal/bot/firebot", 64],
@@ -42,7 +42,7 @@ const botFlag = (b: Bot) => BOT_FLAGS.find(([p]) => b.isType(p))?.[1] ?? 0;
 
 export class Cartridge extends Item {
   override type = "/obj/item/cartridge";
-  /** og `access` bitflags (named so it can't be mistaken for id card access) */
+  /** Original `access` bitflags (named so it can't be mistaken for id card access) */
   cartAccess = 0;
   botAccessFlags = 0;
   remoteDoorId = "";
@@ -94,7 +94,7 @@ world.events.on("pdaAttackBy", (p: Pda, item: Item, user: Mob, out: { handled: b
   out.handled = true;
 });
 
-// ---- the program list (og PDA.dm main menu) ----
+// ---- the program list (original PDA.dm main menu) ----
 interface Prog { id: string; label: string; section: string }
 function programs(p: Pda): Prog[] {
   const c = cartOf(p);
@@ -402,7 +402,7 @@ registerUI("pdamule", (pl, _a, params) => {
   updateUIs(p);
 });
 
-// ---- scanning stuff by clicking it with the pda (og pda afterattack scanmodes) ----
+// ---- scanning stuff by clicking it with the pda (original pda afterattack scanmodes) ----
 world.events.on("pdaAfterAttack", (p: Pda, target: Atom, user: Mob) => {
   switch (p.scanmode) {
     case 1:

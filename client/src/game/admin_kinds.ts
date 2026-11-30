@@ -1,5 +1,5 @@
 // admin windows. the revamped admin panel: a player list you can click, tickets, logs, round
-// controls and the fun buttons, all in one place. the og had 40 popups for this. we have tabs
+// controls and the fun buttons, all in one place. the original had 40 popups for this. we have tabs
 import { h, clear } from "../ui/dom";
 import { registerWindow, type WinCtx } from "./windows";
 
@@ -16,7 +16,7 @@ function prompt2(label: string, def = "") {
 registerWindow("adminpanel", (c) => {
   const d = c.data;
   const can = d.can ?? {};
-  // tabs follow the og rights flags: Players/Round need ADMIN, Fun needs FUN or SOUND, Server needs SERVER, Debug needs DEBUG
+  // tabs follow the original rights flags: Players/Round need ADMIN, Fun needs FUN or SOUND, Server needs SERVER, Debug needs DEBUG
   const names = [
     ...(can.admin ? ["Players"] : []), "Tickets",
     ...(can.admin || can.server ? ["Round"] : []),
@@ -160,7 +160,7 @@ function serverTab(c: WinCtx, d: any) {
   out.scrollTop = out.scrollHeight;
 }
 
-// the og Debug verbs: controller overview, powernets, del-all, air status...
+// the original Debug verbs: controller overview, powernets, del-all, air status...
 function debugTab(c: WinCtx, d: any) {
   const t = h("table", null, h("tr", null, h("th", null, "Subsystem"), h("th", null, "Wait"), h("th", null, "Last"), h("th", null, "Avg"), h("th", null, "Fires"), h("th", null, "")));
   for (const ss of d.debug.subsystems) {

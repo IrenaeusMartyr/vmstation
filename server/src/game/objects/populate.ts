@@ -1,4 +1,4 @@
-// og PopulateContents(), as data. tools/scripts/port-scripts/extract_populate.py turns the DM procs into tiny
+// Original PopulateContents(), as data. tools/scripts/port-scripts/extract_populate.py turns the DM procs into tiny
 // programs (server/data/vm/populate.json) and this runs them: lockers get their gear, boxes their stuff,
 // emergency closets their coin flip of oxygen tanks. 1% of emergency closets still delete themselves. teehee
 import fs from "node:fs";
@@ -105,7 +105,7 @@ class Run {
           break;
         }
         case "fill":
-          // og COMSIG_TRY_STORAGE_FILL_TYPE: as many as fit
+          // Original COMSIG_TRY_STORAGE_FILL_TYPE: as many as fit
           for (let i = 0; i < 50; i++) {
             const a = this.spawn(o.path);
             if (!a) break;
@@ -120,7 +120,7 @@ class Run {
   }
 }
 
-/** fill a closet/box the way the og PopulateContents would. returns false if the og said qdel(src) */
+/** fill a closet/box the way the original PopulateContents would. returns false if the original said qdel(src) */
 export function populate(into: Container): boolean {
   const owner = ownerOf(into.type);
   if (!owner) return true;

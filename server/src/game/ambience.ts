@@ -1,9 +1,9 @@
-// lobby title music and ambience, ported from the og:
+// lobby title music and ambience, ported from the original:
 //  - SSticker login_music + client/playtitlemusic(): one title track per round, played in the lobby
 //    on CHANNEL_LOBBYMUSIC and stopped when you leave the lobby
 //  - area/Entered(): the looping ship hum (CHANNEL_BUZZ) the first time you enter an area, then a 35%
 //    chance of one of the area's ambientsounds (CHANNEL_AMBIENCE), at most once a minute
-// the client has toggles for both kinds of ambience (the og SOUND_AMBIENCE / SOUND_SHIP_AMBIENCE prefs)
+// the client has toggles for both kinds of ambience (the original SOUND_AMBIENCE / SOUND_SHIP_AMBIENCE prefs)
 import { world } from "../engine/world";
 import type { Atom } from "../engine/atom";
 import { Mob } from "../engine/mob";
@@ -14,7 +14,7 @@ import { pick, prob } from "./util";
 
 const strip = (f: string) => f.replace(/\.(ogg|wav)$/, "");
 
-/** og SSticker.login_music, picked once per round from strings/round_start_sounds.txt */
+/** Original SSticker.login_music, picked once per round from strings/round_start_sounds.txt */
 export let loginMusic = "";
 export function pickLoginMusic() {
   const music = stringsFile("round_start_sounds.txt").filter((x) => /\.(ogg|wav)$/i.test(x));
@@ -22,7 +22,7 @@ export function pickLoginMusic() {
   return loginMusic;
 }
 
-/** og client/playtitlemusic() */
+/** Original client/playtitlemusic() */
 export function playTitleMusic(p: Player, volume = 85) {
   if (!loginMusic) pickLoginMusic();
   if (loginMusic) p.sendSound({ file: strip(loginMusic), volume, channel: "lobby", loop: false });
@@ -35,7 +35,7 @@ export function stopTitleMusic(p: Player) {
 const shipHum = new WeakSet<Player>();
 const playedUntil = new WeakMap<Player, number>();
 
-/** og area/Entered for a living mob with a client */
+/** Original area/Entered for a living mob with a client */
 export function enteredArea(m: Living, oldLoc: Atom | null) {
   const p = m.client;
   if (!p?.connected) return;
@@ -61,9 +61,9 @@ world.events.on("playerConnected", (p: Player) => {
   playedUntil.delete(p);
   if (p.inLobby && !p.mob) playTitleMusic(p);
 });
-// og new_player close_spawn_windows(): leaving the lobby stops the title music
+// Original new_player close_spawn_windows(): leaving the lobby stops the title music
 world.events.on("leftLobby", (p: Player) => stopTitleMusic(p));
 world.events.on("roundStart", () => {
-  // og SSticker setup: SEND_SOUND(world, sound('sound/ai/welcome.ogg'))
+  // Original SSticker setup: SEND_SOUND(world, sound('sound/ai/welcome.ogg'))
   for (const p of world.players) p.sendSound({ file: "sound/ai/welcome", volume: 50 });
 });

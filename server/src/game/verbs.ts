@@ -20,7 +20,7 @@ export interface Verb {
   name: string;
   label: string;
   category: string;
-  /** admin verb: needs any of these og R_* flags (0 = any admin), like the og admin_verbs_* lists */
+  /** admin verb: needs any of these original R_* flags (0 = any admin), like the original admin_verbs_* lists */
   rights?: number;
   /** mentor verb: mentors and admins */
   mentor?: boolean;

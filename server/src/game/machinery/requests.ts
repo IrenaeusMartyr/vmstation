@@ -19,7 +19,7 @@ export enum ReqPriority {
   High = 2,
   Extreme = 3,
 }
-/** og departmentType bitflags */
+/** Original departmentType bitflags */
 const DEP_ASSISTANCE = 1;
 const DEP_SUPPLIES = 2;
 const DEP_INFORMATION = 4;

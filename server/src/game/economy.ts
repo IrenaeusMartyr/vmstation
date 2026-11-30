@@ -1,5 +1,5 @@
 // the economy. bank accounts on id cards, paychecks every 5 minutes, department budgets.
-// (the og had this as SSeconomy. same idea, fewer datums)
+// (the original had this as SSeconomy. same idea, fewer datums)
 import { Subsystem, Master } from "../controllers/master";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";

@@ -33,7 +33,7 @@ test("office gadgets and fun machines", async () => {
   // washing machine dyes a jumpsuit with a crayon
   const wm = world.spawn<any>("/obj/machinery/washing_machine", floor);
   wm.stat = 0;
-  if (!wm.stateOpen) wm.attackHand(h); // og washers start open
+  if (!wm.stateOpen) wm.attackHand(h); // Original washers start open
   const suit = world.spawn<any>("/obj/item/clothing/under/color/grey", floor);
   const crayon = world.spawn<any>("/obj/item/toy/crayon/red", floor);
   for (const it of [suit, crayon]) { h.dropItem(h.getActiveHeld()); h.putInHand(it, h.activeHand); wm.attackBy(it, h); }

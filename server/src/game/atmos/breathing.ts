@@ -1,5 +1,5 @@
 // breathing, pressure and temperature for living mobs. ported from carbon/life.dm and
-// human/species.dm handle_environment. same thresholds as the og so space still kills you just as fast
+// human/species.dm handle_environment. same thresholds as the original so space still kills you just as fast
 import { world } from "../../engine/world";
 import { Living } from "../mobs/living";
 import { Human, Carbon } from "../mobs/human";
@@ -90,7 +90,7 @@ function breathe(c: Carbon) {
     breath = new GasMixture(0.5);
   }
   breath.volume = 0.5;
-  // partial pressures, the og normalized to breath volume. we use the source mixture's pressure
+  // partial pressures, the original normalized to breath volume. we use the source mixture's pressure
   const source = tank ? tank.air : env;
   const p = source ? Math.max(source.pressure(), tank ? 16 : 0) : 0;
   const total = breath.totalMoles();
@@ -141,7 +141,7 @@ function breathe(c: Carbon) {
 function handleEnvironment(m: Living, seconds: number) {
   const t = m.getTurf();
   if (!t) return;
-  // inside a locker/mech/whatever, the og checked loc's own air. lockers just pass the turf through
+  // inside a locker/mech/whatever, the original checked loc's own air. lockers just pass the turf through
   const env = airOf(t);
   const inSpace = t instanceof Space;
   const pressure = env ? env.pressure() : 0;

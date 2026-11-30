@@ -34,7 +34,7 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
       mob.swapHand();
       return;
     case "storage": {
-      // the og storage boxes on the hud: click an item to take it (or use your held item on it),
+      // the original storage boxes on the hud: click an item to take it (or use your held item on it),
       // click an empty box to put your held item in, X to close
       const s = mob.viewingStorage as (Storage | null);
       if (!s || !(s instanceof Storage)) return;

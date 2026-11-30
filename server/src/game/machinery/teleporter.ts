@@ -68,7 +68,7 @@ export class TeleportHub extends Machinery {
     }
     const t = target.getTurf();
     if (!t) return;
-    // og do_teleport precision: beacons get you close, not exact
+    // Original do_teleport precision: beacons get you close, not exact
     const land = target instanceof TeleportHub ? t : pick([...world.turfsInRange(t, 1)].filter((n) => !n.density && !n.isBlocked())) ?? t;
     m.forceMove(land);
     land.playSound("sound/weapons/emitter2.ogg", 30, true);
@@ -168,7 +168,7 @@ export class TeleporterConsole extends Computer implements UIHost {
     openUI(user, this);
     return true;
   }
-  /** og set_target choices */
+  /** Original set_target choices */
   options(): { id: number; name: string }[] {
     if (this.regime === "Gate") {
       return (this.station()?.linked ?? []).filter((s) => !s.destroyed && s.hub() && !isCentcom(s)).map((s) => ({ id: s.id, name: s.getTurf()?.area?.name ?? "station" }));

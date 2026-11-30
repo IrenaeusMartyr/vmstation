@@ -10,7 +10,7 @@ import { doSparks } from "../effects/effects";
 import { openUI, closeAllFor, type UIHost } from "../ui";
 import { prob } from "../util";
 
-// stat flags, same as the og
+// stat flags, same as the original
 export const BROKEN = 1;
 export const NOPOWER = 2;
 export const MAINT = 4;
@@ -21,18 +21,18 @@ export const NO_POWER_USE = 0;
 export const IDLE_POWER_USE = 1;
 export const ACTIVE_POWER_USE = 2;
 
-const CHANNELS: PowerChannel[] = ["equip", "equip", "light", "environ"]; // og numbering: EQUIP=1 LIGHT=2 ENVIRON=3
+const CHANNELS: PowerChannel[] = ["equip", "equip", "light", "environ"]; // Original numbering: EQUIP=1 LIGHT=2 ENVIRON=3
 
 export class Machinery extends Obj {
   override type = "/obj/machinery";
   override anchored = true;
-  /** the og `id` var (buttons, shutters, brig doors, timers, flashers link up by it). renamed so it doesn't fight our atom ids */
+  /** the original `id` var (buttons, shutters, brig doors, timers, flashers link up by it). renamed so it doesn't fight our atom ids */
   mapId: string | number | null = null;
   stat = 0;
   usePower = IDLE_POWER_USE;
   idlePowerUsage = 0;
   activePowerUsage = 0;
-  /** 1 = equip, 2 = light, 3 = environ (og numbers so the typetree works) */
+  /** 1 = equip, 2 = light, 3 = environ (original numbers so the typetree works) */
   powerChannel = 1;
   panelOpen = false;
   /** a mob inside us (cryo, sleeper, cloner) */

@@ -23,7 +23,7 @@ const INJECTOR_TIMEOUT = 10_000;
 const SCRAMBLE_TIMEOUT = 60_000;
 const JOKER_TIMEOUT = 1_200_000;
 const RAD_STRENGTH_MAX = 15, RAD_DURATION_MAX = 30;
-/** og GLOB.mutation_recipes (_combined.dm) */
+/** Original GLOB.mutation_recipes (_combined.dm) */
 const RECIPES: [string, string, string][] = [["strong", "radioactive", "hulk"], ["thermal", "radioactive", "thermal/x_ray"], ["antenna", "paranoia", "mindreader"], ["insulated", "radioactive", "shock"]];
 
 interface Buffer { label: string; ui?: string; ue?: string; name?: string; bloodType?: string }
@@ -259,7 +259,7 @@ export class DnaConsole extends Computer implements UIHost {
           if (this.subject() !== occ) return;
           occ.radiation += this.radDuration * this.radStrength;
           const len = d.ui.length;
-          // og randomize_radiation_accuracy: longer pulses hit closer to where you aimed
+          // Original randomize_radiation_accuracy: longer pulses hit closer to where you aimed
           const pos = wrap(Math.round(gaussian(3 / this.radDuration) + wrap(num, 1, len + 1)), 1, len + 1);
           const hex = d.ui[pos - 1];
           let ran = gaussian(this.radStrength);
@@ -371,7 +371,7 @@ export class Injector extends Item {
         msg += " (MONKEY)";
       }
       if (d.inSequence(inst.id)) {
-        // og activate_mutation: fix their copy of the gene
+        // Original activate_mutation: fix their copy of the gene
         d.index.set(inst.id, trueSequence(inst.id));
         d.check();
         if (activator) {

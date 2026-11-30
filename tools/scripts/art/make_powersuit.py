@@ -92,7 +92,7 @@ def save(name, tl, st):
     sheet.save(A + "vm/" + name + ".png")
     json.dump({"width": 32, "height": 32, "columns": C, "states": st}, open(A + "vm/" + name + ".json", "w"))
 save("powersuit", tiles, states)
-# inhands live in their own left/right sheets under the same state name, like the og inhand dmis
+# inhands live in their own left/right sheets under the same state name, like the original inhand dmis
 for side in ("lefthand", "righthand"):
     save("powersuit_" + side, recolor_inhand("mob/inhands/equipment/backpack_" + side, "backpack"), {"powersuit": {"offset": 0, "dirs": 4, "frames": 1}})
 prev = Image.new("RGBA", (5 * 100, 100), (60, 60, 60, 255))

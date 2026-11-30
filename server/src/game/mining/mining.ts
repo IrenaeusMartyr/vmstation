@@ -16,7 +16,7 @@ import type { UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { prob, pick } from "../util";
 
-/** /turf/closed/mineral/random: rolls an ore type when the map loads (Initialize in the og) */
+/** /turf/closed/mineral/random: rolls an ore type when the map loads (Initialize in the original) */
 export class RandomMineral extends Mineral {
   override type = "/turf/closed/mineral/random";
   mineralSpawnChanceList: Record<string, number> = {};
@@ -161,7 +161,7 @@ export class KineticAccelerator extends EnergyGun {
     this.selfcharge = 1;
   }
   override afterShot() {
-    // recharge after a bit, like the og overheat/recharge cycle
+    // recharge after a bit, like the original overheat/recharge cycle
     this.addTimer(() => this.cell?.give(1000), 16);
   }
 }

@@ -67,7 +67,7 @@ export class Item extends Obj {
   coldProtection = 0;
   /** gets heat > 0 when its a lighter or welder or whatever */
   heat = 0;
-  /** stuff you can put in our suit storage slot (the og var was called `allowed`, renamed so it doesn't fight Obj.allowed()) */
+  /** stuff you can put in our suit storage slot (the original var was called `allowed`, renamed so it doesn't fight Obj.allowed()) */
   allowedItems: string[] | null = null;
   equipDelaySelf = 0;
   equipDelayOther = 20;
@@ -151,7 +151,7 @@ export class Item extends Obj {
 
   /** use a tool with a delay and a sound. resolves true if it finished without being interrupted */
   async useTool(target: Atom, user: Mob, delayDs: number, volume = 50): Promise<boolean> {
-    // some tools have a list of sounds (screwdrivers). pick one, like the og pick(usesound)
+    // some tools have a list of sounds (screwdrivers). pick one, like the original pick(usesound)
     const sound = (): string | null => {
       const s = this.usesound as unknown;
       if (Array.isArray(s)) return s.length ? String(s[Math.floor(Math.random() * s.length)]) : null;
@@ -178,7 +178,7 @@ export class Item extends Obj {
   }
 
   override attackHand(user: Mob): boolean {
-    // picking things up. the og put this in attack_hand too so we're faithful
+    // picking things up. the original put this in attack_hand too so we're faithful
     if (this.anchored) return false;
     return user.putInActiveHand(this, true);
   }

@@ -1,4 +1,4 @@
-// tiny logger. writes to console and to logs/<round>/game.log like the og server did
+// tiny logger. writes to console and to logs/<round>/game.log like the original server did
 import fs from "node:fs";
 import path from "node:path";
 import { ROOT } from "./config";
@@ -14,7 +14,7 @@ export function setRoundLog(roundId: number) {
   currentFile = path.join(dir, "game.log");
 }
 
-/** log categories, same as the og log_* procs. the values end up in the log files */
+/** log categories, same as the original log_* procs. the values end up in the log files */
 export enum LogCategory {
   Game = "GAME",
   Attack = "ATTACK",

@@ -33,7 +33,7 @@ export interface Picture {
   mobs: string[];
 }
 
-/** og captureimage(): everything visible in a (2n+1) square around the target */
+/** Original captureimage(): everything visible in a (2n+1) square around the target */
 export function capture(user: Mob, target: Atom, size = 1, from: Atom = user): Picture | null {
   const c = target.getTurf();
   const eye = from.getTurf();
@@ -66,7 +66,7 @@ export class Camera extends Item {
   on = true;
   picturesLeft = 10;
   picturesMax = 10;
-  /** og picture_size_x - 1: 1 = 3x3 */
+  /** Original picture_size_x - 1: 1 = 3x3 */
   size = 1;
   cooldownMs = 6400;
   flashEnabled = true;

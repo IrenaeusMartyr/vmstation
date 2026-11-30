@@ -1,5 +1,5 @@
-// footsteps. ported from the og /datum/component/footstep and code/__DEFINES/footsteps.dm.
-// every living mob has one: carbons at full volume, everything else at half. every second step
+// footsteps. Ported from the original /datum/component/footstep and code/__DEFINES/footsteps.dm.
+// Every living mob has one: carbons at full volume, everything else at half. Every second step
 // plays the sound for the turf's footstep category, picked by what kind of feet the mob has
 import { world } from "../engine/world";
 import type { Atom } from "../engine/atom";
@@ -54,11 +54,11 @@ function play(t: Turf, s: StepSet | undefined, v: number, e: number) {
   if (s) t.playSound(pick(s[0]), s[1] * v, true, s[2] + e);
 }
 
-/** og play_footstep(). exported for tests */
+/** Original play_footstep(). Exported for tests */
 export function playFootstep(m: Living) {
   const t = m.loc as Turf | null;
   if (!t?.isTurf() || !t.isType("/turf/open")) return;
-  // og: AddComponent(/datum/component/footstep) on living (0.5, -1), carbon overrides with (1, 2)
+  // Original: AddComponent(/datum/component/footstep) on living (0.5, -1), carbon overrides with (1, 2)
   let v = m instanceof Carbon ? 1 : 0.5;
   let e = m instanceof Carbon ? 2 : -1;
   const flying = !!(m as any).flying || !!(m as any).ventcrawling;
@@ -77,12 +77,12 @@ export function playFootstep(m: Living) {
   if (n >= 6) n = 0;
   steps.set(m, n);
   if (n % 2) return;
-  if (!hasGravity(t) && n !== 0) return; // don't need to step as often when you hop around
+  if (!hasGravity(t) && n !== 0) return; // Don't need to step as often when you hop around
 
   if (isIn(m, BAREFOOT)) return play(t, BAREFOOTSTEP[t.barefootstep ?? ""], v, e);
   if (isIn(m, CLAWFOOT)) {
     if (m.isType("/mob/living/carbon/alien/humanoid")) {
-      // xenos are stealthy and get quieter footsteps
+      // Xenos are stealthy and get quieter footsteps
       v /= 3;
       e -= 5;
     }

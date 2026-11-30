@@ -76,7 +76,7 @@ export abstract class Bot extends SimpleAnimal implements UIHost {
   autoPatrol = false;
   baseSpeed = 2;
   radioChannel = "Common";
-  /** job whose access we borrow (the og access_card got the job's access) */
+  /** job whose access we borrow (the original access_card got the job's access) */
   accessJob: string | null = null;
   extraAccess: number[] = [];
   path: Turf[] = [];
@@ -170,7 +170,7 @@ export abstract class Bot extends SimpleAnimal implements UIHost {
     }
     return false;
   }
-  /** walk toward a turf/atom along a fresh path (og bot_move) */
+  /** walk toward a turf/atom along a fresh path (original bot_move) */
   moveTo(dest: Atom, minDist = 0) {
     const t = dest.getTurf();
     if (!t) return false;
@@ -181,7 +181,7 @@ export abstract class Bot extends SimpleAnimal implements UIHost {
     return moved;
   }
 
-  // ---- patrol (og start_patrol/patrol_step/find_nearest_beacon) ----
+  // ---- patrol (original start_patrol/patrol_step/find_nearest_beacon) ----
   findPatrolTarget() {
     const here = this.getTurf();
     if (!here) return;
@@ -256,7 +256,7 @@ export abstract class Bot extends SimpleAnimal implements UIHost {
     if (id) {
       if (this.botEmagged) return user.toChat("<span class='danger'>ERROR</span>"), true;
       if (this.open) return user.toChat("<span class='warning'>Please close the access panel before locking it.</span>"), true;
-      // og bot_core req_one_access: robotics + the bot's own department
+      // Original bot_core req_one_access: robotics + the bot's own department
       if (id.access.includes(ACCESS.robotics) || this.unlockAccess().some((a) => id.access.includes(a))) {
         this.locked = !this.locked;
         user.toChat(`Controls are now ${this.locked ? "locked" : "unlocked"}.`);
@@ -314,7 +314,7 @@ export abstract class Bot extends SimpleAnimal implements UIHost {
     super.death(gibbed);
     this.qdel();
   }
-  /** who can unlock the control panel besides robotics (og bot_core req_one_access) */
+  /** who can unlock the control panel besides robotics (original bot_core req_one_access) */
   unlockAccess(): number[] {
     return [];
   }

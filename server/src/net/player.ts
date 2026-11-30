@@ -12,7 +12,7 @@ import { rightsOf } from "../admin/rights";
 import { log, LogCategory } from "../log";
 import { game } from "../game/hooks";
 
-export const VIEW_HALF_W = 7; // 15x15 like the og config. DEFAULT_VIEW 15x15
+export const VIEW_HALF_W = 7; // 15x15 like the original config. DEFAULT_VIEW 15x15
 export const VIEW_HALF_H = 7;
 
 interface Known {
@@ -48,7 +48,7 @@ export interface Preferences {
   theme: "dark" | "light";
   quirks: string[];
   keybinds: Record<string, string>;
-  /** AI display skin ("claude", "chatgpt", "gemini", "grok" or the og ones) */
+  /** AI display skin ("claude", "chatgpt", "gemini", "grok" or the original ones) */
   aiCore: string;
   randomName: boolean;
   mutantColor: string;
@@ -107,13 +107,15 @@ export class Player {
   ghostMinutes = 0;
   /** deadminned admins keep the rank here but rank becomes null */
   holdRank: AdminRank | null = null;
-  /** muted from ooc etc. bitflags like the og */
+  /** muted from ooc etc. bitflags like the original */
   muted = 0;
   /** last time they said something in ooc, for spam checks */
   lastOOC = 0;
   /** they're in the lobby (not in a mob on the map) */
   inLobby = true;
   ready = false;
+  /** pregame "Observe" choice: become an observer when the round starts (PLAYER_READY_TO_OBSERVE) */
+  readyObserve = false;
   /** active cluwne ban, if any (forced to be a cluwne until this time) */
   cluwneUntil = 0;
   /** role bans: role -> expiry ms (0 = forever) */
@@ -194,7 +196,7 @@ export class Player {
     return (this.mob.eye ?? this.mob).getTurf();
   }
 
-  /** holds an admin rank (anything above mentor). og: client.holder */
+  /** holds an admin rank (anything above mentor). Original: client.holder */
   isAdmin(): boolean {
     return !!this.rank && this.rank !== "mentor";
   }
@@ -202,11 +204,11 @@ export class Player {
   isMentor(): boolean {
     return !!this.rank;
   }
-  /** the og R_* flags this player's rank grants */
+  /** the original R_* flags this player's rank grants */
   get rights(): number {
     return rightsOf(this.rank);
   }
-  /** og check_rights(): true if any of the flags is held. 0 means any admin */
+  /** Original check_rights(): true if any of the flags is held. 0 means any admin */
   checkRights(flags: number): boolean {
     if (!this.isAdmin()) return false;
     return flags === 0 || (this.rights & flags) !== 0;

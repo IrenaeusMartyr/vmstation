@@ -24,7 +24,7 @@ export const FREQS: Record<string, number> = {
   CentCom: 1337, Syndicate: 1213, Supply: 1347, Service: 1349, "AI Private": 1447,
 };
 const FREQ_NAMES: Record<number, string> = Object.fromEntries(Object.entries(FREQS).map(([k, v]) => [v, k]));
-/** css class per channel, the colours from the og goonchat css */
+/** css class per channel, the colours from the original goonchat css */
 const CHANNEL_CLASS: Record<string, string> = {
   Common: "radio", Science: "sciradio", Command: "comradio", Medical: "medradio", Engineering: "engradio", Security: "secradio",
   CentCom: "centcomradio", Syndicate: "syndradio", Supply: "suppradio", Service: "servradio", "AI Private": "aiprivradio",
@@ -222,7 +222,7 @@ export function broadcast(source: Radio, speaker: Atom, text: string, language: 
     levels = r.levels;
     compression = r.compression;
   }
-  // no processors: the message comes out mangled, like the og compression
+  // no processors: the message comes out mangled, like the original compression
   if (compression > 0) text = gibberish(text, compression + 40);
   log(LogCategory.Radio, `[${channel}] ${(speaker as Mob).ckey ?? "?"}/${speaker.name}: ${text}`);
   const cls = CHANNEL_CLASS[channel] ?? "radio";

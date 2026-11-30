@@ -15,7 +15,7 @@ import { SSticker } from "../ticker";
 import { openUI, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 
-/** og get_region_accesses(1..7) */
+/** Original get_region_accesses(1..7) */
 const REGION_DEFS: [string, string[]][] = [
   ["General", ["kitchen", "bar", "hydroponics", "janitor", "chapel_office", "crematorium", "library", "theatre", "lawyer"]],
   ["Security", ["sec_doors", "weapons", "security", "brig", "armory", "forensics_lockers", "court", "mech_security", "hos"]],
@@ -34,10 +34,10 @@ export function regions() {
 }
 const allRegionAccess = () => [...new Set(regions().flatMap((r) => r.access))];
 
-/** og blacklist: jobs you can't open extra slots for */
+/** Original blacklist: jobs you can't open extra slots for */
 const BLACKLISTED = new Set(["AI", "Assistant", "Cyborg", "Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer"]);
 const HEAD_REGIONS: [string, string, number][] = [
-  // [access name, head title, region index (1-based like the og)]
+  // [access name, head title, region index (1-based like the original)]
   ["hos", "Head of Security", 2], ["cmo", "Chief Medical Officer", 3], ["rd", "Research Director", 4], ["ce", "Chief Engineer", 5],
 ];
 
@@ -151,7 +151,7 @@ export class IdConsole extends Computer implements UIHost {
   canOpen(j: Job): "ok" | "cooldown" | "max" | "denied" {
     if (BLACKLISTED.has(j.title) || j.totalPositions < 0) return "denied";
     const crew = [...world.players].filter((p) => p.mob && !p.inLobby).length;
-    if (j.totalPositions > crew * 0.3) return "max"; // og max_relative_positions: 30% of the crew
+    if (j.totalPositions > crew * 0.3) return "max"; // Original max_relative_positions: 30% of the crew
     if (Date.now() - this.lastSlotChange < 30_000) return "cooldown";
     return "ok";
   }

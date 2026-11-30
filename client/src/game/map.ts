@@ -38,7 +38,7 @@ interface AtomView {
   flick: { state: string; until: number } | null;
   bubble: Phaser.GameObjects.Text[];
   progress: { bar: Phaser.GameObjects.Graphics; start: number; dur: number } | null;
-  /** status display text and friends (og maptext). plain text, "\n" for new lines, optional "#rrggbb|" color prefix */
+  /** status display text and friends (original maptext). plain text, "\n" for new lines, optional "#rrggbb|" color prefix */
   maptext?: Phaser.GameObjects.Text;
 }
 
@@ -573,7 +573,7 @@ export class MapScene extends Phaser.Scene {
     t.setOrigin(0.5, 1).setDepth(25000);
     v.bubble.push(t);
     if (v.bubble.length > 3) v.bubble.shift()!.destroy();
-    // the og runechat lingered way too long (issue list). 3.5s + a bit per character, capped
+    // the original runechat lingered way too long (issue list). 3.5s + a bit per character, capped
     const life = Math.min(7000, 3500 + text.length * 40);
     this.time.delayedCall(life, () => {
       this.tweens.add({ targets: t, alpha: 0, duration: 300, onComplete: () => {

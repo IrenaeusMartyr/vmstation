@@ -1,4 +1,4 @@
-// the type registry. maps og type paths -> typescript classes.
+// the type registry. maps original type paths -> typescript classes.
 //
 // when something spawns "/obj/machinery/door/airlock/engineering", we walk up the path
 // (engineering -> airlock -> door -> machinery -> obj) until we find a class someone
@@ -84,7 +84,7 @@ function isWritable(obj: object, key: string): boolean {
   return ok;
 }
 
-/** og var names that clash with engine stuff get renamed. `id` on buttons/doors is the big one */
+/** Original var names that clash with engine stuff get renamed. `id` on buttons/doors is the big one */
 const RENAMED: Record<string, string> = { id: "mapId", tag: "mapTag", vars: "mapVars", allowed: "allowedItems" };
 
 /** apply a bunch of vars to an object, but only ones it actually has a field for */
@@ -98,7 +98,7 @@ export function applyVars(thing: Datum, vars: Record<string, unknown>) {
     const v = normalize(raw);
     if (v === undefined) continue;
     const cur = t[k];
-    // the og loves "var/list/foo = null" (lazy lists, datums made in New()). our lists and objects always exist, so keep them
+    // the original loves "var/list/foo = null" (lazy lists, datums made in New()). our lists and objects always exist, so keep them
     if (v === null && cur !== null && typeof cur === "object") continue;
     // a dm list going into a Set field: keep it a Set
     if (cur instanceof Set && Array.isArray(v)) {

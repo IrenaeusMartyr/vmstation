@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 sfx2json.py - pulls the get_sfx() sound sets out of code/game/sound.dm into json.
-so "gunshot" -> a random pick of the gunshot sounds, same as the og.
+so "gunshot" -> a random pick of the gunshot sounds, same as the original.
 usage: sfx2json.py <original_repo_root> <out.json>
 """
 import json

@@ -1,4 +1,4 @@
-// firing pins. ported (simplified) from modules/projectiles/pins.dm. every gun has a pin (the og typepath
+// firing pins. ported (simplified) from modules/projectiles/pins.dm. every gun has a pin (the original typepath
 // default), and the pin decides who gets to pull the trigger. a gun with no pin just goes click
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -10,7 +10,7 @@ import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { registerType } from "../../engine/registry";
 
-/** the pin a gun currently has (null = removed). starts as the og default */
+/** the pin a gun currently has (null = removed). starts as the original default */
 const pins = new WeakMap<Item, string | null>();
 const dnaLocks = new WeakMap<Item, string>();
 

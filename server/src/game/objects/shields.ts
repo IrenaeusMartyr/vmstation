@@ -149,7 +149,7 @@ export class Reflector extends Structure {
   kind() {
     return this.isType("/obj/structure/reflector/box") ? "box" : this.isType("/obj/structure/reflector/double") ? "double" : "single";
   }
-  /** og bullet_act + auto_reflect. true = the beam carries on */
+  /** Original bullet_act + auto_reflect. true = the beam carries on */
   reflect(p: Projectile): boolean {
     if (!this.finished || !p.isType("/obj/item/projectile/beam")) return false;
     const incoming = p.angle;
@@ -159,7 +159,7 @@ export class Reflector extends Structure {
       if (this.kind() === "single" && Math.abs(incidence) > 90 && Math.abs(incidence) < 270) return false;
       p.setAngle(mod(this.rotationAngle + incidence, 360));
     }
-    p.firer = null; // og ignore_source_check
+    p.firer = null; // Original ignore_source_check
     return true;
   }
   override examine(user: Mob) {

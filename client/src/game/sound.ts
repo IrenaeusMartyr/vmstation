@@ -7,9 +7,9 @@ class Sound {
   private buffers = new Map<string, Promise<AudioBuffer | null>>();
   volume = 0.7;
   musicOn = true;
-  /** og SOUND_AMBIENCE: the random area sounds */
+  /** Original SOUND_AMBIENCE: the random area sounds */
   ambienceOn = true;
-  /** og SOUND_SHIP_AMBIENCE: the looping station hum */
+  /** Original SOUND_SHIP_AMBIENCE: the looping station hum */
   shipAmbienceOn = true;
   /** sounds playing on a named channel (ambience, buzz). a new sound on a channel replaces the old one, like byond channels */
   private channels = new Map<string, AudioBufferSourceNode>();
@@ -56,7 +56,7 @@ class Sound {
       const dx = s.x - this.listener.x;
       const dy = s.y - this.listener.y;
       const dist = Math.hypot(dx, dy);
-      // falloff like the og: full volume up close, fading out to nothing past ~17 tiles
+      // falloff like the original: full volume up close, fading out to nothing past ~17 tiles
       vol *= Math.max(0, 1 - Math.max(0, dist - 2) / 15);
       pan = Math.max(-1, Math.min(1, dx / 8));
     }

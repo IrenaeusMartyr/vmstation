@@ -44,7 +44,7 @@ export interface DiseaseDef {
   symptoms: Symptom[][];
   /** stealthy advanced diseases don't show up on health analyzers */
   hidden?: boolean;
-  /** advanced (virology) diseases: the og symptom paths it's made of */
+  /** advanced (virology) diseases: the original symptom paths it's made of */
   symptomPaths?: string[];
 }
 
@@ -61,7 +61,7 @@ export const bottleHooks = { randomVirus: null as null | (() => string) };
 const DEFS = new Map<string, DiseaseDef>();
 
 function def(d: Partial<DiseaseDef> & { id: string; symptoms: Symptom[][] }) {
-  // the og vars (name, cures, stages) come from the typetree when there's a matching datum
+  // the original vars (name, cures, stages) come from the typetree when there's a matching datum
   const v = typeExists(`/datum/disease/${d.id}`) ? resolvedVars(`/datum/disease/${d.id}`) : {};
   const cures = Array.isArray(v.cures) ? (v.cures as any[]).map((c) => c?.$type ?? c).filter((c) => typeof c === "string") : [];
   DEFS.set(d.id, {

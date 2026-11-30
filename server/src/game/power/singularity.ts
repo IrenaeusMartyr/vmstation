@@ -232,7 +232,7 @@ export class FieldGenerator extends Machinery {
     this.checkPowerLevel();
     return false;
   }
-  /** og draw_power: if we're short, ask the generators we're linked to */
+  /** Original draw_power: if we're short, ask the generators we're linked to */
   drawPower(draw: number, failsafe = 0, asker: FieldGenerator | null = null, last: FieldGenerator | null = null): boolean {
     if (asker === this || failsafe >= 8) return false;
     failsafe++;
@@ -470,7 +470,7 @@ export class Singularity extends Obj {
       }
     }
   }
-  /** og singularity_pull: loose stuff slides toward the hole */
+  /** Original singularity_pull: loose stuff slides toward the hole */
   pull(a: Atom) {
     if (!(a instanceof Movable) || a.anchored || UNEATABLE.some((p) => a.isType(p))) return;
     if (a instanceof Living && (a.hasTrait(Trait.NegatesGravity) || (a as Human).slots?.shoes?.isType("/obj/item/clothing/shoes/magboots"))) return;
@@ -486,7 +486,7 @@ export class Singularity extends Obj {
   consume(a: Atom) {
     this.energy += this.singularityAct(a);
   }
-  /** what each kind of thing is worth to a hungry hole (og singularity_act) */
+  /** what each kind of thing is worth to a hungry hole (original singularity_act) */
   singularityAct(a: Atom): number {
     if (a === this || a.destroyed || UNEATABLE.some((p) => a.isType(p))) return 0;
     if (a.isTurf()) {
@@ -665,7 +665,7 @@ export class SingularityGen extends Machinery {
 enum PA { Unsecured, Unwired, PanelOpen, Complete }
 const PA_NAMES = ["Looks like it's not attached to the flooring.", "It is missing some cables.", "The panel is open.", ""];
 
-/** the shared construction steps (og particle_accelerator/attackby) */
+/** the shared construction steps (original particle_accelerator/attackby) */
 async function paConstruct(part: Obj & { construction: PA; panelChanged(): void }, item: Item, user: Mob) {
   const msg = (a: string, b: string) => user.visibleMessage(`${escapeHtml(user.name)} ${a}`, b);
   let did = true;
@@ -842,7 +842,7 @@ export class PAControl extends Machinery implements UIHost {
     const fuel = [...world.turfsInRange(here, 1)].flatMap((t) => t.contents).find((c): c is PAPart => c instanceof PAPart && c.isType("/obj/structure/particle_accelerator/fuel_chamber"));
     if (!fuel) return false;
     this.dir = fuel.dir;
-    // byond turn(dir, 90) is counterclockwise, so the og "rdir" is our CCW
+    // byond turn(dir, 90) is counterclockwise, so the original "rdir" is our CCW
     const dir = this.dir, ldir = turnCW(dir), rdir = turnCCW(dir), odir = reverse(dir);
     this.parts = [];
     const check = (t: Turf | null, path: string) => {
@@ -937,7 +937,7 @@ export class AcceleratedParticle extends Effect {
     if (this.destroyed) return;
     const next = stepOf(this.getTurf(), this.dir);
     if (!next) return this.qdel();
-    // og Bump: hit whatever dense thing is in the way, then keep going (forceMove) like nothing happened
+    // Original Bump: hit whatever dense thing is in the way, then keep going (forceMove) like nothing happened
     for (const c of [...next.contents]) if (c.density || c instanceof Singularity || c instanceof SingularityGen) this.hit(c);
     if (this.destroyed) return;
     this.forceMove(next);
@@ -969,7 +969,7 @@ const TESLA_BLACKLIST = ["/obj/machinery/atmospherics", "/obj/machinery/power/em
   "/obj/structure/sign", "/obj/machinery/gateway", "/obj/structure/lattice", "/obj/structure/grille", "/obj/machinery/the_singularitygen/tesla", "/obj/structure/frame/machine", "/obj/machinery/power/terminal"];
 const beingShocked = new WeakSet<Atom>();
 
-/** og tesla_zap: arc to the most interesting thing nearby. coils first, then rods, then people, then machines */
+/** Original tesla_zap: arc to the most interesting thing nearby. coils first, then rods, then people, then machines */
 export function teslaZap(source: Atom, range: number, power: number, flags = TESLA.MOB_DAMAGE | TESLA.OBJ_DAMAGE, shocked = new Set<Atom>()) {
   if (power < 1000) return;
   let best: Atom | null = null;

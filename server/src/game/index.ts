@@ -210,7 +210,7 @@ export async function bootGame() {
   await db.init();
   world.ghostizeHook = ghostize;
 
-  // centcom first (z1), then the station (z2), like the og
+  // centcom first (z1), then the station (z2), like the original
   world.loadMap("map_files/generic/CentCom.json", "centcom");
   const mapName = process.env.VMSTATION_MAP ?? settings.server.map;
   const file = MAPS[mapName] ?? MAPS.BoxStation;
@@ -225,7 +225,7 @@ export async function bootGame() {
   const djStation: [string, number, number] = ["RandomRuins/SpaceRuins/DJstation.json", 118, 116];
   world.loadSpaceLevel("Deep Space", "space", 255, 255, process.env.VMSTATION_NO_RUINS === "1" ? [djStation] : pickSpaceRuins(255, 255, [djStation]));
   placeLostRadio();
-  // away mission for the gateway, one random pick per boot like the og awaymissionconfig
+  // away mission for the gateway, one random pick per boot like the original awaymissionconfig
   const away = settings.game.awayMissions ?? [];
   if (away.length && process.env.VMSTATION_NO_AWAY !== "1") {
     const pick = away[Math.floor(Math.random() * away.length)];
@@ -294,7 +294,7 @@ game.playerDisconnected = (p: Player) => {
 
 game.statTabs = (p: Player) => statTabsFor(p);
 
-/** records playtime every minute. the og had a bug where this never hit the db, this one actually saves */
+/** records playtime every minute. the original had a bug where this never hit the db, this one actually saves */
 class PlaytimeSubsystem extends Subsystem {
   override name = "playtime";
   override wait = 600;
@@ -338,7 +338,7 @@ world.events.on("mobDeath", (m: Mob) => {
     clone: Math.round(m.cloneLoss), stamina: Math.round(m.staminaLoss), suicide: m.suiciding,
   });
   for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(m.realName)} (${escapeHtml(m.ckey)}) has died at ${escapeHtml(t?.area.name ?? "?")}.</span>`, ChatType.Admin);
-  // og: the dead get told too, so they can come and point and laugh
+  // Original: the dead get told too, so they can come and point and laugh
   if (!m.suiciding) deadchatBroadcast(` has died at ${t?.area.name ?? "?"}.`, m.realName);
   log(LogCategory.Game, `${m.ckey}/${m.realName} died`);
 });

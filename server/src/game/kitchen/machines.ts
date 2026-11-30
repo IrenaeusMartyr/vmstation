@@ -20,7 +20,7 @@ export class Gibber extends Machinery {
   override occupant: Living | null = null;
   busy = false;
 
-  /** stuff a grabbed (or dragged) body in. the og needed an aggressive grab, so do we */
+  /** stuff a grabbed (or dragged) body in. the original needed an aggressive grab, so do we */
   async mouseDrop(dropped: Atom, user: Mob) {
     if (!(dropped instanceof Living) || this.occupant || this.busy || !user.adjacent(this) || !user.adjacent(dropped)) return false;
     if (dropped.stat !== Stat.Dead && dropped instanceof Human) {
@@ -72,7 +72,7 @@ export class DeepFryer extends Machinery {
   override attackBy(item: Item, user: Mob) {
     if (this.frying) return user.toChat("<span class='warning'>There's already something in the oil!</span>"), true;
     if (this.stat & (NOPOWER | BROKEN)) return super.attackBy(item, user);
-    // the og let you fry literally anything. so do we. a deep fried toolbox is a delicacy
+    // the original let you fry literally anything. so do we. a deep fried toolbox is a delicacy
     if (item.itemFlags & NODROP) return super.attackBy(item, user);
     if (!user.transferItemTo(item, this)) return true;
     this.frying = item;
@@ -140,7 +140,7 @@ export class Biogenerator extends Machinery {
       this.updateIcon();
       return true;
     }
-    // plants go in, biomass comes out. the og used nutriment content, close enough
+    // plants go in, biomass comes out. the original used nutriment content, close enough
     if (item.isType("/obj/item/reagent_containers/food/snacks/grown")) {
       const nut = (item as ReagentContainer).reagents?.amount("/datum/reagent/consumable/nutriment") ?? 0;
       const gained = Math.max(1, Math.round(nut * 10));

@@ -1,5 +1,5 @@
 // traitors and the syndicate uplink. ported from modules/antagonists/traitor + modules/uplink.
-// the uplink catalogue is the og /datum/uplink_item list from the typetree
+// the uplink catalogue is the original /datum/uplink_item list from the typetree
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -162,7 +162,7 @@ function traitorMode(id: string, name: string, extra?: (crew: Player[]) => void)
     probability: id === "traitor" ? 5 : 4,
     postSetup(crew: Player[]) {
       rollCodewords();
-      // TRAITOR_SCALING_COEFF 6 in the og config: one traitor per 6 crew, at least one
+      // TRAITOR_SCALING_COEFF 6 in the original config: one traitor per 6 crew, at least one
       const n = Math.max(1, Math.floor(crew.length / 6));
       for (const h of pickCandidates(crew, "traitor", n)) makeTraitor(h);
       world.events.emit("traitorSetup", crew);

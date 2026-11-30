@@ -104,7 +104,7 @@ export class TransferValve extends Item implements PulseTarget {
   override buildOverlays(): Overlay[] {
     const o: Overlay[] = [];
     if (this.tankOne) o.push({ icon: this.icon, state: this.tankOne.iconState });
-    if (this.tankTwo) o.push({ icon: this.icon, state: this.tankTwo.iconState, px: 0 }); // the og flipped it, close enough
+    if (this.tankTwo) o.push({ icon: this.icon, state: this.tankTwo.iconState, px: 0 }); // the original flipped it, close enough
     return o;
   }
   override updateIconState() {

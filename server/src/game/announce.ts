@@ -1,4 +1,4 @@
-// station announcements and the security level. priority_announce() and set_security_level() from the og
+// station announcements and the security level. priority_announce() and set_security_level() from the original
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import { log, LogCategory } from "../log";
@@ -40,7 +40,7 @@ export function setSecurityLevel(level: SecLevel) {
   world.events.emit("securityLevel", level);
 }
 
-/** the og message_admins(): a heads-up line in every online admin's chat */
+/** the original message_admins(): a heads-up line in every online admin's chat */
 export function messageAdmins(text: string) {
   log(LogCategory.Admin, text);
   for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='admin'><span class='prefix'>ADMIN LOG:</span> <span class='message'>${escapeHtml(text)}</span></span>`, ChatType.Admin);

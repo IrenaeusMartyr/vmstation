@@ -165,7 +165,7 @@ export class Intellicard extends Item {
     if (!proximity) return;
     if (target instanceof AI || target instanceof AICore) this.transfer(target, user);
   }
-  /** og transfer_ai: AI core -> card, card -> empty core */
+  /** Original transfer_ai: AI core -> card, card -> empty core */
   transfer(target: AI | AICore, user: Mob) {
     if (this.flush) return user.toChat("<span class='boldannounce'>ERROR</span>: AI flush is in progress, cannot execute transfer protocol.");
     if (target instanceof AI) {
@@ -234,7 +234,7 @@ registerUI("aicard", (p, _a, params) => {
       c.updateIcon();
       log(LogCategory.Attack, `${m.ckey} wiped AI ${ai.ckey} on an intellicard`);
       ai.toChat("Your core files are being wiped!");
-      // og: the AI loses health until it dies
+      // Original: the AI loses health until it dies
       const tick = () => {
         if (!c.flush || c.ai !== ai || ai.stat === Stat.Dead) return void ((c.flush = false), c.updateIcon());
         ai.adjustOxyLoss(5);

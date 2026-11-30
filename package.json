@@ -2,7 +2,7 @@
   "name": "vmstation",
   "version": "0.1.0",
   "private": true,
-  "description": "/vm/station - Space Station 13, freed from BYOND. runs in ur browser now",
+  "description": "/vm/station - Space Station 13",
   "license": "AGPL-3.0-only",
   "workspaces": [
     "shared",

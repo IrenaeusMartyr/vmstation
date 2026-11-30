@@ -34,7 +34,7 @@ export class ChemDispenser extends Machinery implements UIHost {
 
   override process() {
     super.process(2);
-    // recharge like the og recharge_amount
+    // recharge like the original recharge_amount
     if (!(this.stat & (NOPOWER | BROKEN))) this.energy = Math.min(this.maxEnergy, this.energy + 2);
     return undefined;
   }

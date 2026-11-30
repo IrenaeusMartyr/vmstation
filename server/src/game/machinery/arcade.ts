@@ -1,5 +1,5 @@
 // arcade machines. Space Villain 2000: attack, heal, recharge, win a toy. emag it and the stakes get... higher.
-// ported from machinery/computer/arcade.dm (battle). the random arcade picks a game when it spawns like the og
+// ported from machinery/computer/arcade.dm (battle). the random arcade picks a game when it spawns like the original
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
@@ -12,7 +12,7 @@ import { messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick, prob } from "../util";
 
-/** og GLOB.arcade_prize_pool */
+/** Original GLOB.arcade_prize_pool */
 export const ARCADE_PRIZES: Record<string, number> = { "/obj/item/storage/box/snappops": 2, "/obj/item/toy/talking/AI": 2, "/obj/item/toy/talking/codex_gigas": 2, "/obj/item/clothing/under/syndicate/tacticool": 2, "/obj/item/toy/sword": 2, "/obj/item/toy/gun": 2, "/obj/item/gun/ballistic/shotgun/toy/crossbow": 2, "/obj/item/storage/box/fakesyndiesuit": 2, "/obj/item/storage/crayons": 2, "/obj/item/toy/spinningtoy": 2, "/obj/item/toy/prize/ripley": 1, "/obj/item/toy/prize/fireripley": 1, "/obj/item/toy/prize/deathripley": 1, "/obj/item/toy/prize/gygax": 1, "/obj/item/toy/prize/durand": 1, "/obj/item/toy/prize/honk": 1, "/obj/item/toy/prize/marauder": 1, "/obj/item/toy/prize/seraph": 1, "/obj/item/toy/prize/mauler": 1, "/obj/item/toy/prize/odysseus": 1, "/obj/item/toy/prize/phazon": 1, "/obj/item/toy/prize/reticence": 1, "/obj/item/toy/cards/deck": 2, "/obj/item/toy/nuke": 2, "/obj/item/toy/minimeteor": 2, "/obj/item/toy/redbutton": 2, "/obj/item/toy/talking/owl": 2, "/obj/item/toy/talking/griffin": 2, "/obj/item/coin/antagtoken": 2, "/obj/item/stack/tile/fakespace/loaded": 2, "/obj/item/stack/tile/fakepit/loaded": 2, "/obj/item/toy/toy_xeno": 2, "/obj/item/storage/box/actionfigure": 1, "/obj/item/restraints/handcuffs/fake": 2, "/obj/item/grenade/chem_grenade/glitter/pink": 1, "/obj/item/grenade/chem_grenade/glitter/blue": 1, "/obj/item/grenade/chem_grenade/glitter/white": 1, "/obj/item/toy/eightball": 2, "/obj/item/toy/windupToolbox": 2, "/obj/item/toy/clockwork_watch": 2, "/obj/item/toy/toy_dagger": 2, "/obj/item/extendohand/acme": 1, "/obj/item/hot_potato/harmless/toy": 1, "/obj/item/card/emagfake": 1, "/obj/item/clothing/shoes/wheelys": 2, "/obj/item/clothing/shoes/kindleKicks": 2, "/obj/item/storage/belt/military/snack": 2 };
 
 function pickWeight(w: Record<string, number>) {
@@ -127,7 +127,7 @@ export class BattleArcade extends Computer implements UIHost {
     }
     return true;
   }
-  /** og arcade_action */
+  /** Original arcade_action */
   enemyTurn(user: Mob) {
     if (this.enemyMp <= 0 || this.enemyHp <= 0) {
       if (!this.gameover) {

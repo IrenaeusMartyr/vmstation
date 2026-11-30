@@ -137,7 +137,7 @@ export class ExplosiveImplant extends Implant {
     } else boom();
   }
 }
-// microbombs go off when you die, like the og death trigger
+// microbombs go off when you die, like the original death trigger
 world.events.on("mobDeath", (m: Living) => {
   if (!(m instanceof Human)) return;
   for (const c of [...m.contents]) {
@@ -250,7 +250,7 @@ export class StealthImplant extends Implant {
   override type = "/obj/item/implant/stealth";
   override activated = true;
   override activate() {
-    // og S3 implant: pop out a cardboard box to hide in
+    // Original S3 implant: pop out a cardboard box to hide in
     const t = this.imp;
     if (!t) return;
     const box = world.spawn("/obj/structure/closet/cardboard/agent", t.getTurf());

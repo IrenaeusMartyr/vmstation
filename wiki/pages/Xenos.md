@@ -1,6 +1,6 @@
 <!-- mode: prepend -->
 ## Xenos on /vm/station
-A simpler version of the og xenos: the **alien infestation** event drops a larva in a vent (a ghost who has alien turned on volunteers for it).
+A simpler version of the original xenos: the **alien infestation** event drops a larva in a vent (a ghost who has alien turned on volunteers for it).
 * **Larva**: hide and grow (2 minutes), then **Evolve** into a drone, sentinel or hunter.
 * **Drone**: plants weeds, secretes resin walls, can become the **queen** (500 plasma, only one queen).
 * **Sentinel**: spits neurotoxin.

@@ -1,4 +1,4 @@
-// emotes. *scream, *flip, *dab (no). the messages come straight from the og /datum/emote/* vars
+// emotes. *scream, *flip, *dab (no). the messages come straight from the original /datum/emote/* vars
 import { subtypesOf, resolvedVars } from "../engine/typetree";
 import { escapeHtml } from "../engine/atom";
 import type { Mob } from "../engine/mob";
@@ -47,7 +47,7 @@ export function loadEmotes() {
       EMOTES.set(k, list);
     }
   }
-  // scream got special sounds per gender in the og. hardcoded there too
+  // scream got special sounds per gender in the original. hardcoded there too
   return EMOTES.size;
 }
 

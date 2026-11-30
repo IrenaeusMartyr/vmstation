@@ -102,7 +102,7 @@ export class StationRoom extends Room {
         game.playerConnected(player);
         return;
       } catch {
-        // didn't come back. their mob stays SSD on the station like the og
+        // didn't come back. their mob stays SSD on the station like the original
       }
     }
     world.players.delete(player);

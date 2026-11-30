@@ -156,7 +156,7 @@ export class Book extends Item implements UIHost {
     openUI(user, this);
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} opens a book titled "${escapeHtml(this.title || this.name)}" and begins reading intently.</span>`);
   }
-  /** binding paper into a book: use paper on a blank book (the og used a binder machine, this is it too) */
+  /** binding paper into a book: use paper on a blank book (the original used a binder machine, this is it too) */
   override attackBy(item: Item, user: Mob) {
     if (item instanceof Paper && !this.content) {
       this.content = item.info;
@@ -249,7 +249,7 @@ export class LibraryComputer extends Computer implements UIHost {
   }
 }
 
-/** the station manuals. the og opened the tg wiki in a browser popup, we open our own /wiki in an in-game window */
+/** the station manuals. the original opened the tg wiki in a browser popup, we open our own /wiki in an in-game window */
 export class WikiManual extends Book {
   override type = "/obj/item/book/manual/wiki";
   pageLink = "";

@@ -18,7 +18,7 @@ enum Charging { Idle, Up, Down }
 /** z -> active generators. a z-level nobody ever put a generator on just has gravity (lavaland, centcom...) */
 const generators = new Map<number, Set<GravityGenerator>>();
 
-/** og atom/has_gravity for turfs */
+/** Original atom/has_gravity for turfs */
 export function hasGravity(t: Turf | null): boolean {
   if (!t || t.isType("/turf/open/space")) return false;
   if (initial(t.area.type, "hasGravity")) return true;
@@ -164,7 +164,7 @@ export class GravityGenerator extends Machinery implements UIHost {
     else {
       this.chargeCount += this.charging === Charging.Up ? 2 : -2;
       if (this.chargeCount % 4 === 0 && prob(75)) this.playSound("sound/effects/empulse.ogg", 100, true);
-      // charging makes the room glow a little. og radiation_pulse(200)
+      // charging makes the room glow a little. Original radiation_pulse(200)
       if (prob(25)) for (const m of world.mobsInView(this, 5)) if (m instanceof Living) m.radiation += 10;
       this.updateOverlay();
       updateUIs(this);

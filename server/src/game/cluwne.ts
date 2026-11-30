@@ -1,6 +1,6 @@
 // CLUWNE BANS (feature list). a cluwne-banned player is forced to be a cluwne for the length of the ban:
 // cursed green clown, airhorns welded to both hands, can only HONK, walks slow, can't take anything off.
-// the og codebase didn't have cluwne items in 2019 so they're built out of clown gear here
+// the original codebase didn't have cluwne items in 2019 so they're built out of clown gear here
 import type { Player } from "../net/player";
 import type { Mob } from "../engine/mob";
 import { Living } from "./mobs/living";

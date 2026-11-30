@@ -17,7 +17,7 @@ import { log, LogCategory } from "../../log";
 const PUMP_MAX = ONE_ATMOSPHERE * 25;
 const PUMP_MIN = ONE_ATMOSPHERE / 10;
 
-/** move gas from a to b until b hits the target pressure (the og binary pump in a box) */
+/** move gas from a to b until b hits the target pressure (the original binary pump in a box) */
 function pumpGas(from: GasMixture, to: GasMixture, target: number): boolean {
   const delta = target - to.pressure();
   if (delta <= 0.01 || from.totalMoles() <= 0 || from.temperature <= 0) return false;
@@ -121,7 +121,7 @@ export class PortablePump extends PortableAtmos {
     if (!this.on) return;
     const t = this.getTurf();
     const room = airOf(t);
-    // og wiring: with a tank in, the pump works between itself and the tank instead of the room
+    // Original wiring: with a tank in, the pump works between itself and the tank instead of the room
     const [from, to] = this.direction === "out" ? [this.holding ? this.holding.air : this.air, this.holding ? this.air : room] : [this.holding ? this.air : room, this.holding ? this.holding.air : this.air];
     if (!from || !to) return;
     if (pumpGas(from, to, this.targetPressure) && t && !this.holding) if (t instanceof OpenTurf) SSair.active.add(t);
@@ -146,11 +146,11 @@ export class PortableScrubber extends PortableAtmos {
   override type = "/obj/machinery/portable_atmospherics/scrubber";
   base = "pscrubber";
   volumeRate = 1000;
-  /** og scrubbing list */
+  /** Original scrubbing list */
   scrubbing = new Set(["plasma", "co2", "n2o", "bz", "no2", "tritium", "nob", "water_vapor"]);
   override initialize() {
     super.initialize();
-    // the typetree hands us the og list of gas paths. we talk in gas ids
+    // the typetree hands us the original list of gas paths. we talk in gas ids
     this.scrubbing = new Set([...this.scrubbing].map((g) => GAS_PATHS[g] ?? g));
     if (this.isType("/obj/machinery/portable_atmospherics/scrubber/huge")) {
       this.base = "scrubber";

@@ -145,7 +145,7 @@ export class Bible extends Item {
       this.playSound("sound/effects/pray_chaplain.ogg", 50, true);
       religion.favor += 2;
     } else {
-      // bible thumping. the og had a chance to give brain damage instead. still funny
+      // bible thumping. the original had a chance to give brain damage instead. still funny
       if (prob(20)) target.adjustBrainLoss(5);
       target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} beats ${escapeHtml(target.name)} over the head with ${escapeHtml(this.name)}!</span>`);
     }

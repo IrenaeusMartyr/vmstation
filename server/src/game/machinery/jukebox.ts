@@ -1,4 +1,4 @@
-// jukeboxes. the og streamed .ogg files from config/jukebox_music to everyone in range. we do the same with
+// jukeboxes. the original streamed .ogg files from config/jukebox_music to everyone in range. we do the same with
 // song urls (direct .ogg/.mp3 links or youtube links), listed below.
 // plus the LOST RADIO (feature list): a pink jukebox at the russian DJ station that only plays lost media
 import { world } from "../../engine/world";

@@ -20,7 +20,7 @@ import { log, LogCategory } from "../../log";
 import { rand } from "../util";
 import { readJson } from "../../util/json";
 
-// ---- persistence (og SSpersistence photo albums/frames) ----
+// ---- persistence (original SSpersistence photo albums/frames) ----
 const SAVE = path.join(DATA, "runtime/photo_persistence.json");
 interface Saved { albums: Record<string, Picture[]>; frames: Record<string, Picture> }
 let saved: Saved | null = null;
@@ -197,7 +197,7 @@ export class PictureFrame extends Structure {
 interface Library { mode: boolean; pics: Picture[] }
 const libraries = new WeakMap<Silicon, Library>();
 const lib = (s: Silicon) => libraries.get(s) ?? (libraries.set(s, { mode: false, pics: [] }), libraries.get(s)!);
-/** og connected_ai: borgs here just sync to whichever AI is up */
+/** Original connected_ai: borgs here just sync to whichever AI is up */
 const borgAI = () => [...world.mobs].find((m): m is AI => m instanceof AI && m.stat !== Stat.Dead) ?? null;
 /** where a silicon's photos actually live */
 export function siliconLibrary(s: Silicon) {

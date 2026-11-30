@@ -18,7 +18,7 @@ export class Effect extends Obj {
   override exAct() {}
 }
 
-/** floor decals. they paint themselves onto the turf and then vanish, like the og element did */
+/** floor decals. they paint themselves onto the turf and then vanish, like the original element did */
 export class TurfDecal extends Effect {
   override type = "/obj/effect/turf_decal";
   override initialize() {

@@ -1,5 +1,6 @@
 // Languages, ported from code/modules/language. The /datum/language and /datum/language_holder
-// types come from the typetree; /vm/station adds Sol Common (humans) and Squipple (squidpeople).
+// types come from the typetree. /vm/station's additions, Sol Common (humans) and Squipple
+// (squidpeople), are written in DM in tools/scripts/port-scripts/vm_dm/ and generated into the same file.
 // Holder state lives on the mob (engine/mob.ts); this file supplies the data, the scrambler,
 // the tongue rules and the Language Menu.
 import { subtypesOf, resolvedVars, isSubtype } from "../engine/typetree";
@@ -78,25 +79,9 @@ export function loadLanguages() {
       exclaimVerb: String(v.exclaimVerb ?? "exclaims"),
       whisperVerb: String(v.whisperVerb ?? "whispers"),
       icon: String(v.iconState ?? "popcorn"),
-      iconFile: "icons/misc/language",
+      iconFile: typeof v.icon === "string" ? v.icon.replace(/\.dmi$/, "") : "icons/misc/language",
     });
   }
-  // /vm/station additions
-  addLanguage({
-    id: "sol_common", path: "/datum/language/sol_common", name: "Sol Common",
-    desc: "The language of old Earth. A mixture of English, Chinese and European.",
-    key: "e", syllables: ["tra", "nes", "ver", "lo", "ka", "mi", "dor", "sol", "terr", "ae", "ul", "ish", "eng", "lan", "es", "an", "da", "ri", "pol"],
-    spaceChance: 45, sentenceChance: 5, defaultPriority: 95, flags: TONGUELESS_SPEECH,
-    speechVerb: "says", askVerb: "asks", exclaimVerb: "exclaims", whisperVerb: "whispers", icon: "earth", iconFile: "icons/vm/language",
-  });
-  addLanguage({
-    id: "squipple", path: "/datum/language/squipple", name: "Squipple",
-    desc: "The burbling, bubbly language of squidpeople.",
-    key: "q", syllables: ["blub", "squi", "pp", "gl", "orp", "lub", "bl", "ip", "squee", "plip", "glub", "ub", "oo", "pop"],
-    spaceChance: 50, sentenceChance: 5, defaultPriority: 90, flags: 0,
-    speechVerb: "burbles", askVerb: "bubbles", exclaimVerb: "squelches", whisperVerb: "gurgles", icon: "squid", iconFile: "icons/vm/language",
-  });
-
   for (const p of subtypesOf("/datum/language_holder")) {
     const v = resolvedVars(p);
     const ids = (x: unknown) => (Array.isArray(x) ? x.map(pathOf).map((q) => (q ? languageByPath(q) : null)).filter((q): q is string => !!q) : []);

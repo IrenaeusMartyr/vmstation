@@ -18,7 +18,7 @@ test("portable pumps and scrubbers", async () => {
   assert.ok(s instanceof PortableScrubber);
   const h = world.spawn<any>("/mob/living/carbon/human", floor);
   s.uiAct(h, "power", {});
-  for (let i = 0; i < 10; i++) s.process(); // 40% of the room per tick, like the og
+  for (let i = 0; i < 10; i++) s.process(); // 40% of the room per tick, like the original
   assert.ok((air.gases.plasma ?? 0) < 1, `plasma scrubbed (${air.gases.plasma})`);
   assert.ok(s.air.gases.plasma > 19.8, "into the scrubber");
   assert.ok((air.gases.o2 ?? 0) > 1, "oxygen left alone");

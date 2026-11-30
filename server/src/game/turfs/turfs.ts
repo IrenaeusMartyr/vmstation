@@ -17,7 +17,7 @@ import { Trait } from "../../engine/traits";
 export class OpenTurf extends Turf {
   override type = "/turf/open";
   override density = false;
-  /** decals (tiles, warning stripes) baked onto the floor. the og used an element for this */
+  /** decals (tiles, warning stripes) baked onto the floor. the original used an element for this */
   decals: Overlay[] = [];
   /** slipperiness: 0 dry, 1 water, 2 lube, 3 ice */
   wetness = 0;
@@ -108,14 +108,14 @@ export class Space extends OpenTurf {
 
   override initialize() {
     super.initialize();
-    // same as SPACE_ICON_STATE in the og
+    // same as SPACE_ICON_STATE in the original
     this.iconState = String(Math.abs((this.x + this.y) ^ (~(this.x * this.y) + this.z)) % 25);
     this.icon = "icons/turf/space";
     this.plane = -95;
     this.layer = 1.8;
   }
 
-  /** drifting off the edge of space takes you to another space level, like the og's crosslinked z-levels */
+  /** drifting off the edge of space takes you to another space level, like the original's crosslinked z-levels */
   override entered(thing: Movable, oldLoc: import("../../engine/atom").Atom | null) {
     super.entered(thing, oldLoc);
     if (thing.anchored || thing.isType("/obj/effect") || thing.isType("/mob/dead") || world.loading) return;
@@ -392,7 +392,7 @@ export class RWall extends Wall {
   override girderType = "/obj/structure/girder/reinforced";
   override hardness = 10;
   override slicingDuration = 200;
-  /** deconstruction stage. 0 = intact. the og had 7 steps, we keep them */
+  /** deconstruction stage. 0 = intact. the original had 7 steps, we keep them */
   dState = 0;
 
   override async welderAct(user: Mob, tool: Item) {

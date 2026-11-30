@@ -43,46 +43,87 @@ registerWindow("stack", (c) => {
 });
 
 // ---- pda ----
+// the PDA, laid out like the original PDA.dm browse() page: olive background, monospace text,
+// underlined black links with the pda_icons images
+const PDA_ICON: Record<string, string> = {
+  honk: "honk", trombone: "honk", manifest: "notes", status: "status", power: "power", medrec: "medical", scan1: "scanner",
+  secrec: "cuffs", supply: "crate", bots: "medbot", custodial: "bucket", signaler: "signaler", news: "notes", scan3: "reagent",
+  scan4: "reagent", scan5: "reagent", door: "rdoor", virus: "boom", atmos: "atmos", light: "flashlight",
+};
+const PDA_SECTIONS: [string, string][] = [["General", "General Functions"], ["Engineering", "Engineering Functions"], ["Medical", "Medical Functions"], ["Security", "Security Functions"], ["Quartermaster", "Quartermaster Functions:"], ["Utilities", "Utilities"]];
+const pdaImg = (name: string) => h("img", { src: `/assets/pda_icons/pda_${name}.png`, class: "pda-img" });
+
 registerWindow("pda", (c) => {
   const d = c.data;
-  const tab = (c.state.tab ??= "home");
-  const tabs = h("div", { class: "row" }, ...["home", "programs", "messenger", "notes"].map((t) => h("button", { class: t === tab ? "selected" : "", onclick: () => { c.state.tab = t; rerender(c); } }, t)));
-  c.body.append(h("div", { class: "section" }, h("b", null, `${d.owner ?? "Unknown"}`), ` - ${d.job ?? ""}`, h("div", { class: "dim" }, d.time ? `Station time: ${d.time}` : ""), d.id ? h("div", null, `ID: ${d.id.name} (${d.id.assignment})`, " ", h("button", { onclick: () => c.act("eject") }, "Eject")) : h("div", { class: "dim" }, "No ID inserted")), tabs);
-  if (tab === "home") {
-    c.body.append(h("div", { class: "row" }, h("button", { onclick: () => c.act("silent") }, d.silent ? "Ringer: off" : "Ringer: on"), h("input", { "data-key": "tone", value: d.ringtone, style: "width:80px" }), h("button", { onclick: () => c.act("ringtone", { text: (c.body.querySelector("[data-key=tone]") as HTMLInputElement).value }) }, "Set ringtone")));
-    c.body.append(h("div", { class: "row" }, d.cart ? h("span", null, `Cartridge: ${d.cart.name} `, h("button", { onclick: () => c.act("ejectcart") }, "Eject")) : h("span", { class: "dim" }, "No cartridge inserted")));
-  } else if (tab === "programs") {
-    // cartridge programs. the server sends pre-escaped rows, we just lay them out
-    const sc = d.screen as { title: string; rows: { text?: string; buttons?: { label: string; act: string; params?: Record<string, unknown>; on?: boolean }[]; input?: { key: string; placeholder: string } }[] } | null;
-    if (sc) {
-      const box = h("div", { class: "section" }, h("div", { class: "row" }, h("button", { onclick: () => c.act("prog", { id: "" }) }, "Main Menu")), h("h3", null, sc.title));
-      for (const r of sc.rows) {
-        const row = h("div", { class: "row", style: "margin:3px 0" });
-        if (r.text) row.append(h("span", { html: r.text }));
-        if (r.input) row.append(h("input", { "data-key": `pi_${r.input.key}`, placeholder: r.input.placeholder, style: "width:180px" }));
-        for (const b of r.buttons ?? []) row.append(h("button", { class: b.on ? "selected" : "", onclick: () => {
+  const mode: string = (c.state.mode ??= "home");
+  const go = (m: string) => { c.state.mode = m; rerender(c); };
+  const link = (label: Node | string, fn: () => void, icon?: string) => h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); fn(); } }, icon ? pdaImg(icon) : "", label);
+  c.body.classList.add("pda");
+  const sc = d.screen as { title: string; rows: { text?: string; buttons?: { label: string; act: string; params?: Record<string, unknown>; on?: boolean }[]; input?: { key: string; placeholder: string } }[] } | null;
+  const atHome = mode === "home" && !sc;
+  // top bar: Refresh | Eject cartridge | Return
+  const bar = h("div", null, link("Refresh", () => c.act("refresh"), "refresh"));
+  if (d.cart) bar.append(" | ", link(`Eject ${d.cart.name}`, () => c.act("ejectcart"), "eject"));
+  if (!atHome) bar.append(" | ", link("Return", () => (sc ? c.act("prog", { id: "" }) : go(mode === "messages" ? "messenger" : "home")), "menu"));
+  c.body.append(bar, h("br"));
+
+  if (sc) {
+    c.body.append(h("h4", null, sc.title));
+    for (const r of sc.rows) {
+      const row = h("div");
+      if (r.text) row.append(h("span", { html: r.text }));
+      if (r.input) row.append(h("input", { "data-key": `pi_${r.input.key}`, placeholder: r.input.placeholder }));
+      for (const btn of r.buttons ?? []) {
+        row.append(" ", link(btn.on ? h("b", null, btn.label) : btn.label, () => {
           const params: Record<string, unknown> = {};
-          for (const [k, v] of Object.entries(b.params ?? {})) params[k] = typeof v === "string" && v.startsWith("$") ? (c.body.querySelector(`[data-key=pi_${v.slice(1)}]`) as HTMLInputElement | null)?.value ?? "" : v;
-          c.act(b.act, params);
-        } }, b.label));
-        box.append(row);
+          for (const [k, v] of Object.entries(btn.params ?? {})) params[k] = typeof v === "string" && v.startsWith("$") ? (c.body.querySelector(`[data-key=pi_${v.slice(1)}]`) as HTMLInputElement | null)?.value ?? "" : v;
+          c.act(btn.act, params);
+        }));
       }
-      c.body.append(box);
-    } else {
-      const secs = new Map<string, { id: string; label: string }[]>();
-      for (const p of d.programs as { id: string; label: string; section: string }[]) (secs.get(p.section) ?? secs.set(p.section, []).get(p.section)!).push(p);
-      for (const [name, progs] of secs) c.body.append(h("div", { class: "section" }, h("h3", null, name), ...progs.map((p) => h("div", null, h("a", { href: "#", onclick: (ev: Event) => { ev.preventDefault(); c.act("prog", { id: p.id }); } }, p.label)))));
+      c.body.append(row);
     }
-  } else if (tab === "messenger") {
-    const input = h("input", { "data-key": "msg", placeholder: "message...", style: "width:100%", value: c.state.msg ?? "" }) as HTMLInputElement;
-    input.addEventListener("input", () => (c.state.msg = input.value));
-    c.body.append(input, h("div", { class: "section" }, h("h3", null, "Contacts"), ...(d.contacts as { ref: number; name: string }[]).map((p) => h("div", null, h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); if (!input.value.trim()) return; c.act("send", { ref: p.ref, text: input.value }); c.state.msg = ""; } }, p.name)))));
-    c.body.append(h("div", { class: "section" }, h("h3", null, "Messages"), ...(d.messages as { from: string; text: string; time: string }[]).map((m) => h("div", null, h("span", { class: "dim" }, `[${m.time}] `), h("b", null, m.from), ": ", m.text))));
-  } else {
-    const ta = h("textarea", { "data-key": "note", style: "width:100%; height:200px" }) as HTMLTextAreaElement;
-    ta.value = c.state.note ?? d.note;
-    ta.addEventListener("input", () => (c.state.note = ta.value));
-    c.body.append(ta, h("button", { onclick: () => c.act("note", { text: ta.value }) }, "Save"));
+    return;
+  }
+  if (mode === "home") {
+    c.body.append(
+      h("h2", null, "PERSONAL DATA ASSISTANT v.1.2"),
+      `Owner: ${d.owner ?? "Unknown"}, ${d.job ?? ""}`, h("br"),
+      "ID: ", d.id ? link(`${d.id.name}, ${d.id.assignment}`, () => c.act("eject")) : "----------", h("br"), h("br"),
+      `${d.time ?? ""}`, h("br"),
+      `${new Date().toLocaleString("en-US", { month: "short", day: "2-digit" })} ${new Date().getFullYear() + 540}`, h("br"), h("br"),
+    );
+    const progs = (d.programs ?? []) as { id: string; label: string; section: string }[];
+    for (const [key, heading] of PDA_SECTIONS) {
+      const items = progs.filter((p) => p.section === key).map((p) => h("li", null, link(p.label, () => c.act("prog", { id: p.id }), PDA_ICON[p.id] ?? "blank")));
+      if (key === "General") items.unshift(h("li", null, link("Notekeeper", () => go("notes"), "notes")), h("li", null, link("Messenger", () => go("messenger"), "mail")));
+      if (!items.length) continue;
+      c.body.append(h("h4", null, heading), h("ul", null, ...items));
+    }
+  } else if (mode === "notes") {
+    c.body.append(h("h4", null, pdaImg("notes"), " Notekeeper V2.2"));
+    if (c.state.editing) {
+      const ta = h("textarea", { "data-key": "note", style: "width:100%; height:200px" }) as HTMLTextAreaElement;
+      ta.value = c.state.note ?? d.note;
+      ta.addEventListener("input", () => (c.state.note = ta.value));
+      c.body.append(ta, h("br"), link("Save", () => { c.act("note", { text: ta.value }); c.state.editing = false; rerender(c); }));
+    } else {
+      c.body.append(link("Edit", () => { c.state.editing = true; rerender(c); }), h("hr"), h("div", { style: "white-space:pre-wrap" }, d.note ?? ""));
+    }
+  } else if (mode === "messenger") {
+    c.body.append(
+      h("h4", null, pdaImg("mail"), " SpaceMessenger V3.9.6"),
+      link(`Ringer: ${d.silent ? "Off" : "On"}`, () => c.act("silent"), "bell"), " | ",
+      link("Set Ringtone", () => { const t = window.prompt("Set your ringtone", d.ringtone ?? ""); if (t !== null) c.act("ringtone", { text: t }); }, "bell"), " | ",
+      link("Messages", () => go("messages"), "mail"), h("br"),
+      h("h4", null, pdaImg("menu"), " Detected PDAs"),
+    );
+    const contacts = (d.contacts ?? []) as { ref: number; name: string }[];
+    c.body.append(contacts.length
+      ? h("ul", null, ...contacts.map((p) => h("li", null, link(p.name, () => { const t = window.prompt(`Message to ${p.name}`); if (t && t.trim()) c.act("send", { ref: p.ref, text: t }); }))))
+      : h("div", null, "No other PDAS located"));
+  } else if (mode === "messages") {
+    c.body.append(h("h4", null, pdaImg("mail"), " SpaceMessenger V3.9.6"), h("h4", null, pdaImg("mail"), " Messages"));
+    for (const m of (d.messages ?? []) as { from: string; text: string; time: string }[]) c.body.append(h("div", null, `[${m.time}] `, h("b", null, m.from), `: ${m.text}`));
   }
 });
 
@@ -112,61 +153,43 @@ registerWindow("polls", (c) => {
 });
 
 // ---- character setup ----
+// character setup, laid out like the original preferences.dm ShowChoices(): three tab links,
+// Identity and Body tables, occupation and quirk choices as their own pages
 registerWindow("prefs", (c) => {
   const d = c.data;
   const p = d.prefs;
   const send = (patch: Record<string, unknown>) => net.send(C2S.prefs, patch);
+  const redraw = () => window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id }));
   const tab = (c.state.tab ??= "character");
-  const tabs = h("div", { class: "row" }, ...["character", "occupation", "antagonists", "quirks", "game", "keybinds"].map((t) => h("button", { class: t === tab ? "selected" : "", onclick: () => { c.state.tab = t; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, t)));
-  c.body.append(tabs);
-  const select = (key: string, options: string[], value: string) => {
-    const s = h("select", { onchange: (e: Event) => send({ [key]: (e.target as HTMLSelectElement).value }) }, ...options.map((o) => h("option", { value: o, selected: o === value }, o)));
-    return s;
+  const page: string = c.state.page ?? "";
+  const link = (label: string, fn: () => void, on = false) => h("button", { class: on ? "selected" : "", onclick: fn }, label);
+  const pick = (title: string, key: string, options: (string | { id: string; name: string })[], cur: string) => {
+    const opts = options.map((o) => (typeof o === "string" ? { id: o, name: o } : o));
+    return h("select", { title, onchange: (e: Event) => send({ [key]: (e.target as HTMLSelectElement).value }) }, ...opts.map((o) => h("option", { value: o.id, selected: o.id === cur }, o.name)));
   };
-  const color = (key: string, value: string) => h("input", { type: "color", value, onchange: (e: Event) => send({ [key]: (e.target as HTMLInputElement).value }) });
-  if (tab === "character") {
-    // the preview doll, all four directions, dressed for your top job
-    if (d.preview) {
-      const pv = d.preview as { job: string; icon: string; state: string; overlays: { icon: string; state: string; color?: string }[] };
-      c.body.append(h("div", { class: "section preview-doll" },
-        ...[2, 1, 4, 8].map((dir) => iconImg(pv.icon, pv.state, { dir, size: 64, overlays: pv.overlays })),
-        h("div", { class: "dim" }, `as ${pv.job}`),
-      ));
-    }
-    const name = h("input", { "data-key": "name", value: p.realName, maxlength: "42" }) as HTMLInputElement;
-    c.body.append(h("div", { class: "section" },
-      h("h3", null, "Identity"),
-      h("div", { class: "row" }, "Name: ", name, h("button", { onclick: () => send({ realName: name.value }) }, "Set"), h("label", null, h("input", { type: "checkbox", checked: p.randomName, onchange: (e: Event) => send({ randomName: (e.target as HTMLInputElement).checked }) }), " always random")),
-      h("div", { class: "row" }, "Gender: ", select("gender", ["male", "female", "plural"], p.gender), " Age: ", h("input", { type: "number", min: "17", max: "85", value: p.age, style: "width:60px", onchange: (e: Event) => send({ age: Number((e.target as HTMLInputElement).value) }) })),
-      h("div", { class: "row" }, "Species: ", h("select", { onchange: (e: Event) => send({ species: (e.target as HTMLSelectElement).value }) }, ...d.species.map((s: any) => h("option", { value: s.id, selected: s.id === p.species }, s.name)))),
-    ), h("div", { class: "section" },
-      h("h3", null, "Body"),
-      h("div", { class: "row" }, "Skin tone: ", select("skinTone", d.skinTones, p.skinTone)),
-      h("div", { class: "row" }, "Hair: ", select("hairStyle", d.hair, p.hairStyle), color("hairColor", p.hairColor)),
-      h("div", { class: "row" }, "Facial hair: ", select("facialHairStyle", d.facialHair, p.facialHairStyle), color("facialHairColor", p.facialHairColor)),
-      h("div", { class: "row" }, "Eyes: ", color("eyeColor", p.eyeColor)),
-      h("div", { class: "row" }, "Underwear: ", select("underwear", d.underwear, p.underwear)),
-      h("div", { class: "row" }, "Undershirt: ", select("undershirt", d.undershirt, p.undershirt)),
-      h("div", { class: "row" }, "Socks: ", select("socks", d.socks, p.socks)),
-      h("div", { class: "row" }, "Backpack: ", select("backpack", d.backpacks, p.backpack)),
-    ), p.species === "lizard" ? h("div", { class: "section" },
-      h("h3", null, "Lizard features"),
-      h("div", { class: "row" }, "Body colour: ", color("mutantColor", p.mutantColor ?? "#66cc66")),
-      ...Object.entries(d.lizard as Record<string, string[]>).map(([part, opts]) => h("div", { class: "row" }, `${part}: `, h("select", { onchange: (e: Event) => send({ features: { ...(p.features ?? {}), [part]: (e.target as HTMLSelectElement).value } }) }, ...opts.map((o) => h("option", { value: o, selected: (p.features ?? {})[part] === o }, o))))),
-    ) : "");
-  } else if (tab === "occupation") {
+  const colour = (key: string, value: string) => {
+    const input = h("input", { type: "color", value, style: "display:none", onchange: (e: Event) => send({ [key]: (e.target as HTMLInputElement).value }) }) as HTMLInputElement;
+    return h("span", null, h("span", { style: `border:1px solid #161616; background-color:${value}; display:inline-block; width:2.2em` }, " "), " ", link("Change", () => input.click()), input);
+  };
+  const b = (t: string) => h("b", null, t);
+  const br = () => h("br");
+
+  c.body.append(h("div", { style: "text-align:center" },
+    link("Character Settings", () => { c.state.tab = "character"; c.state.page = ""; redraw(); }, tab === "character"),
+    link("Game Preferences", () => { c.state.tab = "game"; c.state.page = ""; redraw(); }, tab === "game"),
+    link("OOC Preferences", () => { c.state.tab = "ooc"; c.state.page = ""; redraw(); }, tab === "ooc"),
+  ), h("hr"));
+
+  if (page === "jobs") {
+    // SetChoices(): job titles in their department colour, a priority link each
     const levels = ["never", "low", "medium", "high"];
-    const t = h("table");
-    let dept = "";
+    const label: Record<string, string> = { never: "NEVER", low: "Low", medium: "Medium", high: "High" };
+    const t = h("table", { width: "100%", style: "border-collapse:collapse" });
     for (const j of d.jobs) {
-      if (j.department !== dept) {
-        dept = j.department;
-        t.append(h("tr", null, h("th", { colspan: "2" }, dept)));
-      }
       const cur = p.jobPrefs[j.title] ?? "never";
-      t.append(h("tr", { style: `background:${j.color}22` },
-        h("td", null, j.title),
-        h("td", null, j.ban ? h("span", { class: "bad" }, j.ban) : h("a", { href: "#", onclick: (e: Event) => {
+      t.append(h("tr", { style: `background-color:${j.color}` },
+        h("td", { style: "color:#000; text-align:right; width:60%; padding-right:8px" }, j.department === "Command" ? h("b", null, j.title) : j.title),
+        h("td", { style: "color:#000" }, j.ban ? h("span", { style: "color:#b00e0e" }, `[${j.ban}]`) : h("a", { href: "#", style: "color:#000; background:none; border:0", onclick: (e: Event) => {
           e.preventDefault();
           const next = levels[(levels.indexOf(cur) + 1) % 4];
           const jp = { ...p.jobPrefs };
@@ -176,31 +199,88 @@ registerWindow("prefs", (c) => {
             jp[j.title] = next;
           }
           send({ jobPrefs: jp });
-        } }, cur.toUpperCase())),
+        } }, label[cur])),
       ));
     }
-    c.body.append(h("div", { class: "row" }, h("label", null, h("input", { type: "checkbox", checked: p.joinAsAssistant, onchange: (e: Event) => send({ joinAsAssistant: (e.target as HTMLInputElement).checked }) }), " Be an Assistant if preferences unavailable")), t);
-  } else if (tab === "antagonists") {
-    for (const r of d.antagRoles) {
-      const on = p.beSpecial.includes(r);
-      c.body.append(h("div", { class: "row" }, h("button", { class: on ? "selected" : "", onclick: () => send({ beSpecial: on ? p.beSpecial.filter((x: string) => x !== r) : [...p.beSpecial, r] }) }, on ? "Yes" : "No"), r));
-    }
-  } else if (tab === "quirks") {
-    c.body.append(h("div", { class: "dim" }, "Quirks show up in your medical record."));
+    c.body.append(h("div", { style: "text-align:center" }, h("b", null, "Choose occupation chances"), br(), h("span", { class: "dim" }, "Unavailable occupations are crossed out."), br(), br()), t, br(),
+      h("div", { style: "text-align:center" },
+        link(p.joinAsAssistant ? "Be an Assistant if preferences unavailable" : "Return to lobby if preferences unavailable", () => send({ joinAsAssistant: !p.joinAsAssistant })), br(), br(),
+        link("Done", () => { c.state.page = ""; redraw(); })));
+    return;
+  }
+  if (page === "quirks") {
+    c.body.append(h("div", { style: "text-align:center" }, h("h2", null, "Quirk Setup"), b("Current Quirks: "), p.quirks.length ? p.quirks.join(", ") : "None", br(), br(),
+      h("span", { class: "dim" }, "Quirks are listed in your medical records."), br(), br()));
     for (const q of d.quirks) {
       const on = p.quirks.includes(q);
-      c.body.append(h("div", { class: "row" }, h("button", { class: on ? "selected" : "", onclick: () => send({ quirks: on ? p.quirks.filter((x: string) => x !== q) : [...p.quirks, q] }) }, on ? "Yes" : "No"), q));
+      c.body.append(h("div", null, b(`${q}: `), link(on ? "Remove" : "Take", () => send({ quirks: on ? p.quirks.filter((x: string) => x !== q) : [...p.quirks, q] }), on)));
     }
+    c.body.append(br(), h("div", { style: "text-align:center" }, link("Done", () => { c.state.page = ""; redraw(); })));
+    return;
+  }
+
+  if (tab === "character") {
+    c.body.append(h("div", { style: "text-align:center" }, link("Set Occupation Preferences", () => { c.state.page = "jobs"; redraw(); }), link("Configure Quirks", () => { c.state.page = "quirks"; redraw(); })));
+    const preview = d.preview
+      ? (() => {
+        const pv = d.preview as { job: string; icon: string; state: string; overlays: { icon: string; state: string; color?: string }[] };
+        return h("div", { class: "preview-doll" }, ...[2, 1, 4, 8].map((dir) => iconImg(pv.icon, pv.state, { dir, size: 64, overlays: pv.overlays })));
+      })()
+      : "";
+    c.body.append(h("h2", null, "Identity"), h("table", { width: "100%" }, h("tr", null,
+      h("td", { width: "75%", valign: "top" },
+        b("Name: "), link(p.realName, () => { const n = window.prompt("Choose your character's name:", p.realName); if (n) send({ realName: n }); }), " ",
+        link("Random Name", () => send({ randomizeName: true })), br(),
+        b("Always Random Name: "), link(p.randomName ? "Yes" : "No", () => send({ randomName: !p.randomName })), br(), br(),
+        b("Gender: "), link(p.gender === "male" ? "Male" : p.gender === "female" ? "Female" : "Plural", () => send({ gender: p.gender === "male" ? "female" : "male" })), br(),
+        b("Age: "), link(String(p.age), () => { const a = window.prompt("Choose your character's age (17-85):", String(p.age)); if (a) send({ age: Number(a) }); }), br(),
+      ),
+      h("td", { valign: "top" }, preview),
+    )));
+    c.body.append(h("h2", null, "Body"), h("table", { width: "100%" }, h("tr", null,
+      h("td", { width: "24%", valign: "top" },
+        b("Species:"), br(), pick("Species", "species", d.species.map((x: any) => ({ id: x.id, name: x.name })), p.species), br(),
+        b("Underwear:"), br(), pick("Underwear", "underwear", d.underwear, p.underwear), br(),
+        b("Undershirt:"), br(), pick("Undershirt", "undershirt", d.undershirt, p.undershirt), br(),
+        b("Socks:"), br(), pick("Socks", "socks", d.socks, p.socks), br(),
+        b("Backpack:"), br(), pick("Backpack", "backpack", d.backpacks, p.backpack), br(),
+      ),
+      h("td", { valign: "top", width: "21%" },
+        h("h3", null, "Skin Tone"), pick("Skin tone", "skinTone", d.skinTones, p.skinTone), br(),
+        h("h3", null, "Eye Color"), colour("eyeColor", p.eyeColor),
+        p.species === "lizard" || p.species === "squid" ? h("div", null, h("h3", null, "Mutant Color"), colour("mutantColor", p.mutantColor ?? "#66cc66")) : "",
+      ),
+      h("td", { valign: "top", width: "21%" },
+        h("h3", null, "Hair Style"), pick("Hair", "hairStyle", d.hair, p.hairStyle), br(), colour("hairColor", p.hairColor), br(),
+        h("h3", null, "Facial Hair Style"), pick("Facial hair", "facialHairStyle", d.facialHair, p.facialHairStyle), br(), colour("facialHairColor", p.facialHairColor),
+      ),
+      p.species === "lizard"
+        ? h("td", { valign: "top" }, ...Object.entries(d.lizard as Record<string, string[]>).flatMap(([part, opts]) => [
+          h("h3", null, part.charAt(0).toUpperCase() + part.slice(1)),
+          h("select", { onchange: (e: Event) => send({ features: { ...(p.features ?? {}), [part]: (e.target as HTMLSelectElement).value } }) }, ...opts.map((o) => h("option", { value: o, selected: (p.features ?? {})[part] === o }, o))),
+        ]))
+        : "",
+    )));
   } else if (tab === "game") {
-    c.body.append(h("div", { class: "section" },
-      h("h3", null, "Game"),
-      h("div", { class: "row" }, "OOC colour: ", color("ooccolor", p.ooccolor)),
-      h("div", { class: "row" }, "AI core display: ", select("aiCore", ["ai", "claude", "chatgpt", "gemini", "grok"], p.aiCore)),
-      h("div", { class: "row" }, "Ghost form: ", select("ghostForm", d.ghostForms, p.ghostForm)),
-    ));
-  } else if (tab === "keybinds") {
-    // issue #9: keybinds live right in the preferences now
-    window.dispatchEvent(new CustomEvent("render-keybinds", { detail: c.body }));
+    c.body.append(h("table", { width: "100%" }, h("tr", null,
+      h("td", { width: "340px", valign: "top" },
+        h("h2", null, "General Settings"),
+        b("AI Core Display: "), pick("AI core", "aiCore", ["ai", "claude", "chatgpt", "gemini", "grok"], p.aiCore), br(),
+        b("Ghost Form: "), pick("Ghost form", "ghostForm", d.ghostForms, p.ghostForm), br(),
+      ),
+      h("td", { valign: "top" },
+        h("h2", null, "Special Role Settings"),
+        ...d.antagRoles.flatMap((r: string) => {
+          const on = p.beSpecial.includes(r);
+          return [b(`Be ${r}: `), link(on ? "Yes" : "No", () => send({ beSpecial: on ? p.beSpecial.filter((x: string) => x !== r) : [...p.beSpecial, r] })), br()];
+        }),
+      ),
+    )));
+    const keys = h("div");
+    c.body.append(h("h2", null, "Keybindings"), keys);
+    window.dispatchEvent(new CustomEvent("render-keybinds", { detail: keys }));
+  } else {
+    c.body.append(h("h2", null, "OOC Settings"), b("OOC Color: "), colour("ooccolor", p.ooccolor));
   }
 });
 

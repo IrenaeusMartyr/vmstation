@@ -1,4 +1,4 @@
-// odds and ends from all over the og: folders, clipboards, bedsheets + bins, toilets, urinals, curtains,
+// odds and ends from all over the original: folders, clipboards, bedsheets + bins, toilets, urinals, curtains,
 // barricades, the kitchen meat spike, beartraps, electropacks, razors, lipstick, coins, cards. each one small,
 // together they're half the station's personality
 import { Stat } from "../../engine/mob";
@@ -124,7 +124,7 @@ registerUI("folder", (p, action, params) => {
 // ---- bedsheets ----
 export class Bedsheet extends Item {
   override type = "/obj/item/bedsheet";
-  /** og: use it in hand to throw it over urself (it drops on your tile, above you) */
+  /** Original: use it in hand to throw it over urself (it drops on your tile, above you) */
   override attackSelf(user: Mob) {
     if (!user.dropItem(this)) return;
     this.layer = 4.5;
@@ -382,7 +382,7 @@ export class BearTrap extends Item {
   }
 }
 world.events.on("humanMovementDelay", (h: Human, out: { delay: number }) => {
-  if (h.slots.legcuffed) out.delay += 7; // og legcuffs slowdown
+  if (h.slots.legcuffed) out.delay += 7; // Original legcuffs slowdown
 });
 
 // ---- electropacks: a signaler you wear. guess what the signal does ----
@@ -484,7 +484,7 @@ export class CardDeck extends Item {
     }
   }
   override attackSelf(user: Mob) {
-    // og: use in hand to shuffle. draw by clicking it with an empty hand
+    // Original: use in hand to shuffle. draw by clicking it with an empty hand
     this.shuffle();
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} shuffles the deck.</span>`);
     this.playSound("sound/items/cardshuffle.ogg", 50, true);

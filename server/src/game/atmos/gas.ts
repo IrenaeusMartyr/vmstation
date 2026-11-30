@@ -59,7 +59,7 @@ export class GasMixture {
     this.volume = volume;
   }
 
-  /** parses the og initial_gas_mix strings like "o2=22;n2=82;TEMP=293.15" */
+  /** parses the original initial_gas_mix strings like "o2=22;n2=82;TEMP=293.15" */
   static parse(str: string, volume = CELL_VOLUME): GasMixture {
     const g = new GasMixture(volume);
     for (const part of str.split(";")) {
@@ -166,7 +166,7 @@ export class GasMixture {
     return moved;
   }
 
-  /** dump into the void of space. the og treated space as an infinite vacuum, so do we */
+  /** dump into the void of space. the original treated space as an infinite vacuum, so do we */
   shareWithSpace(ratio = 0.25) {
     let moved = 0;
     for (const k of Object.keys(this.gases)) {
@@ -207,7 +207,7 @@ export class GasMixture {
   }
 
   /**
-   * reactions. right now: plasma fire (and the tritium/water byproducts), same numbers as the og
+   * reactions. right now: plasma fire (and the tritium/water byproducts), same numbers as the original
    * plasmafire reaction. returns true if something burned
    */
   react(): boolean {
@@ -227,7 +227,7 @@ export class GasMixture {
     plasmaBurnRate = Math.min(plasmaBurnRate, plasma, o2 / oxygenBurnRate);
     this.set("plasma", plasma - plasmaBurnRate);
     this.set("o2", o2 - plasmaBurnRate * oxygenBurnRate);
-    // super saturated o2 makes tritium in the og. kept it
+    // super saturated o2 makes tritium in the original. kept it
     if (o2 / Math.max(plasma, 0.0001) > 96) this.add("tritium", plasmaBurnRate);
     else this.add("co2", plasmaBurnRate);
     const energy = FIRE_PLASMA_ENERGY_RELEASED * plasmaBurnRate;
@@ -262,7 +262,7 @@ export function standardAir(volume = CELL_VOLUME) {
   return g;
 }
 
-/** og gas datum path -> our gas id */
+/** Original gas datum path -> our gas id */
 export const GAS_PATHS: Record<string, string> = {
   "/datum/gas/oxygen": "o2", "/datum/gas/nitrogen": "n2", "/datum/gas/carbon_dioxide": "co2", "/datum/gas/plasma": "plasma",
   "/datum/gas/nitrous_oxide": "n2o", "/datum/gas/water_vapor": "water_vapor", "/datum/gas/bz": "bz", "/datum/gas/tritium": "tritium",

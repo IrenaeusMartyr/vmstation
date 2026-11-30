@@ -191,7 +191,7 @@ export class Microwave extends Machinery {
           c.reagents?.heat(40);
           c.forceMove(this.getTurf());
         } else if (c.isType("/obj/item/reagent_containers/food/snacks")) {
-          // no cooked form = burnt mess, the og "badrecipe"
+          // no cooked form = burnt mess, the original "badrecipe"
           world.spawn("/obj/item/reagent_containers/food/snacks/badrecipe", this.getTurf());
           c.qdel();
         } else {
