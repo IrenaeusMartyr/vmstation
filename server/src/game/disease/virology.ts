@@ -110,22 +110,28 @@ export function advanceDisease(paths: string[], name?: string): string {
     if (name) existing.name = name;
     return id;
   }
+  registerDisease(buildAdvanceDef(syms.map((s) => s.path), id, name));
+  return id;
+}
+/** An advanced disease's def from its symptoms: stats decide speed, spread, stealth and (unless given) the cure */
+export function buildAdvanceDef(paths: string[], id: string, name?: string, cures?: string[]): DiseaseDef {
+  const syms = [...new Set(paths)].map(symptomByPath).filter((s): s is SymptomData => !!s).sort((a, b) => a.path.localeCompare(b.path));
   const sum = (k: keyof SymptomData) => syms.reduce((a, s) => a + Number(s[k]), 0);
   const stealth = sum("stealth");
   const resistance = sum("resistance");
   const speed = sum("stageSpeed");
   const trans = sum("transmittable");
   const row = CURE_TABLE[Math.max(0, Math.min(CURE_TABLE.length - 1, Math.round(resistance - syms.length / 2) - 1))].filter(typeExists);
-  const cureReagent = row.length ? pick(row) : "/datum/reagent/medicine/spaceacillin";
+  const cureList = cures ?? [row.length ? pick(row) : "/datum/reagent/medicine/spaceacillin"];
   const stages: Symptom[][] = [1, 2, 3, 4, 5].map((stage) => syms.map((s) => effect(s.path, stage)).filter((x): x is Symptom => !!x));
-  const def: DiseaseDef = {
+  return {
     id,
     name: name ?? `Unknown ${syms[0]?.name ?? "Virus"}`,
     agent: "advance microbes",
     desc: `An engineered disease: ${syms.map((s) => s.name).join(", ")}.`,
     severity: syms.some((s) => s.level >= 6) ? "Dangerous" : syms.some((s) => s.level >= 4) ? "Medium" : "Minor",
-    cureText: String(resolvedVars(cureReagent).name ?? cureReagent.split("/").pop()),
-    cures: [cureReagent],
+    cureText: cureList.map((c) => String(resolvedVars(c).name ?? c.split("/").pop())).join(" and "),
+    cures: cureList,
     maxStages: 5,
     stageProb: Math.max(2, 2 + speed),
     spread: trans >= 11 ? "airborne" : trans >= 6 ? "contact" : "blood",
@@ -134,8 +140,12 @@ export function advanceDisease(paths: string[], name?: string): string {
     hidden: stealth >= 2,
     symptomPaths: syms.map((s) => s.path),
   };
-  registerDisease(def);
-  return id;
+}
+/** The original advance_cures tiers, hardest last (the sentient disease picks from the top four) */
+export const ADVANCE_CURES = () => CURE_TABLE;
+/** Symptom stats, for anything that wants to show them */
+export function symptomStats(path: string) {
+  return symptomByPath(path);
 }
 
 /** a random starter virus for the "experimental disease" culture bottles */

@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 718 ported, 1657 typetree only, 553 not ported, 2928 files.
+Totals: 723 ported, 1652 typetree only, 553 not ported, 2928 files.
 
 ## code
 
@@ -2176,11 +2176,11 @@ Totals: 718 ported, 1657 typetree only, 553 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| disease_abilities.dm | typetree only | 53 | - |
-| disease_datum.dm | typetree only | 3 | - |
-| disease_disease.dm | typetree only | 1 | - |
-| disease_event.dm | typetree only | 2 | - |
-| disease_mob.dm | typetree only | 2 | - |
+| disease_abilities.dm | ported | 53 | [src/game/antag/sentient_disease.ts](../server/src/game/antag/sentient_disease.ts) |
+| disease_datum.dm | ported | 3 | [src/game/antag/sentient_disease.ts](../server/src/game/antag/sentient_disease.ts) |
+| disease_disease.dm | ported | 1 | [src/game/antag/sentient_disease.ts](../server/src/game/antag/sentient_disease.ts) |
+| disease_event.dm | ported | 2 | [src/game/antag/sentient_disease.ts](../server/src/game/antag/sentient_disease.ts) |
+| disease_mob.dm | ported | 2 | [src/game/antag/sentient_disease.ts](../server/src/game/antag/sentient_disease.ts) |
 
 ## code/modules/antagonists/ert
 

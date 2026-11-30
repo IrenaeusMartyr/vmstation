@@ -184,6 +184,7 @@ export function infect(m: Living, id: string): boolean {
   list.push({ def: d, stage: 1 });
   infected.set(m, list);
   log(LogCategory.Game, `${m.ckey ?? "npc"}/${m.name} contracted ${d.name}`);
+  world.events.emit("diseaseContracted", m, d.id);
   return true;
 }
 
@@ -193,6 +194,7 @@ export function cure(m: Living, id?: string) {
   const left = id ? list.filter((i) => i.def.id !== id) : [];
   if (left.length) infected.set(m, left);
   else infected.delete(m);
+  for (const i of list) if (!left.includes(i)) world.events.emit("diseaseCured", m, i.def.id);
 }
 
 /** Masks and internals keep the airborne stuff out (mostly) */

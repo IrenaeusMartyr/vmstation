@@ -169,6 +169,7 @@ import "./items/geiger";
 import "./holidays";
 import "./mobs/golems";
 import "./antag/ninja";
+import "./antag/sentient_disease";
 import "./mobs/guardian";
 import "./items/fantasy";
 import "./antag/revenant";
