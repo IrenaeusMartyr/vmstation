@@ -477,3 +477,24 @@ registerWindow("keycard", (c) => {
     h("div", { class: "row" }, h("button", { onclick: () => c.act("bsa_unlock") }, d.bsaUnlock ? "Bluespace Artillery Lock" : "Bluespace Artillery Unlock")),
   );
 });
+
+// portable pumps + scrubbers
+registerWindow("portableatmos", (c) => {
+  const d = c.data;
+  c.body.append(h("div", { class: "section" },
+    h("div", { class: "row" }, "Power: ", h("button", { class: d.on ? "selected" : "", onclick: () => c.act("power") }, d.on ? "On" : "Off")),
+    h("div", { class: "row" }, `Pressure: ${d.pressure} kPa`),
+    h("div", { class: "row" }, "Port: ", d.connected ? h("span", { class: "good" }, "Connected") : h("span", { class: "dim" }, "Not Connected")),
+  ));
+  if (d.kind === "pump") {
+    const p = h("input", { type: "number", min: String(d.min), max: String(d.max), value: String(d.targetPressure), style: "width:80px", "data-key": "tp" }) as HTMLInputElement;
+    p.addEventListener("change", () => c.act("pressure", { value: Number(p.value) }));
+    c.body.append(h("div", { class: "section" },
+      h("div", { class: "row" }, "Pump direction: ", h("button", { onclick: () => c.act("direction") }, d.direction === "out" ? "Out" : "In")),
+      h("div", { class: "row" }, "Target pressure: ", p, " kPa"),
+    ));
+  } else {
+    c.body.append(h("div", { class: "section" }, h("h3", null, "Filters"), ...d.filters.map((f: any) => h("button", { class: f.on ? "selected" : "", onclick: () => c.act("toggle_filter", { gas: f.id }) }, f.id))));
+  }
+  c.body.append(h("div", { class: "section" }, h("h3", null, "Holding Tank"), d.holding ? h("div", null, `${d.holding.name}: ${d.holding.pressure} kPa `, h("button", { onclick: () => c.act("eject") }, "Eject")) : h("div", { class: "dim" }, "No holding tank")));
+});

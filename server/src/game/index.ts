@@ -116,6 +116,7 @@ import "./machinery/idconsole";
 import "./machinery/status_display";
 import "./medical/ivdrip";
 import "./machinery/keycard_auth";
+import "./atmos/portable";
 import "./objects/furniture";
 import "./mobs/spacemove";
 import "./objects/ladders";

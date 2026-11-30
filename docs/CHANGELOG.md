@@ -17,6 +17,7 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix ur hair in the mirror.
 - **rscadd** space is space again: no walking thru the void. push off a wall or lattice and drift until u hit something, or strap on a jetpack and turn it on to fly around.
+- **rscadd** portable pumps and scrubbers work, including the huge scrubbers. plug a tank in or wrench them to a connector port.
 - **rscadd** keycard authentication devices work: two heads swipe to call red alert, open maintenance to everyone, or unlock the bluespace artillery.
 - **bugfix** deadchat said "Stat.Dead:" instead of "DEAD:", and the dead get told when someone dies again.
 - **rscadd** health analyzers show blood type.
