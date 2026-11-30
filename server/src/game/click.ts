@@ -103,6 +103,10 @@ function canSeeForClick(mob: Mob, target: Atom) {
 export function meleeAttackChain(item: Item, user: Mob, target: Atom, params: ClickParams) {
   const p = params as unknown as Record<string, unknown>;
   if (item.preAttack(target, user, p)) return;
+  // crafting-ish combos (bot assemblies etc) get first dibs on item-on-thing
+  const combo = { handled: false };
+  world.events.emit("itemUsedOn", item, user, target, combo);
+  if (combo.handled) return;
   let resolved = false;
   if (item.toolBehaviour) resolved = toolAct(item, user, target);
   if (!resolved) {

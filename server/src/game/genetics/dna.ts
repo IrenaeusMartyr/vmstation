@@ -2,6 +2,7 @@
 // every carbon has 8 mutation blocks (gene sequences, some letters scrambled to X), a unique identity string
 // (hair, colours, gender in hex), and a list of active mutations. fix a sequence on the DNA console and the
 // mutation switches on. inject too many non-native ones and ur DNA gets unstable. then it melts. dont do that
+import { Stat } from "../../engine/mob";
 import { world } from "../../engine/world";
 import { subtypesOf, resolvedVars } from "../../engine/typetree";
 import type { Carbon } from "../mobs/human";
@@ -176,7 +177,7 @@ export class DNA {
     const def = DEFS.get(id);
     if (!def || this.has(id)) return false;
     const h = this.holder;
-    if (h.stat === 2) return false;
+    if (h.stat === Stat.Dead) return false;
     if (def.speciesAllowed.length && !(h instanceof Human && def.speciesAllowed.includes(h.speciesId))) return false;
     if (def.healthReq !== null && h.health < def.healthReq) return false;
     for (const other of this.mutations) {
@@ -200,7 +201,7 @@ export class DNA {
     this.mutations = this.mutations.filter((x) => x !== m);
     if (m.cls === MutClass.Normal && this.index.get(id) === trueSequence(id)) this.index.set(id, createSequence(id, false));
     const def = DEFS.get(id);
-    if (def?.textLose && this.holder.stat !== 2) this.holder.toChat(def.textLose);
+    if (def?.textLose && this.holder.stat !== Stat.Dead) this.holder.toChat(def.textLose);
     world.events.emit("mutationLost", this.holder, m);
     this.updateInstability(false);
     return true;

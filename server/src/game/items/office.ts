@@ -1,6 +1,7 @@
 // odds and ends from all over the og: folders, clipboards, bedsheets + bins, toilets, urinals, curtains,
 // barricades, the kitchen meat spike, beartraps, electropacks, razors, lipstick, coins, cards. each one small,
 // together they're half the station's personality
+import { Stat } from "../../engine/mob";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -328,7 +329,7 @@ export class KitchenSpike extends Structure {
     if (this.occupant && user.adjacent(this)) {
       // butcher the corpse for meat. only dead things, we're not monsters (mostly)
       const v = this.occupant;
-      if (v.stat !== 2) {
+      if (v.stat !== Stat.Dead) {
         user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} pulls ${escapeHtml(v.name)} off the spike.</span>`);
         this.release();
         return true;

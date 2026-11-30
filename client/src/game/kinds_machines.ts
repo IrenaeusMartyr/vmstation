@@ -639,3 +639,18 @@ registerWindow("dnaconsole", (c) => {
     if (d.disk) c.body.append(h("div", { class: "row" }, `Disk: ${d.disk.name} `, h("button", { onclick: () => c.act("ejectdisk") }, "Eject")));
   }
 });
+
+// bot control panel (beepsky, medibots, cleanbots...)
+registerWindow("botcontrol", (c) => {
+  const d = c.data;
+  c.body.append(h("div", { class: "section" },
+    h("div", { class: "row" }, "Status: ", h("button", { class: d.on ? "selected" : "", onclick: () => c.act("power") }, d.on ? "On" : "Off")),
+    h("div", null, `Mode: ${d.mode}`),
+    h("div", { class: "dim" }, `Maintenance panel is ${d.open ? "opened" : "closed"}`),
+    h("div", { class: "dim" }, d.silicon ? "" : `Behaviour controls are ${d.locked ? "locked" : "unlocked"}`)));
+  if (d.locked) return;
+  const s = h("div", { class: "section" }, h("div", { class: "row" }, "Auto Patrol: ", h("button", { class: d.autoPatrol ? "selected" : "", onclick: () => c.act("patrol") }, d.autoPatrol ? "On" : "Off")));
+  for (const [id, label, val] of d.settings as [string, string, boolean | string][]) s.append(h("div", { class: "row" }, `${label}: `, h("button", { class: val === true ? "selected" : "", onclick: () => c.act("setting", { id }) }, typeof val === "boolean" ? (val ? "Yes" : "No") : val)));
+  if (d.silicon) s.append(h("div", { class: "row" }, h("button", { onclick: () => c.act("hack") }, d.hacked ? "Reset programming" : "Hack bot")));
+  c.body.append(s);
+});

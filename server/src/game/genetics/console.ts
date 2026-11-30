@@ -2,6 +2,7 @@
 // stick a monkey (or ur coworker) in the scanner next to it. fix the X's in a gene sequence to switch the
 // mutation on, store what u find, mix two into something new, print injectors. or pulse the unique identity
 // to change how they look. radiation included free of charge
+import { Stat } from "../../engine/mob";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -58,7 +59,7 @@ export class DnaConsole extends Computer implements UIHost {
   /** whoever is in the scanner, if we can work on them */
   subject(): Carbon | null {
     const o = this.scanner()?.occupant;
-    if (!(o instanceof Carbon) || o.hasTrait(Trait.RadImmune) || o.stat === 2) return null;
+    if (!(o instanceof Carbon) || o.hasTrait(Trait.RadImmune) || o.stat === Stat.Dead) return null;
     return o;
   }
   override attackBy(item: Item, user: Mob) {
