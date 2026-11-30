@@ -17,6 +17,9 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix ur hair in the mirror.
 - **rscadd** space is space again: no walking thru the void. push off a wall or lattice and drift until u hit something, or strap on a jetpack and turn it on to fly around.
+- **rscadd** implants work: mindshield, tracking, remote chem, microbomb and macrobomb, freedom, adrenal, EMP, uplink, internal radio, storage, S3. implant cases load implanters, surgery digs them out, sec and heads get mindshields from their outfits again.
+- **rscadd** prisoner management console: dose chem implants remotely, track and message tracking implants, set prisoner ID goals.
+- **rscadd** holochips (alt-click ur ID to withdraw, hit ur ID with one to deposit) and slot machines. jackpots get announced.
 - **rscadd** The Orion Trail is back in the arcades (random arcades roll Orion or Space Villain like before). raiders, flux, breakdowns, changelings, the black hole, spaceports. emag it for Realism Mode... and win a very special toy ship.
 - **rscadd** cameras take real photos again: whatever was in the shot, painted from how it looked. zoom with use-in-hand, refill film, write a caption on the back with a pen.
 - **rscadd** holopads: the AI clicks one to appear as a hologram that follows its camera around the pad, hears people nearby and talks through it. click a holopad to request the AI.

@@ -114,23 +114,6 @@ export class PaperBin extends Item {
   }
 }
 
-// ---- implanters (the mindshield one lives in antag/revolution.ts, it deconverts revs) ----
-export class Implanter extends Item {
-  override type = "/obj/item/implanter";
-  used = false;
-  override async attack(target: Mob, user: Mob) {
-    if (!(target instanceof Human) || this.used) return;
-    if (target !== user) {
-      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} is trying to implant ${escapeHtml(target.name)}.</span>`);
-      if (!(await user.doAfter(50, target))) return;
-    }
-    this.used = true;
-    this.iconState = "implanter0";
-    target.visibleMessage(`<span class='notice'>${escapeHtml(target.name)} has been implanted by ${escapeHtml(user.name)}.</span>`);
-    log(LogCategory.Attack, `${user.ckey} implanted ${target.ckey ?? "npc"}/${target.realName} with ${this.type}`);
-  }
-}
-
 // ---- energy swords + friends (transforming weapons) ----
 export class TransformingWeapon extends Item {
   override type = "/obj/item/melee/transforming";
@@ -373,7 +356,6 @@ world.events.on("equipChanged", (h: Human) => {
 registerType("/obj/item/stack/medical", MedicalStack);
 registerType("/obj/item/extinguisher", Extinguisher);
 registerType("/obj/item/paper_bin", PaperBin);
-registerType("/obj/item/implanter", Implanter);
 registerType("/obj/item/melee/transforming", TransformingWeapon);
 registerType("/obj/item/twohanded", TwoHanded);
 registerType("/obj/item/lighter", Lighter);

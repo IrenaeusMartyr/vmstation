@@ -76,6 +76,13 @@ export class IdCard extends Item {
   updateLabel() {
     this.name = `${this.registeredName ?? "Unknown"}'s ID Card${this.assignment ? ` (${this.assignment})` : ""}`;
   }
+  /** og: alt-click ur id to pull credits out as a holochip (the "cash" ui lives in machinery/slots.ts) */
+  altClick(user: Mob) {
+    if (!user.isHolding(this) && this.loc !== user) return false;
+    if (!this.account) return user.toChat("<span class='warning'>This card has no account.</span>"), true;
+    user.client?.openWindow({ id: `withdraw${this.id}`, kind: "textinput", title: "Withdraw", width: 280, height: 160, data: { ui: "cash", action: "withdraw", arg: "text", extra: { c: this.id }, prompt: "How many credits do you want to withdraw?", maxLength: 7 } });
+    return true;
+  }
   override attackSelf(user: Mob) {
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} shows you: ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You show ${escapeHtml(this.name)}.</span>`, undefined, user);
   }

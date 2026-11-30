@@ -235,6 +235,9 @@ export function equipOutfit(h: Human, outfitPath: string, opts: { backpack?: str
       for (let i = 0; i < (Number(n) || 1); i++) bag.storageInsert(world.spawn(t, null), null, true);
     }
   }
+  // og outfit implants (sec and heads get mindshields). items/implants.ts does the implanting
+  const imps = Array.isArray(v.implants) ? (v.implants as unknown[]).map(path).filter((x): x is string => !!x && typeExists(x)) : [];
+  if (imps.length) world.events.emit("outfitImplants", h, imps);
   return true;
 }
 

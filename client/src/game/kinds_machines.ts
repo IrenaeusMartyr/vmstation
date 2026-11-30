@@ -715,3 +715,38 @@ registerWindow("textgame", (c) => {
   for (const b of d.buttons as { act: string; label: string; params?: Record<string, unknown> }[]) btns.append(h("button", { onclick: () => c.act(b.act, b.params ?? {}) }, b.label));
   c.body.append(btns);
 });
+
+// slot machine
+registerWindow("slots", (c) => {
+  const d = c.data;
+  const grid = h("div", { style: "font-family:'Courier New',monospace; font-size:22px; text-align:center; letter-spacing:8px; margin:8px 0" });
+  const colors: Record<string, string> = { "7": "red", "&": "orange", "@": "yellow", "$": "lime", "?": "#59f", "#": "grey", "!": "white", "%": "fuchsia" };
+  for (let i = 0; i < 3; i++) grid.append(h("div", { style: i === 1 ? "background:#222" : "" }, ...d.reels.map((r: string[]) => h("span", { style: `color:${colors[r[i]] ?? "white"}` }, r[i]))));
+  c.body.append(grid,
+    h("div", null, `Credit remaining: ${d.balance} | ${d.price} credits per spin`),
+    h("div", { class: "dim" }, `Plays: ${d.plays} | Jackpots: ${d.jackpots} | Prize pool: ${d.money}`),
+    h("div", { class: "row" }, h("button", { disabled: d.working, onclick: () => c.act("spin") }, d.working ? "Spinning..." : "Play!"), h("button", { disabled: d.working || !d.balance, onclick: () => c.act("refund") }, "Refund balance")),
+    h("div", { class: "dim" }, `Accepts ${d.coins ? "coins" : "holochips"}. Alt-click your ID to withdraw a holochip.`));
+});
+
+// prisoner management
+registerWindow("prisoner", (c) => {
+  const d = c.data;
+  if (!d.authenticated) return void c.body.append(h("button", { onclick: () => c.act("login") }, "Log In"));
+  c.body.append(h("div", { class: "row" }, h("button", { onclick: () => c.act("logout") }, "Log Out")));
+  const chem = h("div", { class: "section" }, h("h3", null, "Chemical Implants"));
+  if (!d.chem.length) chem.append(h("div", { class: "dim" }, "None found."));
+  for (const x of d.chem) chem.append(h("div", { class: "row" }, `${x.host} (${x.units}u) `, ...[1, 5, 10].map((n) => h("button", { onclick: () => c.act("inject", { id: x.id, amount: n }) }, `(${n})`))));
+  const tr = h("div", { class: "section" }, h("h3", null, "Tracking Implants"));
+  if (!d.track.length) tr.append(h("div", { class: "dim" }, "None found."));
+  for (const x of d.track) {
+    const msg = h("input", { placeholder: "message", "data-key": `m${x.id}`, style: "width:120px" }) as HTMLInputElement;
+    tr.append(h("div", { class: "row" }, `${x.host} | ${x.loc} | Health: ${x.health} `, msg, h("button", { onclick: () => c.act("warn", { id: x.id, text: msg.value }) }, "Message")));
+  }
+  const id = h("div", { class: "section" }, h("h3", null, "Prisoner ID"));
+  if (d.id) {
+    const g = h("input", { type: "number", value: String(d.id.goal), style: "width:70px", "data-key": "goal" }) as HTMLInputElement;
+    id.append(h("div", null, `${d.id.name}: ${d.id.points}/${d.id.goal} points`), h("div", { class: "row" }, "Goal: ", g, h("button", { onclick: () => c.act("goal", { value: Number(g.value) }) }, "Set"), h("button", { onclick: () => c.act("eject") }, "Eject")));
+  } else id.append(h("div", { class: "dim" }, "Insert a prisoner ID."));
+  c.body.append(chem, tr, id);
+});

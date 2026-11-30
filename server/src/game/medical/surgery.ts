@@ -90,12 +90,10 @@ const PROCEDURES: Procedure[] = [
       begin: "begins to dig around for implants in",
       success: (t) => {
         // xeno embryos come out this way too (antag/xeno.ts listens)
-        const found = { found: false };
+        const found: { found: boolean; text?: string } = { found: false };
         world.events.emit("surgeryImplantRemoval", t, found);
-        if (found.found) return "and pulls out a wriggling alien embryo";
-        if (!t.hasTrait(Trait.Mindshield)) return "but there's nothing in there";
-        t.traits.delete(Trait.Mindshield);
-        t.toChat("<span class='notice'>Your mindshield implant has been removed.</span>");
+        if (found.found) return found.text ?? "and pulls out a wriggling alien embryo";
+        return "but there's nothing in there";
       },
     }, close],
   },

@@ -85,25 +85,7 @@ world.events.on("flashed", (target: Mob, user: Mob | null, targeted: boolean) =>
   convert(target, user);
 });
 
-/** mindshield implanter. sec gets these in the og (via outfit). implanting a rev deconverts them */
-export class MindshieldImplanter extends BaseItem {
-  override type = "/obj/item/implanter/mindshield";
-  used = false;
-  override async attack(target: Mob, user: Mob) {
-    if (this.used || !(target instanceof Human)) return;
-    if (target !== user) {
-      target.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} is attempting to implant ${escapeHtml(target.name)}.</span>`);
-      if (!(await user.doAfter(50, target))) return;
-    }
-    this.used = true;
-    this.iconState = "implanter0";
-    target.traits.add(Trait.Mindshield);
-    target.toChat("<span class='notice'>You feel a sense of peace and security. You are now protected from brainwashing.</span>");
-    deconvert(target);
-    log(LogCategory.Game, `${user.ckey} mindshielded ${target.ckey}/${target.realName}`);
-  }
-}
-registerType("/obj/item/implanter/mindshield", MindshieldImplanter);
+
 
 // security and the captain get mindshields at roundstart like the og outfits
 world.events.on("roundStart", () => {
