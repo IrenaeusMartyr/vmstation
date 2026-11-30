@@ -1,0 +1,1898 @@
+{
+ "lists": {
+  "abductor_recipes": [
+   {
+    "title": "alien bed",
+    "result": "/obj/structure/bed/abductor",
+    "cost": 2,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "alien locker",
+    "result": "/obj/structure/closet/abductor",
+    "cost": 2,
+    "time": 15,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "alien table frame",
+    "result": "/obj/structure/table_frame/abductor",
+    "cost": 1,
+    "time": 15,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "alien airlock assembly",
+    "result": "/obj/structure/door_assembly/door_assembly_abductor",
+    "cost": 4,
+    "time": 20,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "alien floor tile",
+    "result": "/obj/item/stack/tile/mineral/abductor",
+    "cost": 1,
+    "amount": 4,
+    "maxAmount": 20
+   }
+  ],
+  "adamantine_recipes": [
+   {
+    "title": "incomplete servant golem shell",
+    "result": "/obj/item/golem_shell/servant",
+    "cost": 1,
+    "amount": 1
+   }
+  ],
+  "bamboo_recipes": [
+   {
+    "title": "punji sticks trap",
+    "result": "/obj/structure/punji_sticks",
+    "cost": 5,
+    "time": 30,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "blow gun",
+    "result": "/obj/item/gun/syringe/blowgun",
+    "cost": 10,
+    "time": 70
+   }
+  ],
+  "bananium_recipes": [
+   {
+    "title": "bananium tile",
+    "result": "/obj/item/stack/tile/mineral/bananium",
+    "cost": 1,
+    "amount": 4,
+    "maxAmount": 20
+   },
+   {
+    "title": "Clown Statue",
+    "result": "/obj/structure/statue/bananium/clown",
+    "cost": 5,
+    "oneInTurf": 1,
+    "onFloor": 1
+   }
+  ],
+  "brass_recipes": [
+   {
+    "title": "wall gear",
+    "result": "/obj/structure/destructible/clockwork/wall_gear",
+    "cost": 3,
+    "time": 10,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "pinion airlock",
+    "result": "/obj/machinery/door/airlock/clockwork",
+    "cost": 5,
+    "time": 50,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "brass pinion airlock",
+    "result": "/obj/machinery/door/airlock/clockwork/brass",
+    "cost": 5,
+    "time": 50,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "brass windoor",
+    "result": "/obj/machinery/door/window/clockwork",
+    "cost": 2,
+    "time": 30,
+    "onFloor": true,
+    "windowChecks": true
+   },
+   {
+    "title": "directional brass window",
+    "result": "/obj/structure/window/reinforced/clockwork/unanchored",
+    "time": 0,
+    "onFloor": true,
+    "windowChecks": true,
+    "cost": 1
+   },
+   {
+    "title": "fulltile brass window",
+    "result": "/obj/structure/window/reinforced/clockwork/fulltile/unanchored",
+    "cost": 2,
+    "time": 0,
+    "onFloor": true,
+    "windowChecks": true
+   },
+   {
+    "title": "brass chair",
+    "result": "/obj/structure/chair/brass",
+    "cost": 1,
+    "time": 0,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "brass table frame",
+    "result": "/obj/structure/table_frame/brass",
+    "cost": 1,
+    "time": 5,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "sender - pressure sensor",
+    "result": "/obj/structure/destructible/clockwork/trap/trigger/pressure_sensor",
+    "cost": 2,
+    "time": 20,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "sender - lever",
+    "result": "/obj/structure/destructible/clockwork/trap/trigger/lever",
+    "cost": 1,
+    "time": 10,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "sender - repeater",
+    "result": "/obj/structure/destructible/clockwork/trap/trigger/repeater",
+    "cost": 2,
+    "time": 20,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "receiver - brass skewer",
+    "result": "/obj/structure/destructible/clockwork/trap/brass_skewer",
+    "cost": 2,
+    "time": 20,
+    "oneInTurf": true,
+    "onFloor": true,
+    "placementChecks": "STACK_CHECK_ADJACENT"
+   },
+   {
+    "title": "receiver - steam vent",
+    "result": "/obj/structure/destructible/clockwork/trap/steam_vent",
+    "cost": 3,
+    "time": 30,
+    "oneInTurf": true,
+    "onFloor": true,
+    "placementChecks": "STACK_CHECK_CARDINALS"
+   }
+  ],
+  "bronze_recipes": [
+   {
+    "title": "wall gear",
+    "result": "/obj/structure/girder/bronze",
+    "cost": 2,
+    "time": 20,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "bronze hat",
+    "result": "/obj/item/clothing/head/bronze",
+    "cost": 1
+   },
+   {
+    "title": "bronze suit",
+    "result": "/obj/item/clothing/suit/bronze",
+    "cost": 1
+   },
+   {
+    "title": "bronze boots",
+    "result": "/obj/item/clothing/shoes/bronze",
+    "cost": 1
+   },
+   {
+    "title": "bronze chair",
+    "result": "/obj/structure/chair/bronze",
+    "cost": 1,
+    "time": 0,
+    "oneInTurf": true,
+    "onFloor": true
+   }
+  ],
+  "cable_coil_recipes": [
+   {
+    "title": "cable restraints",
+    "result": "/obj/item/restraints/handcuffs/cable",
+    "cost": 15
+   }
+  ],
+  "cardboard_recipes": [
+   {
+    "title": "box",
+    "result": "/obj/item/storage/box",
+    "cost": 1
+   },
+   {
+    "title": "cardborg suit",
+    "result": "/obj/item/clothing/suit/cardborg",
+    "cost": 3
+   },
+   {
+    "title": "cardborg helmet",
+    "result": "/obj/item/clothing/head/cardborg",
+    "cost": 1
+   },
+   {
+    "title": "large box",
+    "result": "/obj/structure/closet/cardboard",
+    "cost": 4,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "cardboard cutout",
+    "result": "/obj/item/cardboard_cutout",
+    "cost": 5
+   },
+   {
+    "title": "pizza box",
+    "result": "/obj/item/pizzabox",
+    "cost": 1
+   },
+   {
+    "title": "folder",
+    "result": "/obj/item/folder",
+    "cost": 1
+   },
+   {
+    "title": "donut box",
+    "result": "/obj/item/storage/fancy/donut_box",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "egg box",
+    "result": "/obj/item/storage/fancy/egg_box",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "donk-pockets box",
+    "result": "/obj/item/storage/box/donkpockets",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "monkey cube box",
+    "result": "/obj/item/storage/box/monkeycubes",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "lethal ammo box",
+    "result": "/obj/item/storage/box/lethalshot",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "rubber shot ammo box",
+    "result": "/obj/item/storage/box/rubbershot",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "bean bag ammo box",
+    "result": "/obj/item/storage/box/beanbag",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "flashbang box",
+    "result": "/obj/item/storage/box/flashbangs",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "flashes box",
+    "result": "/obj/item/storage/box/flashes",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "handcuffs box",
+    "result": "/obj/item/storage/box/handcuffs",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "ID card box",
+    "result": "/obj/item/storage/box/ids",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "PDA box",
+    "result": "/obj/item/storage/box/PDAs",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "pillbottle box",
+    "result": "/obj/item/storage/box/pillbottles",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "beaker box",
+    "result": "/obj/item/storage/box/beakers",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "syringe box",
+    "result": "/obj/item/storage/box/syringes",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "latex gloves box",
+    "result": "/obj/item/storage/box/gloves",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "sterile masks box",
+    "result": "/obj/item/storage/box/masks",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "body bag box",
+    "result": "/obj/item/storage/box/bodybags",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "perscription glasses box",
+    "result": "/obj/item/storage/box/rxglasses",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "disk box",
+    "result": "/obj/item/storage/box/disks",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "light tubes box",
+    "result": "/obj/item/storage/box/lights/tubes",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "light bulbs box",
+    "result": "/obj/item/storage/box/lights/bulbs",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "mixed lights box",
+    "result": "/obj/item/storage/box/lights/mixed",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "mouse traps box",
+    "result": "/obj/item/storage/box/mousetraps",
+    "cost": 1,
+    "group": "fancy boxes"
+   },
+   {
+    "title": "candle box",
+    "result": "/obj/item/storage/fancy/candle_box",
+    "cost": 1,
+    "group": "fancy boxes"
+   }
+  ],
+  "cloth_recipes": [
+   {
+    "title": "white jumpsuit",
+    "result": "/obj/item/clothing/under/color/white",
+    "cost": 3
+   },
+   {
+    "title": "white shoes",
+    "result": "/obj/item/clothing/shoes/sneakers/white",
+    "cost": 2
+   },
+   {
+    "title": "white scarf",
+    "result": "/obj/item/clothing/neck/scarf",
+    "cost": 1
+   },
+   {
+    "title": "backpack",
+    "result": "/obj/item/storage/backpack",
+    "cost": 4
+   },
+   {
+    "title": "duffel bag",
+    "result": "/obj/item/storage/backpack/duffelbag",
+    "cost": 6
+   },
+   {
+    "title": "plant bag",
+    "result": "/obj/item/storage/bag/plants",
+    "cost": 4
+   },
+   {
+    "title": "book bag",
+    "result": "/obj/item/storage/bag/books",
+    "cost": 4
+   },
+   {
+    "title": "mining satchel",
+    "result": "/obj/item/storage/bag/ore",
+    "cost": 4
+   },
+   {
+    "title": "chemistry bag",
+    "result": "/obj/item/storage/bag/chemistry",
+    "cost": 4
+   },
+   {
+    "title": "bio bag",
+    "result": "/obj/item/storage/bag/bio",
+    "cost": 4
+   },
+   {
+    "title": "improvised gauze",
+    "result": "/obj/item/stack/medical/gauze/improvised",
+    "cost": 1,
+    "amount": 2,
+    "maxAmount": 6
+   },
+   {
+    "title": "rag",
+    "result": "/obj/item/reagent_containers/glass/rag",
+    "cost": 1
+   },
+   {
+    "title": "bedsheet",
+    "result": "/obj/item/bedsheet",
+    "cost": 3
+   },
+   {
+    "title": "empty sandbag",
+    "result": "/obj/item/emptysandbag",
+    "cost": 4
+   },
+   {
+    "title": "fingerless gloves",
+    "result": "/obj/item/clothing/gloves/fingerless",
+    "cost": 1
+   },
+   {
+    "title": "white gloves",
+    "result": "/obj/item/clothing/gloves/color/white",
+    "cost": 3
+   },
+   {
+    "title": "white softcap",
+    "result": "/obj/item/clothing/head/soft/mime",
+    "cost": 2
+   },
+   {
+    "title": "white beanie",
+    "result": "/obj/item/clothing/head/beanie",
+    "cost": 2
+   },
+   {
+    "title": "blindfold",
+    "result": "/obj/item/clothing/glasses/blindfold",
+    "cost": 2
+   }
+  ],
+  "corgi_recipes": [
+   {
+    "title": "corgi costume",
+    "result": "/obj/item/clothing/suit/hooded/ian_costume",
+    "cost": 3
+   }
+  ],
+  "diamond_recipes": [
+   {
+    "title": "diamond door",
+    "result": "/obj/structure/mineral_door/transparent/diamond",
+    "cost": 10,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "diamond tile",
+    "result": "/obj/item/stack/tile/mineral/diamond",
+    "cost": 1,
+    "amount": 4,
+    "maxAmount": 20
+   },
+   {
+    "title": "Captain Statue",
+    "result": "/obj/structure/statue/diamond/captain",
+    "cost": 5,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "AI Hologram Statue",
+    "result": "/obj/structure/statue/diamond/ai1",
+    "cost": 5,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "AI Core Statue",
+    "result": "/obj/structure/statue/diamond/ai2",
+    "cost": 5,
+    "oneInTurf": 1,
+    "onFloor": 1
+   }
+  ],
+  "durathread_recipes": [
+   {
+    "title": "durathread jumpsuit",
+    "result": "/obj/item/clothing/under/misc/durathread",
+    "cost": 4,
+    "time": 40
+   },
+   {
+    "title": "durathread beret",
+    "result": "/obj/item/clothing/head/beret/durathread",
+    "cost": 2,
+    "time": 40
+   },
+   {
+    "title": "durathread beanie",
+    "result": "/obj/item/clothing/head/beanie/durathread",
+    "cost": 2,
+    "time": 40
+   },
+   {
+    "title": "durathread bandana",
+    "result": "/obj/item/clothing/mask/bandana/durathread",
+    "cost": 1,
+    "time": 25
+   }
+  ],
+  "glass_recipes": [
+   {
+    "title": "directional window",
+    "result": "/obj/structure/window/unanchored",
+    "time": 0,
+    "onFloor": true,
+    "windowChecks": true,
+    "cost": 1
+   },
+   {
+    "title": "fulltile window",
+    "result": "/obj/structure/window/fulltile/unanchored",
+    "cost": 2,
+    "time": 0,
+    "onFloor": true,
+    "windowChecks": true
+   }
+  ],
+  "gold_recipes": [
+   {
+    "title": "golden door",
+    "result": "/obj/structure/mineral_door/gold",
+    "cost": 10,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "gold tile",
+    "result": "/obj/item/stack/tile/mineral/gold",
+    "cost": 1,
+    "amount": 4,
+    "maxAmount": 20
+   },
+   {
+    "title": "HoS Statue",
+    "result": "/obj/structure/statue/gold/hos",
+    "cost": 5,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "HoP Statue",
+    "result": "/obj/structure/statue/gold/hop",
+    "cost": 5,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "CE Statue",
+    "result": "/obj/structure/statue/gold/ce",
+    "cost": 5,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "RD Statue",
+    "result": "/obj/structure/statue/gold/rd",
+    "cost": 5,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "Simple Crown",
+    "result": "/obj/item/clothing/head/crown",
+    "cost": 5
+   },
+   {
+    "title": "CMO Statue",
+    "result": "/obj/structure/statue/gold/cmo",
+    "cost": 5,
+    "oneInTurf": 1,
+    "onFloor": 1
+   }
+  ],
+  "gondola_recipes": [
+   {
+    "title": "gondola mask",
+    "result": "/obj/item/clothing/mask/gondola",
+    "cost": 1
+   },
+   {
+    "title": "gondola suit",
+    "result": "/obj/item/clothing/under/costume/gondola",
+    "cost": 2
+   }
+  ],
+  "human_recipes": [
+   {
+    "title": "bloated human costume",
+    "result": "/obj/item/clothing/suit/hooded/bloated_human",
+    "cost": 5
+   }
+  ],
+  "leather_recipes": [
+   {
+    "title": "wallet",
+    "result": "/obj/item/storage/wallet",
+    "cost": 1
+   },
+   {
+    "title": "muzzle",
+    "result": "/obj/item/clothing/mask/muzzle",
+    "cost": 2
+   },
+   {
+    "title": "botany gloves",
+    "result": "/obj/item/clothing/gloves/botanic_leather",
+    "cost": 3
+   },
+   {
+    "title": "toolbelt",
+    "result": "/obj/item/storage/belt/utility",
+    "cost": 4
+   },
+   {
+    "title": "leather satchel",
+    "result": "/obj/item/storage/backpack/satchel/leather",
+    "cost": 5
+   },
+   {
+    "title": "bandolier",
+    "result": "/obj/item/storage/belt/bandolier",
+    "cost": 5
+   },
+   {
+    "title": "leather jacket",
+    "result": "/obj/item/clothing/suit/jacket/leather",
+    "cost": 7
+   },
+   {
+    "title": "leather shoes",
+    "result": "/obj/item/clothing/shoes/laceup",
+    "cost": 2
+   },
+   {
+    "title": "leather overcoat",
+    "result": "/obj/item/clothing/suit/jacket/leather/overcoat",
+    "cost": 10
+   }
+  ],
+  "metal_recipes": [
+   {
+    "title": "stool",
+    "result": "/obj/structure/chair/stool",
+    "oneInTurf": true,
+    "onFloor": true,
+    "cost": 1
+   },
+   {
+    "title": "bar stool",
+    "result": "/obj/structure/chair/stool/bar",
+    "oneInTurf": true,
+    "onFloor": true,
+    "cost": 1
+   },
+   {
+    "title": "chair",
+    "result": "/obj/structure/chair",
+    "oneInTurf": true,
+    "onFloor": true,
+    "cost": 1
+   },
+   {
+    "title": "bed",
+    "result": "/obj/structure/bed",
+    "cost": 2,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "dark office chair",
+    "result": "/obj/structure/chair/office",
+    "cost": 5,
+    "oneInTurf": true,
+    "onFloor": true,
+    "group": "office chairs"
+   },
+   {
+    "title": "light office chair",
+    "result": "/obj/structure/chair/office/light",
+    "cost": 5,
+    "oneInTurf": true,
+    "onFloor": true,
+    "group": "office chairs"
+   },
+   {
+    "title": "beige comfy chair",
+    "result": "/obj/structure/chair/comfy/beige",
+    "cost": 2,
+    "oneInTurf": true,
+    "onFloor": true,
+    "group": "comfy chairs"
+   },
+   {
+    "title": "black comfy chair",
+    "result": "/obj/structure/chair/comfy/black",
+    "cost": 2,
+    "oneInTurf": true,
+    "onFloor": true,
+    "group": "comfy chairs"
+   },
+   {
+    "title": "brown comfy chair",
+    "result": "/obj/structure/chair/comfy/brown",
+    "cost": 2,
+    "oneInTurf": true,
+    "onFloor": true,
+    "group": "comfy chairs"
+   },
+   {
+    "title": "lime comfy chair",
+    "result": "/obj/structure/chair/comfy/lime",
+    "cost": 2,
+    "oneInTurf": true,
+    "onFloor": true,
+    "group": "comfy chairs"
+   },
+   {
+    "title": "teal comfy chair",
+    "result": "/obj/structure/chair/comfy/teal",
+    "cost": 2,
+    "oneInTurf": true,
+    "onFloor": true,
+    "group": "comfy chairs"
+   },
+   {
+    "title": "sofa (middle)",
+    "result": "/obj/structure/chair/sofa",
+    "cost": 1,
+    "oneInTurf": true,
+    "onFloor": true,
+    "group": "sofas"
+   },
+   {
+    "title": "sofa (left)",
+    "result": "/obj/structure/chair/sofa/left",
+    "cost": 1,
+    "oneInTurf": true,
+    "onFloor": true,
+    "group": "sofas"
+   },
+   {
+    "title": "sofa (right)",
+    "result": "/obj/structure/chair/sofa/right",
+    "cost": 1,
+    "oneInTurf": true,
+    "onFloor": true,
+    "group": "sofas"
+   },
+   {
+    "title": "sofa (corner)",
+    "result": "/obj/structure/chair/sofa/corner",
+    "cost": 1,
+    "oneInTurf": true,
+    "onFloor": true,
+    "group": "sofas"
+   },
+   {
+    "title": "rack parts",
+    "result": "/obj/item/rack_parts",
+    "cost": 1
+   },
+   {
+    "title": "closet",
+    "result": "/obj/structure/closet",
+    "cost": 2,
+    "time": 15,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "canister",
+    "result": "/obj/machinery/portable_atmospherics/canister",
+    "cost": 10,
+    "time": 15,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "floor tile",
+    "result": "/obj/item/stack/tile/plasteel",
+    "cost": 1,
+    "amount": 4,
+    "maxAmount": 20
+   },
+   {
+    "title": "metal rod",
+    "result": "/obj/item/stack/rods",
+    "cost": 1,
+    "amount": 2,
+    "maxAmount": 60
+   },
+   {
+    "title": "wall girders",
+    "result": "/obj/structure/girder",
+    "cost": 2,
+    "time": 40,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "computer frame",
+    "result": "/obj/structure/frame/computer",
+    "cost": 5,
+    "time": 25,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "modular console",
+    "result": "/obj/machinery/modular_computer/console/buildable",
+    "cost": 10,
+    "time": 25,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "machine frame",
+    "result": "/obj/structure/frame/machine",
+    "cost": 5,
+    "time": 25,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "standard airlock assembly",
+    "result": "/obj/structure/door_assembly",
+    "cost": 4,
+    "time": 50,
+    "oneInTurf": 1,
+    "onFloor": 1,
+    "group": "airlock assemblies"
+   },
+   {
+    "title": "public airlock assembly",
+    "result": "/obj/structure/door_assembly/door_assembly_public",
+    "cost": 4,
+    "time": 50,
+    "oneInTurf": 1,
+    "onFloor": 1,
+    "group": "airlock assemblies"
+   },
+   {
+    "title": "command airlock assembly",
+    "result": "/obj/structure/door_assembly/door_assembly_com",
+    "cost": 4,
+    "time": 50,
+    "oneInTurf": 1,
+    "onFloor": 1,
+    "group": "airlock assemblies"
+   },
+   {
+    "title": "security airlock assembly",
+    "result": "/obj/structure/door_assembly/door_assembly_sec",
+    "cost": 4,
+    "time": 50,
+    "oneInTurf": 1,
+    "onFloor": 1,
+    "group": "airlock assemblies"
+   },
+   {
+    "title": "engineering airlock assembly",
+    "result": "/obj/structure/door_assembly/door_assembly_eng",
+    "cost": 4,
+    "time": 50,
+    "oneInTurf": 1,
+    "onFloor": 1,
+    "group": "airlock assemblies"
+   },
+   {
+    "title": "mining airlock assembly",
+    "result": "/obj/structure/door_assembly/door_assembly_min",
+    "cost": 4,
+    "time": 50,
+    "oneInTurf": 1,
+    "onFloor": 1,
+    "group": "airlock assemblies"
+   },
+   {
+    "title": "atmospherics airlock assembly",
+    "result": "/obj/structure/door_assembly/door_assembly_atmo",
+    "cost": 4,
+    "time": 50,
+    "oneInTurf": 1,
+    "onFloor": 1,
+    "group": "airlock assemblies"
+   },
+   {
+    "title": "research airlock assembly",
+    "result": "/obj/structure/door_assembly/door_assembly_research",
+    "cost": 4,
+    "time": 50,
+    "oneInTurf": 1,
+    "onFloor": 1,
+    "group": "airlock assemblies"
+   },
+   {
+    "title": "freezer airlock assembly",
+    "result": "/obj/structure/door_assembly/door_assembly_fre",
+    "cost": 4,
+    "time": 50,
+    "oneInTurf": 1,
+    "onFloor": 1,
+    "group": "airlock assemblies"
+   },
+   {
+    "title": "science airlock assembly",
+    "result": "/obj/structure/door_assembly/door_assembly_science",
+    "cost": 4,
+    "time": 50,
+    "oneInTurf": 1,
+    "onFloor": 1,
+    "group": "airlock assemblies"
+   },
+   {
+    "title": "medical airlock assembly",
+    "result": "/obj/structure/door_assembly/door_assembly_med",
+    "cost": 4,
+    "time": 50,
+    "oneInTurf": 1,
+    "onFloor": 1,
+    "group": "airlock assemblies"
+   },
+   {
+    "title": "virology airlock assembly",
+    "result": "/obj/structure/door_assembly/door_assembly_viro",
+    "cost": 4,
+    "time": 50,
+    "oneInTurf": 1,
+    "onFloor": 1,
+    "group": "airlock assemblies"
+   },
+   {
+    "title": "maintenance airlock assembly",
+    "result": "/obj/structure/door_assembly/door_assembly_mai",
+    "cost": 4,
+    "time": 50,
+    "oneInTurf": 1,
+    "onFloor": 1,
+    "group": "airlock assemblies"
+   },
+   {
+    "title": "external airlock assembly",
+    "result": "/obj/structure/door_assembly/door_assembly_ext",
+    "cost": 4,
+    "time": 50,
+    "oneInTurf": 1,
+    "onFloor": 1,
+    "group": "airlock assemblies"
+   },
+   {
+    "title": "external maintenance airlock assembly",
+    "result": "/obj/structure/door_assembly/door_assembly_extmai",
+    "cost": 4,
+    "time": 50,
+    "oneInTurf": 1,
+    "onFloor": 1,
+    "group": "airlock assemblies"
+   },
+   {
+    "title": "airtight hatch assembly",
+    "result": "/obj/structure/door_assembly/door_assembly_hatch",
+    "cost": 4,
+    "time": 50,
+    "oneInTurf": 1,
+    "onFloor": 1,
+    "group": "airlock assemblies"
+   },
+   {
+    "title": "maintenance hatch assembly",
+    "result": "/obj/structure/door_assembly/door_assembly_mhatch",
+    "cost": 4,
+    "time": 50,
+    "oneInTurf": 1,
+    "onFloor": 1,
+    "group": "airlock assemblies"
+   },
+   {
+    "title": "firelock frame",
+    "result": "/obj/structure/firelock_frame",
+    "cost": 3,
+    "time": 50,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "turret frame",
+    "result": "/obj/machinery/porta_turret_construct",
+    "cost": 5,
+    "time": 25,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "meatspike frame",
+    "result": "/obj/structure/kitchenspike_frame",
+    "cost": 5,
+    "time": 25,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "reflector frame",
+    "result": "/obj/structure/reflector",
+    "cost": 5,
+    "time": 25,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "grenade casing",
+    "result": "/obj/item/grenade/chem_grenade",
+    "cost": 1
+   },
+   {
+    "title": "light fixture frame",
+    "result": "/obj/item/wallframe/light_fixture",
+    "cost": 2
+   },
+   {
+    "title": "small light fixture frame",
+    "result": "/obj/item/wallframe/light_fixture/small",
+    "cost": 1
+   },
+   {
+    "title": "apc frame",
+    "result": "/obj/item/wallframe/apc",
+    "cost": 2
+   },
+   {
+    "title": "air alarm frame",
+    "result": "/obj/item/wallframe/airalarm",
+    "cost": 2
+   },
+   {
+    "title": "fire alarm frame",
+    "result": "/obj/item/wallframe/firealarm",
+    "cost": 2
+   },
+   {
+    "title": "extinguisher cabinet frame",
+    "result": "/obj/item/wallframe/extinguisher_cabinet",
+    "cost": 2
+   },
+   {
+    "title": "button frame",
+    "result": "/obj/item/wallframe/button",
+    "cost": 1
+   },
+   {
+    "title": "iron door",
+    "result": "/obj/structure/mineral_door/iron",
+    "cost": 20,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "floodlight frame",
+    "result": "/obj/structure/floodlight_frame",
+    "cost": 5,
+    "oneInTurf": true,
+    "onFloor": true
+   }
+  ],
+  "monkey_recipes": [
+   {
+    "title": "monkey mask",
+    "result": "/obj/item/clothing/mask/gas/monkeymask",
+    "cost": 1
+   },
+   {
+    "title": "monkey suit",
+    "result": "/obj/item/clothing/suit/monkeysuit",
+    "cost": 2
+   }
+  ],
+  "paperframe_recipes": [
+   {
+    "title": "paper frame separator",
+    "result": "/obj/structure/window/paperframe",
+    "cost": 2,
+    "oneInTurf": true,
+    "onFloor": true,
+    "time": 10
+   },
+   {
+    "title": "paper frame door",
+    "result": "/obj/structure/mineral_door/paperframe",
+    "cost": 3,
+    "oneInTurf": true,
+    "onFloor": true,
+    "time": 10
+   }
+  ],
+  "pglass_recipes": [
+   {
+    "title": "directional window",
+    "result": "/obj/structure/window/plasma/unanchored",
+    "time": 0,
+    "onFloor": true,
+    "windowChecks": true,
+    "cost": 1
+   },
+   {
+    "title": "fulltile window",
+    "result": "/obj/structure/window/plasma/fulltile/unanchored",
+    "cost": 2,
+    "time": 0,
+    "onFloor": true,
+    "windowChecks": true
+   }
+  ],
+  "plasma_recipes": [
+   {
+    "title": "plasma door",
+    "result": "/obj/structure/mineral_door/transparent/plasma",
+    "cost": 10,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "plasma tile",
+    "result": "/obj/item/stack/tile/mineral/plasma",
+    "cost": 1,
+    "amount": 4,
+    "maxAmount": 20
+   },
+   {
+    "title": "Scientist Statue",
+    "result": "/obj/structure/statue/plasma/scientist",
+    "cost": 5,
+    "oneInTurf": 1,
+    "onFloor": 1
+   }
+  ],
+  "plasteel_recipes": [
+   {
+    "title": "AI core",
+    "result": "/obj/structure/AIcore",
+    "cost": 4,
+    "time": 50,
+    "oneInTurf": true
+   },
+   {
+    "title": "bomb assembly",
+    "result": "/obj/machinery/syndicatebomb/empty",
+    "cost": 10,
+    "time": 50
+   },
+   {
+    "title": "pestle",
+    "result": "/obj/item/pestle",
+    "cost": 1,
+    "time": 50
+   },
+   {
+    "title": "high security airlock assembly",
+    "result": "/obj/structure/door_assembly/door_assembly_highsecurity",
+    "cost": 4,
+    "time": 50,
+    "oneInTurf": 1,
+    "onFloor": 1,
+    "group": "airlock assemblies"
+   },
+   {
+    "title": "vault door assembly",
+    "result": "/obj/structure/door_assembly/door_assembly_vault",
+    "cost": 6,
+    "time": 50,
+    "oneInTurf": 1,
+    "onFloor": 1,
+    "group": "airlock assemblies"
+   }
+  ],
+  "plastic_recipes": [
+   {
+    "title": "plastic flaps",
+    "result": "/obj/structure/plasticflaps",
+    "cost": 5,
+    "oneInTurf": true,
+    "onFloor": true,
+    "time": 40
+   },
+   {
+    "title": "water bottle",
+    "result": "/obj/item/reagent_containers/glass/beaker/waterbottle/empty",
+    "cost": 1
+   },
+   {
+    "title": "large water bottle",
+    "result": "/obj/item/reagent_containers/glass/beaker/waterbottle/large/empty",
+    "cost": 3
+   },
+   {
+    "title": "wet floor sign",
+    "result": "/obj/item/clothing/suit/caution",
+    "cost": 2
+   }
+  ],
+  "plastitanium_recipes": [
+   {
+    "title": "plastitanium tile",
+    "result": "/obj/item/stack/tile/mineral/plastitanium",
+    "cost": 1,
+    "amount": 4,
+    "maxAmount": 20
+   }
+  ],
+  "plastitaniumglass_recipes": [
+   {
+    "title": "plastitanium window",
+    "result": "/obj/structure/window/plastitanium/unanchored",
+    "cost": 2,
+    "time": 0,
+    "onFloor": true,
+    "windowChecks": true
+   }
+  ],
+  "prglass_recipes": [
+   {
+    "title": "directional reinforced window",
+    "result": "/obj/structure/window/plasma/reinforced/unanchored",
+    "time": 0,
+    "onFloor": true,
+    "windowChecks": true,
+    "cost": 1
+   },
+   {
+    "title": "fulltile reinforced window",
+    "result": "/obj/structure/window/plasma/reinforced/fulltile/unanchored",
+    "cost": 2,
+    "time": 0,
+    "onFloor": true,
+    "windowChecks": true
+   }
+  ],
+  "reinforced_glass_recipes": [
+   {
+    "title": "windoor frame",
+    "result": "/obj/structure/windoor_assembly",
+    "cost": 5,
+    "time": 0,
+    "onFloor": true,
+    "windowChecks": true
+   },
+   {
+    "title": "directional reinforced window",
+    "result": "/obj/structure/window/reinforced/unanchored",
+    "time": 0,
+    "onFloor": true,
+    "windowChecks": true,
+    "cost": 1
+   },
+   {
+    "title": "fulltile reinforced window",
+    "result": "/obj/structure/window/reinforced/fulltile/unanchored",
+    "cost": 2,
+    "time": 0,
+    "onFloor": true,
+    "windowChecks": true
+   }
+  ],
+  "rod_recipes": [
+   {
+    "title": "grille",
+    "result": "/obj/structure/grille",
+    "cost": 2,
+    "time": 10,
+    "oneInTurf": true,
+    "onFloor": false
+   },
+   {
+    "title": "table frame",
+    "result": "/obj/structure/table_frame",
+    "cost": 2,
+    "time": 10,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "scooter frame",
+    "result": "/obj/item/scooter_frame",
+    "cost": 10,
+    "time": 25,
+    "oneInTurf": 0
+   },
+   {
+    "title": "linen bin",
+    "result": "/obj/structure/bedsheetbin/empty",
+    "cost": 2,
+    "time": 5,
+    "oneInTurf": 0
+   }
+  ],
+  "runed_metal_recipes": [
+   {
+    "title": "runed door",
+    "result": "/obj/machinery/door/airlock/cult",
+    "cost": 1,
+    "time": 50,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "runed girder",
+    "result": "/obj/structure/girder/cult",
+    "cost": 1,
+    "time": 50,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "pylon",
+    "result": "/obj/structure/destructible/cult/pylon",
+    "cost": 4,
+    "time": 40,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "forge",
+    "result": "/obj/structure/destructible/cult/forge",
+    "cost": 3,
+    "time": 40,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "archives",
+    "result": "/obj/structure/destructible/cult/tome",
+    "cost": 3,
+    "time": 40,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "altar",
+    "result": "/obj/structure/destructible/cult/talisman",
+    "cost": 3,
+    "time": 40,
+    "oneInTurf": true,
+    "onFloor": true
+   }
+  ],
+  "sand_recipes": [
+   {
+    "title": "sandstone",
+    "result": "/obj/item/stack/sheet/mineral/sandstone",
+    "cost": 1,
+    "amount": 1,
+    "maxAmount": 50
+   },
+   {
+    "title": "aesthetic volcanic floor tile",
+    "result": "/obj/item/stack/tile/basalt",
+    "cost": 2,
+    "amount": 1,
+    "maxAmount": 50
+   }
+  ],
+  "sandbag_recipes": [
+   {
+    "title": "sandbags",
+    "result": "/obj/structure/barricade/sandbags",
+    "cost": 1,
+    "time": 25,
+    "oneInTurf": 1,
+    "onFloor": 1
+   }
+  ],
+  "sandstone_recipes": [
+   {
+    "title": "pile of dirt",
+    "result": "/obj/machinery/hydroponics/soil",
+    "cost": 3,
+    "time": 10,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "sandstone door",
+    "result": "/obj/structure/mineral_door/sandstone",
+    "cost": 10,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "Assistant Statue",
+    "result": "/obj/structure/statue/sandstone/assistant",
+    "cost": 5,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "Breakdown into sand",
+    "result": "/obj/item/stack/ore/glass",
+    "cost": 1,
+    "oneInTurf": 0,
+    "onFloor": 1
+   }
+  ],
+  "silver_recipes": [
+   {
+    "title": "silver door",
+    "result": "/obj/structure/mineral_door/silver",
+    "cost": 10,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "silver tile",
+    "result": "/obj/item/stack/tile/mineral/silver",
+    "cost": 1,
+    "amount": 4,
+    "maxAmount": 20
+   },
+   {
+    "title": "Med Officer Statue",
+    "result": "/obj/structure/statue/silver/md",
+    "cost": 5,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "Janitor Statue",
+    "result": "/obj/structure/statue/silver/janitor",
+    "cost": 5,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "Sec Officer Statue",
+    "result": "/obj/structure/statue/silver/sec",
+    "cost": 5,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "Sec Borg Statue",
+    "result": "/obj/structure/statue/silver/secborg",
+    "cost": 5,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "Med Borg Statue",
+    "result": "/obj/structure/statue/silver/medborg",
+    "cost": 5,
+    "oneInTurf": 1,
+    "onFloor": 1
+   }
+  ],
+  "sinew_recipes": [
+   {
+    "title": "sinew restraints",
+    "result": "/obj/item/restraints/handcuffs/cable/sinew",
+    "cost": 1
+   }
+  ],
+  "snow_recipes": [
+   {
+    "title": "Snow wall",
+    "result": "/turf/closed/wall/mineral/snow",
+    "cost": 5,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "Snowman",
+    "result": "/obj/structure/statue/snow/snowman",
+    "cost": 5,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "Snowball",
+    "result": "/obj/item/toy/snowball",
+    "cost": 1
+   },
+   {
+    "title": "Snow tile",
+    "result": "/obj/item/stack/tile/mineral/snow",
+    "cost": 1,
+    "amount": 4,
+    "maxAmount": 20
+   }
+  ],
+  "titanium_recipes": [
+   {
+    "title": "titanium tile",
+    "result": "/obj/item/stack/tile/mineral/titanium",
+    "cost": 1,
+    "amount": 4,
+    "maxAmount": 20
+   }
+  ],
+  "titaniumglass_recipes": [
+   {
+    "title": "shuttle window",
+    "result": "/obj/structure/window/shuttle/unanchored",
+    "cost": 2,
+    "time": 0,
+    "onFloor": true,
+    "windowChecks": true
+   }
+  ],
+  "uranium_recipes": [
+   {
+    "title": "uranium door",
+    "result": "/obj/structure/mineral_door/uranium",
+    "cost": 10,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "uranium tile",
+    "result": "/obj/item/stack/tile/mineral/uranium",
+    "cost": 1,
+    "amount": 4,
+    "maxAmount": 20
+   },
+   {
+    "title": "Nuke Statue",
+    "result": "/obj/structure/statue/uranium/nuke",
+    "cost": 5,
+    "oneInTurf": 1,
+    "onFloor": 1
+   },
+   {
+    "title": "Engineer Statue",
+    "result": "/obj/structure/statue/uranium/eng",
+    "cost": 5,
+    "oneInTurf": 1,
+    "onFloor": 1
+   }
+  ],
+  "wood_recipes": [
+   {
+    "title": "wooden sandals",
+    "result": "/obj/item/clothing/shoes/sandal",
+    "cost": 1
+   },
+   {
+    "title": "wood floor tile",
+    "result": "/obj/item/stack/tile/wood",
+    "cost": 1,
+    "amount": 4,
+    "maxAmount": 20
+   },
+   {
+    "title": "wood table frame",
+    "result": "/obj/structure/table_frame/wood",
+    "cost": 2,
+    "time": 10
+   },
+   {
+    "title": "rifle stock",
+    "result": "/obj/item/weaponcrafting/stock",
+    "cost": 10,
+    "time": 40
+   },
+   {
+    "title": "rolling pin",
+    "result": "/obj/item/kitchen/rollingpin",
+    "cost": 2,
+    "time": 30
+   },
+   {
+    "title": "wooden chair",
+    "result": "/obj/structure/chair/wood",
+    "cost": 3,
+    "time": 10,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "winged wooden chair",
+    "result": "/obj/structure/chair/wood/wings",
+    "cost": 3,
+    "time": 10,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "wooden barricade",
+    "result": "/obj/structure/barricade/wooden",
+    "cost": 5,
+    "time": 50,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "wooden door",
+    "result": "/obj/structure/mineral_door/wood",
+    "cost": 10,
+    "time": 20,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "coffin",
+    "result": "/obj/structure/closet/crate/coffin",
+    "cost": 5,
+    "time": 15,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "book case",
+    "result": "/obj/structure/bookcase",
+    "cost": 4,
+    "time": 15,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "drying rack",
+    "result": "/obj/machinery/smartfridge/drying_rack",
+    "cost": 10,
+    "time": 15,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "dog bed",
+    "result": "/obj/structure/bed/dogbed",
+    "cost": 10,
+    "time": 10,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "dresser",
+    "result": "/obj/structure/dresser",
+    "cost": 10,
+    "time": 15,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "picture frame",
+    "result": "/obj/item/wallframe/picture",
+    "cost": 1,
+    "time": 10
+   },
+   {
+    "title": "display case chassis",
+    "result": "/obj/structure/displaycase_chassis",
+    "cost": 5,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "wooden buckler",
+    "result": "/obj/item/shield/riot/buckler",
+    "cost": 20,
+    "time": 40
+   },
+   {
+    "title": "apiary",
+    "result": "/obj/structure/beebox",
+    "cost": 40,
+    "time": 50
+   },
+   {
+    "title": "tiki mask",
+    "result": "/obj/item/clothing/mask/gas/tiki_mask",
+    "cost": 2
+   },
+   {
+    "title": "honey frame",
+    "result": "/obj/item/honey_frame",
+    "cost": 5,
+    "time": 10
+   },
+   {
+    "title": "wooden bucket",
+    "result": "/obj/item/reagent_containers/glass/bucket/wooden",
+    "cost": 3,
+    "time": 10
+   },
+   {
+    "title": "rake",
+    "result": "/obj/item/cultivator/rake",
+    "cost": 5,
+    "time": 10
+   },
+   {
+    "title": "ore box",
+    "result": "/obj/structure/ore_box",
+    "cost": 4,
+    "time": 50,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "wooden crate",
+    "result": "/obj/structure/closet/crate/wooden",
+    "cost": 6,
+    "time": 50,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "baseball bat",
+    "result": "/obj/item/melee/baseball_bat",
+    "cost": 5,
+    "time": 15
+   },
+   {
+    "title": "loom",
+    "result": "/obj/structure/loom",
+    "cost": 10,
+    "time": 15,
+    "oneInTurf": true,
+    "onFloor": true
+   },
+   {
+    "title": "mortar",
+    "result": "/obj/item/reagent_containers/glass/mortar",
+    "cost": 3
+   },
+   {
+    "title": "firebrand",
+    "result": "/obj/item/match/firebrand",
+    "cost": 2,
+    "time": 100
+   },
+   {
+    "title": "pew (middle)",
+    "result": "/obj/structure/chair/pew",
+    "cost": 3,
+    "oneInTurf": true,
+    "onFloor": true,
+    "group": "pews"
+   },
+   {
+    "title": "pew (left)",
+    "result": "/obj/structure/chair/pew/left",
+    "cost": 3,
+    "oneInTurf": true,
+    "onFloor": true,
+    "group": "pews"
+   },
+   {
+    "title": "pew (right)",
+    "result": "/obj/structure/chair/pew/right",
+    "cost": 3,
+    "oneInTurf": true,
+    "onFloor": true,
+    "group": "pews"
+   }
+  ],
+  "xeno_recipes": [
+   {
+    "title": "alien helmet",
+    "result": "/obj/item/clothing/head/xenos",
+    "cost": 1
+   },
+   {
+    "title": "alien suit",
+    "result": "/obj/item/clothing/suit/xenos",
+    "cost": 2
+   }
+  ]
+ },
+ "stacks": {
+  "/obj/item/stack/cable_coil": "cable_coil_recipes",
+  "/obj/item/stack/ore/glass": "sand_recipes",
+  "/obj/item/stack/rods": "rod_recipes",
+  "/obj/item/stack/sheet/animalhide/corgi": "corgi_recipes",
+  "/obj/item/stack/sheet/animalhide/gondola": "gondola_recipes",
+  "/obj/item/stack/sheet/animalhide/human": "human_recipes",
+  "/obj/item/stack/sheet/animalhide/monkey": "monkey_recipes",
+  "/obj/item/stack/sheet/animalhide/xeno": "xeno_recipes",
+  "/obj/item/stack/sheet/cardboard": "cardboard_recipes",
+  "/obj/item/stack/sheet/cloth": "cloth_recipes",
+  "/obj/item/stack/sheet/durathread": "durathread_recipes",
+  "/obj/item/stack/sheet/glass": "glass_recipes",
+  "/obj/item/stack/sheet/leather": "leather_recipes",
+  "/obj/item/stack/sheet/metal": "metal_recipes",
+  "/obj/item/stack/sheet/mineral/abductor": "abductor_recipes",
+  "/obj/item/stack/sheet/mineral/adamantine": "adamantine_recipes",
+  "/obj/item/stack/sheet/mineral/bamboo": "bamboo_recipes",
+  "/obj/item/stack/sheet/mineral/bananium": "bananium_recipes",
+  "/obj/item/stack/sheet/mineral/diamond": "diamond_recipes",
+  "/obj/item/stack/sheet/mineral/gold": "gold_recipes",
+  "/obj/item/stack/sheet/mineral/plasma": "plasma_recipes",
+  "/obj/item/stack/sheet/mineral/plastitanium": "plastitanium_recipes",
+  "/obj/item/stack/sheet/mineral/sandbags": "sandbag_recipes",
+  "/obj/item/stack/sheet/mineral/sandstone": "sandstone_recipes",
+  "/obj/item/stack/sheet/mineral/silver": "silver_recipes",
+  "/obj/item/stack/sheet/mineral/snow": "snow_recipes",
+  "/obj/item/stack/sheet/mineral/titanium": "titanium_recipes",
+  "/obj/item/stack/sheet/mineral/uranium": "uranium_recipes",
+  "/obj/item/stack/sheet/mineral/wood": "wood_recipes",
+  "/obj/item/stack/sheet/paperframes": "paperframe_recipes",
+  "/obj/item/stack/sheet/plasmaglass": "pglass_recipes",
+  "/obj/item/stack/sheet/plasmarglass": "prglass_recipes",
+  "/obj/item/stack/sheet/plasteel": "plasteel_recipes",
+  "/obj/item/stack/sheet/plastic": "plastic_recipes",
+  "/obj/item/stack/sheet/plastitaniumglass": "plastitaniumglass_recipes",
+  "/obj/item/stack/sheet/rglass": "reinforced_glass_recipes",
+  "/obj/item/stack/sheet/runed_metal": "runed_metal_recipes",
+  "/obj/item/stack/sheet/sinew": "sinew_recipes",
+  "/obj/item/stack/sheet/titaniumglass": "titaniumglass_recipes",
+  "/obj/item/stack/tile/brass": "brass_recipes",
+  "/obj/item/stack/tile/bronze": "bronze_recipes"
+ }
+}

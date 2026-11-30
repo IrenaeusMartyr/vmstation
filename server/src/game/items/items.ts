@@ -18,6 +18,10 @@ import { prob, stationTime } from "../util";
 import { Stat, Intent } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 import { ChatType } from "@vmstation/shared";
+import { DATA } from "../../config";
+import { readJson } from "../../util/json";
+import { parentOf } from "../../engine/typetree";
+import path from "node:path";
 
 // ---- clothing ----
 export class Clothing extends Item {
@@ -261,6 +265,24 @@ export class Pda extends Item implements UIHost {
 }
 
 // ---- stacks (sheets, rods, tiles, cable coil) ----
+export interface StackRecipe { title: string; result: string; cost: number; time?: number; amount?: number; maxAmount?: number; oneInTurf?: boolean | number; onFloor?: boolean | number; windowChecks?: boolean | number; placementChecks?: number; group?: string }
+let recipeData: { lists: Record<string, StackRecipe[]>; stacks: Record<string, string> } | null = null;
+/** A stack type's recipe list: its own, or the nearest parent's */
+export function recipesFor(type: string): StackRecipe[] {
+  if (!recipeData) {
+    try {
+      recipeData = readJson(path.join(DATA, "vm", "stack_recipes.json"));
+    } catch {
+      recipeData = { lists: {}, stacks: {} };
+    }
+  }
+  for (let t: string | null = type; t && t !== "/obj/item/stack"; t = parentOf(t)) {
+    const list = recipeData!.stacks[t];
+    if (list) return recipeData!.lists[list] ?? [];
+  }
+  return [];
+}
+
 export class Stack extends Item implements UIHost {
   override type = "/obj/item/stack";
   uiKind = "stack";
@@ -272,11 +294,12 @@ export class Stack extends Item implements UIHost {
   mergeType: string | null = null;
   /** Tiles place this floor */
   turfType: string | null = null;
-  /** recipes for crafting walls/tables/chairs from sheets */
-  recipes: { title: string; result: string; cost: number; time: number; oneInTurf?: boolean; onFloor?: boolean }[] = [];
+  /** recipes for crafting walls/tables/chairs from sheets (the original GLOB.*_recipes, server/data/vm/stack_recipes.json) */
+  recipes: StackRecipe[] = [];
 
   override initialize() {
     super.initialize();
+    if (!this.recipes.length) this.recipes = recipesFor(this.type);
     this.updateIcon();
   }
 
@@ -321,7 +344,7 @@ export class Stack extends Item implements UIHost {
     return user.holds(this) && !user.incapacitated();
   }
   uiData() {
-    return { amount: this.amount, recipes: this.recipes.map((r) => ({ title: r.title, cost: r.cost })) };
+    return { amount: this.amount, recipes: this.recipes.map((r) => ({ title: `${r.group ? `${r.group}: ` : ""}${(r.amount ?? 1) > 1 ? `${r.amount}x ` : ""}${r.title}`, cost: r.cost })) };
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     if (action === "build") void this.build(user, Number(params.index));
@@ -345,43 +368,48 @@ export class Stack extends Item implements UIHost {
     return l;
   }
 
+  /** building_checks(): enough material, room for windows, one per tile, on a clear floor */
+  buildingChecks(user: Mob, r: StackRecipe) {
+    const title = escapeHtml(r.title);
+    if (this.amount < r.cost) return user.toChat(`<span class='warning'>You haven't got enough ${escapeHtml(this.name)} to build the ${title}!</span>`), false;
+    const t = user.getTurf();
+    if (!t) return false;
+    if (r.windowChecks) {
+      const fulltile = r.result.includes("/fulltile");
+      const blocked = t.contents.some((c) => c.isType("/obj/structure/window") && ((c as Atom & { fulltile?: boolean }).fulltile || fulltile || c.dir === user.dir));
+      if (blocked) return user.toChat(`<span class='warning'>The ${title} won't fit here!</span>`), false;
+    }
+    if (r.oneInTurf && t.contents.some((c) => c.isType(r.result))) return user.toChat(`<span class='warning'>There is another ${title} here!</span>`), false;
+    if (r.onFloor) {
+      if (!t.isType("/turf/open/floor")) return user.toChat(`<span class='warning'>The ${title} must be constructed on the floor!</span>`), false;
+      for (const c of t.contents) {
+        if (c.isType("/obj/structure/grille") || c.isType("/obj/structure/table") || (c.isType("/obj/structure/window") && !(c as Atom & { fulltile?: boolean }).fulltile)) continue;
+        if (c.density && !(c instanceof Living)) return user.toChat(`<span class='warning'>Theres a ${escapeHtml(c.name)} here. You cant make a ${title} here!</span>`), false;
+      }
+    }
+    // STACK_CHECK_CARDINALS: never right next to another one
+    if (r.placementChecks === 1) for (const n of world.neighbours(t, false)) if (n.contents.some((c) => c.isType(r.result))) return user.toChat(`<span class='warning'>The ${title} must not be built directly adjacent to another!</span>`), false;
+    return true;
+  }
+
   /** The hand-crafting window sends this */
   async build(user: Mob, index: number) {
     const r = this.recipes[index];
-    if (!r || this.amount < r.cost || !user.holds(this)) return;
-    const t = user.getTurf();
-    if (!t) return;
-    if (r.oneInTurf && t.contents.some((c) => c.isType(r.result))) {
-      user.toChat(`<span class='warning'>There is another ${escapeHtml(r.title)} here!</span>`);
-      return;
-    }
+    if (!r || !user.holds(this)) return;
+    if (!this.buildingChecks(user, r)) return;
     if (r.time && !(await user.doAfter(r.time, null))) return;
-    if (!this.use(r.cost)) return;
-    const thing = world.spawn(r.result, t);
+    // Things may have changed while we worked
+    if (!user.holds(this) || !this.buildingChecks(user, r) || !this.use(r.cost)) return;
+    const t = user.getTurf()!;
+    const thing = world.spawn(r.result, t, (r.amount ?? 1) > 1 && r.result.startsWith("/obj/item/stack") ? { amount: r.amount } : undefined);
     thing.dir = user.dir;
     user.toChat(`<span class='notice'>You make ${escapeHtml(r.title)}.</span>`);
   }
 }
 
-/** Metal sheets know how to build the basics */
+/** Metal sheets: everything in the original metal_recipes (stools to airlock assemblies) comes from the data */
 export class MetalSheet extends Stack {
   override type = "/obj/item/stack/sheet/metal";
-  override recipes = [
-    { title: "stool", result: "/obj/structure/chair/stool", cost: 1, time: 0, oneInTurf: true, onFloor: true },
-    { title: "chair", result: "/obj/structure/chair", cost: 1, time: 0, oneInTurf: true, onFloor: true },
-    { title: "bed", result: "/obj/structure/bed", cost: 2, time: 0, oneInTurf: true, onFloor: true },
-    { title: "rack parts", result: "/obj/item/rack_parts", cost: 1, time: 0 },
-    { title: "closet", result: "/obj/structure/closet", cost: 2, time: 15, oneInTurf: true, onFloor: true },
-    { title: "table frame", result: "/obj/structure/table_frame", cost: 1, time: 10, oneInTurf: true, onFloor: true },
-    { title: "wall girders", result: "/obj/structure/girder", cost: 2, time: 40, oneInTurf: true, onFloor: true },
-    { title: "floor tile", result: "/obj/item/stack/tile/plasteel", cost: 1, time: 0 },
-    { title: "metal rod", result: "/obj/item/stack/rods", cost: 1, time: 0 },
-    { title: "computer frame", result: "/obj/structure/frame/computer", cost: 5, time: 25, oneInTurf: true, onFloor: true },
-    { title: "machine frame", result: "/obj/structure/frame/machine", cost: 5, time: 25, oneInTurf: true, onFloor: true },
-    { title: "airlock assembly", result: "/obj/structure/door_assembly", cost: 4, time: 50, oneInTurf: true, onFloor: true },
-    { title: "light fixture frame", result: "/obj/item/wallframe/light_fixture", cost: 2, time: 0 },
-    { title: "apc frame", result: "/obj/item/wallframe/apc", cost: 2, time: 0 },
-  ];
 }
 
 // ---- tools ----
