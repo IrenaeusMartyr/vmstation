@@ -253,3 +253,32 @@ registerWindow("rnd", (c) => {
       h("div", { class: "dim" }, n.desc), h("div", { class: "dim", style: "font-size:10px" }, n.designs.join(", ")))),
   );
 });
+
+registerWindow("records", (c) => {
+  const d = c.data;
+  if (!d.allowed) c.body.append(h("div", { class: "bad" }, "Access denied. You can read, but not edit."));
+  const sel = d.records.find((r: any) => r.id === c.state.sel);
+  if (!sel) {
+    c.body.append(...d.records.map((r: any) => h("div", { class: "row" }, h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.state.sel = r.id; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, `${r.name} - ${r.rank}`), d.kind === "sec" && r.criminal !== "None" ? h("span", { class: "bad" }, r.criminal) : "")));
+    return;
+  }
+  const notes = h("textarea", { "data-key": "notes", style: "width:100%;height:80px" }) as HTMLTextAreaElement;
+  notes.value = sel.notes;
+  c.body.append(
+    h("button", { onclick: () => { c.state.sel = null; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, "< Back"),
+    h("div", { class: "section" }, h("h3", null, `${sel.name} - ${sel.rank}`), ...sel.fields.map(([k, v]: [string, string]) => h("div", null, h("b", null, `${k}: `), v))),
+    d.kind === "sec" ? h("div", { class: "row" }, ...["None", "*Arrest*", "Incarcerated", "Paroled", "Discharged"].map((s) => h("button", { class: s === sel.criminal ? "selected" : "", onclick: () => c.act("status", { id: sel.id, value: s }) }, s))) : "",
+    d.kind === "sec" ? h("div", { class: "section" }, h("h3", null, "Crimes"), ...sel.crimes.map((x: any) => h("div", null, `${x.time} ${x.crime}: ${x.details} (${x.author})`)), h("button", { onclick: () => { const cr = prompt("Crime"); if (cr) c.act("crime", { id: sel.id, crime: cr, details: prompt("Details") ?? "" }); } }, "Add crime")) : "",
+    h("div", { class: "section" }, h("h3", null, "Notes"), notes, h("button", { onclick: () => c.act("notes", { id: sel.id, text: notes.value }) }, "Save notes")),
+  );
+});
+
+registerWindow("crewmonitor", (c) => {
+  const t = h("table", null, h("tr", null, h("th", null, "Name"), h("th", null, "Status"), h("th", null, "Vitals"), h("th", null, "Location")));
+  for (const m of c.data.crew) t.append(h("tr", null, h("td", null, `${m.name} (${m.job})`), h("td", { class: m.alive ? "good" : "bad" }, m.alive ? "Alive" : "DEAD"), h("td", null, m.vitals ? `${m.vitals.oxy}/${m.vitals.tox}/${m.vitals.burn}/${m.vitals.brute}` : "-"), h("td", null, m.area ? `${m.area} (${m.pos.join(",")})` : "-")));
+  c.body.append(h("div", { class: "dim" }, "Vitals: oxy/tox/burn/brute"), t);
+});
+
+registerWindow("cameras", (c) => {
+  c.body.append(h("button", { onclick: () => c.act("stop") }, "Stop watching"), ...c.data.cameras.map((cam: any) => h("div", null, h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.act("view", { id: cam.id }); } }, cam.name))));
+});

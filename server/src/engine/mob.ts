@@ -137,6 +137,11 @@ export class Mob extends Movable {
   /** the player pressed a direction. walk, or wiggle in whatever we're stuck in */
   relayMove(dir: number) {
     const now = Date.now();
+    // watching a camera? walking snaps ur view back to urself
+    if (this.eye && this.eye.isType("/obj/machinery/camera")) {
+      this.eye = null;
+      return;
+    }
     if (this.loc && !this.loc.isTurf()) {
       // in a locker, a mech, a vent... let it decide
       (this.loc as any).relaymove?.(this, dir);
