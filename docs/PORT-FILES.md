@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 574 ported, 1795 typetree only, 559 not ported, 2928 files.
+Totals: 576 ported, 1793 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -430,7 +430,7 @@ Totals: 574 ported, 1795 typetree only, 559 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | brain_trauma.dm | typetree only | 1 | - |
-| creepy_trauma.dm | typetree only | 1 | - |
+| creepy_trauma.dm | ported | 1 | [src/game/medical/traumas_special.ts](../server/src/game/medical/traumas_special.ts) |
 | hypnosis.dm | ported | 1 | [src/game/medical/traumas.ts](../server/src/game/medical/traumas.ts) |
 | imaginary_friend.dm | ported | 6 | [src/game/medical/traumas_special.ts](../server/src/game/medical/traumas_special.ts) |
 | magic.dm | typetree only | 6 | - |
@@ -2857,7 +2857,7 @@ Totals: 574 ported, 1795 typetree only, 559 not ported, 2928 files.
 | camerafailure.dm | typetree only | 2 | - |
 | carp_migration.dm | typetree only | 2 | - |
 | communications_blackout.dm | typetree only | 2 | - |
-| creep_awakening.dm | typetree only | 2 | - |
+| creep_awakening.dm | ported | 2 | [src/game/medical/traumas_special.ts](../server/src/game/medical/traumas_special.ts) |
 | devil.dm | typetree only | 2 | - |
 | disease_outbreak.dm | typetree only | 2 | - |
 | dust.dm | typetree only | 4 | - |

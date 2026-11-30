@@ -3,7 +3,7 @@
 // around and can't touch anything; a split personality is a second mind in your head that takes the wheel
 // now and then, while you watch helplessly from the back seat
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat, type MobAction } from "../../engine/mob";
 import type { Overlay } from "@vmstation/shared";
 import { dirOffset } from "@vmstation/shared";
@@ -12,7 +12,7 @@ import { Human } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { JOBS, equipOutfit } from "../jobs";
 import { pollGhosts } from "../ghost_poll";
-import { registerTraumaBehaviour, cureTrauma, type Trauma } from "./traumas";
+import { registerTraumaBehaviour, cureTrauma, traumasOf, type Trauma } from "./traumas";
 import { pick, prob } from "../util";
 import { log, LogCategory } from "../../log";
 import type { Player } from "../../net/player";
@@ -227,3 +227,204 @@ registerTraumaBehaviour("/datum/brain_trauma/severe/split_personality", {
 
 registerType("/mob/camera/imaginary_friend", ImaginaryFriend);
 registerType("/mob/living/split_personality", SplitPersonality);
+
+// ---- obsession (creepy_trauma.dm, antagonists/creep): the voices pick someone for you to stalk ----
+import { AntagDatum, Objective, possibleTargets } from "../antag/antag";
+import { addMoodEvent } from "../mood";
+import { Living } from "../mobs/living";
+import { Photo } from "../items/camera";
+import { registerEvent } from "../events/events";
+
+const DEPARTMENTS: string[][] = [
+  ["Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer", "Quartermaster"],
+  ["Security Officer", "Warden", "Detective", "Head of Security"],
+  ["Station Engineer", "Atmospheric Technician", "Chief Engineer"],
+  ["Medical Doctor", "Chemist", "Geneticist", "Virologist", "Chief Medical Officer"],
+  ["Scientist", "Roboticist", "Research Director"],
+  ["Cargo Technician", "Shaft Miner", "Quartermaster"],
+  ["Bartender", "Cook", "Botanist", "Janitor", "Clown", "Mime", "Curator", "Lawyer", "Chaplain", "Assistant"],
+];
+
+class SpendTimeObjective extends Objective {
+  explanation = "";
+  timer = 1800; // deciseconds, 3 minutes of the original's "5 minutes" comment
+  constructor(owner: AntagDatum, readonly target: Human) {
+    super(owner);
+    this.explanation = `Spend ${Math.round(this.timer / 600)} minutes around ${target.realName} while they're alive.`;
+  }
+  check() {
+    return this.timer <= 0;
+  }
+}
+class HugObjective extends Objective {
+  explanation = "";
+  hugsNeeded = 4 + Math.floor(Math.random() * 3);
+  constructor(owner: AntagDatum, readonly trauma: Trauma, readonly target: Human) {
+    super(owner);
+    this.explanation = `Hug ${target.realName} ${this.hugsNeeded} times while they're alive.`;
+  }
+  check() {
+    return (this.trauma.data.hugs ?? 0) >= this.hugsNeeded;
+  }
+}
+class PolaroidObjective extends Objective {
+  explanation = "";
+  constructor(owner: AntagDatum, readonly target: Human) {
+    super(owner);
+    this.explanation = `Take a photo of ${target.realName} while they're alive.`;
+  }
+  check() {
+    const body = this.owner.body;
+    if (!body) return false;
+    const stash: Atom[] = [];
+    const walk = (a: Atom) => a.contents.forEach((c: Atom) => (stash.push(c), walk(c)));
+    walk(body);
+    return stash.some((p) => p instanceof Photo && !!p.picture?.desc?.includes(this.target.realName));
+  }
+}
+class MurderObjective extends Objective {
+  explanation = "";
+  constructor(owner: AntagDatum, readonly target: Human | null, coworkerOf?: Human) {
+    super(owner);
+    this.explanation = !target ? "Free Objective" : coworkerOf ? `Murder ${target.realName}, ${coworkerOf.realName}'s coworker.` : `Murder ${target.realName}, the ${target.job}.`;
+  }
+  check() {
+    const t = this.target;
+    return !t || t.destroyed || t.stat === Stat.Dead;
+  }
+}
+
+class ObsessedAntag extends AntagDatum {
+  override id = "obsessed";
+  override name = "Obsessed";
+  override roleColor = "#bd5fb5";
+  forge(t: Trauma, target: Human) {
+    const options: (() => Objective)[] = [
+      () => {
+        const o = new SpendTimeObjective(this, target);
+        t.data.spendtime = o;
+        return o;
+      },
+      () => new PolaroidObjective(this, target),
+      () => new HugObjective(this, t, target),
+    ];
+    // Jealousy: a coworker of theirs (or anyone else) has to go
+    const dept = DEPARTMENTS.find((d) => d.includes(target.job ?? ""));
+    const coworkers = possibleTargets([this.body!, target]).filter((h) => dept?.includes(h.job ?? ""));
+    const others = coworkers.length ? coworkers : possibleTargets([this.body!, target]);
+    if (others.length) options.push(() => new MurderObjective(this, pick(others), target));
+    for (let i = 0; i < 2 && options.length; i++) this.objectives.push(options.splice(Math.floor(Math.random() * options.length), 1)[0]());
+    this.objectives.push(new MurderObjective(this, target));
+  }
+  override greet() {
+    const body = this.body;
+    if (!body) return;
+    body.playSound?.("sound/ambience/antag/creepalert.ogg", 100, false);
+    body.toChat("<span class='boldannounce'>You are the Obsessed!</span>");
+    body.toChat("<b>The Voices have reached out to you, and are using you to complete their evil deeds.</b>");
+    body.toChat(`<b>You don't know their connection, but The Voices compel you to stalk ${e(String(this.target?.realName ?? "someone"))}, forcing them into a state of constant paranoia.</b>`);
+    body.toChat("<b>The Voices will retaliate if you fail to complete your tasks or spend too long away from your target.</b>");
+    body.toChat("<span class='boldannounce'>This role does NOT enable you to otherwise surpass what's deemed creepy behavior per the rules.</span>");
+    super.greet();
+  }
+  target: Human | null = null;
+}
+
+/** Someone else on the crew with a job, who isn't us */
+function findObsession(owner: Human) {
+  const options = possibleTargets([owner]).filter((h) => !!h.client);
+  return options.length ? pick(options) : null;
+}
+
+/** social_interaction(): trying to talk while looking at them goes badly */
+function socialInteraction(h: Human) {
+  h.stuttering = Math.max(3, h.stuttering);
+  h.eyeBlurry = Math.max(h.eyeBlurry, 10);
+  switch (1 + Math.floor(Math.random() * 4)) {
+    case 1:
+      h.vomit();
+      return true;
+    case 2:
+      h.emote("cough", false);
+      h.dizziness += 10;
+      return true;
+    case 3:
+      h.toChat("<span class='userdanger'>You feel your heart lurching in your chest...</span>");
+      h.stun(20);
+      return false;
+    default:
+      h.toChat("<span class='warning'>You faint.</span>");
+      h.unconscious(80);
+      return true;
+  }
+}
+
+registerTraumaBehaviour("/datum/brain_trauma/special/obsessed", {
+  gain(t) {
+    const target = (t.data.obsession as Human | undefined) ?? findObsession(t.owner);
+    if (!target) return void cureTrauma(t, true);
+    t.data.obsession = target;
+    t.data.away = 0;
+    t.data.hugs = 0;
+    t.owner.toChat("<span class='warning'>You hear a sickening, raspy voice in your head. It wants one small task of you...</span>");
+    const antag = new ObsessedAntag(t.owner);
+    antag.target = target;
+    antag.forge(t, target);
+    antag.onGain();
+    antag.greet();
+    t.data.antag = antag;
+  },
+  life(t) {
+    const target = t.data.obsession as Human | undefined;
+    if (!target || target.destroyed || target.stat === Stat.Dead) {
+      t.data.viewing = false;
+      return;
+    }
+    const near = world.inView(t.owner, target, 7);
+    t.data.viewing = near;
+    if (near) {
+      addMoodEvent(t.owner, "creeping", "creeping", target.name);
+      t.data.away = 0;
+      const st = t.data.spendtime as SpendTimeObjective | undefined;
+      if (st) st.timer -= 20;
+    } else {
+      t.data.away += 20;
+      addMoodEvent(t.owner, "creeping", t.data.away > 1800 ? "notcreepingsevere" : "notcreeping", target.name);
+    }
+  },
+  speech(t, out) {
+    // Too overjoyed to get the words out while they're watching
+    if (!t.data.viewing) return;
+    const sanity = (t.owner as Human & { sanity?: number }).sanity ?? 0;
+    if (sanity >= 125 && socialInteraction(t.owner)) out.text = "";
+  },
+  lose(t) {
+    const a = t.data.antag as ObsessedAntag | undefined;
+    if (a) t.owner.antags.delete(a.id);
+  },
+});
+world.events.on("hugged", (target: Mob, user: Mob) => {
+  if (!(user instanceof Human)) return;
+  for (const tr of traumasOf(user)) if (tr.path === "/datum/brain_trauma/special/obsessed" && tr.data.obsession === target) tr.data.hugs = (tr.data.hugs ?? 0) + 1;
+});
+
+// events/creep_awakening.dm: one crewmember (who opted in) wakes up obsessed
+registerEvent({
+  id: "obsessed",
+  name: "Obsession Awakening",
+  path: "/datum/round_event_control/obsessed",
+  fallbackWeight: 10,
+  maxOccurrences: 1,
+  minPlayers: 20,
+  run: () => {
+    const candidates = [...world.mobs].filter((m): m is Human => m instanceof Human && !!m.client && m.stat !== Stat.Dead && !!m.job && !m.antags.has("obsessed") && !!(playerOf(m)?.prefs as { beSpecial?: string[] } | undefined)?.beSpecial?.includes("obsessed"));
+    for (const h of candidates.sort(() => Math.random() - 0.5)) {
+      world.events.emit("gainTrauma", h, "/datum/brain_trauma/special/obsessed", 2);
+      if (h.antags.has("obsessed")) {
+        for (const p of world.players) if (p.mob instanceof Observer) p.toChat(`<span class='ghostalert'>${e(h.realName)} has become obsessed.</span>`);
+        break;
+      }
+    }
+  },
+});
+void Living;

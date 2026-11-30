@@ -37,3 +37,22 @@ test("imaginary friend and split personality", async () => {
   await new Promise((r) => setTimeout(r, 600));
   assert.ok(!T.traumasOf(host).some((x: any) => x.path === "/datum/brain_trauma/severe/split_personality"), "no volunteers, no second personality");
 });
+
+test("obsession", async () => {
+  const { world } = await import("../src/engine/world");
+  const T = (await import("../src/game/medical/traumas")) as any;
+  let floor: any = null;
+  for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density) { floor = t; break; }
+  const creep = world.spawn<any>("/mob/living/carbon/human", floor);
+  const crush = world.spawn<any>("/mob/living/carbon/human", floor);
+  creep.ckey = "creep"; crush.ckey = "crush";
+  creep.job = "Assistant"; crush.job = "Botanist";
+  crush.client = {} as any;
+  const t = T.gainTrauma(creep, "/datum/brain_trauma/special/obsessed", 2);
+  assert.ok(t, "gained");
+  assert.equal(t.data.obsession, crush, "obsessed with the only other crewmember");
+  assert.ok(creep.antags.has("obsessed"), "an antagonist now");
+  const antag = creep.antags.get("obsessed");
+  assert.ok(antag.objectives.length >= 2, "has objectives");
+  assert.match(antag.objectives[antag.objectives.length - 1].explanation, /Murder/);
+});
