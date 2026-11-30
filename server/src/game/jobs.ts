@@ -155,6 +155,14 @@ export function divideOccupations(players: Player[]): Map<Player, string> {
 export function spawnPointFor(title: string, latejoin: boolean): Turf | null {
   const starts = landmarks("/obj/effect/landmark/start");
   const clear = (t: Turf | null) => !!t && !t.isBlocked();
+  // silicons have their own spots: the ai core, and cyborgs start at their landmark or robotics
+  if (title === "AI") {
+    const ai = landmarks("/obj/effect/landmark/start/ai").find((l) => !(l as any).used);
+    if (ai) {
+      (ai as any).used = true;
+      return ai.getTurf();
+    }
+  }
   if (!latejoin) {
     const marks = starts.filter((l) => l.name === title && !(l as any).used);
     if (marks.length) {

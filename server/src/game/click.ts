@@ -15,6 +15,7 @@ import { Movable } from "../engine/movable";
 import { world } from "../engine/world";
 import { Living } from "./mobs/living";
 import { Observer } from "./mobs/observer";
+import { AI } from "./mobs/silicon";
 import { log } from "../log";
 
 export interface ClickParams {
@@ -51,6 +52,8 @@ export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
   if (pre.handled) return;
 
   if (mob instanceof Observer) return ghostClick(mob, target);
+  // the ai clicks things from anywhere it can see
+  if (mob instanceof AI) return mob.aiClick(target, params);
   if (mob.stat !== 0) return;
   if (mob.incapacitated(true)) return;
 

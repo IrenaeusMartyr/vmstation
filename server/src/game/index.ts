@@ -55,6 +55,7 @@ import "./antag/wizard";
 import "./antag/cult";
 import "./antag/gang";
 import "./antag/blob";
+import "./mobs/silicon";
 import "./gamemodes/meteor";
 import "./reagents/holder";
 import "./reagents/effects";

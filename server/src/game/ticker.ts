@@ -15,6 +15,7 @@ import { stringsFile } from "./strings";
 import { modes, type GameMode, pickMode } from "./gamemodes/modes";
 import { db } from "../database/db";
 import { antagReport } from "./antag/antag";
+import { spawnSilicon } from "./mobs/silicon";
 
 export type Phase = "lobby" | "setup" | "playing" | "ending";
 
@@ -115,12 +116,17 @@ class TickerSubsystem extends Subsystem {
   spawnCrew(p: Player, title: string, latejoin: boolean): Human | null {
     const job = JOBS.get(title);
     if (!job) return null;
-    if (job.silicon && title === "AI") {
-      // ai is handled by the silicon module
-      const ai = (world as any).spawnAI?.(p, latejoin);
-      if (ai) return null;
-    }
     const t = spawnPointFor(title, latejoin);
+    if (job.silicon) {
+      if (!t) return null;
+      p.inLobby = false;
+      p.ready = false;
+      spawnSilicon(p, title, t);
+      job.currentPositions += latejoin ? 1 : 0;
+      this.manifest.push({ name: p.mob?.name ?? title, job: title, department: job.department });
+      p.send(S2C.lobby, this.lobbyPacket(p));
+      return null;
+    }
     if (!t) return null;
     const h = world.spawn<Human>("/mob/living/carbon/human", t);
     applyPrefsToHuman(h, p);
