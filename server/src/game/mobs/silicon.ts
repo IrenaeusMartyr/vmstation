@@ -386,6 +386,14 @@ export class Cyborg extends Silicon {
   }
 
   /** flashes knock borgs down. its their one weakness */
+  /** EMPs hit borgs hard: stunned, hurt, and the cell takes a beating */
+  override empAct(severity: number) {
+    super.empAct(severity);
+    this.unconscious(severity === 1 ? 80 : 40);
+    this.adjustBruteLoss(severity === 1 ? 20 : 10);
+    this.toChat("<span class='userdanger'>*BZZZT* Electromagnetic pulse detected! Systems rebooting...</span>");
+  }
+
   override flash(intensity: number, ds: number) {
     this.paralyze(ds);
     this.client?.sendFx({ kind: "flash", duration: ds * 100 });

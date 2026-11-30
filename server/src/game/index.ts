@@ -98,6 +98,7 @@ import "./medical/organs";
 import "./combat/pins";
 import "./mobs/limbs";
 import "./reagents/special";
+import "./combat/grenades";
 import { placeLostRadio } from "./machinery/jukebox";
 import "./gamemodes/meteor";
 import "./reagents/holder";

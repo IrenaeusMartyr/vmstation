@@ -39,7 +39,7 @@ function turfOf(holder: Reagents): Turf | null {
 }
 
 /** spread the holder's reagents onto everyone near (smoke and foam both do this) */
-function dose(holder: Reagents, t: Turf, range: number, verb: string) {
+export function dose(holder: Reagents, t: Turf, range: number, verb: string) {
   const victims = world.mobsInView(t, range).filter((m): m is Living => m instanceof Living);
   if (!victims.length || holder.total <= 0) return;
   const share = holder.total / (victims.length + 1);
@@ -51,7 +51,7 @@ function dose(holder: Reagents, t: Turf, range: number, verb: string) {
 }
 
 /** a short-lived visual effect cloud */
-function cloud(t: Turf, range: number, path: string, seconds: number) {
+export function cloud(t: Turf, range: number, path: string, seconds: number) {
   if (!typeExists(path)) return;
   for (const n of world.turfsInRange(t, range)) {
     if (n.density) continue;

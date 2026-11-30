@@ -33,6 +33,11 @@ export class Cell extends Item {
     this.charge -= amount;
     return true;
   }
+  /** EMPs drain cells, like the og cell emp_act (1000 / severity per pulse... roughly) */
+  override empAct(severity: number) {
+    this.charge = Math.max(0, this.charge - this.maxcharge / (severity * 2));
+    this.holder?.updateInhands?.();
+  }
   give(amount: number) {
     const got = Math.min(amount, this.maxcharge - this.charge);
     this.charge += got;
@@ -705,8 +710,16 @@ export class Grenade extends Item {
           }
         }
       }
-    } else (world as any).explosion?.(this, 0, 1, 2, 3);
+    } else if (!this.detonateHooked()) {
+      (world as any).explosion?.(this, 0, 1, 2, 3);
+    }
     this.qdel();
+  }
+  /** the other grenade kinds live in combat/grenades.ts */
+  detonateHooked(): boolean {
+    const r = { handled: false };
+    world.events.emit("grenadeDetonate", this, r);
+    return r.handled;
   }
 }
 

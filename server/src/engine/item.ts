@@ -139,6 +139,11 @@ export class Item extends Obj {
     };
   }
 
+  /** EMPs hit whatever's inside too (cells in guns, stuff in bags) */
+  override empAct(severity: number) {
+    for (const c of this.contents) c.empAct(severity);
+  }
+
   /** a short tool check: is this a screwdriver etc */
   isTool(behaviour: string) {
     return this.toolBehaviour === behaviour;

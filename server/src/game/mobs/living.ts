@@ -374,6 +374,11 @@ export class Living extends Mob {
     world.events.emit("mobExploded", this, severity);
   }
 
+  /** EMPs fry whatever u carry (cells, radios, guns). silicons override this to get properly zapped */
+  override empAct(severity: number) {
+    for (const c of this.contents) c.empAct(severity);
+  }
+
   /** gib. bits everywhere */
   gib() {
     const t = this.getTurf();

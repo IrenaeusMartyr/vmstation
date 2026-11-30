@@ -15,6 +15,8 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** ATMOS PIPES ACTUALLY WORK. the distro carries real gas from the atmos chambers through the pumps and mixers to every vent, scrubbers dump into the waste loop, and atmos techs can set pumps, filters, mixers and freezers. max those pumps at roundstart like the old days.
 - **bugfix** atmos pipes show up again (they were missing from every map), and a bunch of mapped items that only existed as code in the og (loaded defibs, filled belts, fire closets...) spawn properly now.
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
+- **bugfix** grenades do what they say on the tin: EMP grenades pulse, smoke grenades smoke, delivery grenades deliver (carp!), clusterbangs scatter, chem grenades mix their chems. they used to all just explode.
+- **bugfix** EMPs actually do things to people and their stuff: cells drain, borgs get fried.
 - **bugfix** explosions actually hurt people now (they used to only wreck the floor around u). devastation gibs unless ur wearing serious bomb armor.
 - **rscadd** limbs and dismemberment: big sharp weapons and explosions can take limbs (or heads) off. limb attachment surgery puts them back, organic or robotic.
 - **rscadd** ORGANS. everyone has a brain, heart, lungs, liver and friends. organ manipulation surgery takes them out or puts them in. a brain in an MMI goes into a cyborg.
