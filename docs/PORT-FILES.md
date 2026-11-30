@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 596 ported, 1773 typetree only, 559 not ported, 2928 files.
+Totals: 597 ported, 1772 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -1302,7 +1302,7 @@ Totals: 596 ported, 1773 typetree only, 559 not ported, 2928 files.
 | handcuffs.dm | ported | 24 | [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts), [src/game/items/office.ts](../server/src/game/items/office.ts) |
 | his_grace.dm | typetree only | 1 | - |
 | holosign_creator.dm | typetree only | 7 | - |
-| holy_weapons.dm | typetree only | 51 | - |
+| holy_weapons.dm | ported | 51 | [src/game/religion/nullrod.ts](../server/src/game/religion/nullrod.ts) |
 | hot_potato.dm | typetree only | 4 | - |
 | hourglass.dm | typetree only | 2 | - |
 | inducer.dm | typetree only | 2 | - |
