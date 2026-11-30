@@ -1,0 +1,530 @@
+// medical: health analyzers, defibs, sleepers, cloning. ported from game/objects/items/devices/scanners.dm,
+// defib.dm, machinery/sleeper.dm, machinery/cloning.dm + computer/cloning.dm
+import type { Overlay } from "@vmstation/shared";
+import { Item } from "../../engine/item";
+import type { Mob } from "../../engine/mob";
+import type { Atom } from "../../engine/atom";
+import { escapeHtml } from "../../engine/atom";
+import { registerType, create } from "../../engine/registry";
+import { world } from "../../engine/world";
+import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
+import { Computer } from "../machinery/computer";
+import { Living } from "../mobs/living";
+import { Carbon, Human } from "../mobs/human";
+import { Observer } from "../mobs/observer";
+import { Cell } from "../combat/weapons";
+import { reagentName } from "../reagents/holder";
+import type { UIHost } from "../ui";
+import { openUI, updateUIs } from "../ui";
+import { log } from "../../log";
+import { prob } from "../util";
+import type { Player } from "../../net/player";
+
+// ---- health analyzer ----
+export function healthScan(user: Mob, m: Living, advanced = false) {
+  const pct = Math.round((m.health / m.maxHealth) * 100);
+  const lines = [
+    `<b>Analyzing results for ${escapeHtml(m.name)}:</b>`,
+    `Overall status: ${m.stat === 3 ? "<span class='danger'>Deceased</span>" : `${pct}% healthy`}`,
+    `Damage Specifics: <span style='color:#4fa0ff'>${Math.round(m.oxyLoss)}</span>-<span style='color:#46cd46'>${Math.round(m.toxLoss)}</span>-<span style='color:#ff8000'>${Math.round(m.fireLoss)}</span>-<span style='color:#ff3333'>${Math.round(m.bruteLoss)}</span> (oxy-tox-burn-brute)`,
+  ];
+  if (m.cloneLoss) lines.push(`<span class='warning'>Subject appears to have ${m.cloneLoss > 30 ? "severe" : "minor"} cellular damage.</span>`);
+  if (m.brainLoss) lines.push(`<span class='warning'>Subject has ${m.brainLoss > 100 ? "severe" : "minor"} brain damage.</span>`);
+  lines.push(`Body temperature: ${(m.bodytemperature - 273.15).toFixed(1)} &deg;C`);
+  if (m.stat === 3) lines.push(`<span class='danger'>Time of death: ${new Date(m.timeOfDeath).toLocaleTimeString()}</span>`);
+  if (m instanceof Human) {
+    const blood = Math.round((m.bloodVolume / 560) * 100);
+    lines.push(`Blood level: ${blood < 80 ? `<span class='danger'>${blood}%</span>` : `${blood}%`}, ${Math.round(m.bloodVolume)} cl`);
+    if (m.quirks.length) lines.push(`<span class='notice'>Medical record notes: ${escapeHtml(m.quirks.join(", "))}</span>`);
+  }
+  if (m instanceof Carbon && m.reagents.list.length) {
+    lines.push("Subject contains the following reagents:");
+    for (const r of m.reagents.list) lines.push(`&nbsp;&nbsp;${r.volume.toFixed(1)} units of ${escapeHtml(reagentName(r.path))}${r.overdosed ? " <span class='danger'>- OVERDOSING</span>" : ""}`);
+  }
+  if (m.stat === 3 && m.ckey && !m.client && !findGhost(m)) lines.push("<span class='danger'>The patient's soul has departed. They cannot be revived.</span>");
+  user.toChat(`<div class='examine'>${lines.join("<br>")}</div>`);
+  void advanced;
+}
+
+export class HealthAnalyzer extends Item {
+  override type = "/obj/item/healthanalyzer";
+  override attack(target: Mob, user: Mob) {
+    if (!(target instanceof Living)) return;
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} analyzes ${escapeHtml(target.name)}'s vitals.</span>`);
+    healthScan(user, target);
+  }
+  override attackSelf(user: Mob) {
+    if (user instanceof Living) healthScan(user, user);
+  }
+}
+
+/** the ghost that used to be in this body, if they're still around */
+export function findGhost(body: Mob): Player | null {
+  for (const p of world.players) if (p.mob instanceof Observer && p.mob.body === body && p.mob.canReenter) return p;
+  return null;
+}
+
+// ---- defibrillator ----
+const DEFIB_TIME_LIMIT = 5 * 60 * 1000; // 5 minutes after death, then the brain is too far gone
+
+export class Defibrillator extends Item {
+  override type = "/obj/item/defibrillator";
+  cell: Cell | null = null;
+  paddles: Paddles | null = null;
+  on = false;
+  safety = true;
+  cooldown = 0;
+  cellType = "/obj/item/stock_parts/cell/high";
+
+  override initialize() {
+    super.initialize();
+    if (this.type.includes("loaded") || this.type.includes("compact") || this.type.includes("combat")) {
+      this.cell = create<Cell>(this.cellType);
+      world.register(this.cell);
+      this.cell.forceMove(this);
+      this.cell.initialize();
+    }
+    this.paddles = create<Paddles>("/obj/item/twohanded/shockpaddles");
+    world.register(this.paddles);
+    this.paddles.unit = this;
+    this.paddles.forceMove(this);
+    this.paddles.initialize();
+    this.updateIcon();
+  }
+
+  override buildOverlays(): Overlay[] {
+    const o: Overlay[] = [];
+    if (this.on) o.push({ icon: this.icon, state: `${this.iconState}-paddles`, layer: 0.1 });
+    if (this.cell) {
+      const pct = this.cell.percent();
+      if (pct > 0) o.push({ icon: this.icon, state: `${this.iconState}-charge${Math.max(1, Math.round(pct / 25) * 25)}`, layer: 0.2 });
+    } else o.push({ icon: this.icon, state: `${this.iconState}-nocell`, layer: 0.2 });
+    if (!this.safety) o.push({ icon: this.icon, state: `${this.iconState}-emagged`, layer: 0.3 });
+    return o;
+  }
+
+  /** take out / put away the paddles */
+  override attackSelf(user: Mob) {
+    if (!this.paddles) return;
+    if (this.paddles.loc === this) {
+      if (!user.putInHands(this.paddles, false)) {
+        user.toChat("<span class='warning'>You need a free hand to hold the paddles!</span>");
+        return;
+      }
+      this.on = true;
+    } else this.retractPaddles();
+    this.updateIcon();
+  }
+
+  retractPaddles() {
+    if (!this.paddles) return;
+    this.paddles.holder?.unequip(this.paddles, true);
+    this.paddles.forceMove(this);
+    this.on = false;
+    this.updateIcon();
+  }
+
+  override attackBy(item: Item, user: Mob) {
+    // swapping cells. NOTE: the og had a bug where a charger + a defib could farm infinite charge (issue list).
+    // here the cell is a real cell: it only holds what it holds, chargers just fill it to max
+    if (item instanceof Cell) {
+      if (this.cell) {
+        user.toChat(`<span class='warning'>${escapeHtml(this.name)} already has a cell.</span>`);
+        return true;
+      }
+      if (!user.transferItemTo(item, this)) return true;
+      this.cell = item;
+      user.toChat("<span class='notice'>You install a cell in the defibrillator.</span>");
+      this.updateIcon();
+      return true;
+    }
+    if (item.isTool("screwdriver") && this.cell) {
+      const c = this.cell;
+      this.cell = null;
+      c.forceMove(this.getTurf());
+      user.putInHands(c);
+      user.toChat("<span class='notice'>You remove the cell from the defibrillator.</span>");
+      this.updateIcon();
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+
+  override emagAct(user: Mob | null) {
+    this.safety = !this.safety;
+    user?.toChat(`<span class='warning'>You silently ${this.safety ? "enable" : "disable"} ${escapeHtml(this.name)}'s safety protocols with the cryptographic sequencer.</span>`);
+    this.updateIcon();
+    return true;
+  }
+
+  override dropped(user: Mob) {
+    super.dropped(user);
+    this.retractPaddles();
+  }
+}
+
+export class Paddles extends Item {
+  override type = "/obj/item/twohanded/shockpaddles";
+  unit: Defibrillator | null = null;
+  busy = false;
+
+  override dropped(user: Mob) {
+    super.dropped(user);
+    // paddles snap back into the unit if u let go of them
+    this.addTimer(() => this.unit?.retractPaddles(), 1);
+  }
+
+  override async attack(target: Mob, user: Mob) {
+    const unit = this.unit;
+    if (!unit || this.busy || !(target instanceof Human)) return;
+    if (Date.now() < unit.cooldown) {
+      user.toChat(`<span class='warning'>${escapeHtml(unit.name)} is recharging!</span>`);
+      return;
+    }
+    if (!unit.cell || unit.cell.charge < 1000) {
+      user.toChat("<span class='warning'>The defibrillator is out of charge!</span>");
+      this.playSound("sound/machines/defib_failed.ogg", 50, false);
+      return;
+    }
+    // harm intent with safeties off = zap the living. tg called this the disarm/harm shock
+    if (user.intent === "harm" && !unit.safety && target.stat !== 3) {
+      this.busy = true;
+      user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} begins to place the paddles on ${escapeHtml(target.name)}'s chest!</span>`);
+      const ok = await user.doAfter(15, target, { needHands: false });
+      this.busy = false;
+      if (!ok || !unit.cell.use(1000)) return;
+      target.paralyze(100);
+      target.adjustFireLoss(15);
+      target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} zaps ${escapeHtml(target.name)} with the paddles!</span>`);
+      this.playSound("sound/machines/defib_zap.ogg", 50, true);
+      log("ATTACK", `${user.ckey} zapped ${target.ckey ?? "npc"}/${target.name} with emagged defib paddles`);
+      unit.cooldown = Date.now() + 5000;
+      unit.updateIcon();
+      return;
+    }
+    if (target.stat !== 3) {
+      user.toChat("<span class='warning'>The patient's heart is still beating! Defibrillating now could kill them.</span>");
+      return;
+    }
+    const covered = target.slots.wear_suit && target.slots.wear_suit.bodyPartsCovered & 2 && (target.slots.wear_suit as any).thickMaterial;
+    if (covered) {
+      user.toChat("<span class='warning'>The patient's chest is obscured! Remove the suit first.</span>");
+      return;
+    }
+    this.busy = true;
+    user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} begins to place ${escapeHtml(this.name)} on ${escapeHtml(target.name)}'s chest.</span>`);
+    this.playSound("sound/machines/defib_charge.ogg", 75, false);
+    // tell the ghost to get back in
+    const ghost = findGhost(target);
+    if (ghost) {
+      ghost.toChat("<span class='ghostalert'>Your heart is being defibrillated. Return to your body if you want to be revived! (Ghost tab: Re-enter Corpse)</span>");
+      ghost.notify("Defibrillation", "Your heart is being defibrillated! Re-enter your corpse.");
+      ghost.sendSound({ file: "sound/effects/genetics", volume: 50 });
+    }
+    const ok = await user.doAfter(30, target, { needHands: false });
+    this.busy = false;
+    if (!ok || target.stat !== 3 || !unit.cell.use(1000)) return;
+    unit.cooldown = Date.now() + 5000;
+    unit.updateIcon();
+    target.visibleMessage(`<span class='warning'>${escapeHtml(target.name)}'s body convulses a bit.</span>`);
+    this.playSound("sound/machines/defib_zap.ogg", 50, true);
+    const tooLong = Date.now() - target.timeOfDeath > DEFIB_TIME_LIMIT;
+    const tooHurt = target.bruteLoss >= 180 || target.fireLoss >= 180;
+    const noSoul = target.ckey && !target.client && !findGhost(target);
+    if (tooLong || tooHurt || target.husked || target.suiciding || noSoul) {
+      const why = tooLong ? "Resuscitation failed - Heart tissue damage beyond point of no return." : tooHurt ? "Resuscitation failed - Severe tissue damage makes recovery of patient impossible via defibrillator. Further attempts futile." : noSoul ? "Resuscitation failed - Patient's brain is unresponsive. Further attempts may succeed." : "Resuscitation failed - Patient is unsuitable for resuscitation.";
+      unit.say(why);
+      this.playSound("sound/machines/defib_failed.ogg", 50, false);
+      return;
+    }
+    // heal enough to get them over the line, then jumpstart
+    const overkill = -(target.health) + 1;
+    if (overkill > 0) target.adjustOxyLoss(-Math.min(target.oxyLoss, overkill));
+    target.adjustOxyLoss(-Math.max(0, target.oxyLoss - 50));
+    target.updateHealth();
+    if (target.health > -100) {
+      if (ghost && ghost.mob instanceof Observer) ghost.mob.reenterCorpse();
+      target.revive(false);
+      target.emote("gasp", false);
+      unit.say("Resuscitation successful.");
+      this.playSound("sound/machines/defib_success.ogg", 50, false);
+      log("GAME", `${user.ckey} revived ${target.ckey ?? "npc"}/${target.name} with a defibrillator`);
+    } else {
+      unit.say("Resuscitation failed - Patient's body is too damaged. Further attempts futile.");
+      this.playSound("sound/machines/defib_failed.ogg", 50, false);
+    }
+  }
+}
+
+// ---- occupant machines (sleepers, scanners, pods) ----
+export class OccupantMachine extends Machinery {
+  override type = "/obj/machinery/sleeper";
+  stateOpen = true;
+  override occupant: Living | null = null;
+
+  async mouseDrop(dropped: Atom, user: Mob) {
+    if (!(dropped instanceof Living) || !this.stateOpen || this.occupant) return false;
+    if (!user.adjacent(this) || !user.adjacent(dropped) || user.incapacitated()) return true;
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts putting ${escapeHtml(dropped.name)} into ${escapeHtml(this.name)}.</span>`);
+    if (!(await user.doAfter(dropped === user ? 10 : 20, dropped, { needHands: false }))) return true;
+    this.closeWith(dropped);
+    return true;
+  }
+  closeWith(m: Living | null) {
+    if (m) {
+      m.stopPulling();
+      m.pulledBy?.stopPulling();
+      m.forceMove(this);
+      this.occupant = m;
+    }
+    this.stateOpen = false;
+    this.density = true;
+    this.updateIcon();
+  }
+  open() {
+    const t = this.getTurf();
+    for (const c of [...this.contents]) if (c instanceof Living) c.forceMove(t);
+    this.occupant = null;
+    this.stateOpen = true;
+    this.density = false;
+    this.updateIcon();
+  }
+  relaymove(user: Mob) {
+    if (user === this.occupant && !this.stateOpen) this.open();
+  }
+  containerResist(user: Living) {
+    if (user === this.occupant) this.open();
+  }
+  override attackHand(user: Mob) {
+    if ((this as unknown as UIHost).uiKind) return super.attackHand(user);
+    if (this.stateOpen && !this.occupant) this.closeWith(null);
+    else this.open();
+    return true;
+  }
+}
+
+export class Sleeper extends OccupantMachine implements UIHost {
+  override type = "/obj/machinery/sleeper";
+  possibleChems: string[][] = [];
+  available: string[] = [];
+  efficiency = 1;
+  minHealth = -25;
+  uiKind = "sleeper";
+  uiSize: [number, number] = [380, 440];
+  override initialize() {
+    super.initialize();
+    this.available = (this.possibleChems ?? []).flat().map((x) => String(x));
+    if (!this.available.length) this.available = ["/datum/reagent/medicine/epinephrine", "/datum/reagent/medicine/morphine", "/datum/reagent/medicine/salbutamol", "/datum/reagent/medicine/bicaridine", "/datum/reagent/medicine/kelotane"];
+    this.updateIcon();
+  }
+  override updateIconState() {
+    const base = this.iconState.replace(/-open$/, "");
+    this.iconState = this.stateOpen ? `${base}-open` : base;
+  }
+  uiCanUse(user: Mob) {
+    return user.adjacent(this) && !user.incapacitated() && user !== this.occupant;
+  }
+  uiData() {
+    const o = this.occupant;
+    return {
+      open: this.stateOpen,
+      occupant: o ? { name: o.name, stat: o.stat, health: Math.round(o.health), maxHealth: o.maxHealth, brute: Math.round(o.bruteLoss), burn: Math.round(o.fireLoss), tox: Math.round(o.toxLoss), oxy: Math.round(o.oxyLoss), reagents: o instanceof Carbon ? o.reagents.list.map((r) => ({ name: reagentName(r.path), volume: Math.round(r.volume * 10) / 10 })) : [] } : null,
+      chems: this.available.map((p) => ({ id: p, name: reagentName(p), allowed: !o || o.health > this.minHealth || p.endsWith("epinephrine") })),
+    };
+  }
+  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (action === "door") {
+      if (this.stateOpen) this.closeWith(null);
+      else this.open();
+      return true;
+    }
+    if (action === "inject") {
+      const o = this.occupant;
+      const id = String(params.chem);
+      if (!(o instanceof Carbon) || !this.available.includes(id) || this.stat & (NOPOWER | BROKEN)) return false;
+      if (o.health <= this.minHealth && !id.endsWith("epinephrine")) return false;
+      if (o.reagents.amount(id) + 10 > 20 * this.efficiency) return false;
+      o.reagents.add(id, 10);
+      log("ATTACK", `${user.ckey} injected ${o.ckey ?? "npc"}/${o.name} with 10u ${reagentName(id)} via sleeper`);
+      return true;
+    }
+    return false;
+  }
+}
+
+// ---- cloning ----
+interface CloneRecord {
+  id: number;
+  name: string;
+  ckey: string;
+  ue: string;
+  species: string;
+  gender: string;
+  appearance: Record<string, unknown>;
+  quirks: string[];
+}
+let nextRecord = 1;
+
+export class DnaScanner extends OccupantMachine {
+  override type = "/obj/machinery/dna_scannernew";
+  override updateIconState() {
+    this.iconState = this.stateOpen ? "scanner_open" : this.occupant ? "scanner_occupied" : "scanner";
+  }
+}
+
+export class CloningConsole extends Computer implements UIHost {
+  override type = "/obj/machinery/computer/cloning";
+  records: CloneRecord[] = [];
+  autoprocess = false;
+  status = "Ready.";
+  uiKind = "cloning";
+  uiSize: [number, number] = [460, 500];
+
+  scanner(): DnaScanner | null {
+    const t = this.getTurf();
+    if (!t) return null;
+    for (const n of world.turfsInRange(this, 1)) for (const c of n.contents) if (c instanceof DnaScanner) return c;
+    return null;
+  }
+  pods(): ClonePod[] {
+    const out: ClonePod[] = [];
+    for (const n of world.turfsInRange(this, 3)) for (const c of n.contents) if (c instanceof ClonePod) out.push(c);
+    return out;
+  }
+
+  uiData() {
+    const s = this.scanner();
+    return {
+      status: this.status,
+      scanner: s ? { occupant: s.occupant?.name ?? null } : null,
+      pods: this.pods().map((p) => ({ busy: !!p.occupant, progress: p.progress() })),
+      records: this.records.map((r) => ({ id: r.id, name: r.name })),
+      autoprocess: this.autoprocess,
+    };
+  }
+
+  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    switch (action) {
+      case "scan": {
+        const occ = this.scanner()?.occupant;
+        if (!(occ instanceof Human)) {
+          this.status = "Error: No humanoid occupant.";
+          return true;
+        }
+        if (occ.husked || occ.suiciding) {
+          this.status = "Error: Subject's brain is not responding. Further attempts unlikely to succeed.";
+          return true;
+        }
+        if (!occ.ckey) {
+          this.status = "Error: Mental interface failure.";
+          return true;
+        }
+        this.records = this.records.filter((r) => r.ckey !== occ.ckey);
+        this.records.push({ id: nextRecord++, name: occ.realName, ckey: occ.ckey, ue: occ.dnaUE, species: occ.speciesId, gender: occ.gender, quirks: [...occ.quirks], appearance: { skinTone: occ.skinTone, hairStyle: occ.hairStyle, hairColor: occ.hairColor, facialHairStyle: occ.facialHairStyle, facialHairColor: occ.facialHairColor, eyeColor: occ.eyeColor, age: occ.age } });
+        this.status = `Subject successfully scanned: ${occ.realName}.`;
+        log("GAME", `${user.ckey} clone-scanned ${occ.ckey}/${occ.realName}`);
+        return true;
+      }
+      case "clone": {
+        const r = this.records.find((x) => x.id === Number(params.id));
+        if (!r) return false;
+        const pod = this.pods().find((p) => !p.occupant && !(p.stat & (NOPOWER | BROKEN)));
+        if (!pod) {
+          this.status = "No available cloning pod.";
+          return true;
+        }
+        this.status = pod.growClone(r) ? `Cloning ${r.name}...` : `Unable to clone ${r.name}: their mind is elsewhere.`;
+        if (this.status.startsWith("Cloning")) this.records = this.records.filter((x) => x !== r);
+        return true;
+      }
+      case "delete":
+        this.records = this.records.filter((x) => x.id !== Number(params.id));
+        return true;
+      case "autoprocess":
+        this.autoprocess = !this.autoprocess;
+        return true;
+    }
+    return false;
+  }
+}
+
+export class ClonePod extends Machinery {
+  override type = "/obj/machinery/clonepod";
+  override occupant: Human | null = null;
+  started = 0;
+  duration = 90_000; // ~1.5 minutes, the og varied with parts
+  mess = false;
+  override updateIconState() {
+    this.iconState = this.mess ? "pod_g" : this.occupant ? "pod_1" : "pod_0";
+  }
+  progress() {
+    return this.occupant ? Math.min(100, Math.round(((Date.now() - this.started) / this.duration) * 100)) : 0;
+  }
+  growClone(r: CloneRecord): boolean {
+    // the person has to be dead (or a ghost) and still around
+    const player = [...world.players].find((p) => p.ckey === r.ckey);
+    if (!player || (player.mob instanceof Living && player.mob.stat !== 3)) return false;
+    const h = create<Human>("/mob/living/carbon/human");
+    world.register(h);
+    h.realName = r.name;
+    h.name = r.name;
+    h.gender = r.gender as Human["gender"];
+    h.dnaUE = r.ue;
+    h.quirks = [...r.quirks];
+    Object.assign(h, r.appearance);
+    h.forceMove(this);
+    h.initialize();
+    h.setSpecies(r.species);
+    h.adjustCloneLoss(150);
+    h.unconscious(600);
+    this.occupant = h;
+    this.started = Date.now();
+    this.updateIcon();
+    // the ghost goes in straight away and wakes up when its done, like the og grab_ghost_when = mature (close enough)
+    player.setMob(h);
+    player.toChat("<span class='notice'><b>Consciousness slowly creeps over you as your body regenerates.</b><br><i>So this is what cloning feels like?</i></span>");
+    player.notify("Cloning", "You are being cloned!");
+    log("GAME", `cloning ${r.ckey}/${r.name}`);
+    return true;
+  }
+  override process(seconds: number) {
+    super.process(seconds);
+    const h = this.occupant;
+    if (!h) return undefined;
+    if (h.destroyed || h.loc !== this) {
+      this.occupant = null;
+      this.updateIcon();
+      return undefined;
+    }
+    if (this.stat & NOPOWER) {
+      // power loss mid clone: spit out a half baked mess like the og
+      this.ejectClone(true);
+      return undefined;
+    }
+    h.adjustCloneLoss(-150 / (this.duration / 2000));
+    h.adjustOxyLoss(-10);
+    if (this.progress() >= 100) this.ejectClone(false);
+    return undefined;
+  }
+  ejectClone(early: boolean) {
+    const h = this.occupant;
+    if (!h) return;
+    this.occupant = null;
+    h.forceMove(this.getTurf());
+    h.unconsciousUntil = 0;
+    h.updateStat();
+    if (early) h.adjustCloneLoss(40);
+    this.say(early ? "Critical error! Ejecting occupant." : "Cloning cycle complete.");
+    this.playSound("sound/machines/ding.ogg", 50, false);
+    this.updateIcon();
+  }
+}
+
+registerType("/obj/item/healthanalyzer", HealthAnalyzer);
+registerType("/obj/item/defibrillator", Defibrillator);
+registerType("/obj/item/twohanded/shockpaddles", Paddles);
+registerType("/obj/machinery/sleeper", Sleeper);
+registerType("/obj/machinery/dna_scannernew", DnaScanner);
+registerType("/obj/machinery/computer/cloning", CloningConsole);
+registerType("/obj/machinery/clonepod", ClonePod);
+void prob;

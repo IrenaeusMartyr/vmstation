@@ -2,6 +2,7 @@
 import { Movable } from "./movable";
 import type { Mob } from "./mob";
 import type { Item } from "./item";
+import { escapeHtml } from "./atom";
 
 export type ArmorType = "melee" | "bullet" | "laser" | "energy" | "bomb" | "bio" | "rad" | "fire" | "acid" | "magic";
 
@@ -46,6 +47,8 @@ export class Obj extends Movable {
   /** stuff like "can be used while buckled" */
   interactionFlagsAtom = 0;
   hitSound: string | null = null;
+  /** how this thing talks when it talks. "beeps", "states" etc */
+  verbSay = "beeps";
 
   override initialize() {
     super.initialize();
@@ -57,6 +60,11 @@ export class Obj extends Movable {
     if (!this.reqOneAccess && this.reqOneAccessTxt && this.reqOneAccessTxt !== "0") {
       this.reqOneAccess = String(this.reqOneAccessTxt).split(";").map(Number).filter((n) => n > 0);
     }
+  }
+
+  /** objects that talk (machines, defibs, vending machines) */
+  say(message: string) {
+    this.audibleMessage(`<span class='game say'><span class='name'>${escapeHtml(this.name)}</span> ${this.verbSay}, "${escapeHtml(message)}"</span>`);
   }
 
   get emagged() {

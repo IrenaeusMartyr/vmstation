@@ -38,8 +38,6 @@ export class Machinery extends Obj {
   /** circuit board this was built from */
   circuit: string | null = null;
   speedProcess = false;
-  /** what the machine says when it talks. beeps etc */
-  verbSay = "beeps";
 
   override initialize() {
     super.initialize();
@@ -86,11 +84,6 @@ export class Machinery extends Obj {
     if (this.usePower === IDLE_POWER_USE && this.idlePowerUsage) this.usePowerOnce(this.idlePowerUsage);
     else if (this.usePower === ACTIVE_POWER_USE && this.activePowerUsage) this.usePowerOnce(this.activePowerUsage);
     return undefined;
-  }
-
-  /** machines talk in a span all of their own */
-  say(message: string) {
-    this.audibleMessage(`<span class='game say'><span class='name'>${escapeHtml(this.name)}</span> ${this.verbSay}, "${escapeHtml(message)}"</span>`);
   }
 
   override objBreak() {

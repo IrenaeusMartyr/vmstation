@@ -44,6 +44,7 @@ import "./explosion";
 import "./economy";
 import "./machinery/vending";
 import "./combat/weapons";
+import "./medical/medical";
 import "./reagents/holder";
 import "./reagents/effects";
 import "./reagents/containers";

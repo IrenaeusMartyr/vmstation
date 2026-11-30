@@ -151,3 +151,29 @@ registerWindow("vending", (c) => {
   }
   c.body.append(grid);
 });
+
+registerWindow("sleeper", (c) => {
+  const d = c.data;
+  const o = d.occupant;
+  c.body.append(h("div", { class: "row" }, h("button", { onclick: () => c.act("door") }, d.open ? "Close door" : "Open door")));
+  if (!o) {
+    c.body.append(h("div", { class: "dim" }, "No occupant."));
+    return;
+  }
+  c.body.append(
+    h("div", { class: "section" }, h("h3", null, o.name), h("div", null, `Status: ${["Conscious", "Soft crit", "Unconscious", "DEAD"][o.stat]}`), bar((o.health / o.maxHealth) * 100, o.health < 0 ? "#d33" : ""),
+      h("div", null, `Brute ${o.brute} / Burn ${o.burn} / Toxin ${o.tox} / Oxygen ${o.oxy}`),
+      ...o.reagents.map((r: any) => h("div", { class: "dim" }, `${r.volume}u ${r.name}`))),
+    h("div", { class: "section" }, h("h3", null, "Inject"), ...d.chems.map((ch: any) => h("div", { class: "row" }, h("button", { disabled: !ch.allowed, onclick: () => c.act("inject", { chem: ch.id }) }, `Inject ${ch.name}`)))),
+  );
+});
+
+registerWindow("cloning", (c) => {
+  const d = c.data;
+  c.body.append(
+    h("div", { class: "section" }, h("div", null, d.status), h("div", null, d.scanner ? `Scanner: ${d.scanner.occupant ?? "empty"}` : h("span", { class: "bad" }, "No scanner connected.")),
+      h("button", { disabled: !d.scanner?.occupant, onclick: () => c.act("scan") }, "Scan")),
+    h("div", { class: "section" }, h("h3", null, "Pods"), ...d.pods.map((p: any, i: number) => h("div", null, `Pod ${i + 1}: ${p.busy ? `cloning (${p.progress}%)` : "idle"}`)), d.pods.length ? "" : h("div", { class: "bad" }, "No cloning pods connected.")),
+    h("div", { class: "section" }, h("h3", null, "Records"), ...d.records.map((r: any) => h("div", { class: "row" }, r.name, h("button", { onclick: () => c.act("clone", { id: r.id }) }, "Clone"), h("button", { onclick: () => c.act("delete", { id: r.id }) }, "Delete")))),
+  );
+});

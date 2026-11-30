@@ -102,7 +102,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | hydroponics | ❌ | |
 | atmospherics machines | 🟡 | tanks (internals), canisters (valve/release/tank), vents + scrubbers (act as if distro/waste are always fed), air alarms, fire alarms, firelocks auto-close, gas analyzer. pipes are visual only |
 | power machines (apc, smes, generators, engine) | 🟡 | apc (ui, id lock, cover, cell swap, emag), smes (ui), solars, pacman, cable coils/cutting. no supermatter/emitters/rad collectors yet |
-| medical (health analyzers, sleepers, cloning, defibs, surgery) | ❌ | |
+| medical (health analyzers, sleepers, cloning, defibs, surgery) | 🟡 | health analyzer, defibrillator (real cell, no infinite charge exploit from the issue list, emag harm-zap, ghost alert), sleepers, dna scanner + cloning console + cloning pod. no surgery/cryo/med huds yet |
 | security (cuffs, batons, flashes, guns, projectiles) | 🟡 | projectiles (armor, stuns, stamina), energy guns (cells, fire modes, charge overlays), ballistic guns (mags, chambering, speedloaders), stun batons, handcuffs (+resisting out), flashes (burnout, protection), flashbangs, grenades. no firing pins/sec huds yet |
 | research (R&D, protolathe, techwebs) | ❌ | |
 | cargo (supply shuttle, consoles, crates) | ❌ | |
