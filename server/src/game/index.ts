@@ -135,6 +135,7 @@ import "./antag/swarmer";
 import "./medical/traumas_special";
 import "./mobs/animals/hostiles";
 import "./mime";
+import "./machinery/syndicatebomb";
 import "./machinery/newscaster";
 import "./effects/mapping_helpers";
 import "./machinery/idconsole";
