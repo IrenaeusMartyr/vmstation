@@ -39,6 +39,8 @@ export interface Species {
   extraOverlays?(h: Human): Overlay[];
   onGain?(h: Human): void;
   life?(h: Human, seconds: number): void;
+  /** vertical sprite scale. dwarves are short */
+  scaleY?: number;
   /** text shown in the char setup */
   blurb: string;
 }
@@ -212,16 +214,40 @@ add(base({
   name: "Lava Dwarf",
   useSkinTone: true,
   hasHair: true,
-  roundstart: false,
+  roundstart: true,
   languages: ["galactic_common", "dwarvish"],
-  // lava dwarfs! ported from tg. short, angry, and they love a good drink
-  traits: ["dwarf", "alcohol_tolerance", "resistheat"],
+  // lava dwarfs, the full tg treatment (issue #54): short, lavaproof, dwarvish, and they run on booze.
+  // a sober dwarf is a sad dwarf, and a sad dwarf eventually gets alcohol withdrawal
+  traits: ["dwarf", "alcohol_tolerance", "resistheat", "lavaproof"],
+  scaleY: 0.8,
   punchDamageLow: 3,
   punchDamageHigh: 11,
   burnMod: 0.8,
-  blurb: "Stout folk from the lava planet. Immune to the heat, love their beards, love their beer even more.",
+  speedMod: 0.1,
+  blurb: "Stout folk from the lava planet. Lava doesn't bother them, they love their beards, and they need a steady supply of booze to function.",
   onGain: (h) => {
     if (h.facialHairStyle === "Shaved") h.facialHairStyle = "Beard (Dwarf)";
+  },
+  life: (h, seconds) => {
+    const d = h as Human & { dwarfSober?: number; dwarfNag?: number };
+    if (h.drunkenness >= 5) {
+      // a well-oiled dwarf patches up on its own
+      d.dwarfSober = 0;
+      h.adjustBruteLoss(-0.2 * seconds);
+      h.adjustFireLoss(-0.2 * seconds);
+      return;
+    }
+    d.dwarfSober = (d.dwarfSober ?? 0) + seconds;
+    if (d.dwarfSober < 600) return;
+    d.dwarfNag = (d.dwarfNag ?? 0) + seconds;
+    if (d.dwarfNag < 60) return;
+    d.dwarfNag = 0;
+    if (d.dwarfSober < 1200) h.toChat("<span class='warning'>Your beard itches. You could really go for a drink right now.</span>");
+    else {
+      h.toChat("<span class='danger'>Your hands are shaking. You NEED a drink!</span>");
+      h.adjustToxLoss(2);
+      h.jitteriness = Math.max(h.jitteriness, 10);
+    }
   },
 }));
 

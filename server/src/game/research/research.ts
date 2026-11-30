@@ -69,6 +69,17 @@ export function loadResearch() {
       hidden: !!v.hidden,
     });
   }
+  // vm/station extras that never existed as techweb datums
+  nodes.set("synthflesh_cloning", {
+    id: "synthflesh_cloning",
+    name: "Synthflesh Cloning",
+    desc: "Cloning pods grow bodies out of 100u of synthflesh: twice as fast and the clone comes out healthy.",
+    prereqs: ["cloning"],
+    designs: [],
+    cost: 4000,
+    starting: false,
+    hidden: false,
+  });
   for (const n of nodes.values()) if (n.starting) station.researched.add(n.id);
   return { designs: designs.size, nodes: nodes.size };
 }

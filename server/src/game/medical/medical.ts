@@ -13,9 +13,10 @@ import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { Cell } from "../combat/weapons";
-import { reagentName } from "../reagents/holder";
+import { reagentName, Reagents } from "../reagents/holder";
+import { station } from "../research/research";
 import type { UIHost } from "../ui";
-import { openUI, updateUIs } from "../ui";
+import { openUI, updateUIs, registerUI } from "../ui";
 import { log } from "../../log";
 import { prob } from "../util";
 import type { Player } from "../../net/player";
@@ -454,6 +455,39 @@ export class ClonePod extends Machinery {
   started = 0;
   duration = 90_000; // ~1.5 minutes, the og varied with parts
   mess = false;
+  /** synthflesh tank for the science upgrade */
+  reagents: Reagents = new Reagents(300, this);
+  /** emagged pods brainwash the clones with whatever the emagger typed in. rest in peace, free will */
+  slaveLaws = "";
+  slaveMaster = "";
+  static readonly SYNTHFLESH = "/datum/reagent/medicine/synthflesh";
+  upgraded() {
+    return station.researched.has("synthflesh_cloning");
+  }
+  override attackBy(item: Item, user: Mob) {
+    const r = (item as any).reagents as Reagents | undefined;
+    if (r && this.upgraded() && r.has(ClonePod.SYNTHFLESH)) {
+      const n = r.transferTo(this.reagents, r.amount(ClonePod.SYNTHFLESH));
+      user.toChat(`<span class='notice'>You pour ${Math.round(n)}u into ${escapeHtml(this.name)}'s synthflesh tank. (${Math.round(this.reagents.amount(ClonePod.SYNTHFLESH))}u)</span>`);
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+  override emagAct(user: Mob | null) {
+    if (this.emagged || !user) return false;
+    this.emagged = true;
+    this.playSound("sound/effects/sparks4.ogg", 50, true);
+    user.toChat("<span class='warning'>You short out the pod's neural imprinting safeties. Clones will obey whatever directive you give them.</span>");
+    user.client?.openWindow({ id: `textinput:clonelaws${this.id}`, kind: "textinput", title: "Clone directive", width: 380, height: 220, data: { ui: "clonepod", action: "laws", arg: "text", extra: { pod: this.id }, prompt: "What must every clone from this pod obey? (leave empty to just obey you)", maxLength: 300 } });
+    this.slaveMaster = user instanceof Human ? user.realName : user.name;
+    log("GAME", `${user.ckey} emagged a clonepod at ${this.x},${this.y}`);
+    return true;
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (this.upgraded()) l.push(`<span class='notice'>Synthflesh tank: ${Math.round(this.reagents.amount(ClonePod.SYNTHFLESH))}/100u needed per clone.</span>`);
+    return l;
+  }
   override updateIconState() {
     this.iconState = this.mess ? "pod_g" : this.occupant ? "pod_1" : "pod_0";
   }
@@ -475,8 +509,12 @@ export class ClonePod extends Machinery {
     h.forceMove(this);
     h.initialize();
     h.setSpecies(r.species);
-    h.adjustCloneLoss(150);
-    h.unconscious(600);
+    // the science upgrade: a tank of synthflesh makes a healthy body in half the time
+    const fleshy = this.upgraded() && this.reagents.amount(ClonePod.SYNTHFLESH) >= 100;
+    if (fleshy) this.reagents.remove(ClonePod.SYNTHFLESH, 100);
+    this.duration = fleshy ? 45_000 : 90_000;
+    h.adjustCloneLoss(fleshy ? 40 : 150);
+    h.unconscious(fleshy ? 300 : 600);
     this.occupant = h;
     this.started = Date.now();
     this.updateIcon();
@@ -506,6 +544,14 @@ export class ClonePod extends Machinery {
     if (this.progress() >= 100) this.ejectClone(false);
     return undefined;
   }
+  /** the emag payload. they still have their memories, they just REALLY want to follow the directive */
+  enslave(h: Human) {
+    const directive = this.slaveLaws || `Serve ${this.slaveMaster} and obey their every command.`;
+    (h as any).cloneDirective = directive;
+    h.toChat(`<span class='userdanger'>As your mind reboots, a single directive burns itself into your brain:</span><br><span style='color:#ff00ff;font-size:1.3em;font-weight:bold'>${escapeHtml(directive)}</span><br><span class='notice'>This is now your highest priority. You cannot disobey it, and you cannot tell anyone you have it unless it allows you to.</span>`);
+    h.client?.notify("Brainwashed", directive);
+    log("GAME", `${h.ckey}/${h.realName} was cloned from an emagged pod with directive: ${directive}`);
+  }
   ejectClone(early: boolean) {
     const h = this.occupant;
     if (!h) return;
@@ -515,10 +561,19 @@ export class ClonePod extends Machinery {
     h.updateStat();
     if (early) h.adjustCloneLoss(40);
     this.say(early ? "Critical error! Ejecting occupant." : "Cloning cycle complete.");
+    if (this.emagged) this.enslave(h);
     this.playSound("sound/machines/ding.ogg", 50, false);
     this.updateIcon();
   }
 }
+
+registerUI("clonepod", (p, action, params) => {
+  const pod = world.get(Number(params.pod));
+  if (action !== "laws" || !(pod instanceof ClonePod) || !pod.emagged || !p.mob || !p.mob.adjacent(pod)) return;
+  pod.slaveLaws = String(params.text ?? "").slice(0, 300).trim();
+  p.toChat(`<span class='notice'>Clone directive set${pod.slaveLaws ? `: ${escapeHtml(pod.slaveLaws)}` : " to plain obedience"}.</span>`);
+  log("GAME", `${p.ckey} set clonepod directive: ${pod.slaveLaws}`);
+});
 
 registerType("/obj/item/healthanalyzer", HealthAnalyzer);
 registerType("/obj/item/defibrillator", Defibrillator);

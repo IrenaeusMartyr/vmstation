@@ -29,6 +29,7 @@ export interface Appearance {
   overlays?: Overlay[];
   /** rotation in degrees (lying down mobs are 90) */
   turn?: number;
+  /** vertical scale, bottom anchored (short people) */
   scale?: number;
   invisible?: boolean;
   /** 0 = clicks go thru, 1 = pixel perfect, 2 = whole tile. same as byond mouse_opacity */

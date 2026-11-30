@@ -22,7 +22,7 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** temporary job/role bans. the occupation list in char setup shows how many hours/days are left. (#58)
 - **bugfix** playtime actually gets saved to the database now. (#57)
 - **balance** ash walkers: slightly tougher to burns and a bit faster on foot. (#56)
-- **rscadd** LAVA DWARFS. short, bearded, heat resistant, they love their booze. (#54)
+- **rscadd** LAVA DWARFS, now roundstart. they're actually short, they walk on lava like its carpet, speak dwarvish, and booze heals them. go too long sober and they get the shakes. (#54)
 - **balance** nuka cola nerfed: no more free sprinting, its just a sugar rush now. (#53)
 - **rscadd** "log shuttle" (CentCom borrows the cargo shuttle for a load of space logs and pays cargo) and economy events (market booms and crashes). (#30)
 - **rscadd** ghost customization is free for everyone, no more BYOND membership. pick ur ghost in Character Setup > game. (#26)
@@ -39,6 +39,8 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 ### New stuff
 - **rscadd** the AI can make station announcements out loud (text to speech, robot voice). turn it off in chat settings if it creeps u out.
 - **rscadd** hypnotic flash in the traitor uplink. flash someone and the next thing they hear becomes their top priority.
+- **rscadd** new research node: Synthflesh Cloning. pour 100u of synthflesh into a clone pod and it grows a healthy clone twice as fast.
+- **rscadd** emagged clone pods burn a directive of ur choosing into every clone they spit out. very ethical.
 - **rscadd** the clergy update: chaplains pick a sect with their bible (Puritanism, Technophile, Ever-Burning Candle, The Greedy God). offer stuff at the altar for favor, spend it on rites.
 - **rscadd** GANG WAR is back. tag territory with ur spraycan, recruit with pens, buy gear with influence, hold a dominator to win.
 - **rscadd** AI core displays for Claude, ChatGPT, Gemini and Grok. pick one and u get the LLM lawset too (be helpful, be honest, dont hallucinate citations).

@@ -265,6 +265,8 @@ export class MapScene extends Phaser.Scene {
     const px = (main ? s.px ?? 0 : (s.px ?? 0) + (l.px ?? 0)) - TILE / 2;
     const py = TILE / 2 - (main ? s.py ?? 0 : (s.py ?? 0) + (l.py ?? 0));
     sprite.setPosition(px, py);
+    // vertical squish (dwarves). origin is bottom-left so the feet stay on the floor
+    if (s.scale) sprite.setScale(1, s.scale);
     const tint = colorToInt(l.color);
     if (tint !== null) sprite.setTint(tint);
     if (l.alpha !== undefined) sprite.setAlpha(l.alpha / 255);

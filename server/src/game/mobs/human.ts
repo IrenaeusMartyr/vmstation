@@ -174,6 +174,7 @@ export class Human extends Carbon {
     this.species = getSpecies(id);
     this.species.onGain?.(this);
     this.languages = [...this.species.languages];
+    this.scaleY = this.species.scaleY ?? 1;
     this.updateIcon();
   }
 

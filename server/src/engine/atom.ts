@@ -46,6 +46,7 @@ export class Atom extends Datum {
   private _pixelY = 0;
   private _overlays: Overlay[] = [];
   private _turn = 0;
+  private _scaleY = 1;
   private _mouseOpacity = 1;
   private _maptext: string | null = null;
   private _lightRange = 0;
@@ -78,6 +79,9 @@ export class Atom extends Datum {
   set pixelY(v: number) { if (v !== this._pixelY) { this._pixelY = v || 0; this.changed(); } }
   get turn() { return this._turn; }
   set turn(v: number) { if (v !== this._turn) { this._turn = v; this.changed(); } }
+  /** vertical squish. dwarves are 0.8. feet stay on the floor */
+  get scaleY() { return this._scaleY; }
+  set scaleY(v: number) { if (v !== this._scaleY) { this._scaleY = v; this.changed(); } }
   get mouseOpacity() { return this._mouseOpacity; }
   set mouseOpacity(v: number) { if (v !== this._mouseOpacity) { this._mouseOpacity = v; this.changed(); } }
   get maptext() { return this._maptext; }
@@ -124,6 +128,7 @@ export class Atom extends Datum {
     if (this.pixelY) a.py = this.pixelY;
     if (this._overlays.length) a.overlays = this._overlays;
     if (this.turn) a.turn = this.turn;
+    if (this.scaleY !== 1) a.scale = this.scaleY;
     if (this.mouseOpacity !== 1) a.mouseOpacity = this.mouseOpacity;
     if (this.invisibility > 0) a.invisible = true;
     if (this.maptext) a.maptext = this.maptext;
