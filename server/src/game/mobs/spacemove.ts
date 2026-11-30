@@ -48,10 +48,13 @@ export class Jetpack extends Tank {
   }
 }
 
-function jetpackOf(m: Mob): Jetpack | null {
+/** Anything on the back that can thrust: jetpacks, and flight packs (items/flightsuit.ts) while flying */
+type Thruster = { on: boolean; thrust(): boolean };
+function jetpackOf(m: Mob): Thruster | null {
   if (!(m instanceof Human)) return null;
-  const back = m.slots.back;
+  const back = m.slots.back as (typeof m.slots.back & Partial<Thruster>) | null;
   if (back instanceof Jetpack) return back;
+  if (back && typeof back.thrust === "function") return back as unknown as Thruster;
   const suit = m.slots.s_store;
   return suit instanceof Jetpack ? suit : null;
 }

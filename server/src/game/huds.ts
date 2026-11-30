@@ -13,7 +13,7 @@ import { datacore } from "./machinery/consoles";
 import { diseasesOf } from "./disease/disease";
 
 /** The original hud_type values */
-enum HudType {
+export enum HudType {
   Security = 2,
   Medical = 4,
 }
@@ -22,11 +22,15 @@ const ICON = "icons/mob/hud";
 const HEALTH_STEPS = [100, 93.75, 87.5, 81.25, 75, 68.75, 62.5, 56.25, 50, 43.75, 37.5, 31.25, 25, 18.75, 12.5, 6.25, 0];
 const CRIMINAL: Record<string, string> = { "*Arrest*": "hudwanted", Incarcerated: "hudincarcerated", Paroled: "hudparolled", Discharged: "huddischarged" };
 
-function hudOf(viewer: Mob): HudType | null {
-  if (!(viewer instanceof Human)) return null;
+function hudsOf(viewer: Mob): HudType[] {
+  if (!(viewer instanceof Human)) return [];
+  const out: HudType[] = [];
   const g = viewer.slots.glasses;
   const t = g ? initial<number>(g.type, "hudType") : undefined;
-  return t === HudType.Medical || t === HudType.Security ? t : null;
+  if (t === HudType.Medical || t === HudType.Security) out.push(t);
+  // Helmets with a built-in data HUD (the flight helmet) add theirs
+  for (const h of (viewer.slots.head as { datahuds?: HudType[] } | null)?.datahuds ?? []) if (!out.includes(h)) out.push(h);
+  return out;
 }
 
 function healthState(m: Living) {
@@ -38,15 +42,15 @@ function healthState(m: Living) {
 }
 
 game.hudOverlays = (viewer: Mob, target: Atom): Overlay[] | null => {
-  const type = hudOf(viewer);
-  if (type === null || !(target instanceof Living) || target === viewer) return null;
+  const types = hudsOf(viewer);
+  if (!types.length || !(target instanceof Living) || target === viewer) return null;
   const out: Overlay[] = [];
-  if (type === HudType.Medical) {
+  if (types.includes(HudType.Medical)) {
     out.push({ icon: ICON, state: healthState(target), layer: 40 });
     const sick = diseasesOf(target).length > 0;
     out.push({ icon: ICON, state: target.stat === Stat.Dead ? "huddead" : sick ? "hudill3" : "hudhealthy", layer: 40.1 });
   }
-  if (type === HudType.Security && target instanceof Human) {
+  if (types.includes(HudType.Security) && target instanceof Human) {
     const card = target.getIdCard();
     const job = card?.assignment ? `hud${card.assignment.toLowerCase().replace(/[^a-z]/g, "")}` : card ? "hudunknown" : "hudno_id";
     out.push({ icon: ICON, state: job, layer: 40 });

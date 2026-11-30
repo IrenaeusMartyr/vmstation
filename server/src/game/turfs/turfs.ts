@@ -507,6 +507,7 @@ export class Lava extends OpenTurf {
     if (thing.throwing) return;
     if (thing instanceof Living) {
       if (thing.hasTrait(Trait.Lavaproof) || thing.hasTrait(Trait.ResistHeat)) return;
+      if (thing.traits.has("flying" as Trait)) return; // Flight packs and the like
       thing.adjustFireLoss(20);
       thing.adjustFireStacks(20);
       thing.igniteMob();

@@ -141,6 +141,7 @@ import "./mining/gear";
 import "./mining/crusher";
 import "./items/clothing_toggles";
 import "./items/crayons";
+import "./items/flightsuit";
 import "./antag/revenant";
 import "./mobs/monkey";
 import "./antag/swarmer";
