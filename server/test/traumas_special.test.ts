@@ -62,7 +62,7 @@ test("obsession", async () => {
     // Earlier checks leave stub clients behind; drop them so messages don't trip over them
     for (const m of world.mobs as Set<any>) if (m.client && typeof m.client.toChat !== "function") m.client = null;
     const tick = (m: any) => world.events.emit("lifeEnvironment", m, 2);
-    const mk = () => world.spawn<any>("/mob/living/carbon/human", world.level(world.stationZ)!.turfs.find((t: any) => t && t.isType("/turf/open/floor") && !t.density));
+    const mk = () => world.spawn<any>("/mob/living/carbon/human", world.level(world.stationZ)!.turfs.find((t: any) => t && t.isType("/turf/open/floor") && !t.density) ?? null);
     // Athaumasia: magic bolts fizzle
     const blank = mk();
     gain(blank, "/datum/brain_trauma/magic/antimagic");
