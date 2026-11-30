@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 647 ported, 1724 typetree only, 557 not ported, 2928 files.
+Totals: 648 ported, 1723 typetree only, 557 not ported, 2928 files.
 
 ## code
 
@@ -1173,7 +1173,7 @@ Totals: 647 ported, 1724 typetree only, 557 not ported, 2928 files.
 | anomalies.dm | typetree only | 7 | - |
 | blessing.dm | typetree only | 1 | - |
 | bump_teleporter.dm | typetree only | 1 | - |
-| contraband.dm | typetree only | 91 | - |
+| contraband.dm | ported | 91 | [src/game/objects/posters.ts](../server/src/game/objects/posters.ts) |
 | countdown.dm | typetree only | 10 | - |
 | effects.dm | ported | 1 | [src/game/effects/effects.ts](../server/src/game/effects/effects.ts) |
 | forcefields.dm | ported | 4 | [src/game/mime.ts](../server/src/game/mime.ts) |

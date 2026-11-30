@@ -380,7 +380,7 @@ export class SecHailer extends Clothing {
       this.aggressiveness = m[1];
       return true;
     }
-    if (item.isTool("wirecutters")) {
+    if (item.isTool("wirecutter")) {
       if (this.aggressiveness !== 4) {
         user.toChat("<span class='danger'>You broke the restrictor!</span>");
         this.aggressiveness = 4;

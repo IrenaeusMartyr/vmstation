@@ -148,6 +148,7 @@ import "./forensics";
 import "./antag/artefacts";
 import "./events/wizard_events";
 import "./weather";
+import "./objects/posters";
 import "./antag/revenant";
 import "./mobs/monkey";
 import "./antag/swarmer";
