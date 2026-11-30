@@ -12,6 +12,7 @@ import { resolvedVars } from "../../engine/typetree";
 import type { Turf } from "../../engine/turf";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
+import { getDNA, easyRandmut, randmutI, Quality, MutClass } from "../genetics/dna";
 import { Reagents, REAGENTS, TOUCH, INGEST, VAPOR, PATCH, INJECT, type ReagentEntry } from "./holder";
 import { prob, rand, pick } from "../util";
 import { OpenTurf } from "../turfs/turfs";
@@ -85,7 +86,7 @@ E("medicine/ephedrine", { life: (m) => { m.adjustStaminaLoss(-1); m.stunnedUntil
 E("medicine/diphenhydramine", { life: (m) => { if (prob(10)) m.confused += 2; m.jitteriness = Math.max(0, m.jitteriness - 1); } });
 E("medicine/haloperidol", { life: (m) => { m.jitteriness = 0; m.dizziness = 0; m.adjustStaminaLoss(1); } });
 E("medicine/neurine", { life: (m) => { if (prob(15)) m.adjustBrainLoss(-2); } });
-E("medicine/pen_acid", { life: (m, r, h) => { m.adjustToxLoss(-2 * REM); for (const o of [...h.list]) if (o.path !== r.path) h.remove(o.path, 2); } });
+E("medicine/pen_acid", { life: (m, r, h) => { m.radiation -= Math.max(m.radiation - 500, 0) / 50; m.adjustToxLoss(-2 * REM); for (const o of [...h.list]) if (o.path !== r.path) h.remove(o.path, 2); } });
 E("medicine/insulin", { life: (m, r, h) => { h.remove("/datum/reagent/consumable/sugar", 3); } });
 E("medicine/strange_reagent", {
   touch: (m, method, vol) => {
@@ -120,7 +121,25 @@ E("toxin/initropidril", { life: (m) => { if (prob(25)) { m.adjustToxLoss(2.5); i
 E("toxin/lipolicide", { life: (m) => { if (m instanceof Human) m.nutrition = Math.max(0, m.nutrition - 10); if (m instanceof Human && m.nutrition <= 0) m.adjustToxLoss(1); } });
 E("toxin/acid", { touch: (m, method, vol) => { if (method === TOUCH || method === VAPOR) { m.adjustFireLoss(Math.min(vol, 25) * 0.6); m.toChat("<span class='userdanger'>The acid burns you!</span>"); } } });
 E("toxin/plasma", { life: (m) => { if (m instanceof Human && m.species.id === "plasmaman") { m.adjustBruteLoss(-0.5); m.adjustFireLoss(-0.5); } } });
-E("toxin/mutagen", { touch: (m) => { (m as any).radiation = ((m as any).radiation ?? 0) + 10; } });
+// genetics. og mutagen: injected/drunk = scrambled ui + a (98% bad) random mutation, plus rads while its in u
+E("toxin/mutagen", {
+  touch: (m, method, vol) => {
+    if (!(m instanceof Carbon)) return;
+    if ((method === VAPOR && prob(Math.min(33, vol))) || method === INGEST || method === PATCH || method === INJECT) {
+      randmutI(m);
+      easyRandmut(m, prob(98) ? Quality.Negative | Quality.MinorNegative : Quality.Positive);
+      getDNA(m).check();
+    }
+  },
+  life: (m) => void (m.radiation += 5),
+});
+E("medicine/mutadone", { life: (m) => {
+  m.jitteriness = 0;
+  getDNA(m).removeAll([MutClass.Normal, MutClass.Extra], true);
+} });
+E("medicine/potass_iodide", { life: (m) => void (m.radiation -= Math.min(m.radiation, 8)) });
+E("uranium", { life: (m) => void (m.radiation += 1) });
+E("uranium/radium", { life: (m) => void (m.radiation += 1) });
 
 // ================= the rest =================
 E("water", {

@@ -157,7 +157,10 @@ function applyAccents(mob: Mob, text: string): string {
   if (mob.stuttering) text = text.replace(/\b([b-df-hj-np-tv-z])/gi, (m) => (prob(40) ? `${m}-${m}` : m));
   if (mob.slurring || mob.drunkenness > 30) text = text.replace(/[aeiou]/gi, (m) => (prob(25) ? m + m : m)).replace(/s/g, () => (prob(30) ? "sh" : "s"));
   if (mob.brainLoss >= 60 && prob(20)) text = text.toUpperCase() + pick(["", " LOL", " XD", " WHAT"]);
-  return text;
+  // genetics (smile, swedish, chav, elvis, hulk...) and anything else that wants to mangle speech
+  const out = { text };
+  world.events.emit("modifySpeech", mob, out);
+  return out.text;
 }
 
 /** the actual say. handles radio prefixes, languages, hearing */

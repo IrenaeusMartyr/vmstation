@@ -19,6 +19,7 @@ export enum Trait {
   VirusImmune = "virusimmune",
   PiercImmune = "piercimmune",
   StunImmune = "stunimmune",
+  ShockImmune = "shockimmune",
   SleepImmune = "sleepimmune",
   PushImmune = "pushimmune",
   Lavaproof = "lavaproof",

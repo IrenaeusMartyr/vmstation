@@ -549,3 +549,93 @@ registerWindow("arcade", (c) => {
         h("button", { disabled: d.blocked, onclick: () => c.act("attack") }, "Attack"), h("button", { disabled: d.blocked, onclick: () => c.act("heal") }, "Heal"), h("button", { disabled: d.blocked, onclick: () => c.act("charge") }, "Recharge Power"))),
   );
 });
+
+// DNA modifier console. genes are shown as pairs (top/bottom letter), click a letter then pick what it should be
+registerWindow("dnaconsole", (c) => {
+  const d = c.data;
+  const redraw = () => window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id }));
+  c.state.tab ??= "mutations";
+  const o = d.occupant;
+  c.body.append(h("div", { class: "section" },
+    h("div", { class: "row" }, "Scanner: ", d.scanner ? h("span", null,
+      h("button", { onclick: () => c.act("toggleopen") }, d.scanner.open ? "Close" : "Open"), " ",
+      h("button", { class: d.scanner.locked ? "selected" : "", onclick: () => c.act("togglelock") }, d.scanner.locked ? "Locked" : "Unlocked"), " ",
+      h("button", { disabled: !o || !d.scrambleReady, onclick: () => c.act("scramble") }, "Scramble DNA")) : h("span", { class: "bad" }, "No scanner connected")),
+    o ? h("div", null, h("b", null, o.name), ` | Health: ${o.health} | Radiation: ${o.radiation} | Genetic stability: `, h("span", { class: o.stability < 40 ? "bad" : o.stability < 80 ? "" : "good" }, `${o.stability}%`))
+      : h("div", { class: "dim" }, "No viable subject in the scanner."),
+    d.busy ? h("div", { class: "bad" }, "Working... please wait.") : "",
+  ));
+  c.body.append(h("div", { class: "row" }, ...[["mutations", "Mutations"], ["storage", `Storage (${d.stored.length}/${d.maxStorage})`], ["ui", "Unique Identity"], ["buffers", "Buffers"]].map(([t, n]) =>
+    h("button", { class: c.state.tab === t ? "selected" : "", onclick: () => { c.state.tab = t; redraw(); } }, n))));
+  const qualityClass = (q: number) => (q === 1 ? "good" : q === 2 ? "bad" : q === 4 ? "" : "dim");
+  if (c.state.tab === "mutations") {
+    if (!o) return;
+    const list = h("div", { class: "section" });
+    for (const m of d.mutations) list.append(h("div", { class: "row" },
+      h("a", { href: "#", class: qualityClass(m.quality), onclick: (e: Event) => { e.preventDefault(); c.state.sel = c.state.sel === m.id ? null : m.id; c.state.pos = null; redraw(); } }, `${m.active ? "[ACTIVE] " : ""}${m.name}`),
+      m.name !== m.alias ? h("span", { class: "dim" }, ` (${m.alias})`) : ""));
+    for (const x of d.extra) list.append(h("div", { class: "row" }, h("span", { class: "good" }, `[EXTRA] ${x.name}`), x.chromosome ? h("span", { class: "dim" }, ` (${x.chromosome})`) : "",
+      " ", h("button", { onclick: () => c.act("nullify", { id: x.id }) }, "Remove"), " ", h("button", { onclick: () => c.act("savemut", { id: x.id }) }, "Store")));
+    c.body.append(list);
+    const sel = d.mutations.find((m: any) => m.id === c.state.sel);
+    if (!sel) return;
+    const seq: string = sel.seq;
+    const grid = h("div", { style: "display:flex; gap:10px; font-family:monospace; margin:6px 0" });
+    for (let b = 0; b < seq.length / 8; b++) {
+      const top = h("div"), bot = h("div");
+      for (let i = 0; i < 4; i++) {
+        for (const [row, off] of [[top, 0], [bot, 1]] as [HTMLElement, number][]) {
+          const idx = b * 8 + i * 2 + off;
+          const ch = seq[idx];
+          row.append(h("button", { style: `width:22px; padding:1px; ${ch === "X" ? "color:#f55;" : ""}${c.state.pos === idx + 1 ? "outline:2px solid #6af;" : ""}`, onclick: () => { c.state.pos = idx + 1; redraw(); } }, ch));
+        }
+      }
+      grid.append(h("div", { class: "section" }, top, bot));
+    }
+    c.body.append(h("div", { class: "section" },
+      h("div", null, h("b", { class: qualityClass(sel.quality) }, sel.name), sel.desc ? h("div", { class: "dim" }, sel.desc) : "", sel.instability ? h("div", { class: "dim" }, `Instability: ${sel.instability}`) : ""),
+      grid,
+      c.state.pos ? h("div", { class: "row" }, `Gene ${c.state.pos}: `, ...["A", "T", "G", "C", "X", ...(d.jokerReady ? ["JOKER"] : [])].map((g) => h("button", { onclick: () => c.act("pulsegene", { id: sel.id, num: c.state.pos, gene: g }) }, g))) : h("div", { class: "dim" }, "Click a letter to change it. A pairs with T, G pairs with C."),
+      h("div", { class: "row" },
+        h("button", { disabled: !sel.active, onclick: () => c.act("savemut", { id: sel.id }) }, "Store"),
+        h("button", { disabled: !d.injectorReady, onclick: () => c.act("activator", { id: sel.id }) }, "Print Activator"),
+        h("button", { disabled: !d.injectorReady || !sel.active, onclick: () => c.act("mutator", { id: sel.id }) }, "Print Mutator"),
+        ...(sel.active ? d.chromosomes.map((ch: any) => h("button", { onclick: () => c.act("applychromosome", { id: sel.id, num: ch.i }) }, `Apply ${ch.name}`)) : [])),
+    ));
+  } else if (c.state.tab === "storage") {
+    const s = h("div", { class: "section" }, h("h3", null, "Stored Mutations"));
+    if (!d.stored.length) s.append(h("div", { class: "dim" }, "Empty."));
+    for (const m of d.stored) s.append(h("div", { class: "row" }, h("span", { class: m.combine ? "good" : "" }, m.name), " ",
+      h("button", { onclick: () => c.act("combine", { num: m.i }) }, m.combine ? "Selected" : "Combine"),
+      h("button", { disabled: !d.injectorReady, onclick: () => c.act("activator", { id: m.id }) }, "Activator"),
+      h("button", { disabled: !d.injectorReady, onclick: () => c.act("mutator", { id: m.id }) }, "Mutator"),
+      h("button", { onclick: () => c.act("deletemut", { num: m.i }) }, "Delete")));
+    const ch = h("div", { class: "section" }, h("h3", null, "Chromosomes"));
+    if (!d.chromosomes.length) ch.append(h("div", { class: "dim" }, "None. Use filled activators on the console to extract some."));
+    for (const x of d.chromosomes) ch.append(h("div", { class: "row" }, x.name, " ", h("button", { onclick: () => c.act("ejectchromosome", { num: x.i }) }, "Eject")));
+    c.body.append(s, ch);
+  } else if (c.state.tab === "ui") {
+    const dur = h("input", { type: "number", min: "1", max: "30", value: String(d.radDuration), style: "width:50px", "data-key": "dur" }) as HTMLInputElement;
+    dur.addEventListener("change", () => c.act("setduration", { num: Number(dur.value) }));
+    const str = h("input", { type: "number", min: "1", max: "15", value: String(d.radStrength), style: "width:50px", "data-key": "str" }) as HTMLInputElement;
+    str.addEventListener("change", () => c.act("setstrength", { num: Number(str.value) }));
+    c.body.append(h("div", { class: "row" }, "Pulse duration: ", dur, " Pulse strength: ", str));
+    if (!o) return;
+    const ui = h("div", { style: "font-family:monospace; display:flex; flex-wrap:wrap; gap:8px" });
+    for (let b = 0; b < o.ui.length / 3; b++) {
+      const blk = h("div", { class: "section" }, h("div", { class: "dim" }, ["Hair colour", "Beard colour", "Skin tone", "Eye colour", "Gender", "Beard style", "Hair style"][b] ?? `Block ${b + 1}`));
+      for (let i = 0; i < 3; i++) blk.append(h("button", { disabled: d.busy, style: "width:22px", onclick: () => c.act("pulseui", { num: b * 3 + i + 1 }) }, o.ui[b * 3 + i]));
+      ui.append(blk);
+    }
+    c.body.append(h("div", { class: "dim" }, "Click a digit to irradiate it. Longer pulses are more accurate, stronger pulses change it more."), ui, d.lastChange ? h("div", null, `Last change: ${d.lastChange}`) : "");
+  } else {
+    for (const b of d.buffers) {
+      c.body.append(h("div", { class: "section" }, h("b", null, b.label ?? `Buffer ${b.i + 1}: empty`),
+        h("div", { class: "row" }, h("button", { disabled: !o, onclick: () => c.act("setbuffer", { num: b.i }) }, "Save subject"), b.label ? h("button", { onclick: () => c.act("clearbuffer", { num: b.i }) }, "Clear") : ""),
+        b.label ? h("div", { class: "row" }, "Transfer to subject: ", ...["ui", "ue", "mixed"].map((w) => h("button", { disabled: !o, onclick: () => c.act("transferbuffer", { num: b.i, what: w }) }, w.toUpperCase()))) : "",
+        b.label ? h("div", { class: "row" }, "Print injector: ", ...["ui", "ue", "mixed"].map((w) => h("button", { disabled: !d.injectorReady, onclick: () => c.act("injector", { num: b.i, what: w }) }, w.toUpperCase()))) : "",
+        d.disk ? h("div", { class: "row" }, h("button", { disabled: !b.label, onclick: () => c.act("savedisk", { num: b.i }) }, "Save to disk"), h("button", { disabled: !d.disk.fields, onclick: () => c.act("loaddisk", { num: b.i }) }, "Load from disk")) : ""));
+    }
+    if (d.disk) c.body.append(h("div", { class: "row" }, `Disk: ${d.disk.name} `, h("button", { onclick: () => c.act("ejectdisk") }, "Eject")));
+  }
+});

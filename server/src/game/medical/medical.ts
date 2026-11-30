@@ -372,6 +372,16 @@ let nextRecord = 1;
 
 export class DnaScanner extends OccupantMachine {
   override type = "/obj/machinery/dna_scannernew";
+  /** the genetics console can lock it shut with someone inside */
+  locked = false;
+  override relaymove(user: Mob) {
+    if (this.locked) return user.toChat("<span class='warning'>The scanner door is locked!</span>");
+    super.relaymove(user);
+  }
+  override attackHand(user: Mob) {
+    if (this.locked && !this.stateOpen) return user.toChat("<span class='warning'>The scanner is locked!</span>"), true;
+    return super.attackHand(user);
+  }
   override updateIconState() {
     this.iconState = this.stateOpen ? "scanner_open" : this.occupant ? "scanner_occupied" : "scanner";
   }

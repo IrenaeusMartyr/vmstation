@@ -779,6 +779,7 @@ export class Human extends Carbon {
 
   override canSpeak() {
     if (this.slots.wear_mask && (this.slots.wear_mask as any).muzzle) return false;
+    if (this.hasTrait(Trait.Mute)) return false; // mute gene, vow of silence
     return super.canSpeak();
   }
 

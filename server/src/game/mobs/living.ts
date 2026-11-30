@@ -50,6 +50,8 @@ export class Living extends Mob {
   jitteriness = 0;
   dizziness = 0;
   drunkenness = 0;
+  /** stored rads (og mob/living radiation). the genetics module does the effects */
+  radiation = 0;
   confused = 0;
   stuttering = 0;
   slurring = 0;

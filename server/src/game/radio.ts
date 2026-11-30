@@ -254,7 +254,8 @@ export function broadcast(source: Radio, speaker: Atom, text: string, language: 
 
 /** humans: route ";" and ":e" etc thru their headset (or a radio in hand, or the intercom next to them) */
 export function talkIntoRadio(h: Human, text: string, key: string, language: string): boolean {
-  const ears = h.slots.ears instanceof Radio ? (h.slots.ears as Radio) : null;
+  // a headset, or failing that something built in (the antenna mutation)
+  const ears = h.slots.ears instanceof Radio ? (h.slots.ears as Radio) : (h.contents.find((c) => c instanceof Radio && (c as Radio & { internal?: boolean }).internal) as Radio | undefined) ?? null;
   const handRadio = [h.getActiveHeld(), h.getInactiveHeld()].find((i) => i instanceof Radio) as Radio | undefined;
   if (key === "intercom") {
     const ic = [...world.inRange(h, 1)].find((a) => a instanceof Radio && a.isType("/obj/item/radio/intercom")) as Radio | undefined;
