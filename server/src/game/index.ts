@@ -67,6 +67,7 @@ import "./cargo/cargo";
 import "./items/paperwork";
 import "./items/library";
 import "./mobs/simple";
+import "./mobs/slime";
 import "./events/events";
 import "./kitchen/kitchen";
 import "./botany/botany";
