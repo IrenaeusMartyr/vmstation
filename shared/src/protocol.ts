@@ -84,6 +84,11 @@ export interface ChatMessage {
   tts?: string;
 }
 
+/** websocket close codes we use. colyseus owns 4000-4099 (4000 = normal leave, which is also what u get when the server shuts down) */
+export enum CloseCode {
+  LoggedInElsewhere = 4100,
+}
+
 export interface SoundPacket {
   file: string;          // "sound/effects/bang" (no .ogg)
   volume: number;        // 0-100

@@ -11,7 +11,8 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** drag the bar between the map and the side panel to resize it. drag the bar between the stat panel and chat too.
 - **rscadd** Alt + arrow keys (or Alt + WASD) turns ur character on the spot.
 - **rscadd** Keybinds tab in Character Setup. rebind anything.
-- **rscadd** reconnect screen: if ur wifi dies or the server reboots between rounds, it reconnects u by itself.
+- **rscadd** reconnect screen: if ur wifi dies or the server reboots between rounds, it reconnects u by itself. shows how many tries and when the next one is, with a Reconnect Now button.
+- **bugfix** the client actually keeps retrying while the server is fully down (it used to give up), and a normal server shutdown no longer gets mistaken for "logged in somewhere else".
 - **rscadd** THE WIKI is at /wiki. 2019 style, every feature documented, rules included, chem/cargo/research tables generated straight from the game so they're never wrong. the station manuals open their wiki page in an in-game window.
 - **rscadd** button row above the stat panel: Changelog, Rules, Wiki, Source, Report a Bug.
 - **rscadd** browser tab notifications for adminhelps, admin PMs, defibs and cloning.

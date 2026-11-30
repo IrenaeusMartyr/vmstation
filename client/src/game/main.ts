@@ -67,25 +67,57 @@ hbar.addEventListener("mousedown", (e) => {
 });
 
 // ---- loading / reconnecting overlay ----
-const overlay = h("div", { class: "overlay" }, h("div", { class: "spinner" }), h("div", { class: "big" }, "Connecting to the station..."), h("div", { class: "small" }, "Loading Space Station 13"));
+// a little screen with the logo, some flavour text and (when reconnecting) a countdown + retry button
+const FLAVOUR = [
+  "Spawning space carp...", "Charging the SMES...", "Hiding the nuke disk...", "Teaching the clown to read...",
+  "Polishing the supermatter (don't)...", "Filling the canisters with plasma...", "Losing the captain's spare ID...",
+  "Feeding Runtime...", "Bolting the armory...", "Breaking the curse of BYOND...",
+];
+const overlay = h("div", { class: "overlay" });
 document.body.append(overlay);
-function showOverlay(big: string, small = "") {
+let overlayTimer: number | null = null;
+function showOverlay(big: string, small = "", opts: { retry?: boolean; signin?: boolean } = {}) {
   clear(overlay);
-  overlay.append(h("div", { class: "spinner" }), h("div", { class: "big" }, big), h("div", { class: "small" }, small));
+  const flavour = h("div", { class: "flavour" }, FLAVOUR[Math.floor(Math.random() * FLAVOUR.length)]);
+  const count = h("div", { class: "small" });
+  overlay.append(
+    h("img", { class: "logo", src: "/favicon.png", alt: "" }),
+    h("div", { class: "big" }, big),
+    h("div", { class: "spinner" }),
+    h("div", { class: "small" }, small),
+    count,
+    flavour,
+    h("div", { class: "row" },
+      opts.retry ? h("button", { onclick: () => net.retryNow() }, "Reconnect now") : null,
+      opts.signin ? h("button", { onclick: () => (location.href = "/signin") }, "Back to sign in") : null,
+    ),
+  );
   overlay.style.display = "flex";
+  if (overlayTimer) window.clearInterval(overlayTimer);
+  let tick = 0;
+  overlayTimer = window.setInterval(() => {
+    if (++tick % 4 === 0) flavour.textContent = FLAVOUR[Math.floor(Math.random() * FLAVOUR.length)];
+    if (opts.retry && net.attempts) {
+      const secs = Math.max(0, Math.ceil((net.nextRetryAt - Date.now()) / 1000));
+      count.textContent = `attempt ${net.attempts}${secs ? `, trying again in ${secs}s` : ", trying now..."}`;
+    }
+  }, 500);
 }
 function hideOverlay() {
   overlay.style.display = "none";
+  if (overlayTimer) window.clearInterval(overlayTimer);
+  overlayTimer = null;
 }
+showOverlay("Connecting to the station...", "Loading Space Station 13");
 let rebooting = false;
 net.onStatus = (s, detail) => {
   if (s === "connected") {
     hideOverlay();
     rebooting = false;
   } else if (s === "reconnecting") {
-    showOverlay(rebooting ? "The server is rebooting for the next round..." : "Connection lost. Reconnecting...", detail ?? "hang tight, you'll be back in a sec");
+    showOverlay(rebooting ? "The server is rebooting for the next round..." : "Connection lost. Reconnecting...", detail ?? "hang tight, you'll be back in a sec", { retry: true, signin: true });
     scene?.clearAll();
-  } else if (s === "dead") showOverlay("Disconnected.", detail ?? "");
+  } else if (s === "dead") showOverlay("Disconnected.", detail ?? "", { signin: true });
 };
 
 // ---- phaser ----
@@ -153,7 +185,7 @@ net.on(S2C.kicked, (k: { reason: string; reconnect?: boolean; banned?: boolean }
     return;
   }
   net.noReconnect = true;
-  showOverlay(k.banned ? "You have been banned." : "You were disconnected.", k.reason);
+  showOverlay(k.banned ? "You have been banned." : "You were disconnected.", k.reason, { signin: true });
   if (k.banned) setTimeout(() => (location.href = "/signin"), 4000);
 });
 net.on("open:link", (d: { url: string; confirm?: boolean }) => openLink(d.url, d.confirm));

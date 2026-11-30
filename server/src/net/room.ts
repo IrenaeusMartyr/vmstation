@@ -2,7 +2,7 @@
 // colyseus does the websocket + reconnect plumbing, we do everything else ourselves
 // (we dont use colyseus Schema state cuz SS13 needs per-player vision. u cant see thru walls!!)
 import { Room, type Client, type AuthContext } from "@colyseus/core";
-import { S2C, type HelloPacket } from "@vmstation/shared";
+import { S2C, CloseCode, type HelloPacket } from "@vmstation/shared";
 import { settings, type AdminRank } from "../config";
 import { verifySession, rankFor, type Session } from "../auth/session";
 import { world } from "../engine/world";
@@ -54,7 +54,7 @@ export class StationRoom extends Room {
       // reconnecting to an existing player (maybe kick the old tab)
       if (player.conn && player.conn !== client) {
         player.send(S2C.kicked, { reason: "you logged in somewhere else" });
-        player.conn.leave(4000);
+        player.conn.leave(CloseCode.LoggedInElsewhere);
       }
       player.rank = player.holdRank ? null : rank;
     } else {

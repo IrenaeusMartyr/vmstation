@@ -1,7 +1,7 @@
 // the connection to the server. colyseus does the socket, we do the yelling.
 // handles reconnecting when ur wifi flakes out (or when the server reboots between rounds)
 import { Client, type Room } from "colyseus.js";
-import { C2S } from "@vmstation/shared";
+import { C2S, CloseCode } from "@vmstation/shared";
 
 type Handler = (payload: any) => void;
 
@@ -13,6 +13,25 @@ class Net {
   noReconnect = false;
   status: "connecting" | "connected" | "reconnecting" | "dead" = "connecting";
   onStatus: (s: Net["status"], detail?: string) => void = () => {};
+  /** reconnect attempts since we last had a connection, and when the next one fires (for the overlay countdown) */
+  attempts = 0;
+  nextRetryAt = 0;
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** try again in `ms`. the delay backs off a bit so a dead server doesnt get hammered */
+  private retry(ms: number) {
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    this.attempts++;
+    this.nextRetryAt = Date.now() + ms;
+    this.retryTimer = setTimeout(() => void this.connect(), ms);
+  }
+  /** the "reconnect now" button */
+  retryNow() {
+    if (this.room || this.noReconnect) return;
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    this.retryTimer = null;
+    void this.connect();
+  }
 
   constructor() {
     // in vite dev the page is on :5173 but the game server is on :3000
@@ -40,13 +59,14 @@ class Net {
 
   async connect() {
     this.setStatus(this.room ? "reconnecting" : "connecting");
-    const res = await fetch("/api/token");
-    if (res.status === 401) {
-      location.href = "/signin";
-      return;
-    }
-    const { token } = await res.json();
     try {
+      // the token fetch fails too while the server is down, so it lives inside the try
+      const res = await fetch("/api/token");
+      if (res.status === 401) {
+        location.href = "/signin";
+        return;
+      }
+      const { token } = await res.json();
       const room = await this.client.join("station", { token });
       this.attach(room);
     } catch (e) {
@@ -56,13 +76,14 @@ class Net {
         location.href = "/signin";
         return;
       }
-      this.setStatus("reconnecting", msg);
-      setTimeout(() => this.connect(), 3000);
+      this.setStatus("reconnecting", /fetch|network|json/i.test(msg) ? "the server isn't answering yet" : msg);
+      this.retry(Math.min(15_000, 2000 + this.attempts * 1000));
     }
   }
 
   private attach(room: Room) {
     this.room = room;
+    this.attempts = 0;
     this.setStatus("connected");
     room.onMessage("*", (type, payload) => this.dispatch(String(type), payload));
     room.onLeave((code) => {
@@ -72,9 +93,12 @@ class Net {
         return;
       }
       // the server reboots between rounds. keep trying til it comes back
-      this.setStatus("reconnecting", code === 4000 ? "logged in somewhere else" : undefined);
-      if (code === 4000) return;
-      setTimeout(() => this.connect(), 1500);
+      if (code === CloseCode.LoggedInElsewhere) {
+        this.setStatus("dead", "you logged in somewhere else");
+        return;
+      }
+      this.setStatus("reconnecting");
+      this.retry(1500);
     });
   }
 
