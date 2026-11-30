@@ -8,18 +8,24 @@ import { registerType } from "../../engine/registry";
 import { Living } from "./living";
 import { Human } from "./human";
 import { Tank } from "../atmos/machines";
+import { hasGravity } from "../power/gravity";
 import { Subsystem, Master } from "../../controllers/master";
 
 export function noGravity(t: Turf | null): boolean {
-  return !!t && (t.isType("/turf/open/space") || t.area.type.startsWith("/area/space"));
+  if (!t) return false;
+  if (t.isType("/turf/open/space") || t.area.type.startsWith("/area/space")) return true;
+  // station decks float when the gravity generator is down (power/gravity.ts)
+  return !hasGravity(t);
 }
 
 /** something solid next to u to kick off from */
 function canPushOff(t: Turf): boolean {
-  // og: any turf that isnt space counts, so walking exterior plating is fine
-  if (!t.isType("/turf/open/space")) return true;
+  // og: with gravity, any floor is fine (exterior plating included)
+  if (!t.isType("/turf/open/space") && hasGravity(t)) return true;
+  const floating = !t.isType("/turf/open/space");
   for (const n of world.neighbours(t, true)) {
-    if (n.density || !n.isType("/turf/open/space")) return true;
+    // no gravity on a floor: only walls and dense stuff to grab. in space, any non-space turf will do
+    if (n.density || (!floating && !n.isType("/turf/open/space"))) return true;
     if (n.contents.some((c) => c.density || c.isType("/obj/structure/lattice") || c.isType("/obj/structure/grille") || c.isType("/obj/structure/table"))) return true;
   }
   return t.contents.some((c) => c.isType("/obj/structure/lattice"));

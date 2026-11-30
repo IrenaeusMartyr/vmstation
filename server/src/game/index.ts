@@ -149,6 +149,7 @@ import "./combat/martial";
 import "./research/nanites";
 import "./research/nanite_machines";
 import "./machinery/construction";
+import "./power/gravity";
 import "./silicon/aicore";
 import "./silicon/holopad";
 import "./items/camera";

@@ -945,3 +945,10 @@ registerWindow("naniteremote", (c) => {
   c.body.append(h("div", { class: "row" }, nm, h("button", { onclick: () => c.act("save", { name: nm.value }) }, "Save"), h("button", { onclick: () => c.act("lock") }, "Lock")));
   for (const s of d.saved) c.body.append(h("div", { class: "row" }, `${s.name} (${s.mode}, code ${s.commCode ?? s.code}) `, h("button", { onclick: () => c.act("load", { id: s.id }) }, "Load"), h("button", { onclick: () => c.act("remove_save", { id: s.id }) }, "X")));
 });
+
+// gravity generator
+registerWindow("gravgen", (c) => {
+  const d = c.data;
+  c.body.append(h("div", { class: "row" }, "Gravity Generator Breaker: ", h("button", { class: d.breaker ? "selected" : "", onclick: () => !d.breaker && c.act("toggle") }, "ON"), h("button", { class: d.breaker ? "" : "selected", onclick: () => d.breaker && c.act("toggle") }, "OFF")),
+    h("div", { class: "section" }, d.charging ? h("div", null, h("span", { class: "bad" }, "WARNING"), ` Radiation Detected. ${d.charging}`) : h("div", null, d.on ? "Powered." : "Unpowered."), h("div", null, `Gravity Charge: ${d.charge}%`)));
+});
