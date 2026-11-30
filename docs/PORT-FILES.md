@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 673 ported, 1699 typetree only, 556 not ported, 2928 files.
+Totals: 678 ported, 1695 typetree only, 555 not ported, 2928 files.
 
 ## code
 
@@ -1865,7 +1865,7 @@ Totals: 673 ported, 1699 typetree only, 556 not ported, 2928 files.
 | antag_datum.dm | ported | 2 | [src/game/antag/antag.ts](../server/src/game/antag/antag.ts) |
 | antag_helpers.dm | ported | 0 | [src/game/antag/antag.ts](../server/src/game/antag/antag.ts) |
 | antag_hud.dm | ported | 3 | [src/game/antag/antag.ts](../server/src/game/antag/antag.ts) |
-| antag_spawner.dm | ported | 10 | [src/game/antag/antag.ts](../server/src/game/antag/antag.ts) |
+| antag_spawner.dm | ported | 10 | [src/game/antag/antag.ts](../server/src/game/antag/antag.ts), [src/game/antag/wizard_summons.ts](../server/src/game/antag/wizard_summons.ts) |
 | antag_team.dm | ported | 1 | [src/game/antag/antag.ts](../server/src/game/antag/antag.ts) |
 
 ## code/modules/antagonists/abductor
@@ -2300,9 +2300,9 @@ Totals: 673 ported, 1699 typetree only, 556 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| slaughter.dm | typetree only | 4 | - |
-| slaughter_antag.dm | typetree only | 2 | - |
-| slaughterevent.dm | typetree only | 2 | - |
+| slaughter.dm | ported | 4 | [src/game/antag/wizard_summons.ts](../server/src/game/antag/wizard_summons.ts) |
+| slaughter_antag.dm | ported | 2 | [src/game/antag/wizard_summons.ts](../server/src/game/antag/wizard_summons.ts) |
+| slaughterevent.dm | ported | 2 | [src/game/antag/wizard_summons.ts](../server/src/game/antag/wizard_summons.ts) |
 
 ## code/modules/antagonists/space_dragon
 
@@ -3377,7 +3377,7 @@ Totals: 673 ported, 1699 typetree only, 556 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | blood.dm | not ported | 0 | - |
-| bloodcrawl.dm | typetree only | 2 | - |
+| bloodcrawl.dm | ported | 2 | [src/game/antag/wizard_summons.ts](../server/src/game/antag/wizard_summons.ts) |
 | damage_procs.dm | not ported | 0 | - |
 | death.dm | not ported | 0 | - |
 | emote.dm | typetree only | 58 | - |
@@ -4592,7 +4592,7 @@ Totals: 673 ported, 1699 typetree only, 556 not ported, 2928 files.
 | aimed.dm | not ported | 0 | - |
 | area_teleport.dm | not ported | 0 | - |
 | barnyard.dm | not ported | 0 | - |
-| bloodcrawl.dm | not ported | 0 | - |
+| bloodcrawl.dm | ported | 0 | [src/game/antag/wizard_summons.ts](../server/src/game/antag/wizard_summons.ts) |
 | charge.dm | not ported | 0 | - |
 | conjure.dm | not ported | 0 | - |
 | construct_spells.dm | typetree only | 2 | - |

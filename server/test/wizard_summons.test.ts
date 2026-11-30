@@ -1,0 +1,88 @@
+// The wizard's summons: apprentices, slaughter and laughter demons, blood crawling and the demon heart
+import { test } from "node:test";
+import assert from "node:assert";
+
+process.env.VMSTATION_ENV = "testing";
+
+test("wizard summons", async () => {
+  const { bootGame } = await import("../src/game/index");
+  const { world } = await import("../src/engine/world");
+  const { Stat } = await import("../src/engine/mob");
+  const ws = await import("../src/game/antag/wizard_summons");
+  const { casterOf } = await import("../src/game/antag/wizard").then((m: any) => ({ casterOf: m.casterOf }));
+  await bootGame();
+  const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
+  let here: any = null;
+  for (const t of world.level(world.stationZ)!.turfs) {
+    if (t && t.area.type.includes("hallway") && free(t) && [1, 2, 3, 4].every((dx) => free(world.turfAt(t!.x + dx, t!.y, t!.z)))) { here = t; break; }
+  }
+  const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
+  const stub = () => new Proxy({}, { get: () => () => {} }) as any;
+  const human = (dx: number) => {
+    const h = world.spawn<any>("/mob/living/carbon/human", at(dx));
+    h.client = stub();
+    h.ckey = `h${dx}`;
+    return h;
+  };
+  const master = human(0);
+  master.realName = master.name = "Merlin";
+
+  // An apprentice of the healing school: forcewall and charge, and a staff of healing
+  const app = human(1);
+  const a = new ws.Apprentice(app, master, "healing");
+  a.onGain();
+  a.greet();
+  assert.ok(app.antags.has("apprentice"));
+  assert.ok(a.objectives[0].explanation.includes("Merlin"), "protect the master");
+  const spells = casterOf ? casterOf(app).spells : null;
+  if (spells) assert.ok(spells.has("forcewall") && spells.has("charge"), "the healing school's spells");
+  assert.ok(app.held.some((h: any) => h?.isType("/obj/item/gun/magic/staff/healing")), "a staff of healing");
+
+  // A slaughter demon arrives phased out, and rises from a pool of blood
+  const bottle = world.spawn<any>("/obj/item/antag_spawner/slaughter_demon", at(2));
+  const demon = bottle.spawnDemon(at(2), master);
+  assert.ok(ws.isBloodcrawling(demon) && demon.invisibility > 0, "waiting beyond the veil");
+  assert.ok(demon.actions.some((x: any) => x.id === "bloodcrawl"), "Blood Crawl");
+  await ws.bloodCrawl(demon);
+  assert.ok(ws.isBloodcrawling(demon), "no blood, no way out");
+  world.spawn("/obj/effect/decal/cleanable/blood", at(2));
+  demon.doAfter = async () => true;
+  await ws.bloodCrawl(demon);
+  assert.ok(!ws.isBloodcrawling(demon) && !demon.invisibility && demon.density, "risen");
+
+  // Dragging a downed victim into the pool: a meal
+  const victim = human(3);
+  victim.forceMove(at(2));
+  victim.paralyze(600);
+  victim.stat = Stat.Unconscious;
+  demon.adjustBruteLoss(100);
+  demon.startPulling(victim);
+  demon.pulling = victim;
+  await ws.bloodCrawl(demon);
+  assert.ok(ws.isBloodcrawling(demon), "sunk");
+  for (let i = 0; i < 50 && !victim.destroyed; i++) await new Promise((r) => setTimeout(r, 5));
+  assert.ok(victim.destroyed, "devoured");
+  assert.equal(demon.getBruteLoss(), 0, "fully healed");
+
+  // Its death leaves a demon heart; eating it grants blood crawling
+  await ws.bloodCrawl(demon);
+  demon.death();
+  const heart = [...world.turfsInRange(at(2), 1)].flatMap((t: any) => t.contents).find((c: any) => c.isType("/obj/item/organ/heart/demon"));
+  assert.ok(heart, "a demon heart");
+  const eater = human(4);
+  eater.putInHands(heart);
+  heart.attack(eater, eater);
+  assert.ok(eater.actions.some((x: any) => x.id === "bloodcrawl"), "the eater can blood crawl");
+  assert.equal(heart.loc, eater, "it replaced their heart");
+
+  // A laughter demon only borrows its victims
+  const tickles = world.spawn<any>("/obj/item/antag_spawner/slaughter_demon/laughter", at(1));
+  const laugh = tickles.spawnDemon(at(1), master);
+  const friend = human(1);
+  friend.death();
+  laugh.consumed.push(friend);
+  friend.forceMove(laugh);
+  laugh.death();
+  assert.notEqual(friend.stat, Stat.Dead, "released and healed");
+  assert.ok(friend.loc?.isTurf(), "back in the world");
+});

@@ -193,6 +193,7 @@ export function getOrgan(h: Human, slot: string): Organ | null {
 /** Pull an organ out. The brain takes the person with it */
 export function removeOrgan(h: Human, o: Organ, user: Mob | null) {
   o.forceMove(h.getTurf());
+  world.events.emit("organRemoved", h, o);
   log(LogCategory.Attack, `${user?.ckey ?? "?"} removed ${o.name} from ${h.ckey ?? "npc"}/${h.realName}`);
   if (o instanceof Brain) {
     o.ownerCkey = h.ckey;

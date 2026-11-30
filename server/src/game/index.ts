@@ -161,6 +161,7 @@ import "./antag/cult_structures";
 import "./antag/cult_comms";
 import "./antag/narsie";
 import "./antag/wizard_gear";
+import "./antag/wizard_summons";
 import "./antag/revenant";
 import "./mobs/monkey";
 import "./antag/swarmer";
