@@ -612,6 +612,10 @@ export class Living extends Mob {
   resist() {
     if (!this.canClick()) return;
     this.changeNextMove(20);
+    // Things that hold you in their own way (the brass skewer) get first say
+    const held = { handled: false };
+    world.events.emit("resist", this, held);
+    if (held.handled) return;
     if (this.pulledBy) {
       const puller = this.pulledBy as Living;
       // resist_grab(): resting or TRAIT_GRABWEAKNESS counts as one grab state higher

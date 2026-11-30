@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 759 ported, 1622 typetree only, 547 not ported, 2928 files.
+Totals: 775 ported, 1606 typetree only, 547 not ported, 2928 files.
 
 ## code
 
@@ -2029,7 +2029,7 @@ Totals: 759 ported, 1622 typetree only, 547 not ported, 2928 files.
 |---|---|---|---|
 | clock_effect.dm | ported | 1 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
 | clock_item.dm | ported | 1 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts), [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
-| clock_mobs.dm | ported | 1 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
+| clock_mobs.dm | ported | 1 | [src/game/antag/clock_apps.ts](../server/src/game/antag/clock_apps.ts), [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
 | clock_scripture.dm | ported | 5 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts), [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
 | clock_structure.dm | ported | 3 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
 | clockcult.dm | ported | 3 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
@@ -2066,7 +2066,7 @@ Totals: 759 ported, 1622 typetree only, 547 not ported, 2928 files.
 | clockwork_armor.dm | ported | 4 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
 | clockwork_slab.dm | ported | 11 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts) |
 | clockwork_weaponry.dm | typetree only | 1 | - |
-| construct_chassis.dm | typetree only | 3 | - |
+| construct_chassis.dm | ported | 3 | [src/game/antag/clock_apps.ts](../server/src/game/antag/clock_apps.ts) |
 | integration_cog.dm | ported | 1 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts) |
 | judicial_visor.dm | ported | 2 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
 | replica_fabricator.dm | ported | 4 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
@@ -2084,14 +2084,14 @@ Totals: 759 ported, 1622 typetree only, 547 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| _eminence.dm | typetree only | 6 | - |
-| clockwork_marauder.dm | typetree only | 1 | - |
+| _eminence.dm | ported | 6 | [src/game/antag/clock_apps.ts](../server/src/game/antag/clock_apps.ts) |
+| clockwork_marauder.dm | ported | 1 | [src/game/antag/clock_apps.ts](../server/src/game/antag/clock_apps.ts) |
 
 ## code/modules/antagonists/clockcult/clock_scriptures
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| scripture_applications.dm | typetree only | 4 | - |
+| scripture_applications.dm | ported | 4 | [src/game/antag/clock_apps.ts](../server/src/game/antag/clock_apps.ts) |
 | scripture_cyborg.dm | ported | 2 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
 | scripture_drivers.dm | ported | 10 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts) |
 | scripture_scripts.dm | ported | 8 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
@@ -2100,31 +2100,31 @@ Totals: 759 ported, 1622 typetree only, 547 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| _trap_object.dm | typetree only | 2 | - |
+| _trap_object.dm | ported | 2 | [src/game/antag/clock_apps.ts](../server/src/game/antag/clock_apps.ts) |
 | ark_of_the_clockwork_justicar.dm | ported | 2 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
-| clockwork_obelisk.dm | typetree only | 1 | - |
-| eminence_spire.dm | typetree only | 1 | - |
-| heralds_beacon.dm | typetree only | 1 | - |
-| mania_motor.dm | typetree only | 1 | - |
+| clockwork_obelisk.dm | ported | 1 | [src/game/antag/clock_apps.ts](../server/src/game/antag/clock_apps.ts) |
+| eminence_spire.dm | ported | 1 | [src/game/antag/clock_apps.ts](../server/src/game/antag/clock_apps.ts) |
+| heralds_beacon.dm | ported | 1 | [src/game/antag/clock_apps.ts](../server/src/game/antag/clock_apps.ts) |
+| mania_motor.dm | ported | 1 | [src/game/antag/clock_apps.ts](../server/src/game/antag/clock_apps.ts) |
 | ocular_warden.dm | ported | 1 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
 | ratvar_the_clockwork_justicar.dm | ported | 1 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
-| taunting_trail.dm | typetree only | 1 | - |
+| taunting_trail.dm | ported | 1 | [src/game/antag/clock_apps.ts](../server/src/game/antag/clock_apps.ts) |
 | wall_gear.dm | ported | 2 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
 
 ## code/modules/antagonists/clockcult/clock_structures/trap_triggers
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| lever.dm | typetree only | 1 | - |
-| pressure_sensor.dm | typetree only | 1 | - |
-| repeater.dm | typetree only | 1 | - |
+| lever.dm | ported | 1 | [src/game/antag/clock_apps.ts](../server/src/game/antag/clock_apps.ts) |
+| pressure_sensor.dm | ported | 1 | [src/game/antag/clock_apps.ts](../server/src/game/antag/clock_apps.ts) |
+| repeater.dm | ported | 1 | [src/game/antag/clock_apps.ts](../server/src/game/antag/clock_apps.ts) |
 
 ## code/modules/antagonists/clockcult/clock_structures/traps
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| brass_skewer.dm | typetree only | 1 | - |
-| steam_vent.dm | typetree only | 1 | - |
+| brass_skewer.dm | ported | 1 | [src/game/antag/clock_apps.ts](../server/src/game/antag/clock_apps.ts) |
+| steam_vent.dm | ported | 1 | [src/game/antag/clock_apps.ts](../server/src/game/antag/clock_apps.ts) |
 
 ## code/modules/antagonists/creep
 
@@ -3670,7 +3670,7 @@ Totals: 759 ported, 1622 typetree only, 547 not ported, 2928 files.
 |---|---|---|---|
 | _drone.dm | typetree only | 1 | - |
 | drones_as_items.dm | typetree only | 1 | - |
-| extra_drone_types.dm | typetree only | 12 | - |
+| extra_drone_types.dm | ported | 12 | [src/game/antag/clock_apps.ts](../server/src/game/antag/clock_apps.ts) |
 | interaction.dm | not ported | 0 | - |
 | inventory.dm | not ported | 0 | - |
 | say.dm | not ported | 0 | - |

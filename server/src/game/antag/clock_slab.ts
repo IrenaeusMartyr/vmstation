@@ -374,6 +374,13 @@ export class ClockworkSlab extends Item {
     if (this.isType("/obj/item/clockwork/slab/debug") && !isServant(user)) addServant(user);
     return super.attackHand(user);
   }
+  /** Alt-click cancels a trap link in progress */
+  altClick(user: Mob) {
+    if (!isServant(user) || !this.linking || !user.holds(this)) return false;
+    this.linking = null;
+    user.toChat("<span class='notice'>Object link canceled.</span>");
+    return true;
+  }
   openUI(user: Mob) {
     user.client?.openWindow({ id: `clockslab${this.id}`, kind: "clockwork_slab", title: this.name, width: 800, height: 460, data: this.uiData(user) });
   }

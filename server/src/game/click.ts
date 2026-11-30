@@ -177,6 +177,8 @@ function ghostClick(ghost: Observer, target: Atom) {
 }
 
 function ctrlClick(mob: Mob, target: Atom) {
+  // Some mobs have their own ctrl click (the Eminence's commands)
+  if ((mob as Mob & { ctrlClickOn?(t: Atom): boolean }).ctrlClickOn?.(target)) return;
   if ((target as any).ctrlClick?.(mob)) return;
   if (!(mob instanceof Living)) return;
   if (!(target instanceof Movable) || target.anchored) return;

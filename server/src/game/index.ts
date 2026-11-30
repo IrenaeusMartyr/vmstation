@@ -173,6 +173,7 @@ import "./antag/sentient_disease";
 import "./antag/clockcult";
 import "./antag/clock_slab";
 import "./antag/clock_scripts";
+import "./antag/clock_apps";
 import "./mobs/guardian";
 import "./items/fantasy";
 import "./antag/revenant";
