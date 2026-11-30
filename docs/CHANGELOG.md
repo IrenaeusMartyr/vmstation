@@ -15,6 +15,7 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** ATMOS PIPES ACTUALLY WORK. the distro carries real gas from the atmos chambers through the pumps and mixers to every vent, scrubbers dump into the waste loop, and atmos techs can set pumps, filters, mixers and freezers. max those pumps at roundstart like the old days.
 - **bugfix** atmos pipes show up again (they were missing from every map), and a bunch of mapped items that only existed as code in the og (loaded defibs, filled belts, fire closets...) spawn properly now.
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
+- **bugfix** a pile of everyday items actually do their thing now: bruise packs/ointment/gauze heal, fire extinguishers put out fires, paper bins hand out paper, energy swords turn on, fire axes wield, lighters light cigarettes, bike horns honk, pinpointers point at the disk, mesons see walls and thermals see people.
 - **bugfix** grenades do what they say on the tin: EMP grenades pulse, smoke grenades smoke, delivery grenades deliver (carp!), clusterbangs scatter, chem grenades mix their chems. they used to all just explode.
 - **bugfix** EMPs actually do things to people and their stuff: cells drain, borgs get fried.
 - **bugfix** explosions actually hurt people now (they used to only wreck the floor around u). devastation gibs unless ur wearing serious bomb armor.

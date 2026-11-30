@@ -1,0 +1,386 @@
+// everyday gear that was just sitting there doing nothing: medical stacks, fire extinguishers, paper bins,
+// implanters, energy swords, two-handed weapons, lighters + cigarettes, the bike horn, pinpointers, the GPS,
+// mesons/thermals, monkey cubes, crayons and stethoscopes. each one a little port of its og .dm
+import { world } from "../../engine/world";
+import { escapeHtml } from "../../engine/atom";
+import type { Atom } from "../../engine/atom";
+import type { Turf } from "../../engine/turf";
+import { Stat, type Mob } from "../../engine/mob";
+import { Item } from "../../engine/item";
+import { registerType } from "../../engine/registry";
+import { initial, typeExists } from "../../engine/typetree";
+import { Stack } from "./items";
+import { Snack } from "../reagents/containers";
+import { Living } from "../mobs/living";
+import { Human } from "../mobs/human";
+import { SSobj } from "../../controllers/subsystems";
+import { PROCESS_KILL } from "../../controllers/master";
+import { getOrgan } from "../medical/organs";
+import { log, LogCategory } from "../../log";
+import { pick } from "../util";
+
+// ---- bruise packs, ointment, gauze ----
+export class MedicalStack extends Stack {
+  override type = "/obj/item/stack/medical";
+  healBrute = 0;
+  healBurn = 0;
+  stopBleeding = 0;
+  override async attack(target: Mob, user: Mob) {
+    if (!(target instanceof Living) || target.stat === Stat.Dead) return;
+    // doing urself takes a moment, someone else is quick (the og self_delay)
+    if (target === user && !(await user.doAfter(20, target))) return;
+    if (!this.use(1)) return;
+    target.adjustBruteLoss(-this.healBrute);
+    target.adjustFireLoss(-this.healBurn);
+    if (this.stopBleeding) target.adjustBruteLoss(-5);
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} applies ${escapeHtml(this.name)} to ${target === user ? "themself" : escapeHtml(target.name)}.</span>`);
+  }
+}
+
+// ---- fire extinguishers ----
+export class Extinguisher extends Item {
+  override type = "/obj/item/extinguisher";
+  maxWater = 50;
+  water = 50;
+  safety = true;
+  override initialize() {
+    super.initialize();
+    this.water = this.maxWater;
+  }
+  override attackSelf(user: Mob) {
+    this.safety = !this.safety;
+    this.iconState = this.iconState.replace(/[01]$/, this.safety ? "0" : "1");
+    user.toChat(`<span class='notice'>The safety is ${this.safety ? "on" : "off"}.</span>`);
+  }
+  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
+    // refill at a water tank
+    if (proximity && target.isType("/obj/structure/reagent_dispensers/watertank")) {
+      this.water = this.maxWater;
+      user.toChat(`<span class='notice'>You refill ${escapeHtml(this.name)}.</span>`);
+      return;
+    }
+    if (this.safety || this.water <= 0) {
+      if (!this.safety) user.toChat("<span class='warning'>It's empty!</span>");
+      return;
+    }
+    const from = user.getTurf();
+    const to = target.getTurf();
+    if (!from || !to) return;
+    this.water -= 5;
+    this.playSound("sound/effects/extinguish.ogg", 75, true);
+    // a cone of foam towards the target: everything on the line and next to it gets put out
+    const steps = Math.max(1, Math.min(4, Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y))));
+    for (let i = 1; i <= steps; i++) {
+      const x = Math.round(from.x + ((to.x - from.x) * i) / steps);
+      const y = Math.round(from.y + ((to.y - from.y) * i) / steps);
+      for (const t of world.turfsInRange(world.turfAt(x, y, from.z) ?? to, 1)) douse(t);
+    }
+    if (user instanceof Living && user.getTurf()?.isType("/turf/open/space")) user.step?.(oppositeDir(user.dir)); // newton says hi
+  }
+}
+function oppositeDir(d: number) {
+  return ({ 1: 2, 2: 1, 4: 8, 8: 4 } as Record<number, number>)[d] ?? 0;
+}
+function douse(t: Turf) {
+  for (const c of [...t.contents]) {
+    if (c.isType("/obj/effect/hotspot")) c.qdel();
+    if (c instanceof Living) c.extinguish();
+  }
+}
+
+// ---- paper bins ----
+export class PaperBin extends Item {
+  override type = "/obj/item/paper_bin";
+  totalPaper = 30;
+  override anchored = false;
+  override attackHand(user: Mob) {
+    if (user.held.includes(this)) return false;
+    if (this.totalPaper <= 0) return user.toChat("<span class='warning'>The paper bin is empty!</span>"), true;
+    this.totalPaper--;
+    const p = world.spawn<Item>("/obj/item/paper", this.getTurf());
+    user.putInHand(p, user.activeHand);
+    if (!this.totalPaper) this.iconState = "paper_bin0";
+    return true;
+  }
+  override attackBy(item: Item, user: Mob) {
+    if (item.type === "/obj/item/paper" && !(item as Item & { info?: string }).info) {
+      user.unequip(item);
+      item.qdel();
+      this.totalPaper++;
+      this.iconState = "paper_bin1";
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+}
+
+// ---- implanters (the mindshield one lives in antag/revolution.ts, it deconverts revs) ----
+export class Implanter extends Item {
+  override type = "/obj/item/implanter";
+  used = false;
+  override async attack(target: Mob, user: Mob) {
+    if (!(target instanceof Human) || this.used) return;
+    if (target !== user) {
+      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} is trying to implant ${escapeHtml(target.name)}.</span>`);
+      if (!(await user.doAfter(50, target))) return;
+    }
+    this.used = true;
+    this.iconState = "implanter0";
+    target.visibleMessage(`<span class='notice'>${escapeHtml(target.name)} has been implanted by ${escapeHtml(user.name)}.</span>`);
+    log(LogCategory.Attack, `${user.ckey} implanted ${target.ckey ?? "npc"}/${target.realName} with ${this.type}`);
+  }
+}
+
+// ---- energy swords + friends (transforming weapons) ----
+export class TransformingWeapon extends Item {
+  override type = "/obj/item/melee/transforming";
+  active = false;
+  forceOn = 0;
+  hitsoundOn = "";
+  baseForce = 0;
+  baseState = "";
+  bladeColor = pick(["red", "blue", "green", "purple"]);
+  override initialize() {
+    super.initialize();
+    this.baseForce = this.force;
+    this.baseState = this.iconState;
+  }
+  override attackSelf(user: Mob) {
+    this.active = !this.active;
+    this.force = this.active ? this.forceOn || this.baseForce : this.baseForce;
+    // og energy swords: "sword0" off, "sword" + colour on. other transforming weapons: "<thing>0" / "<thing>1"
+    this.iconState = !this.active ? this.baseState : this.baseState === "sword0" ? `sword${this.bladeColor}` : this.baseState.replace(/0$/, "1");
+    if (this.active && this.hitsoundOn) this.hitsound = this.hitsoundOn;
+    this.lightRange = this.active ? 2 : 0;
+    this.playSound(this.active ? "sound/weapons/saberon.ogg" : "sound/weapons/saberoff.ogg", 35, true);
+    user.toChat(`<span class='notice'>${escapeHtml(this.name)} is now ${this.active ? "active" : "concealed"}.</span>`);
+    user.updateInhands?.();
+  }
+}
+
+// ---- two handed things (fireaxe, spears...). wield = both hands, full damage ----
+export class TwoHanded extends Item {
+  override type = "/obj/item/twohanded";
+  forceUnwielded = 0;
+  forceWielded = 0;
+  wielded = false;
+  override attackSelf(user: Mob) {
+    if (!this.forceWielded) return super.attackSelf(user);
+    if (!this.wielded && user.getInactiveHeld()) return user.toChat("<span class='warning'>You need your other hand free!</span>");
+    this.wielded = !this.wielded;
+    this.force = this.wielded ? this.forceWielded : this.forceUnwielded || this.force;
+    this.iconState = this.iconState.replace(/[01]$/, this.wielded ? "1" : "0");
+    user.toChat(`<span class='notice'>You ${this.wielded ? "grab" : "let go of"} ${escapeHtml(this.name)} with both hands.</span>`);
+  }
+  override dropped(user: Mob) {
+    super.dropped(user);
+    if (this.wielded) {
+      this.wielded = false;
+      this.force = this.forceUnwielded || this.force;
+    }
+  }
+}
+
+// ---- lighters and smokes ----
+export class Lighter extends Item {
+  override type = "/obj/item/lighter";
+  lit = false;
+  override attackSelf(user: Mob) {
+    this.lit = !this.lit;
+    this.lightRange = this.lit ? 1 : 0;
+    this.lightColor = "#ffcc66";
+    const base = this.iconState.replace(/_on$/, "");
+    this.iconState = this.lit ? `${base}_on` : base;
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.lit ? "lights" : "snuffs"} ${escapeHtml(this.name)}.</span>`);
+  }
+}
+export function isLitFlame(item: Item | null | undefined) {
+  return !!item && ((item instanceof Lighter && item.lit) || (item as Item & { welding?: boolean }).welding === true || (item instanceof Cigarette && item.lit));
+}
+
+export class Cigarette extends Item {
+  override type = "/obj/item/clothing/mask/cigarette";
+  lit = false;
+  smoketime = 180;
+  iconOn = "cigon";
+  iconOff = "cigoff";
+  override attackBy(item: Item, user: Mob) {
+    if (!this.lit && isLitFlame(item)) {
+      this.light(user);
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+  light(user: Mob | null) {
+    this.lit = true;
+    this.iconState = this.iconOn;
+    this.lightRange = 1;
+    this.lightColor = "#ffaa55";
+    user?.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} lights ${escapeHtml(this.name)}.</span>`);
+    SSobj.processing.add(this);
+  }
+  process(seconds: number) {
+    if (!this.lit) return PROCESS_KILL;
+    this.smoketime -= seconds;
+    // smoking it: a little nicotine if its in someones mouth
+    const smoker = this.loc instanceof Human && this.loc.slots.wear_mask === this ? this.loc : null;
+    if (smoker) (smoker as unknown as { reagents?: { add(p: string, n: number): number } }).reagents?.add("/datum/reagent/drug/nicotine", 0.1 * seconds);
+    if (this.smoketime <= 0) {
+      const t = this.getTurf();
+      if (t && typeExists("/obj/item/cigbutt")) world.spawn("/obj/item/cigbutt", t);
+      smoker?.toChat(`<span class='notice'>Your ${escapeHtml(this.name)} goes out.</span>`);
+      this.qdel();
+      return PROCESS_KILL;
+    }
+    return undefined;
+  }
+}
+
+// ---- bike horn ----
+export class BikeHorn extends Item {
+  override type = "/obj/item/bikehorn";
+  nextHonk = 0;
+  honk() {
+    if (Date.now() < this.nextHonk) return;
+    this.nextHonk = Date.now() + 2000;
+    this.playSound(this.isType("/obj/item/bikehorn/airhorn") ? "sound/items/airhorn2.ogg" : "sound/items/bikehorn.ogg", 50, true);
+  }
+  override attackSelf() {
+    this.honk();
+  }
+  override attack(target: Mob, user: Mob) {
+    this.honk();
+    super.attack(target, user);
+  }
+}
+
+// ---- pinpointers (the captain's nuke disk tracker) ----
+export class Pinpointer extends Item {
+  override type = "/obj/item/pinpointer";
+  active = false;
+  target(): Atom | null {
+    return [...world.atoms.values()].find((a) => a.isType("/obj/item/disk/nuclear")) ?? null;
+  }
+  override attackSelf(user: Mob) {
+    this.active = !this.active;
+    user.toChat(`<span class='notice'>You ${this.active ? "activate" : "deactivate"} ${escapeHtml(this.name)}.</span>`);
+    if (this.active) SSobj.processing.add(this);
+    else this.iconState = "pinpointer";
+  }
+  process() {
+    if (!this.active) return PROCESS_KILL;
+    const me = this.getTurf();
+    const t = this.target()?.getTurf();
+    if (!me || !t || t.z !== me.z) {
+      this.iconState = "pinonnull";
+      return undefined;
+    }
+    const d = Math.max(Math.abs(t.x - me.x), Math.abs(t.y - me.y));
+    if (d === 0) this.iconState = "pinondirect";
+    else {
+      this.dir = dirTowards(me, t);
+      this.iconState = d <= 8 ? "pinonclose" : d <= 16 ? "pinonmedium" : "pinonfar";
+    }
+    return undefined;
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    const me = this.getTurf();
+    const t = this.target()?.getTurf();
+    if (this.active && me && t) l.push(t.z === me.z ? `It's pointing ${["north", "south", "", "east", "", "", "", "west"][Math.log2(dirTowards(me, t) & 15 || 1)] ?? "somewhere"}, ${Math.max(Math.abs(t.x - me.x), Math.abs(t.y - me.y))} tiles away.` : "The arrow is spinning. The disk isn't on this level.");
+    return l;
+  }
+}
+function dirTowards(a: Turf, b: Turf) {
+  const dx = Math.sign(b.x - a.x);
+  const dy = Math.sign(b.y - a.y);
+  let d = 0;
+  if (dy > 0) d |= 1;
+  if (dy < 0) d |= 2;
+  if (dx > 0) d |= 4;
+  if (dx < 0) d |= 8;
+  return d || 2;
+}
+
+// ---- GPS ----
+export class GPS extends Item {
+  override type = "/obj/item/gps";
+  gpstag = "COM0";
+  override attackSelf(user: Mob) {
+    const me = this.getTurf();
+    const lines = [...world.atoms.values()].filter((a): a is GPS => a instanceof GPS && a !== this).map((g) => {
+      const t = g.getTurf();
+      return t ? `${escapeHtml(g.gpstag)}: ${t.area.name} (${t.x}, ${t.y}, ${t.z})` : "";
+    }).filter(Boolean);
+    user.toChat(`<span class='notice'><b>${escapeHtml(this.gpstag)}</b> at ${me ? `${me.area.name} (${me.x}, ${me.y}, ${me.z})` : "nowhere"}<br>${lines.join("<br>") || "No other signals."}</span>`);
+  }
+}
+
+// ---- stethoscope ----
+export class Stethoscope extends Item {
+  override type = "/obj/item/clothing/neck/stethoscope";
+  override attack(target: Mob, user: Mob) {
+    if (!(target instanceof Human)) return super.attack(target, user);
+    const heart = getOrgan(target, "heart");
+    const lungs = getOrgan(target, "lungs");
+    const beat = target.stat === Stat.Dead || !heart ? "no heartbeat" : target.health < 0 ? "a weak heartbeat" : "a healthy heartbeat";
+    const breath = target.stat === Stat.Dead || !lungs ? "no respiration" : target.oxyLoss > 30 ? "laboured breathing" : "healthy respiration";
+    user.toChat(`<span class='notice'>You hear ${beat} and ${breath}.</span>`);
+  }
+}
+
+// ---- crayons ----
+export class Crayon extends Item {
+  override type = "/obj/item/toy/crayon";
+  charges = 30;
+  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
+    if (!proximity || !target.isTurf() || target.density || this.isType("/obj/item/toy/crayon/spraycan")) return;
+    if (this.charges <= 0) return user.toChat("<span class='warning'>The crayon is used up!</span>");
+    this.charges--;
+    const art = world.spawn<Item>(typeExists("/obj/effect/decal/cleanable/crayon") ? "/obj/effect/decal/cleanable/crayon" : "/obj/effect/decal/cleanable/dirt", target);
+    art.iconState = pick(["rune1", "rune2", "rune3", "rune4", "rune5", "rune6", "smallbrush", "up", "down", "left", "right", "heart", "smile", "star"]);
+    art.color = this.color ?? (initial<string>(this.type, "paintColor") ?? "#ff0000");
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} draws on ${escapeHtml(target.name)}.</span>`);
+  }
+}
+
+// ---- monkey cubes: just add water ----
+export class MonkeyCube extends Snack {
+  override type = "/obj/item/reagent_containers/food/snacks/monkeycube";
+  expand() {
+    const t = this.getTurf();
+    if (!t) return;
+    t.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} expands!</span>`);
+    world.spawn(typeExists("/mob/living/carbon/monkey") ? "/mob/living/carbon/monkey" : "/mob/living/simple_animal/pet/dog/corgi", t);
+    this.qdel();
+  }
+  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
+    if (proximity && (target.isType("/obj/structure/sink") || target.isType("/obj/structure/reagent_dispensers/watertank"))) {
+      user.unequip(this, true);
+      this.forceMove(target.getTurf());
+      this.expand();
+    }
+  }
+}
+
+// ---- vision: mesons see walls, thermals see people through them ----
+world.events.on("equipChanged", (h: Human) => {
+  const g = h.slots.glasses;
+  const flags = g ? Number(initial<number>(g.type, "visionFlags") ?? 0) : 0;
+  h.sight = flags;
+});
+
+registerType("/obj/item/stack/medical", MedicalStack);
+registerType("/obj/item/extinguisher", Extinguisher);
+registerType("/obj/item/paper_bin", PaperBin);
+registerType("/obj/item/implanter", Implanter);
+registerType("/obj/item/melee/transforming", TransformingWeapon);
+registerType("/obj/item/twohanded", TwoHanded);
+registerType("/obj/item/lighter", Lighter);
+registerType("/obj/item/clothing/mask/cigarette", Cigarette);
+registerType("/obj/item/bikehorn", BikeHorn);
+registerType("/obj/item/pinpointer", Pinpointer);
+registerType("/obj/item/gps", GPS);
+registerType("/obj/item/clothing/neck/stethoscope", Stethoscope);
+registerType("/obj/item/toy/crayon", Crayon);
+registerType("/obj/item/reagent_containers/food/snacks/monkeycube", MonkeyCube);

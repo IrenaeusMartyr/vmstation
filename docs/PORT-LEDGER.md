@@ -96,7 +96,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | structures (tables, chairs, beds, windows, grilles, girders, lattice, racks, closets, signs, false walls) | 🟡 | |
 | closets/lockers | ✅ | incl. emag lockers (issue list) |
 | turfs (floors, plating, walls, r-walls, space, lava, chasm, mineral) | 🟡 | |
-| items: clothing, id cards, pda, stacks, welder, flashlight, shards, storage | 🟡 | |
+| items: clothing, id cards, pda, stacks, welder, flashlight, shards, storage | 🟡 | + medical stacks, extinguishers, paper bins, implanters, energy swords, two-handed weapons, lighters/cigarettes, bike horns, pinpointers, GPS, stethoscopes, crayons, monkey cubes, mesons/thermals vision. no cameras/t-ray/RCD/signalers yet |
 | lights + light switches | ✅ | |
 | admin: panel, player panel, VV, logs, bans, notes, tickets/ahelp, spawn, smite | 🟡 | revamped single panel |
 | reagents / chemistry | 🟡 | all 502 reagents + 372 reactions from the typetree, holders, transfers, temperature, metabolism, overdoses, touch effects. ~60 reagents with hand ported effects + generic food/booze/toxin rules. chem dispenser, chemmaster, tanks, special reactions (explosives incl. potassium/nitroglycerin/black powder/meth, teslium, smoke, foam, metal foam, flash/sonic powder, EMP, sorium/LDM vortexes, item-making reactions like dough/cheese/gold/soap/candles/synthmeat, life/corgium/beesplosion) |

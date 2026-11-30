@@ -264,6 +264,7 @@ export class Human extends Carbon {
     item.equipped(this, slot);
     if (slot === "handcuffed") this.handcuffed = item;
     if (slot === "legcuffed") this.legcuffed = item;
+    world.events.emit("equipChanged", this);
     this.updateIcon();
     this.updateHud();
     return true;
@@ -306,6 +307,7 @@ export class Human extends Carbon {
         if (s === "handcuffed") this.handcuffed = null;
         if (s === "legcuffed") this.legcuffed = null;
         if (!silent) item.dropped(this);
+        world.events.emit("equipChanged", this);
         // taking off ur jumpsuit drops the stuff that clips onto it. tg did this too
         if (s === "w_uniform") {
           for (const dep of ["l_store", "r_store", "wear_id", "belt"] as SlotName[]) {
