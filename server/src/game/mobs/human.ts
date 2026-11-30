@@ -817,6 +817,8 @@ export class Human extends Carbon {
     if (this.drunkenness > 20) out.push("drunk");
     // client colours (the Monochromacy quirk)
     for (const c of this.clientColours) out.push(c);
+    // Weather overhead and friends (game/weather.ts)
+    world.events.emit("humanScreens", this, out);
     return out;
   }
 

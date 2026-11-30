@@ -212,6 +212,12 @@ export class Hud {
     }
     if (screens.includes("blurry")) g.fillStyle(0x777777, 0.25).fillRect(0, 0, full, fh);
     if (screens.includes("drunk")) g.fillStyle(0x553311, 0.12).fillRect(0, 0, full, fh);
+    // Weather overhead (the original drew weather_effects.dmi over the whole area)
+    const WEATHER: Record<string, [number, number]> = { light_ash: [0x3a2a20, 0.18], ash_storm: [0x2a1a10, 0.55], rad_storm: [0x33ff33, 0.22], lava: [0xff6611, 0.25], light_snow: [0xeeeeff, 0.15], snow_storm: [0xffffff, 0.45], acid_rain: [0x88ff44, 0.3] };
+    for (const s of screens) {
+      const w = s.startsWith("weather:") ? WEATHER[s.slice(8)] : undefined;
+      if (w) g.fillStyle(w[0], w[1]).fillRect(0, 0, full, fh);
+    }
     // client colour: monochrome (datum/client_colour/monochrome) greys out the whole game view
     const canvas = this.scene.game.canvas;
     canvas.style.filter = screens.includes("monochrome") ? "grayscale(100%)" : "";
