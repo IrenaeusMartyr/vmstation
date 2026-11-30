@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 584 ported, 1785 typetree only, 559 not ported, 2928 files.
+Totals: 587 ported, 1782 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -1176,7 +1176,7 @@ Totals: 584 ported, 1785 typetree only, 559 not ported, 2928 files.
 | contraband.dm | typetree only | 91 | - |
 | countdown.dm | typetree only | 10 | - |
 | effects.dm | ported | 1 | [src/game/effects/effects.ts](../server/src/game/effects/effects.ts) |
-| forcefields.dm | typetree only | 4 | - |
+| forcefields.dm | ported | 4 | [src/game/mime.ts](../server/src/game/mime.ts) |
 | glowshroom.dm | typetree only | 3 | - |
 | landmarks.dm | ported | 62 | [src/game/effects/effects.ts](../server/src/game/effects/effects.ts) |
 | mines.dm | typetree only | 13 | - |
@@ -3159,7 +3159,7 @@ Totals: 584 ported, 1785 typetree only, 559 not ported, 2928 files.
 | janitor.dm | typetree only | 2 | - |
 | lawyer.dm | typetree only | 2 | - |
 | medical_doctor.dm | typetree only | 2 | - |
-| mime.dm | typetree only | 3 | - |
+| mime.dm | ported | 3 | [src/game/mime.ts](../server/src/game/mime.ts) |
 | quartermaster.dm | typetree only | 2 | - |
 | research_director.dm | typetree only | 3 | - |
 | roboticist.dm | typetree only | 2 | - |
@@ -4610,7 +4610,7 @@ Totals: 584 ported, 1785 typetree only, 559 not ported, 2928 files.
 | knock.dm | not ported | 0 | - |
 | lichdom.dm | ported | 1 | [src/game/antag/wizard.ts](../server/src/game/antag/wizard.ts) |
 | lightning.dm | not ported | 0 | - |
-| mime.dm | typetree only | 2 | - |
+| mime.dm | ported | 2 | [src/game/mime.ts](../server/src/game/mime.ts) |
 | mind_transfer.dm | not ported | 0 | - |
 | projectile.dm | typetree only | 1 | - |
 | rightandwrong.dm | not ported | 0 | - |

@@ -860,7 +860,10 @@ export class Human extends Carbon {
     this.species.life?.(this, seconds);
   }
 
+  /** A mime's vow of silence (mind.miming) */
+  miming = false;
   override canSpeak() {
+    if (this.miming) return false;
     if (this.slots.wear_mask && (this.slots.wear_mask as any).muzzle) return false;
     if (this.hasTrait(Trait.Mute)) return false; // Mute gene, vow of silence
     return super.canSpeak();

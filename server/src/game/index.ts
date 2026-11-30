@@ -134,6 +134,7 @@ import "./mobs/monkey";
 import "./antag/swarmer";
 import "./medical/traumas_special";
 import "./mobs/animals/hostiles";
+import "./mime";
 import "./machinery/newscaster";
 import "./effects/mapping_helpers";
 import "./machinery/idconsole";
