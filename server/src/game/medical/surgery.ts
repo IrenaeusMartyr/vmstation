@@ -17,6 +17,11 @@ import { organMenu } from "./organs";
 import { researchedDesignIds } from "../research/research";
 import { Slime } from "../mobs/slime";
 import { dismember } from "../mobs/limbs";
+import { diseasesOf } from "../disease/disease";
+import { findGhost, Paddles } from "./medical";
+import { getOrgan } from "./organs";
+import { messageAdmins } from "../announce";
+import { StunBaton, EnergyGun } from "../combat/weapons";
 import { Bodypart, attachLimb } from "../mobs/limbs";
 
 interface Step {
@@ -33,6 +38,12 @@ interface Step {
   fail?: string;
   /** a failure with its own consequences, instead of the default slip */
   failure?(target: Human, user: Mob): void;
+  /** chems_needed: reagents the patient must have in them for the step to work */
+  chems?: string[];
+  /** require_all_chems = FALSE: any one of them will do */
+  anyChem?: boolean;
+  /** preop extras, like telling the ghost to get back in */
+  preop?(target: Human, user: Mob): void;
 }
 
 interface Procedure {
@@ -44,6 +55,10 @@ interface Procedure {
   targets?: "slime";
   /** the surgeon picks one of these when starting (gender reassignment's input prompt) */
   choices?: string[];
+  /** ask the surgeon for free text when starting (brainwashing's objective), passed to steps as the choice */
+  textPrompt?: string;
+  /** can_start: extra conditions on the patient */
+  canStart?(target: Human): boolean;
   zones: string[];
   steps: Step[];
 }
@@ -235,6 +250,127 @@ const PROCEDURES: Procedure[] = [
       },
     }, close],
   },
+  // surgery/advanced/pacification.dm
+  {
+    id: "pacify",
+    name: "Pacification",
+    design: "surgery_pacify",
+    zones: ["head"],
+    canStart: hasBrain,
+    steps: [incise, retract, saw, clamp, {
+      name: "rewire brain",
+      tools: { "/obj/item/hemostat": 100, "/obj/item/screwdriver": 35, "/obj/item/pen": 15 },
+      time: 40,
+      begin: "begins to fix the brain of",
+      success: (t) => {
+        world.events.emit("gainTrauma", t, "/datum/brain_trauma/severe/pacifism", 3);
+        return `${escapeHtml(t.name)} is neurologically pacified`;
+      },
+      failure: (t, user) => {
+        user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} screws up, causing brain damage!</span>`);
+        world.events.emit("gainTraumaType", t, "/datum/brain_trauma/severe", 3);
+      },
+    }, close],
+  },
+  // surgery/advanced/revival.dm: a dead body with a brain, shocked back to life no matter how long ago it died
+  {
+    id: "revival",
+    name: "Revival",
+    design: "surgery_revival",
+    zones: ["head"],
+    canStart: (t) => t.stat === Stat.Dead && !t.suiciding && !t.husked && hasBrain(t),
+    steps: [incise, retract, saw, clamp, incise, {
+      name: "shock body",
+      tools: { "/obj/item/twohanded/shockpaddles": 100, "/obj/item/melee/baton": 75, "/obj/item/gun/energy": 60 },
+      toolCheck: (tool) => {
+        if (tool instanceof Paddles) return !!tool.unit?.cell && tool.unit.cell.charge >= 1000 && !tool.busy && Date.now() >= tool.unit.cooldown;
+        if (tool instanceof StunBaton) return !!tool.status;
+        if (tool instanceof EnergyGun) return /electrode|disabler|taser/.test(tool.current() ?? "");
+        return true;
+      },
+      time: 120,
+      begin: "prepares to shock the brain of",
+      preop: (t) => {
+        const ghost = findGhost(t);
+        if (!ghost) return;
+        ghost.toChat("<span class='ghostalert'>Someone is trying to zap your brain. Re-enter your corpse if you want to be revived!</span>");
+        ghost.notify("Revival", "Someone is trying to zap your brain. Re-enter your corpse!");
+      },
+      success: (t) => {
+        t.playSound("sound/magic/lightningbolt.ogg", 50, true);
+        t.adjustOxyLoss(-50);
+        t.updateHealth();
+        if (t.health > -100 && t.revive(false)) {
+          t.visibleMessage(`...${escapeHtml(t.name)} wakes up, alive and aware!`);
+          t.emote("gasp", false);
+          t.adjustBrainLoss(50); // mad science
+          return `${escapeHtml(t.name)} is alive`;
+        }
+        t.visibleMessage(`...${escapeHtml(t.name)} convulses, then lies still.`);
+        return false;
+      },
+      failure: (t, user) => {
+        user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} sends a powerful shock to ${escapeHtml(t.name)}'s brain, but nothing happens.</span>`);
+        t.playSound("sound/magic/lightningbolt.ogg", 50, true);
+        t.adjustBrainLoss(15);
+      },
+    }, close],
+  },
+  // surgery/advanced/brainwashing.dm: imprints an objective that only a mindshield can clear
+  {
+    id: "brainwashing",
+    name: "Brainwashing",
+    design: "surgery_brainwashing",
+    zones: ["head"],
+    canStart: hasBrain,
+    textPrompt: "Choose the objective to imprint on your victim's brain.",
+    steps: [incise, retract, saw, clamp, {
+      name: "brainwash",
+      tools: { "/obj/item/hemostat": 85, "/obj/item/wirecutters": 50, "/obj/item/stack/packageWrap": 35, "/obj/item/stack/cable_coil": 15 },
+      time: 200,
+      begin: "begins to fix the brain of",
+      success: (t, user, _zone, _tool, objective) => {
+        if (!t.ckey) {
+          user.toChat(`<span class='warning'>${escapeHtml(t.name)} doesn't respond to the brainwashing, as if they lacked a mind...</span>`);
+          return "nothing happens";
+        }
+        if (t.hasTrait(Trait.Mindshield)) {
+          user.toChat("<span class='warning'>You hear a faint buzzing from a device inside their brain, and the brainwashing is erased.</span>");
+          return "nothing happens";
+        }
+        (t as Human & { cloneDirective?: string }).cloneDirective = objective;
+        t.toChat(`<span class='userdanger'>A new compulsion fills your mind... you feel forced to obey it!</span><br><span style='color:#ff00ff;font-size:1.3em;font-weight:bold'>${escapeHtml(objective ?? "")}</span>`);
+        t.client?.notify("Brainwashed", objective ?? "");
+        log(LogCategory.Game, `${user.ckey}/${user.name} surgically brainwashed ${t.ckey}/${t.realName} with the objective '${objective}'`);
+        messageAdmins(`${user.ckey} surgically brainwashed ${t.ckey} with the objective '${objective}'.`);
+        return `${escapeHtml(t.name)}'s brain is fixed`;
+      },
+      failure: (t, user) => {
+        user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} screws up, causing brain damage!</span>`);
+        t.adjustBrainLoss(40);
+      },
+    }, close],
+  },
+  // surgery/advanced/viral_bonding.dm: the patient keeps the virus but stops suffering from it
+  {
+    id: "viral_bonding",
+    name: "Viral bonding",
+    design: "surgery_viral_bond",
+    zones: ["chest"],
+    canStart: (t) => diseasesOf(t).length > 0,
+    steps: [incise, retract, clamp, incise, {
+      name: "viral bond",
+      tools: { "/obj/item/cautery": 100, "/obj/item/weldingtool": 50, "/obj/item": 30 },
+      toolCheck: (tool) => tool.isType("/obj/item/cautery") || tool.heat > 0,
+      chems: ["/datum/reagent/medicine/spaceacillin", "/datum/reagent/consumable/virus_food", "/datum/reagent/toxin/formaldehyde"],
+      time: 100,
+      begin: "starts heating the bone marrow of",
+      success: (t) => {
+        for (const inf of diseasesOf(t)) inf.carrier = true;
+        return `${escapeHtml(t.name)}'s bone marrow begins pulsing slowly`;
+      },
+    }, close],
+  },
   // healing.dm
   {
     id: "tend_brute",
@@ -376,11 +512,21 @@ function surfaceModifier(t: Human) {
   return 0.5;
 }
 
+function hasBrain(t: Human) {
+  return !!getOrgan(t, "brain");
+}
+
 function canOperateOn(t: Atom | undefined): t is Human {
   if (t instanceof Slime) return t.stat === Stat.Dead; // core removal: lying_required = FALSE
   return t instanceof Human && t.lying;
 }
-const procedureFits = (p: Procedure, t: Atom) => (p.targets === "slime") === (t instanceof Slime);
+const procedureFits = (p: Procedure, t: Atom) => (p.targets === "slime") === (t instanceof Slime) && (!p.canStart || p.canStart(t as Human));
+
+function chemCheck(target: Human, step: Step) {
+  if (!step.chems?.length) return true;
+  const has = (r: string) => !!target.reagents?.has(r);
+  return step.anyChem ? step.chems.some(has) : step.chems.every(has);
+}
 
 function toolChance(item: Item, step: Step): number {
   if (step.toolCheck && !step.toolCheck(item)) return 0;
@@ -394,17 +540,20 @@ async function doStep(user: Mob, target: Human, op: Operation, item: Item) {
   if (!base) return false;
   op.busy = true;
   user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${step.begin} ${escapeHtml(target.name)}'s ${op.zone}.</span>`);
+  step.preop?.(target, user);
   const ok = await user.doAfter(step.time, target);
   op.busy = false;
   if (!ok) return true;
   // awake patients wriggle. painkillers/sleeping/crit make it easy
   const awake = target.stat === Stat.Conscious && !target.reagents?.has("/datum/reagent/medicine/morphine");
   const chance = base * surfaceModifier(target) * (awake ? 0.8 : 1);
-  if (!prob(chance) && step.failure) {
+  // one roll; a step whose chems are missing fails even on a good roll
+  const landed = prob(chance) && chemCheck(target, step);
+  if (!landed && step.failure) {
     step.failure(target, user);
     return true;
   }
-  if (!prob(chance)) {
+  if (!landed) {
     user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} ${step.fail ?? "screws up"}, hurting ${escapeHtml(target.name)}!</span>`);
     target.adjustBruteLoss(5);
     if (awake) target.emote("scream", false);
@@ -457,12 +606,22 @@ world.events.on("preClick", (user: Mob, target: Atom, pre: { handled: boolean })
 registerUI("surgery", (p, action, params) => {
   const user = p.mob;
   const target = world.get(Number(params.target));
-  const [procId, choice] = String(params.proc ?? "").split(":");
+  const raw = String(params.proc ?? "");
+  const cut = raw.indexOf(":");
+  const procId = cut < 0 ? raw : raw.slice(0, cut);
+  let choice: string | undefined = cut < 0 ? undefined : raw.slice(cut + 1);
   const proc = PROCEDURES.find((x) => x.id === procId);
   const zone = String(params.zone ?? "");
   if (action !== "start" || !user || !proc || !canOperateOn(target) || !user.adjacent(target) || !proc.zones.includes(zone) || !procedureFits(proc, target)) return;
-  if (proc.choices && !proc.choices.includes(choice)) return;
+  if (proc.choices && !proc.choices.includes(choice ?? "")) return;
   if (proc.design && !researchedDesignIds().has(proc.design)) return;
+  if (proc.textPrompt) {
+    choice = String(params.text ?? "").replace(/[<>]/g, "").trim().slice(0, 1024);
+    if (!choice) {
+      p.openWindow({ id: "textinput:surgery", kind: "textinput", title: proc.name, width: 360, height: 200, data: { ui: "surgery", action: "start", arg: "text", prompt: proc.textPrompt, maxLength: 1024, extra: { target: target.id, zone, proc: proc.id } } });
+      return;
+    }
+  }
   let ops = operations.get(target);
   if (!ops) operations.set(target, (ops = new Map()));
   if (ops.has(zone)) return;

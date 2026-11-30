@@ -66,6 +66,12 @@ export class MindshieldImplant extends Implant {
   override onImplant(t: Human, silent: boolean) {
     t.traits.add(Trait.Mindshield);
     if (!silent) t.toChat("<span class='notice'>You feel a sense of peace and security. You are now protected from brainwashing.</span>");
+    // A mindshield clears a surgically imprinted directive (brainwashing.dm)
+    const bw = t as Human & { cloneDirective?: string };
+    if (bw.cloneDirective) {
+      bw.cloneDirective = undefined;
+      t.toChat("<span class='notice'>The compulsion in your mind fades away. You are free.</span>");
+    }
     deconvert(t);
   }
   override onRemove(t: Human) {

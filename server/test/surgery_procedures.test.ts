@@ -60,6 +60,45 @@ test("surgery procedures", async () => {
   await run(pat, "dental_implant", "mouth", ["/obj/item/surgicaldrill", pill]);
   assert.equal(pat.actions.length, actions + 1, "pill activation action granted");
 
+  // Advanced surgeries, once researched
+  const R = (await import("../src/game/research/research")) as any;
+  for (const n of ["adv_surgery", "exp_surgery", "alien_surgery"]) R.station.researched.add(n);
+  const T = (await import("../src/game/medical/traumas")) as any;
+  await run(pat, "pacify", "head", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/hemostat", "/obj/item/cautery"]);
+  assert.ok(T.traumasOf(pat).some((t: any) => t.path === "/datum/brain_trauma/severe/pacifism"), "pacified");
+
+  pat.ckey = "brainwash_test";
+  doc.zoneSelected = "head";
+  assert.ok(click(tool("/obj/item/surgical_drapes"), pat));
+  // no objective yet: starting opens a text prompt instead
+  let prompted: any = null;
+  const surgeon = { ckey: "x", mob: doc, toChat() {}, openWindow(w: any) { prompted = w; } };
+  await ui.handleUIAction(surgeon, "surgery", "start", { target: pat.id, zone: "head", proc: "brainwashing" });
+  assert.equal(prompted?.kind, "textinput", "asked for the objective");
+  await ui.handleUIAction(surgeon, "surgery", "start", { ...prompted.data.extra, text: "Obey the clown." });
+  for (const t of ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/hemostat", "/obj/item/cautery"]) {
+    doc.zoneSelected = "head";
+    assert.ok(click(tool(t), pat), `brainwashing: ${t}`);
+    await new Promise((r) => setImmediate(r));
+  }
+  assert.equal(pat.cloneDirective, "Obey the clown.", "brainwashed");
+  const shield = tool("/obj/item/implant/mindshield");
+  shield.implant?.(pat, doc, true) ?? shield.onImplant(pat, true);
+  assert.equal(pat.cloneDirective, undefined, "mindshield clears it");
+
+  const D = (await import("../src/game/disease/disease")) as any;
+  D.infect(pat, "cold");
+  for (const r of ["/datum/reagent/medicine/spaceacillin", "/datum/reagent/consumable/virus_food", "/datum/reagent/toxin/formaldehyde"]) pat.reagents.add(r, 5);
+  await run(pat, "viral_bonding", "chest", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/hemostat", "/obj/item/scalpel", "/obj/item/cautery", "/obj/item/cautery"]);
+  assert.ok(D.diseasesOf(pat)[0].carrier, "bonded as a carrier");
+
+  pat.death();
+  assert.equal(pat.stat, Stat.Dead);
+  const baton = tool("/obj/item/melee/baton/loaded");
+  baton.status = 1;
+  await run(pat, "revival", "head", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/scalpel", baton]);
+  assert.notEqual(pat.stat, Stat.Dead, "revived");
+
   const slime = world.spawn<any>("/mob/living/simple_animal/slime", floor);
   slime.cores = 2;
   slime.death();

@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 522 ported, 1844 typetree only, 562 not ported, 2928 files.
+Totals: 526 ported, 1840 typetree only, 562 not ported, 2928 files.
 
 ## code
 
@@ -4671,12 +4671,12 @@ Totals: 522 ported, 1844 typetree only, 562 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| brainwashing.dm | typetree only | 3 | - |
+| brainwashing.dm | ported | 3 | [src/game/items/implants.ts](../server/src/game/items/implants.ts), [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | lobotomy.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | necrotic_revival.dm | typetree only | 2 | - |
-| pacification.dm | typetree only | 2 | - |
-| revival.dm | typetree only | 2 | - |
-| viral_bonding.dm | typetree only | 2 | - |
+| pacification.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
+| revival.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
+| viral_bonding.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 
 ## code/modules/surgery/advanced/bioware
 

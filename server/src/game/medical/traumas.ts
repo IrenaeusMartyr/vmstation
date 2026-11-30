@@ -380,6 +380,9 @@ world.events.on("modifyHeard", (m: Mob, speaker: Atom, out: { text: string }) =>
   if (!(m instanceof Human)) return;
   for (const t of traumasOf(m)) behaviour(t)?.hear?.(t, speaker, out);
 });
+world.events.on("gainTrauma", (m: Mob, path: string, resilience?: number) => {
+  if (m instanceof Human) gainTrauma(m, path, resilience);
+});
 world.events.on("gainTraumaType", (m: Mob, base: string, resilience?: number) => {
   if (m instanceof Human) gainTraumaType(m, base, resilience);
 });

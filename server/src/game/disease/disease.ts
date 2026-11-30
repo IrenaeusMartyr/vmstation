@@ -166,6 +166,8 @@ const RANDOM_POOL = ["cold", "flu", "fluspanish", "pierrot_throat", "anxiety", "
 export interface Infection {
   def: DiseaseDef;
   stage: number;
+  /** viral bonding: the host carries it and spreads it, but never gets sick */
+  carrier?: boolean;
 }
 
 const infected = new Map<Living, Infection[]>();
@@ -237,7 +239,7 @@ class DiseaseSubsystem extends Subsystem {
           cure(m, d.id);
           continue;
         }
-        for (let s = 0; s < Math.min(inf.stage, d.symptoms.length); s++) {
+        for (let s = 0; s < (inf.carrier ? 0 : Math.min(inf.stage, d.symptoms.length)); s++) {
           for (const sym of d.symptoms[s]) {
             if (!prob(sym.chance)) continue;
             if (sym.msg) m.toChat(`<span class='warning'>${sym.msg}</span>`);
