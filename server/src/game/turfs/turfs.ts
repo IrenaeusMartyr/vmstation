@@ -524,6 +524,10 @@ export class Chasm extends OpenTurf {
     super.entered(thing, oldLoc);
     if (thing.throwing || (thing as any).isType?.("/obj/effect")) return;
     if (thing instanceof Living) {
+      // A jaunter on the belt can pull you out before you go over
+      const out = { saved: false };
+      world.events.emit("chasmFall", thing, out);
+      if (out.saved) return;
       thing.visibleMessage(`<span class='boldwarning'>${escapeHtml(thing.name)} falls into ${escapeHtml(this.name)}!</span>`);
       thing.addTimer(() => {
         if (thing.loc === this) {

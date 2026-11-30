@@ -137,6 +137,7 @@ import "./mining/minebot";
 import "./mining/labor";
 import "./mining/marker_beacons";
 import "./mining/kinetic";
+import "./mining/gear";
 import "./antag/revenant";
 import "./mobs/monkey";
 import "./antag/swarmer";

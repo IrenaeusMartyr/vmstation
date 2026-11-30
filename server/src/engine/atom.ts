@@ -167,6 +167,8 @@ export class Atom extends Datum {
     const article = /^[aeiou]/i.test(this.name) ? "an" : "a";
     const lines = [`That's ${this.properName ? "" : article + " "}<b>${escapeHtml(this.name)}</b>.`];
     if (this.desc) lines.push(escapeHtml(this.desc));
+    // Components without a class of their own (armour plates...) add their lines here
+    world.events.emit("examineExtra", this, user, lines);
     return lines;
   }
   /** set true for named things like "Ian" so we don't say "a Ian" */

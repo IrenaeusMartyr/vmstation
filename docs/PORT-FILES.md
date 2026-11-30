@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 616 ported, 1753 typetree only, 559 not ported, 2928 files.
+Totals: 620 ported, 1749 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -447,7 +447,7 @@ Totals: 616 ported, 1753 typetree only, 559 not ported, 2928 files.
 | _component.dm | typetree only | 1 | - |
 | anti_magic.dm | typetree only | 1 | - |
 | archaeology.dm | typetree only | 1 | - |
-| armor_plate.dm | typetree only | 1 | - |
+| armor_plate.dm | ported | 1 | [src/game/mining/gear.ts](../server/src/game/mining/gear.ts) |
 | art.dm | typetree only | 1 | - |
 | bane.dm | typetree only | 1 | - |
 | beetlejuice.dm | typetree only | 1 | - |
@@ -3286,9 +3286,9 @@ Totals: 616 ported, 1753 typetree only, 559 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | explorer_gear.dm | typetree only | 5 | - |
-| goliath_hide.dm | typetree only | 1 | - |
+| goliath_hide.dm | ported | 1 | [src/game/mining/gear.ts](../server/src/game/mining/gear.ts) |
 | kinetic_crusher.dm | typetree only | 14 | - |
-| lazarus_injector.dm | typetree only | 1 | - |
+| lazarus_injector.dm | ported | 1 | [src/game/mining/gear.ts](../server/src/game/mining/gear.ts) |
 | marker_beacons.dm | ported | 4 | [src/game/mining/marker_beacons.ts](../server/src/game/mining/marker_beacons.ts) |
 | mineral_scanner.dm | ported | 5 | [src/game/items/scanners.ts](../server/src/game/items/scanners.ts) |
 | mining_tools.dm | typetree only | 11 | - |
@@ -3296,7 +3296,7 @@ Totals: 616 ported, 1753 typetree only, 559 not ported, 2928 files.
 | resonator.dm | ported | 4 | [src/game/mining/kinetic.ts](../server/src/game/mining/kinetic.ts) |
 | survival_pod.dm | ported | 26 | [src/game/mining/shelters.ts](../server/src/game/mining/shelters.ts) |
 | vendor_items.dm | typetree only | 1 | - |
-| wormhole_jaunter.dm | typetree only | 2 | - |
+| wormhole_jaunter.dm | ported | 2 | [src/game/mining/gear.ts](../server/src/game/mining/gear.ts) |
 
 ## code/modules/mining/laborcamp
 

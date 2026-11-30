@@ -3,6 +3,7 @@ import { Movable } from "./movable";
 import type { Mob } from "./mob";
 import type { Item } from "./item";
 import { escapeHtml } from "./atom";
+import { world } from "./world";
 import { Intent } from "./mob";
 
 export type ArmorType = "melee" | "bullet" | "laser" | "energy" | "bomb" | "bio" | "rad" | "fire" | "acid" | "magic";
@@ -115,6 +116,7 @@ export class Obj extends Movable {
 
   /** Integrity hit 0 */
   objDestruction(damageType: string) {
+    world.events.emit("objDestroyed", this, damageType);
     this.deconstruct(false);
   }
 

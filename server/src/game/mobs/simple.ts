@@ -245,6 +245,9 @@ export class HostileAnimal extends SimpleAnimal {
       if (!(m instanceof Living) || m === this || m.stat === Stat.Dead) continue;
       if (m instanceof SimpleAnimal && m.faction.some((f) => this.faction.includes(f))) continue;
       if (m.isType("/mob/living/silicon/ai")) continue;
+      const filter = { skip: false };
+      world.events.emit("hostileTargetFilter", this, m, filter);
+      if (filter.skip) continue;
       const d = Math.max(Math.abs(m.x - this.x), Math.abs(m.y - this.y));
       if (d < bestD) {
         bestD = d;
