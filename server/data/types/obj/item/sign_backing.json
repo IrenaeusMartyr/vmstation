@@ -1,0 +1,16 @@
+{
+ "/obj/item/sign_backing": {
+  "vars": {
+   "name": "sign backing",
+   "desc": "A sign with adhesive backing.",
+   "icon": "icons/obj/decals.dmi",
+   "iconState": "backing",
+   "wClass": 3,
+   "resistanceFlags": 4,
+   "signPath": {
+    "$type": "/obj/structure/sign/basic"
+   }
+  },
+  "parent": "/obj/item"
+ }
+}

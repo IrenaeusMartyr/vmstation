@@ -1,0 +1,23 @@
+{
+ "/obj/machinery/iv_drip": {
+  "vars": {
+   "name": " IV drip",
+   "desc": "An IV drip with an advanced infusion pump that can both drain blood into and inject liquids from attached containers. Blood packs are processed at an accelerated rate.",
+   "icon": "icons/obj/iv_drip.dmi",
+   "iconState": "iv_drip",
+   "anchored": false,
+   "mouseDragPointer": 1,
+   "mode": 1
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/iv_drip/saline": {
+  "vars": {
+   "name": "saline drip",
+   "desc": "An all-you-can-drip saline canister designed to supply a hospital without running out, with a scary looking pump rigged to inject saline into containers, but filling people directly might be a bad idea.",
+   "iconState": "saline",
+   "density": true
+  },
+  "parent": "/obj/machinery/iv_drip"
+ }
+}

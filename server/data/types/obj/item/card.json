@@ -1,0 +1,523 @@
+{
+ "/obj/item/card": {
+  "vars": {
+   "name": "card",
+   "desc": "Does card things.",
+   "icon": "icons/obj/card.dmi",
+   "wClass": 1,
+   "files": []
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/card/data": {
+  "vars": {
+   "name": "data card",
+   "desc": "A plastic magstripe card for simple and speedy data storage and transfer. This one has a stripe running down the middle.",
+   "iconState": "data_1",
+   "objFlags": 64,
+   "function": "storage",
+   "data": "null",
+   "special": null,
+   "itemState": "card-id",
+   "lefthandFile": "icons/mob/inhands/equipment/idcards_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/idcards_righthand.dmi",
+   "detailColor": "#E39751"
+  },
+  "parent": "/obj/item/card"
+ },
+ "/obj/item/card/data/disk": {
+  "vars": {
+   "desc": "A plastic magstripe card for simple and speedy data storage and transfer. This one inexplicibly looks like a floppy disk.",
+   "iconState": "data_3"
+  },
+  "parent": "/obj/item/card/data"
+ },
+ "/obj/item/card/data/full_color": {
+  "vars": {
+   "desc": "A plastic magstripe card for simple and speedy data storage and transfer. This one has the entire card colored.",
+   "iconState": "data_2"
+  },
+  "parent": "/obj/item/card/data"
+ },
+ "/obj/item/card/emag": {
+  "vars": {
+   "desc": "It's a card with a magnetic strip attached to some circuitry.",
+   "name": "cryptographic sequencer",
+   "iconState": "emag",
+   "itemState": "card-id",
+   "lefthandFile": "icons/mob/inhands/equipment/idcards_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/idcards_righthand.dmi",
+   "itemFlags": 160,
+   "proxCheck": true
+  },
+  "parent": "/obj/item/card"
+ },
+ "/obj/item/card/emag/bluespace": {
+  "vars": {
+   "name": "bluespace cryptographic sequencer",
+   "desc": "It's a blue card with a magnetic strip attached to some circuitry. It appears to have some sort of transmitter attached to it.",
+   "color": {
+    "$raw": "rgb(40, 130, 255)"
+   },
+   "proxCheck": false
+  },
+  "parent": "/obj/item/card/emag"
+ },
+ "/obj/item/card/emag/halloween": {
+  "vars": {
+   "name": "hack-o'-lantern",
+   "desc": "It's a pumpkin with a cryptographic sequencer sticking out.",
+   "iconState": "hack_o_lantern"
+  },
+  "parent": "/obj/item/card/emag"
+ },
+ "/obj/item/card/emagfake": {
+  "vars": {
+   "desc": "It's a card with a magnetic strip attached to some circuitry. Closer inspection shows that this card is a poorly made replica, with a \"DonkCo\" logo stamped on the back.",
+   "name": "cryptographic sequencer",
+   "iconState": "emag",
+   "itemState": "card-id",
+   "lefthandFile": "icons/mob/inhands/equipment/idcards_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/idcards_righthand.dmi"
+  },
+  "parent": "/obj/item/card"
+ },
+ "/obj/item/card/id": {
+  "vars": {
+   "name": "identification card",
+   "desc": "A card used to provide ID and determine access across the station.",
+   "iconState": "id",
+   "itemState": "card-id",
+   "lefthandFile": "icons/mob/inhands/equipment/idcards_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/idcards_righthand.dmi",
+   "slotFlags": 256,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 100
+   },
+   "resistanceFlags": 34,
+   "idTypeName": "identification card",
+   "access": [],
+   "registeredName": null,
+   "assignment": null,
+   "usesOverlays": true
+  },
+  "parent": "/obj/item/card"
+ },
+ "/obj/item/card/id/away": {
+  "vars": {
+   "name": "a perfectly generic identification card",
+   "desc": "A perfectly generic identification card. Looks like it could use some flavor.",
+   "access": [
+    200
+   ],
+   "iconState": "retro",
+   "usesOverlays": false
+  },
+  "parent": "/obj/item/card/id"
+ },
+ "/obj/item/card/id/away/deep_storage": {
+  "vars": {
+   "name": "bunker access ID"
+  },
+  "parent": "/obj/item/card/id/away"
+ },
+ "/obj/item/card/id/away/hotel": {
+  "vars": {
+   "name": "Staff ID",
+   "desc": "A staff ID used to access the hotel's doors.",
+   "access": [
+    200,
+    201
+   ]
+  },
+  "parent": "/obj/item/card/id/away"
+ },
+ "/obj/item/card/id/away/hotel/securty": {
+  "vars": {
+   "name": "Officer ID",
+   "access": [
+    200,
+    201,
+    203
+   ]
+  },
+  "parent": "/obj/item/card/id/away/hotel"
+ },
+ "/obj/item/card/id/away/old": {
+  "vars": {
+   "name": "a perfectly generic identification card",
+   "desc": "A perfectly generic identification card. Looks like it could use some flavor."
+  },
+  "parent": "/obj/item/card/id/away"
+ },
+ "/obj/item/card/id/away/old/apc": {
+  "vars": {
+   "name": "APC Access ID",
+   "desc": "A special ID card that allows access to APC terminals.",
+   "access": [
+    11
+   ]
+  },
+  "parent": "/obj/item/card/id/away/old"
+ },
+ "/obj/item/card/id/away/old/eng": {
+  "vars": {
+   "name": "Charlie Station Engineer's ID card",
+   "desc": "A faded Charlie Station ID card. You can make out the rank \"Station Engineer\".",
+   "assignment": "Charlie Station Engineer",
+   "access": [
+    200,
+    204
+   ]
+  },
+  "parent": "/obj/item/card/id/away/old"
+ },
+ "/obj/item/card/id/away/old/sci": {
+  "vars": {
+   "name": "Charlie Station Scientist's ID card",
+   "desc": "A faded Charlie Station ID card. You can make out the rank \"Scientist\".",
+   "assignment": "Charlie Station Scientist",
+   "access": [
+    200
+   ]
+  },
+  "parent": "/obj/item/card/id/away/old"
+ },
+ "/obj/item/card/id/away/old/sec": {
+  "vars": {
+   "name": "Charlie Station Security Officer's ID card",
+   "desc": "A faded Charlie Station ID card. You can make out the rank \"Security Officer\".",
+   "assignment": "Charlie Station Security Officer",
+   "access": [
+    200,
+    203
+   ]
+  },
+  "parent": "/obj/item/card/id/away/old"
+ },
+ "/obj/item/card/id/captains_spare": {
+  "vars": {
+   "name": "captain's spare ID",
+   "idTypeName": "captain's spare ID",
+   "desc": "The spare ID of the High Lord himself.",
+   "iconState": "gold",
+   "itemState": "gold_id",
+   "lefthandFile": "icons/mob/inhands/equipment/idcards_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/idcards_righthand.dmi",
+   "registeredName": "Captain",
+   "assignment": "Captain"
+  },
+  "parent": "/obj/item/card/id"
+ },
+ "/obj/item/card/id/centcom": {
+  "vars": {
+   "name": " CentCom ID",
+   "idTypeName": " CentCom ID",
+   "desc": "An ID straight from Central Command.",
+   "iconState": "centcom",
+   "registeredName": "Central Command",
+   "assignment": "General",
+   "usesOverlays": false
+  },
+  "parent": "/obj/item/card/id"
+ },
+ "/obj/item/card/id/departmental_budget": {
+  "vars": {
+   "name": "departmental card (FUCK)",
+   "desc": "Provides access to the departmental budget.",
+   "iconState": "budgetcard",
+   "usesOverlays": false,
+   "departmentID": "CIV",
+   "departmentName": "Civil Budget"
+  },
+  "parent": "/obj/item/card/id"
+ },
+ "/obj/item/card/id/departmental_budget/car": {
+  "vars": {
+   "departmentID": "CAR",
+   "departmentName": "Cargo Budget",
+   "iconState": "car_budget"
+  },
+  "parent": "/obj/item/card/id/departmental_budget"
+ },
+ "/obj/item/card/id/departmental_budget/civ": {
+  "vars": {
+   "departmentID": "CIV",
+   "departmentName": "Civil Budget",
+   "iconState": "civ_budget"
+  },
+  "parent": "/obj/item/card/id/departmental_budget"
+ },
+ "/obj/item/card/id/departmental_budget/eng": {
+  "vars": {
+   "departmentID": "ENG",
+   "departmentName": "Engineering Budget",
+   "iconState": "eng_budget"
+  },
+  "parent": "/obj/item/card/id/departmental_budget"
+ },
+ "/obj/item/card/id/departmental_budget/med": {
+  "vars": {
+   "departmentID": "MED",
+   "departmentName": "Medical Budget",
+   "iconState": "med_budget"
+  },
+  "parent": "/obj/item/card/id/departmental_budget"
+ },
+ "/obj/item/card/id/departmental_budget/sci": {
+  "vars": {
+   "departmentID": "SCI",
+   "departmentName": "Scientific Budget",
+   "iconState": "sci_budget"
+  },
+  "parent": "/obj/item/card/id/departmental_budget"
+ },
+ "/obj/item/card/id/departmental_budget/sec": {
+  "vars": {
+   "departmentID": "SEC",
+   "departmentName": "Defense Budget",
+   "iconState": "sec_budget"
+  },
+  "parent": "/obj/item/card/id/departmental_budget"
+ },
+ "/obj/item/card/id/departmental_budget/srv": {
+  "vars": {
+   "departmentID": "SRV",
+   "departmentName": "Service Budget",
+   "iconState": "srv_budget"
+  },
+  "parent": "/obj/item/card/id/departmental_budget"
+ },
+ "/obj/item/card/id/ert": {
+  "vars": {
+   "name": " CentCom ID",
+   "idTypeName": " CentCom ID",
+   "desc": "An ERT ID card.",
+   "iconState": "ert_commander",
+   "registeredName": "Emergency Response Team Commander",
+   "assignment": "Emergency Response Team Commander",
+   "usesOverlays": false
+  },
+  "parent": "/obj/item/card/id"
+ },
+ "/obj/item/card/id/ert/Engineer": {
+  "vars": {
+   "registeredName": "Engineer Response Officer",
+   "assignment": "Engineer Response Officer",
+   "iconState": "ert_engineer"
+  },
+  "parent": "/obj/item/card/id/ert"
+ },
+ "/obj/item/card/id/ert/Janitor": {
+  "vars": {
+   "registeredName": "Janitorial Response Officer",
+   "assignment": "Janitorial Response Officer",
+   "iconState": "ert_janitor"
+  },
+  "parent": "/obj/item/card/id/ert"
+ },
+ "/obj/item/card/id/ert/Medical": {
+  "vars": {
+   "registeredName": "Medical Response Officer",
+   "assignment": "Medical Response Officer",
+   "iconState": "ert_medic"
+  },
+  "parent": "/obj/item/card/id/ert"
+ },
+ "/obj/item/card/id/ert/Security": {
+  "vars": {
+   "registeredName": "Security Response Officer",
+   "assignment": "Security Response Officer",
+   "iconState": "ert_security"
+  },
+  "parent": "/obj/item/card/id/ert"
+ },
+ "/obj/item/card/id/ert/chaplain": {
+  "vars": {
+   "registeredName": "Religious Response Officer",
+   "assignment": "Religious Response Officer",
+   "iconState": "ert_chaplain"
+  },
+  "parent": "/obj/item/card/id/ert"
+ },
+ "/obj/item/card/id/gold": {
+  "vars": {
+   "name": "gold identification card",
+   "idTypeName": "gold identification card",
+   "desc": "A golden card which shows power and might.",
+   "iconState": "gold",
+   "itemState": "gold_id",
+   "lefthandFile": "icons/mob/inhands/equipment/idcards_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/idcards_righthand.dmi"
+  },
+  "parent": "/obj/item/card/id"
+ },
+ "/obj/item/card/id/mining": {
+  "vars": {
+   "name": "mining ID",
+   "access": [
+    48,
+    54,
+    300,
+    50,
+    64
+   ]
+  },
+  "parent": "/obj/item/card/id"
+ },
+ "/obj/item/card/id/prisoner": {
+  "vars": {
+   "name": "prisoner ID card",
+   "idTypeName": "prisoner ID card",
+   "desc": "You are a number, you are not a free man.",
+   "iconState": "orange",
+   "itemState": "orange-id",
+   "lefthandFile": "icons/mob/inhands/equipment/idcards_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/idcards_righthand.dmi",
+   "assignment": "Prisoner",
+   "registeredName": "Scum",
+   "usesOverlays": false,
+   "goal": 0,
+   "points": 0
+  },
+  "parent": "/obj/item/card/id"
+ },
+ "/obj/item/card/id/prisoner/five": {
+  "vars": {
+   "name": "Prisoner #13-005",
+   "registeredName": "Prisoner #13-005",
+   "iconState": "prisoner_005"
+  },
+  "parent": "/obj/item/card/id/prisoner"
+ },
+ "/obj/item/card/id/prisoner/four": {
+  "vars": {
+   "name": "Prisoner #13-004",
+   "registeredName": "Prisoner #13-004",
+   "iconState": "prisoner_004"
+  },
+  "parent": "/obj/item/card/id/prisoner"
+ },
+ "/obj/item/card/id/prisoner/one": {
+  "vars": {
+   "name": "Prisoner #13-001",
+   "registeredName": "Prisoner #13-001",
+   "iconState": "prisoner_001"
+  },
+  "parent": "/obj/item/card/id/prisoner"
+ },
+ "/obj/item/card/id/prisoner/seven": {
+  "vars": {
+   "name": "Prisoner #13-007",
+   "registeredName": "Prisoner #13-007",
+   "iconState": "prisoner_007"
+  },
+  "parent": "/obj/item/card/id/prisoner"
+ },
+ "/obj/item/card/id/prisoner/six": {
+  "vars": {
+   "name": "Prisoner #13-006",
+   "registeredName": "Prisoner #13-006",
+   "iconState": "prisoner_006"
+  },
+  "parent": "/obj/item/card/id/prisoner"
+ },
+ "/obj/item/card/id/prisoner/three": {
+  "vars": {
+   "name": "Prisoner #13-003",
+   "registeredName": "Prisoner #13-003",
+   "iconState": "prisoner_003"
+  },
+  "parent": "/obj/item/card/id/prisoner"
+ },
+ "/obj/item/card/id/prisoner/two": {
+  "vars": {
+   "name": "Prisoner #13-002",
+   "registeredName": "Prisoner #13-002",
+   "iconState": "prisoner_002"
+  },
+  "parent": "/obj/item/card/id/prisoner"
+ },
+ "/obj/item/card/id/silver": {
+  "vars": {
+   "name": "silver identification card",
+   "idTypeName": "silver identification card",
+   "desc": "A silver card which shows honour and dedication.",
+   "iconState": "silver",
+   "itemState": "silver_id",
+   "lefthandFile": "icons/mob/inhands/equipment/idcards_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/idcards_righthand.dmi"
+  },
+  "parent": "/obj/item/card/id"
+ },
+ "/obj/item/card/id/silver/reaper": {
+  "vars": {
+   "name": "Thirteen's ID Card (Reaper)",
+   "access": [
+    12
+   ],
+   "assignment": "Reaper",
+   "registeredName": "Thirteen"
+  },
+  "parent": "/obj/item/card/id/silver"
+ },
+ "/obj/item/card/id/syndicate": {
+  "vars": {
+   "name": "agent card",
+   "access": [
+    12,
+    150
+   ],
+   "anyone": false
+  },
+  "parent": "/obj/item/card/id"
+ },
+ "/obj/item/card/id/syndicate/anyone": {
+  "vars": {
+   "anyone": true
+  },
+  "parent": "/obj/item/card/id/syndicate"
+ },
+ "/obj/item/card/id/syndicate/nuke_leader": {
+  "vars": {
+   "name": "lead agent card",
+   "access": [
+    12,
+    150,
+    151
+   ]
+  },
+  "parent": "/obj/item/card/id/syndicate"
+ },
+ "/obj/item/card/id/syndicate_command": {
+  "vars": {
+   "name": "syndicate ID card",
+   "idTypeName": "syndicate ID card",
+   "desc": "An ID straight from the Syndicate.",
+   "registeredName": "Syndicate",
+   "assignment": "Syndicate Overlord",
+   "iconState": "syndie",
+   "access": [
+    150
+   ],
+   "usesOverlays": false
+  },
+  "parent": "/obj/item/card/id"
+ },
+ "/obj/item/card/mining_access_card": {
+  "vars": {
+   "name": "mining access card",
+   "desc": "A small card, that when used on any ID, will add mining access.",
+   "iconState": "data_1"
+  },
+  "parent": "/obj/item/card"
+ }
+}

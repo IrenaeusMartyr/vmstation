@@ -1,0 +1,17 @@
+{
+ "/obj/item/mine_bot_upgrade": {
+  "vars": {
+   "name": "minebot melee upgrade",
+   "desc": "A minebot upgrade.",
+   "iconState": "door_electronics",
+   "icon": "icons/obj/module.dmi"
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/mine_bot_upgrade/health": {
+  "vars": {
+   "name": "minebot armor upgrade"
+  },
+  "parent": "/obj/item/mine_bot_upgrade"
+ }
+}

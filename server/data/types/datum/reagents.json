@@ -1,0 +1,19 @@
+{
+ "/datum/reagents": {
+  "vars": {
+   "reagentList": {
+    "$new": "/list"
+   },
+   "totalVolume": 0,
+   "maximumVolume": 100,
+   "myAtom": null,
+   "chemTemp": 150,
+   "lastTick": 1,
+   "addictionTick": 1,
+   "addictionList": {
+    "$new": "/list"
+   }
+  },
+  "parent": "/datum"
+ }
+}

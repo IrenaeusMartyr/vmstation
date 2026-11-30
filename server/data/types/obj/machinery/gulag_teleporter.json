@@ -1,0 +1,27 @@
+{
+ "/obj/machinery/gulag_teleporter": {
+  "vars": {
+   "name": "labor camp teleporter",
+   "desc": "A bluespace teleporter used for teleporting prisoners to the labor camp.",
+   "icon": "icons/obj/machines/implantchair.dmi",
+   "iconState": "implantchair",
+   "stateOpen": false,
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 200,
+   "activePowerUsage": 5000,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/gulag_teleporter"
+   },
+   "locked": false,
+   "breakoutTime": 600,
+   "jumpsuitType": {
+    "$type": "/obj/item/clothing/under/rank/prisoner"
+   },
+   "shoesType": {
+    "$type": "/obj/item/clothing/shoes/sneakers/orange"
+   }
+  },
+  "parent": "/obj/machinery"
+ }
+}

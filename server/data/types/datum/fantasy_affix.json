@@ -1,0 +1,81 @@
+{
+ "/datum/fantasy_affix": {
+  "vars": {
+   "weight": 10
+  },
+  "parent": "/datum"
+ },
+ "/datum/fantasy_affix/bane": {
+  "vars": {
+   "placement": 2,
+   "alignment": 1
+  },
+  "parent": "/datum/fantasy_affix"
+ },
+ "/datum/fantasy_affix/cosmetic_prefixes": {
+  "vars": {
+   "placement": 1,
+   "alignment": 3
+  },
+  "parent": "/datum/fantasy_affix"
+ },
+ "/datum/fantasy_affix/cosmetic_suffixes": {
+  "vars": {
+   "placement": 2,
+   "alignment": 3
+  },
+  "parent": "/datum/fantasy_affix"
+ },
+ "/datum/fantasy_affix/fool": {
+  "vars": {
+   "placement": 2,
+   "alignment": 2
+  },
+  "parent": "/datum/fantasy_affix"
+ },
+ "/datum/fantasy_affix/pyromantic": {
+  "vars": {
+   "placement": 1,
+   "alignment": 1
+  },
+  "parent": "/datum/fantasy_affix"
+ },
+ "/datum/fantasy_affix/shrapnel": {
+  "vars": {
+   "placement": 2,
+   "alignment": 1
+  },
+  "parent": "/datum/fantasy_affix"
+ },
+ "/datum/fantasy_affix/strength": {
+  "vars": {
+   "placement": 2,
+   "alignment": 1
+  },
+  "parent": "/datum/fantasy_affix"
+ },
+ "/datum/fantasy_affix/summoning": {
+  "vars": {
+   "placement": 2,
+   "alignment": 1,
+   "weight": 5
+  },
+  "parent": "/datum/fantasy_affix"
+ },
+ "/datum/fantasy_affix/tactical": {
+  "vars": {
+   "placement": 1,
+   "alignment": 1,
+   "weight": 1
+  },
+  "parent": "/datum/fantasy_affix"
+ },
+ "/datum/fantasy_affix/vampiric": {
+  "vars": {
+   "placement": 1,
+   "alignment": 1,
+   "weight": 5
+  },
+  "parent": "/datum/fantasy_affix"
+ }
+}

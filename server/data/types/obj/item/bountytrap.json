@@ -1,0 +1,11 @@
+{
+ "/obj/item/bountytrap": {
+  "vars": {
+   "name": "bounty trap",
+   "desc": "A trap that only goes off when a fugitive steps on it, announcing the location and stunning the target. It's currently inactive.",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "bounty_trap_off"
+  },
+  "parent": "/obj/item"
+ }
+}

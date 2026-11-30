@@ -1,0 +1,181 @@
+{
+ "/obj/item/banner": {
+  "vars": {
+   "name": "banner",
+   "desc": "A banner with Nanotrasen's logo on it.",
+   "icon": "icons/obj/banner.dmi",
+   "iconState": "banner",
+   "itemState": "banner",
+   "force": 8,
+   "attackVerb": [
+    "forcefully inspired",
+    "violently encouraged",
+    "relentlessly galvanized"
+   ],
+   "lefthandFile": "icons/mob/inhands/equipment/banners_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/banners_righthand.dmi",
+   "inspirationAvailable": true,
+   "moraleTime": 0,
+   "moraleCooldown": 600
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/banner/blue": {
+  "vars": {
+   "name": "blue banner",
+   "iconState": "banner-blue",
+   "itemState": "banner-blue",
+   "desc": "A banner with the logo of the blue deity."
+  },
+  "parent": "/obj/item/banner"
+ },
+ "/obj/item/banner/cargo": {
+  "vars": {
+   "name": "cargonia banner",
+   "desc": "The banner of the eternal Cargonia, with the mystical power of conjuring any object into existence.",
+   "iconState": "banner_cargo",
+   "itemState": "banner_cargo",
+   "lefthandFile": "icons/mob/inhands/equipment/banners_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/banners_righthand.dmi",
+   "jobLoyalties": [
+    "Cargo Technician",
+    "Shaft Miner",
+    "Quartermaster"
+   ],
+   "warcry": "Hail Cargonia!"
+  },
+  "parent": "/obj/item/banner"
+ },
+ "/obj/item/banner/cargo/mundane": {
+  "vars": {
+   "inspirationAvailable": false
+  },
+  "parent": "/obj/item/banner/cargo"
+ },
+ "/obj/item/banner/command": {
+  "vars": {
+   "name": "command banner",
+   "desc": "The banner of Command, a staunch and ancient line of bueraucratic kings and queens.",
+   "jobLoyalties": [
+    "Captain",
+    "Head of Personnel",
+    "Chief Engineer",
+    "Head of Security",
+    "Research Director",
+    "Chief Medical Officer"
+   ],
+   "warcry": "Hail Nanotrasen!"
+  },
+  "parent": "/obj/item/banner"
+ },
+ "/obj/item/banner/command/mundane": {
+  "vars": {
+   "inspirationAvailable": false
+  },
+  "parent": "/obj/item/banner/command"
+ },
+ "/obj/item/banner/engineering": {
+  "vars": {
+   "name": "engitopia banner",
+   "desc": "The banner of Engitopia, wielders of limitless power.",
+   "iconState": "banner_engineering",
+   "itemState": "banner_engineering",
+   "lefthandFile": "icons/mob/inhands/equipment/banners_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/banners_righthand.dmi",
+   "jobLoyalties": [
+    "Station Engineer",
+    "Atmospheric Technician",
+    "Chief Engineer"
+   ],
+   "warcry": "All hail lord Singuloth!!"
+  },
+  "parent": "/obj/item/banner"
+ },
+ "/obj/item/banner/engineering/mundane": {
+  "vars": {
+   "inspirationAvailable": false
+  },
+  "parent": "/obj/item/banner/engineering"
+ },
+ "/obj/item/banner/medical": {
+  "vars": {
+   "name": "meditopia banner",
+   "desc": "The banner of Meditopia, generous benefactors that cure wounds and shelter the weak.",
+   "iconState": "banner_medical",
+   "itemState": "banner_medical",
+   "lefthandFile": "icons/mob/inhands/equipment/banners_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/banners_righthand.dmi",
+   "jobLoyalties": [
+    "Medical Doctor",
+    "Chemist",
+    "Geneticist",
+    "Virologist",
+    "Chief Medical Officer"
+   ],
+   "warcry": "No wounds cannot be healed!"
+  },
+  "parent": "/obj/item/banner"
+ },
+ "/obj/item/banner/medical/mundane": {
+  "vars": {
+   "inspirationAvailable": false
+  },
+  "parent": "/obj/item/banner/medical"
+ },
+ "/obj/item/banner/red": {
+  "vars": {
+   "name": "red banner",
+   "iconState": "banner-red",
+   "itemState": "banner-red",
+   "desc": "A banner with the logo of the red deity."
+  },
+  "parent": "/obj/item/banner"
+ },
+ "/obj/item/banner/science": {
+  "vars": {
+   "name": "sciencia banner",
+   "desc": "The banner of Sciencia, bold and daring thaumaturges and researchers that take the path less traveled.",
+   "iconState": "banner_science",
+   "itemState": "banner_science",
+   "lefthandFile": "icons/mob/inhands/equipment/banners_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/banners_righthand.dmi",
+   "jobLoyalties": [
+    "Scientist",
+    "Roboticist",
+    "Research Director"
+   ],
+   "warcry": "For Cuban Pete!"
+  },
+  "parent": "/obj/item/banner"
+ },
+ "/obj/item/banner/science/mundane": {
+  "vars": {
+   "inspirationAvailable": false
+  },
+  "parent": "/obj/item/banner/science"
+ },
+ "/obj/item/banner/security": {
+  "vars": {
+   "name": "securistan banner",
+   "desc": "The banner of Securistan, ruling the station with an iron fist.",
+   "iconState": "banner_security",
+   "itemState": "banner_security",
+   "lefthandFile": "icons/mob/inhands/equipment/banners_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/banners_righthand.dmi",
+   "jobLoyalties": [
+    "Security Officer",
+    "Warden",
+    "Detective",
+    "Head of Security"
+   ],
+   "warcry": "EVERYONE DOWN ON THE GROUND!!"
+  },
+  "parent": "/obj/item/banner"
+ },
+ "/obj/item/banner/security/mundane": {
+  "vars": {
+   "inspirationAvailable": false
+  },
+  "parent": "/obj/item/banner/security"
+ }
+}

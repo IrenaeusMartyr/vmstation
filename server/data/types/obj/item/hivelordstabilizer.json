@@ -1,0 +1,12 @@
+{
+ "/obj/item/hivelordstabilizer": {
+  "vars": {
+   "name": "stabilizing serum",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "bottle19",
+   "desc": "Inject certain types of monster organs with this stabilizer to preserve their healing powers indefinitely.",
+   "wClass": 1
+  },
+  "parent": "/obj/item"
+ }
+}

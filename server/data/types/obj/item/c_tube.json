@@ -1,0 +1,15 @@
+{
+ "/obj/item/c_tube": {
+  "vars": {
+   "name": "cardboard tube",
+   "desc": "A tube... of cardboard.",
+   "icon": "icons/obj/stack_objects.dmi",
+   "iconState": "c_tube",
+   "throwforce": 0,
+   "wClass": 1,
+   "throwSpeed": 3,
+   "throwRange": 5
+  },
+  "parent": "/obj/item"
+ }
+}

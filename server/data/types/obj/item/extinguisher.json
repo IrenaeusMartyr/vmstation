@@ -1,0 +1,110 @@
+{
+ "/obj/item/extinguisher": {
+  "vars": {
+   "name": "fire extinguisher",
+   "desc": "A traditional red fire extinguisher.",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "fire_extinguisher0",
+   "itemState": "fire_extinguisher",
+   "hitsound": "sound/weapons/smash.ogg",
+   "flags1": 32,
+   "throwforce": 10,
+   "wClass": 3,
+   "throwSpeed": 2,
+   "throwRange": 7,
+   "force": 10,
+   "materials": {
+    "/datum/material/iron": 90
+   },
+   "attackVerb": [
+    "slammed",
+    "whacked",
+    "bashed",
+    "thunked",
+    "battered",
+    "bludgeoned",
+    "thrashed"
+   ],
+   "dogFashion": {
+    "$type": "/datum/dog_fashion/back"
+   },
+   "resistanceFlags": 2,
+   "maxWater": 50,
+   "lastUse": 1,
+   "chem": {
+    "$type": "/datum/reagent/water"
+   },
+   "safety": true,
+   "refilling": false,
+   "tanktype": {
+    "$type": "/obj/structure/reagent_dispensers/watertank"
+   },
+   "spriteName": "fire_extinguisher",
+   "power": 5,
+   "precision": false,
+   "coolingPower": 2
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/extinguisher/advanced": {
+  "vars": {
+   "name": "advanced fire extinguisher",
+   "desc": "Used to stop thermonuclear fires from spreading inside your engine.",
+   "iconState": "foam_extinguisher0",
+   "dogFashion": null,
+   "chem": {
+    "$type": "/datum/reagent/firefighting_foam"
+   },
+   "tanktype": {
+    "$type": "/obj/structure/reagent_dispensers/foamtank"
+   },
+   "spriteName": "foam_extinguisher",
+   "precision": true
+  },
+  "parent": "/obj/item/extinguisher"
+ },
+ "/obj/item/extinguisher/mini": {
+  "vars": {
+   "name": "pocket fire extinguisher",
+   "desc": "A light and compact fibreglass-framed model fire extinguisher.",
+   "iconState": "miniFE0",
+   "itemState": "miniFE",
+   "hitsound": null,
+   "flags1": null,
+   "throwforce": 2,
+   "wClass": 2,
+   "force": 3,
+   "materials": {
+    "/datum/material/iron": 50,
+    "/datum/material/glass": 40
+   },
+   "maxWater": 30,
+   "spriteName": "miniFE",
+   "dogFashion": null
+  },
+  "parent": "/obj/item/extinguisher"
+ },
+ "/obj/item/extinguisher/mini/nozzle": {
+  "vars": {
+   "name": "extinguisher nozzle",
+   "desc": "A heavy duty nozzle attached to a firefighter's backpack tank.",
+   "icon": "icons/obj/hydroponics/equipment.dmi",
+   "iconState": "atmos_nozzle",
+   "itemState": "nozzleatmos",
+   "lefthandFile": "icons/mob/inhands/equipment/mister_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/mister_righthand.dmi",
+   "safety": 0,
+   "maxWater": 200,
+   "power": 8,
+   "force": 10,
+   "precision": 1,
+   "coolingPower": 5,
+   "wClass": 5,
+   "itemFlags": 512,
+   "nozzleMode": 0,
+   "metalSynthesisCooldown": 0,
+   "resinCooldown": 0
+  },
+  "parent": "/obj/item/extinguisher/mini"
+ }
+}

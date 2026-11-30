@@ -1,0 +1,501 @@
+{
+ "/datum/game_mode": {
+  "vars": {
+   "name": "invalid",
+   "configTag": null,
+   "votable": 1,
+   "probability": 0,
+   "falseReportWeight": 0,
+   "reportType": "invalid",
+   "stationWasNuked": 0,
+   "nukeOffStation": 0,
+   "roundEndsWithAntagDeath": 0,
+   "antagCandidates": [],
+   "restrictedJobs": [],
+   "protectedJobs": [],
+   "requiredJobs": [],
+   "requiredPlayers": 0,
+   "maximumPlayers": -1,
+   "requiredEnemies": 0,
+   "recommendedEnemies": 0,
+   "antagFlag": null,
+   "livingAntagPlayer": null,
+   "replacementmode": null,
+   "roundConverted": 0,
+   "enemyMinimumAge": 7,
+   "announceSpan": "warning",
+   "announceText": "This gamemode forgot to set a descriptive text! Uh oh!",
+   "stationGoals": [],
+   "allowPersistenceSave": true,
+   "gamemodeReady": false,
+   "brothers": [],
+   "brotherTeams": [],
+   "servantsOfRatvar": [],
+   "clockworkExplanation": "Defend the Ark of the Clockwork Justiciar and free Ratvar.",
+   "cult": [],
+   "devils": [],
+   "devilAscended": 0,
+   "apeInfectees": [],
+   "apeLeaders": [],
+   "targetList": [],
+   "lateJoiningList": [],
+   "traitorName": "traitor",
+   "traitors": [],
+   "wizards": [],
+   "apprentices": []
+  },
+  "parent": "/datum"
+ },
+ "/datum/game_mode/changeling": {
+  "vars": {
+   "name": "changeling",
+   "configTag": "changeling",
+   "reportType": "changeling",
+   "antagFlag": "Changeling",
+   "falseReportWeight": 10,
+   "restrictedJobs": [
+    "AI",
+    "Cyborg"
+   ],
+   "protectedJobs": [
+    "Security Officer",
+    "Warden",
+    "Detective",
+    "Head of Security",
+    "Captain"
+   ],
+   "requiredPlayers": 15,
+   "requiredEnemies": 1,
+   "recommendedEnemies": 4,
+   "rerollFriendly": 1,
+   "announceSpan": "green",
+   "announceText": {
+    "$raw": "\"Alien changelings have infiltrated the crew!\\n"
+   },
+   "changelings": []
+  },
+  "parent": "/datum/game_mode"
+ },
+ "/datum/game_mode/clockwork_cult": {
+  "vars": {
+   "name": "clockwork cult",
+   "configTag": "clockwork_cult",
+   "reportType": "clockwork_cult",
+   "antagFlag": "Servant of Ratvar",
+   "falseReportWeight": 10,
+   "requiredPlayers": 24,
+   "requiredEnemies": 4,
+   "recommendedEnemies": 4,
+   "enemyMinimumAge": 14,
+   "protectedJobs": [
+    "AI",
+    "Cyborg",
+    "Security Officer",
+    "Warden",
+    "Detective",
+    "Head of Security",
+    "Captain"
+   ],
+   "restrictedJobs": [
+    "Chaplain",
+    "Captain"
+   ],
+   "announceSpan": "brass",
+   "announceText": {
+    "$raw": "\"Servants of Ratvar are trying to summon the Justiciar!\\n"
+   },
+   "servantsToServe": []
+  },
+  "parent": "/datum/game_mode"
+ },
+ "/datum/game_mode/cult": {
+  "vars": {
+   "name": "cult",
+   "configTag": "cult",
+   "reportType": "cult",
+   "antagFlag": "Cultist",
+   "falseReportWeight": 10,
+   "restrictedJobs": [
+    "Chaplain",
+    "AI",
+    "Cyborg",
+    "Security Officer",
+    "Warden",
+    "Detective",
+    "Head of Security",
+    "Captain",
+    "Head of Personnel"
+   ],
+   "protectedJobs": [],
+   "requiredPlayers": 29,
+   "requiredEnemies": 4,
+   "recommendedEnemies": 4,
+   "enemyMinimumAge": 14,
+   "announceSpan": "cult",
+   "announceText": {
+    "$raw": "\"Some crew members are trying to start a cult to Nar'Sie!\\n"
+   },
+   "finished": 0,
+   "acolytesNeeded": 10,
+   "acolytesSurvived": 0,
+   "cultistsToCult": []
+  },
+  "parent": "/datum/game_mode"
+ },
+ "/datum/game_mode/devil": {
+  "vars": {
+   "name": "devil",
+   "configTag": "devil",
+   "reportType": "devil",
+   "antagFlag": "Devil",
+   "falseReportWeight": 1,
+   "protectedJobs": [
+    "Lawyer",
+    "Curator",
+    "Chaplain",
+    "Head of Security",
+    "Captain",
+    "AI"
+   ],
+   "requiredPlayers": 0,
+   "requiredEnemies": 1,
+   "recommendedEnemies": 4,
+   "rerollFriendly": 1,
+   "enemyMinimumAge": 0,
+   "traitorsPossible": 4,
+   "numModifier": 0,
+   "objectiveCount": 2,
+   "minimumDevils": 1,
+   "announceText": {
+    "$raw": "\"There are devils onboard the station!\\n"
+   }
+  },
+  "parent": "/datum/game_mode"
+ },
+ "/datum/game_mode/devil/devil_agents": {
+  "vars": {
+   "name": "Devil Agents",
+   "configTag": "devil_agents",
+   "requiredPlayers": 25,
+   "requiredEnemies": 3,
+   "recommendedEnemies": 8,
+   "rerollFriendly": 0,
+   "traitorsPossible": 10,
+   "numModifier": 4,
+   "objectiveCount": 2,
+   "devilTargetList": [],
+   "devilLateJoiningList": [],
+   "minimumDevils": 3,
+   "announceText": {
+    "$raw": "\"There are devil agents onboard the station, trying to outbid each other!\\n"
+   }
+  },
+  "parent": "/datum/game_mode/devil"
+ },
+ "/datum/game_mode/extended": {
+  "vars": {
+   "name": "secret extended",
+   "configTag": "secret_extended",
+   "reportType": "extended",
+   "falseReportWeight": 5,
+   "requiredPlayers": 0,
+   "announceSpan": "notice",
+   "announceText": "Just have fun and enjoy the game!"
+  },
+  "parent": "/datum/game_mode"
+ },
+ "/datum/game_mode/extended/announced": {
+  "vars": {
+   "name": "extended",
+   "configTag": "extended",
+   "falseReportWeight": 0
+  },
+  "parent": "/datum/game_mode/extended"
+ },
+ "/datum/game_mode/meteor": {
+  "vars": {
+   "name": "meteor",
+   "configTag": "meteor",
+   "reportType": "meteor",
+   "falseReportWeight": 1,
+   "meteordelay": 2000,
+   "nometeors": 0,
+   "rampupdelta": 5,
+   "requiredPlayers": 0,
+   "announceSpan": "danger",
+   "announceText": "A major meteor shower is bombarding the station! The crew needs to evacuate or survive the onslaught."
+  },
+  "parent": "/datum/game_mode"
+ },
+ "/datum/game_mode/monkey": {
+  "vars": {
+   "name": "monkey",
+   "configTag": "monkey",
+   "reportType": "monkey",
+   "antagFlag": "Monkey",
+   "falseReportWeight": 1,
+   "requiredPlayers": 20,
+   "requiredEnemies": 1,
+   "recommendedEnemies": 1,
+   "restrictedJobs": [
+    "Cyborg",
+    "AI"
+   ],
+   "announceSpan": "Monkey",
+   "announceText": "One or more crewmembers have been infected with Jungle Fever! Crew: Contain the outbreak. None of the infected monkeys may escape alive to CentCom. Monkeys: Ensure that your kind lives on! Rise up against your captors!",
+   "carriersToMake": 1,
+   "carriers": [],
+   "monkeysToWin": 1,
+   "escapedMonkeys": 0,
+   "playersPerCarrier": 30
+  },
+  "parent": "/datum/game_mode"
+ },
+ "/datum/game_mode/nuclear": {
+  "vars": {
+   "name": "nuclear emergency",
+   "configTag": "nuclear",
+   "reportType": "nuclear",
+   "falseReportWeight": 10,
+   "requiredPlayers": 30,
+   "requiredEnemies": 2,
+   "recommendedEnemies": 5,
+   "antagFlag": "Operative",
+   "enemyMinimumAge": 14,
+   "announceSpan": "danger",
+   "announceText": {
+    "$raw": "\"Syndicate forces are approaching the station in an attempt to destroy it!\\n"
+   },
+   "nukesLeft": 1,
+   "preNukeops": [],
+   "operativeAntagDatumType": {
+    "$type": "/datum/antagonist/nukeop"
+   },
+   "leaderAntagDatumType": {
+    "$type": "/datum/antagonist/nukeop/leader"
+   }
+  },
+  "parent": "/datum/game_mode"
+ },
+ "/datum/game_mode/nuclear/clown_ops": {
+  "vars": {
+   "name": "clown ops",
+   "configTag": "clownops",
+   "announceSpan": "danger",
+   "announceText": {
+    "$raw": "\"Clown empire forces are approaching the station in an attempt to HONK it!\\n"
+   },
+   "operativeAntagDatumType": {
+    "$type": "/datum/antagonist/nukeop/clownop"
+   },
+   "leaderAntagDatumType": {
+    "$type": "/datum/antagonist/nukeop/leader/clownop"
+   }
+  },
+  "parent": "/datum/game_mode/nuclear"
+ },
+ "/datum/game_mode/revolution": {
+  "vars": {
+   "name": "revolution",
+   "configTag": "revolution",
+   "reportType": "revolution",
+   "antagFlag": "Revolutionary",
+   "falseReportWeight": 10,
+   "restrictedJobs": [
+    "Security Officer",
+    "Warden",
+    "Detective",
+    "AI",
+    "Cyborg",
+    "Captain",
+    "Head of Personnel",
+    "Head of Security",
+    "Chief Engineer",
+    "Research Director",
+    "Chief Medical Officer"
+   ],
+   "requiredJobs": [
+    {
+     "Captain": 1
+    },
+    {
+     "Head of Personnel": 1
+    },
+    {
+     "Head of Security": 1
+    },
+    {
+     "Chief Engineer": 1
+    },
+    {
+     "Research Director": 1
+    },
+    {
+     "Chief Medical Officer": 1
+    }
+   ],
+   "requiredPlayers": 30,
+   "requiredEnemies": 2,
+   "recommendedEnemies": 3,
+   "enemyMinimumAge": 14,
+   "announceSpan": "Revolution",
+   "announceText": {
+    "$raw": "\"Some crewmembers are attempting a coup!\\n"
+   },
+   "finished": 0,
+   "checkCounter": 0,
+   "maxHeadrevs": 3,
+   "headrevCandidates": [],
+   "endWhenHeadsDead": true
+  },
+  "parent": "/datum/game_mode"
+ },
+ "/datum/game_mode/revolution/extended": {
+  "vars": {
+   "name": "extended_revolution",
+   "configTag": "extended_revolution",
+   "endWhenHeadsDead": false
+  },
+  "parent": "/datum/game_mode/revolution"
+ },
+ "/datum/game_mode/revolution/speedy": {
+  "vars": {
+   "name": "speedy_revolution",
+   "configTag": "speedy_revolution",
+   "endWhenHeadsDead": false,
+   "endtime": null,
+   "fuckingdone": false
+  },
+  "parent": "/datum/game_mode/revolution"
+ },
+ "/datum/game_mode/sandbox": {
+  "vars": {
+   "name": "sandbox",
+   "configTag": "sandbox",
+   "reportType": "sandbox",
+   "requiredPlayers": 0,
+   "announceSpan": "info",
+   "announceText": "Build your own station... or just shoot each other!",
+   "allowPersistenceSave": false
+  },
+  "parent": "/datum/game_mode"
+ },
+ "/datum/game_mode/traitor": {
+  "vars": {
+   "name": "traitor",
+   "configTag": "traitor",
+   "reportType": "traitor",
+   "antagFlag": "Traitor",
+   "falseReportWeight": 20,
+   "restrictedJobs": [
+    "Cyborg"
+   ],
+   "protectedJobs": [
+    "Security Officer",
+    "Warden",
+    "Detective",
+    "Head of Security",
+    "Captain"
+   ],
+   "requiredPlayers": 0,
+   "requiredEnemies": 1,
+   "recommendedEnemies": 4,
+   "rerollFriendly": 1,
+   "enemyMinimumAge": 0,
+   "announceSpan": "danger",
+   "announceText": {
+    "$raw": "\"There are Syndicate agents on the station!\\n"
+   },
+   "preTraitors": [],
+   "traitorsPossible": 4,
+   "numModifier": 0,
+   "antagDatum": {
+    "$type": "/datum/antagonist/traitor"
+   },
+   "traitorsRequired": true
+  },
+  "parent": "/datum/game_mode"
+ },
+ "/datum/game_mode/traitor/bros": {
+  "vars": {
+   "name": "traitor+brothers",
+   "configTag": "traitorbro",
+   "restrictedJobs": [
+    "AI",
+    "Cyborg"
+   ],
+   "announceSpan": "danger",
+   "announceText": {
+    "$raw": "\"There are Syndicate agents and Blood Brothers on the station!\\n"
+   },
+   "preBrotherTeams": [],
+   "traitorsRequired": false
+  },
+  "parent": "/datum/game_mode/traitor"
+ },
+ "/datum/game_mode/traitor/changeling": {
+  "vars": {
+   "name": "traitor+changeling",
+   "configTag": "traitorchan",
+   "reportType": "traitorchan",
+   "falseReportWeight": 10,
+   "traitorsPossible": 3,
+   "restrictedJobs": [
+    "AI",
+    "Cyborg"
+   ],
+   "requiredPlayers": 25,
+   "requiredEnemies": 1,
+   "recommendedEnemies": 3,
+   "rerollFriendly": 1,
+   "announceSpan": "Traitors and Changelings",
+   "announceText": "There are alien creatures on the station along with some syndicate operatives out for their own gain! Do not let the changelings or the traitors succeed!",
+   "possibleChangelings": [],
+   "changelings": []
+  },
+  "parent": "/datum/game_mode/traitor"
+ },
+ "/datum/game_mode/traitor/internal_affairs": {
+  "vars": {
+   "name": "Internal Affairs",
+   "configTag": "internal_affairs",
+   "reportType": "internal_affairs",
+   "falseReportWeight": 10,
+   "requiredPlayers": 25,
+   "requiredEnemies": 5,
+   "recommendedEnemies": 8,
+   "rerollFriendly": 0,
+   "traitorName": "Nanotrasen Internal Affairs Agent",
+   "antagFlag": "Internal Affairs Agent",
+   "traitorsPossible": 10,
+   "numModifier": 4,
+   "antagDatum": {
+    "$type": "/datum/antagonist/traitor/internal_affairs"
+   },
+   "announceText": {
+    "$raw": "\"There are Nanotrasen Internal Affairs Agents trying to kill each other!\\n"
+   }
+  },
+  "parent": "/datum/game_mode/traitor"
+ },
+ "/datum/game_mode/wizard": {
+  "vars": {
+   "name": "wizard",
+   "configTag": "wizard",
+   "reportType": "wizard",
+   "antagFlag": "Wizard",
+   "falseReportWeight": 10,
+   "requiredPlayers": 20,
+   "requiredEnemies": 1,
+   "recommendedEnemies": 1,
+   "enemyMinimumAge": 14,
+   "roundEndsWithAntagDeath": 1,
+   "announceSpan": "danger",
+   "announceText": {
+    "$raw": "\"There is a space wizard attacking the station!\\n"
+   },
+   "finished": 0
+  },
+  "parent": "/datum/game_mode"
+ }
+}

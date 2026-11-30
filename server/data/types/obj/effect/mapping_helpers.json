@@ -1,0 +1,92 @@
+{
+ "/obj/effect/mapping_helpers": {
+  "vars": {
+   "icon": "icons/effects/mapping_helpers.dmi",
+   "iconState": "",
+   "late": false
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/mapping_helpers/airlock": {
+  "vars": {
+   "layer": 2.71
+  },
+  "parent": "/obj/effect/mapping_helpers"
+ },
+ "/obj/effect/mapping_helpers/airlock/abandoned": {
+  "vars": {
+   "name": "airlock abandoned helper",
+   "iconState": "airlock_abandoned"
+  },
+  "parent": "/obj/effect/mapping_helpers/airlock"
+ },
+ "/obj/effect/mapping_helpers/airlock/cyclelink_helper": {
+  "vars": {
+   "name": "airlock cyclelink helper",
+   "iconState": "airlock_cyclelink_helper"
+  },
+  "parent": "/obj/effect/mapping_helpers/airlock"
+ },
+ "/obj/effect/mapping_helpers/airlock/locked": {
+  "vars": {
+   "name": "airlock lock helper",
+   "iconState": "airlock_locked_helper"
+  },
+  "parent": "/obj/effect/mapping_helpers/airlock"
+ },
+ "/obj/effect/mapping_helpers/airlock/unres": {
+  "vars": {
+   "name": "airlock unresctricted side helper",
+   "iconState": "airlock_unres_helper"
+  },
+  "parent": "/obj/effect/mapping_helpers/airlock"
+ },
+ "/obj/effect/mapping_helpers/component_injector": {
+  "vars": {
+   "name": "Component Injector",
+   "late": true
+  },
+  "parent": "/obj/effect/mapping_helpers"
+ },
+ "/obj/effect/mapping_helpers/component_injector/infective": {
+  "vars": {
+   "name": "Infective Injector",
+   "iconState": "component_infective",
+   "componentType": {
+    "$type": "/datum/component/infective"
+   }
+  },
+  "parent": "/obj/effect/mapping_helpers/component_injector"
+ },
+ "/obj/effect/mapping_helpers/dead_body_placer": {
+  "vars": {
+   "name": "Dead Body placer",
+   "late": true,
+   "iconState": "deadbodyplacer",
+   "bodycount": 2
+  },
+  "parent": "/obj/effect/mapping_helpers"
+ },
+ "/obj/effect/mapping_helpers/ianbirthday": {
+  "vars": {
+   "name": "Ian's Bday Helper",
+   "late": true,
+   "iconState": "iansbdayhelper",
+   "balloonClusters": 2
+  },
+  "parent": "/obj/effect/mapping_helpers"
+ },
+ "/obj/effect/mapping_helpers/ianbirthday/admin": {
+  "vars": {
+   "name": "generic birthday setup",
+   "iconState": "bdayhelper"
+  },
+  "parent": "/obj/effect/mapping_helpers/ianbirthday"
+ },
+ "/obj/effect/mapping_helpers/no_lava": {
+  "vars": {
+   "iconState": "no_lava"
+  },
+  "parent": "/obj/effect/mapping_helpers"
+ }
+}

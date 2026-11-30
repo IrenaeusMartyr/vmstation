@@ -1,0 +1,17 @@
+{
+ "/obj/structure/artilleryplaceholder": {
+  "vars": {
+   "name": "artillery",
+   "icon": "icons/obj/machines/artillery.dmi",
+   "anchored": true,
+   "density": true
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/artilleryplaceholder/decorative": {
+  "vars": {
+   "density": false
+  },
+  "parent": "/obj/structure/artilleryplaceholder"
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "/obj/machinery/satellite": {
+  "vars": {
+   "name": " Defunct Satellite",
+   "desc": "",
+   "icon": "icons/obj/machines/satellite.dmi",
+   "iconState": "sat_inactive",
+   "anchored": false,
+   "density": true,
+   "usePower": false,
+   "mode": "NTPROBEV0.8",
+   "active": false,
+   "id": 0
+  },
+  "parent": "/obj/machinery"
+ }
+}

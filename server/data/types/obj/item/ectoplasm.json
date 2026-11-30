@@ -1,0 +1,34 @@
+{
+ "/obj/item/ectoplasm": {
+  "vars": {
+   "name": "ectoplasm",
+   "desc": "Spooky.",
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "ectoplasm"
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/ectoplasm/angelic": {
+  "vars": {
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "angelplasm"
+  },
+  "parent": "/obj/item/ectoplasm"
+ },
+ "/obj/item/ectoplasm/revenant": {
+  "vars": {
+   "name": "glimmering residue",
+   "desc": "A pile of fine blue dust. Small tendrils of violet mist swirl around it.",
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "revenantEctoplasm",
+   "wClass": 2,
+   "essence": 75,
+   "reforming": true,
+   "inert": false
+  },
+  "parent": "/obj/item/ectoplasm"
+ }
+}

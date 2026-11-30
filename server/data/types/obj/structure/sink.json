@@ -1,0 +1,32 @@
+{
+ "/obj/structure/sink": {
+  "vars": {
+   "name": "sink",
+   "icon": "icons/obj/watercloset.dmi",
+   "iconState": "sink",
+   "desc": "A sink used for washing one's hands and face.",
+   "anchored": true,
+   "busy": false,
+   "dispensedreagent": {
+    "$type": "/datum/reagent/water"
+   }
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/sink/kitchen": {
+  "vars": {
+   "name": "kitchen sink",
+   "iconState": "sink_alt"
+  },
+  "parent": "/obj/structure/sink"
+ },
+ "/obj/structure/sink/puddle": {
+  "vars": {
+   "name": "puddle",
+   "desc": "A puddle used for washing one's hands and face.",
+   "iconState": "puddle",
+   "resistanceFlags": 16
+  },
+  "parent": "/obj/structure/sink"
+ }
+}

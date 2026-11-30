@@ -1,0 +1,23 @@
+{
+ "/obj/structure/toilet": {
+  "vars": {
+   "name": "toilet",
+   "desc": "The HT-451, a torque rotation-based, waste disposal unit for small matter. This one seems remarkably clean.",
+   "icon": "icons/obj/watercloset.dmi",
+   "iconState": "toilet00",
+   "density": false,
+   "anchored": true,
+   "open": false,
+   "cistern": 0,
+   "wItems": 0,
+   "swirlie": null
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/toilet/secret": {
+  "vars": {
+   "secretType": null
+  },
+  "parent": "/obj/structure/toilet"
+ }
+}

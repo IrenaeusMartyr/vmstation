@@ -1,0 +1,341 @@
+{
+ "/datum/computer_file": {
+  "vars": {
+   "filename": "NewFile",
+   "filetype": "XXX",
+   "size": 1,
+   "unsendable": 0,
+   "undeletable": 0
+  },
+  "parent": "/datum"
+ },
+ "/datum/computer_file/data": {
+  "vars": {
+   "storedData": "",
+   "filetype": "DAT",
+   "blockSize": 250,
+   "doNotEdit": 0
+  },
+  "parent": "/datum/computer_file"
+ },
+ "/datum/computer_file/data/logfile": {
+  "vars": {
+   "filetype": "LOG"
+  },
+  "parent": "/datum/computer_file/data"
+ },
+ "/datum/computer_file/program": {
+  "vars": {
+   "filetype": "PRG",
+   "filename": "UnknownProgram",
+   "requiredAccess": null,
+   "transferAccess": null,
+   "programState": 0,
+   "filedesc": "Unknown Program",
+   "extendedDesc": "N/A",
+   "programIconState": null,
+   "requiresNtnet": 0,
+   "requiresNtnetFeature": 0,
+   "ntnetStatus": 1,
+   "usageFlags": -1,
+   "networkDestination": null,
+   "availableOnNtnet": 1,
+   "availableOnSyndinet": 0,
+   "uiX": 575,
+   "uiY": 700,
+   "uiHeader": null
+  },
+  "parent": "/datum/computer_file"
+ },
+ "/datum/computer_file/program/aidiag": {
+  "vars": {
+   "filename": "aidiag",
+   "filedesc": "AI Integrity Restorer",
+   "programIconState": "generic",
+   "extendedDesc": "This program is capable of reconstructing damaged AI systems. Requires direct AI connection via intellicard slot.",
+   "size": 12,
+   "requiresNtnet": 0,
+   "usageFlags": 1,
+   "transferAccess": 19,
+   "availableOnNtnet": 1,
+   "tguiId": "ntos_ai_restorer",
+   "uiX": 600,
+   "uiY": 400,
+   "restoring": false
+  },
+  "parent": "/datum/computer_file/program"
+ },
+ "/datum/computer_file/program/alarm_monitor": {
+  "vars": {
+   "filename": "alarmmonitor",
+   "filedesc": "Alarm Monitor",
+   "uiHeader": "alarm_green.gif",
+   "programIconState": "alert-green",
+   "extendedDesc": "This program provides visual interface for station's alarm system.",
+   "requiresNtnet": 1,
+   "networkDestination": "alarm monitoring network",
+   "size": 5,
+   "tguiId": "ntos_station_alert",
+   "uiX": 315,
+   "uiY": 500,
+   "hasAlert": 0,
+   "alarms": {
+    "Fire": [],
+    "Atmosphere": [],
+    "Power": []
+   }
+  },
+  "parent": "/datum/computer_file/program"
+ },
+ "/datum/computer_file/program/card_mod": {
+  "vars": {
+   "filename": "cardmod",
+   "filedesc": "ID Card Modification",
+   "programIconState": "id",
+   "extendedDesc": "Program for programming employee ID cards to access parts of the station.",
+   "transferAccess": 19,
+   "requiresNtnet": 0,
+   "size": 8,
+   "tguiId": "ntos_card",
+   "uiX": 600,
+   "uiY": 700,
+   "modMode": 1,
+   "isCentcom": 0,
+   "showAssignments": 0,
+   "minor": 0,
+   "authenticated": 0,
+   "regIds": [],
+   "regionAccess": null,
+   "headSubordinates": null,
+   "targetDept": 0,
+   "changePositionCooldown": 30,
+   "blacklisted": [
+    "AI",
+    "Assistant",
+    "Cyborg",
+    "Captain",
+    "Head of Personnel",
+    "Head of Security",
+    "Chief Engineer",
+    "Research Director",
+    "Chief Medical Officer"
+   ],
+   "maxRelativePositions": 30,
+   "openedPositions": {
+    "$raw": "list();"
+   }
+  },
+  "parent": "/datum/computer_file/program"
+ },
+ "/datum/computer_file/program/chatclient": {
+  "vars": {
+   "filename": "ntnrc_client",
+   "filedesc": "Chat Client",
+   "programIconState": "command",
+   "extendedDesc": "This program allows communication over NTNRC network",
+   "size": 8,
+   "requiresNtnet": 1,
+   "requiresNtnetFeature": 3,
+   "networkDestination": "NTNRC server",
+   "uiHeader": "ntnrc_idle.gif",
+   "availableOnNtnet": 1,
+   "tguiId": "ntos_net_chat",
+   "lastMessage": null,
+   "channel": null,
+   "operatorMode": 0,
+   "netadminMode": 0
+  },
+  "parent": "/datum/computer_file/program"
+ },
+ "/datum/computer_file/program/computerconfig": {
+  "vars": {
+   "filename": "compconfig",
+   "filedesc": "Hardware Configuration Tool",
+   "extendedDesc": "This program allows configuration of computer's hardware",
+   "programIconState": "generic",
+   "unsendable": 1,
+   "undeletable": 1,
+   "size": 4,
+   "availableOnNtnet": 0,
+   "requiresNtnet": 0,
+   "tguiId": "ntos_configuration",
+   "movable": null
+  },
+  "parent": "/datum/computer_file/program"
+ },
+ "/datum/computer_file/program/contract_uplink": {
+  "vars": {
+   "filename": "contract uplink",
+   "filedesc": "Syndicate Contract Uplink",
+   "programIconState": "hostile",
+   "extendedDesc": "A standard, Syndicate issued system for handling important contracts while on the field.",
+   "size": 10,
+   "requiresNtnet": 0,
+   "availableOnNtnet": 0,
+   "unsendable": 1,
+   "undeletable": 1,
+   "tguiId": "synd_contract",
+   "uiStyle": "syndicate",
+   "uiX": 600,
+   "uiY": 600,
+   "error": "",
+   "page": "CONTRACTS"
+  },
+  "parent": "/datum/computer_file/program"
+ },
+ "/datum/computer_file/program/filemanager": {
+  "vars": {
+   "filename": "filemanager",
+   "filedesc": "File Manager",
+   "extendedDesc": "This program allows management of files.",
+   "programIconState": "generic",
+   "size": 8,
+   "requiresNtnet": 0,
+   "availableOnNtnet": 0,
+   "undeletable": 1,
+   "tguiId": "ntos_file_manager"
+  },
+  "parent": "/datum/computer_file/program"
+ },
+ "/datum/computer_file/program/ntnet_dos": {
+  "vars": {
+   "filename": "ntn_dos",
+   "filedesc": "DoS Traffic Generator",
+   "programIconState": "hostile",
+   "extendedDesc": "This advanced script can perform denial of service attacks against NTNet quantum relays. The system administrator will probably notice this. Multiple devices can run this program together against same relay for increased effect",
+   "size": 20,
+   "requiresNtnet": 1,
+   "availableOnNtnet": 0,
+   "availableOnSyndinet": 1,
+   "tguiId": "ntos_net_dos",
+   "uiStyle": "syndicate",
+   "uiX": 400,
+   "uiY": 250,
+   "target": null,
+   "dosSpeed": 0,
+   "error": "",
+   "executed": 0
+  },
+  "parent": "/datum/computer_file/program"
+ },
+ "/datum/computer_file/program/ntnetdownload": {
+  "vars": {
+   "filename": "ntndownloader",
+   "filedesc": "Software Download Tool",
+   "programIconState": "generic",
+   "extendedDesc": "This program allows downloads of software from official NT repositories",
+   "unsendable": 1,
+   "undeletable": 1,
+   "size": 4,
+   "requiresNtnet": 1,
+   "requiresNtnetFeature": 1,
+   "availableOnNtnet": 0,
+   "uiHeader": "downloader_finished.gif",
+   "tguiId": "ntos_net_downloader",
+   "downloadedFile": null,
+   "hackedDownload": 0,
+   "downloadCompletion": 0,
+   "downloadNetspeed": 0,
+   "downloaderror": "",
+   "myComputer": null
+  },
+  "parent": "/datum/computer_file/program"
+ },
+ "/datum/computer_file/program/ntnetmonitor": {
+  "vars": {
+   "filename": "ntmonitor",
+   "filedesc": "NTNet Diagnostics and Monitoring",
+   "programIconState": "comm_monitor",
+   "extendedDesc": "This program monitors stationwide NTNet network, provides access to logging systems, and allows for configuration changes",
+   "size": 12,
+   "requiresNtnet": 1,
+   "requiredAccess": 67,
+   "availableOnNtnet": 1,
+   "tguiId": "ntos_net_monitor"
+  },
+  "parent": "/datum/computer_file/program"
+ },
+ "/datum/computer_file/program/nttransfer": {
+  "vars": {
+   "filename": "nttransfer",
+   "filedesc": "P2P Transfer Client",
+   "extendedDesc": "This program allows for simple file transfer via direct peer to peer connection.",
+   "programIconState": "comm_logs",
+   "size": 7,
+   "requiresNtnet": 1,
+   "requiresNtnetFeature": 2,
+   "networkDestination": "other device via P2P tunnel",
+   "availableOnNtnet": 1,
+   "tguiId": "ntos_net_transfer",
+   "error": "",
+   "serverPassword": "",
+   "providedFile": null,
+   "downloadedFile": null,
+   "connectedClients": [],
+   "downloadCompletion": 0,
+   "downloadNetspeed": 0,
+   "actualNetspeed": 0,
+   "uploadMenu": 0
+  },
+  "parent": "/datum/computer_file/program"
+ },
+ "/datum/computer_file/program/power_monitor": {
+  "vars": {
+   "filename": "powermonitor",
+   "filedesc": "Power Monitor",
+   "programIconState": "power_monitor",
+   "extendedDesc": "This program connects to sensors around the station to provide information about electrical systems",
+   "uiHeader": "power_norm.gif",
+   "transferAccess": 10,
+   "usageFlags": 1,
+   "requiresNtnet": 0,
+   "networkDestination": "power monitoring system",
+   "size": 9,
+   "tguiId": "ntos_power_monitor",
+   "uiX": 1200,
+   "uiY": 1000,
+   "hasAlert": 0,
+   "history": [],
+   "recordSize": 60,
+   "recordInterval": 50,
+   "nextRecord": 0
+  },
+  "parent": "/datum/computer_file/program"
+ },
+ "/datum/computer_file/program/revelation": {
+  "vars": {
+   "filename": "revelation",
+   "filedesc": "Revelation",
+   "programIconState": "hostile",
+   "extendedDesc": "This virus can destroy hard drive of system it is executed on. It may be obfuscated to look like another non-malicious program. Once armed, it will destroy the system upon next execution.",
+   "size": 13,
+   "requiresNtnet": 0,
+   "availableOnNtnet": 0,
+   "availableOnSyndinet": 1,
+   "tguiId": "ntos_revelation",
+   "uiStyle": "syndicate",
+   "uiX": 400,
+   "uiY": 250,
+   "armed": 0
+  },
+  "parent": "/datum/computer_file/program"
+ },
+ "/datum/computer_file/program/supermatter_monitor": {
+  "vars": {
+   "filename": "smmonitor",
+   "filedesc": "Supermatter Monitoring",
+   "uiHeader": "smmon_0.gif",
+   "programIconState": "smmon_0",
+   "extendedDesc": "This program connects to specially calibrated supermatter sensors to provide information on the status of supermatter-based engines.",
+   "requiresNtnet": true,
+   "transferAccess": 32,
+   "networkDestination": "supermatter monitoring system",
+   "size": 5,
+   "tguiId": "ntos_supermatter_monitor",
+   "uiX": 600,
+   "uiY": 400,
+   "lastStatus": 0
+  },
+  "parent": "/datum/computer_file/program"
+ }
+}

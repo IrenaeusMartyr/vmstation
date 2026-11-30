@@ -1,0 +1,38 @@
+{
+ "/obj/machinery/space_heater": {
+  "vars": {
+   "anchored": false,
+   "density": true,
+   "interactionFlagsMachine": 13,
+   "icon": "icons/obj/atmos.dmi",
+   "iconState": "sheater-off",
+   "name": "space heater",
+   "desc": "Made by Space Amish using traditional space techniques, this heater/cooler is guaranteed not to set the station on fire. Warranty void if used in engines.",
+   "maxIntegrity": 250,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 100,
+    "rad": 100,
+    "fire": 80,
+    "acid": 10
+   },
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/space_heater"
+   },
+   "on": false,
+   "mode": "standby",
+   "setMode": "auto",
+   "targetTemperature": 293.15,
+   "heatingPower": 40000,
+   "efficiency": 20000,
+   "temperatureTolerance": 1,
+   "settableTemperatureMedian": 303.15,
+   "settableTemperatureRange": 30
+  },
+  "parent": "/obj/machinery"
+ }
+}

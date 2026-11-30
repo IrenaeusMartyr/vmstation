@@ -1,0 +1,23 @@
+{
+ "/obj/item/hourglass": {
+  "vars": {
+   "name": "hourglass",
+   "desc": "Nanotrasen patented gravity invariant hourglass. Guaranteed to flow perfectly under any conditions.",
+   "time": {
+    "$raw": "1 MINUTES"
+   },
+   "handActivated": true,
+   "icon": "icons/obj/hourglass.dmi",
+   "iconState": "hourglass_idle"
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/hourglass/admin": {
+  "vars": {
+   "resistanceFlags": 115,
+   "anchored": true,
+   "handActivated": false
+  },
+  "parent": "/obj/item/hourglass"
+ }
+}

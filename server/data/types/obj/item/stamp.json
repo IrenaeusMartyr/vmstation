@@ -1,0 +1,108 @@
+{
+ "/obj/item/stamp": {
+  "vars": {
+   "name": " GRANTED rubber stamp",
+   "desc": "A rubber stamp for stamping important documents.",
+   "icon": "icons/obj/bureaucracy.dmi",
+   "iconState": "stamp-ok",
+   "itemState": "stamp",
+   "throwforce": 0,
+   "wClass": 1,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "materials": {
+    "/datum/material/iron": 60
+   },
+   "itemColor": "cargo",
+   "pressureResistance": 2,
+   "attackVerb": [
+    "stamped"
+   ]
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/stamp/captain": {
+  "vars": {
+   "name": "captain's rubber stamp",
+   "iconState": "stamp-cap",
+   "itemColor": "captain"
+  },
+  "parent": "/obj/item/stamp"
+ },
+ "/obj/item/stamp/ce": {
+  "vars": {
+   "name": "chief engineer's rubber stamp",
+   "iconState": "stamp-ce",
+   "itemColor": "chief"
+  },
+  "parent": "/obj/item/stamp"
+ },
+ "/obj/item/stamp/chameleon": {
+  "vars": {},
+  "parent": "/obj/item/stamp"
+ },
+ "/obj/item/stamp/clown": {
+  "vars": {
+   "name": "clown's rubber stamp",
+   "iconState": "stamp-clown",
+   "itemColor": "clown"
+  },
+  "parent": "/obj/item/stamp"
+ },
+ "/obj/item/stamp/cmo": {
+  "vars": {
+   "name": "chief medical officer's rubber stamp",
+   "iconState": "stamp-cmo",
+   "itemColor": "cmo"
+  },
+  "parent": "/obj/item/stamp"
+ },
+ "/obj/item/stamp/denied": {
+  "vars": {
+   "name": " DENIED rubber stamp",
+   "iconState": "stamp-deny",
+   "itemColor": "redcoat"
+  },
+  "parent": "/obj/item/stamp"
+ },
+ "/obj/item/stamp/hop": {
+  "vars": {
+   "name": "head of personnel's rubber stamp",
+   "iconState": "stamp-hop",
+   "itemColor": "hop"
+  },
+  "parent": "/obj/item/stamp"
+ },
+ "/obj/item/stamp/hos": {
+  "vars": {
+   "name": "head of security's rubber stamp",
+   "iconState": "stamp-hos",
+   "itemColor": "hosred"
+  },
+  "parent": "/obj/item/stamp"
+ },
+ "/obj/item/stamp/law": {
+  "vars": {
+   "name": "law office's rubber stamp",
+   "iconState": "stamp-law",
+   "itemColor": "cargo"
+  },
+  "parent": "/obj/item/stamp"
+ },
+ "/obj/item/stamp/qm": {
+  "vars": {
+   "name": "quartermaster's rubber stamp",
+   "iconState": "stamp-qm",
+   "itemColor": "qm"
+  },
+  "parent": "/obj/item/stamp"
+ },
+ "/obj/item/stamp/rd": {
+  "vars": {
+   "name": "research director's rubber stamp",
+   "iconState": "stamp-rd",
+   "itemColor": "director"
+  },
+  "parent": "/obj/item/stamp"
+ }
+}

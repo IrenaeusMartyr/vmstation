@@ -1,0 +1,13 @@
+{
+ "/obj/item/gun_control": {
+  "vars": {
+   "name": "turret controls",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "offhand",
+   "wClass": 5,
+   "itemFlags": 704,
+   "resistanceFlags": 50
+  },
+  "parent": "/obj/item"
+ }
+}

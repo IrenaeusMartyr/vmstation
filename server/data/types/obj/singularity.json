@@ -1,0 +1,162 @@
+{
+ "/obj/singularity": {
+  "vars": {
+   "name": "gravitational singularity",
+   "desc": "A gravitational singularity.",
+   "icon": "icons/obj/singularity.dmi",
+   "iconState": "singularity_s1",
+   "anchored": true,
+   "density": true,
+   "moveResist": 1e+31,
+   "layer": 11,
+   "lightRange": 6,
+   "appearanceFlags": 0,
+   "currentSize": 1,
+   "allowedSize": 1,
+   "contained": 1,
+   "energy": 100,
+   "dissipate": 1,
+   "dissipateDelay": 10,
+   "dissipateTrack": 0,
+   "dissipateStrength": 1,
+   "moveSelf": 1,
+   "gravPull": 4,
+   "consumeRange": 0,
+   "eventChance": 10,
+   "target": null,
+   "lastFailedMovement": 0,
+   "consumedSupermatter": 0,
+   "resistanceFlags": 243,
+   "objFlags": 20
+  },
+  "parent": "/obj"
+ },
+ "/obj/singularity/academy": {
+  "vars": {
+   "dissipate": 0,
+   "moveSelf": 0,
+   "gravPull": 1
+  },
+  "parent": "/obj/singularity"
+ },
+ "/obj/singularity/boh_tear": {
+  "vars": {
+   "name": "tear in the fabric of reality",
+   "desc": "Your own comprehension of reality starts bending as you stare this.",
+   "icon": "icons/effects/96x96.dmi",
+   "iconState": "boh_tear",
+   "pixelX": -32,
+   "pixelY": -32,
+   "dissipate": 0,
+   "moveSelf": 0,
+   "consumeRange": 1,
+   "gravPull": 25,
+   "currentSize": 11,
+   "allowedSize": 11,
+   "ghosts": []
+  },
+  "parent": "/obj/singularity"
+ },
+ "/obj/singularity/energy_ball": {
+  "vars": {
+   "name": "energy ball",
+   "desc": "An energy ball.",
+   "icon": "icons/obj/tesla_engine/energy_ball.dmi",
+   "iconState": "energy_ball",
+   "pixelX": -32,
+   "pixelY": -32,
+   "currentSize": 3,
+   "moveSelf": 1,
+   "gravPull": 0,
+   "contained": 0,
+   "density": true,
+   "energy": 0,
+   "dissipate": 1,
+   "dissipateDelay": 5,
+   "dissipateStrength": 1,
+   "orbitingBalls": [],
+   "miniball": false,
+   "energyToRaise": 32,
+   "energyToLower": -20
+  },
+  "parent": "/obj/singularity"
+ },
+ "/obj/singularity/narsie": {
+  "vars": {
+   "name": "Nar'Sie's Avatar",
+   "desc": "Your mind begins to bubble and ooze as it tries to comprehend what it sees.",
+   "icon": "icons/obj/magic_terror.dmi",
+   "pixelX": -89,
+   "pixelY": -85,
+   "density": false,
+   "currentSize": 9,
+   "contained": 0,
+   "dissipate": 0,
+   "moveSelf": 1,
+   "gravPull": 5,
+   "consumeRange": 6,
+   "lightPower": 0.7,
+   "lightRange": 15,
+   "lightColor": {
+    "$raw": "rgb(255, 0, 0)"
+   },
+   "gender": {
+    "$raw": "FEMALE"
+   },
+   "clashing": false
+  },
+  "parent": "/obj/singularity"
+ },
+ "/obj/singularity/narsie/large": {
+  "vars": {
+   "name": "Nar'Sie",
+   "icon": "icons/obj/narsie.dmi",
+   "pixelX": -236,
+   "pixelY": -256,
+   "currentSize": 12,
+   "gravPull": 10,
+   "consumeRange": 12
+  },
+  "parent": "/obj/singularity/narsie"
+ },
+ "/obj/singularity/narsie/large/cult": {
+  "vars": {
+   "soulsNeeded": [],
+   "soulGoal": 0,
+   "souls": 0,
+   "resolved": false
+  },
+  "parent": "/obj/singularity/narsie/large"
+ },
+ "/obj/singularity/narsie/mini": {
+  "vars": {
+   "desc": "Your body becomes weak and your feel your mind slipping away as you try to comprehend what you know can't be possible.",
+   "moveSelf": 0,
+   "gravPull": 0
+  },
+  "parent": "/obj/singularity/narsie"
+ },
+ "/obj/singularity/narsie/wizard": {
+  "vars": {
+   "gravPull": 0
+  },
+  "parent": "/obj/singularity/narsie"
+ },
+ "/obj/singularity/wizard": {
+  "vars": {
+   "name": "tear in the fabric of reality",
+   "desc": "This isn't right.",
+   "icon": "icons/effects/224x224.dmi",
+   "iconState": "reality",
+   "pixelX": -96,
+   "pixelY": -96,
+   "dissipate": 0,
+   "moveSelf": 0,
+   "consumeRange": 3,
+   "gravPull": 4,
+   "currentSize": 7,
+   "allowedSize": 7
+  },
+  "parent": "/obj/singularity"
+ }
+}

@@ -1,0 +1,1023 @@
+{
+ "/datum/status_effect": {
+  "vars": {
+   "id": "effect",
+   "duration": -1,
+   "tickInterval": 10,
+   "statusType": 1,
+   "onRemoveOnMobDelete": false,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect"
+   },
+   "linkedAlert": null
+  },
+  "parent": "/datum"
+ },
+ "/datum/status_effect/adamantinecookie": {
+  "vars": {
+   "id": "adamantinecookie",
+   "statusType": 2,
+   "alertType": null,
+   "duration": 100
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/agent_pinpointer": {
+  "vars": {
+   "id": "agent_pinpointer",
+   "duration": -1,
+   "tickInterval": 40,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/agent_pinpointer"
+   },
+   "minimumRange": 15,
+   "rangeFuzzFactor": 10,
+   "scanTarget": null,
+   "rangeMid": 8,
+   "rangeFar": 16
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/agent_pinpointer/changeling": {
+  "vars": {
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/agent_pinpointer/changeling"
+   },
+   "minimumRange": 10,
+   "tickInterval": 20,
+   "rangeFuzzFactor": 0
+  },
+  "parent": "/datum/status_effect/agent_pinpointer"
+ },
+ "/datum/status_effect/antimagic": {
+  "vars": {
+   "id": "antimagic",
+   "duration": {
+    "$raw": "10 SECONDS"
+   },
+   "examineText": "<span class='notice'>They seem to be covered in a dull, grey aura.</span>"
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/belligerent": {
+  "vars": {
+   "id": "belligerent",
+   "duration": 70,
+   "tickInterval": 0,
+   "statusType": 2,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/belligerent"
+   },
+   "legDamageOnToggle": 2,
+   "cultistDamageOnToggle": 10
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/bloodchill": {
+  "vars": {
+   "id": "bloodchill",
+   "duration": 100,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/bloodchill"
+   }
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/blooddrunk": {
+  "vars": {
+   "id": "blooddrunk",
+   "duration": 10,
+   "tickInterval": 0,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/blooddrunk"
+   },
+   "lastHealth": 0,
+   "lastBruteloss": 0,
+   "lastFireloss": 0,
+   "lastToxloss": 0,
+   "lastOxyloss": 0,
+   "lastCloneloss": 0,
+   "lastStaminaloss": 0
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/bluespacestabilization": {
+  "vars": {
+   "id": "stabilizedbluespacecooldown",
+   "duration": 1200,
+   "alertType": null
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/bonechill": {
+  "vars": {
+   "id": "bonechill",
+   "duration": 80,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/bonechill"
+   }
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/bounty": {
+  "vars": {
+   "id": "bounty",
+   "statusType": 1
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/brokenpeace": {
+  "vars": {
+   "id": "brokenpeace",
+   "duration": 1200,
+   "alertType": null
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/bugged": {
+  "vars": {
+   "id": "bugged",
+   "duration": -1,
+   "statusType": 0,
+   "alertType": null
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/crusher_damage": {
+  "vars": {
+   "id": "crusher_damage",
+   "duration": -1,
+   "statusType": 1,
+   "alertType": null,
+   "totalDamage": 0
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/crusher_mark": {
+  "vars": {
+   "id": "crusher_mark",
+   "duration": 300,
+   "statusType": 2,
+   "alertType": null
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/cult_master": {
+  "vars": {
+   "id": "The Cult Master",
+   "duration": -1,
+   "alertType": null,
+   "onRemoveOnMobDelete": true,
+   "alive": true
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/cultghost": {
+  "vars": {
+   "id": "cult_ghost",
+   "duration": -1,
+   "alertType": null
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/cyborg_power_regen": {
+  "vars": {
+   "id": "power_regen",
+   "duration": 100,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/power_regen"
+   },
+   "powerToGive": 0
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/dna_melt": {
+  "vars": {
+   "id": "dna_melt",
+   "duration": 600,
+   "statusType": 2,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/dna_melt"
+   },
+   "killEitherWay": false
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/exercised": {
+  "vars": {
+   "id": "Exercised",
+   "duration": 1200,
+   "alertType": null
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/fake_virus": {
+  "vars": {
+   "id": "fake_virus",
+   "duration": 1800,
+   "statusType": 2,
+   "tickInterval": 1,
+   "alertType": null,
+   "msgStage": 0
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/firecookie": {
+  "vars": {
+   "id": "firecookie",
+   "statusType": 2,
+   "alertType": null,
+   "duration": 100
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/fleshmend": {
+  "vars": {
+   "id": "fleshmend",
+   "duration": 100,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/fleshmend"
+   }
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/freon": {
+  "vars": {
+   "id": "frozen",
+   "duration": 100,
+   "statusType": 1,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/freon"
+   },
+   "canMelt": true
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/freon/watcher": {
+  "vars": {
+   "duration": 8,
+   "canMelt": false
+  },
+  "parent": "/datum/status_effect/freon"
+ },
+ "/datum/status_effect/frozenstasis": {
+  "vars": {
+   "id": "slime_frozen",
+   "statusType": 1,
+   "duration": -1,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/freon/stasis"
+   }
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/go_away": {
+  "vars": {
+   "id": "go_away",
+   "duration": 100,
+   "statusType": 2,
+   "tickInterval": 1,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/go_away"
+   }
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/gonbolaPacify": {
+  "vars": {
+   "id": "gonbolaPacify",
+   "statusType": 0,
+   "tickInterval": -1,
+   "alertType": null
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/good_music": {
+  "vars": {
+   "id": "Good Music",
+   "alertType": null,
+   "duration": {
+    "$raw": "6 SECONDS"
+   },
+   "tickInterval": {
+    "$raw": "1 SECONDS"
+   },
+   "statusType": 3
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/hippocraticOath": {
+  "vars": {
+   "id": "Hippocratic Oath",
+   "statusType": 1,
+   "duration": -1,
+   "tickInterval": 25,
+   "examineText": "<span class='notice'>They seem to have an aura of healing and helpfulness about them.</span>",
+   "alertType": null,
+   "deathTick": 0
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/his_grace": {
+  "vars": {
+   "id": "his_grace",
+   "duration": -1,
+   "tickInterval": 4,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/his_grace"
+   },
+   "bloodlust": 0
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/his_wrath": {
+  "vars": {
+   "id": "his_wrath",
+   "duration": -1,
+   "tickInterval": 4,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/his_wrath"
+   }
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/ichorial_stain": {
+  "vars": {
+   "id": "ichorial_stain",
+   "statusType": 1,
+   "duration": 600,
+   "examineText": "<span class='warning'>SUBJECTPRONOUN is drenched in thick, blue ichor!</span>",
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/ichorial_stain"
+   }
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/in_love": {
+  "vars": {
+   "id": "in_love",
+   "duration": -1,
+   "statusType": 1,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/in_love"
+   }
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/inathneqs_endowment": {
+  "vars": {
+   "id": "inathneqs_endowment",
+   "duration": 150,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/inathneqs_endowment"
+   }
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/incapacitating": {
+  "vars": {
+   "tickInterval": 0,
+   "statusType": 2,
+   "alertType": null,
+   "needsUpdateStat": false
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/incapacitating/immobilized": {
+  "vars": {
+   "id": "immobilized"
+  },
+  "parent": "/datum/status_effect/incapacitating"
+ },
+ "/datum/status_effect/incapacitating/knockdown": {
+  "vars": {
+   "id": "knockdown"
+  },
+  "parent": "/datum/status_effect/incapacitating"
+ },
+ "/datum/status_effect/incapacitating/paralyzed": {
+  "vars": {
+   "id": "paralyzed"
+  },
+  "parent": "/datum/status_effect/incapacitating"
+ },
+ "/datum/status_effect/incapacitating/sleeping": {
+  "vars": {
+   "id": "sleeping",
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/asleep"
+   },
+   "needsUpdateStat": true
+  },
+  "parent": "/datum/status_effect/incapacitating"
+ },
+ "/datum/status_effect/incapacitating/stasis": {
+  "vars": {
+   "id": "stasis",
+   "duration": -1,
+   "tickInterval": 10,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/stasis"
+   }
+  },
+  "parent": "/datum/status_effect/incapacitating"
+ },
+ "/datum/status_effect/incapacitating/stun": {
+  "vars": {
+   "id": "stun"
+  },
+  "parent": "/datum/status_effect/incapacitating"
+ },
+ "/datum/status_effect/incapacitating/unconscious": {
+  "vars": {
+   "id": "unconscious",
+   "needsUpdateStat": true
+  },
+  "parent": "/datum/status_effect/incapacitating"
+ },
+ "/datum/status_effect/kindle": {
+  "vars": {
+   "id": "kindle",
+   "statusType": 1,
+   "tickInterval": 5,
+   "duration": 100,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/kindle"
+   }
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/lovecookie": {
+  "vars": {
+   "id": "lovecookie",
+   "statusType": 2,
+   "alertType": null,
+   "duration": 300
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/maniamotor": {
+  "vars": {
+   "id": "maniamotor",
+   "duration": -1,
+   "tickInterval": 10,
+   "statusType": 0,
+   "alertType": null,
+   "severity": 0,
+   "warnedTurnoff": false,
+   "warnedOutofsight": false
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/metalcookie": {
+  "vars": {
+   "id": "metalcookie",
+   "statusType": 2,
+   "alertType": null,
+   "duration": 100
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/necropolis_curse": {
+  "vars": {
+   "id": "necrocurse",
+   "duration": 6000,
+   "tickInterval": 50,
+   "alertType": null,
+   "curseFlags": 0,
+   "effectLastActivation": 0,
+   "effectCooldown": 100,
+   "wastingEffect": {
+    "$raw": "new"
+   }
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/necropolis_curse/hivemind": {
+  "vars": {
+   "id": "hivecurse",
+   "duration": 600
+  },
+  "parent": "/datum/status_effect/necropolis_curse"
+ },
+ "/datum/status_effect/pacify": {
+  "vars": {
+   "id": "pacify",
+   "statusType": 2,
+   "tickInterval": 1,
+   "duration": 100,
+   "alertType": null
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/peacecookie": {
+  "vars": {
+   "id": "peacecookie",
+   "statusType": 2,
+   "alertType": null,
+   "duration": 100
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/pinkdamagetracker": {
+  "vars": {
+   "id": "pinkdamagetracker",
+   "duration": -1,
+   "alertType": null,
+   "damage": 0
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/plur": {
+  "vars": {
+   "id": "plur",
+   "statusType": 2,
+   "alertType": null,
+   "duration": 30
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/rainbow_protection": {
+  "vars": {
+   "id": "rainbow_protection",
+   "duration": 100,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/rainbow_protection"
+   }
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/rebreathing": {
+  "vars": {
+   "id": "rebreathing",
+   "duration": -1,
+   "alertType": null
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/regenerative_core": {
+  "vars": {
+   "id": "Regenerative Core",
+   "duration": {
+    "$raw": "1 MINUTES"
+   },
+   "statusType": 2,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/regenerative_core"
+   }
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/seedling_beam_indicator": {
+  "vars": {
+   "id": "seedling beam indicator",
+   "duration": 30,
+   "statusType": 0,
+   "alertType": null,
+   "tickInterval": 1
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/shadow_mend": {
+  "vars": {
+   "id": "shadow_mend",
+   "duration": 30,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/shadow_mend"
+   }
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/sigil_mark": {
+  "vars": {
+   "id": "sigil_mark",
+   "duration": -1,
+   "alertType": null,
+   "statAllowed": 3
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/slime_clone": {
+  "vars": {
+   "id": "slime_cloned",
+   "statusType": 1,
+   "duration": -1,
+   "alertType": null
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/slime_clone_decay": {
+  "vars": {
+   "id": "slime_clonedecay",
+   "statusType": 1,
+   "duration": -1,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/clone_decay"
+   }
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/slimerecall": {
+  "vars": {
+   "id": "slime_recall",
+   "duration": -1,
+   "alertType": null,
+   "interrupted": false
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/slimeskin": {
+  "vars": {
+   "id": "slimeskin",
+   "duration": 300,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/slimeskin"
+   }
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/sparkcookie": {
+  "vars": {
+   "id": "sparkcookie",
+   "statusType": 2,
+   "alertType": null,
+   "duration": 300
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/spasms": {
+  "vars": {
+   "id": "spasms",
+   "statusType": 0,
+   "alertType": null
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/spookcookie": {
+  "vars": {
+   "id": "spookcookie",
+   "statusType": 2,
+   "alertType": null,
+   "duration": 300
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/stabilized": {
+  "vars": {
+   "id": "stabilizedbase",
+   "duration": -1,
+   "alertType": null,
+   "colour": "null"
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/stabilized/adamantine": {
+  "vars": {
+   "id": "stabilizedadamantine",
+   "colour": "adamantine",
+   "examineText": "<span class='warning'>SUBJECTPRONOUN has a strange metallic coating on their skin.</span>"
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/black": {
+  "vars": {
+   "id": "stabilizedblack",
+   "colour": "black",
+   "messagedelivered": false,
+   "healAmount": 1
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/blue": {
+  "vars": {
+   "id": "stabilizedblue",
+   "colour": "blue"
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/bluespace": {
+  "vars": {
+   "id": "stabilizedbluespace",
+   "colour": "bluespace",
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/bluespaceslime"
+   }
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/cerulean": {
+  "vars": {
+   "id": "stabilizedcerulean",
+   "colour": "cerulean"
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/darkblue": {
+  "vars": {
+   "id": "stabilizeddarkblue",
+   "colour": "dark blue"
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/darkpurple": {
+  "vars": {
+   "id": "stabilizeddarkpurple",
+   "colour": "dark purple",
+   "examineText": "<span class='notice'>Their fingertips burn brightly!</span>"
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/gold": {
+  "vars": {
+   "id": "stabilizedgold",
+   "colour": "gold"
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/green": {
+  "vars": {
+   "id": "stabilizedgreen",
+   "colour": "green"
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/grey": {
+  "vars": {
+   "id": "stabilizedgrey",
+   "colour": "grey"
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/lightpink": {
+  "vars": {
+   "id": "stabilizedlightpink",
+   "colour": "light pink"
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/metal": {
+  "vars": {
+   "id": "stabilizedmetal",
+   "colour": "metal",
+   "cooldown": 30,
+   "maxCooldown": 30
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/null": {
+  "vars": {
+   "id": "stabilizednull"
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/oil": {
+  "vars": {
+   "id": "stabilizedoil",
+   "colour": "oil",
+   "examineText": "<span class='warning'>SUBJECTPRONOUN smells of sulfer and oil!</span>"
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/orange": {
+  "vars": {
+   "id": "stabilizedorange",
+   "colour": "orange"
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/pink": {
+  "vars": {
+   "id": "stabilizedpink",
+   "colour": "pink",
+   "mobs": []
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/purple": {
+  "vars": {
+   "id": "stabilizedpurple",
+   "colour": "purple"
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/pyrite": {
+  "vars": {
+   "id": "stabilizedpyrite",
+   "colour": "pyrite"
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/rainbow": {
+  "vars": {
+   "id": "stabilizedrainbow",
+   "colour": "rainbow"
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/red": {
+  "vars": {
+   "id": "stabilizedred",
+   "colour": "red"
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/sepia": {
+  "vars": {
+   "id": "stabilizedsepia",
+   "colour": "sepia",
+   "mod": 0
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/silver": {
+  "vars": {
+   "id": "stabilizedsilver",
+   "colour": "silver"
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stabilized/yellow": {
+  "vars": {
+   "id": "stabilizedyellow",
+   "colour": "yellow",
+   "cooldown": 10,
+   "maxCooldown": 10,
+   "examineText": "<span class='warning'>Nearby electronics seem just a little more charged wherever SUBJECTPRONOUN goes.</span>"
+  },
+  "parent": "/datum/status_effect/stabilized"
+ },
+ "/datum/status_effect/stacking": {
+  "vars": {
+   "id": "stacking_base",
+   "duration": -1,
+   "alertType": null,
+   "stacks": 0,
+   "tickInterval": 10,
+   "stackDecay": 1,
+   "consumedOnThreshold": true,
+   "thresholdCrossed": false
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/stacking/saw_bleed": {
+  "vars": {
+   "id": "saw_bleed",
+   "tickInterval": 6,
+   "delayBeforeDecay": 5,
+   "stackThreshold": 10,
+   "maxStacks": 10,
+   "overlayFile": "icons/effects/bleed.dmi",
+   "underlayFile": "icons/effects/bleed.dmi",
+   "overlayState": "bleed",
+   "underlayState": "bleed",
+   "bleedDamage": 200
+  },
+  "parent": "/datum/status_effect/stacking"
+ },
+ "/datum/status_effect/strandling": {
+  "vars": {
+   "id": "strandling",
+   "statusType": 1,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/strandling"
+   }
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/sword_spin": {
+  "vars": {
+   "id": "Bastard Sword Spin",
+   "duration": 50,
+   "tickInterval": 8,
+   "alertType": null
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/syphon_mark": {
+  "vars": {
+   "id": "syphon_mark",
+   "duration": 50,
+   "statusType": 0,
+   "alertType": null,
+   "onRemoveOnMobDelete": true
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/tarcookie": {
+  "vars": {
+   "id": "tarcookie",
+   "statusType": 2,
+   "alertType": null,
+   "duration": 100
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/tarfoot": {
+  "vars": {
+   "id": "tarfoot",
+   "statusType": 2,
+   "alertType": null,
+   "duration": 30
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/throat_soothed": {
+  "vars": {
+   "id": "throat_soothed",
+   "duration": {
+    "$raw": "60 SECONDS"
+   },
+   "statusType": 3,
+   "alertType": null
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/timecookie": {
+  "vars": {
+   "id": "timecookie",
+   "statusType": 2,
+   "alertType": null,
+   "duration": 600
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/toxincookie": {
+  "vars": {
+   "id": "toxincookie",
+   "statusType": 2,
+   "alertType": null,
+   "duration": 600
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/trance": {
+  "vars": {
+   "id": "trance",
+   "statusType": 1,
+   "duration": 300,
+   "tickInterval": 10,
+   "examineText": "<span class='warning'>SUBJECTPRONOUN seems slow and unfocused.</span>",
+   "stun": true,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/trance"
+   }
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/vanguard_shield": {
+  "vars": {
+   "id": "vanguard",
+   "duration": 200,
+   "tickInterval": 0,
+   "statusType": 2,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/vanguard"
+   }
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/void_price": {
+  "vars": {
+   "id": "void_price",
+   "duration": 300,
+   "tickInterval": 30,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/void_price"
+   }
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/watercookie": {
+  "vars": {
+   "id": "watercookie",
+   "statusType": 2,
+   "alertType": null,
+   "duration": 100
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/wish_granters_gift": {
+  "vars": {
+   "id": "wish_granters_gift",
+   "duration": 50,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/wish_granters_gift"
+   }
+  },
+  "parent": "/datum/status_effect"
+ },
+ "/datum/status_effect/wraith_spectacles": {
+  "vars": {
+   "id": "wraith_spectacles",
+   "duration": -1,
+   "tickInterval": 20,
+   "alertType": {
+    "$type": "/obj/screen/alert/status_effect/wraith_spectacles"
+   },
+   "eyeDamageDone": 0,
+   "nearsightBreakpoint": 30,
+   "blindBreakpoint": 45
+  },
+  "parent": "/datum/status_effect"
+ }
+}

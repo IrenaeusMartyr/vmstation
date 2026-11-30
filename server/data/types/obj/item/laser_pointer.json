@@ -1,0 +1,49 @@
+{
+ "/obj/item/laser_pointer": {
+  "vars": {
+   "name": "laser pointer",
+   "desc": "Don't shine it in your eyes!",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "pointer",
+   "itemState": "pen",
+   "flags1": 32,
+   "itemFlags": 128,
+   "slotFlags": 512,
+   "materials": {
+    "/datum/material/iron": 500,
+    "/datum/material/glass": 500
+   },
+   "wClass": 2,
+   "energy": 5,
+   "maxEnergy": 5,
+   "effectchance": 33,
+   "recharging": 0,
+   "rechargeLocked": false
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/laser_pointer/blue": {
+  "vars": {
+   "pointerIconState": "blue_laser"
+  },
+  "parent": "/obj/item/laser_pointer"
+ },
+ "/obj/item/laser_pointer/green": {
+  "vars": {
+   "pointerIconState": "green_laser"
+  },
+  "parent": "/obj/item/laser_pointer"
+ },
+ "/obj/item/laser_pointer/purple": {
+  "vars": {
+   "pointerIconState": "purple_laser"
+  },
+  "parent": "/obj/item/laser_pointer"
+ },
+ "/obj/item/laser_pointer/red": {
+  "vars": {
+   "pointerIconState": "red_laser"
+  },
+  "parent": "/obj/item/laser_pointer"
+ }
+}

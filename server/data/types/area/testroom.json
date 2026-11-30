@@ -1,0 +1,10 @@
+{
+ "/area/testroom": {
+  "vars": {
+   "requiresPower": false,
+   "name": "Test Room",
+   "iconState": "storage"
+  },
+  "parent": "/area"
+ }
+}

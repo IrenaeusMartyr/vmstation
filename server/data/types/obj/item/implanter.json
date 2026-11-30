@@ -1,0 +1,183 @@
+{
+ "/obj/item/implanter": {
+  "vars": {
+   "name": "implanter",
+   "desc": "A sterile automatic implant injector.",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "implanter0",
+   "itemState": "syringe_0",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "throwSpeed": 3,
+   "throwRange": 5,
+   "wClass": 2,
+   "materials": {
+    "/datum/material/iron": 600,
+    "/datum/material/glass": 200
+   },
+   "imp": null,
+   "impType": null
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/implanter/adrenalin": {
+  "vars": {
+   "name": "implanter (adrenalin)",
+   "impType": {
+    "$type": "/obj/item/implant/adrenalin"
+   }
+  },
+  "parent": "/obj/item/implanter"
+ },
+ "/obj/item/implanter/emp": {
+  "vars": {
+   "name": "implanter (EMP)",
+   "impType": {
+    "$type": "/obj/item/implant/emp"
+   }
+  },
+  "parent": "/obj/item/implanter"
+ },
+ "/obj/item/implanter/exile": {
+  "vars": {
+   "name": "implanter (exile)",
+   "impType": {
+    "$type": "/obj/item/implant/exile"
+   }
+  },
+  "parent": "/obj/item/implanter"
+ },
+ "/obj/item/implanter/explosive": {
+  "vars": {
+   "name": "implanter (microbomb)",
+   "impType": {
+    "$type": "/obj/item/implant/explosive"
+   }
+  },
+  "parent": "/obj/item/implanter"
+ },
+ "/obj/item/implanter/explosive_macro": {
+  "vars": {
+   "name": "implanter (macrobomb)",
+   "impType": {
+    "$type": "/obj/item/implant/explosive/macro"
+   }
+  },
+  "parent": "/obj/item/implanter"
+ },
+ "/obj/item/implanter/freedom": {
+  "vars": {
+   "name": "implanter (freedom)",
+   "impType": {
+    "$type": "/obj/item/implant/freedom"
+   }
+  },
+  "parent": "/obj/item/implanter"
+ },
+ "/obj/item/implanter/krav_maga": {
+  "vars": {
+   "name": "implanter (krav maga)",
+   "impType": {
+    "$type": "/obj/item/implant/krav_maga"
+   }
+  },
+  "parent": "/obj/item/implanter"
+ },
+ "/obj/item/implanter/mindshield": {
+  "vars": {
+   "name": "implanter (mindshield)",
+   "impType": {
+    "$type": "/obj/item/implant/mindshield"
+   }
+  },
+  "parent": "/obj/item/implanter"
+ },
+ "/obj/item/implanter/radio": {
+  "vars": {
+   "name": "implanter (internal radio)",
+   "impType": {
+    "$type": "/obj/item/implant/radio"
+   }
+  },
+  "parent": "/obj/item/implanter"
+ },
+ "/obj/item/implanter/radio/syndicate": {
+  "vars": {
+   "name": "implanter (internal syndicate radio)",
+   "impType": {
+    "$type": "/obj/item/implant/radio/syndicate"
+   }
+  },
+  "parent": "/obj/item/implanter/radio"
+ },
+ "/obj/item/implanter/sad_trombone": {
+  "vars": {
+   "name": "implanter (sad trombone)",
+   "impType": {
+    "$type": "/obj/item/implant/sad_trombone"
+   }
+  },
+  "parent": "/obj/item/implanter"
+ },
+ "/obj/item/implanter/spell": {
+  "vars": {
+   "name": "implanter (spell)",
+   "impType": {
+    "$type": "/obj/item/implant/spell"
+   }
+  },
+  "parent": "/obj/item/implanter"
+ },
+ "/obj/item/implanter/stealth": {
+  "vars": {
+   "name": "implanter (stealth)",
+   "impType": {
+    "$type": "/obj/item/implant/stealth"
+   }
+  },
+  "parent": "/obj/item/implanter"
+ },
+ "/obj/item/implanter/storage": {
+  "vars": {
+   "name": "implanter (storage)",
+   "impType": {
+    "$type": "/obj/item/implant/storage"
+   }
+  },
+  "parent": "/obj/item/implanter"
+ },
+ "/obj/item/implanter/tracking": {
+  "vars": {
+   "impType": {
+    "$type": "/obj/item/implant/tracking"
+   }
+  },
+  "parent": "/obj/item/implanter"
+ },
+ "/obj/item/implanter/tracking/gps": {
+  "vars": {
+   "impType": {
+    "$type": "/obj/item/gps/mining/internal"
+   }
+  },
+  "parent": "/obj/item/implanter/tracking"
+ },
+ "/obj/item/implanter/uplink": {
+  "vars": {
+   "name": "implanter (uplink)",
+   "impType": {
+    "$type": "/obj/item/implant/uplink"
+   }
+  },
+  "parent": "/obj/item/implanter"
+ },
+ "/obj/item/implanter/uplink/precharged": {
+  "vars": {
+   "name": "implanter (precharged uplink)",
+   "impType": {
+    "$type": "/obj/item/implant/uplink/precharged"
+   }
+  },
+  "parent": "/obj/item/implanter/uplink"
+ }
+}

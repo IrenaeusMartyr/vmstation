@@ -1,0 +1,1047 @@
+{
+ "/datum/component": {
+  "vars": {
+   "dupeMode": 0,
+   "canTransfer": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/component/anti_magic": {
+  "vars": {
+   "magic": false,
+   "holy": false,
+   "psychic": false,
+   "allowedSlots": -32769,
+   "charges": 1e+31,
+   "blocksSelf": true
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/armor_plate": {
+  "vars": {
+   "amount": 0,
+   "maxamount": 3,
+   "upgradeItem": {
+    "$type": "/obj/item/stack/sheet/animalhide/goliath_hide"
+   },
+   "addedArmor": {
+    "melee": 10
+   }
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/art": {
+  "vars": {
+   "impressiveness": 0
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/bane": {
+  "vars": {
+   "dupeMode": 1
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/beetlejuice": {
+  "vars": {
+   "maxDelay": {
+    "$raw": "3 SECONDS"
+   },
+   "minCount": 3,
+   "cooldown": {
+    "$raw": "30 SECONDS"
+   },
+   "active": true,
+   "caseSensitive": false
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/butchering": {
+  "vars": {
+   "speed": 80,
+   "effectiveness": 100,
+   "bonusModifier": 0,
+   "butcherSound": "sound/weapons/slice.ogg",
+   "butcheringEnabled": true,
+   "canBeBlunt": false
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/butchering/recycler": {
+  "vars": {},
+  "parent": "/datum/component/butchering"
+ },
+ "/datum/component/caltrop": {
+  "vars": {
+   "cooldown": 0
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/chasm": {
+  "vars": {
+   "fallMessage": "GAH! Ah... where are you?",
+   "oblivionMessage": "You stumble and stare into the abyss before you. It stares back, and you fall into the enveloping dark."
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/construction": {
+  "vars": {},
+  "parent": "/datum/component"
+ },
+ "/datum/component/construction/mecha": {
+  "vars": {},
+  "parent": "/datum/component/construction"
+ },
+ "/datum/component/construction/mecha/durand": {
+  "vars": {
+   "result": {
+    "$type": "/obj/mecha/combat/durand"
+   },
+   "baseIcon": "durand",
+   "steps": {
+    "$raw": "list(  list( \"key\" = TOOL_WRENCH, \"desc\" = \"The hydraulic systems are disconnected.\" ),   list( \"key\" = TOOL_SCREWDRIVER, \"back_key\" = TOOL_WRENCH, \"desc\" = \"The hydraulic systems are connected.\" ),   list( \"key\" = /obj/item/stack/cable_coil, \"amount\" = 5, \"back_key\" = TOOL_SCREWDRIVER, \"desc\" = \"Th"
+   }
+  },
+  "parent": "/datum/component/construction/mecha"
+ },
+ "/datum/component/construction/mecha/firefighter": {
+  "vars": {
+   "result": {
+    "$type": "/obj/mecha/working/ripley/firefighter"
+   },
+   "baseIcon": "fireripley",
+   "steps": {
+    "$raw": "list(  list( \"key\" = TOOL_WRENCH, \"desc\" = \"The hydraulic systems are disconnected.\" ),   list( \"key\" = TOOL_SCREWDRIVER, \"back_key\" = TOOL_WRENCH, \"desc\" = \"The hydraulic systems are connected.\" ),   list( \"key\" = /obj/item/stack/cable_coil, \"amount\" = 5, \"back_key\" = TOOL_SCREWDRIVER, \"desc\" = \"Th"
+   }
+  },
+  "parent": "/datum/component/construction/mecha"
+ },
+ "/datum/component/construction/mecha/gygax": {
+  "vars": {
+   "result": {
+    "$type": "/obj/mecha/combat/gygax"
+   },
+   "baseIcon": "gygax",
+   "steps": {
+    "$raw": "list(  list( \"key\" = TOOL_WRENCH, \"desc\" = \"The hydraulic systems are disconnected.\" ),   list( \"key\" = TOOL_SCREWDRIVER, \"back_key\" = TOOL_WRENCH, \"desc\" = \"The hydraulic systems are connected.\" ),   list( \"key\" = /obj/item/stack/cable_coil, \"amount\" = 5, \"back_key\" = TOOL_SCREWDRIVER, \"desc\" = \"Th"
+   }
+  },
+  "parent": "/datum/component/construction/mecha"
+ },
+ "/datum/component/construction/mecha/honker": {
+  "vars": {
+   "result": {
+    "$type": "/obj/mecha/combat/honker"
+   },
+   "steps": {
+    "$raw": "list(  list( \"key\" = /obj/item/bikehorn ),   list( \"key\" = /obj/item/circuitboard/mecha/honker/main, \"action\" = ITEM_DELETE ),   list( \"key\" = /obj/item/bikehorn ),   list( \"key\" = /obj/item/circuitboard/mecha/honker/peripherals, \"action\" = ITEM_DELETE ),   list( \"key\" = /obj/item/bikehorn ),   list"
+   }
+  },
+  "parent": "/datum/component/construction/mecha"
+ },
+ "/datum/component/construction/mecha/odysseus": {
+  "vars": {
+   "result": {
+    "$type": "/obj/mecha/medical/odysseus"
+   },
+   "baseIcon": "odysseus",
+   "steps": {
+    "$raw": "list(  list( \"key\" = TOOL_WRENCH, \"desc\" = \"The hydraulic systems are disconnected.\" ),   list( \"key\" = TOOL_SCREWDRIVER, \"back_key\" = TOOL_WRENCH, \"desc\" = \"The hydraulic systems are connected.\" ),   list( \"key\" = /obj/item/stack/cable_coil, \"amount\" = 5, \"back_key\" = TOOL_SCREWDRIVER, \"desc\" = \"Th"
+   }
+  },
+  "parent": "/datum/component/construction/mecha"
+ },
+ "/datum/component/construction/mecha/phazon": {
+  "vars": {
+   "result": {
+    "$type": "/obj/mecha/combat/phazon"
+   },
+   "baseIcon": "phazon",
+   "steps": {
+    "$raw": "list(  list( \"key\" = TOOL_WRENCH, \"desc\" = \"The hydraulic systems are disconnected.\" ),   list( \"key\" = TOOL_SCREWDRIVER, \"back_key\" = TOOL_WRENCH, \"desc\" = \"The hydraulic systems are connected.\" ),   list( \"key\" = /obj/item/stack/cable_coil, \"amount\" = 5, \"back_key\" = TOOL_SCREWDRIVER, \"desc\" = \"Th"
+   }
+  },
+  "parent": "/datum/component/construction/mecha"
+ },
+ "/datum/component/construction/mecha/ripley": {
+  "vars": {
+   "result": {
+    "$type": "/obj/mecha/working/ripley"
+   },
+   "baseIcon": "ripley",
+   "steps": {
+    "$raw": "list(  list( \"key\" = TOOL_WRENCH, \"desc\" = \"The hydraulic systems are disconnected.\" ),   list( \"key\" = TOOL_SCREWDRIVER, \"back_key\" = TOOL_WRENCH, \"desc\" = \"The hydraulic systems are connected.\" ),   list( \"key\" = /obj/item/stack/cable_coil, \"amount\" = 5, \"back_key\" = TOOL_SCREWDRIVER, \"desc\" = \"Th"
+   }
+  },
+  "parent": "/datum/component/construction/mecha"
+ },
+ "/datum/component/construction/unordered": {
+  "vars": {},
+  "parent": "/datum/component/construction"
+ },
+ "/datum/component/construction/unordered/mecha_chassis": {
+  "vars": {},
+  "parent": "/datum/component/construction/unordered"
+ },
+ "/datum/component/construction/unordered/mecha_chassis/durand": {
+  "vars": {
+   "result": {
+    "$type": "/datum/component/construction/mecha/durand"
+   },
+   "steps": [
+    {
+     "$type": "/obj/item/mecha_parts/part/durand_torso"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/durand_left_arm"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/durand_right_arm"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/durand_left_leg"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/durand_right_leg"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/durand_head"
+    }
+   ]
+  },
+  "parent": "/datum/component/construction/unordered/mecha_chassis"
+ },
+ "/datum/component/construction/unordered/mecha_chassis/firefighter": {
+  "vars": {
+   "result": {
+    "$type": "/datum/component/construction/mecha/firefighter"
+   },
+   "steps": [
+    {
+     "$type": "/obj/item/mecha_parts/part/ripley_torso"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/ripley_left_arm"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/ripley_right_arm"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/ripley_left_leg"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/ripley_right_leg"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/fire"
+    }
+   ]
+  },
+  "parent": "/datum/component/construction/unordered/mecha_chassis"
+ },
+ "/datum/component/construction/unordered/mecha_chassis/gygax": {
+  "vars": {
+   "result": {
+    "$type": "/datum/component/construction/mecha/gygax"
+   },
+   "steps": [
+    {
+     "$type": "/obj/item/mecha_parts/part/gygax_torso"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/gygax_left_arm"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/gygax_right_arm"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/gygax_left_leg"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/gygax_right_leg"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/gygax_head"
+    }
+   ]
+  },
+  "parent": "/datum/component/construction/unordered/mecha_chassis"
+ },
+ "/datum/component/construction/unordered/mecha_chassis/honker": {
+  "vars": {
+   "result": {
+    "$type": "/datum/component/construction/mecha/honker"
+   },
+   "steps": [
+    {
+     "$type": "/obj/item/mecha_parts/part/honker_torso"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/honker_left_arm"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/honker_right_arm"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/honker_left_leg"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/honker_right_leg"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/honker_head"
+    }
+   ]
+  },
+  "parent": "/datum/component/construction/unordered/mecha_chassis"
+ },
+ "/datum/component/construction/unordered/mecha_chassis/odysseus": {
+  "vars": {
+   "result": {
+    "$type": "/datum/component/construction/mecha/odysseus"
+   },
+   "steps": [
+    {
+     "$type": "/obj/item/mecha_parts/part/odysseus_torso"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/odysseus_head"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/odysseus_left_arm"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/odysseus_right_arm"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/odysseus_left_leg"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/odysseus_right_leg"
+    }
+   ]
+  },
+  "parent": "/datum/component/construction/unordered/mecha_chassis"
+ },
+ "/datum/component/construction/unordered/mecha_chassis/phazon": {
+  "vars": {
+   "result": {
+    "$type": "/datum/component/construction/mecha/phazon"
+   },
+   "steps": [
+    {
+     "$type": "/obj/item/mecha_parts/part/phazon_torso"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/phazon_left_arm"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/phazon_right_arm"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/phazon_left_leg"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/phazon_right_leg"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/phazon_head"
+    }
+   ]
+  },
+  "parent": "/datum/component/construction/unordered/mecha_chassis"
+ },
+ "/datum/component/construction/unordered/mecha_chassis/ripley": {
+  "vars": {
+   "result": {
+    "$type": "/datum/component/construction/mecha/ripley"
+   },
+   "steps": [
+    {
+     "$type": "/obj/item/mecha_parts/part/ripley_torso"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/ripley_left_arm"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/ripley_right_arm"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/ripley_left_leg"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/ripley_right_leg"
+    }
+   ]
+  },
+  "parent": "/datum/component/construction/unordered/mecha_chassis"
+ },
+ "/datum/component/decal": {
+  "vars": {
+   "dupeMode": 1,
+   "canTransfer": true
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/decal/blood": {
+  "vars": {
+   "dupeMode": 2
+  },
+  "parent": "/datum/component/decal"
+ },
+ "/datum/component/dejavu": {
+  "vars": {
+   "cloneLoss": 0,
+   "toxLoss": 0,
+   "oxyLoss": 0,
+   "brainLoss": 0
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/edit_complainer": {
+  "vars": {},
+  "parent": "/datum/component"
+ },
+ "/datum/component/empprotection": {
+  "vars": {
+   "flags": 0
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/explodable": {
+  "vars": {
+   "devastationRange": 0,
+   "heavyImpactRange": 0,
+   "lightImpactRange": 2,
+   "flashRange": 3
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/fantasy": {
+  "vars": {
+   "dupeMode": 4
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/footstep": {
+  "vars": {
+   "steps": 0
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/forced_gravity": {
+  "vars": {
+   "ignoreSpace": false
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/forensics": {
+  "vars": {
+   "dupeMode": 2,
+   "canTransfer": true
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/gps": {
+  "vars": {
+   "gpstag": "COM0",
+   "tracking": true,
+   "emped": false
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/gps/item": {
+  "vars": {
+   "updating": true
+  },
+  "parent": "/datum/component/gps"
+ },
+ "/datum/component/heirloom": {
+  "vars": {},
+  "parent": "/datum/component"
+ },
+ "/datum/component/igniter": {
+  "vars": {},
+  "parent": "/datum/component"
+ },
+ "/datum/component/infective": {
+  "vars": {
+   "dupeMode": 1,
+   "minCleanStrength": 2
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/jousting": {
+  "vars": {
+   "currentDirection": 0,
+   "maxTileCharge": 5,
+   "minTileCharge": 2,
+   "currentTileCharge": 0,
+   "movementResetTolerance": 2,
+   "unmountedDamageBoostPerTile": 0,
+   "unmountedKnockdownChancePerTile": 0,
+   "unmountedKnockdownTime": 0,
+   "mountedDamageBoostPerTile": 2,
+   "mountedKnockdownChancePerTile": 20,
+   "mountedKnockdownTime": 20,
+   "requiresMobRiding": true,
+   "requiresMount": true
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/knockback": {
+  "vars": {},
+  "parent": "/datum/component"
+ },
+ "/datum/component/knockoff": {
+  "vars": {
+   "knockoffChance": 100
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/lifesteal": {
+  "vars": {},
+  "parent": "/datum/component"
+ },
+ "/datum/component/lockon_aiming": {
+  "vars": {
+   "dupeMode": 1,
+   "lockIcon": "icons/mob/cameramob.dmi",
+   "lockIconState": "marker",
+   "mobStatCheck": true,
+   "lockAmount": 1,
+   "lockCursorRange": 5,
+   "updateDisabled": false,
+   "currentRangingId": 0
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/material_container": {
+  "vars": {
+   "totalAmount": 0,
+   "preciseInsertion": false
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/mirage_border": {
+  "vars": {
+   "canTransfer": true
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/mood": {
+  "vars": {
+   "sanity": 100,
+   "moodLevel": 5,
+   "sanityLevel": 2,
+   "moodModifier": 1,
+   "moodEvents": [],
+   "insanityEffect": 0
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/nanites": {
+  "vars": {
+   "dupeMode": 4,
+   "naniteVolume": 100,
+   "maxNanites": 500,
+   "regenRate": 0.5,
+   "safetyThreshold": 50,
+   "cloudId": 0,
+   "nextSync": 0,
+   "programs": [],
+   "maxPrograms": 20,
+   "stealth": false
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/ntnet_interface": {
+  "vars": {
+   "networkName": "",
+   "networksConnectedById": [],
+   "differentiateBroadcast": true
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/orbiter": {
+  "vars": {
+   "canTransfer": true,
+   "dupeMode": 4
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/personal_crafting": {
+  "vars": {
+   "viewingCategory": 1,
+   "viewingSubcategory": 1,
+   "categories": [
+    "Weaponry",
+    "Robots",
+    "Misc",
+    "Tribal",
+    "Foods",
+    "Clothing"
+   ],
+   "subcategories": [
+    [
+     "Weapons",
+     "Ammunition"
+    ],
+    "",
+    "",
+    "",
+    [
+     "Breads",
+     "Burgers",
+     "Cakes",
+     "Egg-Based Food",
+     "Meats",
+     "Misc. Food",
+     "Pastries",
+     "Pies",
+     "Pizzas",
+     "Salads",
+     "Sandwiches",
+     "Soups",
+     "Spaghettis"
+    ],
+    "Clothing"
+   ],
+   "displayCraftableOnly": false,
+   "displayCompact": true
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/plumbing": {
+  "vars": {
+   "ducts": [],
+   "useOverlays": true,
+   "active": false,
+   "turnConnects": true
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/plumbing/acclimator": {
+  "vars": {
+   "demandConnects": 8,
+   "supplyConnects": 4
+  },
+  "parent": "/datum/component/plumbing"
+ },
+ "/datum/component/plumbing/simple_demand": {
+  "vars": {
+   "demandConnects": 1
+  },
+  "parent": "/datum/component/plumbing"
+ },
+ "/datum/component/plumbing/simple_supply": {
+  "vars": {
+   "supplyConnects": 1
+  },
+  "parent": "/datum/component/plumbing"
+ },
+ "/datum/component/plumbing/tank": {
+  "vars": {
+   "demandConnects": 8,
+   "supplyConnects": 4
+  },
+  "parent": "/datum/component/plumbing"
+ },
+ "/datum/component/rad_insulation": {
+  "vars": {},
+  "parent": "/datum/component"
+ },
+ "/datum/component/radioactive": {
+  "vars": {
+   "dupeMode": 4
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/remote_materials": {
+  "vars": {
+   "localSize": 1e+31
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/riding": {
+  "vars": {
+   "lastVehicleMove": 0,
+   "lastMoveDiagonal": false,
+   "vehicleMoveDelay": 2,
+   "slowed": false,
+   "slowvalue": 1,
+   "ridingOffsets": [],
+   "directionalVehicleLayers": [],
+   "directionalVehicleOffsets": [],
+   "allowOneAwayFromValidTurf": true,
+   "overrideAllowSpacemove": false,
+   "driveVerb": "drive",
+   "rideCheckRiderIncapacitated": false,
+   "rideCheckRiderRestrained": false,
+   "rideCheckRiddenIncapacitated": false,
+   "delOnUnbuckleAll": false
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/riding/cyborg": {
+  "vars": {
+   "delOnUnbuckleAll": true
+  },
+  "parent": "/datum/component/riding"
+ },
+ "/datum/component/riding/human": {
+  "vars": {
+   "delOnUnbuckleAll": true
+  },
+  "parent": "/datum/component/riding"
+ },
+ "/datum/component/rot": {
+  "vars": {
+   "amount": 1
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/rot/corpse": {
+  "vars": {
+   "amount": 0.02
+  },
+  "parent": "/datum/component/rot"
+ },
+ "/datum/component/rot/gibs": {
+  "vars": {
+   "amount": 0.005
+  },
+  "parent": "/datum/component/rot"
+ },
+ "/datum/component/shrapnel": {
+  "vars": {},
+  "parent": "/datum/component"
+ },
+ "/datum/component/simple_rotation": {
+  "vars": {
+   "rotationFlags": 0,
+   "defaultRotationDirection": 16
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/slippery": {
+  "vars": {
+   "forceDropItems": false,
+   "knockdownTime": 0,
+   "paralyzeTime": 0
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/spawner": {
+  "vars": {
+   "mobTypes": [
+    {
+     "$type": "/mob/living/simple_animal/hostile/carp"
+    }
+   ],
+   "spawnTime": 300,
+   "spawnedMobs": [],
+   "spawnDelay": 0,
+   "maxMobs": 5,
+   "spawnText": "emerges from",
+   "faction": [
+    "mining"
+   ]
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/spill": {
+  "vars": {
+   "canTransfer": true
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/spooky": {
+  "vars": {
+   "tooSpooky": true
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/spraycan_paintable": {
+  "vars": {},
+  "parent": "/datum/component"
+ },
+ "/datum/component/squeak": {
+  "vars": {
+   "squeakChance": 100,
+   "volume": 30,
+   "steps": 0,
+   "stepDelay": 1,
+   "lastUse": 0,
+   "useDelay": 20
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/stationloving": {
+  "vars": {
+   "dupeMode": 4,
+   "informAdmins": false,
+   "disallowSoulImbue": true,
+   "allowDeath": false
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/storage": {
+  "vars": {
+   "dupeMode": 2,
+   "locked": false,
+   "maxWClass": 2,
+   "maxCombinedWClass": 14,
+   "maxItems": 7,
+   "empShielded": false,
+   "silent": false,
+   "clickGather": false,
+   "rustleSound": true,
+   "allowQuickEmpty": false,
+   "allowQuickGather": false,
+   "collectionMode": 1,
+   "insertPreposition": "in",
+   "displayNumericalStacking": false,
+   "allowBigNesting": false,
+   "attackHandInteract": true,
+   "quickdraw": false,
+   "screenMaxColumns": 7,
+   "screenMaxRows": 1e+31,
+   "screenPixelX": 16,
+   "screenPixelY": 16,
+   "screenStartX": 4,
+   "screenStartY": 2
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/storage/concrete": {
+  "vars": {
+   "canTransfer": true,
+   "dropAllOnDeconstruct": true,
+   "dropAllOnDestroy": false,
+   "transferContentsOnComponentTransfer": false,
+   "slaves": []
+  },
+  "parent": "/datum/component/storage"
+ },
+ "/datum/component/storage/concrete/bluespace": {
+  "vars": {
+   "dumpingRange": 8,
+   "dumpingSound": "sound/items/pshoom.ogg",
+   "altSound": "sound/items/pshoom_2.ogg"
+  },
+  "parent": "/datum/component/storage/concrete"
+ },
+ "/datum/component/storage/concrete/bluespace/rped": {
+  "vars": {
+   "collectionMode": 1,
+   "allowQuickGather": true,
+   "allowQuickEmpty": true,
+   "clickGather": true,
+   "maxWClass": 4,
+   "maxCombinedWClass": 800,
+   "maxItems": 400,
+   "displayNumericalStacking": true
+  },
+  "parent": "/datum/component/storage/concrete/bluespace"
+ },
+ "/datum/component/storage/concrete/implant": {
+  "vars": {
+   "maxWClass": 3,
+   "maxCombinedWClass": 6,
+   "maxItems": 2,
+   "dropAllOnDestroy": true,
+   "dropAllOnDeconstruct": true,
+   "silent": true,
+   "allowBigNesting": true
+  },
+  "parent": "/datum/component/storage/concrete"
+ },
+ "/datum/component/storage/concrete/pockets": {
+  "vars": {
+   "maxItems": 2,
+   "maxWClass": 3,
+   "maxCombinedWClass": 50,
+   "rustleSound": false
+  },
+  "parent": "/datum/component/storage/concrete"
+ },
+ "/datum/component/storage/concrete/pockets/helmet": {
+  "vars": {
+   "quickdraw": true,
+   "maxCombinedWClass": 6
+  },
+  "parent": "/datum/component/storage/concrete/pockets"
+ },
+ "/datum/component/storage/concrete/pockets/pocketprotector": {
+  "vars": {
+   "maxItems": 3,
+   "maxWClass": 1
+  },
+  "parent": "/datum/component/storage/concrete/pockets"
+ },
+ "/datum/component/storage/concrete/pockets/shoes": {
+  "vars": {
+   "attackHandInteract": false,
+   "quickdraw": true,
+   "silent": true
+  },
+  "parent": "/datum/component/storage/concrete/pockets"
+ },
+ "/datum/component/storage/concrete/pockets/small": {
+  "vars": {
+   "maxItems": 1,
+   "maxWClass": 2,
+   "attackHandInteract": false
+  },
+  "parent": "/datum/component/storage/concrete/pockets"
+ },
+ "/datum/component/storage/concrete/pockets/small/fedora": {
+  "vars": {},
+  "parent": "/datum/component/storage/concrete/pockets/small"
+ },
+ "/datum/component/storage/concrete/pockets/small/fedora/detective": {
+  "vars": {
+   "attackHandInteract": true
+  },
+  "parent": "/datum/component/storage/concrete/pockets/small/fedora"
+ },
+ "/datum/component/storage/concrete/pockets/tiny": {
+  "vars": {
+   "maxItems": 1,
+   "maxWClass": 1,
+   "attackHandInteract": false
+  },
+  "parent": "/datum/component/storage/concrete/pockets"
+ },
+ "/datum/component/storage/concrete/rped": {
+  "vars": {
+   "collectionMode": 1,
+   "allowQuickGather": true,
+   "allowQuickEmpty": true,
+   "clickGather": true,
+   "maxWClass": 3,
+   "maxCombinedWClass": 100,
+   "maxItems": 50,
+   "displayNumericalStacking": true
+  },
+  "parent": "/datum/component/storage/concrete"
+ },
+ "/datum/component/storage/concrete/stack": {
+  "vars": {
+   "displayNumericalStacking": true,
+   "maxCombinedStackAmount": 300,
+   "maxWClass": 3,
+   "maxCombinedWClass": 42
+  },
+  "parent": "/datum/component/storage/concrete"
+ },
+ "/datum/component/summoning": {
+  "vars": {
+   "mobTypes": [],
+   "lastSpawnedTime": 0,
+   "spawnedMobs": []
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/swarming": {
+  "vars": {
+   "offsetX": 0,
+   "offsetY": 0,
+   "isSwarming": false,
+   "swarmMembers": []
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/tactical": {
+  "vars": {},
+  "parent": "/datum/component"
+ },
+ "/datum/component/tether": {
+  "vars": {
+   "dupeMode": 4
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/thermite": {
+  "vars": {
+   "dupeMode": 4
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/uplink": {
+  "vars": {
+   "dupeMode": 2,
+   "name": "syndicate uplink",
+   "active": false,
+   "lockable": true,
+   "locked": true,
+   "allowRestricted": true,
+   "owner": null,
+   "hiddenCrystals": 0
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/waddling": {
+  "vars": {
+   "dupeMode": 4
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/wearertargeting": {
+  "vars": {
+   "validSlots": [],
+   "signals": [],
+   "proctype": {
+    "$raw": "PROC_REF(pass)"
+   },
+   "mobtype": {
+    "$type": "/mob/living"
+   }
+  },
+  "parent": "/datum/component"
+ },
+ "/datum/component/wearertargeting/earprotection": {
+  "vars": {
+   "signals": [
+    "carbon_soundbang"
+   ],
+   "mobtype": {
+    "$type": "/mob/living/carbon"
+   },
+   "proctype": {
+    "$raw": "PROC_REF(reducebang)"
+   }
+  },
+  "parent": "/datum/component/wearertargeting"
+ },
+ "/datum/component/wearertargeting/punchcooldown": {
+  "vars": {
+   "signals": [
+    "human_melee_unarmed_attack"
+   ],
+   "mobtype": {
+    "$type": "/mob/living/carbon"
+   },
+   "proctype": {
+    "$raw": "PROC_REF(reducecooldown)"
+   },
+   "validSlots": [
+    9
+   ],
+   "warcry": "AT"
+  },
+  "parent": "/datum/component/wearertargeting"
+ },
+ "/datum/component/wet_floor": {
+  "vars": {
+   "dupeMode": 4,
+   "canTransfer": true,
+   "highestStrength": 0,
+   "lubeFlags": 0,
+   "permanent": false,
+   "lastProcess": 0
+  },
+  "parent": "/datum/component"
+ }
+}

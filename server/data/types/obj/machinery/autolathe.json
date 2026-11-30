@@ -1,0 +1,41 @@
+{
+ "/obj/machinery/autolathe": {
+  "vars": {
+   "name": "autolathe",
+   "desc": "It produces items using metal and glass.",
+   "iconState": "autolathe",
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 10,
+   "activePowerUsage": 100,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/autolathe"
+   },
+   "layer": 2.9,
+   "operating": false,
+   "L": [],
+   "LL": [],
+   "hacked": false,
+   "disabled": 0,
+   "shocked": false,
+   "busy": false,
+   "prodCoeff": 1,
+   "screen": 1,
+   "basePrice": 25,
+   "hackedPrice": 50,
+   "categories": [
+    "Tools",
+    "Electronics",
+    "Construction",
+    "T-Comm",
+    "Security",
+    "Machinery",
+    "Medical",
+    "Misc",
+    "Dinnerware",
+    "Imported"
+   ]
+  },
+  "parent": "/obj/machinery"
+ }
+}

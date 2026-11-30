@@ -1,0 +1,32 @@
+{
+ "/obj/machinery/flasher": {
+  "vars": {
+   "name": "mounted flash",
+   "desc": "A wall-mounted flashbulb device.",
+   "icon": "icons/obj/stationobjs.dmi",
+   "iconState": "mflash1",
+   "maxIntegrity": 250,
+   "integrityFailure": 100,
+   "lightColor": "#FFFFFF",
+   "lightPower": 3,
+   "id": null,
+   "range": 2,
+   "lastFlash": 0,
+   "strength": 100,
+   "baseState": "mflash"
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/flasher/portable": {
+  "vars": {
+   "name": "portable flasher",
+   "desc": "A portable flashing device. Wrench to activate and deactivate. Cannot detect slow movements.",
+   "iconState": "pflash1-p",
+   "strength": 80,
+   "anchored": false,
+   "baseState": "pflash",
+   "density": true
+  },
+  "parent": "/obj/machinery/flasher"
+ }
+}

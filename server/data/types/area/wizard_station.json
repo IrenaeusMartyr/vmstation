@@ -1,0 +1,14 @@
+{
+ "/area/wizard_station": {
+  "vars": {
+   "name": "Wizard's Den",
+   "iconState": "yellow",
+   "dynamicLighting": 2,
+   "requiresPower": false,
+   "hasGravity": 1,
+   "noteleport": true,
+   "flags1": 0
+  },
+  "parent": "/area"
+ }
+}

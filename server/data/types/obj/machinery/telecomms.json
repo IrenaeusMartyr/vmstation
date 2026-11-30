@@ -1,0 +1,563 @@
+{
+ "/obj/machinery/telecomms": {
+  "vars": {
+   "temp": "",
+   "icon": "icons/obj/machines/telecomms.dmi",
+   "criticalMachine": true,
+   "links": [],
+   "traffic": 0,
+   "netspeed": 5,
+   "autolinkers": [],
+   "id": "NULL",
+   "network": "NULL",
+   "freqListening": [],
+   "on": true,
+   "toggled": true,
+   "longRangeLink": false,
+   "hide": false
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/telecomms/allinone": {
+  "vars": {
+   "name": "telecommunications mainframe",
+   "iconState": "comm_server",
+   "desc": "A compact machine used for portable subspace telecommunications processing.",
+   "density": true,
+   "usePower": 0,
+   "idlePowerUsage": 0,
+   "intercept": false
+  },
+  "parent": "/obj/machinery/telecomms"
+ },
+ "/obj/machinery/telecomms/allinone/indestructable": {
+  "vars": {
+   "resistanceFlags": 115,
+   "flags1": 128
+  },
+  "parent": "/obj/machinery/telecomms/allinone"
+ },
+ "/obj/machinery/telecomms/broadcaster": {
+  "vars": {
+   "name": "subspace broadcaster",
+   "iconState": "broadcaster",
+   "desc": "A dish-shaped machine used to broadcast processed subspace signals.",
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 25,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/telecomms/broadcaster"
+   }
+  },
+  "parent": "/obj/machinery/telecomms"
+ },
+ "/obj/machinery/telecomms/broadcaster/preset_left": {
+  "vars": {
+   "id": "Broadcaster A",
+   "network": "tcommsat",
+   "autolinkers": [
+    "broadcasterA"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/broadcaster"
+ },
+ "/obj/machinery/telecomms/broadcaster/preset_left/birdstation": {
+  "vars": {
+   "name": "Broadcaster"
+  },
+  "parent": "/obj/machinery/telecomms/broadcaster/preset_left"
+ },
+ "/obj/machinery/telecomms/broadcaster/preset_right": {
+  "vars": {
+   "id": "Broadcaster B",
+   "network": "tcommsat",
+   "autolinkers": [
+    "broadcasterB"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/broadcaster"
+ },
+ "/obj/machinery/telecomms/bus": {
+  "vars": {
+   "name": "bus mainframe",
+   "iconState": "bus",
+   "desc": "A mighty piece of hardware used to send massive amounts of data quickly.",
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 50,
+   "netspeed": 40,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/telecomms/bus"
+   },
+   "changeFrequency": 0
+  },
+  "parent": "/obj/machinery/telecomms"
+ },
+ "/obj/machinery/telecomms/bus/preset_four": {
+  "vars": {
+   "id": "Bus 4",
+   "network": "tcommsat",
+   "freqListening": [
+    1357
+   ],
+   "autolinkers": [
+    "processor4",
+    "engineering",
+    "common",
+    "messaging"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/bus"
+ },
+ "/obj/machinery/telecomms/bus/preset_one": {
+  "vars": {
+   "id": "Bus 1",
+   "network": "tcommsat",
+   "freqListening": [
+    1351,
+    1355
+   ],
+   "autolinkers": [
+    "processor1",
+    "science",
+    "medical"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/bus"
+ },
+ "/obj/machinery/telecomms/bus/preset_one/birdstation": {
+  "vars": {
+   "name": "Bus",
+   "autolinkers": [
+    "processor1",
+    "common",
+    "messaging"
+   ],
+   "freqListening": []
+  },
+  "parent": "/obj/machinery/telecomms/bus/preset_one"
+ },
+ "/obj/machinery/telecomms/bus/preset_three": {
+  "vars": {
+   "id": "Bus 3",
+   "network": "tcommsat",
+   "freqListening": [
+    1359,
+    1353
+   ],
+   "autolinkers": [
+    "processor3",
+    "security",
+    "command"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/bus"
+ },
+ "/obj/machinery/telecomms/bus/preset_two": {
+  "vars": {
+   "id": "Bus 2",
+   "network": "tcommsat",
+   "freqListening": [
+    1347,
+    1349
+   ],
+   "autolinkers": [
+    "processor2",
+    "supply",
+    "service"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/bus"
+ },
+ "/obj/machinery/telecomms/hub": {
+  "vars": {
+   "name": "telecommunication hub",
+   "iconState": "hub",
+   "desc": "A mighty piece of hardware used to send/receive massive amounts of data.",
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 80,
+   "longRangeLink": true,
+   "netspeed": 40,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/telecomms/hub"
+   }
+  },
+  "parent": "/obj/machinery/telecomms"
+ },
+ "/obj/machinery/telecomms/hub/preset": {
+  "vars": {
+   "id": "Hub",
+   "network": "tcommsat",
+   "autolinkers": [
+    "hub",
+    "relay",
+    "s_relay",
+    "m_relay",
+    "r_relay",
+    "h_relay",
+    "science",
+    "medical",
+    "supply",
+    "service",
+    "common",
+    "command",
+    "engineering",
+    "security",
+    "receiverA",
+    "receiverB",
+    "broadcasterA",
+    "broadcasterB",
+    "autorelay",
+    "messaging"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/hub"
+ },
+ "/obj/machinery/telecomms/message_server": {
+  "vars": {
+   "iconState": "message_server",
+   "name": "Messaging Server",
+   "desc": "A machine that processes and routes PDA and request console messages.",
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 10,
+   "activePowerUsage": 100,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/telecomms/message_server"
+   },
+   "pdaMsgs": [],
+   "rcMsgs": [],
+   "decryptkey": "password",
+   "calibrating": {
+    "$raw": "15 MINUTES"
+   }
+  },
+  "parent": "/obj/machinery/telecomms"
+ },
+ "/obj/machinery/telecomms/message_server/preset": {
+  "vars": {
+   "id": "Messaging Server",
+   "network": "tcommsat",
+   "autolinkers": [
+    "messaging"
+   ],
+   "decryptkey": null,
+   "calibrating": 0
+  },
+  "parent": "/obj/machinery/telecomms/message_server"
+ },
+ "/obj/machinery/telecomms/processor": {
+  "vars": {
+   "name": "processor unit",
+   "iconState": "processor",
+   "desc": "This machine is used to process large quantities of information.",
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 30,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/telecomms/processor"
+   },
+   "processMode": 1
+  },
+  "parent": "/obj/machinery/telecomms"
+ },
+ "/obj/machinery/telecomms/processor/preset_four": {
+  "vars": {
+   "id": "Processor 4",
+   "network": "tcommsat",
+   "autolinkers": [
+    "processor4"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/processor"
+ },
+ "/obj/machinery/telecomms/processor/preset_one": {
+  "vars": {
+   "id": "Processor 1",
+   "network": "tcommsat",
+   "autolinkers": [
+    "processor1"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/processor"
+ },
+ "/obj/machinery/telecomms/processor/preset_one/birdstation": {
+  "vars": {
+   "name": "Processor"
+  },
+  "parent": "/obj/machinery/telecomms/processor/preset_one"
+ },
+ "/obj/machinery/telecomms/processor/preset_three": {
+  "vars": {
+   "id": "Processor 3",
+   "network": "tcommsat",
+   "autolinkers": [
+    "processor3"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/processor"
+ },
+ "/obj/machinery/telecomms/processor/preset_two": {
+  "vars": {
+   "id": "Processor 2",
+   "network": "tcommsat",
+   "autolinkers": [
+    "processor2"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/processor"
+ },
+ "/obj/machinery/telecomms/receiver": {
+  "vars": {
+   "name": "subspace receiver",
+   "iconState": "broadcast receiver",
+   "desc": "This machine has a dish-like shape and green lights. It is designed to detect and process subspace radio activity.",
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 30,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/telecomms/receiver"
+   }
+  },
+  "parent": "/obj/machinery/telecomms"
+ },
+ "/obj/machinery/telecomms/receiver/preset_left": {
+  "vars": {
+   "id": "Receiver A",
+   "network": "tcommsat",
+   "autolinkers": [
+    "receiverA"
+   ],
+   "freqListening": [
+    1351,
+    1355,
+    1347,
+    1349
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/receiver"
+ },
+ "/obj/machinery/telecomms/receiver/preset_left/birdstation": {
+  "vars": {
+   "name": "Receiver",
+   "freqListening": []
+  },
+  "parent": "/obj/machinery/telecomms/receiver/preset_left"
+ },
+ "/obj/machinery/telecomms/receiver/preset_right": {
+  "vars": {
+   "id": "Receiver B",
+   "network": "tcommsat",
+   "autolinkers": [
+    "receiverB"
+   ],
+   "freqListening": [
+    1353,
+    1357,
+    1359
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/receiver"
+ },
+ "/obj/machinery/telecomms/relay": {
+  "vars": {
+   "name": "telecommunication relay",
+   "iconState": "relay",
+   "desc": "A mighty piece of hardware used to send massive amounts of data far away.",
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 30,
+   "netspeed": 5,
+   "longRangeLink": 1,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/telecomms/relay"
+   },
+   "broadcasting": 1,
+   "receiving": 1
+  },
+  "parent": "/obj/machinery/telecomms"
+ },
+ "/obj/machinery/telecomms/relay/preset": {
+  "vars": {
+   "network": "tcommsat"
+  },
+  "parent": "/obj/machinery/telecomms/relay"
+ },
+ "/obj/machinery/telecomms/relay/preset/auto": {
+  "vars": {
+   "hide": true,
+   "autolinkers": [
+    "autorelay"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/relay/preset"
+ },
+ "/obj/machinery/telecomms/relay/preset/mining": {
+  "vars": {
+   "id": "Mining Relay",
+   "autolinkers": [
+    "m_relay"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/relay/preset"
+ },
+ "/obj/machinery/telecomms/relay/preset/reebe": {
+  "vars": {
+   "name": "hierophant relay",
+   "desc": "An arcane telecommunications relay that ingeniously combines bluespace technology with the Hierophant network to send and receive messages to and from Reebe.",
+   "id": "Hierophant Relay",
+   "icon": "icons/obj/clockwork_objects.dmi",
+   "hide": true,
+   "autolinkers": [
+    "h_relay"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/relay/preset"
+ },
+ "/obj/machinery/telecomms/relay/preset/ruskie": {
+  "vars": {
+   "id": "Ruskie Relay",
+   "hide": 1,
+   "toggled": false,
+   "autolinkers": [
+    "r_relay"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/relay/preset"
+ },
+ "/obj/machinery/telecomms/relay/preset/station": {
+  "vars": {
+   "id": "Station Relay",
+   "autolinkers": [
+    "s_relay"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/relay/preset"
+ },
+ "/obj/machinery/telecomms/relay/preset/telecomms": {
+  "vars": {
+   "id": "Telecomms Relay",
+   "autolinkers": [
+    "relay"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/relay/preset"
+ },
+ "/obj/machinery/telecomms/server": {
+  "vars": {
+   "name": "telecommunication server",
+   "iconState": "comm_server",
+   "desc": "A machine used to store data and network statistics.",
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 15,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/telecomms/server"
+   },
+   "logEntries": [],
+   "totaltraffic": 0
+  },
+  "parent": "/obj/machinery/telecomms"
+ },
+ "/obj/machinery/telecomms/server/presets": {
+  "vars": {
+   "network": "tcommsat"
+  },
+  "parent": "/obj/machinery/telecomms/server"
+ },
+ "/obj/machinery/telecomms/server/presets/command": {
+  "vars": {
+   "id": "Command Server",
+   "freqListening": [
+    1353
+   ],
+   "autolinkers": [
+    "command"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/server/presets"
+ },
+ "/obj/machinery/telecomms/server/presets/common": {
+  "vars": {
+   "id": "Common Server",
+   "freqListening": [],
+   "autolinkers": [
+    "common"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/server/presets"
+ },
+ "/obj/machinery/telecomms/server/presets/engineering": {
+  "vars": {
+   "id": "Engineering Server",
+   "freqListening": [
+    1357
+   ],
+   "autolinkers": [
+    "engineering"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/server/presets"
+ },
+ "/obj/machinery/telecomms/server/presets/medical": {
+  "vars": {
+   "id": "Medical Server",
+   "freqListening": [
+    1355
+   ],
+   "autolinkers": [
+    "medical"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/server/presets"
+ },
+ "/obj/machinery/telecomms/server/presets/science": {
+  "vars": {
+   "id": "Science Server",
+   "freqListening": [
+    1351
+   ],
+   "autolinkers": [
+    "science"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/server/presets"
+ },
+ "/obj/machinery/telecomms/server/presets/security": {
+  "vars": {
+   "id": "Security Server",
+   "freqListening": [
+    1359
+   ],
+   "autolinkers": [
+    "security"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/server/presets"
+ },
+ "/obj/machinery/telecomms/server/presets/service": {
+  "vars": {
+   "id": "Service Server",
+   "freqListening": [
+    1349
+   ],
+   "autolinkers": [
+    "service"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/server/presets"
+ },
+ "/obj/machinery/telecomms/server/presets/supply": {
+  "vars": {
+   "id": "Supply Server",
+   "freqListening": [
+    1347
+   ],
+   "autolinkers": [
+    "supply"
+   ]
+  },
+  "parent": "/obj/machinery/telecomms/server/presets"
+ }
+}

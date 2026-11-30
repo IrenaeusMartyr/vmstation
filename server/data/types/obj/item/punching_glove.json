@@ -1,0 +1,11 @@
+{
+ "/obj/item/punching_glove": {
+  "vars": {
+   "name": "punching glove",
+   "desc": "INCOMING HONKS",
+   "throwforce": 35,
+   "iconState": "punching_glove"
+  },
+  "parent": "/obj/item"
+ }
+}

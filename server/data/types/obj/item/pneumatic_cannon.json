@@ -1,0 +1,119 @@
+{
+ "/obj/item/pneumatic_cannon": {
+  "vars": {
+   "name": "pneumatic cannon",
+   "desc": "A gas-powered cannon that can fire any object loaded into it.",
+   "wClass": 4,
+   "force": 8,
+   "attackVerb": [
+    "bludgeoned",
+    "smashed",
+    "beaten"
+   ],
+   "icon": "icons/obj/pneumaticCannon.dmi",
+   "iconState": "pneumaticCannon",
+   "itemState": "bulldog",
+   "lefthandFile": "icons/mob/inhands/weapons/guns_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/guns_righthand.dmi",
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 60,
+    "acid": 50
+   },
+   "maxWeightClass": 20,
+   "loadedWeightClass": 0,
+   "tank": null,
+   "gasPerThrow": 3,
+   "loadedItems": [],
+   "pressureSetting": 1,
+   "checktank": true,
+   "rangeMultiplier": 1,
+   "throwAmount": 20,
+   "fireMode": 1,
+   "automatic": false,
+   "clumsyCheck": true,
+   "chargeAmount": 1,
+   "chargeTicks": 1,
+   "chargeTick": 0,
+   "selfcharge": false,
+   "fireSound": "sound/weapons/sonic_jackhammer.ogg",
+   "spinItem": true,
+   "triggerGuard": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/pneumatic_cannon/ghetto": {
+  "vars": {
+   "name": "improvised pneumatic cannon",
+   "desc": "A gas-powered, object-firing cannon made out of common parts.",
+   "force": 5,
+   "maxWeightClass": 7,
+   "gasPerThrow": 5
+  },
+  "parent": "/obj/item/pneumatic_cannon"
+ },
+ "/obj/item/pneumatic_cannon/pie": {
+  "vars": {
+   "name": "pie cannon",
+   "desc": "Load cream pie for optimal results.",
+   "force": 10,
+   "iconState": "piecannon",
+   "gasPerThrow": 0,
+   "checktank": false,
+   "rangeMultiplier": 3,
+   "fireMode": 3,
+   "throwAmount": 1,
+   "maxWeightClass": 150,
+   "clumsyCheck": false
+  },
+  "parent": "/obj/item/pneumatic_cannon"
+ },
+ "/obj/item/pneumatic_cannon/pie/selfcharge": {
+  "vars": {
+   "automatic": true,
+   "selfcharge": true,
+   "chargeType": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pie/cream"
+   },
+   "maxWeightClass": 60
+  },
+  "parent": "/obj/item/pneumatic_cannon/pie"
+ },
+ "/obj/item/pneumatic_cannon/pie/selfcharge/cyborg": {
+  "vars": {
+   "name": "low velocity pie cannon",
+   "automatic": false,
+   "chargeType": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pie/cream/nostun"
+   },
+   "maxWeightClass": 6,
+   "chargeTicks": 2
+  },
+  "parent": "/obj/item/pneumatic_cannon/pie/selfcharge"
+ },
+ "/obj/item/pneumatic_cannon/speargun": {
+  "vars": {
+   "name": "kinetic speargun",
+   "desc": "A weapon favored by carp hunters. Fires specialized spears using kinetic energy.",
+   "icon": "icons/obj/guns/projectile.dmi",
+   "iconState": "speargun",
+   "itemState": "speargun",
+   "wClass": 4,
+   "force": 10,
+   "fireSound": "sound/weapons/grenadelaunch.ogg",
+   "gasPerThrow": 0,
+   "checktank": false,
+   "rangeMultiplier": 3,
+   "throwAmount": 1,
+   "maxWeightClass": 2,
+   "spinItem": false
+  },
+  "parent": "/obj/item/pneumatic_cannon"
+ }
+}

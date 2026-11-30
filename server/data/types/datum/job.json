@@ -1,0 +1,1447 @@
+{
+ "/datum/job": {
+  "vars": {
+   "title": "NOPE",
+   "minimalAccess": [],
+   "access": [],
+   "departmentHead": [],
+   "headAnnounce": null,
+   "flag": 0,
+   "departmentFlag": 0,
+   "autoDeadminRoleFlags": 0,
+   "faction": "None",
+   "totalPositions": 0,
+   "spawnPositions": 0,
+   "currentPositions": 0,
+   "supervisors": "",
+   "selectionColor": "#ffffff",
+   "minimalPlayerAge": 0,
+   "outfit": null,
+   "expRequirements": 0,
+   "expType": "",
+   "expTypeDepartment": "",
+   "antagRep": 10,
+   "paycheck": 5,
+   "paycheckDepartment": "CIV",
+   "displayOrder": 0
+  },
+  "parent": "/datum"
+ },
+ "/datum/job/ai": {
+  "vars": {
+   "title": "AI",
+   "flag": 512,
+   "autoDeadminRoleFlags": 524288,
+   "departmentFlag": 1,
+   "faction": "Station",
+   "totalPositions": 1,
+   "spawnPositions": 1,
+   "selectionColor": "#ccffcc",
+   "supervisors": "your laws",
+   "minimalPlayerAge": 30,
+   "expRequirements": 180,
+   "expType": "Crew",
+   "expTypeDepartment": "Silicon",
+   "displayOrder": 31,
+   "doSpecialCheck": true
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/assistant": {
+  "vars": {
+   "title": "Assistant",
+   "flag": 8192,
+   "departmentFlag": 4,
+   "faction": "Station",
+   "totalPositions": 5,
+   "spawnPositions": 5,
+   "supervisors": "absolutely everyone",
+   "selectionColor": "#dddddd",
+   "access": [],
+   "minimalAccess": [],
+   "outfit": {
+    "$type": "/datum/outfit/job/assistant"
+   },
+   "antagRep": 7,
+   "paycheck": 5,
+   "paycheckDepartment": "CIV",
+   "displayOrder": 1
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/atmos": {
+  "vars": {
+   "title": "Atmospheric Technician",
+   "flag": 128,
+   "departmentHead": [
+    "Chief Engineer"
+   ],
+   "departmentFlag": 1,
+   "faction": "Station",
+   "totalPositions": 3,
+   "spawnPositions": 2,
+   "supervisors": "the chief engineer",
+   "selectionColor": "#fff5cc",
+   "expRequirements": 60,
+   "expType": "Crew",
+   "outfit": {
+    "$type": "/datum/outfit/job/atmos"
+   },
+   "access": [
+    10,
+    11,
+    23,
+    12,
+    304,
+    13,
+    32,
+    24,
+    64
+   ],
+   "minimalAccess": [
+    24,
+    12,
+    32,
+    304,
+    64
+   ],
+   "paycheck": 30,
+   "paycheckDepartment": "ENG",
+   "displayOrder": 18
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/bartender": {
+  "vars": {
+   "title": "Bartender",
+   "flag": 2,
+   "departmentHead": [
+    "Head of Personnel"
+   ],
+   "departmentFlag": 4,
+   "faction": "Station",
+   "totalPositions": 1,
+   "spawnPositions": 1,
+   "supervisors": "the head of personnel",
+   "selectionColor": "#bbe291",
+   "expTypeDepartment": "Service",
+   "outfit": {
+    "$type": "/datum/outfit/job/bartender"
+   },
+   "access": [
+    35,
+    25,
+    28,
+    6,
+    66,
+    64,
+    46
+   ],
+   "minimalAccess": [
+    25,
+    64,
+    46
+   ],
+   "paycheck": 20,
+   "paycheckDepartment": "SRV",
+   "displayOrder": 7
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/captain": {
+  "vars": {
+   "title": "Captain",
+   "flag": 1,
+   "autoDeadminRoleFlags": 393216,
+   "departmentHead": [
+    "CentCom"
+   ],
+   "departmentFlag": 1,
+   "faction": "Station",
+   "totalPositions": 1,
+   "spawnPositions": 1,
+   "supervisors": "Nanotrasen officials and Space law",
+   "selectionColor": "#ccccff",
+   "minimalPlayerAge": 14,
+   "expRequirements": 180,
+   "expType": "Crew",
+   "expTypeDepartment": "Command",
+   "outfit": {
+    "$type": "/datum/outfit/job/captain"
+   },
+   "access": [],
+   "minimalAccess": [],
+   "paycheck": 100,
+   "paycheckDepartment": "SEC",
+   "mindTraits": [
+    "disk-verifier"
+   ],
+   "displayOrder": 2
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/cargo_tech": {
+  "vars": {
+   "title": "Cargo Technician",
+   "flag": 128,
+   "departmentHead": [
+    "Head of Personnel"
+   ],
+   "departmentFlag": 4,
+   "faction": "Station",
+   "totalPositions": 3,
+   "spawnPositions": 2,
+   "supervisors": "the quartermaster and the head of personnel",
+   "selectionColor": "#dcba97",
+   "outfit": {
+    "$type": "/datum/outfit/job/cargo_tech"
+   },
+   "access": [
+    12,
+    50,
+    31,
+    41,
+    48,
+    300,
+    54,
+    64
+   ],
+   "minimalAccess": [
+    12,
+    31,
+    50,
+    64
+   ],
+   "paycheck": 20,
+   "paycheckDepartment": "CAR",
+   "displayOrder": 5
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/chaplain": {
+  "vars": {
+   "title": "Chaplain",
+   "flag": 1024,
+   "departmentHead": [
+    "Head of Personnel"
+   ],
+   "departmentFlag": 4,
+   "faction": "Station",
+   "totalPositions": 1,
+   "spawnPositions": 1,
+   "supervisors": "the head of personnel",
+   "selectionColor": "#dddddd",
+   "outfit": {
+    "$type": "/datum/outfit/job/chaplain"
+   },
+   "access": [
+    6,
+    22,
+    27,
+    46
+   ],
+   "minimalAccess": [
+    6,
+    22,
+    27,
+    46
+   ],
+   "paycheck": 20,
+   "paycheckDepartment": "CIV",
+   "displayOrder": 15
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/chemist": {
+  "vars": {
+   "title": "Chemist",
+   "flag": 4,
+   "departmentHead": [
+    "Chief Medical Officer"
+   ],
+   "departmentFlag": 2,
+   "faction": "Station",
+   "totalPositions": 2,
+   "spawnPositions": 2,
+   "supervisors": "the chief medical officer",
+   "selectionColor": "#ffeef0",
+   "expType": "Crew",
+   "expRequirements": 60,
+   "outfit": {
+    "$type": "/datum/outfit/job/chemist"
+   },
+   "access": [
+    5,
+    6,
+    45,
+    33,
+    39,
+    9,
+    68,
+    301,
+    64
+   ],
+   "minimalAccess": [
+    5,
+    6,
+    33,
+    301,
+    64
+   ],
+   "paycheck": 30,
+   "paycheckDepartment": "MED",
+   "displayOrder": 21
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/chief_engineer": {
+  "vars": {
+   "title": "Chief Engineer",
+   "flag": 32,
+   "autoDeadminRoleFlags": 131072,
+   "departmentHead": [
+    "Captain"
+   ],
+   "departmentFlag": 1,
+   "headAnnounce": [
+    "Engineering"
+   ],
+   "faction": "Station",
+   "totalPositions": 1,
+   "spawnPositions": 1,
+   "supervisors": "the captain",
+   "selectionColor": "#ffeeaa",
+   "minimalPlayerAge": 7,
+   "expRequirements": 180,
+   "expType": "Crew",
+   "expTypeDepartment": "Engineering",
+   "outfit": {
+    "$type": "/datum/outfit/job/ce"
+   },
+   "access": [
+    10,
+    11,
+    23,
+    12,
+    13,
+    24,
+    18,
+    19,
+    32,
+    63,
+    65,
+    304,
+    56,
+    59,
+    60,
+    61,
+    64
+   ],
+   "minimalAccess": [
+    10,
+    11,
+    23,
+    12,
+    13,
+    24,
+    18,
+    19,
+    32,
+    63,
+    65,
+    304,
+    56,
+    59,
+    60,
+    61,
+    64
+   ],
+   "paycheck": 100,
+   "paycheckDepartment": "ENG",
+   "displayOrder": 16
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/clown": {
+  "vars": {
+   "title": "Clown",
+   "flag": 2048,
+   "departmentHead": [
+    "Head of Personnel"
+   ],
+   "departmentFlag": 4,
+   "faction": "Station",
+   "totalPositions": 1,
+   "spawnPositions": 1,
+   "supervisors": "the head of personnel",
+   "selectionColor": "#dddddd",
+   "outfit": {
+    "$type": "/datum/outfit/job/clown"
+   },
+   "access": [
+    46
+   ],
+   "minimalAccess": [
+    46
+   ],
+   "paycheck": 5,
+   "paycheckDepartment": "SRV",
+   "displayOrder": 11
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/cmo": {
+  "vars": {
+   "title": "Chief Medical Officer",
+   "flag": 8,
+   "departmentHead": [
+    "Captain"
+   ],
+   "departmentFlag": 2,
+   "autoDeadminRoleFlags": 131072,
+   "headAnnounce": [
+    "Medical"
+   ],
+   "faction": "Station",
+   "totalPositions": 1,
+   "spawnPositions": 1,
+   "supervisors": "the captain",
+   "selectionColor": "#ffddf0",
+   "minimalPlayerAge": 7,
+   "expRequirements": 180,
+   "expType": "Crew",
+   "expTypeDepartment": "Medical",
+   "outfit": {
+    "$type": "/datum/outfit/job/cmo"
+   },
+   "access": [
+    5,
+    6,
+    9,
+    68,
+    19,
+    64,
+    33,
+    39,
+    40,
+    45,
+    59,
+    301,
+    60,
+    63,
+    12
+   ],
+   "minimalAccess": [
+    5,
+    6,
+    9,
+    68,
+    19,
+    64,
+    33,
+    39,
+    40,
+    45,
+    59,
+    301,
+    60,
+    63,
+    12
+   ],
+   "paycheck": 100,
+   "paycheckDepartment": "MED",
+   "displayOrder": 19
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/cook": {
+  "vars": {
+   "title": "Cook",
+   "flag": 8,
+   "departmentHead": [
+    "Head of Personnel"
+   ],
+   "departmentFlag": 4,
+   "faction": "Station",
+   "totalPositions": 2,
+   "spawnPositions": 1,
+   "supervisors": "the head of personnel",
+   "selectionColor": "#bbe291",
+   "cooks": 0,
+   "outfit": {
+    "$type": "/datum/outfit/job/cook"
+   },
+   "access": [
+    35,
+    25,
+    28,
+    6,
+    64
+   ],
+   "minimalAccess": [
+    28,
+    6,
+    64
+   ],
+   "paycheck": 20,
+   "paycheckDepartment": "SRV",
+   "displayOrder": 8
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/curator": {
+  "vars": {
+   "title": "Curator",
+   "flag": 32,
+   "departmentHead": [
+    "Head of Personnel"
+   ],
+   "departmentFlag": 4,
+   "faction": "Station",
+   "totalPositions": 1,
+   "spawnPositions": 1,
+   "supervisors": "the head of personnel",
+   "selectionColor": "#dddddd",
+   "outfit": {
+    "$type": "/datum/outfit/job/curator"
+   },
+   "access": [
+    37,
+    32,
+    54
+   ],
+   "minimalAccess": [
+    37,
+    32,
+    54
+   ],
+   "paycheck": 20,
+   "paycheckDepartment": "CIV",
+   "displayOrder": 13
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/cyborg": {
+  "vars": {
+   "title": "Cyborg",
+   "flag": 1024,
+   "autoDeadminRoleFlags": 524288,
+   "departmentFlag": 1,
+   "faction": "Station",
+   "totalPositions": 0,
+   "spawnPositions": 1,
+   "supervisors": "your laws and the AI",
+   "selectionColor": "#ddffdd",
+   "minimalPlayerAge": 21,
+   "expRequirements": 120,
+   "expType": "Crew",
+   "displayOrder": 32
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/detective": {
+  "vars": {
+   "title": "Detective",
+   "flag": 8,
+   "autoDeadminRoleFlags": 262144,
+   "departmentHead": [
+    "Head of Security"
+   ],
+   "departmentFlag": 1,
+   "faction": "Station",
+   "totalPositions": 1,
+   "spawnPositions": 1,
+   "supervisors": "the head of security",
+   "selectionColor": "#ffeeee",
+   "minimalPlayerAge": 7,
+   "expRequirements": 300,
+   "expType": "Crew",
+   "outfit": {
+    "$type": "/datum/outfit/job/detective"
+   },
+   "access": [
+    63,
+    4,
+    6,
+    12,
+    302,
+    42,
+    2,
+    66,
+    64
+   ],
+   "minimalAccess": [
+    63,
+    4,
+    6,
+    12,
+    302,
+    42,
+    2,
+    66,
+    64
+   ],
+   "paycheck": 30,
+   "paycheckDepartment": "SEC",
+   "mindTraits": [
+    "law-enforcement-metabolism"
+   ],
+   "displayOrder": 29
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/doctor": {
+  "vars": {
+   "title": "Medical Doctor",
+   "flag": 16,
+   "departmentHead": [
+    "Chief Medical Officer"
+   ],
+   "departmentFlag": 2,
+   "faction": "Station",
+   "totalPositions": 5,
+   "spawnPositions": 3,
+   "supervisors": "the chief medical officer",
+   "selectionColor": "#ffeef0",
+   "outfit": {
+    "$type": "/datum/outfit/job/doctor"
+   },
+   "access": [
+    5,
+    6,
+    45,
+    33,
+    9,
+    68,
+    39,
+    301,
+    64
+   ],
+   "minimalAccess": [
+    5,
+    6,
+    45,
+    68,
+    301,
+    64
+   ],
+   "paycheck": 30,
+   "paycheckDepartment": "MED",
+   "displayOrder": 20
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/engineer": {
+  "vars": {
+   "title": "Station Engineer",
+   "flag": 64,
+   "departmentHead": [
+    "Chief Engineer"
+   ],
+   "departmentFlag": 1,
+   "faction": "Station",
+   "totalPositions": 5,
+   "spawnPositions": 5,
+   "supervisors": "the chief engineer",
+   "selectionColor": "#fff5cc",
+   "expRequirements": 60,
+   "expType": "Crew",
+   "outfit": {
+    "$type": "/datum/outfit/job/engineer"
+   },
+   "access": [
+    10,
+    11,
+    23,
+    12,
+    304,
+    13,
+    32,
+    24,
+    61,
+    64
+   ],
+   "minimalAccess": [
+    10,
+    11,
+    23,
+    12,
+    304,
+    13,
+    32,
+    61,
+    64
+   ],
+   "paycheck": 30,
+   "paycheckDepartment": "ENG",
+   "displayOrder": 17
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/geneticist": {
+  "vars": {
+   "title": "Geneticist",
+   "flag": 32,
+   "departmentHead": [
+    "Chief Medical Officer",
+    "Research Director"
+   ],
+   "departmentFlag": 2,
+   "faction": "Station",
+   "totalPositions": 2,
+   "spawnPositions": 2,
+   "supervisors": "the chief medical officer and research director",
+   "selectionColor": "#ffeef0",
+   "expType": "Crew",
+   "expRequirements": 60,
+   "outfit": {
+    "$type": "/datum/outfit/job/geneticist"
+   },
+   "access": [
+    5,
+    6,
+    33,
+    9,
+    68,
+    301,
+    47,
+    55,
+    29,
+    64,
+    23
+   ],
+   "minimalAccess": [
+    5,
+    6,
+    9,
+    68,
+    301,
+    47,
+    64
+   ],
+   "paycheck": 30,
+   "paycheckDepartment": "MED",
+   "displayOrder": 22
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/hop": {
+  "vars": {
+   "title": "Head of Personnel",
+   "flag": 1,
+   "autoDeadminRoleFlags": 131072,
+   "departmentHead": [
+    "Captain"
+   ],
+   "departmentFlag": 4,
+   "headAnnounce": [
+    "Supply",
+    "Service"
+   ],
+   "faction": "Station",
+   "totalPositions": 1,
+   "spawnPositions": 1,
+   "supervisors": "the captain",
+   "selectionColor": "#ddddff",
+   "minimalPlayerAge": 10,
+   "expRequirements": 180,
+   "expType": "Crew",
+   "expTypeDepartment": "Supply",
+   "outfit": {
+    "$type": "/datum/outfit/job/hop"
+   },
+   "access": [
+    1,
+    63,
+    42,
+    66,
+    5,
+    10,
+    15,
+    16,
+    18,
+    19,
+    21,
+    12,
+    25,
+    26,
+    32,
+    6,
+    27,
+    28,
+    31,
+    50,
+    41,
+    35,
+    38,
+    46,
+    22,
+    37,
+    47,
+    48,
+    53,
+    54,
+    300,
+    304,
+    303,
+    302,
+    301,
+    57,
+    59,
+    60,
+    62,
+    64
+   ],
+   "minimalAccess": [
+    1,
+    63,
+    42,
+    66,
+    5,
+    10,
+    15,
+    16,
+    18,
+    19,
+    21,
+    12,
+    25,
+    26,
+    32,
+    6,
+    27,
+    28,
+    31,
+    50,
+    41,
+    35,
+    38,
+    300,
+    304,
+    303,
+    302,
+    301,
+    46,
+    22,
+    37,
+    47,
+    48,
+    53,
+    54,
+    57,
+    59,
+    60,
+    62,
+    64
+   ],
+   "paycheck": 100,
+   "paycheckDepartment": "SRV",
+   "displayOrder": 3
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/hos": {
+  "vars": {
+   "title": "Head of Security",
+   "flag": 2,
+   "autoDeadminRoleFlags": 393216,
+   "departmentHead": [
+    "Captain"
+   ],
+   "departmentFlag": 1,
+   "headAnnounce": [
+    "Security"
+   ],
+   "faction": "Station",
+   "totalPositions": 1,
+   "spawnPositions": 1,
+   "supervisors": "the captain",
+   "selectionColor": "#ffdddd",
+   "minimalPlayerAge": 14,
+   "expRequirements": 300,
+   "expType": "Crew",
+   "expTypeDepartment": "Security",
+   "outfit": {
+    "$type": "/datum/outfit/job/hos"
+   },
+   "mindTraits": [
+    "law-enforcement-metabolism"
+   ],
+   "access": [
+    1,
+    63,
+    2,
+    3,
+    42,
+    66,
+    302,
+    4,
+    6,
+    12,
+    21,
+    47,
+    10,
+    48,
+    5,
+    32,
+    50,
+    19,
+    58,
+    59,
+    60,
+    62,
+    12,
+    64
+   ],
+   "minimalAccess": [
+    1,
+    63,
+    2,
+    3,
+    42,
+    66,
+    302,
+    4,
+    6,
+    12,
+    21,
+    47,
+    10,
+    48,
+    5,
+    32,
+    50,
+    19,
+    58,
+    59,
+    60,
+    62,
+    12,
+    64
+   ],
+   "paycheck": 100,
+   "paycheckDepartment": "SEC",
+   "displayOrder": 27
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/hydro": {
+  "vars": {
+   "title": "Botanist",
+   "flag": 4,
+   "departmentHead": [
+    "Head of Personnel"
+   ],
+   "departmentFlag": 4,
+   "faction": "Station",
+   "totalPositions": 3,
+   "spawnPositions": 2,
+   "supervisors": "the head of personnel",
+   "selectionColor": "#bbe291",
+   "outfit": {
+    "$type": "/datum/outfit/job/botanist"
+   },
+   "access": [
+    35,
+    25,
+    28,
+    6,
+    64
+   ],
+   "minimalAccess": [
+    35,
+    6,
+    64
+   ],
+   "paycheck": 20,
+   "paycheckDepartment": "SRV",
+   "displayOrder": 9
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/janitor": {
+  "vars": {
+   "title": "Janitor",
+   "flag": 16,
+   "departmentHead": [
+    "Head of Personnel"
+   ],
+   "departmentFlag": 4,
+   "faction": "Station",
+   "totalPositions": 2,
+   "spawnPositions": 1,
+   "supervisors": "the head of personnel",
+   "selectionColor": "#bbe291",
+   "outfit": {
+    "$type": "/datum/outfit/job/janitor"
+   },
+   "access": [
+    26,
+    12,
+    64
+   ],
+   "minimalAccess": [
+    26,
+    12,
+    64
+   ],
+   "paycheck": 20,
+   "paycheckDepartment": "SRV",
+   "displayOrder": 10
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/lawyer": {
+  "vars": {
+   "title": "Lawyer",
+   "flag": 512,
+   "departmentHead": [
+    "Head of Personnel"
+   ],
+   "departmentFlag": 4,
+   "faction": "Station",
+   "totalPositions": 2,
+   "spawnPositions": 2,
+   "supervisors": "the head of personnel",
+   "selectionColor": "#dddddd",
+   "lawyers": 0,
+   "outfit": {
+    "$type": "/datum/outfit/job/lawyer"
+   },
+   "access": [
+    38,
+    42,
+    63
+   ],
+   "minimalAccess": [
+    38,
+    42,
+    63
+   ],
+   "paycheck": 20,
+   "paycheckDepartment": "CIV",
+   "mindTraits": [
+    "law-enforcement-metabolism"
+   ],
+   "displayOrder": 14
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/mime": {
+  "vars": {
+   "title": "Mime",
+   "flag": 4096,
+   "departmentHead": [
+    "Head of Personnel"
+   ],
+   "departmentFlag": 4,
+   "faction": "Station",
+   "totalPositions": 1,
+   "spawnPositions": 1,
+   "supervisors": "the head of personnel",
+   "selectionColor": "#dddddd",
+   "outfit": {
+    "$type": "/datum/outfit/job/mime"
+   },
+   "access": [
+    46
+   ],
+   "minimalAccess": [
+    46
+   ],
+   "paycheck": 5,
+   "paycheckDepartment": "SRV",
+   "displayOrder": 12
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/mining": {
+  "vars": {
+   "title": "Shaft Miner",
+   "flag": 256,
+   "departmentHead": [
+    "Head of Personnel"
+   ],
+   "departmentFlag": 4,
+   "faction": "Station",
+   "totalPositions": 3,
+   "spawnPositions": 3,
+   "supervisors": "the quartermaster and the head of personnel",
+   "selectionColor": "#dcba97",
+   "outfit": {
+    "$type": "/datum/outfit/job/miner"
+   },
+   "access": [
+    12,
+    50,
+    31,
+    41,
+    48,
+    300,
+    54,
+    64
+   ],
+   "minimalAccess": [
+    48,
+    300,
+    54,
+    50,
+    64
+   ],
+   "paycheck": 5,
+   "paycheckDepartment": "CAR",
+   "displayOrder": 6
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/officer": {
+  "vars": {
+   "title": "Security Officer",
+   "flag": 16,
+   "autoDeadminRoleFlags": 262144,
+   "departmentHead": [
+    "Head of Security"
+   ],
+   "departmentFlag": 1,
+   "faction": "Station",
+   "totalPositions": 5,
+   "spawnPositions": 5,
+   "supervisors": "the head of security, and the head of your assigned department (if applicable)",
+   "selectionColor": "#ffeeee",
+   "minimalPlayerAge": 7,
+   "expRequirements": 300,
+   "expType": "Crew",
+   "outfit": {
+    "$type": "/datum/outfit/job/security"
+   },
+   "access": [
+    1,
+    63,
+    2,
+    42,
+    12,
+    302,
+    6,
+    66,
+    4,
+    64
+   ],
+   "minimalAccess": [
+    1,
+    63,
+    2,
+    42,
+    66,
+    302,
+    64
+   ],
+   "paycheck": 40,
+   "paycheckDepartment": "SEC",
+   "mindTraits": [
+    "law-enforcement-metabolism"
+   ],
+   "displayOrder": 30
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/qm": {
+  "vars": {
+   "title": "Quartermaster",
+   "flag": 64,
+   "departmentHead": [
+    "Head of Personnel"
+   ],
+   "departmentFlag": 4,
+   "faction": "Station",
+   "totalPositions": 1,
+   "spawnPositions": 1,
+   "supervisors": "the head of personnel",
+   "selectionColor": "#d7b088",
+   "outfit": {
+    "$type": "/datum/outfit/job/quartermaster"
+   },
+   "access": [
+    12,
+    50,
+    31,
+    41,
+    48,
+    300,
+    54,
+    64,
+    53
+   ],
+   "minimalAccess": [
+    12,
+    50,
+    31,
+    41,
+    48,
+    300,
+    54,
+    64,
+    53
+   ],
+   "paycheck": 30,
+   "paycheckDepartment": "CAR",
+   "displayOrder": 4
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/rd": {
+  "vars": {
+   "title": "Research Director",
+   "flag": 1,
+   "autoDeadminRoleFlags": 131072,
+   "departmentHead": [
+    "Captain"
+   ],
+   "departmentFlag": 2,
+   "headAnnounce": [
+    "Science"
+   ],
+   "faction": "Station",
+   "totalPositions": 1,
+   "spawnPositions": 1,
+   "supervisors": "the captain",
+   "selectionColor": "#ffddff",
+   "minimalPlayerAge": 7,
+   "expTypeDepartment": "Science",
+   "expRequirements": 180,
+   "expType": "Crew",
+   "outfit": {
+    "$type": "/datum/outfit/job/rd"
+   },
+   "access": [
+    30,
+    19,
+    7,
+    9,
+    6,
+    8,
+    17,
+    63,
+    303,
+    47,
+    29,
+    55,
+    16,
+    59,
+    60,
+    62,
+    64,
+    23,
+    65,
+    12,
+    67
+   ],
+   "minimalAccess": [
+    30,
+    19,
+    7,
+    9,
+    6,
+    8,
+    17,
+    63,
+    303,
+    47,
+    29,
+    55,
+    16,
+    59,
+    60,
+    62,
+    64,
+    23,
+    65,
+    12,
+    67
+   ],
+   "paycheck": 100,
+   "paycheckDepartment": "SCI",
+   "displayOrder": 24
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/roboticist": {
+  "vars": {
+   "title": "Roboticist",
+   "flag": 256,
+   "departmentHead": [
+    "Research Director"
+   ],
+   "departmentFlag": 2,
+   "faction": "Station",
+   "totalPositions": 2,
+   "spawnPositions": 2,
+   "supervisors": "the research director",
+   "selectionColor": "#ffeeff",
+   "expRequirements": 60,
+   "expType": "Crew",
+   "outfit": {
+    "$type": "/datum/outfit/job/roboticist"
+   },
+   "access": [
+    29,
+    7,
+    8,
+    23,
+    6,
+    303,
+    47,
+    64,
+    55,
+    9
+   ],
+   "minimalAccess": [
+    29,
+    23,
+    6,
+    47,
+    303,
+    64
+   ],
+   "paycheck": 30,
+   "paycheckDepartment": "SCI",
+   "displayOrder": 26
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/scientist": {
+  "vars": {
+   "title": "Scientist",
+   "flag": 2,
+   "departmentHead": [
+    "Research Director"
+   ],
+   "departmentFlag": 2,
+   "faction": "Station",
+   "totalPositions": 5,
+   "spawnPositions": 3,
+   "supervisors": "the research director",
+   "selectionColor": "#ffeeff",
+   "expRequirements": 60,
+   "expType": "Crew",
+   "outfit": {
+    "$type": "/datum/outfit/job/scientist"
+   },
+   "access": [
+    29,
+    7,
+    8,
+    47,
+    55,
+    303,
+    64,
+    23,
+    9
+   ],
+   "minimalAccess": [
+    7,
+    8,
+    47,
+    55,
+    303,
+    64
+   ],
+   "paycheck": 30,
+   "paycheckDepartment": "SCI",
+   "displayOrder": 25
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/virologist": {
+  "vars": {
+   "title": "Virologist",
+   "flag": 64,
+   "departmentHead": [
+    "Chief Medical Officer"
+   ],
+   "departmentFlag": 2,
+   "faction": "Station",
+   "totalPositions": 1,
+   "spawnPositions": 1,
+   "supervisors": "the chief medical officer",
+   "selectionColor": "#ffeef0",
+   "expType": "Crew",
+   "expRequirements": 60,
+   "outfit": {
+    "$type": "/datum/outfit/job/virologist"
+   },
+   "access": [
+    5,
+    6,
+    45,
+    33,
+    39,
+    301,
+    9,
+    68,
+    64
+   ],
+   "minimalAccess": [
+    5,
+    39,
+    301,
+    64
+   ],
+   "paycheck": 30,
+   "paycheckDepartment": "MED",
+   "displayOrder": 23
+  },
+  "parent": "/datum/job"
+ },
+ "/datum/job/warden": {
+  "vars": {
+   "title": "Warden",
+   "flag": 4,
+   "autoDeadminRoleFlags": 262144,
+   "departmentHead": [
+    "Head of Security"
+   ],
+   "departmentFlag": 1,
+   "faction": "Station",
+   "totalPositions": 1,
+   "spawnPositions": 1,
+   "supervisors": "the head of security",
+   "selectionColor": "#ffeeee",
+   "minimalPlayerAge": 7,
+   "expRequirements": 300,
+   "expType": "Crew",
+   "outfit": {
+    "$type": "/datum/outfit/job/warden"
+   },
+   "access": [
+    1,
+    63,
+    2,
+    3,
+    42,
+    302,
+    12,
+    6,
+    66,
+    4,
+    64
+   ],
+   "minimalAccess": [
+    1,
+    63,
+    2,
+    3,
+    302,
+    42,
+    66,
+    64
+   ],
+   "paycheck": 40,
+   "paycheckDepartment": "SEC",
+   "mindTraits": [
+    "law-enforcement-metabolism"
+   ],
+   "displayOrder": 28
+  },
+  "parent": "/datum/job"
+ }
+}

@@ -1,0 +1,184 @@
+{
+ "/obj/effect/meteor": {
+  "vars": {
+   "name": "the concept of meteor",
+   "desc": "You should probably run instead of gawking at this.",
+   "icon": "icons/obj/meteor.dmi",
+   "iconState": "small",
+   "density": true,
+   "anchored": true,
+   "hits": 4,
+   "hitpwr": 2,
+   "passFlags": 1,
+   "heavy": 0,
+   "meteorsound": "sound/effects/meteorimpact.ogg",
+   "threat": 0,
+   "lifetime": 1800,
+   "timerid": null,
+   "meteordrop": [
+    {
+     "$type": "/obj/item/stack/ore/iron"
+    }
+   ],
+   "dropamt": 2
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/meteor/big": {
+  "vars": {
+   "name": "big meteor",
+   "iconState": "large",
+   "hits": 6,
+   "heavy": 1,
+   "dropamt": 4,
+   "threat": 10
+  },
+  "parent": "/obj/effect/meteor"
+ },
+ "/obj/effect/meteor/dust": {
+  "vars": {
+   "name": "space dust",
+   "iconState": "dust",
+   "passFlags": 5,
+   "hits": 1,
+   "hitpwr": 3,
+   "meteorsound": "sound/weapons/gunshot_smg.ogg",
+   "meteordrop": [
+    {
+     "$type": "/obj/item/stack/ore/glass"
+    }
+   ],
+   "threat": 1
+  },
+  "parent": "/obj/effect/meteor"
+ },
+ "/obj/effect/meteor/flaming": {
+  "vars": {
+   "name": "flaming meteor",
+   "iconState": "flaming",
+   "hits": 5,
+   "heavy": 1,
+   "meteorsound": "sound/effects/bamf.ogg",
+   "meteordrop": [
+    {
+     "$type": "/obj/item/stack/ore/plasma"
+    }
+   ],
+   "threat": 20
+  },
+  "parent": "/obj/effect/meteor"
+ },
+ "/obj/effect/meteor/irradiated": {
+  "vars": {
+   "name": "glowing meteor",
+   "iconState": "glowing",
+   "heavy": 1,
+   "meteordrop": [
+    {
+     "$type": "/obj/item/stack/ore/uranium"
+    }
+   ],
+   "threat": 15
+  },
+  "parent": "/obj/effect/meteor"
+ },
+ "/obj/effect/meteor/meaty": {
+  "vars": {
+   "name": "meaty ore",
+   "iconState": "meateor",
+   "desc": "Just... don't think too hard about where this thing came from.",
+   "hits": 2,
+   "heavy": 1,
+   "meteorsound": "sound/effects/blobattack.ogg",
+   "meteordrop": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/human"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant"
+    },
+    {
+     "$type": "/obj/item/organ/heart"
+    },
+    {
+     "$type": "/obj/item/organ/lungs"
+    },
+    {
+     "$type": "/obj/item/organ/tongue"
+    },
+    {
+     "$type": "/obj/item/organ/appendix/"
+    }
+   ],
+   "meteorgibs": {
+    "$type": "/obj/effect/gibspawner/generic"
+   },
+   "threat": 2
+  },
+  "parent": "/obj/effect/meteor"
+ },
+ "/obj/effect/meteor/meaty/xeno": {
+  "vars": {
+   "color": "#5EFF00",
+   "meteordrop": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/xeno"
+    },
+    {
+     "$type": "/obj/item/organ/tongue/alien"
+    }
+   ],
+   "meteorgibs": {
+    "$type": "/obj/effect/gibspawner/xeno"
+   }
+  },
+  "parent": "/obj/effect/meteor/meaty"
+ },
+ "/obj/effect/meteor/medium": {
+  "vars": {
+   "name": "meteor",
+   "dropamt": 3,
+   "threat": 5
+  },
+  "parent": "/obj/effect/meteor"
+ },
+ "/obj/effect/meteor/pumpkin": {
+  "vars": {
+   "name": "PUMPKING",
+   "desc": "THE PUMPKING'S COMING!",
+   "icon": "icons/obj/meteor_spooky.dmi",
+   "iconState": "pumpkin",
+   "hits": 10,
+   "heavy": 1,
+   "dropamt": 1,
+   "meteordrop": [
+    {
+     "$type": "/obj/item/clothing/head/hardhat/pumpkinhead"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/pumpkin"
+    }
+   ],
+   "threat": 100
+  },
+  "parent": "/obj/effect/meteor"
+ },
+ "/obj/effect/meteor/tunguska": {
+  "vars": {
+   "name": "tunguska meteor",
+   "iconState": "flaming",
+   "desc": "Your life briefly passes before your eyes the moment you lay them on this monstrosity.",
+   "hits": 30,
+   "hitpwr": 1,
+   "heavy": 1,
+   "meteorsound": "sound/effects/bamf.ogg",
+   "meteordrop": [
+    {
+     "$type": "/obj/item/stack/ore/plasma"
+    }
+   ],
+   "threat": 50
+  },
+  "parent": "/obj/effect/meteor"
+ }
+}

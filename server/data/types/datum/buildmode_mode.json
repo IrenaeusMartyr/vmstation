@@ -1,0 +1,70 @@
+{
+ "/datum/buildmode_mode": {
+  "vars": {
+   "key": "edit",
+   "useCornerSelection": false,
+   "varholder": null,
+   "valueholder": null
+  },
+  "parent": "/datum"
+ },
+ "/datum/buildmode_mode/advanced": {
+  "vars": {
+   "key": "advanced",
+   "objholder": null
+  },
+  "parent": "/datum/buildmode_mode"
+ },
+ "/datum/buildmode_mode/area_edit": {
+  "vars": {
+   "key": "areaedit"
+  },
+  "parent": "/datum/buildmode_mode"
+ },
+ "/datum/buildmode_mode/basic": {
+  "vars": {
+   "key": "basic"
+  },
+  "parent": "/datum/buildmode_mode"
+ },
+ "/datum/buildmode_mode/boom": {
+  "vars": {
+   "key": "boom",
+   "devastation": -1,
+   "heavy": -1,
+   "light": -1,
+   "flash": -1,
+   "flames": -1
+  },
+  "parent": "/datum/buildmode_mode"
+ },
+ "/datum/buildmode_mode/copy": {
+  "vars": {
+   "key": "copy",
+   "stored": null
+  },
+  "parent": "/datum/buildmode_mode"
+ },
+ "/datum/buildmode_mode/fill": {
+  "vars": {
+   "key": "fill",
+   "useCornerSelection": true,
+   "objholder": null
+  },
+  "parent": "/datum/buildmode_mode"
+ },
+ "/datum/buildmode_mode/mapgen": {
+  "vars": {
+   "key": "mapgen",
+   "useCornerSelection": true
+  },
+  "parent": "/datum/buildmode_mode"
+ },
+ "/datum/buildmode_mode/throwing": {
+  "vars": {
+   "key": "throw",
+   "throwAtom": null
+  },
+  "parent": "/datum/buildmode_mode"
+ }
+}

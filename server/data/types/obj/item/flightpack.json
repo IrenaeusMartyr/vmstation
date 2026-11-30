@@ -1,0 +1,102 @@
+{
+ "/obj/item/flightpack": {
+  "vars": {
+   "name": "flight pack",
+   "desc": "An advanced back-worn system that has dual ion engines powerful enough to grant a humanoid flight. Contains an internal self-recharging high-current capacitor for short, powerful boosts.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "flightpack",
+   "itemState": "flightpack",
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/flightpack/toggle_flight"
+    },
+    {
+     "$type": "/datum/action/item_action/flightpack/engage_boosters"
+    },
+    {
+     "$type": "/datum/action/item_action/flightpack/toggle_stabilizers"
+    },
+    {
+     "$type": "/datum/action/item_action/flightpack/change_power"
+    },
+    {
+     "$type": "/datum/action/item_action/flightpack/toggle_airbrake"
+    }
+   ],
+   "armor": {
+    "melee": 20,
+    "bullet": 20,
+    "laser": 20,
+    "energy": 10,
+    "bomb": 30,
+    "bio": 100,
+    "rad": 75,
+    "fire": 100,
+    "acid": 75
+   },
+   "wClass": 4,
+   "slotFlags": 1024,
+   "resistanceFlags": 2,
+   "processingMode": 1,
+   "suit": null,
+   "wearer": null,
+   "slowdownGround": 1,
+   "slowdownAir": 0,
+   "slowdownBrake": true,
+   "flight": false,
+   "flightPassflags": 1,
+   "powersetting": 1,
+   "powersettingHigh": 3,
+   "powersettingLow": 1,
+   "overrideSafe": false,
+   "boost": false,
+   "boostMaxcharge": 30,
+   "boostCharge": 30,
+   "boostSpeed": 2,
+   "boostPower": 50,
+   "boostChargerate": 0.3,
+   "boostDrain": 6,
+   "momentumX": 0,
+   "momentumY": 0,
+   "momentumMax": 500,
+   "momentumImpactCoeff": 0.5,
+   "momentumImpactLoss": 50,
+   "momentumCrashCoeff": 0.8,
+   "momentumDriftCoeff": 0.04,
+   "momentumSpeed": 0,
+   "momentumSpeedX": 0,
+   "momentumSpeedY": 0,
+   "momentumPassiveLoss": 4,
+   "momentumGain": 20,
+   "driftTolerance": 2,
+   "stabilizer": true,
+   "stabilizerDecayAmount": 11,
+   "gravity": true,
+   "gravityDecayAmount": 3,
+   "pressure": true,
+   "pressureDecayAmount": 3,
+   "pressureThreshold": 30,
+   "brake": false,
+   "airbrakeDecayAmount": 30,
+   "resync": false,
+   "disabled": false,
+   "empDisableMessage": false,
+   "empDamage": 0,
+   "empStrongDamage": 4,
+   "empWeakDamage": 2.5,
+   "empHealAmount": 0.06,
+   "empDisableThreshold": 3,
+   "empDisabled": false,
+   "requiresSuit": true,
+   "assembled": false,
+   "partManip": null,
+   "partScan": null,
+   "partCap": null,
+   "partLaser": null,
+   "partBin": null,
+   "crashing": false,
+   "afterForceMove": false
+  },
+  "parent": "/obj/item"
+ }
+}

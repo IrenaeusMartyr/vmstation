@@ -1,0 +1,9 @@
+{
+ "/area/lawoffice": {
+  "vars": {
+   "name": "Law Office",
+   "iconState": "law"
+  },
+  "parent": "/area"
+ }
+}

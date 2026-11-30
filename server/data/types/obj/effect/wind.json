@@ -1,0 +1,13 @@
+{
+ "/obj/effect/wind": {
+  "vars": {
+   "name": "wind effect",
+   "desc": "Creates pressure effect in it's direction. Use sparingly.",
+   "icon": "icons/effects/mapping_helpers.dmi",
+   "iconState": "field_dir",
+   "invisibility": 100,
+   "strength": 30
+  },
+  "parent": "/obj/effect"
+ }
+}

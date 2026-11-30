@@ -1,0 +1,12 @@
+{
+ "/area/start": {
+  "vars": {
+   "name": "start area",
+   "iconState": "start",
+   "requiresPower": false,
+   "dynamicLighting": 0,
+   "hasGravity": 1
+  },
+  "parent": "/area"
+ }
+}

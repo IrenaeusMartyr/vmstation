@@ -1,0 +1,11 @@
+{
+ "/obj/item/fulton_core": {
+  "vars": {
+   "name": "extraction beacon signaller",
+   "desc": "Emits a signal which fulton recovery devices can lock onto. Activate in hand to create a beacon.",
+   "icon": "icons/obj/stock_parts.dmi",
+   "iconState": "subspace_amplifier"
+  },
+  "parent": "/obj/item"
+ }
+}

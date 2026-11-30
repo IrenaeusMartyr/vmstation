@@ -1,0 +1,39 @@
+{
+ "/obj/machinery/requests_console": {
+  "vars": {
+   "name": "requests console",
+   "desc": "A console intended to send requests to different departments on the station.",
+   "icon": "icons/obj/terminals.dmi",
+   "iconState": "req_comp0",
+   "department": "Unknown",
+   "messages": [],
+   "departmentType": 0,
+   "newmessagepriority": 0,
+   "screen": 0,
+   "silent": false,
+   "hackState": false,
+   "announcementConsole": false,
+   "open": false,
+   "announceAuth": false,
+   "msgVerified": "",
+   "msgStamped": "",
+   "message": "",
+   "toDepartment": "",
+   "priority": 0,
+   "receiveOreUpdates": false,
+   "maxIntegrity": 300,
+   "armor": {
+    "melee": 70,
+    "bullet": 30,
+    "laser": 30,
+    "energy": 30,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 90,
+    "acid": 90
+   }
+  },
+  "parent": "/obj/machinery"
+ }
+}

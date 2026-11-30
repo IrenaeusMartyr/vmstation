@@ -1,0 +1,23 @@
+{
+ "/obj/structure/life_candle": {
+  "vars": {
+   "name": "life candle",
+   "desc": "You are dead. Insert quarter to continue.",
+   "icon": "icons/obj/candle.dmi",
+   "iconState": "candle1",
+   "lightColor": "#FAA019",
+   "iconStateActive": "candle1_lit",
+   "iconStateInactive": "candle1",
+   "anchored": true,
+   "resistanceFlags": 115,
+   "litLuminosity": 2,
+   "linkedMinds": [],
+   "mobType": {
+    "$type": "/mob/living/carbon/human"
+   },
+   "respawnTime": 50,
+   "respawnSound": "sound/magic/staff_animation.ogg"
+  },
+  "parent": "/obj/structure"
+ }
+}

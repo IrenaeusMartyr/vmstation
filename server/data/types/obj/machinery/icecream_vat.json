@@ -1,0 +1,20 @@
+{
+ "/obj/machinery/icecream_vat": {
+  "vars": {
+   "name": "ice cream vat",
+   "desc": "Ding-aling ding dong. Get your Nanotrasen-approved ice cream!",
+   "icon": "icons/obj/kitchen.dmi",
+   "iconState": "icecream_vat",
+   "density": true,
+   "anchored": false,
+   "usePower": 0,
+   "layer": 2.9,
+   "maxIntegrity": 300,
+   "productTypes": [],
+   "dispenseFlavour": 1,
+   "flavourName": "vanilla",
+   "beaker": null
+  },
+  "parent": "/obj/machinery"
+ }
+}

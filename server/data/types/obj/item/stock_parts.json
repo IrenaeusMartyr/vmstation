@@ -1,0 +1,645 @@
+{
+ "/obj/item/stock_parts": {
+  "vars": {
+   "name": "stock part",
+   "desc": "What?",
+   "icon": "icons/obj/stock_parts.dmi",
+   "wClass": 2,
+   "rating": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/stock_parts/capacitor": {
+  "vars": {
+   "name": "capacitor",
+   "desc": "A basic capacitor used in the construction of a variety of devices.",
+   "iconState": "capacitor",
+   "materials": {
+    "/datum/material/iron": 50,
+    "/datum/material/glass": 50
+   }
+  },
+  "parent": "/obj/item/stock_parts"
+ },
+ "/obj/item/stock_parts/capacitor/adv": {
+  "vars": {
+   "name": "advanced capacitor",
+   "desc": "An advanced capacitor used in the construction of a variety of devices.",
+   "iconState": "adv_capacitor",
+   "rating": 2,
+   "materials": {
+    "/datum/material/iron": 50,
+    "/datum/material/glass": 50
+   }
+  },
+  "parent": "/obj/item/stock_parts/capacitor"
+ },
+ "/obj/item/stock_parts/capacitor/quadratic": {
+  "vars": {
+   "name": "quadratic capacitor",
+   "desc": "An capacity capacitor used in the construction of a variety of devices.",
+   "iconState": "quadratic_capacitor",
+   "rating": 4,
+   "materials": {
+    "/datum/material/iron": 50,
+    "/datum/material/glass": 50
+   }
+  },
+  "parent": "/obj/item/stock_parts/capacitor"
+ },
+ "/obj/item/stock_parts/capacitor/super": {
+  "vars": {
+   "name": "super capacitor",
+   "desc": "A super-high capacity capacitor used in the construction of a variety of devices.",
+   "iconState": "super_capacitor",
+   "rating": 3,
+   "materials": {
+    "/datum/material/iron": 50,
+    "/datum/material/glass": 50
+   }
+  },
+  "parent": "/obj/item/stock_parts/capacitor"
+ },
+ "/obj/item/stock_parts/cell": {
+  "vars": {
+   "name": "power cell",
+   "desc": "A rechargeable electrochemical power cell.",
+   "icon": "icons/obj/power.dmi",
+   "iconState": "cell",
+   "itemState": "cell",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "force": 5,
+   "throwforce": 5,
+   "throwSpeed": 2,
+   "throwRange": 5,
+   "wClass": 2,
+   "charge": 0,
+   "maxcharge": 1000,
+   "materials": {
+    "/datum/material/iron": 700,
+    "/datum/material/glass": 50
+   },
+   "grindResults": {
+    "/datum/reagent/lithium": 15,
+    "/datum/reagent/iron": 5,
+    "/datum/reagent/silicon": 5
+   },
+   "rigged": false,
+   "chargerate": 100,
+   "selfRecharge": 0,
+   "ratingdesc": true,
+   "grownBattery": false
+  },
+  "parent": "/obj/item/stock_parts"
+ },
+ "/obj/item/stock_parts/cell/beam_rifle": {
+  "vars": {
+   "name": "beam rifle capacitor",
+   "desc": "A high powered capacitor that can provide huge amounts of energy in an instant.",
+   "maxcharge": 50000,
+   "chargerate": 5000
+  },
+  "parent": "/obj/item/stock_parts/cell"
+ },
+ "/obj/item/stock_parts/cell/bluespace": {
+  "vars": {
+   "name": "bluespace power cell",
+   "desc": "A rechargeable transdimensional power cell.",
+   "iconState": "bscell",
+   "maxcharge": 40000,
+   "materials": {
+    "/datum/material/glass": 600
+   },
+   "chargerate": 4000
+  },
+  "parent": "/obj/item/stock_parts/cell"
+ },
+ "/obj/item/stock_parts/cell/computer": {
+  "vars": {
+   "name": "standard battery",
+   "desc": "A standard power cell, commonly seen in high-end portable microcomputers or low-end laptops.",
+   "icon": "icons/obj/module.dmi",
+   "iconState": "cell_mini",
+   "wClass": 1,
+   "maxcharge": 750
+  },
+  "parent": "/obj/item/stock_parts/cell"
+ },
+ "/obj/item/stock_parts/cell/computer/advanced": {
+  "vars": {
+   "name": "advanced battery",
+   "desc": "An advanced power cell, often used in most laptops. It is too large to be fitted into smaller devices.",
+   "iconState": "cell",
+   "wClass": 2,
+   "maxcharge": 1500
+  },
+  "parent": "/obj/item/stock_parts/cell/computer"
+ },
+ "/obj/item/stock_parts/cell/computer/micro": {
+  "vars": {
+   "name": "micro battery",
+   "desc": "A small power cell, commonly seen in most portable microcomputers.",
+   "iconState": "cell_micro",
+   "maxcharge": 500
+  },
+  "parent": "/obj/item/stock_parts/cell/computer"
+ },
+ "/obj/item/stock_parts/cell/computer/nano": {
+  "vars": {
+   "name": "nano battery",
+   "desc": "A tiny power cell, commonly seen in low-end portable microcomputers.",
+   "iconState": "cell_micro",
+   "maxcharge": 300
+  },
+  "parent": "/obj/item/stock_parts/cell/computer"
+ },
+ "/obj/item/stock_parts/cell/computer/super": {
+  "vars": {
+   "name": "super battery",
+   "desc": "An advanced power cell, often used in high-end laptops.",
+   "iconState": "cell",
+   "wClass": 2,
+   "maxcharge": 2000
+  },
+  "parent": "/obj/item/stock_parts/cell/computer"
+ },
+ "/obj/item/stock_parts/cell/crap": {
+  "vars": {
+   "name": " Nanotrasen brand rechargeable AA battery",
+   "desc": "You can't top the plasma top.",
+   "maxcharge": 500,
+   "materials": {
+    "/datum/material/glass": 40
+   }
+  },
+  "parent": "/obj/item/stock_parts/cell"
+ },
+ "/obj/item/stock_parts/cell/emergency_light": {
+  "vars": {
+   "name": "miniature power cell",
+   "desc": "A tiny power cell with a very low power capacity. Used in light fixtures to power them in the event of an outage.",
+   "maxcharge": 120,
+   "materials": {
+    "/datum/material/glass": 20
+   },
+   "wClass": 1
+  },
+  "parent": "/obj/item/stock_parts/cell"
+ },
+ "/obj/item/stock_parts/cell/emproof": {
+  "vars": {
+   "name": " EMP-proof cell",
+   "desc": "An EMP-proof cell.",
+   "maxcharge": 500,
+   "rating": 3
+  },
+  "parent": "/obj/item/stock_parts/cell"
+ },
+ "/obj/item/stock_parts/cell/high": {
+  "vars": {
+   "name": "high-capacity power cell",
+   "iconState": "hcell",
+   "maxcharge": 10000,
+   "materials": {
+    "/datum/material/glass": 60
+   },
+   "chargerate": 1500
+  },
+  "parent": "/obj/item/stock_parts/cell"
+ },
+ "/obj/item/stock_parts/cell/high/plus": {
+  "vars": {
+   "name": "high-capacity power cell+",
+   "desc": "Where did these come from?",
+   "iconState": "h+cell",
+   "maxcharge": 15000,
+   "chargerate": 2250
+  },
+  "parent": "/obj/item/stock_parts/cell/high"
+ },
+ "/obj/item/stock_parts/cell/high/slime": {
+  "vars": {
+   "name": "charged slime core",
+   "desc": "A yellow slime core infused with plasma, it crackles with power.",
+   "icon": "icons/mob/slimes.dmi",
+   "iconState": "yellow slime extract",
+   "materials": [],
+   "rating": 5,
+   "selfRecharge": 1
+  },
+  "parent": "/obj/item/stock_parts/cell/high"
+ },
+ "/obj/item/stock_parts/cell/high/slime/hypercharged": {
+  "vars": {
+   "name": "hypercharged slime core",
+   "desc": "A charged yellow slime extract, infused with even more plasma. It almost hurts to touch.",
+   "rating": 7,
+   "maxcharge": 20000,
+   "chargerate": 2250
+  },
+  "parent": "/obj/item/stock_parts/cell/high/slime"
+ },
+ "/obj/item/stock_parts/cell/hyper": {
+  "vars": {
+   "name": "hyper-capacity power cell",
+   "iconState": "hpcell",
+   "maxcharge": 30000,
+   "materials": {
+    "/datum/material/glass": 400
+   },
+   "chargerate": 3000
+  },
+  "parent": "/obj/item/stock_parts/cell"
+ },
+ "/obj/item/stock_parts/cell/inducer_supply": {
+  "vars": {
+   "maxcharge": 5000,
+   "charge": 5000
+  },
+  "parent": "/obj/item/stock_parts/cell"
+ },
+ "/obj/item/stock_parts/cell/infinite": {
+  "vars": {
+   "name": "infinite-capacity power cell!",
+   "iconState": "icell",
+   "maxcharge": 30000,
+   "materials": {
+    "/datum/material/glass": 1000
+   },
+   "rating": 100,
+   "chargerate": 30000
+  },
+  "parent": "/obj/item/stock_parts/cell"
+ },
+ "/obj/item/stock_parts/cell/infinite/abductor": {
+  "vars": {
+   "name": "void core",
+   "desc": "An alien power cell that produces energy seemingly out of nowhere.",
+   "icon": "icons/obj/abductor.dmi",
+   "iconState": "cell",
+   "maxcharge": 50000,
+   "ratingdesc": false
+  },
+  "parent": "/obj/item/stock_parts/cell/infinite"
+ },
+ "/obj/item/stock_parts/cell/potato": {
+  "vars": {
+   "name": "potato battery",
+   "desc": "A rechargeable starch based power cell.",
+   "icon": "icons/obj/hydroponics/harvest.dmi",
+   "iconState": "potato",
+   "charge": 100,
+   "maxcharge": 300,
+   "materials": [],
+   "grownBattery": true
+  },
+  "parent": "/obj/item/stock_parts/cell"
+ },
+ "/obj/item/stock_parts/cell/pulse": {
+  "vars": {
+   "name": "pulse rifle power cell",
+   "maxcharge": 40000,
+   "chargerate": 1500
+  },
+  "parent": "/obj/item/stock_parts/cell"
+ },
+ "/obj/item/stock_parts/cell/pulse/carbine": {
+  "vars": {
+   "name": "pulse carbine power cell",
+   "maxcharge": 5000
+  },
+  "parent": "/obj/item/stock_parts/cell/pulse"
+ },
+ "/obj/item/stock_parts/cell/pulse/pistol": {
+  "vars": {
+   "name": "pulse pistol power cell",
+   "maxcharge": 2000
+  },
+  "parent": "/obj/item/stock_parts/cell/pulse"
+ },
+ "/obj/item/stock_parts/cell/secborg": {
+  "vars": {
+   "name": "security borg rechargeable D battery",
+   "maxcharge": 600,
+   "materials": {
+    "/datum/material/glass": 40
+   }
+  },
+  "parent": "/obj/item/stock_parts/cell"
+ },
+ "/obj/item/stock_parts/cell/super": {
+  "vars": {
+   "name": "super-capacity power cell",
+   "iconState": "scell",
+   "maxcharge": 20000,
+   "materials": {
+    "/datum/material/glass": 300
+   },
+   "chargerate": 2000
+  },
+  "parent": "/obj/item/stock_parts/cell"
+ },
+ "/obj/item/stock_parts/cell/upgraded": {
+  "vars": {
+   "name": "upgraded power cell",
+   "desc": "A power cell with a slightly higher capacity than normal!",
+   "maxcharge": 2500,
+   "materials": {
+    "/datum/material/glass": 50
+   },
+   "chargerate": 1000
+  },
+  "parent": "/obj/item/stock_parts/cell"
+ },
+ "/obj/item/stock_parts/cell/upgraded/plus": {
+  "vars": {
+   "name": "upgraded power cell+",
+   "desc": "A power cell with an even higher capacity than the base model!",
+   "maxcharge": 5000
+  },
+  "parent": "/obj/item/stock_parts/cell/upgraded"
+ },
+ "/obj/item/stock_parts/manipulator": {
+  "vars": {
+   "name": "micro-manipulator",
+   "desc": "A tiny little manipulator used in the construction of certain devices.",
+   "iconState": "micro_mani",
+   "materials": {
+    "/datum/material/iron": 30
+   }
+  },
+  "parent": "/obj/item/stock_parts"
+ },
+ "/obj/item/stock_parts/manipulator/femto": {
+  "vars": {
+   "name": "femto-manipulator",
+   "desc": "A tiny little manipulator used in the construction of certain devices.",
+   "iconState": "femto_mani",
+   "rating": 4,
+   "materials": {
+    "/datum/material/iron": 30
+   }
+  },
+  "parent": "/obj/item/stock_parts/manipulator"
+ },
+ "/obj/item/stock_parts/manipulator/nano": {
+  "vars": {
+   "name": "nano-manipulator",
+   "desc": "A tiny little manipulator used in the construction of certain devices.",
+   "iconState": "nano_mani",
+   "rating": 2,
+   "materials": {
+    "/datum/material/iron": 30
+   }
+  },
+  "parent": "/obj/item/stock_parts/manipulator"
+ },
+ "/obj/item/stock_parts/manipulator/pico": {
+  "vars": {
+   "name": "pico-manipulator",
+   "desc": "A tiny little manipulator used in the construction of certain devices.",
+   "iconState": "pico_mani",
+   "rating": 3,
+   "materials": {
+    "/datum/material/iron": 30
+   }
+  },
+  "parent": "/obj/item/stock_parts/manipulator"
+ },
+ "/obj/item/stock_parts/matter_bin": {
+  "vars": {
+   "name": "matter bin",
+   "desc": "A container designed to hold compressed matter awaiting reconstruction.",
+   "iconState": "matter_bin",
+   "materials": {
+    "/datum/material/iron": 80
+   }
+  },
+  "parent": "/obj/item/stock_parts"
+ },
+ "/obj/item/stock_parts/matter_bin/adv": {
+  "vars": {
+   "name": "advanced matter bin",
+   "desc": "A container designed to hold compressed matter awaiting reconstruction.",
+   "iconState": "advanced_matter_bin",
+   "rating": 2,
+   "materials": {
+    "/datum/material/iron": 80
+   }
+  },
+  "parent": "/obj/item/stock_parts/matter_bin"
+ },
+ "/obj/item/stock_parts/matter_bin/bluespace": {
+  "vars": {
+   "name": "bluespace matter bin",
+   "desc": "A container designed to hold compressed matter awaiting reconstruction.",
+   "iconState": "bluespace_matter_bin",
+   "rating": 4,
+   "materials": {
+    "/datum/material/iron": 80
+   }
+  },
+  "parent": "/obj/item/stock_parts/matter_bin"
+ },
+ "/obj/item/stock_parts/matter_bin/super": {
+  "vars": {
+   "name": "super matter bin",
+   "desc": "A container designed to hold compressed matter awaiting reconstruction.",
+   "iconState": "super_matter_bin",
+   "rating": 3,
+   "materials": {
+    "/datum/material/iron": 80
+   }
+  },
+  "parent": "/obj/item/stock_parts/matter_bin"
+ },
+ "/obj/item/stock_parts/micro_laser": {
+  "vars": {
+   "name": "micro-laser",
+   "desc": "A tiny laser used in certain devices.",
+   "iconState": "micro_laser",
+   "materials": {
+    "/datum/material/iron": 10,
+    "/datum/material/glass": 20
+   }
+  },
+  "parent": "/obj/item/stock_parts"
+ },
+ "/obj/item/stock_parts/micro_laser/high": {
+  "vars": {
+   "name": "high-power micro-laser",
+   "desc": "A tiny laser used in certain devices.",
+   "iconState": "high_micro_laser",
+   "rating": 2,
+   "materials": {
+    "/datum/material/iron": 10,
+    "/datum/material/glass": 20
+   }
+  },
+  "parent": "/obj/item/stock_parts/micro_laser"
+ },
+ "/obj/item/stock_parts/micro_laser/quadultra": {
+  "vars": {
+   "name": "quad-ultra micro-laser",
+   "iconState": "quadultra_micro_laser",
+   "desc": "A tiny laser used in certain devices.",
+   "rating": 4,
+   "materials": {
+    "/datum/material/iron": 10,
+    "/datum/material/glass": 20
+   }
+  },
+  "parent": "/obj/item/stock_parts/micro_laser"
+ },
+ "/obj/item/stock_parts/micro_laser/ultra": {
+  "vars": {
+   "name": "ultra-high-power micro-laser",
+   "iconState": "ultra_high_micro_laser",
+   "desc": "A tiny laser used in certain devices.",
+   "rating": 3,
+   "materials": {
+    "/datum/material/iron": 10,
+    "/datum/material/glass": 20
+   }
+  },
+  "parent": "/obj/item/stock_parts/micro_laser"
+ },
+ "/obj/item/stock_parts/scanning_module": {
+  "vars": {
+   "name": "scanning module",
+   "desc": "A compact, high resolution scanning module used in the construction of certain devices.",
+   "iconState": "scan_module",
+   "materials": {
+    "/datum/material/iron": 50,
+    "/datum/material/glass": 20
+   }
+  },
+  "parent": "/obj/item/stock_parts"
+ },
+ "/obj/item/stock_parts/scanning_module/adv": {
+  "vars": {
+   "name": "advanced scanning module",
+   "desc": "A compact, high resolution scanning module used in the construction of certain devices.",
+   "iconState": "adv_scan_module",
+   "rating": 2,
+   "materials": {
+    "/datum/material/iron": 50,
+    "/datum/material/glass": 20
+   }
+  },
+  "parent": "/obj/item/stock_parts/scanning_module"
+ },
+ "/obj/item/stock_parts/scanning_module/phasic": {
+  "vars": {
+   "name": "phasic scanning module",
+   "desc": "A compact, high resolution phasic scanning module used in the construction of certain devices.",
+   "iconState": "super_scan_module",
+   "rating": 3,
+   "materials": {
+    "/datum/material/iron": 50,
+    "/datum/material/glass": 20
+   }
+  },
+  "parent": "/obj/item/stock_parts/scanning_module"
+ },
+ "/obj/item/stock_parts/scanning_module/triphasic": {
+  "vars": {
+   "name": "triphasic scanning module",
+   "desc": "A compact, ultra resolution triphasic scanning module used in the construction of certain devices.",
+   "iconState": "triphasic_scan_module",
+   "rating": 4,
+   "materials": {
+    "/datum/material/iron": 50,
+    "/datum/material/glass": 20
+   }
+  },
+  "parent": "/obj/item/stock_parts/scanning_module"
+ },
+ "/obj/item/stock_parts/subspace": {
+  "vars": {},
+  "parent": "/obj/item/stock_parts"
+ },
+ "/obj/item/stock_parts/subspace/amplifier": {
+  "vars": {
+   "name": "subspace amplifier",
+   "iconState": "subspace_amplifier",
+   "desc": "A compact micro-machine capable of amplifying weak subspace transmissions.",
+   "materials": {
+    "/datum/material/iron": 30,
+    "/datum/material/glass": 10
+   }
+  },
+  "parent": "/obj/item/stock_parts/subspace"
+ },
+ "/obj/item/stock_parts/subspace/analyzer": {
+  "vars": {
+   "name": "subspace wavelength analyzer",
+   "iconState": "wavelength_analyzer",
+   "desc": "A sophisticated analyzer capable of analyzing cryptic subspace wavelengths.",
+   "materials": {
+    "/datum/material/iron": 30,
+    "/datum/material/glass": 10
+   }
+  },
+  "parent": "/obj/item/stock_parts/subspace"
+ },
+ "/obj/item/stock_parts/subspace/ansible": {
+  "vars": {
+   "name": "subspace ansible",
+   "iconState": "subspace_ansible",
+   "desc": "A compact module capable of sensing extradimensional activity.",
+   "materials": {
+    "/datum/material/iron": 30,
+    "/datum/material/glass": 10
+   }
+  },
+  "parent": "/obj/item/stock_parts/subspace"
+ },
+ "/obj/item/stock_parts/subspace/crystal": {
+  "vars": {
+   "name": "ansible crystal",
+   "iconState": "ansible_crystal",
+   "desc": "A crystal made from pure glass used to transmit laser databursts to subspace.",
+   "materials": {
+    "/datum/material/glass": 50
+   }
+  },
+  "parent": "/obj/item/stock_parts/subspace"
+ },
+ "/obj/item/stock_parts/subspace/filter": {
+  "vars": {
+   "name": "hyperwave filter",
+   "iconState": "hyperwave_filter",
+   "desc": "A tiny device capable of filtering and converting super-intense radiowaves.",
+   "materials": {
+    "/datum/material/iron": 30,
+    "/datum/material/glass": 10
+   }
+  },
+  "parent": "/obj/item/stock_parts/subspace"
+ },
+ "/obj/item/stock_parts/subspace/transmitter": {
+  "vars": {
+   "name": "subspace transmitter",
+   "iconState": "subspace_transmitter",
+   "desc": "A large piece of equipment used to open a window into the subspace dimension.",
+   "materials": {
+    "/datum/material/iron": 50
+   }
+  },
+  "parent": "/obj/item/stock_parts/subspace"
+ },
+ "/obj/item/stock_parts/subspace/treatment": {
+  "vars": {
+   "name": "subspace treatment disk",
+   "iconState": "treatment_disk",
+   "desc": "A compact micro-machine capable of stretching out hyper-compressed radio waves.",
+   "materials": {
+    "/datum/material/iron": 30,
+    "/datum/material/glass": 10
+   }
+  },
+  "parent": "/obj/item/stock_parts/subspace"
+ }
+}

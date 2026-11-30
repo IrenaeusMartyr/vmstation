@@ -1,0 +1,28 @@
+{
+ "/obj/item/candle": {
+  "vars": {
+   "name": "red candle",
+   "desc": {
+    "$raw": "\"In Greek myth, Prometheus stole fire from the Gods and gave it to"
+   },
+   "icon": "icons/obj/candle.dmi",
+   "iconState": "candle1",
+   "itemState": "candle1",
+   "wClass": 1,
+   "lightColor": "#FAA019",
+   "heat": 1000,
+   "wax": 1000,
+   "lit": false,
+   "infinite": false,
+   "startLit": false
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/candle/infinite": {
+  "vars": {
+   "infinite": true,
+   "startLit": true
+  },
+  "parent": "/obj/item/candle"
+ }
+}

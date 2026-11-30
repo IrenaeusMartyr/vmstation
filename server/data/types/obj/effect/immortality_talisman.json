@@ -1,0 +1,19 @@
+{
+ "/obj/effect/immortality_talisman": {
+  "vars": {
+   "name": "hole in reality",
+   "desc": "It's shaped an awful lot like a person.",
+   "iconState": "blank",
+   "icon": "icons/effects/effects.dmi",
+   "vanishDescription": "vanishes from reality",
+   "canDestroy": true
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/immortality_talisman/void": {
+  "vars": {
+   "vanishDescription": "is dragged into the void"
+  },
+  "parent": "/obj/effect/immortality_talisman"
+ }
+}

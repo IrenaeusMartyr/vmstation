@@ -1,0 +1,290 @@
+{
+ "/obj/item/tank": {
+  "vars": {
+   "name": "tank",
+   "icon": "icons/obj/tank.dmi",
+   "lefthandFile": "icons/mob/inhands/equipment/tanks_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tanks_righthand.dmi",
+   "flags1": 32,
+   "slotFlags": 1024,
+   "hitsound": "sound/weapons/smash.ogg",
+   "pressureResistance": 506.625,
+   "force": 5,
+   "throwforce": 10,
+   "throwSpeed": 1,
+   "throwRange": 4,
+   "materials": {
+    "/datum/material/iron": 500
+   },
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/set_internals"
+    }
+   ],
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 10,
+    "bio": 0,
+    "rad": 0,
+    "fire": 80,
+    "acid": 30
+   },
+   "airContents": null,
+   "distributePressure": 101.325,
+   "integrity": 3,
+   "volume": 70
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/tank/internals": {
+  "vars": {},
+  "parent": "/obj/item/tank"
+ },
+ "/obj/item/tank/internals/air": {
+  "vars": {
+   "name": "air tank",
+   "desc": "Mixed anyone?",
+   "iconState": "air",
+   "itemState": "air",
+   "force": 10,
+   "dogFashion": {
+    "$type": "/datum/dog_fashion/back"
+   }
+  },
+  "parent": "/obj/item/tank/internals"
+ },
+ "/obj/item/tank/internals/anesthetic": {
+  "vars": {
+   "name": "anesthetic tank",
+   "desc": "A tank with an N2O/O2 gas mix.",
+   "iconState": "anesthetic",
+   "itemState": "an_tank",
+   "force": 10
+  },
+  "parent": "/obj/item/tank/internals"
+ },
+ "/obj/item/tank/internals/emergency_oxygen": {
+  "vars": {
+   "name": "emergency oxygen tank",
+   "desc": "Used for emergencies. Contains very little oxygen, so try to conserve it until you actually need it.",
+   "iconState": "emergency",
+   "flags1": 32,
+   "slotFlags": 512,
+   "wClass": 2,
+   "force": 4,
+   "distributePressure": 16,
+   "volume": 1
+  },
+  "parent": "/obj/item/tank/internals"
+ },
+ "/obj/item/tank/internals/emergency_oxygen/double": {
+  "vars": {
+   "name": "double emergency oxygen tank",
+   "iconState": "emergency_double",
+   "volume": 8
+  },
+  "parent": "/obj/item/tank/internals/emergency_oxygen"
+ },
+ "/obj/item/tank/internals/emergency_oxygen/engi": {
+  "vars": {
+   "name": "extended-capacity emergency oxygen tank",
+   "iconState": "emergency_engi",
+   "volume": 2
+  },
+  "parent": "/obj/item/tank/internals/emergency_oxygen"
+ },
+ "/obj/item/tank/internals/oxygen": {
+  "vars": {
+   "name": "oxygen tank",
+   "desc": "A tank of oxygen, this one is blue.",
+   "iconState": "oxygen",
+   "distributePressure": 16,
+   "force": 10,
+   "dogFashion": {
+    "$type": "/datum/dog_fashion/back"
+   }
+  },
+  "parent": "/obj/item/tank/internals"
+ },
+ "/obj/item/tank/internals/oxygen/red": {
+  "vars": {
+   "desc": "A tank of oxygen, this one is red.",
+   "iconState": "oxygen_fr",
+   "dogFashion": null
+  },
+  "parent": "/obj/item/tank/internals/oxygen"
+ },
+ "/obj/item/tank/internals/oxygen/yellow": {
+  "vars": {
+   "desc": "A tank of oxygen, this one is yellow.",
+   "iconState": "oxygen_f",
+   "dogFashion": null
+  },
+  "parent": "/obj/item/tank/internals/oxygen"
+ },
+ "/obj/item/tank/internals/plasma": {
+  "vars": {
+   "name": "plasma tank",
+   "desc": "Contains dangerous plasma. Do not inhale. Warning: extremely flammable.",
+   "iconState": "plasma",
+   "flags1": 32,
+   "slotFlags": null,
+   "force": 8
+  },
+  "parent": "/obj/item/tank/internals"
+ },
+ "/obj/item/tank/internals/plasmaman": {
+  "vars": {
+   "name": "plasma internals tank",
+   "desc": "A tank of plasma gas designed specifically for use as internals, particularly for plasma-based lifeforms. If you're not a Plasmaman, you probably shouldn't use this.",
+   "iconState": "plasmaman_tank",
+   "itemState": "plasmaman_tank",
+   "force": 10,
+   "distributePressure": 16
+  },
+  "parent": "/obj/item/tank/internals"
+ },
+ "/obj/item/tank/internals/plasmaman/belt": {
+  "vars": {
+   "iconState": "plasmaman_tank_belt",
+   "itemState": "plasmaman_tank_belt",
+   "slotFlags": 512,
+   "force": 5,
+   "volume": 6,
+   "wClass": 2
+  },
+  "parent": "/obj/item/tank/internals/plasmaman"
+ },
+ "/obj/item/tank/jetpack": {
+  "vars": {
+   "name": "jetpack (empty)",
+   "desc": "A tank of compressed gas for use as propulsion in zero-gravity areas. Use with caution.",
+   "iconState": "jetpack",
+   "itemState": "jetpack",
+   "lefthandFile": "icons/mob/inhands/equipment/jetpacks_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/jetpacks_righthand.dmi",
+   "wClass": 4,
+   "distributePressure": 21.27825,
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/set_internals"
+    },
+    {
+     "$type": "/datum/action/item_action/toggle_jetpack"
+    },
+    {
+     "$type": "/datum/action/item_action/jetpack_stabilization"
+    }
+   ],
+   "gasType": {
+    "$type": "/datum/gas/oxygen"
+   },
+   "on": false,
+   "stabilizers": false,
+   "fullSpeed": true
+  },
+  "parent": "/obj/item/tank"
+ },
+ "/obj/item/tank/jetpack/carbondioxide": {
+  "vars": {
+   "name": "jetpack (carbon dioxide)",
+   "desc": "A tank of compressed carbon dioxide for use as propulsion in zero-gravity areas. Painted black to indicate that it should not be used as a source for internals.",
+   "iconState": "jetpack-black",
+   "itemState": "jetpack-black",
+   "distributePressure": 0,
+   "gasType": {
+    "$type": "/datum/gas/carbon_dioxide"
+   }
+  },
+  "parent": "/obj/item/tank/jetpack"
+ },
+ "/obj/item/tank/jetpack/improvised": {
+  "vars": {
+   "name": "improvised jetpack",
+   "desc": "A jetpack made from two air tanks, a fire extinguisher and some atmospherics equipment. It doesn't look like it can hold much.",
+   "iconState": "jetpack-improvised",
+   "itemState": "jetpack-sec",
+   "volume": 20,
+   "gasType": null,
+   "fullSpeed": false
+  },
+  "parent": "/obj/item/tank/jetpack"
+ },
+ "/obj/item/tank/jetpack/oxygen": {
+  "vars": {
+   "name": "jetpack (oxygen)",
+   "desc": "A tank of compressed oxygen for use as propulsion in zero-gravity areas. Use with caution.",
+   "iconState": "jetpack",
+   "itemState": "jetpack"
+  },
+  "parent": "/obj/item/tank/jetpack"
+ },
+ "/obj/item/tank/jetpack/oxygen/captain": {
+  "vars": {
+   "name": " Captain's jetpack",
+   "desc": "A compact, lightweight jetpack containing a high amount of compressed oxygen.",
+   "iconState": "jetpack-captain",
+   "itemState": "jetpack-captain",
+   "wClass": 3,
+   "volume": 90,
+   "resistanceFlags": 99
+  },
+  "parent": "/obj/item/tank/jetpack/oxygen"
+ },
+ "/obj/item/tank/jetpack/oxygen/harness": {
+  "vars": {
+   "name": "jet harness (oxygen)",
+   "desc": "A lightweight tactical harness, used by those who don't want to be weighed down by traditional jetpacks.",
+   "iconState": "jetpack-mini",
+   "itemState": "jetpack-mini",
+   "volume": 40,
+   "throwRange": 7,
+   "wClass": 3
+  },
+  "parent": "/obj/item/tank/jetpack/oxygen"
+ },
+ "/obj/item/tank/jetpack/oxygen/security": {
+  "vars": {
+   "name": "security jetpack (oxygen)",
+   "desc": "A tank of compressed oxygen for use as propulsion in zero-gravity areas by security forces.",
+   "iconState": "jetpack-sec",
+   "itemState": "jetpack-sec"
+  },
+  "parent": "/obj/item/tank/jetpack/oxygen"
+ },
+ "/obj/item/tank/jetpack/suit": {
+  "vars": {
+   "name": "hardsuit jetpack upgrade",
+   "desc": "A modular, compact set of thrusters designed to integrate with a hardsuit. It is fueled by a tank inserted into the suit's storage compartment.",
+   "iconState": "jetpack-mining",
+   "itemState": "jetpack-black",
+   "wClass": 3,
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/toggle_jetpack"
+    },
+    {
+     "$type": "/datum/action/item_action/jetpack_stabilization"
+    }
+   ],
+   "volume": 1,
+   "slotFlags": null,
+   "gasType": null,
+   "fullSpeed": false,
+   "tank": null
+  },
+  "parent": "/obj/item/tank/jetpack"
+ },
+ "/obj/item/tank/jetpack/void": {
+  "vars": {
+   "name": "void jetpack (oxygen)",
+   "desc": "It works well in a void.",
+   "iconState": "jetpack-void",
+   "itemState": "jetpack-void"
+  },
+  "parent": "/obj/item/tank/jetpack"
+ }
+}

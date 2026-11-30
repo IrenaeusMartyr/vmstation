@@ -1,0 +1,189 @@
+{
+ "/obj/machinery/mineral": {
+  "vars": {
+   "inputDir": 1,
+   "outputDir": 2
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/mineral/equipment_vendor": {
+  "vars": {
+   "name": "mining equipment vendor",
+   "desc": "An equipment vendor for miners, points collected at an ore redemption machine can be spent here.",
+   "icon": "icons/obj/machines/mining_machines.dmi",
+   "iconState": "mining",
+   "density": true,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/mining_equipment_vendor"
+   },
+   "iconDeny": "mining-deny",
+   "prizeList": {
+    "$raw": "list(  new /datum/data/mining_equipment(\"1 Marker Beacon\",\t\t\t\t/obj/item/stack/marker_beacon,\t\t\t\t\t\t\t\t\t\t10), new /datum/data/mining_equipment(\"10 Marker Beacons\",\t\t\t/obj/item/stack/marker_beacon/ten,\t\t\t\t\t\t\t\t\t100), new /datum/data/mining_equipment(\"30 Marker Beacons\",\t\t\t/obj/item/stack/marker_beacon/th"
+   }
+  },
+  "parent": "/obj/machinery/mineral"
+ },
+ "/obj/machinery/mineral/equipment_vendor/golem": {
+  "vars": {
+   "name": "golem ship equipment vendor",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/mining_equipment_vendor/golem"
+   }
+  },
+  "parent": "/obj/machinery/mineral/equipment_vendor"
+ },
+ "/obj/machinery/mineral/labor_claim_console": {
+  "vars": {
+   "name": "point claim console",
+   "desc": "A stacking console with an electromagnetic writer, used to track ore mined by prisoners.",
+   "icon": "icons/obj/machines/mining_machines.dmi",
+   "iconState": "console",
+   "density": false,
+   "stackingMachine": null,
+   "machinedir": 2,
+   "doorTag": "prisonshuttle"
+  },
+  "parent": "/obj/machinery/mineral"
+ },
+ "/obj/machinery/mineral/labor_points_checker": {
+  "vars": {
+   "name": "points checking console",
+   "desc": "A console used by prisoners to check the progress on their quotas. Simply swipe a prisoner ID.",
+   "icon": "icons/obj/machines/mining_machines.dmi",
+   "iconState": "console",
+   "density": false
+  },
+  "parent": "/obj/machinery/mineral"
+ },
+ "/obj/machinery/mineral/mint": {
+  "vars": {
+   "name": "coin press",
+   "icon": "icons/obj/economy.dmi",
+   "iconState": "coinpress0",
+   "density": true,
+   "newCoins": 0,
+   "processing": false,
+   "chosen": {
+    "$type": "/datum/material/iron"
+   },
+   "coinsToProduce": 10,
+   "speedProcess": true
+  },
+  "parent": "/obj/machinery/mineral"
+ },
+ "/obj/machinery/mineral/ore_redemption": {
+  "vars": {
+   "name": "ore redemption machine",
+   "desc": "A machine that accepts ore and instantly transforms it into workable material sheets. Points for ore are generated based on type and can be redeemed at a mining equipment vendor.",
+   "icon": "icons/obj/machines/mining_machines.dmi",
+   "iconState": "ore_redemption",
+   "density": true,
+   "inputDir": 1,
+   "outputDir": 2,
+   "reqAccess": [
+    64
+   ],
+   "speedProcess": true,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/ore_redemption"
+   },
+   "layer": 2.9,
+   "points": 0,
+   "orePickupRate": 15,
+   "sheetPerOre": 1,
+   "oreValues": {
+    "/datum/material/iron": 1,
+    "/datum/material/glass": 1,
+    "/datum/material/plasma": 15,
+    "/datum/material/silver": 16,
+    "/datum/material/gold": 18,
+    "/datum/material/titanium": 30,
+    "/datum/material/uranium": 30,
+    "/datum/material/diamond": 50,
+    "/datum/material/bluespace": 50,
+    "/datum/material/bananium": 60
+   },
+   "messageSent": false,
+   "oreBuffer": []
+  },
+  "parent": "/obj/machinery/mineral"
+ },
+ "/obj/machinery/mineral/processing_unit": {
+  "vars": {
+   "name": "furnace",
+   "icon": "icons/obj/machines/mining_machines.dmi",
+   "iconState": "furnace",
+   "density": true,
+   "CONSOLE": null,
+   "on": false,
+   "selectedMaterial": null,
+   "selectedAlloy": null
+  },
+  "parent": "/obj/machinery/mineral"
+ },
+ "/obj/machinery/mineral/processing_unit_console": {
+  "vars": {
+   "name": "production machine console",
+   "icon": "icons/obj/machines/mining_machines.dmi",
+   "iconState": "console",
+   "density": true,
+   "machine": null,
+   "machinedir": 4,
+   "speedProcess": true
+  },
+  "parent": "/obj/machinery/mineral"
+ },
+ "/obj/machinery/mineral/stacking_machine": {
+  "vars": {
+   "name": "stacking machine",
+   "icon": "icons/obj/machines/mining_machines.dmi",
+   "iconState": "stacker",
+   "desc": "A machine that automatically stacks acquired materials. Controlled by a nearby console.",
+   "density": true,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/stacking_machine"
+   },
+   "inputDir": 4,
+   "outputDir": 8,
+   "stkTypes": [],
+   "stkAmt": [],
+   "stackAmt": 50,
+   "forceConnect": false
+  },
+  "parent": "/obj/machinery/mineral"
+ },
+ "/obj/machinery/mineral/stacking_machine/laborstacker": {
+  "vars": {
+   "forceConnect": true,
+   "points": 0,
+   "damageDeflection": 21
+  },
+  "parent": "/obj/machinery/mineral/stacking_machine"
+ },
+ "/obj/machinery/mineral/stacking_unit_console": {
+  "vars": {
+   "name": "stacking machine console",
+   "icon": "icons/obj/machines/mining_machines.dmi",
+   "iconState": "console",
+   "desc": "Controls a stacking machine... in theory.",
+   "density": false,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/stacking_unit_console"
+   },
+   "machinedir": 6
+  },
+  "parent": "/obj/machinery/mineral"
+ },
+ "/obj/machinery/mineral/unloading_machine": {
+  "vars": {
+   "name": "unloading machine",
+   "icon": "icons/obj/machines/mining_machines.dmi",
+   "iconState": "unloader",
+   "density": true,
+   "inputDir": 8,
+   "outputDir": 4,
+   "speedProcess": true
+  },
+  "parent": "/obj/machinery/mineral"
+ }
+}

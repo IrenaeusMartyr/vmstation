@@ -1,0 +1,14 @@
+{
+ "/obj/machinery/doomsday_device": {
+  "vars": {
+   "icon": "icons/obj/machines/nuke_terminal.dmi",
+   "name": "doomsday device",
+   "iconState": "nuclearbomb_base",
+   "desc": "A weapon which disintegrates all organic life in a large area.",
+   "density": true,
+   "verbExclaim": "blares",
+   "timing": false
+  },
+  "parent": "/obj/machinery"
+ }
+}

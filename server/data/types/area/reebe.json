@@ -1,0 +1,26 @@
+{
+ "/area/reebe": {
+  "vars": {
+   "name": "Reebe",
+   "iconState": "yellow",
+   "requiresPower": false,
+   "hasGravity": 1,
+   "noteleport": true,
+   "hidden": true,
+   "ambientsounds": [
+    "sound/ambience/ambireebe1.ogg",
+    "sound/ambience/ambireebe2.ogg",
+    "sound/ambience/ambireebe3.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/reebe/city_of_cogs": {
+  "vars": {
+   "name": "City of Cogs",
+   "iconState": "purple",
+   "hidden": false
+  },
+  "parent": "/area/reebe"
+ }
+}

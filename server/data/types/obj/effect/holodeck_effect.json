@@ -1,0 +1,89 @@
+{
+ "/obj/effect/holodeck_effect": {
+  "vars": {
+   "icon": "icons/mob/screen_gen.dmi",
+   "iconState": "x2",
+   "invisibility": 101
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/holodeck_effect/cards": {
+  "vars": {
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "deck_nanotrasen_full"
+  },
+  "parent": "/obj/effect/holodeck_effect"
+ },
+ "/obj/effect/holodeck_effect/mobspawner": {
+  "vars": {
+   "mobtype": {
+    "$type": "/mob/living/simple_animal/hostile/carp/holocarp"
+   },
+   "mob": null
+  },
+  "parent": "/obj/effect/holodeck_effect"
+ },
+ "/obj/effect/holodeck_effect/mobspawner/bee": {
+  "vars": {
+   "mobtype": {
+    "$type": "/mob/living/simple_animal/hostile/poison/bees/toxin"
+   }
+  },
+  "parent": "/obj/effect/holodeck_effect/mobspawner"
+ },
+ "/obj/effect/holodeck_effect/mobspawner/monkey": {
+  "vars": {
+   "mobtype": {
+    "$type": "/mob/living/simple_animal/holodeck_monkey"
+   }
+  },
+  "parent": "/obj/effect/holodeck_effect/mobspawner"
+ },
+ "/obj/effect/holodeck_effect/mobspawner/penguin": {
+  "vars": {
+   "mobtype": {
+    "$type": "/mob/living/simple_animal/pet/penguin/emperor"
+   }
+  },
+  "parent": "/obj/effect/holodeck_effect/mobspawner"
+ },
+ "/obj/effect/holodeck_effect/mobspawner/penguin_baby": {
+  "vars": {
+   "mobtype": {
+    "$type": "/mob/living/simple_animal/pet/penguin/baby"
+   }
+  },
+  "parent": "/obj/effect/holodeck_effect/mobspawner"
+ },
+ "/obj/effect/holodeck_effect/mobspawner/pet": {
+  "vars": {
+   "mobtype": [
+    {
+     "$type": "/mob/living/simple_animal/butterfly"
+    },
+    {
+     "$type": "/mob/living/simple_animal/chick/holo"
+    },
+    {
+     "$type": "/mob/living/simple_animal/pet/cat"
+    },
+    {
+     "$type": "/mob/living/simple_animal/pet/cat/kitten"
+    },
+    {
+     "$type": "/mob/living/simple_animal/pet/dog/corgi"
+    },
+    {
+     "$type": "/mob/living/simple_animal/pet/dog/corgi/puppy"
+    },
+    {
+     "$type": "/mob/living/simple_animal/pet/dog/pug"
+    },
+    {
+     "$type": "/mob/living/simple_animal/pet/fox"
+    }
+   ]
+  },
+  "parent": "/obj/effect/holodeck_effect/mobspawner"
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "/obj/structure/firelock_frame": {
+  "vars": {
+   "name": "firelock frame",
+   "desc": "A partially completed firelock.",
+   "icon": "icons/obj/doors/Doorfire.dmi",
+   "iconState": "frame1",
+   "anchored": false,
+   "density": true,
+   "reinforced": 0
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/firelock_frame/heavy": {
+  "vars": {
+   "name": "heavy firelock frame",
+   "reinforced": true
+  },
+  "parent": "/obj/structure/firelock_frame"
+ }
+}

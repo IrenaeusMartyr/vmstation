@@ -1,0 +1,23 @@
+{
+ "/datum/dna": {
+  "vars": {
+   "species": {
+    "$new": "/datum/species/human"
+   },
+   "features": [
+    "FFF"
+   ],
+   "mutations": [],
+   "temporaryMutations": [],
+   "previous": [],
+   "deleteSpecies": true,
+   "stability": 100,
+   "scrambled": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/dna/stored": {
+  "vars": {},
+  "parent": "/datum/dna"
+ }
+}

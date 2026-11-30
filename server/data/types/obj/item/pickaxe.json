@@ -1,0 +1,129 @@
+{
+ "/obj/item/pickaxe": {
+  "vars": {
+   "name": "pickaxe",
+   "icon": "icons/obj/mining.dmi",
+   "iconState": "pickaxe",
+   "flags1": 32,
+   "slotFlags": 1536,
+   "force": 15,
+   "throwforce": 10,
+   "itemState": "pickaxe",
+   "lefthandFile": "icons/mob/inhands/equipment/mining_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/mining_righthand.dmi",
+   "wClass": 4,
+   "materials": {
+    "/datum/material/iron": 2000
+   },
+   "toolBehaviour": "mining",
+   "toolspeed": 1,
+   "usesound": [
+    "sound/effects/picaxe1.ogg",
+    "sound/effects/picaxe2.ogg",
+    "sound/effects/picaxe3.ogg"
+   ],
+   "attackVerb": [
+    "hit",
+    "pierced",
+    "sliced",
+    "attacked"
+   ]
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/pickaxe/diamond": {
+  "vars": {
+   "name": "diamond-tipped pickaxe",
+   "iconState": "dpickaxe",
+   "itemState": "dpickaxe",
+   "toolspeed": 0.3,
+   "desc": "A pickaxe with a diamond pick head. Extremely robust at cracking rock walls and digging up dirt.",
+   "force": 19
+  },
+  "parent": "/obj/item/pickaxe"
+ },
+ "/obj/item/pickaxe/drill": {
+  "vars": {
+   "name": "mining drill",
+   "iconState": "handdrill",
+   "itemState": "jackhammer",
+   "slotFlags": 512,
+   "toolspeed": 0.6,
+   "usesound": "sound/weapons/drill.ogg",
+   "hitsound": "sound/weapons/drill.ogg",
+   "desc": "An electric mining drill for the especially scrawny."
+  },
+  "parent": "/obj/item/pickaxe"
+ },
+ "/obj/item/pickaxe/drill/cyborg": {
+  "vars": {
+   "name": "cyborg mining drill",
+   "desc": "An integrated electric mining drill.",
+   "flags1": 0
+  },
+  "parent": "/obj/item/pickaxe/drill"
+ },
+ "/obj/item/pickaxe/drill/cyborg/diamond": {
+  "vars": {
+   "name": "diamond-tipped cyborg mining drill",
+   "iconState": "diamonddrill",
+   "toolspeed": 0.2
+  },
+  "parent": "/obj/item/pickaxe/drill/cyborg"
+ },
+ "/obj/item/pickaxe/drill/diamonddrill": {
+  "vars": {
+   "name": "diamond-tipped mining drill",
+   "iconState": "diamonddrill",
+   "toolspeed": 0.2,
+   "desc": "Yours is the drill that will pierce the heavens!"
+  },
+  "parent": "/obj/item/pickaxe/drill"
+ },
+ "/obj/item/pickaxe/drill/jackhammer": {
+  "vars": {
+   "name": "sonic jackhammer",
+   "iconState": "jackhammer",
+   "itemState": "jackhammer",
+   "toolspeed": 0.1,
+   "wClass": 5,
+   "usesound": "sound/weapons/sonic_jackhammer.ogg",
+   "hitsound": "sound/weapons/sonic_jackhammer.ogg",
+   "desc": "Cracks rocks with sonic blasts, and doubles as a demolition power tool for smashing walls."
+  },
+  "parent": "/obj/item/pickaxe/drill"
+ },
+ "/obj/item/pickaxe/emergency": {
+  "vars": {
+   "name": "emergency disembarkation tool",
+   "desc": "For extracting yourself from rough landings."
+  },
+  "parent": "/obj/item/pickaxe"
+ },
+ "/obj/item/pickaxe/mini": {
+  "vars": {
+   "name": "compact pickaxe",
+   "desc": "A smaller, compact version of the standard pickaxe.",
+   "iconState": "minipick",
+   "force": 10,
+   "throwforce": 7,
+   "slotFlags": 512,
+   "wClass": 3,
+   "materials": {
+    "/datum/material/iron": 1000
+   }
+  },
+  "parent": "/obj/item/pickaxe"
+ },
+ "/obj/item/pickaxe/silver": {
+  "vars": {
+   "name": "silver-plated pickaxe",
+   "iconState": "spickaxe",
+   "itemState": "spickaxe",
+   "toolspeed": 0.5,
+   "desc": "A silver-plated pickaxe that mines slightly faster than standard-issue.",
+   "force": 17
+  },
+  "parent": "/obj/item/pickaxe"
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "/obj/item/broken_bottle": {
+  "vars": {
+   "name": "broken bottle",
+   "desc": "A bottle with a sharp broken bottom.",
+   "icon": "icons/obj/drinks.dmi",
+   "iconState": "broken_bottle",
+   "force": 9,
+   "throwforce": 5,
+   "throwSpeed": 3,
+   "throwRange": 5,
+   "wClass": 1,
+   "itemState": "beer",
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "attackVerb": [
+    "stabbed",
+    "slashed",
+    "attacked"
+   ],
+   "sharpness": 1
+  },
+  "parent": "/obj/item"
+ }
+}

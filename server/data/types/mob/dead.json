@@ -1,0 +1,64 @@
+{
+ "/mob/dead": {
+  "vars": {
+   "sight": 60,
+   "moveResist": 1e+31,
+   "throwforce": 0
+  },
+  "parent": "/mob"
+ },
+ "/mob/dead/new_player": {
+  "vars": {
+   "ready": 0,
+   "spawning": 0,
+   "flags1": 0,
+   "invisibility": 101,
+   "density": false,
+   "stat": 3,
+   "ineligibleForRoles": false
+  },
+  "parent": "/mob/dead"
+ },
+ "/mob/dead/observer": {
+  "vars": {
+   "name": "ghost",
+   "desc": "It's a g-g-g-g-ghooooost!",
+   "icon": "icons/mob/mob.dmi",
+   "iconState": "ghost",
+   "layer": 6,
+   "stat": 3,
+   "density": false,
+   "seeInvisible": 60,
+   "seeInDark": 100,
+   "lightingAlpha": 128,
+   "invisibility": 60,
+   "hudType": {
+    "$type": "/datum/hud/ghost"
+   },
+   "movementType": 3,
+   "hud": null,
+   "bootime": 0,
+   "following": null,
+   "funVerbs": 0,
+   "ghostimageDefault": null,
+   "ghostimageSimple": null,
+   "ghostvision": 1,
+   "observetarget": null,
+   "ghostHudEnabled": 1,
+   "dataHudsOn": 0,
+   "healthScan": false,
+   "gasScan": false,
+   "datahuds": [
+    2,
+    4,
+    6
+   ],
+   "ghostOrbit": "circle",
+   "updatedir": 1,
+   "lastsetting": null,
+   "ghostAccs": 100,
+   "ghostOthers": 100
+  },
+  "parent": "/mob/dead"
+ }
+}

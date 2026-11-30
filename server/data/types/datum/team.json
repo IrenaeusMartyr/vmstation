@@ -1,0 +1,125 @@
+{
+ "/datum/team": {
+  "vars": {
+   "members": [],
+   "name": "team",
+   "memberName": "member",
+   "objectives": [],
+   "showRoundendReport": true,
+   "hasHud": false,
+   "hudIconState": "traitor",
+   "teamHud": {
+    "$raw": "new"
+   }
+  },
+  "parent": "/datum"
+ },
+ "/datum/team/abductor_team": {
+  "vars": {
+   "memberName": "abductor",
+   "abductees": []
+  },
+  "parent": "/datum/team"
+ },
+ "/datum/team/ashwalkers": {
+  "vars": {
+   "name": "Ashwalkers",
+   "showRoundendReport": false
+  },
+  "parent": "/datum/team"
+ },
+ "/datum/team/brother_team": {
+  "vars": {
+   "name": "brotherhood",
+   "memberName": "blood brother",
+   "hasHud": true,
+   "hudIconState": "brother"
+  },
+  "parent": "/datum/team"
+ },
+ "/datum/team/clockcult": {
+  "vars": {
+   "name": "Clockcult"
+  },
+  "parent": "/datum/team"
+ },
+ "/datum/team/contractor_team": {
+  "vars": {
+   "showRoundendReport": false
+  },
+  "parent": "/datum/team"
+ },
+ "/datum/team/cult": {
+  "vars": {
+   "name": "Cult",
+   "cultVoteCalled": false,
+   "reckoningComplete": false,
+   "cultRisen": false,
+   "cultAscendent": false
+  },
+  "parent": "/datum/team"
+ },
+ "/datum/team/custom": {
+  "vars": {
+   "customHudState": "traitor"
+  },
+  "parent": "/datum/team"
+ },
+ "/datum/team/ert": {
+  "vars": {
+   "name": "Emergency Response Team"
+  },
+  "parent": "/datum/team"
+ },
+ "/datum/team/fugitive_hunters": {
+  "vars": {
+   "backstory": "error"
+  },
+  "parent": "/datum/team"
+ },
+ "/datum/team/monkey": {
+  "vars": {
+   "name": "Monkeys"
+  },
+  "parent": "/datum/team"
+ },
+ "/datum/team/nation": {
+  "vars": {
+   "name": "Nation"
+  },
+  "parent": "/datum/team"
+ },
+ "/datum/team/nuclear": {
+  "vars": {
+   "coreObjective": {
+    "$type": "/datum/objective/nuclear"
+   }
+  },
+  "parent": "/datum/team"
+ },
+ "/datum/team/pirate": {
+  "vars": {
+   "name": "Pirate crew"
+  },
+  "parent": "/datum/team"
+ },
+ "/datum/team/revolution": {
+  "vars": {
+   "name": "Revolution",
+   "maxHeadrevs": 3
+  },
+  "parent": "/datum/team"
+ },
+ "/datum/team/wizard": {
+  "vars": {
+   "name": "wizard team"
+  },
+  "parent": "/datum/team"
+ },
+ "/datum/team/xeno": {
+  "vars": {
+   "name": "Aliens"
+  },
+  "parent": "/datum/team"
+ }
+}

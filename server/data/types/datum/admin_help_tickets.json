@@ -1,0 +1,19 @@
+{
+ "/datum/admin_help_tickets": {
+  "vars": {
+   "activeTickets": [],
+   "closedTickets": [],
+   "resolvedTickets": [],
+   "astatclick": {
+    "$raw": "new(null, null, AHELP_ACTIVE)"
+   },
+   "cstatclick": {
+    "$raw": "new(null, null, AHELP_CLOSED)"
+   },
+   "rstatclick": {
+    "$raw": "new(null, null, AHELP_RESOLVED)"
+   }
+  },
+  "parent": "/datum"
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "/obj/durand_shield": {
+  "vars": {
+   "name": "defense grid",
+   "icon": "icons/mecha/durand_shield.dmi",
+   "iconState": "shield_null",
+   "invisibility": 100,
+   "pixelY": 4,
+   "maxIntegrity": 10000,
+   "objIntegrity": 10000,
+   "switching": false
+  },
+  "parent": "/obj"
+ }
+}

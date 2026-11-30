@@ -1,0 +1,26 @@
+{
+ "/obj/effect/statclick": {
+  "vars": {
+   "name": "Initializing..."
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/statclick/SDQL2_VV_all": {
+  "vars": {
+   "name": "VIEW VARIABLES"
+  },
+  "parent": "/obj/effect/statclick"
+ },
+ "/obj/effect/statclick/ahelp": {
+  "vars": {},
+  "parent": "/obj/effect/statclick"
+ },
+ "/obj/effect/statclick/debug": {
+  "vars": {},
+  "parent": "/obj/effect/statclick"
+ },
+ "/obj/effect/statclick/ticket_list": {
+  "vars": {},
+  "parent": "/obj/effect/statclick"
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "/obj/item/wormhole_jaunter": {
+  "vars": {
+   "name": "wormhole jaunter",
+   "desc": "A single use device harnessing outdated wormhole technology, Nanotrasen has since turned its eyes to bluespace for more accurate teleportation. The wormholes it creates are unpleasant to travel through, to say the least.\nThanks to modifications provided by the Free Golems, this jaunter can be worn on the belt to provide protection from chasms.",
+   "icon": "icons/obj/mining.dmi",
+   "iconState": "Jaunter",
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "throwforce": 0,
+   "wClass": 2,
+   "throwSpeed": 3,
+   "throwRange": 5,
+   "slotFlags": 512
+  },
+  "parent": "/obj/item"
+ }
+}

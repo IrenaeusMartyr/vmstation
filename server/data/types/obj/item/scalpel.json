@@ -1,0 +1,101 @@
+{
+ "/obj/item/scalpel": {
+  "vars": {
+   "name": "scalpel",
+   "desc": "Cut, cut, and once more cut.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "scalpel",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "flags1": 32,
+   "itemFlags": 4096,
+   "force": 10,
+   "wClass": 1,
+   "throwforce": 5,
+   "throwSpeed": 3,
+   "throwRange": 5,
+   "materials": {
+    "/datum/material/iron": 4000,
+    "/datum/material/glass": 1000
+   },
+   "attackVerb": [
+    "attacked",
+    "slashed",
+    "stabbed",
+    "sliced",
+    "torn",
+    "ripped",
+    "diced",
+    "cut"
+   ],
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "sharpness": 2
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/scalpel/advanced": {
+  "vars": {
+   "name": "laser scalpel",
+   "desc": "An advanced scalpel which uses laser technology to cut. It's set to scalpel mode.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "scalpel_a",
+   "hitsound": "sound/weapons/blade1.ogg",
+   "force": 16,
+   "toolspeed": 0.7,
+   "lightColor": "#64C864"
+  },
+  "parent": "/obj/item/scalpel"
+ },
+ "/obj/item/scalpel/alien": {
+  "vars": {
+   "name": "alien scalpel",
+   "desc": "It's a gleaming sharp knife made out of silvery-green metal.",
+   "icon": "icons/obj/abductor.dmi",
+   "toolspeed": 0.25
+  },
+  "parent": "/obj/item/scalpel"
+ },
+ "/obj/item/scalpel/augment": {
+  "vars": {
+   "name": "scalpel",
+   "desc": "Ultra-sharp blade attached directly to your bone for extra-accuracy.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "scalpel",
+   "force": 10,
+   "wClass": 1,
+   "throwforce": 5,
+   "throwSpeed": 3,
+   "throwRange": 5,
+   "materials": {
+    "/datum/material/iron": 4000,
+    "/datum/material/glass": 1000
+   },
+   "attackVerb": [
+    "attacked",
+    "slashed",
+    "stabbed",
+    "sliced",
+    "torn",
+    "ripped",
+    "diced",
+    "cut"
+   ],
+   "toolspeed": 0.5,
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "sharpness": 2
+  },
+  "parent": "/obj/item/scalpel"
+ },
+ "/obj/item/scalpel/supermatter": {
+  "vars": {
+   "name": "supermatter scalpel",
+   "desc": "A scalpel with a fragile tip of condensed hyper-noblium gas, searingly cold to the touch, that can safely shave a sliver off a supermatter crystal.",
+   "icon": "icons/obj/nuke_tools.dmi",
+   "iconState": "supermatter_scalpel",
+   "toolspeed": 0.5,
+   "damtype": "fire",
+   "usesound": "sound/weapons/bladeslice.ogg"
+  },
+  "parent": "/obj/item/scalpel"
+ }
+}

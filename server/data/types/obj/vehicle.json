@@ -1,0 +1,306 @@
+{
+ "/obj/vehicle": {
+  "vars": {
+   "name": "generic vehicle",
+   "desc": "Yell at coderbus.",
+   "icon": "icons/obj/vehicles.dmi",
+   "iconState": "fuckyou",
+   "maxIntegrity": 300,
+   "armor": {
+    "melee": 30,
+    "bullet": 30,
+    "laser": 30,
+    "energy": 0,
+    "bomb": 30,
+    "bio": 0,
+    "rad": 0,
+    "fire": 60,
+    "acid": 60
+   },
+   "density": true,
+   "anchored": false,
+   "maxOccupants": 1,
+   "maxDrivers": 1,
+   "movedelay": 2,
+   "lastmove": 0,
+   "keyTypeExact": true,
+   "canmove": true,
+   "emulateDoorBumps": true,
+   "defaultDriverMove": true,
+   "areLegsExposed": false
+  },
+  "parent": "/obj"
+ },
+ "/obj/vehicle/ridden": {
+  "vars": {
+   "name": "ridden vehicle",
+   "canBuckle": true,
+   "maxBuckledMobs": 1,
+   "buckleLying": false,
+   "defaultDriverMove": false,
+   "legsRequired": 2,
+   "armsRequired": 1,
+   "fallOffIfMissingArms": false,
+   "messageCooldown": 0
+  },
+  "parent": "/obj/vehicle"
+ },
+ "/obj/vehicle/ridden/atv": {
+  "vars": {
+   "name": "all-terrain vehicle",
+   "desc": "An all-terrain vehicle built for traversing rough terrain with ease. One of the few old-Earth technologies that are still relevant on most planet-bound outposts.",
+   "iconState": "atv",
+   "maxIntegrity": 150,
+   "armor": {
+    "melee": 50,
+    "bullet": 25,
+    "laser": 20,
+    "energy": 0,
+    "bomb": 50,
+    "bio": 0,
+    "rad": 0,
+    "fire": 60,
+    "acid": 60
+   },
+   "keyType": {
+    "$type": "/obj/item/key"
+   },
+   "integrityFailure": 70
+  },
+  "parent": "/obj/vehicle/ridden"
+ },
+ "/obj/vehicle/ridden/atv/turret": {
+  "vars": {
+   "turret": null
+  },
+  "parent": "/obj/vehicle/ridden/atv"
+ },
+ "/obj/vehicle/ridden/bicycle": {
+  "vars": {
+   "name": "bicycle",
+   "desc": "Keep away from electricity.",
+   "iconState": "bicycle",
+   "fallOffIfMissingArms": true
+  },
+  "parent": "/obj/vehicle/ridden"
+ },
+ "/obj/vehicle/ridden/janicart": {
+  "vars": {
+   "name": "janicart (pimpin' ride)",
+   "desc": "A brave janitor cyborg gave its life to produce such an amazing combination of speed and utility.",
+   "iconState": "pussywagon",
+   "keyType": {
+    "$type": "/obj/item/key/janitor"
+   },
+   "mybag": null,
+   "floorbuffer": false
+  },
+  "parent": "/obj/vehicle/ridden"
+ },
+ "/obj/vehicle/ridden/janicart/upgraded": {
+  "vars": {
+   "floorbuffer": true
+  },
+  "parent": "/obj/vehicle/ridden/janicart"
+ },
+ "/obj/vehicle/ridden/lavaboat": {
+  "vars": {
+   "name": "lava boat",
+   "desc": "A boat used for traversing lava.",
+   "iconState": "goliath_boat",
+   "icon": "icons/obj/lavaland/dragonboat.dmi",
+   "resistanceFlags": 3,
+   "canBuckle": true,
+   "legsRequired": 0,
+   "armsRequired": 0
+  },
+  "parent": "/obj/vehicle/ridden"
+ },
+ "/obj/vehicle/ridden/lavaboat/dragon": {
+  "vars": {
+   "name": "mysterious boat",
+   "desc": "This boat moves where you will it, without the need for an oar.",
+   "iconState": "dragon_boat"
+  },
+  "parent": "/obj/vehicle/ridden/lavaboat"
+ },
+ "/obj/vehicle/ridden/lavaboat/plasma": {
+  "vars": {
+   "name": "plasma boat",
+   "desc": "A boat used for traversing the streams of plasma without turning into an icecube.",
+   "iconState": "goliath_boat",
+   "icon": "icons/obj/lavaland/dragonboat.dmi",
+   "resistanceFlags": 128,
+   "canBuckle": true
+  },
+  "parent": "/obj/vehicle/ridden/lavaboat"
+ },
+ "/obj/vehicle/ridden/scooter": {
+  "vars": {
+   "name": "scooter",
+   "desc": "A fun way to get around.",
+   "iconState": "scooter",
+   "areLegsExposed": true,
+   "fallOffIfMissingArms": true
+  },
+  "parent": "/obj/vehicle/ridden"
+ },
+ "/obj/vehicle/ridden/scooter/skateboard": {
+  "vars": {
+   "name": "skateboard",
+   "desc": "An unfinished scooter which can only barely be called a skateboard. It's still rideable, but probably unsafe. Looks like you'll need to add a few rods to make handlebars. Alt-click to adjust speed.",
+   "iconState": "skateboard",
+   "density": false,
+   "armsRequired": 0,
+   "fallOffIfMissingArms": false,
+   "adjustedSpeed": false
+  },
+  "parent": "/obj/vehicle/ridden/scooter"
+ },
+ "/obj/vehicle/ridden/scooter/wheelys": {
+  "vars": {
+   "name": "Wheely-Heels",
+   "desc": "Uses patented retractable wheel technology. Never sacrifice speed for style - not that this provides much of either.",
+   "icon": null,
+   "density": false
+  },
+  "parent": "/obj/vehicle/ridden/scooter"
+ },
+ "/obj/vehicle/ridden/secway": {
+  "vars": {
+   "name": "secway",
+   "desc": "A brave security cyborg gave its life to help you look like a complete tool.",
+   "iconState": "secway",
+   "maxIntegrity": 100,
+   "armor": {
+    "melee": 20,
+    "bullet": 15,
+    "laser": 10,
+    "energy": 0,
+    "bomb": 30,
+    "bio": 0,
+    "rad": 0,
+    "fire": 60,
+    "acid": 60
+   },
+   "keyType": {
+    "$type": "/obj/item/key/security"
+   },
+   "integrityFailure": 50
+  },
+  "parent": "/obj/vehicle/ridden"
+ },
+ "/obj/vehicle/ridden/space": {
+  "vars": {
+   "name": "Generic Space Vehicle!"
+  },
+  "parent": "/obj/vehicle/ridden"
+ },
+ "/obj/vehicle/ridden/space/speedbike": {
+  "vars": {
+   "name": "Speedbike",
+   "icon": "icons/obj/bike.dmi",
+   "iconState": "speedbike_blue",
+   "layer": 3.8,
+   "overlayState": "cover_blue"
+  },
+  "parent": "/obj/vehicle/ridden/space"
+ },
+ "/obj/vehicle/ridden/space/speedbike/red": {
+  "vars": {
+   "iconState": "speedbike_red",
+   "overlayState": "cover_red"
+  },
+  "parent": "/obj/vehicle/ridden/space/speedbike"
+ },
+ "/obj/vehicle/ridden/space/speedwagon": {
+  "vars": {
+   "name": "BM Speedwagon",
+   "desc": "Push it to the limit, walk along the razor's edge.",
+   "icon": "icons/obj/car.dmi",
+   "iconState": "speedwagon",
+   "layer": 3.8,
+   "maxBuckledMobs": 4,
+   "crashAll": false,
+   "pixelY": -48,
+   "pixelX": -48
+  },
+  "parent": "/obj/vehicle/ridden/space"
+ },
+ "/obj/vehicle/ridden/wheelchair": {
+  "vars": {
+   "name": "wheelchair",
+   "desc": "A chair with big wheels. It looks like you can move in this on your own.",
+   "icon": "icons/obj/vehicles.dmi",
+   "iconState": "wheelchair",
+   "layer": 3,
+   "maxIntegrity": 100,
+   "armor": {
+    "melee": 10,
+    "bullet": 10,
+    "laser": 10,
+    "energy": 0,
+    "bomb": 10,
+    "bio": 0,
+    "rad": 0,
+    "fire": 20,
+    "acid": 30
+   },
+   "legsRequired": 0,
+   "canmove": true,
+   "density": false
+  },
+  "parent": "/obj/vehicle/ridden"
+ },
+ "/obj/vehicle/sealed": {
+  "vars": {
+   "enterDelay": 20
+  },
+  "parent": "/obj/vehicle"
+ },
+ "/obj/vehicle/sealed/car": {
+  "vars": {
+   "layer": 4.1,
+   "anchored": true,
+   "defaultDriverMove": false,
+   "carTraits": 0,
+   "engineSound": "sound/vehicles/carrev.ogg",
+   "engineSoundLength": 20,
+   "escapeTime": 60
+  },
+  "parent": "/obj/vehicle/sealed"
+ },
+ "/obj/vehicle/sealed/car/clowncar": {
+  "vars": {
+   "name": "clown car",
+   "desc": "How someone could even fit in there is byond me.",
+   "iconState": "clowncar",
+   "maxIntegrity": 150,
+   "armor": {
+    "melee": 70,
+    "bullet": 40,
+    "laser": 40,
+    "energy": 0,
+    "bomb": 30,
+    "bio": 0,
+    "rad": 0,
+    "fire": 80,
+    "acid": 80
+   },
+   "enterDelay": 20,
+   "maxOccupants": 50,
+   "movedelay": 0.6,
+   "carTraits": 1,
+   "keyType": {
+    "$type": "/obj/item/bikehorn"
+   },
+   "keyTypeExact": false,
+   "droppingoil": false,
+   "RTDcooldown": 150,
+   "lastRTDtime": 0,
+   "cannonmode": false,
+   "cannonbusy": false
+  },
+  "parent": "/obj/vehicle/sealed/car"
+ }
+}

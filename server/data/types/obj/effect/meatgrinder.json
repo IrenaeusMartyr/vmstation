@@ -1,0 +1,14 @@
+{
+ "/obj/effect/meatgrinder": {
+  "vars": {
+   "name": "Meat Grinder",
+   "desc": "What is that thing?",
+   "density": true,
+   "anchored": true,
+   "icon": "icons/mob/blob.dmi",
+   "iconState": "blobpod",
+   "triggered": 0
+  },
+  "parent": "/obj/effect"
+ }
+}

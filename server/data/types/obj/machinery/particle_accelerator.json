@@ -1,0 +1,28 @@
+{
+ "/obj/machinery/particle_accelerator": {
+  "vars": {},
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/particle_accelerator/control_box": {
+  "vars": {
+   "name": "Particle Accelerator Control Console",
+   "desc": "This controls the density of the particles.",
+   "icon": "icons/obj/machines/particle_accelerator.dmi",
+   "iconState": "control_box",
+   "anchored": false,
+   "density": true,
+   "usePower": 0,
+   "idlePowerUsage": 500,
+   "activePowerUsage": 10000,
+   "dir": 1,
+   "strengthUpperLimit": 2,
+   "interfaceControl": 1,
+   "assembled": false,
+   "active": false,
+   "strength": 0,
+   "powered": false,
+   "mouseOpacity": 2
+  },
+  "parent": "/obj/machinery/particle_accelerator"
+ }
+}

@@ -1,0 +1,100 @@
+{
+ "/obj/item/bot_assembly": {
+  "vars": {
+   "icon": "icons/mob/aibots.dmi",
+   "wClass": 3,
+   "force": 3,
+   "throwSpeed": 2,
+   "throwRange": 5,
+   "buildStep": 0,
+   "robotArm": {
+    "$type": "/obj/item/bodypart/r_arm/robot"
+   }
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/bot_assembly/cleanbot": {
+  "vars": {
+   "desc": "It's a bucket with a sensor attached.",
+   "name": "incomplete cleanbot assembly",
+   "iconState": "bucket_proxy",
+   "throwforce": 5,
+   "createdName": "Cleanbot"
+  },
+  "parent": "/obj/item/bot_assembly"
+ },
+ "/obj/item/bot_assembly/ed209": {
+  "vars": {
+   "name": "incomplete ED-209 assembly",
+   "desc": "Some sort of bizarre assembly.",
+   "iconState": "ed209_frame",
+   "itemState": "ed209_frame",
+   "createdName": "ED-209 Security Robot",
+   "lasercolor": "",
+   "vestType": {
+    "$type": "/obj/item/clothing/suit/armor/vest"
+   }
+  },
+  "parent": "/obj/item/bot_assembly"
+ },
+ "/obj/item/bot_assembly/firebot": {
+  "vars": {
+   "name": "incomplete firebot assembly",
+   "desc": "A fire extinguisher with an arm attached to it.",
+   "iconState": "firebot_arm",
+   "createdName": "Firebot"
+  },
+  "parent": "/obj/item/bot_assembly"
+ },
+ "/obj/item/bot_assembly/floorbot": {
+  "vars": {
+   "desc": "It's a toolbox with tiles sticking out the top.",
+   "name": "tiles and toolbox",
+   "iconState": "toolbox_tiles",
+   "throwforce": 10,
+   "createdName": "Floorbot",
+   "toolbox": {
+    "$type": "/obj/item/storage/toolbox/mechanical"
+   },
+   "toolboxColor": ""
+  },
+  "parent": "/obj/item/bot_assembly"
+ },
+ "/obj/item/bot_assembly/honkbot": {
+  "vars": {
+   "name": "incomplete honkbot assembly",
+   "desc": "The clown's up to no good once more",
+   "iconState": "honkbot_arm",
+   "createdName": "Honkbot"
+  },
+  "parent": "/obj/item/bot_assembly"
+ },
+ "/obj/item/bot_assembly/medbot": {
+  "vars": {
+   "name": "incomplete medibot assembly",
+   "desc": "A first aid kit with a robot arm permanently grafted to it.",
+   "iconState": "firstaid_arm",
+   "createdName": "Medibot",
+   "skin": null,
+   "healthanalyzer": {
+    "$type": "/obj/item/healthanalyzer"
+   },
+   "firstaid": {
+    "$type": "/obj/item/storage/firstaid"
+   }
+  },
+  "parent": "/obj/item/bot_assembly"
+ },
+ "/obj/item/bot_assembly/secbot": {
+  "vars": {
+   "name": "incomplete securitron assembly",
+   "desc": "Some sort of bizarre assembly made from a proximity sensor, helmet, and signaler.",
+   "iconState": "helmet_signaler",
+   "itemState": "helmet",
+   "createdName": "Securitron",
+   "swordamt": 0,
+   "toyswordamt": 0
+  },
+  "parent": "/obj/item/bot_assembly"
+ }
+}

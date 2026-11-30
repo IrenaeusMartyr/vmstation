@@ -1,0 +1,123 @@
+{
+ "/area/science": {
+  "vars": {
+   "name": "Science Division",
+   "iconState": "toxlab"
+  },
+  "parent": "/area"
+ },
+ "/area/science/explab": {
+  "vars": {
+   "name": "Experimentation Lab",
+   "iconState": "toxmisc"
+  },
+  "parent": "/area/science"
+ },
+ "/area/science/lab": {
+  "vars": {
+   "name": "Research and Development",
+   "iconState": "toxlab"
+  },
+  "parent": "/area/science"
+ },
+ "/area/science/misc_lab": {
+  "vars": {
+   "name": "Testing Lab",
+   "iconState": "toxmisc"
+  },
+  "parent": "/area/science"
+ },
+ "/area/science/misc_lab/range": {
+  "vars": {
+   "name": "Research Testing Range",
+   "iconState": "toxmisc"
+  },
+  "parent": "/area/science/misc_lab"
+ },
+ "/area/science/mixing": {
+  "vars": {
+   "name": "Toxins Mixing Lab",
+   "iconState": "toxmix"
+  },
+  "parent": "/area/science"
+ },
+ "/area/science/mixing/chamber": {
+  "vars": {
+   "name": "Toxins Mixing Chamber",
+   "iconState": "toxmix",
+   "validTerritory": false
+  },
+  "parent": "/area/science/mixing"
+ },
+ "/area/science/nanite": {
+  "vars": {
+   "name": "Nanite Lab",
+   "iconState": "toxmisc"
+  },
+  "parent": "/area/science"
+ },
+ "/area/science/research": {
+  "vars": {
+   "name": "Research Division",
+   "iconState": "medresearch"
+  },
+  "parent": "/area/science"
+ },
+ "/area/science/research/abandoned": {
+  "vars": {
+   "name": "Abandoned Research Lab",
+   "iconState": "medresearch"
+  },
+  "parent": "/area/science/research"
+ },
+ "/area/science/robotics": {
+  "vars": {
+   "name": "Robotics",
+   "iconState": "medresearch"
+  },
+  "parent": "/area/science"
+ },
+ "/area/science/robotics/lab": {
+  "vars": {
+   "name": "Robotics Lab",
+   "iconState": "ass_line"
+  },
+  "parent": "/area/science/robotics"
+ },
+ "/area/science/robotics/mechbay": {
+  "vars": {
+   "name": "Mech Bay",
+   "iconState": "mechbay"
+  },
+  "parent": "/area/science/robotics"
+ },
+ "/area/science/server": {
+  "vars": {
+   "name": "Research Division Server Room",
+   "iconState": "server"
+  },
+  "parent": "/area/science"
+ },
+ "/area/science/storage": {
+  "vars": {
+   "name": "Toxins Storage",
+   "iconState": "toxstorage"
+  },
+  "parent": "/area/science"
+ },
+ "/area/science/test_area": {
+  "vars": {
+   "validTerritory": false,
+   "name": "Toxins Test Area",
+   "iconState": "toxtest"
+  },
+  "parent": "/area/science"
+ },
+ "/area/science/xenobiology": {
+  "vars": {
+   "name": "Xenobiology Lab",
+   "iconState": "toxlab"
+  },
+  "parent": "/area/science"
+ }
+}

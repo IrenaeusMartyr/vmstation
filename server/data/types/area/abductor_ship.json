@@ -1,0 +1,13 @@
+{
+ "/area/abductor_ship": {
+  "vars": {
+   "name": "Abductor Ship",
+   "iconState": "yellow",
+   "requiresPower": false,
+   "noteleport": true,
+   "hasGravity": 1,
+   "flags1": 0
+  },
+  "parent": "/area"
+ }
+}

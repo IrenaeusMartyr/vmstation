@@ -1,0 +1,28 @@
+{
+ "/obj/item/scythe": {
+  "vars": {
+   "iconState": "scythe0",
+   "lefthandFile": "icons/mob/inhands/weapons/polearms_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/polearms_righthand.dmi",
+   "name": "scythe",
+   "desc": "A sharp and curved blade on a long fibremetal handle, this tool makes it easy to reap what you sow.",
+   "force": 13,
+   "throwforce": 5,
+   "throwSpeed": 2,
+   "throwRange": 3,
+   "wClass": 4,
+   "flags1": 32,
+   "armourPenetration": 20,
+   "slotFlags": 1024,
+   "attackVerb": [
+    "chopped",
+    "sliced",
+    "cut",
+    "reaped"
+   ],
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "swiping": false
+  },
+  "parent": "/obj/item"
+ }
+}

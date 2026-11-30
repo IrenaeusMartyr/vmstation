@@ -1,0 +1,32 @@
+{
+ "/obj/item/resonator": {
+  "vars": {
+   "name": "resonator",
+   "icon": "icons/obj/mining.dmi",
+   "iconState": "resonator",
+   "itemState": "resonator",
+   "lefthandFile": "icons/mob/inhands/equipment/mining_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/mining_righthand.dmi",
+   "desc": "A handheld device that creates small fields of energy that resonate until they detonate, crushing rock. It does increased damage in low pressure.",
+   "wClass": 3,
+   "force": 15,
+   "throwforce": 10,
+   "burstTime": 30,
+   "fieldlimit": 4,
+   "fields": [],
+   "quickBurstMod": 0.8
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/resonator/upgraded": {
+  "vars": {
+   "name": "upgraded resonator",
+   "desc": "An upgraded version of the resonator that can produce more fields at once, as well as having no damage penalty for bursting a resonance field early.",
+   "iconState": "resonator_u",
+   "itemState": "resonator_u",
+   "fieldlimit": 6,
+   "quickBurstMod": 1
+  },
+  "parent": "/obj/item/resonator"
+ }
+}

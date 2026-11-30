@@ -1,0 +1,334 @@
+{
+ "/obj/structure/fluff": {
+  "vars": {
+   "name": "fluff structure",
+   "desc": "Fluffier than a sheep. This shouldn't exist.",
+   "icon": "icons/obj/stationobjs.dmi",
+   "iconState": "minibar",
+   "anchored": true,
+   "density": false,
+   "opacity": 0,
+   "deconstructible": true
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/fluff/arc": {
+  "vars": {
+   "name": "Tomb of the Unknown Employee",
+   "desc": "Here rests an unknown employee\nUnknown by name or rank\nWhose acts will not be forgotten",
+   "icon": "icons/obj/tomb.dmi",
+   "iconState": "memorial",
+   "density": true,
+   "anchored": true
+  },
+  "parent": "/obj/structure/fluff"
+ },
+ "/obj/structure/fluff/beach_towel": {
+  "vars": {
+   "name": "beach towel",
+   "desc": "A towel decorated in various beach-themed designs.",
+   "icon": "icons/obj/fluff.dmi",
+   "iconState": "railing",
+   "density": false,
+   "anchored": true,
+   "deconstructible": false
+  },
+  "parent": "/obj/structure/fluff"
+ },
+ "/obj/structure/fluff/beach_umbrella": {
+  "vars": {
+   "name": "beach umbrella",
+   "desc": "A fancy umbrella designed to keep the sun off beach-goers.",
+   "icon": "icons/obj/fluff.dmi",
+   "iconState": "brella",
+   "density": false,
+   "anchored": true,
+   "deconstructible": false
+  },
+  "parent": "/obj/structure/fluff"
+ },
+ "/obj/structure/fluff/beach_umbrella/cap": {
+  "vars": {
+   "iconState": "cap_brella"
+  },
+  "parent": "/obj/structure/fluff/beach_umbrella"
+ },
+ "/obj/structure/fluff/beach_umbrella/engine": {
+  "vars": {
+   "iconState": "ce_brella"
+  },
+  "parent": "/obj/structure/fluff/beach_umbrella"
+ },
+ "/obj/structure/fluff/beach_umbrella/science": {
+  "vars": {
+   "iconState": "rd_brella"
+  },
+  "parent": "/obj/structure/fluff/beach_umbrella"
+ },
+ "/obj/structure/fluff/beach_umbrella/security": {
+  "vars": {
+   "iconState": "hos_brella"
+  },
+  "parent": "/obj/structure/fluff/beach_umbrella"
+ },
+ "/obj/structure/fluff/beach_umbrella/syndi": {
+  "vars": {
+   "iconState": "syndi_brella"
+  },
+  "parent": "/obj/structure/fluff/beach_umbrella"
+ },
+ "/obj/structure/fluff/big_chain": {
+  "vars": {
+   "name": "giant chain",
+   "desc": "A towering link of chains leading up to the ceiling.",
+   "icon": "icons/effects/32x96.dmi",
+   "iconState": "chain",
+   "layer": 3.2,
+   "anchored": true,
+   "density": true,
+   "deconstructible": false
+  },
+  "parent": "/obj/structure/fluff"
+ },
+ "/obj/structure/fluff/broken_flooring": {
+  "vars": {
+   "name": "broken tiling",
+   "desc": "A segment of broken flooring.",
+   "icon": "icons/obj/brokentiling.dmi",
+   "iconState": "corner"
+  },
+  "parent": "/obj/structure/fluff"
+ },
+ "/obj/structure/fluff/bus": {
+  "vars": {
+   "name": "bus",
+   "desc": "GO TO SCHOOL. READ A BOOK.",
+   "icon": "icons/obj/bus.dmi",
+   "density": true,
+   "anchored": true,
+   "deconstructible": false
+  },
+  "parent": "/obj/structure/fluff"
+ },
+ "/obj/structure/fluff/bus/dense": {
+  "vars": {
+   "name": "bus",
+   "iconState": "backwall"
+  },
+  "parent": "/obj/structure/fluff/bus"
+ },
+ "/obj/structure/fluff/bus/passable": {
+  "vars": {
+   "name": "bus",
+   "iconState": "frontwalltop",
+   "density": false,
+   "layer": 4.5
+  },
+  "parent": "/obj/structure/fluff/bus"
+ },
+ "/obj/structure/fluff/bus/passable/seat": {
+  "vars": {
+   "name": "seat",
+   "desc": "Buckle up! ...What do you mean, there's no seatbelts?!",
+   "iconState": "backseat",
+   "pixelY": 17,
+   "layer": 3
+  },
+  "parent": "/obj/structure/fluff/bus/passable"
+ },
+ "/obj/structure/fluff/bus/passable/seat/driver": {
+  "vars": {
+   "name": "driver's seat",
+   "desc": "Space Jesus is my copilot.",
+   "iconState": "driverseat"
+  },
+  "parent": "/obj/structure/fluff/bus/passable/seat"
+ },
+ "/obj/structure/fluff/divine": {
+  "vars": {
+   "name": "Miracle",
+   "icon": "icons/obj/hand_of_god_structures.dmi",
+   "anchored": true,
+   "density": true
+  },
+  "parent": "/obj/structure/fluff"
+ },
+ "/obj/structure/fluff/divine/conduit": {
+  "vars": {
+   "name": "conduit",
+   "desc": "It allows a deity to extend their reach.  Their powers are just as potent near a conduit as a nexus.",
+   "iconState": "conduit"
+  },
+  "parent": "/obj/structure/fluff/divine"
+ },
+ "/obj/structure/fluff/divine/convertaltar": {
+  "vars": {
+   "name": "conversion altar",
+   "desc": "An altar dedicated to a deity.",
+   "iconState": "convertaltar",
+   "density": false,
+   "canBuckle": 1
+  },
+  "parent": "/obj/structure/fluff/divine"
+ },
+ "/obj/structure/fluff/divine/defensepylon": {
+  "vars": {
+   "name": "defense pylon",
+   "desc": "A pylon which is blessed to withstand many blows, and fire strong bolts at nonbelievers. A god can toggle it.",
+   "iconState": "defensepylon"
+  },
+  "parent": "/obj/structure/fluff/divine"
+ },
+ "/obj/structure/fluff/divine/nexus": {
+  "vars": {
+   "name": "nexus",
+   "desc": "It anchors a deity to this world. It radiates an unusual aura. It looks well protected from explosive shock.",
+   "iconState": "nexus"
+  },
+  "parent": "/obj/structure/fluff/divine"
+ },
+ "/obj/structure/fluff/divine/powerpylon": {
+  "vars": {
+   "name": "power pylon",
+   "desc": "A pylon which increases the deity's rate it can influence the world.",
+   "iconState": "powerpylon",
+   "canBuckle": 1
+  },
+  "parent": "/obj/structure/fluff/divine"
+ },
+ "/obj/structure/fluff/divine/shrine": {
+  "vars": {
+   "name": "shrine",
+   "desc": "A shrine dedicated to a deity.",
+   "iconState": "shrine"
+  },
+  "parent": "/obj/structure/fluff/divine"
+ },
+ "/obj/structure/fluff/drake_statue": {
+  "vars": {
+   "name": "drake statue",
+   "desc": "A towering basalt sculpture of a proud and regal drake. Its eyes are six glowing gemstones.",
+   "icon": "icons/effects/64x64.dmi",
+   "iconState": "drake_statue",
+   "pixelX": -16,
+   "density": true,
+   "deconstructible": false,
+   "layer": 4.3
+  },
+  "parent": "/obj/structure/fluff"
+ },
+ "/obj/structure/fluff/drake_statue/falling": {
+  "vars": {
+   "desc": "A towering basalt sculpture of a drake. Cracks run down its surface and parts of it have fallen off.",
+   "iconState": "drake_statue_falling"
+  },
+  "parent": "/obj/structure/fluff/drake_statue"
+ },
+ "/obj/structure/fluff/empty_cryostasis_sleeper": {
+  "vars": {
+   "name": "empty cryostasis sleeper",
+   "desc": "Although comfortable, this sleeper won't function as anything but a bed ever again.",
+   "icon": "icons/obj/lavaland/spawners.dmi",
+   "iconState": "cryostasis_sleeper_open"
+  },
+  "parent": "/obj/structure/fluff"
+ },
+ "/obj/structure/fluff/empty_sleeper": {
+  "vars": {
+   "name": "empty sleeper",
+   "desc": "An open sleeper. It looks as though it would be awaiting another patient, were it not broken.",
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper-open"
+  },
+  "parent": "/obj/structure/fluff"
+ },
+ "/obj/structure/fluff/empty_sleeper/nanotrasen": {
+  "vars": {
+   "name": "broken hypersleep chamber",
+   "desc": {
+    "$raw": "\"A Nanotrasen hypersleep chamber - this one appears broken."
+   },
+   "iconState": "sleeper-o"
+  },
+  "parent": "/obj/structure/fluff/empty_sleeper"
+ },
+ "/obj/structure/fluff/empty_sleeper/syndicate": {
+  "vars": {
+   "iconState": "sleeper_s-open"
+  },
+  "parent": "/obj/structure/fluff/empty_sleeper"
+ },
+ "/obj/structure/fluff/empty_terrarium": {
+  "vars": {
+   "name": "empty terrarium",
+   "desc": "An ancient machine that seems to be used for storing plant matter. Its hatch is ajar.",
+   "icon": "icons/obj/lavaland/spawners.dmi",
+   "iconState": "terrarium_open",
+   "density": true
+  },
+  "parent": "/obj/structure/fluff"
+ },
+ "/obj/structure/fluff/fokoff_sign": {
+  "vars": {
+   "name": "crude sign",
+   "desc": "A crudely-made sign with the words 'fok of' written in some sort of red paint.",
+   "icon": "icons/obj/fluff.dmi",
+   "iconState": "fokof"
+  },
+  "parent": "/obj/structure/fluff"
+ },
+ "/obj/structure/fluff/iced_abductor": {
+  "vars": {
+   "name": "Mysterious Block of Ice",
+   "desc": "A shadowy figure lies in this sturdy-looking block of ice. Who knows where it came from?",
+   "icon": "icons/effects/freeze.dmi",
+   "iconState": "ice_ayy",
+   "density": true,
+   "deconstructible": false
+  },
+  "parent": "/obj/structure/fluff"
+ },
+ "/obj/structure/fluff/paper": {
+  "vars": {
+   "name": "dense lining of papers",
+   "desc": "A lining of paper scattered across the bottom of a wall.",
+   "icon": "icons/obj/fluff.dmi",
+   "iconState": "paper",
+   "deconstructible": false
+  },
+  "parent": "/obj/structure/fluff"
+ },
+ "/obj/structure/fluff/paper/corner": {
+  "vars": {
+   "iconState": "papercorner"
+  },
+  "parent": "/obj/structure/fluff/paper"
+ },
+ "/obj/structure/fluff/paper/stack": {
+  "vars": {
+   "name": "dense stack of papers",
+   "desc": "A stack of various papers, childish scribbles scattered across each page.",
+   "iconState": "paperstack"
+  },
+  "parent": "/obj/structure/fluff/paper"
+ },
+ "/obj/structure/fluff/railing": {
+  "vars": {
+   "name": "railing",
+   "desc": "Basic railing meant to protect idiots like you from falling.",
+   "icon": "icons/obj/fluff.dmi",
+   "iconState": "railing",
+   "density": true,
+   "anchored": true,
+   "deconstructible": false
+  },
+  "parent": "/obj/structure/fluff"
+ },
+ "/obj/structure/fluff/railing/corner": {
+  "vars": {
+   "iconState": "railing_corner",
+   "density": false
+  },
+  "parent": "/obj/structure/fluff/railing"
+ }
+}

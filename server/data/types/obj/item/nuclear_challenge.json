@@ -1,0 +1,28 @@
+{
+ "/obj/item/nuclear_challenge": {
+  "vars": {
+   "name": "Declaration of War (Challenge Mode)",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "gangtool-red",
+   "itemState": "radio",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "desc": {
+    "$raw": "\"Use to send a declaration of hostilities to the target, delaying your shuttle departure for 20 minutes while they prepare for your assault."
+   },
+   "declaringWar": false,
+   "uplinkType": {
+    "$type": "/obj/item/uplink/nuclear"
+   }
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/nuclear_challenge/clownops": {
+  "vars": {
+   "uplinkType": {
+    "$type": "/obj/item/uplink/clownop"
+   }
+  },
+  "parent": "/obj/item/nuclear_challenge"
+ }
+}

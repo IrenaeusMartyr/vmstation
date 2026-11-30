@@ -1,0 +1,28 @@
+{
+ "/obj/machinery/quantumpad": {
+  "vars": {
+   "name": "quantum pad",
+   "desc": "A bluespace quantum-linked telepad used for teleporting objects to other quantum pads.",
+   "icon": "icons/obj/telescience.dmi",
+   "iconState": "qpad-idle",
+   "usePower": 1,
+   "idlePowerUsage": 200,
+   "activePowerUsage": 5000,
+   "objFlags": 68,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/quantumpad"
+   },
+   "teleportCooldown": 400,
+   "teleportSpeed": 50,
+   "teleporting": false,
+   "powerEfficiency": 1,
+   "mapPadId": {
+    "$raw": "\"\" as text"
+   },
+   "mapPadLinkId": {
+    "$raw": "\"\" as text"
+   }
+  },
+  "parent": "/obj/machinery"
+ }
+}

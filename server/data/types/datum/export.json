@@ -1,0 +1,1696 @@
+{
+ "/datum/export": {
+  "vars": {
+   "unitName": "",
+   "message": "",
+   "cost": 100,
+   "kElasticity": 0.03333333333333333,
+   "exportTypes": [],
+   "includeSubtypes": true,
+   "excludeTypes": [],
+   "exportCategory": 1
+  },
+  "parent": "/datum"
+ },
+ "/datum/export/analyzer": {
+  "vars": {
+   "cost": 5,
+   "unitName": "analyzer",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/analyzer"
+    }
+   ]
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/analyzer/t_scanner": {
+  "vars": {
+   "cost": 10,
+   "unitName": "t-ray scanner",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/t_scanner"
+    }
+   ]
+  },
+  "parent": "/datum/export/analyzer"
+ },
+ "/datum/export/crowbar": {
+  "vars": {
+   "cost": 2,
+   "unitName": "crowbar",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/crowbar"
+    }
+   ]
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/extinguisher": {
+  "vars": {
+   "cost": 15,
+   "unitName": "fire extinguisher",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/extinguisher"
+    }
+   ],
+   "includeSubtypes": false
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/extinguisher/mini": {
+  "vars": {
+   "cost": 2,
+   "unitName": "pocket fire extinguisher",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/extinguisher/mini"
+    }
+   ]
+  },
+  "parent": "/datum/export/extinguisher"
+ },
+ "/datum/export/flashlight": {
+  "vars": {
+   "cost": 5,
+   "unitName": "flashlight",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/flashlight"
+    }
+   ],
+   "includeSubtypes": false
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/flashlight/flare": {
+  "vars": {
+   "cost": 2,
+   "unitName": "flare",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/flashlight/flare"
+    }
+   ]
+  },
+  "parent": "/datum/export/flashlight"
+ },
+ "/datum/export/flashlight/seclite": {
+  "vars": {
+   "cost": 10,
+   "unitName": "seclite",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/flashlight/seclite"
+    }
+   ]
+  },
+  "parent": "/datum/export/flashlight"
+ },
+ "/datum/export/gear": {
+  "vars": {},
+  "parent": "/datum/export"
+ },
+ "/datum/export/gear/bilton": {
+  "vars": {
+   "cost": 2500,
+   "unitName": "bilton wrangler boots",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/clothing/shoes/cowboy/fancy"
+    }
+   ]
+  },
+  "parent": "/datum/export/gear"
+ },
+ "/datum/export/gear/biohood": {
+  "vars": {
+   "cost": 50,
+   "unitName": "biosuit hood",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/clothing/head/bio_hood"
+    }
+   ]
+  },
+  "parent": "/datum/export/gear"
+ },
+ "/datum/export/gear/biosuit": {
+  "vars": {
+   "cost": 100,
+   "unitName": "biosuit",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/clothing/suit/bio_suit"
+    }
+   ]
+  },
+  "parent": "/datum/export/gear"
+ },
+ "/datum/export/gear/bombhelmet": {
+  "vars": {
+   "cost": 50,
+   "unitName": "bomb suit hood",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/clothing/head/bomb_hood"
+    }
+   ]
+  },
+  "parent": "/datum/export/gear"
+ },
+ "/datum/export/gear/bombsuit": {
+  "vars": {
+   "cost": 100,
+   "unitName": "bomb suit",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/clothing/suit/bomb_suit"
+    }
+   ]
+  },
+  "parent": "/datum/export/gear"
+ },
+ "/datum/export/gear/lizardboots": {
+  "vars": {
+   "cost": 350,
+   "unitName": "lizard skin boots",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/clothing/shoes/cowboy/lizard"
+    }
+   ],
+   "includeSubtypes": false
+  },
+  "parent": "/datum/export/gear"
+ },
+ "/datum/export/gear/lizardmasterwork": {
+  "vars": {
+   "cost": 1000,
+   "unitName": "Hugs-the-Feet lizard boots",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/clothing/shoes/cowboy/lizard/masterwork"
+    }
+   ]
+  },
+  "parent": "/datum/export/gear"
+ },
+ "/datum/export/gear/mask": {
+  "vars": {},
+  "parent": "/datum/export/gear"
+ },
+ "/datum/export/gear/mask/breath": {
+  "vars": {
+   "cost": 2,
+   "unitName": "breath mask",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/clothing/mask/breath"
+    }
+   ]
+  },
+  "parent": "/datum/export/gear/mask"
+ },
+ "/datum/export/gear/mask/gas": {
+  "vars": {
+   "cost": 10,
+   "unitName": "gas mask",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/clothing/mask/gas"
+    }
+   ],
+   "includeSubtypes": false
+  },
+  "parent": "/datum/export/gear/mask"
+ },
+ "/datum/export/gear/radhelmet": {
+  "vars": {
+   "cost": 50,
+   "unitName": "radsuit hood",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/clothing/head/radiation"
+    }
+   ]
+  },
+  "parent": "/datum/export/gear"
+ },
+ "/datum/export/gear/radsuit": {
+  "vars": {
+   "cost": 100,
+   "unitName": "radsuit",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/clothing/suit/radiation"
+    }
+   ]
+  },
+  "parent": "/datum/export/gear"
+ },
+ "/datum/export/gear/riot_shield": {
+  "vars": {
+   "cost": 100,
+   "unitName": "riot shield",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/shield/riot"
+    }
+   ]
+  },
+  "parent": "/datum/export/gear"
+ },
+ "/datum/export/gear/sec_armor": {
+  "vars": {
+   "cost": 100,
+   "unitName": "armor vest",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/clothing/suit/armor/vest"
+    }
+   ]
+  },
+  "parent": "/datum/export/gear"
+ },
+ "/datum/export/gear/sec_helmet": {
+  "vars": {
+   "cost": 100,
+   "unitName": "helmet",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/clothing/head/helmet/sec"
+    }
+   ]
+  },
+  "parent": "/datum/export/gear"
+ },
+ "/datum/export/gear/space": {
+  "vars": {},
+  "parent": "/datum/export/gear"
+ },
+ "/datum/export/gear/space/helmet": {
+  "vars": {
+   "cost": 75,
+   "unitName": "space helmet",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/clothing/head/helmet/space"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/space/eva"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/space/nasavoid"
+    }
+   ],
+   "includeSubtypes": false
+  },
+  "parent": "/datum/export/gear/space"
+ },
+ "/datum/export/gear/space/suit": {
+  "vars": {
+   "cost": 150,
+   "unitName": "space suit",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/clothing/suit/space"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/space/eva"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/space/nasavoid"
+    }
+   ],
+   "includeSubtypes": false
+  },
+  "parent": "/datum/export/gear/space"
+ },
+ "/datum/export/gear/space/syndiehelmet": {
+  "vars": {
+   "cost": 150,
+   "unitName": "Syndicate space helmet",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/clothing/head/helmet/space/syndicate"
+    }
+   ]
+  },
+  "parent": "/datum/export/gear/space"
+ },
+ "/datum/export/gear/space/syndiesuit": {
+  "vars": {
+   "cost": 300,
+   "unitName": "Syndicate space suit",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/clothing/suit/space/syndicate"
+    }
+   ]
+  },
+  "parent": "/datum/export/gear/space"
+ },
+ "/datum/export/large": {
+  "vars": {},
+  "parent": "/datum/export"
+ },
+ "/datum/export/large/barrier": {
+  "vars": {
+   "cost": 25,
+   "unitName": "security barrier",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/grenade/barrier"
+    },
+    {
+     "$type": "/obj/structure/barricade/security"
+    }
+   ]
+  },
+  "parent": "/datum/export/large"
+ },
+ "/datum/export/large/collector": {
+  "vars": {
+   "cost": 400,
+   "unitName": "radiation collector",
+   "exportTypes": [
+    {
+     "$type": "/obj/machinery/power/rad_collector"
+    }
+   ]
+  },
+  "parent": "/datum/export/large"
+ },
+ "/datum/export/large/crate": {
+  "vars": {
+   "cost": 500,
+   "kElasticity": 0,
+   "unitName": "crate",
+   "exportTypes": [
+    {
+     "$type": "/obj/structure/closet/crate"
+    }
+   ],
+   "excludeTypes": [
+    {
+     "$type": "/obj/structure/closet/crate/large"
+    },
+    {
+     "$type": "/obj/structure/closet/crate/wooden"
+    }
+   ]
+  },
+  "parent": "/datum/export/large"
+ },
+ "/datum/export/large/crate/coffin": {
+  "vars": {
+   "cost": 250,
+   "unitName": "coffin",
+   "exportTypes": [
+    {
+     "$type": "/obj/structure/closet/crate/coffin"
+    }
+   ]
+  },
+  "parent": "/datum/export/large/crate"
+ },
+ "/datum/export/large/crate/wood": {
+  "vars": {
+   "cost": 240,
+   "unitName": "wooden crate",
+   "exportTypes": [
+    {
+     "$type": "/obj/structure/closet/crate/wooden"
+    }
+   ],
+   "excludeTypes": []
+  },
+  "parent": "/datum/export/large/crate"
+ },
+ "/datum/export/large/crate/wooden": {
+  "vars": {
+   "cost": 100,
+   "unitName": "large wooden crate",
+   "exportTypes": [
+    {
+     "$type": "/obj/structure/closet/crate/large"
+    }
+   ],
+   "excludeTypes": []
+  },
+  "parent": "/datum/export/large/crate"
+ },
+ "/datum/export/large/crate/wooden/ore": {
+  "vars": {
+   "unitName": "ore box",
+   "exportTypes": [
+    {
+     "$type": "/obj/structure/ore_box"
+    }
+   ]
+  },
+  "parent": "/datum/export/large/crate/wooden"
+ },
+ "/datum/export/large/emitter": {
+  "vars": {
+   "cost": 550,
+   "unitName": "emitter",
+   "exportTypes": [
+    {
+     "$type": "/obj/machinery/power/emitter"
+    }
+   ]
+  },
+  "parent": "/datum/export/large"
+ },
+ "/datum/export/large/field_generator": {
+  "vars": {
+   "cost": 550,
+   "unitName": "field generator",
+   "exportTypes": [
+    {
+     "$type": "/obj/machinery/field/generator"
+    }
+   ]
+  },
+  "parent": "/datum/export/large"
+ },
+ "/datum/export/large/gas_canister": {
+  "vars": {
+   "cost": 10,
+   "unitName": "Gas Canister",
+   "exportTypes": [
+    {
+     "$type": "/obj/machinery/portable_atmospherics/canister"
+    }
+   ]
+  },
+  "parent": "/datum/export/large"
+ },
+ "/datum/export/large/grounding_rod": {
+  "vars": {
+   "cost": 350,
+   "unitName": "grounding rod",
+   "exportTypes": [
+    {
+     "$type": "/obj/machinery/power/grounding_rod"
+    }
+   ]
+  },
+  "parent": "/datum/export/large"
+ },
+ "/datum/export/large/iv": {
+  "vars": {
+   "cost": 50,
+   "unitName": "iv drip",
+   "exportTypes": [
+    {
+     "$type": "/obj/machinery/iv_drip"
+    }
+   ]
+  },
+  "parent": "/datum/export/large"
+ },
+ "/datum/export/large/pa": {
+  "vars": {
+   "cost": 350,
+   "unitName": "particle accelerator part",
+   "exportTypes": [
+    {
+     "$type": "/obj/structure/particle_accelerator"
+    }
+   ]
+  },
+  "parent": "/datum/export/large"
+ },
+ "/datum/export/large/pa/controls": {
+  "vars": {
+   "cost": 500,
+   "unitName": "particle accelerator control console",
+   "exportTypes": [
+    {
+     "$type": "/obj/machinery/particle_accelerator/control_box"
+    }
+   ]
+  },
+  "parent": "/datum/export/large/pa"
+ },
+ "/datum/export/large/pipedispenser": {
+  "vars": {
+   "cost": 500,
+   "unitName": "pipe dispenser",
+   "exportTypes": [
+    {
+     "$type": "/obj/machinery/pipedispenser"
+    }
+   ]
+  },
+  "parent": "/datum/export/large"
+ },
+ "/datum/export/large/reagent_dispenser": {
+  "vars": {
+   "cost": 100,
+   "contentsCost": 400
+  },
+  "parent": "/datum/export/large"
+ },
+ "/datum/export/large/reagent_dispenser/beer": {
+  "vars": {
+   "unitName": "beer keg",
+   "contentsCost": 700,
+   "exportTypes": [
+    {
+     "$type": "/obj/structure/reagent_dispensers/beerkeg"
+    }
+   ]
+  },
+  "parent": "/datum/export/large/reagent_dispenser"
+ },
+ "/datum/export/large/reagent_dispenser/fuel": {
+  "vars": {
+   "unitName": "fueltank",
+   "exportTypes": [
+    {
+     "$type": "/obj/structure/reagent_dispensers/fueltank"
+    }
+   ]
+  },
+  "parent": "/datum/export/large/reagent_dispenser"
+ },
+ "/datum/export/large/reagent_dispenser/water": {
+  "vars": {
+   "unitName": "watertank",
+   "exportTypes": [
+    {
+     "$type": "/obj/structure/reagent_dispensers/watertank"
+    }
+   ],
+   "contentsCost": 200
+  },
+  "parent": "/datum/export/large/reagent_dispenser"
+ },
+ "/datum/export/large/singulo_gen": {
+  "vars": {
+   "cost": 4000,
+   "unitName": "gravitational singularity generator",
+   "exportTypes": [
+    {
+     "$type": "/obj/machinery/the_singularitygen"
+    }
+   ],
+   "includeSubtypes": false
+  },
+  "parent": "/datum/export/large"
+ },
+ "/datum/export/large/supermatter": {
+  "vars": {
+   "cost": 8000,
+   "unitName": "supermatter shard",
+   "exportTypes": [
+    {
+     "$type": "/obj/machinery/power/supermatter_crystal/shard"
+    }
+   ]
+  },
+  "parent": "/datum/export/large"
+ },
+ "/datum/export/large/tesla_coil": {
+  "vars": {
+   "cost": 450,
+   "unitName": "tesla coil",
+   "exportTypes": [
+    {
+     "$type": "/obj/machinery/power/tesla_coil"
+    }
+   ]
+  },
+  "parent": "/datum/export/large"
+ },
+ "/datum/export/large/tesla_gen": {
+  "vars": {
+   "cost": 4000,
+   "unitName": "energy ball generator",
+   "exportTypes": [
+    {
+     "$type": "/obj/machinery/the_singularitygen/tesla"
+    }
+   ]
+  },
+  "parent": "/datum/export/large"
+ },
+ "/datum/export/lavaland": {
+  "vars": {},
+  "parent": "/datum/export"
+ },
+ "/datum/export/lavaland/major": {
+  "vars": {
+   "cost": 20000,
+   "unitName": "lava planet artifact",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/guardiancreator"
+    },
+    {
+     "$type": "/obj/item/rod_of_asclepius"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/space/hardsuit/ert/paranormal"
+    },
+    {
+     "$type": "/obj/item/prisoncube"
+    },
+    {
+     "$type": "/obj/item/staff/storm"
+    }
+   ]
+  },
+  "parent": "/datum/export/lavaland"
+ },
+ "/datum/export/lavaland/megafauna": {
+  "vars": {
+   "cost": 40000,
+   "unitName": "major lava planet artifact",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/hierophant_club"
+    },
+    {
+     "$type": "/obj/item/melee/transforming/cleaving_saw"
+    },
+    {
+     "$type": "/obj/item/organ/vocal_cords/colossus"
+    },
+    {
+     "$type": "/obj/machinery/anomalous_crystal"
+    },
+    {
+     "$type": "/obj/item/mayhem"
+    },
+    {
+     "$type": "/obj/item/blood_contract"
+    },
+    {
+     "$type": "/obj/item/gun/magic/staff/spellblade"
+    }
+   ]
+  },
+  "parent": "/datum/export/lavaland"
+ },
+ "/datum/export/lavaland/megafauna/hev": {
+  "vars": {},
+  "parent": "/datum/export/lavaland/megafauna"
+ },
+ "/datum/export/lavaland/megafauna/hev/helmet": {
+  "vars": {
+   "cost": 10000,
+   "unitName": "H.E.C.K. helmet",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/clothing/head/helmet/space/hostile_environment"
+    }
+   ]
+  },
+  "parent": "/datum/export/lavaland/megafauna/hev"
+ },
+ "/datum/export/lavaland/megafauna/hev/suit": {
+  "vars": {
+   "cost": 30000,
+   "unitName": "H.E.C.K. suit",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/clothing/suit/space/hostile_environment"
+    }
+   ]
+  },
+  "parent": "/datum/export/lavaland/megafauna/hev"
+ },
+ "/datum/export/lavaland/minor": {
+  "vars": {
+   "cost": 10000,
+   "unitName": "minor lava planet artifact",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/immortality_talisman"
+    },
+    {
+     "$type": "/obj/item/book_of_babel"
+    },
+    {
+     "$type": "/obj/item/gun/magic/hook"
+    },
+    {
+     "$type": "/obj/item/wisp_lantern"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/potion/flight"
+    },
+    {
+     "$type": "/obj/item/katana/cursed"
+    },
+    {
+     "$type": "/obj/item/clothing/glasses/godeye"
+    },
+    {
+     "$type": "/obj/item/melee/ghost_sword"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/space/hardsuit/cult"
+    },
+    {
+     "$type": "/obj/item/voodoo"
+    },
+    {
+     "$type": "/obj/item/grenade/clusterbuster/inferno"
+    },
+    {
+     "$type": "/obj/item/clothing/neck/necklace/memento_mori"
+    },
+    {
+     "$type": "/obj/item/organ/heart/cursed/wizard"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/hooded/cloak/drake"
+    },
+    {
+     "$type": "/obj/item/dragons_blood"
+    },
+    {
+     "$type": "/obj/item/lava_staff"
+    },
+    {
+     "$type": "/obj/item/ship_in_a_bottle"
+    },
+    {
+     "$type": "/obj/item/clothing/shoes/clown_shoes/banana_shoes"
+    },
+    {
+     "$type": "/obj/item/gun/magic/staff/honk"
+    },
+    {
+     "$type": "/obj/item/kitchen/knife/envy"
+    },
+    {
+     "$type": "/obj/item/gun/ballistic/revolver/russian/soul"
+    },
+    {
+     "$type": "/obj/item/veilrender/vealrender"
+    }
+   ]
+  },
+  "parent": "/datum/export/lavaland"
+ },
+ "/datum/export/manifest_correct": {
+  "vars": {
+   "cost": 200,
+   "kElasticity": 0,
+   "unitName": "approved manifest",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/paper/fluff/jobs/cargo/manifest"
+    }
+   ]
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/manifest_correct_denied": {
+  "vars": {
+   "cost": 500,
+   "unitName": "erroneously denied manifest",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/paper/fluff/jobs/cargo/manifest"
+    }
+   ]
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/manifest_error": {
+  "vars": {
+   "unitName": "erroneously approved manifest",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/paper/fluff/jobs/cargo/manifest"
+    }
+   ]
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/manifest_error_denied": {
+  "vars": {
+   "cost": -500,
+   "kElasticity": 0,
+   "unitName": "correctly denied manifest",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/paper/fluff/jobs/cargo/manifest"
+    }
+   ]
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/material": {
+  "vars": {
+   "cost": 5,
+   "message": "cm3 of developer's tears. Please, report this on github",
+   "materialId": null,
+   "exportTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/mineral"
+    },
+    {
+     "$type": "/obj/item/stack/tile/mineral"
+    },
+    {
+     "$type": "/obj/item/stack/ore"
+    },
+    {
+     "$type": "/obj/item/coin"
+    }
+   ]
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/material/bananium": {
+  "vars": {
+   "cost": 1000,
+   "materialId": {
+    "$type": "/datum/material/bananium"
+   },
+   "message": "cm3 of bananium"
+  },
+  "parent": "/datum/export/material"
+ },
+ "/datum/export/material/diamond": {
+  "vars": {
+   "cost": 500,
+   "materialId": {
+    "$type": "/datum/material/diamond"
+   },
+   "message": "cm3 of diamonds"
+  },
+  "parent": "/datum/export/material"
+ },
+ "/datum/export/material/glass": {
+  "vars": {
+   "cost": 5,
+   "message": "cm3 of glass",
+   "materialId": {
+    "$type": "/datum/material/glass"
+   },
+   "exportTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/glass"
+    },
+    {
+     "$type": "/obj/item/stack/ore"
+    },
+    {
+     "$type": "/obj/item/shard"
+    }
+   ]
+  },
+  "parent": "/datum/export/material"
+ },
+ "/datum/export/material/gold": {
+  "vars": {
+   "cost": 125,
+   "materialId": {
+    "$type": "/datum/material/gold"
+   },
+   "message": "cm3 of gold"
+  },
+  "parent": "/datum/export/material"
+ },
+ "/datum/export/material/metal": {
+  "vars": {
+   "cost": 5,
+   "message": "cm3 of metal",
+   "materialId": {
+    "$type": "/datum/material/iron"
+   },
+   "exportTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/metal"
+    },
+    {
+     "$type": "/obj/item/stack/tile/plasteel"
+    },
+    {
+     "$type": "/obj/item/stack/rods"
+    },
+    {
+     "$type": "/obj/item/stack/ore"
+    },
+    {
+     "$type": "/obj/item/coin"
+    }
+   ]
+  },
+  "parent": "/datum/export/material"
+ },
+ "/datum/export/material/plasma": {
+  "vars": {
+   "cost": 200,
+   "kElasticity": 0,
+   "materialId": {
+    "$type": "/datum/material/plasma"
+   },
+   "message": "cm3 of plasma"
+  },
+  "parent": "/datum/export/material"
+ },
+ "/datum/export/material/plastitanium": {
+  "vars": {
+   "cost": 325,
+   "materialId": {
+    "$type": "/datum/material/titanium"
+   },
+   "message": "cm3 of plastitanium"
+  },
+  "parent": "/datum/export/material"
+ },
+ "/datum/export/material/silver": {
+  "vars": {
+   "cost": 50,
+   "materialId": {
+    "$type": "/datum/material/silver"
+   },
+   "message": "cm3 of silver"
+  },
+  "parent": "/datum/export/material"
+ },
+ "/datum/export/material/titanium": {
+  "vars": {
+   "cost": 125,
+   "materialId": {
+    "$type": "/datum/material/titanium"
+   },
+   "message": "cm3 of titanium"
+  },
+  "parent": "/datum/export/material"
+ },
+ "/datum/export/material/uranium": {
+  "vars": {
+   "cost": 100,
+   "materialId": {
+    "$type": "/datum/material/uranium"
+   },
+   "message": "cm3 of uranium"
+  },
+  "parent": "/datum/export/material"
+ },
+ "/datum/export/pirate": {
+  "vars": {
+   "exportCategory": 8
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/pirate/cash": {
+  "vars": {
+   "cost": 1,
+   "unitName": "bills",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/stack/spacecash"
+    }
+   ]
+  },
+  "parent": "/datum/export/pirate"
+ },
+ "/datum/export/pirate/holochip": {
+  "vars": {
+   "cost": 1,
+   "unitName": "holochip",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/holochip"
+    }
+   ]
+  },
+  "parent": "/datum/export/pirate"
+ },
+ "/datum/export/pirate/parrot": {
+  "vars": {
+   "cost": 2000,
+   "unitName": "alive parrot",
+   "exportTypes": [
+    {
+     "$type": "/mob/living/simple_animal/parrot"
+    }
+   ]
+  },
+  "parent": "/datum/export/pirate"
+ },
+ "/datum/export/pirate/ransom": {
+  "vars": {
+   "cost": 3000,
+   "unitName": "hostage",
+   "exportTypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ]
+  },
+  "parent": "/datum/export/pirate"
+ },
+ "/datum/export/radio": {
+  "vars": {
+   "cost": 5,
+   "unitName": "radio",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/radio"
+    }
+   ],
+   "excludeTypes": [
+    {
+     "$type": "/obj/item/radio/mech"
+    }
+   ]
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/rbd": {
+  "vars": {
+   "cost": 50,
+   "unitName": "rapid belt device",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/pipe_dispenser/belt"
+    }
+   ]
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/rcd": {
+  "vars": {
+   "cost": 100,
+   "unitName": "rapid construction device",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/construction/rcd"
+    }
+   ]
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/rcd_ammo": {
+  "vars": {
+   "cost": 60,
+   "unitName": "compressed matter cardridge",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/rcd_ammo"
+    }
+   ]
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/rpd": {
+  "vars": {
+   "cost": 100,
+   "unitName": "rapid piping device",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/pipe_dispenser"
+    }
+   ]
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/screwdriver": {
+  "vars": {
+   "cost": 2,
+   "unitName": "screwdriver",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/screwdriver"
+    }
+   ],
+   "includeSubtypes": false
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/seed": {
+  "vars": {
+   "cost": 50,
+   "kElasticity": 1,
+   "unitName": "new plant species sample",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/seeds"
+    }
+   ],
+   "needsDiscovery": false
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/seed/potency": {
+  "vars": {
+   "cost": 2.5,
+   "unitName": "improved plant sample",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/seeds"
+    }
+   ],
+   "needsDiscovery": true
+  },
+  "parent": "/datum/export/seed"
+ },
+ "/datum/export/singulo": {
+  "vars": {
+   "cost": 1,
+   "unitName": "singularity",
+   "exportTypes": [
+    {
+     "$type": "/obj/singularity"
+    }
+   ],
+   "includeSubtypes": false
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/singulo/tesla": {
+  "vars": {
+   "unitName": "energy ball",
+   "exportTypes": [
+    {
+     "$type": "/obj/singularity/energy_ball"
+    }
+   ]
+  },
+  "parent": "/datum/export/singulo"
+ },
+ "/datum/export/solar": {
+  "vars": {},
+  "parent": "/datum/export"
+ },
+ "/datum/export/solar/assembly": {
+  "vars": {
+   "cost": 50,
+   "unitName": "solar panel assembly",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/solar_assembly"
+    }
+   ]
+  },
+  "parent": "/datum/export/solar"
+ },
+ "/datum/export/solar/control_board": {
+  "vars": {
+   "cost": 150,
+   "unitName": "solar panel control board",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/circuitboard/computer/solar_control"
+    }
+   ]
+  },
+  "parent": "/datum/export/solar"
+ },
+ "/datum/export/solar/tracker_board": {
+  "vars": {
+   "cost": 100,
+   "unitName": "solar tracker board",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/electronics/tracker"
+    }
+   ]
+  },
+  "parent": "/datum/export/solar"
+ },
+ "/datum/export/stack": {
+  "vars": {
+   "unitName": "sheet"
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/stack/abductor": {
+  "vars": {
+   "cost": 1000,
+   "message": "of alien alloy",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/mineral/abductor"
+    }
+   ]
+  },
+  "parent": "/datum/export/stack"
+ },
+ "/datum/export/stack/adamantine": {
+  "vars": {
+   "unitName": "bar",
+   "cost": 500,
+   "message": "of adamantine",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/mineral/adamantine"
+    }
+   ]
+  },
+  "parent": "/datum/export/stack"
+ },
+ "/datum/export/stack/bscrystal": {
+  "vars": {
+   "cost": 300,
+   "message": "of bluespace crystals",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/bluespace_crystal"
+    }
+   ]
+  },
+  "parent": "/datum/export/stack"
+ },
+ "/datum/export/stack/cable": {
+  "vars": {
+   "cost": 0.2,
+   "unitName": "cable piece",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/stack/cable_coil"
+    }
+   ]
+  },
+  "parent": "/datum/export/stack"
+ },
+ "/datum/export/stack/cardboard": {
+  "vars": {
+   "cost": 2,
+   "message": "of cardboard",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/cardboard"
+    }
+   ]
+  },
+  "parent": "/datum/export/stack"
+ },
+ "/datum/export/stack/plasteel": {
+  "vars": {
+   "cost": 155,
+   "message": "of plasteel",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/plasteel"
+    }
+   ]
+  },
+  "parent": "/datum/export/stack"
+ },
+ "/datum/export/stack/rglass": {
+  "vars": {
+   "cost": 8,
+   "message": "of reinforced glass",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/rglass"
+    }
+   ]
+  },
+  "parent": "/datum/export/stack"
+ },
+ "/datum/export/stack/sandstone": {
+  "vars": {
+   "cost": 1,
+   "unitName": "block",
+   "message": "of sandstone",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/mineral/sandstone"
+    }
+   ]
+  },
+  "parent": "/datum/export/stack"
+ },
+ "/datum/export/stack/skin": {
+  "vars": {},
+  "parent": "/datum/export/stack"
+ },
+ "/datum/export/stack/skin/cat": {
+  "vars": {
+   "cost": 150,
+   "exportCategory": 4,
+   "unitName": "cat hide",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/animalhide/cat"
+    }
+   ]
+  },
+  "parent": "/datum/export/stack/skin"
+ },
+ "/datum/export/stack/skin/corgi": {
+  "vars": {
+   "cost": 200,
+   "exportCategory": 4,
+   "unitName": "corgi hide",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/animalhide/corgi"
+    }
+   ]
+  },
+  "parent": "/datum/export/stack/skin"
+ },
+ "/datum/export/stack/skin/goliath_hide": {
+  "vars": {
+   "cost": 200,
+   "unitName": "goliath hide",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/animalhide/goliath_hide"
+    }
+   ]
+  },
+  "parent": "/datum/export/stack/skin"
+ },
+ "/datum/export/stack/skin/gondola": {
+  "vars": {
+   "cost": 5000,
+   "unitName": "gondola hide",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/animalhide/gondola"
+    }
+   ]
+  },
+  "parent": "/datum/export/stack/skin"
+ },
+ "/datum/export/stack/skin/human": {
+  "vars": {
+   "cost": 100,
+   "exportCategory": 4,
+   "unitName": "piece",
+   "message": "of human skin",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/animalhide/human"
+    }
+   ]
+  },
+  "parent": "/datum/export/stack/skin"
+ },
+ "/datum/export/stack/skin/lizard": {
+  "vars": {
+   "cost": 150,
+   "unitName": "lizard hide",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/animalhide/lizard"
+    }
+   ]
+  },
+  "parent": "/datum/export/stack/skin"
+ },
+ "/datum/export/stack/skin/monkey": {
+  "vars": {
+   "cost": 50,
+   "unitName": "monkey hide",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/animalhide/monkey"
+    }
+   ]
+  },
+  "parent": "/datum/export/stack/skin"
+ },
+ "/datum/export/stack/skin/xeno": {
+  "vars": {
+   "cost": 500,
+   "unitName": "alien hide",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/animalhide/xeno"
+    }
+   ]
+  },
+  "parent": "/datum/export/stack/skin"
+ },
+ "/datum/export/stack/wood": {
+  "vars": {
+   "cost": 30,
+   "unitName": "wood plank",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/mineral/wood"
+    }
+   ]
+  },
+  "parent": "/datum/export/stack"
+ },
+ "/datum/export/swarmer": {
+  "vars": {
+   "cost": 2000,
+   "unitName": "deactivated alien deconstruction drone",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/deactivated_swarmer"
+    }
+   ]
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/toolbox": {
+  "vars": {
+   "cost": 4,
+   "unitName": "toolbox",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/storage/toolbox"
+    }
+   ]
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/weapon": {
+  "vars": {
+   "includeSubtypes": false
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/weapon/baton": {
+  "vars": {
+   "cost": 100,
+   "unitName": "stun baton",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/melee/baton"
+    }
+   ],
+   "excludeTypes": [
+    {
+     "$type": "/obj/item/melee/baton/cattleprod"
+    }
+   ],
+   "includeSubtypes": true
+  },
+  "parent": "/datum/export/weapon"
+ },
+ "/datum/export/weapon/disabler": {
+  "vars": {
+   "cost": 100,
+   "unitName": "disabler",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/gun/energy/disabler"
+    }
+   ]
+  },
+  "parent": "/datum/export/weapon"
+ },
+ "/datum/export/weapon/energy_gun": {
+  "vars": {
+   "cost": 300,
+   "unitName": "energy gun",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/gun/energy/e_gun"
+    }
+   ]
+  },
+  "parent": "/datum/export/weapon"
+ },
+ "/datum/export/weapon/flash": {
+  "vars": {
+   "cost": 5,
+   "unitName": "handheld flash",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/assembly/flash"
+    }
+   ],
+   "includeSubtypes": true
+  },
+  "parent": "/datum/export/weapon"
+ },
+ "/datum/export/weapon/flashbang": {
+  "vars": {
+   "cost": 5,
+   "unitName": "flashbang grenade",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/grenade/flashbang"
+    }
+   ]
+  },
+  "parent": "/datum/export/weapon"
+ },
+ "/datum/export/weapon/handcuffs": {
+  "vars": {
+   "cost": 3,
+   "unitName": "pair",
+   "message": "of handcuffs",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/restraints/handcuffs"
+    }
+   ]
+  },
+  "parent": "/datum/export/weapon"
+ },
+ "/datum/export/weapon/knife": {
+  "vars": {
+   "cost": 100,
+   "unitName": "combat knife",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/kitchen/knife/combat"
+    }
+   ]
+  },
+  "parent": "/datum/export/weapon"
+ },
+ "/datum/export/weapon/laser": {
+  "vars": {
+   "cost": 200,
+   "unitName": "laser gun",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/gun/energy/laser"
+    }
+   ]
+  },
+  "parent": "/datum/export/weapon"
+ },
+ "/datum/export/weapon/shotgun": {
+  "vars": {
+   "cost": 300,
+   "unitName": "combat shotgun",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/gun/ballistic/shotgun/automatic/combat"
+    }
+   ]
+  },
+  "parent": "/datum/export/weapon"
+ },
+ "/datum/export/weapon/taser": {
+  "vars": {
+   "cost": 200,
+   "unitName": "advanced taser",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/gun/energy/e_gun/advtaser"
+    }
+   ]
+  },
+  "parent": "/datum/export/weapon"
+ },
+ "/datum/export/weapon/teargas": {
+  "vars": {
+   "cost": 5,
+   "unitName": "tear gas grenade",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/grenade/chem_grenade/teargas"
+    }
+   ]
+  },
+  "parent": "/datum/export/weapon"
+ },
+ "/datum/export/weapon/wt550": {
+  "vars": {
+   "cost": 300,
+   "unitName": "WT-550 automatic rifle",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/gun/ballistic/automatic/wt550"
+    }
+   ]
+  },
+  "parent": "/datum/export/weapon"
+ },
+ "/datum/export/weldingtool": {
+  "vars": {
+   "cost": 5,
+   "unitName": "welding tool",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/weldingtool"
+    }
+   ],
+   "includeSubtypes": false
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/weldingtool/emergency": {
+  "vars": {
+   "cost": 2,
+   "unitName": "emergency welding tool",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/weldingtool/mini"
+    }
+   ]
+  },
+  "parent": "/datum/export/weldingtool"
+ },
+ "/datum/export/weldingtool/industrial": {
+  "vars": {
+   "cost": 10,
+   "unitName": "industrial welding tool",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/weldingtool/largetank"
+    },
+    {
+     "$type": "/obj/item/weldingtool/hugetank"
+    }
+   ]
+  },
+  "parent": "/datum/export/weldingtool"
+ },
+ "/datum/export/wirecutters": {
+  "vars": {
+   "cost": 2,
+   "unitName": "pair",
+   "message": "of wirecutters",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/wirecutters"
+    }
+   ]
+  },
+  "parent": "/datum/export"
+ },
+ "/datum/export/wrench": {
+  "vars": {
+   "cost": 2,
+   "unitName": "wrench",
+   "exportTypes": [
+    {
+     "$type": "/obj/item/wrench"
+    }
+   ]
+  },
+  "parent": "/datum/export"
+ }
+}

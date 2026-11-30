@@ -1,0 +1,84 @@
+{
+ "/obj/item/circular_saw": {
+  "vars": {
+   "name": "circular saw",
+   "desc": "For heavy duty cutting.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "saw",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "hitsound": "sound/weapons/circsawhit.ogg",
+   "throwhitsound": "sound/weapons/pierce.ogg",
+   "flags1": 32,
+   "itemFlags": 4096,
+   "force": 15,
+   "wClass": 3,
+   "throwforce": 9,
+   "throwSpeed": 2,
+   "throwRange": 5,
+   "materials": {
+    "/datum/material/iron": 10000,
+    "/datum/material/glass": 6000
+   },
+   "attackVerb": [
+    "attacked",
+    "slashed",
+    "sawed",
+    "cut"
+   ],
+   "sharpness": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/circular_saw/advanced": {
+  "vars": {
+   "name": "laser scalpel",
+   "desc": "An advanced scalpel which uses laser technology to cut. It's set to saw mode.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "saw_a",
+   "hitsound": "sound/weapons/blade1.ogg",
+   "force": 17,
+   "toolspeed": 0.7,
+   "sharpness": 2,
+   "lightColor": "#64C864"
+  },
+  "parent": "/obj/item/circular_saw"
+ },
+ "/obj/item/circular_saw/alien": {
+  "vars": {
+   "name": "alien saw",
+   "desc": "Do the aliens also lose this, and need to find an alien hatchet?",
+   "icon": "icons/obj/abductor.dmi",
+   "toolspeed": 0.25
+  },
+  "parent": "/obj/item/circular_saw"
+ },
+ "/obj/item/circular_saw/augment": {
+  "vars": {
+   "name": "circular saw",
+   "desc": "A small but very fast spinning saw. Edges dulled to prevent accidental cutting inside of the surgeon.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "saw",
+   "hitsound": "sound/weapons/circsawhit.ogg",
+   "throwhitsound": "sound/weapons/pierce.ogg",
+   "force": 10,
+   "wClass": 2,
+   "throwforce": 9,
+   "throwSpeed": 2,
+   "throwRange": 5,
+   "materials": {
+    "/datum/material/iron": 10000,
+    "/datum/material/glass": 6000
+   },
+   "toolspeed": 0.5,
+   "attackVerb": [
+    "attacked",
+    "slashed",
+    "sawed",
+    "cut"
+   ],
+   "sharpness": 1
+  },
+  "parent": "/obj/item/circular_saw"
+ }
+}

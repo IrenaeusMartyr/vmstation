@@ -1,0 +1,16 @@
+{
+ "/obj/structure/disposalholder": {
+  "vars": {
+   "invisibility": 100,
+   "resistanceFlags": 115,
+   "dir": 0,
+   "radFlags": 3,
+   "active": false,
+   "count": 1000,
+   "destinationTag": 0,
+   "tomail": false,
+   "hasmob": false
+  },
+  "parent": "/obj/structure"
+ }
+}

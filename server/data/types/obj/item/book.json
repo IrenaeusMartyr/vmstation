@@ -1,0 +1,720 @@
+{
+ "/obj/item/book": {
+  "vars": {
+   "name": "book",
+   "icon": "icons/obj/library.dmi",
+   "iconState": "book",
+   "desc": "Crack it open, inhale the musk of its pages, and learn something new.",
+   "throwSpeed": 1,
+   "throwRange": 5,
+   "wClass": 3,
+   "attackVerb": [
+    "bashed",
+    "whacked",
+    "educated"
+   ],
+   "resistanceFlags": 4,
+   "dueDate": 0,
+   "unique": 0,
+   "windowSize": null
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/book/codex_gigas": {
+  "vars": {
+   "name": " Codex Gigas",
+   "desc": "A book documenting the nature of devils.",
+   "iconState": "demonomicon",
+   "lefthandFile": "icons/mob/inhands/misc/books_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/books_righthand.dmi",
+   "throwSpeed": 1,
+   "throwRange": 10,
+   "resistanceFlags": 35,
+   "author": "Forces beyond your comprehension",
+   "unique": 1,
+   "title": "the Codex Gigas",
+   "inUse": 0,
+   "currentName": "",
+   "currentSection": 1
+  },
+  "parent": "/obj/item/book"
+ },
+ "/obj/item/book/granter": {
+  "vars": {
+   "dueDate": 0,
+   "unique": 1,
+   "remarks": [],
+   "pagesToMastery": 3,
+   "reading": false,
+   "oneuse": true,
+   "used": false
+  },
+  "parent": "/obj/item/book"
+ },
+ "/obj/item/book/granter/action": {
+  "vars": {
+   "actionname": "catching bugs"
+  },
+  "parent": "/obj/item/book/granter"
+ },
+ "/obj/item/book/granter/action/origami": {
+  "vars": {
+   "grantedAction": {
+    "$type": "/datum/action/innate/origami"
+   },
+   "name": "The Art of Origami",
+   "desc": "A meticulously in-depth manual explaining the art of paper folding.",
+   "iconState": "origamibook",
+   "actionname": "origami",
+   "oneuse": true,
+   "remarks": [
+    "Dead-stick stability...",
+    "Symmetry seems to play a rather large factor...",
+    "Accounting for crosswinds... really?",
+    "Drag coefficients of various paper types...",
+    "Thrust to weight ratios?",
+    "Positive dihedral angle?",
+    "Center of gravity forward of the center of lift..."
+   ]
+  },
+  "parent": "/obj/item/book/granter/action"
+ },
+ "/obj/item/book/granter/crafting_recipe": {
+  "vars": {
+   "craftingRecipeTypes": []
+  },
+  "parent": "/obj/item/book/granter"
+ },
+ "/obj/item/book/granter/martial": {
+  "vars": {
+   "martialname": "bug jitsu",
+   "greet": "You feel like you have mastered the art in breaking code. Nice work, jackass."
+  },
+  "parent": "/obj/item/book/granter"
+ },
+ "/obj/item/book/granter/martial/carp": {
+  "vars": {
+   "martial": {
+    "$type": "/datum/martial_art/the_sleeping_carp"
+   },
+   "name": "mysterious scroll",
+   "martialname": "sleeping carp",
+   "desc": "A scroll filled with strange markings. It seems to be drawings of some sort of martial art.",
+   "greet": {
+    "$raw": "\"<span class='sciradio'>You have learned the ancient martial art of the Sleeping Carp! Your hand-to-hand combat has become much more effective, and you are now able to deflect any projectiles"
+   },
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "scroll2",
+   "remarks": [
+    "I must prove myself worthy to the masters of the sleeping carp...",
+    "Stance means everything...",
+    "Focus... And you'll be able to incapacitate any foe in seconds...",
+    "I must pierce armor for maximum damage...",
+    "I don't think this would combine with other martial arts...",
+    "Grab them first so they don't retaliate...",
+    "I must prove myself worthy of this power..."
+   ]
+  },
+  "parent": "/obj/item/book/granter/martial"
+ },
+ "/obj/item/book/granter/martial/cqc": {
+  "vars": {
+   "martial": {
+    "$type": "/datum/martial_art/cqc"
+   },
+   "name": "old manual",
+   "martialname": "close quarters combat",
+   "desc": "A small, black manual. There are drawn instructions of tactical hand-to-hand combat.",
+   "greet": "<span class='boldannounce'>You've mastered the basics of CQC.</span>",
+   "iconState": "cqcmanual",
+   "remarks": [
+    "Kick... Slam...",
+    "Lock... Kick...",
+    "Strike their abdomen, neck and back for critical damage...",
+    "Slam... Lock...",
+    "I could probably combine this with some other martial arts!",
+    "Words that kill...",
+    "The last and final moment is yours..."
+   ]
+  },
+  "parent": "/obj/item/book/granter/martial"
+ },
+ "/obj/item/book/granter/martial/plasma_fist": {
+  "vars": {
+   "martial": {
+    "$type": "/datum/martial_art/plasma_fist"
+   },
+   "name": "frayed scroll",
+   "martialname": "plasma fist",
+   "desc": "An aged and frayed scrap of paper written in shifting runes. There are hand-drawn illustrations of pugilism.",
+   "greet": {
+    "$raw": "\"<span class='boldannounce'>You have learned the ancient martial art of Plasma Fist. Your combos are extremely hard to pull off, but include some of the most deadly moves ever seen including"
+   },
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "scroll2",
+   "remarks": [
+    "Balance...",
+    "Power...",
+    "Control...",
+    "Mastery...",
+    "Vigilance...",
+    "Skill..."
+   ]
+  },
+  "parent": "/obj/item/book/granter/martial"
+ },
+ "/obj/item/book/granter/spell": {
+  "vars": {
+   "spellname": "conjure bugs"
+  },
+  "parent": "/obj/item/book/granter"
+ },
+ "/obj/item/book/granter/spell/barnyard": {
+  "vars": {
+   "spell": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/barnyardcurse"
+   },
+   "spellname": "barnyard",
+   "iconState": "bookhorses",
+   "desc": "This book is more horse than your mind has room for.",
+   "remarks": [
+    "Moooooooo!",
+    "Moo!",
+    "Moooo!",
+    "NEEIIGGGHHHH!",
+    "NEEEIIIIGHH!",
+    "NEIIIGGHH!",
+    "HAAWWWWW!",
+    "HAAAWWW!",
+    "Oink!",
+    "Squeeeeeeee!",
+    "Oink Oink!",
+    "Ree!!",
+    "Reee!!",
+    "REEE!!",
+    "REEEEE!!"
+   ]
+  },
+  "parent": "/obj/item/book/granter/spell"
+ },
+ "/obj/item/book/granter/spell/blind": {
+  "vars": {
+   "spell": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/trigger/blind"
+   },
+   "spellname": "blind",
+   "iconState": "bookblind",
+   "desc": "This book looks blurry, no matter how you look at it.",
+   "remarks": [
+    "Well I can't learn anything if I can't read the damn thing!",
+    "Why would you use a dark font on a dark background...",
+    "Ah, I can't see an Oh, I'm fine...",
+    "I can't see my hand...!",
+    "I'm manually blinking, damn you book...",
+    "I can't read this page, but somehow I feel like I learned something from it...",
+    "Hey, who turned off the lights?"
+   ]
+  },
+  "parent": "/obj/item/book/granter/spell"
+ },
+ "/obj/item/book/granter/spell/charge": {
+  "vars": {
+   "spell": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/charge"
+   },
+   "spellname": "charge",
+   "iconState": "bookcharge",
+   "desc": "This book is made of 100% postconsumer wizard.",
+   "remarks": [
+    "I feel ALIVE!",
+    "I CAN TASTE THE MANA!",
+    "What a RUSH!",
+    "I'm FLYING through these pages!",
+    "THIS GENIUS IS MAKING IT!",
+    "This book is ACTION PAcKED!",
+    "HE'S DONE IT",
+    "LETS GOOOOOOOOOOOO"
+   ]
+  },
+  "parent": "/obj/item/book/granter/spell"
+ },
+ "/obj/item/book/granter/spell/fireball": {
+  "vars": {
+   "spell": {
+    "$type": "/obj/effect/proc_holder/spell/aimed/fireball"
+   },
+   "spellname": "fireball",
+   "iconState": "bookfireball",
+   "desc": "This book feels warm to the touch.",
+   "remarks": [
+    "Aim...AIM, FOOL!",
+    "Just catching them on fire won't do...",
+    "Accounting for crosswinds... really?",
+    "I think I just burned my hand...",
+    "Why the dumb stance? It's just a flick of the hand...",
+    "OMEE... ONI... Ugh...",
+    "What's the difference between a fireball and a pyroblast..."
+   ]
+  },
+  "parent": "/obj/item/book/granter/spell"
+ },
+ "/obj/item/book/granter/spell/forcewall": {
+  "vars": {
+   "spell": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/forcewall"
+   },
+   "spellname": "forcewall",
+   "iconState": "bookforcewall",
+   "desc": "This book has a dedication to mimes everywhere inside the front cover.",
+   "remarks": [
+    "I can go through the wall! Neat.",
+    "Why are there so many mime references...?",
+    "This would cause much grief in a hallway...",
+    "This is some surprisingly strong magic to create a wall nobody can pass through...",
+    "Why the dumb stance? It's just a flick of the hand...",
+    "Why are the pages so hard to turn, is this even paper?",
+    "I can't mo Oh, i'm fine..."
+   ]
+  },
+  "parent": "/obj/item/book/granter/spell"
+ },
+ "/obj/item/book/granter/spell/knock": {
+  "vars": {
+   "spell": {
+    "$type": "/obj/effect/proc_holder/spell/aoe_turf/knock"
+   },
+   "spellname": "knock",
+   "iconState": "bookknock",
+   "desc": "This book is hard to hold closed properly.",
+   "remarks": [
+    "Open Sesame!",
+    "So THAT'S the magic password!",
+    "Slow down, book. I still haven't finished this page...",
+    "The book won't stop moving!",
+    "I think this is hurting the spine of the book...",
+    "I can't get to the next page, it's stuck t- I'm good, it just turned to the next page on it's own.",
+    "Yeah, staff of doors does the same thing. Go figure..."
+   ]
+  },
+  "parent": "/obj/item/book/granter/spell"
+ },
+ "/obj/item/book/granter/spell/mimery_blockade": {
+  "vars": {
+   "spell": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/forcewall/mime"
+   },
+   "spellname": "Invisible Blockade",
+   "name": "Guide to Advanced Mimery Vol 1",
+   "desc": "The pages don't make any sound when turned.",
+   "iconState": "bookmime",
+   "remarks": [
+    "..."
+   ]
+  },
+  "parent": "/obj/item/book/granter/spell"
+ },
+ "/obj/item/book/granter/spell/mimery_guns": {
+  "vars": {
+   "spell": {
+    "$type": "/obj/effect/proc_holder/spell/aimed/finger_guns"
+   },
+   "spellname": "Finger Guns",
+   "name": "Guide to Advanced Mimery Vol 2",
+   "desc": "There aren't any words written...",
+   "iconState": "bookmime",
+   "remarks": [
+    "..."
+   ]
+  },
+  "parent": "/obj/item/book/granter/spell"
+ },
+ "/obj/item/book/granter/spell/mindswap": {
+  "vars": {
+   "spell": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/mind_transfer"
+   },
+   "spellname": "mindswap",
+   "iconState": "bookmindswap",
+   "desc": "This book's cover is pristine, though its pages look ragged and torn.",
+   "remarks": [
+    "If you mindswap from a mouse, they will be helpless when you recover...",
+    "Wait, where am I...?",
+    "This book is giving me a horrible headache...",
+    "This page is blank, but I feel words popping into my head...",
+    "GYNU... GYRO... Ugh...",
+    "The voices in my head need to stop, I'm trying to read here...",
+    "I don't think anyone will be happy when I cast this spell..."
+   ]
+  },
+  "parent": "/obj/item/book/granter/spell"
+ },
+ "/obj/item/book/granter/spell/random": {
+  "vars": {
+   "iconState": "random_book"
+  },
+  "parent": "/obj/item/book/granter/spell"
+ },
+ "/obj/item/book/granter/spell/sacredflame": {
+  "vars": {
+   "spell": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/sacred_flame"
+   },
+   "spellname": "sacred flame",
+   "iconState": "booksacredflame",
+   "desc": "Become one with the flames that burn within... and invite others to do so as well.",
+   "remarks": [
+    "Well, it's one way to stop an attacker...",
+    "I'm gonna need some good gear to stop myself from burning to death...",
+    "Keep a fire extinguisher handy, got it...",
+    "I think I just burned my hand...",
+    "Apply flame directly to chest for proper ignition...",
+    "No pain, no gain...",
+    "One with the flame..."
+   ]
+  },
+  "parent": "/obj/item/book/granter/spell"
+ },
+ "/obj/item/book/granter/spell/smoke": {
+  "vars": {
+   "spell": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/smoke"
+   },
+   "spellname": "smoke",
+   "iconState": "booksmoke",
+   "desc": "This book is overflowing with the dank arts.",
+   "remarks": [
+    "Smoke Bomb! Heh...",
+    "Smoke bomb would do just fine too...",
+    "Wait, there's a machine that does the same thing in chemistry?",
+    "This book smells awful...",
+    "Why all these weed jokes? Just tell me how to cast it...",
+    "Wind will ruin the whole spell, good thing we're in space... Right?",
+    "So this is how the spider clan does it..."
+   ]
+  },
+  "parent": "/obj/item/book/granter/spell"
+ },
+ "/obj/item/book/granter/spell/smoke/lesser": {
+  "vars": {
+   "spell": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/smoke/lesser"
+   }
+  },
+  "parent": "/obj/item/book/granter/spell/smoke"
+ },
+ "/obj/item/book/granter/spell/summonitem": {
+  "vars": {
+   "spell": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/summonitem"
+   },
+   "spellname": "instant summons",
+   "iconState": "booksummons",
+   "desc": "This book is bright and garish, very hard to miss.",
+   "remarks": [
+    "I can't look away from the book!",
+    "The words seem to pop around the page...",
+    "I just need to focus on one item...",
+    "Make sure to have a good grip on it when casting...",
+    "Slow down, book. I still haven't finished this page...",
+    "Sounds pretty great with some other magical artifacts...",
+    "Magicians must love this one."
+   ]
+  },
+  "parent": "/obj/item/book/granter/spell"
+ },
+ "/obj/item/book/manual": {
+  "vars": {
+   "icon": "icons/obj/library.dmi",
+   "dueDate": 0,
+   "unique": true
+  },
+  "parent": "/obj/item/book"
+ },
+ "/obj/item/book/manual/chef_recipes": {
+  "vars": {
+   "name": "Chef Recipes",
+   "iconState": "cooked_book",
+   "author": "Lord Frenrir Cageth",
+   "title": "Chef Recipes",
+   "dat": "<html>\n\t\t\t\t<head>\n\t\t\t\t<style>\n\t\t\t\th1 {font-size: 18px; margin: 15px 0px 5px;}\n\t\t\t\th2 {font-size: 15px; margin: 15px 0px 5px;}\n\t\t\t\tli {margin: 2px 0px 2px 15px;}\n\t\t\t\tul {list-style: none; margin: 5px; padding: 0px;}\n\t\t\t\tol {margin: 5px; padding: 0px 15px;}\n\t\t\t\t</style>\n\t\t\t\t</head>\n\t\t\t\t<body>\n\n\t\t\t\t<h1>Food for Dummies</h1>\n\t\t\t\tHere is a guide on basic food recipes and also how to not poison your customers accidentally.\n\n\n\t\t\t\t<h2>Basic ingredients preparation:</h2>\n\n\t\t\t\t<b>Dough:</b> 10u water + 15u flour for simple dough.<br>\n\t\t\t\t15u egg yolk + 15u flour + 5u sugar for cake batter.<br>\n\t\t\t\tDoughs can be transformed by using a knife and rolling pin.<br>\n\t\t\t\tAll doughs can be microwaved.<br>\n\t\t\t\t<b>Bowl:</b> Add water to it for soup preparation.<br>\n\t\t\t\t<b>Meat:</b> Microwave it, process it, slice it into microwavable cutlets with your knife, or use it raw.<br>\n\t\t\t\t<b>Cheese:</b> Add 5u universal enzyme (catalyst) to milk and soy milk to prepare cheese (sliceable) and tofu.<br>\n\t\t\t\t<b>Rice:</b> Mix 10u rice with 10u water in a bowl then microwave it.\n\n\t\t\t\t<h2>Custom food:</h2>\n\t\t\t\tAdd ingredients to a base item to prepare a custom meal.<br>\n\t\t\t\tThe bases are:<br>\n\t\t\t\t- bun (burger)<br>\n\t\t\t\t- breadslices(sandwich)<br>\n\t\t\t\t- plain bread<br>\n\t\t\t\t- plain pie<br>\n\t\t\t\t- vanilla cake<br>\n\t\t\t\t- empty bowl (salad)<br>\n\t\t\t\t- bowl with 10u water (soup)<br>\n\t\t\t\t- boiled spaghetti<br>\n\t\t\t\t- pizza bread<br>\n\t\t\t\t- metal rod (kebab)\n\n\t\t\t\t<h2>Table Craft:</h2>\n\t\t\t\tPut ingredients on table, then click and drag the table onto yourself to see what recipes you can prepare.\n\n\t\t\t\t<h2>Microwave:</h2>\n\t\t\t\tUse it to cook or boil food ingredients (meats, doughs, egg, spaghetti, donkpocket, etc...).\n\t\t\t\tIt can cook multiple items at once.\n\n\t\t\t\t<h2>Processor:</h2>\n\t\t\t\tUse it to process certain ingredients (meat into faggot, doughslice into spaghetti, potato into fries,etc...)\n\n\t\t\t\t<h2>Gibber:</h2>\n\t\t\t\tStuff an animal in it to grind it into meat.\n\n\t\t\t\t<h2>Meat spike:</h2>\n\t\t\t\tStick an animal on it then begin collecting its meat.\n\n\n\t\t\t\t<h2>Example recipes:</h2>\n\t\t\t\t<b>Vanilla Cake</b>: Microwave cake batter.<br>\n\t\t\t\t<b>Burger:</b> 1 bun + 1 meat steak<br>\n\t\t\t\t<b>Bread:</b> Microwave dough.<br>\n\t\t\t\t<b>Waffles:</b> 2 pastry base<br>\n\t\t\t\t<b>Popcorn:</b> Microwave corn.<br>\n\t\t\t\t<b>Meat Steak:</b> Microwave meat.<br>\n\t\t\t\t<b>Meat Pie:</b> 1 plain pie + 1u black pepper + 1u salt + 2 meat cutlets<br>\n\t\t\t\t<b>Boiled Spagetti:</b> Microwave spaghetti.<br>\n\t\t\t\t<b>Donuts:</b> 1u sugar + 1 pastry base<br>\n\t\t\t\t<b>Fries:</b> Process potato.\n\n\t\t\t\t<h2>Sharing your food:</h2>\n\t\t\t\tYou can put your meals on your kitchen counter or load them in the snack vending machines.\n\t\t\t\t</body>\n\t\t\t\t</html>\n\t\t\t"
+  },
+  "parent": "/obj/item/book/manual"
+ },
+ "/obj/item/book/manual/hydroponics_pod_people": {
+  "vars": {
+   "name": "The Human Harvest - From seed to market",
+   "iconState": "bookHydroponicsPodPeople",
+   "author": "Farmer John",
+   "title": "The Human Harvest - From seed to market",
+   "dat": "<html>\n\t\t\t\t<head>\n\t\t\t\t<style>\n\t\t\t\th1 {font-size: 18px; margin: 15px 0px 5px;}\n\t\t\t\th2 {font-size: 15px; margin: 15px 0px 5px;}\n\t\t\t\tli {margin: 2px 0px 2px 15px;}\n\t\t\t\tul {list-style: none; margin: 5px; padding: 0px;}\n\t\t\t\tol {margin: 5px; padding: 0px 15px;}\n\t\t\t\t</style>\n\t\t\t\t</head>\n\t\t\t\t<body>\n\t\t\t\t<h3>Growing Humans</h3>\n\n\t\t\t\tWhy would you want to grow humans? Well I'm expecting most readers to be in the slave trade, but a few might actually\n\t\t\t\twant to revive fallen comrades. Growing pod people is easy, but prone to disaster.\n\t\t\t\t<p>\n\t\t\t\t<ol>\n\t\t\t\t<li>Find a dead person who is in need of cloning. </li>\n\t\t\t\t<li>Take a blood sample with a syringe. </li>\n\t\t\t\t<li>Inject a seed pack with the blood sample. </li>\n\t\t\t\t<li>Plant the seeds. </li>\n\t\t\t\t<li>Tend to the plants water and nutrition levels until it is time to harvest the cloned human.</li>\n\t\t\t\t</ol>\n\t\t\t\t<p>\n\t\t\t\tIt really is that easy! Good luck!\n\n\t\t\t\t</body>\n\t\t\t\t</html>\n\t\t\t\t"
+  },
+  "parent": "/obj/item/book/manual"
+ },
+ "/obj/item/book/manual/nuclear": {
+  "vars": {
+   "name": "Fission Mailed: Nuclear Sabotage 101",
+   "iconState": "bookNuclear",
+   "author": "Syndicate",
+   "title": "Fission Mailed: Nuclear Sabotage 101",
+   "dat": "<html>\n\t\t\tNuclear Explosives 101:<br>\n\t\t\tHello and thank you for choosing the Syndicate for your nuclear information needs.<br>\n\t\t\tToday's crash course will deal with the operation of a Fusion Class Nanotrasen made Nuclear Device.<br>\n\t\t\tFirst and foremost, DO NOT TOUCH ANYTHING UNTIL THE BOMB IS IN PLACE.<br>\n\t\t\tPressing any button on the compacted bomb will cause it to extend and bolt itself into place.<br>\n\t\t\tIf this is done to unbolt it one must completely log in which at this time may not be possible.<br>\n\t\t\tTo make the nuclear device functional:<br>\n\t\t\t<li>Place the nuclear device in the designated detonation zone.</li>\n\t\t\t<li>Extend and anchor the nuclear device from its interface.</li>\n\t\t\t<li>Insert the nuclear authorisation disk into slot.</li>\n\t\t\t<li>Type numeric authorisation code into the keypad. This should have been provided. Note: If you make a mistake press R to reset the device.\n\t\t\t<li>Press the E button to log onto the device.</li>\n\t\t\tYou now have activated the device. To deactivate the buttons at anytime for example when you've already prepped the bomb for detonation\tremove the auth disk OR press the R on the keypad.<br>\n\t\t\tNow the bomb CAN ONLY be detonated using the timer. Manual detonation is not an option.<br>\n\t\t\tNote: Nanotrasen is a pain in the neck.<br>\n\t\t\tToggle off the SAFETY.<br>\n\t\t\tNote: You wouldn't believe how many Syndicate Operatives with doctorates have forgotten this step.<br>\n\t\t\tSo use the - - and + + to set a det time between 5 seconds and 10 minutes.<br>\n\t\t\tThen press the timer toggle button to start the countdown.<br>\n\t\t\tNow remove the auth. disk so that the buttons deactivate.<br>\n\t\t\tNote: THE BOMB IS STILL SET AND WILL DETONATE<br>\n\t\t\tNow before you remove the disk if you need to move the bomb you can:<br>\n\t\t\tToggle off the anchor, move it, and re-anchor.<br><br>\n\t\t\tGood luck. Remember the order:<br>\n\t\t\t<b>Disk, Code, Safety, Timer, Disk, RUN!</b><br>\n\t\t\tIntelligence Analysts believe that normal Nanotrasen procedure is for the Captain to secure the nuclear authorisation disk.<br>\n\t\t\tGood luck!\n\t\t\t</html>"
+  },
+  "parent": "/obj/item/book/manual"
+ },
+ "/obj/item/book/manual/random": {
+  "vars": {
+   "iconState": "random_book"
+  },
+  "parent": "/obj/item/book/manual"
+ },
+ "/obj/item/book/manual/ripley_build_and_repair": {
+  "vars": {
+   "name": "APLU \"Ripley\" Construction and Operation Manual",
+   "iconState": "book",
+   "author": "Weyland-Yutani Corp",
+   "title": "APLU \"Ripley\" Construction and Operation Manual",
+   "dat": "<html>\n\t\t\t\t<head>\n\t\t\t\t<style>\n\t\t\t\th1 {font-size: 18px; margin: 15px 0px 5px;}\n\t\t\t\th2 {font-size: 15px; margin: 15px 0px 5px;}\n\t\t\t\tli {margin: 2px 0px 2px 15px;}\n\t\t\t\tul {list-style: none; margin: 5px; padding: 0px;}\n\t\t\t\tol {margin: 5px; padding: 0px 15px;}\n\t\t\t\t</style>\n\t\t\t\t</head>\n\t\t\t\t<body>\n\t\t\t\t<center>\n\t\t\t\t<b style='font-size: 12px;'>Weyland-Yutani - Building Better Worlds</b>\n\t\t\t\t<h1>Autonomous Power Loader Unit \"Ripley\"</h1>\n\t\t\t\t</center>\n\t\t\t\t<h2>Specifications:</h2>\n\t\t\t\t<ul>\n\t\t\t\t<li><b>Class:</b> Autonomous Power Loader</li>\n\t\t\t\t<li><b>Scope:</b> Logistics and Construction</li>\n\t\t\t\t<li><b>Weight:</b> 820kg (without operator and with empty cargo compartment)</li>\n\t\t\t\t<li><b>Height:</b> 2.5m</li>\n\t\t\t\t<li><b>Width:</b> 1.8m</li>\n\t\t\t\t<li><b>Top speed:</b> 5km/hour</li>\n\t\t\t\t<li><b>Operation in vacuum/hostile environment:</b> Possible</b>\n\t\t\t\t<li><b>Airtank Volume:</b> 500liters</li>\n\t\t\t\t<li><b>Devices:</b>\n\t\t\t\t\t<ul>\n\t\t\t\t\t<li>Hydraulic Clamp</li>\n\t\t\t\t\t<li>High-speed Drill</li>\n\t\t\t\t\t</ul>\n\t\t\t\t</li>\n\t\t\t\t<li><b>Propulsion Device:</b> Powercell-powered electro-hydraulic system.</li>\n\t\t\t\t<li><b>Powercell capacity:</b> Varies.</li>\n\t\t\t\t</ul>\n\n\t\t\t\t<h2>Construction:</h2>\n\t\t\t\t<ol>\n\t\t\t\t<li>Connect all exosuit parts to the chassis frame</li>\n\t\t\t\t<li>Connect all hydraulic fittings and tighten them up with a wrench</li>\n\t\t\t\t<li>Adjust the servohydraulics with a screwdriver</li>\n\t\t\t\t<li>Wire the chassis. (Cable is not included.)</li>\n\t\t\t\t<li>Use the wirecutters to remove the excess cable if needed.</li>\n\t\t\t\t<li>Install the central control module (Not included. Use supplied datadisk to create one).</li>\n\t\t\t\t<li>Secure the mainboard with a screwdriver.</li>\n\t\t\t\t<li>Install the peripherals control module (Not included. Use supplied datadisk to create one).</li>\n\t\t\t\t<li>Secure the peripherals control module with a screwdriver</li>\n\t\t\t\t<li>Install the internal armor plating (Not included due to Nanotrasen regulations. Can be made using 5 metal sheets.)</li>\n\t\t\t\t<li>Secure the internal armor plating with a wrench</li>\n\t\t\t\t<li>Weld the internal armor plating to the chassis</li>\n\t\t\t\t<li>Install the external reinforced armor plating (Not included due to Nanotrasen regulations. Can be made using 5 reinforced metal sheets.)</li>\n\t\t\t\t<li>Secure the external reinforced armor plating with a wrench</li>\n\t\t\t\t<li>Weld the external reinforced armor plating to the chassis</li>\n\t\t\t\t<li></li>\n\t\t\t\t<li>Additional Information:</li>\n\t\t\t\t<li>The firefighting variation is made in a similar fashion.</li>\n\t\t\t\t<li>A firesuit must be connected to the Firefighter chassis for heat shielding.</li>\n\t\t\t\t<li>Internal armor is plasteel for additional strength.</li>\n\t\t\t\t<li>External armor must be installed in 2 parts, totaling 10 sheets.</li>\n\t\t\t\t<li>Completed mech is more resiliant against fire, and is a bit more durable overall</li>\n\t\t\t\t<li>Nanotrasen is determined to the safety of its <s>investments</s> employees.</li>\n\t\t\t\t</ol>\n\t\t\t\t</body>\n\t\t\t\t</html>\n\n\t\t\t\t<h2>Operation</h2>\n\t\t\t\tPlease consult the Nanotrasen compendium \"Robotics for Dummies\".\n\t\t\t"
+  },
+  "parent": "/obj/item/book/manual"
+ },
+ "/obj/item/book/manual/wiki": {
+  "vars": {
+   "pageLink": "",
+   "windowSize": "970x710"
+  },
+  "parent": "/obj/item/book/manual"
+ },
+ "/obj/item/book/manual/wiki/atmospherics": {
+  "vars": {
+   "name": "Lexica Atmosia",
+   "iconState": "book5",
+   "author": "the City-state of Atmosia",
+   "title": "Lexica Atmosia",
+   "pageLink": "Guide_to_Atmospherics"
+  },
+  "parent": "/obj/item/book/manual/wiki"
+ },
+ "/obj/item/book/manual/wiki/barman_recipes": {
+  "vars": {
+   "name": "Barman Recipes: Mixing Drinks and Changing Lives",
+   "iconState": "barbook",
+   "author": "Sir John Rose",
+   "title": "Barman Recipes: Mixing Drinks and Changing Lives",
+   "pageLink": "Guide_to_food_and_drinks"
+  },
+  "parent": "/obj/item/book/manual/wiki"
+ },
+ "/obj/item/book/manual/wiki/chemistry": {
+  "vars": {
+   "name": "Chemistry Textbook",
+   "iconState": "chemistrybook",
+   "author": "Nanotrasen",
+   "title": "Chemistry Textbook",
+   "pageLink": "Guide_to_chemistry"
+  },
+  "parent": "/obj/item/book/manual/wiki"
+ },
+ "/obj/item/book/manual/wiki/cooking_to_serve_man": {
+  "vars": {
+   "name": "To Serve Man",
+   "desc": "It's a cookbook!",
+   "iconState": "cooked_book",
+   "author": "the Kanamitan Empire",
+   "title": "To Serve Man",
+   "pageLink": "Guide_to_food_and_drinks"
+  },
+  "parent": "/obj/item/book/manual/wiki"
+ },
+ "/obj/item/book/manual/wiki/detective": {
+  "vars": {
+   "name": "The Film Noir: Proper Procedures for Investigations",
+   "iconState": "bookDetective",
+   "author": "Nanotrasen",
+   "title": "The Film Noir: Proper Procedures for Investigations",
+   "pageLink": "Detective"
+  },
+  "parent": "/obj/item/book/manual/wiki"
+ },
+ "/obj/item/book/manual/wiki/engineering_construction": {
+  "vars": {
+   "name": "Station Repairs and Construction",
+   "iconState": "bookEngineering",
+   "author": "Engineering Encyclopedia",
+   "title": "Station Repairs and Construction",
+   "pageLink": "Guide_to_construction"
+  },
+  "parent": "/obj/item/book/manual/wiki"
+ },
+ "/obj/item/book/manual/wiki/engineering_guide": {
+  "vars": {
+   "name": "Engineering Textbook",
+   "iconState": "bookEngineering2",
+   "author": "Engineering Encyclopedia",
+   "title": "Engineering Textbook",
+   "pageLink": "Guide_to_engineering"
+  },
+  "parent": "/obj/item/book/manual/wiki"
+ },
+ "/obj/item/book/manual/wiki/engineering_hacking": {
+  "vars": {
+   "name": "Hacking",
+   "iconState": "bookHacking",
+   "author": "Engineering Encyclopedia",
+   "title": "Hacking",
+   "pageLink": "Hacking"
+  },
+  "parent": "/obj/item/book/manual/wiki"
+ },
+ "/obj/item/book/manual/wiki/engineering_singulo_tesla": {
+  "vars": {
+   "name": "Singularity and Tesla for Dummies",
+   "iconState": "bookEngineeringSingularitySafety",
+   "author": "Engineering Encyclopedia",
+   "title": "Singularity and Tesla for Dummies",
+   "pageLink": "Singularity_and_Tesla_engines"
+  },
+  "parent": "/obj/item/book/manual/wiki"
+ },
+ "/obj/item/book/manual/wiki/experimentor": {
+  "vars": {
+   "name": "Mentoring your Experiments",
+   "iconState": "rdbook",
+   "author": "Dr. H.P. Kritz",
+   "title": "Mentoring your Experiments",
+   "pageLink": "Experimentor"
+  },
+  "parent": "/obj/item/book/manual/wiki"
+ },
+ "/obj/item/book/manual/wiki/grenades": {
+  "vars": {
+   "name": "DIY Chemical Grenades",
+   "iconState": "book2",
+   "author": "W. Powell",
+   "title": "DIY Chemical Grenades",
+   "pageLink": "Grenade"
+  },
+  "parent": "/obj/item/book/manual/wiki"
+ },
+ "/obj/item/book/manual/wiki/infections": {
+  "vars": {
+   "name": "Infections - Making your own pandemic!",
+   "iconState": "bookInfections",
+   "author": "Infections Encyclopedia",
+   "title": "Infections - Making your own pandemic!",
+   "pageLink": "Infections"
+  },
+  "parent": "/obj/item/book/manual/wiki"
+ },
+ "/obj/item/book/manual/wiki/medical_cloning": {
+  "vars": {
+   "name": "Cloning techniques of the 26th century",
+   "iconState": "bookCloning",
+   "author": "Medical Journal, volume 3",
+   "title": "Cloning techniques of the 26th century",
+   "pageLink": "Guide_to_genetics#Cloning"
+  },
+  "parent": "/obj/item/book/manual/wiki"
+ },
+ "/obj/item/book/manual/wiki/medicine": {
+  "vars": {
+   "name": "Medical Space Compendium, Volume 638",
+   "iconState": "book8",
+   "author": "Medical Journal",
+   "title": "Medical Space Compendium, Volume 638",
+   "pageLink": "Guide_to_medicine"
+  },
+  "parent": "/obj/item/book/manual/wiki"
+ },
+ "/obj/item/book/manual/wiki/research_and_development": {
+  "vars": {
+   "name": "Research and Development 101",
+   "iconState": "rdbook",
+   "author": "Dr. L. Ight",
+   "title": "Research and Development 101",
+   "pageLink": "Guide_to_Research_and_Development"
+  },
+  "parent": "/obj/item/book/manual/wiki"
+ },
+ "/obj/item/book/manual/wiki/robotics_cyborgs": {
+  "vars": {
+   "name": "Robotics for Dummies",
+   "iconState": "borgbook",
+   "author": "XISC",
+   "title": "Robotics for Dummies",
+   "pageLink": "Guide_to_robotics"
+  },
+  "parent": "/obj/item/book/manual/wiki"
+ },
+ "/obj/item/book/manual/wiki/security_space_law": {
+  "vars": {
+   "name": "Space Law",
+   "desc": "A set of Nanotrasen guidelines for keeping law and order on their space stations.",
+   "iconState": "bookSpaceLaw",
+   "author": "Nanotrasen",
+   "title": "Space Law",
+   "pageLink": "Space_Law"
+  },
+  "parent": "/obj/item/book/manual/wiki"
+ },
+ "/obj/item/book/manual/wiki/surgery": {
+  "vars": {
+   "name": "Brain Surgery for Dummies",
+   "iconState": "book4",
+   "author": "Dr. F. Fran",
+   "title": "Brain Surgery for Dummies",
+   "pageLink": "Surgery"
+  },
+  "parent": "/obj/item/book/manual/wiki"
+ },
+ "/obj/item/book/manual/wiki/tcomms": {
+  "vars": {
+   "name": "Subspace Telecommunications And You",
+   "iconState": "book3",
+   "author": "Engineering Encyclopedia",
+   "title": "Subspace Telecommunications And You",
+   "pageLink": "Guide_to_Telecommunications"
+  },
+  "parent": "/obj/item/book/manual/wiki"
+ },
+ "/obj/item/book/manual/wiki/telescience": {
+  "vars": {
+   "name": "Teleportation Science - Bluespace for dummies!",
+   "iconState": "book7",
+   "author": "University of Bluespace",
+   "title": "Teleportation Science - Bluespace for dummies!",
+   "pageLink": "Guide_to_telescience"
+  },
+  "parent": "/obj/item/book/manual/wiki"
+ },
+ "/obj/item/book/manual/wiki/toxins": {
+  "vars": {
+   "name": "Toxins or: How I Learned to Stop Worrying and Love the Maxcap",
+   "iconState": "book6",
+   "author": "Cuban Pete",
+   "title": "Toxins or: How I Learned to Stop Worrying and Love the Maxcap",
+   "pageLink": "Guide_to_toxins"
+  },
+  "parent": "/obj/item/book/manual/wiki"
+ },
+ "/obj/item/book/mimery": {
+  "vars": {
+   "name": "Guide to Dank Mimery",
+   "desc": "A primer on basic pantomime.",
+   "iconState": "bookmime"
+  },
+  "parent": "/obj/item/book"
+ },
+ "/obj/item/book/random": {
+  "vars": {
+   "iconState": "random_book",
+   "amount": 1,
+   "category": null
+  },
+  "parent": "/obj/item/book"
+ },
+ "/obj/item/book/random/triple": {
+  "vars": {
+   "amount": 3
+  },
+  "parent": "/obj/item/book/random"
+ }
+}

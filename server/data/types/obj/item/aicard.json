@@ -1,0 +1,34 @@
+{
+ "/obj/item/aicard": {
+  "vars": {
+   "name": "intelliCard",
+   "desc": "A storage device for AIs. Patent pending.",
+   "icon": "icons/obj/aicards.dmi",
+   "iconState": "aicard",
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "wClass": 2,
+   "slotFlags": 512,
+   "itemFlags": 128,
+   "flush": false
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/aicard/aispook": {
+  "vars": {
+   "name": "intelliLantern",
+   "desc": "A spoOoOoky upgrade to the intelliCard.",
+   "iconState": "aispook"
+  },
+  "parent": "/obj/item/aicard"
+ },
+ "/obj/item/aicard/aitater": {
+  "vars": {
+   "name": "intelliTater",
+   "desc": "A stylish upgrade (?) to the intelliCard.",
+   "iconState": "aitater"
+  },
+  "parent": "/obj/item/aicard"
+ }
+}

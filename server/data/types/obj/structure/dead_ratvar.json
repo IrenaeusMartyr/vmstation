@@ -1,0 +1,20 @@
+{
+ "/obj/structure/dead_ratvar": {
+  "vars": {
+   "name": "hulking wreck",
+   "desc": "The remains of a monstrous war machine.",
+   "icon": "icons/obj/lavaland/dead_ratvar.dmi",
+   "iconState": "dead_ratvar",
+   "flags1": 512,
+   "appearanceFlags": 0,
+   "layer": 5,
+   "anchored": true,
+   "density": true,
+   "boundWidth": 416,
+   "boundHeight": 64,
+   "pixelY": -10,
+   "resistanceFlags": 115
+  },
+  "parent": "/obj/structure"
+ }
+}

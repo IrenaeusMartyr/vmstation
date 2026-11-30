@@ -1,0 +1,149 @@
+{
+ "/area/mine": {
+  "vars": {
+   "iconState": "mining",
+   "hasGravity": 1
+  },
+  "parent": "/area"
+ },
+ "/area/mine/abandoned": {
+  "vars": {
+   "name": "Abandoned Mining Station"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/cafeteria": {
+  "vars": {
+   "name": "Mining Station Cafeteria"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/eva": {
+  "vars": {
+   "name": "Mining Station EVA",
+   "iconState": "mining_eva"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/explored": {
+  "vars": {
+   "name": "Mine",
+   "iconState": "explored",
+   "alwaysUnpowered": true,
+   "requiresPower": true,
+   "poweralm": false,
+   "powerEnviron": false,
+   "powerEquip": false,
+   "powerLight": false,
+   "outdoors": true,
+   "flags1": 0,
+   "ambientsounds": [
+    "sound/ambience/ambimine.ogg",
+    "sound/ambience/ambicave.ogg",
+    "sound/ambience/ambiruin.ogg",
+    "sound/ambience/ambiruin2.ogg",
+    "sound/ambience/ambiruin3.ogg",
+    "sound/ambience/ambiruin4.ogg",
+    "sound/ambience/ambiruin5.ogg",
+    "sound/ambience/ambiruin6.ogg",
+    "sound/ambience/ambiruin7.ogg",
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg",
+    "sound/ambience/ambimaint1.ogg",
+    "sound/ambience/ambilava.ogg"
+   ]
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/hydroponics": {
+  "vars": {
+   "name": "Mining Station Hydroponics"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/laborcamp": {
+  "vars": {
+   "name": "Labor Camp"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/laborcamp/security": {
+  "vars": {
+   "name": "Labor Camp Security",
+   "iconState": "security",
+   "ambientsounds": [
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg"
+   ]
+  },
+  "parent": "/area/mine/laborcamp"
+ },
+ "/area/mine/living_quarters": {
+  "vars": {
+   "name": "Mining Station Port Wing",
+   "iconState": "mining_living"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/lobby": {
+  "vars": {
+   "name": "Mining Station"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/maintenance": {
+  "vars": {
+   "name": "Mining Station Communications"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/production": {
+  "vars": {
+   "name": "Mining Station Starboard Wing",
+   "iconState": "mining_production"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/sleeper": {
+  "vars": {
+   "name": "Mining Station Emergency Sleeper"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/storage": {
+  "vars": {
+   "name": "Mining Station Storage"
+  },
+  "parent": "/area/mine"
+ },
+ "/area/mine/unexplored": {
+  "vars": {
+   "name": "Mine",
+   "iconState": "unexplored",
+   "alwaysUnpowered": true,
+   "requiresPower": true,
+   "poweralm": false,
+   "powerEnviron": false,
+   "powerEquip": false,
+   "powerLight": false,
+   "outdoors": true,
+   "flags1": 0,
+   "ambientsounds": [
+    "sound/ambience/ambimine.ogg",
+    "sound/ambience/ambicave.ogg",
+    "sound/ambience/ambiruin.ogg",
+    "sound/ambience/ambiruin2.ogg",
+    "sound/ambience/ambiruin3.ogg",
+    "sound/ambience/ambiruin4.ogg",
+    "sound/ambience/ambiruin5.ogg",
+    "sound/ambience/ambiruin6.ogg",
+    "sound/ambience/ambiruin7.ogg",
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg",
+    "sound/ambience/ambimaint1.ogg",
+    "sound/ambience/ambilava.ogg"
+   ]
+  },
+  "parent": "/area/mine"
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "/area/hilbertshotel": {
+  "vars": {
+   "name": "Hilbert's Hotel Room",
+   "iconState": "hilbertshotel",
+   "requiresPower": false,
+   "hasGravity": true,
+   "noteleport": true,
+   "hidden": true,
+   "unique": false,
+   "dynamicLighting": 2,
+   "ambientsounds": [
+    "sound/ambience/servicebell.ogg"
+   ],
+   "roomnumber": 0
+  },
+  "parent": "/area"
+ }
+}

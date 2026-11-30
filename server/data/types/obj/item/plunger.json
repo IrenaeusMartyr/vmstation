@@ -1,0 +1,23 @@
+{
+ "/obj/item/plunger": {
+  "vars": {
+   "name": "plunger",
+   "desc": "It's a plunger for plunging.",
+   "icon": "icons/obj/watercloset.dmi",
+   "iconState": "plunger",
+   "plungeMod": 1,
+   "reinforced": false
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/plunger/reinforced": {
+  "vars": {
+   "name": "reinforced plunger",
+   "desc": " It's an M. 7 Reinforced Plunger� for heavy duty plunging.",
+   "iconState": "reinforced_plunger",
+   "reinforced": true,
+   "plungeMod": 0.8
+  },
+  "parent": "/obj/item/plunger"
+ }
+}

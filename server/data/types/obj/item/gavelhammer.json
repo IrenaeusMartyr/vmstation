@@ -1,0 +1,21 @@
+{
+ "/obj/item/gavelhammer": {
+  "vars": {
+   "name": "gavel hammer",
+   "desc": "Order, order! No bombs in my courthouse.",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "gavelhammer",
+   "force": 5,
+   "throwforce": 6,
+   "wClass": 2,
+   "attackVerb": [
+    "bashed",
+    "battered",
+    "judged",
+    "whacked"
+   ],
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item"
+ }
+}

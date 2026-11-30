@@ -1,0 +1,33 @@
+{
+ "/obj/item/picket_sign": {
+  "vars": {
+   "iconState": "picket",
+   "name": "blank picket sign",
+   "desc": "It's blank.",
+   "force": 5,
+   "wClass": 4,
+   "attackVerb": [
+    "bashed",
+    "smacked"
+   ],
+   "resistanceFlags": 4,
+   "label": "",
+   "lastWave": 0
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/picket_sign/cyborg": {
+  "vars": {
+   "name": "metallic nano-sign",
+   "desc": "A high tech picket sign used by silicons that can reprogram its surface at will. Probably hurts to get hit by, too.",
+   "force": 13,
+   "resistanceFlags": 0,
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/nano_picket_sign"
+    }
+   ]
+  },
+  "parent": "/obj/item/picket_sign"
+ }
+}

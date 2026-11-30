@@ -1,0 +1,25 @@
+{
+ "/obj/item/forcefield_projector": {
+  "vars": {
+   "name": "forcefield projector",
+   "desc": "An experimental device that can create several forcefields at a distance.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "signmaker_forcefield",
+   "slotFlags": 512,
+   "wClass": 2,
+   "itemFlags": 128,
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "materials": {
+    "/datum/material/iron": 250,
+    "/datum/material/glass": 500
+   },
+   "maxShieldIntegrity": 250,
+   "shieldIntegrity": 250,
+   "maxFields": 3,
+   "fieldDistanceLimit": 7
+  },
+  "parent": "/obj/item"
+ }
+}

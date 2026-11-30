@@ -1,0 +1,22 @@
+{
+ "/obj/structure/punching_bag": {
+  "vars": {
+   "name": "punching bag",
+   "desc": "A punching bag. Can you get to speed level 4???",
+   "icon": "goon/icons/obj/fitness.dmi",
+   "iconState": "punchingbag",
+   "anchored": true,
+   "layer": 4.25,
+   "hitSounds": [
+    "sound/weapons/genhit1.ogg",
+    "sound/weapons/genhit2.ogg",
+    "sound/weapons/genhit3.ogg",
+    "sound/weapons/punch1.ogg",
+    "sound/weapons/punch2.ogg",
+    "sound/weapons/punch3.ogg",
+    "sound/weapons/punch4.ogg"
+   ]
+  },
+  "parent": "/obj/structure"
+ }
+}

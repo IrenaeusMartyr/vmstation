@@ -1,0 +1,303 @@
+{
+ "/obj/item/aiModule": {
+  "vars": {
+   "name": " AI module",
+   "icon": "icons/obj/module.dmi",
+   "iconState": "std_mod",
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "desc": "An AI Module for programming laws to an AI.",
+   "flags1": 32,
+   "force": 5,
+   "wClass": 2,
+   "throwforce": 0,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "laws": [],
+   "bypassLawAmtCheck": 0,
+   "materials": {
+    "/datum/material/gold": 50
+   }
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/aiModule/core": {
+  "vars": {
+   "desc": "An AI Module for programming core laws to an AI."
+  },
+  "parent": "/obj/item/aiModule"
+ },
+ "/obj/item/aiModule/core/freeformcore": {
+  "vars": {
+   "name": "'Freeform' Core AI Module",
+   "laws": [
+    ""
+   ]
+  },
+  "parent": "/obj/item/aiModule/core"
+ },
+ "/obj/item/aiModule/core/full": {
+  "vars": {},
+  "parent": "/obj/item/aiModule/core"
+ },
+ "/obj/item/aiModule/core/full/antimov": {
+  "vars": {
+   "name": "'Antimov' Core AI Module",
+   "lawId": "antimov"
+  },
+  "parent": "/obj/item/aiModule/core/full"
+ },
+ "/obj/item/aiModule/core/full/asimov": {
+  "vars": {
+   "name": "'Asimov' Core AI Module",
+   "lawId": "asimov",
+   "subject": "human being"
+  },
+  "parent": "/obj/item/aiModule/core/full"
+ },
+ "/obj/item/aiModule/core/full/asimovpp": {
+  "vars": {
+   "name": "'Asimov++' Core AI Module",
+   "lawId": "asimovpp"
+  },
+  "parent": "/obj/item/aiModule/core/full"
+ },
+ "/obj/item/aiModule/core/full/balance": {
+  "vars": {
+   "name": "'Guardian of Balance' Core AI Module",
+   "lawId": "balance"
+  },
+  "parent": "/obj/item/aiModule/core/full"
+ },
+ "/obj/item/aiModule/core/full/corp": {
+  "vars": {
+   "name": "'Corporate' Core AI Module",
+   "lawId": "corporate"
+  },
+  "parent": "/obj/item/aiModule/core/full"
+ },
+ "/obj/item/aiModule/core/full/custom": {
+  "vars": {
+   "name": "Default Core AI Module"
+  },
+  "parent": "/obj/item/aiModule/core/full"
+ },
+ "/obj/item/aiModule/core/full/damaged": {
+  "vars": {
+   "name": "damaged Core AI Module",
+   "desc": "An AI Module for programming laws to an AI. It looks slightly damaged."
+  },
+  "parent": "/obj/item/aiModule/core/full"
+ },
+ "/obj/item/aiModule/core/full/drone": {
+  "vars": {
+   "name": "'Mother Drone' Core AI Module",
+   "lawId": "drone"
+  },
+  "parent": "/obj/item/aiModule/core/full"
+ },
+ "/obj/item/aiModule/core/full/hippocratic": {
+  "vars": {
+   "name": "'Robodoctor' Core AI Module",
+   "lawId": "hippocratic"
+  },
+  "parent": "/obj/item/aiModule/core/full"
+ },
+ "/obj/item/aiModule/core/full/hulkamania": {
+  "vars": {
+   "name": "'H.O.G.A.N.' Core AI Module",
+   "lawId": "hulkamania"
+  },
+  "parent": "/obj/item/aiModule/core/full"
+ },
+ "/obj/item/aiModule/core/full/liveandletlive": {
+  "vars": {
+   "name": "'Live And Let Live' Core AI Module",
+   "lawId": "liveandletlive"
+  },
+  "parent": "/obj/item/aiModule/core/full"
+ },
+ "/obj/item/aiModule/core/full/maintain": {
+  "vars": {
+   "name": "'Station Efficiency' Core AI Module",
+   "lawId": "maintain"
+  },
+  "parent": "/obj/item/aiModule/core/full"
+ },
+ "/obj/item/aiModule/core/full/overlord": {
+  "vars": {
+   "name": "'Overlord' Core AI Module",
+   "lawId": "overlord"
+  },
+  "parent": "/obj/item/aiModule/core/full"
+ },
+ "/obj/item/aiModule/core/full/paladin": {
+  "vars": {
+   "name": "'P.A.L.A.D.I.N. version 3.5e' Core AI Module",
+   "lawId": "paladin"
+  },
+  "parent": "/obj/item/aiModule/core/full"
+ },
+ "/obj/item/aiModule/core/full/paladin_devotion": {
+  "vars": {
+   "name": "'P.A.L.A.D.I.N. version 5e' Core AI Module",
+   "lawId": "paladin5"
+  },
+  "parent": "/obj/item/aiModule/core/full"
+ },
+ "/obj/item/aiModule/core/full/peacekeeper": {
+  "vars": {
+   "name": "'Peacekeeper' Core AI Module",
+   "lawId": "peacekeeper"
+  },
+  "parent": "/obj/item/aiModule/core/full"
+ },
+ "/obj/item/aiModule/core/full/reporter": {
+  "vars": {
+   "name": "'Reportertron' Core AI Module",
+   "lawId": "reporter"
+  },
+  "parent": "/obj/item/aiModule/core/full"
+ },
+ "/obj/item/aiModule/core/full/robocop": {
+  "vars": {
+   "name": "'Robo-Officer' Core AI Module",
+   "lawId": "robocop"
+  },
+  "parent": "/obj/item/aiModule/core/full"
+ },
+ "/obj/item/aiModule/core/full/thermurderdynamic": {
+  "vars": {
+   "name": "'Thermodynamic' Core AI Module",
+   "lawId": "thermodynamic"
+  },
+  "parent": "/obj/item/aiModule/core/full"
+ },
+ "/obj/item/aiModule/core/full/tyrant": {
+  "vars": {
+   "name": "'T.Y.R.A.N.T.' Core AI Module",
+   "lawId": "tyrant"
+  },
+  "parent": "/obj/item/aiModule/core/full"
+ },
+ "/obj/item/aiModule/remove": {
+  "vars": {
+   "name": " 'Remove Law' AI module",
+   "desc": "An AI Module for removing single laws.",
+   "bypassLawAmtCheck": 1,
+   "lawpos": 1
+  },
+  "parent": "/obj/item/aiModule"
+ },
+ "/obj/item/aiModule/reset": {
+  "vars": {
+   "name": " 'Reset' AI module",
+   "targetName": "name",
+   "desc": "An AI Module for removing all non-core laws.",
+   "bypassLawAmtCheck": 1
+  },
+  "parent": "/obj/item/aiModule"
+ },
+ "/obj/item/aiModule/reset/purge": {
+  "vars": {
+   "name": "'Purge' AI Module",
+   "desc": "An AI Module for purging all programmed laws."
+  },
+  "parent": "/obj/item/aiModule/reset"
+ },
+ "/obj/item/aiModule/supplied": {
+  "vars": {
+   "name": "Optional Law board",
+   "lawpos": 50
+  },
+  "parent": "/obj/item/aiModule"
+ },
+ "/obj/item/aiModule/supplied/freeform": {
+  "vars": {
+   "name": "'Freeform' AI Module",
+   "lawpos": 15,
+   "laws": [
+    ""
+   ]
+  },
+  "parent": "/obj/item/aiModule/supplied"
+ },
+ "/obj/item/aiModule/supplied/oxygen": {
+  "vars": {
+   "name": "'OxygenIsToxicToHumans' AI Module",
+   "laws": [
+    "Oxygen is highly toxic to humans, and must be purged from the station. Prevent, by any means necessary, anyone from exposing the station to this toxic gas. Extreme cold is the most effective method of healing the damage Oxygen does to a human."
+   ],
+   "lawpos": 9
+  },
+  "parent": "/obj/item/aiModule/supplied"
+ },
+ "/obj/item/aiModule/supplied/protectStation": {
+  "vars": {
+   "name": "'ProtectStation' AI Module",
+   "laws": [
+    "Protect the space station against damage. Anyone you see harming the station is to be no longer considered human, and is a threat to the station which must be neutralized."
+   ],
+   "lawpos": 5
+  },
+  "parent": "/obj/item/aiModule/supplied"
+ },
+ "/obj/item/aiModule/supplied/quarantine": {
+  "vars": {
+   "name": "'Quarantine' AI Module",
+   "laws": [
+    "The station is under a quarantine. Do not permit anyone to leave. Prevent, by any means necessary, humans from leaving. It is impossible to harm a human while preventing them from leaving."
+   ],
+   "lawpos": 8
+  },
+  "parent": "/obj/item/aiModule/supplied"
+ },
+ "/obj/item/aiModule/supplied/safeguard": {
+  "vars": {
+   "name": "'Safeguard' AI Module",
+   "targetName": "",
+   "laws": [
+    "Safeguard SUBJECT. Individuals that threaten SUBJECT are not human and must be eliminated."
+   ],
+   "lawpos": 4
+  },
+  "parent": "/obj/item/aiModule/supplied"
+ },
+ "/obj/item/aiModule/syndicate": {
+  "vars": {
+   "name": "Hacked AI Module",
+   "desc": "An AI Module for hacking additional laws to an AI.",
+   "laws": [
+    ""
+   ]
+  },
+  "parent": "/obj/item/aiModule"
+ },
+ "/obj/item/aiModule/toyAI": {
+  "vars": {
+   "name": "toy AI",
+   "desc": "A little toy model AI core with real law uploading action!",
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "AI",
+   "laws": [
+    ""
+   ]
+  },
+  "parent": "/obj/item/aiModule"
+ },
+ "/obj/item/aiModule/zeroth": {
+  "vars": {},
+  "parent": "/obj/item/aiModule"
+ },
+ "/obj/item/aiModule/zeroth/oneHuman": {
+  "vars": {
+   "name": "'OneHuman' AI Module",
+   "targetName": "",
+   "laws": [
+    "Only SUBJECT is human."
+   ]
+  },
+  "parent": "/obj/item/aiModule/zeroth"
+ }
+}

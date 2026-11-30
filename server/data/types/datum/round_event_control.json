@@ -1,0 +1,1195 @@
+{
+ "/datum/round_event_control": {
+  "vars": {
+   "weight": 10,
+   "earliestStart": {
+    "$raw": "20 MINUTES"
+   },
+   "minPlayers": 0,
+   "occurrences": 0,
+   "maxOccurrences": 20,
+   "holidayID": "",
+   "wizardevent": false,
+   "random": false,
+   "alertObservers": true,
+   "gamemodeBlacklist": [],
+   "gamemodeWhitelist": []
+  },
+  "parent": "/datum"
+ },
+ "/datum/round_event_control/abductor": {
+  "vars": {
+   "name": "Abductors",
+   "typepath": {
+    "$type": "/datum/round_event/ghost_role/abductor"
+   },
+   "weight": 10,
+   "maxOccurrences": 1,
+   "minPlayers": 20,
+   "gamemodeBlacklist": [
+    "nuclear",
+    "wizard",
+    "revolution"
+   ]
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/alien_infestation": {
+  "vars": {
+   "name": "Alien Infestation",
+   "typepath": {
+    "$type": "/datum/round_event/ghost_role/alien_infestation"
+   },
+   "weight": 5,
+   "minPlayers": 10
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/anomaly": {
+  "vars": {
+   "name": "Anomaly: Energetic Flux",
+   "typepath": {
+    "$type": "/datum/round_event/anomaly"
+   },
+   "minPlayers": 1,
+   "maxOccurrences": 0,
+   "weight": 15
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/anomaly/anomaly_bluespace": {
+  "vars": {
+   "name": "Anomaly: Bluespace",
+   "typepath": {
+    "$type": "/datum/round_event/anomaly/anomaly_bluespace"
+   },
+   "maxOccurrences": 1,
+   "weight": 5
+  },
+  "parent": "/datum/round_event_control/anomaly"
+ },
+ "/datum/round_event_control/anomaly/anomaly_flux": {
+  "vars": {
+   "name": "Anomaly: Hyper-Energetic Flux",
+   "typepath": {
+    "$type": "/datum/round_event/anomaly/anomaly_flux"
+   },
+   "minPlayers": 10,
+   "maxOccurrences": 5,
+   "weight": 20
+  },
+  "parent": "/datum/round_event_control/anomaly"
+ },
+ "/datum/round_event_control/anomaly/anomaly_grav": {
+  "vars": {
+   "name": "Anomaly: Gravitational",
+   "typepath": {
+    "$type": "/datum/round_event/anomaly/anomaly_grav"
+   },
+   "maxOccurrences": 5,
+   "weight": 20
+  },
+  "parent": "/datum/round_event_control/anomaly"
+ },
+ "/datum/round_event_control/anomaly/anomaly_pyro": {
+  "vars": {
+   "name": "Anomaly: Pyroclastic",
+   "typepath": {
+    "$type": "/datum/round_event/anomaly/anomaly_pyro"
+   },
+   "maxOccurrences": 5,
+   "weight": 20
+  },
+  "parent": "/datum/round_event_control/anomaly"
+ },
+ "/datum/round_event_control/anomaly/anomaly_vortex": {
+  "vars": {
+   "name": "Anomaly: Vortex",
+   "typepath": {
+    "$type": "/datum/round_event/anomaly/anomaly_vortex"
+   },
+   "minPlayers": 20,
+   "maxOccurrences": 2,
+   "weight": 5
+  },
+  "parent": "/datum/round_event_control/anomaly"
+ },
+ "/datum/round_event_control/aurora_caelus": {
+  "vars": {
+   "name": "Aurora Caelus",
+   "typepath": {
+    "$type": "/datum/round_event/aurora_caelus"
+   },
+   "maxOccurrences": 1,
+   "weight": 1,
+   "earliestStart": {
+    "$raw": "5 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/blob": {
+  "vars": {
+   "name": "Blob",
+   "typepath": {
+    "$type": "/datum/round_event/ghost_role/blob"
+   },
+   "weight": 10,
+   "maxOccurrences": 1,
+   "minPlayers": 20,
+   "gamemodeBlacklist": [
+    "blob"
+   ]
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/brain_trauma": {
+  "vars": {
+   "name": "Spontaneous Brain Trauma",
+   "typepath": {
+    "$type": "/datum/round_event/brain_trauma"
+   }
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/brand_intelligence": {
+  "vars": {
+   "name": "Brand Intelligence",
+   "typepath": {
+    "$type": "/datum/round_event/brand_intelligence"
+   },
+   "weight": 5,
+   "minPlayers": 15,
+   "maxOccurrences": 1
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/bureaucratic_error": {
+  "vars": {
+   "name": "Bureaucratic Error",
+   "typepath": {
+    "$type": "/datum/round_event/bureaucratic_error"
+   },
+   "maxOccurrences": 1,
+   "weight": 5
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/camera_failure": {
+  "vars": {
+   "name": "Camera Failure",
+   "typepath": {
+    "$type": "/datum/round_event/camera_failure"
+   },
+   "weight": 100,
+   "maxOccurrences": 20,
+   "alertObservers": false
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/carp_migration": {
+  "vars": {
+   "name": "Carp Migration",
+   "typepath": {
+    "$type": "/datum/round_event/carp_migration"
+   },
+   "weight": 15,
+   "minPlayers": 2,
+   "earliestStart": {
+    "$raw": "10 MINUTES"
+   },
+   "maxOccurrences": 6
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/communications_blackout": {
+  "vars": {
+   "name": "Communications Blackout",
+   "typepath": {
+    "$type": "/datum/round_event/communications_blackout"
+   },
+   "weight": 30
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/devil": {
+  "vars": {
+   "name": "Create Devil",
+   "typepath": {
+    "$type": "/datum/round_event/ghost_role/devil"
+   },
+   "maxOccurrences": 0
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/disease_outbreak": {
+  "vars": {
+   "name": "Disease Outbreak",
+   "typepath": {
+    "$type": "/datum/round_event/disease_outbreak"
+   },
+   "maxOccurrences": 1,
+   "minPlayers": 10,
+   "weight": 5
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/easter": {
+  "vars": {
+   "name": "Easter Eggselence",
+   "holidayID": "Easter",
+   "typepath": {
+    "$type": "/datum/round_event/easter"
+   },
+   "weight": -1,
+   "maxOccurrences": 1,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/electrical_storm": {
+  "vars": {
+   "name": "Electrical Storm",
+   "typepath": {
+    "$type": "/datum/round_event/electrical_storm"
+   },
+   "earliestStart": {
+    "$raw": "10 MINUTES"
+   },
+   "minPlayers": 15,
+   "weight": 20,
+   "alertObservers": 0
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/fake_virus": {
+  "vars": {
+   "name": "Fake Virus",
+   "typepath": {
+    "$type": "/datum/round_event/fake_virus"
+   },
+   "weight": 20
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/falsealarm": {
+  "vars": {
+   "name": "False Alarm",
+   "typepath": {
+    "$type": "/datum/round_event/falsealarm"
+   },
+   "weight": 20,
+   "maxOccurrences": 5
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/fugitives": {
+  "vars": {
+   "name": "Spawn Fugitives",
+   "typepath": {
+    "$type": "/datum/round_event/ghost_role/fugitives"
+   },
+   "maxOccurrences": 1,
+   "minPlayers": 20,
+   "earliestStart": {
+    "$raw": "30 MINUTES"
+   },
+   "gamemodeBlacklist": [
+    "nuclear"
+   ]
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/grey_tide": {
+  "vars": {
+   "name": "Grey Tide",
+   "typepath": {
+    "$type": "/datum/round_event/grey_tide"
+   },
+   "maxOccurrences": 2,
+   "minPlayers": 5
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/grid_check": {
+  "vars": {
+   "name": "Grid Check",
+   "typepath": {
+    "$type": "/datum/round_event/grid_check"
+   },
+   "weight": 10,
+   "maxOccurrences": 3
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/heart_attack": {
+  "vars": {
+   "name": "Random Heart Attack",
+   "typepath": {
+    "$type": "/datum/round_event/heart_attack"
+   },
+   "weight": 20,
+   "maxOccurrences": 2,
+   "minPlayers": 40
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/high_priority_bounty": {
+  "vars": {
+   "name": "High Priority Bounty",
+   "typepath": {
+    "$type": "/datum/round_event/high_priority_bounty"
+   },
+   "maxOccurrences": 3,
+   "weight": 20,
+   "earliestStart": 10
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/immovable_rod": {
+  "vars": {
+   "name": "Immovable Rod",
+   "typepath": {
+    "$type": "/datum/round_event/immovable_rod"
+   },
+   "minPlayers": 15,
+   "maxOccurrences": 5
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/ion_storm": {
+  "vars": {
+   "name": "Ion Storm",
+   "typepath": {
+    "$type": "/datum/round_event/ion_storm"
+   },
+   "weight": 15,
+   "minPlayers": 2
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/mass_hallucination": {
+  "vars": {
+   "name": "Mass Hallucination",
+   "typepath": {
+    "$type": "/datum/round_event/mass_hallucination"
+   },
+   "weight": 10,
+   "maxOccurrences": 2,
+   "minPlayers": 1
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/meteor_wave": {
+  "vars": {
+   "name": "Meteor Wave: Normal",
+   "typepath": {
+    "$type": "/datum/round_event/meteor_wave"
+   },
+   "weight": 4,
+   "minPlayers": 15,
+   "maxOccurrences": 3,
+   "earliestStart": {
+    "$raw": "25 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/meteor_wave/catastrophic": {
+  "vars": {
+   "name": "Meteor Wave: Catastrophic",
+   "typepath": {
+    "$type": "/datum/round_event/meteor_wave/catastrophic"
+   },
+   "weight": 7,
+   "minPlayers": 25,
+   "maxOccurrences": 3,
+   "earliestStart": {
+    "$raw": "45 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/meteor_wave"
+ },
+ "/datum/round_event_control/meteor_wave/major_dust": {
+  "vars": {
+   "name": "Major Space Dust",
+   "typepath": {
+    "$type": "/datum/round_event/meteor_wave/major_dust"
+   },
+   "weight": 8
+  },
+  "parent": "/datum/round_event_control/meteor_wave"
+ },
+ "/datum/round_event_control/meteor_wave/meaty": {
+  "vars": {
+   "name": "Meteor Wave: Meaty",
+   "typepath": {
+    "$type": "/datum/round_event/meteor_wave/meaty"
+   },
+   "weight": 2,
+   "maxOccurrences": 1
+  },
+  "parent": "/datum/round_event_control/meteor_wave"
+ },
+ "/datum/round_event_control/meteor_wave/threatening": {
+  "vars": {
+   "name": "Meteor Wave: Threatening",
+   "typepath": {
+    "$type": "/datum/round_event/meteor_wave/threatening"
+   },
+   "weight": 5,
+   "minPlayers": 20,
+   "maxOccurrences": 3,
+   "earliestStart": {
+    "$raw": "35 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/meteor_wave"
+ },
+ "/datum/round_event_control/mice_migration": {
+  "vars": {
+   "name": "Mice Migration",
+   "typepath": {
+    "$type": "/datum/round_event/mice_migration"
+   },
+   "weight": 10
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/morph": {
+  "vars": {
+   "name": "Spawn Morph",
+   "typepath": {
+    "$type": "/datum/round_event/ghost_role/morph"
+   },
+   "weight": 0,
+   "maxOccurrences": 1
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/nightmare": {
+  "vars": {
+   "name": "Spawn Nightmare",
+   "typepath": {
+    "$type": "/datum/round_event/ghost_role/nightmare"
+   },
+   "maxOccurrences": 1,
+   "minPlayers": 20
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/ninja": {
+  "vars": {
+   "name": "Space Ninja",
+   "typepath": {
+    "$type": "/datum/round_event/ghost_role/ninja"
+   },
+   "maxOccurrences": 1,
+   "earliestStart": {
+    "$raw": "40 MINUTES"
+   },
+   "minPlayers": 15
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/obsessed": {
+  "vars": {
+   "name": "Obsession Awakening",
+   "typepath": {
+    "$type": "/datum/round_event/obsessed"
+   },
+   "maxOccurrences": 1,
+   "minPlayers": 20
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/operative": {
+  "vars": {
+   "name": "Lone Operative",
+   "typepath": {
+    "$type": "/datum/round_event/ghost_role/operative"
+   },
+   "weight": 0,
+   "maxOccurrences": 1
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/pirates": {
+  "vars": {
+   "name": "Space Pirates",
+   "typepath": {
+    "$type": "/datum/round_event/pirates"
+   },
+   "weight": 8,
+   "maxOccurrences": 1,
+   "minPlayers": 10,
+   "earliestStart": {
+    "$raw": "30 MINUTES"
+   },
+   "gamemodeBlacklist": [
+    "nuclear"
+   ]
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/portal_storm_narsie": {
+  "vars": {
+   "name": "Portal Storm: Constructs",
+   "typepath": {
+    "$type": "/datum/round_event/portal_storm/portal_storm_narsie"
+   },
+   "weight": 0,
+   "maxOccurrences": 0
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/portal_storm_syndicate": {
+  "vars": {
+   "name": "Portal Storm: Syndicate Shocktroops",
+   "typepath": {
+    "$type": "/datum/round_event/portal_storm/syndicate_shocktroop"
+   },
+   "weight": 2,
+   "minPlayers": 15,
+   "earliestStart": {
+    "$raw": "30 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/processor_overload": {
+  "vars": {
+   "name": "Processor Overload",
+   "typepath": {
+    "$type": "/datum/round_event/processor_overload"
+   },
+   "weight": 15,
+   "minPlayers": 20
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/rabbitrelease": {
+  "vars": {
+   "name": "Release the Rabbits!",
+   "holidayID": "Easter",
+   "typepath": {
+    "$type": "/datum/round_event/rabbitrelease"
+   },
+   "weight": 5,
+   "maxOccurrences": 10
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/radiation_storm": {
+  "vars": {
+   "name": "Radiation Storm",
+   "typepath": {
+    "$type": "/datum/round_event/radiation_storm"
+   },
+   "maxOccurrences": 1
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/revenant": {
+  "vars": {
+   "name": "Spawn Revenant",
+   "typepath": {
+    "$type": "/datum/round_event/ghost_role/revenant"
+   },
+   "weight": 7,
+   "maxOccurrences": 1,
+   "minPlayers": 5
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/sandstorm": {
+  "vars": {
+   "name": "Sandstorm",
+   "typepath": {
+    "$type": "/datum/round_event/sandstorm"
+   },
+   "weight": 0,
+   "maxOccurrences": 0,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/santa": {
+  "vars": {
+   "name": "Visit by Santa",
+   "holidayID": "Christmas",
+   "typepath": {
+    "$type": "/datum/round_event/santa"
+   },
+   "weight": 20,
+   "maxOccurrences": 1,
+   "earliestStart": {
+    "$raw": "30 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/sentience": {
+  "vars": {
+   "name": "Random Human-level Intelligence",
+   "typepath": {
+    "$type": "/datum/round_event/ghost_role/sentience"
+   },
+   "weight": 10
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/sentience/all": {
+  "vars": {
+   "name": "Station-wide Human-level Intelligence",
+   "typepath": {
+    "$type": "/datum/round_event/ghost_role/sentience/all"
+   },
+   "weight": 0
+  },
+  "parent": "/datum/round_event_control/sentience"
+ },
+ "/datum/round_event_control/sentient_disease": {
+  "vars": {
+   "name": "Spawn Sentient Disease",
+   "typepath": {
+    "$type": "/datum/round_event/ghost_role/sentient_disease"
+   },
+   "weight": 7,
+   "maxOccurrences": 1,
+   "minPlayers": 5
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/shuttle_loan": {
+  "vars": {
+   "name": "Shuttle Loan",
+   "typepath": {
+    "$type": "/datum/round_event/shuttle_loan"
+   },
+   "maxOccurrences": 1,
+   "earliestStart": {
+    "$raw": "7 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/slaughter": {
+  "vars": {
+   "name": "Spawn Slaughter Demon",
+   "typepath": {
+    "$type": "/datum/round_event/ghost_role/slaughter"
+   },
+   "weight": 1,
+   "maxOccurrences": 1,
+   "earliestStart": {
+    "$raw": "1 HOURS"
+   },
+   "minPlayers": 20
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/space_dragon": {
+  "vars": {
+   "name": "Spawn Space Dragon",
+   "typepath": {
+    "$type": "/datum/round_event/ghost_role/space_dragon"
+   },
+   "maxOccurrences": 1,
+   "weight": 8,
+   "earliestStart": {
+    "$raw": "70 MINUTES"
+   },
+   "minPlayers": 20
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/space_dust": {
+  "vars": {
+   "name": "Minor Space Dust",
+   "typepath": {
+    "$type": "/datum/round_event/space_dust"
+   },
+   "weight": 200,
+   "maxOccurrences": 1000,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   },
+   "alertObservers": false
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/spacevine": {
+  "vars": {
+   "name": "Spacevine",
+   "typepath": {
+    "$type": "/datum/round_event/spacevine"
+   },
+   "weight": 15,
+   "maxOccurrences": 3,
+   "minPlayers": 10
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/spawn_swarmer": {
+  "vars": {
+   "name": "Spawn Swarmer Shell",
+   "typepath": {
+    "$type": "/datum/round_event/spawn_swarmer"
+   },
+   "weight": 7,
+   "maxOccurrences": 1,
+   "earliestStart": {
+    "$raw": "30 MINUTES"
+   },
+   "minPlayers": 15
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/spider_infestation": {
+  "vars": {
+   "name": "Spider Infestation",
+   "typepath": {
+    "$type": "/datum/round_event/spider_infestation"
+   },
+   "weight": 5,
+   "maxOccurrences": 1,
+   "minPlayers": 15
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/spontaneous_appendicitis": {
+  "vars": {
+   "name": "Spontaneous Appendicitis",
+   "typepath": {
+    "$type": "/datum/round_event/spontaneous_appendicitis"
+   },
+   "weight": 20,
+   "maxOccurrences": 4,
+   "earliestStart": {
+    "$raw": "10 MINUTES"
+   },
+   "minPlayers": 10
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/spooky": {
+  "vars": {
+   "name": "2 SPOOKY! (Halloween)",
+   "holidayID": "Halloween",
+   "typepath": {
+    "$type": "/datum/round_event/spooky"
+   },
+   "weight": -1,
+   "maxOccurrences": 1,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/valentines": {
+  "vars": {
+   "name": "Valentines!",
+   "holidayID": "Valentine's Day",
+   "typepath": {
+    "$type": "/datum/round_event/valentines"
+   },
+   "weight": -1,
+   "maxOccurrences": 1,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/vent_clog": {
+  "vars": {
+   "name": "Clogged Vents: Normal",
+   "typepath": {
+    "$type": "/datum/round_event/vent_clog"
+   },
+   "weight": 10,
+   "maxOccurrences": 3,
+   "minPlayers": 10
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/vent_clog/beer": {
+  "vars": {
+   "name": "Foamy beer stationwide",
+   "typepath": {
+    "$type": "/datum/round_event/vent_clog/beer"
+   },
+   "maxOccurrences": 0
+  },
+  "parent": "/datum/round_event_control/vent_clog"
+ },
+ "/datum/round_event_control/vent_clog/catastrophic": {
+  "vars": {
+   "name": "Clogged Vents: Catastrophic",
+   "typepath": {
+    "$type": "/datum/round_event/vent_clog/catastrophic"
+   },
+   "weight": 2,
+   "minPlayers": 35,
+   "maxOccurrences": 1,
+   "earliestStart": {
+    "$raw": "45 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/vent_clog"
+ },
+ "/datum/round_event_control/vent_clog/plasma_decon": {
+  "vars": {
+   "name": "Plasma decontamination",
+   "typepath": {
+    "$type": "/datum/round_event/vent_clog/plasma_decon"
+   },
+   "maxOccurrences": 0
+  },
+  "parent": "/datum/round_event_control/vent_clog"
+ },
+ "/datum/round_event_control/vent_clog/threatening": {
+  "vars": {
+   "name": "Clogged Vents: Threatening",
+   "typepath": {
+    "$type": "/datum/round_event/vent_clog/threatening"
+   },
+   "weight": 4,
+   "minPlayers": 25,
+   "maxOccurrences": 1,
+   "earliestStart": {
+    "$raw": "35 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/vent_clog"
+ },
+ "/datum/round_event_control/wizard": {
+  "vars": {
+   "wizardevent": true
+  },
+  "parent": "/datum/round_event_control"
+ },
+ "/datum/round_event_control/wizard/blobies": {
+  "vars": {
+   "name": "Zombie Outbreak",
+   "weight": 3,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/blobies"
+   },
+   "maxOccurrences": 3
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wizard/cursed_items": {
+  "vars": {
+   "name": "Cursed Items",
+   "weight": 3,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/cursed_items"
+   },
+   "maxOccurrences": 3,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wizard/deprevolt": {
+  "vars": {
+   "name": "Departmental Uprising",
+   "weight": 0,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/deprevolt"
+   },
+   "maxOccurrences": 1,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wizard/fake_explosion": {
+  "vars": {
+   "name": "Fake Nuclear Explosion",
+   "weight": 0,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/fake_explosion"
+   },
+   "maxOccurrences": 1,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wizard/ghost": {
+  "vars": {
+   "name": "G-G-G-Ghosts!",
+   "weight": 3,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/ghost"
+   },
+   "maxOccurrences": 1,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wizard/greentext": {
+  "vars": {
+   "name": "Greentext",
+   "weight": 4,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/greentext"
+   },
+   "maxOccurrences": 1,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wizard/imposter": {
+  "vars": {
+   "name": "Imposter Wizard",
+   "weight": 1,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/imposter"
+   },
+   "maxOccurrences": 1,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wizard/improvedcasting": {
+  "vars": {
+   "name": "Improved Casting",
+   "weight": 3,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/improvedcasting"
+   },
+   "maxOccurrences": 4,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wizard/invincible": {
+  "vars": {
+   "name": "Invincibility",
+   "weight": 3,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/invincible"
+   },
+   "maxOccurrences": 5,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wizard/lava": {
+  "vars": {
+   "name": "The Floor Is LAVA!",
+   "weight": 2,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/lava"
+   },
+   "maxOccurrences": 3,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wizard/madness": {
+  "vars": {
+   "name": "Curse of Madness",
+   "weight": 1,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/madness"
+   },
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wizard/magicarp": {
+  "vars": {
+   "name": "Magicarp",
+   "weight": 1,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/magicarp"
+   },
+   "maxOccurrences": 1,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wizard/petsplosion": {
+  "vars": {
+   "name": "Petsplosion",
+   "weight": 2,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/petsplosion"
+   },
+   "maxOccurrences": 1,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   },
+   "mobsToDupe": 0
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wizard/possession": {
+  "vars": {
+   "name": "Possessing G-G-G-Ghosts!",
+   "weight": 2,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/possession"
+   },
+   "maxOccurrences": 5,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wizard/race": {
+  "vars": {
+   "name": "Race Swap",
+   "weight": 2,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/race"
+   },
+   "maxOccurrences": 5,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wizard/robelesscasting": {
+  "vars": {
+   "name": "Robeless Casting",
+   "weight": 2,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/robelesscasting"
+   },
+   "maxOccurrences": 1,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wizard/rpgloot": {
+  "vars": {
+   "name": "RPG Loot",
+   "weight": 3,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/rpgloot"
+   },
+   "maxOccurrences": 1,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wizard/shuffleloc": {
+  "vars": {
+   "name": "Change Places!",
+   "weight": 2,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/shuffleloc"
+   },
+   "maxOccurrences": 5,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wizard/shuffleminds": {
+  "vars": {
+   "name": "Change Minds!",
+   "weight": 1,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/shuffleminds"
+   },
+   "maxOccurrences": 3,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wizard/shufflenames": {
+  "vars": {
+   "name": "Change Faces!",
+   "weight": 4,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/shufflenames"
+   },
+   "maxOccurrences": 5,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wizard/summonguns": {
+  "vars": {
+   "name": "Summon Guns",
+   "weight": 1,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/summonguns"
+   },
+   "maxOccurrences": 1,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wizard/summonmagic": {
+  "vars": {
+   "name": "Summon Magic",
+   "weight": 1,
+   "typepath": {
+    "$type": "/datum/round_event/wizard/summonmagic"
+   },
+   "maxOccurrences": 1,
+   "earliestStart": {
+    "$raw": "0 MINUTES"
+   }
+  },
+  "parent": "/datum/round_event_control/wizard"
+ },
+ "/datum/round_event_control/wormholes": {
+  "vars": {
+   "name": "Wormholes",
+   "typepath": {
+    "$type": "/datum/round_event/wormholes"
+   },
+   "maxOccurrences": 3,
+   "weight": 2,
+   "minPlayers": 2
+  },
+  "parent": "/datum/round_event_control"
+ }
+}

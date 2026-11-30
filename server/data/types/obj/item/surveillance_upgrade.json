@@ -1,0 +1,11 @@
+{
+ "/obj/item/surveillance_upgrade": {
+  "vars": {
+   "name": "surveillance software upgrade",
+   "desc": "An illegal software package that will allow an artificial intelligence to 'hear' from its cameras via lip reading and hidden microphones.",
+   "icon": "icons/obj/module.dmi",
+   "iconState": "datadisk3"
+  },
+  "parent": "/obj/item"
+ }
+}

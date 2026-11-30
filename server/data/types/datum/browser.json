@@ -1,0 +1,33 @@
+{
+ "/datum/browser": {
+  "vars": {
+   "width": 0,
+   "height": 0,
+   "ref": null,
+   "windowOptions": "can_close=1;can_minimize=1;can_maximize=0;can_resize=1;titlebar=1;",
+   "headContent": "",
+   "content": ""
+  },
+  "parent": "/datum"
+ },
+ "/datum/browser/modal": {
+  "vars": {
+   "opentime": 0,
+   "selectedbutton": 0
+  },
+  "parent": "/datum/browser"
+ },
+ "/datum/browser/modal/listpicker": {
+  "vars": {
+   "valueslist": []
+  },
+  "parent": "/datum/browser/modal"
+ },
+ "/datum/browser/modal/preflikepicker": {
+  "vars": {
+   "settings": [],
+   "previewIcon": null
+  },
+  "parent": "/datum/browser/modal"
+ }
+}

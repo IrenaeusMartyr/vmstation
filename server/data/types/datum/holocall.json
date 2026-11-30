@@ -1,0 +1,6 @@
+{
+ "/datum/holocall": {
+  "vars": {},
+  "parent": "/datum"
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "/obj/structure/stairs": {
+  "vars": {
+   "name": "stairs",
+   "icon": "icons/obj/stairs.dmi",
+   "iconState": "stairs",
+   "anchored": true,
+   "forceOpenAbove": false,
+   "terminatorMode": 0
+  },
+  "parent": "/obj/structure"
+ }
+}

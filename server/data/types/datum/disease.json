@@ -1,0 +1,1068 @@
+{
+ "/datum/disease": {
+  "vars": {
+   "visibilityFlags": 0,
+   "diseaseFlags": 7,
+   "spreadFlags": 56,
+   "form": "Virus",
+   "name": "No disease",
+   "desc": "",
+   "agent": "some microbes",
+   "spreadText": "",
+   "cureText": "",
+   "stage": 1,
+   "maxStages": 0,
+   "stageProb": 4,
+   "viableMobtypes": [],
+   "affectedMob": null,
+   "cures": [],
+   "infectivity": 65,
+   "cureChance": 8,
+   "carrier": false,
+   "bypassesImmunity": false,
+   "permeabilityMod": 1,
+   "severity": "Harmless",
+   "requiredOrgans": [],
+   "needsAllCures": true,
+   "strainData": [],
+   "infectableBiotypes": [
+    "organic"
+   ],
+   "processDead": false,
+   "copyType": null
+  },
+  "parent": "/datum"
+ },
+ "/datum/disease/advance": {
+  "vars": {
+   "name": "Unknown",
+   "desc": "An engineered disease which can contain a multitude of symptoms.",
+   "form": "Advance Disease",
+   "agent": "advance microbes",
+   "maxStages": 5,
+   "spreadText": "Unknown",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    },
+    {
+     "$type": "/mob/living/carbon/monkey"
+    }
+   ],
+   "properties": [],
+   "symptoms": [],
+   "id": "",
+   "processing": false,
+   "mutable": true
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/advance/cold": {
+  "vars": {
+   "copyType": {
+    "$type": "/datum/disease/advance"
+   }
+  },
+  "parent": "/datum/disease/advance"
+ },
+ "/datum/disease/advance/flu": {
+  "vars": {
+   "copyType": {
+    "$type": "/datum/disease/advance"
+   }
+  },
+  "parent": "/datum/disease/advance"
+ },
+ "/datum/disease/advance/random": {
+  "vars": {
+   "name": "Experimental Disease",
+   "copyType": {
+    "$type": "/datum/disease/advance"
+   }
+  },
+  "parent": "/datum/disease/advance"
+ },
+ "/datum/disease/advance/sentient_disease": {
+  "vars": {
+   "form": "Virus",
+   "name": "Sentient Virus",
+   "desc": "An apparently sentient virus, extremely adaptable and resistant to outside sources of mutation.",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "mutable": false
+  },
+  "parent": "/datum/disease/advance"
+ },
+ "/datum/disease/anxiety": {
+  "vars": {
+   "name": "Severe Anxiety",
+   "form": "Infection",
+   "maxStages": 4,
+   "spreadText": "On contact",
+   "spreadFlags": 28,
+   "cureText": "Ethanol",
+   "cures": [
+    {
+     "$type": "/datum/reagent/consumable/ethanol"
+    }
+   ],
+   "agent": "Excess Lepidopticides",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    },
+    {
+     "$type": "/mob/living/carbon/monkey"
+    }
+   ],
+   "desc": "If left untreated subject will regurgitate butterflies.",
+   "severity": "Minor"
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/appendicitis": {
+  "vars": {
+   "form": "Condition",
+   "name": "Appendicitis",
+   "maxStages": 3,
+   "cureText": "Surgery",
+   "agent": "Shitty Appendix",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "permeabilityMod": 1,
+   "desc": "If left untreated the subject will become very weak, and may vomit often.",
+   "severity": "Medium",
+   "diseaseFlags": 6,
+   "spreadFlags": 2,
+   "visibilityFlags": 2,
+   "requiredOrgans": [
+    {
+     "$type": "/obj/item/organ/appendix"
+    }
+   ],
+   "bypassesImmunity": true
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/beesease": {
+  "vars": {
+   "name": "Beesease",
+   "form": "Infection",
+   "maxStages": 4,
+   "spreadText": "On contact",
+   "spreadFlags": 28,
+   "cureText": "Sugar",
+   "cures": [
+    {
+     "$type": "/datum/reagent/consumable/sugar"
+    }
+   ],
+   "agent": "Apidae Infection",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    },
+    {
+     "$type": "/mob/living/carbon/monkey"
+    }
+   ],
+   "desc": "If left untreated subject will regurgitate bees.",
+   "severity": "Medium",
+   "infectableBiotypes": [
+    "organic",
+    "undead"
+   ]
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/brainrot": {
+  "vars": {
+   "name": "Brainrot",
+   "maxStages": 4,
+   "spreadText": "On contact",
+   "spreadFlags": 28,
+   "cureText": "Mannitol",
+   "cures": [
+    {
+     "$type": "/datum/reagent/medicine/mannitol"
+    }
+   ],
+   "agent": "Cryptococcus Cosmosis",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "cureChance": 15,
+   "desc": "This disease destroys the braincells, causing brain fever, brain necrosis and general intoxication.",
+   "requiredOrgans": [
+    {
+     "$type": "/obj/item/organ/brain"
+    }
+   ],
+   "severity": "Harmful"
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/cold": {
+  "vars": {
+   "name": "The Cold",
+   "maxStages": 3,
+   "cureText": "Rest & Spaceacillin",
+   "cures": [
+    {
+     "$type": "/datum/reagent/medicine/spaceacillin"
+    }
+   ],
+   "agent": "XY-rhinovirus",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    },
+    {
+     "$type": "/mob/living/carbon/monkey"
+    }
+   ],
+   "permeabilityMod": 0.5,
+   "desc": "If left untreated the subject will contract the flu.",
+   "severity": "Harmless"
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/cold9": {
+  "vars": {
+   "name": "The Cold",
+   "maxStages": 3,
+   "spreadText": "On contact",
+   "spreadFlags": 28,
+   "cureText": "Common Cold Anti-bodies & Spaceacillin",
+   "cures": [
+    {
+     "$type": "/datum/reagent/medicine/spaceacillin"
+    }
+   ],
+   "agent": "ICE9-rhinovirus",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "desc": "If left untreated the subject will slow, as if partly frozen.",
+   "severity": "Harmful"
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/decloning": {
+  "vars": {
+   "form": "Virus",
+   "name": "Cellular Degeneration",
+   "maxStages": 5,
+   "stageProb": 1,
+   "cureText": "Rezadone or death.",
+   "agent": "Severe Genetic Damage",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "desc": {
+    "$raw": "@\"If left untreated the subject will [REDACTED]!\""
+   },
+   "severity": "Dangerous!",
+   "cures": [
+    {
+     "$type": "/datum/reagent/medicine/rezadone"
+    }
+   ],
+   "diseaseFlags": 6,
+   "spreadFlags": 2,
+   "processDead": true
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/dna_retrovirus": {
+  "vars": {
+   "name": "Retrovirus",
+   "maxStages": 4,
+   "spreadText": "Contact",
+   "spreadFlags": 28,
+   "cureText": "Rest or an injection of mutadone",
+   "cureChance": 6,
+   "agent": "",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "desc": "A DNA-altering retrovirus that scrambles the structural and unique enzymes of a host constantly.",
+   "severity": "Harmful",
+   "permeabilityMod": 0.4,
+   "stageProb": 2,
+   "restcure": 0
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/dnaspread": {
+  "vars": {
+   "name": "Space Retrovirus",
+   "maxStages": 4,
+   "spreadText": "On contact",
+   "spreadFlags": 28,
+   "cureText": "Mutadone",
+   "cures": [
+    {
+     "$type": "/datum/reagent/medicine/mutadone"
+    }
+   ],
+   "diseaseFlags": 7,
+   "agent": "S4E1 retrovirus",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "originalDna": null,
+   "transformed": 0,
+   "desc": "This disease transplants the genetic code of the initial vector into new hosts.",
+   "severity": "Medium"
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/fake_gbs": {
+  "vars": {
+   "name": "GBS",
+   "maxStages": 5,
+   "spreadText": "On contact",
+   "spreadFlags": 28,
+   "cureText": "Synaptizine & Sulfur",
+   "cures": [
+    {
+     "$type": "/datum/reagent/medicine/synaptizine"
+    },
+    {
+     "$type": "/datum/reagent/sulfur"
+    }
+   ],
+   "agent": "Gravitokinetic Bipotential SADS-",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    },
+    {
+     "$type": "/mob/living/carbon/monkey"
+    }
+   ],
+   "desc": "If left untreated death will occur.",
+   "severity": "BIOHAZARD"
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/flu": {
+  "vars": {
+   "name": "The Flu",
+   "maxStages": 3,
+   "spreadText": "Airborne",
+   "cureText": "Spaceacillin",
+   "cures": [
+    {
+     "$type": "/datum/reagent/medicine/spaceacillin"
+    }
+   ],
+   "cureChance": 10,
+   "agent": "H13N1 flu virion",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    },
+    {
+     "$type": "/mob/living/carbon/monkey"
+    }
+   ],
+   "permeabilityMod": 0.75,
+   "desc": "If left untreated the subject will feel quite unwell.",
+   "severity": "Minor"
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/fluspanish": {
+  "vars": {
+   "name": "Spanish inquisition Flu",
+   "maxStages": 3,
+   "spreadText": "Airborne",
+   "cureText": "Spaceacillin & Anti-bodies to the common flu",
+   "cures": [
+    {
+     "$type": "/datum/reagent/medicine/spaceacillin"
+    }
+   ],
+   "cureChance": 10,
+   "agent": "1nqu1s1t10n flu virion",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "permeabilityMod": 0.75,
+   "desc": "If left untreated the subject will burn to death for being a heretic.",
+   "severity": "Dangerous"
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/gastrolosis": {
+  "vars": {
+   "name": "Invasive Gastrolosis",
+   "maxStages": 4,
+   "spreadText": "Degenerative Virus",
+   "spreadFlags": 1,
+   "cureText": "Salt and mutadone",
+   "agent": "Agent S and DNA restructuring",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "stageProb": 1,
+   "diseaseFlags": 1,
+   "cures": [
+    {
+     "$type": "/datum/reagent/consumable/sodiumchloride"
+    },
+    {
+     "$type": "/datum/reagent/medicine/mutadone"
+    }
+   ]
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/gbs": {
+  "vars": {
+   "name": "GBS",
+   "maxStages": 4,
+   "spreadText": "On contact",
+   "spreadFlags": 28,
+   "cureText": "Synaptizine & Sulfur",
+   "cures": [
+    {
+     "$type": "/datum/reagent/medicine/synaptizine"
+    },
+    {
+     "$type": "/datum/reagent/sulfur"
+    }
+   ],
+   "cureChance": 15,
+   "agent": "Gravitokinetic Bipotential SADS+",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "diseaseFlags": 7,
+   "permeabilityMod": 1,
+   "severity": "BIOHAZARD"
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/heart_failure": {
+  "vars": {
+   "form": "Condition",
+   "name": "Myocardial Infarction",
+   "maxStages": 5,
+   "stageProb": 2,
+   "cureText": "Heart replacement surgery to cure. Defibrillation (or as a last resort, uncontrolled electric shocking) may also be effective after the onset of cardiac arrest. Corazone can also mitigate cardiac arrest.",
+   "agent": "Shitty Heart",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "permeabilityMod": 1,
+   "desc": "If left untreated the subject will die!",
+   "severity": "Dangerous!",
+   "diseaseFlags": 6,
+   "spreadFlags": 2,
+   "visibilityFlags": 2,
+   "requiredOrgans": [
+    {
+     "$type": "/obj/item/organ/heart"
+    }
+   ],
+   "bypassesImmunity": true,
+   "sound": false
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/magnitis": {
+  "vars": {
+   "name": "Magnitis",
+   "maxStages": 4,
+   "spreadText": "Airborne",
+   "cureText": "Iron",
+   "cures": [
+    {
+     "$type": "/datum/reagent/iron"
+    }
+   ],
+   "agent": "Fukkos Miracos",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "diseaseFlags": 7,
+   "permeabilityMod": 0.75,
+   "desc": "This disease disrupts the magnetic field of your body, making it act as if a powerful magnet. Injections of iron help stabilize the field.",
+   "severity": "Medium",
+   "infectableBiotypes": [
+    "organic",
+    "robotic"
+   ],
+   "processDead": true
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/parrot_possession": {
+  "vars": {
+   "name": "Parrot Possession",
+   "maxStages": 1,
+   "spreadText": "Paranormal",
+   "spreadFlags": 1,
+   "diseaseFlags": 1,
+   "cureText": "Holy Water.",
+   "cures": [
+    {
+     "$type": "/datum/reagent/water/holywater"
+    }
+   ],
+   "cureChance": 20,
+   "agent": "Avian Vengence",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "desc": "Subject is possessed by the vengeful spirit of a parrot. Call the priest.",
+   "severity": "Medium",
+   "infectableBiotypes": [
+    "organic",
+    "undead",
+    "inorganic",
+    "robotic"
+   ],
+   "bypassesImmunity": true
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/pierrot_throat": {
+  "vars": {
+   "name": "Pierrot's Throat",
+   "maxStages": 4,
+   "spreadText": "Airborne",
+   "cureText": "Banana products, especially banana bread.",
+   "cures": [
+    {
+     "$type": "/datum/reagent/consumable/banana"
+    }
+   ],
+   "cureChance": 75,
+   "agent": "H0NI<42 Virus",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "permeabilityMod": 0.75,
+   "desc": "If left untreated the subject will probably drive others to insanity.",
+   "severity": "Medium"
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/revblight": {
+  "vars": {
+   "name": "Unnatural Wasting",
+   "maxStages": 5,
+   "stageProb": 10,
+   "spreadFlags": 2,
+   "cureText": "Holy water or extensive rest.",
+   "spreadText": "A burst of unholy energy",
+   "cures": [
+    {
+     "$type": "/datum/reagent/water/holywater"
+    }
+   ],
+   "cureChance": 50,
+   "agent": "Unholy Forces",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "diseaseFlags": 1,
+   "permeabilityMod": 1,
+   "severity": "Harmful",
+   "stagedamage": 0,
+   "finalstage": 0
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/rhumba_beat": {
+  "vars": {
+   "name": "The Rhumba Beat",
+   "maxStages": 5,
+   "spreadText": "On contact",
+   "spreadFlags": 28,
+   "cureText": "Chick Chicky Boom!",
+   "cures": [
+    "plasma"
+   ],
+   "agent": "Unknown",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "permeabilityMod": 1,
+   "severity": "BIOHAZARD"
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/transformation": {
+  "vars": {
+   "name": "Transformation",
+   "maxStages": 5,
+   "spreadText": "Acute",
+   "spreadFlags": 1,
+   "cureText": "A coder's love (theoretical).",
+   "agent": "Shenanigans",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    },
+    {
+     "$type": "/mob/living/carbon/monkey"
+    },
+    {
+     "$type": "/mob/living/carbon/alien"
+    }
+   ],
+   "severity": "BIOHAZARD",
+   "stageProb": 10,
+   "visibilityFlags": 3,
+   "diseaseFlags": 1,
+   "stage1": [
+    "You feel unremarkable."
+   ],
+   "stage2": [
+    "You feel boring."
+   ],
+   "stage3": [
+    "You feel utterly plain."
+   ],
+   "stage4": [
+    "You feel white bread."
+   ],
+   "stage5": [
+    "Oh the humanity!"
+   ],
+   "newForm": {
+    "$type": "/mob/living/carbon/human"
+   }
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/transformation/corgi": {
+  "vars": {
+   "name": "The Barkening",
+   "cureText": "Death",
+   "cures": [
+    {
+     "$type": "/datum/reagent/medicine/adminordrazine"
+    }
+   ],
+   "agent": "Fell Doge Majicks",
+   "desc": "This disease transforms the victim into a corgi.",
+   "severity": "BIOHAZARD",
+   "visibilityFlags": 0,
+   "stage1": [
+    "BARK."
+   ],
+   "stage2": [
+    "You feel the need to wear silly hats."
+   ],
+   "stage3": [
+    "<span class='danger'>Must... eat... chocolate....</span>",
+    "<span class='danger'>YAP</span>"
+   ],
+   "stage4": [
+    "<span class='danger'>Visions of washing machines assail your mind!</span>"
+   ],
+   "stage5": [
+    "<span class='danger'>AUUUUUU!!!</span>"
+   ],
+   "newForm": {
+    "$type": "/mob/living/simple_animal/pet/dog/corgi"
+   }
+  },
+  "parent": "/datum/disease/transformation"
+ },
+ "/datum/disease/transformation/dragon": {
+  "vars": {
+   "name": "dragon transformation",
+   "cureText": "nothing",
+   "cures": [
+    {
+     "$type": "/datum/reagent/medicine/adminordrazine"
+    }
+   ],
+   "agent": "dragon's blood",
+   "desc": "What do dragons have to do with Space Station 13?",
+   "stageProb": 20,
+   "severity": "BIOHAZARD",
+   "visibilityFlags": 0,
+   "stage1": [
+    "Your bones ache."
+   ],
+   "stage2": [
+    "Your skin feels scaly."
+   ],
+   "stage3": [
+    "<span class='danger'>You have an overwhelming urge to terrorize some peasants.</span>",
+    "<span class='danger'>Your teeth feel sharper.</span>"
+   ],
+   "stage4": [
+    "<span class='danger'>Your blood burns.</span>"
+   ],
+   "stage5": [
+    "<span class='danger'>You're a fucking dragon. However, any previous allegiances you held still apply. It'd be incredibly rude to eat your still human friends for no reason.</span>"
+   ],
+   "newForm": {
+    "$type": "/mob/living/simple_animal/hostile/megafauna/dragon/lesser"
+   }
+  },
+  "parent": "/datum/disease/transformation"
+ },
+ "/datum/disease/transformation/gondola": {
+  "vars": {
+   "name": "Gondola Transformation",
+   "cureText": "Condensed Capsaicin, ingested or injected.",
+   "cures": [
+    {
+     "$type": "/datum/reagent/consumable/condensedcapsaicin"
+    }
+   ],
+   "cureChance": 80,
+   "stageProb": 5,
+   "agent": "Tranquility",
+   "desc": "Consuming the flesh of a Gondola comes at a terrible price.",
+   "severity": "BIOHAZARD",
+   "visibilityFlags": 0,
+   "stage1": [
+    "You seem a little lighter in your step."
+   ],
+   "stage2": [
+    "You catch yourself smiling for no reason."
+   ],
+   "stage3": [
+    "<span class='danger'>A cruel sense of calm overcomes you.</span>",
+    "<span class='danger'>You can't feel your arms!</span>",
+    "<span class='danger'>You let go of the urge to hurt clowns.</span>"
+   ],
+   "stage4": [
+    "<span class='danger'>You can't feel your arms. It does not bother you anymore.</span>",
+    "<span class='danger'>You forgive the clown for hurting you.</span>"
+   ],
+   "stage5": [
+    "<span class='danger'>You have become a Gondola.</span>"
+   ],
+   "newForm": {
+    "$type": "/mob/living/simple_animal/pet/gondola"
+   }
+  },
+  "parent": "/datum/disease/transformation"
+ },
+ "/datum/disease/transformation/jungle_fever": {
+  "vars": {
+   "name": "Jungle Fever",
+   "cureText": "Death.",
+   "cures": [
+    {
+     "$type": "/datum/reagent/medicine/adminordrazine"
+    }
+   ],
+   "spreadText": "Monkey Bites",
+   "spreadFlags": 1,
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/monkey"
+    },
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "permeabilityMod": 1,
+   "cureChance": 1,
+   "diseaseFlags": 6,
+   "desc": "Monkeys with this disease will bite humans, causing humans to mutate into a monkey.",
+   "severity": "BIOHAZARD",
+   "stageProb": 4,
+   "visibilityFlags": 0,
+   "agent": "Kongey Vibrion M-909",
+   "newForm": {
+    "$type": "/mob/living/carbon/monkey"
+   },
+   "bantype": "Monkey",
+   "stage1": [],
+   "stage2": [],
+   "stage3": [],
+   "stage4": [
+    "<span class='warning'>Your back hurts.</span>",
+    "<span class='warning'>You breathe through your mouth.</span>",
+    "<span class='warning'>You have a craving for bananas.</span>",
+    "<span class='warning'>Your mind feels clouded.</span>"
+   ],
+   "stage5": [
+    "<span class='warning'>You feel like monkeying around.</span>"
+   ]
+  },
+  "parent": "/datum/disease/transformation"
+ },
+ "/datum/disease/transformation/jungle_fever/monkeymode": {
+  "vars": {
+   "visibilityFlags": 3,
+   "diseaseFlags": 2
+  },
+  "parent": "/datum/disease/transformation/jungle_fever"
+ },
+ "/datum/disease/transformation/morph": {
+  "vars": {
+   "name": "Gluttony's Blessing",
+   "cureText": {
+    "$type": "/datum/reagent/consumable/nothing"
+   },
+   "cures": [
+    {
+     "$type": "/datum/reagent/medicine/adminordrazine"
+    }
+   ],
+   "agent": "Gluttony's Blessing",
+   "desc": "A 'gift' from somewhere terrible.",
+   "stageProb": 20,
+   "severity": "BIOHAZARD",
+   "visibilityFlags": 0,
+   "stage1": [
+    "Your stomach rumbles."
+   ],
+   "stage2": [
+    "Your skin feels saggy."
+   ],
+   "stage3": [
+    "<span class='danger'>Your appendages are melting away.</span>",
+    "<span class='danger'>Your limbs begin to lose their shape.</span>"
+   ],
+   "stage4": [
+    "<span class='danger'>You're ravenous.</span>"
+   ],
+   "stage5": [
+    "<span class='danger'>You have become a morph.</span>"
+   ],
+   "newForm": {
+    "$type": "/mob/living/simple_animal/hostile/morph"
+   },
+   "infectableBiotypes": [
+    "organic",
+    "inorganic",
+    "undead"
+   ]
+  },
+  "parent": "/datum/disease/transformation"
+ },
+ "/datum/disease/transformation/robot": {
+  "vars": {
+   "name": "Robotic Transformation",
+   "cureText": "An injection of copper.",
+   "cures": [
+    {
+     "$type": "/datum/reagent/copper"
+    }
+   ],
+   "cureChance": 5,
+   "agent": "R2D2 Nanomachines",
+   "desc": "This disease, actually acute nanomachine infection, converts the victim into a cyborg.",
+   "severity": "BIOHAZARD",
+   "visibilityFlags": 0,
+   "stage1": [],
+   "stage2": [
+    "Your joints feel stiff.",
+    "<span class='danger'>Beep...boop..</span>"
+   ],
+   "stage3": [
+    "<span class='danger'>Your joints feel very stiff.</span>",
+    "Your skin feels loose.",
+    "<span class='danger'>You can feel something move...inside.</span>"
+   ],
+   "stage4": [
+    "<span class='danger'>Your skin feels very loose.</span>",
+    "<span class='danger'>You can feel... something...inside you.</span>"
+   ],
+   "stage5": [
+    "<span class='danger'>Your skin feels as if it's about to burst off!</span>"
+   ],
+   "newForm": {
+    "$type": "/mob/living/silicon/robot"
+   },
+   "infectableBiotypes": [
+    "organic",
+    "undead",
+    "robotic"
+   ],
+   "bantype": "Cyborg"
+  },
+  "parent": "/datum/disease/transformation"
+ },
+ "/datum/disease/transformation/slime": {
+  "vars": {
+   "name": "Advanced Mutation Transformation",
+   "cureText": "frost oil",
+   "cures": [
+    {
+     "$type": "/datum/reagent/consumable/frostoil"
+    }
+   ],
+   "cureChance": 80,
+   "agent": "Advanced Mutation Toxin",
+   "desc": "This highly concentrated extract converts anything into more of itself.",
+   "severity": "BIOHAZARD",
+   "visibilityFlags": 0,
+   "stage1": [
+    "You don't feel very well."
+   ],
+   "stage2": [
+    "Your skin feels a little slimy."
+   ],
+   "stage3": [
+    "<span class='danger'>Your appendages are melting away.</span>",
+    "<span class='danger'>Your limbs begin to lose their shape.</span>"
+   ],
+   "stage4": [
+    "<span class='danger'>You are turning into a slime.</span>"
+   ],
+   "stage5": [
+    "<span class='danger'>You have become a slime.</span>"
+   ],
+   "newForm": {
+    "$type": "/mob/living/simple_animal/slime/random"
+   }
+  },
+  "parent": "/datum/disease/transformation"
+ },
+ "/datum/disease/transformation/xeno": {
+  "vars": {
+   "name": "Xenomorph Transformation",
+   "cureText": "Spaceacillin & Glycerol",
+   "cures": [
+    {
+     "$type": "/datum/reagent/medicine/spaceacillin"
+    },
+    {
+     "$type": "/datum/reagent/glycerol"
+    }
+   ],
+   "cureChance": 5,
+   "agent": "Rip-LEY Alien Microbes",
+   "desc": "This disease changes the victim into a xenomorph.",
+   "severity": "BIOHAZARD",
+   "visibilityFlags": 0,
+   "stage1": [],
+   "stage2": [
+    "Your throat feels scratchy.",
+    "<span class='danger'>Kill...</span>"
+   ],
+   "stage3": [
+    "<span class='danger'>Your throat feels very scratchy.</span>",
+    "Your skin feels tight.",
+    "<span class='danger'>You can feel something move...inside.</span>"
+   ],
+   "stage4": [
+    "<span class='danger'>Your skin feels very tight.</span>",
+    "<span class='danger'>Your blood boils!</span>",
+    "<span class='danger'>You can feel... something...inside you.</span>"
+   ],
+   "stage5": [
+    "<span class='danger'>Your skin feels as if it's about to burst off!</span>"
+   ],
+   "newForm": {
+    "$type": "/mob/living/carbon/alien/humanoid/hunter"
+   },
+   "bantype": "Xenomorph"
+  },
+  "parent": "/datum/disease/transformation"
+ },
+ "/datum/disease/tuberculosis": {
+  "vars": {
+   "form": "Disease",
+   "name": "Fungal tuberculosis",
+   "maxStages": 5,
+   "spreadText": "Airborne",
+   "cureText": "Spaceacillin & Perfluorodecalin",
+   "cures": [
+    {
+     "$type": "/datum/reagent/medicine/spaceacillin"
+    },
+    {
+     "$type": "/datum/reagent/medicine/perfluorodecalin"
+    }
+   ],
+   "agent": "Fungal Tubercle bacillus Cosmosis",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "cureChance": 5,
+   "desc": "A rare highly transmissible virulent virus. Few samples exist, rumoured to be carefully grown and cultured by clandestine bio-weapon specialists. Causes fever, blood vomiting, lung damage, weight loss, and fatigue.",
+   "requiredOrgans": [
+    {
+     "$type": "/obj/item/organ/lungs"
+    }
+   ],
+   "severity": "BIOHAZARD",
+   "bypassesImmunity": true
+  },
+  "parent": "/datum/disease"
+ },
+ "/datum/disease/wizarditis": {
+  "vars": {
+   "name": "Wizarditis",
+   "maxStages": 4,
+   "spreadText": "Airborne",
+   "cureText": "The Manly Dorf",
+   "cures": [
+    {
+     "$type": "/datum/reagent/consumable/ethanol/manly_dorf"
+    }
+   ],
+   "cureChance": 100,
+   "agent": "Rincewindus Vulgaris",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "diseaseFlags": 7,
+   "permeabilityMod": 0.75,
+   "desc": "Some speculate that this virus is the cause of the Space Wizard Federation's existence. Subjects affected show the signs of mental retardation, yelling obscure sentences or total gibberish. On late stages subjects sometime express the feelings of inner power, and, cite, 'the ability to control the forces of cosmos themselves!' A gulp of strong, manly spirits usually reverts them to normal, humanlike, condition.",
+   "severity": "Harmful",
+   "requiredOrgans": [
+    {
+     "$type": "/obj/item/bodypart/head"
+    }
+   ]
+  },
+  "parent": "/datum/disease"
+ }
+}

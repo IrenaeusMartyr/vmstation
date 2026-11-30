@@ -1,0 +1,15 @@
+{
+ "/obj/machinery/bluespace_beacon": {
+  "vars": {
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "floor_beaconf",
+   "name": "bluespace gigabeacon",
+   "desc": "A device that draws power from bluespace and creates a permanent tracking beacon.",
+   "level": 1,
+   "layer": 2.5,
+   "usePower": 1,
+   "idlePowerUsage": 0
+  },
+  "parent": "/obj/machinery"
+ }
+}

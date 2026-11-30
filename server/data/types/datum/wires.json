@@ -1,0 +1,199 @@
+{
+ "/datum/wires": {
+  "vars": {
+   "holder": null,
+   "holderType": null,
+   "properName": "Unknown",
+   "wires": [],
+   "cutWires": [],
+   "colors": [],
+   "assemblies": [],
+   "randomize": 0
+  },
+  "parent": "/datum"
+ },
+ "/datum/wires/airalarm": {
+  "vars": {
+   "holderType": {
+    "$type": "/obj/machinery/airalarm"
+   },
+   "properName": "Air Alarm"
+  },
+  "parent": "/datum/wires"
+ },
+ "/datum/wires/airlock": {
+  "vars": {
+   "holderType": {
+    "$type": "/obj/machinery/door/airlock"
+   },
+   "properName": "Airlock"
+  },
+  "parent": "/datum/wires"
+ },
+ "/datum/wires/airlock/secure": {
+  "vars": {
+   "randomize": true
+  },
+  "parent": "/datum/wires/airlock"
+ },
+ "/datum/wires/apc": {
+  "vars": {
+   "holderType": {
+    "$type": "/obj/machinery/power/apc"
+   },
+   "properName": "APC"
+  },
+  "parent": "/datum/wires"
+ },
+ "/datum/wires/autolathe": {
+  "vars": {
+   "holderType": {
+    "$type": "/obj/machinery/autolathe"
+   },
+   "properName": "Autolathe"
+  },
+  "parent": "/datum/wires"
+ },
+ "/datum/wires/emitter": {
+  "vars": {
+   "holderType": {
+    "$type": "/obj/machinery/power/emitter"
+   }
+  },
+  "parent": "/datum/wires"
+ },
+ "/datum/wires/explosive": {
+  "vars": {
+   "dudsNumber": 2,
+   "randomize": true
+  },
+  "parent": "/datum/wires"
+ },
+ "/datum/wires/explosive/c4": {
+  "vars": {
+   "holderType": {
+    "$type": "/obj/item/grenade/c4"
+   }
+  },
+  "parent": "/datum/wires/explosive"
+ },
+ "/datum/wires/explosive/chem_grenade": {
+  "vars": {
+   "dudsNumber": 1,
+   "holderType": {
+    "$type": "/obj/item/grenade/chem_grenade"
+   }
+  },
+  "parent": "/datum/wires/explosive"
+ },
+ "/datum/wires/explosive/gibtonite": {
+  "vars": {
+   "holderType": {
+    "$type": "/obj/item/twohanded/required/gibtonite"
+   }
+  },
+  "parent": "/datum/wires/explosive"
+ },
+ "/datum/wires/explosive/pizza": {
+  "vars": {
+   "holderType": {
+    "$type": "/obj/item/pizzabox"
+   }
+  },
+  "parent": "/datum/wires/explosive"
+ },
+ "/datum/wires/microwave": {
+  "vars": {
+   "holderType": {
+    "$type": "/obj/machinery/microwave"
+   },
+   "properName": "Microwave"
+  },
+  "parent": "/datum/wires"
+ },
+ "/datum/wires/mulebot": {
+  "vars": {
+   "holderType": {
+    "$type": "/mob/living/simple_animal/bot/mulebot"
+   },
+   "randomize": true
+  },
+  "parent": "/datum/wires"
+ },
+ "/datum/wires/particle_accelerator": {
+  "vars": {},
+  "parent": "/datum/wires"
+ },
+ "/datum/wires/particle_accelerator/control_box": {
+  "vars": {
+   "holderType": {
+    "$type": "/obj/machinery/particle_accelerator/control_box"
+   },
+   "properName": "Particle Accelerator"
+  },
+  "parent": "/datum/wires/particle_accelerator"
+ },
+ "/datum/wires/radio": {
+  "vars": {
+   "holderType": {
+    "$type": "/obj/item/radio"
+   },
+   "properName": "Radio"
+  },
+  "parent": "/datum/wires"
+ },
+ "/datum/wires/rnd": {
+  "vars": {
+   "holderType": {
+    "$type": "/obj/machinery/rnd"
+   },
+   "randomize": true
+  },
+  "parent": "/datum/wires"
+ },
+ "/datum/wires/robot": {
+  "vars": {
+   "holderType": {
+    "$type": "/mob/living/silicon/robot"
+   },
+   "randomize": true
+  },
+  "parent": "/datum/wires"
+ },
+ "/datum/wires/suit_storage_unit": {
+  "vars": {
+   "holderType": {
+    "$type": "/obj/machinery/suit_storage_unit"
+   },
+   "properName": "Suit Storage Unit"
+  },
+  "parent": "/datum/wires"
+ },
+ "/datum/wires/syndicatebomb": {
+  "vars": {
+   "holderType": {
+    "$type": "/obj/machinery/syndicatebomb"
+   },
+   "randomize": true
+  },
+  "parent": "/datum/wires"
+ },
+ "/datum/wires/tesla_coil": {
+  "vars": {
+   "randomize": 1,
+   "holderType": {
+    "$type": "/obj/machinery/power/tesla_coil"
+   }
+  },
+  "parent": "/datum/wires"
+ },
+ "/datum/wires/vending": {
+  "vars": {
+   "holderType": {
+    "$type": "/obj/machinery/vending"
+   },
+   "properName": "Vending Unit"
+  },
+  "parent": "/datum/wires"
+ }
+}

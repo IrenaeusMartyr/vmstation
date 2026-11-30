@@ -1,0 +1,14 @@
+{
+ "/obj/machinery/porta_turret_cover": {
+  "vars": {
+   "name": "turret",
+   "icon": "icons/obj/turrets.dmi",
+   "iconState": "turretCover",
+   "layer": 3.6,
+   "density": false,
+   "maxIntegrity": 80,
+   "parentTurret": null
+  },
+  "parent": "/obj/machinery"
+ }
+}

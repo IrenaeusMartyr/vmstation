@@ -1,0 +1,22 @@
+{
+ "/obj/item/locator": {
+  "vars": {
+   "name": "bluespace locator",
+   "desc": "Used to track portable teleportation beacons and targets with embedded tracking implants.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "locator",
+   "temp": null,
+   "flags1": 32,
+   "wClass": 2,
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "materials": {
+    "/datum/material/iron": 400
+   }
+  },
+  "parent": "/obj/item"
+ }
+}

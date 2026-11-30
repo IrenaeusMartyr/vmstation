@@ -1,0 +1,24 @@
+{
+ "/obj/item/upgradescroll": {
+  "vars": {
+   "name": "item fortification scroll",
+   "desc": "Somehow, this piece of paper can be applied to items to make them \"better\". Apparently there's a risk of losing the item if it's already \"too good\". <i>This all feels so arbitrary...</i>",
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "scroll",
+   "wClass": 1,
+   "upgradeAmount": 1,
+   "canBackfire": true,
+   "uses": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/upgradescroll/unlimited": {
+  "vars": {
+   "name": "unlimited foolproof item fortification scroll",
+   "desc": "Somehow, this piece of paper can be applied to items to make them \"better\". This scroll is made from the tongues of dead paper wizards, and can be used an unlimited number of times, with no drawbacks.",
+   "uses": 1e+31,
+   "canBackfire": false
+  },
+  "parent": "/obj/item/upgradescroll"
+ }
+}

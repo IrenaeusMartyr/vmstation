@@ -1,0 +1,50 @@
+{
+ "/obj/machinery/holopad": {
+  "vars": {
+   "name": "holopad",
+   "desc": "It's a floor-mounted device for projecting holographic images.",
+   "iconState": "holopad0",
+   "layer": 2.5,
+   "plane": -2,
+   "flags1": 8,
+   "usePower": 1,
+   "idlePowerUsage": 5,
+   "activePowerUsage": 100,
+   "maxIntegrity": 300,
+   "armor": {
+    "melee": 50,
+    "bullet": 20,
+    "laser": 20,
+    "energy": 20,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 50,
+    "acid": 0
+   },
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/holopad"
+   },
+   "lastRequest": 0,
+   "holoRange": 5,
+   "temp": "",
+   "replayMode": false,
+   "loopMode": false,
+   "recordMode": false,
+   "recordStart": 0,
+   "ringing": false,
+   "offset": false,
+   "onNetwork": true
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/holopad/tutorial": {
+  "vars": {
+   "resistanceFlags": 115,
+   "flags1": 128,
+   "onNetwork": false,
+   "proximityRange": 1
+  },
+  "parent": "/obj/machinery/holopad"
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "/area/janitor": {
+  "vars": {
+   "name": "Custodial Closet",
+   "iconState": "janitor",
+   "flags1": 0
+  },
+  "parent": "/area"
+ }
+}

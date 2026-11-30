@@ -1,0 +1,15 @@
+{
+ "/obj/effect/explosion": {
+  "vars": {
+   "name": "fire",
+   "icon": "icons/effects/96x96.dmi",
+   "iconState": "explosion",
+   "opacity": 1,
+   "anchored": true,
+   "mouseOpacity": 0,
+   "pixelX": -32,
+   "pixelY": -32
+  },
+  "parent": "/obj/effect"
+ }
+}

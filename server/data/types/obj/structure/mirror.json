@@ -1,0 +1,32 @@
+{
+ "/obj/structure/mirror": {
+  "vars": {
+   "name": "mirror",
+   "desc": "Mirror mirror on the wall, who's the most robust of them all?",
+   "icon": "icons/obj/watercloset.dmi",
+   "iconState": "mirror",
+   "density": false,
+   "anchored": true,
+   "maxIntegrity": 200,
+   "integrityFailure": 100
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/mirror/magic": {
+  "vars": {
+   "name": "magic mirror",
+   "desc": "Turn and face the strange... face.",
+   "iconState": "magic_mirror",
+   "choosableRaces": []
+  },
+  "parent": "/obj/structure/mirror"
+ },
+ "/obj/structure/mirror/magic/pride": {
+  "vars": {
+   "name": "pride's mirror",
+   "desc": "Pride cometh before the...",
+   "iconState": "magic_mirror"
+  },
+  "parent": "/obj/structure/mirror/magic"
+ }
+}

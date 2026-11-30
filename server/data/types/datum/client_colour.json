@@ -1,0 +1,104 @@
+{
+ "/datum/client_colour": {
+  "vars": {
+   "colour": "",
+   "priority": 1
+  },
+  "parent": "/datum"
+ },
+ "/datum/client_colour/cursed_heart_blood": {
+  "vars": {
+   "priority": 100,
+   "colour": "red"
+  },
+  "parent": "/datum/client_colour"
+ },
+ "/datum/client_colour/glass_colour": {
+  "vars": {
+   "priority": 0,
+   "colour": "red"
+  },
+  "parent": "/datum/client_colour"
+ },
+ "/datum/client_colour/glass_colour/blue": {
+  "vars": {
+   "colour": "#aaaaff"
+  },
+  "parent": "/datum/client_colour/glass_colour"
+ },
+ "/datum/client_colour/glass_colour/darkred": {
+  "vars": {
+   "colour": "#bb5555"
+  },
+  "parent": "/datum/client_colour/glass_colour"
+ },
+ "/datum/client_colour/glass_colour/gray": {
+  "vars": {
+   "colour": "#cccccc"
+  },
+  "parent": "/datum/client_colour/glass_colour"
+ },
+ "/datum/client_colour/glass_colour/green": {
+  "vars": {
+   "colour": "#aaffaa"
+  },
+  "parent": "/datum/client_colour/glass_colour"
+ },
+ "/datum/client_colour/glass_colour/lightblue": {
+  "vars": {
+   "colour": "#ccccff"
+  },
+  "parent": "/datum/client_colour/glass_colour"
+ },
+ "/datum/client_colour/glass_colour/lightgreen": {
+  "vars": {
+   "colour": "#ccffcc"
+  },
+  "parent": "/datum/client_colour/glass_colour"
+ },
+ "/datum/client_colour/glass_colour/lightorange": {
+  "vars": {
+   "colour": "#ffddaa"
+  },
+  "parent": "/datum/client_colour/glass_colour"
+ },
+ "/datum/client_colour/glass_colour/orange": {
+  "vars": {
+   "colour": "#ffbb99"
+  },
+  "parent": "/datum/client_colour/glass_colour"
+ },
+ "/datum/client_colour/glass_colour/purple": {
+  "vars": {
+   "colour": "#ff99ff"
+  },
+  "parent": "/datum/client_colour/glass_colour"
+ },
+ "/datum/client_colour/glass_colour/red": {
+  "vars": {
+   "colour": "#ffaaaa"
+  },
+  "parent": "/datum/client_colour/glass_colour"
+ },
+ "/datum/client_colour/glass_colour/yellow": {
+  "vars": {
+   "colour": "#ffff66"
+  },
+  "parent": "/datum/client_colour/glass_colour"
+ },
+ "/datum/client_colour/monochrome": {
+  "vars": {
+   "colour": {
+    "$raw": "list(rgb(77,77,77), rgb(150,150,150), rgb(28,28,28), rgb(0,0,0))"
+   },
+   "priority": 1e+31
+  },
+  "parent": "/datum/client_colour"
+ },
+ "/datum/client_colour/monochrome/trance": {
+  "vars": {
+   "priority": 1
+  },
+  "parent": "/datum/client_colour/monochrome"
+ }
+}

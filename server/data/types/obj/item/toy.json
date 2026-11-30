@@ -1,0 +1,1429 @@
+{
+ "/obj/item/toy": {
+  "vars": {
+   "throwforce": 0,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "force": 0
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/toy/ammo": {
+  "vars": {},
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/ammo/gun": {
+  "vars": {
+   "name": "capgun ammo",
+   "desc": "Make sure to recyle the box in an autolathe when it gets empty.",
+   "icon": "icons/obj/ammo.dmi",
+   "iconState": "357OLD-7",
+   "wClass": 1,
+   "materials": {
+    "/datum/material/iron": 10,
+    "/datum/material/glass": 10
+   },
+   "amountLeft": 7
+  },
+  "parent": "/obj/item/toy/ammo"
+ },
+ "/obj/item/toy/balloon": {
+  "vars": {
+   "name": "balloon",
+   "desc": "No birthday is complete without it.",
+   "icon": "icons/obj/balloons.dmi",
+   "iconState": "balloon",
+   "itemState": "balloon",
+   "lefthandFile": "icons/mob/inhands/balloons_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/balloons_righthand.dmi",
+   "wClass": 4,
+   "throwforce": 0,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "force": 0,
+   "randomColor": true
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/balloon/corgi": {
+  "vars": {
+   "name": "corgi balloon",
+   "desc": "A balloon with a corgi face on it. For the all year good boys.",
+   "iconState": "corgi",
+   "itemState": "corgi",
+   "randomColor": false
+  },
+  "parent": "/obj/item/toy/balloon"
+ },
+ "/obj/item/toy/balloon/syndicate": {
+  "vars": {
+   "name": "syndicate balloon",
+   "desc": "There is a tag on the back that reads \"FUK NT!11!\".",
+   "iconState": "syndballoon",
+   "itemState": "syndballoon",
+   "randomColor": false
+  },
+  "parent": "/obj/item/toy/balloon"
+ },
+ "/obj/item/toy/beach_ball": {
+  "vars": {
+   "icon": "icons/misc/beach.dmi",
+   "iconState": "ball",
+   "name": "beach ball",
+   "itemState": "beachball",
+   "wClass": 4
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/beach_ball/holoball": {
+  "vars": {
+   "name": "basketball",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "basketball",
+   "itemState": "basketball",
+   "desc": "Here's your chance, do your dance at the Space Jam.",
+   "wClass": 4
+  },
+  "parent": "/obj/item/toy/beach_ball"
+ },
+ "/obj/item/toy/beach_ball/holoball/dodgeball": {
+  "vars": {
+   "name": "dodgeball",
+   "iconState": "dodgeball",
+   "itemState": "dodgeball",
+   "desc": "Used for playing the most violent and degrading of childhood games."
+  },
+  "parent": "/obj/item/toy/beach_ball/holoball"
+ },
+ "/obj/item/toy/cards": {
+  "vars": {
+   "resistanceFlags": 4,
+   "maxIntegrity": 50,
+   "parentdeck": null,
+   "deckstyle": "nanotrasen",
+   "cardHitsound": null,
+   "cardForce": 0,
+   "cardThrowforce": 0,
+   "cardThrowSpeed": 3,
+   "cardThrowRange": 7,
+   "cardAttackVerb": [
+    "attacked"
+   ]
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/cards/cardhand": {
+  "vars": {
+   "name": "hand of cards",
+   "desc": "A number of cards not in a deck, customarily held in ones hand.",
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "nanotrasen_hand2",
+   "wClass": 1,
+   "currenthand": [],
+   "choice": null
+  },
+  "parent": "/obj/item/toy/cards"
+ },
+ "/obj/item/toy/cards/deck": {
+  "vars": {
+   "name": "deck of cards",
+   "desc": "A deck of space-grade playing cards.",
+   "icon": "icons/obj/toy.dmi",
+   "deckstyle": "nanotrasen",
+   "iconState": "deck_nanotrasen_full",
+   "wClass": 2,
+   "cooldown": 0,
+   "holo": null,
+   "cards": []
+  },
+  "parent": "/obj/item/toy/cards"
+ },
+ "/obj/item/toy/cards/deck/cas": {
+  "vars": {
+   "name": " CAS deck (white)",
+   "desc": "A deck for the game Cards Against Spess, still popular after all these centuries. Warning: may include traces of broken fourth wall. This is the white deck.",
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "deck_caswhite_full",
+   "deckstyle": "caswhite",
+   "cardFace": "cas_white",
+   "blanks": 25,
+   "decksize": 150,
+   "cardTextFile": "strings/cas_white.txt",
+   "allcards": []
+  },
+  "parent": "/obj/item/toy/cards/deck"
+ },
+ "/obj/item/toy/cards/deck/cas/black": {
+  "vars": {
+   "name": " CAS deck (black)",
+   "desc": "A deck for the game Cards Against Spess, still popular after all these centuries. Warning: may include traces of broken fourth wall. This is the black deck.",
+   "iconState": "deck_casblack_full",
+   "deckstyle": "casblack",
+   "cardFace": "cas_black",
+   "blanks": 0,
+   "decksize": 50,
+   "cardTextFile": "strings/cas_black.txt"
+  },
+  "parent": "/obj/item/toy/cards/deck/cas"
+ },
+ "/obj/item/toy/cards/deck/syndicate": {
+  "vars": {
+   "name": "suspicious looking deck of cards",
+   "desc": "A deck of space-grade playing cards. They seem unusually rigid.",
+   "iconState": "deck_syndicate_full",
+   "deckstyle": "syndicate",
+   "cardHitsound": "sound/weapons/bladeslice.ogg",
+   "cardForce": 5,
+   "cardThrowforce": 10,
+   "cardThrowSpeed": 3,
+   "cardThrowRange": 7,
+   "cardAttackVerb": [
+    "attacked",
+    "sliced",
+    "diced",
+    "slashed",
+    "cut"
+   ],
+   "resistanceFlags": 0
+  },
+  "parent": "/obj/item/toy/cards/deck"
+ },
+ "/obj/item/toy/cards/singlecard": {
+  "vars": {
+   "name": "card",
+   "desc": "A playing card used to play card games like poker.",
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "singlecard_down_nanotrasen",
+   "wClass": 1,
+   "cardname": null,
+   "flipped": 0,
+   "pixelX": -5
+  },
+  "parent": "/obj/item/toy/cards"
+ },
+ "/obj/item/toy/cards/singlecard/cas": {
+  "vars": {
+   "name": "CAS card",
+   "desc": "A CAS card.",
+   "iconState": "cas_white",
+   "flipped": 0,
+   "cardFace": "cas_white",
+   "blank": 0,
+   "buffertext": "A funny bit of text."
+  },
+  "parent": "/obj/item/toy/cards/singlecard"
+ },
+ "/obj/item/toy/cattoy": {
+  "vars": {
+   "name": "toy mouse",
+   "desc": "A colorful toy mouse!",
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "toy_mouse",
+   "wClass": 2,
+   "cooldown": 0,
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/clockwork_watch": {
+  "vars": {
+   "name": "steampunk watch",
+   "desc": "A stylish steampunk watch made out of thousands of tiny cogwheels.",
+   "icon": "icons/obj/clockwork_objects.dmi",
+   "iconState": "dread_ipad",
+   "slotFlags": 512,
+   "wClass": 2,
+   "cooldown": 0
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/crayon": {
+  "vars": {
+   "name": "crayon",
+   "desc": "A colourful crayon. Looks tasty. Mmmm...",
+   "icon": "icons/obj/crayons.dmi",
+   "iconState": "crayonred",
+   "useOverlays": false,
+   "itemColor": "red",
+   "wClass": 1,
+   "attackVerb": [
+    "attacked",
+    "coloured"
+   ],
+   "grindResults": [],
+   "paintColor": "#FF0000",
+   "textBuffer": "",
+   "paintMode": 1,
+   "charges": 30,
+   "volumeMultiplier": 1,
+   "actuallyPaints": true,
+   "instant": false,
+   "selfContained": true,
+   "edible": true,
+   "reagentContents": {
+    "/datum/reagent/consumable/nutriment": 1
+   },
+   "canChangeColour": false,
+   "hasCap": false,
+   "isCapped": false,
+   "preNoise": false,
+   "postNoise": false
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/crayon/black": {
+  "vars": {
+   "iconState": "crayonblack",
+   "paintColor": "#1C1C1C",
+   "itemColor": "black",
+   "reagentContents": {
+    "/datum/reagent/consumable/nutriment": 1,
+    "/datum/reagent/colorful_reagent/crayonpowder/black": 1
+   }
+  },
+  "parent": "/obj/item/toy/crayon"
+ },
+ "/obj/item/toy/crayon/blue": {
+  "vars": {
+   "iconState": "crayonblue",
+   "paintColor": "#00B7EF",
+   "itemColor": "blue",
+   "reagentContents": {
+    "/datum/reagent/consumable/nutriment": 1,
+    "/datum/reagent/colorful_reagent/crayonpowder/blue": 1
+   }
+  },
+  "parent": "/obj/item/toy/crayon"
+ },
+ "/obj/item/toy/crayon/green": {
+  "vars": {
+   "iconState": "crayongreen",
+   "paintColor": "#A8E61D",
+   "itemColor": "green",
+   "reagentContents": {
+    "/datum/reagent/consumable/nutriment": 1,
+    "/datum/reagent/colorful_reagent/crayonpowder/green": 1
+   }
+  },
+  "parent": "/obj/item/toy/crayon"
+ },
+ "/obj/item/toy/crayon/mime": {
+  "vars": {
+   "iconState": "crayonmime",
+   "desc": "A very sad-looking crayon.",
+   "paintColor": "#FFFFFF",
+   "itemColor": "mime",
+   "reagentContents": {
+    "/datum/reagent/consumable/nutriment": 1,
+    "/datum/reagent/colorful_reagent/crayonpowder/invisible": 1
+   },
+   "charges": -1
+  },
+  "parent": "/obj/item/toy/crayon"
+ },
+ "/obj/item/toy/crayon/orange": {
+  "vars": {
+   "iconState": "crayonorange",
+   "paintColor": "#FF9300",
+   "itemColor": "orange",
+   "reagentContents": {
+    "/datum/reagent/consumable/nutriment": 1,
+    "/datum/reagent/colorful_reagent/crayonpowder/orange": 1
+   }
+  },
+  "parent": "/obj/item/toy/crayon"
+ },
+ "/obj/item/toy/crayon/purple": {
+  "vars": {
+   "iconState": "crayonpurple",
+   "paintColor": "#DA00FF",
+   "itemColor": "purple",
+   "reagentContents": {
+    "/datum/reagent/consumable/nutriment": 1,
+    "/datum/reagent/colorful_reagent/crayonpowder/purple": 1
+   }
+  },
+  "parent": "/obj/item/toy/crayon"
+ },
+ "/obj/item/toy/crayon/rainbow": {
+  "vars": {
+   "iconState": "crayonrainbow",
+   "paintColor": "#FFF000",
+   "itemColor": "rainbow",
+   "reagentContents": {
+    "/datum/reagent/consumable/nutriment": 1,
+    "/datum/reagent/colorful_reagent": 1
+   },
+   "drawtype": "Random Anything",
+   "charges": -1
+  },
+  "parent": "/obj/item/toy/crayon"
+ },
+ "/obj/item/toy/crayon/red": {
+  "vars": {
+   "iconState": "crayonred",
+   "paintColor": "#DA0000",
+   "itemColor": "red",
+   "reagentContents": {
+    "/datum/reagent/consumable/nutriment": 1,
+    "/datum/reagent/colorful_reagent/crayonpowder/red": 1
+   }
+  },
+  "parent": "/obj/item/toy/crayon"
+ },
+ "/obj/item/toy/crayon/spraycan": {
+  "vars": {
+   "name": "spray can",
+   "iconState": "spraycan",
+   "iconCapped": "spraycan_cap",
+   "iconUncapped": "spraycan",
+   "useOverlays": true,
+   "paintColor": null,
+   "itemState": "spraycan",
+   "lefthandFile": "icons/mob/inhands/equipment/hydroponics_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/hydroponics_righthand.dmi",
+   "desc": "A metallic container containing tasty paint.",
+   "instant": true,
+   "edible": false,
+   "hasCap": true,
+   "isCapped": true,
+   "selfContained": false,
+   "canChangeColour": true,
+   "reagentContents": {
+    "/datum/reagent/fuel": 1,
+    "/datum/reagent/consumable/ethanol": 1
+   },
+   "preNoise": true,
+   "postNoise": false
+  },
+  "parent": "/obj/item/toy/crayon"
+ },
+ "/obj/item/toy/crayon/spraycan/borg": {
+  "vars": {
+   "name": "cyborg spraycan",
+   "desc": "A metallic container containing shiny synthesised paint.",
+   "charges": -1
+  },
+  "parent": "/obj/item/toy/crayon/spraycan"
+ },
+ "/obj/item/toy/crayon/spraycan/hellcan": {
+  "vars": {
+   "name": "hellcan",
+   "desc": "This spraycan doesn't seem to be filled with paint...",
+   "iconState": "deathcan2_cap",
+   "iconCapped": "deathcan2_cap",
+   "iconUncapped": "deathcan2",
+   "useOverlays": false,
+   "volumeMultiplier": 25,
+   "charges": 100,
+   "reagentContents": {
+    "/datum/reagent/clf3": 1
+   },
+   "actuallyPaints": false,
+   "paintColor": "#000000"
+  },
+  "parent": "/obj/item/toy/crayon/spraycan"
+ },
+ "/obj/item/toy/crayon/spraycan/lubecan": {
+  "vars": {
+   "name": "slippery spraycan",
+   "desc": "You can barely keep hold of this thing.",
+   "iconState": "clowncan2_cap",
+   "iconCapped": "clowncan2_cap",
+   "iconUncapped": "clowncan2",
+   "useOverlays": false,
+   "reagentContents": {
+    "/datum/reagent/lube": 1,
+    "/datum/reagent/consumable/banana": 1
+   },
+   "volumeMultiplier": 5
+  },
+  "parent": "/obj/item/toy/crayon/spraycan"
+ },
+ "/obj/item/toy/crayon/spraycan/mimecan": {
+  "vars": {
+   "name": "silent spraycan",
+   "desc": "Art is best seen, not heard.",
+   "iconState": "mimecan_cap",
+   "iconCapped": "mimecan_cap",
+   "iconUncapped": "mimecan",
+   "useOverlays": false,
+   "canChangeColour": false,
+   "paintColor": "#FFFFFF",
+   "preNoise": false,
+   "postNoise": false,
+   "reagentContents": {
+    "/datum/reagent/consumable/nothing": 1,
+    "/datum/reagent/toxin/mutetoxin": 1
+   }
+  },
+  "parent": "/obj/item/toy/crayon/spraycan"
+ },
+ "/obj/item/toy/crayon/white": {
+  "vars": {
+   "iconState": "crayonwhite",
+   "paintColor": "#FFFFFF",
+   "itemColor": "white",
+   "reagentContents": {
+    "/datum/reagent/consumable/nutriment": 1,
+    "/datum/reagent/colorful_reagent/crayonpowder/white": 1
+   }
+  },
+  "parent": "/obj/item/toy/crayon"
+ },
+ "/obj/item/toy/crayon/yellow": {
+  "vars": {
+   "iconState": "crayonyellow",
+   "paintColor": "#FFF200",
+   "itemColor": "yellow",
+   "reagentContents": {
+    "/datum/reagent/consumable/nutriment": 1,
+    "/datum/reagent/colorful_reagent/crayonpowder/yellow": 1
+   }
+  },
+  "parent": "/obj/item/toy/crayon"
+ },
+ "/obj/item/toy/dummy": {
+  "vars": {
+   "name": "ventriloquist dummy",
+   "desc": "It's a dummy, dummy.",
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "assistant",
+   "itemState": "doll",
+   "dollName": "Dummy"
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/eightball": {
+  "vars": {
+   "name": "magic eightball",
+   "desc": "A black ball with a stenciled number eight in white on the side. It seems full of dark liquid.\nThe instructions state that you should ask your question aloud, and then shake.",
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "eightball",
+   "wClass": 1,
+   "verbSay": "rattles",
+   "shaking": false,
+   "onCooldown": false,
+   "shakeTime": 50,
+   "cooldownTime": 100
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/eightball/broken": {
+  "vars": {
+   "name": "broken magic eightball",
+   "desc": "A black ball with a stenciled number eight in white on the side. It is cracked and seems empty."
+  },
+  "parent": "/obj/item/toy/eightball"
+ },
+ "/obj/item/toy/eightball/haunted": {
+  "vars": {
+   "shakeTime": 150,
+   "cooldownTime": 1800,
+   "flags1": 8
+  },
+  "parent": "/obj/item/toy/eightball"
+ },
+ "/obj/item/toy/figure": {
+  "vars": {
+   "name": "Non-Specific Action Figure action figure",
+   "desc": null,
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "nuketoy",
+   "cooldown": 0,
+   "toysay": "What the fuck did you do?",
+   "toysound": "sound/machines/click.ogg"
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/figure/assistant": {
+  "vars": {
+   "name": "Assistant action figure",
+   "iconState": "assistant",
+   "toysay": "Grey tide world wide!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/atmos": {
+  "vars": {
+   "name": "Atmospheric Technician action figure",
+   "iconState": "atmos",
+   "toysay": "Glory to Atmosia!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/bartender": {
+  "vars": {
+   "name": "Bartender action figure",
+   "iconState": "bartender",
+   "toysay": "Where is Pun Pun?"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/borg": {
+  "vars": {
+   "name": "Cyborg action figure",
+   "iconState": "borg",
+   "toysay": "I. LIVE. AGAIN.",
+   "toysound": "sound/voice/liveagain.ogg"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/botanist": {
+  "vars": {
+   "name": "Botanist action figure",
+   "iconState": "botanist",
+   "toysay": "Blaze it!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/captain": {
+  "vars": {
+   "name": "Captain action figure",
+   "iconState": "captain",
+   "toysay": "Any heads of staff?"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/cargotech": {
+  "vars": {
+   "name": "Cargo Technician action figure",
+   "iconState": "cargotech",
+   "toysay": "For Cargonia!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/ce": {
+  "vars": {
+   "name": "Chief Engineer action figure",
+   "iconState": "ce",
+   "toysay": "Wire the solars!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/chaplain": {
+  "vars": {
+   "name": "Chaplain action figure",
+   "iconState": "chaplain",
+   "toysay": "Praise Space Jesus!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/chef": {
+  "vars": {
+   "name": "Chef action figure",
+   "iconState": "chef",
+   "toysay": " I'll make you into a burger!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/chemist": {
+  "vars": {
+   "name": "Chemist action figure",
+   "iconState": "chemist",
+   "toysay": "Get your pills!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/clown": {
+  "vars": {
+   "name": "Clown action figure",
+   "iconState": "clown",
+   "toysay": "Honk!",
+   "toysound": "sound/items/bikehorn.ogg"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/cmo": {
+  "vars": {
+   "name": "Chief Medical Officer action figure",
+   "iconState": "cmo",
+   "toysay": "Suit sensors!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/curator": {
+  "vars": {
+   "name": "Curator action figure",
+   "iconState": "curator",
+   "toysay": "One day while..."
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/detective": {
+  "vars": {
+   "name": "Detective action figure",
+   "iconState": "detective",
+   "toysay": "This airlock has grey jumpsuit and insulated glove fibers on it."
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/dsquad": {
+  "vars": {
+   "name": "Death Squad Officer action figure",
+   "iconState": "dsquad",
+   "toysay": "Kill em all!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/engineer": {
+  "vars": {
+   "name": "Engineer action figure",
+   "iconState": "engineer",
+   "toysay": "Oh god, the singularity is loose!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/geneticist": {
+  "vars": {
+   "name": "Geneticist action figure",
+   "iconState": "geneticist",
+   "toysay": "Smash!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/hop": {
+  "vars": {
+   "name": "Head of Personnel action figure",
+   "iconState": "hop",
+   "toysay": "Giving out all access!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/hos": {
+  "vars": {
+   "name": "Head of Security action figure",
+   "iconState": "hos",
+   "toysay": "Go ahead, make my day."
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/ian": {
+  "vars": {
+   "name": "Ian action figure",
+   "iconState": "ian",
+   "toysay": "Arf!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/janitor": {
+  "vars": {
+   "name": "Janitor action figure",
+   "iconState": "janitor",
+   "toysay": "Look at the signs, you idiot."
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/lawyer": {
+  "vars": {
+   "name": "Lawyer action figure",
+   "iconState": "lawyer",
+   "toysay": "My client is a dirty traitor!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/md": {
+  "vars": {
+   "name": "Medical Doctor action figure",
+   "iconState": "md",
+   "toysay": "The patient is already dead!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/mime": {
+  "vars": {
+   "name": "Mime action figure",
+   "iconState": "mime",
+   "toysay": "...",
+   "toysound": null
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/miner": {
+  "vars": {
+   "name": "Shaft Miner action figure",
+   "iconState": "miner",
+   "toysay": "COLOSSUS RIGHT OUTSIDE THE BASE!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/ninja": {
+  "vars": {
+   "name": "Ninja action figure",
+   "iconState": "ninja",
+   "toysay": "Oh god! Stop shooting, I'm friendly!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/qm": {
+  "vars": {
+   "name": "Quartermaster action figure",
+   "iconState": "qm",
+   "toysay": "Please sign this form in triplicate and we will see about geting you a welding mask within 3 business days."
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/rd": {
+  "vars": {
+   "name": "Research Director action figure",
+   "iconState": "rd",
+   "toysay": "Blowing all of the borgs!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/roboticist": {
+  "vars": {
+   "name": "Roboticist action figure",
+   "iconState": "roboticist",
+   "toysay": "Big stompy mechs!",
+   "toysound": "sound/mecha/mechstep.ogg"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/scientist": {
+  "vars": {
+   "name": "Scientist action figure",
+   "iconState": "scientist",
+   "toysay": "I call toxins.",
+   "toysound": "sound/effects/explosionfar.ogg"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/secofficer": {
+  "vars": {
+   "name": "Security Officer action figure",
+   "iconState": "secofficer",
+   "toysay": "I am the law!",
+   "toysound": "sound/voice/complionator/dredd.ogg"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/syndie": {
+  "vars": {
+   "name": "Nuclear Operative action figure",
+   "iconState": "syndie",
+   "toysay": "Get that fucking disk!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/virologist": {
+  "vars": {
+   "name": "Virologist action figure",
+   "iconState": "virologist",
+   "toysay": "The cure is potassium!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/warden": {
+  "vars": {
+   "name": "Warden action figure",
+   "iconState": "warden",
+   "toysay": "Seventeen minutes for coughing at an officer!"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/figure/wizard": {
+  "vars": {
+   "name": "Wizard action figure",
+   "iconState": "wizard",
+   "toysay": "Ei Nath!",
+   "toysound": "sound/magic/disintegrate.ogg"
+  },
+  "parent": "/obj/item/toy/figure"
+ },
+ "/obj/item/toy/foamblade": {
+  "vars": {
+   "name": "foam armblade",
+   "desc": "It says \"Sternside Changs #1 fan\" on it.",
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "foamblade",
+   "itemState": "arm_blade",
+   "lefthandFile": "icons/mob/inhands/antag/changeling_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/antag/changeling_righthand.dmi",
+   "attackVerb": [
+    "pricked",
+    "absorbed",
+    "gored"
+   ],
+   "wClass": 2,
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/gun": {
+  "vars": {
+   "name": "cap gun",
+   "desc": "Looks almost like the real thing! Ages 8 and up. Please recycle in an autolathe when you're out of caps.",
+   "icon": "icons/obj/guns/projectile.dmi",
+   "iconState": "revolver",
+   "itemState": "gun",
+   "lefthandFile": "icons/mob/inhands/weapons/guns_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/guns_righthand.dmi",
+   "flags1": 32,
+   "slotFlags": 512,
+   "wClass": 3,
+   "materials": {
+    "/datum/material/iron": 10,
+    "/datum/material/glass": 10
+   },
+   "attackVerb": [
+    "struck",
+    "pistol whipped",
+    "hit",
+    "bashed"
+   ],
+   "bullets": 7
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/katana": {
+  "vars": {
+   "name": "replica katana",
+   "desc": "Woefully underpowered in D20.",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "katana",
+   "itemState": "katana",
+   "lefthandFile": "icons/mob/inhands/weapons/swords_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/swords_righthand.dmi",
+   "flags1": 32,
+   "slotFlags": 1536,
+   "force": 5,
+   "throwforce": 5,
+   "wClass": 3,
+   "attackVerb": [
+    "attacked",
+    "slashed",
+    "stabbed",
+    "sliced"
+   ],
+   "hitsound": "sound/weapons/bladeslice.ogg"
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/minimeteor": {
+  "vars": {
+   "name": " Mini-Meteor",
+   "desc": "Relive the excitement of a meteor shower! SweetMeat-eor. Co is not responsible for any injuries, headaches or hearing loss caused by Mini-Meteor.",
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "minimeteor",
+   "wClass": 2
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/nuke": {
+  "vars": {
+   "name": " Nuclear Fission Explosive toy",
+   "desc": "A plastic model of a Nuclear Fission Explosive.",
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "nuketoyidle",
+   "wClass": 2,
+   "cooldown": 0
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/plush": {
+  "vars": {
+   "name": "plush",
+   "desc": "This is the special coder plush, do not steal.",
+   "icon": "icons/obj/plushes.dmi",
+   "iconState": "debug",
+   "attackVerb": [
+    "thumped",
+    "whomped",
+    "bumped"
+   ],
+   "wClass": 2,
+   "resistanceFlags": 4,
+   "stuffed": true,
+   "gender": {
+    "$raw": "NEUTER"
+   },
+   "scorned": [],
+   "scornedBy": [],
+   "heartbroken": false,
+   "vowbroken": false,
+   "young": false
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/plush/awakenedplushie": {
+  "vars": {
+   "name": "awakened plushie",
+   "desc": "An ancient plushie that has grown enlightened to the true nature of reality.",
+   "iconState": "plushie_awake",
+   "itemState": "plushie_awake"
+  },
+  "parent": "/obj/item/toy/plush"
+ },
+ "/obj/item/toy/plush/beeplushie": {
+  "vars": {
+   "name": "bee plushie",
+   "desc": "A cute toy that resembles an even cuter bee.",
+   "iconState": "plushie_h",
+   "itemState": "plushie_h",
+   "attackVerb": [
+    "stung"
+   ],
+   "gender": {
+    "$raw": "FEMALE"
+   },
+   "squeakOverride": {
+    "$raw": "list('sound/voice/moth/scream_moth.ogg'=1)"
+   }
+  },
+  "parent": "/obj/item/toy/plush"
+ },
+ "/obj/item/toy/plush/bubbleplush": {
+  "vars": {
+   "name": " Bubblegum plushie",
+   "desc": "The friendly red demon that gives good miners gifts.",
+   "iconState": "bubbleplush",
+   "attackVerb": [
+    "rent"
+   ],
+   "squeakOverride": {
+    "$raw": "list('sound/magic/demon_attack1.ogg'=1)"
+   }
+  },
+  "parent": "/obj/item/toy/plush"
+ },
+ "/obj/item/toy/plush/carpplushie": {
+  "vars": {
+   "name": "space carp plushie",
+   "desc": "An adorable stuffed toy that resembles a space carp.",
+   "iconState": "carpplush",
+   "itemState": "carp_plushie",
+   "attackVerb": [
+    "bitten",
+    "eaten",
+    "fin slapped"
+   ],
+   "squeakOverride": {
+    "$raw": "list('sound/weapons/bite.ogg'=1)"
+   }
+  },
+  "parent": "/obj/item/toy/plush"
+ },
+ "/obj/item/toy/plush/carpplushie/dehy_carp": {
+  "vars": {
+   "owner": null,
+   "owned": 0,
+   "mobtype": {
+    "$type": "/mob/living/simple_animal/hostile/carp"
+   }
+  },
+  "parent": "/obj/item/toy/plush/carpplushie"
+ },
+ "/obj/item/toy/plush/lizardplushie": {
+  "vars": {
+   "name": "lizard plushie",
+   "desc": "An adorable stuffed toy that resembles a lizardperson.",
+   "iconState": "plushie_lizard",
+   "itemState": "plushie_lizard",
+   "attackVerb": [
+    "clawed",
+    "hissed",
+    "tail slapped"
+   ],
+   "squeakOverride": {
+    "$raw": "list('sound/weapons/slash.ogg' = 1)"
+   }
+  },
+  "parent": "/obj/item/toy/plush"
+ },
+ "/obj/item/toy/plush/narplush": {
+  "vars": {
+   "name": " Nar'Sie plushie",
+   "desc": "A small stuffed doll of the elder goddess Nar'Sie. Who thought this was a good children's toy?",
+   "iconState": "narplush",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/obj/item/toy/plush"
+ },
+ "/obj/item/toy/plush/nukeplushie": {
+  "vars": {
+   "name": "operative plushie",
+   "desc": "A stuffed toy that resembles a syndicate nuclear operative. The tag claims operatives to be purely fictitious.",
+   "iconState": "plushie_nuke",
+   "itemState": "plushie_nuke",
+   "attackVerb": [
+    "shot",
+    "nuked",
+    "detonated"
+   ],
+   "squeakOverride": {
+    "$raw": "list('sound/effects/hit_punch.ogg' = 1)"
+   }
+  },
+  "parent": "/obj/item/toy/plush"
+ },
+ "/obj/item/toy/plush/plushvar": {
+  "vars": {
+   "name": " Ratvar plushie",
+   "desc": "An adorable plushie of the clockwork justiciar himself with new and improved spring arm action.",
+   "iconState": "plushvar",
+   "gender": {
+    "$raw": "MALE"
+   }
+  },
+  "parent": "/obj/item/toy/plush"
+ },
+ "/obj/item/toy/plush/slimeplushie": {
+  "vars": {
+   "name": "slime plushie",
+   "desc": "An adorable stuffed toy that resembles a slime. It is practically just a hacky sack.",
+   "iconState": "plushie_slime",
+   "itemState": "plushie_slime",
+   "attackVerb": [
+    "blorbled",
+    "slimed",
+    "absorbed"
+   ],
+   "squeakOverride": {
+    "$raw": "list('sound/effects/blobattack.ogg' = 1)"
+   },
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/obj/item/toy/plush"
+ },
+ "/obj/item/toy/plush/snakeplushie": {
+  "vars": {
+   "name": "snake plushie",
+   "desc": "An adorable stuffed toy that resembles a snake. Not to be mistaken for the real thing.",
+   "iconState": "plushie_snake",
+   "itemState": "plushie_snake",
+   "attackVerb": [
+    "bitten",
+    "hissed",
+    "tail slapped"
+   ],
+   "squeakOverride": {
+    "$raw": "list('sound/weapons/bite.ogg' = 1)"
+   }
+  },
+  "parent": "/obj/item/toy/plush"
+ },
+ "/obj/item/toy/prize": {
+  "vars": {
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "ripleytoy",
+   "timer": 0,
+   "cooldown": 30,
+   "quiet": 0
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/prize/deathripley": {
+  "vars": {
+   "name": "toy deathsquad Ripley",
+   "desc": "Mini-Mecha action figure! Collect them all! 3/12.",
+   "iconState": "deathripleytoy"
+  },
+  "parent": "/obj/item/toy/prize"
+ },
+ "/obj/item/toy/prize/durand": {
+  "vars": {
+   "name": "toy Durand",
+   "desc": "Mini-Mecha action figure! Collect them all! 5/12.",
+   "iconState": "durandprize"
+  },
+  "parent": "/obj/item/toy/prize"
+ },
+ "/obj/item/toy/prize/fireripley": {
+  "vars": {
+   "name": "toy firefighting Ripley",
+   "desc": "Mini-Mecha action figure! Collect them all! 2/12.",
+   "iconState": "fireripleytoy"
+  },
+  "parent": "/obj/item/toy/prize"
+ },
+ "/obj/item/toy/prize/gygax": {
+  "vars": {
+   "name": "toy Gygax",
+   "desc": "Mini-Mecha action figure! Collect them all! 4/12.",
+   "iconState": "gygaxtoy"
+  },
+  "parent": "/obj/item/toy/prize"
+ },
+ "/obj/item/toy/prize/honk": {
+  "vars": {
+   "name": "toy H.O.N.K.",
+   "desc": "Mini-Mecha action figure! Collect them all! 6/12.",
+   "iconState": "honkprize"
+  },
+  "parent": "/obj/item/toy/prize"
+ },
+ "/obj/item/toy/prize/marauder": {
+  "vars": {
+   "name": "toy Marauder",
+   "desc": "Mini-Mecha action figure! Collect them all! 7/12.",
+   "iconState": "marauderprize"
+  },
+  "parent": "/obj/item/toy/prize"
+ },
+ "/obj/item/toy/prize/mauler": {
+  "vars": {
+   "name": "toy Mauler",
+   "desc": "Mini-Mecha action figure! Collect them all! 9/12.",
+   "iconState": "maulerprize"
+  },
+  "parent": "/obj/item/toy/prize"
+ },
+ "/obj/item/toy/prize/odysseus": {
+  "vars": {
+   "name": "toy Odysseus",
+   "desc": "Mini-Mecha action figure! Collect them all! 10/12.",
+   "iconState": "odysseusprize"
+  },
+  "parent": "/obj/item/toy/prize"
+ },
+ "/obj/item/toy/prize/phazon": {
+  "vars": {
+   "name": "toy Phazon",
+   "desc": "Mini-Mecha action figure! Collect them all! 11/12.",
+   "iconState": "phazonprize"
+  },
+  "parent": "/obj/item/toy/prize"
+ },
+ "/obj/item/toy/prize/reticence": {
+  "vars": {
+   "name": "toy Reticence",
+   "desc": "Mini-Mecha action figure! Collect them all! 12/12.",
+   "iconState": "reticenceprize",
+   "quiet": 1
+  },
+  "parent": "/obj/item/toy/prize"
+ },
+ "/obj/item/toy/prize/ripley": {
+  "vars": {
+   "name": "toy Ripley",
+   "desc": "Mini-Mecha action figure! Collect them all! 1/12."
+  },
+  "parent": "/obj/item/toy/prize"
+ },
+ "/obj/item/toy/prize/seraph": {
+  "vars": {
+   "name": "toy Seraph",
+   "desc": "Mini-Mecha action figure! Collect them all! 8/12.",
+   "iconState": "seraphprize"
+  },
+  "parent": "/obj/item/toy/prize"
+ },
+ "/obj/item/toy/redbutton": {
+  "vars": {
+   "name": "big red button",
+   "desc": "A big, plastic red button. Reads 'From HonkCo Pranks?' on the back.",
+   "icon": "icons/obj/assemblies.dmi",
+   "iconState": "bigred",
+   "wClass": 2,
+   "cooldown": 0
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/seashell": {
+  "vars": {
+   "name": "seashell",
+   "desc": "May you always have a shell in your pocket and sand in your shoes. Whatever that's supposed to mean.",
+   "icon": "icons/misc/beach.dmi",
+   "iconState": "shell1"
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/snappop": {
+  "vars": {
+   "name": "snap pop",
+   "desc": "Wow!",
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "snappop",
+   "wClass": 1,
+   "ashType": {
+    "$type": "/obj/effect/decal/cleanable/ash"
+   }
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/snappop/phoenix": {
+  "vars": {
+   "name": "phoenix snap pop",
+   "desc": "Wow! And wow! And wow!",
+   "ashType": {
+    "$type": "/obj/effect/decal/cleanable/ash/snappop_phoenix"
+   }
+  },
+  "parent": "/obj/item/toy/snappop"
+ },
+ "/obj/item/toy/snowball": {
+  "vars": {
+   "name": "snowball",
+   "desc": "A compact ball of snow. Good for throwing at people.",
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "snowball",
+   "throwforce": 12
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/spinningtoy": {
+  "vars": {
+   "name": "gravitational singularity",
+   "desc": "\"Singulo\" brand spinning toy.",
+   "icon": "icons/obj/singularity.dmi",
+   "iconState": "singularity_s1"
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/sword": {
+  "vars": {
+   "name": "toy sword",
+   "desc": "A cheap, plastic replica of an energy sword. Realistic sounds! Ages 8 and up.",
+   "icon": "icons/obj/transforming_energy.dmi",
+   "iconState": "sword0",
+   "itemState": "sword0",
+   "lefthandFile": "icons/mob/inhands/weapons/swords_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/swords_righthand.dmi",
+   "active": 0,
+   "wClass": 2,
+   "attackVerb": [
+    "attacked",
+    "struck",
+    "hit"
+   ],
+   "hacked": false
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/talking": {
+  "vars": {
+   "name": "talking action figure",
+   "desc": "A generic action figure modeled after nothing in particular.",
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "owlprize",
+   "wClass": 2,
+   "cooldown": false,
+   "messages": [
+    "I'm super generic!",
+    "Mathematics class is of variable difficulty!"
+   ],
+   "span": "danger",
+   "rechargeTime": 30,
+   "chattering": false
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/talking/AI": {
+  "vars": {
+   "name": "toy AI",
+   "desc": "A little toy model AI core with real law announcing action!",
+   "iconState": "AI"
+  },
+  "parent": "/obj/item/toy/talking"
+ },
+ "/obj/item/toy/talking/codex_gigas": {
+  "vars": {
+   "name": "Toy Codex Gigas",
+   "desc": "A tool to help you write fictional devils!",
+   "icon": "icons/obj/library.dmi",
+   "iconState": "demonomicon",
+   "lefthandFile": "icons/mob/inhands/misc/books_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/books_righthand.dmi",
+   "wClass": 2,
+   "rechargeTime": 60
+  },
+  "parent": "/obj/item/toy/talking"
+ },
+ "/obj/item/toy/talking/griffin": {
+  "vars": {
+   "name": "griffin action figure",
+   "desc": "An action figure modeled after 'The Griffin', criminal mastermind.",
+   "iconState": "griffinprize",
+   "messages": [
+    "You can't stop me, Owl!",
+    "My plan is flawless! The vault is mine!",
+    "Caaaawwww!",
+    "You will never catch me!"
+   ],
+   "chattering": true,
+   "phomeme": "griffin"
+  },
+  "parent": "/obj/item/toy/talking"
+ },
+ "/obj/item/toy/talking/owl": {
+  "vars": {
+   "name": "owl action figure",
+   "desc": "An action figure modeled after 'The Owl', defender of justice.",
+   "iconState": "owlprize",
+   "messages": [
+    "You won't get away this time, Griffin!",
+    "Stop right there, criminal!",
+    "Hoot! Hoot!",
+    "I am the night!"
+   ],
+   "chattering": true,
+   "phomeme": "owl"
+  },
+  "parent": "/obj/item/toy/talking"
+ },
+ "/obj/item/toy/toy_dagger": {
+  "vars": {
+   "name": "toy dagger",
+   "desc": "A cheap plastic replica of a dagger. Produced by THE ARM Toys, Inc.",
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "render",
+   "itemState": "cultdagger",
+   "lefthandFile": "icons/mob/inhands/weapons/swords_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/swords_righthand.dmi",
+   "wClass": 2
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/toy_xeno": {
+  "vars": {
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "toy_xeno",
+   "name": "xenomorph action figure",
+   "desc": "MEGA presents the new Xenos Isolated action figure! Comes complete with realistic sounds! Pull back string to use.",
+   "wClass": 2,
+   "cooldown": 0
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/waterballoon": {
+  "vars": {
+   "name": "water balloon",
+   "desc": "A translucent balloon. There's nothing in it.",
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "waterballoon-e",
+   "itemState": "balloon-empty"
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/windupToolbox": {
+  "vars": {
+   "name": "windup toolbox",
+   "desc": "A replica toolbox that rumbles when you turn the key.",
+   "iconState": "his_grace",
+   "itemState": "artistic_toolbox",
+   "lefthandFile": "icons/mob/inhands/equipment/toolbox_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/toolbox_righthand.dmi",
+   "active": false,
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "attackVerb": [
+    "robusted"
+   ]
+  },
+  "parent": "/obj/item/toy"
+ },
+ "/obj/item/toy/xmas_cracker": {
+  "vars": {
+   "name": "xmas cracker",
+   "icon": "icons/obj/christmas.dmi",
+   "iconState": "cracker",
+   "desc": "Directions for use: Requires two people, one to pull each end.",
+   "cracked": 0
+  },
+  "parent": "/obj/item/toy"
+ }
+}

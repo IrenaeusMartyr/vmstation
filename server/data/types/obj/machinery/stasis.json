@@ -1,0 +1,34 @@
+{
+ "/obj/machinery/stasis": {
+  "vars": {
+   "name": "Lifeform Stasis Unit",
+   "desc": "A not so comfortable looking bed with some nozzles at the top and bottom. It will keep someone in stasis.",
+   "icon": "icons/obj/machines/stasis.dmi",
+   "iconState": "stasis",
+   "density": false,
+   "canBuckle": true,
+   "buckleLying": 90,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/stasis"
+   },
+   "idlePowerUsage": 40,
+   "activePowerUsage": 340,
+   "fairMarketPrice": 10,
+   "paymentDepartment": "MED",
+   "stasisEnabled": true,
+   "lastStasisSound": false,
+   "stasisCanToggle": 0,
+   "mattressState": "stasis_on"
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/stasis/survival_pod": {
+  "vars": {
+   "icon": "icons/obj/lavaland/survival_pod.dmi",
+   "iconState": "sleeper",
+   "mattressState": null,
+   "buckleLying": 270
+  },
+  "parent": "/obj/machinery/stasis"
+ }
+}

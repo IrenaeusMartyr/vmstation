@@ -1,0 +1,27 @@
+{
+ "/obj/item/sequence_scanner": {
+  "vars": {
+   "name": "genetic sequence scanner",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "gene",
+   "itemState": "healthanalyzer",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "desc": "A hand-held scanner for analyzing someones gene sequence on the fly. Hold near a DNA console to update the internal database.",
+   "flags1": 32,
+   "itemFlags": 128,
+   "slotFlags": 512,
+   "throwforce": 3,
+   "wClass": 1,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "materials": {
+    "/datum/material/iron": 200
+   },
+   "discovered": [],
+   "ready": true,
+   "cooldown": 200
+  },
+  "parent": "/obj/item"
+ }
+}

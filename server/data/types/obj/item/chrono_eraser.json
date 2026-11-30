@@ -1,0 +1,24 @@
+{
+ "/obj/item/chrono_eraser": {
+  "vars": {
+   "name": "Timestream Eradication Device",
+   "desc": "The result of outlawed time-bluespace research, this device is capable of wiping a being from the timestream. They never are, they never were, they never will be.",
+   "icon": "icons/obj/chronos.dmi",
+   "iconState": "chronobackpack",
+   "itemState": "backpack",
+   "lefthandFile": "icons/mob/inhands/equipment/backpack_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/backpack_righthand.dmi",
+   "wClass": 4,
+   "slotFlags": 1024,
+   "slowdown": 1,
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/equip_unequip_TED_Gun"
+    }
+   ],
+   "PA": null,
+   "erasedMinds": []
+  },
+  "parent": "/obj/item"
+ }
+}

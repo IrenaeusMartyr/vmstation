@@ -1,0 +1,157 @@
+{
+ "/obj/effect/overlay": {
+  "vars": {
+   "name": "overlay"
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/overlay/ai_detect_hud": {
+  "vars": {
+   "name": "",
+   "mouseOpacity": 0,
+   "icon": "icons/effects/alphacolors.dmi",
+   "iconState": "",
+   "alpha": 100,
+   "layer": 4.5,
+   "plane": -1
+  },
+  "parent": "/obj/effect/overlay"
+ },
+ "/obj/effect/overlay/beam": {
+  "vars": {
+   "name": "beam",
+   "icon": "icons/effects/beam.dmi",
+   "iconState": "b_beam"
+  },
+  "parent": "/obj/effect/overlay"
+ },
+ "/obj/effect/overlay/camera_static": {
+  "vars": {
+   "name": "static",
+   "icon": null,
+   "iconState": null,
+   "anchored": true,
+   "appearanceFlags": 264,
+   "mouseOpacity": 1,
+   "invisibility": 101,
+   "layer": 19,
+   "plane": 19
+  },
+  "parent": "/obj/effect/overlay"
+ },
+ "/obj/effect/overlay/camera_static/transparent": {
+  "vars": {
+   "mouseOpacity": 0
+  },
+  "parent": "/obj/effect/overlay/camera_static"
+ },
+ "/obj/effect/overlay/coconut": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "coconuts",
+   "icon": "icons/misc/beach.dmi",
+   "iconState": "coconuts"
+  },
+  "parent": "/obj/effect/overlay"
+ },
+ "/obj/effect/overlay/gas": {
+  "vars": {
+   "icon": "icons/effects/atmospherics.dmi",
+   "mouseOpacity": 0,
+   "anchored": true,
+   "layer": 5,
+   "appearanceFlags": 256
+  },
+  "parent": "/obj/effect/overlay"
+ },
+ "/obj/effect/overlay/holo_pad_hologram": {
+  "vars": {},
+  "parent": "/obj/effect/overlay"
+ },
+ "/obj/effect/overlay/holoray": {
+  "vars": {
+   "name": "holoray",
+   "icon": "icons/effects/96x96.dmi",
+   "iconState": "holoray",
+   "layer": 5,
+   "density": false,
+   "anchored": true,
+   "mouseOpacity": 0,
+   "pixelX": -32,
+   "pixelY": -32,
+   "alpha": 100
+  },
+  "parent": "/obj/effect/overlay"
+ },
+ "/obj/effect/overlay/palmtree_l": {
+  "vars": {
+   "name": "palm tree",
+   "icon": "icons/misc/beach2.dmi",
+   "iconState": "palm2",
+   "density": true,
+   "layer": 4.25,
+   "anchored": true
+  },
+  "parent": "/obj/effect/overlay"
+ },
+ "/obj/effect/overlay/palmtree_r": {
+  "vars": {
+   "name": "palm tree",
+   "icon": "icons/misc/beach2.dmi",
+   "iconState": "palm1",
+   "density": true,
+   "layer": 4.25,
+   "anchored": true
+  },
+  "parent": "/obj/effect/overlay"
+ },
+ "/obj/effect/overlay/sparkles": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "sparkles",
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "shieldsparkles",
+   "anchored": true
+  },
+  "parent": "/obj/effect/overlay"
+ },
+ "/obj/effect/overlay/thermite": {
+  "vars": {
+   "name": "thermite",
+   "desc": "Looks hot.",
+   "icon": "icons/effects/fire.dmi",
+   "iconState": "2",
+   "anchored": true,
+   "opacity": true,
+   "density": true,
+   "layer": 5
+  },
+  "parent": "/obj/effect/overlay"
+ },
+ "/obj/effect/overlay/vis": {
+  "vars": {
+   "mouseOpacity": 0,
+   "anchored": true,
+   "unused": 0,
+   "cacheExpiration": {
+    "$raw": "2 MINUTES"
+   }
+  },
+  "parent": "/obj/effect/overlay"
+ },
+ "/obj/effect/overlay/zone_sel": {
+  "vars": {
+   "icon": "icons/mob/screen_gen.dmi",
+   "mouseOpacity": 0,
+   "alpha": 128,
+   "anchored": true,
+   "layer": 22,
+   "plane": 22
+  },
+  "parent": "/obj/effect/overlay"
+ }
+}

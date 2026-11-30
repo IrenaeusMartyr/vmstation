@@ -1,0 +1,2993 @@
+{
+ "/obj/item/seeds": {
+  "vars": {
+   "icon": "icons/obj/hydroponics/seeds.dmi",
+   "iconState": "seed",
+   "wClass": 1,
+   "resistanceFlags": 4,
+   "plantname": "Plants",
+   "species": "",
+   "growingIcon": "icons/obj/hydroponics/growing.dmi",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 6,
+   "production": 6,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 6,
+   "rarity": 0,
+   "mutatelist": [],
+   "genes": [],
+   "reagentsAdd": [],
+   "weedRate": 1,
+   "weedChance": 5
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/seeds/amanita": {
+  "vars": {
+   "name": "pack of fly amanita mycelium",
+   "desc": "This mycelium grows into something horrible.",
+   "iconState": "mycelium-amanita",
+   "species": "amanita",
+   "plantname": "Fly Amanitas",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/amanita"
+   },
+   "lifespan": 50,
+   "endurance": 35,
+   "maturation": 10,
+   "production": 5,
+   "yield": 4,
+   "growthstages": 3,
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/plant_type/fungal_metabolism"
+    }
+   ],
+   "growingIcon": "icons/obj/hydroponics/growing_mushrooms.dmi",
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/angel"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/drug/mushroomhallucinogen": 0.04,
+    "/datum/reagent/toxin/amatoxin": 0.35,
+    "/datum/reagent/consumable/nutriment": 0,
+    "/datum/reagent/growthserum": 0.1
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/ambrosia": {
+  "vars": {
+   "name": "pack of ambrosia vulgaris seeds",
+   "desc": "These seeds grow into common ambrosia, a plant grown by and from medicine.",
+   "iconState": "seed-ambrosiavulgaris",
+   "species": "ambrosiavulgaris",
+   "plantname": "Ambrosia Vulgaris",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/ambrosia/vulgaris"
+   },
+   "lifespan": 60,
+   "endurance": 25,
+   "yield": 6,
+   "potency": 5,
+   "iconDead": "ambrosia-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/ambrosia/deus"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/drug/space_drugs": 0.15,
+    "/datum/reagent/medicine/bicaridine": 0.1,
+    "/datum/reagent/medicine/kelotane": 0.1,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.05,
+    "/datum/reagent/toxin": 0.1
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/ambrosia/deus": {
+  "vars": {
+   "name": "pack of ambrosia deus seeds",
+   "desc": "These seeds grow into ambrosia deus. Could it be the food of the gods..?",
+   "iconState": "seed-ambrosiadeus",
+   "species": "ambrosiadeus",
+   "plantname": "Ambrosia Deus",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/ambrosia/deus"
+   },
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/ambrosia/gaia"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/medicine/omnizine": 0.15,
+    "/datum/reagent/medicine/synaptizine": 0.15,
+    "/datum/reagent/drug/space_drugs": 0.1,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.05
+   },
+   "rarity": 40
+  },
+  "parent": "/obj/item/seeds/ambrosia"
+ },
+ "/obj/item/seeds/ambrosia/gaia": {
+  "vars": {
+   "name": "pack of ambrosia gaia seeds",
+   "desc": "These seeds grow into ambrosia gaia, filled with infinite potential.",
+   "iconState": "seed-ambrosia_gaia",
+   "species": "ambrosia_gaia",
+   "plantname": "Ambrosia Gaia",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/ambrosia/gaia"
+   },
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/ambrosia/deus"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/medicine/earthsblood": 0.05,
+    "/datum/reagent/consumable/nutriment": 0.06,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.05
+   },
+   "rarity": 30,
+   "genes": [],
+   "weedRate": 4,
+   "weedChance": 100
+  },
+  "parent": "/obj/item/seeds/ambrosia"
+ },
+ "/obj/item/seeds/angel": {
+  "vars": {
+   "name": "pack of destroying angel mycelium",
+   "desc": "This mycelium grows into something devastating.",
+   "iconState": "mycelium-angel",
+   "species": "angel",
+   "plantname": "Destroying Angels",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/angel"
+   },
+   "lifespan": 50,
+   "endurance": 35,
+   "maturation": 12,
+   "production": 5,
+   "yield": 2,
+   "potency": 35,
+   "growthstages": 3,
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/plant_type/fungal_metabolism"
+    }
+   ],
+   "growingIcon": "icons/obj/hydroponics/growing_mushrooms.dmi",
+   "reagentsAdd": {
+    "/datum/reagent/drug/mushroomhallucinogen": 0.04,
+    "/datum/reagent/toxin/amatoxin": 0.1,
+    "/datum/reagent/consumable/nutriment": 0,
+    "/datum/reagent/toxin/amanitin": 0.2
+   },
+   "rarity": 30
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/apple": {
+  "vars": {
+   "name": "pack of apple seeds",
+   "desc": "These seeds grow into apple trees.",
+   "iconState": "seed-apple",
+   "species": "apple",
+   "plantname": "Apple Tree",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/apple"
+   },
+   "lifespan": 55,
+   "endurance": 35,
+   "yield": 5,
+   "growingIcon": "icons/obj/hydroponics/growing_fruits.dmi",
+   "iconGrow": "apple-grow",
+   "iconDead": "apple-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/apple/gold"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.1
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/apple/gold": {
+  "vars": {
+   "name": "pack of golden apple seeds",
+   "desc": "These seeds grow into golden apple trees. Good thing there are no firebirds in space.",
+   "iconState": "seed-goldapple",
+   "species": "goldapple",
+   "plantname": "Golden Apple Tree",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/apple/gold"
+   },
+   "maturation": 10,
+   "production": 10,
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/gold": 0.2,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.1
+   },
+   "rarity": 40
+  },
+  "parent": "/obj/item/seeds/apple"
+ },
+ "/obj/item/seeds/bamboo": {
+  "vars": {
+   "name": "pack of bamboo seeds",
+   "desc": "Plant known for their flexible and resistant logs.",
+   "iconState": "seed-bamboo",
+   "species": "bamboo",
+   "plantname": "Bamboo",
+   "product": {
+    "$type": "/obj/item/grown/log/bamboo"
+   },
+   "lifespan": 80,
+   "endurance": 70,
+   "maturation": 15,
+   "production": 2,
+   "yield": 5,
+   "potency": 50,
+   "growthstages": 2,
+   "growingIcon": "icons/obj/hydroponics/growing.dmi",
+   "iconDead": "bamboo-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ]
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/banana": {
+  "vars": {
+   "name": "pack of banana seeds",
+   "desc": "They're seeds that grow into banana trees. When grown, keep away from clown.",
+   "iconState": "seed-banana",
+   "species": "banana",
+   "plantname": "Banana Tree",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/banana"
+   },
+   "lifespan": 50,
+   "endurance": 30,
+   "growingIcon": "icons/obj/hydroponics/growing_fruits.dmi",
+   "iconDead": "banana-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/slip"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/banana/mime"
+    },
+    {
+     "$type": "/obj/item/seeds/banana/bluespace"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/banana": 0.1,
+    "/datum/reagent/potassium": 0.1,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.02
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/banana/bluespace": {
+  "vars": {
+   "name": "pack of bluespace banana seeds",
+   "desc": "They're seeds that grow into bluespace banana trees. When grown, keep away from bluespace clown.",
+   "iconState": "seed-banana-blue",
+   "species": "bluespacebanana",
+   "iconGrow": "banana-grow",
+   "plantname": "Bluespace Banana Tree",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/banana/bluespace"
+   },
+   "mutatelist": [],
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/slip"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/teleport"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/bluespace": 0.2,
+    "/datum/reagent/consumable/banana": 0.1,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.02
+   },
+   "rarity": 30
+  },
+  "parent": "/obj/item/seeds/banana"
+ },
+ "/obj/item/seeds/banana/mime": {
+  "vars": {
+   "name": "pack of mimana seeds",
+   "desc": "They're seeds that grow into mimana trees. When grown, keep away from mime.",
+   "iconState": "seed-mimana",
+   "species": "mimana",
+   "plantname": "Mimana Tree",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/banana/mime"
+   },
+   "growthstages": 4,
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nothing": 0.1,
+    "/datum/reagent/toxin/mutetoxin": 0.1,
+    "/datum/reagent/consumable/nutriment": 0.02
+   },
+   "rarity": 15
+  },
+  "parent": "/obj/item/seeds/banana"
+ },
+ "/obj/item/seeds/berry": {
+  "vars": {
+   "name": "pack of berry seeds",
+   "desc": "These seeds grow into berry bushes.",
+   "iconState": "seed-berry",
+   "species": "berry",
+   "plantname": "Berry Bush",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/berries"
+   },
+   "lifespan": 20,
+   "maturation": 5,
+   "production": 5,
+   "yield": 2,
+   "growingIcon": "icons/obj/hydroponics/growing_fruits.dmi",
+   "iconGrow": "berry-grow",
+   "iconDead": "berry-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/berry/glow"
+    },
+    {
+     "$type": "/obj/item/seeds/berry/poison"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.1
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/berry/death": {
+  "vars": {
+   "name": "pack of death-berry seeds",
+   "desc": "These seeds grow into death berries.",
+   "iconState": "seed-deathberry",
+   "species": "deathberry",
+   "plantname": "Death Berry Bush",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/berries/death"
+   },
+   "lifespan": 30,
+   "potency": 50,
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/toxin/coniine": 0.08,
+    "/datum/reagent/toxin/staminatoxin": 0.1,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.1
+   },
+   "rarity": 30
+  },
+  "parent": "/obj/item/seeds/berry"
+ },
+ "/obj/item/seeds/berry/glow": {
+  "vars": {
+   "name": "pack of glow-berry seeds",
+   "desc": "These seeds grow into glow-berry bushes.",
+   "iconState": "seed-glowberry",
+   "species": "glowberry",
+   "plantname": "Glow-Berry Bush",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/berries/glow"
+   },
+   "lifespan": 30,
+   "endurance": 25,
+   "mutatelist": [],
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/glow/berry"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/noreact"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/uranium": 0.25,
+    "/datum/reagent/iodine": 0.2,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.1
+   },
+   "rarity": 20
+  },
+  "parent": "/obj/item/seeds/berry"
+ },
+ "/obj/item/seeds/berry/poison": {
+  "vars": {
+   "name": "pack of poison-berry seeds",
+   "desc": "These seeds grow into poison-berry bushes.",
+   "iconState": "seed-poisonberry",
+   "species": "poisonberry",
+   "plantname": "Poison-Berry Bush",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/berries/poison"
+   },
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/berry/death"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/toxin/cyanide": 0.15,
+    "/datum/reagent/toxin/staminatoxin": 0.2,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.1
+   },
+   "rarity": 10
+  },
+  "parent": "/obj/item/seeds/berry"
+ },
+ "/obj/item/seeds/cabbage": {
+  "vars": {
+   "name": "pack of cabbage seeds",
+   "desc": "These seeds grow into cabbages.",
+   "iconState": "seed-cabbage",
+   "species": "cabbage",
+   "plantname": "Cabbages",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/cabbage"
+   },
+   "lifespan": 50,
+   "endurance": 25,
+   "maturation": 3,
+   "production": 5,
+   "yield": 4,
+   "growthstages": 1,
+   "growingIcon": "icons/obj/hydroponics/growing_vegetables.dmi",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/replicapod"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.1
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/cannabis": {
+  "vars": {
+   "name": "pack of cannabis seeds",
+   "desc": "Taxable.",
+   "iconState": "seed-cannabis",
+   "species": "cannabis",
+   "plantname": "Cannabis Plant",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/cannabis"
+   },
+   "maturation": 8,
+   "potency": 20,
+   "growthstages": 1,
+   "growingIcon": "goon/icons/obj/hydroponics.dmi",
+   "iconGrow": "cannabis-grow",
+   "iconDead": "cannabis-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/cannabis/rainbow"
+    },
+    {
+     "$type": "/obj/item/seeds/cannabis/death"
+    },
+    {
+     "$type": "/obj/item/seeds/cannabis/white"
+    },
+    {
+     "$type": "/obj/item/seeds/cannabis/ultimate"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/drug/space_drugs": 0.15,
+    "/datum/reagent/toxin/lipolicide": 0.35
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/cannabis/death": {
+  "vars": {
+   "name": "pack of deathweed seeds",
+   "desc": "These seeds grow into deathweed. Not groovy.",
+   "iconState": "seed-blackcannabis",
+   "species": "blackcannabis",
+   "plantname": "Deathweed",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/cannabis/death"
+   },
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/toxin/cyanide": 0.35,
+    "/datum/reagent/drug/space_drugs": 0.15,
+    "/datum/reagent/toxin/lipolicide": 0.15
+   },
+   "rarity": 40
+  },
+  "parent": "/obj/item/seeds/cannabis"
+ },
+ "/obj/item/seeds/cannabis/rainbow": {
+  "vars": {
+   "name": "pack of rainbow weed seeds",
+   "desc": "These seeds grow into rainbow weed. Groovy.",
+   "iconState": "seed-megacannabis",
+   "species": "megacannabis",
+   "plantname": "Rainbow Weed",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/cannabis/rainbow"
+   },
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/toxin/mindbreaker": 0.15,
+    "/datum/reagent/toxin/lipolicide": 0.35
+   },
+   "rarity": 40
+  },
+  "parent": "/obj/item/seeds/cannabis"
+ },
+ "/obj/item/seeds/cannabis/ultimate": {
+  "vars": {
+   "name": "pack of omega weed seeds",
+   "desc": "These seeds grow into omega weed.",
+   "iconState": "seed-ocannabis",
+   "species": "ocannabis",
+   "plantname": "Omega Weed",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/cannabis/ultimate"
+   },
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/drug/space_drugs": 0.3,
+    "/datum/reagent/toxin/mindbreaker": 0.3,
+    "/datum/reagent/mercury": 0.15,
+    "/datum/reagent/lithium": 0.15,
+    "/datum/reagent/medicine/atropine": 0.15,
+    "/datum/reagent/medicine/haloperidol": 0.15,
+    "/datum/reagent/drug/methamphetamine": 0.15,
+    "/datum/reagent/consumable/capsaicin": 0.15,
+    "/datum/reagent/barbers_aid": 0.15,
+    "/datum/reagent/drug/bath_salts": 0.15,
+    "/datum/reagent/toxin/itching_powder": 0.15,
+    "/datum/reagent/drug/crank": 0.15,
+    "/datum/reagent/drug/krokodil": 0.15,
+    "/datum/reagent/toxin/histamine": 0.15,
+    "/datum/reagent/toxin/lipolicide": 0.15
+   },
+   "rarity": 69
+  },
+  "parent": "/obj/item/seeds/cannabis"
+ },
+ "/obj/item/seeds/cannabis/white": {
+  "vars": {
+   "name": "pack of lifeweed seeds",
+   "desc": "I will give unto him that is munchies of the fountain of the cravings of life, freely.",
+   "iconState": "seed-whitecannabis",
+   "species": "whitecannabis",
+   "plantname": "Lifeweed",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/cannabis/white"
+   },
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/medicine/omnizine": 0.35,
+    "/datum/reagent/drug/space_drugs": 0.15,
+    "/datum/reagent/toxin/lipolicide": 0.15
+   },
+   "rarity": 40
+  },
+  "parent": "/obj/item/seeds/cannabis"
+ },
+ "/obj/item/seeds/carrot": {
+  "vars": {
+   "name": "pack of carrot seeds",
+   "desc": "These seeds grow into carrots.",
+   "iconState": "seed-carrot",
+   "species": "carrot",
+   "plantname": "Carrots",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/carrot"
+   },
+   "maturation": 10,
+   "production": 1,
+   "yield": 5,
+   "growthstages": 3,
+   "growingIcon": "icons/obj/hydroponics/growing_vegetables.dmi",
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/carrot/parsnip"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/medicine/oculine": 0.25,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.05
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/carrot/parsnip": {
+  "vars": {
+   "name": "pack of parsnip seeds",
+   "desc": "These seeds grow into parsnips.",
+   "iconState": "seed-parsnip",
+   "species": "parsnip",
+   "plantname": "Parsnip",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/parsnip"
+   },
+   "iconDead": "carrot-dead",
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.05,
+    "/datum/reagent/consumable/nutriment": 0.05
+   }
+  },
+  "parent": "/obj/item/seeds/carrot"
+ },
+ "/obj/item/seeds/chanter": {
+  "vars": {
+   "name": "pack of chanterelle mycelium",
+   "desc": "This mycelium grows into chanterelle mushrooms.",
+   "iconState": "mycelium-chanter",
+   "species": "chanter",
+   "plantname": "Chanterelle Mushrooms",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/chanterelle"
+   },
+   "lifespan": 35,
+   "endurance": 20,
+   "maturation": 7,
+   "production": 1,
+   "yield": 5,
+   "potency": 15,
+   "growthstages": 3,
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/plant_type/fungal_metabolism"
+    }
+   ],
+   "growingIcon": "icons/obj/hydroponics/growing_mushrooms.dmi",
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment": 0.1
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/cherry": {
+  "vars": {
+   "name": "pack of cherry pits",
+   "desc": "Careful not to crack a tooth on one... That'd be the pits.",
+   "iconState": "seed-cherry",
+   "species": "cherry",
+   "plantname": "Cherry Tree",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/cherries"
+   },
+   "lifespan": 35,
+   "endurance": 35,
+   "maturation": 5,
+   "production": 5,
+   "growthstages": 5,
+   "growingIcon": "icons/obj/hydroponics/growing_fruits.dmi",
+   "iconGrow": "cherry-grow",
+   "iconDead": "cherry-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/cherry/blue"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment": 0.07,
+    "/datum/reagent/consumable/sugar": 0.07
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/cherry/blue": {
+  "vars": {
+   "name": "pack of blue cherry pits",
+   "desc": "The blue kind of cherries.",
+   "iconState": "seed-bluecherry",
+   "species": "bluecherry",
+   "plantname": "Blue Cherry Tree",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/bluecherries"
+   },
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment": 0.07,
+    "/datum/reagent/consumable/sugar": 0.07
+   },
+   "rarity": 10
+  },
+  "parent": "/obj/item/seeds/cherry"
+ },
+ "/obj/item/seeds/cherry/bomb": {
+  "vars": {
+   "name": "pack of cherry bomb pits",
+   "desc": "They give you vibes of dread and frustration.",
+   "iconState": "seed-cherry_bomb",
+   "species": "cherry_bomb",
+   "plantname": "Cherry Bomb Tree",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/cherry_bomb"
+   },
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment": 0.1,
+    "/datum/reagent/consumable/sugar": 0.1,
+    "/datum/reagent/blackpowder": 0.7
+   },
+   "rarity": 60
+  },
+  "parent": "/obj/item/seeds/cherry"
+ },
+ "/obj/item/seeds/chili": {
+  "vars": {
+   "name": "pack of chili seeds",
+   "desc": "These seeds grow into chili plants. HOT! HOT! HOT!",
+   "iconState": "seed-chili",
+   "species": "chili",
+   "plantname": "Chili Plants",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/chili"
+   },
+   "lifespan": 20,
+   "maturation": 5,
+   "production": 5,
+   "yield": 4,
+   "potency": 20,
+   "growingIcon": "icons/obj/hydroponics/growing_vegetables.dmi",
+   "iconGrow": "chili-grow",
+   "iconDead": "chili-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/chili/ice"
+    },
+    {
+     "$type": "/obj/item/seeds/chili/ghost"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/capsaicin": 0.25,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.04
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/chili/ghost": {
+  "vars": {
+   "name": "pack of ghost chili seeds",
+   "desc": "These seeds grow into a chili said to be the hottest in the galaxy.",
+   "iconState": "seed-chilighost",
+   "species": "chilighost",
+   "plantname": "Ghost Chili Plants",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/ghost_chili"
+   },
+   "endurance": 10,
+   "maturation": 10,
+   "production": 10,
+   "yield": 3,
+   "rarity": 20,
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/condensedcapsaicin": 0.3,
+    "/datum/reagent/consumable/capsaicin": 0.55,
+    "/datum/reagent/consumable/nutriment": 0.04
+   }
+  },
+  "parent": "/obj/item/seeds/chili"
+ },
+ "/obj/item/seeds/chili/ice": {
+  "vars": {
+   "name": "pack of ice pepper seeds",
+   "desc": "These seeds grow into ice pepper plants.",
+   "iconState": "seed-icepepper",
+   "species": "chiliice",
+   "plantname": "Ice Pepper Plants",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/icepepper"
+   },
+   "lifespan": 25,
+   "maturation": 4,
+   "production": 4,
+   "rarity": 20,
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/frostoil": 0.25,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.02,
+    "/datum/reagent/consumable/nutriment": 0.02
+   }
+  },
+  "parent": "/obj/item/seeds/chili"
+ },
+ "/obj/item/seeds/cocoapod": {
+  "vars": {
+   "name": "pack of cocoa pod seeds",
+   "desc": "These seeds grow into cacao trees. They look fattening.",
+   "iconState": "seed-cocoapod",
+   "species": "cocoapod",
+   "plantname": "Cocao Tree",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/cocoapod"
+   },
+   "lifespan": 20,
+   "maturation": 5,
+   "production": 5,
+   "yield": 2,
+   "growthstages": 5,
+   "growingIcon": "icons/obj/hydroponics/growing_fruits.dmi",
+   "iconGrow": "cocoapod-grow",
+   "iconDead": "cocoapod-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/cocoapod/vanillapod"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/coco": 0.25,
+    "/datum/reagent/consumable/nutriment": 0.1
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/cocoapod/vanillapod": {
+  "vars": {
+   "name": "pack of vanilla pod seeds",
+   "desc": "These seeds grow into vanilla trees. They look fattening.",
+   "iconState": "seed-vanillapod",
+   "species": "vanillapod",
+   "plantname": "Vanilla Tree",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/vanillapod"
+   },
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/vanilla": 0.25,
+    "/datum/reagent/consumable/nutriment": 0.1
+   }
+  },
+  "parent": "/obj/item/seeds/cocoapod"
+ },
+ "/obj/item/seeds/coffee": {
+  "vars": {
+   "name": "pack of coffee arabica seeds",
+   "desc": "These seeds grow into coffee arabica bushes.",
+   "iconState": "seed-coffeea",
+   "species": "coffeea",
+   "plantname": "Coffee Arabica Bush",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/coffee"
+   },
+   "lifespan": 30,
+   "endurance": 20,
+   "maturation": 5,
+   "production": 5,
+   "yield": 5,
+   "growthstages": 5,
+   "iconDead": "coffee-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/coffee/robusta"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/toxin/coffeepowder": 0.1
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/coffee/robusta": {
+  "vars": {
+   "name": "pack of coffee robusta seeds",
+   "desc": "These seeds grow into coffee robusta bushes.",
+   "iconState": "seed-coffeer",
+   "species": "coffeer",
+   "plantname": "Coffee Robusta Bush",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/coffee/robusta"
+   },
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/medicine/ephedrine": 0.1,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/toxin/coffeepowder": 0.1
+   },
+   "rarity": 20
+  },
+  "parent": "/obj/item/seeds/coffee"
+ },
+ "/obj/item/seeds/corn": {
+  "vars": {
+   "name": "pack of corn seeds",
+   "desc": "I don't mean to sound corny...",
+   "iconState": "seed-corn",
+   "species": "corn",
+   "plantname": "Corn Stalks",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/corn"
+   },
+   "maturation": 8,
+   "potency": 20,
+   "growthstages": 3,
+   "growingIcon": "icons/obj/hydroponics/growing_vegetables.dmi",
+   "iconGrow": "corn-grow",
+   "iconDead": "corn-dead",
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/corn/snapcorn"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/cornoil": 0.2,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.1
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/corn/snapcorn": {
+  "vars": {
+   "name": "pack of snapcorn seeds",
+   "desc": "Oh snap!",
+   "iconState": "seed-snapcorn",
+   "species": "snapcorn",
+   "plantname": "Snapcorn Stalks",
+   "product": {
+    "$type": "/obj/item/grown/snapcorn"
+   },
+   "mutatelist": [],
+   "rarity": 10
+  },
+  "parent": "/obj/item/seeds/corn"
+ },
+ "/obj/item/seeds/cotton": {
+  "vars": {
+   "name": "pack of cotton seeds",
+   "desc": "A pack of seeds that'll grow into a cotton plant. Assistants make good free labor if neccesary.",
+   "iconState": "seed-cotton",
+   "species": "cotton",
+   "plantname": "Cotton",
+   "iconHarvest": "cotton-harvest",
+   "product": {
+    "$type": "/obj/item/grown/cotton"
+   },
+   "lifespan": 35,
+   "endurance": 25,
+   "maturation": 15,
+   "production": 1,
+   "yield": 2,
+   "potency": 50,
+   "growthstages": 3,
+   "growingIcon": "icons/obj/hydroponics/growing.dmi",
+   "iconDead": "cotton-dead",
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/cotton/durathread"
+    }
+   ]
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/cotton/durathread": {
+  "vars": {
+   "name": "pack of durathread seeds",
+   "desc": "A pack of seeds that'll grow into an extremely durable thread that could easily rival plasteel if woven properly.",
+   "iconState": "seed-durathread",
+   "species": "durathread",
+   "plantname": "Durathread",
+   "iconHarvest": "durathread-harvest",
+   "product": {
+    "$type": "/obj/item/grown/cotton/durathread"
+   },
+   "lifespan": 80,
+   "endurance": 50,
+   "maturation": 15,
+   "production": 1,
+   "yield": 2,
+   "potency": 50,
+   "growthstages": 3,
+   "growingIcon": "icons/obj/hydroponics/growing.dmi",
+   "iconDead": "cotton-dead"
+  },
+  "parent": "/obj/item/seeds/cotton"
+ },
+ "/obj/item/seeds/eggplant": {
+  "vars": {
+   "name": "pack of eggplant seeds",
+   "desc": "These seeds grow to produce berries that look nothing like eggs.",
+   "iconState": "seed-eggplant",
+   "species": "eggplant",
+   "plantname": "Eggplants",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/eggplant"
+   },
+   "yield": 2,
+   "potency": 20,
+   "growingIcon": "icons/obj/hydroponics/growing_vegetables.dmi",
+   "iconGrow": "eggplant-grow",
+   "iconDead": "eggplant-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/eggplant/eggy"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.1
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/eggplant/eggy": {
+  "vars": {
+   "name": "pack of egg-plant seeds",
+   "desc": "These seeds grow to produce berries that look a lot like eggs.",
+   "iconState": "seed-eggy",
+   "species": "eggy",
+   "plantname": "Egg-Plants",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/shell/eggy"
+   },
+   "lifespan": 75,
+   "production": 12,
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment": 0.1
+   }
+  },
+  "parent": "/obj/item/seeds/eggplant"
+ },
+ "/obj/item/seeds/firelemon": {
+  "vars": {
+   "name": "pack of combustible lemon seeds",
+   "desc": "When life gives you lemons, don't make lemonade. Make life take the lemons back! Get mad! I don't want your damn lemons!",
+   "iconState": "seed-firelemon",
+   "species": "firelemon",
+   "plantname": "Combustible Lemon Tree",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/firelemon"
+   },
+   "growingIcon": "icons/obj/hydroponics/growing_fruits.dmi",
+   "iconGrow": "lime-grow",
+   "iconDead": "lime-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "lifespan": 55,
+   "endurance": 45,
+   "yield": 4,
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment": 0.05
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/garlic": {
+  "vars": {
+   "name": "pack of garlic seeds",
+   "desc": "A packet of extremely pungent seeds.",
+   "iconState": "seed-garlic",
+   "species": {
+    "$type": "/datum/reagent/consumable/garlic"
+   },
+   "plantname": "Garlic Sprouts",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/garlic"
+   },
+   "yield": 6,
+   "potency": 25,
+   "growthstages": 3,
+   "growingIcon": "icons/obj/hydroponics/growing_vegetables.dmi",
+   "reagentsAdd": {
+    "/datum/reagent/consumable/garlic": 0.15,
+    "/datum/reagent/consumable/nutriment": 0.1
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/gatfruit": {
+  "vars": {
+   "name": "pack of gatfruit seeds",
+   "desc": "These seeds grow into .357 revolvers.",
+   "iconState": "seed-gatfruit",
+   "species": "gatfruit",
+   "plantname": "Gatfruit Tree",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/shell/gatfruit"
+   },
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "lifespan": 20,
+   "endurance": 20,
+   "maturation": 40,
+   "production": 10,
+   "yield": 2,
+   "potency": 60,
+   "growthstages": 2,
+   "rarity": 60,
+   "growingIcon": "icons/obj/hydroponics/growing_fruits.dmi",
+   "reagentsAdd": {
+    "/datum/reagent/sulfur": 0.1,
+    "/datum/reagent/carbon": 0.1,
+    "/datum/reagent/nitrogen": 0.07,
+    "/datum/reagent/potassium": 0.05
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/glowshroom": {
+  "vars": {
+   "name": "pack of glowshroom mycelium",
+   "desc": "This mycelium -glows- into mushrooms!",
+   "iconState": "mycelium-glowshroom",
+   "species": "glowshroom",
+   "plantname": "Glowshrooms",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom"
+   },
+   "lifespan": 100,
+   "endurance": 30,
+   "maturation": 15,
+   "production": 1,
+   "yield": 3,
+   "potency": 30,
+   "growthstages": 4,
+   "rarity": 20,
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/glow"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/plant_type/fungal_metabolism"
+    }
+   ],
+   "growingIcon": "icons/obj/hydroponics/growing_mushrooms.dmi",
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/glowshroom/glowcap"
+    },
+    {
+     "$type": "/obj/item/seeds/glowshroom/shadowshroom"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/uranium/radium": 0.1,
+    "/datum/reagent/phosphorus": 0.1,
+    "/datum/reagent/consumable/nutriment": 0.04
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/glowshroom/glowcap": {
+  "vars": {
+   "name": "pack of glowcap mycelium",
+   "desc": "This mycelium -powers- into mushrooms!",
+   "iconState": "mycelium-glowcap",
+   "species": "glowcap",
+   "iconHarvest": "glowcap-harvest",
+   "plantname": "Glowcaps",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom/glowcap"
+   },
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/glow/red"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/cell_charge"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/plant_type/fungal_metabolism"
+    }
+   ],
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/teslium": 0.1,
+    "/datum/reagent/consumable/nutriment": 0.04
+   },
+   "rarity": 30
+  },
+  "parent": "/obj/item/seeds/glowshroom"
+ },
+ "/obj/item/seeds/glowshroom/shadowshroom": {
+  "vars": {
+   "name": "pack of shadowshroom mycelium",
+   "desc": "This mycelium will grow into something shadowy.",
+   "iconState": "mycelium-shadowshroom",
+   "species": "shadowshroom",
+   "iconGrow": "shadowshroom-grow",
+   "iconDead": "shadowshroom-dead",
+   "plantname": "Shadowshrooms",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom/shadowshroom"
+   },
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/glow/shadow"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/plant_type/fungal_metabolism"
+    }
+   ],
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/uranium/radium": 0.2,
+    "/datum/reagent/consumable/nutriment": 0.04
+   },
+   "rarity": 30
+  },
+  "parent": "/obj/item/seeds/glowshroom"
+ },
+ "/obj/item/seeds/grape": {
+  "vars": {
+   "name": "pack of grape seeds",
+   "desc": "These seeds grow into grape vines.",
+   "iconState": "seed-grapes",
+   "species": "grape",
+   "plantname": "Grape Vine",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/grapes"
+   },
+   "lifespan": 50,
+   "endurance": 25,
+   "maturation": 3,
+   "production": 5,
+   "yield": 4,
+   "growthstages": 2,
+   "growingIcon": "icons/obj/hydroponics/growing_fruits.dmi",
+   "iconGrow": "grape-grow",
+   "iconDead": "grape-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/grape/green"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.1,
+    "/datum/reagent/consumable/sugar": 0.1
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/grape/green": {
+  "vars": {
+   "name": "pack of green grape seeds",
+   "desc": "These seeds grow into green-grape vines.",
+   "iconState": "seed-greengrapes",
+   "species": "greengrape",
+   "plantname": "Green-Grape Vine",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/grapes/green"
+   },
+   "reagentsAdd": {
+    "/datum/reagent/medicine/kelotane": 0.2,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.1,
+    "/datum/reagent/consumable/sugar": 0.1
+   },
+   "mutatelist": []
+  },
+  "parent": "/obj/item/seeds/grape"
+ },
+ "/obj/item/seeds/grass": {
+  "vars": {
+   "name": "pack of grass seeds",
+   "desc": "These seeds grow into grass. Yummy!",
+   "iconState": "seed-grass",
+   "species": "grass",
+   "plantname": "Grass",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/grass"
+   },
+   "lifespan": 40,
+   "endurance": 40,
+   "maturation": 2,
+   "production": 5,
+   "yield": 5,
+   "growthstages": 2,
+   "iconGrow": "grass-grow",
+   "iconDead": "grass-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/grass/carpet"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment": 0.02,
+    "/datum/reagent/hydrogen": 0.05
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/grass/carpet": {
+  "vars": {
+   "name": "pack of carpet seeds",
+   "desc": "These seeds grow into stylish carpet samples.",
+   "iconState": "seed-carpet",
+   "species": {
+    "$type": "/datum/reagent/carpet"
+   },
+   "plantname": "Carpet",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/grass/carpet"
+   },
+   "mutatelist": [],
+   "rarity": 10
+  },
+  "parent": "/obj/item/seeds/grass"
+ },
+ "/obj/item/seeds/harebell": {
+  "vars": {
+   "name": "pack of harebell seeds",
+   "desc": "These seeds grow into pretty little flowers.",
+   "iconState": "seed-harebell",
+   "species": "harebell",
+   "plantname": "Harebells",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/harebell"
+   },
+   "lifespan": 100,
+   "endurance": 20,
+   "maturation": 7,
+   "production": 1,
+   "yield": 2,
+   "potency": 30,
+   "growthstages": 4,
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/plant_type/weed_hardy"
+    }
+   ],
+   "growingIcon": "icons/obj/hydroponics/growing_flowers.dmi",
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment": 0.04
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/kudzu": {
+  "vars": {
+   "name": "pack of kudzu seeds",
+   "desc": "These seeds grow into a weed that grows incredibly fast.",
+   "iconState": "seed-kudzu",
+   "species": "kudzu",
+   "plantname": "Kudzu",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/kudzupod"
+   },
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/plant_type/weed_hardy"
+    }
+   ],
+   "lifespan": 20,
+   "endurance": 10,
+   "yield": 4,
+   "growthstages": 4,
+   "rarity": 30,
+   "mutations": [],
+   "reagentsAdd": {
+    "/datum/reagent/medicine/charcoal": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.02
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/lavaland": {
+  "vars": {
+   "name": "lavaland seeds",
+   "desc": "You should never see this.",
+   "lifespan": 50,
+   "endurance": 25,
+   "maturation": 7,
+   "production": 4,
+   "yield": 4,
+   "potency": 15,
+   "growthstages": 3,
+   "rarity": 20,
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment": 0.1
+   },
+   "resistanceFlags": 2
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/lavaland/cactus": {
+  "vars": {
+   "name": "pack of fruiting cactus seeds",
+   "desc": "These seeds grow into fruiting cacti.",
+   "iconState": "seed-cactus",
+   "species": "cactus",
+   "plantname": "Fruiting Cactus",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/cactus_fruit"
+   },
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/fire_resistance"
+    }
+   ],
+   "growingIcon": "icons/obj/hydroponics/growing_fruits.dmi",
+   "growthstages": 2,
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.04,
+    "/datum/reagent/consumable/vitfro": 0.08
+   }
+  },
+  "parent": "/obj/item/seeds/lavaland"
+ },
+ "/obj/item/seeds/lavaland/ember": {
+  "vars": {
+   "name": "pack of embershroom mycelium",
+   "desc": "This mycelium grows into embershrooms, a species of bioluminescent mushrooms native to Lavaland.",
+   "iconState": "mycelium-ember",
+   "species": "ember",
+   "plantname": "Embershroom Mushrooms",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_stem"
+   },
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/plant_type/fungal_metabolism"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/glow"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/fire_resistance"
+    }
+   ],
+   "growingIcon": "icons/obj/hydroponics/growing_mushrooms.dmi",
+   "reagentsAdd": {
+    "/datum/reagent/consumable/tinlux": 0.04,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.02,
+    "/datum/reagent/drug/space_drugs": 0.02
+   }
+  },
+  "parent": "/obj/item/seeds/lavaland"
+ },
+ "/obj/item/seeds/lavaland/inocybe": {
+  "vars": {
+   "name": "pack of inocybe mycelium",
+   "desc": "This mycelium grows into an inocybe mushroom, a species of Lavaland origin with hallucinatory and toxic effects.",
+   "iconState": "mycelium-inocybe",
+   "species": "inocybe",
+   "plantname": "Inocybe Mushrooms",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_cap"
+   },
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/plant_type/fungal_metabolism"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/fire_resistance"
+    }
+   ],
+   "growingIcon": "icons/obj/hydroponics/growing_mushrooms.dmi",
+   "reagentsAdd": {
+    "/datum/reagent/toxin/mindbreaker": 0.04,
+    "/datum/reagent/consumable/entpoly": 0.08,
+    "/datum/reagent/drug/mushroomhallucinogen": 0.04
+   }
+  },
+  "parent": "/obj/item/seeds/lavaland"
+ },
+ "/obj/item/seeds/lavaland/polypore": {
+  "vars": {
+   "name": "pack of polypore mycelium",
+   "desc": "This mycelium grows into bracket mushrooms, also known as polypores. Woody and firm, shaft miners often use them for makeshift crafts.",
+   "iconState": "mycelium-polypore",
+   "species": "polypore",
+   "plantname": "Polypore Mushrooms",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/shavings"
+   },
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/plant_type/fungal_metabolism"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/fire_resistance"
+    }
+   ],
+   "growingIcon": "icons/obj/hydroponics/growing_mushrooms.dmi",
+   "reagentsAdd": {
+    "/datum/reagent/consumable/sugar": 0.06,
+    "/datum/reagent/consumable/ethanol": 0.04,
+    "/datum/reagent/stabilizing_agent": 0.06,
+    "/datum/reagent/toxin/minttoxin": 0.02
+   }
+  },
+  "parent": "/obj/item/seeds/lavaland"
+ },
+ "/obj/item/seeds/lavaland/porcini": {
+  "vars": {
+   "name": "pack of porcini mycelium",
+   "desc": "This mycelium grows into Boletus edulus, also known as porcini. Native to the late Earth, but discovered on Lavaland. Has culinary, medicinal and relaxant effects.",
+   "iconState": "mycelium-porcini",
+   "species": "porcini",
+   "plantname": "Porcini Mushrooms",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_leaf"
+   },
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/plant_type/fungal_metabolism"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/fire_resistance"
+    }
+   ],
+   "growingIcon": "icons/obj/hydroponics/growing_mushrooms.dmi",
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment": 0.06,
+    "/datum/reagent/consumable/vitfro": 0.04,
+    "/datum/reagent/drug/nicotine": 0.04
+   }
+  },
+  "parent": "/obj/item/seeds/lavaland"
+ },
+ "/obj/item/seeds/lemon": {
+  "vars": {
+   "name": "pack of lemon seeds",
+   "desc": "These are sour seeds.",
+   "iconState": "seed-lemon",
+   "species": "lemon",
+   "plantname": "Lemon Tree",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/citrus/lemon"
+   },
+   "lifespan": 55,
+   "endurance": 45,
+   "yield": 4,
+   "growingIcon": "icons/obj/hydroponics/growing_fruits.dmi",
+   "iconGrow": "lime-grow",
+   "iconDead": "lime-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/firelemon"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.05
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/liberty": {
+  "vars": {
+   "name": "pack of liberty-cap mycelium",
+   "desc": "This mycelium grows into liberty-cap mushrooms.",
+   "iconState": "mycelium-liberty",
+   "species": "liberty",
+   "plantname": "Liberty-Caps",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/libertycap"
+   },
+   "maturation": 7,
+   "production": 1,
+   "yield": 5,
+   "potency": 15,
+   "growthstages": 3,
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/plant_type/fungal_metabolism"
+    }
+   ],
+   "growingIcon": "icons/obj/hydroponics/growing_mushrooms.dmi",
+   "reagentsAdd": {
+    "/datum/reagent/drug/mushroomhallucinogen": 0.25,
+    "/datum/reagent/consumable/nutriment": 0.02
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/lime": {
+  "vars": {
+   "name": "pack of lime seeds",
+   "desc": "These are very sour seeds.",
+   "iconState": "seed-lime",
+   "species": "lime",
+   "plantname": "Lime Tree",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/citrus/lime"
+   },
+   "lifespan": 55,
+   "endurance": 50,
+   "yield": 4,
+   "potency": 15,
+   "growingIcon": "icons/obj/hydroponics/growing_fruits.dmi",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/orange"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.05
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/nettle": {
+  "vars": {
+   "name": "pack of nettle seeds",
+   "desc": "These seeds grow into nettles.",
+   "iconState": "seed-nettle",
+   "species": "nettle",
+   "plantname": "Nettles",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/nettle"
+   },
+   "lifespan": 30,
+   "endurance": 40,
+   "yield": 4,
+   "growthstages": 5,
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/plant_type/weed_hardy"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/nettle/death"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/toxin/acid": 0.5
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/nettle/death": {
+  "vars": {
+   "name": "pack of death-nettle seeds",
+   "desc": "These seeds grow into death-nettles.",
+   "iconState": "seed-deathnettle",
+   "species": "deathnettle",
+   "plantname": "Death Nettles",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/nettle/death"
+   },
+   "endurance": 25,
+   "maturation": 8,
+   "yield": 2,
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/plant_type/weed_hardy"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/stinging"
+    }
+   ],
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/toxin/acid/fluacid": 0.5,
+    "/datum/reagent/toxin/acid": 0.5
+   },
+   "rarity": 20
+  },
+  "parent": "/obj/item/seeds/nettle"
+ },
+ "/obj/item/seeds/onion": {
+  "vars": {
+   "name": "pack of onion seeds",
+   "desc": "These seeds grow into onions.",
+   "iconState": "seed-onion",
+   "species": "onion",
+   "plantname": "Onion Sprouts",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/onion"
+   },
+   "lifespan": 20,
+   "maturation": 3,
+   "production": 4,
+   "yield": 6,
+   "endurance": 25,
+   "growthstages": 3,
+   "weedChance": 3,
+   "growingIcon": "icons/obj/hydroponics/growing_vegetables.dmi",
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.1
+   },
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/onion/red"
+    }
+   ]
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/onion/red": {
+  "vars": {
+   "name": "pack of red onion seeds",
+   "desc": "For growing exceptionally potent onions.",
+   "iconState": "seed-onionred",
+   "species": "onion_red",
+   "plantname": "Red Onion Sprouts",
+   "weedChance": 1,
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/onion/red"
+   },
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.1,
+    "/datum/reagent/consumable/tearjuice": 0.05
+   }
+  },
+  "parent": "/obj/item/seeds/onion"
+ },
+ "/obj/item/seeds/orange": {
+  "vars": {
+   "name": "pack of orange seeds",
+   "desc": "Sour seeds.",
+   "iconState": "seed-orange",
+   "species": "orange",
+   "plantname": "Orange Tree",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/citrus/orange"
+   },
+   "lifespan": 60,
+   "endurance": 50,
+   "yield": 5,
+   "potency": 20,
+   "growingIcon": "icons/obj/hydroponics/growing_fruits.dmi",
+   "iconGrow": "lime-grow",
+   "iconDead": "lime-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/lime"
+    },
+    {
+     "$type": "/obj/item/seeds/orange_3d"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.05
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/orange_3d": {
+  "vars": {
+   "name": "pack of extradimensional orange seeds",
+   "desc": "Polygonal seeds.",
+   "iconState": "seed-orange",
+   "species": "orange",
+   "plantname": "Extradimensional Orange Tree",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/citrus/orange_3d"
+   },
+   "lifespan": 60,
+   "endurance": 50,
+   "yield": 5,
+   "potency": 20,
+   "growingIcon": "icons/obj/hydroponics/growing_fruits.dmi",
+   "iconGrow": "lime-grow",
+   "iconDead": "lime-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.05
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/pineapple": {
+  "vars": {
+   "name": "pack of pineapple seeds",
+   "desc": "Oooooooooooooh!",
+   "iconState": "seed-pineapple",
+   "species": "pineapple",
+   "plantname": "Pineapple Plant",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/pineapple"
+   },
+   "lifespan": 40,
+   "endurance": 30,
+   "growthstages": 3,
+   "growingIcon": "icons/obj/hydroponics/growing_fruits.dmi",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/apple"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.02,
+    "/datum/reagent/consumable/nutriment": 0.2,
+    "/datum/reagent/water": 0.04
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/plump": {
+  "vars": {
+   "name": "pack of plump-helmet mycelium",
+   "desc": "This mycelium grows into helmets... maybe.",
+   "iconState": "mycelium-plump",
+   "species": "plump",
+   "plantname": "Plump-Helmet Mushrooms",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/plumphelmet"
+   },
+   "maturation": 8,
+   "production": 1,
+   "yield": 4,
+   "potency": 15,
+   "growthstages": 3,
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/plant_type/fungal_metabolism"
+    }
+   ],
+   "growingIcon": "icons/obj/hydroponics/growing_mushrooms.dmi",
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/plump/walkingmushroom"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.1
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/plump/walkingmushroom": {
+  "vars": {
+   "name": "pack of walking mushroom mycelium",
+   "desc": "This mycelium will grow into huge stuff!",
+   "iconState": "mycelium-walkingmushroom",
+   "species": "walkingmushroom",
+   "plantname": "Walking Mushrooms",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/walkingmushroom"
+   },
+   "lifespan": 30,
+   "endurance": 30,
+   "maturation": 5,
+   "yield": 1,
+   "growingIcon": "icons/obj/hydroponics/growing_mushrooms.dmi",
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.05,
+    "/datum/reagent/consumable/nutriment": 0.15
+   },
+   "rarity": 30
+  },
+  "parent": "/obj/item/seeds/plump"
+ },
+ "/obj/item/seeds/poppy": {
+  "vars": {
+   "name": "pack of poppy seeds",
+   "desc": "These seeds grow into poppies.",
+   "iconState": "seed-poppy",
+   "species": "poppy",
+   "plantname": "Poppy Plants",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/poppy"
+   },
+   "endurance": 10,
+   "maturation": 8,
+   "yield": 6,
+   "potency": 20,
+   "growthstages": 3,
+   "growingIcon": "icons/obj/hydroponics/growing_flowers.dmi",
+   "iconGrow": "poppy-grow",
+   "iconDead": "poppy-dead",
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/poppy/geranium"
+    },
+    {
+     "$type": "/obj/item/seeds/poppy/lily"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/medicine/bicaridine": 0.2,
+    "/datum/reagent/consumable/nutriment": 0.05
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/poppy/geranium": {
+  "vars": {
+   "name": "pack of geranium seeds",
+   "desc": "These seeds grow into geranium.",
+   "iconState": "seed-geranium",
+   "species": "geranium",
+   "plantname": "Geranium Plants",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/poppy/geranium"
+   },
+   "mutatelist": []
+  },
+  "parent": "/obj/item/seeds/poppy"
+ },
+ "/obj/item/seeds/poppy/lily": {
+  "vars": {
+   "name": "pack of lily seeds",
+   "desc": "These seeds grow into lilies.",
+   "iconState": "seed-lily",
+   "species": "lily",
+   "plantname": "Lily Plants",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/poppy/lily"
+   },
+   "mutatelist": []
+  },
+  "parent": "/obj/item/seeds/poppy"
+ },
+ "/obj/item/seeds/potato": {
+  "vars": {
+   "name": "pack of potato seeds",
+   "desc": "Boil 'em! Mash 'em! Stick 'em in a stew!",
+   "iconState": "seed-potato",
+   "species": "potato",
+   "plantname": "Potato Plants",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/potato"
+   },
+   "lifespan": 30,
+   "maturation": 10,
+   "production": 1,
+   "yield": 4,
+   "growthstages": 4,
+   "growingIcon": "icons/obj/hydroponics/growing_vegetables.dmi",
+   "iconGrow": "potato-grow",
+   "iconDead": "potato-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/battery"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/potato/sweet"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.1
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/potato/sweet": {
+  "vars": {
+   "name": "pack of sweet potato seeds",
+   "desc": "These seeds grow into sweet potato plants.",
+   "iconState": "seed-sweetpotato",
+   "species": "sweetpotato",
+   "plantname": "Sweet Potato Plants",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/potato/sweet"
+   },
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.1,
+    "/datum/reagent/consumable/sugar": 0.1,
+    "/datum/reagent/consumable/nutriment": 0.1
+   }
+  },
+  "parent": "/obj/item/seeds/potato"
+ },
+ "/obj/item/seeds/pumpkin": {
+  "vars": {
+   "name": "pack of pumpkin seeds",
+   "desc": "These seeds grow into pumpkin vines.",
+   "iconState": "seed-pumpkin",
+   "species": "pumpkin",
+   "plantname": "Pumpkin Vines",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/pumpkin"
+   },
+   "lifespan": 50,
+   "endurance": 40,
+   "growthstages": 3,
+   "growingIcon": "icons/obj/hydroponics/growing_fruits.dmi",
+   "iconGrow": "pumpkin-grow",
+   "iconDead": "pumpkin-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/pumpkin/blumpkin"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.2
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/pumpkin/blumpkin": {
+  "vars": {
+   "name": "pack of blumpkin seeds",
+   "desc": "These seeds grow into blumpkin vines.",
+   "iconState": "seed-blumpkin",
+   "species": "blumpkin",
+   "plantname": "Blumpkin Vines",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/blumpkin"
+   },
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/ammonia": 0.2,
+    "/datum/reagent/chlorine": 0.1,
+    "/datum/reagent/consumable/nutriment": 0.2
+   },
+   "rarity": 20
+  },
+  "parent": "/obj/item/seeds/pumpkin"
+ },
+ "/obj/item/seeds/rainbow_bunch": {
+  "vars": {
+   "name": "pack of rainbow bunch seeds",
+   "desc": "A pack of seeds that'll grow into a beautiful bush of various colored flowers.",
+   "iconState": "seed-rainbowbunch",
+   "species": "rainbowbunch",
+   "plantname": "Rainbow Flowers",
+   "iconHarvest": "rainbowbunch-harvest",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/rainbow_flower"
+   },
+   "lifespan": 25,
+   "endurance": 10,
+   "maturation": 6,
+   "production": 3,
+   "yield": 5,
+   "potency": 20,
+   "growthstages": 4,
+   "growingIcon": "icons/obj/hydroponics/growing_flowers.dmi",
+   "iconDead": "rainbowbunch-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment": 0.05
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/random": {
+  "vars": {
+   "name": "pack of strange seeds",
+   "desc": "Mysterious seeds as strange as their name implies. Spooky.",
+   "iconState": "seed-x",
+   "species": "?????",
+   "plantname": "strange plant",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/random"
+   },
+   "iconGrow": "xpod-grow",
+   "iconDead": "xpod-dead",
+   "iconHarvest": "xpod-harvest",
+   "growthstages": 4
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/redbeet": {
+  "vars": {
+   "name": "pack of redbeet seeds",
+   "desc": "These seeds grow into red beet producing plants.",
+   "iconState": "seed-redbeet",
+   "species": "redbeet",
+   "plantname": "Red-Beet Plants",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/redbeet"
+   },
+   "lifespan": 60,
+   "endurance": 50,
+   "yield": 6,
+   "growingIcon": "icons/obj/hydroponics/growing_vegetables.dmi",
+   "iconDead": "whitebeet-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/maxchem"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.05,
+    "/datum/reagent/consumable/nutriment": 0.05
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/reishi": {
+  "vars": {
+   "name": "pack of reishi mycelium",
+   "desc": "This mycelium grows into something medicinal and relaxing.",
+   "iconState": "mycelium-reishi",
+   "species": "reishi",
+   "plantname": "Reishi",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/reishi"
+   },
+   "lifespan": 35,
+   "endurance": 35,
+   "maturation": 10,
+   "production": 5,
+   "yield": 4,
+   "potency": 15,
+   "growthstages": 4,
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/plant_type/fungal_metabolism"
+    }
+   ],
+   "growingIcon": "icons/obj/hydroponics/growing_mushrooms.dmi",
+   "reagentsAdd": {
+    "/datum/reagent/medicine/morphine": 0.35,
+    "/datum/reagent/medicine/charcoal": 0.35,
+    "/datum/reagent/consumable/nutriment": 0
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/replicapod": {
+  "vars": {
+   "name": "pack of replica pod seeds",
+   "desc": "These seeds grow into replica pods. They say these are used to harvest humans.",
+   "iconState": "seed-replicapod",
+   "species": "replicapod",
+   "plantname": "Replica Pod",
+   "product": {
+    "$type": "/mob/living/carbon/human"
+   },
+   "lifespan": 50,
+   "endurance": 8,
+   "maturation": 10,
+   "production": 1,
+   "yield": 1,
+   "potency": 30,
+   "volume": 5,
+   "ckey": null,
+   "realName": null,
+   "mind": null,
+   "bloodGender": null,
+   "bloodType": null,
+   "features": null,
+   "factions": null,
+   "quirks": null,
+   "containsSample": 0
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/sample": {
+  "vars": {
+   "name": "plant sample",
+   "iconState": "sample-empty",
+   "potency": -1,
+   "yield": -1,
+   "sampleColor": "#FFFFFF"
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/sample/alienweed": {
+  "vars": {
+   "name": "alien weed sample",
+   "iconState": "alienweed",
+   "sampleColor": null
+  },
+  "parent": "/obj/item/seeds/sample"
+ },
+ "/obj/item/seeds/soya": {
+  "vars": {
+   "name": "pack of soybean seeds",
+   "desc": "These seeds grow into soybean plants.",
+   "iconState": "seed-soybean",
+   "species": "soybean",
+   "plantname": "Soybean Plants",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/soybeans"
+   },
+   "maturation": 4,
+   "production": 4,
+   "potency": 15,
+   "growthstages": 4,
+   "growingIcon": "icons/obj/hydroponics/growing_vegetables.dmi",
+   "iconGrow": "soybean-grow",
+   "iconDead": "soybean-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/soya/koi"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.05,
+    "/datum/reagent/consumable/cooking_oil": 0.03
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/soya/koi": {
+  "vars": {
+   "name": "pack of koibean seeds",
+   "desc": "These seeds grow into koibean plants.",
+   "iconState": "seed-koibean",
+   "species": "koibean",
+   "plantname": "Koibean Plants",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/koibeans"
+   },
+   "potency": 10,
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/toxin/carpotoxin": 0.1,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.05
+   },
+   "rarity": 20
+  },
+  "parent": "/obj/item/seeds/soya"
+ },
+ "/obj/item/seeds/starthistle": {
+  "vars": {
+   "name": "pack of starthistle seeds",
+   "desc": "A robust species of weed that often springs up in-between the cracks of spaceship parking lots.",
+   "iconState": "seed-starthistle",
+   "species": "starthistle",
+   "plantname": "Starthistle",
+   "lifespan": 70,
+   "endurance": 50,
+   "maturation": 5,
+   "production": 1,
+   "yield": 2,
+   "potency": 10,
+   "growthstages": 3,
+   "growingIcon": "icons/obj/hydroponics/growing_flowers.dmi",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/plant_type/weed_hardy"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/starthistle/corpse_flower"
+    }
+   ]
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/starthistle/corpse_flower": {
+  "vars": {
+   "name": "pack of corpse flower seeds",
+   "desc": "A species of plant that emits a horrible odor. The odor stops being produced in difficult atmospheric conditions.",
+   "iconState": "seed-corpse-flower",
+   "species": "corpse-flower",
+   "plantname": "Corpse flower",
+   "production": 2,
+   "growingIcon": "icons/obj/hydroponics/growing_flowers.dmi",
+   "genes": [],
+   "mutatelist": []
+  },
+  "parent": "/obj/item/seeds/starthistle"
+ },
+ "/obj/item/seeds/sugarcane": {
+  "vars": {
+   "name": "pack of sugarcane seeds",
+   "desc": "These seeds grow into sugarcane.",
+   "iconState": "seed-sugarcane",
+   "species": "sugarcane",
+   "plantname": "Sugarcane",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/sugarcane"
+   },
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "lifespan": 60,
+   "endurance": 50,
+   "maturation": 3,
+   "yield": 4,
+   "growthstages": 2,
+   "reagentsAdd": {
+    "/datum/reagent/consumable/sugar": 0.25
+   },
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/bamboo"
+    }
+   ]
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/sunflower": {
+  "vars": {
+   "name": "pack of sunflower seeds",
+   "desc": "These seeds grow into sunflowers.",
+   "iconState": "seed-sunflower",
+   "species": "sunflower",
+   "plantname": "Sunflowers",
+   "product": {
+    "$type": "/obj/item/grown/sunflower"
+   },
+   "endurance": 20,
+   "production": 2,
+   "yield": 2,
+   "growthstages": 3,
+   "growingIcon": "icons/obj/hydroponics/growing_flowers.dmi",
+   "iconGrow": "sunflower-grow",
+   "iconDead": "sunflower-dead",
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/sunflower/moonflower"
+    },
+    {
+     "$type": "/obj/item/seeds/sunflower/novaflower"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/cornoil": 0.08,
+    "/datum/reagent/consumable/nutriment": 0.04
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/sunflower/moonflower": {
+  "vars": {
+   "name": "pack of moonflower seeds",
+   "desc": "These seeds grow into moonflowers.",
+   "iconState": "seed-moonflower",
+   "lefthandFile": "icons/mob/inhands/misc/food_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/food_righthand.dmi",
+   "species": "moonflower",
+   "plantname": "Moonflowers",
+   "iconGrow": "moonflower-grow",
+   "iconDead": "sunflower-dead",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/moonflower"
+   },
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/ethanol/moonshine": 0.2,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.02,
+    "/datum/reagent/consumable/nutriment": 0.02
+   },
+   "rarity": 15
+  },
+  "parent": "/obj/item/seeds/sunflower"
+ },
+ "/obj/item/seeds/sunflower/novaflower": {
+  "vars": {
+   "name": "pack of novaflower seeds",
+   "desc": "These seeds grow into novaflowers.",
+   "iconState": "seed-novaflower",
+   "species": "novaflower",
+   "plantname": "Novaflowers",
+   "iconGrow": "novaflower-grow",
+   "iconDead": "sunflower-dead",
+   "product": {
+    "$type": "/obj/item/grown/novaflower"
+   },
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/condensedcapsaicin": 0.25,
+    "/datum/reagent/consumable/capsaicin": 0.3,
+    "/datum/reagent/consumable/nutriment": 0
+   },
+   "rarity": 20
+  },
+  "parent": "/obj/item/seeds/sunflower"
+ },
+ "/obj/item/seeds/tea": {
+  "vars": {
+   "name": "pack of tea aspera seeds",
+   "desc": "These seeds grow into tea plants.",
+   "iconState": "seed-teaaspera",
+   "species": "teaaspera",
+   "plantname": "Tea Aspera Plant",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/tea"
+   },
+   "lifespan": 20,
+   "maturation": 5,
+   "production": 5,
+   "yield": 5,
+   "growthstages": 5,
+   "iconDead": "tea-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/tea/astra"
+    }
+   ]
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/tea/astra": {
+  "vars": {
+   "name": "pack of tea astra seeds",
+   "iconState": "seed-teaastra",
+   "species": "teaastra",
+   "plantname": "Tea Astra Plant",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/tea/astra"
+   },
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/medicine/synaptizine": 0.1,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/toxin/teapowder": 0.1
+   },
+   "rarity": 20
+  },
+  "parent": "/obj/item/seeds/tea"
+ },
+ "/obj/item/seeds/tobacco": {
+  "vars": {
+   "name": "pack of tobacco seeds",
+   "desc": "These seeds grow into tobacco plants.",
+   "iconState": "seed-tobacco",
+   "species": "tobacco",
+   "plantname": "Tobacco Plant",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/tobacco"
+   },
+   "lifespan": 20,
+   "maturation": 5,
+   "production": 5,
+   "yield": 10,
+   "growthstages": 3,
+   "iconDead": "tobacco-dead",
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/tobacco/space"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/drug/nicotine": 0.03,
+    "/datum/reagent/consumable/nutriment": 0.03
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/tobacco/space": {
+  "vars": {
+   "name": "pack of space tobacco seeds",
+   "desc": "These seeds grow into space tobacco plants.",
+   "iconState": "seed-stobacco",
+   "species": "stobacco",
+   "plantname": "Space Tobacco Plant",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/tobacco/space"
+   },
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/medicine/salbutamol": 0.05,
+    "/datum/reagent/drug/nicotine": 0.08,
+    "/datum/reagent/consumable/nutriment": 0.03
+   },
+   "rarity": 20
+  },
+  "parent": "/obj/item/seeds/tobacco"
+ },
+ "/obj/item/seeds/tomato": {
+  "vars": {
+   "name": "pack of tomato seeds",
+   "desc": "These seeds grow into tomato plants.",
+   "iconState": "seed-tomato",
+   "species": "tomato",
+   "plantname": "Tomato Plants",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/tomato"
+   },
+   "maturation": 8,
+   "growingIcon": "icons/obj/hydroponics/growing_fruits.dmi",
+   "iconGrow": "tomato-grow",
+   "iconDead": "tomato-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/squash"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/tomato/blue"
+    },
+    {
+     "$type": "/obj/item/seeds/tomato/blood"
+    },
+    {
+     "$type": "/obj/item/seeds/tomato/killer"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.1
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/tomato/blood": {
+  "vars": {
+   "name": "pack of blood-tomato seeds",
+   "desc": "These seeds grow into blood-tomato plants.",
+   "iconState": "seed-bloodtomato",
+   "species": "bloodtomato",
+   "plantname": "Blood-Tomato Plants",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/tomato/blood"
+   },
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/blood": 0.2,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.1
+   },
+   "rarity": 20
+  },
+  "parent": "/obj/item/seeds/tomato"
+ },
+ "/obj/item/seeds/tomato/blue": {
+  "vars": {
+   "name": "pack of blue-tomato seeds",
+   "desc": "These seeds grow into blue-tomato plants.",
+   "iconState": "seed-bluetomato",
+   "species": "bluetomato",
+   "plantname": "Blue-Tomato Plants",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/tomato/blue"
+   },
+   "yield": 2,
+   "iconGrow": "bluetomato-grow",
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/tomato/blue/bluespace"
+    }
+   ],
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/slip"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/lube": 0.2,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.1
+   },
+   "rarity": 20
+  },
+  "parent": "/obj/item/seeds/tomato"
+ },
+ "/obj/item/seeds/tomato/blue/bluespace": {
+  "vars": {
+   "name": "pack of bluespace tomato seeds",
+   "desc": "These seeds grow into bluespace tomato plants.",
+   "iconState": "seed-bluespacetomato",
+   "species": "bluespacetomato",
+   "plantname": "Bluespace Tomato Plants",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/tomato/blue/bluespace"
+   },
+   "yield": 2,
+   "mutatelist": [],
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/squash"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/slip"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/teleport"
+    },
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/lube": 0.2,
+    "/datum/reagent/bluespace": 0.2,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.1
+   },
+   "rarity": 50
+  },
+  "parent": "/obj/item/seeds/tomato/blue"
+ },
+ "/obj/item/seeds/tomato/killer": {
+  "vars": {
+   "name": "pack of killer-tomato seeds",
+   "desc": "These seeds grow into killer-tomato plants.",
+   "iconState": "seed-killertomato",
+   "species": "killertomato",
+   "plantname": "Killer-Tomato Plants",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/tomato/killer"
+   },
+   "yield": 2,
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/squash"
+    }
+   ],
+   "growthstages": 2,
+   "iconGrow": "killertomato-grow",
+   "iconHarvest": "killertomato-harvest",
+   "iconDead": "killertomato-dead",
+   "mutatelist": [],
+   "rarity": 30
+  },
+  "parent": "/obj/item/seeds/tomato"
+ },
+ "/obj/item/seeds/tower": {
+  "vars": {
+   "name": "pack of tower-cap mycelium",
+   "desc": "This mycelium grows into tower-cap mushrooms.",
+   "iconState": "mycelium-tower",
+   "species": "towercap",
+   "plantname": "Tower Caps",
+   "product": {
+    "$type": "/obj/item/grown/log"
+   },
+   "lifespan": 80,
+   "endurance": 50,
+   "maturation": 15,
+   "production": 1,
+   "yield": 5,
+   "potency": 50,
+   "growthstages": 3,
+   "growingIcon": "icons/obj/hydroponics/growing_mushrooms.dmi",
+   "iconDead": "towercap-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/plant_type/fungal_metabolism"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/tower/steel"
+    }
+   ]
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/tower/steel": {
+  "vars": {
+   "name": "pack of steel-cap mycelium",
+   "desc": "This mycelium grows into steel logs.",
+   "iconState": "mycelium-steelcap",
+   "species": "steelcap",
+   "plantname": "Steel Caps",
+   "product": {
+    "$type": "/obj/item/grown/log/steel"
+   },
+   "mutatelist": [],
+   "rarity": 20
+  },
+  "parent": "/obj/item/seeds/tower"
+ },
+ "/obj/item/seeds/watermelon": {
+  "vars": {
+   "name": "pack of watermelon seeds",
+   "desc": "These seeds grow into watermelon plants.",
+   "iconState": "seed-watermelon",
+   "species": "watermelon",
+   "plantname": "Watermelon Vines",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/watermelon"
+   },
+   "lifespan": 50,
+   "endurance": 40,
+   "growingIcon": "icons/obj/hydroponics/growing_fruits.dmi",
+   "iconDead": "watermelon-dead",
+   "genes": [
+    {
+     "$type": "/datum/plant_gene/trait/repeated_harvest"
+    }
+   ],
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/watermelon/holy"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/water": 0.2,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.2
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/watermelon/holy": {
+  "vars": {
+   "name": "pack of holymelon seeds",
+   "desc": "These seeds grow into holymelon plants.",
+   "iconState": "seed-holymelon",
+   "species": "holymelon",
+   "plantname": "Holy Melon Vines",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/holymelon"
+   },
+   "mutatelist": [],
+   "reagentsAdd": {
+    "/datum/reagent/water/holywater": 0.2,
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/nutriment": 0.1
+   },
+   "rarity": 20
+  },
+  "parent": "/obj/item/seeds/watermelon"
+ },
+ "/obj/item/seeds/wheat": {
+  "vars": {
+   "name": "pack of wheat seeds",
+   "desc": "These may, or may not, grow into wheat.",
+   "iconState": "seed-wheat",
+   "species": "wheat",
+   "plantname": "Wheat Stalks",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/wheat"
+   },
+   "production": 1,
+   "yield": 4,
+   "potency": 15,
+   "iconDead": "wheat-dead",
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/wheat/oat"
+    },
+    {
+     "$type": "/obj/item/seeds/wheat/meat"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment": 0.04
+   }
+  },
+  "parent": "/obj/item/seeds"
+ },
+ "/obj/item/seeds/wheat/meat": {
+  "vars": {
+   "name": "pack of meatwheat seeds",
+   "desc": "If you ever wanted to drive a vegetarian to insanity, here's how.",
+   "iconState": "seed-meatwheat",
+   "species": "meatwheat",
+   "plantname": "Meatwheat",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/meatwheat"
+   },
+   "mutatelist": []
+  },
+  "parent": "/obj/item/seeds/wheat"
+ },
+ "/obj/item/seeds/wheat/oat": {
+  "vars": {
+   "name": "pack of oat seeds",
+   "desc": "These may, or may not, grow into oat.",
+   "iconState": "seed-oat",
+   "species": "oat",
+   "plantname": "Oat Stalks",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/oat"
+   },
+   "mutatelist": []
+  },
+  "parent": "/obj/item/seeds/wheat"
+ },
+ "/obj/item/seeds/wheat/rice": {
+  "vars": {
+   "name": "pack of rice seeds",
+   "desc": "These may, or may not, grow into rice.",
+   "iconState": "seed-rice",
+   "species": {
+    "$type": "/datum/reagent/consumable/rice"
+   },
+   "plantname": "Rice Stalks",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/rice"
+   },
+   "mutatelist": [],
+   "growthstages": 3
+  },
+  "parent": "/obj/item/seeds/wheat"
+ },
+ "/obj/item/seeds/whitebeet": {
+  "vars": {
+   "name": "pack of white-beet seeds",
+   "desc": "These seeds grow into sugary beet producing plants.",
+   "iconState": "seed-whitebeet",
+   "species": "whitebeet",
+   "plantname": "White-Beet Plants",
+   "product": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/whitebeet"
+   },
+   "lifespan": 60,
+   "endurance": 50,
+   "yield": 6,
+   "growingIcon": "icons/obj/hydroponics/growing_vegetables.dmi",
+   "iconDead": "whitebeet-dead",
+   "mutatelist": [
+    {
+     "$type": "/obj/item/seeds/redbeet"
+    }
+   ],
+   "reagentsAdd": {
+    "/datum/reagent/consumable/nutriment/vitamin": 0.04,
+    "/datum/reagent/consumable/sugar": 0.2,
+    "/datum/reagent/consumable/nutriment": 0.05
+   }
+  },
+  "parent": "/obj/item/seeds"
+ }
+}

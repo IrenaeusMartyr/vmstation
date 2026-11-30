@@ -1,0 +1,436 @@
+{
+ "/obj/item/pda": {
+  "vars": {
+   "name": " PDA",
+   "desc": "A portable microcomputer by Thinktronic Systems, LTD. Functionality determined by a preprogrammed ROM cartridge.",
+   "icon": "icons/obj/pda.dmi",
+   "iconState": "pda",
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "itemFlags": 128,
+   "wClass": 1,
+   "slotFlags": 768,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 100
+   },
+   "resistanceFlags": 34,
+   "owner": null,
+   "defaultCartridge": 0,
+   "cartridge": null,
+   "mode": 0,
+   "iconAlert": "pda-r",
+   "fontIndex": 0,
+   "fontMode": "font-family:monospace;",
+   "backgroundColor": "#808000",
+   "scanmode": 0,
+   "fon": false,
+   "fLum": 2.3,
+   "silent": false,
+   "toff": false,
+   "tnote": null,
+   "ttone": "beep",
+   "honkamt": 0,
+   "mimeamt": 0,
+   "note": "Congratulations, your station has chosen the Thinktronic 5230 Personal Data Assistant!",
+   "notehtml": "",
+   "notescanned": false,
+   "hidden": false,
+   "emped": false,
+   "equipped": false,
+   "id": null,
+   "ownjob": null,
+   "pai": null,
+   "containedItem": [
+    {
+     "$type": "/obj/item/pen"
+    },
+    {
+     "$type": "/obj/item/toy/crayon"
+    },
+    {
+     "$type": "/obj/item/lipstick"
+    },
+    {
+     "$type": "/obj/item/flashlight/pen"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/cigarette"
+    }
+   ],
+   "overlaysXOffset": 0,
+   "underlineFlag": true
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/pda/ai": {
+  "vars": {
+   "icon": null,
+   "ttone": "data",
+   "fon": false
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/ai/pai": {
+  "vars": {
+   "ttone": "assist"
+  },
+  "parent": "/obj/item/pda/ai"
+ },
+ "/obj/item/pda/atmos": {
+  "vars": {
+   "name": "atmospherics PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/atmos"
+   },
+   "iconState": "pda-atmos"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/bar": {
+  "vars": {
+   "name": "bartender PDA",
+   "iconState": "pda-bartender",
+   "insertedItem": {
+    "$type": "/obj/item/pen/fountain"
+   }
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/botanist": {
+  "vars": {
+   "name": "botanist PDA",
+   "iconState": "pda-hydro"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/captain": {
+  "vars": {
+   "name": "captain PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/captain"
+   },
+   "insertedItem": {
+    "$type": "/obj/item/pen/fountain/captain"
+   },
+   "iconState": "pda-captain"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/cargo": {
+  "vars": {
+   "name": "cargo technician PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/quartermaster"
+   },
+   "iconState": "pda-cargo"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/chameleon": {
+  "vars": {
+   "name": "PDA"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/chaplain": {
+  "vars": {
+   "name": "chaplain PDA",
+   "iconState": "pda-chaplain",
+   "ttone": "holy"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/chemist": {
+  "vars": {
+   "name": "chemist PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/chemistry"
+   },
+   "iconState": "pda-chemistry"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/clear": {
+  "vars": {
+   "name": "clear PDA",
+   "iconState": "pda-clear",
+   "desc": "A portable microcomputer by Thinktronic Systems, LTD. This model is a special edition with a transparent case.",
+   "note": "Congratulations, you have chosen the Thinktronic 5230 Personal Data Assistant Deluxe Special Max Turbo Limited Edition!"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/clown": {
+  "vars": {
+   "name": "clown PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/virus/clown"
+   },
+   "insertedItem": {
+    "$type": "/obj/item/toy/crayon/rainbow"
+   },
+   "iconState": "pda-clown",
+   "desc": "A portable microcomputer by Thinktronic Systems, LTD. The surface is coated with polytetrafluoroethylene and banana drippings.",
+   "ttone": "honk"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/cook": {
+  "vars": {
+   "name": "cook PDA",
+   "iconState": "pda-cook"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/curator": {
+  "vars": {
+   "name": "curator PDA",
+   "iconState": "pda-library",
+   "iconAlert": "pda-r-library",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/curator"
+   },
+   "insertedItem": {
+    "$type": "/obj/item/pen/fountain"
+   },
+   "desc": "A portable microcomputer by Thinktronic Systems, LTD. This model is a WGW-11 series e-reader.",
+   "note": "Congratulations, your station has chosen the Thinktronic 5290 WGW-11 Series E-reader and Personal Data Assistant!",
+   "silent": true,
+   "overlaysXOffset": -3
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/detective": {
+  "vars": {
+   "name": "detective PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/detective"
+   },
+   "iconState": "pda-detective"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/engineering": {
+  "vars": {
+   "name": "engineering PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/engineering"
+   },
+   "iconState": "pda-engineer"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/geneticist": {
+  "vars": {
+   "name": "geneticist PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/medical"
+   },
+   "iconState": "pda-genetics"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/heads": {
+  "vars": {
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/head"
+   },
+   "iconState": "pda-hop"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/heads/ce": {
+  "vars": {
+   "name": "chief engineer PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/ce"
+   },
+   "iconState": "pda-ce"
+  },
+  "parent": "/obj/item/pda/heads"
+ },
+ "/obj/item/pda/heads/cmo": {
+  "vars": {
+   "name": "chief medical officer PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/cmo"
+   },
+   "iconState": "pda-cmo"
+  },
+  "parent": "/obj/item/pda/heads"
+ },
+ "/obj/item/pda/heads/hop": {
+  "vars": {
+   "name": "head of personnel PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/hop"
+   },
+   "iconState": "pda-hop"
+  },
+  "parent": "/obj/item/pda/heads"
+ },
+ "/obj/item/pda/heads/hos": {
+  "vars": {
+   "name": "head of security PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/hos"
+   },
+   "iconState": "pda-hos"
+  },
+  "parent": "/obj/item/pda/heads"
+ },
+ "/obj/item/pda/heads/rd": {
+  "vars": {
+   "name": "research director PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/rd"
+   },
+   "insertedItem": {
+    "$type": "/obj/item/pen/fountain"
+   },
+   "iconState": "pda-rd"
+  },
+  "parent": "/obj/item/pda/heads"
+ },
+ "/obj/item/pda/janitor": {
+  "vars": {
+   "name": "janitor PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/janitor"
+   },
+   "iconState": "pda-janitor",
+   "ttone": "slip"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/lawyer": {
+  "vars": {
+   "name": "lawyer PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/lawyer"
+   },
+   "insertedItem": {
+    "$type": "/obj/item/pen/fountain"
+   },
+   "iconState": "pda-lawyer",
+   "ttone": "objection"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/medical": {
+  "vars": {
+   "name": "medical PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/medical"
+   },
+   "iconState": "pda-medical"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/mime": {
+  "vars": {
+   "name": "mime PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/virus/mime"
+   },
+   "insertedItem": {
+    "$type": "/obj/item/toy/crayon/mime"
+   },
+   "iconState": "pda-mime",
+   "silent": true,
+   "ttone": "silence"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/quartermaster": {
+  "vars": {
+   "name": "quartermaster PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/quartermaster"
+   },
+   "insertedItem": {
+    "$type": "/obj/item/pen/fountain"
+   },
+   "iconState": "pda-qm"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/roboticist": {
+  "vars": {
+   "name": "roboticist PDA",
+   "iconState": "pda-roboticist",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/roboticist"
+   }
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/security": {
+  "vars": {
+   "name": "security PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/security"
+   },
+   "iconState": "pda-security"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/shaftminer": {
+  "vars": {
+   "name": "shaft miner PDA",
+   "iconState": "pda-miner"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/syndicate": {
+  "vars": {
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/virus/syndicate"
+   },
+   "iconState": "pda-syndi",
+   "name": "military PDA",
+   "owner": "John Doe",
+   "hidden": 1
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/toxins": {
+  "vars": {
+   "name": "scientist PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/signal/toxins"
+   },
+   "iconState": "pda-science",
+   "ttone": "boom"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/viro": {
+  "vars": {
+   "name": "virology PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/medical"
+   },
+   "iconState": "pda-virology"
+  },
+  "parent": "/obj/item/pda"
+ },
+ "/obj/item/pda/warden": {
+  "vars": {
+   "name": "warden PDA",
+   "defaultCartridge": {
+    "$type": "/obj/item/cartridge/security"
+   },
+   "iconState": "pda-warden"
+  },
+  "parent": "/obj/item/pda"
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "/obj/item/detective_scanner": {
+  "vars": {
+   "name": "forensic scanner",
+   "desc": "Used to remotely scan objects and biomass for DNA and fingerprints. Can print a report of the findings.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "forensicnew",
+   "wClass": 2,
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "flags1": 32,
+   "itemFlags": 128,
+   "slotFlags": 512,
+   "scanning": 0,
+   "log": [],
+   "range": 8,
+   "viewCheck": true,
+   "forensicPrintCount": 0,
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/displayDetectiveScanResults"
+    }
+   ]
+  },
+  "parent": "/obj/item"
+ }
+}

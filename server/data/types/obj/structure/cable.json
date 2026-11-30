@@ -1,0 +1,17 @@
+{
+ "/obj/structure/cable": {
+  "vars": {
+   "name": "power cable",
+   "desc": "A flexible, superconducting insulated cable for heavy-duty power transfer.",
+   "icon": "icons/obj/power_cond/cable.dmi",
+   "iconState": "1-2-4-8-node",
+   "level": 1,
+   "layer": 2.4,
+   "anchored": true,
+   "objFlags": 36,
+   "linkedDirs": 0,
+   "node": false
+  },
+  "parent": "/obj/structure"
+ }
+}

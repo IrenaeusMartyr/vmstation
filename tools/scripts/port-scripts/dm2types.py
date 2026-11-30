@@ -7,7 +7,9 @@ and spits out a json "typetree". this is the DATA half of the port. the BEHAVIOU
 we dont port procs with this script. procs need a human (or a very patient robot) to
 rewrite them nicely. vars tho? vars are just data. data is easy. data is our friend.
 
-output: <out_dir>/<category>.json   (atom.json, obj.json, mob.json, turf.json, area.json, datum.json ...)
+output: <out_dir>/<top>/<group>.json, one level below the top-level type, for example
+        datum/reagent.json, obj/item/clothing.json, mob/living.json. a type with nothing below the
+        bucket level (like /obj/item itself) goes in that folder's index.json
 each entry:
   "/obj/item/toy/waterballoon": {
     "parent": "/obj/item/toy",
@@ -378,15 +380,47 @@ def parse_types(files, defines):
     return types
 
 
-def category(path):
-    top = path.split("/")[1] if path.count("/") >= 1 and len(path) > 1 else "misc"
-    if top in ("obj", "mob", "turf", "area", "atom"):
-        if top == "obj":
-            second = path.split("/")[2] if path.count("/") >= 2 else ""
-            if second in ("item", "machinery", "structure", "effect"):
-                return "obj_" + second
-        return top
-    return "datum"
+ATOM_TOPS = ("obj", "mob", "turf", "area", "atom")
+OBJ_GROUPS = ("item", "machinery", "structure", "effect")
+
+
+def bucket_file(path):
+    """relative json file a type is stored in"""
+    seg = [x for x in path.split("/") if x]
+    if not seg:
+        return "datum/index.json"
+    top = seg[0]
+    if top not in ATOM_TOPS:
+        # datums and the odd non-atom builtin (/client, /image, ...)
+        if top == "datum":
+            return "datum/%s.json" % (seg[1] if len(seg) > 1 else "index")
+        return "datum/%s.json" % top
+    if top == "obj" and len(seg) > 1 and seg[1] in OBJ_GROUPS:
+        return "obj/%s/%s.json" % (seg[1], seg[2] if len(seg) > 2 else "index")
+    return "%s/%s.json" % (top, seg[1] if len(seg) > 1 else "index")
+
+
+def write_buckets(types, out):
+    """write every type into its bucket file, replacing any old layout"""
+    buckets = {}
+    for path in sorted(types):
+        buckets.setdefault(bucket_file(path), {})[path] = types[path]
+    for root, dirs, files in os.walk(out, topdown=False):
+        for f in files:
+            if f.endswith(".json") and not f.startswith("_"):
+                os.remove(os.path.join(root, f))
+        for d in dirs:
+            try:
+                os.rmdir(os.path.join(root, d))
+            except OSError:
+                pass
+    for rel, entries in buckets.items():
+        fp = os.path.join(out, rel)
+        os.makedirs(os.path.dirname(fp), exist_ok=True)
+        with open(fp, "w") as f:
+            json.dump(entries, f, indent=1, ensure_ascii=False, sort_keys=False)
+            f.write("\n")
+    return len(buckets)
 
 
 def main():
@@ -398,12 +432,7 @@ def main():
     defines = parse_defines(files)
     types = parse_types(files, defines)
     os.makedirs(out, exist_ok=True)
-    buckets = {}
-    for path in sorted(types):
-        buckets.setdefault(category(path), {})[path] = types[path]
-    for cat, entries in buckets.items():
-        with open(os.path.join(out, cat + ".json"), "w") as f:
-            json.dump(entries, f, indent=1, ensure_ascii=False, sort_keys=False)
+    write_buckets(types, out)
     # defines are handy for hand-porting too
     with open(os.path.join(out, "_defines.json"), "w") as f:
         json.dump({k: v for k, v in sorted(defines.items()) if not isinstance(v, dict)}, f, indent=1)

@@ -1,0 +1,203 @@
+{
+ "/obj/effect/particle_effect": {
+  "vars": {
+   "name": "particle effect",
+   "mouseOpacity": 0,
+   "passFlags": 5,
+   "anchored": true
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/particle_effect/expl_particles": {
+  "vars": {
+   "name": "fire",
+   "iconState": "explosion_particle",
+   "opacity": 1,
+   "anchored": true
+  },
+  "parent": "/obj/effect/particle_effect"
+ },
+ "/obj/effect/particle_effect/foam": {
+  "vars": {
+   "name": "foam",
+   "iconState": "foam",
+   "opacity": 0,
+   "anchored": true,
+   "density": false,
+   "layer": 4.3,
+   "mouseOpacity": 0,
+   "amount": 3,
+   "animateMovement": 0,
+   "metal": 0,
+   "lifetime": 40,
+   "reagentDivisor": 7,
+   "slipperyFoam": true
+  },
+  "parent": "/obj/effect/particle_effect"
+ },
+ "/obj/effect/particle_effect/foam/firefighting": {
+  "vars": {
+   "name": "firefighting foam",
+   "lifetime": 20,
+   "amount": 0,
+   "slipperyFoam": false,
+   "absorbedPlasma": 0
+  },
+  "parent": "/obj/effect/particle_effect/foam"
+ },
+ "/obj/effect/particle_effect/foam/long_life": {
+  "vars": {
+   "lifetime": 150
+  },
+  "parent": "/obj/effect/particle_effect/foam"
+ },
+ "/obj/effect/particle_effect/foam/metal": {
+  "vars": {
+   "name": "aluminium foam",
+   "metal": 1,
+   "iconState": "mfoam",
+   "slipperyFoam": false
+  },
+  "parent": "/obj/effect/particle_effect/foam"
+ },
+ "/obj/effect/particle_effect/foam/metal/iron": {
+  "vars": {
+   "name": "iron foam",
+   "metal": 2
+  },
+  "parent": "/obj/effect/particle_effect/foam/metal"
+ },
+ "/obj/effect/particle_effect/foam/metal/resin": {
+  "vars": {
+   "name": "resin foam",
+   "metal": 2
+  },
+  "parent": "/obj/effect/particle_effect/foam/metal"
+ },
+ "/obj/effect/particle_effect/foam/metal/smart": {
+  "vars": {
+   "name": "smart foam"
+  },
+  "parent": "/obj/effect/particle_effect/foam/metal"
+ },
+ "/obj/effect/particle_effect/ion_trails": {
+  "vars": {
+   "name": "ion trails",
+   "iconState": "ion_trails",
+   "anchored": true
+  },
+  "parent": "/obj/effect/particle_effect"
+ },
+ "/obj/effect/particle_effect/ion_trails/flight": {
+  "vars": {
+   "iconState": "ion_trails_flight"
+  },
+  "parent": "/obj/effect/particle_effect/ion_trails"
+ },
+ "/obj/effect/particle_effect/smoke": {
+  "vars": {
+   "name": "smoke",
+   "icon": "icons/effects/96x96.dmi",
+   "iconState": "smoke",
+   "pixelX": -32,
+   "pixelY": -32,
+   "opacity": 0,
+   "layer": 5,
+   "anchored": true,
+   "mouseOpacity": 0,
+   "animateMovement": 0,
+   "amount": 4,
+   "lifetime": 5,
+   "opaque": 1
+  },
+  "parent": "/obj/effect/particle_effect"
+ },
+ "/obj/effect/particle_effect/smoke/bad": {
+  "vars": {
+   "lifetime": 8
+  },
+  "parent": "/obj/effect/particle_effect/smoke"
+ },
+ "/obj/effect/particle_effect/smoke/chem": {
+  "vars": {
+   "lifetime": 10
+  },
+  "parent": "/obj/effect/particle_effect/smoke"
+ },
+ "/obj/effect/particle_effect/smoke/chem/smoke_machine": {
+  "vars": {
+   "opaque": false,
+   "alpha": 100
+  },
+  "parent": "/obj/effect/particle_effect/smoke/chem"
+ },
+ "/obj/effect/particle_effect/smoke/freezing": {
+  "vars": {
+   "name": "nanofrost smoke",
+   "color": "#B2FFFF",
+   "opaque": 0
+  },
+  "parent": "/obj/effect/particle_effect/smoke"
+ },
+ "/obj/effect/particle_effect/smoke/sleeping": {
+  "vars": {
+   "color": "#9C3636",
+   "lifetime": 10
+  },
+  "parent": "/obj/effect/particle_effect/smoke"
+ },
+ "/obj/effect/particle_effect/smoke/transparent": {
+  "vars": {
+   "opaque": false
+  },
+  "parent": "/obj/effect/particle_effect/smoke"
+ },
+ "/obj/effect/particle_effect/smoke/transparent/dancefloor_devil": {
+  "vars": {
+   "lifetime": 2
+  },
+  "parent": "/obj/effect/particle_effect/smoke/transparent"
+ },
+ "/obj/effect/particle_effect/sparks": {
+  "vars": {
+   "name": "sparks",
+   "iconState": "sparks",
+   "anchored": true,
+   "lightPower": 1.3,
+   "lightRange": 1.4,
+   "lightColor": "#FAA019"
+  },
+  "parent": "/obj/effect/particle_effect"
+ },
+ "/obj/effect/particle_effect/sparks/electricity": {
+  "vars": {
+   "name": "lightning",
+   "iconState": "electricity"
+  },
+  "parent": "/obj/effect/particle_effect/sparks"
+ },
+ "/obj/effect/particle_effect/sparks/quantum": {
+  "vars": {
+   "name": "quantum sparks",
+   "iconState": "quantum_sparks"
+  },
+  "parent": "/obj/effect/particle_effect/sparks"
+ },
+ "/obj/effect/particle_effect/steam": {
+  "vars": {
+   "name": "steam",
+   "iconState": "extinguish",
+   "density": false
+  },
+  "parent": "/obj/effect/particle_effect"
+ },
+ "/obj/effect/particle_effect/water": {
+  "vars": {
+   "name": "water",
+   "iconState": "extinguish",
+   "life": 15,
+   "mouseOpacity": 0
+  },
+  "parent": "/obj/effect/particle_effect"
+ }
+}

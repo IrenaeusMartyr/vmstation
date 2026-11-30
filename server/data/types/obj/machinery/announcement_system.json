@@ -1,0 +1,27 @@
+{
+ "/obj/machinery/announcement_system": {
+  "vars": {
+   "density": true,
+   "name": " Automated Announcement System",
+   "desc": "An automated announcement system that handles minor announcements over the radio.",
+   "icon": "icons/obj/machines/telecomms.dmi",
+   "iconState": "AAS_On",
+   "verbSay": "coldly states",
+   "verbAsk": "queries",
+   "verbExclaim": "alarms",
+   "idlePowerUsage": 20,
+   "activePowerUsage": 50,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/announcement_system"
+   },
+   "arrival": "%PERSON has signed up as %RANK",
+   "arrivalToggle": 1,
+   "newhead": "%PERSON, %RANK, is the department head.",
+   "newheadToggle": 1,
+   "greenlight": "Light_Green",
+   "pinklight": "Light_Pink",
+   "errorlight": "Error_Red"
+  },
+  "parent": "/obj/machinery"
+ }
+}

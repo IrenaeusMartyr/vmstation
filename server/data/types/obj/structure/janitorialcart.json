@@ -1,0 +1,19 @@
+{
+ "/obj/structure/janitorialcart": {
+  "vars": {
+   "name": "janitorial cart",
+   "desc": "This is the alpha and omega of sanitation.",
+   "icon": "icons/obj/janitor.dmi",
+   "iconState": "cart",
+   "anchored": false,
+   "density": true,
+   "amountPerTransferFromThis": 5,
+   "mybag": null,
+   "mymop": null,
+   "myspray": null,
+   "myreplacer": null,
+   "signs": 0
+  },
+  "parent": "/obj/structure"
+ }
+}

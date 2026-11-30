@@ -1,0 +1,104 @@
+{
+ "/obj/item/holosign_creator": {
+  "vars": {
+   "name": "holographic sign projector",
+   "desc": "A handy-dandy holographic projector that displays a janitorial sign.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "signmaker",
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "force": 0,
+   "wClass": 2,
+   "throwforce": 0,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "itemFlags": 128,
+   "signs": [],
+   "maxSigns": 10,
+   "creationTime": 0,
+   "holosignType": {
+    "$type": "/obj/structure/holosign/wetsign"
+   },
+   "holocreatorBusy": false
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/holosign_creator/atmos": {
+  "vars": {
+   "name": "ATMOS holofan projector",
+   "desc": "A holographic projector that creates holographic barriers that prevent changes in atmosphere conditions.",
+   "iconState": "signmaker_atmos",
+   "holosignType": {
+    "$type": "/obj/structure/holosign/barrier/atmos"
+   },
+   "creationTime": 0,
+   "maxSigns": 3
+  },
+  "parent": "/obj/item/holosign_creator"
+ },
+ "/obj/item/holosign_creator/cyborg": {
+  "vars": {
+   "name": "Energy Barrier Projector",
+   "desc": "A holographic projector that creates fragile energy fields.",
+   "creationTime": 15,
+   "maxSigns": 9,
+   "holosignType": {
+    "$type": "/obj/structure/holosign/barrier/cyborg"
+   },
+   "shock": 0
+  },
+  "parent": "/obj/item/holosign_creator"
+ },
+ "/obj/item/holosign_creator/engineering": {
+  "vars": {
+   "name": "engineering holobarrier projector",
+   "desc": "A holographic projector that creates holographic engineering barriers.",
+   "iconState": "signmaker_engi",
+   "holosignType": {
+    "$type": "/obj/structure/holosign/barrier/engineering"
+   },
+   "creationTime": 30,
+   "maxSigns": 6
+  },
+  "parent": "/obj/item/holosign_creator"
+ },
+ "/obj/item/holosign_creator/janibarrier": {
+  "vars": {
+   "name": "custodial holobarrier projector",
+   "desc": "A holographic projector that creates hard light wet floor barriers.",
+   "holosignType": {
+    "$type": "/obj/structure/holosign/barrier/wetsign"
+   },
+   "creationTime": 20,
+   "maxSigns": 12
+  },
+  "parent": "/obj/item/holosign_creator"
+ },
+ "/obj/item/holosign_creator/medical": {
+  "vars": {
+   "name": " PENLITE barrier projector",
+   "desc": "A holographic projector that creates PENLITE holobarriers. Useful during quarantines since they halt those with malicious diseases.",
+   "iconState": "signmaker_med",
+   "holosignType": {
+    "$type": "/obj/structure/holosign/barrier/medical"
+   },
+   "creationTime": 30,
+   "maxSigns": 3
+  },
+  "parent": "/obj/item/holosign_creator"
+ },
+ "/obj/item/holosign_creator/security": {
+  "vars": {
+   "name": "security holobarrier projector",
+   "desc": "A holographic projector that creates holographic security barriers.",
+   "iconState": "signmaker_sec",
+   "holosignType": {
+    "$type": "/obj/structure/holosign/barrier"
+   },
+   "creationTime": 30,
+   "maxSigns": 6
+  },
+  "parent": "/obj/item/holosign_creator"
+ }
+}

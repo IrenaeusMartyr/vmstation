@@ -1,0 +1,13 @@
+{
+ "/obj/structure/loom": {
+  "vars": {
+   "name": "loom",
+   "desc": "A simple device used to weave cloth and other thread-based fabrics together into usable material.",
+   "icon": "icons/obj/hydroponics/equipment.dmi",
+   "iconState": "loom",
+   "density": true,
+   "anchored": true
+  },
+  "parent": "/obj/structure"
+ }
+}

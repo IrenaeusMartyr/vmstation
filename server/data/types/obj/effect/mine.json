@@ -1,0 +1,110 @@
+{
+ "/obj/effect/mine": {
+  "vars": {
+   "name": "dummy mine",
+   "desc": "Better stay away from that thing.",
+   "density": false,
+   "anchored": true,
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "uglymine",
+   "triggered": 0
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/mine/explosive": {
+  "vars": {
+   "name": "explosive mine",
+   "rangeDevastation": 0,
+   "rangeHeavy": 1,
+   "rangeLight": 2,
+   "rangeFlash": 3
+  },
+  "parent": "/obj/effect/mine"
+ },
+ "/obj/effect/mine/gas": {
+  "vars": {
+   "name": "oxygen mine",
+   "gasAmount": 360,
+   "gasType": "o2"
+  },
+  "parent": "/obj/effect/mine"
+ },
+ "/obj/effect/mine/gas/n2o": {
+  "vars": {
+   "name": " N2O mine",
+   "gasType": "n2o"
+  },
+  "parent": "/obj/effect/mine/gas"
+ },
+ "/obj/effect/mine/gas/plasma": {
+  "vars": {
+   "name": "plasma mine",
+   "gasType": "plasma"
+  },
+  "parent": "/obj/effect/mine/gas"
+ },
+ "/obj/effect/mine/kickmine": {
+  "vars": {
+   "name": "kick mine"
+  },
+  "parent": "/obj/effect/mine"
+ },
+ "/obj/effect/mine/pickup": {
+  "vars": {
+   "name": "pickup",
+   "desc": "pick me up",
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "electricity2",
+   "density": false,
+   "duration": 0
+  },
+  "parent": "/obj/effect/mine"
+ },
+ "/obj/effect/mine/pickup/bloodbath": {
+  "vars": {
+   "name": "Red Orb",
+   "desc": "You feel angry just looking at it.",
+   "duration": 1200,
+   "color": "#FF0000"
+  },
+  "parent": "/obj/effect/mine/pickup"
+ },
+ "/obj/effect/mine/pickup/healing": {
+  "vars": {
+   "name": "Blue Orb",
+   "desc": "You feel better just looking at it.",
+   "color": "#0000FF"
+  },
+  "parent": "/obj/effect/mine/pickup"
+ },
+ "/obj/effect/mine/pickup/speed": {
+  "vars": {
+   "name": "Yellow Orb",
+   "desc": "You feel faster just looking at it.",
+   "color": "#FFFF00",
+   "duration": 300
+  },
+  "parent": "/obj/effect/mine/pickup"
+ },
+ "/obj/effect/mine/sound": {
+  "vars": {
+   "name": "honkblaster 1000",
+   "sound": "sound/items/bikehorn.ogg"
+  },
+  "parent": "/obj/effect/mine"
+ },
+ "/obj/effect/mine/sound/bwoink": {
+  "vars": {
+   "name": "bwoink mine",
+   "sound": "sound/effects/adminhelp.ogg"
+  },
+  "parent": "/obj/effect/mine/sound"
+ },
+ "/obj/effect/mine/stun": {
+  "vars": {
+   "name": "stun mine",
+   "stunTime": 80
+  },
+  "parent": "/obj/effect/mine"
+ }
+}

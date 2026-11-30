@@ -1,0 +1,394 @@
+{
+ "/obj/item/slime_extract": {
+  "vars": {
+   "name": "slime extract",
+   "desc": "Goo extracted from a slime. Legends claim these to have \"magical powers\".",
+   "icon": "icons/mob/slimes.dmi",
+   "iconState": "grey slime extract",
+   "force": 0,
+   "wClass": 1,
+   "throwforce": 0,
+   "throwSpeed": 3,
+   "throwRange": 6,
+   "grindResults": [],
+   "Uses": 1,
+   "qdelTimer": null,
+   "activateReagents": [],
+   "recurring": false
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/slime_extract/adamantine": {
+  "vars": {
+   "name": "adamantine slime extract",
+   "iconState": "adamantine slime extract",
+   "effectmod": "crystalline",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    }
+   ]
+  },
+  "parent": "/obj/item/slime_extract"
+ },
+ "/obj/item/slime_extract/black": {
+  "vars": {
+   "name": "black slime extract",
+   "iconState": "black slime extract",
+   "effectmod": "transformative",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    }
+   ]
+  },
+  "parent": "/obj/item/slime_extract"
+ },
+ "/obj/item/slime_extract/blue": {
+  "vars": {
+   "name": "blue slime extract",
+   "iconState": "blue slime extract",
+   "effectmod": "stabilized",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/blood"
+    },
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    },
+    {
+     "$type": "/datum/reagent/water"
+    }
+   ]
+  },
+  "parent": "/obj/item/slime_extract"
+ },
+ "/obj/item/slime_extract/bluespace": {
+  "vars": {
+   "name": "bluespace slime extract",
+   "iconState": "bluespace slime extract",
+   "effectmod": "warping",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/blood"
+    },
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    }
+   ],
+   "teleportReady": false,
+   "teleportX": 0,
+   "teleportY": 0,
+   "teleportZ": 0
+  },
+  "parent": "/obj/item/slime_extract"
+ },
+ "/obj/item/slime_extract/cerulean": {
+  "vars": {
+   "name": "cerulean slime extract",
+   "iconState": "cerulean slime extract",
+   "effectmod": "recurring",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/blood"
+    },
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    }
+   ]
+  },
+  "parent": "/obj/item/slime_extract"
+ },
+ "/obj/item/slime_extract/darkblue": {
+  "vars": {
+   "name": "dark blue slime extract",
+   "iconState": "dark blue slime extract",
+   "effectmod": "chilling",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    },
+    {
+     "$type": "/datum/reagent/water"
+    }
+   ]
+  },
+  "parent": "/obj/item/slime_extract"
+ },
+ "/obj/item/slime_extract/darkpurple": {
+  "vars": {
+   "name": "dark purple slime extract",
+   "iconState": "dark purple slime extract",
+   "effectmod": "self-sustaining",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    }
+   ]
+  },
+  "parent": "/obj/item/slime_extract"
+ },
+ "/obj/item/slime_extract/gold": {
+  "vars": {
+   "name": "gold slime extract",
+   "iconState": "gold slime extract",
+   "effectmod": "symbiont",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/blood"
+    },
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    },
+    {
+     "$type": "/datum/reagent/water"
+    }
+   ]
+  },
+  "parent": "/obj/item/slime_extract"
+ },
+ "/obj/item/slime_extract/green": {
+  "vars": {
+   "name": "green slime extract",
+   "iconState": "green slime extract",
+   "effectmod": "mutative",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/blood"
+    },
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    },
+    {
+     "$type": "/datum/reagent/uranium/radium"
+    }
+   ]
+  },
+  "parent": "/obj/item/slime_extract"
+ },
+ "/obj/item/slime_extract/grey": {
+  "vars": {
+   "name": "grey slime extract",
+   "iconState": "grey slime extract",
+   "effectmod": "reproductive",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/blood"
+    },
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    },
+    {
+     "$type": "/datum/reagent/water"
+    }
+   ]
+  },
+  "parent": "/obj/item/slime_extract"
+ },
+ "/obj/item/slime_extract/lightpink": {
+  "vars": {
+   "name": "light pink slime extract",
+   "iconState": "light pink slime extract",
+   "effectmod": "loyal",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    }
+   ]
+  },
+  "parent": "/obj/item/slime_extract"
+ },
+ "/obj/item/slime_extract/metal": {
+  "vars": {
+   "name": "metal slime extract",
+   "iconState": "metal slime extract",
+   "effectmod": "industrial",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    },
+    {
+     "$type": "/datum/reagent/water"
+    }
+   ]
+  },
+  "parent": "/obj/item/slime_extract"
+ },
+ "/obj/item/slime_extract/oil": {
+  "vars": {
+   "name": "oil slime extract",
+   "iconState": "oil slime extract",
+   "effectmod": "detonating",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/blood"
+    },
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    }
+   ]
+  },
+  "parent": "/obj/item/slime_extract"
+ },
+ "/obj/item/slime_extract/orange": {
+  "vars": {
+   "name": "orange slime extract",
+   "iconState": "orange slime extract",
+   "effectmod": "burning",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/blood"
+    },
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    },
+    {
+     "$type": "/datum/reagent/water"
+    }
+   ]
+  },
+  "parent": "/obj/item/slime_extract"
+ },
+ "/obj/item/slime_extract/pink": {
+  "vars": {
+   "name": "pink slime extract",
+   "iconState": "pink slime extract",
+   "effectmod": "gentle",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/blood"
+    },
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    }
+   ]
+  },
+  "parent": "/obj/item/slime_extract"
+ },
+ "/obj/item/slime_extract/purple": {
+  "vars": {
+   "name": "purple slime extract",
+   "iconState": "purple slime extract",
+   "effectmod": "regenerative",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/blood"
+    },
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    }
+   ]
+  },
+  "parent": "/obj/item/slime_extract"
+ },
+ "/obj/item/slime_extract/pyrite": {
+  "vars": {
+   "name": "pyrite slime extract",
+   "iconState": "pyrite slime extract",
+   "effectmod": "prismatic",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/blood"
+    },
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    }
+   ]
+  },
+  "parent": "/obj/item/slime_extract"
+ },
+ "/obj/item/slime_extract/rainbow": {
+  "vars": {
+   "name": "rainbow slime extract",
+   "iconState": "rainbow slime extract",
+   "effectmod": "hyperchromatic",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/blood"
+    },
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    },
+    "lesser plasma",
+    {
+     "$type": "/datum/reagent/toxin/slimejelly"
+    },
+    "holy water and uranium"
+   ]
+  },
+  "parent": "/obj/item/slime_extract"
+ },
+ "/obj/item/slime_extract/red": {
+  "vars": {
+   "name": "red slime extract",
+   "iconState": "red slime extract",
+   "effectmod": "sanguine",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/blood"
+    },
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    },
+    {
+     "$type": "/datum/reagent/water"
+    }
+   ]
+  },
+  "parent": "/obj/item/slime_extract"
+ },
+ "/obj/item/slime_extract/sepia": {
+  "vars": {
+   "name": "sepia slime extract",
+   "iconState": "sepia slime extract",
+   "effectmod": "lengthened",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/blood"
+    },
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    },
+    {
+     "$type": "/datum/reagent/water"
+    }
+   ]
+  },
+  "parent": "/obj/item/slime_extract"
+ },
+ "/obj/item/slime_extract/silver": {
+  "vars": {
+   "name": "silver slime extract",
+   "iconState": "silver slime extract",
+   "effectmod": "consuming",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    },
+    {
+     "$type": "/datum/reagent/water"
+    }
+   ]
+  },
+  "parent": "/obj/item/slime_extract"
+ },
+ "/obj/item/slime_extract/yellow": {
+  "vars": {
+   "name": "yellow slime extract",
+   "iconState": "yellow slime extract",
+   "effectmod": "charged",
+   "activateReagents": [
+    {
+     "$type": "/datum/reagent/blood"
+    },
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    },
+    {
+     "$type": "/datum/reagent/water"
+    }
+   ]
+  },
+  "parent": "/obj/item/slime_extract"
+ }
+}

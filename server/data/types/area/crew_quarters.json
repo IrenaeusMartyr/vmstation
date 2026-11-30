@@ -1,0 +1,201 @@
+{
+ "/area/crew_quarters": {
+  "vars": {},
+  "parent": "/area"
+ },
+ "/area/crew_quarters/abandoned_gambling_den": {
+  "vars": {
+   "name": "Abandoned Gambling Den",
+   "iconState": "abandoned_g_den"
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/abandoned_gambling_den/secondary": {
+  "vars": {
+   "iconState": "abandoned_g_den_2"
+  },
+  "parent": "/area/crew_quarters/abandoned_gambling_den"
+ },
+ "/area/crew_quarters/bar": {
+  "vars": {
+   "name": "Bar",
+   "iconState": "bar",
+   "moodBonus": 5,
+   "moodMessage": "<span class='nicegreen'>I love being in the bar!\n</span>"
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/bar/atrium": {
+  "vars": {
+   "name": "Atrium",
+   "iconState": "bar"
+  },
+  "parent": "/area/crew_quarters/bar"
+ },
+ "/area/crew_quarters/cafeteria": {
+  "vars": {
+   "name": "Cafeteria",
+   "iconState": "cafeteria"
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/dorms": {
+  "vars": {
+   "name": "Dormitories",
+   "iconState": "Sleep",
+   "safe": true
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/electronic_marketing_den": {
+  "vars": {
+   "name": "Electronic Marketing Den",
+   "iconState": "bar"
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/fitness": {
+  "vars": {
+   "name": "Fitness Room",
+   "iconState": "fitness"
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/fitness/locker_room": {
+  "vars": {
+   "name": "Unisex Locker Room",
+   "iconState": "fitness"
+  },
+  "parent": "/area/crew_quarters/fitness"
+ },
+ "/area/crew_quarters/fitness/recreation": {
+  "vars": {
+   "name": "Recreation Area",
+   "iconState": "fitness"
+  },
+  "parent": "/area/crew_quarters/fitness"
+ },
+ "/area/crew_quarters/heads": {
+  "vars": {},
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/heads/captain": {
+  "vars": {
+   "name": "Captain's Office",
+   "iconState": "captain"
+  },
+  "parent": "/area/crew_quarters/heads"
+ },
+ "/area/crew_quarters/heads/captain/private": {
+  "vars": {
+   "name": "Captain's Quarters",
+   "iconState": "captain"
+  },
+  "parent": "/area/crew_quarters/heads/captain"
+ },
+ "/area/crew_quarters/heads/chief": {
+  "vars": {
+   "name": "Chief Engineer's Office",
+   "iconState": "ce_office"
+  },
+  "parent": "/area/crew_quarters/heads"
+ },
+ "/area/crew_quarters/heads/cmo": {
+  "vars": {
+   "name": "Chief Medical Officer's Office",
+   "iconState": "cmo_office"
+  },
+  "parent": "/area/crew_quarters/heads"
+ },
+ "/area/crew_quarters/heads/hop": {
+  "vars": {
+   "name": "Head of Personnel's Office",
+   "iconState": "hop_office"
+  },
+  "parent": "/area/crew_quarters/heads"
+ },
+ "/area/crew_quarters/heads/hor": {
+  "vars": {
+   "name": "Research Director's Office",
+   "iconState": "rd_office"
+  },
+  "parent": "/area/crew_quarters/heads"
+ },
+ "/area/crew_quarters/heads/hos": {
+  "vars": {
+   "name": "Head of Security's Office",
+   "iconState": "hos_office"
+  },
+  "parent": "/area/crew_quarters/heads"
+ },
+ "/area/crew_quarters/kitchen": {
+  "vars": {
+   "name": "Kitchen",
+   "iconState": "kitchen"
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/kitchen/coldroom": {
+  "vars": {
+   "name": "Kitchen Cold Room",
+   "iconState": "kitchen_cold"
+  },
+  "parent": "/area/crew_quarters/kitchen"
+ },
+ "/area/crew_quarters/locker": {
+  "vars": {
+   "name": "Locker Room",
+   "iconState": "locker"
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/lounge": {
+  "vars": {
+   "name": "Lounge",
+   "iconState": "yellow"
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/theatre": {
+  "vars": {
+   "name": "Theatre",
+   "iconState": "Theatre"
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/theatre/abandoned": {
+  "vars": {
+   "name": "Abandoned Theatre",
+   "iconState": "Theatre"
+  },
+  "parent": "/area/crew_quarters/theatre"
+ },
+ "/area/crew_quarters/toilet": {
+  "vars": {
+   "name": "Dormitory Toilets",
+   "iconState": "toilet"
+  },
+  "parent": "/area/crew_quarters"
+ },
+ "/area/crew_quarters/toilet/auxiliary": {
+  "vars": {
+   "name": "Auxiliary Restrooms",
+   "iconState": "toilet"
+  },
+  "parent": "/area/crew_quarters/toilet"
+ },
+ "/area/crew_quarters/toilet/locker": {
+  "vars": {
+   "name": "Locker Toilets",
+   "iconState": "toilet"
+  },
+  "parent": "/area/crew_quarters/toilet"
+ },
+ "/area/crew_quarters/toilet/restrooms": {
+  "vars": {
+   "name": "Restrooms",
+   "iconState": "toilet"
+  },
+  "parent": "/area/crew_quarters/toilet"
+ }
+}

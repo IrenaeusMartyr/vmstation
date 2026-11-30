@@ -1,0 +1,85 @@
+{
+ "/obj/machinery/syndicatebomb": {
+  "vars": {
+   "icon": "icons/obj/assemblies.dmi",
+   "name": "syndicate bomb",
+   "iconState": "syndicate-bomb",
+   "desc": "A large and menacing device. Can be bolted down with a wrench.",
+   "anchored": false,
+   "density": false,
+   "layer": 3.7,
+   "resistanceFlags": 34,
+   "speedProcess": true,
+   "interactionFlagsMachine": 6,
+   "minimumTimer": 90,
+   "timerSet": 90,
+   "maximumTimer": 60000,
+   "canUnanchor": true,
+   "openPanel": false,
+   "active": false,
+   "payload": {
+    "$type": "/obj/item/bombcore"
+   },
+   "beepsound": "sound/items/timer.ogg",
+   "delayedbig": false,
+   "delayedlittle": false,
+   "explodeNow": false
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/syndicatebomb/badmin": {
+  "vars": {
+   "name": "generic summoning badmin bomb",
+   "desc": "Oh god what is in this thing?",
+   "payload": {
+    "$type": "/obj/item/bombcore/badmin/summon"
+   }
+  },
+  "parent": "/obj/machinery/syndicatebomb"
+ },
+ "/obj/machinery/syndicatebomb/badmin/clown": {
+  "vars": {
+   "name": "clown bomb",
+   "iconState": "clown-bomb",
+   "desc": "HONK.",
+   "payload": {
+    "$type": "/obj/item/bombcore/badmin/summon/clown"
+   },
+   "beepsound": "sound/items/bikehorn.ogg"
+  },
+  "parent": "/obj/machinery/syndicatebomb/badmin"
+ },
+ "/obj/machinery/syndicatebomb/empty": {
+  "vars": {
+   "name": "bomb",
+   "iconState": "base-bomb",
+   "desc": "An ominous looking device designed to detonate an explosive payload. Can be bolted down using a wrench.",
+   "payload": null,
+   "openPanel": true,
+   "timerSet": 120
+  },
+  "parent": "/obj/machinery/syndicatebomb"
+ },
+ "/obj/machinery/syndicatebomb/self_destruct": {
+  "vars": {
+   "name": "self destruct device",
+   "desc": "Do not taunt. Warranty invalid if exposed to high temperature. Not suitable for agents under 3 years of age.",
+   "payload": {
+    "$type": "/obj/item/bombcore/large"
+   },
+   "canUnanchor": false
+  },
+  "parent": "/obj/machinery/syndicatebomb"
+ },
+ "/obj/machinery/syndicatebomb/training": {
+  "vars": {
+   "name": "training bomb",
+   "iconState": "training-bomb",
+   "desc": "A salvaged syndicate device gutted of its explosives to be used as a training aid for aspiring bomb defusers.",
+   "payload": {
+    "$type": "/obj/item/bombcore/training"
+   }
+  },
+  "parent": "/obj/machinery/syndicatebomb"
+ }
+}

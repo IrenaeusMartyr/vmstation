@@ -1,0 +1,29 @@
+{
+ "/obj/structure/geyser": {
+  "vars": {
+   "name": "geyser",
+   "icon": "icons/obj/lavaland/terrain.dmi",
+   "iconState": "geyser",
+   "anchored": true,
+   "eruptingState": null,
+   "activated": false,
+   "reagentId": {
+    "$type": "/datum/reagent/oil"
+   },
+   "potency": 2,
+   "maxVolume": 500,
+   "startVolume": 50
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/geyser/random": {
+  "vars": {
+   "eruptingState": null,
+   "options": {
+    "/datum/reagent/oil": 2,
+    "/datum/reagent/clf3": 1
+   }
+  },
+  "parent": "/obj/structure/geyser"
+ }
+}

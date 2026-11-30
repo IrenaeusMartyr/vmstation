@@ -1,0 +1,109 @@
+{
+ "/obj/item/pen": {
+  "vars": {
+   "desc": "It's a normal black ink pen.",
+   "name": "pen",
+   "icon": "icons/obj/bureaucracy.dmi",
+   "iconState": "pen",
+   "itemState": "pen",
+   "slotFlags": 528,
+   "throwforce": 0,
+   "wClass": 1,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "materials": {
+    "/datum/material/iron": 10
+   },
+   "pressureResistance": 2,
+   "grindResults": {
+    "/datum/reagent/iron": 2,
+    "/datum/reagent/iodine": 1
+   },
+   "colour": "black",
+   "degrees": 0,
+   "font": "Verdana"
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/pen/blue": {
+  "vars": {
+   "desc": "It's a normal blue ink pen.",
+   "iconState": "pen_blue",
+   "colour": "blue"
+  },
+  "parent": "/obj/item/pen"
+ },
+ "/obj/item/pen/edagger": {
+  "vars": {
+   "attackVerb": [
+    "slashed",
+    "stabbed",
+    "sliced",
+    "torn",
+    "ripped",
+    "diced",
+    "cut"
+   ],
+   "sharpness": 1,
+   "on": false
+  },
+  "parent": "/obj/item/pen"
+ },
+ "/obj/item/pen/fountain": {
+  "vars": {
+   "name": "fountain pen",
+   "desc": "It's a common fountain pen, with a faux wood body.",
+   "iconState": "pen-fountain",
+   "font": "Segoe Script"
+  },
+  "parent": "/obj/item/pen"
+ },
+ "/obj/item/pen/fountain/captain": {
+  "vars": {
+   "name": "captain's fountain pen",
+   "desc": "It's an expensive Oak fountain pen. The nib is quite sharp.",
+   "iconState": "pen-fountain-o",
+   "force": 5,
+   "throwforce": 5,
+   "throwSpeed": 4,
+   "colour": "crimson",
+   "materials": {
+    "/datum/material/gold": 750
+   },
+   "sharpness": 1,
+   "resistanceFlags": 2,
+   "uniqueReskin": {
+    "Oak": "pen-fountain-o",
+    "Gold": "pen-fountain-g",
+    "Rosewood": "pen-fountain-r",
+    "Black and Silver": "pen-fountain-b",
+    "Command Blue": "pen-fountain-cb"
+   }
+  },
+  "parent": "/obj/item/pen/fountain"
+ },
+ "/obj/item/pen/fourcolor": {
+  "vars": {
+   "desc": "It's a fancy four-color ink pen, set to black.",
+   "name": "four-color pen",
+   "colour": "black"
+  },
+  "parent": "/obj/item/pen"
+ },
+ "/obj/item/pen/invisible": {
+  "vars": {
+   "desc": "It's an invisible pen marker.",
+   "iconState": "pen",
+   "colour": "white"
+  },
+  "parent": "/obj/item/pen"
+ },
+ "/obj/item/pen/red": {
+  "vars": {
+   "desc": "It's a normal red ink pen.",
+   "iconState": "pen_red",
+   "colour": "red"
+  },
+  "parent": "/obj/item/pen"
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "/datum/error_viewer": {
+  "vars": {
+   "name": ""
+  },
+  "parent": "/datum"
+ },
+ "/datum/error_viewer/error_cache": {
+  "vars": {
+   "errors": [],
+   "errorSources": [],
+   "errorsSilenced": []
+  },
+  "parent": "/datum/error_viewer"
+ },
+ "/datum/error_viewer/error_entry": {
+  "vars": {
+   "desc": ""
+  },
+  "parent": "/datum/error_viewer"
+ },
+ "/datum/error_viewer/error_source": {
+  "vars": {
+   "errors": [],
+   "nextMessageAt": 0
+  },
+  "parent": "/datum/error_viewer"
+ }
+}

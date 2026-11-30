@@ -1,0 +1,30 @@
+{
+ "/obj/item/match": {
+  "vars": {
+   "name": "match",
+   "desc": "A simple match stick, used for lighting fine smokables.",
+   "icon": "icons/obj/cigarettes.dmi",
+   "iconState": "match_unlit",
+   "lit": false,
+   "burnt": false,
+   "smoketime": 5,
+   "wClass": 1,
+   "heat": 1000,
+   "grindResults": {
+    "/datum/reagent/phosphorus": 2
+   }
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/match/firebrand": {
+  "vars": {
+   "name": "firebrand",
+   "desc": "An unlit firebrand. It makes you wonder why it's not just called a stick.",
+   "smoketime": 20,
+   "grindResults": {
+    "/datum/reagent/carbon": 2
+   }
+  },
+  "parent": "/obj/item/match"
+ }
+}

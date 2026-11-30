@@ -1,0 +1,46 @@
+{
+ "/obj/machinery/gateway": {
+  "vars": {
+   "name": "gateway",
+   "desc": "A mysterious gateway built by unknown hands, it allows for faster than light travel to far-flung locations.",
+   "icon": "icons/obj/machines/gateway.dmi",
+   "iconState": "off",
+   "density": true,
+   "resistanceFlags": 115,
+   "active": 0,
+   "checkparts": true,
+   "randomspawns": [],
+   "calibrated": true,
+   "linked": [],
+   "canLink": false
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/gateway/centeraway": {
+  "vars": {
+   "density": true,
+   "iconState": "offcenter",
+   "usePower": 0,
+   "stationgate": null,
+   "canLink": true
+  },
+  "parent": "/obj/machinery/gateway"
+ },
+ "/obj/machinery/gateway/centeraway/admin": {
+  "vars": {
+   "desc": "A mysterious gateway built by unknown hands, this one seems more compact."
+  },
+  "parent": "/obj/machinery/gateway/centeraway"
+ },
+ "/obj/machinery/gateway/centerstation": {
+  "vars": {
+   "density": true,
+   "iconState": "offcenter",
+   "usePower": 1,
+   "wait": 0,
+   "awaygate": null,
+   "canLink": true
+  },
+  "parent": "/obj/machinery/gateway"
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "/obj/structure/bonfire": {
+  "vars": {
+   "name": "bonfire",
+   "desc": "For grilling, broiling, charring, smoking, heating, roasting, toasting, simmering, searing, melting, and occasionally burning things.",
+   "icon": "icons/obj/hydroponics/equipment.dmi",
+   "iconState": "bonfire",
+   "lightColor": "#FAA019",
+   "density": false,
+   "anchored": true,
+   "buckleLying": 0,
+   "burning": 0,
+   "burnIcon": "bonfire_on_fire",
+   "grill": false,
+   "fireStackStrength": 5
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/bonfire/dense": {
+  "vars": {
+   "density": true
+  },
+  "parent": "/obj/structure/bonfire"
+ }
+}

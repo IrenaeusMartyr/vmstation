@@ -1,0 +1,14 @@
+{
+ "/obj/item/fugu_gland": {
+  "vars": {
+   "name": "wumborian fugu gland",
+   "desc": "The key to the wumborian fugu's ability to increase its mass arbitrarily, this disgusting remnant can apply the same effect to other creatures, giving them great strength.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "fugu_gland",
+   "itemFlags": 128,
+   "wClass": 3,
+   "layer": 4
+  },
+  "parent": "/obj/item"
+ }
+}

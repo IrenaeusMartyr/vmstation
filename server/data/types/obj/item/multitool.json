@@ -1,0 +1,75 @@
+{
+ "/obj/item/multitool": {
+  "vars": {
+   "name": "multitool",
+   "desc": "Used for pulsing wires to test which to cut. Not recommended by doctors.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "multitool",
+   "itemState": "multitool",
+   "lefthandFile": "icons/mob/inhands/equipment/tools_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tools_righthand.dmi",
+   "force": 5,
+   "wClass": 2,
+   "toolBehaviour": "multitool",
+   "throwforce": 0,
+   "throwRange": 7,
+   "throwSpeed": 3,
+   "materials": {
+    "/datum/material/iron": 50,
+    "/datum/material/glass": 20
+   },
+   "toolspeed": 1,
+   "usesound": "sound/weapons/empty.ogg",
+   "mode": 0
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/multitool/abductor": {
+  "vars": {
+   "name": "alien multitool",
+   "desc": "An omni-technological interface.",
+   "icon": "icons/obj/abductor.dmi",
+   "iconState": "multitool",
+   "toolspeed": 0.1
+  },
+  "parent": "/obj/item/multitool"
+ },
+ "/obj/item/multitool/ai_detect": {
+  "vars": {
+   "trackCooldown": 0,
+   "trackDelay": 10,
+   "detectState": "",
+   "rangealert": 8,
+   "rangewarning": 20,
+   "hudType": 9,
+   "hudOn": false
+  },
+  "parent": "/obj/item/multitool"
+ },
+ "/obj/item/multitool/cyborg": {
+  "vars": {
+   "name": "multitool",
+   "desc": "Optimised and stripped-down version of a regular multitool.",
+   "toolspeed": 0.5
+  },
+  "parent": "/obj/item/multitool"
+ },
+ "/obj/item/multitool/field_debug": {
+  "vars": {
+   "name": "strange multitool",
+   "desc": "Seems to project a colored field!",
+   "fieldParams": {
+    "field_shape": 1,
+    "current_range": 5,
+    "set_fieldturf_color": "#aaffff",
+    "set_edgeturf_color": "#ffaaff"
+   },
+   "fieldType": {
+    "$type": "/datum/proximity_monitor/advanced/debug"
+   },
+   "operating": false,
+   "current": null
+  },
+  "parent": "/obj/item/multitool"
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "/obj/structure/AIcore": {
+  "vars": {
+   "density": true,
+   "anchored": false,
+   "name": " AI core",
+   "icon": "icons/mob/ai.dmi",
+   "iconState": "0",
+   "desc": "The framework for an artificial intelligence core.",
+   "maxIntegrity": 500,
+   "state": 0,
+   "canDeconstruct": true
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/AIcore/deactivated": {
+  "vars": {
+   "name": "inactive AI",
+   "iconState": "ai-empty",
+   "anchored": true,
+   "state": 5
+  },
+  "parent": "/obj/structure/AIcore"
+ },
+ "/obj/structure/AIcore/latejoin_inactive": {
+  "vars": {
+   "name": "networked AI core",
+   "desc": "This AI core is connected by bluespace transmitters to NTNet, allowing for an AI personality to be downloaded to it on the fly mid-shift.",
+   "canDeconstruct": false,
+   "iconState": "ai-empty",
+   "anchored": true,
+   "state": 5,
+   "available": true,
+   "safetyChecks": true,
+   "active": true
+  },
+  "parent": "/obj/structure/AIcore"
+ }
+}

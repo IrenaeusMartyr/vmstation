@@ -1,0 +1,12 @@
+{
+ "/obj/item/honey_frame": {
+  "vars": {
+   "name": "honey frame",
+   "desc": "A scaffold for bees to build honeycomb on.",
+   "icon": "icons/obj/hydroponics/equipment.dmi",
+   "iconState": "honey_frame",
+   "honeycombCapacity": 10
+  },
+  "parent": "/obj/item"
+ }
+}

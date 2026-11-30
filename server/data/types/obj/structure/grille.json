@@ -1,0 +1,71 @@
+{
+ "/obj/structure/grille": {
+  "vars": {
+   "desc": "A flimsy framework of metal rods.",
+   "name": "grille",
+   "icon": "icons/obj/structures.dmi",
+   "iconState": "grille",
+   "density": true,
+   "anchored": true,
+   "flags1": 32,
+   "pressureResistance": 506.625,
+   "armor": {
+    "melee": 50,
+    "bullet": 70,
+    "laser": 70,
+    "energy": 100,
+    "bomb": 10,
+    "bio": 100,
+    "rad": 100,
+    "fire": 0,
+    "acid": 0
+   },
+   "maxIntegrity": 50,
+   "integrityFailure": 20,
+   "rodsType": {
+    "$type": "/obj/item/stack/rods"
+   },
+   "rodsAmount": 2,
+   "rodsBroken": true,
+   "grilleType": null,
+   "brokenType": {
+    "$type": "/obj/structure/grille/broken"
+   },
+   "radFlags": 3
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/grille/broken": {
+  "vars": {
+   "iconState": "brokengrille",
+   "density": false,
+   "objIntegrity": 20,
+   "broken": true,
+   "rodsAmount": 1,
+   "rodsBroken": false,
+   "grilleType": {
+    "$type": "/obj/structure/grille"
+   },
+   "brokenType": null
+  },
+  "parent": "/obj/structure/grille"
+ },
+ "/obj/structure/grille/indestructable": {
+  "vars": {
+   "flags1": 160,
+   "resistanceFlags": 115
+  },
+  "parent": "/obj/structure/grille"
+ },
+ "/obj/structure/grille/ratvar": {
+  "vars": {
+   "iconState": "ratvargrille",
+   "name": "cog grille",
+   "desc": "A strangely-shaped grille.",
+   "brokenType": {
+    "$type": "/obj/structure/grille/ratvar/broken"
+   }
+  },
+  "parent": "/obj/structure/grille"
+ }
+}

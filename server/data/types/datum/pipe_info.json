@@ -1,0 +1,24 @@
+{
+ "/datum/pipe_info": {
+  "vars": {
+   "id": -1,
+   "dirtype": 1
+  },
+  "parent": "/datum"
+ },
+ "/datum/pipe_info/meter": {
+  "vars": {
+   "iconState": "meter",
+   "dirtype": 5
+  },
+  "parent": "/datum/pipe_info"
+ },
+ "/datum/pipe_info/plumbing": {
+  "vars": {},
+  "parent": "/datum/pipe_info"
+ },
+ "/datum/pipe_info/plumbing/multilayer": {
+  "vars": {},
+  "parent": "/datum/pipe_info/plumbing"
+ }
+}

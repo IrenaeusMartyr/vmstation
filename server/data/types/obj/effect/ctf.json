@@ -1,0 +1,65 @@
+{
+ "/obj/effect/ctf": {
+  "vars": {
+   "density": false,
+   "anchored": true,
+   "invisibility": 60,
+   "alpha": 100,
+   "resistanceFlags": 64
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/ctf/ammo": {
+  "vars": {
+   "name": "ammo pickup",
+   "desc": {
+    "$raw": "\"You like revenge, right? Everybody likes revenge! Well,"
+   },
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "at_shield1",
+   "layer": 4.1,
+   "alpha": 255,
+   "invisibility": 0
+  },
+  "parent": "/obj/effect/ctf"
+ },
+ "/obj/effect/ctf/dead_barricade": {
+  "vars": {
+   "name": "dead barrier",
+   "desc": "It provided cover in fire fights. And now it's gone.",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "barrier0"
+  },
+  "parent": "/obj/effect/ctf"
+ },
+ "/obj/effect/ctf/flag_reset": {
+  "vars": {
+   "name": "banner landmark",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "banner",
+   "desc": "This is where a banner with Nanotrasen's logo on it would go.",
+   "layer": 2.95
+  },
+  "parent": "/obj/effect/ctf"
+ },
+ "/obj/effect/ctf/flag_reset/blue": {
+  "vars": {
+   "name": "blue flag landmark",
+   "iconState": "banner-blue",
+   "desc": {
+    "$raw": "\"This is where a blue banner used to play capture the flag"
+   }
+  },
+  "parent": "/obj/effect/ctf/flag_reset"
+ },
+ "/obj/effect/ctf/flag_reset/red": {
+  "vars": {
+   "name": "red flag landmark",
+   "iconState": "banner-red",
+   "desc": {
+    "$raw": "\"This is where a red banner used to play capture the flag"
+   }
+  },
+  "parent": "/obj/effect/ctf/flag_reset"
+ }
+}

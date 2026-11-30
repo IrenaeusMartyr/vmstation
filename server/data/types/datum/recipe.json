@@ -1,0 +1,8 @@
+{
+ "/datum/recipe": {
+  "vars": {
+   "time": 100
+  },
+  "parent": "/datum"
+ }
+}

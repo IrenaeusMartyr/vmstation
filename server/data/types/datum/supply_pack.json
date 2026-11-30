@@ -1,0 +1,5169 @@
+{
+ "/datum/supply_pack": {
+  "vars": {
+   "name": "Crate",
+   "group": "",
+   "hidden": false,
+   "contraband": false,
+   "cost": 700,
+   "access": false,
+   "accessAny": false,
+   "contains": null,
+   "crateName": "crate",
+   "desc": "",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate"
+   },
+   "dangerous": false,
+   "special": false,
+   "specialEnabled": false,
+   "DropPodOnly": false,
+   "adminSpawned": false,
+   "smallItem": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/supply_pack/costumes_toys": {
+  "vars": {
+   "group": "Costumes & Toys"
+  },
+  "parent": "/datum/supply_pack"
+ },
+ "/datum/supply_pack/costumes_toys/clownpin": {
+  "vars": {
+   "name": "Hilarious Firing Pin Crate",
+   "desc": "I uh... I'm not really sure what this does. Wanna buy it?",
+   "cost": 5000,
+   "contraband": true,
+   "contains": [
+    {
+     "$type": "/obj/item/firing_pin/clown"
+    }
+   ],
+   "crateName": "toy crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/wooden"
+   }
+  },
+  "parent": "/datum/supply_pack/costumes_toys"
+ },
+ "/datum/supply_pack/costumes_toys/costume": {
+  "vars": {
+   "name": "Standard Costume Crate",
+   "desc": "Supply the station's entertainers with the equipment of their trade with these Nanotrasen-approved costumes! Contains a full clown and mime outfit, along with a bike horn and a bottle of nothing.",
+   "cost": 1000,
+   "access": 46,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/backpack/clown"
+    },
+    {
+     "$type": "/obj/item/clothing/shoes/clown_shoes"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/gas/clown_hat"
+    },
+    {
+     "$type": "/obj/item/clothing/under/rank/civilian/clown"
+    },
+    {
+     "$type": "/obj/item/bikehorn"
+    },
+    {
+     "$type": "/obj/item/clothing/under/rank/civilian/mime"
+    },
+    {
+     "$type": "/obj/item/clothing/shoes/sneakers/black"
+    },
+    {
+     "$type": "/obj/item/clothing/gloves/color/white"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/gas/mime"
+    },
+    {
+     "$type": "/obj/item/clothing/head/frenchberet"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/suspenders"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/drinks/bottle/bottleofnothing"
+    },
+    {
+     "$type": "/obj/item/storage/backpack/mime"
+    }
+   ],
+   "crateName": "standard costume crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/wooden"
+   }
+  },
+  "parent": "/datum/supply_pack/costumes_toys"
+ },
+ "/datum/supply_pack/costumes_toys/costume_original": {
+  "vars": {
+   "name": "Original Costume Crate",
+   "desc": "Reenact Shakespearean plays with this assortment of outfits. Contains eight different costumes!",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/head/snowman"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/snowman"
+    },
+    {
+     "$type": "/obj/item/clothing/head/chicken"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/chickensuit"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/gas/monkeymask"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/monkeysuit"
+    },
+    {
+     "$type": "/obj/item/clothing/head/cardborg"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/cardborg"
+    },
+    {
+     "$type": "/obj/item/clothing/head/xenos"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/xenos"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/hooded/ian_costume"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/hooded/carp_costume"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/hooded/bee_costume"
+    }
+   ],
+   "crateName": "original costume crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/wooden"
+   }
+  },
+  "parent": "/datum/supply_pack/costumes_toys"
+ },
+ "/datum/supply_pack/costumes_toys/foamforce": {
+  "vars": {
+   "name": "Foam Force Crate",
+   "desc": "Break out the big guns with eight Foam Force shotguns!",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/gun/ballistic/shotgun/toy"
+    },
+    {
+     "$type": "/obj/item/gun/ballistic/shotgun/toy"
+    },
+    {
+     "$type": "/obj/item/gun/ballistic/shotgun/toy"
+    },
+    {
+     "$type": "/obj/item/gun/ballistic/shotgun/toy"
+    },
+    {
+     "$type": "/obj/item/gun/ballistic/shotgun/toy"
+    },
+    {
+     "$type": "/obj/item/gun/ballistic/shotgun/toy"
+    },
+    {
+     "$type": "/obj/item/gun/ballistic/shotgun/toy"
+    },
+    {
+     "$type": "/obj/item/gun/ballistic/shotgun/toy"
+    }
+   ],
+   "crateName": "foam force crate"
+  },
+  "parent": "/datum/supply_pack/costumes_toys"
+ },
+ "/datum/supply_pack/costumes_toys/foamforce/bonus": {
+  "vars": {
+   "name": "Foam Force Pistols Crate",
+   "desc": "Psst.. hey bud... remember those old foam force pistols that got discontinued for being too cool? Well I got two of those right here with your name on em. I'll even throw in a spare mag for each, waddya say?",
+   "contraband": true,
+   "cost": 4000,
+   "contains": [
+    {
+     "$type": "/obj/item/gun/ballistic/automatic/toy/pistol"
+    },
+    {
+     "$type": "/obj/item/gun/ballistic/automatic/toy/pistol"
+    },
+    {
+     "$type": "/obj/item/ammo_box/magazine/toy/pistol"
+    },
+    {
+     "$type": "/obj/item/ammo_box/magazine/toy/pistol"
+    }
+   ],
+   "crateName": "foam force crate"
+  },
+  "parent": "/datum/supply_pack/costumes_toys/foamforce"
+ },
+ "/datum/supply_pack/costumes_toys/formalwear": {
+  "vars": {
+   "name": "Formalwear Crate",
+   "desc": "You're gonna like the way you look, I guaranteed it. Contains an asston of fancy clothing.",
+   "cost": 3000,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/under/dress/blacktango"
+    },
+    {
+     "$type": "/obj/item/clothing/under/misc/assistantformal"
+    },
+    {
+     "$type": "/obj/item/clothing/under/misc/assistantformal"
+    },
+    {
+     "$type": "/obj/item/clothing/under/rank/civilian/lawyer/bluesuit"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/toggle/lawyer"
+    },
+    {
+     "$type": "/obj/item/clothing/under/rank/civilian/lawyer/purpsuit"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/toggle/lawyer/purple"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/toggle/lawyer/black"
+    },
+    {
+     "$type": "/obj/item/clothing/accessory/waistcoat"
+    },
+    {
+     "$type": "/obj/item/clothing/neck/tie/blue"
+    },
+    {
+     "$type": "/obj/item/clothing/neck/tie/red"
+    },
+    {
+     "$type": "/obj/item/clothing/neck/tie/black"
+    },
+    {
+     "$type": "/obj/item/clothing/head/bowler"
+    },
+    {
+     "$type": "/obj/item/clothing/head/fedora"
+    },
+    {
+     "$type": "/obj/item/clothing/head/flatcap"
+    },
+    {
+     "$type": "/obj/item/clothing/head/beret"
+    },
+    {
+     "$type": "/obj/item/clothing/head/that"
+    },
+    {
+     "$type": "/obj/item/clothing/shoes/laceup"
+    },
+    {
+     "$type": "/obj/item/clothing/shoes/laceup"
+    },
+    {
+     "$type": "/obj/item/clothing/shoes/laceup"
+    },
+    {
+     "$type": "/obj/item/clothing/under/suit/charcoal"
+    },
+    {
+     "$type": "/obj/item/clothing/under/suit/navy"
+    },
+    {
+     "$type": "/obj/item/clothing/under/suit/burgundy"
+    },
+    {
+     "$type": "/obj/item/clothing/under/suit/checkered"
+    },
+    {
+     "$type": "/obj/item/clothing/under/suit/tan"
+    },
+    {
+     "$type": "/obj/item/lipstick/random"
+    }
+   ],
+   "crateName": "formalwear crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/wooden"
+   }
+  },
+  "parent": "/datum/supply_pack/costumes_toys"
+ },
+ "/datum/supply_pack/costumes_toys/lasertag": {
+  "vars": {
+   "name": "Laser Tag Crate",
+   "desc": "Foam Force is for boys. Laser Tag is for men. Contains three sets of red suits, blue suits, matching helmets, and matching laser tag guns.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/gun/energy/laser/redtag"
+    },
+    {
+     "$type": "/obj/item/gun/energy/laser/redtag"
+    },
+    {
+     "$type": "/obj/item/gun/energy/laser/redtag"
+    },
+    {
+     "$type": "/obj/item/gun/energy/laser/bluetag"
+    },
+    {
+     "$type": "/obj/item/gun/energy/laser/bluetag"
+    },
+    {
+     "$type": "/obj/item/gun/energy/laser/bluetag"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/redtag"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/redtag"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/redtag"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/bluetag"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/bluetag"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/bluetag"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/redtaghelm"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/redtaghelm"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/redtaghelm"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/bluetaghelm"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/bluetaghelm"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/bluetaghelm"
+    }
+   ],
+   "crateName": "laser tag crate"
+  },
+  "parent": "/datum/supply_pack/costumes_toys"
+ },
+ "/datum/supply_pack/costumes_toys/lasertag/pins": {
+  "vars": {
+   "name": "Laser Tag Firing Pins Crate",
+   "desc": "Three laser tag firing pins used in laser-tag units to ensure users are wearing their vests.",
+   "cost": 3000,
+   "contraband": true,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/box/lasertagpins"
+    }
+   ],
+   "crateName": "laser tag crate"
+  },
+  "parent": "/datum/supply_pack/costumes_toys/lasertag"
+ },
+ "/datum/supply_pack/costumes_toys/mech_suits": {
+  "vars": {
+   "name": "Mech Pilot's Suit Crate",
+   "desc": "Suits for piloting big robots. Contains all three colors!",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/under/costume/mech_suit"
+    },
+    {
+     "$type": "/obj/item/clothing/under/costume/mech_suit/white"
+    },
+    {
+     "$type": "/obj/item/clothing/under/costume/mech_suit/blue"
+    }
+   ],
+   "crateName": "mech pilot's suit crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/wooden"
+   }
+  },
+  "parent": "/datum/supply_pack/costumes_toys"
+ },
+ "/datum/supply_pack/costumes_toys/randomised": {
+  "vars": {
+   "name": "Collectable Hats Crate",
+   "desc": "Flaunt your status with three unique, highly-collectable hats!",
+   "cost": 20000,
+   "numContained": 3,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/head/collectable/chef"
+    },
+    {
+     "$type": "/obj/item/clothing/head/collectable/paper"
+    },
+    {
+     "$type": "/obj/item/clothing/head/collectable/tophat"
+    },
+    {
+     "$type": "/obj/item/clothing/head/collectable/captain"
+    },
+    {
+     "$type": "/obj/item/clothing/head/collectable/beret"
+    },
+    {
+     "$type": "/obj/item/clothing/head/collectable/welding"
+    },
+    {
+     "$type": "/obj/item/clothing/head/collectable/flatcap"
+    },
+    {
+     "$type": "/obj/item/clothing/head/collectable/pirate"
+    },
+    {
+     "$type": "/obj/item/clothing/head/collectable/kitty"
+    },
+    {
+     "$type": "/obj/item/clothing/head/collectable/rabbitears"
+    },
+    {
+     "$type": "/obj/item/clothing/head/collectable/wizard"
+    },
+    {
+     "$type": "/obj/item/clothing/head/collectable/hardhat"
+    },
+    {
+     "$type": "/obj/item/clothing/head/collectable/HoS"
+    },
+    {
+     "$type": "/obj/item/clothing/head/collectable/HoP"
+    },
+    {
+     "$type": "/obj/item/clothing/head/collectable/thunderdome"
+    },
+    {
+     "$type": "/obj/item/clothing/head/collectable/swat"
+    },
+    {
+     "$type": "/obj/item/clothing/head/collectable/slime"
+    },
+    {
+     "$type": "/obj/item/clothing/head/collectable/police"
+    },
+    {
+     "$type": "/obj/item/clothing/head/collectable/slime"
+    },
+    {
+     "$type": "/obj/item/clothing/head/collectable/xenom"
+    },
+    {
+     "$type": "/obj/item/clothing/head/collectable/petehat"
+    }
+   ],
+   "crateName": "collectable hats crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/wooden"
+   }
+  },
+  "parent": "/datum/supply_pack/costumes_toys"
+ },
+ "/datum/supply_pack/costumes_toys/randomised/contraband": {
+  "vars": {
+   "name": "Contraband Crate",
+   "desc": "Psst.. bud... want some contraband? I can get you a poster, some nice cigs, dank, even some sponsored items...you know, the good stuff. Just keep it away from the cops, kay?",
+   "contraband": true,
+   "cost": 3000,
+   "numContained": 7,
+   "contains": [
+    {
+     "$type": "/obj/item/poster/random_contraband"
+    },
+    {
+     "$type": "/obj/item/poster/random_contraband"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/cannabis"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/cannabis/rainbow"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/cannabis/white"
+    },
+    {
+     "$type": "/obj/item/storage/pill_bottle/zoom"
+    },
+    {
+     "$type": "/obj/item/storage/pill_bottle/happy"
+    },
+    {
+     "$type": "/obj/item/storage/pill_bottle/lsd"
+    },
+    {
+     "$type": "/obj/item/storage/pill_bottle/aranesp"
+    },
+    {
+     "$type": "/obj/item/storage/pill_bottle/stimulant"
+    },
+    {
+     "$type": "/obj/item/toy/cards/deck/syndicate"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/drinks/bottle/absinthe"
+    },
+    {
+     "$type": "/obj/item/clothing/under/syndicate/tacticool"
+    },
+    {
+     "$type": "/obj/item/storage/fancy/cigarettes/cigpack_syndicate"
+    },
+    {
+     "$type": "/obj/item/storage/fancy/cigarettes/cigpack_shadyjims"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/gas/syndicate"
+    },
+    {
+     "$type": "/obj/item/clothing/neck/necklace/dope"
+    },
+    {
+     "$type": "/obj/item/vending_refill/donksoft"
+    }
+   ],
+   "crateName": "crate"
+  },
+  "parent": "/datum/supply_pack/costumes_toys/randomised"
+ },
+ "/datum/supply_pack/costumes_toys/randomised/toys": {
+  "vars": {
+   "name": "Toy Crate",
+   "desc": "Who cares about pride and accomplishment? Skip the gaming and get straight to the sweet rewards with this product! Contains five random toys. Warranty void if used to prank research directors.",
+   "cost": 5000,
+   "numContained": 5,
+   "contains": [],
+   "crateName": "toy crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/wooden"
+   }
+  },
+  "parent": "/datum/supply_pack/costumes_toys/randomised"
+ },
+ "/datum/supply_pack/costumes_toys/wardrobes": {
+  "vars": {},
+  "parent": "/datum/supply_pack/costumes_toys"
+ },
+ "/datum/supply_pack/costumes_toys/wardrobes/autodrobe": {
+  "vars": {
+   "name": "Autodrobe Supply Crate",
+   "desc": "Autodrobe missing your favorite dress? Solve that issue today with this autodrobe refill.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/autodrobe"
+    }
+   ],
+   "crateName": "autodrobe supply crate"
+  },
+  "parent": "/datum/supply_pack/costumes_toys/wardrobes"
+ },
+ "/datum/supply_pack/costumes_toys/wardrobes/cargo": {
+  "vars": {
+   "name": "Cargo Wardrobe Supply Crate",
+   "desc": "This crate contains a refill for the CargoDrobe.",
+   "cost": 750,
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/wardrobe/cargo_wardrobe"
+    }
+   ],
+   "crateName": "cargo department supply crate"
+  },
+  "parent": "/datum/supply_pack/costumes_toys/wardrobes"
+ },
+ "/datum/supply_pack/costumes_toys/wardrobes/engineering": {
+  "vars": {
+   "name": "Engineering Wardrobe Supply Crate",
+   "desc": "This crate contains refills for the EngiDrobe and AtmosDrobe.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/wardrobe/engi_wardrobe"
+    },
+    {
+     "$type": "/obj/item/vending_refill/wardrobe/atmos_wardrobe"
+    }
+   ],
+   "crateName": "engineering department wardrobe supply crate"
+  },
+  "parent": "/datum/supply_pack/costumes_toys/wardrobes"
+ },
+ "/datum/supply_pack/costumes_toys/wardrobes/general": {
+  "vars": {
+   "name": "General Wardrobes Supply Crate",
+   "desc": "This crate contains refills for the CuraDrobe, BarDrobe, ChefDrobe, JaniDrobe, ChapDrobe.",
+   "cost": 3750,
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/wardrobe/curator_wardrobe"
+    },
+    {
+     "$type": "/obj/item/vending_refill/wardrobe/bar_wardrobe"
+    },
+    {
+     "$type": "/obj/item/vending_refill/wardrobe/chef_wardrobe"
+    },
+    {
+     "$type": "/obj/item/vending_refill/wardrobe/jani_wardrobe"
+    },
+    {
+     "$type": "/obj/item/vending_refill/wardrobe/chap_wardrobe"
+    }
+   ],
+   "crateName": "general wardrobes vendor refills"
+  },
+  "parent": "/datum/supply_pack/costumes_toys/wardrobes"
+ },
+ "/datum/supply_pack/costumes_toys/wardrobes/hydroponics": {
+  "vars": {
+   "name": "Hydrobe Supply Crate",
+   "desc": "This crate contains a refill for the Hydrobe.",
+   "cost": 750,
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/wardrobe/hydro_wardrobe"
+    }
+   ],
+   "crateName": "hydrobe supply crate"
+  },
+  "parent": "/datum/supply_pack/costumes_toys/wardrobes"
+ },
+ "/datum/supply_pack/costumes_toys/wardrobes/medical": {
+  "vars": {
+   "name": "Medical Wardrobe Supply Crate",
+   "desc": "This crate contains refills for the MediDrobe, ChemDrobe, GeneDrobe, and ViroDrobe.",
+   "cost": 3000,
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/wardrobe/medi_wardrobe"
+    },
+    {
+     "$type": "/obj/item/vending_refill/wardrobe/chem_wardrobe"
+    },
+    {
+     "$type": "/obj/item/vending_refill/wardrobe/gene_wardrobe"
+    },
+    {
+     "$type": "/obj/item/vending_refill/wardrobe/viro_wardrobe"
+    }
+   ],
+   "crateName": "medical department wardrobe supply crate"
+  },
+  "parent": "/datum/supply_pack/costumes_toys/wardrobes"
+ },
+ "/datum/supply_pack/costumes_toys/wardrobes/science": {
+  "vars": {
+   "name": "Science Wardrobe Supply Crate",
+   "desc": "This crate contains refills for the SciDrobe and RoboDrobe.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/wardrobe/robo_wardrobe"
+    },
+    {
+     "$type": "/obj/item/vending_refill/wardrobe/science_wardrobe"
+    }
+   ],
+   "crateName": "science department wardrobe supply crate"
+  },
+  "parent": "/datum/supply_pack/costumes_toys/wardrobes"
+ },
+ "/datum/supply_pack/costumes_toys/wardrobes/security": {
+  "vars": {
+   "name": "Security Wardrobe Supply Crate",
+   "desc": "This crate contains refills for the SecDrobe and LawDrobe.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/wardrobe/sec_wardrobe"
+    },
+    {
+     "$type": "/obj/item/vending_refill/wardrobe/law_wardrobe"
+    }
+   ],
+   "crateName": "security department supply crate"
+  },
+  "parent": "/datum/supply_pack/costumes_toys/wardrobes"
+ },
+ "/datum/supply_pack/costumes_toys/wizard": {
+  "vars": {
+   "name": "Wizard Costume Crate",
+   "desc": "Pretend to join the Wizard Federation with this full wizard outfit! Nanotrasen would like to remind its employees that actually joining the Wizard Federation is subject to termination of job and life.",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/staff"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/wizrobe/fake"
+    },
+    {
+     "$type": "/obj/item/clothing/shoes/sandal"
+    },
+    {
+     "$type": "/obj/item/clothing/head/wizard/fake"
+    }
+   ],
+   "crateName": "wizard costume crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/wooden"
+   }
+  },
+  "parent": "/datum/supply_pack/costumes_toys"
+ },
+ "/datum/supply_pack/critter": {
+  "vars": {
+   "group": "Livestock",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/critter"
+   }
+  },
+  "parent": "/datum/supply_pack"
+ },
+ "/datum/supply_pack/critter/butterfly": {
+  "vars": {
+   "name": "Butterflies Crate",
+   "desc": "Not a very dangerous insect, but they do give off a better image than, say, flies or cockroaches.",
+   "contraband": true,
+   "cost": 5000,
+   "contains": [
+    {
+     "$type": "/mob/living/simple_animal/butterfly"
+    }
+   ],
+   "crateName": "entomology samples crate"
+  },
+  "parent": "/datum/supply_pack/critter"
+ },
+ "/datum/supply_pack/critter/cat": {
+  "vars": {
+   "name": "Cat Crate",
+   "desc": "The cat goes meow! Comes with a collar and a nice cat toy! Cheeseburger not included.",
+   "cost": 5000,
+   "contains": [
+    {
+     "$type": "/mob/living/simple_animal/pet/cat"
+    },
+    {
+     "$type": "/obj/item/clothing/neck/petcollar"
+    },
+    {
+     "$type": "/obj/item/toy/cattoy"
+    }
+   ],
+   "crateName": "cat crate"
+  },
+  "parent": "/datum/supply_pack/critter"
+ },
+ "/datum/supply_pack/critter/chick": {
+  "vars": {
+   "name": "Chicken Crate",
+   "desc": "The chicken goes bwaak!",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/mob/living/simple_animal/chick"
+    }
+   ],
+   "crateName": "chicken crate"
+  },
+  "parent": "/datum/supply_pack/critter"
+ },
+ "/datum/supply_pack/critter/corgi": {
+  "vars": {
+   "name": "Corgi Crate",
+   "desc": "Considered the optimal dog breed by thousands of research scientists, this Corgi is but one dog from the millions of Ian's noble bloodline. Comes with a cute collar!",
+   "cost": 5000,
+   "contains": [
+    {
+     "$type": "/mob/living/simple_animal/pet/dog/corgi"
+    },
+    {
+     "$type": "/obj/item/clothing/neck/petcollar"
+    }
+   ],
+   "crateName": "corgi crate"
+  },
+  "parent": "/datum/supply_pack/critter"
+ },
+ "/datum/supply_pack/critter/corgis": {
+  "vars": {},
+  "parent": "/datum/supply_pack/critter"
+ },
+ "/datum/supply_pack/critter/corgis/exotic": {
+  "vars": {
+   "name": "Exotic Corgi Crate",
+   "desc": "Corgis fit for a king, these corgis come in a unique color to signify their superiority. Comes with a cute collar!",
+   "cost": 5500,
+   "contains": [
+    {
+     "$type": "/mob/living/simple_animal/pet/dog/corgi/exoticcorgi"
+    },
+    {
+     "$type": "/obj/item/clothing/neck/petcollar"
+    }
+   ],
+   "crateName": "exotic corgi crate"
+  },
+  "parent": "/datum/supply_pack/critter/corgis"
+ },
+ "/datum/supply_pack/critter/cow": {
+  "vars": {
+   "name": "Cow Crate",
+   "desc": "The cow goes moo!",
+   "cost": 3000,
+   "contains": [
+    {
+     "$type": "/mob/living/simple_animal/cow"
+    }
+   ],
+   "crateName": "cow crate"
+  },
+  "parent": "/datum/supply_pack/critter"
+ },
+ "/datum/supply_pack/critter/crab": {
+  "vars": {
+   "name": "Crab Rocket",
+   "desc": "CRAAAAAAB ROCKET. CRAB ROCKET. CRAB ROCKET. CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB ROCKET. CRAFT. ROCKET. BUY. CRAFT ROCKET. CRAB ROOOCKET. CRAB ROOOOCKET. CRAB CRAB CRAB CRAB CRAB CRAB CRAB CRAB ROOOOOOOOOOOOOOOOOOOOOOCK EEEEEEEEEEEEEEEEEEEEEEEEE EEEETTTTTTTTTTTTAAAAAAAAA AAAHHHHHHHHHHHHH. CRAB ROCKET. CRAAAB ROCKEEEEEEEEEGGGGHHHHTT CRAB CRAB CRAABROCKET CRAB ROCKEEEET.",
+   "cost": 5000,
+   "contains": [
+    {
+     "$type": "/mob/living/simple_animal/crab"
+    }
+   ],
+   "crateName": "look sir free crabs",
+   "DropPodOnly": true
+  },
+  "parent": "/datum/supply_pack/critter"
+ },
+ "/datum/supply_pack/critter/fox": {
+  "vars": {
+   "name": "Fox Crate",
+   "desc": "The fox goes...? Comes with a collar!",
+   "cost": 5000,
+   "contains": [
+    {
+     "$type": "/mob/living/simple_animal/pet/fox"
+    },
+    {
+     "$type": "/obj/item/clothing/neck/petcollar"
+    }
+   ],
+   "crateName": "fox crate"
+  },
+  "parent": "/datum/supply_pack/critter"
+ },
+ "/datum/supply_pack/critter/goat": {
+  "vars": {
+   "name": "Goat Crate",
+   "desc": "The goat goes baa! Warranty void if used as a replacement for Pete.",
+   "cost": 2500,
+   "contains": [
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/goat"
+    }
+   ],
+   "crateName": "goat crate"
+  },
+  "parent": "/datum/supply_pack/critter"
+ },
+ "/datum/supply_pack/critter/monkey": {
+  "vars": {
+   "name": "Monkey Cube Crate",
+   "desc": "Stop monkeying around! Contains seven monkey cubes. Just add water!",
+   "cost": 2000,
+   "contains": {
+    "$raw": "list (/obj/item/storage/box/monkeycubes)"
+   },
+   "crateType": {
+    "$type": "/obj/structure/closet/crate"
+   },
+   "crateName": "monkey cube crate"
+  },
+  "parent": "/datum/supply_pack/critter"
+ },
+ "/datum/supply_pack/critter/parrot": {
+  "vars": {
+   "name": "Bird Crate",
+   "desc": "Contains five expert telecommunication birds.",
+   "cost": 4000,
+   "contains": [
+    {
+     "$type": "/mob/living/simple_animal/parrot"
+    }
+   ],
+   "crateName": "parrot crate"
+  },
+  "parent": "/datum/supply_pack/critter"
+ },
+ "/datum/supply_pack/critter/pug": {
+  "vars": {
+   "name": "Pug Crate",
+   "desc": "Like a normal dog, but... squished. Comes with a nice collar!",
+   "cost": 5000,
+   "contains": [
+    {
+     "$type": "/mob/living/simple_animal/pet/dog/pug"
+    },
+    {
+     "$type": "/obj/item/clothing/neck/petcollar"
+    }
+   ],
+   "crateName": "pug crate"
+  },
+  "parent": "/datum/supply_pack/critter"
+ },
+ "/datum/supply_pack/critter/snake": {
+  "vars": {
+   "name": "Snake Crate",
+   "desc": "Tired of these MOTHER FUCKING snakes on this MOTHER FUCKING space station? Then this isn't the crate for you. Contains three poisonous snakes.",
+   "cost": 3000,
+   "contains": [
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/poison/snake"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/poison/snake"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/poison/snake"
+    }
+   ],
+   "crateName": "snake crate"
+  },
+  "parent": "/datum/supply_pack/critter"
+ },
+ "/datum/supply_pack/emergency": {
+  "vars": {
+   "group": "Emergency"
+  },
+  "parent": "/datum/supply_pack"
+ },
+ "/datum/supply_pack/emergency/atmostank": {
+  "vars": {
+   "name": "Firefighting Tank Backpack",
+   "desc": "Mow down fires with this high-capacity fire fighting tank backpack. Requires Atmospherics access to open.",
+   "cost": 1000,
+   "access": 24,
+   "contains": [
+    {
+     "$type": "/obj/item/watertank/atmos"
+    }
+   ],
+   "crateName": "firefighting backpack crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure"
+   }
+  },
+  "parent": "/datum/supply_pack/emergency"
+ },
+ "/datum/supply_pack/emergency/bio": {
+  "vars": {
+   "name": "Biological Emergency Crate",
+   "desc": "This crate holds 2 full bio suits which will protect you from viruses.",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/head/bio_hood"
+    },
+    {
+     "$type": "/obj/item/clothing/head/bio_hood"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/bio_suit"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/bio_suit"
+    },
+    {
+     "$type": "/obj/item/storage/bag/bio"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/syringe/antiviral"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/syringe/antiviral"
+    },
+    {
+     "$type": "/obj/item/clothing/gloves/color/latex/nitrile"
+    },
+    {
+     "$type": "/obj/item/clothing/gloves/color/latex/nitrile"
+    }
+   ],
+   "crateName": "bio suit crate"
+  },
+  "parent": "/datum/supply_pack/emergency"
+ },
+ "/datum/supply_pack/emergency/bomb": {
+  "vars": {
+   "name": "Explosive Emergency Crate",
+   "desc": "Science gone bonkers? Beeping behind the airlock? Buy now and be the hero the station des... I mean needs! (time not included)",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/head/bomb_hood"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/bomb_suit"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/gas"
+    },
+    {
+     "$type": "/obj/item/screwdriver"
+    },
+    {
+     "$type": "/obj/item/wirecutters"
+    },
+    {
+     "$type": "/obj/item/multitool"
+    }
+   ],
+   "crateName": "bomb suit crate"
+  },
+  "parent": "/datum/supply_pack/emergency"
+ },
+ "/datum/supply_pack/emergency/equipment": {
+  "vars": {
+   "name": "Emergency Bot/Internals Crate",
+   "desc": "Explosions got you down? These supplies are guaranteed to patch up holes, in stations and people alike! Comes with two floorbots, two medbots, five oxygen masks and five small oxygen tanks.",
+   "cost": 3500,
+   "contains": [
+    {
+     "$type": "/mob/living/simple_animal/bot/floorbot"
+    },
+    {
+     "$type": "/mob/living/simple_animal/bot/floorbot"
+    },
+    {
+     "$type": "/mob/living/simple_animal/bot/medbot"
+    },
+    {
+     "$type": "/mob/living/simple_animal/bot/medbot"
+    },
+    {
+     "$type": "/obj/item/tank/internals/air"
+    },
+    {
+     "$type": "/obj/item/tank/internals/air"
+    },
+    {
+     "$type": "/obj/item/tank/internals/air"
+    },
+    {
+     "$type": "/obj/item/tank/internals/air"
+    },
+    {
+     "$type": "/obj/item/tank/internals/air"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/breath"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/breath"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/breath"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/breath"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/breath"
+    }
+   ],
+   "crateName": "emergency crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/internals"
+   }
+  },
+  "parent": "/datum/supply_pack/emergency"
+ },
+ "/datum/supply_pack/emergency/firefighting": {
+  "vars": {
+   "name": "Firefighting Crate",
+   "desc": "Only you can prevent station fires. Partner up with two firefighter suits, gas masks, flashlights, large oxygen tanks, extinguishers, and hardhats!",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/suit/fire/firefighter"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/fire/firefighter"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/gas"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/gas"
+    },
+    {
+     "$type": "/obj/item/flashlight"
+    },
+    {
+     "$type": "/obj/item/flashlight"
+    },
+    {
+     "$type": "/obj/item/tank/internals/oxygen/red"
+    },
+    {
+     "$type": "/obj/item/tank/internals/oxygen/red"
+    },
+    {
+     "$type": "/obj/item/extinguisher/advanced"
+    },
+    {
+     "$type": "/obj/item/extinguisher/advanced"
+    },
+    {
+     "$type": "/obj/item/clothing/head/hardhat/red"
+    },
+    {
+     "$type": "/obj/item/clothing/head/hardhat/red"
+    }
+   ],
+   "crateName": "firefighting crate"
+  },
+  "parent": "/datum/supply_pack/emergency"
+ },
+ "/datum/supply_pack/emergency/internals": {
+  "vars": {
+   "name": "Internals Crate",
+   "desc": "Master your life energy and control your breathing with three breath masks, three emergency oxygen tanks and three large air tanks.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/mask/gas"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/gas"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/gas"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/breath"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/breath"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/breath"
+    },
+    {
+     "$type": "/obj/item/tank/internals/emergency_oxygen"
+    },
+    {
+     "$type": "/obj/item/tank/internals/emergency_oxygen"
+    },
+    {
+     "$type": "/obj/item/tank/internals/emergency_oxygen"
+    },
+    {
+     "$type": "/obj/item/tank/internals/air"
+    },
+    {
+     "$type": "/obj/item/tank/internals/air"
+    },
+    {
+     "$type": "/obj/item/tank/internals/air"
+    }
+   ],
+   "crateName": "internals crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/internals"
+   }
+  },
+  "parent": "/datum/supply_pack/emergency"
+ },
+ "/datum/supply_pack/emergency/metalfoam": {
+  "vars": {
+   "name": "Metal Foam Grenade Crate",
+   "desc": "Seal up those pesky hull breaches with 7 Metal Foam Grenades.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/box/metalfoam"
+    }
+   ],
+   "crateName": "metal foam grenade crate"
+  },
+  "parent": "/datum/supply_pack/emergency"
+ },
+ "/datum/supply_pack/emergency/plasma_spacesuit": {
+  "vars": {
+   "name": "Plasmaman Space Envirosuits",
+   "desc": "Contains two space-worthy envirosuits for Plasmamen. Order now and we'll throw in two free helmets! Requires EVA access to open.",
+   "cost": 4000,
+   "access": 18,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/suit/space/eva/plasmaman"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/space/eva/plasmaman"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/space/plasmaman"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/space/plasmaman"
+    }
+   ],
+   "crateName": "plasmaman EVA crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure"
+   }
+  },
+  "parent": "/datum/supply_pack/emergency"
+ },
+ "/datum/supply_pack/emergency/plasmaman": {
+  "vars": {
+   "name": "Plasmaman Supply Kit",
+   "desc": "Keep those Plasmamen alive with two sets of Plasmaman outfits. Each set contains a plasmaman jumpsuit, internals tank, and helmet.",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/under/plasmaman"
+    },
+    {
+     "$type": "/obj/item/clothing/under/plasmaman"
+    },
+    {
+     "$type": "/obj/item/tank/internals/plasmaman/belt/full"
+    },
+    {
+     "$type": "/obj/item/tank/internals/plasmaman/belt/full"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/space/plasmaman"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/space/plasmaman"
+    }
+   ],
+   "crateName": "plasmaman supply kit"
+  },
+  "parent": "/datum/supply_pack/emergency"
+ },
+ "/datum/supply_pack/emergency/radiation": {
+  "vars": {
+   "name": "Radiation Protection Crate",
+   "desc": "Survive the Nuclear Apocalypse and Supermatter Engine alike with two sets of Radiation suits. Each set contains a helmet, suit, and Geiger counter. We'll even throw in a bottle of vodka and some glasses too, considering the life-expectancy of people who order this.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/head/radiation"
+    },
+    {
+     "$type": "/obj/item/clothing/head/radiation"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/radiation"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/radiation"
+    },
+    {
+     "$type": "/obj/item/geiger_counter"
+    },
+    {
+     "$type": "/obj/item/geiger_counter"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/drinks/bottle/vodka"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/drinks/drinkingglass/shotglass"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/drinks/drinkingglass/shotglass"
+    }
+   ],
+   "crateName": "radiation protection crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/radiation"
+   }
+  },
+  "parent": "/datum/supply_pack/emergency"
+ },
+ "/datum/supply_pack/emergency/spacesuit": {
+  "vars": {
+   "name": "Space Suit Crate",
+   "desc": "Contains one aging suit from Space-Goodwill and a jetpack. Requires EVA access to open.",
+   "cost": 2500,
+   "access": 18,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/suit/space"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/space"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/breath"
+    },
+    {
+     "$type": "/obj/item/tank/jetpack/carbondioxide"
+    }
+   ],
+   "crateName": "space suit crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure"
+   }
+  },
+  "parent": "/datum/supply_pack/emergency"
+ },
+ "/datum/supply_pack/emergency/specialops": {
+  "vars": {
+   "name": "Special Ops Supplies",
+   "desc": "(*!&@#TOO CHEAP FOR THAT NULL_ENTRY, HUH OPERATIVE? WELL, THIS LITTLE ORDER CAN STILL HELP YOU OUT IN A PINCH. CONTAINS A BOX OF FIVE EMP GRENADES, THREE SMOKEBOMBS, AN INCENDIARY GRENADE, AND A \"SLEEPY PEN\" FULL OF NICE TOXINS!#@*$",
+   "hidden": true,
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/box/emps"
+    },
+    {
+     "$type": "/obj/item/grenade/smokebomb"
+    },
+    {
+     "$type": "/obj/item/grenade/smokebomb"
+    },
+    {
+     "$type": "/obj/item/grenade/smokebomb"
+    },
+    {
+     "$type": "/obj/item/pen/sleepy"
+    },
+    {
+     "$type": "/obj/item/grenade/chem_grenade/incendiary"
+    }
+   ],
+   "crateName": "emergency crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/internals"
+   }
+  },
+  "parent": "/datum/supply_pack/emergency"
+ },
+ "/datum/supply_pack/emergency/vehicle": {
+  "vars": {
+   "name": "Biker Gang Kit",
+   "desc": "TUNNEL SNAKES OWN THIS TOWN. Contains an unbranded All Terrain Vehicle, and a complete gang outfit -- consists of black gloves, a menacing skull bandanna, and a SWEET leather overcoat!",
+   "cost": 2000,
+   "contraband": true,
+   "contains": [
+    {
+     "$type": "/obj/vehicle/ridden/atv"
+    },
+    {
+     "$type": "/obj/item/key"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/jacket/leather/overcoat"
+    },
+    {
+     "$type": "/obj/item/clothing/gloves/color/black"
+    },
+    {
+     "$type": "/obj/item/clothing/head/soft"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/bandana/skull"
+    }
+   ],
+   "crateName": "Biker Kit",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/large"
+   }
+  },
+  "parent": "/datum/supply_pack/emergency"
+ },
+ "/datum/supply_pack/emergency/weedcontrol": {
+  "vars": {
+   "name": "Weed Control Crate",
+   "desc": "Keep those invasive species OUT. Contains a scythe, gasmask, and two anti-weed chemical grenades. Warranty void if used on ambrosia. Requires Hydroponics access to open.",
+   "cost": 1500,
+   "access": 35,
+   "contains": [
+    {
+     "$type": "/obj/item/scythe"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/gas"
+    },
+    {
+     "$type": "/obj/item/grenade/chem_grenade/antiweed"
+    },
+    {
+     "$type": "/obj/item/grenade/chem_grenade/antiweed"
+    }
+   ],
+   "crateName": "weed control crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure/hydroponics"
+   }
+  },
+  "parent": "/datum/supply_pack/emergency"
+ },
+ "/datum/supply_pack/engine": {
+  "vars": {
+   "group": "Engine Construction",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/engineering"
+   }
+  },
+  "parent": "/datum/supply_pack"
+ },
+ "/datum/supply_pack/engine/PA": {
+  "vars": {
+   "name": "Particle Accelerator Crate",
+   "desc": "A supermassive black hole or hyper-powered teslaball are the perfect way to spice up any party! This \"My First Apocalypse\" kit contains everything you need to build your own Particle Accelerator! Ages 10 and up.",
+   "cost": 3000,
+   "contains": [
+    {
+     "$type": "/obj/structure/particle_accelerator/fuel_chamber"
+    },
+    {
+     "$type": "/obj/machinery/particle_accelerator/control_box"
+    },
+    {
+     "$type": "/obj/structure/particle_accelerator/particle_emitter/center"
+    },
+    {
+     "$type": "/obj/structure/particle_accelerator/particle_emitter/left"
+    },
+    {
+     "$type": "/obj/structure/particle_accelerator/particle_emitter/right"
+    },
+    {
+     "$type": "/obj/structure/particle_accelerator/power_box"
+    },
+    {
+     "$type": "/obj/structure/particle_accelerator/end_cap"
+    }
+   ],
+   "crateName": "particle accelerator crate"
+  },
+  "parent": "/datum/supply_pack/engine"
+ },
+ "/datum/supply_pack/engine/collector": {
+  "vars": {
+   "name": "Radiation Collector Crate",
+   "desc": "Contains three radiation collectors. Useful for collecting energy off nearby Supermatter Crystals, Singularities or Teslas!",
+   "cost": 2500,
+   "contains": [
+    {
+     "$type": "/obj/machinery/power/rad_collector"
+    },
+    {
+     "$type": "/obj/machinery/power/rad_collector"
+    },
+    {
+     "$type": "/obj/machinery/power/rad_collector"
+    }
+   ],
+   "crateName": "collector crate"
+  },
+  "parent": "/datum/supply_pack/engine"
+ },
+ "/datum/supply_pack/engine/emitter": {
+  "vars": {
+   "name": "Emitter Crate",
+   "desc": "Useful for powering forcefield generators while destroying locked crates and intruders alike. Contains two high-powered energy emitters. Requires CE access to open.",
+   "cost": 1500,
+   "access": 56,
+   "contains": [
+    {
+     "$type": "/obj/machinery/power/emitter"
+    },
+    {
+     "$type": "/obj/machinery/power/emitter"
+    }
+   ],
+   "crateName": "emitter crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure/engineering"
+   },
+   "dangerous": true
+  },
+  "parent": "/datum/supply_pack/engine"
+ },
+ "/datum/supply_pack/engine/field_gen": {
+  "vars": {
+   "name": "Field Generator Crate",
+   "desc": "Typically the only thing standing between the station and a messy death. Powered by emitters. Contains two field generators.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/machinery/field/generator"
+    },
+    {
+     "$type": "/obj/machinery/field/generator"
+    }
+   ],
+   "crateName": "field generator crate"
+  },
+  "parent": "/datum/supply_pack/engine"
+ },
+ "/datum/supply_pack/engine/grounding_rods": {
+  "vars": {
+   "name": "Grounding Rod Crate",
+   "desc": "Four grounding rods guaranteed to keep any uppity tesla's lightning under control.",
+   "cost": 1700,
+   "contains": [
+    {
+     "$type": "/obj/machinery/power/grounding_rod"
+    },
+    {
+     "$type": "/obj/machinery/power/grounding_rod"
+    },
+    {
+     "$type": "/obj/machinery/power/grounding_rod"
+    },
+    {
+     "$type": "/obj/machinery/power/grounding_rod"
+    }
+   ],
+   "crateName": "grounding rod crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/engineering/electrical"
+   }
+  },
+  "parent": "/datum/supply_pack/engine"
+ },
+ "/datum/supply_pack/engine/sing_gen": {
+  "vars": {
+   "name": "Singularity Generator Crate",
+   "desc": "The key to unlocking the power of Lord Singuloth. Particle Accelerator not included.",
+   "cost": 5000,
+   "contains": [
+    {
+     "$type": "/obj/machinery/the_singularitygen"
+    }
+   ],
+   "crateName": "singularity generator crate"
+  },
+  "parent": "/datum/supply_pack/engine"
+ },
+ "/datum/supply_pack/engine/solar": {
+  "vars": {
+   "name": "Solar Panel Crate",
+   "desc": "Go green with this DIY advanced solar array. Contains twenty one solar assemblies, a solar-control circuit board, and tracker. If you have any questions, please check out the enclosed instruction book.",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/solar_assembly"
+    },
+    {
+     "$type": "/obj/item/solar_assembly"
+    },
+    {
+     "$type": "/obj/item/solar_assembly"
+    },
+    {
+     "$type": "/obj/item/solar_assembly"
+    },
+    {
+     "$type": "/obj/item/solar_assembly"
+    },
+    {
+     "$type": "/obj/item/solar_assembly"
+    },
+    {
+     "$type": "/obj/item/solar_assembly"
+    },
+    {
+     "$type": "/obj/item/solar_assembly"
+    },
+    {
+     "$type": "/obj/item/solar_assembly"
+    },
+    {
+     "$type": "/obj/item/solar_assembly"
+    },
+    {
+     "$type": "/obj/item/solar_assembly"
+    },
+    {
+     "$type": "/obj/item/solar_assembly"
+    },
+    {
+     "$type": "/obj/item/solar_assembly"
+    },
+    {
+     "$type": "/obj/item/solar_assembly"
+    },
+    {
+     "$type": "/obj/item/solar_assembly"
+    },
+    {
+     "$type": "/obj/item/solar_assembly"
+    },
+    {
+     "$type": "/obj/item/solar_assembly"
+    },
+    {
+     "$type": "/obj/item/solar_assembly"
+    },
+    {
+     "$type": "/obj/item/solar_assembly"
+    },
+    {
+     "$type": "/obj/item/solar_assembly"
+    },
+    {
+     "$type": "/obj/item/solar_assembly"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/solar_control"
+    },
+    {
+     "$type": "/obj/item/electronics/tracker"
+    },
+    {
+     "$type": "/obj/item/paper/guides/jobs/engi/solars"
+    }
+   ],
+   "crateName": "solar panel crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/engineering/electrical"
+   }
+  },
+  "parent": "/datum/supply_pack/engine"
+ },
+ "/datum/supply_pack/engine/supermatter_shard": {
+  "vars": {
+   "name": "Supermatter Shard Crate",
+   "desc": "The power of the heavens condensed into a single crystal. Requires CE access to open.",
+   "cost": 10000,
+   "access": 56,
+   "contains": [
+    {
+     "$type": "/obj/machinery/power/supermatter_crystal/shard"
+    }
+   ],
+   "crateName": "supermatter shard crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure/engineering"
+   },
+   "dangerous": true
+  },
+  "parent": "/datum/supply_pack/engine"
+ },
+ "/datum/supply_pack/engine/tesla_coils": {
+  "vars": {
+   "name": "Tesla Coil Crate",
+   "desc": "Whether it's high-voltage executions, creating research points, or just plain old power generation: This pack of four Tesla coils can do it all!",
+   "cost": 2500,
+   "contains": [
+    {
+     "$type": "/obj/machinery/power/tesla_coil"
+    },
+    {
+     "$type": "/obj/machinery/power/tesla_coil"
+    },
+    {
+     "$type": "/obj/machinery/power/tesla_coil"
+    },
+    {
+     "$type": "/obj/machinery/power/tesla_coil"
+    }
+   ],
+   "crateName": "tesla coil crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/engineering/electrical"
+   }
+  },
+  "parent": "/datum/supply_pack/engine"
+ },
+ "/datum/supply_pack/engine/tesla_gen": {
+  "vars": {
+   "name": "Tesla Generator Crate",
+   "desc": "The key to unlocking the power of the Tesla energy ball. Particle Accelerator not included.",
+   "cost": 5000,
+   "contains": [
+    {
+     "$type": "/obj/machinery/the_singularitygen/tesla"
+    }
+   ],
+   "crateName": "tesla generator crate"
+  },
+  "parent": "/datum/supply_pack/engine"
+ },
+ "/datum/supply_pack/engineering": {
+  "vars": {
+   "group": "Engineering",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/engineering"
+   }
+  },
+  "parent": "/datum/supply_pack"
+ },
+ "/datum/supply_pack/engineering/bsa": {
+  "vars": {
+   "name": "Bluespace Artillery Parts",
+   "desc": "The pride of Nanotrasen Naval Command. The legendary Bluespace Artillery Cannon is a devastating feat of human engineering and testament to wartime determination. Highly advanced research is required for proper construction. ",
+   "cost": 15000,
+   "special": true,
+   "contains": [
+    {
+     "$type": "/obj/item/circuitboard/machine/bsa/front"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/bsa/middle"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/bsa/back"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/bsa_control"
+    }
+   ],
+   "crateName": "bluespace artillery parts crate"
+  },
+  "parent": "/datum/supply_pack/engineering"
+ },
+ "/datum/supply_pack/engineering/conveyor": {
+  "vars": {
+   "name": "Conveyor Assembly Crate",
+   "desc": "Keep production moving along with fifteen conveyor belts. Conveyor switch included. If you have any questions, check out the enclosed instruction book.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/conveyor_construct"
+    },
+    {
+     "$type": "/obj/item/conveyor_construct"
+    },
+    {
+     "$type": "/obj/item/conveyor_construct"
+    },
+    {
+     "$type": "/obj/item/conveyor_construct"
+    },
+    {
+     "$type": "/obj/item/conveyor_construct"
+    },
+    {
+     "$type": "/obj/item/conveyor_construct"
+    },
+    {
+     "$type": "/obj/item/conveyor_construct"
+    },
+    {
+     "$type": "/obj/item/conveyor_construct"
+    },
+    {
+     "$type": "/obj/item/conveyor_construct"
+    },
+    {
+     "$type": "/obj/item/conveyor_construct"
+    },
+    {
+     "$type": "/obj/item/conveyor_construct"
+    },
+    {
+     "$type": "/obj/item/conveyor_construct"
+    },
+    {
+     "$type": "/obj/item/conveyor_construct"
+    },
+    {
+     "$type": "/obj/item/conveyor_construct"
+    },
+    {
+     "$type": "/obj/item/conveyor_construct"
+    },
+    {
+     "$type": "/obj/item/conveyor_switch_construct"
+    },
+    {
+     "$type": "/obj/item/paper/guides/conveyor"
+    }
+   ],
+   "crateName": "conveyor assembly crate"
+  },
+  "parent": "/datum/supply_pack/engineering"
+ },
+ "/datum/supply_pack/engineering/dna_probes": {
+  "vars": {
+   "name": "DNA Vault Samplers",
+   "desc": "Contains five DNA probes for use in the DNA vault.",
+   "cost": 3000,
+   "special": true,
+   "contains": [
+    {
+     "$type": "/obj/item/dna_probe"
+    },
+    {
+     "$type": "/obj/item/dna_probe"
+    },
+    {
+     "$type": "/obj/item/dna_probe"
+    },
+    {
+     "$type": "/obj/item/dna_probe"
+    },
+    {
+     "$type": "/obj/item/dna_probe"
+    }
+   ],
+   "crateName": "dna samplers crate"
+  },
+  "parent": "/datum/supply_pack/engineering"
+ },
+ "/datum/supply_pack/engineering/dna_vault": {
+  "vars": {
+   "name": "DNA Vault Parts",
+   "desc": "Secure the longevity of the current state of humanity within this massive library of scientific knowledge, capable of granting superhuman powers and abilities. Highly advanced research is required for proper construction. Also contains five DNA probes.",
+   "cost": 12000,
+   "special": true,
+   "contains": [
+    {
+     "$type": "/obj/item/circuitboard/machine/dna_vault"
+    },
+    {
+     "$type": "/obj/item/dna_probe"
+    },
+    {
+     "$type": "/obj/item/dna_probe"
+    },
+    {
+     "$type": "/obj/item/dna_probe"
+    },
+    {
+     "$type": "/obj/item/dna_probe"
+    },
+    {
+     "$type": "/obj/item/dna_probe"
+    }
+   ],
+   "crateName": "dna vault parts crate"
+  },
+  "parent": "/datum/supply_pack/engineering"
+ },
+ "/datum/supply_pack/engineering/engiequipment": {
+  "vars": {
+   "name": "Engineering Gear Crate",
+   "desc": "Gear up with three toolbelts, high-visibility vests, welding helmets, hardhats, and two pairs of meson goggles!",
+   "cost": 1300,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/belt/utility"
+    },
+    {
+     "$type": "/obj/item/storage/belt/utility"
+    },
+    {
+     "$type": "/obj/item/storage/belt/utility"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/hazardvest"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/hazardvest"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/hazardvest"
+    },
+    {
+     "$type": "/obj/item/clothing/head/welding"
+    },
+    {
+     "$type": "/obj/item/clothing/head/welding"
+    },
+    {
+     "$type": "/obj/item/clothing/head/welding"
+    },
+    {
+     "$type": "/obj/item/clothing/head/hardhat"
+    },
+    {
+     "$type": "/obj/item/clothing/head/hardhat"
+    },
+    {
+     "$type": "/obj/item/clothing/head/hardhat"
+    },
+    {
+     "$type": "/obj/item/clothing/glasses/meson/engine"
+    },
+    {
+     "$type": "/obj/item/clothing/glasses/meson/engine"
+    }
+   ],
+   "crateName": "engineering gear crate"
+  },
+  "parent": "/datum/supply_pack/engineering"
+ },
+ "/datum/supply_pack/engineering/inducers": {
+  "vars": {
+   "name": "NT-75 Electromagnetic Power Inducers Crate",
+   "desc": "No rechargers? No problem, with the NT-75 EPI, you can recharge any standard cell-based equipment anytime, anywhere. Contains two Inducers.",
+   "cost": 2000,
+   "contains": {
+    "$raw": "list(/obj/item/inducer/sci {cell_type = /obj/item/stock_parts/cell/inducer_supply; opened = 0}, /obj/item/inducer/sci {cell_type = /obj/item/stock_parts/cell/inducer_supply; opened = 0})"
+   },
+   "crateName": "inducer crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/engineering/electrical"
+   }
+  },
+  "parent": "/datum/supply_pack/engineering"
+ },
+ "/datum/supply_pack/engineering/pacman": {
+  "vars": {
+   "name": "P.A.C.M.A.N Generator Crate",
+   "desc": "Engineers can't set up the engine? Not an issue for you, once you get your hands on this P.A.C.M.A.N. Generator! Takes in plasma and spits out sweet sweet energy.",
+   "cost": 2500,
+   "contains": [
+    {
+     "$type": "/obj/machinery/power/port_gen/pacman"
+    }
+   ],
+   "crateName": "PACMAN generator crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/engineering/electrical"
+   }
+  },
+  "parent": "/datum/supply_pack/engineering"
+ },
+ "/datum/supply_pack/engineering/power": {
+  "vars": {
+   "name": "Power Cell Crate",
+   "desc": "Looking for power overwhelming? Look no further. Contains three high-voltage power cells.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/stock_parts/cell/high"
+    },
+    {
+     "$type": "/obj/item/stock_parts/cell/high"
+    },
+    {
+     "$type": "/obj/item/stock_parts/cell/high"
+    }
+   ],
+   "crateName": "power cell crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/engineering/electrical"
+   }
+  },
+  "parent": "/datum/supply_pack/engineering"
+ },
+ "/datum/supply_pack/engineering/powergamermitts": {
+  "vars": {
+   "name": "Insulated Gloves Crate",
+   "desc": "The backbone of modern society. Barely ever ordered for actual engineering. Contains three insulated gloves.",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/gloves/color/yellow"
+    },
+    {
+     "$type": "/obj/item/clothing/gloves/color/yellow"
+    },
+    {
+     "$type": "/obj/item/clothing/gloves/color/yellow"
+    }
+   ],
+   "crateName": "insulated gloves crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/engineering/electrical"
+   }
+  },
+  "parent": "/datum/supply_pack/engineering"
+ },
+ "/datum/supply_pack/engineering/ripley": {
+  "vars": {
+   "name": "APLU MK-I Crate",
+   "desc": "A do-it-yourself kit for building an ALPU MK-I \"Ripley\", designed for lifting and carrying heavy equipment, and other station tasks. Batteries not included.",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/mecha_parts/chassis/ripley"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/ripley_torso"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/ripley_right_arm"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/ripley_left_arm"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/ripley_right_leg"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/part/ripley_left_leg"
+    },
+    {
+     "$type": "/obj/item/stock_parts/capacitor"
+    },
+    {
+     "$type": "/obj/item/stock_parts/scanning_module"
+    },
+    {
+     "$type": "/obj/item/circuitboard/mecha/ripley/main"
+    },
+    {
+     "$type": "/obj/item/circuitboard/mecha/ripley/peripherals"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/mecha_equipment/drill"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/mecha_equipment/hydraulic_clamp"
+    }
+   ],
+   "crateName": "APLU MK-I kit"
+  },
+  "parent": "/datum/supply_pack/engineering"
+ },
+ "/datum/supply_pack/engineering/shield_sat": {
+  "vars": {
+   "name": "Shield Generator Satellite",
+   "desc": "Protect the very existence of this station with these Anti-Meteor defenses. Contains three Shield Generator Satellites.",
+   "cost": 3000,
+   "special": true,
+   "contains": [
+    {
+     "$type": "/obj/machinery/satellite/meteor_shield"
+    },
+    {
+     "$type": "/obj/machinery/satellite/meteor_shield"
+    },
+    {
+     "$type": "/obj/machinery/satellite/meteor_shield"
+    }
+   ],
+   "crateName": "shield sat crate"
+  },
+  "parent": "/datum/supply_pack/engineering"
+ },
+ "/datum/supply_pack/engineering/shield_sat_control": {
+  "vars": {
+   "name": "Shield System Control Board",
+   "desc": "A control system for the Shield Generator Satellite system.",
+   "cost": 5000,
+   "special": true,
+   "contains": [
+    {
+     "$type": "/obj/item/circuitboard/computer/sat_control"
+    }
+   ],
+   "crateName": "shield control board crate"
+  },
+  "parent": "/datum/supply_pack/engineering"
+ },
+ "/datum/supply_pack/engineering/shieldgen": {
+  "vars": {
+   "name": "Anti-breach Shield Projector Crate",
+   "desc": "Hull breaches again? Say no more with the Nanotrasen Anti-Breach Shield Projector! Uses forcefield technology to keep the air in, and the space out. Contains two shield projectors.",
+   "cost": 2500,
+   "contains": [
+    {
+     "$type": "/obj/machinery/shieldgen"
+    },
+    {
+     "$type": "/obj/machinery/shieldgen"
+    }
+   ],
+   "crateName": "anti-breach shield projector crate"
+  },
+  "parent": "/datum/supply_pack/engineering"
+ },
+ "/datum/supply_pack/engineering/shuttle_engine": {
+  "vars": {
+   "name": "Shuttle Engine Crate",
+   "desc": "Through advanced bluespace-shenanigans, our engineers have managed to fit an entire shuttle engine into one tiny little crate. Requires CE access to open.",
+   "cost": 5000,
+   "access": 56,
+   "contains": [
+    {
+     "$type": "/obj/structure/shuttle/engine/propulsion/burst/cargo"
+    }
+   ],
+   "crateName": "shuttle engine crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure/engineering"
+   },
+   "special": true
+  },
+  "parent": "/datum/supply_pack/engineering"
+ },
+ "/datum/supply_pack/engineering/sologamermitts": {
+  "vars": {
+   "name": "Insulated Gloves Single-Pack",
+   "desc": "The backbone of modern society. Barely ever ordered for actual engineering. Single Order.",
+   "cost": 800,
+   "smallItem": true,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/gloves/color/yellow"
+    }
+   ]
+  },
+  "parent": "/datum/supply_pack/engineering"
+ },
+ "/datum/supply_pack/engineering/tools": {
+  "vars": {
+   "name": "Toolbox Crate",
+   "desc": "Any robust spaceman is never far from their trusty toolbox. Contains three electrical toolboxes and three mechanical toolboxes.",
+   "contains": [
+    {
+     "$type": "/obj/item/storage/toolbox/electrical"
+    },
+    {
+     "$type": "/obj/item/storage/toolbox/electrical"
+    },
+    {
+     "$type": "/obj/item/storage/toolbox/electrical"
+    },
+    {
+     "$type": "/obj/item/storage/toolbox/mechanical"
+    },
+    {
+     "$type": "/obj/item/storage/toolbox/mechanical"
+    },
+    {
+     "$type": "/obj/item/storage/toolbox/mechanical"
+    }
+   ],
+   "cost": 1000,
+   "crateName": "toolbox crate"
+  },
+  "parent": "/datum/supply_pack/engineering"
+ },
+ "/datum/supply_pack/materials": {
+  "vars": {
+   "group": "Canisters & Materials"
+  },
+  "parent": "/datum/supply_pack"
+ },
+ "/datum/supply_pack/materials/bz": {
+  "vars": {
+   "name": "BZ Canister Crate",
+   "desc": "Contains a canister of BZ. Requires Toxins access to open.",
+   "cost": 8000,
+   "access": 8,
+   "contains": [
+    {
+     "$type": "/obj/machinery/portable_atmospherics/canister/bz"
+    }
+   ],
+   "crateName": "BZ canister crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure/science"
+   }
+  },
+  "parent": "/datum/supply_pack/materials"
+ },
+ "/datum/supply_pack/materials/carbon_dio": {
+  "vars": {
+   "name": "Carbon Dioxide Canister",
+   "desc": "Contains a canister of Carbon Dioxide.",
+   "cost": 3000,
+   "contains": [
+    {
+     "$type": "/obj/machinery/portable_atmospherics/canister/carbon_dioxide"
+    }
+   ],
+   "crateName": "carbon dioxide canister crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/large"
+   }
+  },
+  "parent": "/datum/supply_pack/materials"
+ },
+ "/datum/supply_pack/materials/cardboard50": {
+  "vars": {
+   "name": "50 Cardboard Sheets",
+   "desc": "Create a bunch of boxes.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/stack/sheet/cardboard/fifty"
+    }
+   ],
+   "crateName": "cardboard sheets crate"
+  },
+  "parent": "/datum/supply_pack/materials"
+ },
+ "/datum/supply_pack/materials/foamtank": {
+  "vars": {
+   "name": "Firefighting Foam Tank Crate",
+   "desc": "Contains a tank of firefighting foam. Also known as \"plasmaman's bane\".",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/structure/reagent_dispensers/foamtank"
+    }
+   ],
+   "crateName": "foam tank crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/large"
+   }
+  },
+  "parent": "/datum/supply_pack/materials"
+ },
+ "/datum/supply_pack/materials/fueltank": {
+  "vars": {
+   "name": "Fuel Tank Crate",
+   "desc": "Contains a welding fuel tank. Caution, highly flammable.",
+   "cost": 800,
+   "contains": [
+    {
+     "$type": "/obj/structure/reagent_dispensers/fueltank"
+    }
+   ],
+   "crateName": "fuel tank crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/large"
+   }
+  },
+  "parent": "/datum/supply_pack/materials"
+ },
+ "/datum/supply_pack/materials/glass50": {
+  "vars": {
+   "name": "50 Glass Sheets",
+   "desc": "Let some nice light in with fifty glass sheets!",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/stack/sheet/glass/fifty"
+    }
+   ],
+   "crateName": "glass sheets crate"
+  },
+  "parent": "/datum/supply_pack/materials"
+ },
+ "/datum/supply_pack/materials/hightank": {
+  "vars": {
+   "name": "Large Water Tank Crate",
+   "desc": "Contains a high-capacity water tank. Useful for botany or other service jobs.",
+   "cost": 1200,
+   "contains": [
+    {
+     "$type": "/obj/structure/reagent_dispensers/watertank/high"
+    }
+   ],
+   "crateName": "high-capacity water tank crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/large"
+   }
+  },
+  "parent": "/datum/supply_pack/materials"
+ },
+ "/datum/supply_pack/materials/metal50": {
+  "vars": {
+   "name": "50 Metal Sheets",
+   "desc": "Any construction project begins with a good stack of fifty metal sheets!",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/stack/sheet/metal/fifty"
+    }
+   ],
+   "crateName": "metal sheets crate"
+  },
+  "parent": "/datum/supply_pack/materials"
+ },
+ "/datum/supply_pack/materials/nitrogen": {
+  "vars": {
+   "name": "Nitrogen Canister",
+   "desc": "Contains a canister of Nitrogen.",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/machinery/portable_atmospherics/canister/nitrogen"
+    }
+   ],
+   "crateName": "nitrogen canister crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/large"
+   }
+  },
+  "parent": "/datum/supply_pack/materials"
+ },
+ "/datum/supply_pack/materials/nitrous_oxide_canister": {
+  "vars": {
+   "name": "Nitrous Oxide Canister",
+   "desc": "Contains a canister of Nitrous Oxide. Requires Atmospherics access to open.",
+   "cost": 3000,
+   "access": 24,
+   "contains": [
+    {
+     "$type": "/obj/machinery/portable_atmospherics/canister/nitrous_oxide"
+    }
+   ],
+   "crateName": "nitrous oxide canister crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure"
+   }
+  },
+  "parent": "/datum/supply_pack/materials"
+ },
+ "/datum/supply_pack/materials/oxygen": {
+  "vars": {
+   "name": "Oxygen Canister",
+   "desc": "Contains a canister of Oxygen. Canned in Druidia.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/machinery/portable_atmospherics/canister/oxygen"
+    }
+   ],
+   "crateName": "oxygen canister crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/large"
+   }
+  },
+  "parent": "/datum/supply_pack/materials"
+ },
+ "/datum/supply_pack/materials/plasteel20": {
+  "vars": {
+   "name": "20 Plasteel Sheets",
+   "desc": "Reinforce the station's integrity with twenty plasteel sheets!",
+   "cost": 7500,
+   "contains": [
+    {
+     "$type": "/obj/item/stack/sheet/plasteel/twenty"
+    }
+   ],
+   "crateName": "plasteel sheets crate"
+  },
+  "parent": "/datum/supply_pack/materials"
+ },
+ "/datum/supply_pack/materials/plasteel50": {
+  "vars": {
+   "name": "50 Plasteel Sheets",
+   "desc": "For when you REALLY have to reinforce something.",
+   "cost": 16500,
+   "contains": [
+    {
+     "$type": "/obj/item/stack/sheet/plasteel/fifty"
+    }
+   ],
+   "crateName": "plasteel sheets crate"
+  },
+  "parent": "/datum/supply_pack/materials"
+ },
+ "/datum/supply_pack/materials/plastic50": {
+  "vars": {
+   "name": "50 Plastic Sheets",
+   "desc": "Build a limitless amount of toys with fifty plastic sheets!",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/stack/sheet/plastic/fifty"
+    }
+   ],
+   "crateName": "plastic sheets crate"
+  },
+  "parent": "/datum/supply_pack/materials"
+ },
+ "/datum/supply_pack/materials/sandstone30": {
+  "vars": {
+   "name": "30 Sandstone Blocks",
+   "desc": "Neither sandy nor stoney, these thirty blocks will still get the job done.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/stack/sheet/mineral/sandstone/thirty"
+    }
+   ],
+   "crateName": "sandstone blocks crate"
+  },
+  "parent": "/datum/supply_pack/materials"
+ },
+ "/datum/supply_pack/materials/water_vapor": {
+  "vars": {
+   "name": "Water Vapor Canister",
+   "desc": "Contains a canister of Water Vapor. I swear to god if you open this in the halls...",
+   "cost": 2500,
+   "contains": [
+    {
+     "$type": "/obj/machinery/portable_atmospherics/canister/water_vapor"
+    }
+   ],
+   "crateName": "water vapor canister crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/large"
+   }
+  },
+  "parent": "/datum/supply_pack/materials"
+ },
+ "/datum/supply_pack/materials/watertank": {
+  "vars": {
+   "name": "Water Tank Crate",
+   "desc": "Contains a tank of dihydrogen monoxide... sounds dangerous.",
+   "cost": 600,
+   "contains": [
+    {
+     "$type": "/obj/structure/reagent_dispensers/watertank"
+    }
+   ],
+   "crateName": "water tank crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/large"
+   }
+  },
+  "parent": "/datum/supply_pack/materials"
+ },
+ "/datum/supply_pack/materials/wood50": {
+  "vars": {
+   "name": "50 Wood Planks",
+   "desc": "Turn cargo's boring metal groundwork into beautiful panelled flooring and much more with fifty wooden planks!",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/stack/sheet/mineral/wood/fifty"
+    }
+   ],
+   "crateName": "wood planks crate"
+  },
+  "parent": "/datum/supply_pack/materials"
+ },
+ "/datum/supply_pack/medical": {
+  "vars": {
+   "group": "Medical",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/medical"
+   }
+  },
+  "parent": "/datum/supply_pack"
+ },
+ "/datum/supply_pack/medical/bloodpacks": {
+  "vars": {
+   "name": "Blood Pack Variety Crate",
+   "desc": "Contains eight different blood packs for reintroducing blood to patients.",
+   "cost": 3500,
+   "contains": [
+    {
+     "$type": "/obj/item/reagent_containers/blood"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/blood"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/blood/APlus"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/blood/AMinus"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/blood/BPlus"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/blood/BMinus"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/blood/OPlus"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/blood/OMinus"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/blood/lizard"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/blood/ethereal"
+    }
+   ],
+   "crateName": "blood freezer",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/freezer"
+   }
+  },
+  "parent": "/datum/supply_pack/medical"
+ },
+ "/datum/supply_pack/medical/chemical": {
+  "vars": {
+   "name": "Chemical Starter Kit Crate",
+   "desc": "Contains thirteen different chemicals, for all the fun experiments you can make.",
+   "cost": 1700,
+   "contains": [
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/hydrogen"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/carbon"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/nitrogen"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/oxygen"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/fluorine"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/phosphorus"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/silicon"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/chlorine"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/radium"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/sacid"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/ethanol"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/potassium"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/sugar"
+    },
+    {
+     "$type": "/obj/item/clothing/glasses/science"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/dropper"
+    },
+    {
+     "$type": "/obj/item/storage/box/beakers"
+    }
+   ],
+   "crateName": "chemical crate"
+  },
+  "parent": "/datum/supply_pack/medical"
+ },
+ "/datum/supply_pack/medical/defibs": {
+  "vars": {
+   "name": "Defibrillator Crate",
+   "desc": "Contains two defibrillators for bringing the recently deceased back to life.",
+   "cost": 2500,
+   "contains": [
+    {
+     "$type": "/obj/item/defibrillator/loaded"
+    },
+    {
+     "$type": "/obj/item/defibrillator/loaded"
+    }
+   ],
+   "crateName": "defibrillator crate"
+  },
+  "parent": "/datum/supply_pack/medical"
+ },
+ "/datum/supply_pack/medical/firstaid_single": {
+  "vars": {
+   "name": "First Aid Kit Single-Pack",
+   "desc": "Contains one first aid kit for healing most types of wounds.",
+   "cost": 250,
+   "smallItem": true,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/firstaid/regular"
+    }
+   ]
+  },
+  "parent": "/datum/supply_pack/medical"
+ },
+ "/datum/supply_pack/medical/firstaidbruises_single": {
+  "vars": {
+   "name": "Bruise Treatment Kit Single-Pack",
+   "desc": "Contains one first aid kit focused on healing bruises and broken bones.",
+   "cost": 330,
+   "smallItem": true,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/firstaid/brute"
+    }
+   ]
+  },
+  "parent": "/datum/supply_pack/medical"
+ },
+ "/datum/supply_pack/medical/firstaidburns_single": {
+  "vars": {
+   "name": "Burn Treatment Kit Single-Pack",
+   "desc": "Contains one first aid kit focused on healing severe burns.",
+   "cost": 330,
+   "smallItem": true,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/firstaid/fire"
+    }
+   ]
+  },
+  "parent": "/datum/supply_pack/medical"
+ },
+ "/datum/supply_pack/medical/firstaidoxygen_single": {
+  "vars": {
+   "name": "Oxygen Deprivation Kit Single-Pack",
+   "desc": "Contains three first aid kits focused on helping oxygen deprivation victims.",
+   "cost": 330,
+   "smallItem": true,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/firstaid/o2"
+    }
+   ]
+  },
+  "parent": "/datum/supply_pack/medical"
+ },
+ "/datum/supply_pack/medical/firstaidtoxins_single": {
+  "vars": {
+   "name": "Toxin Treatment Kit Single-Pack",
+   "desc": "Contains one first aid kit focused on healing damage dealt by heavy toxins.",
+   "cost": 330,
+   "smallItem": true,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/firstaid/toxin"
+    }
+   ]
+  },
+  "parent": "/datum/supply_pack/medical"
+ },
+ "/datum/supply_pack/medical/iv_drip": {
+  "vars": {
+   "name": "IV Drip Crate",
+   "desc": "Contains a single IV drip for administering blood to patients.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/machinery/iv_drip"
+    }
+   ],
+   "crateName": "iv drip crate"
+  },
+  "parent": "/datum/supply_pack/medical"
+ },
+ "/datum/supply_pack/medical/salglucanister": {
+  "vars": {
+   "name": "Heavy-Duty Saline Canister",
+   "desc": "Contains a bulk supply of saline-glucose condensed into a single canister that should last several days, with a large pump to fill containers with. Direct injection of saline should be left to medical professionals as the pump is capable of overdosing patients. Requires medbay access to open.",
+   "cost": 3000,
+   "access": 5,
+   "contains": [
+    {
+     "$type": "/obj/machinery/iv_drip/saline"
+    }
+   ]
+  },
+  "parent": "/datum/supply_pack/medical"
+ },
+ "/datum/supply_pack/medical/supplies": {
+  "vars": {
+   "name": "Medical Supplies Crate",
+   "desc": "Contains several medical supplies. German doctor not included.",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/charcoal"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/epinephrine"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/morphine"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/toxin"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/beaker/large"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/pill/insulin"
+    },
+    {
+     "$type": "/obj/item/stack/medical/gauze"
+    },
+    {
+     "$type": "/obj/item/storage/box/beakers"
+    },
+    {
+     "$type": "/obj/item/storage/box/medigels"
+    },
+    {
+     "$type": "/obj/item/storage/box/syringes"
+    },
+    {
+     "$type": "/obj/item/storage/box/bodybags"
+    },
+    {
+     "$type": "/obj/item/storage/firstaid/regular"
+    },
+    {
+     "$type": "/obj/item/storage/firstaid/o2"
+    },
+    {
+     "$type": "/obj/item/storage/firstaid/toxin"
+    },
+    {
+     "$type": "/obj/item/storage/firstaid/brute"
+    },
+    {
+     "$type": "/obj/item/storage/firstaid/fire"
+    },
+    {
+     "$type": "/obj/item/defibrillator/loaded"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/blood/OMinus"
+    },
+    {
+     "$type": "/obj/item/storage/pill_bottle/mining"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/pill/neurine"
+    },
+    {
+     "$type": "/obj/item/vending_refill/medical"
+    }
+   ],
+   "crateName": "medical supplies crate"
+  },
+  "parent": "/datum/supply_pack/medical"
+ },
+ "/datum/supply_pack/medical/surgery": {
+  "vars": {
+   "name": "Surgical Supplies Crate",
+   "desc": "Do you want to perform surgery, but don't have one of those fancy shmancy degrees? Just get started with this crate containing a medical duffelbag, Sterilizine spray and collapsible roller bed.",
+   "cost": 3000,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/backpack/duffelbag/med/surgery"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/medigel/sterilizine"
+    },
+    {
+     "$type": "/obj/item/roller"
+    }
+   ],
+   "crateName": "surgical supplies crate"
+  },
+  "parent": "/datum/supply_pack/medical"
+ },
+ "/datum/supply_pack/medical/vending": {
+  "vars": {
+   "name": "Medical Vending Crate",
+   "desc": "Contains one NanoMed Plus refill and one wall-mounted NanoMed refill.",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/medical"
+    },
+    {
+     "$type": "/obj/item/vending_refill/wallmed"
+    }
+   ],
+   "crateName": "medical vending crate"
+  },
+  "parent": "/datum/supply_pack/medical"
+ },
+ "/datum/supply_pack/medical/virus": {
+  "vars": {
+   "name": "Virus Crate",
+   "desc": "Contains twelve different bottles, containing several viral samples for virology research. Also includes seven beakers and syringes. Balled-up jeans not included. Requires CMO access to open.",
+   "cost": 2500,
+   "access": 40,
+   "contains": [
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/flu_virion"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/cold"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/random_virus"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/random_virus"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/random_virus"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/random_virus"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/fake_gbs"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/magnitis"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/pierrot_throat"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/brainrot"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/anxiety"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/beesease"
+    },
+    {
+     "$type": "/obj/item/storage/box/syringes"
+    },
+    {
+     "$type": "/obj/item/storage/box/beakers"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/mutagen"
+    }
+   ],
+   "crateName": "virus crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure/plasma"
+   },
+   "dangerous": true
+  },
+  "parent": "/datum/supply_pack/medical"
+ },
+ "/datum/supply_pack/misc": {
+  "vars": {
+   "group": "Miscellaneous Supplies"
+  },
+  "parent": "/datum/supply_pack"
+ },
+ "/datum/supply_pack/misc/artsupply": {
+  "vars": {
+   "name": "Art Supplies",
+   "desc": "Make some happy little accidents with six canvasses, two easels, and two rainbow crayons!",
+   "cost": 800,
+   "contains": [
+    {
+     "$type": "/obj/structure/easel"
+    },
+    {
+     "$type": "/obj/structure/easel"
+    },
+    {
+     "$type": "/obj/item/canvas/nineteenXnineteen"
+    },
+    {
+     "$type": "/obj/item/canvas/nineteenXnineteen"
+    },
+    {
+     "$type": "/obj/item/canvas/twentythreeXnineteen"
+    },
+    {
+     "$type": "/obj/item/canvas/twentythreeXnineteen"
+    },
+    {
+     "$type": "/obj/item/canvas/twentythreeXtwentythree"
+    },
+    {
+     "$type": "/obj/item/canvas/twentythreeXtwentythree"
+    },
+    {
+     "$type": "/obj/item/toy/crayon/rainbow"
+    },
+    {
+     "$type": "/obj/item/toy/crayon/rainbow"
+    }
+   ],
+   "crateName": "art supply crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/wooden"
+   }
+  },
+  "parent": "/datum/supply_pack/misc"
+ },
+ "/datum/supply_pack/misc/bicycle": {
+  "vars": {
+   "name": "Bicycle",
+   "desc": "Nanotrasen reminds all employees to never toy with powers outside their control.",
+   "cost": 1000000,
+   "contains": [
+    {
+     "$type": "/obj/vehicle/ridden/bicycle"
+    }
+   ],
+   "crateName": "Bicycle Crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/large"
+   }
+  },
+  "parent": "/datum/supply_pack/misc"
+ },
+ "/datum/supply_pack/misc/bigband": {
+  "vars": {
+   "name": "Big Band Instrument Collection",
+   "desc": "Get your sad station movin' and groovin' with this fine collection! Contains nine different instruments!",
+   "cost": 5000,
+   "crateName": "Big band musical instruments collection",
+   "contains": [
+    {
+     "$type": "/obj/item/instrument/violin"
+    },
+    {
+     "$type": "/obj/item/instrument/guitar"
+    },
+    {
+     "$type": "/obj/item/instrument/glockenspiel"
+    },
+    {
+     "$type": "/obj/item/instrument/accordion"
+    },
+    {
+     "$type": "/obj/item/instrument/saxophone"
+    },
+    {
+     "$type": "/obj/item/instrument/trombone"
+    },
+    {
+     "$type": "/obj/item/instrument/recorder"
+    },
+    {
+     "$type": "/obj/item/instrument/harmonica"
+    },
+    {
+     "$type": "/obj/structure/piano/unanchored"
+    }
+   ],
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/wooden"
+   }
+  },
+  "parent": "/datum/supply_pack/misc"
+ },
+ "/datum/supply_pack/misc/book_crate": {
+  "vars": {
+   "name": "Book Crate",
+   "desc": "Surplus from the Nanotrasen Archives, these five books are sure to be good reads.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/book/codex_gigas"
+    },
+    {
+     "$type": "/obj/item/book/manual/random/"
+    },
+    {
+     "$type": "/obj/item/book/manual/random/"
+    },
+    {
+     "$type": "/obj/item/book/manual/random/"
+    },
+    {
+     "$type": "/obj/item/book/random/triple"
+    }
+   ],
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/wooden"
+   }
+  },
+  "parent": "/datum/supply_pack/misc"
+ },
+ "/datum/supply_pack/misc/fountainpens": {
+  "vars": {
+   "name": "Calligraphy Crate",
+   "desc": "Sign death warrants in style with these seven executive fountain pens.",
+   "cost": 700,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/box/fountainpens"
+    }
+   ],
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/wooden"
+   },
+   "crateName": "calligraphy crate"
+  },
+  "parent": "/datum/supply_pack/misc"
+ },
+ "/datum/supply_pack/misc/funeral": {
+  "vars": {
+   "name": "Funeral Supply crate",
+   "desc": "At the end of the day, someone's gonna want someone dead. Give them a proper send-off with these funeral supplies! Contains a coffin with burial garmets and flowers.",
+   "cost": 600,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/under/misc/burial"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/harebell"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/poppy/geranium"
+    }
+   ],
+   "crateName": "coffin",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/coffin"
+   }
+  },
+  "parent": "/datum/supply_pack/misc"
+ },
+ "/datum/supply_pack/misc/paper": {
+  "vars": {
+   "name": "Bureaucracy Crate",
+   "desc": "High stacks of papers on your desk Are a big problem - make it Pea-sized with these bureaucratic supplies! Contains six pens, some camera film, hand labeler supplies, a paper bin, three folders, a laser pointer, two clipboards and two stamps.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/structure/filingcabinet/chestdrawer/wheeled"
+    },
+    {
+     "$type": "/obj/item/camera_film"
+    },
+    {
+     "$type": "/obj/item/hand_labeler"
+    },
+    {
+     "$type": "/obj/item/hand_labeler_refill"
+    },
+    {
+     "$type": "/obj/item/hand_labeler_refill"
+    },
+    {
+     "$type": "/obj/item/paper_bin"
+    },
+    {
+     "$type": "/obj/item/pen/fourcolor"
+    },
+    {
+     "$type": "/obj/item/pen/fourcolor"
+    },
+    {
+     "$type": "/obj/item/pen"
+    },
+    {
+     "$type": "/obj/item/pen/fountain"
+    },
+    {
+     "$type": "/obj/item/pen/blue"
+    },
+    {
+     "$type": "/obj/item/pen/red"
+    },
+    {
+     "$type": "/obj/item/folder/blue"
+    },
+    {
+     "$type": "/obj/item/folder/red"
+    },
+    {
+     "$type": "/obj/item/folder/yellow"
+    },
+    {
+     "$type": "/obj/item/clipboard"
+    },
+    {
+     "$type": "/obj/item/clipboard"
+    },
+    {
+     "$type": "/obj/item/stamp"
+    },
+    {
+     "$type": "/obj/item/stamp/denied"
+    },
+    {
+     "$type": "/obj/item/laser_pointer/purple"
+    }
+   ],
+   "crateName": "bureaucracy crate"
+  },
+  "parent": "/datum/supply_pack/misc"
+ },
+ "/datum/supply_pack/misc/religious_supplies": {
+  "vars": {
+   "name": "Religious Supplies Crate",
+   "desc": "Keep your local chaplain happy and well-supplied, lest they call down judgement upon your cargo bay. Contains two bottles of holywater, bibles, chaplain robes, and burial garmets.",
+   "cost": 4000,
+   "contains": [
+    {
+     "$type": "/obj/item/reagent_containers/food/drinks/bottle/holywater"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/drinks/bottle/holywater"
+    },
+    {
+     "$type": "/obj/item/storage/book/bible/booze"
+    },
+    {
+     "$type": "/obj/item/storage/book/bible/booze"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/hooded/chaplain_hoodie"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/hooded/chaplain_hoodie"
+    }
+   ],
+   "crateName": "religious supplies crate"
+  },
+  "parent": "/datum/supply_pack/misc"
+ },
+ "/datum/supply_pack/misc/toner": {
+  "vars": {
+   "name": "Toner Crate",
+   "desc": "Spent too much ink printing butt pictures? Fret not, with these six toner refills, you'll be printing butts 'till the cows come home!'",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/toner"
+    },
+    {
+     "$type": "/obj/item/toner"
+    },
+    {
+     "$type": "/obj/item/toner"
+    },
+    {
+     "$type": "/obj/item/toner"
+    },
+    {
+     "$type": "/obj/item/toner"
+    },
+    {
+     "$type": "/obj/item/toner"
+    }
+   ],
+   "crateName": "toner crate"
+  },
+  "parent": "/datum/supply_pack/misc"
+ },
+ "/datum/supply_pack/misc/wrapping_paper": {
+  "vars": {
+   "name": "Festive Wrapping Paper Crate",
+   "desc": "Want to mail your loved ones gift-wrapped chocolates, stuffed animals, the Clown's severed head? You can do all that, with this crate full of wrapping paper.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/stack/wrapping_paper"
+    }
+   ],
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/wooden"
+   },
+   "crateName": "festive wrapping paper crate"
+  },
+  "parent": "/datum/supply_pack/misc"
+ },
+ "/datum/supply_pack/organic": {
+  "vars": {
+   "group": "Food & Hydroponics",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/freezer"
+   }
+  },
+  "parent": "/datum/supply_pack"
+ },
+ "/datum/supply_pack/organic/cream_piee": {
+  "vars": {
+   "name": "High-yield Clown-grade Cream Pie Crate",
+   "desc": "Designed by Aussec's Advanced Warfare Research Division, these high-yield, Clown-grade cream pies are powered by a synergy of performance and efficiency. Guaranteed to provide maximum results.",
+   "cost": 6000,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/backpack/duffelbag/clown/cream_pie"
+    }
+   ],
+   "crateName": "party equipment crate",
+   "contraband": true,
+   "access": 46,
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure"
+   }
+  },
+  "parent": "/datum/supply_pack/organic"
+ },
+ "/datum/supply_pack/organic/exoticseeds": {
+  "vars": {
+   "name": "Exotic Seeds Crate",
+   "desc": "Any entrepreneuring botanist's dream. Contains fourteen different seeds, including three replica-pod seeds and two mystery seeds!",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/seeds/nettle"
+    },
+    {
+     "$type": "/obj/item/seeds/replicapod"
+    },
+    {
+     "$type": "/obj/item/seeds/replicapod"
+    },
+    {
+     "$type": "/obj/item/seeds/replicapod"
+    },
+    {
+     "$type": "/obj/item/seeds/plump"
+    },
+    {
+     "$type": "/obj/item/seeds/liberty"
+    },
+    {
+     "$type": "/obj/item/seeds/amanita"
+    },
+    {
+     "$type": "/obj/item/seeds/reishi"
+    },
+    {
+     "$type": "/obj/item/seeds/bamboo"
+    },
+    {
+     "$type": "/obj/item/seeds/eggplant/eggy"
+    },
+    {
+     "$type": "/obj/item/seeds/rainbow_bunch"
+    },
+    {
+     "$type": "/obj/item/seeds/rainbow_bunch"
+    },
+    {
+     "$type": "/obj/item/seeds/random"
+    },
+    {
+     "$type": "/obj/item/seeds/random"
+    }
+   ],
+   "crateName": "exotic seeds crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/hydroponics"
+   }
+  },
+  "parent": "/datum/supply_pack/organic"
+ },
+ "/datum/supply_pack/organic/food": {
+  "vars": {
+   "name": "Food Crate",
+   "desc": "Get things cooking with this crate full of useful ingredients! Contains a dozen eggs, three bananas, and some flour, rice, milk, soymilk, salt, pepper, enzyme, sugar, and monkeymeat.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/reagent_containers/food/condiment/flour"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/condiment/rice"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/condiment/milk"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/condiment/soymilk"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/condiment/saltshaker"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/condiment/peppermill"
+    },
+    {
+     "$type": "/obj/item/storage/fancy/egg_box"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/condiment/enzyme"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/condiment/sugar"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/monkey"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/banana"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/banana"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/banana"
+    }
+   ],
+   "crateName": "food crate"
+  },
+  "parent": "/datum/supply_pack/organic"
+ },
+ "/datum/supply_pack/organic/hydroponics": {
+  "vars": {
+   "name": "Hydroponics Crate",
+   "desc": "Supplies for growing a great garden! Contains two bottles of ammonia, two Plant-B-Gone spray bottles, a hatchet, cultivator, plant analyzer, as well as a pair of leather gloves and a botanist's apron.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/reagent_containers/spray/plantbgone"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/spray/plantbgone"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/ammonia"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle/ammonia"
+    },
+    {
+     "$type": "/obj/item/hatchet"
+    },
+    {
+     "$type": "/obj/item/cultivator"
+    },
+    {
+     "$type": "/obj/item/plant_analyzer"
+    },
+    {
+     "$type": "/obj/item/clothing/gloves/botanic_leather"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/apron"
+    },
+    {
+     "$type": "/obj/item/storage/box/disks_plantgene"
+    }
+   ],
+   "crateName": "hydroponics crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/hydroponics"
+   }
+  },
+  "parent": "/datum/supply_pack/organic"
+ },
+ "/datum/supply_pack/organic/hydroponics/beekeeping_fullkit": {
+  "vars": {
+   "name": "Beekeeping Starter Crate",
+   "desc": "BEES BEES BEES. Contains three honey frames, a beekeeper suit and helmet, flyswatter, bee house, and, of course, a pure-bred Nanotrasen-Standardized Queen Bee!",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/structure/beebox/unwrenched"
+    },
+    {
+     "$type": "/obj/item/honey_frame"
+    },
+    {
+     "$type": "/obj/item/honey_frame"
+    },
+    {
+     "$type": "/obj/item/honey_frame"
+    },
+    {
+     "$type": "/obj/item/queen_bee/bought"
+    },
+    {
+     "$type": "/obj/item/clothing/head/beekeeper_head"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/beekeeper_suit"
+    },
+    {
+     "$type": "/obj/item/melee/flyswatter"
+    }
+   ],
+   "crateName": "beekeeping starter crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/hydroponics"
+   }
+  },
+  "parent": "/datum/supply_pack/organic/hydroponics"
+ },
+ "/datum/supply_pack/organic/hydroponics/beekeeping_suits": {
+  "vars": {
+   "name": "Beekeeper Suit Crate",
+   "desc": "Bee business booming? Better be benevolent and boost botany by bestowing bi-Beekeeper-suits! Contains two beekeeper suits and matching headwear.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/head/beekeeper_head"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/beekeeper_suit"
+    },
+    {
+     "$type": "/obj/item/clothing/head/beekeeper_head"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/beekeeper_suit"
+    }
+   ],
+   "crateName": "beekeeper suits",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/hydroponics"
+   }
+  },
+  "parent": "/datum/supply_pack/organic/hydroponics"
+ },
+ "/datum/supply_pack/organic/hydroponics/hydrotank": {
+  "vars": {
+   "name": "Hydroponics Backpack Crate",
+   "desc": "Bring on the flood with this high-capacity backpack crate. Contains 500 units of life-giving H2O. Requires hydroponics access to open.",
+   "cost": 1000,
+   "access": 35,
+   "contains": [
+    {
+     "$type": "/obj/item/watertank"
+    }
+   ],
+   "crateName": "hydroponics backpack crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure"
+   }
+  },
+  "parent": "/datum/supply_pack/organic/hydroponics"
+ },
+ "/datum/supply_pack/organic/pizza": {
+  "vars": {
+   "name": "Pizza Crate",
+   "desc": "Best prices on this side of the galaxy. All deliveries are guaranteed to be 99% anomaly-free!",
+   "cost": 6000,
+   "contains": [
+    {
+     "$type": "/obj/item/pizzabox/margherita"
+    },
+    {
+     "$type": "/obj/item/pizzabox/mushroom"
+    },
+    {
+     "$type": "/obj/item/pizzabox/meat"
+    },
+    {
+     "$type": "/obj/item/pizzabox/vegetable"
+    },
+    {
+     "$type": "/obj/item/pizzabox/pineapple"
+    }
+   ],
+   "crateName": "pizza crate"
+  },
+  "parent": "/datum/supply_pack/organic"
+ },
+ "/datum/supply_pack/organic/potted_plants": {
+  "vars": {
+   "name": "Potted Plants Crate",
+   "desc": "Spruce up the station with these lovely plants! Contains a random assortment of five potted plants from Nanotrasen's potted plant research division. Warranty void if thrown.",
+   "cost": 700,
+   "contains": [
+    {
+     "$type": "/obj/item/twohanded/required/kirbyplants/random"
+    },
+    {
+     "$type": "/obj/item/twohanded/required/kirbyplants/random"
+    },
+    {
+     "$type": "/obj/item/twohanded/required/kirbyplants/random"
+    },
+    {
+     "$type": "/obj/item/twohanded/required/kirbyplants/random"
+    },
+    {
+     "$type": "/obj/item/twohanded/required/kirbyplants/random"
+    }
+   ],
+   "crateName": "potted plants crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/hydroponics"
+   }
+  },
+  "parent": "/datum/supply_pack/organic"
+ },
+ "/datum/supply_pack/organic/randomized": {
+  "vars": {},
+  "parent": "/datum/supply_pack/organic"
+ },
+ "/datum/supply_pack/organic/randomized/chef": {
+  "vars": {
+   "name": "Excellent Meat Crate",
+   "desc": "The best cuts in the whole galaxy.",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/slime"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/killertomato"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/bear"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/xeno"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/spider"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/meat/rawbacon"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/penguin"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/spiderleg"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/carpmeat"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/human"
+    }
+   ],
+   "crateName": "food crate"
+  },
+  "parent": "/datum/supply_pack/organic/randomized"
+ },
+ "/datum/supply_pack/organic/randomized/chef/fruits": {
+  "vars": {
+   "name": "Fruit Crate",
+   "desc": "Rich of vitamins, may contain oranges.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/citrus/lime"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/citrus/orange"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/watermelon"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/apple"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/berries"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/citrus/lemon"
+    }
+   ],
+   "crateName": "food crate"
+  },
+  "parent": "/datum/supply_pack/organic/randomized/chef"
+ },
+ "/datum/supply_pack/organic/randomized/chef/vegetables": {
+  "vars": {
+   "name": "Vegetables Crate",
+   "desc": "Grown in vats.",
+   "cost": 1300,
+   "contains": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/chili"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/corn"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/tomato"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/potato"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/carrot"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/chanterelle"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/onion"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/pumpkin"
+    }
+   ],
+   "crateName": "food crate"
+  },
+  "parent": "/datum/supply_pack/organic/randomized/chef"
+ },
+ "/datum/supply_pack/organic/seeds": {
+  "vars": {
+   "name": "Seeds Crate",
+   "desc": "Big things have small beginnings. Contains fourteen different seeds.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/seeds/chili"
+    },
+    {
+     "$type": "/obj/item/seeds/cotton"
+    },
+    {
+     "$type": "/obj/item/seeds/berry"
+    },
+    {
+     "$type": "/obj/item/seeds/corn"
+    },
+    {
+     "$type": "/obj/item/seeds/eggplant"
+    },
+    {
+     "$type": "/obj/item/seeds/tomato"
+    },
+    {
+     "$type": "/obj/item/seeds/soya"
+    },
+    {
+     "$type": "/obj/item/seeds/wheat"
+    },
+    {
+     "$type": "/obj/item/seeds/wheat/rice"
+    },
+    {
+     "$type": "/obj/item/seeds/carrot"
+    },
+    {
+     "$type": "/obj/item/seeds/sunflower"
+    },
+    {
+     "$type": "/obj/item/seeds/chanter"
+    },
+    {
+     "$type": "/obj/item/seeds/potato"
+    },
+    {
+     "$type": "/obj/item/seeds/sugarcane"
+    }
+   ],
+   "crateName": "seeds crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/hydroponics"
+   }
+  },
+  "parent": "/datum/supply_pack/organic"
+ },
+ "/datum/supply_pack/organic/vending": {
+  "vars": {},
+  "parent": "/datum/supply_pack/organic"
+ },
+ "/datum/supply_pack/organic/vending/hydro_refills": {
+  "vars": {
+   "name": "Hydroponics Vending Machines Refills",
+   "desc": "When the clown takes all the banana seeds. Contains a NutriMax refill and an MegaSeed Servitor refill.",
+   "cost": 2000,
+   "crateType": {
+    "$type": "/obj/structure/closet/crate"
+   },
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/hydroseeds"
+    },
+    {
+     "$type": "/obj/item/vending_refill/hydronutrients"
+    }
+   ],
+   "crateName": "hydroponics supply crate"
+  },
+  "parent": "/datum/supply_pack/organic/vending"
+ },
+ "/datum/supply_pack/science": {
+  "vars": {
+   "group": "Science",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/science"
+   }
+  },
+  "parent": "/datum/supply_pack"
+ },
+ "/datum/supply_pack/science/modularpc": {
+  "vars": {
+   "name": "Deluxe Silicate Selections restocking unit",
+   "desc": "What's a computer? Contains Deluxe Silicate Selections restocking unit.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/modularpc"
+    }
+   ],
+   "crateName": "computer supply crate"
+  },
+  "parent": "/datum/supply_pack/science"
+ },
+ "/datum/supply_pack/science/plasma": {
+  "vars": {
+   "name": "Plasma Assembly Crate",
+   "desc": "Everything you need to burn something to the ground, this contains three plasma assembly sets. Each set contains a plasma tank, igniter, proximity sensor, and timer! Warranty void if exposed to high temperatures. Requires Toxins access to open.",
+   "cost": 1000,
+   "access": 8,
+   "contains": [
+    {
+     "$type": "/obj/item/tank/internals/plasma"
+    },
+    {
+     "$type": "/obj/item/tank/internals/plasma"
+    },
+    {
+     "$type": "/obj/item/tank/internals/plasma"
+    },
+    {
+     "$type": "/obj/item/assembly/igniter"
+    },
+    {
+     "$type": "/obj/item/assembly/igniter"
+    },
+    {
+     "$type": "/obj/item/assembly/igniter"
+    },
+    {
+     "$type": "/obj/item/assembly/prox_sensor"
+    },
+    {
+     "$type": "/obj/item/assembly/prox_sensor"
+    },
+    {
+     "$type": "/obj/item/assembly/prox_sensor"
+    },
+    {
+     "$type": "/obj/item/assembly/timer"
+    },
+    {
+     "$type": "/obj/item/assembly/timer"
+    },
+    {
+     "$type": "/obj/item/assembly/timer"
+    }
+   ],
+   "crateName": "plasma assembly crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure/plasma"
+   }
+  },
+  "parent": "/datum/supply_pack/science"
+ },
+ "/datum/supply_pack/science/robotics": {
+  "vars": {
+   "name": "Robotics Assembly Crate",
+   "desc": "The tools you need to replace those finicky humans with a loyal robot army! Contains four proximity sensors, two empty first aid kits, two health analyzers, two red hardhats, two mechanical toolboxes, and two cleanbot assemblies! Requires Robotics access to open.",
+   "cost": 1500,
+   "access": 29,
+   "contains": [
+    {
+     "$type": "/obj/item/assembly/prox_sensor"
+    },
+    {
+     "$type": "/obj/item/assembly/prox_sensor"
+    },
+    {
+     "$type": "/obj/item/assembly/prox_sensor"
+    },
+    {
+     "$type": "/obj/item/assembly/prox_sensor"
+    },
+    {
+     "$type": "/obj/item/storage/firstaid"
+    },
+    {
+     "$type": "/obj/item/storage/firstaid"
+    },
+    {
+     "$type": "/obj/item/healthanalyzer"
+    },
+    {
+     "$type": "/obj/item/healthanalyzer"
+    },
+    {
+     "$type": "/obj/item/clothing/head/hardhat/red"
+    },
+    {
+     "$type": "/obj/item/clothing/head/hardhat/red"
+    },
+    {
+     "$type": "/obj/item/storage/toolbox/mechanical"
+    },
+    {
+     "$type": "/obj/item/storage/toolbox/mechanical"
+    },
+    {
+     "$type": "/obj/item/bot_assembly/cleanbot"
+    },
+    {
+     "$type": "/obj/item/bot_assembly/cleanbot"
+    }
+   ],
+   "crateName": "robotics assembly crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure/science"
+   }
+  },
+  "parent": "/datum/supply_pack/science"
+ },
+ "/datum/supply_pack/science/rped": {
+  "vars": {
+   "name": "RPED crate",
+   "desc": "Need to rebuild the ORM but science got annihialted after a bomb test? Buy this for the most advanced parts NT can give you.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/part_replacer/cargo"
+    }
+   ],
+   "crateName": " RPED crate"
+  },
+  "parent": "/datum/supply_pack/science"
+ },
+ "/datum/supply_pack/science/shieldwalls": {
+  "vars": {
+   "name": "Shield Generator Crate",
+   "desc": "These high powered Shield Wall Generators are guaranteed to keep any unwanted lifeforms on the outside, where they belong! Contains four shield wall generators. Requires Teleporter access to open.",
+   "cost": 2000,
+   "access": 17,
+   "contains": [
+    {
+     "$type": "/obj/machinery/power/shieldwallgen"
+    },
+    {
+     "$type": "/obj/machinery/power/shieldwallgen"
+    },
+    {
+     "$type": "/obj/machinery/power/shieldwallgen"
+    },
+    {
+     "$type": "/obj/machinery/power/shieldwallgen"
+    }
+   ],
+   "crateName": "shield generators crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure/science"
+   }
+  },
+  "parent": "/datum/supply_pack/science"
+ },
+ "/datum/supply_pack/science/transfer_valves": {
+  "vars": {
+   "name": "Tank Transfer Valves Crate",
+   "desc": "The key ingredient for making a lot of people very angry very fast. Contains two tank transfer valves. Requires RD access to open.",
+   "cost": 6000,
+   "access": 30,
+   "contains": [
+    {
+     "$type": "/obj/item/transfer_valve"
+    },
+    {
+     "$type": "/obj/item/transfer_valve"
+    }
+   ],
+   "crateName": "tank transfer valves crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure/science"
+   },
+   "dangerous": true
+  },
+  "parent": "/datum/supply_pack/science"
+ },
+ "/datum/supply_pack/security": {
+  "vars": {
+   "group": "Security",
+   "access": 1,
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure/gear"
+   }
+  },
+  "parent": "/datum/supply_pack"
+ },
+ "/datum/supply_pack/security/ammo": {
+  "vars": {
+   "name": "Ammo Crate",
+   "desc": "Contains two 20-round magazines for the WT-550 Auto Rifle, three boxes of buckshot ammo, three boxes of rubber ammo and special .38 speedloarders. Requires Security access to open.",
+   "cost": 2500,
+   "contains": [
+    {
+     "$type": "/obj/item/ammo_box/magazine/wt550m9"
+    },
+    {
+     "$type": "/obj/item/ammo_box/magazine/wt550m9"
+    },
+    {
+     "$type": "/obj/item/storage/box/lethalshot"
+    },
+    {
+     "$type": "/obj/item/storage/box/lethalshot"
+    },
+    {
+     "$type": "/obj/item/storage/box/lethalshot"
+    },
+    {
+     "$type": "/obj/item/storage/box/rubbershot"
+    },
+    {
+     "$type": "/obj/item/storage/box/rubbershot"
+    },
+    {
+     "$type": "/obj/item/storage/box/rubbershot"
+    },
+    {
+     "$type": "/obj/item/ammo_box/c38/trac"
+    },
+    {
+     "$type": "/obj/item/ammo_box/c38/hotshot"
+    },
+    {
+     "$type": "/obj/item/ammo_box/c38/iceblox"
+    }
+   ],
+   "crateName": "ammo crate"
+  },
+  "parent": "/datum/supply_pack/security"
+ },
+ "/datum/supply_pack/security/armor": {
+  "vars": {
+   "name": "Armor Crate",
+   "desc": "Three vests of well-rounded, decently-protective armor. Requires Security access to open.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/suit/armor/vest"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/armor/vest"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/armor/vest"
+    }
+   ],
+   "crateName": "armor crate"
+  },
+  "parent": "/datum/supply_pack/security"
+ },
+ "/datum/supply_pack/security/armory": {
+  "vars": {
+   "group": "Armory",
+   "access": 3,
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure/weapon"
+   }
+  },
+  "parent": "/datum/supply_pack/security"
+ },
+ "/datum/supply_pack/security/armory/ballistic": {
+  "vars": {
+   "name": "Combat Shotguns Crate",
+   "desc": "For when the enemy absolutely needs to be replaced with lead. Contains three Aussec-designed Combat Shotguns, and three Shotgun Bandoliers. Requires Armory access to open.",
+   "cost": 8000,
+   "contains": [
+    {
+     "$type": "/obj/item/gun/ballistic/shotgun/automatic/combat"
+    },
+    {
+     "$type": "/obj/item/gun/ballistic/shotgun/automatic/combat"
+    },
+    {
+     "$type": "/obj/item/gun/ballistic/shotgun/automatic/combat"
+    },
+    {
+     "$type": "/obj/item/storage/belt/bandolier"
+    },
+    {
+     "$type": "/obj/item/storage/belt/bandolier"
+    },
+    {
+     "$type": "/obj/item/storage/belt/bandolier"
+    }
+   ],
+   "crateName": "combat shotguns crate"
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/ballistic_single": {
+  "vars": {
+   "name": "Combat Shotgun Single-Pack",
+   "desc": "For when the enemy absolutely needs to be replaced with lead. Contains one Aussec-designed Combat Shotgun, and one Shotgun Bandolier. Requires Armory access to open.",
+   "cost": 3200,
+   "smallItem": true,
+   "contains": [
+    {
+     "$type": "/obj/item/gun/ballistic/shotgun/automatic/combat"
+    },
+    {
+     "$type": "/obj/item/storage/belt/bandolier"
+    }
+   ]
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/bulletarmor": {
+  "vars": {
+   "name": "Bulletproof Armor Crate",
+   "desc": "Contains three sets of bulletproof armor. Guaranteed to reduce a bullet's stopping power by over half. Requires Armory access to open.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/suit/armor/bulletproof"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/armor/bulletproof"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/armor/bulletproof"
+    }
+   ],
+   "crateName": "bulletproof armor crate"
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/chemimp": {
+  "vars": {
+   "name": "Chemical Implants Crate",
+   "desc": "Contains five Remote Chemical implants. Requires Armory access to open.",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/box/chemimp"
+    }
+   ],
+   "crateName": "chemical implant crate"
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/combatknives": {
+  "vars": {
+   "name": "Combat Knives Crate",
+   "desc": "Contains three sharpened combat knives. Each knife guaranteed to fit snugly inside any Nanotrasen-standard boot. Requires Armory access to open.",
+   "cost": 3000,
+   "contains": [
+    {
+     "$type": "/obj/item/kitchen/knife/combat"
+    },
+    {
+     "$type": "/obj/item/kitchen/knife/combat"
+    },
+    {
+     "$type": "/obj/item/kitchen/knife/combat"
+    }
+   ],
+   "crateName": "combat knife crate"
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/combatknives_single": {
+  "vars": {
+   "name": "Combat Knife Single-Pack",
+   "desc": "Contains one sharpened combat knive. Guaranteed to fit snugly inside any Nanotrasen-standard boot. Requires Armory access to open.",
+   "cost": 1200,
+   "smallItem": true,
+   "contains": [
+    {
+     "$type": "/obj/item/kitchen/knife/combat"
+    }
+   ]
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/dragnet": {
+  "vars": {
+   "name": "DRAGnet Crate",
+   "desc": "Contains three \"Dynamic Rapid-Apprehension of the Guilty\" netting devices, a recent breakthrough in law enforcement prisoner management technology. Requires armory access to open.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/gun/energy/e_gun/dragnet"
+    },
+    {
+     "$type": "/obj/item/gun/energy/e_gun/dragnet"
+    },
+    {
+     "$type": "/obj/item/gun/energy/e_gun/dragnet"
+    }
+   ],
+   "crateName": " DRAGnet crate"
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/energy": {
+  "vars": {
+   "name": "Energy Guns Crate",
+   "desc": "Contains two Energy Guns, capable of firing both nonlethal and lethal blasts of light. Requires Armory access to open.",
+   "cost": 2500,
+   "contains": [
+    {
+     "$type": "/obj/item/gun/energy/e_gun"
+    },
+    {
+     "$type": "/obj/item/gun/energy/e_gun"
+    }
+   ],
+   "crateName": "energy gun crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure/plasma"
+   }
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/energy_single": {
+  "vars": {
+   "name": "Energy Guns Single-Pack",
+   "desc": "Contains one Energy Gun, capable of firing both nonlethal and lethal blasts of light. Requires Armory access to open.",
+   "cost": 1500,
+   "smallItem": true,
+   "contains": [
+    {
+     "$type": "/obj/item/gun/energy/e_gun"
+    }
+   ]
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/exileimp": {
+  "vars": {
+   "name": "Exile Implants Crate",
+   "desc": "Contains five Exile implants. Requires Armory access to open.",
+   "cost": 3000,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/box/exileimp"
+    }
+   ],
+   "crateName": "exile implant crate"
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/fire": {
+  "vars": {
+   "name": "Incendiary Weapons Crate",
+   "desc": "Burn, baby burn. Contains three incendiary grenades, three plasma canisters, and a flamethrower. Requires Armory access to open.",
+   "cost": 1500,
+   "access": 19,
+   "contains": [
+    {
+     "$type": "/obj/item/flamethrower/full"
+    },
+    {
+     "$type": "/obj/item/tank/internals/plasma"
+    },
+    {
+     "$type": "/obj/item/tank/internals/plasma"
+    },
+    {
+     "$type": "/obj/item/tank/internals/plasma"
+    },
+    {
+     "$type": "/obj/item/grenade/chem_grenade/incendiary"
+    },
+    {
+     "$type": "/obj/item/grenade/chem_grenade/incendiary"
+    },
+    {
+     "$type": "/obj/item/grenade/chem_grenade/incendiary"
+    }
+   ],
+   "crateName": "incendiary weapons crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure/plasma"
+   },
+   "dangerous": true
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/laserarmor": {
+  "vars": {
+   "name": "Reflector Vest Crate",
+   "desc": "Contains two vests of highly reflective material. Each armor piece diffuses a laser's energy by over half, as well as offering a good chance to reflect the laser entirely. Requires Armory access to open.",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/suit/armor/laserproof"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/armor/laserproof"
+    }
+   ],
+   "crateName": "reflector vest crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure/plasma"
+   }
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/mindshield": {
+  "vars": {
+   "name": "Mindshield Implants Crate",
+   "desc": "Prevent against radical thoughts with three Mindshield implants. Requires Armory access to open.",
+   "cost": 4000,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/lockbox/loyalty"
+    }
+   ],
+   "crateName": "mindshield implant crate"
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/riotarmor": {
+  "vars": {
+   "name": "Riot Armor Crate",
+   "desc": "Contains three sets of heavy body armor. Advanced padding protects against close-ranged weaponry, making melee attacks feel only half as potent to the user. Requires Armory access to open.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/suit/armor/riot"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/armor/riot"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/armor/riot"
+    }
+   ],
+   "crateName": "riot armor crate"
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/riothelmets": {
+  "vars": {
+   "name": "Riot Helmets Crate",
+   "desc": "Contains three riot helmets. Requires Armory access to open.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/head/helmet/riot"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/riot"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/riot"
+    }
+   ],
+   "crateName": "riot helmets crate"
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/riotshields": {
+  "vars": {
+   "name": "Riot Shields Crate",
+   "desc": "For when the greytide gets really uppity. Contains three riot shields. Requires Armory access to open.",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/shield/riot"
+    },
+    {
+     "$type": "/obj/item/shield/riot"
+    },
+    {
+     "$type": "/obj/item/shield/riot"
+    }
+   ],
+   "crateName": "riot shields crate"
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/russian": {
+  "vars": {
+   "name": "Russian Surplus Crate",
+   "desc": "Hello Comrade, we have the most modern russian military equipment the black market can offer, for the right price of course. Sadly we couldnt remove the lock so it requires Armory access to open.",
+   "cost": 5000,
+   "contraband": true,
+   "contains": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/rationpack"
+    },
+    {
+     "$type": "/obj/item/ammo_box/a762"
+    },
+    {
+     "$type": "/obj/item/storage/toolbox/ammo"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/armor/vest/russian"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/rus_helmet"
+    },
+    {
+     "$type": "/obj/item/clothing/shoes/russian"
+    },
+    {
+     "$type": "/obj/item/clothing/gloves/combat"
+    },
+    {
+     "$type": "/obj/item/clothing/under/syndicate/rus_army"
+    },
+    {
+     "$type": "/obj/item/clothing/under/costume/soviet"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/russian_balaclava"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/rus_ushanka"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/armor/vest/russian_coat"
+    },
+    {
+     "$type": "/obj/item/gun/ballistic/rifle/boltaction"
+    },
+    {
+     "$type": "/obj/item/gun/ballistic/rifle/boltaction"
+    }
+   ],
+   "crateName": "surplus military crate"
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/swat": {
+  "vars": {
+   "name": "SWAT Crate",
+   "desc": "Contains two fullbody sets of tough, fireproof, pressurized suits designed in a joint effort by IS-ERI and Nanotrasen. Each set contains a suit, helmet, mask, combat belt, and combat gloves. Requires Armory access to open.",
+   "cost": 6000,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/head/helmet/swat/nanotrasen"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/swat/nanotrasen"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/space/swat"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/space/swat"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/gas/sechailer/swat"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/gas/sechailer/swat"
+    },
+    {
+     "$type": "/obj/item/storage/belt/military/assault"
+    },
+    {
+     "$type": "/obj/item/storage/belt/military/assault"
+    },
+    {
+     "$type": "/obj/item/clothing/gloves/combat"
+    },
+    {
+     "$type": "/obj/item/clothing/gloves/combat"
+    }
+   ],
+   "crateName": "swat crate"
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/trackingimp": {
+  "vars": {
+   "name": "Tracking Implants Crate",
+   "desc": "Contains four tracking implants and three tracking speedloaders of tracing .38 ammo. Requires Armory access to open.",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/box/trackimp"
+    },
+    {
+     "$type": "/obj/item/ammo_box/c38/trac"
+    },
+    {
+     "$type": "/obj/item/ammo_box/c38/trac"
+    },
+    {
+     "$type": "/obj/item/ammo_box/c38/trac"
+    }
+   ],
+   "crateName": "tracking implant crate"
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/wt550": {
+  "vars": {
+   "name": "WT-550 Auto Rifle Crate",
+   "desc": "Contains two high-powered, semiautomatic rifles chambered in 4.6x30mm. Requires Armory access to open.",
+   "cost": 3500,
+   "contains": [
+    {
+     "$type": "/obj/item/gun/ballistic/automatic/wt550"
+    },
+    {
+     "$type": "/obj/item/gun/ballistic/automatic/wt550"
+    }
+   ],
+   "crateName": "auto rifle crate"
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/wt550_single": {
+  "vars": {
+   "name": "WT-550 Auto Rifle Single-Pack",
+   "desc": "Contains one high-powered, semiautomatic rifles chambered in 4.6x30mm. Requires Armory access to open.",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/gun/ballistic/automatic/wt550"
+    }
+   ],
+   "smallItem": true
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/wt550ammo": {
+  "vars": {
+   "name": "WT-550 Auto Rifle Ammo Crate",
+   "desc": "Contains four 20-round magazine for the WT-550 Auto Rifle. Each magazine is designed to facilitate rapid tactical reloads. Requires Armory access to open.",
+   "cost": 3000,
+   "contains": [
+    {
+     "$type": "/obj/item/ammo_box/magazine/wt550m9"
+    },
+    {
+     "$type": "/obj/item/ammo_box/magazine/wt550m9"
+    },
+    {
+     "$type": "/obj/item/ammo_box/magazine/wt550m9"
+    },
+    {
+     "$type": "/obj/item/ammo_box/magazine/wt550m9"
+    }
+   ]
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/armory/wt550ammo_single": {
+  "vars": {
+   "name": "WT-550 Auto Rifle Ammo Single-Pack",
+   "desc": "Contains a 20-round magazine for the WT-550 Auto Rifle. Each magazine is designed to facilitate rapid tactical reloads. Requires Armory access to open.",
+   "cost": 750,
+   "contains": [
+    {
+     "$type": "/obj/item/ammo_box/magazine/wt550m9"
+    }
+   ],
+   "smallItem": true
+  },
+  "parent": "/datum/supply_pack/security/armory"
+ },
+ "/datum/supply_pack/security/baton": {
+  "vars": {
+   "name": "Stun Batons Crate",
+   "desc": "Arm the Civil Protection Forces with three stun batons. Batteries included. Requires Security access to open.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/melee/baton/loaded"
+    },
+    {
+     "$type": "/obj/item/melee/baton/loaded"
+    },
+    {
+     "$type": "/obj/item/melee/baton/loaded"
+    }
+   ],
+   "crateName": "stun baton crate"
+  },
+  "parent": "/datum/supply_pack/security"
+ },
+ "/datum/supply_pack/security/disabler": {
+  "vars": {
+   "name": "Disabler Crate",
+   "desc": "Three stamina-draining disabler weapons. Requires Security access to open.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/gun/energy/disabler"
+    },
+    {
+     "$type": "/obj/item/gun/energy/disabler"
+    },
+    {
+     "$type": "/obj/item/gun/energy/disabler"
+    }
+   ],
+   "crateName": "disabler crate"
+  },
+  "parent": "/datum/supply_pack/security"
+ },
+ "/datum/supply_pack/security/firingpins": {
+  "vars": {
+   "name": "Standard Firing Pins Crate",
+   "desc": "Upgrade your arsenal with 10 standard firing pins. Requires Security access to open.",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/box/firingpins"
+    },
+    {
+     "$type": "/obj/item/storage/box/firingpins"
+    }
+   ],
+   "crateName": "firing pins crate"
+  },
+  "parent": "/datum/supply_pack/security"
+ },
+ "/datum/supply_pack/security/forensics": {
+  "vars": {
+   "name": "Forensics Crate",
+   "desc": "Stay hot on the criminal's heels with Nanotrasen's Detective Essentials(tm). Contains a forensics scanner, six evidence bags, camera, tape recorder, white crayon, and of course, a fedora. Requires Security access to open.",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/detective_scanner"
+    },
+    {
+     "$type": "/obj/item/storage/box/evidence"
+    },
+    {
+     "$type": "/obj/item/camera"
+    },
+    {
+     "$type": "/obj/item/taperecorder"
+    },
+    {
+     "$type": "/obj/item/toy/crayon/white"
+    },
+    {
+     "$type": "/obj/item/clothing/head/fedora/det_hat"
+    }
+   ],
+   "crateName": "forensics crate"
+  },
+  "parent": "/datum/supply_pack/security"
+ },
+ "/datum/supply_pack/security/helmets": {
+  "vars": {
+   "name": "Helmets Crate",
+   "desc": "Contains three standard-issue brain buckets. Requires Security access to open.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/head/helmet/sec"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/sec"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/sec"
+    }
+   ],
+   "crateName": "helmet crate"
+  },
+  "parent": "/datum/supply_pack/security"
+ },
+ "/datum/supply_pack/security/justiceinbound": {
+  "vars": {
+   "name": "Standard Justice Enforcer Crate",
+   "desc": "This is it. The Bee's Knees. The Creme of the Crop. The Pick of the Litter. The best of the best of the best. The Crown Jewel of Nanotrasen. The Alpha and the Omega of security headwear. Guaranteed to strike fear into the hearts of each and every criminal aboard the station. Also comes with a security gasmask. Requires Security access to open.",
+   "cost": 6000,
+   "contraband": true,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/head/helmet/justice"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/gas/sechailer"
+    }
+   ],
+   "crateName": "security clothing crate"
+  },
+  "parent": "/datum/supply_pack/security"
+ },
+ "/datum/supply_pack/security/laser": {
+  "vars": {
+   "name": "Lasers Crate",
+   "desc": "Contains three lethal, high-energy laser guns. Requires Security access to open.",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/gun/energy/laser"
+    },
+    {
+     "$type": "/obj/item/gun/energy/laser"
+    },
+    {
+     "$type": "/obj/item/gun/energy/laser"
+    }
+   ],
+   "crateName": "laser crate"
+  },
+  "parent": "/datum/supply_pack/security"
+ },
+ "/datum/supply_pack/security/securitybarriers": {
+  "vars": {
+   "name": "Security Barrier Grenades",
+   "desc": "Stem the tide with four Security Barrier grenades. Requires Security access to open.",
+   "contains": [
+    {
+     "$type": "/obj/item/grenade/barrier"
+    },
+    {
+     "$type": "/obj/item/grenade/barrier"
+    },
+    {
+     "$type": "/obj/item/grenade/barrier"
+    },
+    {
+     "$type": "/obj/item/grenade/barrier"
+    }
+   ],
+   "cost": 2000,
+   "crateName": "security barriers crate"
+  },
+  "parent": "/datum/supply_pack/security"
+ },
+ "/datum/supply_pack/security/securityclothes": {
+  "vars": {
+   "name": "Security Clothing Crate",
+   "desc": "Contains appropriate outfits for the station's private security force. Contains outfits for the Warden, Head of Security, and two Security Officers. Each outfit comes with a rank-appropriate jumpsuit, suit, and beret. Requires Security access to open.",
+   "cost": 3000,
+   "contains": [
+    {
+     "$type": "/obj/item/clothing/under/rank/security/officer/formal"
+    },
+    {
+     "$type": "/obj/item/clothing/under/rank/security/officer/formal"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/security/officer"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/security/officer"
+    },
+    {
+     "$type": "/obj/item/clothing/head/beret/sec/navyofficer"
+    },
+    {
+     "$type": "/obj/item/clothing/head/beret/sec/navyofficer"
+    },
+    {
+     "$type": "/obj/item/clothing/under/rank/security/warden/formal"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/security/warden"
+    },
+    {
+     "$type": "/obj/item/clothing/head/beret/sec/navywarden"
+    },
+    {
+     "$type": "/obj/item/clothing/under/rank/security/head_of_security/formal"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/security/hos"
+    },
+    {
+     "$type": "/obj/item/clothing/head/beret/sec/navyhos"
+    }
+   ],
+   "crateName": "security clothing crate"
+  },
+  "parent": "/datum/supply_pack/security"
+ },
+ "/datum/supply_pack/security/supplies": {
+  "vars": {
+   "name": "Security Supplies Crate",
+   "desc": "Contains seven flashbangs, seven teargas grenades, six flashes, and seven handcuffs. Requires Security access to open.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/box/flashbangs"
+    },
+    {
+     "$type": "/obj/item/storage/box/teargas"
+    },
+    {
+     "$type": "/obj/item/storage/box/flashes"
+    },
+    {
+     "$type": "/obj/item/storage/box/handcuffs"
+    }
+   ],
+   "crateName": "security supply crate"
+  },
+  "parent": "/datum/supply_pack/security"
+ },
+ "/datum/supply_pack/security/vending": {
+  "vars": {},
+  "parent": "/datum/supply_pack/security"
+ },
+ "/datum/supply_pack/security/vending/security": {
+  "vars": {
+   "name": "SecTech Supply Crate",
+   "desc": "Officer Paul bought all the donuts? Then refill the security vendor with ths crate.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/security"
+    }
+   ],
+   "crateName": "SecTech supply crate"
+  },
+  "parent": "/datum/supply_pack/security/vending"
+ },
+ "/datum/supply_pack/security/wall_flash": {
+  "vars": {
+   "name": "Wall-Mounted Flash Crate",
+   "desc": "Contains four wall-mounted flashes. Requires Security access to open.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/box/wall_flash"
+    },
+    {
+     "$type": "/obj/item/storage/box/wall_flash"
+    },
+    {
+     "$type": "/obj/item/storage/box/wall_flash"
+    },
+    {
+     "$type": "/obj/item/storage/box/wall_flash"
+    }
+   ],
+   "crateName": "wall-mounted flash crate"
+  },
+  "parent": "/datum/supply_pack/security"
+ },
+ "/datum/supply_pack/service": {
+  "vars": {
+   "group": "Service"
+  },
+  "parent": "/datum/supply_pack"
+ },
+ "/datum/supply_pack/service/cargo_supples": {
+  "vars": {
+   "name": "Cargo Supplies Crate",
+   "desc": "Sold everything that wasn't bolted down? You can get right back to work with this crate containing stamps, an export scanner, destination tagger, hand labeler and some package wrapping.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/stamp"
+    },
+    {
+     "$type": "/obj/item/stamp/denied"
+    },
+    {
+     "$type": "/obj/item/export_scanner"
+    },
+    {
+     "$type": "/obj/item/destTagger"
+    },
+    {
+     "$type": "/obj/item/hand_labeler"
+    },
+    {
+     "$type": "/obj/item/stack/packageWrap"
+    }
+   ],
+   "crateName": "cargo supplies crate"
+  },
+  "parent": "/datum/supply_pack/service"
+ },
+ "/datum/supply_pack/service/carpet": {
+  "vars": {
+   "name": "Premium Carpet Crate",
+   "desc": "Plasteel floor tiles getting on your nerves? These stacks of extra soft carpet will tie any room together.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/stack/tile/carpet/fifty"
+    },
+    {
+     "$type": "/obj/item/stack/tile/carpet/fifty"
+    },
+    {
+     "$type": "/obj/item/stack/tile/carpet/black/fifty"
+    },
+    {
+     "$type": "/obj/item/stack/tile/carpet/black/fifty"
+    }
+   ],
+   "crateName": "premium carpet crate"
+  },
+  "parent": "/datum/supply_pack/service"
+ },
+ "/datum/supply_pack/service/emptycrate": {
+  "vars": {
+   "name": "Empty Crate",
+   "desc": "It's an empty crate, for all your storage needs.",
+   "cost": 700,
+   "contains": [],
+   "crateName": "crate"
+  },
+  "parent": "/datum/supply_pack/service"
+ },
+ "/datum/supply_pack/service/janitor": {
+  "vars": {
+   "name": "Janitorial Supplies Crate",
+   "desc": "Fight back against dirt and grime with Nanotrasen's Janitorial Essentials(tm)! Contains three buckets, caution signs, and cleaner grenades. Also has a single mop, spray cleaner, rag, and trash bag.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/reagent_containers/glass/bucket"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bucket"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bucket"
+    },
+    {
+     "$type": "/obj/item/mop"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/caution"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/caution"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/caution"
+    },
+    {
+     "$type": "/obj/item/storage/bag/trash"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/spray/cleaner"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/rag"
+    },
+    {
+     "$type": "/obj/item/grenade/chem_grenade/cleaner"
+    },
+    {
+     "$type": "/obj/item/grenade/chem_grenade/cleaner"
+    },
+    {
+     "$type": "/obj/item/grenade/chem_grenade/cleaner"
+    }
+   ],
+   "crateName": "janitorial supplies crate"
+  },
+  "parent": "/datum/supply_pack/service"
+ },
+ "/datum/supply_pack/service/janitor/janicart": {
+  "vars": {
+   "name": "Janitorial Cart and Galoshes Crate",
+   "desc": "The keystone to any successful janitor. As long as you have feet, this pair of galoshes will keep them firmly planted on the ground. Also contains a janitorial cart.",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/structure/janitorialcart"
+    },
+    {
+     "$type": "/obj/item/clothing/shoes/galoshes"
+    }
+   ],
+   "crateName": "janitorial cart crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/large"
+   }
+  },
+  "parent": "/datum/supply_pack/service/janitor"
+ },
+ "/datum/supply_pack/service/janitor/janitank": {
+  "vars": {
+   "name": "Janitor Backpack Crate",
+   "desc": "Call forth divine judgement upon dirt and grime with this high capacity janitor backpack. Contains 500 units of station-cleansing cleaner. Requires janitor access to open.",
+   "cost": 1000,
+   "access": 26,
+   "contains": [
+    {
+     "$type": "/obj/item/watertank/janitor"
+    }
+   ],
+   "crateName": "janitor backpack crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/secure"
+   }
+  },
+  "parent": "/datum/supply_pack/service/janitor"
+ },
+ "/datum/supply_pack/service/lightbulbs": {
+  "vars": {
+   "name": "Replacement Lights",
+   "desc": "May the light of Aether shine upon this station! Or at least, the light of forty two light tubes and twenty one light bulbs.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/box/lights/mixed"
+    },
+    {
+     "$type": "/obj/item/storage/box/lights/mixed"
+    },
+    {
+     "$type": "/obj/item/storage/box/lights/mixed"
+    }
+   ],
+   "crateName": "replacement lights"
+  },
+  "parent": "/datum/supply_pack/service"
+ },
+ "/datum/supply_pack/service/mule": {
+  "vars": {
+   "name": "MULEbot Crate",
+   "desc": "Pink-haired Quartermaster not doing her job? Replace her with this tireless worker, today!",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/mob/living/simple_animal/bot/mulebot"
+    }
+   ],
+   "crateName": " MULEbot Crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate/large"
+   }
+  },
+  "parent": "/datum/supply_pack/service"
+ },
+ "/datum/supply_pack/service/noslipfloor": {
+  "vars": {
+   "name": "High-traction Floor Tiles",
+   "desc": "Make slipping a thing of the past with thirty industrial-grade anti-slip floortiles!",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/stack/tile/noslip/thirty"
+    }
+   ],
+   "crateName": "high-traction floor tiles crate"
+  },
+  "parent": "/datum/supply_pack/service"
+ },
+ "/datum/supply_pack/service/party": {
+  "vars": {
+   "name": "Party Equipment",
+   "desc": "Celebrate both life and death on the station with Nanotrasen's Party Essentials(tm)! Contains seven colored glowsticks, four beers, two ales, and a bottle of patron, goldschlager, and shaker!",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/storage/box/drinkingglasses"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/drinks/shaker"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/drinks/bottle/patron"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/drinks/bottle/goldschlager"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/drinks/ale"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/drinks/ale"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/drinks/beer"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/drinks/beer"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/drinks/beer"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/drinks/beer"
+    },
+    {
+     "$type": "/obj/item/flashlight/glowstick"
+    },
+    {
+     "$type": "/obj/item/flashlight/glowstick/red"
+    },
+    {
+     "$type": "/obj/item/flashlight/glowstick/blue"
+    },
+    {
+     "$type": "/obj/item/flashlight/glowstick/cyan"
+    },
+    {
+     "$type": "/obj/item/flashlight/glowstick/orange"
+    },
+    {
+     "$type": "/obj/item/flashlight/glowstick/yellow"
+    },
+    {
+     "$type": "/obj/item/flashlight/glowstick/pink"
+    }
+   ],
+   "crateName": "party equipment crate"
+  },
+  "parent": "/datum/supply_pack/service"
+ },
+ "/datum/supply_pack/service/vending": {
+  "vars": {},
+  "parent": "/datum/supply_pack/service"
+ },
+ "/datum/supply_pack/service/vending/bartending": {
+  "vars": {
+   "name": "Booze-o-mat and Coffee Supply Crate",
+   "desc": "Bring on the booze and coffee vending machine refills.",
+   "cost": 2000,
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/boozeomat"
+    },
+    {
+     "$type": "/obj/item/vending_refill/coffee"
+    }
+   ],
+   "crateName": "bartending supply crate"
+  },
+  "parent": "/datum/supply_pack/service/vending"
+ },
+ "/datum/supply_pack/service/vending/cigarette": {
+  "vars": {
+   "name": "Cigarette Supply Crate",
+   "desc": "Don't believe the reports - smoke today! Contains a cigarette vending machine refill.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/cigarette"
+    }
+   ],
+   "crateName": "cigarette supply crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate"
+   }
+  },
+  "parent": "/datum/supply_pack/service/vending"
+ },
+ "/datum/supply_pack/service/vending/cola": {
+  "vars": {
+   "name": "Softdrinks Supply Crate",
+   "desc": "Got whacked by a toolbox, but you still have those pesky teeth? Get rid of those pearly whites with this soda machine refill, today!",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/cola"
+    }
+   ],
+   "crateName": "soft drinks supply crate"
+  },
+  "parent": "/datum/supply_pack/service/vending"
+ },
+ "/datum/supply_pack/service/vending/dinnerware": {
+  "vars": {
+   "name": "Dinnerware Supply Crate",
+   "desc": "More knives for the chef.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/dinnerware"
+    }
+   ],
+   "crateName": "dinnerware supply crate"
+  },
+  "parent": "/datum/supply_pack/service/vending"
+ },
+ "/datum/supply_pack/service/vending/engivend": {
+  "vars": {
+   "name": "EngiVend Supply Crate",
+   "desc": "The engineers are out of metal foam grenades? This should help.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/engivend"
+    }
+   ],
+   "crateName": "engineering supply crate"
+  },
+  "parent": "/datum/supply_pack/service/vending"
+ },
+ "/datum/supply_pack/service/vending/games": {
+  "vars": {
+   "name": "Games Supply Crate",
+   "desc": "Get your game on with this game vending machine refill.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/games"
+    }
+   ],
+   "crateName": "games supply crate",
+   "crateType": {
+    "$type": "/obj/structure/closet/crate"
+   }
+  },
+  "parent": "/datum/supply_pack/service/vending"
+ },
+ "/datum/supply_pack/service/vending/imported": {
+  "vars": {
+   "name": "Imported Vending Machines",
+   "desc": "Vending machines famous in other parts of the galaxy.",
+   "cost": 4000,
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/sustenance"
+    },
+    {
+     "$type": "/obj/item/vending_refill/robotics"
+    },
+    {
+     "$type": "/obj/item/vending_refill/sovietsoda"
+    },
+    {
+     "$type": "/obj/item/vending_refill/engineering"
+    }
+   ],
+   "crateName": "unlabeled supply crate"
+  },
+  "parent": "/datum/supply_pack/service/vending"
+ },
+ "/datum/supply_pack/service/vending/ptech": {
+  "vars": {
+   "name": "PTech Supply Crate",
+   "desc": "Not enough cartridges after half the crew lost their PDA to explosions? This may fix it.",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/cart"
+    }
+   ],
+   "crateName": "ptech supply crate"
+  },
+  "parent": "/datum/supply_pack/service/vending"
+ },
+ "/datum/supply_pack/service/vending/snack": {
+  "vars": {
+   "name": "Snack Supply Crate",
+   "desc": "One vending machine refill of cavity-bringin' goodness! The number one dentist recommended order!",
+   "cost": 1500,
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/snack"
+    }
+   ],
+   "crateName": "snacks supply crate"
+  },
+  "parent": "/datum/supply_pack/service/vending"
+ },
+ "/datum/supply_pack/service/vending/vendomat": {
+  "vars": {
+   "name": "Vendomat Supply Crate",
+   "desc": "More tools for your IED testing facility.",
+   "cost": 1000,
+   "contains": [
+    {
+     "$type": "/obj/item/vending_refill/assist"
+    }
+   ],
+   "crateName": "vendomat supply crate"
+  },
+  "parent": "/datum/supply_pack/service/vending"
+ }
+}

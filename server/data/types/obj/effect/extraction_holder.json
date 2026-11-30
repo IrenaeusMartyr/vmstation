@@ -1,0 +1,9 @@
+{
+ "/obj/effect/extraction_holder": {
+  "vars": {
+   "name": "extraction holder",
+   "desc": "you shouldnt see this"
+  },
+  "parent": "/obj/effect"
+ }
+}

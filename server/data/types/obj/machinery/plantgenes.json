@@ -1,0 +1,34 @@
+{
+ "/obj/machinery/plantgenes": {
+  "vars": {
+   "name": "plant DNA manipulator",
+   "desc": "An advanced device designed to manipulate plant genetic makeup.",
+   "icon": "icons/obj/hydroponics/equipment.dmi",
+   "iconState": "dnamod",
+   "density": true,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/plantgenes"
+   },
+   "passFlags": 1,
+   "coreGenes": [],
+   "reagentGenes": [],
+   "traitGenes": [],
+   "operation": "",
+   "maxPotency": 50,
+   "maxYield": 2,
+   "minProduction": 12,
+   "maxEndurance": 10,
+   "minWchance": 67,
+   "minWrate": 10
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/plantgenes/seedvault": {
+  "vars": {
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/plantgenes/vault"
+   }
+  },
+  "parent": "/obj/machinery/plantgenes"
+ }
+}

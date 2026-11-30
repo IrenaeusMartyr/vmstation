@@ -1,0 +1,14 @@
+{
+ "/datum/syndicate_contract": {
+  "vars": {
+   "id": 0,
+   "status": 1,
+   "contract": {
+    "$raw": "new()"
+   },
+   "ransom": 0,
+   "victimBelongings": []
+  },
+  "parent": "/datum"
+ }
+}

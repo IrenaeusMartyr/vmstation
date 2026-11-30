@@ -1,0 +1,31 @@
+{
+ "/datum/point": {
+  "vars": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "parent": "/datum"
+ },
+ "/datum/point/vector": {
+  "vars": {
+   "speed": 32,
+   "iteration": 0,
+   "angle": 0,
+   "mpx": 0,
+   "mpy": 0,
+   "startingX": 0,
+   "startingY": 0,
+   "startingZ": 0
+  },
+  "parent": "/datum/point"
+ },
+ "/datum/point/vector/processed": {
+  "vars": {
+   "lastProcess": 0,
+   "lastMove": 0,
+   "paused": false
+  },
+  "parent": "/datum/point/vector"
+ }
+}

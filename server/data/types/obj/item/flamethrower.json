@@ -1,0 +1,49 @@
+{
+ "/obj/item/flamethrower": {
+  "vars": {
+   "name": "flamethrower",
+   "desc": "You are a firestarter!",
+   "icon": "icons/obj/flamethrower.dmi",
+   "iconState": "flamethrowerbase",
+   "itemState": "flamethrower_0",
+   "lefthandFile": "icons/mob/inhands/weapons/flamethrower_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/flamethrower_righthand.dmi",
+   "flags1": 32,
+   "force": 3,
+   "throwforce": 10,
+   "throwSpeed": 1,
+   "throwRange": 5,
+   "wClass": 3,
+   "materials": {
+    "/datum/material/iron": 500
+   },
+   "resistanceFlags": 2,
+   "status": false,
+   "lit": false,
+   "operating": false,
+   "weldtool": null,
+   "igniter": null,
+   "ptank": null,
+   "warnedAdmins": false,
+   "createFull": false,
+   "createWithTank": false,
+   "igniterType": {
+    "$type": "/obj/item/assembly/igniter"
+   },
+   "triggerGuard": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/flamethrower/full": {
+  "vars": {
+   "createFull": true
+  },
+  "parent": "/obj/item/flamethrower"
+ },
+ "/obj/item/flamethrower/full/tank": {
+  "vars": {
+   "createWithTank": true
+  },
+  "parent": "/obj/item/flamethrower/full"
+ }
+}

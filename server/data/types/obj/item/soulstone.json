@@ -1,0 +1,42 @@
+{
+ "/obj/item/soulstone": {
+  "vars": {
+   "name": "soulstone shard",
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "soulstone",
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "layer": 3.6,
+   "desc": "A fragment of the legendary treasure known simply as the 'Soul Stone'. The shard still flickers with a fraction of the full artefact's power.",
+   "wClass": 1,
+   "slotFlags": 512,
+   "usability": false,
+   "oldShard": false,
+   "spent": false,
+   "purified": false
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/soulstone/anybody": {
+  "vars": {
+   "usability": true
+  },
+  "parent": "/obj/item/soulstone"
+ },
+ "/obj/item/soulstone/anybody/chaplain": {
+  "vars": {
+   "name": "mysterious old shard",
+   "oldShard": true
+  },
+  "parent": "/obj/item/soulstone/anybody"
+ },
+ "/obj/item/soulstone/anybody/purified": {
+  "vars": {
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "purified_soulstone",
+   "purified": true
+  },
+  "parent": "/obj/item/soulstone/anybody"
+ }
+}

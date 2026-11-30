@@ -1,0 +1,146 @@
+{
+ "/obj/structure/reagent_dispensers": {
+  "vars": {
+   "name": "Dispenser",
+   "desc": "...",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "water",
+   "density": true,
+   "anchored": false,
+   "pressureResistance": 202.65,
+   "maxIntegrity": 300,
+   "tankVolume": 1000,
+   "reagentId": {
+    "$type": "/datum/reagent/water"
+   }
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/reagent_dispensers/beerkeg": {
+  "vars": {
+   "name": "beer keg",
+   "desc": "Beer is liquid bread, it's good for you...",
+   "iconState": "beer",
+   "reagentId": {
+    "$type": "/datum/reagent/consumable/ethanol/beer"
+   }
+  },
+  "parent": "/obj/structure/reagent_dispensers"
+ },
+ "/obj/structure/reagent_dispensers/cooking_oil": {
+  "vars": {
+   "name": "vat of cooking oil",
+   "desc": "A huge metal vat with a tap on the front. Filled with cooking oil for use in frying food.",
+   "iconState": "vat",
+   "anchored": true,
+   "reagentId": {
+    "$type": "/datum/reagent/consumable/cooking_oil"
+   }
+  },
+  "parent": "/obj/structure/reagent_dispensers"
+ },
+ "/obj/structure/reagent_dispensers/foamtank": {
+  "vars": {
+   "name": "firefighting foam tank",
+   "desc": "A tank full of firefighting foam.",
+   "iconState": "foam",
+   "reagentId": {
+    "$type": "/datum/reagent/firefighting_foam"
+   },
+   "tankVolume": 500
+  },
+  "parent": "/obj/structure/reagent_dispensers"
+ },
+ "/obj/structure/reagent_dispensers/fueltank": {
+  "vars": {
+   "name": "fuel tank",
+   "desc": "A tank full of industrial welding fuel. Do not consume.",
+   "iconState": "fuel",
+   "reagentId": {
+    "$type": "/datum/reagent/fuel"
+   }
+  },
+  "parent": "/obj/structure/reagent_dispensers"
+ },
+ "/obj/structure/reagent_dispensers/fueltank/large": {
+  "vars": {
+   "name": "high capacity fuel tank",
+   "desc": "A tank full of a high quantity of welding fuel. Keep away from open flames.",
+   "iconState": "fuel_high",
+   "tankVolume": 5000
+  },
+  "parent": "/obj/structure/reagent_dispensers/fueltank"
+ },
+ "/obj/structure/reagent_dispensers/peppertank": {
+  "vars": {
+   "name": "pepper spray refiller",
+   "desc": "Contains condensed capsaicin for use in law \"enforcement.\"",
+   "iconState": "pepper",
+   "anchored": true,
+   "density": false,
+   "reagentId": {
+    "$type": "/datum/reagent/consumable/condensedcapsaicin"
+   }
+  },
+  "parent": "/obj/structure/reagent_dispensers"
+ },
+ "/obj/structure/reagent_dispensers/plumbed": {
+  "vars": {
+   "name": "stationairy water tank",
+   "anchored": true,
+   "iconState": "water_stationairy",
+   "desc": "A stationairy, plumbed, water tank."
+  },
+  "parent": "/obj/structure/reagent_dispensers"
+ },
+ "/obj/structure/reagent_dispensers/plumbed/storage": {
+  "vars": {
+   "name": "stationairy storage tank",
+   "iconState": "tank_stationairy",
+   "reagentId": null
+  },
+  "parent": "/obj/structure/reagent_dispensers/plumbed"
+ },
+ "/obj/structure/reagent_dispensers/virusfood": {
+  "vars": {
+   "name": "virus food dispenser",
+   "desc": "A dispenser of low-potency virus mutagenic.",
+   "iconState": "virus_food",
+   "anchored": true,
+   "density": false,
+   "reagentId": {
+    "$type": "/datum/reagent/consumable/virus_food"
+   }
+  },
+  "parent": "/obj/structure/reagent_dispensers"
+ },
+ "/obj/structure/reagent_dispensers/water_cooler": {
+  "vars": {
+   "name": "liquid cooler",
+   "desc": "A machine that dispenses liquid to drink.",
+   "icon": "icons/obj/vending.dmi",
+   "iconState": "water_cooler",
+   "anchored": true,
+   "tankVolume": 500,
+   "paperCups": 25
+  },
+  "parent": "/obj/structure/reagent_dispensers"
+ },
+ "/obj/structure/reagent_dispensers/watertank": {
+  "vars": {
+   "name": "water tank",
+   "desc": "A water tank.",
+   "iconState": "water"
+  },
+  "parent": "/obj/structure/reagent_dispensers"
+ },
+ "/obj/structure/reagent_dispensers/watertank/high": {
+  "vars": {
+   "name": "high-capacity water tank",
+   "desc": "A highly pressurized water tank made to hold gargantuan amounts of water.",
+   "iconState": "water_high",
+   "tankVolume": 100000
+  },
+  "parent": "/obj/structure/reagent_dispensers/watertank"
+ }
+}

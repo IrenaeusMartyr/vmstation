@@ -1,0 +1,211 @@
+{
+ "/obj/item/wallframe": {
+  "vars": {
+   "icon": "icons/obj/wallframe.dmi",
+   "materials": {
+    "/datum/material/iron": 4000
+   },
+   "flags1": 32,
+   "itemState": "syringe_kit",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "wClass": 2,
+   "inverse": 0
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/wallframe/airalarm": {
+  "vars": {
+   "name": "air alarm frame",
+   "desc": "Used for building Air Alarms.",
+   "icon": "icons/obj/monitors.dmi",
+   "iconState": "alarm_bitem",
+   "resultPath": {
+    "$type": "/obj/machinery/airalarm"
+   }
+  },
+  "parent": "/obj/item/wallframe"
+ },
+ "/obj/item/wallframe/apc": {
+  "vars": {
+   "name": " APC frame",
+   "desc": "Used for repairing or building APCs.",
+   "iconState": "apc",
+   "resultPath": {
+    "$type": "/obj/machinery/power/apc"
+   },
+   "inverse": 1
+  },
+  "parent": "/obj/item/wallframe"
+ },
+ "/obj/item/wallframe/button": {
+  "vars": {
+   "name": "button frame",
+   "desc": "Used for building buttons.",
+   "iconState": "button",
+   "resultPath": {
+    "$type": "/obj/machinery/button"
+   },
+   "materials": {
+    "/datum/material/iron": 2000
+   }
+  },
+  "parent": "/obj/item/wallframe"
+ },
+ "/obj/item/wallframe/camera": {
+  "vars": {
+   "name": "camera assembly",
+   "desc": "The basic construction for Nanotrasen-Always-Watching-You cameras.",
+   "icon": "icons/obj/machines/camera.dmi",
+   "iconState": "cameracase",
+   "materials": {
+    "/datum/material/iron": 400,
+    "/datum/material/glass": 250
+   },
+   "resultPath": {
+    "$type": "/obj/structure/camera_assembly"
+   }
+  },
+  "parent": "/obj/item/wallframe"
+ },
+ "/obj/item/wallframe/defib_mount": {
+  "vars": {
+   "name": "unhooked defibrillator mount",
+   "desc": "A frame for a defibrillator mount. It can't be removed once it's placed.",
+   "icon": "icons/obj/machines/defib_mount.dmi",
+   "iconState": "defibrillator_mount",
+   "materials": {
+    "/datum/material/iron": 300,
+    "/datum/material/glass": 100
+   },
+   "wClass": 4,
+   "resultPath": {
+    "$type": "/obj/machinery/defibrillator_mount"
+   },
+   "pixelShift": -28
+  },
+  "parent": "/obj/item/wallframe"
+ },
+ "/obj/item/wallframe/extinguisher_cabinet": {
+  "vars": {
+   "name": "extinguisher cabinet frame",
+   "desc": "Used for building wall-mounted extinguisher cabinets.",
+   "iconState": "extinguisher",
+   "resultPath": {
+    "$type": "/obj/structure/extinguisher_cabinet"
+   }
+  },
+  "parent": "/obj/item/wallframe"
+ },
+ "/obj/item/wallframe/firealarm": {
+  "vars": {
+   "name": "fire alarm frame",
+   "desc": "Used for building fire alarms.",
+   "icon": "icons/obj/monitors.dmi",
+   "iconState": "fire_bitem",
+   "resultPath": {
+    "$type": "/obj/machinery/firealarm"
+   }
+  },
+  "parent": "/obj/item/wallframe"
+ },
+ "/obj/item/wallframe/flasher": {
+  "vars": {
+   "name": "mounted flash frame",
+   "desc": "Used for building wall-mounted flashers.",
+   "icon": "icons/obj/stationobjs.dmi",
+   "iconState": "mflash_frame",
+   "resultPath": {
+    "$type": "/obj/machinery/flasher"
+   },
+   "id": null
+  },
+  "parent": "/obj/item/wallframe"
+ },
+ "/obj/item/wallframe/intercom": {
+  "vars": {
+   "name": "intercom frame",
+   "desc": "A ready-to-go intercom. Just slap it on a wall and screw it in!",
+   "iconState": "intercom",
+   "resultPath": {
+    "$type": "/obj/item/radio/intercom/unscrewed"
+   },
+   "pixelShift": 29,
+   "inverse": true,
+   "materials": {
+    "/datum/material/iron": 75,
+    "/datum/material/glass": 25
+   }
+  },
+  "parent": "/obj/item/wallframe"
+ },
+ "/obj/item/wallframe/light_fixture": {
+  "vars": {
+   "name": "light fixture frame",
+   "desc": "Used for building lights.",
+   "icon": "icons/obj/lighting.dmi",
+   "iconState": "tube-construct-item",
+   "resultPath": {
+    "$type": "/obj/structure/light_construct"
+   },
+   "inverse": true
+  },
+  "parent": "/obj/item/wallframe"
+ },
+ "/obj/item/wallframe/light_fixture/small": {
+  "vars": {
+   "name": "small light fixture frame",
+   "iconState": "bulb-construct-item",
+   "resultPath": {
+    "$type": "/obj/structure/light_construct/small"
+   },
+   "materials": {
+    "/datum/material/iron": 2000
+   }
+  },
+  "parent": "/obj/item/wallframe/light_fixture"
+ },
+ "/obj/item/wallframe/newscaster": {
+  "vars": {
+   "name": "newscaster frame",
+   "desc": "Used to build newscasters, just secure to the wall.",
+   "iconState": "newscaster",
+   "materials": {
+    "/datum/material/iron": 14000,
+    "/datum/material/glass": 8000
+   },
+   "resultPath": {
+    "$type": "/obj/machinery/newscaster"
+   }
+  },
+  "parent": "/obj/item/wallframe"
+ },
+ "/obj/item/wallframe/picture": {
+  "vars": {
+   "name": "picture frame",
+   "desc": "The perfect showcase for your favorite deathtrap memories.",
+   "icon": "icons/obj/decals.dmi",
+   "materials": [],
+   "flags1": 0,
+   "iconState": "frame-empty",
+   "resultPath": {
+    "$type": "/obj/structure/sign/picture_frame"
+   }
+  },
+  "parent": "/obj/item/wallframe"
+ },
+ "/obj/item/wallframe/turret_control": {
+  "vars": {
+   "name": "turret control frame",
+   "desc": "Used for building turret control panels.",
+   "iconState": "apc",
+   "resultPath": {
+    "$type": "/obj/machinery/turretid"
+   },
+   "materials": {
+    "/datum/material/iron": 2000
+   }
+  },
+  "parent": "/obj/item/wallframe"
+ }
+}

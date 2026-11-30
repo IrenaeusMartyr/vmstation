@@ -1,0 +1,29 @@
+{
+ "/obj/item/bodybag": {
+  "vars": {
+   "name": "body bag",
+   "desc": "A folded bag designed for the storage and transportation of cadavers.",
+   "icon": "icons/obj/bodybag.dmi",
+   "iconState": "bodybag_folded",
+   "wClass": 2,
+   "unfoldedbagPath": {
+    "$type": "/obj/structure/closet/body_bag"
+   }
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/bodybag/bluespace": {
+  "vars": {
+   "name": "bluespace body bag",
+   "desc": "A folded bluespace body bag designed for the storage and transportation of cadavers.",
+   "icon": "icons/obj/bodybag.dmi",
+   "iconState": "bluebodybag_folded",
+   "unfoldedbagPath": {
+    "$type": "/obj/structure/closet/body_bag/bluespace"
+   },
+   "wClass": 2,
+   "itemFlags": 32
+  },
+  "parent": "/obj/item/bodybag"
+ }
+}

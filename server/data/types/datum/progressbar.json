@@ -1,0 +1,10 @@
+{
+ "/datum/progressbar": {
+  "vars": {
+   "goal": 1,
+   "lastProgress": 0,
+   "shown": 0
+  },
+  "parent": "/datum"
+ }
+}

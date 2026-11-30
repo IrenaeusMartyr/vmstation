@@ -1,0 +1,64 @@
+{
+ "/obj/item/throwing_star": {
+  "vars": {
+   "name": "throwing star",
+   "desc": "An ancient weapon still used to this day, due to its ease of lodging itself into its victim's body parts.",
+   "iconState": "throwingstar",
+   "itemState": "eshield0",
+   "lefthandFile": "icons/mob/inhands/equipment/shields_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/shields_righthand.dmi",
+   "force": 2,
+   "throwforce": 20,
+   "throwSpeed": 4,
+   "embedding": {
+    "embedded_pain_multiplier": 4,
+    "embed_chance": 100,
+    "embedded_fall_chance": 0
+   },
+   "wClass": 2,
+   "sharpness": 1,
+   "materials": {
+    "/datum/material/iron": 500,
+    "/datum/material/glass": 500
+   },
+   "resistanceFlags": 2
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/throwing_star/magspear": {
+  "vars": {
+   "name": "magnetic spear",
+   "desc": "A reusable spear that is typically loaded into kinetic spearguns.",
+   "icon": "icons/obj/ammo.dmi",
+   "iconState": "magspear",
+   "throwforce": 25,
+   "force": 10,
+   "throwRange": 0,
+   "attackVerb": [
+    "stabbed",
+    "ripped",
+    "gored",
+    "impaled"
+   ],
+   "embedding": {
+    "embedded_pain_multiplier": 8,
+    "embed_chance": 100,
+    "embedded_fall_chance": 0,
+    "embedded_impact_pain_multiplier": 15
+   }
+  },
+  "parent": "/obj/item/throwing_star"
+ },
+ "/obj/item/throwing_star/ninja": {
+  "vars": {
+   "name": "ninja throwing star",
+   "throwforce": 30,
+   "embedding": {
+    "embedded_pain_multiplier": 6,
+    "embed_chance": 100,
+    "embedded_fall_chance": 0
+   }
+  },
+  "parent": "/obj/item/throwing_star"
+ }
+}

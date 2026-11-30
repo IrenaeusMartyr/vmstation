@@ -1,0 +1,64 @@
+{
+ "/obj/item/mop": {
+  "vars": {
+   "desc": "The world of janitalia wouldn't be complete without a mop.",
+   "name": "mop",
+   "icon": "icons/obj/janitor.dmi",
+   "iconState": "mop",
+   "lefthandFile": "icons/mob/inhands/equipment/custodial_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/custodial_righthand.dmi",
+   "force": 8,
+   "throwforce": 10,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "wClass": 3,
+   "attackVerb": [
+    "mopped",
+    "bashed",
+    "bludgeoned",
+    "whacked"
+   ],
+   "resistanceFlags": 4,
+   "mopping": 0,
+   "mopcount": 0,
+   "mopcap": 15,
+   "mopspeed": 15,
+   "forceString": "robust... against germs",
+   "insertable": true
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/mop/advanced": {
+  "vars": {
+   "desc": "The most advanced tool in a custodian's arsenal, complete with a condenser for self-wetting! Just think of all the viscera you will clean up with this!",
+   "name": "advanced mop",
+   "mopcap": 10,
+   "iconState": "advmop",
+   "itemState": "mop",
+   "lefthandFile": "icons/mob/inhands/equipment/custodial_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/custodial_righthand.dmi",
+   "force": 12,
+   "throwforce": 14,
+   "throwRange": 4,
+   "mopspeed": 8,
+   "refillEnabled": true,
+   "refillRate": 1,
+   "refillReagent": {
+    "$type": "/datum/reagent/water"
+   }
+  },
+  "parent": "/obj/item/mop"
+ },
+ "/obj/item/mop/advanced/cyborg": {
+  "vars": {
+   "insertable": false
+  },
+  "parent": "/obj/item/mop/advanced"
+ },
+ "/obj/item/mop/cyborg": {
+  "vars": {
+   "insertable": false
+  },
+  "parent": "/obj/item/mop"
+ }
+}

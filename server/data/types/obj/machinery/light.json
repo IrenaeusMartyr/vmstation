@@ -1,0 +1,99 @@
+{
+ "/obj/machinery/light": {
+  "vars": {
+   "name": "light fixture",
+   "icon": "icons/obj/lighting.dmi",
+   "overlayicon": "icons/obj/lighting_overlay.dmi",
+   "baseState": "tube",
+   "iconState": "tube",
+   "desc": "A lighting fixture.",
+   "layer": 4.25,
+   "maxIntegrity": 100,
+   "usePower": 2,
+   "idlePowerUsage": 2,
+   "activePowerUsage": 20,
+   "powerChannel": 2,
+   "on": false,
+   "onGs": false,
+   "brightness": 8,
+   "bulbPower": 1,
+   "bulbColour": "#FFFFFF",
+   "status": 0,
+   "flickering": false,
+   "lightType": {
+    "$type": "/obj/item/light/tube"
+   },
+   "fitting": "tube",
+   "switchcount": 0,
+   "rigged": false,
+   "startWithCell": true,
+   "nightshiftEnabled": false,
+   "nightshiftAllowed": true,
+   "nightshiftBrightness": 8,
+   "nightshiftLightPower": 0.45,
+   "nightshiftLightColor": "#FFDDCC",
+   "emergencyMode": false,
+   "noEmergency": false,
+   "bulbEmergencyBrightnessMul": 0.25,
+   "bulbEmergencyColour": "#FF3232",
+   "bulbEmergencyPowMul": 0.75,
+   "bulbEmergencyPowMin": 0.5
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/light/broken": {
+  "vars": {
+   "status": 2,
+   "iconState": "tube-broken"
+  },
+  "parent": "/obj/machinery/light"
+ },
+ "/obj/machinery/light/built": {
+  "vars": {
+   "iconState": "tube-empty",
+   "startWithCell": false
+  },
+  "parent": "/obj/machinery/light"
+ },
+ "/obj/machinery/light/floor": {
+  "vars": {
+   "name": "floor light",
+   "icon": "icons/obj/lighting.dmi",
+   "baseState": "floor",
+   "iconState": "floor",
+   "brightness": 4,
+   "layer": 2.5,
+   "lightType": {
+    "$type": "/obj/item/light/bulb"
+   },
+   "fitting": "bulb"
+  },
+  "parent": "/obj/machinery/light"
+ },
+ "/obj/machinery/light/small": {
+  "vars": {
+   "iconState": "bulb",
+   "baseState": "bulb",
+   "fitting": "bulb",
+   "brightness": 4,
+   "desc": "A small lighting fixture.",
+   "lightType": {
+    "$type": "/obj/item/light/bulb"
+   }
+  },
+  "parent": "/obj/machinery/light"
+ },
+ "/obj/machinery/light/small/broken": {
+  "vars": {
+   "status": 2,
+   "iconState": "bulb-broken"
+  },
+  "parent": "/obj/machinery/light/small"
+ },
+ "/obj/machinery/light/small/built": {
+  "vars": {
+   "iconState": "bulb-empty"
+  },
+  "parent": "/obj/machinery/light/small"
+ }
+}

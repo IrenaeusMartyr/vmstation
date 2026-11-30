@@ -1,0 +1,260 @@
+{
+ "/obj/item/encryptionkey": {
+  "vars": {
+   "name": "standard encryption key",
+   "desc": "An encryption key for a radio headset.",
+   "icon": "icons/obj/radio.dmi",
+   "iconState": "cypherkey",
+   "wClass": 1,
+   "translateBinary": false,
+   "syndie": false,
+   "independent": false,
+   "channels": []
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/encryptionkey/ai": {
+  "vars": {
+   "channels": {
+    "Command": 1,
+    "Security": 1,
+    "Engineering": 1,
+    "Science": 1,
+    "Medical": 1,
+    "Supply": 1,
+    "Service": 1,
+    "AI Private": 1
+   }
+  },
+  "parent": "/obj/item/encryptionkey"
+ },
+ "/obj/item/encryptionkey/binary": {
+  "vars": {
+   "name": "binary translator key",
+   "iconState": "bin_cypherkey",
+   "translateBinary": true
+  },
+  "parent": "/obj/item/encryptionkey"
+ },
+ "/obj/item/encryptionkey/heads": {
+  "vars": {},
+  "parent": "/obj/item/encryptionkey"
+ },
+ "/obj/item/encryptionkey/heads/captain": {
+  "vars": {
+   "name": " the captain's encryption key",
+   "iconState": "cap_cypherkey",
+   "channels": {
+    "Command": 1,
+    "Security": 1,
+    "Engineering": 0,
+    "Science": 0,
+    "Medical": 0,
+    "Supply": 0,
+    "Service": 0
+   }
+  },
+  "parent": "/obj/item/encryptionkey/heads"
+ },
+ "/obj/item/encryptionkey/heads/ce": {
+  "vars": {
+   "name": " the chief engineer's encryption key",
+   "iconState": "ce_cypherkey",
+   "channels": {
+    "Engineering": 1,
+    "Command": 1
+   }
+  },
+  "parent": "/obj/item/encryptionkey/heads"
+ },
+ "/obj/item/encryptionkey/heads/cmo": {
+  "vars": {
+   "name": " the chief medical officer's encryption key",
+   "iconState": "cmo_cypherkey",
+   "channels": {
+    "Medical": 1,
+    "Command": 1
+   }
+  },
+  "parent": "/obj/item/encryptionkey/heads"
+ },
+ "/obj/item/encryptionkey/heads/hop": {
+  "vars": {
+   "name": " the head of personnel's encryption key",
+   "iconState": "hop_cypherkey",
+   "channels": {
+    "Supply": 1,
+    "Service": 1,
+    "Command": 1
+   }
+  },
+  "parent": "/obj/item/encryptionkey/heads"
+ },
+ "/obj/item/encryptionkey/heads/hos": {
+  "vars": {
+   "name": " the head of security's encryption key",
+   "iconState": "hos_cypherkey",
+   "channels": {
+    "Security": 1,
+    "Command": 1
+   }
+  },
+  "parent": "/obj/item/encryptionkey/heads"
+ },
+ "/obj/item/encryptionkey/heads/rd": {
+  "vars": {
+   "name": " the research director's encryption key",
+   "iconState": "rd_cypherkey",
+   "channels": {
+    "Science": 1,
+    "Command": 1
+   }
+  },
+  "parent": "/obj/item/encryptionkey/heads"
+ },
+ "/obj/item/encryptionkey/headset_cargo": {
+  "vars": {
+   "name": "supply radio encryption key",
+   "iconState": "cargo_cypherkey",
+   "channels": {
+    "Supply": 1
+   }
+  },
+  "parent": "/obj/item/encryptionkey"
+ },
+ "/obj/item/encryptionkey/headset_cent": {
+  "vars": {
+   "name": " CentCom radio encryption key",
+   "iconState": "cent_cypherkey",
+   "independent": true,
+   "channels": {
+    "CentCom": 1
+   }
+  },
+  "parent": "/obj/item/encryptionkey"
+ },
+ "/obj/item/encryptionkey/headset_com": {
+  "vars": {
+   "name": "command radio encryption key",
+   "iconState": "com_cypherkey",
+   "channels": {
+    "Command": 1
+   }
+  },
+  "parent": "/obj/item/encryptionkey"
+ },
+ "/obj/item/encryptionkey/headset_eng": {
+  "vars": {
+   "name": "engineering radio encryption key",
+   "iconState": "eng_cypherkey",
+   "channels": {
+    "Engineering": 1
+   }
+  },
+  "parent": "/obj/item/encryptionkey"
+ },
+ "/obj/item/encryptionkey/headset_med": {
+  "vars": {
+   "name": "medical radio encryption key",
+   "iconState": "med_cypherkey",
+   "channels": {
+    "Medical": 1
+   }
+  },
+  "parent": "/obj/item/encryptionkey"
+ },
+ "/obj/item/encryptionkey/headset_medsci": {
+  "vars": {
+   "name": "medical research radio encryption key",
+   "iconState": "medsci_cypherkey",
+   "channels": {
+    "Science": 1,
+    "Medical": 1
+   }
+  },
+  "parent": "/obj/item/encryptionkey"
+ },
+ "/obj/item/encryptionkey/headset_mining": {
+  "vars": {
+   "name": "mining radio encryption key",
+   "iconState": "cargo_cypherkey",
+   "channels": {
+    "Supply": 1,
+    "Science": 1
+   }
+  },
+  "parent": "/obj/item/encryptionkey"
+ },
+ "/obj/item/encryptionkey/headset_rob": {
+  "vars": {
+   "name": "robotics radio encryption key",
+   "iconState": "rob_cypherkey",
+   "channels": {
+    "Science": 1,
+    "Engineering": 1
+   }
+  },
+  "parent": "/obj/item/encryptionkey"
+ },
+ "/obj/item/encryptionkey/headset_sci": {
+  "vars": {
+   "name": "science radio encryption key",
+   "iconState": "sci_cypherkey",
+   "channels": {
+    "Science": 1
+   }
+  },
+  "parent": "/obj/item/encryptionkey"
+ },
+ "/obj/item/encryptionkey/headset_sec": {
+  "vars": {
+   "name": "security radio encryption key",
+   "iconState": "sec_cypherkey",
+   "channels": {
+    "Security": 1
+   }
+  },
+  "parent": "/obj/item/encryptionkey"
+ },
+ "/obj/item/encryptionkey/headset_service": {
+  "vars": {
+   "name": "service radio encryption key",
+   "iconState": "srv_cypherkey",
+   "channels": {
+    "Service": 1
+   }
+  },
+  "parent": "/obj/item/encryptionkey"
+ },
+ "/obj/item/encryptionkey/headset_srvsec": {
+  "vars": {
+   "name": "law and order radio encryption key",
+   "iconState": "srvsec_cypherkey",
+   "channels": {
+    "Service": 1,
+    "Security": 1
+   }
+  },
+  "parent": "/obj/item/encryptionkey"
+ },
+ "/obj/item/encryptionkey/secbot": {
+  "vars": {
+   "channels": {
+    "AI Private": 1,
+    "Security": 1
+   }
+  },
+  "parent": "/obj/item/encryptionkey"
+ },
+ "/obj/item/encryptionkey/syndicate": {
+  "vars": {
+   "name": "syndicate encryption key",
+   "iconState": "syn_cypherkey",
+   "channels": {
+    "Syndicate": 1
+   },
+   "syndie": true
+  },
+  "parent": "/obj/item/encryptionkey"
+ }
+}

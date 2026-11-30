@@ -1,0 +1,1612 @@
+{
+ "/datum/config_entry": {
+  "vars": {
+   "modified": false,
+   "protection": 0,
+   "abstractType": {
+    "$type": "/datum/config_entry"
+   },
+   "vvVAS": true,
+   "dupesAllowed": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/config_entry/flag": {
+  "vars": {
+   "configEntryValue": false,
+   "abstractType": {
+    "$type": "/datum/config_entry/flag"
+   }
+  },
+  "parent": "/datum/config_entry"
+ },
+ "/datum/config_entry/flag/admin_legacy_system": {
+  "vars": {
+   "protection": 1
+  },
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/aggressive_changelog": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/allow_admin_asaycolor": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/allow_admin_ooccolor": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/allow_ai": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/allow_ai_multicam": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/allow_holidays": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/allow_latejoin_antagonists": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/allow_map_voting": {
+  "vars": {
+   "deprecatedBy": {
+    "$type": "/datum/config_entry/flag/preference_map_voting"
+   }
+  },
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/allow_metadata": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/allow_random_events": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/allow_vote_map": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/allow_vote_mode": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/allow_vote_restart": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/allow_webclient": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/announce_admin_login": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/announce_admin_logout": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/arrivals_shuttle_require_safe_latejoin": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/arrivals_shuttle_require_undocked": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/assistants_have_maint_access": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/auto_deadmin_antagonists": {
+  "vars": {
+   "protection": 1
+  },
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/auto_deadmin_heads": {
+  "vars": {
+   "protection": 1
+  },
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/auto_deadmin_players": {
+  "vars": {
+   "protection": 1
+  },
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/auto_deadmin_security": {
+  "vars": {
+   "protection": 1
+  },
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/auto_deadmin_silicons": {
+  "vars": {
+   "protection": 1
+  },
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/autoadmin": {
+  "vars": {
+   "protection": 1
+  },
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/autoconvert_notes": {
+  "vars": {
+   "protection": 1
+  },
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/automute_on": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/bsql_debug": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/byond_member_bypass_popcap": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/check_randomizer": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/client_warn_popup": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/debug_admin_hrefs": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/default_no_vote": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/disable_human_mood": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/disable_peaceborg": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/disable_secborg": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/economy": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/emojis": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/enable_localhost_rank": {
+  "vars": {
+   "protection": 1
+  },
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/enable_night_shifts": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/enforce_human_authority": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/everyone_has_maint_access": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/forbid_singulo_possession": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/force_random_names": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/force_random_names_and_appearances": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/ghost_interaction": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/grey_assistants": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/guest_ban": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/guest_jobban": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/hub": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/humans_need_surnames": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/ic_printing": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/irc_announce_new_game": {
+  "vars": {
+   "deprecatedBy": {
+    "$type": "/datum/config_entry/string/chat_announce_new_game"
+   }
+  },
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/irc_first_connection_alert": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/jobs_have_minimal_access": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/join_with_mutant_humans": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/kick_inactive": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/load_jobs_from_txt": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/load_legacy_ranks_only": {
+  "vars": {
+   "protection": 1
+  },
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_access": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_admin": {
+  "vars": {
+   "protection": 1
+  },
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_adminchat": {
+  "vars": {
+   "protection": 1
+  },
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_attack": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_cloning": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_emote": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_game": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_job_debug": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_law": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_manifest": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_mecha": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_ooc": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_pda": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_pictures": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_prayer": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_say": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_telecomms": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_twitter": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_virus": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_vote": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_whisper": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/log_world_topic": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/maprotation": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/near_death_experience": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/no_dead_vote": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/no_intercept_report": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/no_summon_events": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/no_summon_guns": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/no_summon_magic": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/norespawn": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/ooc_during_round": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/panic_bunker": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/picture_logging_camera": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/popup_admin_pm": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/preference_map_voting": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/protect_assistant_from_antagonist": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/protect_legacy_admins": {
+  "vars": {
+   "protection": 1
+  },
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/protect_legacy_ranks": {
+  "vars": {
+   "protection": 1
+  },
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/protect_roles_from_antagonist": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/randomize_shift_time": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/reactionary_explosions": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/reopen_roundstart_suicide_roles": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/reopen_roundstart_suicide_roles_command_positions": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/reopen_roundstart_suicide_roles_command_report": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/resume_after_initializations": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/revival_cloning": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/revival_pod_plants": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/roundstart_away": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/roundstart_traits": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/sandbox_autoclose": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/sec_start_brig": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/security_has_maint_access": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/see_own_notes": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/shift_time_realtime": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/show_game_type_odds": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/show_irc_name": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/silent_ai": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/silent_borg": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/sql_enabled": {
+  "vars": {
+   "protection": 1
+  },
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/starlight": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/use_account_age_for_jobs": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/use_age_restriction_for_jobs": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/use_antag_rep": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/use_exp_restrictions_admin_bypass": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/use_exp_restrictions_heads": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/use_exp_restrictions_heads_department": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/use_exp_restrictions_other": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/use_exp_tracking": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/usewhitelist": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/virtual_reality": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/flag/webclient_only_byond_members": {
+  "vars": {},
+  "parent": "/datum/config_entry/flag"
+ },
+ "/datum/config_entry/keyed_list": {
+  "vars": {
+   "abstractType": {
+    "$type": "/datum/config_entry/keyed_list"
+   },
+   "configEntryValue": [],
+   "dupesAllowed": true,
+   "vvVAS": false,
+   "splitter": " "
+  },
+  "parent": "/datum/config_entry"
+ },
+ "/datum/config_entry/keyed_list/antag_rep": {
+  "vars": {
+   "keyMode": 0,
+   "valueMode": 0
+  },
+  "parent": "/datum/config_entry/keyed_list"
+ },
+ "/datum/config_entry/keyed_list/continuous": {
+  "vars": {
+   "keyMode": 0,
+   "valueMode": 2
+  },
+  "parent": "/datum/config_entry/keyed_list"
+ },
+ "/datum/config_entry/keyed_list/cross_server": {
+  "vars": {
+   "keyMode": 0,
+   "valueMode": 1,
+   "protection": 1
+  },
+  "parent": "/datum/config_entry/keyed_list"
+ },
+ "/datum/config_entry/keyed_list/law_weight": {
+  "vars": {
+   "keyMode": 0,
+   "valueMode": 0,
+   "splitter": ","
+  },
+  "parent": "/datum/config_entry/keyed_list"
+ },
+ "/datum/config_entry/keyed_list/max_pop": {
+  "vars": {
+   "keyMode": 0,
+   "valueMode": 0
+  },
+  "parent": "/datum/config_entry/keyed_list"
+ },
+ "/datum/config_entry/keyed_list/midround_antag": {
+  "vars": {
+   "keyMode": 0,
+   "valueMode": 2
+  },
+  "parent": "/datum/config_entry/keyed_list"
+ },
+ "/datum/config_entry/keyed_list/min_pop": {
+  "vars": {
+   "keyMode": 0,
+   "valueMode": 0
+  },
+  "parent": "/datum/config_entry/keyed_list"
+ },
+ "/datum/config_entry/keyed_list/multiplicative_movespeed": {
+  "vars": {
+   "keyMode": 1,
+   "valueMode": 0,
+   "configEntryValue": {
+    "/mob/living/simple_animal": 1,
+    "/mob/living/silicon/pai": 1,
+    "/mob/living/carbon/alien/humanoid/hunter": -1,
+    "/mob/living/carbon/alien/humanoid/royal/praetorian": 1,
+    "/mob/living/carbon/alien/humanoid/royal/queen": 3
+   }
+  },
+  "parent": "/datum/config_entry/keyed_list"
+ },
+ "/datum/config_entry/keyed_list/probability": {
+  "vars": {
+   "keyMode": 0,
+   "valueMode": 0
+  },
+  "parent": "/datum/config_entry/keyed_list"
+ },
+ "/datum/config_entry/keyed_list/random_laws": {
+  "vars": {
+   "keyMode": 0,
+   "valueMode": 2
+  },
+  "parent": "/datum/config_entry/keyed_list"
+ },
+ "/datum/config_entry/keyed_list/roundstart_no_hard_check": {
+  "vars": {
+   "keyMode": 0,
+   "valueMode": 2
+  },
+  "parent": "/datum/config_entry/keyed_list"
+ },
+ "/datum/config_entry/keyed_list/roundstart_races": {
+  "vars": {
+   "keyMode": 0,
+   "valueMode": 2
+  },
+  "parent": "/datum/config_entry/keyed_list"
+ },
+ "/datum/config_entry/number": {
+  "vars": {
+   "configEntryValue": 0,
+   "abstractType": {
+    "$type": "/datum/config_entry/number"
+   },
+   "integer": true,
+   "maxVal": 1e+31,
+   "minVal": {
+    "$raw": "-INFINITY"
+   }
+  },
+  "parent": "/datum/config_entry"
+ },
+ "/datum/config_entry/number/abductor_scaling_coeff": {
+  "vars": {
+   "configEntryValue": 15,
+   "integer": false,
+   "minVal": 1
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/afk_period": {
+  "vars": {
+   "configEntryValue": 3000,
+   "integer": false,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/antag_rep_maximum": {
+  "vars": {
+   "configEntryValue": 200,
+   "integer": false,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/arrivals_shuttle_dock_window": {
+  "vars": {
+   "configEntryValue": 55,
+   "integer": false,
+   "minVal": 30
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/async_query_timeout": {
+  "vars": {
+   "configEntryValue": 10,
+   "minVal": 0,
+   "protection": 1
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/blocking_query_timeout": {
+  "vars": {
+   "configEntryValue": 5,
+   "minVal": 0,
+   "protection": 1
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/bombcap": {
+  "vars": {
+   "configEntryValue": 14,
+   "minVal": 4
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/brother_objectives_amount": {
+  "vars": {
+   "configEntryValue": 2,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/brother_scaling_coeff": {
+  "vars": {
+   "configEntryValue": 25,
+   "integer": false,
+   "minVal": 1
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/bsql_thread_limit": {
+  "vars": {
+   "configEntryValue": 50,
+   "minVal": 1
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/changeling_scaling_coeff": {
+  "vars": {
+   "configEntryValue": 6,
+   "integer": false,
+   "minVal": 1
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/client_error_build": {
+  "vars": {
+   "configEntryValue": null,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/client_error_version": {
+  "vars": {
+   "configEntryValue": null,
+   "minVal": 500
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/client_warn_version": {
+  "vars": {
+   "configEntryValue": null,
+   "minVal": 500
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/damage_multiplier": {
+  "vars": {
+   "configEntryValue": 1,
+   "integer": false
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/default_antag_tickets": {
+  "vars": {
+   "configEntryValue": 100,
+   "integer": false,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/default_laws": {
+  "vars": {
+   "configEntryValue": 0,
+   "minVal": 0,
+   "maxVal": 3
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/emergency_shuttle_autocall_threshold": {
+  "vars": {
+   "minVal": 0,
+   "maxVal": 1,
+   "integer": false
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/error_cooldown": {
+  "vars": {
+   "configEntryValue": 600,
+   "integer": false,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/error_limit": {
+  "vars": {
+   "configEntryValue": 50
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/error_msg_delay": {
+  "vars": {
+   "configEntryValue": 50,
+   "integer": false
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/error_silence_time": {
+  "vars": {
+   "configEntryValue": 6000,
+   "integer": false
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/events_min_players_mul": {
+  "vars": {
+   "configEntryValue": 1,
+   "minVal": 0,
+   "integer": false
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/events_min_time_mul": {
+  "vars": {
+   "configEntryValue": 1,
+   "minVal": 0,
+   "integer": false
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/extreme_popcap": {
+  "vars": {
+   "configEntryValue": null,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/fps": {
+  "vars": {
+   "configEntryValue": 20,
+   "integer": false,
+   "minVal": 1,
+   "maxVal": 100,
+   "syncValidate": false
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/gateway_delay": {
+  "vars": {
+   "configEntryValue": 18000,
+   "integer": false,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/githubrepoid": {
+  "vars": {
+   "configEntryValue": null,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/hard_popcap": {
+  "vars": {
+   "configEntryValue": null,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/id_console_jobslot_delay": {
+  "vars": {
+   "configEntryValue": 30,
+   "integer": false,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/inactivity_period": {
+  "vars": {
+   "configEntryValue": 3000,
+   "integer": false,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/ipintel_rating_bad": {
+  "vars": {
+   "configEntryValue": 1,
+   "integer": false,
+   "minVal": 0,
+   "maxVal": 1
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/ipintel_save_bad": {
+  "vars": {
+   "configEntryValue": 1,
+   "integer": false,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/ipintel_save_good": {
+  "vars": {
+   "configEntryValue": 12,
+   "integer": false,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/lavaland_budget": {
+  "vars": {
+   "configEntryValue": 60,
+   "integer": false,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/lobby_countdown": {
+  "vars": {
+   "configEntryValue": 120,
+   "integer": false,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/maprotatechancedelta": {
+  "vars": {
+   "configEntryValue": 0.75,
+   "minVal": 0,
+   "maxVal": 1,
+   "integer": false
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/max_law_len": {
+  "vars": {
+   "configEntryValue": 1024
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/max_tickets_per_roll": {
+  "vars": {
+   "configEntryValue": 100,
+   "integer": false,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/mc_tick_rate": {
+  "vars": {
+   "abstractType": {
+    "$type": "/datum/config_entry/number/mc_tick_rate"
+   }
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/mc_tick_rate/base_mc_tick_rate": {
+  "vars": {
+   "integer": false,
+   "configEntryValue": 1
+  },
+  "parent": "/datum/config_entry/number/mc_tick_rate"
+ },
+ "/datum/config_entry/number/mc_tick_rate/disable_high_pop_mc_mode_amount": {
+  "vars": {
+   "configEntryValue": 60
+  },
+  "parent": "/datum/config_entry/number/mc_tick_rate"
+ },
+ "/datum/config_entry/number/mc_tick_rate/high_pop_mc_mode_amount": {
+  "vars": {
+   "configEntryValue": 65
+  },
+  "parent": "/datum/config_entry/number/mc_tick_rate"
+ },
+ "/datum/config_entry/number/mc_tick_rate/high_pop_mc_tick_rate": {
+  "vars": {
+   "integer": false,
+   "configEntryValue": 1.1
+  },
+  "parent": "/datum/config_entry/number/mc_tick_rate"
+ },
+ "/datum/config_entry/number/mice_roundstart": {
+  "vars": {
+   "configEntryValue": 10,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/midround_antag_life_check": {
+  "vars": {
+   "configEntryValue": 0.7,
+   "integer": false,
+   "minVal": 0,
+   "maxVal": 1
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/midround_antag_time_check": {
+  "vars": {
+   "configEntryValue": 60,
+   "integer": false,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/minimal_access_threshold": {
+  "vars": {
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/minute_click_limit": {
+  "vars": {
+   "configEntryValue": 400,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/minute_topic_limit": {
+  "vars": {
+   "configEntryValue": null,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/monkeycap": {
+  "vars": {
+   "configEntryValue": 64,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/movedelay": {
+  "vars": {
+   "abstractType": {
+    "$type": "/datum/config_entry/number/movedelay"
+   }
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/movedelay/run_delay": {
+  "vars": {
+   "integer": false
+  },
+  "parent": "/datum/config_entry/number/movedelay"
+ },
+ "/datum/config_entry/number/movedelay/walk_delay": {
+  "vars": {
+   "integer": false
+  },
+  "parent": "/datum/config_entry/number/movedelay"
+ },
+ "/datum/config_entry/number/note_fresh_days": {
+  "vars": {
+   "configEntryValue": null,
+   "minVal": 0,
+   "integer": false
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/note_stale_days": {
+  "vars": {
+   "configEntryValue": null,
+   "minVal": 0,
+   "integer": false
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/notify_new_player_account_age": {
+  "vars": {
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/notify_new_player_age": {
+  "vars": {
+   "minVal": -1
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/outdated_movedelay": {
+  "vars": {
+   "deprecatedBy": {
+    "$type": "/datum/config_entry/keyed_list/multiplicative_movespeed"
+   },
+   "abstractType": {
+    "$type": "/datum/config_entry/number/outdated_movedelay"
+   },
+   "integer": false
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/outdated_movedelay/alien_delay": {
+  "vars": {
+   "movedelayType": {
+    "$type": "/mob/living/carbon/alien"
+   }
+  },
+  "parent": "/datum/config_entry/number/outdated_movedelay"
+ },
+ "/datum/config_entry/number/outdated_movedelay/animal_delay": {
+  "vars": {
+   "movedelayType": {
+    "$type": "/mob/living/simple_animal"
+   }
+  },
+  "parent": "/datum/config_entry/number/outdated_movedelay"
+ },
+ "/datum/config_entry/number/outdated_movedelay/human_delay": {
+  "vars": {
+   "movedelayType": {
+    "$type": "/mob/living/carbon/human"
+   }
+  },
+  "parent": "/datum/config_entry/number/outdated_movedelay"
+ },
+ "/datum/config_entry/number/outdated_movedelay/monkey_delay": {
+  "vars": {
+   "movedelayType": {
+    "$type": "/mob/living/carbon/monkey"
+   }
+  },
+  "parent": "/datum/config_entry/number/outdated_movedelay"
+ },
+ "/datum/config_entry/number/outdated_movedelay/robot_delay": {
+  "vars": {
+   "movedelayType": {
+    "$type": "/mob/living/silicon/robot"
+   }
+  },
+  "parent": "/datum/config_entry/number/outdated_movedelay"
+ },
+ "/datum/config_entry/number/outdated_movedelay/slime_delay": {
+  "vars": {
+   "movedelayType": {
+    "$type": "/mob/living/simple_animal/slime"
+   }
+  },
+  "parent": "/datum/config_entry/number/outdated_movedelay"
+ },
+ "/datum/config_entry/number/overflow_cap": {
+  "vars": {
+   "configEntryValue": -1,
+   "minVal": -1
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/port": {
+  "vars": {
+   "configEntryValue": 3306,
+   "minVal": 0,
+   "maxVal": 65535,
+   "protection": 3
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/query_debug_log_timeout": {
+  "vars": {
+   "configEntryValue": 70,
+   "minVal": 1,
+   "protection": 1,
+   "deprecatedBy": {
+    "$type": "/datum/config_entry/number/blocking_query_timeout"
+   }
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/reopen_roundstart_suicide_roles_delay": {
+  "vars": {
+   "minVal": 30
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/revival_brain_life": {
+  "vars": {
+   "configEntryValue": -1,
+   "integer": false,
+   "minVal": -1
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/round_end_countdown": {
+  "vars": {
+   "configEntryValue": 25,
+   "integer": false,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/rounds_until_hard_restart": {
+  "vars": {
+   "configEntryValue": -1,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/second_click_limit": {
+  "vars": {
+   "configEntryValue": 15,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/second_topic_limit": {
+  "vars": {
+   "configEntryValue": null,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/security_scaling_coeff": {
+  "vars": {
+   "configEntryValue": 8,
+   "integer": false,
+   "minVal": 1
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/shuttle_refuel_delay": {
+  "vars": {
+   "configEntryValue": 12000,
+   "integer": false,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/silicon_max_law_amount": {
+  "vars": {
+   "configEntryValue": 12,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/soft_popcap": {
+  "vars": {
+   "configEntryValue": null,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/space_budget": {
+  "vars": {
+   "configEntryValue": 16,
+   "integer": false,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/tick_limit_mc_init": {
+  "vars": {
+   "configEntryValue": 98,
+   "minVal": 0,
+   "integer": false
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/ticklag": {
+  "vars": {
+   "integer": false,
+   "syncValidate": false
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/traitor_objectives_amount": {
+  "vars": {
+   "configEntryValue": 2,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/traitor_scaling_coeff": {
+  "vars": {
+   "configEntryValue": 6,
+   "integer": false,
+   "minVal": 1
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/use_exp_restrictions_heads_hours": {
+  "vars": {
+   "configEntryValue": 0,
+   "integer": false,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/vote_delay": {
+  "vars": {
+   "configEntryValue": 6000,
+   "integer": false,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number/vote_period": {
+  "vars": {
+   "configEntryValue": 600,
+   "integer": false,
+   "minVal": 0
+  },
+  "parent": "/datum/config_entry/number"
+ },
+ "/datum/config_entry/number_list": {
+  "vars": {
+   "abstractType": {
+    "$type": "/datum/config_entry/number_list"
+   },
+   "configEntryValue": []
+  },
+  "parent": "/datum/config_entry"
+ },
+ "/datum/config_entry/number_list/repeated_mode_adjust": {
+  "vars": {},
+  "parent": "/datum/config_entry/number_list"
+ },
+ "/datum/config_entry/string": {
+  "vars": {
+   "configEntryValue": "",
+   "abstractType": {
+    "$type": "/datum/config_entry/string"
+   },
+   "autoTrim": true
+  },
+  "parent": "/datum/config_entry"
+ },
+ "/datum/config_entry/string/address": {
+  "vars": {
+   "configEntryValue": "localhost",
+   "protection": 3
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/alert_blue_downto": {
+  "vars": {
+   "configEntryValue": "The immediate threat has passed. Security may no longer have weapons drawn at all times, but may continue to have them visible. Random searches are still allowed."
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/alert_blue_upto": {
+  "vars": {
+   "configEntryValue": "The station has received reliable information about possible hostile activity on the station. Security staff may have weapons visible, random searches are permitted."
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/alert_delta": {
+  "vars": {
+   "configEntryValue": "Destruction of the station is imminent. All crew are instructed to obey all instructions given by heads of staff. Any violations of these orders can be punished by death. This is not a drill."
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/alert_green": {
+  "vars": {
+   "configEntryValue": "All threats to the station have passed. Security may not have weapons visible, privacy laws are once again fully enforced."
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/alert_red_downto": {
+  "vars": {
+   "configEntryValue": "The station's destruction has been averted. There is still however an immediate serious threat to the station. Security may have weapons unholstered at all times, random searches are allowed and advised."
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/alert_red_upto": {
+  "vars": {
+   "configEntryValue": "There is an immediate serious threat to the station. Security may have weapons unholstered at all times. Random searches are allowed and advised."
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/autoadmin_rank": {
+  "vars": {
+   "configEntryValue": "Game Master",
+   "protection": 1
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/banappeals": {
+  "vars": {},
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/chat_announce_new_game": {
+  "vars": {
+   "configEntryValue": null
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/client_error_message": {
+  "vars": {
+   "configEntryValue": "Your version of byond is too old, may have issues, and is blocked from accessing this server."
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/client_warn_message": {
+  "vars": {
+   "configEntryValue": "Your version of byond may have issues or be blocked from accessing this server in the future."
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/comms_key": {
+  "vars": {
+   "protection": 2
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/cross_comms_name": {
+  "vars": {},
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/default_view": {
+  "vars": {
+   "configEntryValue": "15x15"
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/default_view_square": {
+  "vars": {
+   "configEntryValue": "15x15"
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/extreme_popcap_message": {
+  "vars": {
+   "configEntryValue": "The server is currently serving a high number of users, find alternative servers."
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/feedback_database": {
+  "vars": {
+   "configEntryValue": "test",
+   "protection": 3
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/feedback_login": {
+  "vars": {
+   "configEntryValue": "root",
+   "protection": 3
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/feedback_password": {
+  "vars": {
+   "protection": 3
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/feedback_tableprefix": {
+  "vars": {
+   "protection": 3
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/forumurl": {
+  "vars": {
+   "configEntryValue": "https://4chan.org/vm/ss13"
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/gamelogurl": {
+  "vars": {},
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/githuburl": {
+  "vars": {
+   "configEntryValue": "https://github.com/sperky7933/vmstation"
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/hard_popcap_message": {
+  "vars": {
+   "configEntryValue": "The server is currently serving a high number of users, You cannot currently join. You may wait for the number of living crew to decline, observe, or find alternative servers."
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/hostedby": {
+  "vars": {},
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/invoke_youtubedl": {
+  "vars": {
+   "protection": 3
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/ipintel_domain": {
+  "vars": {
+   "configEntryValue": "check.getipintel.net"
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/ipintel_email": {
+  "vars": {},
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/medal_hub_address": {
+  "vars": {},
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/medal_hub_password": {
+  "vars": {
+   "protection": 2
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/overflow_job": {
+  "vars": {
+   "configEntryValue": "Assistant"
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/panic_bunker_message": {
+  "vars": {
+   "configEntryValue": "Sorry but the server is currently not accepting connections from never before seen players."
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/panic_server_address": {
+  "vars": {},
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/panic_server_name": {
+  "vars": {},
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/roundstatsurl": {
+  "vars": {},
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/server": {
+  "vars": {},
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/servername": {
+  "vars": {},
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/serversqlname": {
+  "vars": {},
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/soft_popcap_message": {
+  "vars": {
+   "configEntryValue": "Be warned that the server is currently serving a high number of users, consider using alternative game servers."
+  },
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/stationname": {
+  "vars": {},
+  "parent": "/datum/config_entry/string"
+ },
+ "/datum/config_entry/string/wikiurl": {
+  "vars": {
+   "configEntryValue": "http://www.vmstation.net/wiki"
+  },
+  "parent": "/datum/config_entry/string"
+ }
+}

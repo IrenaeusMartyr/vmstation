@@ -1,0 +1,319 @@
+{
+ "/obj/item/computer_hardware": {
+  "vars": {
+   "name": "hardware",
+   "desc": "Unknown Hardware.",
+   "icon": "icons/obj/module.dmi",
+   "iconState": "std_mod",
+   "wClass": 1,
+   "holder": null,
+   "powerUsage": 0,
+   "enabled": 1,
+   "critical": 0,
+   "canInstall": 1,
+   "damage": 0,
+   "maxDamage": 100,
+   "damageMalfunction": 20,
+   "damageFailure": 50,
+   "malfunctionProbability": 10
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/computer_hardware/ai_slot": {
+  "vars": {
+   "name": "intelliCard interface slot",
+   "desc": "A module allowing this computer to interface with most common intelliCard modules. Necessary for some programs to run properly.",
+   "powerUsage": 100,
+   "iconState": "card_mini",
+   "wClass": 2,
+   "deviceType": "AI",
+   "storedCard": null,
+   "locked": false
+  },
+  "parent": "/obj/item/computer_hardware"
+ },
+ "/obj/item/computer_hardware/battery": {
+  "vars": {
+   "name": "power cell controller",
+   "desc": "A charge controller for standard power cells, used in all kinds of modular computers.",
+   "iconState": "cell_con",
+   "critical": 1,
+   "malfunctionProbability": 1,
+   "battery": null,
+   "deviceType": "CELL"
+  },
+  "parent": "/obj/item/computer_hardware"
+ },
+ "/obj/item/computer_hardware/card_slot": {
+  "vars": {
+   "name": "identification card authentication module",
+   "desc": "A module allowing this computer to read or write data on ID cards. Necessary for some programs to run properly.",
+   "powerUsage": 10,
+   "iconState": "card_mini",
+   "wClass": 1,
+   "deviceType": "CARD",
+   "storedCard": null,
+   "storedCard2": null
+  },
+  "parent": "/obj/item/computer_hardware"
+ },
+ "/obj/item/computer_hardware/hard_drive": {
+  "vars": {
+   "name": "hard disk drive",
+   "desc": "A small HDD, for use in basic computers where power efficiency is desired.",
+   "powerUsage": 25,
+   "iconState": "harddisk_mini",
+   "critical": 1,
+   "wClass": 1,
+   "deviceType": "HDD",
+   "maxCapacity": 128,
+   "usedCapacity": 0,
+   "storedFiles": []
+  },
+  "parent": "/obj/item/computer_hardware"
+ },
+ "/obj/item/computer_hardware/hard_drive/advanced": {
+  "vars": {
+   "name": "advanced hard disk drive",
+   "desc": "A hybrid HDD, for use in higher grade computers where balance between power efficiency and capacity is desired.",
+   "maxCapacity": 256,
+   "powerUsage": 50,
+   "iconState": "harddisk_mini",
+   "wClass": 2
+  },
+  "parent": "/obj/item/computer_hardware/hard_drive"
+ },
+ "/obj/item/computer_hardware/hard_drive/cluster": {
+  "vars": {
+   "name": "cluster hard disk drive",
+   "desc": "A large storage cluster consisting of multiple HDDs for usage in dedicated storage systems.",
+   "powerUsage": 500,
+   "maxCapacity": 2048,
+   "iconState": "harddisk",
+   "wClass": 3
+  },
+  "parent": "/obj/item/computer_hardware/hard_drive"
+ },
+ "/obj/item/computer_hardware/hard_drive/micro": {
+  "vars": {
+   "name": "micro solid state drive",
+   "desc": "A highly efficient SSD chip for portable devices.",
+   "powerUsage": 2,
+   "maxCapacity": 32,
+   "iconState": "ssd_micro",
+   "wClass": 1
+  },
+  "parent": "/obj/item/computer_hardware/hard_drive"
+ },
+ "/obj/item/computer_hardware/hard_drive/portable": {
+  "vars": {
+   "name": "data disk",
+   "desc": "Removable disk used to store data.",
+   "powerUsage": 10,
+   "iconState": "datadisk6",
+   "wClass": 1,
+   "critical": 0,
+   "maxCapacity": 16,
+   "deviceType": "SDD"
+  },
+  "parent": "/obj/item/computer_hardware/hard_drive"
+ },
+ "/obj/item/computer_hardware/hard_drive/portable/advanced": {
+  "vars": {
+   "name": "advanced data disk",
+   "powerUsage": 20,
+   "iconState": "datadisk5",
+   "maxCapacity": 64
+  },
+  "parent": "/obj/item/computer_hardware/hard_drive/portable"
+ },
+ "/obj/item/computer_hardware/hard_drive/portable/super": {
+  "vars": {
+   "name": "super data disk",
+   "desc": "Removable disk used to store large amounts of data.",
+   "powerUsage": 40,
+   "iconState": "datadisk3",
+   "maxCapacity": 256
+  },
+  "parent": "/obj/item/computer_hardware/hard_drive/portable"
+ },
+ "/obj/item/computer_hardware/hard_drive/small": {
+  "vars": {
+   "name": "solid state drive",
+   "desc": "An efficient SSD for portable devices.",
+   "powerUsage": 10,
+   "maxCapacity": 64,
+   "iconState": "ssd_mini",
+   "wClass": 1,
+   "customPrice": 15
+  },
+  "parent": "/obj/item/computer_hardware/hard_drive"
+ },
+ "/obj/item/computer_hardware/hard_drive/small/syndicate": {
+  "vars": {
+   "desc": "An efficient SSD for portable devices developed by a rival organisation.",
+   "powerUsage": 8,
+   "maxCapacity": 70
+  },
+  "parent": "/obj/item/computer_hardware/hard_drive/small"
+ },
+ "/obj/item/computer_hardware/hard_drive/super": {
+  "vars": {
+   "name": "super hard disk drive",
+   "desc": "A high capacity HDD, for use in cluster storage solutions where capacity is more important than power efficiency.",
+   "maxCapacity": 512,
+   "powerUsage": 100,
+   "iconState": "harddisk_mini",
+   "wClass": 2
+  },
+  "parent": "/obj/item/computer_hardware/hard_drive"
+ },
+ "/obj/item/computer_hardware/network_card": {
+  "vars": {
+   "name": "network card",
+   "desc": "A basic wireless network card for usage with standard NTNet frequencies.",
+   "powerUsage": 50,
+   "iconState": "radio_mini",
+   "identificationId": null,
+   "identificationString": "",
+   "longRange": 0,
+   "ethernet": 0,
+   "malfunctionProbability": 1,
+   "deviceType": "NET"
+  },
+  "parent": "/obj/item/computer_hardware"
+ },
+ "/obj/item/computer_hardware/network_card/advanced": {
+  "vars": {
+   "name": "advanced network card",
+   "desc": "An advanced network card for usage with standard NTNet frequencies. Its transmitter is strong enough to connect even off-station.",
+   "longRange": 1,
+   "powerUsage": 100,
+   "iconState": "radio",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "wClass": 1
+  },
+  "parent": "/obj/item/computer_hardware/network_card"
+ },
+ "/obj/item/computer_hardware/network_card/wired": {
+  "vars": {
+   "name": "wired network card",
+   "desc": "An advanced network card for usage with standard NTNet frequencies. This one also supports wired connection.",
+   "ethernet": 1,
+   "powerUsage": 100,
+   "iconState": "net_wired",
+   "wClass": 3
+  },
+  "parent": "/obj/item/computer_hardware/network_card"
+ },
+ "/obj/item/computer_hardware/printer": {
+  "vars": {
+   "name": "printer",
+   "desc": "Computer-integrated printer with paper recycling module.",
+   "powerUsage": 100,
+   "iconState": "printer",
+   "wClass": 3,
+   "deviceType": "PRINT",
+   "storedPaper": 20,
+   "maxPaper": 30
+  },
+  "parent": "/obj/item/computer_hardware"
+ },
+ "/obj/item/computer_hardware/printer/mini": {
+  "vars": {
+   "name": "miniprinter",
+   "desc": "A small printer with paper recycling module.",
+   "powerUsage": 50,
+   "iconState": "printer_mini",
+   "wClass": 1,
+   "storedPaper": 5,
+   "maxPaper": 15
+  },
+  "parent": "/obj/item/computer_hardware/printer"
+ },
+ "/obj/item/computer_hardware/processor_unit": {
+  "vars": {
+   "name": "processor board",
+   "desc": "A standard CPU board used in most computers. It can run up to three programs simultaneously.",
+   "iconState": "cpuboard",
+   "wClass": 2,
+   "powerUsage": 50,
+   "critical": 1,
+   "malfunctionProbability": 1,
+   "maxIdlePrograms": 2,
+   "deviceType": "CPU"
+  },
+  "parent": "/obj/item/computer_hardware"
+ },
+ "/obj/item/computer_hardware/processor_unit/photonic": {
+  "vars": {
+   "name": "photonic processor board",
+   "desc": "An advanced experimental CPU board that uses photonic core instead of regular circuitry. It can run up to five programs simultaneously, but uses a lot of power.",
+   "iconState": "cpuboard_super",
+   "wClass": 2,
+   "powerUsage": 250,
+   "maxIdlePrograms": 4
+  },
+  "parent": "/obj/item/computer_hardware/processor_unit"
+ },
+ "/obj/item/computer_hardware/processor_unit/photonic/small": {
+  "vars": {
+   "name": "photonic microprocessor",
+   "desc": "An advanced miniaturised CPU for use in portable devices. It uses photonic core instead of regular circuitry. It can run up to three programs simultaneously.",
+   "iconState": "cpu_super",
+   "wClass": 1,
+   "powerUsage": 75,
+   "maxIdlePrograms": 2
+  },
+  "parent": "/obj/item/computer_hardware/processor_unit/photonic"
+ },
+ "/obj/item/computer_hardware/processor_unit/small": {
+  "vars": {
+   "name": "microprocessor",
+   "desc": "A miniaturised CPU used in portable devices. It can run up to two programs simultaneously.",
+   "iconState": "cpu",
+   "wClass": 1,
+   "powerUsage": 25,
+   "maxIdlePrograms": 1
+  },
+  "parent": "/obj/item/computer_hardware/processor_unit"
+ },
+ "/obj/item/computer_hardware/recharger": {
+  "vars": {
+   "critical": 1,
+   "enabled": 1,
+   "chargeRate": 100,
+   "deviceType": "CHARGE"
+  },
+  "parent": "/obj/item/computer_hardware"
+ },
+ "/obj/item/computer_hardware/recharger/APC": {
+  "vars": {
+   "name": "area power connector",
+   "desc": "A device that wirelessly recharges connected device from nearby APC.",
+   "iconState": "charger_APC",
+   "wClass": 2
+  },
+  "parent": "/obj/item/computer_hardware/recharger"
+ },
+ "/obj/item/computer_hardware/recharger/lambda": {
+  "vars": {
+   "name": "lambda coil",
+   "desc": "A very complex device that draws power from its own bluespace dimension.",
+   "iconState": "charger_lambda",
+   "wClass": 1,
+   "chargeRate": 100000
+  },
+  "parent": "/obj/item/computer_hardware/recharger"
+ },
+ "/obj/item/computer_hardware/recharger/wired": {
+  "vars": {
+   "name": "wired power connector",
+   "desc": "A power connector that recharges connected device from nearby power wire. Incompatible with portable computers.",
+   "iconState": "charger_wire",
+   "wClass": 3
+  },
+  "parent": "/obj/item/computer_hardware/recharger"
+ }
+}

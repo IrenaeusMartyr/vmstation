@@ -1,0 +1,12 @@
+{
+ "/datum/trackable": {
+  "vars": {
+   "initialized": false,
+   "names": [],
+   "namecounts": [],
+   "humans": [],
+   "others": []
+  },
+  "parent": "/datum"
+ }
+}

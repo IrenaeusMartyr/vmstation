@@ -1,0 +1,47 @@
+{
+ "/obj/item/t_scanner": {
+  "vars": {
+   "name": " T-ray scanner",
+   "desc": "A terahertz-ray emitter and scanner used to detect underfloor objects such as cables and pipes.",
+   "customPrice": 10,
+   "icon": "icons/obj/device.dmi",
+   "iconState": "t-ray0",
+   "on": false,
+   "slotFlags": 512,
+   "wClass": 2,
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "materials": {
+    "/datum/material/iron": 150
+   }
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/t_scanner/adv_mining_scanner": {
+  "vars": {
+   "desc": "A scanner that automatically checks surrounding rock for useful minerals; it can also be used to stop gibtonite detonations. This one has an extended range.",
+   "name": "advanced automatic mining scanner",
+   "iconState": "mining0",
+   "itemState": "analyzer",
+   "lefthandFile": "icons/mob/inhands/equipment/tools_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tools_righthand.dmi",
+   "wClass": 2,
+   "flags1": 32,
+   "slotFlags": 512,
+   "cooldown": 35,
+   "currentCooldown": 0,
+   "range": 7
+  },
+  "parent": "/obj/item/t_scanner"
+ },
+ "/obj/item/t_scanner/adv_mining_scanner/lesser": {
+  "vars": {
+   "name": "automatic mining scanner",
+   "desc": "A scanner that automatically checks surrounding rock for useful minerals; it can also be used to stop gibtonite detonations.",
+   "range": 4,
+   "cooldown": 50
+  },
+  "parent": "/obj/item/t_scanner/adv_mining_scanner"
+ }
+}

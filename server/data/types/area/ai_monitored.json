@@ -1,0 +1,148 @@
+{
+ "/area/ai_monitored": {
+  "vars": {
+   "name": "AI Monitored Area",
+   "clockworkWarpAllowed": false,
+   "motioncameras": [],
+   "motionTargets": []
+  },
+  "parent": "/area"
+ },
+ "/area/ai_monitored/nuke_storage": {
+  "vars": {
+   "name": "Vault",
+   "iconState": "nuke_storage"
+  },
+  "parent": "/area/ai_monitored"
+ },
+ "/area/ai_monitored/security": {
+  "vars": {},
+  "parent": "/area/ai_monitored"
+ },
+ "/area/ai_monitored/security/armory": {
+  "vars": {
+   "name": "Armory",
+   "iconState": "armory",
+   "ambientsounds": [
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg"
+   ]
+  },
+  "parent": "/area/ai_monitored/security"
+ },
+ "/area/ai_monitored/storage": {
+  "vars": {},
+  "parent": "/area/ai_monitored"
+ },
+ "/area/ai_monitored/storage/eva": {
+  "vars": {
+   "name": "EVA Storage",
+   "iconState": "eva",
+   "ambientsounds": [
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg"
+   ]
+  },
+  "parent": "/area/ai_monitored/storage"
+ },
+ "/area/ai_monitored/storage/satellite": {
+  "vars": {
+   "name": "AI Satellite Maint",
+   "iconState": "storage",
+   "ambientsounds": [
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg"
+   ]
+  },
+  "parent": "/area/ai_monitored/storage"
+ },
+ "/area/ai_monitored/turret_protected": {
+  "vars": {
+   "ambientsounds": [
+    "sound/ambience/ambimalf.ogg",
+    "sound/ambience/ambitech.ogg",
+    "sound/ambience/ambitech2.ogg",
+    "sound/ambience/ambiatmos.ogg",
+    "sound/ambience/ambiatmos2.ogg"
+   ]
+  },
+  "parent": "/area/ai_monitored"
+ },
+ "/area/ai_monitored/turret_protected/AIsatextAP": {
+  "vars": {
+   "name": "AI Sat Ext",
+   "iconState": "storage"
+  },
+  "parent": "/area/ai_monitored/turret_protected"
+ },
+ "/area/ai_monitored/turret_protected/AIsatextAS": {
+  "vars": {
+   "name": "AI Sat Ext",
+   "iconState": "storage"
+  },
+  "parent": "/area/ai_monitored/turret_protected"
+ },
+ "/area/ai_monitored/turret_protected/ai": {
+  "vars": {
+   "name": "AI Chamber",
+   "iconState": "ai_chamber"
+  },
+  "parent": "/area/ai_monitored/turret_protected"
+ },
+ "/area/ai_monitored/turret_protected/ai_upload": {
+  "vars": {
+   "name": "AI Upload Chamber",
+   "iconState": "ai_upload"
+  },
+  "parent": "/area/ai_monitored/turret_protected"
+ },
+ "/area/ai_monitored/turret_protected/ai_upload_foyer": {
+  "vars": {
+   "name": "AI Upload Access",
+   "iconState": "ai_foyer"
+  },
+  "parent": "/area/ai_monitored/turret_protected"
+ },
+ "/area/ai_monitored/turret_protected/aisat": {
+  "vars": {
+   "name": "AI Satellite",
+   "iconState": "ai"
+  },
+  "parent": "/area/ai_monitored/turret_protected"
+ },
+ "/area/ai_monitored/turret_protected/aisat/atmos": {
+  "vars": {
+   "name": "AI Satellite Atmos",
+   "iconState": "ai"
+  },
+  "parent": "/area/ai_monitored/turret_protected/aisat"
+ },
+ "/area/ai_monitored/turret_protected/aisat/foyer": {
+  "vars": {
+   "name": "AI Satellite Foyer",
+   "iconState": "ai"
+  },
+  "parent": "/area/ai_monitored/turret_protected/aisat"
+ },
+ "/area/ai_monitored/turret_protected/aisat/hallway": {
+  "vars": {
+   "name": "AI Satellite Hallway",
+   "iconState": "ai"
+  },
+  "parent": "/area/ai_monitored/turret_protected/aisat"
+ },
+ "/area/ai_monitored/turret_protected/aisat/service": {
+  "vars": {
+   "name": "AI Satellite Service",
+   "iconState": "ai"
+  },
+  "parent": "/area/ai_monitored/turret_protected/aisat"
+ },
+ "/area/ai_monitored/turret_protected/aisat_interior": {
+  "vars": {
+   "name": "AI Satellite Antechamber",
+   "iconState": "ai"
+  },
+  "parent": "/area/ai_monitored/turret_protected"
+ }
+}

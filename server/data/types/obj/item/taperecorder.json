@@ -1,0 +1,37 @@
+{
+ "/obj/item/taperecorder": {
+  "vars": {
+   "name": "universal recorder",
+   "desc": "A device that can record to cassette tapes, and play them. It automatically translates the content in playback.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "taperecorder_empty",
+   "itemState": "analyzer",
+   "lefthandFile": "icons/mob/inhands/equipment/tools_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tools_righthand.dmi",
+   "wClass": 2,
+   "flags1": 8,
+   "slotFlags": 512,
+   "materials": {
+    "/datum/material/iron": 60,
+    "/datum/material/glass": 30
+   },
+   "force": 2,
+   "throwforce": 0,
+   "recording": 0,
+   "playing": 0,
+   "playsleepseconds": 0,
+   "startingTapeType": {
+    "$type": "/obj/item/tape/random"
+   },
+   "openPanel": 0,
+   "canprint": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/taperecorder/empty": {
+  "vars": {
+   "startingTapeType": null
+  },
+  "parent": "/obj/item/taperecorder"
+ }
+}

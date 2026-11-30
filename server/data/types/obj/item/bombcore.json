@@ -1,0 +1,100 @@
+{
+ "/obj/item/bombcore": {
+  "vars": {
+   "name": "bomb payload",
+   "desc": "A powerful secondary explosive of syndicate design and unknown composition, it should be stable under normal conditions...",
+   "icon": "icons/obj/assemblies.dmi",
+   "iconState": "bombcore",
+   "itemState": "eshield0",
+   "lefthandFile": "icons/mob/inhands/equipment/shields_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/shields_righthand.dmi",
+   "wClass": 3,
+   "resistanceFlags": 4,
+   "adminlog": null,
+   "rangeHeavy": 3,
+   "rangeMedium": 9,
+   "rangeLight": 17,
+   "rangeFlame": 17
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/bombcore/badmin": {
+  "vars": {
+   "name": "badmin payload",
+   "desc": "If you're seeing this someone has either made a mistake or gotten dangerously savvy with var editing!"
+  },
+  "parent": "/obj/item/bombcore"
+ },
+ "/obj/item/bombcore/badmin/summon": {
+  "vars": {
+   "summonPath": {
+    "$type": "/obj/item/reagent_containers/food/snacks/cookie"
+   },
+   "amtSummon": 1
+  },
+  "parent": "/obj/item/bombcore/badmin"
+ },
+ "/obj/item/bombcore/badmin/summon/clown": {
+  "vars": {
+   "summonPath": {
+    "$type": "/mob/living/simple_animal/hostile/retaliate/clown"
+   },
+   "amtSummon": 50
+  },
+  "parent": "/obj/item/bombcore/badmin/summon"
+ },
+ "/obj/item/bombcore/chemical": {
+  "vars": {
+   "name": "chemical payload",
+   "desc": "An explosive payload designed to spread chemicals, dangerous or otherwise, across a large area. Properties of the core may vary with grenade casing type, and must be loaded before use.",
+   "iconState": "chemcore",
+   "beakers": [],
+   "maxBeakers": 1,
+   "spreadRange": 5,
+   "tempBoost": 50,
+   "timeRelease": 0
+  },
+  "parent": "/obj/item/bombcore"
+ },
+ "/obj/item/bombcore/large": {
+  "vars": {
+   "name": "large bomb payload",
+   "rangeHeavy": 5,
+   "rangeMedium": 10,
+   "rangeLight": 20,
+   "rangeFlame": 20
+  },
+  "parent": "/obj/item/bombcore"
+ },
+ "/obj/item/bombcore/miniature": {
+  "vars": {
+   "name": "small bomb core",
+   "wClass": 2,
+   "rangeHeavy": 1,
+   "rangeMedium": 2,
+   "rangeLight": 4,
+   "rangeFlame": 2
+  },
+  "parent": "/obj/item/bombcore"
+ },
+ "/obj/item/bombcore/miniature/pizza": {
+  "vars": {
+   "name": "pizza bomb",
+   "desc": "Special delivery!",
+   "iconState": "pizzabomb_inactive",
+   "itemState": "eshield0",
+   "lefthandFile": "icons/mob/inhands/equipment/shields_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/shields_righthand.dmi"
+  },
+  "parent": "/obj/item/bombcore/miniature"
+ },
+ "/obj/item/bombcore/training": {
+  "vars": {
+   "name": "dummy payload",
+   "desc": "A Nanotrasen replica of a syndicate payload. It's not intended to explode but to announce that it WOULD have exploded, then rewire itself to allow for more training.",
+   "defusals": 0,
+   "attempts": 0
+  },
+  "parent": "/obj/item/bombcore"
+ }
+}

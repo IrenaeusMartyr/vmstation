@@ -1,0 +1,52 @@
+{
+ "/obj/item/megaphone": {
+  "vars": {
+   "name": "megaphone",
+   "desc": "A device used to project your voice. Loudly.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "megaphone",
+   "itemState": "radio",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "wClass": 2,
+   "siemensCoefficient": 1,
+   "spamcheck": 0,
+   "voicespan": [
+    "command_headset"
+   ]
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/megaphone/cargo": {
+  "vars": {
+   "name": "supply megaphone",
+   "iconState": "megaphone-cargo"
+  },
+  "parent": "/obj/item/megaphone"
+ },
+ "/obj/item/megaphone/clown": {
+  "vars": {
+   "name": "clown's megaphone",
+   "desc": "Something that should not exist.",
+   "iconState": "megaphone-clown",
+   "voicespan": [
+    "clown"
+   ]
+  },
+  "parent": "/obj/item/megaphone"
+ },
+ "/obj/item/megaphone/command": {
+  "vars": {
+   "name": "command megaphone",
+   "iconState": "megaphone-command"
+  },
+  "parent": "/obj/item/megaphone"
+ },
+ "/obj/item/megaphone/sec": {
+  "vars": {
+   "name": "security megaphone",
+   "iconState": "megaphone-sec"
+  },
+  "parent": "/obj/item/megaphone"
+ }
+}

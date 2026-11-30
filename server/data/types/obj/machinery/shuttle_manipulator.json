@@ -1,0 +1,14 @@
+{
+ "/obj/machinery/shuttle_manipulator": {
+  "vars": {
+   "name": "shuttle manipulator",
+   "desc": {
+    "$raw": "\"I shall be telling this with a sigh\\n"
+   },
+   "icon": "icons/obj/machines/shuttle_manipulator.dmi",
+   "iconState": "holograph_on",
+   "density": true
+  },
+  "parent": "/obj/machinery"
+ }
+}

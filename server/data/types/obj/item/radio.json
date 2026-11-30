@@ -1,0 +1,492 @@
+{
+ "/obj/item/radio": {
+  "vars": {
+   "icon": "icons/obj/radio.dmi",
+   "name": "station bounced radio",
+   "iconState": "walkietalkie",
+   "itemState": "walkietalkie",
+   "desc": "A basic handheld radio that communicates with local telecommunication networks.",
+   "dogFashion": {
+    "$type": "/datum/dog_fashion/back"
+   },
+   "flags1": 40,
+   "slotFlags": 512,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "wClass": 2,
+   "materials": {
+    "/datum/material/iron": 75,
+    "/datum/material/glass": 25
+   },
+   "objFlags": 128,
+   "on": true,
+   "frequency": 1459,
+   "canhearRange": 3,
+   "emped": 0,
+   "broadcasting": false,
+   "listening": true,
+   "prisonRadio": false,
+   "unscrewed": false,
+   "freerange": false,
+   "subspaceTransmission": false,
+   "subspaceSwitchable": false,
+   "freqlock": false,
+   "useCommand": false,
+   "command": false,
+   "translateBinary": false,
+   "independent": false,
+   "syndie": false,
+   "channels": []
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/radio/borg": {
+  "vars": {
+   "name": "cyborg radio",
+   "subspaceSwitchable": true,
+   "dogFashion": null
+  },
+  "parent": "/obj/item/radio"
+ },
+ "/obj/item/radio/borg/syndicate": {
+  "vars": {
+   "syndie": 1,
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/syndicate"
+   }
+  },
+  "parent": "/obj/item/radio/borg"
+ },
+ "/obj/item/radio/headset": {
+  "vars": {
+   "name": "radio headset",
+   "desc": "An updated, modular intercom that fits over the head. Takes encryption keys.",
+   "iconState": "headset",
+   "itemState": "headset",
+   "materials": {
+    "/datum/material/iron": 75
+   },
+   "subspaceTransmission": true,
+   "canhearRange": 0,
+   "slotFlags": 16,
+   "keyslot2": null,
+   "dogFashion": null
+  },
+  "parent": "/obj/item/radio"
+ },
+ "/obj/item/radio/headset/abductor": {
+  "vars": {
+   "name": "alien headset",
+   "desc": "An advanced alien headset designed to monitor communications of human space stations. Why does it have a microphone? No one knows.",
+   "icon": "icons/obj/abductor.dmi",
+   "iconState": "abductor_headset",
+   "itemState": "abductor_headset",
+   "keyslot2": {
+    "$new": "/obj/item/encryptionkey/heads/captain"
+   }
+  },
+  "parent": "/obj/item/radio/headset"
+ },
+ "/obj/item/radio/headset/binary": {
+  "vars": {},
+  "parent": "/obj/item/radio/headset"
+ },
+ "/obj/item/radio/headset/chameleon": {
+  "vars": {
+   "name": "radio headset"
+  },
+  "parent": "/obj/item/radio/headset"
+ },
+ "/obj/item/radio/headset/heads": {
+  "vars": {
+   "command": true
+  },
+  "parent": "/obj/item/radio/headset"
+ },
+ "/obj/item/radio/headset/heads/captain": {
+  "vars": {
+   "name": " the captain's headset",
+   "desc": "The headset of the king.",
+   "iconState": "com_headset",
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/heads/captain"
+   }
+  },
+  "parent": "/obj/item/radio/headset/heads"
+ },
+ "/obj/item/radio/headset/heads/captain/alt": {
+  "vars": {
+   "name": " the captain's bowman headset",
+   "desc": "The headset of the boss. Protects ears from flashbangs.",
+   "iconState": "com_headset_alt",
+   "itemState": "com_headset_alt"
+  },
+  "parent": "/obj/item/radio/headset/heads/captain"
+ },
+ "/obj/item/radio/headset/heads/ce": {
+  "vars": {
+   "name": " the chief engineer's headset",
+   "desc": "The headset of the guy in charge of keeping the station powered and undamaged.",
+   "iconState": "com_headset",
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/heads/ce"
+   }
+  },
+  "parent": "/obj/item/radio/headset/heads"
+ },
+ "/obj/item/radio/headset/heads/cmo": {
+  "vars": {
+   "name": " the chief medical officer's headset",
+   "desc": "The headset of the highly trained medical chief.",
+   "iconState": "com_headset",
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/heads/cmo"
+   }
+  },
+  "parent": "/obj/item/radio/headset/heads"
+ },
+ "/obj/item/radio/headset/heads/hop": {
+  "vars": {
+   "name": " the head of personnel's headset",
+   "desc": "The headset of the guy who will one day be captain.",
+   "iconState": "com_headset",
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/heads/hop"
+   }
+  },
+  "parent": "/obj/item/radio/headset/heads"
+ },
+ "/obj/item/radio/headset/heads/hos": {
+  "vars": {
+   "name": " the head of security's headset",
+   "desc": "The headset of the man in charge of keeping order and protecting the station.",
+   "iconState": "com_headset",
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/heads/hos"
+   }
+  },
+  "parent": "/obj/item/radio/headset/heads"
+ },
+ "/obj/item/radio/headset/heads/hos/alt": {
+  "vars": {
+   "name": " the head of security's bowman headset",
+   "desc": "The headset of the man in charge of keeping order and protecting the station. Protects ears from flashbangs.",
+   "iconState": "com_headset_alt",
+   "itemState": "com_headset_alt"
+  },
+  "parent": "/obj/item/radio/headset/heads/hos"
+ },
+ "/obj/item/radio/headset/heads/rd": {
+  "vars": {
+   "name": " the research director's headset",
+   "desc": "Headset of the fellow who keeps society marching towards technological singularity.",
+   "iconState": "com_headset",
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/heads/rd"
+   }
+  },
+  "parent": "/obj/item/radio/headset/heads"
+ },
+ "/obj/item/radio/headset/headset_cargo": {
+  "vars": {
+   "name": "supply radio headset",
+   "desc": "A headset used by the QM and his slaves.",
+   "iconState": "cargo_headset",
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/headset_cargo"
+   }
+  },
+  "parent": "/obj/item/radio/headset"
+ },
+ "/obj/item/radio/headset/headset_cargo/mining": {
+  "vars": {
+   "name": "mining radio headset",
+   "desc": "Headset used by shaft miners.",
+   "iconState": "mine_headset",
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/headset_mining"
+   }
+  },
+  "parent": "/obj/item/radio/headset/headset_cargo"
+ },
+ "/obj/item/radio/headset/headset_cent": {
+  "vars": {
+   "name": " CentCom headset",
+   "desc": "A headset used by the upper echelons of Nanotrasen.",
+   "iconState": "cent_headset",
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/headset_com"
+   },
+   "keyslot2": {
+    "$new": "/obj/item/encryptionkey/headset_cent"
+   }
+  },
+  "parent": "/obj/item/radio/headset"
+ },
+ "/obj/item/radio/headset/headset_cent/alt": {
+  "vars": {
+   "name": " CentCom bowman headset",
+   "desc": "A headset especially for emergency response personnel. Protects ears from flashbangs.",
+   "iconState": "cent_headset_alt",
+   "itemState": "cent_headset_alt",
+   "keyslot": null
+  },
+  "parent": "/obj/item/radio/headset/headset_cent"
+ },
+ "/obj/item/radio/headset/headset_cent/commander": {
+  "vars": {
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/heads/captain"
+   }
+  },
+  "parent": "/obj/item/radio/headset/headset_cent"
+ },
+ "/obj/item/radio/headset/headset_cent/empty": {
+  "vars": {
+   "keyslot": null,
+   "keyslot2": null
+  },
+  "parent": "/obj/item/radio/headset/headset_cent"
+ },
+ "/obj/item/radio/headset/headset_com": {
+  "vars": {
+   "name": "command radio headset",
+   "desc": "A headset with a commanding channel.",
+   "iconState": "com_headset",
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/headset_com"
+   }
+  },
+  "parent": "/obj/item/radio/headset"
+ },
+ "/obj/item/radio/headset/headset_eng": {
+  "vars": {
+   "name": "engineering radio headset",
+   "desc": "When the engineers wish to chat like girls.",
+   "iconState": "eng_headset",
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/headset_eng"
+   }
+  },
+  "parent": "/obj/item/radio/headset"
+ },
+ "/obj/item/radio/headset/headset_med": {
+  "vars": {
+   "name": "medical radio headset",
+   "desc": "A headset for the trained staff of the medbay.",
+   "iconState": "med_headset",
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/headset_med"
+   }
+  },
+  "parent": "/obj/item/radio/headset"
+ },
+ "/obj/item/radio/headset/headset_medsci": {
+  "vars": {
+   "name": "medical research radio headset",
+   "desc": "A headset that is a result of the mating between medical and science.",
+   "iconState": "medsci_headset",
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/headset_medsci"
+   }
+  },
+  "parent": "/obj/item/radio/headset"
+ },
+ "/obj/item/radio/headset/headset_rob": {
+  "vars": {
+   "name": "robotics radio headset",
+   "desc": "Made specifically for the roboticists, who cannot decide between departments.",
+   "iconState": "rob_headset",
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/headset_rob"
+   }
+  },
+  "parent": "/obj/item/radio/headset"
+ },
+ "/obj/item/radio/headset/headset_sci": {
+  "vars": {
+   "name": "science radio headset",
+   "desc": "A sciency headset. Like usual.",
+   "iconState": "sci_headset",
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/headset_sci"
+   }
+  },
+  "parent": "/obj/item/radio/headset"
+ },
+ "/obj/item/radio/headset/headset_sec": {
+  "vars": {
+   "name": "security radio headset",
+   "desc": "This is used by your elite security force.",
+   "iconState": "sec_headset",
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/headset_sec"
+   }
+  },
+  "parent": "/obj/item/radio/headset"
+ },
+ "/obj/item/radio/headset/headset_sec/alt": {
+  "vars": {
+   "name": "security bowman headset",
+   "desc": "This is used by your elite security force. Protects ears from flashbangs.",
+   "iconState": "sec_headset_alt",
+   "itemState": "sec_headset_alt"
+  },
+  "parent": "/obj/item/radio/headset/headset_sec"
+ },
+ "/obj/item/radio/headset/headset_sec/alt/department": {
+  "vars": {},
+  "parent": "/obj/item/radio/headset/headset_sec/alt"
+ },
+ "/obj/item/radio/headset/headset_sec/alt/department/engi": {
+  "vars": {
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/headset_sec"
+   },
+   "keyslot2": {
+    "$new": "/obj/item/encryptionkey/headset_eng"
+   }
+  },
+  "parent": "/obj/item/radio/headset/headset_sec/alt/department"
+ },
+ "/obj/item/radio/headset/headset_sec/alt/department/med": {
+  "vars": {
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/headset_sec"
+   },
+   "keyslot2": {
+    "$new": "/obj/item/encryptionkey/headset_med"
+   }
+  },
+  "parent": "/obj/item/radio/headset/headset_sec/alt/department"
+ },
+ "/obj/item/radio/headset/headset_sec/alt/department/sci": {
+  "vars": {
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/headset_sec"
+   },
+   "keyslot2": {
+    "$new": "/obj/item/encryptionkey/headset_sci"
+   }
+  },
+  "parent": "/obj/item/radio/headset/headset_sec/alt/department"
+ },
+ "/obj/item/radio/headset/headset_sec/alt/department/supply": {
+  "vars": {
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/headset_sec"
+   },
+   "keyslot2": {
+    "$new": "/obj/item/encryptionkey/headset_cargo"
+   }
+  },
+  "parent": "/obj/item/radio/headset/headset_sec/alt/department"
+ },
+ "/obj/item/radio/headset/headset_srv": {
+  "vars": {
+   "name": "service radio headset",
+   "desc": "Headset used by the service staff, tasked with keeping the station full, happy and clean.",
+   "iconState": "srv_headset",
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/headset_service"
+   }
+  },
+  "parent": "/obj/item/radio/headset"
+ },
+ "/obj/item/radio/headset/headset_srvsec": {
+  "vars": {
+   "name": "law and order headset",
+   "desc": "In the criminal justice headset, the encryption key represents two separate but equally important groups. Sec, who investigate crime, and Service, who provide services. These are their comms.",
+   "iconState": "srvsec_headset",
+   "keyslot": {
+    "$new": "/obj/item/encryptionkey/headset_srvsec"
+   }
+  },
+  "parent": "/obj/item/radio/headset"
+ },
+ "/obj/item/radio/headset/silicon": {
+  "vars": {},
+  "parent": "/obj/item/radio/headset"
+ },
+ "/obj/item/radio/headset/silicon/ai": {
+  "vars": {
+   "name": " Integrated Subspace Transceiver ",
+   "keyslot2": {
+    "$new": "/obj/item/encryptionkey/ai"
+   },
+   "command": true
+  },
+  "parent": "/obj/item/radio/headset/silicon"
+ },
+ "/obj/item/radio/headset/silicon/pai": {
+  "vars": {
+   "name": " mini Integrated Subspace Transceiver ",
+   "subspaceTransmission": false
+  },
+  "parent": "/obj/item/radio/headset/silicon"
+ },
+ "/obj/item/radio/headset/syndicate": {
+  "vars": {},
+  "parent": "/obj/item/radio/headset"
+ },
+ "/obj/item/radio/headset/syndicate/alt": {
+  "vars": {
+   "name": "syndicate headset",
+   "desc": "A syndicate headset that can be used to hear all radio frequencies. Protects ears from flashbangs.",
+   "iconState": "syndie_headset",
+   "itemState": "syndie_headset"
+  },
+  "parent": "/obj/item/radio/headset/syndicate"
+ },
+ "/obj/item/radio/headset/syndicate/alt/leader": {
+  "vars": {
+   "name": "team leader headset",
+   "command": true
+  },
+  "parent": "/obj/item/radio/headset/syndicate/alt"
+ },
+ "/obj/item/radio/intercom": {
+  "vars": {
+   "name": "station intercom",
+   "desc": "Talk through this.",
+   "iconState": "intercom",
+   "anchored": true,
+   "wClass": 4,
+   "canhearRange": 2,
+   "number": 0,
+   "anyai": 1,
+   "ai": [],
+   "dogFashion": null,
+   "unfastened": false
+  },
+  "parent": "/obj/item/radio"
+ },
+ "/obj/item/radio/intercom/ratvar": {
+  "vars": {
+   "name": "hierophant intercom",
+   "desc": "A modified intercom that uses the Hierophant network instead of subspace tech. Can listen to and broadcast on any frequency.",
+   "iconState": "intercom_ratvar",
+   "freerange": true
+  },
+  "parent": "/obj/item/radio/intercom"
+ },
+ "/obj/item/radio/intercom/unscrewed": {
+  "vars": {
+   "unfastened": true
+  },
+  "parent": "/obj/item/radio/intercom"
+ },
+ "/obj/item/radio/mech": {
+  "vars": {},
+  "parent": "/obj/item/radio"
+ },
+ "/obj/item/radio/off": {
+  "vars": {
+   "listening": 0,
+   "dogFashion": {
+    "$type": "/datum/dog_fashion/back"
+   }
+  },
+  "parent": "/obj/item/radio"
+ }
+}

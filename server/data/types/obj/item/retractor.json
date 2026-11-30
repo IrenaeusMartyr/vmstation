@@ -1,0 +1,52 @@
+{
+ "/obj/item/retractor": {
+  "vars": {
+   "name": "retractor",
+   "desc": "Retracts stuff.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "retractor",
+   "materials": {
+    "/datum/material/iron": 6000,
+    "/datum/material/glass": 3000
+   },
+   "flags1": 32,
+   "itemFlags": 4096,
+   "wClass": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/retractor/advanced": {
+  "vars": {
+   "name": "mechanical pinches",
+   "desc": "An agglomerate of rods and gears. It resembles a retractor.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "retractor_a",
+   "toolspeed": 0.7
+  },
+  "parent": "/obj/item/retractor"
+ },
+ "/obj/item/retractor/alien": {
+  "vars": {
+   "name": "alien retractor",
+   "desc": "You're not sure if you want the veil pulled back.",
+   "icon": "icons/obj/abductor.dmi",
+   "toolspeed": 0.25
+  },
+  "parent": "/obj/item/retractor"
+ },
+ "/obj/item/retractor/augment": {
+  "vars": {
+   "name": "retractor",
+   "desc": "Micro-mechanical manipulator for retracting stuff.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "retractor",
+   "materials": {
+    "/datum/material/iron": 6000,
+    "/datum/material/glass": 3000
+   },
+   "wClass": 1,
+   "toolspeed": 0.5
+  },
+  "parent": "/obj/item/retractor"
+ }
+}

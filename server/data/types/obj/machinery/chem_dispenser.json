@@ -1,0 +1,569 @@
+{
+ "/obj/machinery/chem_dispenser": {
+  "vars": {
+   "name": "chem dispenser",
+   "desc": "Creates and dispenses chemicals.",
+   "density": true,
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "dispenser",
+   "usePower": 1,
+   "idlePowerUsage": 40,
+   "interactionFlagsMachine": 11,
+   "resistanceFlags": 34,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/chem_dispenser"
+   },
+   "powerefficiency": 0.1,
+   "amount": 30,
+   "rechargeAmount": 10,
+   "rechargeCounter": 0,
+   "workingState": "dispenser_working",
+   "nopowerState": "dispenser_nopower",
+   "hasPanelOverlay": true,
+   "beaker": null,
+   "dispensableReagents": [
+    {
+     "$type": "/datum/reagent/aluminium"
+    },
+    {
+     "$type": "/datum/reagent/bromine"
+    },
+    {
+     "$type": "/datum/reagent/carbon"
+    },
+    {
+     "$type": "/datum/reagent/chlorine"
+    },
+    {
+     "$type": "/datum/reagent/copper"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol"
+    },
+    {
+     "$type": "/datum/reagent/fluorine"
+    },
+    {
+     "$type": "/datum/reagent/hydrogen"
+    },
+    {
+     "$type": "/datum/reagent/iodine"
+    },
+    {
+     "$type": "/datum/reagent/iron"
+    },
+    {
+     "$type": "/datum/reagent/lithium"
+    },
+    {
+     "$type": "/datum/reagent/mercury"
+    },
+    {
+     "$type": "/datum/reagent/nitrogen"
+    },
+    {
+     "$type": "/datum/reagent/oxygen"
+    },
+    {
+     "$type": "/datum/reagent/phosphorus"
+    },
+    {
+     "$type": "/datum/reagent/potassium"
+    },
+    {
+     "$type": "/datum/reagent/uranium/radium"
+    },
+    {
+     "$type": "/datum/reagent/silicon"
+    },
+    {
+     "$type": "/datum/reagent/silver"
+    },
+    {
+     "$type": "/datum/reagent/sodium"
+    },
+    {
+     "$type": "/datum/reagent/stable_plasma"
+    },
+    {
+     "$type": "/datum/reagent/consumable/sugar"
+    },
+    {
+     "$type": "/datum/reagent/sulfur"
+    },
+    {
+     "$type": "/datum/reagent/toxin/acid"
+    },
+    {
+     "$type": "/datum/reagent/water"
+    },
+    {
+     "$type": "/datum/reagent/fuel"
+    }
+   ],
+   "upgradeReagents": [
+    {
+     "$type": "/datum/reagent/acetone"
+    },
+    {
+     "$type": "/datum/reagent/ammonia"
+    },
+    {
+     "$type": "/datum/reagent/ash"
+    },
+    {
+     "$type": "/datum/reagent/diethylamine"
+    },
+    {
+     "$type": "/datum/reagent/oil"
+    },
+    {
+     "$type": "/datum/reagent/saltpetre"
+    }
+   ],
+   "emaggedReagents": [
+    {
+     "$type": "/datum/reagent/toxin/carpotoxin"
+    },
+    {
+     "$type": "/datum/reagent/medicine/mine_salve"
+    },
+    {
+     "$type": "/datum/reagent/medicine/morphine"
+    },
+    {
+     "$type": "/datum/reagent/drug/space_drugs"
+    },
+    {
+     "$type": "/datum/reagent/toxin"
+    }
+   ],
+   "savedRecipes": []
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/chem_dispenser/abductor": {
+  "vars": {
+   "name": "reagent synthesizer",
+   "desc": "Synthesizes a variety of reagents using proto-matter.",
+   "icon": "icons/obj/abductor.dmi",
+   "iconState": "chem_dispenser",
+   "hasPanelOverlay": false,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/chem_dispenser/abductor"
+   },
+   "workingState": null,
+   "nopowerState": null,
+   "dispensableReagents": [
+    {
+     "$type": "/datum/reagent/aluminium"
+    },
+    {
+     "$type": "/datum/reagent/bromine"
+    },
+    {
+     "$type": "/datum/reagent/carbon"
+    },
+    {
+     "$type": "/datum/reagent/chlorine"
+    },
+    {
+     "$type": "/datum/reagent/copper"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol"
+    },
+    {
+     "$type": "/datum/reagent/fluorine"
+    },
+    {
+     "$type": "/datum/reagent/hydrogen"
+    },
+    {
+     "$type": "/datum/reagent/iodine"
+    },
+    {
+     "$type": "/datum/reagent/iron"
+    },
+    {
+     "$type": "/datum/reagent/lithium"
+    },
+    {
+     "$type": "/datum/reagent/mercury"
+    },
+    {
+     "$type": "/datum/reagent/nitrogen"
+    },
+    {
+     "$type": "/datum/reagent/oxygen"
+    },
+    {
+     "$type": "/datum/reagent/phosphorus"
+    },
+    {
+     "$type": "/datum/reagent/potassium"
+    },
+    {
+     "$type": "/datum/reagent/uranium/radium"
+    },
+    {
+     "$type": "/datum/reagent/silicon"
+    },
+    {
+     "$type": "/datum/reagent/silver"
+    },
+    {
+     "$type": "/datum/reagent/sodium"
+    },
+    {
+     "$type": "/datum/reagent/stable_plasma"
+    },
+    {
+     "$type": "/datum/reagent/consumable/sugar"
+    },
+    {
+     "$type": "/datum/reagent/sulfur"
+    },
+    {
+     "$type": "/datum/reagent/toxin/acid"
+    },
+    {
+     "$type": "/datum/reagent/water"
+    },
+    {
+     "$type": "/datum/reagent/fuel"
+    },
+    {
+     "$type": "/datum/reagent/acetone"
+    },
+    {
+     "$type": "/datum/reagent/ammonia"
+    },
+    {
+     "$type": "/datum/reagent/ash"
+    },
+    {
+     "$type": "/datum/reagent/diethylamine"
+    },
+    {
+     "$type": "/datum/reagent/oil"
+    },
+    {
+     "$type": "/datum/reagent/saltpetre"
+    },
+    {
+     "$type": "/datum/reagent/medicine/mine_salve"
+    },
+    {
+     "$type": "/datum/reagent/medicine/morphine"
+    },
+    {
+     "$type": "/datum/reagent/drug/space_drugs"
+    },
+    {
+     "$type": "/datum/reagent/toxin"
+    },
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    },
+    {
+     "$type": "/datum/reagent/uranium"
+    }
+   ]
+  },
+  "parent": "/obj/machinery/chem_dispenser"
+ },
+ "/obj/machinery/chem_dispenser/chem_synthesizer": {
+  "vars": {
+   "name": " debug chemical synthesizer",
+   "desc": "If you see this, yell at adminbus.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "dispenser",
+   "amount": 10,
+   "resistanceFlags": 99,
+   "flags1": 128,
+   "usePower": 0
+  },
+  "parent": "/obj/machinery/chem_dispenser"
+ },
+ "/obj/machinery/chem_dispenser/drinks": {
+  "vars": {
+   "name": "soda dispenser",
+   "desc": "Contains a large reservoir of soft drinks.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "soda_dispenser",
+   "hasPanelOverlay": false,
+   "amount": 10,
+   "pixelY": 6,
+   "layer": 4.25,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/chem_dispenser/drinks"
+   },
+   "workingState": null,
+   "nopowerState": null,
+   "passFlags": 1,
+   "dispensableReagents": [
+    {
+     "$type": "/datum/reagent/water"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ice"
+    },
+    {
+     "$type": "/datum/reagent/consumable/coffee"
+    },
+    {
+     "$type": "/datum/reagent/consumable/cream"
+    },
+    {
+     "$type": "/datum/reagent/consumable/tea"
+    },
+    {
+     "$type": "/datum/reagent/consumable/icetea"
+    },
+    {
+     "$type": "/datum/reagent/consumable/space_cola"
+    },
+    {
+     "$type": "/datum/reagent/consumable/spacemountainwind"
+    },
+    {
+     "$type": "/datum/reagent/consumable/dr_gibb"
+    },
+    {
+     "$type": "/datum/reagent/consumable/space_up"
+    },
+    {
+     "$type": "/datum/reagent/consumable/tonic"
+    },
+    {
+     "$type": "/datum/reagent/consumable/sodawater"
+    },
+    {
+     "$type": "/datum/reagent/consumable/lemon_lime"
+    },
+    {
+     "$type": "/datum/reagent/consumable/pwr_game"
+    },
+    {
+     "$type": "/datum/reagent/consumable/shamblers"
+    },
+    {
+     "$type": "/datum/reagent/consumable/sugar"
+    },
+    {
+     "$type": "/datum/reagent/consumable/orangejuice"
+    },
+    {
+     "$type": "/datum/reagent/consumable/grenadine"
+    },
+    {
+     "$type": "/datum/reagent/consumable/limejuice"
+    },
+    {
+     "$type": "/datum/reagent/consumable/tomatojuice"
+    },
+    {
+     "$type": "/datum/reagent/consumable/lemonjuice"
+    },
+    {
+     "$type": "/datum/reagent/consumable/menthol"
+    }
+   ],
+   "upgradeReagents": null,
+   "emaggedReagents": [
+    {
+     "$type": "/datum/reagent/consumable/ethanol/thirteenloko"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol/whiskey_cola"
+    },
+    {
+     "$type": "/datum/reagent/toxin/mindbreaker"
+    },
+    {
+     "$type": "/datum/reagent/toxin/staminatoxin"
+    }
+   ]
+  },
+  "parent": "/obj/machinery/chem_dispenser"
+ },
+ "/obj/machinery/chem_dispenser/drinks/beer": {
+  "vars": {
+   "name": "booze dispenser",
+   "desc": "Contains a large reservoir of the good stuff.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "booze_dispenser",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/chem_dispenser/drinks/beer"
+   },
+   "dispensableReagents": [
+    {
+     "$type": "/datum/reagent/consumable/ethanol/beer"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol/kahlua"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol/whiskey"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol/wine"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol/vodka"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol/gin"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol/rum"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol/tequila"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol/vermouth"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol/cognac"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol/ale"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol/absinthe"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol/hcider"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol/creme_de_menthe"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol/creme_de_cacao"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol/triple_sec"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol/sake"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol/applejack"
+    }
+   ],
+   "upgradeReagents": null,
+   "emaggedReagents": [
+    {
+     "$type": "/datum/reagent/consumable/ethanol"
+    },
+    {
+     "$type": "/datum/reagent/iron"
+    },
+    {
+     "$type": "/datum/reagent/toxin/minttoxin"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol/atomicbomb"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol/fernet"
+    }
+   ]
+  },
+  "parent": "/obj/machinery/chem_dispenser/drinks"
+ },
+ "/obj/machinery/chem_dispenser/drinks/beer/fullupgrade": {
+  "vars": {
+   "desc": "Contains a large reservoir of the good stuff. This model has had its safeties shorted out.",
+   "objFlags": 5,
+   "flags1": 128
+  },
+  "parent": "/obj/machinery/chem_dispenser/drinks/beer"
+ },
+ "/obj/machinery/chem_dispenser/drinks/fullupgrade": {
+  "vars": {
+   "desc": "Contains a large reservoir of soft drinks. This model has had its safeties shorted out.",
+   "objFlags": 5,
+   "flags1": 128
+  },
+  "parent": "/obj/machinery/chem_dispenser/drinks"
+ },
+ "/obj/machinery/chem_dispenser/fullupgrade": {
+  "vars": {
+   "desc": "Creates and dispenses chemicals. This model has had its safeties shorted out.",
+   "objFlags": 5,
+   "flags1": 128
+  },
+  "parent": "/obj/machinery/chem_dispenser"
+ },
+ "/obj/machinery/chem_dispenser/mutagen": {
+  "vars": {
+   "name": "mutagen dispenser",
+   "desc": "Creates and dispenses mutagen.",
+   "dispensableReagents": [
+    {
+     "$type": "/datum/reagent/toxin/mutagen"
+    }
+   ],
+   "upgradeReagents": null,
+   "emaggedReagents": [
+    {
+     "$type": "/datum/reagent/toxin/plasma"
+    }
+   ]
+  },
+  "parent": "/obj/machinery/chem_dispenser"
+ },
+ "/obj/machinery/chem_dispenser/mutagensaltpeter": {
+  "vars": {
+   "name": "botanical chemical dispenser",
+   "desc": "Creates and dispenses chemicals useful for botany.",
+   "flags1": 128,
+   "dispensableReagents": [
+    {
+     "$type": "/datum/reagent/toxin/mutagen"
+    },
+    {
+     "$type": "/datum/reagent/saltpetre"
+    },
+    {
+     "$type": "/datum/reagent/plantnutriment/eznutriment"
+    },
+    {
+     "$type": "/datum/reagent/plantnutriment/left4zednutriment"
+    },
+    {
+     "$type": "/datum/reagent/plantnutriment/robustharvestnutriment"
+    },
+    {
+     "$type": "/datum/reagent/water"
+    },
+    {
+     "$type": "/datum/reagent/toxin/plantbgone"
+    },
+    {
+     "$type": "/datum/reagent/toxin/plantbgone/weedkiller"
+    },
+    {
+     "$type": "/datum/reagent/toxin/pestkiller"
+    },
+    {
+     "$type": "/datum/reagent/medicine/cryoxadone"
+    },
+    {
+     "$type": "/datum/reagent/ammonia"
+    },
+    {
+     "$type": "/datum/reagent/ash"
+    },
+    {
+     "$type": "/datum/reagent/diethylamine"
+    }
+   ],
+   "upgradeReagents": null
+  },
+  "parent": "/obj/machinery/chem_dispenser"
+ }
+}

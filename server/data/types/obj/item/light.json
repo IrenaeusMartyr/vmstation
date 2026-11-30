@@ -1,0 +1,58 @@
+{
+ "/obj/item/light": {
+  "vars": {
+   "icon": "icons/obj/lighting.dmi",
+   "force": 2,
+   "throwforce": 5,
+   "wClass": 1,
+   "status": 0,
+   "switchcount": 0,
+   "materials": {
+    "/datum/material/glass": 100
+   },
+   "grindResults": {
+    "/datum/reagent/silicon": 5,
+    "/datum/reagent/nitrogen": 10
+   },
+   "rigged": false,
+   "brightness": 2
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/light/bulb": {
+  "vars": {
+   "name": "light bulb",
+   "desc": "A replacement light bulb.",
+   "iconState": "lbulb",
+   "baseState": "lbulb",
+   "itemState": "contvapour",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "brightness": 4
+  },
+  "parent": "/obj/item/light"
+ },
+ "/obj/item/light/bulb/broken": {
+  "vars": {
+   "status": 2
+  },
+  "parent": "/obj/item/light/bulb"
+ },
+ "/obj/item/light/tube": {
+  "vars": {
+   "name": "light tube",
+   "desc": "A replacement light tube.",
+   "iconState": "ltube",
+   "baseState": "ltube",
+   "itemState": "c_tube",
+   "brightness": 8
+  },
+  "parent": "/obj/item/light"
+ },
+ "/obj/item/light/tube/broken": {
+  "vars": {
+   "status": 2
+  },
+  "parent": "/obj/item/light/tube"
+ }
+}

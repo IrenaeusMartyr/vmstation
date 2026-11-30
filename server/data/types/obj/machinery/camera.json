@@ -1,0 +1,116 @@
+{
+ "/obj/machinery/camera": {
+  "vars": {
+   "name": "security camera",
+   "desc": "It's used to monitor rooms.",
+   "icon": "icons/obj/machines/camera.dmi",
+   "iconState": "camera",
+   "usePower": 2,
+   "idlePowerUsage": 5,
+   "activePowerUsage": 10,
+   "layer": 4.25,
+   "resistanceFlags": 2,
+   "armor": {
+    "melee": 50,
+    "bullet": 20,
+    "laser": 20,
+    "energy": 20,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 90,
+    "acid": 50
+   },
+   "maxIntegrity": 100,
+   "integrityFailure": 50,
+   "defaultCameraIcon": "camera",
+   "network": [
+    "ss13"
+   ],
+   "cTag": null,
+   "status": true,
+   "startActive": false,
+   "invuln": null,
+   "bug": null,
+   "assembly": null,
+   "myarea": null,
+   "viewRange": 7,
+   "shortRange": 2,
+   "alarmOn": false,
+   "busy": false,
+   "emped": false,
+   "inUseLights": 0,
+   "upgrades": 0,
+   "internalLight": true,
+   "localMotionTargets": [],
+   "detectTime": 0,
+   "areaMotion": null,
+   "alarmDelay": 30
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/camera/all": {
+  "vars": {
+   "startActive": true,
+   "iconState": "xraycamera"
+  },
+  "parent": "/obj/machinery/camera"
+ },
+ "/obj/machinery/camera/autoname": {
+  "vars": {
+   "number": 0
+  },
+  "parent": "/obj/machinery/camera"
+ },
+ "/obj/machinery/camera/emp_proof": {
+  "vars": {
+   "startActive": true
+  },
+  "parent": "/obj/machinery/camera"
+ },
+ "/obj/machinery/camera/motion": {
+  "vars": {
+   "startActive": true,
+   "name": "motion-sensitive security camera"
+  },
+  "parent": "/obj/machinery/camera"
+ },
+ "/obj/machinery/camera/motion/thunderdome": {
+  "vars": {
+   "name": "entertainment camera",
+   "network": [
+    "thunder"
+   ],
+   "cTag": "Arena",
+   "resistanceFlags": 227
+  },
+  "parent": "/obj/machinery/camera/motion"
+ },
+ "/obj/machinery/camera/preset": {
+  "vars": {},
+  "parent": "/obj/machinery/camera"
+ },
+ "/obj/machinery/camera/preset/toxins": {
+  "vars": {
+   "name": "Hardened Bomb-Test Camera",
+   "desc": "A specially-reinforced camera with a long lasting battery, used to monitor the bomb testing site. An external light is attached to the top.",
+   "cTag": "Bomb Testing Site",
+   "network": [
+    "rd",
+    "toxins"
+   ],
+   "usePower": 0,
+   "invuln": true,
+   "lightRange": 10,
+   "startActive": true
+  },
+  "parent": "/obj/machinery/camera/preset"
+ },
+ "/obj/machinery/camera/xray": {
+  "vars": {
+   "startActive": true,
+   "iconState": "xraycamera"
+  },
+  "parent": "/obj/machinery/camera"
+ }
+}

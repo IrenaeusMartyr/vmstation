@@ -1,0 +1,13 @@
+{
+ "/obj/structure/holohoop": {
+  "vars": {
+   "name": "basketball hoop",
+   "desc": "Boom, shakalaka!",
+   "icon": "icons/obj/basketball.dmi",
+   "iconState": "hoop",
+   "anchored": true,
+   "density": true
+  },
+  "parent": "/obj/structure"
+ }
+}

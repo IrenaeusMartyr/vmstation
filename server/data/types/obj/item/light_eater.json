@@ -1,0 +1,18 @@
+{
+ "/obj/item/light_eater": {
+  "vars": {
+   "name": "light eater",
+   "icon": "icons/obj/changeling_items.dmi",
+   "iconState": "arm_blade",
+   "itemState": "arm_blade",
+   "force": 25,
+   "armourPenetration": 35,
+   "lefthandFile": "icons/mob/inhands/antag/changeling_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/antag/changeling_righthand.dmi",
+   "itemFlags": 576,
+   "wClass": 5,
+   "sharpness": 1
+  },
+  "parent": "/obj/item"
+ }
+}

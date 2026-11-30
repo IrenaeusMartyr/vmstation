@@ -1,0 +1,9 @@
+{
+ "/obj/effect/supplypod_selector": {
+  "vars": {
+   "iconState": "supplypod_selector",
+   "layer": 5
+  },
+  "parent": "/obj/effect"
+ }
+}

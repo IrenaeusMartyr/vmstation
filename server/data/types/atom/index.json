@@ -1,0 +1,40 @@
+{
+ "/atom": {
+  "vars": {
+   "name": "",
+   "desc": null,
+   "icon": null,
+   "iconState": "",
+   "dir": 2,
+   "layer": 2,
+   "plane": -1,
+   "density": false,
+   "opacity": false,
+   "invisibility": 0,
+   "luminosity": 0,
+   "pixelX": 0,
+   "pixelY": 0,
+   "alpha": 255,
+   "color": null,
+   "mouseOpacity": 1,
+   "smooth": 0,
+   "canSmoothWith": null,
+   "wires": null,
+   "level": 2,
+   "flags1": 0,
+   "interactionFlagsAtom": 0,
+   "reagents": null,
+   "hudList": null,
+   "explosionBlock": 0,
+   "buckleMessageCooldown": 0,
+   "radFlags": 0,
+   "radInsulation": 1.0,
+   "materialFlags": 0,
+   "CanAtmosPass": 1,
+   "CanAtmosPassVertical": 1,
+   "lightPower": 1,
+   "lightRange": 0
+  },
+  "parent": "/datum"
+ }
+}

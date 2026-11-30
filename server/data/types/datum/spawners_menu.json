@@ -1,0 +1,6 @@
+{
+ "/datum/spawners_menu": {
+  "vars": {},
+  "parent": "/datum"
+ }
+}

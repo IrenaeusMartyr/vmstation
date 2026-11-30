@@ -1,0 +1,1943 @@
+{
+ "/datum/species": {
+  "vars": {
+   "defaultColor": "#FFF",
+   "sexes": 1,
+   "offsetFeatures": {
+    "uniform": [
+     0,
+     0
+    ],
+    "id": [
+     0,
+     0
+    ],
+    "gloves": [
+     0,
+     0
+    ],
+    "glasses": [
+     0,
+     0
+    ],
+    "ears": [
+     0,
+     0
+    ],
+    "shoes": [
+     0,
+     0
+    ],
+    "s_store": [
+     0,
+     0
+    ],
+    "mask": [
+     0,
+     0
+    ],
+    "head": [
+     0,
+     0
+    ],
+    "face": [
+     0,
+     0
+    ],
+    "belt": [
+     0,
+     0
+    ],
+    "back": [
+     0,
+     0
+    ],
+    "suit": [
+     0,
+     0
+    ],
+    "neck": [
+     0,
+     0
+    ]
+   },
+   "hairAlpha": 255,
+   "useSkintones": 0,
+   "exoticBlood": "",
+   "exoticBloodtype": "",
+   "meat": {
+    "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/human"
+   },
+   "likedFood": 0,
+   "dislikedFood": 1024,
+   "toxicFood": 2048,
+   "noEquip": [],
+   "nojumpsuit": 0,
+   "sayMod": "says",
+   "defaultFeatures": [],
+   "mutantBodyparts": [],
+   "mutantOrgans": [],
+   "speedmod": 0,
+   "armor": 0,
+   "brutemod": 1,
+   "burnmod": 1,
+   "coldmod": 1,
+   "heatmod": 1,
+   "stunmod": 1,
+   "attackType": "brute",
+   "punchdamagelow": 1,
+   "punchdamagehigh": 10,
+   "punchstunthreshold": 10,
+   "siemensCoeff": 1,
+   "damageOverlayType": "human",
+   "fixedMutColor": "",
+   "inertMutation": {
+    "$type": "/datum/mutation/human/dwarfism"
+   },
+   "speciesTraits": [],
+   "inherentTraits": [],
+   "inherentBiotypes": [
+    "organic",
+    "humanoid"
+   ],
+   "attackVerb": "punch",
+   "attackSound": "sound/weapons/punch1.ogg",
+   "missSound": "sound/weapons/punchmiss.ogg",
+   "ignoredBy": [],
+   "mutantlungs": null,
+   "breathid": "o2",
+   "mutantBrain": {
+    "$type": "/obj/item/organ/brain"
+   },
+   "mutantHeart": {
+    "$type": "/obj/item/organ/heart"
+   },
+   "mutanteyes": {
+    "$type": "/obj/item/organ/eyes"
+   },
+   "mutantears": {
+    "$type": "/obj/item/organ/ears"
+   },
+   "mutanttongue": {
+    "$type": "/obj/item/organ/tongue"
+   },
+   "mutanttail": null,
+   "overrideFloat": false,
+   "changesourceFlags": 0
+  },
+  "parent": "/datum"
+ },
+ "/datum/species/abductor": {
+  "vars": {
+   "name": "Abductor",
+   "id": "abductor",
+   "sayMod": "gibbers",
+   "sexes": false,
+   "speciesTraits": [
+    6,
+    18
+   ],
+   "inherentTraits": [
+    "virus_immunity",
+    "chunkyfingers",
+    "no_hunger",
+    "no_breath"
+   ],
+   "mutanttongue": {
+    "$type": "/obj/item/organ/tongue/abductor"
+   },
+   "changesourceFlags": 127
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/android": {
+  "vars": {
+   "name": "Android",
+   "id": "android",
+   "sayMod": "states",
+   "speciesTraits": [
+    6
+   ],
+   "inherentTraits": [
+    "no_metabolism",
+    "toxin_immune",
+    "resist_heat",
+    "no_breath",
+    "resist_cold",
+    "resist_high_pressure",
+    "resist_low_pressure",
+    "rad_immunity",
+    "nonflammable",
+    "pierce_immunity",
+    "no_hunger",
+    "limb_attach"
+   ],
+   "inherentBiotypes": [
+    "robotic",
+    "humanoid"
+   ],
+   "meat": null,
+   "damageOverlayType": "synth",
+   "mutanttongue": {
+    "$type": "/obj/item/organ/tongue/robot"
+   },
+   "limbsId": "synth",
+   "changesourceFlags": 121
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/angel": {
+  "vars": {
+   "name": "Angel",
+   "id": "angel",
+   "defaultColor": "FFFFFF",
+   "speciesTraits": [
+    4,
+    2,
+    3,
+    5
+   ],
+   "mutantBodyparts": [
+    "wings"
+   ],
+   "defaultFeatures": {
+    "mcolor": "FFF",
+    "tail_human": "None",
+    "ears": "None",
+    "wings": "Angel"
+   },
+   "useSkintones": 1,
+   "noEquip": [
+    1
+   ],
+   "limbsId": "human",
+   "skinnedType": {
+    "$type": "/obj/item/stack/sheet/animalhide/human"
+   },
+   "changesourceFlags": 81
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/corporate": {
+  "vars": {
+   "name": "Corporate Agent",
+   "id": "agent",
+   "hairAlpha": 0,
+   "sayMod": "declares",
+   "speedmod": -2,
+   "brutemod": 0.7,
+   "burnmod": 0.65,
+   "coldmod": 0,
+   "heatmod": 0.5,
+   "punchdamagelow": 20,
+   "punchdamagehigh": 30,
+   "punchstunthreshold": 25,
+   "attackVerb": "smash",
+   "attackSound": "sound/weapons/resonator_blast.ogg",
+   "useSkintones": 0,
+   "speciesTraits": [
+    6,
+    4
+   ],
+   "inherentTraits": [
+    "rad_immunity",
+    "virus_immunity",
+    "pierce_immunity",
+    "dismember_immunity",
+    "no_limb_disable",
+    "no_hunger"
+   ],
+   "sexes": 0,
+   "changesourceFlags": 81
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/dullahan": {
+  "vars": {
+   "name": "Dullahan",
+   "id": "dullahan",
+   "defaultColor": "FFFFFF",
+   "speciesTraits": [
+    4,
+    2,
+    3,
+    5
+   ],
+   "inherentTraits": [
+    "no_hunger",
+    "no_breath"
+   ],
+   "defaultFeatures": {
+    "mcolor": "FFF",
+    "tail_human": "None",
+    "ears": "None",
+    "wings": "None"
+   },
+   "useSkintones": true,
+   "mutantBrain": {
+    "$type": "/obj/item/organ/brain/dullahan"
+   },
+   "mutanteyes": {
+    "$type": "/obj/item/organ/eyes/dullahan"
+   },
+   "mutanttongue": {
+    "$type": "/obj/item/organ/tongue/dullahan"
+   },
+   "mutantears": {
+    "$type": "/obj/item/organ/ears/dullahan"
+   },
+   "limbsId": "human",
+   "skinnedType": {
+    "$type": "/obj/item/stack/sheet/animalhide/human"
+   },
+   "changesourceFlags": 87
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/ethereal": {
+  "vars": {
+   "name": "Ethereal",
+   "id": "ethereal",
+   "attackVerb": "burn",
+   "attackSound": "sound/weapons/etherealhit.ogg",
+   "missSound": "sound/weapons/etherealmiss.ogg",
+   "meat": {
+    "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/ethereal"
+   },
+   "mutantstomach": {
+    "$type": "/obj/item/organ/stomach/ethereal"
+   },
+   "exoticBlood": {
+    "$type": "/datum/reagent/consumable/liquidelectricity"
+   },
+   "siemensCoeff": 0.5,
+   "brutemod": 1.25,
+   "attackType": "fire",
+   "damageOverlayType": "",
+   "speciesTraits": [
+    16,
+    17,
+    11
+   ],
+   "changesourceFlags": 127,
+   "inherentTraits": [
+    "no_hunger"
+   ],
+   "sexes": false,
+   "toxicFood": 0,
+   "EMPeffect": false,
+   "emageffect": false
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/fly": {
+  "vars": {
+   "name": "Flyperson",
+   "id": "fly",
+   "sayMod": "buzzes",
+   "speciesTraits": [
+    18
+   ],
+   "inherentBiotypes": [
+    "organic",
+    "humanoid",
+    "bug"
+   ],
+   "mutanttongue": {
+    "$type": "/obj/item/organ/tongue/fly"
+   },
+   "mutantliver": {
+    "$type": "/obj/item/organ/liver/fly"
+   },
+   "mutantstomach": {
+    "$type": "/obj/item/organ/stomach/fly"
+   },
+   "meat": {
+    "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/fly"
+   },
+   "dislikedFood": null,
+   "likedFood": 1024,
+   "changesourceFlags": 127
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/golem": {
+  "vars": {
+   "name": "Golem",
+   "id": "iron golem",
+   "speciesTraits": [
+    6,
+    1,
+    11
+   ],
+   "inherentTraits": [
+    "resist_heat",
+    "no_breath",
+    "resist_cold",
+    "resist_high_pressure",
+    "resist_low_pressure",
+    "nonflammable",
+    "chunkyfingers",
+    "rad_immunity",
+    "pierce_immunity",
+    "dismember_immunity"
+   ],
+   "inherentBiotypes": [
+    "inorganic",
+    "humanoid"
+   ],
+   "mutantOrgans": [
+    {
+     "$type": "/obj/item/organ/adamantine_resonator"
+    }
+   ],
+   "speedmod": 2,
+   "armor": 55,
+   "siemensCoeff": 0,
+   "punchdamagelow": 5,
+   "punchdamagehigh": 14,
+   "punchstunthreshold": 11,
+   "noEquip": [
+    2,
+    13,
+    9,
+    12,
+    14,
+    17
+   ],
+   "nojumpsuit": 1,
+   "changesourceFlags": 71,
+   "sexes": 1,
+   "damageOverlayType": "",
+   "meat": {
+    "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/golem"
+   },
+   "limbsId": "golem",
+   "fixedMutColor": "aaa",
+   "infoText": "As an <span class='danger'>Iron Golem</span>, you don't have any special traits.",
+   "randomEligible": true,
+   "prefix": "Iron",
+   "specialNames": [
+    "Tarkus"
+   ],
+   "humanSurnameChance": 3,
+   "specialNameChance": 5
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/golem/adamantine": {
+  "vars": {
+   "name": "Adamantine Golem",
+   "id": "adamantine golem",
+   "meat": {
+    "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/golem/adamantine"
+   },
+   "mutantOrgans": [
+    {
+     "$type": "/obj/item/organ/adamantine_resonator"
+    },
+    {
+     "$type": "/obj/item/organ/vocal_cords/adamantine"
+    }
+   ],
+   "fixedMutColor": "4ed",
+   "infoText": "As an <span class='danger'>Adamantine Golem</span>, you possess special vocal cords allowing you to \"resonate\" messages to all golems. Your unique mineral makeup makes you immune to most types of magic.",
+   "prefix": "Adamantine",
+   "specialNames": null
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/alloy": {
+  "vars": {
+   "name": "Alien Alloy Golem",
+   "id": "alloy golem",
+   "fixedMutColor": "333",
+   "meat": {
+    "$type": "/obj/item/stack/sheet/mineral/abductor"
+   },
+   "mutanttongue": {
+    "$type": "/obj/item/organ/tongue/abductor"
+   },
+   "speedmod": 1,
+   "infoText": "As an <span class='danger'>Alloy Golem</span>, you are made of advanced alien materials: you are faster and regenerate over time. You are, however, only able to be heard by other alloy golems.",
+   "prefix": "Alien",
+   "specialNames": [
+    "Outsider",
+    "Technology",
+    "Watcher",
+    "Stranger"
+   ]
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/bananium": {
+  "vars": {
+   "name": "Bananium Golem",
+   "id": "bananium golem",
+   "fixedMutColor": "ff0",
+   "sayMod": "honks",
+   "punchdamagelow": 0,
+   "punchdamagehigh": 1,
+   "punchstunthreshold": 2,
+   "meat": {
+    "$type": "/obj/item/stack/ore/bananium"
+   },
+   "infoText": "As a <span class='danger'>Bananium Golem</span>, you are made for pranking. Your body emits natural honks, and you can barely even hurt people when punching them. Your skin also bleeds banana peels when damaged.",
+   "attackVerb": "honk",
+   "attackSound": "sound/items/airhorn2.ogg",
+   "prefix": "Bananium",
+   "specialNames": null,
+   "lastHonk": 0,
+   "honkooldown": 0,
+   "lastBanana": 0,
+   "bananaCooldown": 100,
+   "active": null
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/bluespace": {
+  "vars": {
+   "name": "Bluespace Golem",
+   "id": "bluespace golem",
+   "fixedMutColor": "33f",
+   "meat": {
+    "$type": "/obj/item/stack/ore/bluespace_crystal"
+   },
+   "infoText": "As a <span class='danger'>Bluespace Golem</span>, you are spatially unstable: You will teleport when hit, and you can teleport manually at a long distance.",
+   "attackVerb": "bluespace punch",
+   "attackSound": "sound/effects/phasein.ogg",
+   "prefix": "Bluespace",
+   "specialNames": [
+    "Crystal",
+    "Polycrystal"
+   ],
+   "teleportCooldown": 100,
+   "lastTeleport": 0
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/bone": {
+  "vars": {
+   "name": "Bone Golem",
+   "id": "bone golem",
+   "sayMod": "rattles",
+   "prefix": "Bone",
+   "limbsId": "b_golem",
+   "specialNames": [
+    "Head",
+    "Broth",
+    "Fracture",
+    "Rattler",
+    "Appetit"
+   ],
+   "likedFood": 1029,
+   "toxicFood": null,
+   "speciesTraits": [
+    6,
+    11,
+    18,
+    15
+   ],
+   "inherentBiotypes": [
+    "undead",
+    "humanoid"
+   ],
+   "mutanttongue": {
+    "$type": "/obj/item/organ/tongue/bone"
+   },
+   "sexes": false,
+   "fixedMutColor": null,
+   "inherentTraits": [
+    "resist_heat",
+    "no_breath",
+    "resist_cold",
+    "resist_high_pressure",
+    "resist_low_pressure",
+    "nonflammable",
+    "chunkyfingers",
+    "rad_immunity",
+    "pierce_immunity",
+    "dismember_immunity",
+    "fakedeath"
+   ],
+   "infoText": "As a <span class='danger'>Bone Golem</span>, You have a powerful spell that lets you chill your enemies with fear, and milk heals you! Just make sure to watch our for bone-hurting juice."
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/bronze": {
+  "vars": {
+   "name": "Bronze Golem",
+   "id": "bronze golem",
+   "prefix": "Bronze",
+   "specialNames": [
+    "Bell"
+   ],
+   "fixedMutColor": "cd7f32",
+   "infoText": "As a <span class='danger'>Bronze Golem</span>, you are very resistant to loud noises, and make loud noises if something hard hits you, however this ability does hurt your hearing.",
+   "specialStepSounds": [
+    "sound/machines/clockcult/integration_cog_install.ogg",
+    "sound/magic/clockwork/fellowship_armory.ogg"
+   ],
+   "mutantears": {
+    "$type": "/obj/item/organ/ears/bronze"
+   },
+   "lastGongTime": 0,
+   "gongCooldown": 150
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/capitalist": {
+  "vars": {
+   "name": "Capitalist Golem",
+   "id": "capitalist golem",
+   "prefix": "Capitalist",
+   "attackVerb": "monopoliz",
+   "limbsId": "ca_golem",
+   "specialNames": [
+    "John D. Rockefeller",
+    "Rich Uncle Pennybags",
+    "Commodore Vanderbilt",
+    "Entrepreneur",
+    "Mr. Moneybags",
+    "Adam Smith"
+   ],
+   "speciesTraits": [
+    6,
+    11,
+    18,
+    15
+   ],
+   "fixedMutColor": null,
+   "inherentTraits": [
+    "resist_heat",
+    "no_breath",
+    "resist_cold",
+    "resist_high_pressure",
+    "resist_low_pressure",
+    "nonflammable",
+    "rad_immunity",
+    "pierce_immunity",
+    "dismember_immunity"
+   ],
+   "infoText": "As a <span class='danger'>Capitalist Golem</span>, your fist spreads the powerful industrializing light of capitalism.",
+   "changesourceFlags": 1,
+   "randomEligible": false,
+   "lastCash": 0,
+   "cashCooldown": 100
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/cardboard": {
+  "vars": {
+   "name": "Cardboard Golem",
+   "id": "cardboard golem",
+   "prefix": "Cardboard",
+   "specialNames": [
+    "Box"
+   ],
+   "infoText": "As a <span class='danger'>Cardboard Golem</span>, you aren't very strong, but you are a bit quicker and can easily create more brethren by using cardboard on yourself.",
+   "speciesTraits": [
+    6,
+    11,
+    18,
+    15
+   ],
+   "inherentTraits": [
+    "no_breath",
+    "resist_cold",
+    "resist_high_pressure",
+    "resist_low_pressure",
+    "chunkyfingers",
+    "rad_immunity",
+    "pierce_immunity",
+    "dismember_immunity"
+   ],
+   "limbsId": "c_golem",
+   "attackVerb": "whips",
+   "attackSound": "sound/weapons/whip.ogg",
+   "missSound": "sound/weapons/etherealmiss.ogg",
+   "fixedMutColor": null,
+   "armor": 25,
+   "burnmod": 1.25,
+   "heatmod": 2,
+   "speedmod": 1.5,
+   "punchdamagelow": 4,
+   "punchstunthreshold": 7,
+   "punchdamagehigh": 8,
+   "lastCreation": 0,
+   "brotherCreationCooldown": 300
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/clockwork": {
+  "vars": {
+   "name": "Clockwork Golem",
+   "id": "clockwork golem",
+   "sayMod": "clicks",
+   "limbsId": "clockgolem",
+   "infoText": "<span class='bold alloy'>As a </span><span class='bold brass'>Clockwork Golem</span><span class='bold alloy'>, you are faster than other types of golems. On death, you will break down into scrap.</span>",
+   "speciesTraits": [
+    6,
+    11,
+    18,
+    15
+   ],
+   "inherentBiotypes": [
+    "robotic",
+    "humanoid"
+   ],
+   "armor": 20,
+   "attackVerb": "smash",
+   "attackSound": "sound/magic/clockwork/anima_fragment_attack.ogg",
+   "sexes": false,
+   "speedmod": 0,
+   "changesourceFlags": 65,
+   "damageOverlayType": "synth",
+   "prefix": "Clockwork",
+   "specialNames": [
+    "Remnant",
+    "Relic",
+    "Scrap",
+    "Vestige"
+   ]
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/clockwork/no_scrap": {
+  "vars": {
+   "id": "clockwork golem servant",
+   "armor": 15,
+   "noEquip": [],
+   "nojumpsuit": false,
+   "hasCorpse": true,
+   "randomEligible": false,
+   "infoText": "<span class='bold alloy'>As a </span><span class='bold brass'>Clockwork Golem Servant</span><span class='bold alloy'>, you are faster than other types of golems.</span>"
+  },
+  "parent": "/datum/species/golem/clockwork"
+ },
+ "/datum/species/golem/cloth": {
+  "vars": {
+   "name": "Cloth Golem",
+   "id": "cloth golem",
+   "limbsId": "clothgolem",
+   "sexes": false,
+   "infoText": {
+    "$raw": "\"As a <span class='danger'>Cloth Golem</span>, you are able to reform yourself after death, provided your remains aren't burned or destroyed. You are, of course, very flammable."
+   },
+   "speciesTraits": [
+    6,
+    11
+   ],
+   "inherentTraits": [
+    "resist_cold",
+    "no_breath",
+    "resist_high_pressure",
+    "resist_low_pressure",
+    "rad_immunity",
+    "pierce_immunity",
+    "dismember_immunity",
+    "chunkyfingers"
+   ],
+   "inherentBiotypes": [
+    "undead",
+    "humanoid"
+   ],
+   "armor": 15,
+   "burnmod": 2,
+   "speedmod": 1,
+   "punchdamagelow": 4,
+   "punchstunthreshold": 7,
+   "punchdamagehigh": 8,
+   "prefix": "Cloth",
+   "specialNames": null
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/diamond": {
+  "vars": {
+   "name": "Diamond Golem",
+   "id": "diamond golem",
+   "fixedMutColor": "0ff",
+   "armor": 70,
+   "meat": {
+    "$type": "/obj/item/stack/ore/diamond"
+   },
+   "infoText": "As a <span class='danger'>Diamond Golem</span>, you are more resistant than the average golem.",
+   "prefix": "Diamond",
+   "specialNames": [
+    "Back",
+    "Grill"
+   ]
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/durathread": {
+  "vars": {
+   "name": "Durathread Golem",
+   "id": "durathread golem",
+   "prefix": "Durathread",
+   "limbsId": "d_golem",
+   "specialNames": [
+    "Boll",
+    "Weave"
+   ],
+   "speciesTraits": [
+    6,
+    11,
+    18,
+    15
+   ],
+   "fixedMutColor": null,
+   "inherentTraits": [
+    "no_breath",
+    "resist_cold",
+    "resist_high_pressure",
+    "resist_low_pressure",
+    "chunkyfingers",
+    "rad_immunity",
+    "pierce_immunity",
+    "dismember_immunity"
+   ],
+   "infoText": "As a <span class='danger'>Durathread Golem</span>, your strikes will cause those your targets to start choking, but your woven body won't withstand fire as well."
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/glass": {
+  "vars": {
+   "name": "Glass Golem",
+   "id": "glass golem",
+   "fixedMutColor": "5a96b4aa",
+   "meat": {
+    "$type": "/obj/item/shard"
+   },
+   "armor": 0,
+   "brutemod": 3,
+   "burnmod": 0.25,
+   "infoText": "As a <span class='danger'>Glass Golem</span>, you reflect lasers and energy weapons, and are very resistant to burn damage. However, you are extremely vulnerable to brute damage. On death, you'll shatter beyond any hope of recovery.",
+   "attackSound": "sound/effects/glassbr2.ogg",
+   "prefix": "Glass",
+   "specialNames": [
+    "Lens",
+    "Prism",
+    "Fiber",
+    "Bead"
+   ]
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/gold": {
+  "vars": {
+   "name": "Gold Golem",
+   "id": "gold golem",
+   "fixedMutColor": "cc0",
+   "speedmod": 1,
+   "armor": 25,
+   "meat": {
+    "$type": "/obj/item/stack/ore/gold"
+   },
+   "infoText": "As a <span class='danger'>Gold Golem</span>, you are faster but less resistant than the average golem.",
+   "prefix": "Golden",
+   "specialNames": [
+    "Boy"
+   ]
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/leather": {
+  "vars": {
+   "name": "Leather Golem",
+   "id": "leather golem",
+   "specialNames": [
+    "Face",
+    "Man",
+    "Belt"
+   ],
+   "inherentTraits": [
+    "no_breath",
+    "resist_cold",
+    "resist_high_pressure",
+    "resist_low_pressure",
+    "chunkyfingers",
+    "rad_immunity",
+    "pierce_immunity",
+    "dismember_immunity",
+    "strong_grabber"
+   ],
+   "prefix": "Leather",
+   "fixedMutColor": "624a2e",
+   "infoText": "As a <span class='danger'>Leather Golem</span>, you are flammable, but you can grab things with incredible ease, allowing all your grabs to start at a strong level.",
+   "grabSound": "sound/weapons/whipgrab.ogg",
+   "attackSound": "sound/weapons/whip.ogg"
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/plasma": {
+  "vars": {
+   "name": "Plasma Golem",
+   "id": "plasma golem",
+   "fixedMutColor": "a3d",
+   "meat": {
+    "$type": "/obj/item/stack/ore/plasma"
+   },
+   "inherentTraits": [
+    "no_breath",
+    "resist_cold",
+    "resist_high_pressure",
+    "resist_low_pressure",
+    "chunkyfingers",
+    "rad_immunity",
+    "pierce_immunity",
+    "dismember_immunity"
+   ],
+   "infoText": "As a <span class='danger'>Plasma Golem</span>, you burn easily. Be careful, if you get hot enough while burning, you'll blow up!",
+   "heatmod": 0,
+   "prefix": "Plasma",
+   "specialNames": [
+    "Flood",
+    "Fire",
+    "Bar",
+    "Man"
+   ],
+   "boomWarning": false
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/plasteel": {
+  "vars": {
+   "name": "Plasteel Golem",
+   "id": "plasteel golem",
+   "fixedMutColor": "bbb",
+   "stunmod": 0.4,
+   "punchdamagelow": 12,
+   "punchdamagehigh": 21,
+   "punchstunthreshold": 18,
+   "speedmod": 4,
+   "meat": {
+    "$type": "/obj/item/stack/ore/iron"
+   },
+   "infoText": "As a <span class='danger'>Plasteel Golem</span>, you are slower, but harder to stun, and hit very hard when punching. You also magnetically attach to surfaces and so don't float without gravity and cannot have positions swapped with other beings.",
+   "attackVerb": "smash",
+   "attackSound": "sound/effects/meteorimpact.ogg",
+   "prefix": "Plasteel",
+   "specialNames": null
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/plastic": {
+  "vars": {
+   "name": "Plastic Golem",
+   "id": "plastic golem",
+   "prefix": "Plastic",
+   "specialNames": [
+    "Sheet",
+    "Bag",
+    "Bottle"
+   ],
+   "fixedMutColor": "fffa",
+   "infoText": "As a <span class='danger'>Plastic Golem</span>, you are capable of ventcrawling and passing through plastic flaps as long as you are naked."
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/plastitanium": {
+  "vars": {
+   "name": "Plastitanium Golem",
+   "id": "plastitanium golem",
+   "fixedMutColor": "888",
+   "meat": {
+    "$type": "/obj/item/stack/ore/titanium"
+   },
+   "infoText": "As a <span class='danger'>Plastitanium Golem</span>, you are immune to both ash storms and lava, and slightly more resistant to burn damage.",
+   "burnmod": 0.8,
+   "prefix": "Plastitanium",
+   "specialNames": null
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/random": {
+  "vars": {
+   "name": "Random Golem",
+   "changesourceFlags": 95
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/runic": {
+  "vars": {
+   "name": "Runic Golem",
+   "id": "runic golem",
+   "limbsId": "cultgolem",
+   "sexes": false,
+   "infoText": "As a <span class='danger'>Runic Golem</span>, you possess eldritch powers granted by the Elder Goddess Nar'Sie.",
+   "speciesTraits": [
+    6,
+    11,
+    18,
+    15
+   ],
+   "prefix": "Runic",
+   "specialNames": null
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/sand": {
+  "vars": {
+   "name": "Sand Golem",
+   "id": "sand golem",
+   "fixedMutColor": "ffdc8f",
+   "meat": {
+    "$type": "/obj/item/stack/ore/glass"
+   },
+   "armor": 0,
+   "burnmod": 3,
+   "brutemod": 0.25,
+   "infoText": "As a <span class='danger'>Sand Golem</span>, you are immune to physical bullets and take very little brute damage, but are extremely vulnerable to burn damage and energy weapons. You will also turn to sand when dying, preventing any form of recovery.",
+   "attackSound": "sound/effects/shovel_dig.ogg",
+   "prefix": "Sand",
+   "specialNames": [
+    "Castle",
+    "Bag",
+    "Dune",
+    "Worm",
+    "Storm"
+   ]
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/silver": {
+  "vars": {
+   "name": "Silver Golem",
+   "id": "silver golem",
+   "fixedMutColor": "ddd",
+   "punchstunthreshold": 9,
+   "meat": {
+    "$type": "/obj/item/stack/ore/silver"
+   },
+   "infoText": "As a <span class='danger'>Silver Golem</span>, your attacks have a higher chance of stunning. Being made of silver, your body is immune to most types of magic.",
+   "prefix": "Silver",
+   "specialNames": [
+    "Surfer",
+    "Chariot",
+    "Lining"
+   ]
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/soviet": {
+  "vars": {
+   "name": "Soviet Golem",
+   "id": "soviet golem",
+   "prefix": "Comrade",
+   "attackVerb": "nationaliz",
+   "limbsId": "s_golem",
+   "specialNames": [
+    "Stalin",
+    "Lenin",
+    "Trotsky",
+    "Marx",
+    "Comrade"
+   ],
+   "speciesTraits": [
+    6,
+    11,
+    18,
+    15
+   ],
+   "fixedMutColor": null,
+   "inherentTraits": [
+    "resist_heat",
+    "no_breath",
+    "resist_cold",
+    "resist_high_pressure",
+    "resist_low_pressure",
+    "nonflammable",
+    "rad_immunity",
+    "pierce_immunity",
+    "dismember_immunity"
+   ],
+   "infoText": "As a <span class='danger'>Soviet Golem</span>, your fist spreads the bright soviet light of communism.",
+   "changesourceFlags": 1,
+   "randomEligible": false
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/titanium": {
+  "vars": {
+   "name": "Titanium Golem",
+   "id": "titanium golem",
+   "fixedMutColor": "fff",
+   "meat": {
+    "$type": "/obj/item/stack/ore/titanium"
+   },
+   "infoText": "As a <span class='danger'>Titanium Golem</span>, you are immune to ash storms, and slightly more resistant to burn damage.",
+   "burnmod": 0.9,
+   "prefix": "Titanium",
+   "specialNames": [
+    "Dioxide"
+   ]
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/uranium": {
+  "vars": {
+   "name": "Uranium Golem",
+   "id": "uranium golem",
+   "fixedMutColor": "7f0",
+   "meat": {
+    "$type": "/obj/item/stack/ore/uranium"
+   },
+   "infoText": "As an <span class='danger'>Uranium Golem</span>, you emit radiation pulses every once in a while. It won't harm fellow golems, but organic lifeforms will be affected.",
+   "lastEvent": 0,
+   "active": null,
+   "prefix": "Uranium",
+   "specialNames": [
+    "Oxide",
+    "Rod",
+    "Meltdown",
+    "235"
+   ]
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/golem/wood": {
+  "vars": {
+   "name": "Wood Golem",
+   "id": "wood golem",
+   "fixedMutColor": "9E704B",
+   "meat": {
+    "$type": "/obj/item/stack/sheet/mineral/wood"
+   },
+   "inherentTraits": [
+    "no_breath",
+    "resist_cold",
+    "resist_high_pressure",
+    "resist_low_pressure",
+    "chunkyfingers",
+    "rad_immunity",
+    "pierce_immunity",
+    "dismember_immunity"
+   ],
+   "armor": 30,
+   "burnmod": 1.25,
+   "heatmod": 1.5,
+   "infoText": "As a <span class='danger'>Wooden Golem</span>, you have plant-like traits: you take damage from extreme temperatures, can be set on fire, and have lower armor than a normal golem. You regenerate when in the light and wither in the darkness.",
+   "prefix": "Wooden",
+   "specialNames": [
+    "Bark",
+    "Willow",
+    "Catalpa",
+    "Woody",
+    "Oak",
+    "Sap",
+    "Twig",
+    "Branch",
+    "Maple",
+    "Birch",
+    "Elm",
+    "Basswood",
+    "Cottonwood",
+    "Larch",
+    "Aspen",
+    "Ash",
+    "Beech",
+    "Buckeye",
+    "Cedar",
+    "Chestnut",
+    "Cypress",
+    "Fir",
+    "Hawthorn",
+    "Hazel",
+    "Hickory",
+    "Ironwood",
+    "Juniper",
+    "Leaf",
+    "Mangrove",
+    "Palm",
+    "Pawpaw",
+    "Pine",
+    "Poplar",
+    "Redwood",
+    "Redbud",
+    "Sassafras",
+    "Spruce",
+    "Sumac",
+    "Trunk",
+    "Walnut",
+    "Yew"
+   ],
+   "humanSurnameChance": 0,
+   "specialNameChance": 100
+  },
+  "parent": "/datum/species/golem"
+ },
+ "/datum/species/human": {
+  "vars": {
+   "name": "Human",
+   "id": "human",
+   "defaultColor": "FFFFFF",
+   "speciesTraits": [
+    4,
+    2,
+    3,
+    5
+   ],
+   "defaultFeatures": {
+    "mcolor": "FFF",
+    "wings": "None"
+   },
+   "useSkintones": 1,
+   "skinnedType": {
+    "$type": "/obj/item/stack/sheet/animalhide/human"
+   },
+   "dislikedFood": 1028,
+   "likedFood": 136,
+   "changesourceFlags": 127
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/human/felinid": {
+  "vars": {
+   "name": "Felinid",
+   "id": "felinid",
+   "limbsId": "human",
+   "mutantBodyparts": [
+    "ears",
+    "tail_human"
+   ],
+   "defaultFeatures": {
+    "mcolor": "FFF",
+    "tail_human": "Cat",
+    "ears": "Cat",
+    "wings": "None"
+   },
+   "mutantears": {
+    "$type": "/obj/item/organ/ears/cat"
+   },
+   "mutanttail": {
+    "$type": "/obj/item/organ/tail/cat"
+   },
+   "changesourceFlags": 127
+  },
+  "parent": "/datum/species/human"
+ },
+ "/datum/species/jelly": {
+  "vars": {
+   "name": "Jellyperson",
+   "id": "jelly",
+   "defaultColor": "00FF90",
+   "sayMod": "chirps",
+   "speciesTraits": [
+    1,
+    4,
+    6
+   ],
+   "inherentTraits": [
+    "toxinlover"
+   ],
+   "mutantlungs": {
+    "$type": "/obj/item/organ/lungs/slime"
+   },
+   "meat": {
+    "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/slime"
+   },
+   "exoticBlood": {
+    "$type": "/datum/reagent/toxin/slimejelly"
+   },
+   "damageOverlayType": "",
+   "likedFood": 1,
+   "coldmod": 6,
+   "heatmod": 0.5,
+   "burnmod": 0.5,
+   "changesourceFlags": 127
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/jelly/luminescent": {
+  "vars": {
+   "name": "Luminescent",
+   "id": "lum",
+   "sayMod": "says",
+   "glowIntensity": 2,
+   "extractCooldown": 0
+  },
+  "parent": "/datum/species/jelly"
+ },
+ "/datum/species/jelly/slime": {
+  "vars": {
+   "name": "Slimeperson",
+   "id": "slime",
+   "defaultColor": "00FFFF",
+   "speciesTraits": [
+    1,
+    4,
+    2,
+    3,
+    6
+   ],
+   "sayMod": "says",
+   "hairColor": "mutcolor",
+   "hairAlpha": 150,
+   "ignoredBy": [
+    {
+     "$type": "/mob/living/simple_animal/slime"
+    }
+   ]
+  },
+  "parent": "/datum/species/jelly"
+ },
+ "/datum/species/jelly/stargazer": {
+  "vars": {
+   "name": "Stargazer",
+   "id": "stargazer",
+   "linkedMobs": [],
+   "linkedActions": [],
+   "currentLinkId": 0
+  },
+  "parent": "/datum/species/jelly"
+ },
+ "/datum/species/krokodil_addict": {
+  "vars": {
+   "name": "Human",
+   "id": "goofzombies",
+   "limbsId": "zombie",
+   "sexes": 0,
+   "meat": {
+    "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/zombie"
+   },
+   "mutanttongue": {
+    "$type": "/obj/item/organ/tongue/zombie"
+   },
+   "changesourceFlags": 81
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/lizard": {
+  "vars": {
+   "name": "Lizardperson",
+   "id": "lizard",
+   "sayMod": "hisses",
+   "defaultColor": "00FF00",
+   "speciesTraits": [
+    1,
+    4,
+    5
+   ],
+   "inherentBiotypes": [
+    "organic",
+    "humanoid",
+    "reptile"
+   ],
+   "mutantBodyparts": [
+    "tail_lizard",
+    "snout",
+    "spines",
+    "horns",
+    "frills",
+    "body_markings",
+    "legs"
+   ],
+   "mutanttongue": {
+    "$type": "/obj/item/organ/tongue/lizard"
+   },
+   "mutanttail": {
+    "$type": "/obj/item/organ/tail/lizard"
+   },
+   "coldmod": 1.5,
+   "heatmod": 0.67,
+   "defaultFeatures": {
+    "mcolor": "0F0",
+    "tail_lizard": "Smooth",
+    "snout": "Round",
+    "horns": "None",
+    "frills": "None",
+    "spines": "None",
+    "body_markings": "None",
+    "legs": "Normal Legs"
+   },
+   "changesourceFlags": 127,
+   "attackVerb": "slash",
+   "attackSound": "sound/weapons/slash.ogg",
+   "missSound": "sound/weapons/slashmiss.ogg",
+   "meat": {
+    "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard"
+   },
+   "skinnedType": {
+    "$type": "/obj/item/stack/sheet/animalhide/lizard"
+   },
+   "exoticBloodtype": "L",
+   "dislikedFood": 80,
+   "likedFood": 1025,
+   "inertMutation": {
+    "$type": "/datum/mutation/human/firebreath"
+   },
+   "deathsound": "sound/voice/lizard/deathsound.ogg"
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/lizard/ashwalker": {
+  "vars": {
+   "name": "Ash Walker",
+   "id": "ashlizard",
+   "limbsId": "lizard",
+   "speciesTraits": [
+    1,
+    4,
+    5,
+    10
+   ],
+   "inherentTraits": [
+    "chunkyfingers",
+    "no_breath"
+   ]
+  },
+  "parent": "/datum/species/lizard"
+ },
+ "/datum/species/moth": {
+  "vars": {
+   "name": "Mothman",
+   "id": "moth",
+   "sayMod": "flutters",
+   "defaultColor": "00FF00",
+   "speciesTraits": [
+    5,
+    18
+   ],
+   "inherentBiotypes": [
+    "organic",
+    "humanoid",
+    "bug"
+   ],
+   "mutantBodyparts": [
+    "moth_wings",
+    "moth_markings"
+   ],
+   "defaultFeatures": {
+    "moth_wings": "Plain",
+    "moth_markings": "None"
+   },
+   "attackVerb": "slash",
+   "attackSound": "sound/weapons/slash.ogg",
+   "missSound": "sound/weapons/slashmiss.ogg",
+   "meat": {
+    "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/moth"
+   },
+   "likedFood": 16450,
+   "dislikedFood": 1056,
+   "toxicFood": 5,
+   "mutanteyes": {
+    "$type": "/obj/item/organ/eyes/moth"
+   },
+   "changesourceFlags": 127
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/mush": {
+  "vars": {
+   "name": "Mushroomperson",
+   "id": "mush",
+   "mutantBodyparts": [
+    "caps"
+   ],
+   "defaultFeatures": {
+    "caps": "Round"
+   },
+   "changesourceFlags": 81,
+   "fixedMutColor": "DBBF92",
+   "hairColor": "FF4B19",
+   "nojumpsuit": true,
+   "sayMod": "poofs",
+   "speciesTraits": [
+    1,
+    18,
+    15,
+    11
+   ],
+   "inherentTraits": [
+    "no_breath"
+   ],
+   "speedmod": 1.5,
+   "punchdamagelow": 6,
+   "punchdamagehigh": 14,
+   "punchstunthreshold": 14,
+   "noEquip": [
+    2,
+    13,
+    9,
+    12,
+    14
+   ],
+   "burnmod": 1.25,
+   "heatmod": 1.5,
+   "mutanteyes": {
+    "$type": "/obj/item/organ/eyes/night_vision/mushroom"
+   },
+   "useSkintones": false
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/plasmaman": {
+  "vars": {
+   "name": "Plasmaman",
+   "id": "plasmaman",
+   "sayMod": "rattles",
+   "sexes": 0,
+   "meat": {
+    "$type": "/obj/item/stack/sheet/mineral/plasma"
+   },
+   "speciesTraits": [
+    6,
+    7
+   ],
+   "inherentTraits": [
+    "resist_cold",
+    "rad_immunity",
+    "no_hunger",
+    "always-clean"
+   ],
+   "inherentBiotypes": [
+    "inorganic",
+    "humanoid"
+   ],
+   "mutantlungs": {
+    "$type": "/obj/item/organ/lungs/plasmaman"
+   },
+   "mutanttongue": {
+    "$type": "/obj/item/organ/tongue/bone/plasmaman"
+   },
+   "mutantliver": {
+    "$type": "/obj/item/organ/liver/plasmaman"
+   },
+   "mutantstomach": {
+    "$type": "/obj/item/organ/stomach/plasmaman"
+   },
+   "burnmod": 1.5,
+   "heatmod": 1.5,
+   "brutemod": 1.5,
+   "breathid": "tox",
+   "damageOverlayType": "",
+   "internalFire": false,
+   "dislikedFood": 32,
+   "likedFood": 2,
+   "changesourceFlags": 71,
+   "outfitImportantForLife": {
+    "$type": "/datum/outfit/plasmaman"
+   }
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/pod": {
+  "vars": {
+   "name": "Podperson",
+   "id": "pod",
+   "defaultColor": "59CE00",
+   "speciesTraits": [
+    1,
+    4
+   ],
+   "inherentTraits": [
+    "always-clean"
+   ],
+   "attackVerb": "slash",
+   "attackSound": "sound/weapons/slice.ogg",
+   "missSound": "sound/weapons/slashmiss.ogg",
+   "burnmod": 1.25,
+   "heatmod": 1.5,
+   "meat": {
+    "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/plant"
+   },
+   "dislikedFood": 65,
+   "likedFood": 50,
+   "changesourceFlags": 127
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/shadow": {
+  "vars": {
+   "name": "???",
+   "id": "shadow",
+   "sexes": 0,
+   "ignoredBy": [
+    {
+     "$type": "/mob/living/simple_animal/hostile/faithless"
+    }
+   ],
+   "meat": {
+    "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/shadow"
+   },
+   "speciesTraits": [
+    6,
+    18,
+    15
+   ],
+   "inherentTraits": [
+    "rad_immunity",
+    "virus_immunity",
+    "no_breath"
+   ],
+   "changesourceFlags": 71,
+   "mutanteyes": {
+    "$type": "/obj/item/organ/eyes/night_vision"
+   }
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/shadow/nightmare": {
+  "vars": {
+   "name": "Nightmare",
+   "id": "nightmare",
+   "limbsId": "shadow",
+   "burnmod": 1.5,
+   "noEquip": [
+    2,
+    13,
+    9,
+    12,
+    14,
+    17
+   ],
+   "speciesTraits": [
+    6,
+    11,
+    13,
+    7,
+    18,
+    15
+   ],
+   "inherentTraits": [
+    "resist_cold",
+    "no_breath",
+    "resist_high_pressure",
+    "resist_low_pressure",
+    "chunkyfingers",
+    "rad_immunity",
+    "virus_immunity",
+    "pierce_immunity",
+    "dismember_immunity",
+    "no_hunger"
+   ],
+   "mutanteyes": {
+    "$type": "/obj/item/organ/eyes/night_vision/nightmare"
+   },
+   "mutantOrgans": [
+    {
+     "$type": "/obj/item/organ/heart/nightmare"
+    }
+   ],
+   "mutantBrain": {
+    "$type": "/obj/item/organ/brain/nightmare"
+   },
+   "infoText": {
+    "$raw": "\"You are a <span class='danger'>Nightmare</span>. The ability <span class='warning'>shadow walk</span> allows unlimited, unrestricted movement in the dark while activated."
+   }
+  },
+  "parent": "/datum/species/shadow"
+ },
+ "/datum/species/skeleton": {
+  "vars": {
+   "name": "Spooky Scary Skeleton",
+   "id": "skeleton",
+   "sayMod": "rattles",
+   "sexes": 0,
+   "meat": {
+    "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/skeleton"
+   },
+   "speciesTraits": [
+    6
+   ],
+   "inherentTraits": [
+    "no_metabolism",
+    "toxin_immune",
+    "resist_heat",
+    "no_breath",
+    "resist_cold",
+    "resist_high_pressure",
+    "resist_low_pressure",
+    "rad_immunity",
+    "pierce_immunity",
+    "no_hunger",
+    "easy_dismember",
+    "limb_attach",
+    "fakedeath"
+   ],
+   "inherentBiotypes": [
+    "undead",
+    "humanoid"
+   ],
+   "mutanttongue": {
+    "$type": "/obj/item/organ/tongue/bone"
+   },
+   "damageOverlayType": "",
+   "dislikedFood": 0,
+   "likedFood": 1029,
+   "changesourceFlags": 81
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/snail": {
+  "vars": {
+   "name": "Snailperson",
+   "id": "snail",
+   "offsetFeatures": {
+    "uniform": [
+     0,
+     0
+    ],
+    "id": [
+     0,
+     0
+    ],
+    "gloves": [
+     0,
+     0
+    ],
+    "glasses": [
+     0,
+     4
+    ],
+    "ears": [
+     0,
+     0
+    ],
+    "shoes": [
+     0,
+     0
+    ],
+    "s_store": [
+     0,
+     0
+    ],
+    "mask": [
+     0,
+     0
+    ],
+    "head": [
+     0,
+     0
+    ],
+    "face": [
+     0,
+     0
+    ],
+    "belt": [
+     0,
+     0
+    ],
+    "back": [
+     0,
+     0
+    ],
+    "suit": [
+     0,
+     0
+    ],
+    "neck": [
+     0,
+     0
+    ]
+   },
+   "defaultColor": "336600",
+   "speciesTraits": [
+    1,
+    11
+   ],
+   "inherentTraits": [
+    "always-clean",
+    "noslip_all"
+   ],
+   "attackVerb": "slap",
+   "sayMod": "slurs",
+   "coldmod": 0.5,
+   "burnmod": 2,
+   "speedmod": 6,
+   "punchdamagehigh": 0.5,
+   "siemensCoeff": 2,
+   "changesourceFlags": 79,
+   "sexes": false,
+   "shellType": {
+    "$type": "/obj/item/storage/backpack/snail"
+   },
+   "mutanteyes": {
+    "$type": "/obj/item/organ/eyes/snail"
+   },
+   "mutanttongue": {
+    "$type": "/obj/item/organ/tongue/snail"
+   },
+   "exoticBlood": {
+    "$type": "/datum/reagent/lube"
+   }
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/squid": {
+  "vars": {
+   "name": "Squidperson",
+   "id": "squid",
+   "defaultColor": "b8dfda",
+   "speciesTraits": [
+    1,
+    4,
+    "noslip_water"
+   ],
+   "inherentTraits": [
+    "noslip_water"
+   ],
+   "defaultFeatures": {
+    "mcolor": "FFF"
+   },
+   "changesourceFlags": 111,
+   "useSkintones": 0,
+   "noEquip": [
+    12
+   ],
+   "skinnedType": {
+    "$type": "/obj/item/stack/sheet/animalhide/human"
+   },
+   "specialStepSounds": [
+    "sound/effects/footstep/squidwalk1.ogg",
+    "sound/effects/footstep/squidwalk2.ogg"
+   ],
+   "dislikedFood": 128
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/synth": {
+  "vars": {
+   "name": "Synth",
+   "id": "synth",
+   "sayMod": "beep boops",
+   "sexes": 0,
+   "speciesTraits": [
+    7
+   ],
+   "inherentTraits": [
+    "virus_immunity",
+    "dismember_immunity",
+    "no_limb_disable",
+    "no_hunger",
+    "no_breath"
+   ],
+   "inherentBiotypes": [
+    "robotic",
+    "humanoid"
+   ],
+   "meat": null,
+   "damageOverlayType": "synth",
+   "limbsId": "synth",
+   "disguiseFailHealth": 75,
+   "changesourceFlags": 65
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/synth/military": {
+  "vars": {
+   "name": "Military Synth",
+   "id": "military_synth",
+   "armor": 25,
+   "punchdamagelow": 10,
+   "punchdamagehigh": 19,
+   "punchstunthreshold": 14,
+   "disguiseFailHealth": 50
+  },
+  "parent": "/datum/species/synth"
+ },
+ "/datum/species/vampire": {
+  "vars": {
+   "name": "Vampire",
+   "id": "vampire",
+   "defaultColor": "FFFFFF",
+   "speciesTraits": [
+    4,
+    2,
+    3,
+    5,
+    14
+   ],
+   "inherentTraits": [
+    "no_hunger",
+    "no_breath"
+   ],
+   "inherentBiotypes": [
+    "undead",
+    "humanoid"
+   ],
+   "defaultFeatures": {
+    "mcolor": "FFF",
+    "tail_human": "None",
+    "ears": "None",
+    "wings": "None"
+   },
+   "changesourceFlags": 87,
+   "exoticBloodtype": "U",
+   "useSkintones": true,
+   "mutantHeart": {
+    "$type": "/obj/item/organ/heart/vampire"
+   },
+   "mutanttongue": {
+    "$type": "/obj/item/organ/tongue/vampire"
+   },
+   "limbsId": "human",
+   "skinnedType": {
+    "$type": "/obj/item/stack/sheet/animalhide/human"
+   },
+   "infoText": "You are a <span class='danger'>Vampire</span>. You will slowly but constantly lose blood if outside of a coffin. If inside a coffin, you will slowly heal. You may gain more blood by grabbing a live victim and using your drain ability."
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/zombie": {
+  "vars": {
+   "name": "High-Functioning Zombie",
+   "id": "zombie",
+   "sayMod": "moans",
+   "sexes": 0,
+   "meat": {
+    "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/zombie"
+   },
+   "speciesTraits": [
+    6,
+    9,
+    7
+   ],
+   "inherentTraits": [
+    "no_metabolism",
+    "toxin_immune",
+    "resist_cold",
+    "resist_high_pressure",
+    "resist_low_pressure",
+    "rad_immunity",
+    "easy_dismember",
+    "limb_attach",
+    "no_breath",
+    "nodeath",
+    "fakedeath"
+   ],
+   "inherentBiotypes": [
+    "undead",
+    "humanoid"
+   ],
+   "mutanttongue": {
+    "$type": "/obj/item/organ/tongue/zombie"
+   },
+   "dislikedFood": 0,
+   "likedFood": 1029,
+   "changesourceFlags": 85
+  },
+  "parent": "/datum/species"
+ },
+ "/datum/species/zombie/infectious": {
+  "vars": {
+   "name": "Infectious Zombie",
+   "id": "memezombies",
+   "limbsId": "zombie",
+   "mutanthands": {
+    "$type": "/obj/item/zombie_hand"
+   },
+   "armor": 20,
+   "speedmod": 1.6,
+   "mutanteyes": {
+    "$type": "/obj/item/organ/eyes/night_vision/zombie"
+   },
+   "healRate": 1,
+   "regenCooldown": 0,
+   "changesourceFlags": 81
+  },
+  "parent": "/datum/species/zombie"
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "/obj/machinery/igniter": {
+  "vars": {
+   "name": "igniter",
+   "desc": "It's useful for igniting plasma.",
+   "icon": "icons/obj/stationobjs.dmi",
+   "iconState": "igniter0",
+   "plane": -2,
+   "usePower": 1,
+   "idlePowerUsage": 2,
+   "activePowerUsage": 4,
+   "maxIntegrity": 300,
+   "armor": {
+    "melee": 50,
+    "bullet": 30,
+    "laser": 70,
+    "energy": 50,
+    "bomb": 20,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 70
+   },
+   "resistanceFlags": 2,
+   "id": null,
+   "on": false
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/igniter/incinerator_atmos": {
+  "vars": {
+   "id": "atmos_incinerator_igniter"
+  },
+  "parent": "/obj/machinery/igniter"
+ },
+ "/obj/machinery/igniter/incinerator_syndicatelava": {
+  "vars": {
+   "id": "syndicatelava_igniter"
+  },
+  "parent": "/obj/machinery/igniter"
+ },
+ "/obj/machinery/igniter/incinerator_toxmix": {
+  "vars": {
+   "id": "toxmix_igniter"
+  },
+  "parent": "/obj/machinery/igniter"
+ },
+ "/obj/machinery/igniter/on": {
+  "vars": {
+   "on": true,
+   "iconState": "igniter1"
+  },
+  "parent": "/obj/machinery/igniter"
+ }
+}

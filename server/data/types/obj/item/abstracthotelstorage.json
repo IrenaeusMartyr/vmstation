@@ -1,0 +1,11 @@
+{
+ "/obj/item/abstracthotelstorage": {
+  "vars": {
+   "anchored": true,
+   "invisibility": 101,
+   "resistanceFlags": 115,
+   "itemFlags": 512
+  },
+  "parent": "/obj/item"
+ }
+}

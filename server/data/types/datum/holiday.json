@@ -1,0 +1,512 @@
+{
+ "/datum/holiday": {
+  "vars": {
+   "name": "Bugsgiving",
+   "beginDay": 1,
+   "beginMonth": 0,
+   "endDay": 0,
+   "endMonth": 0,
+   "beginWeek": false,
+   "beginWeekday": false,
+   "alwaysCelebrate": false,
+   "currentYear": 0,
+   "yearOffset": 0
+  },
+  "parent": "/datum"
+ },
+ "/datum/holiday/UFO": {
+  "vars": {
+   "name": "UFO Day",
+   "beginDay": 2,
+   "beginMonth": 7,
+   "droneHat": {
+    "$type": "/obj/item/clothing/mask/facehugger/dead"
+   }
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/USA": {
+  "vars": {
+   "name": "Independence Day",
+   "beginDay": 4,
+   "beginMonth": 7
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/animal": {
+  "vars": {
+   "name": "Animal's Day",
+   "beginDay": 4,
+   "beginMonth": 10
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/april_fools": {
+  "vars": {
+   "name": "April Fool's Day",
+   "beginDay": 1,
+   "endDay": 5,
+   "beginMonth": 4
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/bee": {
+  "vars": {
+   "name": "Bee Day",
+   "beginDay": 20,
+   "beginMonth": 5,
+   "droneHat": {
+    "$type": "/obj/item/clothing/mask/rat/bee"
+   }
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/beer": {
+  "vars": {
+   "name": "Beer Day"
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/birthday": {
+  "vars": {
+   "name": "Birthday of Space Station 13",
+   "beginDay": 16,
+   "beginMonth": 2,
+   "droneHat": {
+    "$type": "/obj/item/clothing/head/festive"
+   }
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/boss": {
+  "vars": {
+   "name": "Boss' Day",
+   "beginDay": 16,
+   "beginMonth": 10,
+   "droneHat": {
+    "$type": "/obj/item/clothing/head/that"
+   }
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/boxing": {
+  "vars": {
+   "name": "Boxing Day",
+   "beginDay": 26,
+   "beginMonth": 12
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/columbus": {
+  "vars": {
+   "name": "Columbus Day",
+   "beginWeek": 2,
+   "beginMonth": 10,
+   "beginWeekday": "Mon"
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/doctor": {
+  "vars": {
+   "name": "Doctor's Day",
+   "beginDay": 1,
+   "beginMonth": 7,
+   "droneHat": {
+    "$type": "/obj/item/clothing/head/nursehat"
+   }
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/doomsday": {
+  "vars": {
+   "name": "Mayan Doomsday Anniversary",
+   "beginDay": 21,
+   "beginMonth": 12,
+   "droneHat": {
+    "$type": "/obj/item/clothing/mask/rat/tribal"
+   }
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/earth": {
+  "vars": {
+   "name": "Earth Day",
+   "beginDay": 22,
+   "beginMonth": 4
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/easter": {
+  "vars": {
+   "name": "Easter",
+   "droneHat": {
+    "$type": "/obj/item/clothing/head/rabbitears"
+   }
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/father": {
+  "vars": {
+   "name": "Father's Day",
+   "beginWeek": 3,
+   "beginMonth": 6,
+   "beginWeekday": "Sun"
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/festive_season": {
+  "vars": {
+   "name": "Festive Season",
+   "beginDay": 1,
+   "beginMonth": 12,
+   "endDay": 31,
+   "droneHat": {
+    "$type": "/obj/item/clothing/head/santa"
+   }
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/firefighter": {
+  "vars": {
+   "name": "Firefighter's Day",
+   "beginDay": 4,
+   "beginMonth": 5,
+   "droneHat": {
+    "$type": "/obj/item/clothing/head/hardhat/red"
+   }
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/flowers": {
+  "vars": {
+   "name": "Flowers Day",
+   "beginDay": 19,
+   "beginMonth": 11,
+   "droneHat": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/moonflower"
+   }
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/fourtwenty": {
+  "vars": {
+   "name": "Four-Twenty",
+   "beginDay": 20,
+   "beginMonth": 4
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/france": {
+  "vars": {
+   "name": "Bastille Day",
+   "beginDay": 14,
+   "beginMonth": 7,
+   "droneHat": {
+    "$type": "/obj/item/clothing/head/beret"
+   }
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/friday_thirteenth": {
+  "vars": {
+   "name": "Friday the 13th"
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/friendship": {
+  "vars": {
+   "name": "Friendship Day",
+   "beginDay": 30,
+   "beginMonth": 7
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/groundhog": {
+  "vars": {
+   "name": "Groundhog Day",
+   "beginDay": 2,
+   "beginMonth": 2,
+   "droneHat": {
+    "$type": "/obj/item/clothing/head/helmet/space/chronos"
+   }
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/halloween": {
+  "vars": {
+   "name": "Halloween",
+   "beginDay": 28,
+   "beginMonth": 10,
+   "endDay": 2,
+   "endMonth": 11
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/hello": {
+  "vars": {
+   "name": "Saying-'Hello' Day",
+   "beginDay": 21,
+   "beginMonth": 11
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/human_rights": {
+  "vars": {
+   "name": "Human-Rights Day",
+   "beginDay": 10,
+   "beginMonth": 12
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/ianbirthday": {
+  "vars": {
+   "name": "Ian's Birthday",
+   "beginDay": 15,
+   "beginMonth": 3
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/kindness": {
+  "vars": {
+   "name": "Kindness Day",
+   "beginDay": 13,
+   "beginMonth": 11
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/labor": {
+  "vars": {
+   "name": "Labor Day",
+   "beginDay": 1,
+   "beginMonth": 5,
+   "droneHat": {
+    "$type": "/obj/item/clothing/head/hardhat"
+   }
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/leap": {
+  "vars": {
+   "name": "Leap Day",
+   "beginDay": 29,
+   "beginMonth": 2
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/lifeday": {
+  "vars": {
+   "name": "Life Day",
+   "beginDay": 17,
+   "beginMonth": 11
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/monkey": {
+  "vars": {
+   "name": "Monkey Day",
+   "beginDay": 14,
+   "beginMonth": 12,
+   "droneHat": {
+    "$type": "/obj/item/clothing/mask/gas/monkeymask"
+   }
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/moth": {
+  "vars": {
+   "name": "Moth Week"
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/mother": {
+  "vars": {
+   "name": "Mother's Day",
+   "beginWeek": 2,
+   "beginMonth": 5,
+   "beginWeekday": "Sun"
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/new_year": {
+  "vars": {
+   "name": "New Year",
+   "beginDay": 30,
+   "beginMonth": 12,
+   "endDay": 2,
+   "endMonth": 1,
+   "droneHat": {
+    "$type": "/obj/item/clothing/head/festive"
+   }
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/no_this_is_patrick": {
+  "vars": {
+   "name": "St. Patrick's Day",
+   "beginDay": 17,
+   "beginMonth": 3,
+   "droneHat": {
+    "$type": "/obj/item/clothing/head/soft/green"
+   }
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/october_revolution": {
+  "vars": {
+   "name": "October Revolution",
+   "beginDay": 6,
+   "beginMonth": 11,
+   "endDay": 7
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/pi": {
+  "vars": {
+   "name": "Pi Day",
+   "beginDay": 14,
+   "beginMonth": 3
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/pirate": {
+  "vars": {
+   "name": "Talk-Like-a-Pirate Day",
+   "beginDay": 19,
+   "beginMonth": 9,
+   "droneHat": {
+    "$type": "/obj/item/clothing/head/pirate"
+   }
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/programmers": {
+  "vars": {
+   "name": "Programmers' Day"
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/questions": {
+  "vars": {
+   "name": "Stupid-Questions Day",
+   "beginDay": 28,
+   "beginMonth": 9
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/ramadan": {
+  "vars": {
+   "name": "Start of Ramadan"
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/ramadan/end": {
+  "vars": {
+   "name": "End of Ramadan"
+  },
+  "parent": "/datum/holiday/ramadan"
+ },
+ "/datum/holiday/random_kindness": {
+  "vars": {
+   "name": "Random Acts of Kindness Day",
+   "beginDay": 17,
+   "beginMonth": 2
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/smile": {
+  "vars": {
+   "name": "Smiling Day",
+   "beginDay": 7,
+   "beginMonth": 10,
+   "droneHat": {
+    "$type": "/obj/item/clothing/head/papersack/smiley"
+   }
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/spess": {
+  "vars": {
+   "name": "Cosmonautics Day",
+   "beginDay": 12,
+   "beginMonth": 4,
+   "droneHat": {
+    "$type": "/obj/item/clothing/head/syndicatefake"
+   }
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/summersolstice": {
+  "vars": {
+   "name": "Summer Solstice",
+   "beginDay": 21,
+   "beginMonth": 6
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/tea": {
+  "vars": {
+   "name": "National Tea Day",
+   "beginDay": 21,
+   "beginMonth": 4
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/thanksgiving": {
+  "vars": {
+   "name": "Thanksgiving in the United States",
+   "beginWeek": 4,
+   "beginMonth": 11,
+   "beginWeekday": "Thu",
+   "droneHat": {
+    "$type": "/obj/item/clothing/head/that"
+   }
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/thanksgiving/canada": {
+  "vars": {
+   "name": "Thanksgiving in Canada",
+   "beginWeek": 2,
+   "beginMonth": 10,
+   "beginWeekday": "Mon"
+  },
+  "parent": "/datum/holiday/thanksgiving"
+ },
+ "/datum/holiday/valentines": {
+  "vars": {
+   "name": "Valentine's Day",
+   "beginDay": 13,
+   "endDay": 15,
+   "beginMonth": 2
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/vegan": {
+  "vars": {
+   "name": "Vegan Day",
+   "beginDay": 1,
+   "beginMonth": 11
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/writer": {
+  "vars": {
+   "name": "Writer's Day",
+   "beginDay": 8,
+   "beginMonth": 7
+  },
+  "parent": "/datum/holiday"
+ },
+ "/datum/holiday/xmas": {
+  "vars": {
+   "name": "Christmas",
+   "beginDay": 22,
+   "beginMonth": 12,
+   "endDay": 27,
+   "droneHat": {
+    "$type": "/obj/item/clothing/head/santa"
+   }
+  },
+  "parent": "/datum/holiday"
+ }
+}

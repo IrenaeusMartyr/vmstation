@@ -1,0 +1,108 @@
+{
+ "/obj/effect/hallucination": {
+  "vars": {
+   "invisibility": 60,
+   "anchored": true,
+   "target": null
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/hallucination/danger": {
+  "vars": {},
+  "parent": "/obj/effect/hallucination"
+ },
+ "/obj/effect/hallucination/danger/anomaly": {
+  "vars": {
+   "name": "flux wave anomaly"
+  },
+  "parent": "/obj/effect/hallucination/danger"
+ },
+ "/obj/effect/hallucination/danger/chasm": {
+  "vars": {
+   "name": "chasm"
+  },
+  "parent": "/obj/effect/hallucination/danger"
+ },
+ "/obj/effect/hallucination/danger/lava": {
+  "vars": {
+   "name": "lava"
+  },
+  "parent": "/obj/effect/hallucination/danger"
+ },
+ "/obj/effect/hallucination/fake_door_lock": {
+  "vars": {
+   "layer": 4.1
+  },
+  "parent": "/obj/effect/hallucination"
+ },
+ "/obj/effect/hallucination/simple": {
+  "vars": {
+   "imageIcon": "icons/mob/alien.dmi",
+   "imageState": "alienh_pounce",
+   "px": 0,
+   "py": 0,
+   "colMod": null,
+   "currentImage": null,
+   "imageLayer": 4,
+   "active": true
+  },
+  "parent": "/obj/effect/hallucination"
+ },
+ "/obj/effect/hallucination/simple/bluespace_stream": {
+  "vars": {
+   "name": "bluespace stream",
+   "desc": "You see a hidden pathway through bluespace...",
+   "imageIcon": "icons/effects/effects.dmi",
+   "imageState": "bluestream",
+   "imageLayer": 4.1
+  },
+  "parent": "/obj/effect/hallucination/simple"
+ },
+ "/obj/effect/hallucination/simple/bubblegum": {
+  "vars": {
+   "name": "Bubblegum",
+   "imageIcon": "icons/mob/lavaland/96x96megafauna.dmi",
+   "imageState": "bubblegum",
+   "px": -32
+  },
+  "parent": "/obj/effect/hallucination/simple"
+ },
+ "/obj/effect/hallucination/simple/clown": {
+  "vars": {
+   "imageIcon": "icons/mob/animal.dmi",
+   "imageState": "clown"
+  },
+  "parent": "/obj/effect/hallucination/simple"
+ },
+ "/obj/effect/hallucination/simple/clown/scary": {
+  "vars": {
+   "imageState": "scary_clown"
+  },
+  "parent": "/obj/effect/hallucination/simple/clown"
+ },
+ "/obj/effect/hallucination/simple/securitron": {
+  "vars": {
+   "name": "Securitron",
+   "desc": "The LAW is coming.",
+   "imageIcon": "icons/mob/aibots.dmi",
+   "imageState": "secbot-c"
+  },
+  "parent": "/obj/effect/hallucination/simple"
+ },
+ "/obj/effect/hallucination/simple/stalker_phantom": {
+  "vars": {
+   "name": "???",
+   "desc": "It's coming closer...",
+   "imageIcon": "icons/mob/lavaland/lavaland_monsters.dmi",
+   "imageState": "curseblob"
+  },
+  "parent": "/obj/effect/hallucination/simple"
+ },
+ "/obj/effect/hallucination/simple/xeno": {
+  "vars": {
+   "imageIcon": "icons/mob/alien.dmi",
+   "imageState": "alienh_pounce"
+  },
+  "parent": "/obj/effect/hallucination/simple"
+ }
+}

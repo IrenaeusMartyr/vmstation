@@ -1,0 +1,104 @@
+{
+ "/obj/structure/trap": {
+  "vars": {
+   "name": "IT'S A TRAP",
+   "desc": "Stepping on me is a guaranteed bad day.",
+   "icon": "icons/obj/hand_of_god_structures.dmi",
+   "iconState": "trap",
+   "density": false,
+   "anchored": true,
+   "alpha": 30,
+   "flareMessage": "<span class='warning'>the trap flares brightly!</span>",
+   "lastTrigger": 0,
+   "timeBetweenTriggers": 600,
+   "charges": 1e+31,
+   "checksAntimagic": true,
+   "immuneMinds": [],
+   "sparks": true
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/trap/chill": {
+  "vars": {
+   "name": "frost trap",
+   "desc": "A trap that will chill you to the bone. You'd better avoid it.",
+   "iconState": "trap-frost"
+  },
+  "parent": "/obj/structure/trap"
+ },
+ "/obj/structure/trap/ctf": {
+  "vars": {
+   "name": "Spawn protection",
+   "desc": "Stay outta the enemy spawn!",
+   "iconState": "trap",
+   "resistanceFlags": 64,
+   "team": "White",
+   "timeBetweenTriggers": 1,
+   "anchored": true,
+   "alpha": 255
+  },
+  "parent": "/obj/structure/trap"
+ },
+ "/obj/structure/trap/ctf/blue": {
+  "vars": {
+   "team": "Blue",
+   "iconState": "trap-frost"
+  },
+  "parent": "/obj/structure/trap/ctf"
+ },
+ "/obj/structure/trap/ctf/red": {
+  "vars": {
+   "team": "Red",
+   "iconState": "trap-fire"
+  },
+  "parent": "/obj/structure/trap/ctf"
+ },
+ "/obj/structure/trap/damage": {
+  "vars": {
+   "name": "earth trap",
+   "desc": "A trap that will summon a small earthquake, just for you. You'd better avoid it.",
+   "iconState": "trap-earth"
+  },
+  "parent": "/obj/structure/trap"
+ },
+ "/obj/structure/trap/fire": {
+  "vars": {
+   "name": "flame trap",
+   "desc": "A trap that will set you ablaze. You'd better avoid it.",
+   "iconState": "trap-fire"
+  },
+  "parent": "/obj/structure/trap"
+ },
+ "/obj/structure/trap/stun": {
+  "vars": {
+   "name": "shock trap",
+   "desc": "A trap that will shock and render you immobile. You'd better avoid it.",
+   "iconState": "trap-shock",
+   "stunTime": 100
+  },
+  "parent": "/obj/structure/trap"
+ },
+ "/obj/structure/trap/stun/hunter": {
+  "vars": {
+   "name": "bounty trap",
+   "desc": "A trap that only goes off when a fugitive steps on it, announcing the location and stunning the target. You'd better avoid it.",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "bounty_trap_on",
+   "stunTime": 200,
+   "sparks": false,
+   "checksAntimagic": false,
+   "caught": false
+  },
+  "parent": "/obj/structure/trap/stun"
+ },
+ "/obj/structure/trap/ward": {
+  "vars": {
+   "name": "divine ward",
+   "desc": "A divine barrier, It looks like you could destroy it with enough effort, or wait for it to dissipate...",
+   "iconState": "ward",
+   "density": true,
+   "timeBetweenTriggers": 1200
+  },
+  "parent": "/obj/structure/trap"
+ }
+}

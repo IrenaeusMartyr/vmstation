@@ -15,13 +15,22 @@ const types = new Map<string, TypeDef>();
 const resolvedCache = new Map<string, Record<string, unknown>>();
 const childrenCache = new Map<string, string[]>();
 
+/** every typetree json under data/types (one file per type group, e.g. obj/item/clothing.json) */
+function typeFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...typeFiles(p));
+    else if (e.name.endsWith(".json") && !e.name.startsWith("_")) out.push(p);
+  }
+  return out;
+}
+
 export function loadTypetree() {
-  const dir = path.join(DATA, "types");
-  for (const file of fs.readdirSync(dir)) {
-    if (!file.endsWith(".json") || file.startsWith("_")) continue;
-    const entries = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")) as Record<string, TypeDef>;
+  for (const file of typeFiles(path.join(DATA, "types"))) {
+    const entries = JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, TypeDef>;
     for (const [p, def] of Object.entries(entries)) {
-      // the extractor ate "\improper " but left the space behind: " MULEbot". 486 of em
+      // the extractor drops "\improper " but leaves its trailing space behind (" MULEbot")
       const n = def.vars?.name;
       if (typeof n === "string" && n !== n.trim()) def.vars.name = n.trim();
       types.set(p, def);

@@ -1,0 +1,665 @@
+{
+ "/obj/mecha": {
+  "vars": {
+   "name": "mecha",
+   "desc": "Exosuit",
+   "icon": "icons/mecha/mecha.dmi",
+   "density": true,
+   "opacity": 1,
+   "anchored": true,
+   "resistanceFlags": 34,
+   "layer": 3.7,
+   "infraLuminosity": 15,
+   "force": 5,
+   "flags1": 8,
+   "ruinMecha": false,
+   "canMove": 0,
+   "occupant": null,
+   "stepIn": 10,
+   "dirIn": 2,
+   "normalStepEnergyDrain": 10,
+   "stepEnergyDrain": 10,
+   "meleeEnergyDrain": 15,
+   "overloadStepEnergyDrainMin": 100,
+   "maxIntegrity": 300,
+   "deflectChance": 10,
+   "armor": {
+    "melee": 20,
+    "bullet": 10,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 100
+   },
+   "facingModifiers": {
+    "1": 1.5,
+    "2": 1,
+    "3": 0.5
+   },
+   "equipmentDisabled": 0,
+   "state": 0,
+   "lastMessage": 0,
+   "addReqAccess": 1,
+   "maintAccess": 0,
+   "procRes": [],
+   "sparkSystem": {
+    "$raw": "new"
+   },
+   "lights": false,
+   "lightsPower": 6,
+   "lastUserHud": 1,
+   "completelyDisabled": false,
+   "bumpsmash": 0,
+   "useInternalTank": 0,
+   "internalTankValve": 101.325,
+   "connectedPort": null,
+   "trackers": [],
+   "maxTemperature": 25000,
+   "internalDamageThreshold": 50,
+   "internalDamage": 0,
+   "operationReqAccess": [],
+   "internalsReqAccess": [
+    304,
+    303
+   ],
+   "equipment": {
+    "$raw": "new"
+   },
+   "maxEquip": 3,
+   "stepsound": "sound/mecha/mechstep.ogg",
+   "turnsound": "sound/mecha/mechturn.ogg",
+   "meleeCooldown": 10,
+   "meleeCanHit": 1,
+   "siliconPilot": false,
+   "enterDelay": 40,
+   "exitDelay": 20,
+   "destructionSleepDuration": 20,
+   "enclosed": true,
+   "siliconIconState": null,
+   "isCurrentlyEjecting": false,
+   "ejectAction": {
+    "$raw": "new"
+   },
+   "internalsAction": {
+    "$raw": "new"
+   },
+   "cycleAction": {
+    "$raw": "new"
+   },
+   "lightsAction": {
+    "$raw": "new"
+   },
+   "statsAction": {
+    "$raw": "new"
+   },
+   "thrustersAction": {
+    "$raw": "new"
+   },
+   "defenseAction": {
+    "$raw": "new"
+   },
+   "overloadAction": {
+    "$raw": "new"
+   },
+   "smokeSystem": {
+    "$raw": "new"
+   },
+   "smokeAction": {
+    "$raw": "new"
+   },
+   "zoomAction": {
+    "$raw": "new"
+   },
+   "switchDamtypeAction": {
+    "$raw": "new"
+   },
+   "phasingAction": {
+    "$raw": "new"
+   },
+   "strafingAction": {
+    "$raw": "new"
+   },
+   "thrustersActive": false,
+   "defenseMode": false,
+   "legOverloadMode": false,
+   "legOverloadCoeff": 100,
+   "zoomMode": false,
+   "smoke": 5,
+   "smokeReady": 1,
+   "smokeCooldown": 100,
+   "phasing": false,
+   "phasingEnergyDrain": 200,
+   "phaseState": "",
+   "strafe": false,
+   "nextsmash": 0,
+   "smashcooldown": 3,
+   "occupantSightFlags": 0,
+   "hudPossible": {
+    "$raw": "list (DIAG_STAT_HUD, DIAG_BATT_HUD, DIAG_MECH_HUD, DIAG_TRACK_HUD)"
+   }
+  },
+  "parent": "/obj"
+ },
+ "/obj/mecha/combat": {
+  "vars": {
+   "force": 30,
+   "internalsReqAccess": [
+    303,
+    302
+   ],
+   "internalDamageThreshold": 50,
+   "armor": {
+    "melee": 30,
+    "bullet": 30,
+    "laser": 15,
+    "energy": 20,
+    "bomb": 20,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 100
+   },
+   "mousePointer": "icons/mecha/mecha_mouse.dmi",
+   "destructionSleepDuration": 40,
+   "exitDelay": 40
+  },
+  "parent": "/obj/mecha"
+ },
+ "/obj/mecha/combat/durand": {
+  "vars": {
+   "desc": "An aging combat exosuit utilized by the Nanotrasen corporation. Originally developed to combat hostile alien lifeforms.",
+   "name": " Durand",
+   "iconState": "durand",
+   "stepIn": 4,
+   "dirIn": 1,
+   "maxIntegrity": 400,
+   "deflectChance": 20,
+   "armor": {
+    "melee": 40,
+    "bullet": 35,
+    "laser": 15,
+    "energy": 10,
+    "bomb": 20,
+    "bio": 0,
+    "rad": 50,
+    "fire": 100,
+    "acid": 100
+   },
+   "maxTemperature": 30000,
+   "infraLuminosity": 8,
+   "force": 40,
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/durand"
+   }
+  },
+  "parent": "/obj/mecha/combat"
+ },
+ "/obj/mecha/combat/gygax": {
+  "vars": {
+   "desc": "A lightweight, security exosuit. Popular among private and corporate security.",
+   "name": " Gygax",
+   "iconState": "gygax",
+   "stepIn": 3,
+   "dirIn": 1,
+   "maxIntegrity": 250,
+   "deflectChance": 5,
+   "armor": {
+    "melee": 25,
+    "bullet": 20,
+    "laser": 30,
+    "energy": 15,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 100
+   },
+   "maxTemperature": 25000,
+   "infraLuminosity": 6,
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/gygax"
+   },
+   "internalDamageThreshold": 35,
+   "maxEquip": 3,
+   "stepEnergyDrain": 3
+  },
+  "parent": "/obj/mecha/combat"
+ },
+ "/obj/mecha/combat/gygax/dark": {
+  "vars": {
+   "desc": "A lightweight exosuit, painted in a dark scheme. This model appears to have some modifications.",
+   "name": " Dark Gygax",
+   "iconState": "darkgygax",
+   "maxIntegrity": 300,
+   "deflectChance": 15,
+   "armor": {
+    "melee": 40,
+    "bullet": 40,
+    "laser": 50,
+    "energy": 35,
+    "bomb": 20,
+    "bio": 0,
+    "rad": 20,
+    "fire": 100,
+    "acid": 100
+   },
+   "maxTemperature": 35000,
+   "legOverloadCoeff": 100,
+   "operationReqAccess": [
+    150
+   ],
+   "internalsReqAccess": [
+    150
+   ],
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/gygax/dark"
+   },
+   "maxEquip": 4,
+   "destructionSleepDuration": 20
+  },
+  "parent": "/obj/mecha/combat/gygax"
+ },
+ "/obj/mecha/combat/honker": {
+  "vars": {
+   "desc": "Produced by \"Tyranny of Honk, INC\", this exosuit is designed as heavy clown-support. Used to spread the fun and joy of life. HONK!",
+   "name": " H.O.N.K",
+   "iconState": "honker",
+   "stepIn": 3,
+   "maxIntegrity": 140,
+   "deflectChance": 60,
+   "internalDamageThreshold": 60,
+   "armor": {
+    "melee": -20,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 100
+   },
+   "maxTemperature": 25000,
+   "infraLuminosity": 5,
+   "operationReqAccess": [
+    46
+   ],
+   "internalsReqAccess": [
+    303,
+    46
+   ],
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/honker"
+   },
+   "addReqAccess": 0,
+   "maxEquip": 3,
+   "squeak": 0
+  },
+  "parent": "/obj/mecha/combat"
+ },
+ "/obj/mecha/combat/honker/dark": {
+  "vars": {
+   "desc": "Produced by \"Tyranny of Honk, INC\", this exosuit is designed as heavy clown-support. This one has been painted black for maximum fun. HONK!",
+   "name": " Dark H.O.N.K",
+   "iconState": "darkhonker",
+   "maxIntegrity": 300,
+   "deflectChance": 15,
+   "armor": {
+    "melee": 40,
+    "bullet": 40,
+    "laser": 50,
+    "energy": 35,
+    "bomb": 20,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 100
+   },
+   "maxTemperature": 35000,
+   "operationReqAccess": [
+    150
+   ],
+   "internalsReqAccess": [
+    150
+   ],
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/honker/dark"
+   },
+   "maxEquip": 3
+  },
+  "parent": "/obj/mecha/combat/honker"
+ },
+ "/obj/mecha/combat/marauder": {
+  "vars": {
+   "desc": "Heavy-duty, combat exosuit, developed after the Durand model. Rarely found among civilian populations.",
+   "name": " Marauder",
+   "iconState": "marauder",
+   "stepIn": 5,
+   "maxIntegrity": 500,
+   "deflectChance": 25,
+   "armor": {
+    "melee": 50,
+    "bullet": 55,
+    "laser": 40,
+    "energy": 30,
+    "bomb": 30,
+    "bio": 0,
+    "rad": 60,
+    "fire": 100,
+    "acid": 100
+   },
+   "maxTemperature": 60000,
+   "resistanceFlags": 35,
+   "infraLuminosity": 3,
+   "operationReqAccess": [
+    103
+   ],
+   "internalsReqAccess": [
+    103
+   ],
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/marauder"
+   },
+   "addReqAccess": 0,
+   "internalDamageThreshold": 25,
+   "force": 45,
+   "maxEquip": 4,
+   "bumpsmash": 1
+  },
+  "parent": "/obj/mecha/combat"
+ },
+ "/obj/mecha/combat/marauder/mauler": {
+  "vars": {
+   "desc": "Heavy-duty, combat exosuit, developed off of the existing Marauder model.",
+   "name": " Mauler",
+   "iconState": "mauler",
+   "operationReqAccess": [
+    150
+   ],
+   "internalsReqAccess": [
+    150
+   ],
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/mauler"
+   },
+   "maxEquip": 5,
+   "destructionSleepDuration": 20
+  },
+  "parent": "/obj/mecha/combat/marauder"
+ },
+ "/obj/mecha/combat/marauder/seraph": {
+  "vars": {
+   "desc": "Heavy-duty, command-type exosuit. This is a custom model, utilized only by high-ranking military personnel.",
+   "name": " Seraph",
+   "iconState": "seraph",
+   "operationReqAccess": [
+    103
+   ],
+   "internalsReqAccess": [
+    103
+   ],
+   "stepIn": 3,
+   "maxIntegrity": 550,
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/seraph"
+   },
+   "internalDamageThreshold": 20,
+   "force": 55,
+   "maxEquip": 5
+  },
+  "parent": "/obj/mecha/combat/marauder"
+ },
+ "/obj/mecha/combat/phazon": {
+  "vars": {
+   "desc": "This is a Phazon exosuit. The pinnacle of scientific research and pride of Nanotrasen, it uses cutting edge bluespace technology and expensive materials.",
+   "name": " Phazon",
+   "iconState": "phazon",
+   "stepIn": 2,
+   "dirIn": 2,
+   "stepEnergyDrain": 3,
+   "maxIntegrity": 200,
+   "deflectChance": 30,
+   "armor": {
+    "melee": 30,
+    "bullet": 30,
+    "laser": 30,
+    "energy": 30,
+    "bomb": 30,
+    "bio": 0,
+    "rad": 50,
+    "fire": 100,
+    "acid": 100
+   },
+   "maxTemperature": 25000,
+   "infraLuminosity": 3,
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/phazon"
+   },
+   "addReqAccess": 1,
+   "internalDamageThreshold": 25,
+   "force": 15,
+   "maxEquip": 3,
+   "phaseState": "phazon-phase"
+  },
+  "parent": "/obj/mecha/combat"
+ },
+ "/obj/mecha/combat/reticence": {
+  "vars": {
+   "desc": "A silent, fast, and nigh-invisible miming exosuit. Popular among mimes and mime assassins.",
+   "name": " reticence",
+   "iconState": "reticence",
+   "stepIn": 2,
+   "dirIn": 1,
+   "maxIntegrity": 100,
+   "deflectChance": 3,
+   "armor": {
+    "melee": 25,
+    "bullet": 20,
+    "laser": 30,
+    "energy": 15,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 100
+   },
+   "maxTemperature": 15000,
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/reticence"
+   },
+   "operationReqAccess": [
+    46
+   ],
+   "internalsReqAccess": [
+    303,
+    46
+   ],
+   "addReqAccess": 0,
+   "internalDamageThreshold": 25,
+   "maxEquip": 2,
+   "stepEnergyDrain": 3,
+   "color": "#87878715",
+   "stepsound": null,
+   "turnsound": null,
+   "opacity": 0
+  },
+  "parent": "/obj/mecha/combat"
+ },
+ "/obj/mecha/medical": {
+  "vars": {
+   "internalsReqAccess": [
+    303,
+    301
+   ]
+  },
+  "parent": "/obj/mecha"
+ },
+ "/obj/mecha/medical/odysseus": {
+  "vars": {
+   "desc": "These exosuits are developed and produced by Vey-Med. (&copy; All rights reserved).",
+   "name": " Odysseus",
+   "iconState": "odysseus",
+   "stepIn": 2,
+   "maxTemperature": 15000,
+   "maxIntegrity": 120,
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/odysseus"
+   },
+   "internalDamageThreshold": 35,
+   "deflectChance": 15,
+   "stepEnergyDrain": 6
+  },
+  "parent": "/obj/mecha/medical"
+ },
+ "/obj/mecha/working": {
+  "vars": {
+   "internalDamageThreshold": 60
+  },
+  "parent": "/obj/mecha"
+ },
+ "/obj/mecha/working/ripley": {
+  "vars": {
+   "desc": "Autonomous Power Loader Unit MK-I. Designed primarily around heavy lifting, the Ripley can be outfitted with utility equipment to fill a number of roles.",
+   "name": " APLU MK-I \"Ripley\"",
+   "iconState": "ripley",
+   "siliconIconState": "ripley-empty",
+   "stepIn": 1.5,
+   "fastPressureStepIn": 1.5,
+   "slowPressureStepIn": 2.0,
+   "maxTemperature": 20000,
+   "maxIntegrity": 200,
+   "lightsPower": 7,
+   "deflectChance": 15,
+   "armor": {
+    "melee": 40,
+    "bullet": 20,
+    "laser": 10,
+    "energy": 20,
+    "bomb": 40,
+    "bio": 0,
+    "rad": 20,
+    "fire": 100,
+    "acid": 100
+   },
+   "maxEquip": 6,
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/ripley"
+   },
+   "internalsReqAccess": [
+    304,
+    303,
+    300
+   ],
+   "cargo": {
+    "$raw": "new"
+   },
+   "cargoCapacity": 15,
+   "hides": 0,
+   "enclosed": false,
+   "enterDelay": 10,
+   "exitDelay": 10,
+   "opacity": false
+  },
+  "parent": "/obj/mecha/working"
+ },
+ "/obj/mecha/working/ripley/deathripley": {
+  "vars": {
+   "desc": "OH SHIT IT'S THE DEATHSQUAD WE'RE ALL GONNA DIE",
+   "name": " DEATH-RIPLEY",
+   "iconState": "deathripley",
+   "fastPressureStepIn": 2,
+   "slowPressureStepIn": 3,
+   "stepIn": 4,
+   "opacity": true,
+   "lightsPower": 7,
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/ripley/deathripley"
+   },
+   "stepEnergyDrain": 0,
+   "enclosed": true,
+   "enterDelay": 40,
+   "siliconIconState": null
+  },
+  "parent": "/obj/mecha/working/ripley"
+ },
+ "/obj/mecha/working/ripley/deathripley/real": {
+  "vars": {
+   "desc": "OH SHIT IT'S THE DEATHSQUAD WE'RE ALL GONNA DIE. FOR REAL"
+  },
+  "parent": "/obj/mecha/working/ripley/deathripley"
+ },
+ "/obj/mecha/working/ripley/firefighter": {
+  "vars": {
+   "desc": "Autonomous Power Loader Unit MK-III. This model is refitted with a pressurized cabin and additional thermal protection.",
+   "name": " APLU MK-III \"Firefighter\"",
+   "iconState": "firefighter",
+   "maxTemperature": 65000,
+   "maxIntegrity": 250,
+   "fastPressureStepIn": 2,
+   "slowPressureStepIn": 4,
+   "stepIn": 4,
+   "resistanceFlags": 35,
+   "lightsPower": 7,
+   "armor": {
+    "melee": 40,
+    "bullet": 30,
+    "laser": 30,
+    "energy": 30,
+    "bomb": 60,
+    "bio": 0,
+    "rad": 70,
+    "fire": 100,
+    "acid": 100
+   },
+   "maxEquip": 5,
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/ripley/firefighter"
+   },
+   "enclosed": true,
+   "enterDelay": 40,
+   "siliconIconState": null,
+   "opacity": true
+  },
+  "parent": "/obj/mecha/working/ripley"
+ },
+ "/obj/mecha/working/ripley/mining": {
+  "vars": {
+   "desc": "An old, dusty mining Ripley.",
+   "name": " APLU \"Miner\"",
+   "objIntegrity": 75
+  },
+  "parent": "/obj/mecha/working/ripley"
+ },
+ "/obj/mecha/working/ripley/mkii": {
+  "vars": {
+   "desc": "Autonomous Power Loader Unit MK-II. This prototype Ripley is refitted with a pressurized cabin, trading its prior speed for atmospheric protection",
+   "name": " APLU MK-II \"Ripley\"",
+   "iconState": "ripleymkii",
+   "fastPressureStepIn": 2,
+   "slowPressureStepIn": 4,
+   "stepIn": 4,
+   "armor": {
+    "melee": 40,
+    "bullet": 20,
+    "laser": 10,
+    "energy": 20,
+    "bomb": 40,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 100
+   },
+   "wreckage": {
+    "$type": "/obj/structure/mecha_wreckage/ripley/mkii"
+   },
+   "enclosed": true,
+   "enterDelay": 40,
+   "siliconIconState": null,
+   "opacity": true
+  },
+  "parent": "/obj/mecha/working/ripley"
+ }
+}

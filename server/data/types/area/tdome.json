@@ -1,0 +1,57 @@
+{
+ "/area/tdome": {
+  "vars": {
+   "name": "Thunderdome",
+   "iconState": "yellow",
+   "dynamicLighting": 2,
+   "requiresPower": false,
+   "hasGravity": 1,
+   "flags1": 0
+  },
+  "parent": "/area"
+ },
+ "/area/tdome/arena": {
+  "vars": {
+   "name": "Thunderdome Arena",
+   "iconState": "thunder",
+   "dynamicLighting": 0
+  },
+  "parent": "/area/tdome"
+ },
+ "/area/tdome/arena_source": {
+  "vars": {
+   "name": "Thunderdome Arena Template",
+   "iconState": "thunder",
+   "dynamicLighting": 0
+  },
+  "parent": "/area/tdome"
+ },
+ "/area/tdome/tdome1": {
+  "vars": {
+   "name": "Thunderdome (Team 1)",
+   "iconState": "green"
+  },
+  "parent": "/area/tdome"
+ },
+ "/area/tdome/tdome2": {
+  "vars": {
+   "name": "Thunderdome (Team 2)",
+   "iconState": "green"
+  },
+  "parent": "/area/tdome"
+ },
+ "/area/tdome/tdomeadmin": {
+  "vars": {
+   "name": "Thunderdome (Admin.)",
+   "iconState": "purple"
+  },
+  "parent": "/area/tdome"
+ },
+ "/area/tdome/tdomeobserve": {
+  "vars": {
+   "name": "Thunderdome (Observer.)",
+   "iconState": "purple"
+  },
+  "parent": "/area/tdome"
+ }
+}

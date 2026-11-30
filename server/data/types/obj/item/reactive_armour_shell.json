@@ -1,0 +1,12 @@
+{
+ "/obj/item/reactive_armour_shell": {
+  "vars": {
+   "name": "reactive armour shell",
+   "desc": "An experimental suit of armour, awaiting installation of an anomaly core.",
+   "iconState": "reactiveoff",
+   "icon": "icons/obj/clothing/suits.dmi",
+   "wClass": 4
+  },
+  "parent": "/obj/item"
+ }
+}

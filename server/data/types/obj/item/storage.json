@@ -1,0 +1,3177 @@
+{
+ "/obj/item/storage": {
+  "vars": {
+   "name": "storage",
+   "icon": "icons/obj/storage.dmi",
+   "wClass": 3,
+   "rummageIfNodrop": true,
+   "componentType": {
+    "$type": "/datum/component/storage/concrete"
+   }
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/storage/backpack": {
+  "vars": {
+   "name": "backpack",
+   "desc": "You wear this on your back and put items into it.",
+   "iconState": "backpack",
+   "itemState": "backpack",
+   "lefthandFile": "icons/mob/inhands/equipment/backpack_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/backpack_righthand.dmi",
+   "wClass": 4,
+   "slotFlags": 1024,
+   "resistanceFlags": 0,
+   "maxIntegrity": 300
+  },
+  "parent": "/obj/item/storage"
+ },
+ "/obj/item/storage/backpack/bannerpack": {
+  "vars": {
+   "name": "nanotrasen banner backpack",
+   "desc": "It's a backpack with lots of extra room.  A banner with Nanotrasen's logo is attached, that can't be removed.",
+   "iconState": "bannerpack"
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/bannerpack/blue": {
+  "vars": {
+   "name": "blue banner backpack",
+   "desc": "It's a backpack with lots of extra room.  A blue banner is attached, that can't be removed.",
+   "iconState": "bannerpack-blue"
+  },
+  "parent": "/obj/item/storage/backpack/bannerpack"
+ },
+ "/obj/item/storage/backpack/bannerpack/red": {
+  "vars": {
+   "name": "red banner backpack",
+   "desc": "It's a backpack with lots of extra room.  A red banner is attached, that can't be removed.",
+   "iconState": "bannerpack-red"
+  },
+  "parent": "/obj/item/storage/backpack/bannerpack"
+ },
+ "/obj/item/storage/backpack/botany": {
+  "vars": {
+   "name": "botany backpack",
+   "desc": "It's a backpack made of all-natural fibers.",
+   "iconState": "botpack",
+   "itemState": "botpack"
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/captain": {
+  "vars": {
+   "name": "captain's backpack",
+   "desc": "It's a special backpack made exclusively for Nanotrasen officers.",
+   "iconState": "captainpack",
+   "itemState": "captainpack"
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/chameleon": {
+  "vars": {
+   "name": "backpack"
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/chemistry": {
+  "vars": {
+   "name": "chemistry backpack",
+   "desc": "A backpack specially designed to repel stains and hazardous liquids.",
+   "iconState": "chempack",
+   "itemState": "chempack"
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/clown": {
+  "vars": {
+   "name": "Giggles von Honkerton",
+   "desc": "It's a backpack made by Honk! Co.",
+   "iconState": "clownpack",
+   "itemState": "clownpack"
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/cultpack": {
+  "vars": {
+   "name": "trophy rack",
+   "desc": "It's useful for both carrying extra gear and proudly declaring your insanity.",
+   "iconState": "cultpack",
+   "itemState": "backpack"
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/duffelbag": {
+  "vars": {
+   "name": "duffel bag",
+   "desc": "A large duffel bag for holding extra things.",
+   "iconState": "duffel",
+   "itemState": "duffel",
+   "slowdown": 1
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/duffelbag/captain": {
+  "vars": {
+   "name": "captain's duffel bag",
+   "desc": "A large duffel bag for holding extra captainly goods.",
+   "iconState": "duffel-captain",
+   "itemState": "duffel-captain"
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag"
+ },
+ "/obj/item/storage/backpack/duffelbag/clown": {
+  "vars": {
+   "name": "clown's duffel bag",
+   "desc": "A large duffel bag for holding lots of funny gags!",
+   "iconState": "duffel-clown",
+   "itemState": "duffel-clown"
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag"
+ },
+ "/obj/item/storage/backpack/duffelbag/drone": {
+  "vars": {
+   "name": "drone duffel bag",
+   "desc": "A large duffel bag for holding tools and hats.",
+   "iconState": "duffel-drone",
+   "itemState": "duffel-drone",
+   "resistanceFlags": 2
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag"
+ },
+ "/obj/item/storage/backpack/duffelbag/engineering": {
+  "vars": {
+   "name": "industrial duffel bag",
+   "desc": "A large duffel bag for holding extra tools and supplies.",
+   "iconState": "duffel-eng",
+   "itemState": "duffel-eng",
+   "resistanceFlags": 2
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag"
+ },
+ "/obj/item/storage/backpack/duffelbag/med": {
+  "vars": {
+   "name": "medical duffel bag",
+   "desc": "A large duffel bag for holding extra medical supplies.",
+   "iconState": "duffel-med",
+   "itemState": "duffel-med"
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag"
+ },
+ "/obj/item/storage/backpack/duffelbag/med/surgery": {
+  "vars": {
+   "name": "surgical duffel bag",
+   "desc": "A large duffel bag for holding extra medical supplies - this one seems to be designed for holding surgical tools."
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag/med"
+ },
+ "/obj/item/storage/backpack/duffelbag/mining_conscript": {
+  "vars": {
+   "name": "mining conscription kit",
+   "desc": "A kit containing everything a crewmember needs to support a shaft miner in the field."
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag"
+ },
+ "/obj/item/storage/backpack/duffelbag/sec": {
+  "vars": {
+   "name": "security duffel bag",
+   "desc": "A large duffel bag for holding extra security supplies and ammunition.",
+   "iconState": "duffel-sec",
+   "itemState": "duffel-sec"
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag"
+ },
+ "/obj/item/storage/backpack/duffelbag/sec/surgery": {
+  "vars": {
+   "name": "surgical duffel bag",
+   "desc": "A large duffel bag for holding extra supplies - this one has a material inlay with space for various sharp-looking tools."
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag/sec"
+ },
+ "/obj/item/storage/backpack/duffelbag/syndie": {
+  "vars": {
+   "name": "suspicious looking duffel bag",
+   "desc": "A large duffel bag for holding extra tactical supplies.",
+   "iconState": "duffel-syndie",
+   "itemState": "duffel-syndieammo",
+   "slowdown": 0,
+   "resistanceFlags": 2
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag"
+ },
+ "/obj/item/storage/backpack/duffelbag/syndie/ammo": {
+  "vars": {
+   "name": "ammunition duffel bag",
+   "desc": "A large duffel bag for holding extra weapons ammunition and supplies.",
+   "iconState": "duffel-syndieammo",
+   "itemState": "duffel-syndieammo"
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag/syndie"
+ },
+ "/obj/item/storage/backpack/duffelbag/syndie/ammo/dark_gygax": {
+  "vars": {
+   "desc": "A large duffel bag, packed to the brim with various exosuit ammo."
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag/syndie/ammo"
+ },
+ "/obj/item/storage/backpack/duffelbag/syndie/ammo/mauler": {
+  "vars": {
+   "desc": "A large duffel bag, packed to the brim with various exosuit ammo."
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag/syndie/ammo"
+ },
+ "/obj/item/storage/backpack/duffelbag/syndie/ammo/shotgun": {
+  "vars": {
+   "desc": "A large duffel bag, packed to the brim with Bulldog shotgun magazines."
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag/syndie/ammo"
+ },
+ "/obj/item/storage/backpack/duffelbag/syndie/ammo/smg": {
+  "vars": {
+   "desc": "A large duffel bag, packed to the brim with C-20r magazines."
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag/syndie/ammo"
+ },
+ "/obj/item/storage/backpack/duffelbag/syndie/bulldogbundle": {
+  "vars": {
+   "desc": "A large duffel bag containing a Bulldog, some drums, and a pair of thermal imaging glasses."
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag/syndie"
+ },
+ "/obj/item/storage/backpack/duffelbag/syndie/c20rbundle": {
+  "vars": {
+   "desc": "A large duffel bag containing a C-20r, some magazines, and a cheap looking suppressor."
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag/syndie"
+ },
+ "/obj/item/storage/backpack/duffelbag/syndie/firestarter": {
+  "vars": {
+   "desc": "A large duffel bag containing a New Russian pyro backpack sprayer, Elite hardsuit, a Stechkin APS pistol, minibomb, ammo, and other equipment."
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag/syndie"
+ },
+ "/obj/item/storage/backpack/duffelbag/syndie/hitman": {
+  "vars": {
+   "desc": "A large duffel bag for holding extra things. There is a Nanotrasen logo on the back.",
+   "iconState": "duffel-syndieammo",
+   "itemState": "duffel-syndieammo"
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag/syndie"
+ },
+ "/obj/item/storage/backpack/duffelbag/syndie/med": {
+  "vars": {
+   "name": "medical duffel bag",
+   "desc": "A large duffel bag for holding extra tactical medical supplies.",
+   "iconState": "duffel-syndiemed",
+   "itemState": "duffel-syndiemed"
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag/syndie"
+ },
+ "/obj/item/storage/backpack/duffelbag/syndie/med/bioterrorbundle": {
+  "vars": {
+   "desc": "A large duffel bag containing deadly chemicals, a handheld chem sprayer, Bioterror foam grenade, a Donksoft assault rifle, box of riot grade darts, a dart pistol, and a box of syringes."
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag/syndie/med"
+ },
+ "/obj/item/storage/backpack/duffelbag/syndie/med/medicalbundle": {
+  "vars": {
+   "desc": "A large duffel bag containing a medical equipment, a Donksoft LMG, a big jumbo box of riot darts, and a knock-off pair of magboots."
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag/syndie/med"
+ },
+ "/obj/item/storage/backpack/duffelbag/syndie/surgery": {
+  "vars": {
+   "name": "surgery duffel bag",
+   "desc": "A suspicious looking duffel bag for holding surgery tools.",
+   "iconState": "duffel-syndiemed",
+   "itemState": "duffel-syndiemed"
+  },
+  "parent": "/obj/item/storage/backpack/duffelbag/syndie"
+ },
+ "/obj/item/storage/backpack/ert": {
+  "vars": {
+   "name": "emergency response team commander backpack",
+   "desc": "A spacious backpack with lots of pockets, worn by the Commander of an Emergency Response Team.",
+   "iconState": "ert_commander",
+   "itemState": "securitypack",
+   "resistanceFlags": 2
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/ert/engineer": {
+  "vars": {
+   "name": "emergency response team engineer backpack",
+   "desc": "A spacious backpack with lots of pockets, worn by Engineers of an Emergency Response Team.",
+   "iconState": "ert_engineering"
+  },
+  "parent": "/obj/item/storage/backpack/ert"
+ },
+ "/obj/item/storage/backpack/ert/medical": {
+  "vars": {
+   "name": "emergency response team medical backpack",
+   "desc": "A spacious backpack with lots of pockets, worn by Medical Officers of an Emergency Response Team.",
+   "iconState": "ert_medical"
+  },
+  "parent": "/obj/item/storage/backpack/ert"
+ },
+ "/obj/item/storage/backpack/ert/security": {
+  "vars": {
+   "name": "emergency response team security backpack",
+   "desc": "A spacious backpack with lots of pockets, worn by Security Officers of an Emergency Response Team.",
+   "iconState": "ert_security"
+  },
+  "parent": "/obj/item/storage/backpack/ert"
+ },
+ "/obj/item/storage/backpack/explorer": {
+  "vars": {
+   "name": "explorer bag",
+   "desc": "A robust backpack for stashing your loot.",
+   "iconState": "explorerpack",
+   "itemState": "explorerpack"
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/fireproof": {
+  "vars": {
+   "resistanceFlags": 2
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/genetics": {
+  "vars": {
+   "name": "genetics backpack",
+   "desc": "A bag designed to be super tough, just in case someone hulks out on you.",
+   "iconState": "genepack",
+   "itemState": "genepack"
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/holding": {
+  "vars": {
+   "name": "bag of holding",
+   "desc": "A backpack that opens into a localized pocket of bluespace.",
+   "iconState": "holdingpack",
+   "itemState": "holdingpack",
+   "resistanceFlags": 2,
+   "itemFlags": 32,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 60,
+    "acid": 50
+   },
+   "componentType": {
+    "$type": "/datum/component/storage/concrete/bluespace/bag_of_holding"
+   }
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/industrial": {
+  "vars": {
+   "name": "industrial backpack",
+   "desc": "It's a tough backpack for the daily grind of station life.",
+   "iconState": "engiepack",
+   "itemState": "engiepack",
+   "resistanceFlags": 2
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/magspear_quiver": {
+  "vars": {
+   "name": "quiver",
+   "desc": "A quiver for holding magspears.",
+   "iconState": "quiver",
+   "itemState": "quiver"
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/medic": {
+  "vars": {
+   "name": "medical backpack",
+   "desc": "It's a backpack especially designed for use in a sterile environment.",
+   "iconState": "medicalpack",
+   "itemState": "medicalpack"
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/mime": {
+  "vars": {
+   "name": "Parcel Parceaux",
+   "desc": "A silent backpack made for those silent workers. Silence Co.",
+   "iconState": "mimepack",
+   "itemState": "mimepack"
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/santabag": {
+  "vars": {
+   "name": "Santa's Gift Bag",
+   "desc": "Space Santa uses this to deliver presents to all the nice children in space in Christmas! Wow, it's pretty big!",
+   "iconState": "giftbag0",
+   "itemState": "giftbag",
+   "wClass": 4
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/satchel": {
+  "vars": {
+   "name": "satchel",
+   "desc": "A trendy looking satchel.",
+   "iconState": "satchel-norm",
+   "speciesException": [
+    {
+     "$type": "/datum/species/angel"
+    }
+   ]
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/satchel/cap": {
+  "vars": {
+   "name": "captain's satchel",
+   "desc": "An exclusive satchel for Nanotrasen officers.",
+   "iconState": "satchel-cap",
+   "itemState": "captainpack"
+  },
+  "parent": "/obj/item/storage/backpack/satchel"
+ },
+ "/obj/item/storage/backpack/satchel/chem": {
+  "vars": {
+   "name": "chemist satchel",
+   "desc": "A sterile satchel with chemist colours.",
+   "iconState": "satchel-chem",
+   "itemState": "chempack"
+  },
+  "parent": "/obj/item/storage/backpack/satchel"
+ },
+ "/obj/item/storage/backpack/satchel/eng": {
+  "vars": {
+   "name": "industrial satchel",
+   "desc": "A tough satchel with extra pockets.",
+   "iconState": "satchel-eng",
+   "itemState": "engiepack",
+   "resistanceFlags": 2
+  },
+  "parent": "/obj/item/storage/backpack/satchel"
+ },
+ "/obj/item/storage/backpack/satchel/explorer": {
+  "vars": {
+   "name": "explorer satchel",
+   "desc": "A robust satchel for stashing your loot.",
+   "iconState": "satchel-explorer",
+   "itemState": "explorerpack"
+  },
+  "parent": "/obj/item/storage/backpack/satchel"
+ },
+ "/obj/item/storage/backpack/satchel/fireproof": {
+  "vars": {
+   "resistanceFlags": 2
+  },
+  "parent": "/obj/item/storage/backpack/satchel"
+ },
+ "/obj/item/storage/backpack/satchel/flat": {
+  "vars": {
+   "name": "smuggler's satchel",
+   "desc": "A very slim satchel that can easily fit into tight spaces.",
+   "iconState": "satchel-flat",
+   "wClass": 3,
+   "level": 1
+  },
+  "parent": "/obj/item/storage/backpack/satchel"
+ },
+ "/obj/item/storage/backpack/satchel/gen": {
+  "vars": {
+   "name": "geneticist satchel",
+   "desc": "A sterile satchel with geneticist colours.",
+   "iconState": "satchel-gen",
+   "itemState": "genepack"
+  },
+  "parent": "/obj/item/storage/backpack/satchel"
+ },
+ "/obj/item/storage/backpack/satchel/hyd": {
+  "vars": {
+   "name": "botanist satchel",
+   "desc": "A satchel made of all natural fibers.",
+   "iconState": "satchel-hyd",
+   "itemState": "botpack"
+  },
+  "parent": "/obj/item/storage/backpack/satchel"
+ },
+ "/obj/item/storage/backpack/satchel/leather": {
+  "vars": {
+   "name": "leather satchel",
+   "desc": "It's a very fancy satchel made with fine leather.",
+   "iconState": "satchel"
+  },
+  "parent": "/obj/item/storage/backpack/satchel"
+ },
+ "/obj/item/storage/backpack/satchel/med": {
+  "vars": {
+   "name": "medical satchel",
+   "desc": "A sterile satchel used in medical departments.",
+   "iconState": "satchel-med",
+   "itemState": "medicalpack"
+  },
+  "parent": "/obj/item/storage/backpack/satchel"
+ },
+ "/obj/item/storage/backpack/satchel/sec": {
+  "vars": {
+   "name": "security satchel",
+   "desc": "A robust satchel for security related needs.",
+   "iconState": "satchel-sec",
+   "itemState": "securitypack"
+  },
+  "parent": "/obj/item/storage/backpack/satchel"
+ },
+ "/obj/item/storage/backpack/satchel/tox": {
+  "vars": {
+   "name": "scientist satchel",
+   "desc": "Useful for holding research materials.",
+   "iconState": "satchel-tox",
+   "itemState": "toxpack"
+  },
+  "parent": "/obj/item/storage/backpack/satchel"
+ },
+ "/obj/item/storage/backpack/satchel/vir": {
+  "vars": {
+   "name": "virologist satchel",
+   "desc": "A sterile satchel with virologist colours.",
+   "iconState": "satchel-vir",
+   "itemState": "viropack"
+  },
+  "parent": "/obj/item/storage/backpack/satchel"
+ },
+ "/obj/item/storage/backpack/science": {
+  "vars": {
+   "name": "science backpack",
+   "desc": "A specially designed backpack. It's fire resistant and smells vaguely of plasma.",
+   "iconState": "toxpack",
+   "itemState": "toxpack"
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/security": {
+  "vars": {
+   "name": "security backpack",
+   "desc": "It's a very robust backpack.",
+   "iconState": "securitypack",
+   "itemState": "securitypack"
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/snail": {
+  "vars": {
+   "name": "snail shell",
+   "desc": "Worn by snails as armor and storage compartment.",
+   "iconState": "snailshell",
+   "itemState": "snailshell",
+   "lefthandFile": "icons/mob/inhands/equipment/backpack_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/backpack_righthand.dmi",
+   "armor": {
+    "melee": 40,
+    "bullet": 30,
+    "laser": 30,
+    "energy": 10,
+    "bomb": 25,
+    "bio": 0,
+    "rad": 0,
+    "fire": 0,
+    "acid": 50
+   },
+   "maxIntegrity": 200,
+   "resistanceFlags": 34
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/backpack/virology": {
+  "vars": {
+   "name": "virology backpack",
+   "desc": "A backpack made of hypo-allergenic fibers. It's designed to help prevent the spread of disease. Smells like monkey.",
+   "iconState": "viropack",
+   "itemState": "viropack"
+  },
+  "parent": "/obj/item/storage/backpack"
+ },
+ "/obj/item/storage/bag": {
+  "vars": {
+   "slotFlags": 512
+  },
+  "parent": "/obj/item/storage"
+ },
+ "/obj/item/storage/bag/bio": {
+  "vars": {
+   "name": "bio bag",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "biobag",
+   "desc": "A bag for the safe transportation and disposal of biowaste and other biological materials.",
+   "wClass": 1,
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item/storage/bag"
+ },
+ "/obj/item/storage/bag/books": {
+  "vars": {
+   "name": "book bag",
+   "desc": "A bag for books.",
+   "icon": "icons/obj/library.dmi",
+   "iconState": "bookbag",
+   "wClass": 4,
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item/storage/bag"
+ },
+ "/obj/item/storage/bag/chemistry": {
+  "vars": {
+   "name": "chemistry bag",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "bag",
+   "desc": "A bag for storing pills, patches, and bottles.",
+   "wClass": 1,
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item/storage/bag"
+ },
+ "/obj/item/storage/bag/construction": {
+  "vars": {
+   "name": "construction bag",
+   "icon": "icons/obj/tools.dmi",
+   "iconState": "construction_bag",
+   "desc": "A bag for storing small construction components.",
+   "wClass": 1,
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item/storage/bag"
+ },
+ "/obj/item/storage/bag/easterbasket": {
+  "vars": {
+   "name": "Easter Basket",
+   "icon": "icons/mob/easter.dmi",
+   "iconState": "basket"
+  },
+  "parent": "/obj/item/storage/bag"
+ },
+ "/obj/item/storage/bag/money": {
+  "vars": {
+   "name": "money bag",
+   "iconState": "moneybag",
+   "force": 10,
+   "throwforce": 0,
+   "resistanceFlags": 4,
+   "maxIntegrity": 100,
+   "wClass": 4
+  },
+  "parent": "/obj/item/storage/bag"
+ },
+ "/obj/item/storage/bag/ore": {
+  "vars": {
+   "name": "mining satchel",
+   "desc": "This little bugger can be used to store and transport ores.",
+   "icon": "icons/obj/mining.dmi",
+   "iconState": "satchel",
+   "slotFlags": 2560,
+   "wClass": 3,
+   "componentType": {
+    "$type": "/datum/component/storage/concrete/stack"
+   },
+   "spamProtection": false
+  },
+  "parent": "/obj/item/storage/bag"
+ },
+ "/obj/item/storage/bag/ore/cyborg": {
+  "vars": {
+   "name": "cyborg mining satchel"
+  },
+  "parent": "/obj/item/storage/bag/ore"
+ },
+ "/obj/item/storage/bag/ore/holding": {
+  "vars": {
+   "name": "mining satchel of holding",
+   "desc": "A revolution in convenience, this satchel allows for huge amounts of ore storage. It's been outfitted with anti-malfunction safety measures.",
+   "iconState": "satchel_bspace"
+  },
+  "parent": "/obj/item/storage/bag/ore"
+ },
+ "/obj/item/storage/bag/plants": {
+  "vars": {
+   "name": "plant bag",
+   "icon": "icons/obj/hydroponics/equipment.dmi",
+   "iconState": "plantbag",
+   "wClass": 1,
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item/storage/bag"
+ },
+ "/obj/item/storage/bag/plants/portaseeder": {
+  "vars": {
+   "name": "portable seed extractor",
+   "desc": "For the enterprising botanist on the go. Less efficient than the stationary model, it creates one seed per plant.",
+   "iconState": "portaseeder"
+  },
+  "parent": "/obj/item/storage/bag/plants"
+ },
+ "/obj/item/storage/bag/sheetsnatcher": {
+  "vars": {
+   "name": "sheet snatcher",
+   "desc": "A patented Nanotrasen storage system designed for any kind of mineral sheet.",
+   "icon": "icons/obj/mining.dmi",
+   "iconState": "sheetsnatcher",
+   "capacity": {
+    "$raw": "300;"
+   },
+   "wClass": 3,
+   "componentType": {
+    "$type": "/datum/component/storage/concrete/stack"
+   }
+  },
+  "parent": "/obj/item/storage/bag"
+ },
+ "/obj/item/storage/bag/sheetsnatcher/borg": {
+  "vars": {
+   "name": "sheet snatcher 9000",
+   "desc": "",
+   "capacity": 500
+  },
+  "parent": "/obj/item/storage/bag/sheetsnatcher"
+ },
+ "/obj/item/storage/bag/trash": {
+  "vars": {
+   "name": "trash bag",
+   "desc": "It's the heavy-duty black polymer kind. Time to take out the trash!",
+   "icon": "icons/obj/janitor.dmi",
+   "iconState": "trashbag",
+   "itemState": "trashbag",
+   "lefthandFile": "icons/mob/inhands/equipment/custodial_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/custodial_righthand.dmi",
+   "wClass": 4,
+   "insertable": true
+  },
+  "parent": "/obj/item/storage/bag"
+ },
+ "/obj/item/storage/bag/trash/bluespace": {
+  "vars": {
+   "name": "trash bag of holding",
+   "desc": "The latest and greatest in custodial convenience, a trashbag that is capable of holding vast quantities of garbage.",
+   "iconState": "bluetrashbag",
+   "itemFlags": 32
+  },
+  "parent": "/obj/item/storage/bag/trash"
+ },
+ "/obj/item/storage/bag/trash/bluespace/cyborg": {
+  "vars": {
+   "insertable": false
+  },
+  "parent": "/obj/item/storage/bag/trash/bluespace"
+ },
+ "/obj/item/storage/bag/trash/cyborg": {
+  "vars": {
+   "insertable": false
+  },
+  "parent": "/obj/item/storage/bag/trash"
+ },
+ "/obj/item/storage/bag/tray": {
+  "vars": {
+   "name": "tray",
+   "icon": "icons/obj/food/containers.dmi",
+   "iconState": "tray",
+   "desc": "A metal tray to lay food on.",
+   "force": 5,
+   "throwforce": 10,
+   "throwSpeed": 3,
+   "throwRange": 5,
+   "wClass": 4,
+   "flags1": 32,
+   "materials": {
+    "/datum/material/iron": 3000
+   }
+  },
+  "parent": "/obj/item/storage/bag"
+ },
+ "/obj/item/storage/belt": {
+  "vars": {
+   "name": "belt",
+   "desc": "Can hold various things.",
+   "icon": "icons/obj/clothing/belts.dmi",
+   "iconState": "utilitybelt",
+   "itemState": "utility",
+   "lefthandFile": "icons/mob/inhands/equipment/belt_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/belt_righthand.dmi",
+   "slotFlags": 512,
+   "attackVerb": [
+    "whipped",
+    "lashed",
+    "disciplined"
+   ],
+   "maxIntegrity": 300,
+   "contentOverlays": false
+  },
+  "parent": "/obj/item/storage"
+ },
+ "/obj/item/storage/belt/bandolier": {
+  "vars": {
+   "name": "bandolier",
+   "desc": "A bandolier for holding shotgun ammunition.",
+   "iconState": "bandolier",
+   "itemState": "bandolier"
+  },
+  "parent": "/obj/item/storage/belt"
+ },
+ "/obj/item/storage/belt/chameleon": {
+  "vars": {
+   "name": "toolbelt",
+   "desc": "Holds tools."
+  },
+  "parent": "/obj/item/storage/belt"
+ },
+ "/obj/item/storage/belt/champion": {
+  "vars": {
+   "name": "championship belt",
+   "desc": "Proves to the world that you are the strongest!",
+   "iconState": "championbelt",
+   "itemState": "champion",
+   "materials": {
+    "/datum/material/gold": 400
+   }
+  },
+  "parent": "/obj/item/storage/belt"
+ },
+ "/obj/item/storage/belt/champion/wrestling": {
+  "vars": {
+   "name": "Wrestling Belt",
+   "style": {
+    "$raw": "new"
+   }
+  },
+  "parent": "/obj/item/storage/belt/champion"
+ },
+ "/obj/item/storage/belt/fannypack": {
+  "vars": {
+   "name": "fannypack",
+   "desc": "A dorky fannypack for keeping small items in.",
+   "iconState": "fannypack_leather",
+   "itemState": "fannypack_leather",
+   "itemColor": "fannypackleather",
+   "customPrice": 15
+  },
+  "parent": "/obj/item/storage/belt"
+ },
+ "/obj/item/storage/belt/fannypack/black": {
+  "vars": {
+   "name": "black fannypack",
+   "iconState": "fannypack_black",
+   "itemState": "fannypack_black",
+   "itemColor": "black"
+  },
+  "parent": "/obj/item/storage/belt/fannypack"
+ },
+ "/obj/item/storage/belt/fannypack/blue": {
+  "vars": {
+   "name": "blue fannypack",
+   "iconState": "fannypack_blue",
+   "itemState": "fannypack_blue",
+   "itemColor": "blue"
+  },
+  "parent": "/obj/item/storage/belt/fannypack"
+ },
+ "/obj/item/storage/belt/fannypack/cyan": {
+  "vars": {
+   "name": "cyan fannypack",
+   "iconState": "fannypack_cyan",
+   "itemState": "fannypack_cyan",
+   "itemColor": "cyan"
+  },
+  "parent": "/obj/item/storage/belt/fannypack"
+ },
+ "/obj/item/storage/belt/fannypack/green": {
+  "vars": {
+   "name": "green fannypack",
+   "iconState": "fannypack_green",
+   "itemState": "fannypack_green",
+   "itemColor": "green"
+  },
+  "parent": "/obj/item/storage/belt/fannypack"
+ },
+ "/obj/item/storage/belt/fannypack/orange": {
+  "vars": {
+   "name": "orange fannypack",
+   "iconState": "fannypack_orange",
+   "itemState": "fannypack_orange",
+   "itemColor": "orange"
+  },
+  "parent": "/obj/item/storage/belt/fannypack"
+ },
+ "/obj/item/storage/belt/fannypack/pink": {
+  "vars": {
+   "name": "pink fannypack",
+   "iconState": "fannypack_pink",
+   "itemState": "fannypack_pink",
+   "itemColor": "pink"
+  },
+  "parent": "/obj/item/storage/belt/fannypack"
+ },
+ "/obj/item/storage/belt/fannypack/purple": {
+  "vars": {
+   "name": "purple fannypack",
+   "iconState": "fannypack_purple",
+   "itemState": "fannypack_purple",
+   "itemColor": "purple"
+  },
+  "parent": "/obj/item/storage/belt/fannypack"
+ },
+ "/obj/item/storage/belt/fannypack/red": {
+  "vars": {
+   "name": "red fannypack",
+   "iconState": "fannypack_red",
+   "itemState": "fannypack_red",
+   "itemColor": "red"
+  },
+  "parent": "/obj/item/storage/belt/fannypack"
+ },
+ "/obj/item/storage/belt/fannypack/white": {
+  "vars": {
+   "name": "white fannypack",
+   "iconState": "fannypack_white",
+   "itemState": "fannypack_white",
+   "itemColor": "white"
+  },
+  "parent": "/obj/item/storage/belt/fannypack"
+ },
+ "/obj/item/storage/belt/fannypack/yellow": {
+  "vars": {
+   "name": "yellow fannypack",
+   "iconState": "fannypack_yellow",
+   "itemState": "fannypack_yellow",
+   "itemColor": "yellow"
+  },
+  "parent": "/obj/item/storage/belt/fannypack"
+ },
+ "/obj/item/storage/belt/grenade": {
+  "vars": {
+   "name": "grenadier belt",
+   "desc": "A belt for holding grenades.",
+   "iconState": "grenadebeltnew",
+   "itemState": "security"
+  },
+  "parent": "/obj/item/storage/belt"
+ },
+ "/obj/item/storage/belt/holster": {
+  "vars": {
+   "name": "shoulder holster",
+   "desc": "A holster to carry a handgun and ammo. WARNING: Badasses only.",
+   "iconState": "holster",
+   "itemState": "holster",
+   "alternateWornLayer": 16
+  },
+  "parent": "/obj/item/storage/belt"
+ },
+ "/obj/item/storage/belt/janitor": {
+  "vars": {
+   "name": "janibelt",
+   "desc": "A belt used to hold most janitorial supplies.",
+   "iconState": "janibelt",
+   "itemState": "janibelt"
+  },
+  "parent": "/obj/item/storage/belt"
+ },
+ "/obj/item/storage/belt/medical": {
+  "vars": {
+   "name": "medical belt",
+   "desc": "Can hold various medical equipment.",
+   "iconState": "medicalbelt",
+   "itemState": "medical"
+  },
+  "parent": "/obj/item/storage/belt"
+ },
+ "/obj/item/storage/belt/military": {
+  "vars": {
+   "name": "chest rig",
+   "desc": "A set of tactical webbing worn by Syndicate boarding parties.",
+   "iconState": "militarywebbing",
+   "itemState": "militarywebbing",
+   "resistanceFlags": 2
+  },
+  "parent": "/obj/item/storage/belt"
+ },
+ "/obj/item/storage/belt/military/abductor": {
+  "vars": {
+   "name": "agent belt",
+   "desc": "A belt used by abductor agents.",
+   "icon": "icons/obj/abductor.dmi",
+   "iconState": "belt",
+   "itemState": "security"
+  },
+  "parent": "/obj/item/storage/belt/military"
+ },
+ "/obj/item/storage/belt/military/army": {
+  "vars": {
+   "name": "army belt",
+   "desc": "A belt used by military forces.",
+   "iconState": "grenadebeltold",
+   "itemState": "security"
+  },
+  "parent": "/obj/item/storage/belt/military"
+ },
+ "/obj/item/storage/belt/military/assault": {
+  "vars": {
+   "name": "assault belt",
+   "desc": "A tactical assault belt.",
+   "iconState": "assaultbelt",
+   "itemState": "security"
+  },
+  "parent": "/obj/item/storage/belt/military"
+ },
+ "/obj/item/storage/belt/military/snack": {
+  "vars": {
+   "name": "tactical snack rig"
+  },
+  "parent": "/obj/item/storage/belt/military"
+ },
+ "/obj/item/storage/belt/mining": {
+  "vars": {
+   "name": "explorer's webbing",
+   "desc": "A versatile chest rig, cherished by miners and hunters alike.",
+   "iconState": "explorer1",
+   "itemState": "explorer1",
+   "wClass": 4
+  },
+  "parent": "/obj/item/storage/belt"
+ },
+ "/obj/item/storage/belt/mining/alt": {
+  "vars": {
+   "iconState": "explorer2",
+   "itemState": "explorer2"
+  },
+  "parent": "/obj/item/storage/belt/mining"
+ },
+ "/obj/item/storage/belt/mining/primitive": {
+  "vars": {
+   "name": "hunter's belt",
+   "desc": "A versatile belt, woven from sinew.",
+   "iconState": "ebelt",
+   "itemState": "ebelt"
+  },
+  "parent": "/obj/item/storage/belt/mining"
+ },
+ "/obj/item/storage/belt/mining/vendor": {
+  "vars": {
+   "contents": {
+    "$raw": "newlist(/obj/item/survivalcapsule)"
+   }
+  },
+  "parent": "/obj/item/storage/belt/mining"
+ },
+ "/obj/item/storage/belt/sabre": {
+  "vars": {
+   "name": "sabre sheath",
+   "desc": "An ornate sheath designed to hold an officer's blade.",
+   "iconState": "sheath",
+   "itemState": "sheath",
+   "wClass": 4
+  },
+  "parent": "/obj/item/storage/belt"
+ },
+ "/obj/item/storage/belt/security": {
+  "vars": {
+   "name": "security belt",
+   "desc": "Can hold security gear like handcuffs and flashes.",
+   "iconState": "securitybelt",
+   "itemState": "security",
+   "contentOverlays": true
+  },
+  "parent": "/obj/item/storage/belt"
+ },
+ "/obj/item/storage/belt/security/webbing": {
+  "vars": {
+   "name": "security webbing",
+   "desc": "Unique and versatile chest rig, can hold security gear.",
+   "iconState": "securitywebbing",
+   "itemState": "securitywebbing",
+   "contentOverlays": false,
+   "customPremiumPrice": 800
+  },
+  "parent": "/obj/item/storage/belt/security"
+ },
+ "/obj/item/storage/belt/soulstone": {
+  "vars": {
+   "name": "soul stone belt",
+   "desc": "Designed for ease of access to the shards during a fight, as to not let a single enemy spirit slip away.",
+   "iconState": "soulstonebelt",
+   "itemState": "soulstonebelt"
+  },
+  "parent": "/obj/item/storage/belt"
+ },
+ "/obj/item/storage/belt/utility": {
+  "vars": {
+   "name": "toolbelt",
+   "desc": "Holds tools.",
+   "iconState": "utilitybelt",
+   "itemState": "utility",
+   "contentOverlays": true,
+   "customPrice": 50
+  },
+  "parent": "/obj/item/storage/belt"
+ },
+ "/obj/item/storage/belt/utility/chief": {
+  "vars": {
+   "name": " Chief Engineer's toolbelt",
+   "desc": "Holds tools, looks snazzy.",
+   "iconState": "utilitybelt_ce",
+   "itemState": "utility_ce"
+  },
+  "parent": "/obj/item/storage/belt/utility"
+ },
+ "/obj/item/storage/belt/wands": {
+  "vars": {
+   "name": "wand belt",
+   "desc": "A belt designed to hold various rods of power. A veritable fanny pack of exotic magic.",
+   "iconState": "soulstonebelt",
+   "itemState": "soulstonebelt"
+  },
+  "parent": "/obj/item/storage/belt"
+ },
+ "/obj/item/storage/book": {
+  "vars": {
+   "name": "hollowed book",
+   "desc": "I guess someone didn't like it.",
+   "icon": "icons/obj/library.dmi",
+   "iconState": "book",
+   "throwSpeed": 2,
+   "throwRange": 5,
+   "wClass": 3,
+   "resistanceFlags": 4,
+   "title": "book"
+  },
+  "parent": "/obj/item/storage"
+ },
+ "/obj/item/storage/book/bible": {
+  "vars": {
+   "name": "bible",
+   "desc": "Apply to head repeatedly.",
+   "icon": "icons/obj/storage.dmi",
+   "iconState": "bible",
+   "itemState": "bible",
+   "lefthandFile": "icons/mob/inhands/misc/books_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/books_righthand.dmi",
+   "affecting": null,
+   "deityName": "Christ",
+   "forceString": "holy"
+  },
+  "parent": "/obj/item/storage/book"
+ },
+ "/obj/item/storage/book/bible/booze": {
+  "vars": {
+   "desc": "To be applied to the head repeatedly."
+  },
+  "parent": "/obj/item/storage/book/bible"
+ },
+ "/obj/item/storage/book/bible/syndicate": {
+  "vars": {
+   "iconState": "ebook",
+   "deityName": "The Syndicate",
+   "throwSpeed": 2,
+   "throwforce": 18,
+   "throwRange": 7,
+   "force": 18,
+   "hitsound": "sound/weapons/sear.ogg",
+   "damtype": "fire",
+   "name": "Syndicate Tome",
+   "attackVerb": [
+    "attacked",
+    "burned",
+    "blessed",
+    "damned",
+    "scorched"
+   ],
+   "uses": 1
+  },
+  "parent": "/obj/item/storage/book/bible"
+ },
+ "/obj/item/storage/box": {
+  "vars": {
+   "name": "box",
+   "desc": "It's just an ordinary box.",
+   "iconState": "box",
+   "itemState": "syringe_kit",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "resistanceFlags": 4,
+   "foldable": {
+    "$type": "/obj/item/stack/sheet/cardboard"
+   },
+   "illustration": "writing"
+  },
+  "parent": "/obj/item/storage"
+ },
+ "/obj/item/storage/box/PDAs": {
+  "vars": {
+   "name": "spare PDAs",
+   "desc": "A box of spare PDA microcomputers.",
+   "illustration": "pda"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/actionfigure": {
+  "vars": {
+   "name": "box of action figures",
+   "desc": "The latest set of collectable action figures.",
+   "iconState": "box"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/alienhandcuffs": {
+  "vars": {
+   "name": "box of spare handcuffs",
+   "desc": "A box full of handcuffs.",
+   "iconState": "alienbox",
+   "illustration": "handcuff"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/beakers": {
+  "vars": {
+   "name": "beaker variety box",
+   "illustration": "beaker"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/beakers/bluespace": {
+  "vars": {
+   "name": "box of bluespace beakers",
+   "illustration": "beaker"
+  },
+  "parent": "/obj/item/storage/box/beakers"
+ },
+ "/obj/item/storage/box/beanbag": {
+  "vars": {
+   "name": "box of beanbags",
+   "desc": "A box full of beanbag shells.",
+   "iconState": "rubbershot_box",
+   "illustration": null
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/bodybags": {
+  "vars": {
+   "name": "body bags",
+   "desc": "The label indicates that it contains body bags.",
+   "illustration": "bodybags"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/chemimp": {
+  "vars": {
+   "name": "boxed chemical implant kit",
+   "desc": "Box of stuff used to implant chemicals.",
+   "illustration": "implant"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/clown": {
+  "vars": {
+   "name": "clown box",
+   "desc": "A colorful cardboard box for the clown",
+   "illustration": "clown"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/condimentbottles": {
+  "vars": {
+   "name": "box of condiment bottles",
+   "desc": "It has a large ketchup smear on it."
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/contractor": {
+  "vars": {},
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/contractor/fulton_extraction": {
+  "vars": {
+   "name": "Fulton Extraction Kit",
+   "iconState": "syndiebox",
+   "illustration": "writing_syndie"
+  },
+  "parent": "/obj/item/storage/box/contractor"
+ },
+ "/obj/item/storage/box/cups": {
+  "vars": {
+   "name": "box of paper cups",
+   "desc": "It has pictures of paper cups on the front."
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/cyber_implants": {
+  "vars": {
+   "name": "boxed cybernetic implants",
+   "desc": "A sleek, sturdy box.",
+   "iconState": "cyber_implants",
+   "boxed": [
+    {
+     "$type": "/obj/item/autosurgeon/thermal_eyes"
+    },
+    {
+     "$type": "/obj/item/autosurgeon/xray_eyes"
+    },
+    {
+     "$type": "/obj/item/autosurgeon/anti_stun"
+    },
+    {
+     "$type": "/obj/item/autosurgeon/reviver"
+    }
+   ],
+   "amount": 5
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/deputy": {
+  "vars": {
+   "name": "box of deputy armbands",
+   "desc": "To be issued to those authorized to act as deputy of security."
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/dishdrive": {
+  "vars": {
+   "name": "DIY Dish Drive Kit",
+   "desc": "Contains everything you need to build your own Dish Drive!",
+   "customPremiumPrice": 200
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/disks": {
+  "vars": {
+   "name": "diskette box",
+   "illustration": "disk_kit"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/disks_nanite": {
+  "vars": {
+   "name": "nanite program disks box",
+   "illustration": "disk_kit"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/disks_plantgene": {
+  "vars": {
+   "name": "plant data disks box",
+   "illustration": "disk_kit"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/donkpockets": {
+  "vars": {
+   "name": "box of donk-pockets",
+   "desc": "<B>Instructions:</B> <I>Heat in microwave. Product will cool if not eaten within seven minutes.</I>",
+   "iconState": "donkpocketbox",
+   "illustration": null
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/drinkingglasses": {
+  "vars": {
+   "name": "box of drinking glasses",
+   "desc": "It has a picture of drinking glasses on it."
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/emps": {
+  "vars": {
+   "name": "box of emp grenades",
+   "desc": "A box with 5 emp grenades.",
+   "illustration": "flashbang"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/emptysandbags": {
+  "vars": {
+   "name": "box of empty sandbags"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/evidence": {
+  "vars": {
+   "name": "evidence bag box",
+   "desc": "A box claiming to contain evidence bags."
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/exileimp": {
+  "vars": {
+   "name": "boxed exile implant kit",
+   "desc": "Box of exile implants. It has a picture of a clown being booted through the Gateway.",
+   "illustration": "implant"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/fakesyndiesuit": {
+  "vars": {
+   "name": "boxed space suit and helmet",
+   "desc": "A sleek, sturdy box used to hold replica spacesuits.",
+   "iconState": "syndiebox"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/firingpins": {
+  "vars": {
+   "name": "box of standard firing pins",
+   "desc": "A box full of standard firing pins, to allow newly-developed firearms to operate.",
+   "illustration": "id"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/flashbangs": {
+  "vars": {
+   "name": "box of flashbangs (WARNING)",
+   "desc": "<B>WARNING: These devices are extremely dangerous and can cause blindness or deafness in repeated use.</B>",
+   "iconState": "secbox",
+   "illustration": "flashbang"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/flashes": {
+  "vars": {
+   "name": "box of flashbulbs",
+   "desc": "<B>WARNING: Flashes can cause serious eye damage, protective eyewear is required.</B>",
+   "iconState": "secbox",
+   "illustration": "flashbang"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/fountainpens": {
+  "vars": {
+   "name": "box of fountain pens"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/gloves": {
+  "vars": {
+   "name": "box of latex gloves",
+   "desc": "Contains sterile latex gloves.",
+   "illustration": "latex"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/gorillacubes": {
+  "vars": {
+   "name": "gorilla cube box",
+   "desc": "Waffle Co. brand gorilla cubes. Do not taunt.",
+   "iconState": "monkeycubebox",
+   "illustration": null
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/handcuffs": {
+  "vars": {
+   "name": "box of spare handcuffs",
+   "desc": "A box full of handcuffs.",
+   "iconState": "secbox",
+   "illustration": "handcuff"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/hero": {
+  "vars": {
+   "name": "Courageous Tomb Raider - 1940's."
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/hero/astronaut": {
+  "vars": {
+   "name": "First Man on the Moon - 1960's."
+  },
+  "parent": "/obj/item/storage/box/hero"
+ },
+ "/obj/item/storage/box/hero/scottish": {
+  "vars": {
+   "name": "Braveheart, the Scottish rebel - 1300's."
+  },
+  "parent": "/obj/item/storage/box/hero"
+ },
+ "/obj/item/storage/box/holy": {
+  "vars": {
+   "name": "Templar Kit"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/holy/follower": {
+  "vars": {
+   "name": "Followers of the Chaplain Kit"
+  },
+  "parent": "/obj/item/storage/box/holy"
+ },
+ "/obj/item/storage/box/holy/sentinel": {
+  "vars": {
+   "name": "Stone Sentinel Kit"
+  },
+  "parent": "/obj/item/storage/box/holy"
+ },
+ "/obj/item/storage/box/holy/student": {
+  "vars": {
+   "name": "Profane Scholar Kit"
+  },
+  "parent": "/obj/item/storage/box/holy"
+ },
+ "/obj/item/storage/box/holy/witchhunter": {
+  "vars": {
+   "name": "Witchhunter Kit"
+  },
+  "parent": "/obj/item/storage/box/holy"
+ },
+ "/obj/item/storage/box/holy_grenades": {
+  "vars": {
+   "name": "box of holy hand grenades",
+   "desc": "Contains several grenades used to rapidly purge heresy.",
+   "illustration": "flashbang"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/hug": {
+  "vars": {
+   "name": "box of hugs",
+   "desc": "A special box for sensitive people.",
+   "iconState": "hugbox",
+   "illustration": "heart",
+   "foldable": null
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/ids": {
+  "vars": {
+   "name": "box of spare IDs",
+   "desc": "Has so many empty IDs.",
+   "illustration": "id"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/ingredients": {
+  "vars": {
+   "name": "ingredients box",
+   "illustration": "fruit"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/ingredients/american": {
+  "vars": {
+   "themeName": "american"
+  },
+  "parent": "/obj/item/storage/box/ingredients"
+ },
+ "/obj/item/storage/box/ingredients/carnivore": {
+  "vars": {
+   "themeName": "carnivore"
+  },
+  "parent": "/obj/item/storage/box/ingredients"
+ },
+ "/obj/item/storage/box/ingredients/delights": {
+  "vars": {
+   "themeName": "delights"
+  },
+  "parent": "/obj/item/storage/box/ingredients"
+ },
+ "/obj/item/storage/box/ingredients/exotic": {
+  "vars": {
+   "themeName": "exotic"
+  },
+  "parent": "/obj/item/storage/box/ingredients"
+ },
+ "/obj/item/storage/box/ingredients/fiesta": {
+  "vars": {
+   "themeName": "fiesta"
+  },
+  "parent": "/obj/item/storage/box/ingredients"
+ },
+ "/obj/item/storage/box/ingredients/fruity": {
+  "vars": {
+   "themeName": "fruity"
+  },
+  "parent": "/obj/item/storage/box/ingredients"
+ },
+ "/obj/item/storage/box/ingredients/grains": {
+  "vars": {
+   "themeName": "grains"
+  },
+  "parent": "/obj/item/storage/box/ingredients"
+ },
+ "/obj/item/storage/box/ingredients/italian": {
+  "vars": {
+   "themeName": "italian"
+  },
+  "parent": "/obj/item/storage/box/ingredients"
+ },
+ "/obj/item/storage/box/ingredients/sweets": {
+  "vars": {
+   "themeName": "sweets"
+  },
+  "parent": "/obj/item/storage/box/ingredients"
+ },
+ "/obj/item/storage/box/ingredients/vegetarian": {
+  "vars": {
+   "themeName": "vegetarian"
+  },
+  "parent": "/obj/item/storage/box/ingredients"
+ },
+ "/obj/item/storage/box/ingredients/wildcard": {
+  "vars": {
+   "themeName": "wildcard"
+  },
+  "parent": "/obj/item/storage/box/ingredients"
+ },
+ "/obj/item/storage/box/injectors": {
+  "vars": {
+   "name": "box of DNA injectors",
+   "desc": "This box contains injectors, it seems."
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/itemset": {
+  "vars": {},
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/itemset/crusader": {
+  "vars": {
+   "name": "Crusader's Armour Set",
+   "desc": "This armour is said to be based on the armor of kings on another world thousands of years ago, who tended to assassinate, conspire, and plot against everyone who tried to do the same to them.  Some things never change."
+  },
+  "parent": "/obj/item/storage/box/itemset"
+ },
+ "/obj/item/storage/box/lasertagpins": {
+  "vars": {
+   "name": "box of laser tag firing pins",
+   "desc": "A box full of laser tag firing pins, to allow newly-developed firearms to require wearing brightly coloured plastic armor before being able to be used.",
+   "illustration": "id"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/lethalshot": {
+  "vars": {
+   "name": "box of lethal shotgun shots",
+   "desc": "A box full of lethal shots, designed for riot shotguns.",
+   "iconState": "lethalshot_box",
+   "illustration": null
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/lights": {
+  "vars": {
+   "name": "box of replacement bulbs",
+   "icon": "icons/obj/storage.dmi",
+   "illustration": "light",
+   "desc": "This box is shaped on the inside so that only light tubes and bulbs fit.",
+   "itemState": "syringe_kit",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "foldable": {
+    "$type": "/obj/item/stack/sheet/cardboard"
+   }
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/lights/mixed": {
+  "vars": {
+   "name": "box of replacement lights",
+   "illustration": "lightmixed"
+  },
+  "parent": "/obj/item/storage/box/lights"
+ },
+ "/obj/item/storage/box/lights/tubes": {
+  "vars": {
+   "name": "box of replacement tubes",
+   "illustration": "lighttube"
+  },
+  "parent": "/obj/item/storage/box/lights"
+ },
+ "/obj/item/storage/box/masks": {
+  "vars": {
+   "name": "box of sterile masks",
+   "desc": "This box contains sterile medical masks.",
+   "illustration": "sterile"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/matches": {
+  "vars": {
+   "name": "matchbox",
+   "desc": "A small box of Almost But Not Quite Plasma Premium Matches.",
+   "icon": "icons/obj/cigarettes.dmi",
+   "iconState": "matchbox",
+   "itemState": "zippo",
+   "wClass": 1,
+   "slotFlags": 512
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/mechabeacons": {
+  "vars": {
+   "name": "exosuit tracking beacons"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/medigels": {
+  "vars": {
+   "name": "box of medical gels",
+   "desc": "A box full of medical gel applicators, with unscrewable caps and precision spray heads."
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/medipens": {
+  "vars": {
+   "name": "box of medipens",
+   "desc": "A box full of epinephrine MediPens.",
+   "illustration": "syringe"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/medipens/utility": {
+  "vars": {
+   "name": "stimpack value kit",
+   "desc": "A box with several stimpack medipens for the economical miner.",
+   "illustration": "syringe"
+  },
+  "parent": "/obj/item/storage/box/medipens"
+ },
+ "/obj/item/storage/box/metalfoam": {
+  "vars": {
+   "name": "box of metal foam grenades",
+   "desc": "To be used to rapidly seal hull breaches.",
+   "illustration": "flashbang"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/mime": {
+  "vars": {
+   "name": "invisible box",
+   "desc": "Unfortunately not large enough to trap the mime.",
+   "foldable": null,
+   "iconState": "box",
+   "itemState": null,
+   "alpha": 0
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/minertracker": {
+  "vars": {
+   "name": "boxed tracking implant kit",
+   "desc": "For finding those who have died on the accursed lavaworld.",
+   "illustration": "implant"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/monkeycubes": {
+  "vars": {
+   "name": "monkey cube box",
+   "desc": "Drymate brand monkey cubes. Just add water!",
+   "iconState": "monkeycubebox",
+   "illustration": null,
+   "cubeType": {
+    "$type": "/obj/item/reagent_containers/food/snacks/monkeycube"
+   }
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/monkeycubes/syndicate": {
+  "vars": {
+   "desc": "Waffle Co. brand monkey cubes. Just add water and a dash of subterfuge!",
+   "cubeType": {
+    "$type": "/obj/item/reagent_containers/food/snacks/monkeycube/syndicate"
+   }
+  },
+  "parent": "/obj/item/storage/box/monkeycubes"
+ },
+ "/obj/item/storage/box/mousetraps": {
+  "vars": {
+   "name": "box of Pest-B-Gon mousetraps",
+   "desc": "<span class='alert'>Keep out of reach of children.</span>",
+   "illustration": "mousetrap"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/papersack": {
+  "vars": {
+   "name": "paper sack",
+   "desc": "A sack neatly crafted out of paper.",
+   "iconState": "paperbag_None",
+   "itemState": "paperbag_None",
+   "resistanceFlags": 4,
+   "foldable": null,
+   "design": "None"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/pillbottles": {
+  "vars": {
+   "name": "box of pill bottles",
+   "desc": "It has pictures of pill bottles on its front.",
+   "illustration": "pillbox"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/pinpointer_pairs": {
+  "vars": {
+   "name": "pinpointer pair box"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/prisoner": {
+  "vars": {
+   "name": "box of prisoner IDs",
+   "desc": "Take away their last shred of dignity, their name.",
+   "illustration": "id"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/rndboards": {
+  "vars": {
+   "name": " the liberator's legacy",
+   "desc": "A box containing a gift for worthy golems."
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/rubbershot": {
+  "vars": {
+   "name": "box of rubber shots",
+   "desc": "A box full of rubber shots, designed for riot shotguns.",
+   "iconState": "rubbershot_box",
+   "illustration": null
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/rxglasses": {
+  "vars": {
+   "name": "box of prescription glasses",
+   "desc": "This box contains nerd glasses.",
+   "illustration": "glasses"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/seccarts": {
+  "vars": {
+   "name": "box of PDA security cartridges",
+   "desc": "A box full of PDA cartridges used by Security.",
+   "illustration": "pda"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/silver_ids": {
+  "vars": {
+   "name": "box of spare silver IDs",
+   "desc": "Shiny IDs for important people.",
+   "illustration": "id"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/silver_sulf": {
+  "vars": {
+   "name": "box of silver sulfadiazine patches",
+   "desc": "Contains patches used to treat burns."
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/smart_metal_foam": {
+  "vars": {
+   "name": "box of smart metal foam grenades",
+   "desc": "Used to rapidly seal hull breaches. This variety conforms to the walls of its area.",
+   "illustration": "flashbang"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/snappops": {
+  "vars": {
+   "name": "snap pop box",
+   "desc": "Eight wrappers of fun! Ages 8 and up. Not suitable for children.",
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "spbox"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/stockparts": {
+  "vars": {},
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/stockparts/basic": {
+  "vars": {
+   "name": "box of stock parts",
+   "desc": "Contains a variety of basic stock parts."
+  },
+  "parent": "/obj/item/storage/box/stockparts"
+ },
+ "/obj/item/storage/box/stockparts/deluxe": {
+  "vars": {
+   "name": "box of deluxe stock parts",
+   "desc": "Contains a variety of deluxe stock parts.",
+   "iconState": "syndiebox"
+  },
+  "parent": "/obj/item/storage/box/stockparts"
+ },
+ "/obj/item/storage/box/syndicate": {
+  "vars": {},
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/syndicate/contract_kit": {
+  "vars": {
+   "name": "Contract Kit",
+   "desc": "Supplied to Syndicate contractors.",
+   "iconState": "syndiebox",
+   "illustration": "writing_syndie"
+  },
+  "parent": "/obj/item/storage/box/syndicate"
+ },
+ "/obj/item/storage/box/syndicate/contractor_loadout": {
+  "vars": {
+   "name": "Standard Loadout",
+   "desc": "Supplied to Syndicate contractors, providing their specialised space suit and chameleon uniform.",
+   "iconState": "syndiebox",
+   "illustration": "writing_syndie"
+  },
+  "parent": "/obj/item/storage/box/syndicate"
+ },
+ "/obj/item/storage/box/syndie_kit": {
+  "vars": {
+   "name": "box",
+   "desc": "A sleek, sturdy box.",
+   "iconState": "syndiebox",
+   "illustration": "writing_syndie"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/syndie_kit/bee_grenades": {
+  "vars": {
+   "name": "buzzkill grenade box",
+   "desc": "A sleek, sturdy box with a buzzing noise coming from the inside. Uh oh."
+  },
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syndie_kit/bioterror": {
+  "vars": {
+   "name": "bioterror syringe box"
+  },
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syndie_kit/chameleon": {
+  "vars": {
+   "name": "chameleon kit"
+  },
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syndie_kit/chemical": {
+  "vars": {
+   "name": "chemical kit"
+  },
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syndie_kit/emp": {
+  "vars": {
+   "name": "EMP kit"
+  },
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syndie_kit/guardian": {
+  "vars": {
+   "name": "holoparasite injector kit"
+  },
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syndie_kit/imp_adrenal": {
+  "vars": {
+   "name": "adrenal implant box"
+  },
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syndie_kit/imp_freedom": {
+  "vars": {
+   "name": "freedom implant box"
+  },
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syndie_kit/imp_macrobomb": {
+  "vars": {
+   "name": "macrobomb implant box"
+  },
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syndie_kit/imp_microbomb": {
+  "vars": {
+   "name": "microbomb implant box"
+  },
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syndie_kit/imp_radio": {
+  "vars": {
+   "name": "syndicate radio implant box"
+  },
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syndie_kit/imp_stealth": {
+  "vars": {
+   "name": "stealth implant box"
+  },
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syndie_kit/imp_storage": {
+  "vars": {
+   "name": "storage implant box"
+  },
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syndie_kit/imp_uplink": {
+  "vars": {
+   "name": "uplink implant box"
+  },
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syndie_kit/nuke": {
+  "vars": {
+   "name": "box"
+  },
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syndie_kit/origami_bundle": {
+  "vars": {
+   "name": "origami kit",
+   "desc": "A box full of a number of rather masterfully engineered paper planes and a manual on \"The Art of Origami\"."
+  },
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syndie_kit/space": {
+  "vars": {
+   "name": "boxed space suit and helmet"
+  },
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syndie_kit/supermatter": {
+  "vars": {
+   "name": "box"
+  },
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syndie_kit/tuberculosisgrenade": {
+  "vars": {
+   "name": "virus grenade kit"
+  },
+  "parent": "/obj/item/storage/box/syndie_kit"
+ },
+ "/obj/item/storage/box/syringes": {
+  "vars": {
+   "name": "syringe variety box",
+   "desc": "A box full of syringes.",
+   "illustration": "syringe"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/teargas": {
+  "vars": {
+   "name": "box of tear gas grenades (WARNING)",
+   "desc": "<B>WARNING: These devices are extremely dangerous and can cause blindness and skin irritation.</B>",
+   "illustration": "flashbang"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/trackimp": {
+  "vars": {
+   "name": "boxed tracking implant kit",
+   "desc": "Box full of scum-bag tracking utensils.",
+   "illustration": "implant"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/wall_flash": {
+  "vars": {
+   "name": "wall-mounted flash kit",
+   "desc": "This box contains everything necessary to build a wall-mounted flash. <B>WARNING: Flashes can cause serious eye damage, protective eyewear is required.</B>",
+   "illustration": "flashbang"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/box/zipties": {
+  "vars": {
+   "name": "box of spare zipties",
+   "desc": "A box full of zipties.",
+   "iconState": "secbox",
+   "illustration": "handcuff"
+  },
+  "parent": "/obj/item/storage/box"
+ },
+ "/obj/item/storage/briefcase": {
+  "vars": {
+   "name": "briefcase",
+   "desc": "It's made of AUTHENTIC faux-leather and has a price-tag still attached. Its owner must be a real professional.",
+   "iconState": "briefcase",
+   "lefthandFile": "icons/mob/inhands/equipment/briefcase_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/briefcase_righthand.dmi",
+   "flags1": 32,
+   "force": 8,
+   "hitsound": "swing_hit",
+   "throwSpeed": 2,
+   "throwRange": 4,
+   "wClass": 4,
+   "attackVerb": [
+    "bashed",
+    "battered",
+    "bludgeoned",
+    "thrashed",
+    "whacked"
+   ],
+   "resistanceFlags": 4,
+   "maxIntegrity": 150,
+   "folderPath": {
+    "$type": "/obj/item/folder"
+   }
+  },
+  "parent": "/obj/item/storage"
+ },
+ "/obj/item/storage/briefcase/launchpad": {
+  "vars": {},
+  "parent": "/obj/item/storage/briefcase"
+ },
+ "/obj/item/storage/briefcase/lawyer": {
+  "vars": {
+   "folderPath": {
+    "$type": "/obj/item/folder/blue"
+   }
+  },
+  "parent": "/obj/item/storage/briefcase"
+ },
+ "/obj/item/storage/briefcase/sniperbundle": {
+  "vars": {
+   "desc": "Its label reads \"genuine hardened Captain leather\", but suspiciously has no other tags or branding. Smells like L'Air du Temps.",
+   "force": 10
+  },
+  "parent": "/obj/item/storage/briefcase"
+ },
+ "/obj/item/storage/crayons": {
+  "vars": {
+   "name": "box of crayons",
+   "desc": "A box of crayons for all your rune drawing needs.",
+   "icon": "icons/obj/crayons.dmi",
+   "iconState": "crayonbox",
+   "wClass": 2
+  },
+  "parent": "/obj/item/storage"
+ },
+ "/obj/item/storage/fancy": {
+  "vars": {
+   "icon": "icons/obj/food/containers.dmi",
+   "iconState": "donutbox6",
+   "name": "donut box",
+   "desc": "Mmm. Donuts.",
+   "resistanceFlags": 4,
+   "iconType": "donut",
+   "spawnType": null,
+   "fancyOpen": false
+  },
+  "parent": "/obj/item/storage"
+ },
+ "/obj/item/storage/fancy/candle_box": {
+  "vars": {
+   "name": "candle pack",
+   "desc": "A pack of red candles.",
+   "icon": "icons/obj/candle.dmi",
+   "iconState": "candlebox5",
+   "iconType": "candle",
+   "itemState": "candlebox5",
+   "throwforce": 2,
+   "slotFlags": 512,
+   "spawnType": {
+    "$type": "/obj/item/candle"
+   },
+   "fancyOpen": true
+  },
+  "parent": "/obj/item/storage/fancy"
+ },
+ "/obj/item/storage/fancy/cigarettes": {
+  "vars": {
+   "name": " Space Cigarettes packet",
+   "desc": "The most popular brand of cigarettes, sponsors of the Space Olympics.",
+   "icon": "icons/obj/cigarettes.dmi",
+   "iconState": "cig",
+   "itemState": "cigpacket",
+   "wClass": 1,
+   "throwforce": 0,
+   "slotFlags": 512,
+   "iconType": "cigarette",
+   "spawnType": {
+    "$type": "/obj/item/clothing/mask/cigarette/space_cigarette"
+   }
+  },
+  "parent": "/obj/item/storage/fancy"
+ },
+ "/obj/item/storage/fancy/cigarettes/cigars": {
+  "vars": {
+   "name": " premium cigar case",
+   "desc": "A case of premium cigars. Very expensive.",
+   "icon": "icons/obj/cigarettes.dmi",
+   "iconState": "cigarcase",
+   "wClass": 3,
+   "iconType": "premium cigar",
+   "spawnType": {
+    "$type": "/obj/item/clothing/mask/cigarette/cigar"
+   }
+  },
+  "parent": "/obj/item/storage/fancy/cigarettes"
+ },
+ "/obj/item/storage/fancy/cigarettes/cigars/cohiba": {
+  "vars": {
+   "name": " Cohiba Robusto cigar case",
+   "desc": "A case of imported Cohiba cigars, renowned for their strong flavor.",
+   "iconState": "cohibacase",
+   "spawnType": {
+    "$type": "/obj/item/clothing/mask/cigarette/cigar/cohiba"
+   }
+  },
+  "parent": "/obj/item/storage/fancy/cigarettes/cigars"
+ },
+ "/obj/item/storage/fancy/cigarettes/cigars/havana": {
+  "vars": {
+   "name": " premium Havanian cigar case",
+   "desc": "A case of classy Havanian cigars.",
+   "iconState": "cohibacase",
+   "spawnType": {
+    "$type": "/obj/item/clothing/mask/cigarette/cigar/havana"
+   }
+  },
+  "parent": "/obj/item/storage/fancy/cigarettes/cigars"
+ },
+ "/obj/item/storage/fancy/cigarettes/cigpack_cannabis": {
+  "vars": {
+   "name": " Freak Brothers' Special packet",
+   "desc": "A label on the packaging reads, \"Endorsed by Phineas, Freddy and Franklin.\"",
+   "iconState": "midori",
+   "spawnType": {
+    "$type": "/obj/item/clothing/mask/cigarette/rollie/cannabis"
+   }
+  },
+  "parent": "/obj/item/storage/fancy/cigarettes"
+ },
+ "/obj/item/storage/fancy/cigarettes/cigpack_carp": {
+  "vars": {
+   "name": " Carp Classic packet",
+   "desc": "Since 2313.",
+   "iconState": "carp",
+   "spawnType": {
+    "$type": "/obj/item/clothing/mask/cigarette/carp"
+   }
+  },
+  "parent": "/obj/item/storage/fancy/cigarettes"
+ },
+ "/obj/item/storage/fancy/cigarettes/cigpack_midori": {
+  "vars": {
+   "name": " Midori Tabako packet",
+   "desc": "You can't understand the runes, but the packet smells funny.",
+   "iconState": "midori",
+   "spawnType": {
+    "$type": "/obj/item/clothing/mask/cigarette/rollie/nicotine"
+   }
+  },
+  "parent": "/obj/item/storage/fancy/cigarettes"
+ },
+ "/obj/item/storage/fancy/cigarettes/cigpack_mindbreaker": {
+  "vars": {
+   "name": " Leary's Delight packet",
+   "desc": "Banned in over 36 galaxies.",
+   "iconState": "shadyjim",
+   "spawnType": {
+    "$type": "/obj/item/clothing/mask/cigarette/rollie/mindbreaker"
+   }
+  },
+  "parent": "/obj/item/storage/fancy/cigarettes"
+ },
+ "/obj/item/storage/fancy/cigarettes/cigpack_robust": {
+  "vars": {
+   "name": " Robust packet",
+   "desc": "Smoked by the robust.",
+   "iconState": "robust",
+   "spawnType": {
+    "$type": "/obj/item/clothing/mask/cigarette/robust"
+   }
+  },
+  "parent": "/obj/item/storage/fancy/cigarettes"
+ },
+ "/obj/item/storage/fancy/cigarettes/cigpack_robustgold": {
+  "vars": {
+   "name": " Robust Gold packet",
+   "desc": "Smoked by the truly robust.",
+   "iconState": "robustg",
+   "spawnType": {
+    "$type": "/obj/item/clothing/mask/cigarette/robustgold"
+   }
+  },
+  "parent": "/obj/item/storage/fancy/cigarettes"
+ },
+ "/obj/item/storage/fancy/cigarettes/cigpack_shadyjims": {
+  "vars": {
+   "name": " Shady Jim's Super Slims packet",
+   "desc": "Is your weight slowing you down? Having trouble running away from gravitational singularities? Can't stop stuffing your mouth? Smoke Shady Jim's Super Slims and watch all that fat burn away. Guaranteed results!",
+   "iconState": "shadyjim",
+   "spawnType": {
+    "$type": "/obj/item/clothing/mask/cigarette/shadyjims"
+   }
+  },
+  "parent": "/obj/item/storage/fancy/cigarettes"
+ },
+ "/obj/item/storage/fancy/cigarettes/cigpack_syndicate": {
+  "vars": {
+   "name": "cigarette packet",
+   "desc": "An obscure brand of cigarettes.",
+   "iconState": "syndie",
+   "spawnType": {
+    "$type": "/obj/item/clothing/mask/cigarette/syndicate"
+   }
+  },
+  "parent": "/obj/item/storage/fancy/cigarettes"
+ },
+ "/obj/item/storage/fancy/cigarettes/cigpack_uplift": {
+  "vars": {
+   "name": " Uplift Smooth packet",
+   "desc": "Your favorite brand, now menthol flavored.",
+   "iconState": "uplift",
+   "spawnType": {
+    "$type": "/obj/item/clothing/mask/cigarette/uplift"
+   }
+  },
+  "parent": "/obj/item/storage/fancy/cigarettes"
+ },
+ "/obj/item/storage/fancy/cigarettes/cigpack_xeno": {
+  "vars": {
+   "name": " Xeno Filtered packet",
+   "desc": "Loaded with 100% pure slime. And also nicotine.",
+   "iconState": "slime",
+   "spawnType": {
+    "$type": "/obj/item/clothing/mask/cigarette/xeno"
+   }
+  },
+  "parent": "/obj/item/storage/fancy/cigarettes"
+ },
+ "/obj/item/storage/fancy/cigarettes/dromedaryco": {
+  "vars": {
+   "name": " DromedaryCo packet",
+   "desc": "A packet of six imported DromedaryCo cancer sticks. A label on the packaging reads, \"Wouldn't a slow death make a change?\"",
+   "iconState": "dromedary",
+   "spawnType": {
+    "$type": "/obj/item/clothing/mask/cigarette/dromedary"
+   }
+  },
+  "parent": "/obj/item/storage/fancy/cigarettes"
+ },
+ "/obj/item/storage/fancy/donut_box": {
+  "vars": {
+   "icon": "icons/obj/food/containers.dmi",
+   "iconState": "donutbox6",
+   "iconType": "donut",
+   "name": "donut box",
+   "spawnType": {
+    "$type": "/obj/item/reagent_containers/food/snacks/donut"
+   },
+   "fancyOpen": true
+  },
+  "parent": "/obj/item/storage/fancy"
+ },
+ "/obj/item/storage/fancy/egg_box": {
+  "vars": {
+   "icon": "icons/obj/food/containers.dmi",
+   "itemState": "eggbox",
+   "iconState": "eggbox",
+   "iconType": "egg",
+   "lefthandFile": "icons/mob/inhands/misc/food_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/food_righthand.dmi",
+   "name": "egg box",
+   "desc": "A carton for containing eggs.",
+   "spawnType": {
+    "$type": "/obj/item/reagent_containers/food/snacks/egg"
+   }
+  },
+  "parent": "/obj/item/storage/fancy"
+ },
+ "/obj/item/storage/fancy/heart_box": {
+  "vars": {
+   "name": "heart-shaped box",
+   "desc": "A heart-shaped box for holding tiny chocolates.",
+   "icon": "icons/obj/food/containers.dmi",
+   "itemState": "chocolatebox",
+   "iconState": "chocolatebox",
+   "iconType": "chocolate",
+   "lefthandFile": "icons/mob/inhands/misc/food_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/food_righthand.dmi",
+   "spawnType": {
+    "$type": "/obj/item/reagent_containers/food/snacks/tinychocolate"
+   }
+  },
+  "parent": "/obj/item/storage/fancy"
+ },
+ "/obj/item/storage/fancy/rollingpapers": {
+  "vars": {
+   "name": "rolling paper pack",
+   "desc": "A pack of Nanotrasen brand rolling papers.",
+   "wClass": 1,
+   "icon": "icons/obj/cigarettes.dmi",
+   "iconState": "cig_paper_pack",
+   "iconType": "rolling paper",
+   "spawnType": {
+    "$type": "/obj/item/rollingpaper"
+   }
+  },
+  "parent": "/obj/item/storage/fancy"
+ },
+ "/obj/item/storage/firstaid": {
+  "vars": {
+   "name": "first-aid kit",
+   "desc": "It's an emergency medical kit for those serious boo-boos.",
+   "iconState": "firstaid",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "empty": false
+  },
+  "parent": "/obj/item/storage"
+ },
+ "/obj/item/storage/firstaid/advanced": {
+  "vars": {
+   "name": "advanced first aid kit",
+   "desc": "An advanced kit to help deal with advanced wounds.",
+   "iconState": "radfirstaid",
+   "itemState": "firstaid-rad",
+   "customPremiumPrice": 600
+  },
+  "parent": "/obj/item/storage/firstaid"
+ },
+ "/obj/item/storage/firstaid/ancient": {
+  "vars": {
+   "iconState": "firstaid",
+   "desc": "A first aid kit with the ability to heal common types of injuries."
+  },
+  "parent": "/obj/item/storage/firstaid"
+ },
+ "/obj/item/storage/firstaid/brute": {
+  "vars": {
+   "name": "brute trauma treatment kit",
+   "desc": "A first aid kit for when you get toolboxed.",
+   "iconState": "brute",
+   "itemState": "firstaid-brute"
+  },
+  "parent": "/obj/item/storage/firstaid"
+ },
+ "/obj/item/storage/firstaid/fire": {
+  "vars": {
+   "name": "burn treatment kit",
+   "desc": "A specialized medical kit for when the toxins lab <i>-spontaneously-</i> burns down.",
+   "iconState": "ointment",
+   "itemState": "firstaid-ointment"
+  },
+  "parent": "/obj/item/storage/firstaid"
+ },
+ "/obj/item/storage/firstaid/o2": {
+  "vars": {
+   "name": "oxygen deprivation treatment kit",
+   "desc": "A box full of oxygen goodies.",
+   "iconState": "o2",
+   "itemState": "firstaid-o2"
+  },
+  "parent": "/obj/item/storage/firstaid"
+ },
+ "/obj/item/storage/firstaid/regular": {
+  "vars": {
+   "iconState": "firstaid",
+   "desc": "A first aid kit with the ability to heal common types of injuries."
+  },
+  "parent": "/obj/item/storage/firstaid"
+ },
+ "/obj/item/storage/firstaid/tactical": {
+  "vars": {
+   "name": "combat medical kit",
+   "desc": "I hope you've got insurance.",
+   "iconState": "bezerk"
+  },
+  "parent": "/obj/item/storage/firstaid"
+ },
+ "/obj/item/storage/firstaid/toxin": {
+  "vars": {
+   "name": "toxin treatment kit",
+   "desc": "Used to treat toxic blood content and radiation poisoning.",
+   "iconState": "antitoxin",
+   "itemState": "firstaid-toxin"
+  },
+  "parent": "/obj/item/storage/firstaid"
+ },
+ "/obj/item/storage/lockbox": {
+  "vars": {
+   "name": "lockbox",
+   "desc": "A locked box.",
+   "iconState": "lockbox+l",
+   "itemState": "syringe_kit",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "wClass": 4,
+   "reqAccess": [
+    3
+   ],
+   "broken": false,
+   "open": false,
+   "iconLocked": "lockbox+l",
+   "iconClosed": "lockbox",
+   "iconBroken": "lockbox+b"
+  },
+  "parent": "/obj/item/storage"
+ },
+ "/obj/item/storage/lockbox/clusterbang": {
+  "vars": {
+   "name": "lockbox of clusterbangs",
+   "desc": "You have a bad feeling about opening this.",
+   "reqAccess": [
+    1
+   ]
+  },
+  "parent": "/obj/item/storage/lockbox"
+ },
+ "/obj/item/storage/lockbox/dueling": {
+  "vars": {
+   "name": "dueling pistol case",
+   "desc": "Let's solve this like gentlespacemen.",
+   "iconState": "medalbox+l",
+   "itemState": "syringe_kit",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "wClass": 3,
+   "reqAccess": [
+    20
+   ],
+   "iconLocked": "medalbox+l",
+   "iconClosed": "medalbox",
+   "iconBroken": "medalbox+b"
+  },
+  "parent": "/obj/item/storage/lockbox"
+ },
+ "/obj/item/storage/lockbox/loyalty": {
+  "vars": {
+   "name": "lockbox of mindshield implants",
+   "reqAccess": [
+    1
+   ]
+  },
+  "parent": "/obj/item/storage/lockbox"
+ },
+ "/obj/item/storage/lockbox/medal": {
+  "vars": {
+   "name": "medal box",
+   "desc": "A locked box used to store medals of honor.",
+   "iconState": "medalbox+l",
+   "itemState": "syringe_kit",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "wClass": 3,
+   "reqAccess": [
+    20
+   ],
+   "iconLocked": "medalbox+l",
+   "iconClosed": "medalbox",
+   "iconBroken": "medalbox+b"
+  },
+  "parent": "/obj/item/storage/lockbox"
+ },
+ "/obj/item/storage/lockbox/medal/cargo": {
+  "vars": {
+   "name": "cargo award box",
+   "desc": "A locked box used to store awards to be given to members of the cargo department.",
+   "reqAccess": [
+    41
+   ]
+  },
+  "parent": "/obj/item/storage/lockbox/medal"
+ },
+ "/obj/item/storage/lockbox/medal/sci": {
+  "vars": {
+   "name": "science medal box",
+   "desc": "A locked box used to store medals to be given to members of the science department.",
+   "reqAccess": [
+    30
+   ]
+  },
+  "parent": "/obj/item/storage/lockbox/medal"
+ },
+ "/obj/item/storage/lockbox/medal/sec": {
+  "vars": {
+   "name": "security medal box",
+   "desc": "A locked box used to store medals to be given to members of the security department.",
+   "reqAccess": [
+    58
+   ]
+  },
+  "parent": "/obj/item/storage/lockbox/medal"
+ },
+ "/obj/item/storage/lockbox/medal/service": {
+  "vars": {
+   "name": "service award box",
+   "desc": "A locked box used to store awards to be given to members of the service department.",
+   "reqAccess": [
+    57
+   ]
+  },
+  "parent": "/obj/item/storage/lockbox/medal"
+ },
+ "/obj/item/storage/part_replacer": {
+  "vars": {
+   "name": "rapid part exchange device",
+   "desc": "Special mechanical module made to store, sort, and apply standard machine parts.",
+   "iconState": "RPED",
+   "itemState": "RPED",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "wClass": 5,
+   "componentType": {
+    "$type": "/datum/component/storage/concrete/rped"
+   },
+   "worksFromDistance": false,
+   "pshoomOrBeepboopblorpzingshadashwoosh": "sound/items/rped.ogg",
+   "altSound": null
+  },
+  "parent": "/obj/item/storage"
+ },
+ "/obj/item/storage/part_replacer/bluespace": {
+  "vars": {
+   "name": "bluespace rapid part exchange device",
+   "desc": "A version of the RPED that allows for replacement of parts and scanning from a distance, along with higher capacity for parts.",
+   "iconState": "BS_RPED",
+   "wClass": 3,
+   "worksFromDistance": true,
+   "pshoomOrBeepboopblorpzingshadashwoosh": "sound/items/pshoom.ogg",
+   "altSound": "sound/items/pshoom_2.ogg",
+   "componentType": {
+    "$type": "/datum/component/storage/concrete/bluespace/rped"
+   }
+  },
+  "parent": "/obj/item/storage/part_replacer"
+ },
+ "/obj/item/storage/part_replacer/bluespace/tier1": {
+  "vars": {},
+  "parent": "/obj/item/storage/part_replacer/bluespace"
+ },
+ "/obj/item/storage/part_replacer/bluespace/tier2": {
+  "vars": {},
+  "parent": "/obj/item/storage/part_replacer/bluespace"
+ },
+ "/obj/item/storage/part_replacer/bluespace/tier3": {
+  "vars": {},
+  "parent": "/obj/item/storage/part_replacer/bluespace"
+ },
+ "/obj/item/storage/part_replacer/bluespace/tier4": {
+  "vars": {},
+  "parent": "/obj/item/storage/part_replacer/bluespace"
+ },
+ "/obj/item/storage/part_replacer/cargo": {
+  "vars": {},
+  "parent": "/obj/item/storage/part_replacer"
+ },
+ "/obj/item/storage/part_replacer/cyborg": {
+  "vars": {
+   "name": "rapid part exchange device",
+   "desc": "Special mechanical module made to store, sort, and apply standard machine parts.",
+   "iconState": "borgrped",
+   "itemState": "RPED",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi"
+  },
+  "parent": "/obj/item/storage/part_replacer"
+ },
+ "/obj/item/storage/photo_album": {
+  "vars": {
+   "name": "photo album",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "album",
+   "itemState": "briefcase",
+   "lefthandFile": "icons/mob/inhands/equipment/briefcase_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/briefcase_righthand.dmi",
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item/storage"
+ },
+ "/obj/item/storage/photo_album/CE": {
+  "vars": {
+   "persistenceId": "CE"
+  },
+  "parent": "/obj/item/storage/photo_album"
+ },
+ "/obj/item/storage/photo_album/CMO": {
+  "vars": {
+   "persistenceId": "CMO"
+  },
+  "parent": "/obj/item/storage/photo_album"
+ },
+ "/obj/item/storage/photo_album/Captain": {
+  "vars": {
+   "persistenceId": "Captain"
+  },
+  "parent": "/obj/item/storage/photo_album"
+ },
+ "/obj/item/storage/photo_album/HoP": {
+  "vars": {
+   "persistenceId": "HoP"
+  },
+  "parent": "/obj/item/storage/photo_album"
+ },
+ "/obj/item/storage/photo_album/HoS": {
+  "vars": {
+   "persistenceId": "HoS"
+  },
+  "parent": "/obj/item/storage/photo_album"
+ },
+ "/obj/item/storage/photo_album/QM": {
+  "vars": {
+   "persistenceId": "QM"
+  },
+  "parent": "/obj/item/storage/photo_album"
+ },
+ "/obj/item/storage/photo_album/RD": {
+  "vars": {
+   "persistenceId": "RD"
+  },
+  "parent": "/obj/item/storage/photo_album"
+ },
+ "/obj/item/storage/pill_bottle": {
+  "vars": {
+   "name": "pill bottle",
+   "desc": "It's an airtight container for storing medication.",
+   "iconState": "pill_canister",
+   "icon": "icons/obj/chemical.dmi",
+   "itemState": "contsolid",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "wClass": 2
+  },
+  "parent": "/obj/item/storage"
+ },
+ "/obj/item/storage/pill_bottle/aranesp": {
+  "vars": {
+   "name": "suspicious pill bottle",
+   "desc": "The label has 'fuck disablers' hastily scrawled in black marker."
+  },
+  "parent": "/obj/item/storage/pill_bottle"
+ },
+ "/obj/item/storage/pill_bottle/charcoal": {
+  "vars": {
+   "name": "bottle of charcoal pills",
+   "desc": "Contains pills used to counter toxins."
+  },
+  "parent": "/obj/item/storage/pill_bottle"
+ },
+ "/obj/item/storage/pill_bottle/charcoal/less": {
+  "vars": {},
+  "parent": "/obj/item/storage/pill_bottle/charcoal"
+ },
+ "/obj/item/storage/pill_bottle/dice": {
+  "vars": {
+   "name": "bag of dice",
+   "desc": "Contains all the luck you'll ever need.",
+   "icon": "icons/obj/dice.dmi",
+   "iconState": "dicebag"
+  },
+  "parent": "/obj/item/storage/pill_bottle"
+ },
+ "/obj/item/storage/pill_bottle/epinephrine": {
+  "vars": {
+   "name": "bottle of epinephrine pills",
+   "desc": "Contains pills used to stabilize patients."
+  },
+  "parent": "/obj/item/storage/pill_bottle"
+ },
+ "/obj/item/storage/pill_bottle/floorpill": {
+  "vars": {
+   "name": "bottle of floorpills",
+   "desc": "An old pill bottle. It smells musty."
+  },
+  "parent": "/obj/item/storage/pill_bottle"
+ },
+ "/obj/item/storage/pill_bottle/happiness": {
+  "vars": {
+   "name": "happiness pill bottle",
+   "desc": "The label is long gone, in its place an 'H' written with a marker."
+  },
+  "parent": "/obj/item/storage/pill_bottle"
+ },
+ "/obj/item/storage/pill_bottle/happy": {
+  "vars": {
+   "name": "suspicious pill bottle",
+   "desc": "There is a smiley on the top."
+  },
+  "parent": "/obj/item/storage/pill_bottle"
+ },
+ "/obj/item/storage/pill_bottle/iron": {
+  "vars": {
+   "name": "bottle of iron pills",
+   "desc": "Contains pills used to reduce blood loss slowly.The tag in the bottle states 'Only take one each five minutes'."
+  },
+  "parent": "/obj/item/storage/pill_bottle"
+ },
+ "/obj/item/storage/pill_bottle/lsd": {
+  "vars": {
+   "name": "suspicious pill bottle",
+   "desc": "There is a crude drawing which could be either a mushroom, or a deformed moon."
+  },
+  "parent": "/obj/item/storage/pill_bottle"
+ },
+ "/obj/item/storage/pill_bottle/mannitol": {
+  "vars": {
+   "name": "bottle of mannitol pills",
+   "desc": "Contains pills used to treat brain damage."
+  },
+  "parent": "/obj/item/storage/pill_bottle"
+ },
+ "/obj/item/storage/pill_bottle/mining": {
+  "vars": {
+   "name": "bottle of patches",
+   "desc": "Contains patches used to treat brute and burn damage."
+  },
+  "parent": "/obj/item/storage/pill_bottle"
+ },
+ "/obj/item/storage/pill_bottle/mutadone": {
+  "vars": {
+   "name": "bottle of mutadone pills",
+   "desc": "Contains pills used to treat genetic abnormalities."
+  },
+  "parent": "/obj/item/storage/pill_bottle"
+ },
+ "/obj/item/storage/pill_bottle/neurine": {
+  "vars": {
+   "name": "bottle of neurine pills",
+   "desc": "Contains pills to treat non-severe mental traumas."
+  },
+  "parent": "/obj/item/storage/pill_bottle"
+ },
+ "/obj/item/storage/pill_bottle/penacid": {
+  "vars": {
+   "name": "bottle of pentetic acid pills",
+   "desc": "Contains pills to expunge radiation and toxins."
+  },
+  "parent": "/obj/item/storage/pill_bottle"
+ },
+ "/obj/item/storage/pill_bottle/potassiodide": {
+  "vars": {
+   "name": "bottle of potassium iodide pills",
+   "desc": "Contains pills used to reduce radiation damage."
+  },
+  "parent": "/obj/item/storage/pill_bottle"
+ },
+ "/obj/item/storage/pill_bottle/psicodine": {
+  "vars": {
+   "name": "bottle of psicodine pills",
+   "desc": "Contains pills used to treat mental distress and traumas."
+  },
+  "parent": "/obj/item/storage/pill_bottle"
+ },
+ "/obj/item/storage/pill_bottle/stimulant": {
+  "vars": {
+   "name": "bottle of stimulant pills",
+   "desc": "Guaranteed to give you that extra burst of energy during a long shift!"
+  },
+  "parent": "/obj/item/storage/pill_bottle"
+ },
+ "/obj/item/storage/pill_bottle/trophazole": {
+  "vars": {
+   "name": "bottle of trophazole pills",
+   "desc": "Contains pills used to treat brute damage.The tag in the bottle states 'Eat before ingesting'."
+  },
+  "parent": "/obj/item/storage/pill_bottle"
+ },
+ "/obj/item/storage/pill_bottle/zoom": {
+  "vars": {
+   "name": "suspicious pill bottle",
+   "desc": "The label is pretty old and almost unreadable, you recognize some chemical compounds."
+  },
+  "parent": "/obj/item/storage/pill_bottle"
+ },
+ "/obj/item/storage/pod": {
+  "vars": {
+   "name": "emergency space suits",
+   "desc": "A wall mounted safe containing space suits. Will only open in emergencies.",
+   "anchored": true,
+   "density": false,
+   "icon": "icons/obj/storage.dmi",
+   "iconState": "safe",
+   "unlocked": false
+  },
+  "parent": "/obj/item/storage"
+ },
+ "/obj/item/storage/secure": {
+  "vars": {
+   "name": "secstorage",
+   "iconLocking": "secureb",
+   "iconSparking": "securespark",
+   "iconOpened": "secure0",
+   "code": "",
+   "lCode": null,
+   "lSet": 0,
+   "lSetshort": 0,
+   "lHacking": 0,
+   "open": false,
+   "wClass": 3,
+   "desc": "This shouldn't exist. If it does, create an issue report."
+  },
+  "parent": "/obj/item/storage"
+ },
+ "/obj/item/storage/secure/briefcase": {
+  "vars": {
+   "name": "secure briefcase",
+   "icon": "icons/obj/storage.dmi",
+   "iconState": "secure",
+   "itemState": "sec-case",
+   "lefthandFile": "icons/mob/inhands/equipment/briefcase_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/briefcase_righthand.dmi",
+   "desc": "A large briefcase with a digital locking system.",
+   "force": 8,
+   "hitsound": "swing_hit",
+   "throwSpeed": 2,
+   "throwRange": 4,
+   "wClass": 4,
+   "attackVerb": [
+    "bashed",
+    "battered",
+    "bludgeoned",
+    "thrashed",
+    "whacked"
+   ]
+  },
+  "parent": "/obj/item/storage/secure"
+ },
+ "/obj/item/storage/secure/briefcase/syndie": {
+  "vars": {
+   "force": 15
+  },
+  "parent": "/obj/item/storage/secure/briefcase"
+ },
+ "/obj/item/storage/secure/safe": {
+  "vars": {
+   "name": "secure safe",
+   "icon": "icons/obj/storage.dmi",
+   "iconState": "safe",
+   "iconOpened": "safe0",
+   "iconLocking": "safeb",
+   "iconSparking": "safespark",
+   "desc": "Excellent for securing things away from grubby hands.",
+   "force": 8,
+   "wClass": 6,
+   "anchored": true,
+   "density": false
+  },
+  "parent": "/obj/item/storage/secure"
+ },
+ "/obj/item/storage/secure/safe/HoS": {
+  "vars": {
+   "name": "head of security's safe"
+  },
+  "parent": "/obj/item/storage/secure/safe"
+ },
+ "/obj/item/storage/secure/safe/sc_ssafe": {
+  "vars": {
+   "name": "Captain's secure safe"
+  },
+  "parent": "/obj/item/storage/secure/safe"
+ },
+ "/obj/item/storage/spooky": {
+  "vars": {
+   "name": "trick-o-treat bag",
+   "desc": "A pumpkin-shaped bag that holds all sorts of goodies!",
+   "icon": "icons/obj/halloween_items.dmi",
+   "iconState": "treatbag"
+  },
+  "parent": "/obj/item/storage"
+ },
+ "/obj/item/storage/toolbox": {
+  "vars": {
+   "name": "toolbox",
+   "desc": "Danger. Very robust.",
+   "iconState": "toolbox_default",
+   "itemState": "toolbox_default",
+   "lefthandFile": "icons/mob/inhands/equipment/toolbox_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/toolbox_righthand.dmi",
+   "flags1": 32,
+   "force": 12,
+   "throwforce": 12,
+   "throwSpeed": 2,
+   "throwRange": 7,
+   "wClass": 4,
+   "materials": {
+    "/datum/material/iron": 500
+   },
+   "attackVerb": [
+    "robusted"
+   ],
+   "hitsound": "sound/weapons/smash.ogg",
+   "customMaterials": {
+    "/datum/material/iron": 500
+   },
+   "latches": "single_latch",
+   "hasLatches": true
+  },
+  "parent": "/obj/item/storage"
+ },
+ "/obj/item/storage/toolbox/ammo": {
+  "vars": {
+   "name": "ammo box",
+   "desc": "It contains a few clips.",
+   "iconState": "ammobox",
+   "itemState": "ammobox"
+  },
+  "parent": "/obj/item/storage/toolbox"
+ },
+ "/obj/item/storage/toolbox/artistic": {
+  "vars": {
+   "name": "artistic toolbox",
+   "desc": "A toolbox painted bright green. Why anyone would store art supplies in a toolbox is beyond you, but it has plenty of extra space.",
+   "iconState": "green",
+   "itemState": "artistic_toolbox",
+   "wClass": 6,
+   "materialFlags": 1
+  },
+  "parent": "/obj/item/storage/toolbox"
+ },
+ "/obj/item/storage/toolbox/brass": {
+  "vars": {
+   "name": "brass box",
+   "desc": "A huge brass box with several indentations in its surface.",
+   "iconState": "brassbox",
+   "itemState": null,
+   "hasLatches": false,
+   "resistanceFlags": 34,
+   "wClass": 5,
+   "attackVerb": [
+    "robusted",
+    "crushed",
+    "smashed"
+   ],
+   "materialFlags": 1,
+   "fabricatorType": {
+    "$type": "/obj/item/clockwork/replica_fabricator/scarab"
+   }
+  },
+  "parent": "/obj/item/storage/toolbox"
+ },
+ "/obj/item/storage/toolbox/brass/prefilled": {
+  "vars": {},
+  "parent": "/obj/item/storage/toolbox/brass"
+ },
+ "/obj/item/storage/toolbox/brass/prefilled/ratvar": {
+  "vars": {
+   "slabType": {
+    "$type": "/obj/item/clockwork/slab"
+   }
+  },
+  "parent": "/obj/item/storage/toolbox/brass/prefilled"
+ },
+ "/obj/item/storage/toolbox/brass/prefilled/servant": {
+  "vars": {
+   "slotFlags": 512,
+   "fabricatorType": null
+  },
+  "parent": "/obj/item/storage/toolbox/brass/prefilled"
+ },
+ "/obj/item/storage/toolbox/drone": {
+  "vars": {
+   "name": "mechanical toolbox",
+   "iconState": "blue",
+   "itemState": "toolbox_blue",
+   "materialFlags": 1
+  },
+  "parent": "/obj/item/storage/toolbox"
+ },
+ "/obj/item/storage/toolbox/electrical": {
+  "vars": {
+   "name": "electrical toolbox",
+   "iconState": "yellow",
+   "itemState": "toolbox_yellow",
+   "materialFlags": 1
+  },
+  "parent": "/obj/item/storage/toolbox"
+ },
+ "/obj/item/storage/toolbox/emergency": {
+  "vars": {
+   "name": "emergency toolbox",
+   "iconState": "red",
+   "itemState": "toolbox_red",
+   "materialFlags": 1
+  },
+  "parent": "/obj/item/storage/toolbox"
+ },
+ "/obj/item/storage/toolbox/emergency/old": {
+  "vars": {
+   "name": "rusty red toolbox",
+   "iconState": "toolbox_red_old",
+   "hasLatches": false,
+   "materialFlags": 1
+  },
+  "parent": "/obj/item/storage/toolbox/emergency"
+ },
+ "/obj/item/storage/toolbox/mechanical": {
+  "vars": {
+   "name": "mechanical toolbox",
+   "iconState": "blue",
+   "itemState": "toolbox_blue",
+   "materialFlags": 1
+  },
+  "parent": "/obj/item/storage/toolbox"
+ },
+ "/obj/item/storage/toolbox/mechanical/old": {
+  "vars": {
+   "name": "rusty blue toolbox",
+   "iconState": "toolbox_blue_old",
+   "hasLatches": false,
+   "materialFlags": 1
+  },
+  "parent": "/obj/item/storage/toolbox/mechanical"
+ },
+ "/obj/item/storage/toolbox/mechanical/old/clean": {
+  "vars": {
+   "name": "toolbox",
+   "desc": "A old, blue toolbox, it looks robust.",
+   "iconState": "oldtoolboxclean",
+   "itemState": "toolbox_blue",
+   "hasLatches": false,
+   "force": 19,
+   "throwforce": 22
+  },
+  "parent": "/obj/item/storage/toolbox/mechanical/old"
+ },
+ "/obj/item/storage/toolbox/mechanical/old/heirloom": {
+  "vars": {
+   "name": "toolbox",
+   "desc": "It's seen better days.",
+   "force": 5,
+   "wClass": 3
+  },
+  "parent": "/obj/item/storage/toolbox/mechanical/old"
+ },
+ "/obj/item/storage/toolbox/syndicate": {
+  "vars": {
+   "name": "suspicious looking toolbox",
+   "iconState": "syndicate",
+   "itemState": "toolbox_syndi",
+   "force": 15,
+   "throwforce": 18,
+   "materialFlags": 1
+  },
+  "parent": "/obj/item/storage/toolbox"
+ },
+ "/obj/item/storage/wallet": {
+  "vars": {
+   "name": "wallet",
+   "desc": "It can hold a few small and personal things.",
+   "iconState": "wallet",
+   "wClass": 2,
+   "resistanceFlags": 4,
+   "slotFlags": 256,
+   "componentType": {
+    "$type": "/datum/component/storage/concrete/wallet"
+   },
+   "frontId": null,
+   "cachedFrontId": null
+  },
+  "parent": "/obj/item/storage"
+ },
+ "/obj/item/storage/wallet/random": {
+  "vars": {
+   "iconState": "random_wallet"
+  },
+  "parent": "/obj/item/storage/wallet"
+ }
+}

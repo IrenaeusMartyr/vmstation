@@ -1,0 +1,1421 @@
+{
+ "/datum/surgery": {
+  "vars": {
+   "name": "surgery",
+   "desc": "surgery description",
+   "status": 1,
+   "steps": [],
+   "stepInProgress": false,
+   "canCancel": true,
+   "targetMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "location": "chest",
+   "requiresBodypartType": 1,
+   "possibleLocs": [],
+   "ignoreClothes": false,
+   "requiresBodypart": true,
+   "successMultiplier": 0,
+   "requiresRealBodypart": false,
+   "lyingRequired": true,
+   "selfOperable": false,
+   "requiresTech": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/surgery/advanced": {
+  "vars": {
+   "name": "advanced surgery",
+   "requiresTech": true
+  },
+  "parent": "/datum/surgery"
+ },
+ "/datum/surgery/advanced/bioware": {
+  "vars": {
+   "name": "Enhancement surgery",
+   "biowareTarget": "generic"
+  },
+  "parent": "/datum/surgery/advanced"
+ },
+ "/datum/surgery/advanced/bioware/ligament_hook": {
+  "vars": {
+   "name": "Ligament Hook",
+   "desc": {
+    "$raw": "\"A surgical procedure which reshapes the connections between torso and limbs, making it so limbs can be attached manually if severed."
+   },
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/reshape_ligaments"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "possibleLocs": [
+    "chest"
+   ],
+   "biowareTarget": "ligaments"
+  },
+  "parent": "/datum/surgery/advanced/bioware"
+ },
+ "/datum/surgery/advanced/bioware/ligament_reinforcement": {
+  "vars": {
+   "name": "Ligament Reinforcement",
+   "desc": {
+    "$raw": "\"A surgical procedure which adds a protective tissue and bone cage around the connections between the torso and limbs, preventing dismemberment."
+   },
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/reinforce_ligaments"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "possibleLocs": [
+    "chest"
+   ],
+   "biowareTarget": "ligaments"
+  },
+  "parent": "/datum/surgery/advanced/bioware"
+ },
+ "/datum/surgery/advanced/bioware/muscled_veins": {
+  "vars": {
+   "name": "Vein Muscle Membrane",
+   "desc": "A surgical procedure which adds a muscled membrane to blood vessels, allowing them to pump blood without a heart.",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/muscled_veins"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "possibleLocs": [
+    "chest"
+   ],
+   "biowareTarget": "circulation"
+  },
+  "parent": "/datum/surgery/advanced/bioware"
+ },
+ "/datum/surgery/advanced/bioware/nerve_grounding": {
+  "vars": {
+   "name": "Nerve Grounding",
+   "desc": "A surgical procedure which makes the patient's nerves act as grounding rods, protecting them from electrical shocks.",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/ground_nerves"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "possibleLocs": [
+    "chest"
+   ],
+   "biowareTarget": "nerves"
+  },
+  "parent": "/datum/surgery/advanced/bioware"
+ },
+ "/datum/surgery/advanced/bioware/nerve_splicing": {
+  "vars": {
+   "name": "Nerve Splicing",
+   "desc": "A surgical procedure which splices the patient's nerves, making them more resistant to stuns.",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/splice_nerves"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "possibleLocs": [
+    "chest"
+   ],
+   "biowareTarget": "nerves"
+  },
+  "parent": "/datum/surgery/advanced/bioware"
+ },
+ "/datum/surgery/advanced/bioware/vein_threading": {
+  "vars": {
+   "name": "Vein Threading",
+   "desc": "A surgical procedure which severely reduces the amount of blood lost in case of injury.",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/thread_veins"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "possibleLocs": [
+    "chest"
+   ],
+   "biowareTarget": "circulation"
+  },
+  "parent": "/datum/surgery/advanced/bioware"
+ },
+ "/datum/surgery/advanced/brainwashing": {
+  "vars": {
+   "name": "Brainwashing",
+   "desc": "A surgical procedure which directly implants a directive into the patient's brain, making it their absolute priority. It can be cleared using a mindshield implant.",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/saw"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/brainwash"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "targetMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "possibleLocs": [
+    "head"
+   ]
+  },
+  "parent": "/datum/surgery/advanced"
+ },
+ "/datum/surgery/advanced/experimental_dissection": {
+  "vars": {
+   "name": "Dissection",
+   "desc": "A surgical procedure which analyzes the biology of a corpse, and automatically adds new findings to the research database.",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/dissection"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "possibleLocs": [
+    "chest"
+   ],
+   "targetMobtypes": [
+    {
+     "$type": "/mob/living"
+    }
+   ],
+   "replacedBy": {
+    "$type": "/datum/surgery/advanced/experimental_dissection/adv"
+   },
+   "requiresTech": false,
+   "valueMultiplier": 1
+  },
+  "parent": "/datum/surgery/advanced"
+ },
+ "/datum/surgery/advanced/experimental_dissection/adv": {
+  "vars": {
+   "name": "Thorough Dissection",
+   "valueMultiplier": 2,
+   "replacedBy": {
+    "$type": "/datum/surgery/advanced/experimental_dissection/exp"
+   },
+   "requiresTech": true
+  },
+  "parent": "/datum/surgery/advanced/experimental_dissection"
+ },
+ "/datum/surgery/advanced/experimental_dissection/alien": {
+  "vars": {
+   "name": "Extraterrestrial Dissection",
+   "valueMultiplier": 10,
+   "requiresTech": true
+  },
+  "parent": "/datum/surgery/advanced/experimental_dissection"
+ },
+ "/datum/surgery/advanced/experimental_dissection/exp": {
+  "vars": {
+   "name": "Experimental Dissection",
+   "valueMultiplier": 5,
+   "replacedBy": {
+    "$type": "/datum/surgery/advanced/experimental_dissection/alien"
+   },
+   "requiresTech": true
+  },
+  "parent": "/datum/surgery/advanced/experimental_dissection"
+ },
+ "/datum/surgery/advanced/lobotomy": {
+  "vars": {
+   "name": "Lobotomy",
+   "desc": "An invasive surgical procedure which guarantees removal of almost all brain traumas, but might cause another permanent trauma in return.",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/saw"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/lobotomize"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "targetMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    },
+    {
+     "$type": "/mob/living/carbon/monkey"
+    }
+   ],
+   "possibleLocs": [
+    "head"
+   ],
+   "requiresBodypartType": 0
+  },
+  "parent": "/datum/surgery/advanced"
+ },
+ "/datum/surgery/advanced/necrotic_revival": {
+  "vars": {
+   "name": "Necrotic Revival",
+   "desc": "An experimental surgical procedure that stimulates the growth of a Romerol tumor inside the patient's brain. Requires zombie powder or rezadone.",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/saw"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/bionecrosis"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "possibleLocs": [
+    "head"
+   ]
+  },
+  "parent": "/datum/surgery/advanced"
+ },
+ "/datum/surgery/advanced/pacify": {
+  "vars": {
+   "name": "Pacification",
+   "desc": "A surgical procedure which permanently inhibits the aggression center of the brain, making the patient unwilling to cause direct harm.",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/saw"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/pacify"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "targetMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    },
+    {
+     "$type": "/mob/living/carbon/monkey"
+    }
+   ],
+   "possibleLocs": [
+    "head"
+   ],
+   "requiresBodypartType": 0
+  },
+  "parent": "/datum/surgery/advanced"
+ },
+ "/datum/surgery/advanced/revival": {
+  "vars": {
+   "name": "Revival",
+   "desc": "An experimental surgical procedure which involves reconstruction and reactivation of the patient's brain even long after death. The body must still be able to sustain life.",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/saw"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/revive"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "targetMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    },
+    {
+     "$type": "/mob/living/carbon/monkey"
+    }
+   ],
+   "possibleLocs": [
+    "head"
+   ],
+   "requiresBodypartType": 0
+  },
+  "parent": "/datum/surgery/advanced"
+ },
+ "/datum/surgery/advanced/viral_bonding": {
+  "vars": {
+   "name": "Viral Bonding",
+   "desc": "A surgical procedure that forces a symbiotic relationship between a virus and its host. The patient must be dosed with spaceacillin, virus food, and formaldehyde.",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/viral_bond"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "targetMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    },
+    {
+     "$type": "/mob/living/carbon/monkey"
+    }
+   ],
+   "possibleLocs": [
+    "chest"
+   ]
+  },
+  "parent": "/datum/surgery/advanced"
+ },
+ "/datum/surgery/amputation": {
+  "vars": {
+   "name": "Amputation",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/saw"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/sever_limb"
+    }
+   ],
+   "targetMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    },
+    {
+     "$type": "/mob/living/carbon/monkey"
+    }
+   ],
+   "possibleLocs": [
+    "r_arm",
+    "l_arm",
+    "l_leg",
+    "r_leg",
+    "head"
+   ],
+   "requiresBodypartType": 0
+  },
+  "parent": "/datum/surgery"
+ },
+ "/datum/surgery/augmentation": {
+  "vars": {
+   "name": "Augmentation",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/replace"
+    },
+    {
+     "$type": "/datum/surgery_step/saw"
+    },
+    {
+     "$type": "/datum/surgery_step/replace_limb"
+    }
+   ],
+   "targetMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "possibleLocs": [
+    "r_arm",
+    "l_arm",
+    "r_leg",
+    "l_leg",
+    "chest",
+    "head"
+   ],
+   "requiresRealBodypart": true
+  },
+  "parent": "/datum/surgery"
+ },
+ "/datum/surgery/brain_surgery": {
+  "vars": {
+   "name": "Brain surgery",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/saw"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/fix_brain"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "targetMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    },
+    {
+     "$type": "/mob/living/carbon/monkey"
+    }
+   ],
+   "possibleLocs": [
+    "head"
+   ],
+   "requiresBodypartType": 0
+  },
+  "parent": "/datum/surgery"
+ },
+ "/datum/surgery/cavity_implant": {
+  "vars": {
+   "name": "Cavity implant",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/handle_cavity"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "targetMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    },
+    {
+     "$type": "/mob/living/carbon/monkey"
+    }
+   ],
+   "possibleLocs": [
+    "chest"
+   ]
+  },
+  "parent": "/datum/surgery"
+ },
+ "/datum/surgery/core_removal": {
+  "vars": {
+   "name": "Core removal",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/extract_core"
+    }
+   ],
+   "targetMobtypes": [
+    {
+     "$type": "/mob/living/simple_animal/slime"
+    }
+   ],
+   "possibleLocs": [
+    "r_arm",
+    "l_arm",
+    "r_leg",
+    "l_leg",
+    "chest",
+    "head"
+   ],
+   "lyingRequired": false,
+   "ignoreClothes": true
+  },
+  "parent": "/datum/surgery"
+ },
+ "/datum/surgery/coronary_bypass": {
+  "vars": {
+   "name": "Coronary Bypass",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/saw"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/incise_heart"
+    },
+    {
+     "$type": "/datum/surgery_step/coronary_bypass"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "possibleLocs": [
+    "chest"
+   ]
+  },
+  "parent": "/datum/surgery"
+ },
+ "/datum/surgery/dental_implant": {
+  "vars": {
+   "name": "Dental implant",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/drill"
+    },
+    {
+     "$type": "/datum/surgery_step/insert_pill"
+    }
+   ],
+   "possibleLocs": [
+    "mouth"
+   ]
+  },
+  "parent": "/datum/surgery"
+ },
+ "/datum/surgery/embedded_removal": {
+  "vars": {
+   "name": "Removal of embedded objects",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/remove_object"
+    }
+   ],
+   "possibleLocs": [
+    "r_arm",
+    "l_arm",
+    "r_leg",
+    "l_leg",
+    "chest",
+    "head"
+   ]
+  },
+  "parent": "/datum/surgery"
+ },
+ "/datum/surgery/eye_surgery": {
+  "vars": {
+   "name": "Eye surgery",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/fix_eyes"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "targetMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    },
+    {
+     "$type": "/mob/living/carbon/monkey"
+    }
+   ],
+   "possibleLocs": [
+    "eyes"
+   ],
+   "requiresBodypartType": 0
+  },
+  "parent": "/datum/surgery"
+ },
+ "/datum/surgery/gender_reassignment": {
+  "vars": {
+   "name": "Gender reassignment",
+   "targetMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/reshape_genitals"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "possibleLocs": [
+    "groin"
+   ]
+  },
+  "parent": "/datum/surgery"
+ },
+ "/datum/surgery/healing": {
+  "vars": {
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/heal"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "targetMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    },
+    {
+     "$type": "/mob/living/carbon/monkey"
+    }
+   ],
+   "possibleLocs": [
+    "chest"
+   ],
+   "requiresBodypartType": 0,
+   "replacedBy": {
+    "$type": "/datum/surgery"
+   },
+   "antispam": false
+  },
+  "parent": "/datum/surgery"
+ },
+ "/datum/surgery/healing/brute": {
+  "vars": {
+   "name": "Tend Wounds (Bruises)"
+  },
+  "parent": "/datum/surgery/healing"
+ },
+ "/datum/surgery/healing/brute/basic": {
+  "vars": {
+   "name": "Tend Wounds (Bruises, Basic)",
+   "replacedBy": {
+    "$type": "/datum/surgery/healing/brute/upgraded"
+   },
+   "healingStepType": {
+    "$type": "/datum/surgery_step/heal/brute/basic"
+   },
+   "desc": "A surgical procedure that provides basic treatment for a patient's brute traumas."
+  },
+  "parent": "/datum/surgery/healing/brute"
+ },
+ "/datum/surgery/healing/brute/upgraded": {
+  "vars": {
+   "name": "Tend Wounds (Bruises, Adv.)",
+   "replacedBy": {
+    "$type": "/datum/surgery/healing/brute/upgraded/femto"
+   },
+   "requiresTech": true,
+   "healingStepType": {
+    "$type": "/datum/surgery_step/heal/brute/upgraded"
+   },
+   "desc": "A surgical procedure that provides advanced treatment for a patient's brute traumas."
+  },
+  "parent": "/datum/surgery/healing/brute"
+ },
+ "/datum/surgery/healing/brute/upgraded/femto": {
+  "vars": {
+   "name": "Tend Wounds (Bruises, Exp.)",
+   "replacedBy": {
+    "$type": "/datum/surgery/healing/combo/upgraded/femto"
+   },
+   "requiresTech": true,
+   "healingStepType": {
+    "$type": "/datum/surgery_step/heal/brute/upgraded/femto"
+   },
+   "desc": "A surgical procedure that provides experimental treatment for a patient's brute traumas."
+  },
+  "parent": "/datum/surgery/healing/brute/upgraded"
+ },
+ "/datum/surgery/healing/burn": {
+  "vars": {
+   "name": "Tend Wounds (Burn)"
+  },
+  "parent": "/datum/surgery/healing"
+ },
+ "/datum/surgery/healing/burn/basic": {
+  "vars": {
+   "name": "Tend Wounds (Burn, Basic)",
+   "replacedBy": {
+    "$type": "/datum/surgery/healing/burn/upgraded"
+   },
+   "healingStepType": {
+    "$type": "/datum/surgery_step/heal/burn/basic"
+   },
+   "desc": "A surgical procedure that provides basic treatment for a patient's burns."
+  },
+  "parent": "/datum/surgery/healing/burn"
+ },
+ "/datum/surgery/healing/burn/upgraded": {
+  "vars": {
+   "name": "Tend Wounds (Burn, Adv.)",
+   "replacedBy": {
+    "$type": "/datum/surgery/healing/burn/upgraded/femto"
+   },
+   "requiresTech": true,
+   "healingStepType": {
+    "$type": "/datum/surgery_step/heal/burn/upgraded"
+   },
+   "desc": "A surgical procedure that provides advanced treatment for a patient's burns."
+  },
+  "parent": "/datum/surgery/healing/burn"
+ },
+ "/datum/surgery/healing/burn/upgraded/femto": {
+  "vars": {
+   "name": "Tend Wounds (Burn, Exp.)",
+   "replacedBy": {
+    "$type": "/datum/surgery/healing/combo/upgraded/femto"
+   },
+   "requiresTech": true,
+   "healingStepType": {
+    "$type": "/datum/surgery_step/heal/burn/upgraded/femto"
+   },
+   "desc": "A surgical procedure that provides experimental treatment for a patient's burns."
+  },
+  "parent": "/datum/surgery/healing/burn/upgraded"
+ },
+ "/datum/surgery/healing/combo": {
+  "vars": {
+   "name": "Tend Wounds (Mixture, Basic)",
+   "replacedBy": {
+    "$type": "/datum/surgery/healing/combo/upgraded"
+   },
+   "requiresTech": true,
+   "healingStepType": {
+    "$type": "/datum/surgery_step/heal/combo"
+   },
+   "desc": "A surgical procedure that provides basic treatment for a patient's burns and brute traumas."
+  },
+  "parent": "/datum/surgery/healing"
+ },
+ "/datum/surgery/healing/combo/upgraded": {
+  "vars": {
+   "name": "Tend Wounds (Mixture, Adv.)",
+   "replacedBy": {
+    "$type": "/datum/surgery/healing/combo/upgraded/femto"
+   },
+   "healingStepType": {
+    "$type": "/datum/surgery_step/heal/combo/upgraded"
+   },
+   "desc": "A surgical procedure that provides advanced treatment for a patient's burns and brute traumas."
+  },
+  "parent": "/datum/surgery/healing/combo"
+ },
+ "/datum/surgery/healing/combo/upgraded/femto": {
+  "vars": {
+   "name": "Tend Wounds (Mixture, Exp.)",
+   "replacedBy": null,
+   "healingStepType": {
+    "$type": "/datum/surgery_step/heal/combo/upgraded/femto"
+   },
+   "desc": "A surgical procedure that provides experimental treatment for a patient's burns and brute traumas."
+  },
+  "parent": "/datum/surgery/healing/combo/upgraded"
+ },
+ "/datum/surgery/implant_removal": {
+  "vars": {
+   "name": "implant removal",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/extract_implant"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "targetMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    },
+    {
+     "$type": "/mob/living/carbon/monkey"
+    }
+   ],
+   "possibleLocs": [
+    "chest"
+   ]
+  },
+  "parent": "/datum/surgery"
+ },
+ "/datum/surgery/implant_removal/mechanic": {
+  "vars": {
+   "name": "implant removal",
+   "requiresBodypartType": 2,
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/mechanic_open"
+    },
+    {
+     "$type": "/datum/surgery_step/open_hatch"
+    },
+    {
+     "$type": "/datum/surgery_step/mechanic_unwrench"
+    },
+    {
+     "$type": "/datum/surgery_step/extract_implant"
+    },
+    {
+     "$type": "/datum/surgery_step/mechanic_wrench"
+    },
+    {
+     "$type": "/datum/surgery_step/mechanic_close"
+    }
+   ]
+  },
+  "parent": "/datum/surgery/implant_removal"
+ },
+ "/datum/surgery/lipoplasty": {
+  "vars": {
+   "name": "Lipoplasty",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/cut_fat"
+    },
+    {
+     "$type": "/datum/surgery_step/remove_fat"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "possibleLocs": [
+    "chest"
+   ]
+  },
+  "parent": "/datum/surgery"
+ },
+ "/datum/surgery/lobectomy": {
+  "vars": {
+   "name": "Lobectomy",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/saw"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/lobectomy"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "possibleLocs": [
+    "chest"
+   ]
+  },
+  "parent": "/datum/surgery"
+ },
+ "/datum/surgery/organ_extraction": {
+  "vars": {
+   "name": "Experimental organ replacement",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/extract_organ"
+    },
+    {
+     "$type": "/datum/surgery_step/gland_insert"
+    }
+   ],
+   "possibleLocs": [
+    "chest"
+   ],
+   "ignoreClothes": 1
+  },
+  "parent": "/datum/surgery"
+ },
+ "/datum/surgery/organ_manipulation": {
+  "vars": {
+   "name": "Organ manipulation",
+   "targetMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    },
+    {
+     "$type": "/mob/living/carbon/monkey"
+    }
+   ],
+   "possibleLocs": [
+    "chest",
+    "head"
+   ],
+   "requiresRealBodypart": 1,
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/saw"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/manipulate_organs"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ]
+  },
+  "parent": "/datum/surgery"
+ },
+ "/datum/surgery/organ_manipulation/alien": {
+  "vars": {
+   "name": "Alien organ manipulation",
+   "possibleLocs": [
+    "chest",
+    "head",
+    "groin",
+    "eyes",
+    "mouth",
+    "l_arm",
+    "r_arm"
+   ],
+   "targetMobtypes": [
+    {
+     "$type": "/mob/living/carbon/alien/humanoid"
+    }
+   ],
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/saw"
+    },
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/saw"
+    },
+    {
+     "$type": "/datum/surgery_step/manipulate_organs"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ]
+  },
+  "parent": "/datum/surgery/organ_manipulation"
+ },
+ "/datum/surgery/organ_manipulation/mechanic": {
+  "vars": {
+   "name": "Prosthesis organ manipulation",
+   "possibleLocs": [
+    "chest",
+    "head"
+   ],
+   "requiresBodypartType": 2,
+   "lyingRequired": false,
+   "selfOperable": true,
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/mechanic_open"
+    },
+    {
+     "$type": "/datum/surgery_step/open_hatch"
+    },
+    {
+     "$type": "/datum/surgery_step/mechanic_unwrench"
+    },
+    {
+     "$type": "/datum/surgery_step/prepare_electronics"
+    },
+    {
+     "$type": "/datum/surgery_step/manipulate_organs"
+    },
+    {
+     "$type": "/datum/surgery_step/mechanic_wrench"
+    },
+    {
+     "$type": "/datum/surgery_step/mechanic_close"
+    }
+   ]
+  },
+  "parent": "/datum/surgery/organ_manipulation"
+ },
+ "/datum/surgery/organ_manipulation/mechanic/soft": {
+  "vars": {
+   "possibleLocs": [
+    "groin",
+    "eyes",
+    "mouth",
+    "l_arm",
+    "r_arm"
+   ],
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/mechanic_open"
+    },
+    {
+     "$type": "/datum/surgery_step/open_hatch"
+    },
+    {
+     "$type": "/datum/surgery_step/prepare_electronics"
+    },
+    {
+     "$type": "/datum/surgery_step/manipulate_organs"
+    },
+    {
+     "$type": "/datum/surgery_step/mechanic_close"
+    }
+   ]
+  },
+  "parent": "/datum/surgery/organ_manipulation/mechanic"
+ },
+ "/datum/surgery/organ_manipulation/soft": {
+  "vars": {
+   "possibleLocs": [
+    "groin",
+    "eyes",
+    "mouth",
+    "l_arm",
+    "r_arm"
+   ],
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/manipulate_organs"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ]
+  },
+  "parent": "/datum/surgery/organ_manipulation"
+ },
+ "/datum/surgery/plastic_surgery": {
+  "vars": {
+   "name": "Plastic surgery",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/reshape_face"
+    },
+    {
+     "$type": "/datum/surgery_step/close"
+    }
+   ],
+   "possibleLocs": [
+    "head"
+   ]
+  },
+  "parent": "/datum/surgery"
+ },
+ "/datum/surgery/prosthetic_replacement": {
+  "vars": {
+   "name": "Prosthetic replacement",
+   "steps": [
+    {
+     "$type": "/datum/surgery_step/incise"
+    },
+    {
+     "$type": "/datum/surgery_step/clamp_bleeders"
+    },
+    {
+     "$type": "/datum/surgery_step/retract_skin"
+    },
+    {
+     "$type": "/datum/surgery_step/add_prosthetic"
+    }
+   ],
+   "targetMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    },
+    {
+     "$type": "/mob/living/carbon/monkey"
+    }
+   ],
+   "possibleLocs": [
+    "r_arm",
+    "l_arm",
+    "l_leg",
+    "r_leg",
+    "head"
+   ],
+   "requiresBodypart": false,
+   "requiresBodypartType": 0
+  },
+  "parent": "/datum/surgery"
+ }
+}

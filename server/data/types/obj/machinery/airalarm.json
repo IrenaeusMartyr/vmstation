@@ -1,0 +1,192 @@
+{
+ "/obj/machinery/airalarm": {
+  "vars": {
+   "name": "air alarm",
+   "desc": "A machine that monitors atmosphere levels. Goes off if the area is dangerous.",
+   "icon": "icons/obj/monitors.dmi",
+   "iconState": "alarm0",
+   "usePower": 1,
+   "idlePowerUsage": 4,
+   "activePowerUsage": 8,
+   "powerChannel": 3,
+   "reqAccess": [
+    24
+   ],
+   "maxIntegrity": 250,
+   "integrityFailure": 80,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 100,
+    "bomb": 0,
+    "bio": 100,
+    "rad": 100,
+    "fire": 90,
+    "acid": 30
+   },
+   "resistanceFlags": 2,
+   "dangerLevel": 0,
+   "mode": 1,
+   "locked": true,
+   "aidisabled": 0,
+   "shorted": 0,
+   "buildstage": 2,
+   "frequency": 1439,
+   "alarmFrequency": 1437,
+   "TLV": {
+    "$raw": "list(  \"pressure\"\t\t\t\t\t= new/datum/tlv(ONE_ATMOSPHERE * 0.8, ONE_ATMOSPHERE*  0.9, ONE_ATMOSPHERE * 1.1, ONE_ATMOSPHERE * 1.2), \"temperature\"\t\t\t\t= new/datum/tlv(T0C, T0C+10, T0C+40, T0C+66), /datum/gas/oxygen\t\t\t= new/datum/tlv(16, 19, 135, 140), /datum/gas/nitrogen\t\t\t= new/datum/tlv(-1, -1, 1000, 100"
+   }
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/airalarm/all_access": {
+  "vars": {
+   "name": "all-access air alarm",
+   "desc": "This particular atmos control unit appears to have no access restrictions.",
+   "locked": false,
+   "reqAccess": null,
+   "reqOneAccess": null
+  },
+  "parent": "/obj/machinery/airalarm"
+ },
+ "/obj/machinery/airalarm/away": {
+  "vars": {
+   "reqAccess": [
+    200
+   ]
+  },
+  "parent": "/obj/machinery/airalarm"
+ },
+ "/obj/machinery/airalarm/directional": {
+  "vars": {},
+  "parent": "/obj/machinery/airalarm"
+ },
+ "/obj/machinery/airalarm/directional/east": {
+  "vars": {
+   "dir": 8,
+   "pixelX": 24
+  },
+  "parent": "/obj/machinery/airalarm/directional"
+ },
+ "/obj/machinery/airalarm/directional/north": {
+  "vars": {
+   "dir": 2,
+   "pixelY": 24
+  },
+  "parent": "/obj/machinery/airalarm/directional"
+ },
+ "/obj/machinery/airalarm/directional/south": {
+  "vars": {
+   "dir": 1,
+   "pixelY": -24
+  },
+  "parent": "/obj/machinery/airalarm/directional"
+ },
+ "/obj/machinery/airalarm/directional/west": {
+  "vars": {
+   "dir": 4,
+   "pixelX": -24
+  },
+  "parent": "/obj/machinery/airalarm/directional"
+ },
+ "/obj/machinery/airalarm/engine": {
+  "vars": {
+   "name": "engine air alarm",
+   "locked": false,
+   "reqAccess": null,
+   "reqOneAccess": [
+    24,
+    10
+   ]
+  },
+  "parent": "/obj/machinery/airalarm"
+ },
+ "/obj/machinery/airalarm/kitchen_cold_room": {
+  "vars": {
+   "TLV": {
+    "$raw": "list( \"pressure\"\t\t\t\t\t= new/datum/tlv(ONE_ATMOSPHERE * 0.8, ONE_ATMOSPHERE*  0.9, ONE_ATMOSPHERE * 1.1, ONE_ATMOSPHERE * 1.2), \"temperature\"\t\t\t\t= new/datum/tlv(T0C-273.15, T0C-100, T0C-60, T0C), /datum/gas/oxygen\t\t\t= new/datum/tlv(16, 19, 135, 140), /datum/gas/nitrogen\t\t\t= new/datum/tlv(-1, -1, 1000,"
+   }
+  },
+  "parent": "/obj/machinery/airalarm"
+ },
+ "/obj/machinery/airalarm/mixingchamber": {
+  "vars": {
+   "name": "chamber air alarm",
+   "locked": false,
+   "reqAccess": null,
+   "reqOneAccess": [
+    24,
+    7,
+    8
+   ]
+  },
+  "parent": "/obj/machinery/airalarm"
+ },
+ "/obj/machinery/airalarm/server": {
+  "vars": {
+   "TLV": {
+    "pressure": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "temperature": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/oxygen": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/nitrogen": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/carbon_dioxide": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/miasma": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/plasma": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/nitrous_oxide": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/bz": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/hypernoblium": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/water_vapor": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/tritium": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/stimulum": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/nitryl": {
+     "$new": "/datum/tlv/no_checks"
+    },
+    "/datum/gas/pluoxium": {
+     "$new": "/datum/tlv/no_checks"
+    }
+   }
+  },
+  "parent": "/obj/machinery/airalarm"
+ },
+ "/obj/machinery/airalarm/syndicate": {
+  "vars": {
+   "reqAccess": [
+    150
+   ]
+  },
+  "parent": "/obj/machinery/airalarm"
+ },
+ "/obj/machinery/airalarm/unlocked": {
+  "vars": {
+   "locked": false
+  },
+  "parent": "/obj/machinery/airalarm"
+ }
+}

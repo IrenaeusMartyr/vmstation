@@ -1,0 +1,682 @@
+{
+ "/obj/item/borg": {
+  "vars": {
+   "icon": "icons/mob/robot_items.dmi"
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/borg/charger": {
+  "vars": {
+   "name": "power connector",
+   "iconState": "charger_draw",
+   "itemFlags": 128,
+   "mode": "draw"
+  },
+  "parent": "/obj/item/borg"
+ },
+ "/obj/item/borg/cyborghug": {
+  "vars": {
+   "name": "hugging module",
+   "iconState": "hugmodule",
+   "desc": "For when a someone really needs a hug.",
+   "mode": 0,
+   "ccooldown": 0,
+   "scooldown": 0,
+   "shockallowed": false,
+   "boop": false
+  },
+  "parent": "/obj/item/borg"
+ },
+ "/obj/item/borg/cyborghug/medical": {
+  "vars": {
+   "boop": true
+  },
+  "parent": "/obj/item/borg/cyborghug"
+ },
+ "/obj/item/borg/cyborghug/peacekeeper": {
+  "vars": {
+   "shockallowed": true
+  },
+  "parent": "/obj/item/borg/cyborghug"
+ },
+ "/obj/item/borg/lollipop": {
+  "vars": {
+   "name": "treat fabricator",
+   "desc": "Reward humans with various treats. Toggle in-module to switch between dispensing and high velocity ejection modes.",
+   "iconState": "lollipop",
+   "candy": 30,
+   "candymax": 30,
+   "chargeDelay": 10,
+   "charging": false,
+   "mode": 1,
+   "firedelay": 0,
+   "hitspeed": 2,
+   "hitdamage": 0,
+   "emaggedhitdamage": 3
+  },
+  "parent": "/obj/item/borg"
+ },
+ "/obj/item/borg/lollipop/clown": {
+  "vars": {
+   "emaggedhitdamage": 0
+  },
+  "parent": "/obj/item/borg/lollipop"
+ },
+ "/obj/item/borg/projectile_dampen": {
+  "vars": {
+   "name": " Hyperkinetic Dampening projector",
+   "desc": "A device that projects a dampening field that weakens kinetic energy above a certain threshold. <span class='boldnotice'>Projects a field that drains power per second while active, that will weaken and slow damaging projectiles inside its field.</span> Still being a prototype, it tends to induce a charge on ungrounded metallic surfaces.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "shield",
+   "maxenergy": 1500,
+   "energy": 1500,
+   "energyRecharge": 7.5,
+   "energyRechargeCyborgDrainCoefficient": 0.4,
+   "cyborgCellCriticalPercentage": 0.05,
+   "host": null,
+   "projectileDamageCoefficient": 0.5,
+   "projectileDamageTickEcostCoefficient": 2,
+   "projectileSpeedCoefficient": 1.5,
+   "projectileTickSpeedEcost": 15,
+   "fieldRadius": 3,
+   "active": false,
+   "cycleDelay": 0
+  },
+  "parent": "/obj/item/borg"
+ },
+ "/obj/item/borg/projectile_dampen/debug": {
+  "vars": {
+   "maxenergy": 50000,
+   "energy": 50000,
+   "energyRecharge": 5000
+  },
+  "parent": "/obj/item/borg/projectile_dampen"
+ },
+ "/obj/item/borg/sight": {
+  "vars": {
+   "sightMode": null
+  },
+  "parent": "/obj/item/borg"
+ },
+ "/obj/item/borg/sight/hud": {
+  "vars": {
+   "name": "hud",
+   "hud": null
+  },
+  "parent": "/obj/item/borg/sight"
+ },
+ "/obj/item/borg/sight/hud/med": {
+  "vars": {
+   "name": "medical hud",
+   "iconState": "healthhud"
+  },
+  "parent": "/obj/item/borg/sight/hud"
+ },
+ "/obj/item/borg/sight/hud/sec": {
+  "vars": {
+   "name": "security hud",
+   "iconState": "securityhud"
+  },
+  "parent": "/obj/item/borg/sight/hud"
+ },
+ "/obj/item/borg/sight/material": {
+  "vars": {
+   "name": " material vision",
+   "sightMode": 8,
+   "iconState": "material"
+  },
+  "parent": "/obj/item/borg/sight"
+ },
+ "/obj/item/borg/sight/meson": {
+  "vars": {
+   "name": " meson vision",
+   "sightMode": 1,
+   "iconState": "meson"
+  },
+  "parent": "/obj/item/borg/sight"
+ },
+ "/obj/item/borg/sight/thermal": {
+  "vars": {
+   "name": " thermal vision",
+   "sightMode": 2,
+   "iconState": "thermal"
+  },
+  "parent": "/obj/item/borg/sight"
+ },
+ "/obj/item/borg/sight/xray": {
+  "vars": {
+   "name": " X-ray vision",
+   "icon": "icons/obj/decals.dmi",
+   "iconState": "securearea",
+   "sightMode": 4
+  },
+  "parent": "/obj/item/borg/sight"
+ },
+ "/obj/item/borg/sight/xray/truesight_lens": {
+  "vars": {
+   "name": "truesight lens",
+   "icon": "icons/obj/clockwork_objects.dmi",
+   "iconState": "truesight_lens"
+  },
+  "parent": "/obj/item/borg/sight/xray"
+ },
+ "/obj/item/borg/stun": {
+  "vars": {
+   "name": "electrically-charged arm",
+   "iconState": "elecarm",
+   "chargeCost": 30
+  },
+  "parent": "/obj/item/borg"
+ },
+ "/obj/item/borg/upgrade": {
+  "vars": {
+   "name": "borg upgrade module.",
+   "desc": "Protected by FRM.",
+   "icon": "icons/obj/module.dmi",
+   "iconState": "cyborg_upgrade",
+   "locked": false,
+   "installed": 0,
+   "requireModule": 0,
+   "moduleType": null,
+   "oneUse": false
+  },
+  "parent": "/obj/item/borg"
+ },
+ "/obj/item/borg/upgrade/ai": {
+  "vars": {
+   "name": "B.O.R.I.S. module",
+   "desc": "Bluespace Optimized Remote Intelligence Synchronization. An uplink device which takes the place of an MMI in cyborg endoskeletons, creating a robotic shell controlled by an AI.",
+   "iconState": "boris"
+  },
+  "parent": "/obj/item/borg/upgrade"
+ },
+ "/obj/item/borg/upgrade/amop": {
+  "vars": {
+   "name": "janitor cyborg advanced mop",
+   "desc": "An advanced mop replacement for the janiborg's standard mop.",
+   "iconState": "cyborg_upgrade3",
+   "requireModule": 1,
+   "moduleType": {
+    "$type": "/obj/item/robot_module/janitor"
+   }
+  },
+  "parent": "/obj/item/borg/upgrade"
+ },
+ "/obj/item/borg/upgrade/ddrill": {
+  "vars": {
+   "name": "mining cyborg diamond drill",
+   "desc": "A diamond drill replacement for the mining module's standard drill.",
+   "iconState": "cyborg_upgrade3",
+   "requireModule": 1,
+   "moduleType": {
+    "$type": "/obj/item/robot_module/miner"
+   }
+  },
+  "parent": "/obj/item/borg/upgrade"
+ },
+ "/obj/item/borg/upgrade/defib": {
+  "vars": {
+   "name": "medical cyborg defibrillator",
+   "desc": {
+    "$raw": "\"An upgrade to the Medical module, installing a built-in"
+   },
+   "iconState": "cyborg_upgrade3",
+   "requireModule": 1,
+   "moduleType": {
+    "$type": "/obj/item/robot_module/medical"
+   }
+  },
+  "parent": "/obj/item/borg/upgrade"
+ },
+ "/obj/item/borg/upgrade/disablercooler": {
+  "vars": {
+   "name": "cyborg rapid disabler cooling module",
+   "desc": "Used to cool a mounted disabler, increasing the potential current in it and thus its recharge rate.",
+   "iconState": "cyborg_upgrade3",
+   "requireModule": 1,
+   "moduleType": {
+    "$type": "/obj/item/robot_module/security"
+   }
+  },
+  "parent": "/obj/item/borg/upgrade"
+ },
+ "/obj/item/borg/upgrade/expand": {
+  "vars": {
+   "name": "borg expander",
+   "desc": "A cyborg resizer, it makes a cyborg huge.",
+   "iconState": "cyborg_upgrade3"
+  },
+  "parent": "/obj/item/borg/upgrade"
+ },
+ "/obj/item/borg/upgrade/hypospray": {
+  "vars": {
+   "name": "medical cyborg hypospray advanced synthesiser",
+   "desc": {
+    "$raw": "\"An upgrade to the Medical module cyborg's hypospray, allowing it"
+   },
+   "iconState": "cyborg_upgrade3",
+   "requireModule": 1,
+   "moduleType": {
+    "$type": "/obj/item/robot_module/medical"
+   },
+   "additionalReagents": []
+  },
+  "parent": "/obj/item/borg/upgrade"
+ },
+ "/obj/item/borg/upgrade/hypospray/expanded": {
+  "vars": {
+   "name": "medical cyborg expanded hypospray",
+   "desc": {
+    "$raw": "\"An upgrade to the Medical module's hypospray, allowing it"
+   },
+   "additionalReagents": [
+    {
+     "$type": "/datum/reagent/medicine/mannitol"
+    },
+    {
+     "$type": "/datum/reagent/medicine/oculine"
+    },
+    {
+     "$type": "/datum/reagent/medicine/inacusiate"
+    },
+    {
+     "$type": "/datum/reagent/medicine/mutadone"
+    },
+    {
+     "$type": "/datum/reagent/medicine/haloperidol"
+    },
+    {
+     "$type": "/datum/reagent/medicine/oxandrolone"
+    },
+    {
+     "$type": "/datum/reagent/medicine/sal_acid"
+    },
+    {
+     "$type": "/datum/reagent/medicine/rezadone"
+    },
+    {
+     "$type": "/datum/reagent/medicine/pen_acid"
+    }
+   ]
+  },
+  "parent": "/obj/item/borg/upgrade/hypospray"
+ },
+ "/obj/item/borg/upgrade/lavaproof": {
+  "vars": {
+   "name": "mining cyborg lavaproof tracks",
+   "desc": "An upgrade kit to apply specialized coolant systems and insulation layers to mining cyborg tracks, enabling them to withstand exposure to molten rock.",
+   "iconState": "ash_plating",
+   "resistanceFlags": 3,
+   "requireModule": 1,
+   "moduleType": {
+    "$type": "/obj/item/robot_module/miner"
+   }
+  },
+  "parent": "/obj/item/borg/upgrade"
+ },
+ "/obj/item/borg/upgrade/modkit": {
+  "vars": {
+   "name": "kinetic accelerator modification kit",
+   "desc": "An upgrade for kinetic accelerators.",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "modkit",
+   "wClass": 2,
+   "requireModule": 1,
+   "moduleType": {
+    "$type": "/obj/item/robot_module/miner"
+   },
+   "deniedType": null,
+   "maximumOfType": 1,
+   "cost": 30,
+   "modifier": 1,
+   "minebotUpgrade": true,
+   "minebotExclusive": false
+  },
+  "parent": "/obj/item/borg/upgrade"
+ },
+ "/obj/item/borg/upgrade/modkit/aoe": {
+  "vars": {
+   "modifier": 0,
+   "turfAoe": false,
+   "statsStolen": false
+  },
+  "parent": "/obj/item/borg/upgrade/modkit"
+ },
+ "/obj/item/borg/upgrade/modkit/aoe/mobs": {
+  "vars": {
+   "name": "offensive explosion",
+   "desc": "Causes the kinetic accelerator to damage mobs in an AoE.",
+   "modifier": 0.2
+  },
+  "parent": "/obj/item/borg/upgrade/modkit/aoe"
+ },
+ "/obj/item/borg/upgrade/modkit/aoe/turfs": {
+  "vars": {
+   "name": "mining explosion",
+   "desc": "Causes the kinetic accelerator to destroy rock in an AoE.",
+   "deniedType": {
+    "$type": "/obj/item/borg/upgrade/modkit/aoe/turfs"
+   },
+   "turfAoe": true
+  },
+  "parent": "/obj/item/borg/upgrade/modkit/aoe"
+ },
+ "/obj/item/borg/upgrade/modkit/aoe/turfs/andmobs": {
+  "vars": {
+   "name": "offensive mining explosion",
+   "desc": "Causes the kinetic accelerator to destroy rock and damage mobs in an AoE.",
+   "maximumOfType": 3,
+   "modifier": 0.25
+  },
+  "parent": "/obj/item/borg/upgrade/modkit/aoe/turfs"
+ },
+ "/obj/item/borg/upgrade/modkit/bounty": {
+  "vars": {
+   "name": "death syphon",
+   "desc": "Killing or assisting in killing a creature permanently increases your damage against that type of creature.",
+   "deniedType": {
+    "$type": "/obj/item/borg/upgrade/modkit/bounty"
+   },
+   "modifier": 1.25,
+   "cost": 30,
+   "maximumBounty": 25,
+   "bountiesReaped": []
+  },
+  "parent": "/obj/item/borg/upgrade/modkit"
+ },
+ "/obj/item/borg/upgrade/modkit/chassis_mod": {
+  "vars": {
+   "name": "super chassis",
+   "desc": "Makes your KA yellow. All the fun of having a more powerful KA without actually having a more powerful KA.",
+   "cost": 0,
+   "deniedType": {
+    "$type": "/obj/item/borg/upgrade/modkit/chassis_mod"
+   },
+   "chassisIcon": "kineticgun_u",
+   "chassisName": "super-kinetic accelerator"
+  },
+  "parent": "/obj/item/borg/upgrade/modkit"
+ },
+ "/obj/item/borg/upgrade/modkit/chassis_mod/orange": {
+  "vars": {
+   "name": "hyper chassis",
+   "desc": "Makes your KA orange. All the fun of having explosive blasts without actually having explosive blasts.",
+   "chassisIcon": "kineticgun_h",
+   "chassisName": "hyper-kinetic accelerator"
+  },
+  "parent": "/obj/item/borg/upgrade/modkit/chassis_mod"
+ },
+ "/obj/item/borg/upgrade/modkit/cooldown": {
+  "vars": {
+   "name": "cooldown decrease",
+   "desc": "Decreases the cooldown of a kinetic accelerator. Not rated for minebot use.",
+   "modifier": 3.2,
+   "minebotUpgrade": false
+  },
+  "parent": "/obj/item/borg/upgrade/modkit"
+ },
+ "/obj/item/borg/upgrade/modkit/cooldown/minebot": {
+  "vars": {
+   "name": "minebot cooldown decrease",
+   "desc": "Decreases the cooldown of a kinetic accelerator. Only rated for minebot use.",
+   "iconState": "door_electronics",
+   "icon": "icons/obj/module.dmi",
+   "deniedType": {
+    "$type": "/obj/item/borg/upgrade/modkit/cooldown/minebot"
+   },
+   "modifier": 10,
+   "cost": 0,
+   "minebotUpgrade": true,
+   "minebotExclusive": true
+  },
+  "parent": "/obj/item/borg/upgrade/modkit/cooldown"
+ },
+ "/obj/item/borg/upgrade/modkit/cooldown/repeater": {
+  "vars": {
+   "name": "rapid repeater",
+   "desc": "Quarters the kinetic accelerator's cooldown on striking a living target, but greatly increases the base cooldown.",
+   "deniedType": {
+    "$type": "/obj/item/borg/upgrade/modkit/cooldown/repeater"
+   },
+   "modifier": -14,
+   "cost": 50
+  },
+  "parent": "/obj/item/borg/upgrade/modkit/cooldown"
+ },
+ "/obj/item/borg/upgrade/modkit/damage": {
+  "vars": {
+   "name": "damage increase",
+   "desc": "Increases the damage of kinetic accelerator when installed.",
+   "modifier": 10
+  },
+  "parent": "/obj/item/borg/upgrade/modkit"
+ },
+ "/obj/item/borg/upgrade/modkit/indoors": {
+  "vars": {
+   "name": "decrease pressure penalty",
+   "desc": "A syndicate modification kit that increases the damage a kinetic accelerator does in high pressure environments.",
+   "modifier": 2,
+   "deniedType": {
+    "$type": "/obj/item/borg/upgrade/modkit/indoors"
+   },
+   "maximumOfType": 2,
+   "cost": 35
+  },
+  "parent": "/obj/item/borg/upgrade/modkit"
+ },
+ "/obj/item/borg/upgrade/modkit/lifesteal": {
+  "vars": {
+   "name": "lifesteal crystal",
+   "desc": "Causes kinetic accelerator shots to slightly heal the firer on striking a living target.",
+   "iconState": "modkit_crystal",
+   "modifier": 2.5,
+   "cost": 20
+  },
+  "parent": "/obj/item/borg/upgrade/modkit"
+ },
+ "/obj/item/borg/upgrade/modkit/minebot_passthrough": {
+  "vars": {
+   "name": "minebot passthrough",
+   "desc": "Causes kinetic accelerator shots to pass through minebots.",
+   "cost": 0
+  },
+  "parent": "/obj/item/borg/upgrade/modkit"
+ },
+ "/obj/item/borg/upgrade/modkit/range": {
+  "vars": {
+   "name": "range increase",
+   "desc": "Increases the range of a kinetic accelerator when installed.",
+   "modifier": 1,
+   "cost": 25
+  },
+  "parent": "/obj/item/borg/upgrade/modkit"
+ },
+ "/obj/item/borg/upgrade/modkit/resonator_blasts": {
+  "vars": {
+   "name": "resonator blast",
+   "desc": "Causes kinetic accelerator shots to leave and detonate resonator blasts.",
+   "deniedType": {
+    "$type": "/obj/item/borg/upgrade/modkit/resonator_blasts"
+   },
+   "cost": 30,
+   "modifier": 0.25
+  },
+  "parent": "/obj/item/borg/upgrade/modkit"
+ },
+ "/obj/item/borg/upgrade/modkit/tracer": {
+  "vars": {
+   "name": "white tracer bolts",
+   "desc": "Causes kinetic accelerator bolts to have a white tracer trail and explosion.",
+   "cost": 0,
+   "deniedType": {
+    "$type": "/obj/item/borg/upgrade/modkit/tracer"
+   },
+   "boltColor": "#FFFFFF"
+  },
+  "parent": "/obj/item/borg/upgrade/modkit"
+ },
+ "/obj/item/borg/upgrade/modkit/tracer/adjustable": {
+  "vars": {
+   "name": "adjustable tracer bolts",
+   "desc": "Causes kinetic accelerator bolts to have an adjustable-colored tracer trail and explosion. Use in-hand to change color."
+  },
+  "parent": "/obj/item/borg/upgrade/modkit/tracer"
+ },
+ "/obj/item/borg/upgrade/modkit/trigger_guard": {
+  "vars": {
+   "name": "modified trigger guard",
+   "desc": "Allows creatures normally incapable of firing guns to operate the weapon when installed.",
+   "cost": 20,
+   "deniedType": {
+    "$type": "/obj/item/borg/upgrade/modkit/trigger_guard"
+   }
+  },
+  "parent": "/obj/item/borg/upgrade/modkit"
+ },
+ "/obj/item/borg/upgrade/piercing_hypospray": {
+  "vars": {
+   "name": "cyborg piercing hypospray",
+   "desc": {
+    "$raw": "\"An upgrade to a cyborg's hypospray, allowing it to"
+   },
+   "iconState": "cyborg_upgrade3"
+  },
+  "parent": "/obj/item/borg/upgrade"
+ },
+ "/obj/item/borg/upgrade/pinpointer": {
+  "vars": {
+   "name": "medical cyborg crew pinpointer",
+   "desc": "A crew pinpointer module for the medical cyborg.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "pinpointer_crew",
+   "requireModule": true,
+   "moduleType": {
+    "$type": "/obj/item/robot_module/medical"
+   }
+  },
+  "parent": "/obj/item/borg/upgrade"
+ },
+ "/obj/item/borg/upgrade/processor": {
+  "vars": {
+   "name": "medical cyborg surgical processor",
+   "desc": {
+    "$raw": "\"An upgrade to the Medical module, installing a processor"
+   },
+   "iconState": "cyborg_upgrade3",
+   "requireModule": 1,
+   "moduleType": {
+    "$type": "/obj/item/robot_module/medical"
+   }
+  },
+  "parent": "/obj/item/borg/upgrade"
+ },
+ "/obj/item/borg/upgrade/rename": {
+  "vars": {
+   "name": "cyborg reclassification board",
+   "desc": "Used to rename a cyborg.",
+   "iconState": "cyborg_upgrade1",
+   "heldname": "",
+   "oneUse": true
+  },
+  "parent": "/obj/item/borg/upgrade"
+ },
+ "/obj/item/borg/upgrade/restart": {
+  "vars": {
+   "name": "cyborg emergency reboot module",
+   "desc": "Used to force a reboot of a disabled-but-repaired cyborg, bringing it back online.",
+   "iconState": "cyborg_upgrade1",
+   "oneUse": true
+  },
+  "parent": "/obj/item/borg/upgrade"
+ },
+ "/obj/item/borg/upgrade/rped": {
+  "vars": {
+   "name": "engineering cyborg RPED",
+   "desc": "A rapid part exchange device for the engineering cyborg.",
+   "icon": "icons/obj/storage.dmi",
+   "iconState": "borgrped",
+   "requireModule": true,
+   "moduleType": {
+    "$type": "/obj/item/robot_module/engineering"
+   }
+  },
+  "parent": "/obj/item/borg/upgrade"
+ },
+ "/obj/item/borg/upgrade/selfrepair": {
+  "vars": {
+   "name": "self-repair module",
+   "desc": "This module will repair the cyborg over time.",
+   "iconState": "cyborg_upgrade5",
+   "requireModule": 1,
+   "repairAmount": -1,
+   "repairTick": 1,
+   "msgCooldown": 0,
+   "on": false,
+   "powercost": 10
+  },
+  "parent": "/obj/item/borg/upgrade"
+ },
+ "/obj/item/borg/upgrade/soh": {
+  "vars": {
+   "name": "mining cyborg satchel of holding",
+   "desc": "A satchel of holding replacement for mining cyborg's ore satchel module.",
+   "iconState": "cyborg_upgrade3",
+   "requireModule": 1,
+   "moduleType": {
+    "$type": "/obj/item/robot_module/miner"
+   }
+  },
+  "parent": "/obj/item/borg/upgrade"
+ },
+ "/obj/item/borg/upgrade/syndicate": {
+  "vars": {
+   "name": "illegal equipment module",
+   "desc": "Unlocks the hidden, deadlier functions of a cyborg.",
+   "iconState": "cyborg_upgrade3",
+   "requireModule": 1
+  },
+  "parent": "/obj/item/borg/upgrade"
+ },
+ "/obj/item/borg/upgrade/tboh": {
+  "vars": {
+   "name": "janitor cyborg trash bag of holding",
+   "desc": "A trash bag of holding replacement for the janiborg's standard trash bag.",
+   "iconState": "cyborg_upgrade3",
+   "requireModule": 1,
+   "moduleType": {
+    "$type": "/obj/item/robot_module/janitor"
+   }
+  },
+  "parent": "/obj/item/borg/upgrade"
+ },
+ "/obj/item/borg/upgrade/thrusters": {
+  "vars": {
+   "name": "ion thruster upgrade",
+   "desc": "An energy-operated thruster system for cyborgs.",
+   "iconState": "cyborg_upgrade3"
+  },
+  "parent": "/obj/item/borg/upgrade"
+ },
+ "/obj/item/borg/upgrade/transform": {
+  "vars": {
+   "name": "borg module picker (Standard)",
+   "desc": "Allows you to to turn a cyborg into a standard cyborg.",
+   "iconState": "cyborg_upgrade3",
+   "newModule": {
+    "$type": "/obj/item/robot_module/standard"
+   }
+  },
+  "parent": "/obj/item/borg/upgrade"
+ },
+ "/obj/item/borg/upgrade/transform/clown": {
+  "vars": {
+   "name": "borg module picker (Clown)",
+   "desc": "Allows you to to turn a cyborg into a clown, honk.",
+   "iconState": "cyborg_upgrade3",
+   "newModule": {
+    "$type": "/obj/item/robot_module/clown"
+   }
+  },
+  "parent": "/obj/item/borg/upgrade/transform"
+ }
+}

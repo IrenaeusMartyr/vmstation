@@ -1,0 +1,80 @@
+{
+ "/obj/effect/countdown": {
+  "vars": {
+   "name": "countdown",
+   "desc": {
+    "$raw": "\"We're leaving together\\n"
+   },
+   "invisibility": 60,
+   "anchored": true,
+   "layer": 6,
+   "color": "#ff0000",
+   "textSize": 3,
+   "started": false
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/countdown/anomaly": {
+  "vars": {
+   "name": "anomaly countdown"
+  },
+  "parent": "/obj/effect/countdown"
+ },
+ "/obj/effect/countdown/clockworkgate": {
+  "vars": {
+   "name": "gateway countdown",
+   "textSize": 1,
+   "color": "#BE8700",
+   "layer": 12
+  },
+  "parent": "/obj/effect/countdown"
+ },
+ "/obj/effect/countdown/clonepod": {
+  "vars": {
+   "name": "cloning pod countdown",
+   "color": "#18d100",
+   "textSize": 1
+  },
+  "parent": "/obj/effect/countdown"
+ },
+ "/obj/effect/countdown/doomsday": {
+  "vars": {
+   "name": "doomsday countdown"
+  },
+  "parent": "/obj/effect/countdown"
+ },
+ "/obj/effect/countdown/hourglass": {
+  "vars": {
+   "name": "hourglass countdown"
+  },
+  "parent": "/obj/effect/countdown"
+ },
+ "/obj/effect/countdown/nuclearbomb": {
+  "vars": {
+   "name": "nuclear bomb countdown",
+   "color": "#81FF14"
+  },
+  "parent": "/obj/effect/countdown"
+ },
+ "/obj/effect/countdown/supermatter": {
+  "vars": {
+   "name": "supermatter damage",
+   "textSize": 1,
+   "color": "#00ff80"
+  },
+  "parent": "/obj/effect/countdown"
+ },
+ "/obj/effect/countdown/syndicatebomb": {
+  "vars": {
+   "name": "syndicate bomb countdown"
+  },
+  "parent": "/obj/effect/countdown"
+ },
+ "/obj/effect/countdown/transformer": {
+  "vars": {
+   "name": "transformer countdown",
+   "color": "#4C5866"
+  },
+  "parent": "/obj/effect/countdown"
+ }
+}

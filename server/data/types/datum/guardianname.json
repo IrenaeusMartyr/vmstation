@@ -1,0 +1,254 @@
+{
+ "/datum/guardianname": {
+  "vars": {
+   "prefixname": "Default",
+   "suffixcolour": "Name",
+   "parasiteicon": "techbase",
+   "bubbleicon": "holo",
+   "theme": "tech",
+   "colour": "#C3C3C3",
+   "stainself": 0
+  },
+  "parent": "/datum"
+ },
+ "/datum/guardianname/carp": {
+  "vars": {
+   "bubbleicon": "guardian",
+   "theme": "carp",
+   "parasiteicon": "holocarp",
+   "stainself": 1
+  },
+  "parent": "/datum/guardianname"
+ },
+ "/datum/guardianname/carp/aqua": {
+  "vars": {
+   "suffixcolour": "Aqua",
+   "colour": "#00FFFF"
+  },
+  "parent": "/datum/guardianname/carp"
+ },
+ "/datum/guardianname/carp/cerulean": {
+  "vars": {
+   "suffixcolour": "Cerulean",
+   "colour": "#007BA7"
+  },
+  "parent": "/datum/guardianname/carp"
+ },
+ "/datum/guardianname/carp/coral": {
+  "vars": {
+   "suffixcolour": "Coral",
+   "colour": "#FF7F50"
+  },
+  "parent": "/datum/guardianname/carp"
+ },
+ "/datum/guardianname/carp/hookergreen": {
+  "vars": {
+   "suffixcolour": "Hooker Green",
+   "colour": "#49796B"
+  },
+  "parent": "/datum/guardianname/carp"
+ },
+ "/datum/guardianname/carp/paleaqua": {
+  "vars": {
+   "suffixcolour": "Pale Aqua",
+   "colour": "#BCD4E6"
+  },
+  "parent": "/datum/guardianname/carp"
+ },
+ "/datum/guardianname/carp/riptide": {
+  "vars": {
+   "suffixcolour": "Riptide",
+   "colour": "#89D9C8"
+  },
+  "parent": "/datum/guardianname/carp"
+ },
+ "/datum/guardianname/carp/salmon": {
+  "vars": {
+   "suffixcolour": "Salmon",
+   "colour": "#FA8072"
+  },
+  "parent": "/datum/guardianname/carp"
+ },
+ "/datum/guardianname/carp/sand": {
+  "vars": {
+   "suffixcolour": "Sand",
+   "colour": "#C2B280"
+  },
+  "parent": "/datum/guardianname/carp"
+ },
+ "/datum/guardianname/carp/seagreen": {
+  "vars": {
+   "suffixcolour": "Sea Green",
+   "colour": "#2E8B57"
+  },
+  "parent": "/datum/guardianname/carp"
+ },
+ "/datum/guardianname/carp/seashell": {
+  "vars": {
+   "suffixcolour": "Seashell",
+   "colour": "#FFF5EE"
+  },
+  "parent": "/datum/guardianname/carp"
+ },
+ "/datum/guardianname/carp/sunset": {
+  "vars": {
+   "suffixcolour": "Sunset",
+   "colour": "#FAD6A5"
+  },
+  "parent": "/datum/guardianname/carp"
+ },
+ "/datum/guardianname/carp/ultramarine": {
+  "vars": {
+   "suffixcolour": "Ultramarine",
+   "colour": "#3F00FF"
+  },
+  "parent": "/datum/guardianname/carp"
+ },
+ "/datum/guardianname/magic": {
+  "vars": {
+   "bubbleicon": "guardian",
+   "theme": "magic"
+  },
+  "parent": "/datum/guardianname"
+ },
+ "/datum/guardianname/magic/blue": {
+  "vars": {
+   "suffixcolour": "Blue",
+   "parasiteicon": "magicBlue",
+   "colour": "#78C4DB"
+  },
+  "parent": "/datum/guardianname/magic"
+ },
+ "/datum/guardianname/magic/green": {
+  "vars": {
+   "suffixcolour": "Green",
+   "parasiteicon": "magicGreen",
+   "colour": "#A4E836"
+  },
+  "parent": "/datum/guardianname/magic"
+ },
+ "/datum/guardianname/magic/orange": {
+  "vars": {
+   "suffixcolour": "Orange",
+   "parasiteicon": "magicOrange",
+   "colour": "#F3CF24"
+  },
+  "parent": "/datum/guardianname/magic"
+ },
+ "/datum/guardianname/magic/pink": {
+  "vars": {
+   "suffixcolour": "Pink",
+   "parasiteicon": "magicPink",
+   "colour": "#FB5F9B"
+  },
+  "parent": "/datum/guardianname/magic"
+ },
+ "/datum/guardianname/magic/red": {
+  "vars": {
+   "suffixcolour": "Red",
+   "parasiteicon": "magicRed",
+   "colour": "#E32114"
+  },
+  "parent": "/datum/guardianname/magic"
+ },
+ "/datum/guardianname/tech": {
+  "vars": {},
+  "parent": "/datum/guardianname"
+ },
+ "/datum/guardianname/tech/daisy": {
+  "vars": {
+   "suffixcolour": "Daisy",
+   "parasiteicon": "techDaisy",
+   "colour": "#ECCD39"
+  },
+  "parent": "/datum/guardianname/tech"
+ },
+ "/datum/guardianname/tech/iris": {
+  "vars": {
+   "suffixcolour": "Iris",
+   "parasiteicon": "techIris",
+   "colour": "#2CF6B8"
+  },
+  "parent": "/datum/guardianname/tech"
+ },
+ "/datum/guardianname/tech/ivy": {
+  "vars": {
+   "suffixcolour": "Ivy",
+   "parasiteicon": "techIvy",
+   "colour": "#5DF62C"
+  },
+  "parent": "/datum/guardianname/tech"
+ },
+ "/datum/guardianname/tech/lilac": {
+  "vars": {
+   "suffixcolour": "Lilac",
+   "parasiteicon": "techLilac",
+   "colour": "#C7A0F6"
+  },
+  "parent": "/datum/guardianname/tech"
+ },
+ "/datum/guardianname/tech/lily": {
+  "vars": {
+   "suffixcolour": "Lily",
+   "parasiteicon": "techLily",
+   "colour": "#F6562C"
+  },
+  "parent": "/datum/guardianname/tech"
+ },
+ "/datum/guardianname/tech/lotus": {
+  "vars": {
+   "suffixcolour": "Lotus",
+   "parasiteicon": "techLotus",
+   "colour": "#463546"
+  },
+  "parent": "/datum/guardianname/tech"
+ },
+ "/datum/guardianname/tech/orchid": {
+  "vars": {
+   "suffixcolour": "Orchid",
+   "parasiteicon": "techOrchid",
+   "colour": "#F62CF5"
+  },
+  "parent": "/datum/guardianname/tech"
+ },
+ "/datum/guardianname/tech/peony": {
+  "vars": {
+   "suffixcolour": "Peony",
+   "parasiteicon": "techPeony",
+   "colour": "#E54750"
+  },
+  "parent": "/datum/guardianname/tech"
+ },
+ "/datum/guardianname/tech/petunia": {
+  "vars": {
+   "suffixcolour": "Petunia",
+   "parasiteicon": "techPetunia",
+   "colour": "#51A9D4"
+  },
+  "parent": "/datum/guardianname/tech"
+ },
+ "/datum/guardianname/tech/rose": {
+  "vars": {
+   "suffixcolour": "Rose",
+   "parasiteicon": "techRose",
+   "colour": "#F62C6B"
+  },
+  "parent": "/datum/guardianname/tech"
+ },
+ "/datum/guardianname/tech/violet": {
+  "vars": {
+   "suffixcolour": "Violet",
+   "parasiteicon": "techViolet",
+   "colour": "#8A347C"
+  },
+  "parent": "/datum/guardianname/tech"
+ },
+ "/datum/guardianname/tech/zinnia": {
+  "vars": {
+   "suffixcolour": "Zinnia",
+   "parasiteicon": "techZinnia",
+   "colour": "#89F62C"
+  },
+  "parent": "/datum/guardianname/tech"
+ }
+}

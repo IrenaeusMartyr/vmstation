@@ -1,0 +1,113 @@
+{
+ "/obj/effect/abstract": {
+  "vars": {},
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/abstract/eye_lighting": {
+  "vars": {},
+  "parent": "/obj/effect/abstract"
+ },
+ "/obj/effect/abstract/marker": {
+  "vars": {
+   "name": "marker",
+   "icon": "icons/effects/effects.dmi",
+   "anchored": true,
+   "iconState": "wave3",
+   "layer": 5.1
+  },
+  "parent": "/obj/effect/abstract"
+ },
+ "/obj/effect/abstract/marker/at": {
+  "vars": {
+   "name": "active turf marker"
+  },
+  "parent": "/obj/effect/abstract/marker"
+ },
+ "/obj/effect/abstract/mirage_holder": {
+  "vars": {
+   "name": "Mirage holder",
+   "anchored": true,
+   "mouseOpacity": 0
+  },
+  "parent": "/obj/effect/abstract"
+ },
+ "/obj/effect/abstract/proximity_checker": {
+  "vars": {
+   "invisibility": 101,
+   "anchored": true
+  },
+  "parent": "/obj/effect/abstract"
+ },
+ "/obj/effect/abstract/proximity_checker/advanced": {
+  "vars": {
+   "name": "field",
+   "desc": "Why can you see energy fields?!",
+   "icon": null,
+   "iconState": null,
+   "alpha": 0,
+   "invisibility": 101,
+   "flags1": 512,
+   "mouseOpacity": 0,
+   "parent": null
+  },
+  "parent": "/obj/effect/abstract/proximity_checker"
+ },
+ "/obj/effect/abstract/proximity_checker/advanced/center": {
+  "vars": {
+   "name": "field anchor",
+   "desc": "No."
+  },
+  "parent": "/obj/effect/abstract/proximity_checker/advanced"
+ },
+ "/obj/effect/abstract/proximity_checker/advanced/field_edge": {
+  "vars": {
+   "name": "energy field edge",
+   "desc": "Edgy description here."
+  },
+  "parent": "/obj/effect/abstract/proximity_checker/advanced"
+ },
+ "/obj/effect/abstract/proximity_checker/advanced/field_turf": {
+  "vars": {
+   "name": "energy field",
+   "desc": "Get off my turf!"
+  },
+  "parent": "/obj/effect/abstract/proximity_checker/advanced"
+ },
+ "/obj/effect/abstract/ripple": {
+  "vars": {
+   "name": "hyperspace ripple",
+   "desc": {
+    "$raw": "\"Something is coming through hyperspace, you can see the"
+   },
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "medi_holo",
+   "anchored": true,
+   "density": false,
+   "layer": 5.1,
+   "mouseOpacity": 1,
+   "alpha": 0
+  },
+  "parent": "/obj/effect/abstract"
+ },
+ "/obj/effect/abstract/sync_holder": {
+  "vars": {
+   "name": "desyncronized pocket",
+   "desc": "A pocket in spacetime, keeping the user a fraction of a second in the future.",
+   "icon": null,
+   "iconState": null,
+   "alpha": 0,
+   "invisibility": 101,
+   "mouseOpacity": 0,
+   "anchored": true,
+   "resistanceFlags": 64
+  },
+  "parent": "/obj/effect/abstract"
+ },
+ "/obj/effect/abstract/sync_holder/veil": {
+  "vars": {
+   "name": "non-existence",
+   "desc": "Existence is just a state of mind."
+  },
+  "parent": "/obj/effect/abstract/sync_holder"
+ }
+}

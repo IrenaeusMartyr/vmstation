@@ -1,0 +1,806 @@
+{
+ "/obj/item/robot_module": {
+  "vars": {
+   "name": "Default",
+   "icon": "icons/obj/module.dmi",
+   "iconState": "std_mod",
+   "wClass": 6,
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "flags1": 32,
+   "basicModules": [],
+   "emagModules": [],
+   "ratvarModules": [],
+   "modules": [],
+   "addedModules": [],
+   "storages": [],
+   "cyborgBaseIcon": "robot",
+   "moduleselectIcon": "nomod",
+   "canBePushed": true,
+   "magpulsing": false,
+   "cleanOnMove": false,
+   "didFeedback": false,
+   "hatOffset": -3,
+   "rideOffsetX": {
+    "north": 0,
+    "south": 0,
+    "east": -6,
+    "west": 6
+   },
+   "rideOffsetY": {
+    "north": 4,
+    "south": 4,
+    "east": 3,
+    "west": 3
+   },
+   "rideAllowIncapacitated": true,
+   "allowRiding": true,
+   "canDispose": false
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/robot_module/butler": {
+  "vars": {
+   "name": "Service",
+   "basicModules": [
+    {
+     "$type": "/obj/item/assembly/flash/cyborg"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/drinks/drinkingglass"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/condiment/enzyme"
+    },
+    {
+     "$type": "/obj/item/pen"
+    },
+    {
+     "$type": "/obj/item/toy/crayon/spraycan/borg"
+    },
+    {
+     "$type": "/obj/item/extinguisher/mini"
+    },
+    {
+     "$type": "/obj/item/hand_labeler/borg"
+    },
+    {
+     "$type": "/obj/item/razor"
+    },
+    {
+     "$type": "/obj/item/rsf"
+    },
+    {
+     "$type": "/obj/item/instrument/guitar"
+    },
+    {
+     "$type": "/obj/item/instrument/piano_synth"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/dropper"
+    },
+    {
+     "$type": "/obj/item/lighter"
+    },
+    {
+     "$type": "/obj/item/storage/bag/tray"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/borghypo/borgshaker"
+    },
+    {
+     "$type": "/obj/item/borg/lollipop"
+    },
+    {
+     "$type": "/obj/item/stack/pipe_cleaner_coil/cyborg"
+    }
+   ],
+   "emagModules": [
+    {
+     "$type": "/obj/item/reagent_containers/borghypo/borgshaker/hacked"
+    }
+   ],
+   "ratvarModules": [
+    {
+     "$type": "/obj/item/clockwork/slab/cyborg/service"
+    },
+    {
+     "$type": "/obj/item/borg/sight/xray/truesight_lens"
+    }
+   ],
+   "moduleselectIcon": "service",
+   "specialLightKey": "service",
+   "hatOffset": 0
+  },
+  "parent": "/obj/item/robot_module"
+ },
+ "/obj/item/robot_module/clown": {
+  "vars": {
+   "name": "Clown",
+   "basicModules": [
+    {
+     "$type": "/obj/item/assembly/flash/cyborg"
+    },
+    {
+     "$type": "/obj/item/toy/crayon/rainbow"
+    },
+    {
+     "$type": "/obj/item/instrument/bikehorn"
+    },
+    {
+     "$type": "/obj/item/stamp/clown"
+    },
+    {
+     "$type": "/obj/item/bikehorn"
+    },
+    {
+     "$type": "/obj/item/bikehorn/airhorn"
+    },
+    {
+     "$type": "/obj/item/paint/anycolor"
+    },
+    {
+     "$type": "/obj/item/soap/nanotrasen"
+    },
+    {
+     "$type": "/obj/item/pneumatic_cannon/pie/selfcharge/cyborg"
+    },
+    {
+     "$type": "/obj/item/razor"
+    },
+    {
+     "$type": "/obj/item/lipstick/purple"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/spray/waterflower/cyborg"
+    },
+    {
+     "$type": "/obj/item/borg/cyborghug/peacekeeper"
+    },
+    {
+     "$type": "/obj/item/borg/lollipop/clown"
+    },
+    {
+     "$type": "/obj/item/picket_sign/cyborg"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/borghypo/clown"
+    },
+    {
+     "$type": "/obj/item/extinguisher/mini"
+    }
+   ],
+   "emagModules": [
+    {
+     "$type": "/obj/item/reagent_containers/borghypo/clown/hacked"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/spray/waterflower/cyborg/hacked"
+    }
+   ],
+   "ratvarModules": [
+    {
+     "$type": "/obj/item/clockwork/slab/cyborg"
+    },
+    {
+     "$type": "/obj/item/clockwork/weapon/ratvarian_spear"
+    },
+    {
+     "$type": "/obj/item/clockwork/replica_fabricator/cyborg"
+    }
+   ],
+   "moduleselectIcon": "service",
+   "cyborgBaseIcon": "clown",
+   "hatOffset": -2
+  },
+  "parent": "/obj/item/robot_module"
+ },
+ "/obj/item/robot_module/engineering": {
+  "vars": {
+   "name": "Engineering",
+   "basicModules": [
+    {
+     "$type": "/obj/item/assembly/flash/cyborg"
+    },
+    {
+     "$type": "/obj/item/borg/sight/meson"
+    },
+    {
+     "$type": "/obj/item/construction/rcd/borg"
+    },
+    {
+     "$type": "/obj/item/pipe_dispenser"
+    },
+    {
+     "$type": "/obj/item/extinguisher"
+    },
+    {
+     "$type": "/obj/item/weldingtool/largetank/cyborg"
+    },
+    {
+     "$type": "/obj/item/screwdriver/cyborg"
+    },
+    {
+     "$type": "/obj/item/wrench/cyborg"
+    },
+    {
+     "$type": "/obj/item/crowbar/cyborg"
+    },
+    {
+     "$type": "/obj/item/wirecutters/cyborg"
+    },
+    {
+     "$type": "/obj/item/multitool/cyborg"
+    },
+    {
+     "$type": "/obj/item/t_scanner"
+    },
+    {
+     "$type": "/obj/item/analyzer"
+    },
+    {
+     "$type": "/obj/item/geiger_counter/cyborg"
+    },
+    {
+     "$type": "/obj/item/assembly/signaler/cyborg"
+    },
+    {
+     "$type": "/obj/item/areaeditor/blueprints/cyborg"
+    },
+    {
+     "$type": "/obj/item/electroadaptive_pseudocircuit"
+    },
+    {
+     "$type": "/obj/item/stack/sheet/metal/cyborg"
+    },
+    {
+     "$type": "/obj/item/stack/sheet/glass/cyborg"
+    },
+    {
+     "$type": "/obj/item/stack/sheet/rglass/cyborg"
+    },
+    {
+     "$type": "/obj/item/stack/rods/cyborg"
+    },
+    {
+     "$type": "/obj/item/stack/tile/plasteel/cyborg"
+    },
+    {
+     "$type": "/obj/item/stack/cable_coil/cyborg"
+    }
+   ],
+   "emagModules": [
+    {
+     "$type": "/obj/item/borg/stun"
+    }
+   ],
+   "ratvarModules": [
+    {
+     "$type": "/obj/item/clockwork/slab/cyborg/engineer"
+    },
+    {
+     "$type": "/obj/item/clockwork/replica_fabricator/cyborg"
+    }
+   ],
+   "cyborgBaseIcon": "engineer",
+   "moduleselectIcon": "engineer",
+   "magpulsing": true,
+   "hatOffset": -4
+  },
+  "parent": "/obj/item/robot_module"
+ },
+ "/obj/item/robot_module/janitor": {
+  "vars": {
+   "name": "Janitor",
+   "basicModules": [
+    {
+     "$type": "/obj/item/assembly/flash/cyborg"
+    },
+    {
+     "$type": "/obj/item/screwdriver/cyborg"
+    },
+    {
+     "$type": "/obj/item/crowbar/cyborg"
+    },
+    {
+     "$type": "/obj/item/stack/tile/plasteel/cyborg"
+    },
+    {
+     "$type": "/obj/item/soap/nanotrasen"
+    },
+    {
+     "$type": "/obj/item/storage/bag/trash/cyborg"
+    },
+    {
+     "$type": "/obj/item/melee/flyswatter"
+    },
+    {
+     "$type": "/obj/item/extinguisher/mini"
+    },
+    {
+     "$type": "/obj/item/mop/cyborg"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bucket"
+    },
+    {
+     "$type": "/obj/item/paint/paint_remover"
+    },
+    {
+     "$type": "/obj/item/lightreplacer/cyborg"
+    },
+    {
+     "$type": "/obj/item/holosign_creator/janibarrier"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/spray/cyborg_drying"
+    }
+   ],
+   "emagModules": [
+    {
+     "$type": "/obj/item/reagent_containers/spray/cyborg_lube"
+    }
+   ],
+   "ratvarModules": [
+    {
+     "$type": "/obj/item/clockwork/slab/cyborg/janitor"
+    },
+    {
+     "$type": "/obj/item/clockwork/replica_fabricator/cyborg"
+    }
+   ],
+   "cyborgBaseIcon": "janitor",
+   "moduleselectIcon": "janitor",
+   "hatOffset": -5,
+   "cleanOnMove": true
+  },
+  "parent": "/obj/item/robot_module"
+ },
+ "/obj/item/robot_module/medical": {
+  "vars": {
+   "name": "Medical",
+   "basicModules": [
+    {
+     "$type": "/obj/item/assembly/flash/cyborg"
+    },
+    {
+     "$type": "/obj/item/healthanalyzer"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/borghypo"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/beaker/large"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/dropper"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/syringe"
+    },
+    {
+     "$type": "/obj/item/surgical_drapes"
+    },
+    {
+     "$type": "/obj/item/retractor"
+    },
+    {
+     "$type": "/obj/item/hemostat"
+    },
+    {
+     "$type": "/obj/item/cautery"
+    },
+    {
+     "$type": "/obj/item/surgicaldrill"
+    },
+    {
+     "$type": "/obj/item/scalpel"
+    },
+    {
+     "$type": "/obj/item/circular_saw"
+    },
+    {
+     "$type": "/obj/item/extinguisher/mini"
+    },
+    {
+     "$type": "/obj/item/roller/robo"
+    },
+    {
+     "$type": "/obj/item/borg/cyborghug/medical"
+    },
+    {
+     "$type": "/obj/item/stack/medical/gauze/cyborg"
+    },
+    {
+     "$type": "/obj/item/organ_storage"
+    },
+    {
+     "$type": "/obj/item/borg/lollipop"
+    }
+   ],
+   "emagModules": [
+    {
+     "$type": "/obj/item/reagent_containers/borghypo/hacked"
+    }
+   ],
+   "ratvarModules": [
+    {
+     "$type": "/obj/item/clockwork/slab/cyborg/medical"
+    },
+    {
+     "$type": "/obj/item/clockwork/weapon/ratvarian_spear"
+    }
+   ],
+   "cyborgBaseIcon": "medical",
+   "moduleselectIcon": "medical",
+   "canBePushed": false,
+   "hatOffset": 3
+  },
+  "parent": "/obj/item/robot_module"
+ },
+ "/obj/item/robot_module/miner": {
+  "vars": {
+   "name": "Miner",
+   "basicModules": [
+    {
+     "$type": "/obj/item/assembly/flash/cyborg"
+    },
+    {
+     "$type": "/obj/item/borg/sight/meson"
+    },
+    {
+     "$type": "/obj/item/storage/bag/ore/cyborg"
+    },
+    {
+     "$type": "/obj/item/pickaxe/drill/cyborg"
+    },
+    {
+     "$type": "/obj/item/shovel"
+    },
+    {
+     "$type": "/obj/item/crowbar/cyborg"
+    },
+    {
+     "$type": "/obj/item/weldingtool/mini"
+    },
+    {
+     "$type": "/obj/item/extinguisher/mini"
+    },
+    {
+     "$type": "/obj/item/storage/bag/sheetsnatcher/borg"
+    },
+    {
+     "$type": "/obj/item/gun/energy/kinetic_accelerator/cyborg"
+    },
+    {
+     "$type": "/obj/item/gps/cyborg"
+    },
+    {
+     "$type": "/obj/item/stack/marker_beacon"
+    }
+   ],
+   "emagModules": [
+    {
+     "$type": "/obj/item/borg/stun"
+    }
+   ],
+   "ratvarModules": [
+    {
+     "$type": "/obj/item/clockwork/slab/cyborg/miner"
+    },
+    {
+     "$type": "/obj/item/clockwork/weapon/ratvarian_spear"
+    },
+    {
+     "$type": "/obj/item/borg/sight/xray/truesight_lens"
+    }
+   ],
+   "cyborgBaseIcon": "miner",
+   "moduleselectIcon": "miner",
+   "hatOffset": 0
+  },
+  "parent": "/obj/item/robot_module"
+ },
+ "/obj/item/robot_module/peacekeeper": {
+  "vars": {
+   "name": "Peacekeeper",
+   "basicModules": [
+    {
+     "$type": "/obj/item/assembly/flash/cyborg"
+    },
+    {
+     "$type": "/obj/item/cookiesynth"
+    },
+    {
+     "$type": "/obj/item/harmalarm"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/borghypo/peace"
+    },
+    {
+     "$type": "/obj/item/holosign_creator/cyborg"
+    },
+    {
+     "$type": "/obj/item/borg/cyborghug/peacekeeper"
+    },
+    {
+     "$type": "/obj/item/extinguisher"
+    },
+    {
+     "$type": "/obj/item/borg/projectile_dampen"
+    }
+   ],
+   "emagModules": [
+    {
+     "$type": "/obj/item/reagent_containers/borghypo/peace/hacked"
+    }
+   ],
+   "ratvarModules": [
+    {
+     "$type": "/obj/item/clockwork/slab/cyborg/peacekeeper"
+    },
+    {
+     "$type": "/obj/item/clockwork/weapon/ratvarian_spear"
+    }
+   ],
+   "cyborgBaseIcon": "peace",
+   "moduleselectIcon": "standard",
+   "canBePushed": false,
+   "hatOffset": -2
+  },
+  "parent": "/obj/item/robot_module"
+ },
+ "/obj/item/robot_module/saboteur": {
+  "vars": {
+   "name": "Syndicate Saboteur",
+   "basicModules": {
+    "$raw": "list( /obj/item/assembly/flash/cyborg, /obj/item/borg/sight/thermal, /obj/item/construction/rcd/borg/syndicate, /obj/item/pipe_dispenser, /obj/item/restraints/handcuffs/cable/zipties, /obj/item/extinguisher, /obj/item/weldingtool/largetank/cyborg, /obj/item/screwdriver/nuke, /obj/item/wrench/cyborg,"
+   },
+   "ratvarModules": [
+    {
+     "$type": "/obj/item/clockwork/slab/cyborg/engineer"
+    },
+    {
+     "$type": "/obj/item/clockwork/replica_fabricator/cyborg"
+    }
+   ],
+   "cyborgBaseIcon": "synd_engi",
+   "moduleselectIcon": "malf",
+   "canBePushed": false,
+   "magpulsing": true,
+   "hatOffset": -4,
+   "canDispose": true
+  },
+  "parent": "/obj/item/robot_module"
+ },
+ "/obj/item/robot_module/security": {
+  "vars": {
+   "name": "Security",
+   "basicModules": [
+    {
+     "$type": "/obj/item/assembly/flash/cyborg"
+    },
+    {
+     "$type": "/obj/item/restraints/handcuffs/cable/zipties"
+    },
+    {
+     "$type": "/obj/item/melee/baton/loaded"
+    },
+    {
+     "$type": "/obj/item/gun/energy/disabler/cyborg"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/gas/sechailer/cyborg"
+    }
+   ],
+   "emagModules": [
+    {
+     "$type": "/obj/item/gun/energy/laser/cyborg"
+    }
+   ],
+   "ratvarModules": [
+    {
+     "$type": "/obj/item/clockwork/slab/cyborg/security"
+    },
+    {
+     "$type": "/obj/item/clockwork/weapon/ratvarian_spear"
+    }
+   ],
+   "cyborgBaseIcon": "sec",
+   "moduleselectIcon": "security",
+   "canBePushed": false,
+   "hatOffset": 3
+  },
+  "parent": "/obj/item/robot_module"
+ },
+ "/obj/item/robot_module/standard": {
+  "vars": {
+   "name": "Standard",
+   "basicModules": [
+    {
+     "$type": "/obj/item/assembly/flash/cyborg"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/borghypo/epi"
+    },
+    {
+     "$type": "/obj/item/healthanalyzer"
+    },
+    {
+     "$type": "/obj/item/weldingtool/largetank/cyborg"
+    },
+    {
+     "$type": "/obj/item/wrench/cyborg"
+    },
+    {
+     "$type": "/obj/item/crowbar/cyborg"
+    },
+    {
+     "$type": "/obj/item/stack/sheet/metal/cyborg"
+    },
+    {
+     "$type": "/obj/item/stack/rods/cyborg"
+    },
+    {
+     "$type": "/obj/item/stack/tile/plasteel/cyborg"
+    },
+    {
+     "$type": "/obj/item/extinguisher"
+    },
+    {
+     "$type": "/obj/item/pickaxe"
+    },
+    {
+     "$type": "/obj/item/t_scanner/adv_mining_scanner"
+    },
+    {
+     "$type": "/obj/item/restraints/handcuffs/cable/zipties"
+    },
+    {
+     "$type": "/obj/item/soap/nanotrasen"
+    },
+    {
+     "$type": "/obj/item/borg/cyborghug"
+    }
+   ],
+   "emagModules": [
+    {
+     "$type": "/obj/item/melee/transforming/energy/sword/cyborg"
+    }
+   ],
+   "ratvarModules": [
+    {
+     "$type": "/obj/item/clockwork/slab/cyborg"
+    },
+    {
+     "$type": "/obj/item/clockwork/weapon/ratvarian_spear"
+    },
+    {
+     "$type": "/obj/item/clockwork/replica_fabricator/cyborg"
+    }
+   ],
+   "moduleselectIcon": "standard",
+   "hatOffset": -3
+  },
+  "parent": "/obj/item/robot_module"
+ },
+ "/obj/item/robot_module/syndicate": {
+  "vars": {
+   "name": "Syndicate Assault",
+   "basicModules": [
+    {
+     "$type": "/obj/item/assembly/flash/cyborg"
+    },
+    {
+     "$type": "/obj/item/melee/transforming/energy/sword/cyborg"
+    },
+    {
+     "$type": "/obj/item/gun/energy/printer"
+    },
+    {
+     "$type": "/obj/item/gun/ballistic/revolver/grenadelauncher/cyborg"
+    },
+    {
+     "$type": "/obj/item/card/emag"
+    },
+    {
+     "$type": "/obj/item/crowbar/cyborg"
+    },
+    {
+     "$type": "/obj/item/pinpointer/syndicate_cyborg"
+    }
+   ],
+   "ratvarModules": [
+    {
+     "$type": "/obj/item/clockwork/slab/cyborg/security"
+    },
+    {
+     "$type": "/obj/item/clockwork/weapon/ratvarian_spear"
+    }
+   ],
+   "cyborgBaseIcon": "synd_sec",
+   "moduleselectIcon": "malf",
+   "canBePushed": false,
+   "hatOffset": 3
+  },
+  "parent": "/obj/item/robot_module"
+ },
+ "/obj/item/robot_module/syndicate_medical": {
+  "vars": {
+   "name": "Syndicate Medical",
+   "basicModules": [
+    {
+     "$type": "/obj/item/assembly/flash/cyborg"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/borghypo/syndicate"
+    },
+    {
+     "$type": "/obj/item/twohanded/shockpaddles/syndicate"
+    },
+    {
+     "$type": "/obj/item/healthanalyzer"
+    },
+    {
+     "$type": "/obj/item/surgical_drapes"
+    },
+    {
+     "$type": "/obj/item/retractor"
+    },
+    {
+     "$type": "/obj/item/hemostat"
+    },
+    {
+     "$type": "/obj/item/cautery"
+    },
+    {
+     "$type": "/obj/item/surgicaldrill"
+    },
+    {
+     "$type": "/obj/item/scalpel"
+    },
+    {
+     "$type": "/obj/item/melee/transforming/energy/sword/cyborg/saw"
+    },
+    {
+     "$type": "/obj/item/roller/robo"
+    },
+    {
+     "$type": "/obj/item/card/emag"
+    },
+    {
+     "$type": "/obj/item/crowbar/cyborg"
+    },
+    {
+     "$type": "/obj/item/extinguisher/mini"
+    },
+    {
+     "$type": "/obj/item/pinpointer/syndicate_cyborg"
+    },
+    {
+     "$type": "/obj/item/stack/medical/gauze/cyborg"
+    },
+    {
+     "$type": "/obj/item/gun/medbeam"
+    },
+    {
+     "$type": "/obj/item/organ_storage"
+    }
+   ],
+   "ratvarModules": [
+    {
+     "$type": "/obj/item/clockwork/slab/cyborg/medical"
+    },
+    {
+     "$type": "/obj/item/clockwork/weapon/ratvarian_spear"
+    }
+   ],
+   "cyborgBaseIcon": "synd_medical",
+   "moduleselectIcon": "malf",
+   "canBePushed": false,
+   "hatOffset": 3
+  },
+  "parent": "/obj/item/robot_module"
+ }
+}

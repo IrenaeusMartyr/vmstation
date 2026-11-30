@@ -1,0 +1,857 @@
+{
+ "/area/ruin": {
+  "vars": {
+   "name": " Unexplored Location",
+   "iconState": "away",
+   "hasGravity": 1,
+   "hidden": true,
+   "dynamicLighting": 2,
+   "ambientsounds": [
+    "sound/ambience/ambimine.ogg",
+    "sound/ambience/ambicave.ogg",
+    "sound/ambience/ambiruin.ogg",
+    "sound/ambience/ambiruin2.ogg",
+    "sound/ambience/ambiruin3.ogg",
+    "sound/ambience/ambiruin4.ogg",
+    "sound/ambience/ambiruin5.ogg",
+    "sound/ambience/ambiruin6.ogg",
+    "sound/ambience/ambiruin7.ogg",
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg",
+    "sound/ambience/ambitech3.ogg",
+    "sound/ambience/ambimystery.ogg",
+    "sound/ambience/ambimaint1.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/ruin/fakespace": {
+  "vars": {
+   "iconState": "space",
+   "requiresPower": true,
+   "alwaysUnpowered": true,
+   "dynamicLighting": 0,
+   "hasGravity": false,
+   "powerLight": false,
+   "powerEquip": false,
+   "powerEnviron": false,
+   "validTerritory": false,
+   "outdoors": true,
+   "ambientsounds": [
+    "sound/ambience/ambispace.ogg",
+    "sound/ambience/ambispace2.ogg",
+    "sound/ambience/title2.ogg",
+    "sound/ambience/ambiatmos.ogg"
+   ],
+   "blobAllowed": false
+  },
+  "parent": "/area/ruin"
+ },
+ "/area/ruin/powered": {
+  "vars": {
+   "requiresPower": false
+  },
+  "parent": "/area/ruin"
+ },
+ "/area/ruin/powered/beach": {
+  "vars": {
+   "iconState": "dk_yellow"
+  },
+  "parent": "/area/ruin/powered"
+ },
+ "/area/ruin/powered/clownplanet": {
+  "vars": {
+   "iconState": "dk_yellow"
+  },
+  "parent": "/area/ruin/powered"
+ },
+ "/area/ruin/powered/gluttony": {
+  "vars": {
+   "iconState": "dk_yellow"
+  },
+  "parent": "/area/ruin/powered"
+ },
+ "/area/ruin/powered/golem_ship": {
+  "vars": {
+   "name": "Free Golem Ship",
+   "iconState": "dk_yellow"
+  },
+  "parent": "/area/ruin/powered"
+ },
+ "/area/ruin/powered/greed": {
+  "vars": {
+   "iconState": "dk_yellow"
+  },
+  "parent": "/area/ruin/powered"
+ },
+ "/area/ruin/powered/pride": {
+  "vars": {
+   "iconState": "dk_yellow"
+  },
+  "parent": "/area/ruin/powered"
+ },
+ "/area/ruin/powered/seedvault": {
+  "vars": {
+   "iconState": "dk_yellow"
+  },
+  "parent": "/area/ruin/powered"
+ },
+ "/area/ruin/powered/shuttle": {
+  "vars": {
+   "name": "Shuttle"
+  },
+  "parent": "/area/ruin/powered"
+ },
+ "/area/ruin/powered/shuttle/medium_1": {
+  "vars": {},
+  "parent": "/area/ruin/powered/shuttle"
+ },
+ "/area/ruin/powered/shuttle/medium_2": {
+  "vars": {},
+  "parent": "/area/ruin/powered/shuttle"
+ },
+ "/area/ruin/powered/shuttle/medium_3": {
+  "vars": {},
+  "parent": "/area/ruin/powered/shuttle"
+ },
+ "/area/ruin/powered/shuttle/medium_4": {
+  "vars": {},
+  "parent": "/area/ruin/powered/shuttle"
+ },
+ "/area/ruin/powered/snow_biodome": {
+  "vars": {
+   "iconState": "dk_yellow"
+  },
+  "parent": "/area/ruin/powered"
+ },
+ "/area/ruin/space": {
+  "vars": {
+   "hasGravity": false,
+   "blobAllowed": false
+  },
+  "parent": "/area/ruin"
+ },
+ "/area/ruin/space/abandoned_tele": {
+  "vars": {
+   "name": "Abandoned Teleporter",
+   "iconState": "teleporter",
+   "ambientsounds": [
+    "sound/ambience/ambimalf.ogg",
+    "sound/ambience/signal.ogg"
+   ]
+  },
+  "parent": "/area/ruin/space"
+ },
+ "/area/ruin/space/derelict": {
+  "vars": {
+   "name": "Derelict Station",
+   "iconState": "storage"
+  },
+  "parent": "/area/ruin/space"
+ },
+ "/area/ruin/space/derelict/arrival": {
+  "vars": {
+   "name": "Derelict Arrival Centre",
+   "iconState": "yellow"
+  },
+  "parent": "/area/ruin/space/derelict"
+ },
+ "/area/ruin/space/derelict/atmospherics": {
+  "vars": {
+   "name": "Derelict Atmospherics",
+   "iconState": "red"
+  },
+  "parent": "/area/ruin/space/derelict"
+ },
+ "/area/ruin/space/derelict/bridge": {
+  "vars": {
+   "name": "Derelict Control Room",
+   "iconState": "bridge"
+  },
+  "parent": "/area/ruin/space/derelict"
+ },
+ "/area/ruin/space/derelict/bridge/access": {
+  "vars": {
+   "name": "Derelict Control Room Access",
+   "iconState": "auxstorage"
+  },
+  "parent": "/area/ruin/space/derelict/bridge"
+ },
+ "/area/ruin/space/derelict/bridge/ai_upload": {
+  "vars": {
+   "name": "Derelict Computer Core",
+   "iconState": "ai"
+  },
+  "parent": "/area/ruin/space/derelict/bridge"
+ },
+ "/area/ruin/space/derelict/gravity_generator": {
+  "vars": {
+   "name": "Derelict Gravity Generator Room",
+   "iconState": "red"
+  },
+  "parent": "/area/ruin/space/derelict"
+ },
+ "/area/ruin/space/derelict/hallway": {
+  "vars": {},
+  "parent": "/area/ruin/space/derelict"
+ },
+ "/area/ruin/space/derelict/hallway/primary": {
+  "vars": {
+   "name": "Derelict Primary Hallway",
+   "iconState": "hallP"
+  },
+  "parent": "/area/ruin/space/derelict/hallway"
+ },
+ "/area/ruin/space/derelict/hallway/primary/port": {
+  "vars": {
+   "name": "Derelict Port Hallway",
+   "iconState": "hallFP"
+  },
+  "parent": "/area/ruin/space/derelict/hallway/primary"
+ },
+ "/area/ruin/space/derelict/hallway/secondary": {
+  "vars": {
+   "name": "Derelict Secondary Hallway",
+   "iconState": "hallS"
+  },
+  "parent": "/area/ruin/space/derelict/hallway"
+ },
+ "/area/ruin/space/derelict/medical": {
+  "vars": {
+   "name": "Derelict Medbay",
+   "iconState": "medbay"
+  },
+  "parent": "/area/ruin/space/derelict"
+ },
+ "/area/ruin/space/derelict/medical/chapel": {
+  "vars": {
+   "name": "Derelict Chapel",
+   "iconState": "chapel"
+  },
+  "parent": "/area/ruin/space/derelict/medical"
+ },
+ "/area/ruin/space/derelict/se_solar": {
+  "vars": {
+   "name": "South East Solars",
+   "iconState": "engine"
+  },
+  "parent": "/area/ruin/space/derelict"
+ },
+ "/area/ruin/space/derelict/singularity_engine": {
+  "vars": {
+   "name": "Derelict Singularity Engine",
+   "iconState": "engine"
+  },
+  "parent": "/area/ruin/space/derelict"
+ },
+ "/area/ruin/space/derelict/solar_control": {
+  "vars": {
+   "name": "Derelict Solar Control",
+   "iconState": "engine"
+  },
+  "parent": "/area/ruin/space/derelict"
+ },
+ "/area/ruin/space/derelict/storage": {
+  "vars": {},
+  "parent": "/area/ruin/space/derelict"
+ },
+ "/area/ruin/space/derelict/storage/equipment": {
+  "vars": {
+   "name": "Derelict Equipment Storage"
+  },
+  "parent": "/area/ruin/space/derelict/storage"
+ },
+ "/area/ruin/space/djstation": {
+  "vars": {
+   "name": "Ruskie DJ Station",
+   "iconState": "DJ",
+   "hasGravity": 1,
+   "blobAllowed": false
+  },
+  "parent": "/area/ruin/space"
+ },
+ "/area/ruin/space/djstation/solars": {
+  "vars": {
+   "name": "DJ Station Solars",
+   "iconState": "DJ",
+   "hasGravity": 1
+  },
+  "parent": "/area/ruin/space/djstation"
+ },
+ "/area/ruin/space/has_grav": {
+  "vars": {
+   "hasGravity": 1
+  },
+  "parent": "/area/ruin/space"
+ },
+ "/area/ruin/space/has_grav/abandonedzoo": {
+  "vars": {
+   "name": "Abandoned Zoo",
+   "iconState": "green"
+  },
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/ancientstation": {
+  "vars": {
+   "name": "Charlie Station Main Corridor",
+   "iconState": "green"
+  },
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/ancientstation/atmo": {
+  "vars": {
+   "name": "Beta Station Atmospherics",
+   "iconState": "red",
+   "hasGravity": false
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/betanorth": {
+  "vars": {
+   "name": "Beta Station North Corridor",
+   "iconState": "blue"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/comm": {
+  "vars": {
+   "name": "Charlie Station Command",
+   "iconState": "captain"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/deltacorridor": {
+  "vars": {
+   "name": "Delta Station Main Corridor",
+   "iconState": "green"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/engi": {
+  "vars": {
+   "name": "Charlie Station Engineering",
+   "iconState": "engine"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/hivebot": {
+  "vars": {
+   "name": "Hivebot Mothership",
+   "iconState": "teleporter"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/hydroponics": {
+  "vars": {
+   "name": "Charlie Station Hydroponics",
+   "iconState": "garden"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/kitchen": {
+  "vars": {
+   "name": "Charlie Station Kitchen",
+   "iconState": "kitchen"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/powered": {
+  "vars": {
+   "name": "Powered Tile",
+   "iconState": "teleporter",
+   "requiresPower": false
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/proto": {
+  "vars": {
+   "name": "Delta Station Prototype Lab",
+   "iconState": "toxlab"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/rnd": {
+  "vars": {
+   "name": "Delta Station Research and Development",
+   "iconState": "toxlab"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/sec": {
+  "vars": {
+   "name": "Charlie Station Security",
+   "iconState": "red"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/solar": {
+  "vars": {
+   "name": "Station Solar Array",
+   "iconState": "panelsAP"
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/ancientstation/space": {
+  "vars": {
+   "name": "Exposed To Space",
+   "iconState": "teleporter",
+   "hasGravity": false
+  },
+  "parent": "/area/ruin/space/has_grav/ancientstation"
+ },
+ "/area/ruin/space/has_grav/deepstorage": {
+  "vars": {
+   "name": "Deep Storage",
+   "iconState": "storage"
+  },
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/deepstorage/airlock": {
+  "vars": {
+   "name": "Deep Storage Airlock",
+   "iconState": "quart"
+  },
+  "parent": "/area/ruin/space/has_grav/deepstorage"
+ },
+ "/area/ruin/space/has_grav/deepstorage/armory": {
+  "vars": {
+   "name": "Deep Storage Secure Storage",
+   "iconState": "armory"
+  },
+  "parent": "/area/ruin/space/has_grav/deepstorage"
+ },
+ "/area/ruin/space/has_grav/deepstorage/crusher": {
+  "vars": {
+   "name": "Deep Storage Recycler",
+   "iconState": "storage"
+  },
+  "parent": "/area/ruin/space/has_grav/deepstorage"
+ },
+ "/area/ruin/space/has_grav/deepstorage/dorm": {
+  "vars": {
+   "name": "Deep Storage Dormitory",
+   "iconState": "crew_quarters"
+  },
+  "parent": "/area/ruin/space/has_grav/deepstorage"
+ },
+ "/area/ruin/space/has_grav/deepstorage/hydroponics": {
+  "vars": {
+   "name": "Deep Storage Hydroponics",
+   "iconState": "garden"
+  },
+  "parent": "/area/ruin/space/has_grav/deepstorage"
+ },
+ "/area/ruin/space/has_grav/deepstorage/kitchen": {
+  "vars": {
+   "name": "Deep Storage Kitchen",
+   "iconState": "kitchen"
+  },
+  "parent": "/area/ruin/space/has_grav/deepstorage"
+ },
+ "/area/ruin/space/has_grav/deepstorage/power": {
+  "vars": {
+   "name": "Deep Storage Power and Atmospherics Room",
+   "iconState": "engi_storage"
+  },
+  "parent": "/area/ruin/space/has_grav/deepstorage"
+ },
+ "/area/ruin/space/has_grav/deepstorage/storage": {
+  "vars": {
+   "name": "Deep Storage Storage",
+   "iconState": "storage_wing"
+  },
+  "parent": "/area/ruin/space/has_grav/deepstorage"
+ },
+ "/area/ruin/space/has_grav/derelictoutpost": {
+  "vars": {
+   "name": "Derelict Outpost",
+   "iconState": "green"
+  },
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/derelictoutpost/cargobay": {
+  "vars": {
+   "name": "Derelict Outpost Cargo Bay",
+   "iconState": "quartstorage"
+  },
+  "parent": "/area/ruin/space/has_grav/derelictoutpost"
+ },
+ "/area/ruin/space/has_grav/derelictoutpost/cargostorage": {
+  "vars": {
+   "name": "Derelict Outpost Cargo Storage",
+   "iconState": "storage"
+  },
+  "parent": "/area/ruin/space/has_grav/derelictoutpost"
+ },
+ "/area/ruin/space/has_grav/derelictoutpost/dockedship": {
+  "vars": {
+   "name": "Derelict Outpost Docked Ship",
+   "iconState": "red"
+  },
+  "parent": "/area/ruin/space/has_grav/derelictoutpost"
+ },
+ "/area/ruin/space/has_grav/derelictoutpost/powerstorage": {
+  "vars": {
+   "name": "Derelict Outpost Power Storage",
+   "iconState": "engine_smes"
+  },
+  "parent": "/area/ruin/space/has_grav/derelictoutpost"
+ },
+ "/area/ruin/space/has_grav/gasthelizard": {
+  "vars": {
+   "name": "Gas the lizard"
+  },
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/hilbertresearchfacility": {
+  "vars": {
+   "name": "Hilbert Research Facility"
+  },
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/hotel": {
+  "vars": {
+   "name": "Hotel"
+  },
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/hotel/bar": {
+  "vars": {
+   "name": "Hotel Bar",
+   "iconState": "cafeteria"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel"
+ },
+ "/area/ruin/space/has_grav/hotel/custodial": {
+  "vars": {
+   "name": "Hotel Custodial Closet",
+   "iconState": "janitor"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel"
+ },
+ "/area/ruin/space/has_grav/hotel/dock": {
+  "vars": {
+   "name": "Hotel Shuttle Dock",
+   "iconState": "start"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel"
+ },
+ "/area/ruin/space/has_grav/hotel/guestroom": {
+  "vars": {
+   "name": "Hotel Guest Room",
+   "iconState": "Sleep"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel"
+ },
+ "/area/ruin/space/has_grav/hotel/guestroom/room_1": {
+  "vars": {
+   "name": "Hotel Guest Room 1"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel/guestroom"
+ },
+ "/area/ruin/space/has_grav/hotel/guestroom/room_2": {
+  "vars": {
+   "name": "Hotel Guest Room 2"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel/guestroom"
+ },
+ "/area/ruin/space/has_grav/hotel/guestroom/room_3": {
+  "vars": {
+   "name": "Hotel Guest Room 3"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel/guestroom"
+ },
+ "/area/ruin/space/has_grav/hotel/guestroom/room_4": {
+  "vars": {
+   "name": "Hotel Guest Room 4"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel/guestroom"
+ },
+ "/area/ruin/space/has_grav/hotel/guestroom/room_5": {
+  "vars": {
+   "name": "Hotel Guest Room 5"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel/guestroom"
+ },
+ "/area/ruin/space/has_grav/hotel/guestroom/room_6": {
+  "vars": {
+   "name": "Hotel Guest Room 6"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel/guestroom"
+ },
+ "/area/ruin/space/has_grav/hotel/pool": {
+  "vars": {
+   "name": "Hotel Pool Room",
+   "iconState": "fitness"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel"
+ },
+ "/area/ruin/space/has_grav/hotel/power": {
+  "vars": {
+   "name": "Hotel Power Room",
+   "iconState": "engine_smes"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel"
+ },
+ "/area/ruin/space/has_grav/hotel/security": {
+  "vars": {
+   "name": "Hotel Security Post",
+   "iconState": "security"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel"
+ },
+ "/area/ruin/space/has_grav/hotel/shuttle": {
+  "vars": {
+   "name": "Hotel Shuttle",
+   "iconState": "shuttle",
+   "requiresPower": false
+  },
+  "parent": "/area/ruin/space/has_grav/hotel"
+ },
+ "/area/ruin/space/has_grav/hotel/workroom": {
+  "vars": {
+   "name": "Hotel Staff Room",
+   "iconState": "crew_quarters"
+  },
+  "parent": "/area/ruin/space/has_grav/hotel"
+ },
+ "/area/ruin/space/has_grav/listeningstation": {
+  "vars": {
+   "name": "Listening Post",
+   "iconState": "yellow"
+  },
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/onehalf": {
+  "vars": {},
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/onehalf/bridge": {
+  "vars": {
+   "name": "Bridge",
+   "iconState": "bridge"
+  },
+  "parent": "/area/ruin/space/has_grav/onehalf"
+ },
+ "/area/ruin/space/has_grav/onehalf/dorms_med": {
+  "vars": {
+   "name": "Crew Quarters",
+   "iconState": "Sleep"
+  },
+  "parent": "/area/ruin/space/has_grav/onehalf"
+ },
+ "/area/ruin/space/has_grav/onehalf/drone_bay": {
+  "vars": {
+   "name": "Mining Drone Bay",
+   "iconState": "engine"
+  },
+  "parent": "/area/ruin/space/has_grav/onehalf"
+ },
+ "/area/ruin/space/has_grav/onehalf/hallway": {
+  "vars": {
+   "name": "Hallway",
+   "iconState": "hallC"
+  },
+  "parent": "/area/ruin/space/has_grav/onehalf"
+ },
+ "/area/ruin/space/has_grav/powered": {
+  "vars": {
+   "requiresPower": false
+  },
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/powered/aesthetic": {
+  "vars": {
+   "name": "Aesthetic",
+   "ambientsounds": [
+    "sound/ambience/ambivapor1.ogg"
+   ]
+  },
+  "parent": "/area/ruin/space/has_grav/powered"
+ },
+ "/area/ruin/space/has_grav/powered/ancient_shuttle": {
+  "vars": {
+   "name": "Ancient Shuttle",
+   "iconState": "yellow"
+  },
+  "parent": "/area/ruin/space/has_grav/powered"
+ },
+ "/area/ruin/space/has_grav/powered/authorship": {
+  "vars": {
+   "name": "Authorship"
+  },
+  "parent": "/area/ruin/space/has_grav/powered"
+ },
+ "/area/ruin/space/has_grav/powered/cat_man": {
+  "vars": {
+   "name": "Kitty Den"
+  },
+  "parent": "/area/ruin/space/has_grav/powered"
+ },
+ "/area/ruin/space/has_grav/powered/dinner_for_two": {
+  "vars": {
+   "name": "Dinner for Two"
+  },
+  "parent": "/area/ruin/space/has_grav/powered"
+ },
+ "/area/ruin/space/has_grav/powered/mechtransport": {
+  "vars": {
+   "name": "Mech Transport",
+   "iconState": "green"
+  },
+  "parent": "/area/ruin/space/has_grav/powered"
+ },
+ "/area/ruin/space/has_grav/turretedoutpost": {
+  "vars": {
+   "name": "Turreted Outpost",
+   "iconState": "red"
+  },
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/whiteship": {
+  "vars": {},
+  "parent": "/area/ruin/space/has_grav"
+ },
+ "/area/ruin/space/has_grav/whiteship/box": {
+  "vars": {
+   "name": "Abandoned Ship",
+   "iconState": "red"
+  },
+  "parent": "/area/ruin/space/has_grav/whiteship"
+ },
+ "/area/ruin/space/oldteleporter": {
+  "vars": {
+   "name": "Old Teleporter",
+   "iconState": "teleporter"
+  },
+  "parent": "/area/ruin/space"
+ },
+ "/area/ruin/space/way_home": {
+  "vars": {
+   "name": " Salvation",
+   "iconState": "away",
+   "alwaysUnpowered": false
+  },
+  "parent": "/area/ruin/space"
+ },
+ "/area/ruin/unpowered": {
+  "vars": {
+   "alwaysUnpowered": false
+  },
+  "parent": "/area/ruin"
+ },
+ "/area/ruin/unpowered/ash_walkers": {
+  "vars": {
+   "iconState": "red"
+  },
+  "parent": "/area/ruin/unpowered"
+ },
+ "/area/ruin/unpowered/gaia": {
+  "vars": {
+   "name": "Patch of Eden",
+   "iconState": "dk_yellow"
+  },
+  "parent": "/area/ruin/unpowered"
+ },
+ "/area/ruin/unpowered/hierophant": {
+  "vars": {
+   "name": "Hierophant's Arena",
+   "iconState": "dk_yellow"
+  },
+  "parent": "/area/ruin/unpowered"
+ },
+ "/area/ruin/unpowered/no_grav": {
+  "vars": {
+   "hasGravity": false
+  },
+  "parent": "/area/ruin/unpowered"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base": {
+  "vars": {
+   "name": "Secret Base",
+   "iconState": "dk_yellow",
+   "ambientsounds": [
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg"
+   ]
+  },
+  "parent": "/area/ruin/unpowered"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/arrivals": {
+  "vars": {
+   "name": "Syndicate Lavaland Arrivals"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/bar": {
+  "vars": {
+   "name": "Syndicate Lavaland Bar"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/cargo": {
+  "vars": {
+   "name": "Syndicate Lavaland Cargo Bay"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/chemistry": {
+  "vars": {
+   "name": "Syndicate Lavaland Chemistry"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/dormitories": {
+  "vars": {
+   "name": "Syndicate Lavaland Dormitories"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/engineering": {
+  "vars": {
+   "name": "Syndicate Lavaland Engineering"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/main": {
+  "vars": {
+   "name": "Syndicate Lavaland Primary Hallway"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/medbay": {
+  "vars": {
+   "name": "Syndicate Lavaland Medbay"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/telecomms": {
+  "vars": {
+   "name": "Syndicate Lavaland Telecommunications"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/testlab": {
+  "vars": {
+   "name": "Syndicate Lavaland Experimentation Lab"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/syndicate_lava_base/virology": {
+  "vars": {
+   "name": "Syndicate Lavaland Virology"
+  },
+  "parent": "/area/ruin/unpowered/syndicate_lava_base"
+ },
+ "/area/ruin/unpowered/xenonest": {
+  "vars": {
+   "name": "The Hive",
+   "alwaysUnpowered": true,
+   "powerEnviron": false,
+   "powerEquip": false,
+   "powerLight": false,
+   "poweralm": false
+  },
+  "parent": "/area/ruin/unpowered"
+ }
+}

@@ -1,0 +1,850 @@
+{
+ "/obj/machinery/power": {
+  "vars": {
+   "name": null,
+   "icon": "icons/obj/power.dmi",
+   "anchored": true,
+   "objFlags": 36,
+   "powernet": null,
+   "usePower": 0,
+   "idlePowerUsage": 0,
+   "activePowerUsage": 0
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/power/apc": {
+  "vars": {
+   "name": "area power controller",
+   "desc": "A control terminal for the area's electrical systems.",
+   "iconState": "apc0",
+   "usePower": 0,
+   "reqAccess": null,
+   "maxIntegrity": 200,
+   "integrityFailure": 50,
+   "resistanceFlags": 2,
+   "interactionFlagsMachine": 28,
+   "lonRange": 1.5,
+   "areastring": null,
+   "startCharge": 90,
+   "cellType": {
+    "$type": "/obj/item/stock_parts/cell/upgraded"
+   },
+   "opened": 0,
+   "shorted": 0,
+   "lighting": 3,
+   "equipment": 3,
+   "environ": 3,
+   "operating": true,
+   "charging": 0,
+   "chargemode": 1,
+   "chargecount": 0,
+   "locked": true,
+   "coverlocked": true,
+   "aidisabled": 0,
+   "tdir": null,
+   "terminal": null,
+   "lastusedLight": 0,
+   "lastusedEquip": 0,
+   "lastusedEnviron": 0,
+   "lastusedTotal": 0,
+   "mainStatus": 0,
+   "powernet": 0,
+   "malfhack": 0,
+   "malfai": null,
+   "hasElectronics": 0,
+   "overload": 1,
+   "beenhit": 0,
+   "occupier": null,
+   "transferInProgress": false,
+   "longtermpower": 10,
+   "autoName": false,
+   "failureTimer": 0,
+   "forceUpdate": 0,
+   "emergencyLights": false,
+   "nightshiftLights": false,
+   "lastNightshiftSwitch": 0,
+   "updateState": -1,
+   "updateOverlay": -1,
+   "iconUpdateNeeded": false,
+   "remoteControl": null
+  },
+  "parent": "/obj/machinery/power"
+ },
+ "/obj/machinery/power/apc/auto_name": {
+  "vars": {
+   "autoName": true
+  },
+  "parent": "/obj/machinery/power/apc"
+ },
+ "/obj/machinery/power/apc/auto_name/east": {
+  "vars": {
+   "dir": 4,
+   "pixelX": 24
+  },
+  "parent": "/obj/machinery/power/apc/auto_name"
+ },
+ "/obj/machinery/power/apc/auto_name/north": {
+  "vars": {
+   "dir": 1,
+   "pixelY": 23
+  },
+  "parent": "/obj/machinery/power/apc/auto_name"
+ },
+ "/obj/machinery/power/apc/auto_name/south": {
+  "vars": {
+   "dir": 2,
+   "pixelY": -23
+  },
+  "parent": "/obj/machinery/power/apc/auto_name"
+ },
+ "/obj/machinery/power/apc/auto_name/west": {
+  "vars": {
+   "dir": 8,
+   "pixelX": -25
+  },
+  "parent": "/obj/machinery/power/apc/auto_name"
+ },
+ "/obj/machinery/power/apc/away": {
+  "vars": {
+   "reqAccess": [
+    200
+   ]
+  },
+  "parent": "/obj/machinery/power/apc"
+ },
+ "/obj/machinery/power/apc/highcap": {
+  "vars": {},
+  "parent": "/obj/machinery/power/apc"
+ },
+ "/obj/machinery/power/apc/highcap/fifteen_k": {
+  "vars": {
+   "cellType": {
+    "$type": "/obj/item/stock_parts/cell/high/plus"
+   }
+  },
+  "parent": "/obj/machinery/power/apc/highcap"
+ },
+ "/obj/machinery/power/apc/highcap/five_k": {
+  "vars": {
+   "cellType": {
+    "$type": "/obj/item/stock_parts/cell/upgraded/plus"
+   }
+  },
+  "parent": "/obj/machinery/power/apc/highcap"
+ },
+ "/obj/machinery/power/apc/highcap/ten_k": {
+  "vars": {
+   "cellType": {
+    "$type": "/obj/item/stock_parts/cell/high"
+   }
+  },
+  "parent": "/obj/machinery/power/apc/highcap"
+ },
+ "/obj/machinery/power/apc/syndicate": {
+  "vars": {
+   "reqAccess": [
+    150
+   ]
+  },
+  "parent": "/obj/machinery/power/apc"
+ },
+ "/obj/machinery/power/apc/unlocked": {
+  "vars": {
+   "locked": false
+  },
+  "parent": "/obj/machinery/power/apc"
+ },
+ "/obj/machinery/power/compressor": {
+  "vars": {
+   "name": "compressor",
+   "desc": "The compressor stage of a gas turbine generator.",
+   "icon": "icons/obj/atmospherics/pipes/simple.dmi",
+   "iconState": "compressor",
+   "density": true,
+   "resistanceFlags": 2,
+   "CanAtmosPass": -2,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/power_compressor"
+   },
+   "starter": 0,
+   "rpm": 0,
+   "rpmtarget": 0,
+   "capacity": 1000000.0,
+   "compId": 0
+  },
+  "parent": "/obj/machinery/power"
+ },
+ "/obj/machinery/power/emitter": {
+  "vars": {
+   "name": "emitter",
+   "desc": "A heavy-duty industrial laser, often used in containment fields and power generation.",
+   "icon": "icons/obj/singularity.dmi",
+   "iconState": "emitter",
+   "anchored": false,
+   "density": true,
+   "reqAccess": [
+    11
+   ],
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/emitter"
+   },
+   "usePower": 0,
+   "idlePowerUsage": 10,
+   "activePowerUsage": 300,
+   "iconStateOn": "emitter_+a",
+   "iconStateUnderpowered": "emitter_+u",
+   "active": false,
+   "powered": false,
+   "fireDelay": 100,
+   "maximumFireDelay": 100,
+   "minimumFireDelay": 20,
+   "lastShot": 0,
+   "shotNumber": 0,
+   "state": 0,
+   "locked": false,
+   "allowSwitchInteract": true,
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/emitter"
+   },
+   "projectileSound": "sound/weapons/emitter.ogg",
+   "mode": 0,
+   "manual": false,
+   "charge": 0
+  },
+  "parent": "/obj/machinery/power"
+ },
+ "/obj/machinery/power/emitter/anchored": {
+  "vars": {
+   "anchored": true
+  },
+  "parent": "/obj/machinery/power/emitter"
+ },
+ "/obj/machinery/power/emitter/ctf": {
+  "vars": {
+   "name": "Energy Cannon",
+   "active": true,
+   "activePowerUsage": false,
+   "idlePowerUsage": false,
+   "locked": true,
+   "reqAccessTxt": "100",
+   "state": 2,
+   "usePower": false
+  },
+  "parent": "/obj/machinery/power/emitter"
+ },
+ "/obj/machinery/power/emitter/energycannon": {
+  "vars": {
+   "name": "Energy Cannon",
+   "desc": "A heavy duty industrial laser.",
+   "icon": "icons/obj/singularity.dmi",
+   "iconState": "emitter_+a",
+   "anchored": true,
+   "density": true,
+   "resistanceFlags": 98,
+   "usePower": 0,
+   "idlePowerUsage": 0,
+   "activePowerUsage": 0,
+   "active": true,
+   "locked": true,
+   "state": 2
+  },
+  "parent": "/obj/machinery/power/emitter"
+ },
+ "/obj/machinery/power/emitter/energycannon/magical": {
+  "vars": {
+   "name": "wabbajack statue",
+   "desc": "Who am I? What is my purpose in life? What do I mean by who am I?",
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic/change"
+   },
+   "icon": "icons/obj/machines/magic_emitter.dmi",
+   "iconState": "wabbajack_statue",
+   "iconStateOn": "wabbajack_statue_on",
+   "active": false,
+   "allowSwitchInteract": false,
+   "activeTables": [],
+   "tablesRequired": 2
+  },
+  "parent": "/obj/machinery/power/emitter/energycannon"
+ },
+ "/obj/machinery/power/emitter/prototype": {
+  "vars": {
+   "name": "Prototype Emitter",
+   "icon": "icons/obj/turrets.dmi",
+   "iconState": "protoemitter",
+   "iconStateOn": "protoemitter_+a",
+   "iconStateUnderpowered": "protoemitter_+u",
+   "canBuckle": true,
+   "buckleLying": false,
+   "viewRange": 12
+  },
+  "parent": "/obj/machinery/power/emitter"
+ },
+ "/obj/machinery/power/floodlight": {
+  "vars": {
+   "name": "floodlight",
+   "desc": "A pole with powerful mounted lights on it. Due to its high power draw, it must be powered by a direct connection to a wire node.",
+   "icon": "icons/obj/lighting.dmi",
+   "iconState": "floodlight",
+   "density": true,
+   "maxIntegrity": 100,
+   "integrityFailure": 80,
+   "idlePowerUsage": 100,
+   "activePowerUsage": 1000,
+   "lightSettingList": [
+    0,
+    5,
+    10,
+    15
+   ],
+   "lightPowerCoefficient": 300,
+   "setting": 1,
+   "lightPower": 1.75
+  },
+  "parent": "/obj/machinery/power"
+ },
+ "/obj/machinery/power/generator": {
+  "vars": {
+   "name": "thermoelectric generator",
+   "desc": "It's a high efficiency thermoelectric generator.",
+   "iconState": "teg",
+   "density": true,
+   "usePower": 0,
+   "lastgen": 0,
+   "lastgenlev": -1,
+   "lastcirc": "00"
+  },
+  "parent": "/obj/machinery/power"
+ },
+ "/obj/machinery/power/grounding_rod": {
+  "vars": {
+   "name": "grounding rod",
+   "desc": "Keep an area from being fried from Edison's Bane.",
+   "icon": "icons/obj/tesla_engine/tesla_coil.dmi",
+   "iconState": "grounding_rod0",
+   "anchored": false,
+   "density": true,
+   "canBuckle": true,
+   "buckleLying": false,
+   "buckleRequiresRestraints": true
+  },
+  "parent": "/obj/machinery/power"
+ },
+ "/obj/machinery/power/liquid_pump": {
+  "vars": {
+   "name": "liquid pump",
+   "desc": "Pump up those sweet liquids from under the surface.",
+   "icon": "icons/obj/plumbing/plumbers.dmi",
+   "iconState": "pump",
+   "anchored": false,
+   "density": true,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/pump"
+   },
+   "idlePowerUsage": 10,
+   "activePowerUsage": 1000,
+   "powered": false,
+   "pumpPower": 2,
+   "geyserless": false,
+   "volume": 200
+  },
+  "parent": "/obj/machinery/power"
+ },
+ "/obj/machinery/power/port_gen": {
+  "vars": {
+   "name": "portable generator",
+   "desc": "A portable generator for emergency backup power.",
+   "icon": "icons/obj/power.dmi",
+   "iconState": "portgen0_0",
+   "density": true,
+   "anchored": false,
+   "usePower": 0,
+   "active": false,
+   "powerGen": 5000,
+   "powerOutput": 1,
+   "consumption": 0,
+   "baseIcon": "portgen0",
+   "interactionFlagsAtom": 7
+  },
+  "parent": "/obj/machinery/power"
+ },
+ "/obj/machinery/power/port_gen/pacman": {
+  "vars": {
+   "name": " P.A.C.M.A.N.-type portable generator",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/pacman"
+   },
+   "sheets": 0,
+   "maxSheets": 100,
+   "sheetName": "",
+   "sheetPath": {
+    "$type": "/obj/item/stack/sheet/mineral/plasma"
+   },
+   "sheetLeft": 0,
+   "timePerSheet": 260,
+   "currentHeat": 0
+  },
+  "parent": "/obj/machinery/power/port_gen"
+ },
+ "/obj/machinery/power/port_gen/pacman/mrs": {
+  "vars": {
+   "name": " M.R.S.P.A.C.M.A.N.-type portable generator",
+   "baseIcon": "portgen2",
+   "iconState": "portgen2_0",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/pacman/mrs"
+   },
+   "sheetPath": {
+    "$type": "/obj/item/stack/sheet/mineral/diamond"
+   },
+   "powerGen": 40000,
+   "timePerSheet": 80
+  },
+  "parent": "/obj/machinery/power/port_gen/pacman"
+ },
+ "/obj/machinery/power/port_gen/pacman/super": {
+  "vars": {
+   "name": " S.U.P.E.R.P.A.C.M.A.N.-type portable generator",
+   "iconState": "portgen1_0",
+   "baseIcon": "portgen1",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/pacman/super"
+   },
+   "sheetPath": {
+    "$type": "/obj/item/stack/sheet/mineral/uranium"
+   },
+   "powerGen": 15000,
+   "timePerSheet": 85
+  },
+  "parent": "/obj/machinery/power/port_gen/pacman"
+ },
+ "/obj/machinery/power/rad_collector": {
+  "vars": {
+   "name": "Radiation Collector Array",
+   "desc": "A device which uses Hawking Radiation and plasma to produce power.",
+   "icon": "icons/obj/singularity.dmi",
+   "iconState": "ca",
+   "anchored": false,
+   "density": true,
+   "reqAccess": [
+    11
+   ],
+   "maxIntegrity": 350,
+   "integrityFailure": 80,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/rad_collector"
+   },
+   "radInsulation": 0.5,
+   "loadedTank": null,
+   "storedEnergy": 0,
+   "active": 0,
+   "locked": false,
+   "drainratio": 1,
+   "powerproductionDrain": 0.001,
+   "bitcoinproductionDrain": 0.15,
+   "bitcoinmining": false
+  },
+  "parent": "/obj/machinery/power"
+ },
+ "/obj/machinery/power/rad_collector/anchored": {
+  "vars": {
+   "anchored": true
+  },
+  "parent": "/obj/machinery/power/rad_collector"
+ },
+ "/obj/machinery/power/rad_collector/anchored/delta": {
+  "vars": {
+   "desc": "A device which uses Hawking Radiation and plasma to produce power. This model allows access by Atmospheric Technicians.",
+   "reqAccess": [
+    11,
+    24
+   ]
+  },
+  "parent": "/obj/machinery/power/rad_collector/anchored"
+ },
+ "/obj/machinery/power/rtg": {
+  "vars": {
+   "name": "radioisotope thermoelectric generator",
+   "desc": "A simple nuclear power generator, used in small outposts to reliably provide power for decades.",
+   "icon": "icons/obj/power.dmi",
+   "iconState": "rtg",
+   "density": true,
+   "usePower": 0,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/rtg"
+   },
+   "canBuckle": true,
+   "buckleLying": false,
+   "buckleRequiresRestraints": true,
+   "powerGen": 1000,
+   "irradiate": true
+  },
+  "parent": "/obj/machinery/power"
+ },
+ "/obj/machinery/power/rtg/abductor": {
+  "vars": {
+   "name": "Void Core",
+   "icon": "icons/obj/abductor.dmi",
+   "iconState": "core",
+   "desc": "An alien power source that produces energy seemingly out of nowhere.",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/abductor/core"
+   },
+   "powerGen": 20000,
+   "irradiate": false,
+   "canBuckle": false,
+   "pixelY": 7,
+   "goingKaboom": false
+  },
+  "parent": "/obj/machinery/power/rtg"
+ },
+ "/obj/machinery/power/rtg/advanced": {
+  "vars": {
+   "desc": "An advanced RTG capable of moderating isotope decay, increasing power output but reducing lifetime. It uses plasma-fueled radiation collectors to increase output even further.",
+   "powerGen": 1250,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/rtg/advanced"
+   }
+  },
+  "parent": "/obj/machinery/power/rtg"
+ },
+ "/obj/machinery/power/shieldwallgen": {
+  "vars": {
+   "name": "shield wall generator",
+   "desc": "A shield generator.",
+   "icon": "icons/obj/stationobjs.dmi",
+   "iconState": "Shield_Gen",
+   "anchored": false,
+   "density": true,
+   "reqAccess": [
+    17
+   ],
+   "flags1": 32,
+   "usePower": 0,
+   "idlePowerUsage": 10,
+   "activePowerUsage": 50,
+   "maxIntegrity": 300,
+   "active": false,
+   "power": 0,
+   "maximumStoredPower": 500,
+   "locked": true,
+   "shieldRange": 8
+  },
+  "parent": "/obj/machinery/power"
+ },
+ "/obj/machinery/power/shieldwallgen/xenobiologyaccess": {
+  "vars": {
+   "name": "xenobiology shield wall generator",
+   "desc": "A shield generator meant for use in xenobiology.",
+   "iconState": "Shield_Gen",
+   "reqAccess": [
+    55
+   ]
+  },
+  "parent": "/obj/machinery/power/shieldwallgen"
+ },
+ "/obj/machinery/power/singularity_beacon": {
+  "vars": {
+   "name": "ominous beacon",
+   "desc": "This looks suspicious...",
+   "icon": "icons/obj/singularity.dmi",
+   "iconState": "beacon0",
+   "anchored": false,
+   "density": true,
+   "layer": 3.7,
+   "stat": 0,
+   "verbSay": "states",
+   "cooldown": 0,
+   "active": 0,
+   "icontype": "beacon"
+  },
+  "parent": "/obj/machinery/power"
+ },
+ "/obj/machinery/power/singularity_beacon/syndicate": {
+  "vars": {
+   "icontype": "beaconsynd",
+   "iconState": "beaconsynd0"
+  },
+  "parent": "/obj/machinery/power/singularity_beacon"
+ },
+ "/obj/machinery/power/smes": {
+  "vars": {
+   "name": "power storage unit",
+   "desc": "A high-capacity superconducting magnetic energy storage (SMES) unit.",
+   "iconState": "smes",
+   "density": true,
+   "usePower": 0,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/smes"
+   },
+   "capacity": 5000000.0,
+   "charge": 0,
+   "inputAttempt": true,
+   "inputting": true,
+   "inputLevel": 50000,
+   "inputLevelMax": 200000,
+   "inputAvailable": 0,
+   "outputAttempt": true,
+   "outputting": true,
+   "outputLevel": 50000,
+   "outputLevelMax": 200000,
+   "outputUsed": 0,
+   "terminal": null
+  },
+  "parent": "/obj/machinery/power"
+ },
+ "/obj/machinery/power/smes/engineering": {
+  "vars": {
+   "charge": 1500000.0
+  },
+  "parent": "/obj/machinery/power/smes"
+ },
+ "/obj/machinery/power/smes/magical": {
+  "vars": {
+   "name": "magical power storage unit",
+   "desc": "A high-capacity superconducting magnetic energy storage (SMES) unit. Magically produces power."
+  },
+  "parent": "/obj/machinery/power/smes"
+ },
+ "/obj/machinery/power/solar": {
+  "vars": {
+   "name": "solar panel",
+   "desc": "A solar panel. Generates electricity when in contact with sunlight.",
+   "icon": "goon/icons/obj/power.dmi",
+   "iconState": "sp_base",
+   "density": true,
+   "usePower": 0,
+   "idlePowerUsage": 0,
+   "activePowerUsage": 0,
+   "id": 0,
+   "maxIntegrity": 150,
+   "integrityFailure": 50,
+   "obscured": 0,
+   "sunfrac": 0,
+   "adir": 2,
+   "ndir": 2,
+   "turnAngle": 0,
+   "control": null
+  },
+  "parent": "/obj/machinery/power"
+ },
+ "/obj/machinery/power/solar_control": {
+  "vars": {
+   "name": "solar panel control",
+   "desc": "A controller for solar panel arrays.",
+   "icon": "icons/obj/computer.dmi",
+   "iconState": "computer",
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 250,
+   "maxIntegrity": 200,
+   "integrityFailure": 100,
+   "iconScreen": "solar",
+   "iconKeyboard": "power_key",
+   "id": 0,
+   "currentdir": 0,
+   "targetdir": 0,
+   "gen": 0,
+   "lastgen": 0,
+   "track": 0,
+   "trackrate": 600,
+   "nexttime": 0,
+   "connectedTracker": null,
+   "connectedPanels": []
+  },
+  "parent": "/obj/machinery/power"
+ },
+ "/obj/machinery/power/supermatter_crystal": {
+  "vars": {
+   "name": "supermatter crystal",
+   "desc": "A strangely translucent and iridescent crystal.",
+   "icon": "icons/obj/supermatter.dmi",
+   "iconState": "darkmatter",
+   "density": true,
+   "anchored": true,
+   "uid": 1,
+   "lightRange": 4,
+   "resistanceFlags": 243,
+   "criticalMachine": true,
+   "gasefficency": 0.15,
+   "baseIconState": "darkmatter",
+   "finalCountdown": false,
+   "damage": 0,
+   "damageArchived": 0,
+   "safeAlert": "Crystalline hyperstructure returning to safe operating parameters.",
+   "warningPoint": 50,
+   "warningAlert": "Danger! Crystal hyperstructure integrity faltering!",
+   "damagePenaltyPoint": 550,
+   "emergencyPoint": 700,
+   "emergencyAlert": "CRYSTAL DELAMINATION IMMINENT.",
+   "explosionPoint": 900,
+   "emergencyIssued": false,
+   "explosionPower": 35,
+   "tempFactor": 30,
+   "lastwarning": 0,
+   "power": 0,
+   "n2comp": 0,
+   "plasmacomp": 0,
+   "o2comp": 0,
+   "co2comp": 0,
+   "n2ocomp": 0,
+   "combinedGas": 0,
+   "gasmixPowerRatio": 0,
+   "dynamicHeatModifier": 1,
+   "dynamicHeatResistance": 1,
+   "powerlossInhibitor": 1,
+   "powerlossDynamicScaling": 0,
+   "powerTransmissionBonus": 0,
+   "moleHeatPenalty": 0,
+   "matterPower": 0,
+   "configBulletEnergy": 2,
+   "configHallucinationPower": 0.1,
+   "radioKey": {
+    "$type": "/obj/item/encryptionkey/headset_eng"
+   },
+   "engineeringChannel": "Engineering",
+   "commonChannel": null,
+   "hasBeenPowered": false,
+   "hasReachedEmergency": false,
+   "takesDamage": true,
+   "producesGas": true,
+   "isMainEngine": false,
+   "moveable": false,
+   "lastAccentSound": 0
+  },
+  "parent": "/obj/machinery/power"
+ },
+ "/obj/machinery/power/supermatter_crystal/engine": {
+  "vars": {
+   "isMainEngine": true
+  },
+  "parent": "/obj/machinery/power/supermatter_crystal"
+ },
+ "/obj/machinery/power/supermatter_crystal/shard": {
+  "vars": {
+   "name": "supermatter shard",
+   "desc": "A strangely translucent and iridescent crystal that looks like it used to be part of a larger structure.",
+   "baseIconState": "darkmatter_shard",
+   "iconState": "darkmatter_shard",
+   "anchored": false,
+   "gasefficency": 0.125,
+   "explosionPower": 12,
+   "layer": 4.1,
+   "moveable": true
+  },
+  "parent": "/obj/machinery/power/supermatter_crystal"
+ },
+ "/obj/machinery/power/supermatter_crystal/shard/engine": {
+  "vars": {
+   "name": "anchored supermatter shard",
+   "isMainEngine": true,
+   "anchored": true,
+   "moveable": false
+  },
+  "parent": "/obj/machinery/power/supermatter_crystal/shard"
+ },
+ "/obj/machinery/power/supermatter_crystal/shard/hugbox": {
+  "vars": {
+   "name": "anchored supermatter shard",
+   "takesDamage": false,
+   "producesGas": false,
+   "moveable": false,
+   "anchored": true
+  },
+  "parent": "/obj/machinery/power/supermatter_crystal/shard"
+ },
+ "/obj/machinery/power/supermatter_crystal/shard/hugbox/fakecrystal": {
+  "vars": {
+   "name": "supermatter crystal",
+   "baseIconState": "darkmatter",
+   "iconState": "darkmatter"
+  },
+  "parent": "/obj/machinery/power/supermatter_crystal/shard/hugbox"
+ },
+ "/obj/machinery/power/terminal": {
+  "vars": {
+   "name": "terminal",
+   "iconState": "term",
+   "desc": "It's an underfloor wiring terminal for power equipment.",
+   "level": 1,
+   "layer": 2.45,
+   "master": null
+  },
+  "parent": "/obj/machinery/power"
+ },
+ "/obj/machinery/power/tesla_coil": {
+  "vars": {
+   "name": "tesla coil",
+   "desc": "For the union!",
+   "icon": "icons/obj/tesla_engine/tesla_coil.dmi",
+   "iconState": "coil0",
+   "anchored": false,
+   "density": true,
+   "canBuckle": true,
+   "buckleLying": false,
+   "buckleRequiresRestraints": true,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/tesla_coil"
+   },
+   "teslaFlags": 12,
+   "powerLoss": 2,
+   "inputPowerMultiplier": 1,
+   "zapCooldown": 100,
+   "lastZap": 0
+  },
+  "parent": "/obj/machinery/power"
+ },
+ "/obj/machinery/power/tesla_coil/power": {
+  "vars": {
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/tesla_coil/power"
+   }
+  },
+  "parent": "/obj/machinery/power/tesla_coil"
+ },
+ "/obj/machinery/power/tesla_coil/research": {
+  "vars": {
+   "name": "Tesla Corona Analyzer",
+   "desc": "A modified Tesla Coil used to study the effects of Edison's Bane for research.",
+   "iconState": "rpcoil0",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/tesla_coil/research"
+   },
+   "powerLoss": 20
+  },
+  "parent": "/obj/machinery/power/tesla_coil"
+ },
+ "/obj/machinery/power/tracker": {
+  "vars": {
+   "name": "solar tracker",
+   "desc": "A solar directional tracker.",
+   "icon": "goon/icons/obj/power.dmi",
+   "iconState": "tracker",
+   "density": true,
+   "usePower": 0,
+   "maxIntegrity": 250,
+   "integrityFailure": 50,
+   "id": 0,
+   "sunAngle": 0,
+   "control": null
+  },
+  "parent": "/obj/machinery/power"
+ },
+ "/obj/machinery/power/turbine": {
+  "vars": {
+   "name": "gas turbine generator",
+   "desc": "A gas turbine used for backup power generation.",
+   "icon": "icons/obj/atmospherics/pipes/simple.dmi",
+   "iconState": "turbine",
+   "density": true,
+   "resistanceFlags": 2,
+   "CanAtmosPass": -2,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/power_turbine"
+   },
+   "opened": 0,
+   "productivity": 1
+  },
+  "parent": "/obj/machinery/power"
+ }
+}

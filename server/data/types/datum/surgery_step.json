@@ -1,0 +1,681 @@
+{
+ "/datum/surgery_step": {
+  "vars": {
+   "implements": [],
+   "implementType": null,
+   "acceptHand": false,
+   "acceptAnyItem": false,
+   "time": 10,
+   "repeatable": false,
+   "chemsNeeded": [],
+   "requireAllChems": true,
+   "siliconsObeyProb": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/surgery_step/add_prosthetic": {
+  "vars": {
+   "name": "add prosthetic",
+   "implements": {
+    "/obj/item/bodypart": 100,
+    "/obj/item/organ_storage": 100,
+    "/obj/item/twohanded/required/chainsaw": 100,
+    "/obj/item/melee/synthetic_arm_blade": 100
+   },
+   "time": 32,
+   "organRejectionDam": 0
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/bionecrosis": {
+  "vars": {
+   "name": "start bionecrosis",
+   "implements": {
+    "/obj/item/reagent_containers/syringe": 100,
+    "/obj/item/pen": 30
+   },
+   "time": 50,
+   "chemsNeeded": [
+    {
+     "$type": "/datum/reagent/toxin/zombiepowder"
+    },
+    {
+     "$type": "/datum/reagent/medicine/rezadone"
+    }
+   ],
+   "requireAllChems": false
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/brainwash": {
+  "vars": {
+   "name": "brainwash",
+   "implements": {
+    "/obj/item/hemostat": 85,
+    "wirecutter": 50,
+    "/obj/item/stack/packageWrap": 35,
+    "/obj/item/stack/cable_coil": 15
+   },
+   "time": 200
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/clamp_bleeders": {
+  "vars": {
+   "name": "clamp bleeders",
+   "implements": {
+    "/obj/item/hemostat": 100,
+    "wirecutter": 60,
+    "/obj/item/stack/packageWrap": 35,
+    "/obj/item/stack/cable_coil": 15
+   },
+   "time": 24
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/close": {
+  "vars": {
+   "name": "mend incision",
+   "implements": {
+    "/obj/item/cautery": 100,
+    "/obj/item/gun/energy/laser": 90,
+    "welder": 70,
+    "/obj/item": 30
+   },
+   "time": 24
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/coronary_bypass": {
+  "vars": {
+   "name": "graft coronary bypass",
+   "implements": {
+    "/obj/item/hemostat": 90,
+    "wirecutter": 35,
+    "/obj/item/stack/packageWrap": 15,
+    "/obj/item/stack/cable_coil": 5
+   },
+   "time": 90
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/cut_fat": {
+  "vars": {
+   "name": "cut excess fat",
+   "implements": {
+    "/obj/item/circular_saw": 100,
+    "/obj/item/melee/transforming/energy/sword/cyborg/saw": 100,
+    "/obj/item/hatchet": 35,
+    "/obj/item/kitchen/knife/butcher": 25
+   },
+   "time": 64
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/dissection": {
+  "vars": {
+   "name": "dissection",
+   "implements": {
+    "/obj/item/scalpel/augment": 75,
+    "/obj/item/scalpel/advanced": 60,
+    "/obj/item/scalpel": 45,
+    "/obj/item/kitchen/knife": 20,
+    "/obj/item/shard": 10
+   },
+   "time": 125,
+   "siliconsObeyProb": true,
+   "repeatable": true
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/drill": {
+  "vars": {
+   "name": "drill bone",
+   "implements": {
+    "/obj/item/surgicaldrill": 100,
+    "/obj/item/screwdriver/power": 80,
+    "/obj/item/pickaxe/drill": 60,
+    "/obj/item/mecha_parts/mecha_equipment/drill": 60,
+    "screwdriver": 20
+   },
+   "time": 30
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/extract_core": {
+  "vars": {
+   "name": "extract core",
+   "implements": {
+    "/obj/item/hemostat": 100,
+    "crowbar": 100
+   },
+   "time": 16
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/extract_implant": {
+  "vars": {
+   "name": "extract implant",
+   "implements": {
+    "/obj/item/hemostat": 100,
+    "crowbar": 65
+   },
+   "time": 64,
+   "I": null
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/extract_organ": {
+  "vars": {
+   "name": "remove heart",
+   "acceptHand": 1,
+   "time": 32,
+   "IC": null,
+   "organTypes": [
+    {
+     "$type": "/obj/item/organ/heart"
+    }
+   ]
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/fix_brain": {
+  "vars": {
+   "name": "fix brain",
+   "implements": {
+    "/obj/item/hemostat": 85,
+    "screwdriver": 35,
+    "/obj/item/pen": 15
+   },
+   "time": 120
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/fix_eyes": {
+  "vars": {
+   "name": "fix eyes",
+   "implements": {
+    "/obj/item/hemostat": 100,
+    "screwdriver": 45,
+    "/obj/item/pen": 25
+   },
+   "time": 64
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/gland_insert": {
+  "vars": {
+   "name": "insert gland",
+   "implements": {
+    "/obj/item/organ/heart/gland": 100
+   },
+   "time": 32
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/ground_nerves": {
+  "vars": {
+   "name": "ground nerves",
+   "acceptHand": true,
+   "time": 155
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/handle_cavity": {
+  "vars": {
+   "name": "implant item",
+   "acceptHand": 1,
+   "implements": {
+    "/obj/item": 100
+   },
+   "repeatable": true,
+   "time": 32,
+   "IC": null
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/heal": {
+  "vars": {
+   "name": "repair body",
+   "implements": {
+    "/obj/item/hemostat": 100,
+    "screwdriver": 35,
+    "/obj/item/pen": 15
+   },
+   "repeatable": true,
+   "time": 25,
+   "brutehealing": 0,
+   "burnhealing": 0
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/heal/brute": {
+  "vars": {},
+  "parent": "/datum/surgery_step/heal"
+ },
+ "/datum/surgery_step/heal/brute/basic": {
+  "vars": {
+   "name": "tend bruises",
+   "brutehealing": 5
+  },
+  "parent": "/datum/surgery_step/heal/brute"
+ },
+ "/datum/surgery_step/heal/brute/upgraded": {
+  "vars": {
+   "brutehealing": 10
+  },
+  "parent": "/datum/surgery_step/heal/brute"
+ },
+ "/datum/surgery_step/heal/brute/upgraded/femto": {
+  "vars": {
+   "brutehealing": 15
+  },
+  "parent": "/datum/surgery_step/heal/brute/upgraded"
+ },
+ "/datum/surgery_step/heal/burn": {
+  "vars": {},
+  "parent": "/datum/surgery_step/heal"
+ },
+ "/datum/surgery_step/heal/burn/basic": {
+  "vars": {
+   "name": "tend burn wounds",
+   "burnhealing": 5
+  },
+  "parent": "/datum/surgery_step/heal/burn"
+ },
+ "/datum/surgery_step/heal/burn/upgraded": {
+  "vars": {
+   "burnhealing": 10
+  },
+  "parent": "/datum/surgery_step/heal/burn"
+ },
+ "/datum/surgery_step/heal/burn/upgraded/femto": {
+  "vars": {
+   "burnhealing": 15
+  },
+  "parent": "/datum/surgery_step/heal/burn/upgraded"
+ },
+ "/datum/surgery_step/heal/combo": {
+  "vars": {
+   "name": "tend physical wounds",
+   "brutehealing": 3,
+   "burnhealing": 2,
+   "time": 10
+  },
+  "parent": "/datum/surgery_step/heal"
+ },
+ "/datum/surgery_step/heal/combo/upgraded": {
+  "vars": {
+   "brutehealing": 5,
+   "burnhealing": 5
+  },
+  "parent": "/datum/surgery_step/heal/combo"
+ },
+ "/datum/surgery_step/heal/combo/upgraded/femto": {
+  "vars": {
+   "brutehealing": 8,
+   "burnhealing": 7
+  },
+  "parent": "/datum/surgery_step/heal/combo/upgraded"
+ },
+ "/datum/surgery_step/incise": {
+  "vars": {
+   "name": "make incision",
+   "implements": {
+    "/obj/item/scalpel": 100,
+    "/obj/item/melee/transforming/energy/sword": 75,
+    "/obj/item/kitchen/knife": 65,
+    "/obj/item/shard": 45,
+    "/obj/item": 30
+   },
+   "time": 16
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/incise/nobleed": {
+  "vars": {},
+  "parent": "/datum/surgery_step/incise"
+ },
+ "/datum/surgery_step/incise_heart": {
+  "vars": {
+   "name": "incise heart",
+   "implements": {
+    "/obj/item/scalpel": 90,
+    "/obj/item/melee/transforming/energy/sword": 45,
+    "/obj/item/kitchen/knife": 45,
+    "/obj/item/shard": 25
+   },
+   "time": 16
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/insert_pill": {
+  "vars": {
+   "name": "insert pill",
+   "implements": {
+    "/obj/item/reagent_containers/pill": 100
+   },
+   "time": 16
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/lobectomy": {
+  "vars": {
+   "name": "excise damaged lung node",
+   "implements": {
+    "/obj/item/scalpel": 95,
+    "/obj/item/melee/transforming/energy/sword": 65,
+    "/obj/item/kitchen/knife": 45,
+    "/obj/item/shard": 35
+   },
+   "time": 42
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/lobotomize": {
+  "vars": {
+   "name": "perform lobotomy",
+   "implements": {
+    "/obj/item/scalpel": 85,
+    "/obj/item/melee/transforming/energy/sword": 55,
+    "/obj/item/kitchen/knife": 35,
+    "/obj/item/shard": 25,
+    "/obj/item": 20
+   },
+   "time": 100
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/manipulate_organs": {
+  "vars": {
+   "time": 64,
+   "name": "manipulate organs",
+   "repeatable": 1,
+   "implements": {
+    "/obj/item/organ": 100,
+    "/obj/item/reagent_containers/food/snacks/organ": 0,
+    "/obj/item/organ_storage": 100
+   },
+   "implementsExtract": {
+    "/obj/item/hemostat": 100,
+    "crowbar": 55
+   },
+   "I": null
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/mechanic_close": {
+  "vars": {
+   "name": "screw shell",
+   "implements": {
+    "screwdriver": 100,
+    "/obj/item/scalpel": 75,
+    "/obj/item/kitchen/knife": 50,
+    "/obj/item": 10
+   },
+   "time": 24
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/mechanic_open": {
+  "vars": {
+   "name": "unscrew shell",
+   "implements": {
+    "screwdriver": 100,
+    "/obj/item/scalpel": 75,
+    "/obj/item/kitchen/knife": 50,
+    "/obj/item": 10
+   },
+   "time": 24
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/mechanic_unwrench": {
+  "vars": {
+   "name": "unwrench bolts",
+   "implements": {
+    "wrench": 100,
+    "/obj/item/retractor": 10
+   },
+   "time": 24
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/mechanic_wrench": {
+  "vars": {
+   "name": "wrench bolts",
+   "implements": {
+    "wrench": 100,
+    "/obj/item/retractor": 10
+   },
+   "time": 24
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/muscled_veins": {
+  "vars": {
+   "name": "shape vein muscles",
+   "acceptHand": true,
+   "time": 125
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/open_hatch": {
+  "vars": {
+   "name": "open the hatch",
+   "acceptHand": 1,
+   "time": 10
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/pacify": {
+  "vars": {
+   "name": "rewire brain",
+   "implements": {
+    "/obj/item/hemostat": 100,
+    "screwdriver": 35,
+    "/obj/item/pen": 15
+   },
+   "time": 40
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/prepare_electronics": {
+  "vars": {
+   "name": "prepare electronics",
+   "implements": {
+    "multitool": 100,
+    "/obj/item/hemostat": 10
+   },
+   "time": 24
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/reinforce_ligaments": {
+  "vars": {
+   "name": "reinforce ligaments",
+   "acceptHand": true,
+   "time": 125
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/remove_fat": {
+  "vars": {
+   "name": "remove loose fat",
+   "implements": {
+    "/obj/item/retractor": 100,
+    "screwdriver": 45,
+    "wirecutter": 35
+   },
+   "time": 32
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/remove_object": {
+  "vars": {
+   "name": "remove embedded objects",
+   "time": 32,
+   "acceptHand": 1,
+   "L": null
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/replace": {
+  "vars": {
+   "name": "sever muscles",
+   "implements": {
+    "/obj/item/scalpel": 100,
+    "wirecutter": 55
+   },
+   "time": 32
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/replace_limb": {
+  "vars": {
+   "name": "replace limb",
+   "implements": {
+    "/obj/item/bodypart": 100,
+    "/obj/item/organ_storage": 100
+   },
+   "time": 32,
+   "L": null
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/reshape_face": {
+  "vars": {
+   "name": "reshape face",
+   "implements": {
+    "/obj/item/scalpel": 100,
+    "/obj/item/kitchen/knife": 50,
+    "wirecutter": 35
+   },
+   "time": 64
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/reshape_genitals": {
+  "vars": {
+   "name": "reshape genitals",
+   "implements": {
+    "/obj/item/scalpel": 100,
+    "/obj/item/hatchet": 50,
+    "/obj/item/wirecutters": 35
+   },
+   "time": 64,
+   "genderList": [
+    "Male",
+    "Female",
+    "Plural"
+   ]
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/reshape_ligaments": {
+  "vars": {
+   "name": "reshape ligaments",
+   "acceptHand": true,
+   "time": 125
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/retract_skin": {
+  "vars": {
+   "name": "retract skin",
+   "implements": {
+    "/obj/item/retractor": 100,
+    "screwdriver": 45,
+    "wirecutter": 35
+   },
+   "time": 24
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/revive": {
+  "vars": {
+   "name": "shock body",
+   "implements": {
+    "/obj/item/twohanded/shockpaddles": 100,
+    "/obj/item/melee/baton": 75,
+    "/obj/item/gun/energy": 60
+   },
+   "time": 120
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/saw": {
+  "vars": {
+   "name": "saw bone",
+   "implements": {
+    "/obj/item/circular_saw": 100,
+    "/obj/item/melee/transforming/energy/sword/cyborg/saw": 100,
+    "/obj/item/melee/arm_blade": 75,
+    "/obj/item/mounted_chainsaw": 65,
+    "/obj/item/twohanded/required/chainsaw": 50,
+    "/obj/item/twohanded/fireaxe": 50,
+    "/obj/item/hatchet": 35,
+    "/obj/item/kitchen/knife/butcher": 25
+   },
+   "time": 54
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/sever_limb": {
+  "vars": {
+   "name": "sever limb",
+   "implements": {
+    "/obj/item/scalpel": 100,
+    "/obj/item/circular_saw": 100,
+    "/obj/item/melee/transforming/energy/sword/cyborg/saw": 100,
+    "/obj/item/melee/arm_blade": 80,
+    "/obj/item/twohanded/required/chainsaw": 80,
+    "/obj/item/mounted_chainsaw": 80,
+    "/obj/item/twohanded/fireaxe": 50,
+    "/obj/item/hatchet": 40,
+    "/obj/item/kitchen/knife/butcher": 25
+   },
+   "time": 64
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/splice_nerves": {
+  "vars": {
+   "name": "splice nerves",
+   "acceptHand": true,
+   "time": 155
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/thread_veins": {
+  "vars": {
+   "name": "thread veins",
+   "acceptHand": true,
+   "time": 125
+  },
+  "parent": "/datum/surgery_step"
+ },
+ "/datum/surgery_step/viral_bond": {
+  "vars": {
+   "name": "viral bond",
+   "implements": {
+    "/obj/item/cautery": 100,
+    "welder": 50,
+    "/obj/item": 30
+   },
+   "time": 100,
+   "chemsNeeded": [
+    {
+     "$type": "/datum/reagent/medicine/spaceacillin"
+    },
+    {
+     "$type": "/datum/reagent/consumable/virus_food"
+    },
+    {
+     "$type": "/datum/reagent/toxin/formaldehyde"
+    }
+   ]
+  },
+  "parent": "/datum/surgery_step"
+ }
+}

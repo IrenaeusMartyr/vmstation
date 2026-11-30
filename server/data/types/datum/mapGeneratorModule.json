@@ -1,0 +1,405 @@
+{
+ "/datum/mapGeneratorModule": {
+  "vars": {
+   "mother": null,
+   "spawnableAtoms": [],
+   "spawnableTurfs": [],
+   "clusterMax": 5,
+   "clusterMin": 1,
+   "clusterCheckFlags": 16,
+   "allowAtomsOnSpace": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/mapGeneratorModule/border": {
+  "vars": {
+   "clusterCheckFlags": 0
+  },
+  "parent": "/datum/mapGeneratorModule"
+ },
+ "/datum/mapGeneratorModule/border/asteroidWalls": {
+  "vars": {
+   "spawnableAtoms": [],
+   "spawnableTurfs": {
+    "/turf/closed/mineral": 100
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/border"
+ },
+ "/datum/mapGeneratorModule/border/clockWalls": {
+  "vars": {
+   "spawnableTurfs": {
+    "/turf/closed/wall/clockwork": 100
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/border"
+ },
+ "/datum/mapGeneratorModule/border/cultWalls": {
+  "vars": {
+   "spawnableTurfs": {
+    "/turf/closed/wall/mineral/cult": 100
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/border"
+ },
+ "/datum/mapGeneratorModule/border/normalWalls": {
+  "vars": {
+   "spawnableAtoms": [],
+   "spawnableTurfs": {
+    "/turf/closed/wall": 100
+   },
+   "allowAtomsOnSpace": true
+  },
+  "parent": "/datum/mapGeneratorModule/border"
+ },
+ "/datum/mapGeneratorModule/border/shuttleWalls": {
+  "vars": {
+   "spawnableAtoms": [],
+   "spawnableTurfs": {
+    "/turf/closed/wall/mineral/titanium": 100
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/border"
+ },
+ "/datum/mapGeneratorModule/border/syndieWalls": {
+  "vars": {
+   "spawnableAtoms": [],
+   "spawnableTurfs": {
+    "/turf/closed/wall/r_wall": 100
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/border"
+ },
+ "/datum/mapGeneratorModule/bottomLayer": {
+  "vars": {
+   "clusterCheckFlags": 0,
+   "spawnableAtoms": [],
+   "spawnableTurfs": {
+    "/turf": 100
+   }
+  },
+  "parent": "/datum/mapGeneratorModule"
+ },
+ "/datum/mapGeneratorModule/bottomLayer/asteroidTurfs": {
+  "vars": {
+   "spawnableTurfs": {
+    "/turf/open/floor/plating/asteroid": 100
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/bottomLayer"
+ },
+ "/datum/mapGeneratorModule/bottomLayer/asteroidWalls": {
+  "vars": {
+   "spawnableTurfs": {
+    "/turf/closed/mineral": 100
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/bottomLayer"
+ },
+ "/datum/mapGeneratorModule/bottomLayer/clockFloor": {
+  "vars": {
+   "spawnableTurfs": {
+    "/turf/open/floor/clockwork": 100
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/bottomLayer"
+ },
+ "/datum/mapGeneratorModule/bottomLayer/cultFloor": {
+  "vars": {
+   "spawnableTurfs": {
+    "/turf/open/floor/engine/cult": 100
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/bottomLayer"
+ },
+ "/datum/mapGeneratorModule/bottomLayer/grassTurfs": {
+  "vars": {
+   "spawnableTurfs": {
+    "/turf/open/floor/grass": 100
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/bottomLayer"
+ },
+ "/datum/mapGeneratorModule/bottomLayer/lavaland_default": {
+  "vars": {
+   "spawnableTurfs": {
+    "/turf/open/floor/plating/asteroid/basalt/lava_land_surface": 100
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/bottomLayer"
+ },
+ "/datum/mapGeneratorModule/bottomLayer/lavaland_mineral": {
+  "vars": {
+   "spawnableTurfs": {
+    "/turf/closed/mineral/random/volcanic": 100
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/bottomLayer"
+ },
+ "/datum/mapGeneratorModule/bottomLayer/lavaland_mineral/dense": {
+  "vars": {
+   "spawnableTurfs": {
+    "/turf/closed/mineral/random/high_chance/volcanic": 100
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/bottomLayer/lavaland_mineral"
+ },
+ "/datum/mapGeneratorModule/bottomLayer/massdelete": {
+  "vars": {
+   "spawnableAtoms": [],
+   "spawnableTurfs": [],
+   "deleteturfs": true
+  },
+  "parent": "/datum/mapGeneratorModule/bottomLayer"
+ },
+ "/datum/mapGeneratorModule/bottomLayer/massdelete/leave_turfs": {
+  "vars": {
+   "deleteturfs": false
+  },
+  "parent": "/datum/mapGeneratorModule/bottomLayer/massdelete"
+ },
+ "/datum/mapGeneratorModule/bottomLayer/massdelete/regeneration_delete": {
+  "vars": {
+   "deleteturfs": false
+  },
+  "parent": "/datum/mapGeneratorModule/bottomLayer/massdelete"
+ },
+ "/datum/mapGeneratorModule/bottomLayer/repairFloorPlasteel": {
+  "vars": {
+   "spawnableTurfs": {
+    "/turf/open/floor/plasteel": 100
+   },
+   "ignoreWall": false,
+   "allowAtomsOnSpace": true
+  },
+  "parent": "/datum/mapGeneratorModule/bottomLayer"
+ },
+ "/datum/mapGeneratorModule/bottomLayer/repairFloorPlasteel/flatten": {
+  "vars": {
+   "ignoreWall": true
+  },
+  "parent": "/datum/mapGeneratorModule/bottomLayer/repairFloorPlasteel"
+ },
+ "/datum/mapGeneratorModule/bottomLayer/repressurize": {
+  "vars": {
+   "spawnableAtoms": [],
+   "spawnableTurfs": []
+  },
+  "parent": "/datum/mapGeneratorModule/bottomLayer"
+ },
+ "/datum/mapGeneratorModule/bottomLayer/shuttleFloor": {
+  "vars": {
+   "spawnableTurfs": {
+    "/turf/open/floor/plasteel/shuttle": 100
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/bottomLayer"
+ },
+ "/datum/mapGeneratorModule/bottomLayer/syndieFloor": {
+  "vars": {
+   "spawnableTurfs": {
+    "/turf/open/floor/plasteel/shuttle/red/syndicate": 100
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/bottomLayer"
+ },
+ "/datum/mapGeneratorModule/bottomlayer": {
+  "vars": {},
+  "parent": "/datum/mapGeneratorModule"
+ },
+ "/datum/mapGeneratorModule/bottomlayer/snow": {
+  "vars": {
+   "spawnableTurfs": {
+    "/turf/open/floor/plating/asteroid/snow/atmosphere": 100
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/bottomlayer"
+ },
+ "/datum/mapGeneratorModule/deadTrees": {
+  "vars": {
+   "spawnableAtoms": {
+    "/obj/structure/flora/tree/dead": 10
+   }
+  },
+  "parent": "/datum/mapGeneratorModule"
+ },
+ "/datum/mapGeneratorModule/denseLayer": {
+  "vars": {
+   "clusterCheckFlags": 0,
+   "spawnableAtoms": {
+    "/atom": 75
+   },
+   "spawnableTurfs": {
+    "/turf": 75
+   }
+  },
+  "parent": "/datum/mapGeneratorModule"
+ },
+ "/datum/mapGeneratorModule/denseLayer/grassTufts": {
+  "vars": {
+   "spawnableTurfs": [],
+   "spawnableAtoms": {
+    "/obj/structure/flora/ausbushes/grassybush": 75
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/denseLayer"
+ },
+ "/datum/mapGeneratorModule/pineTrees": {
+  "vars": {
+   "spawnableAtoms": {
+    "/obj/structure/flora/tree/pine": 30
+   }
+  },
+  "parent": "/datum/mapGeneratorModule"
+ },
+ "/datum/mapGeneratorModule/randBushes": {
+  "vars": {
+   "spawnableAtoms": []
+  },
+  "parent": "/datum/mapGeneratorModule"
+ },
+ "/datum/mapGeneratorModule/randRocks": {
+  "vars": {
+   "spawnableAtoms": {
+    "/obj/structure/flora/rock": 40,
+    "/obj/structure/flora/rock/pile": 20
+   }
+  },
+  "parent": "/datum/mapGeneratorModule"
+ },
+ "/datum/mapGeneratorModule/river": {
+  "vars": {
+   "riverType": {
+    "$type": "/turf/open/lava/smooth"
+   },
+   "riverNodes": 4
+  },
+  "parent": "/datum/mapGeneratorModule"
+ },
+ "/datum/mapGeneratorModule/snow": {
+  "vars": {},
+  "parent": "/datum/mapGeneratorModule"
+ },
+ "/datum/mapGeneratorModule/snow/bunnies": {
+  "vars": {
+   "spawnableAtoms": {
+    "/mob/living/simple_animal/chicken/rabbit": 0.5
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/snow"
+ },
+ "/datum/mapGeneratorModule/snow/deadTrees": {
+  "vars": {
+   "spawnableAtoms": {
+    "/obj/structure/flora/tree/dead": 10
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/snow"
+ },
+ "/datum/mapGeneratorModule/snow/pineTrees": {
+  "vars": {
+   "spawnableAtoms": {
+    "/obj/structure/flora/tree/pine": 30
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/snow"
+ },
+ "/datum/mapGeneratorModule/snow/randBushes": {
+  "vars": {
+   "spawnableAtoms": []
+  },
+  "parent": "/datum/mapGeneratorModule/snow"
+ },
+ "/datum/mapGeneratorModule/snow/randIceRocks": {
+  "vars": {
+   "spawnableAtoms": {
+    "/obj/structure/flora/rock/icy": 5,
+    "/obj/structure/flora/rock/pile/icy": 5
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/snow"
+ },
+ "/datum/mapGeneratorModule/splatterLayer": {
+  "vars": {
+   "clusterCheckFlags": 30,
+   "spawnableAtoms": {
+    "/atom": 30
+   },
+   "spawnableTurfs": {
+    "/turf": 30
+   }
+  },
+  "parent": "/datum/mapGeneratorModule"
+ },
+ "/datum/mapGeneratorModule/splatterLayer/asteroidMonsters": {
+  "vars": {
+   "spawnableTurfs": [],
+   "spawnableAtoms": {
+    "/mob/living/simple_animal/hostile/asteroid/basilisk": 10,
+    "/mob/living/simple_animal/hostile/asteroid/hivelord": 10,
+    "/mob/living/simple_animal/hostile/asteroid/goliath": 10
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/splatterLayer"
+ },
+ "/datum/mapGeneratorModule/splatterLayer/asteroidWalls": {
+  "vars": {
+   "clusterCheckFlags": 0,
+   "spawnableAtoms": [],
+   "spawnableTurfs": {
+    "/turf/closed/mineral": 30
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/splatterLayer"
+ },
+ "/datum/mapGeneratorModule/splatterLayer/lavalandMonsters": {
+  "vars": {
+   "spawnableTurfs": [],
+   "spawnableAtoms": {
+    "/mob/living/simple_animal/hostile/asteroid/goliath/beast": 10,
+    "/mob/living/simple_animal/hostile/asteroid/hivelord/legion": 10,
+    "/mob/living/simple_animal/hostile/asteroid/basilisk/watcher": 10
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/splatterLayer"
+ },
+ "/datum/mapGeneratorModule/splatterLayer/lavalandTendrils": {
+  "vars": {
+   "spawnableTurfs": [],
+   "spawnableAtoms": {
+    "/obj/structure/spawner/lavaland": 5,
+    "/obj/structure/spawner/lavaland/legion": 5,
+    "/obj/structure/spawner/lavaland/goliath": 5
+   }
+  },
+  "parent": "/datum/mapGeneratorModule/splatterLayer"
+ },
+ "/datum/mapGeneratorModule/splatterLayer/syndieMobs": {
+  "vars": {
+   "spawnableAtoms": {
+    "/mob/living/simple_animal/hostile/syndicate": 30,
+    "/mob/living/simple_animal/hostile/syndicate/melee": 20,
+    "/mob/living/simple_animal/hostile/syndicate/ranged": 20,
+    "/mob/living/simple_animal/hostile/viscerator": 30
+   },
+   "spawnableTurfs": []
+  },
+  "parent": "/datum/mapGeneratorModule/splatterLayer"
+ },
+ "/datum/mapGeneratorModule/syndieFurniture": {
+  "vars": {
+   "clusterCheckFlags": 30,
+   "spawnableTurfs": [],
+   "spawnableAtoms": {
+    "/obj/structure/table": 20,
+    "/obj/structure/chair": 15,
+    "/obj/structure/chair/stool": 10,
+    "/obj/structure/frame/computer": 15,
+    "/obj/item/storage/toolbox/syndicate": 15,
+    "/obj/structure/closet/syndicate": 25,
+    "/obj/machinery/suit_storage_unit/syndicate": 15
+   }
+  },
+  "parent": "/datum/mapGeneratorModule"
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "/datum/parsed_map": {
+  "vars": {
+   "keyLen": 0,
+   "gridModels": [],
+   "gridSets": [],
+   "fullDef": {
+    "$raw": "trim_text(copytext(model, old_position, dpos))"
+   },
+   "variablesStart": {
+    "$raw": "findtext(full_def, \"{\")\n\t\t\tvar/path_text = trim_text(copytext(full_def, 1, variables_start))\n\t\t\tvar/atom_def = text2path(path_text) \n\t\t\told_position = dpos + 1\n\n\t\t\tif(!ispath(atom_def, /atom)) \n\t\t\t\tif(bad_paths)\n\t\t\t\t\tLAZYOR(bad_paths[path_text], model_key)\n\t\t\t\tcontinue\n\t\t\tmembers.Add(atom_def)\n\n\t\t\t\n"
+   }
+  },
+  "parent": "/datum"
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "/obj/effect/mist": {
+  "vars": {
+   "name": "mist",
+   "icon": "icons/obj/watercloset.dmi",
+   "iconState": "mist",
+   "layer": 5,
+   "anchored": true,
+   "mouseOpacity": 0
+  },
+  "parent": "/obj/effect"
+ }
+}

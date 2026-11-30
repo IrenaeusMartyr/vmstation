@@ -1,0 +1,14 @@
+{
+ "/obj/item/valentine": {
+  "vars": {
+   "name": "valentine",
+   "desc": "A Valentine's card! Wonder what it says...",
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "sc_Ace of Hearts_syndicate",
+   "message": "A generic message of love or whatever.",
+   "resistanceFlags": 4,
+   "wClass": 1
+  },
+  "parent": "/obj/item"
+ }
+}

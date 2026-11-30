@@ -1,0 +1,3184 @@
+{
+ "/obj/item/gun": {
+  "vars": {
+   "automatic": 0,
+   "name": "gun",
+   "desc": "It's a gun. It's pretty terrible, though.",
+   "icon": "icons/obj/guns/projectile.dmi",
+   "iconState": "detective",
+   "itemState": "gun",
+   "flags1": 32,
+   "slotFlags": 512,
+   "materials": {
+    "/datum/material/iron": 2000
+   },
+   "wClass": 3,
+   "throwforce": 5,
+   "throwSpeed": 3,
+   "throwRange": 5,
+   "force": 5,
+   "itemFlags": 8,
+   "attackVerb": [
+    "struck",
+    "hit",
+    "bashed"
+   ],
+   "fireSound": "gunshot",
+   "varyFireSound": true,
+   "fireSoundVolume": 50,
+   "dryFireSound": "sound/weapons/gun_dry_fire.ogg",
+   "suppressed": null,
+   "canSuppress": false,
+   "suppressedSound": "sound/weapons/gunshot_silenced.ogg",
+   "suppressedVolume": 10,
+   "canUnsuppress": true,
+   "recoil": 0,
+   "clumsyCheck": true,
+   "chambered": null,
+   "triggerGuard": 1,
+   "sawnDesc": null,
+   "sawnOff": false,
+   "burstSize": 1,
+   "fireDelay": 0,
+   "firingBurst": 0,
+   "semicd": 0,
+   "weaponWeight": 1,
+   "spread": 0,
+   "randomspread": 1,
+   "lefthandFile": "icons/mob/inhands/weapons/guns_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/guns_righthand.dmi",
+   "pin": {
+    "$type": "/obj/item/firing_pin"
+   },
+   "canFlashlight": false,
+   "canBayonet": false,
+   "knifeXOffset": 0,
+   "knifeYOffset": 0,
+   "ammoXOffset": 0,
+   "ammoYOffset": 0,
+   "flightXOffset": 0,
+   "flightYOffset": 0,
+   "zoomable": false,
+   "zoomed": false,
+   "zoomAmt": 3,
+   "zoomOutAmt": 0
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/gun/ballistic": {
+  "vars": {
+   "desc": "Now comes in flavors like GUN. Uses 10mm ammo, for some reason.",
+   "name": "projectile gun",
+   "iconState": "pistol",
+   "wClass": 3,
+   "loadSound": "gun_insert_full_magazine",
+   "loadEmptySound": "gun_insert_empty_magazine",
+   "loadSoundVolume": 40,
+   "loadSoundVary": true,
+   "rackSound": "gun_slide_lock",
+   "rackSoundVolume": 60,
+   "rackSoundVary": true,
+   "lockBackSound": "sound/weapons/pistollock.ogg",
+   "lockBackSoundVolume": 60,
+   "lockBackSoundVary": true,
+   "ejectSound": "gun_remove_empty_magazine",
+   "ejectEmptySound": "gun_remove_full_magazine",
+   "ejectSoundVolume": 40,
+   "ejectSoundVary": true,
+   "boltDropSound": "sound/weapons/gun_chamber_round.ogg",
+   "boltDropSoundVolume": 60,
+   "emptyAlarmSound": "sound/weapons/smg_empty_alarm.ogg",
+   "emptyAlarmVolume": 70,
+   "emptyAlarmVary": true,
+   "spawnwithmagazine": true,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/m10mm"
+   },
+   "magDisplay": false,
+   "magDisplayAmmo": false,
+   "emptyIndicator": false,
+   "emptyAlarm": false,
+   "specialMags": false,
+   "alarmed": false,
+   "boltType": 1,
+   "boltLocked": false,
+   "semiAuto": true,
+   "casingEjector": true,
+   "internalMagazine": false,
+   "boltWording": "bolt",
+   "magazineWording": "magazine",
+   "cartridgeWording": "bullet",
+   "rackDelay": 5,
+   "recentRack": 0,
+   "tacReloads": true,
+   "canBeSawnOff": false
+  },
+  "parent": "/obj/item/gun"
+ },
+ "/obj/item/gun/ballistic/automatic": {
+  "vars": {
+   "wClass": 3,
+   "select": 1,
+   "canSuppress": true,
+   "burstSize": 3,
+   "fireDelay": 2,
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/toggle_firemode"
+    }
+   ],
+   "semiAuto": true,
+   "fireSound": "sound/weapons/smgshot.ogg",
+   "fireSoundVolume": 80,
+   "varyFireSound": false,
+   "rackSound": "sound/weapons/smgrack.ogg"
+  },
+  "parent": "/obj/item/gun/ballistic"
+ },
+ "/obj/item/gun/ballistic/automatic/ar": {
+  "vars": {
+   "name": " NT-ARG 'Boarder'",
+   "desc": "A robust assault rifle used by Nanotrasen fighting forces.",
+   "iconState": "arg",
+   "itemState": "arg",
+   "slotFlags": 0,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/m556"
+   },
+   "fireSound": "sound/weapons/gunshot_smg.ogg",
+   "canSuppress": false,
+   "burstSize": 3,
+   "fireDelay": 1
+  },
+  "parent": "/obj/item/gun/ballistic/automatic"
+ },
+ "/obj/item/gun/ballistic/automatic/c20r": {
+  "vars": {
+   "name": " C-20r SMG",
+   "desc": "A bullpup two-round burst .45 SMG, designated 'C-20r'. Has a 'Scarborough Arms - Per falcis, per pravitas' buttstamp.",
+   "iconState": "c20r",
+   "itemState": "c20r",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/smgm45"
+   },
+   "fireDelay": 2,
+   "burstSize": 2,
+   "pin": {
+    "$type": "/obj/item/firing_pin/implant/pindicate"
+   },
+   "canBayonet": true,
+   "knifeXOffset": 26,
+   "knifeYOffset": 12,
+   "magDisplay": true,
+   "magDisplayAmmo": true,
+   "emptyIndicator": true
+  },
+  "parent": "/obj/item/gun/ballistic/automatic"
+ },
+ "/obj/item/gun/ballistic/automatic/c20r/sc_c20r": {
+  "vars": {},
+  "parent": "/obj/item/gun/ballistic/automatic/c20r"
+ },
+ "/obj/item/gun/ballistic/automatic/c20r/toy": {
+  "vars": {
+   "name": "donksoft SMG",
+   "desc": "A bullpup two-round burst toy SMG, designated 'C-20r'. Ages 8 and up.",
+   "canSuppress": true,
+   "itemFlags": 0,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/toy/smgm45/riot"
+   },
+   "casingEjector": false,
+   "clumsyCheck": false
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/c20r"
+ },
+ "/obj/item/gun/ballistic/automatic/c20r/toy/unrestricted": {
+  "vars": {
+   "pin": {
+    "$type": "/obj/item/firing_pin"
+   },
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/toy/smgm45"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/c20r/toy"
+ },
+ "/obj/item/gun/ballistic/automatic/c20r/toy/unrestricted/riot": {
+  "vars": {
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/toy/smgm45/riot"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/c20r/toy/unrestricted"
+ },
+ "/obj/item/gun/ballistic/automatic/c20r/unrestricted": {
+  "vars": {
+   "pin": {
+    "$type": "/obj/item/firing_pin"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/c20r"
+ },
+ "/obj/item/gun/ballistic/automatic/gyropistol": {
+  "vars": {
+   "name": "gyrojet pistol",
+   "desc": "A prototype pistol designed to fire self propelled rockets.",
+   "iconState": "gyropistol",
+   "fireSound": "sound/weapons/grenadelaunch.ogg",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/m75"
+   },
+   "burstSize": 1,
+   "fireDelay": 0,
+   "actionsTypes": [],
+   "casingEjector": false
+  },
+  "parent": "/obj/item/gun/ballistic/automatic"
+ },
+ "/obj/item/gun/ballistic/automatic/l6_saw": {
+  "vars": {
+   "name": " L6 SAW",
+   "desc": "A heavily modified 7.12x82mm light machine gun, designated 'L6 SAW'. Has 'Aussec Armoury - 2531' engraved on the receiver below the designation.",
+   "iconState": "l6",
+   "itemState": "l6closedmag",
+   "wClass": 5,
+   "slotFlags": 0,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/mm712x82"
+   },
+   "weaponWeight": 3,
+   "coverOpen": false,
+   "canSuppress": false,
+   "burstSize": 3,
+   "fireDelay": 1,
+   "spread": 7,
+   "pin": {
+    "$type": "/obj/item/firing_pin/implant/pindicate"
+   },
+   "boltType": 2,
+   "magDisplay": true,
+   "magDisplayAmmo": true,
+   "tacReloads": false,
+   "fireSound": "sound/weapons/rifleshot.ogg",
+   "rackSound": "sound/weapons/chunkyrack.ogg"
+  },
+  "parent": "/obj/item/gun/ballistic/automatic"
+ },
+ "/obj/item/gun/ballistic/automatic/l6_saw/toy": {
+  "vars": {
+   "name": "donksoft LMG",
+   "desc": "A heavily modified toy light machine gun, designated 'L6 SAW'. Ages 8 and up.",
+   "canSuppress": false,
+   "itemFlags": 0,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/toy/m762/riot"
+   },
+   "casingEjector": false,
+   "clumsyCheck": false
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/l6_saw"
+ },
+ "/obj/item/gun/ballistic/automatic/l6_saw/toy/unrestricted": {
+  "vars": {
+   "pin": {
+    "$type": "/obj/item/firing_pin"
+   },
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/toy/m762"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/l6_saw/toy"
+ },
+ "/obj/item/gun/ballistic/automatic/l6_saw/toy/unrestricted/riot": {
+  "vars": {
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/toy/m762/riot"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/l6_saw/toy/unrestricted"
+ },
+ "/obj/item/gun/ballistic/automatic/l6_saw/unrestricted": {
+  "vars": {
+   "pin": {
+    "$type": "/obj/item/firing_pin"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/l6_saw"
+ },
+ "/obj/item/gun/ballistic/automatic/laser": {
+  "vars": {
+   "name": "laser rifle",
+   "desc": "Though sometimes mocked for the relatively weak firepower of their energy weapons, the logistic miracle of rechargeable ammunition has given Nanotrasen a decisive edge over many a foe.",
+   "iconState": "oldrifle",
+   "itemState": "arg",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/recharge"
+   },
+   "fireDelay": 2,
+   "canSuppress": false,
+   "burstSize": 0,
+   "actionsTypes": [],
+   "fireSound": "sound/weapons/laser.ogg",
+   "casingEjector": false
+  },
+  "parent": "/obj/item/gun/ballistic/automatic"
+ },
+ "/obj/item/gun/ballistic/automatic/laser/ctf": {
+  "vars": {
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/recharge/ctf"
+   },
+   "desc": "This looks like it could really hurt in melee.",
+   "force": 50
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/laser"
+ },
+ "/obj/item/gun/ballistic/automatic/laser/ctf/blue": {
+  "vars": {
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/recharge/ctf/blue"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/laser/ctf"
+ },
+ "/obj/item/gun/ballistic/automatic/laser/ctf/red": {
+  "vars": {
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/recharge/ctf/red"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/laser/ctf"
+ },
+ "/obj/item/gun/ballistic/automatic/m90": {
+  "vars": {
+   "name": " M-90gl Carbine",
+   "desc": "A three-round burst 5.56 toploading carbine, designated 'M-90gl'. Has an attached underbarrel grenade launcher which can be toggled on and off.",
+   "iconState": "m90",
+   "itemState": "m90",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/m556"
+   },
+   "fireSound": "sound/weapons/gunshot_smg.ogg",
+   "canSuppress": false,
+   "burstSize": 3,
+   "fireDelay": 2,
+   "pin": {
+    "$type": "/obj/item/firing_pin/implant/pindicate"
+   },
+   "magDisplay": true,
+   "emptyIndicator": true
+  },
+  "parent": "/obj/item/gun/ballistic/automatic"
+ },
+ "/obj/item/gun/ballistic/automatic/m90/unrestricted": {
+  "vars": {
+   "pin": {
+    "$type": "/obj/item/firing_pin"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/m90"
+ },
+ "/obj/item/gun/ballistic/automatic/mini_uzi": {
+  "vars": {
+   "name": " Type U3 Uzi",
+   "desc": "A lightweight, burst-fire submachine gun, for when you really want someone dead. Uses 9mm rounds.",
+   "iconState": "miniuzi",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/uzim9mm"
+   },
+   "burstSize": 2,
+   "boltType": 2,
+   "magDisplay": true,
+   "rackSound": "sound/weapons/pistollock.ogg"
+  },
+  "parent": "/obj/item/gun/ballistic/automatic"
+ },
+ "/obj/item/gun/ballistic/automatic/pistol": {
+  "vars": {
+   "name": "stechkin pistol",
+   "desc": "A small, easily concealable 10mm handgun. Has a threaded barrel for suppressors.",
+   "iconState": "pistol",
+   "wClass": 2,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/m10mm"
+   },
+   "canSuppress": true,
+   "burstSize": 1,
+   "fireDelay": 0,
+   "actionsTypes": [],
+   "boltType": 4,
+   "fireSound": "sound/weapons/gunshot.ogg",
+   "varyFireSound": false,
+   "fireSoundVolume": 80,
+   "rackSound": "sound/weapons/pistolrack.ogg",
+   "boltDropSound": "sound/weapons/pistolslidedrop.ogg",
+   "boltWording": "slide"
+  },
+  "parent": "/obj/item/gun/ballistic/automatic"
+ },
+ "/obj/item/gun/ballistic/automatic/pistol/APS": {
+  "vars": {
+   "name": "stechkin APS pistol",
+   "desc": "The original Russian version of a widely used Syndicate sidearm. Uses 9mm ammo.",
+   "iconState": "aps",
+   "wClass": 2,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/pistolm9mm"
+   },
+   "canSuppress": false,
+   "burstSize": 3,
+   "fireDelay": 2,
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/toggle_firemode"
+    }
+   ]
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/pistol"
+ },
+ "/obj/item/gun/ballistic/automatic/pistol/deagle": {
+  "vars": {
+   "name": " Desert Eagle",
+   "desc": "A robust .50 AE handgun.",
+   "iconState": "deagle",
+   "force": 14,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/m50"
+   },
+   "canSuppress": false,
+   "magDisplay": true
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/pistol"
+ },
+ "/obj/item/gun/ballistic/automatic/pistol/deagle/camo": {
+  "vars": {
+   "desc": "A Deagle brand Deagle for operators operating operationally. Uses .50 AE ammo.",
+   "iconState": "deaglecamo",
+   "itemState": "deagleg"
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/pistol/deagle"
+ },
+ "/obj/item/gun/ballistic/automatic/pistol/deagle/ctf": {
+  "vars": {
+   "desc": "This looks like it could really hurt in melee.",
+   "force": 75,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/m50/ctf"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/pistol/deagle"
+ },
+ "/obj/item/gun/ballistic/automatic/pistol/deagle/gold": {
+  "vars": {
+   "desc": "A gold plated Desert Eagle folded over a million times by superior martian gunsmiths. Uses .50 AE ammo.",
+   "iconState": "deagleg",
+   "itemState": "deagleg"
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/pistol/deagle"
+ },
+ "/obj/item/gun/ballistic/automatic/pistol/m1911": {
+  "vars": {
+   "name": " M1911",
+   "desc": "A classic .45 handgun with a small magazine capacity.",
+   "iconState": "m1911",
+   "wClass": 3,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/m45"
+   },
+   "canSuppress": false
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/pistol"
+ },
+ "/obj/item/gun/ballistic/automatic/pistol/m1911/no_mag": {
+  "vars": {
+   "spawnwithmagazine": false
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/pistol/m1911"
+ },
+ "/obj/item/gun/ballistic/automatic/pistol/no_mag": {
+  "vars": {
+   "spawnwithmagazine": false
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/pistol"
+ },
+ "/obj/item/gun/ballistic/automatic/pistol/stickman": {
+  "vars": {
+   "name": "flat gun",
+   "desc": "A 2 dimensional gun.. what?",
+   "iconState": "flatgun"
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/pistol"
+ },
+ "/obj/item/gun/ballistic/automatic/proto": {
+  "vars": {
+   "name": " Nanotrasen Saber SMG",
+   "desc": "A prototype three-round burst 9mm submachine gun, designated 'SABR'. Has a threaded barrel for suppressors.",
+   "iconState": "saber",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/smgm9mm"
+   },
+   "pin": null,
+   "boltType": 4,
+   "magDisplay": true
+  },
+  "parent": "/obj/item/gun/ballistic/automatic"
+ },
+ "/obj/item/gun/ballistic/automatic/proto/unrestricted": {
+  "vars": {
+   "pin": {
+    "$type": "/obj/item/firing_pin"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/proto"
+ },
+ "/obj/item/gun/ballistic/automatic/sniper_rifle": {
+  "vars": {
+   "name": "sniper rifle",
+   "desc": "A long ranged weapon that does significant damage. No, you can't quickscope.",
+   "iconState": "sniper",
+   "itemState": "sniper",
+   "fireSound": "sound/weapons/sniper_shot.ogg",
+   "fireSoundVolume": 90,
+   "varyFireSound": false,
+   "loadSound": "sound/weapons/sniper_mag_insert.ogg",
+   "rackSound": "sound/weapons/sniper_rack.ogg",
+   "recoil": 2,
+   "weaponWeight": 3,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/sniper_rounds"
+   },
+   "fireDelay": 40,
+   "burstSize": 1,
+   "wClass": 3,
+   "zoomable": true,
+   "zoomAmt": 10,
+   "zoomOutAmt": 13,
+   "slotFlags": 1024,
+   "actionsTypes": [],
+   "magDisplay": true
+  },
+  "parent": "/obj/item/gun/ballistic/automatic"
+ },
+ "/obj/item/gun/ballistic/automatic/sniper_rifle/syndicate": {
+  "vars": {
+   "name": "syndicate sniper rifle",
+   "desc": "An illegally modified .50 cal sniper rifle with suppression compatibility. Quickscoping still doesn't work.",
+   "canSuppress": true,
+   "canUnsuppress": true,
+   "pin": {
+    "$type": "/obj/item/firing_pin/implant/pindicate"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/sniper_rifle"
+ },
+ "/obj/item/gun/ballistic/automatic/surplus": {
+  "vars": {
+   "name": "Surplus Rifle",
+   "desc": "One of countless obsolete ballistic rifles that still sees use as a cheap deterrent. Uses 10mm ammo and its bulky frame prevents one-hand firing.",
+   "iconState": "surplus",
+   "itemState": "moistnugget",
+   "weaponWeight": 3,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/m10mm/rifle"
+   },
+   "fireDelay": 30,
+   "burstSize": 1,
+   "canUnsuppress": true,
+   "canSuppress": true,
+   "wClass": 5,
+   "slotFlags": 1024,
+   "actionsTypes": [],
+   "magDisplay": true
+  },
+  "parent": "/obj/item/gun/ballistic/automatic"
+ },
+ "/obj/item/gun/ballistic/automatic/tommygun": {
+  "vars": {
+   "name": " Thompson SMG",
+   "desc": "Based on the classic 'Chicago Typewriter'.",
+   "iconState": "tommygun",
+   "itemState": "shotgun",
+   "wClass": 5,
+   "slotFlags": 0,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/tommygunm45"
+   },
+   "fireSound": "sound/weapons/gunshot_smg.ogg",
+   "canSuppress": false,
+   "burstSize": 4,
+   "fireDelay": 1,
+   "boltType": 2
+  },
+  "parent": "/obj/item/gun/ballistic/automatic"
+ },
+ "/obj/item/gun/ballistic/automatic/toy": {
+  "vars": {
+   "name": "foam force SMG",
+   "desc": "A prototype three-round burst toy submachine gun. Ages 8 and up.",
+   "iconState": "saber",
+   "itemState": "gun",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/toy/smg"
+   },
+   "fireSound": "sound/weapons/gunshot_smg.ogg",
+   "force": 0,
+   "throwforce": 0,
+   "burstSize": 3,
+   "canSuppress": true,
+   "clumsyCheck": 0,
+   "itemFlags": 0,
+   "casingEjector": false
+  },
+  "parent": "/obj/item/gun/ballistic/automatic"
+ },
+ "/obj/item/gun/ballistic/automatic/toy/pistol": {
+  "vars": {
+   "name": "foam force pistol",
+   "desc": "A small, easily concealable toy handgun. Ages 8 and up.",
+   "iconState": "pistol",
+   "boltType": 4,
+   "wClass": 2,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/toy/pistol"
+   },
+   "fireSound": "sound/weapons/gunshot.ogg",
+   "burstSize": 1,
+   "fireDelay": 0,
+   "actionsTypes": []
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/toy"
+ },
+ "/obj/item/gun/ballistic/automatic/toy/pistol/riot": {
+  "vars": {
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/toy/pistol/riot"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/toy/pistol"
+ },
+ "/obj/item/gun/ballistic/automatic/toy/pistol/riot/unrestricted": {
+  "vars": {
+   "pin": {
+    "$type": "/obj/item/firing_pin"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/toy/pistol/riot"
+ },
+ "/obj/item/gun/ballistic/automatic/toy/pistol/unrestricted": {
+  "vars": {
+   "pin": {
+    "$type": "/obj/item/firing_pin"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/toy/pistol"
+ },
+ "/obj/item/gun/ballistic/automatic/toy/unrestricted": {
+  "vars": {
+   "pin": {
+    "$type": "/obj/item/firing_pin"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/automatic/toy"
+ },
+ "/obj/item/gun/ballistic/automatic/wt550": {
+  "vars": {
+   "name": "security auto rifle",
+   "desc": "An outdated personal defence weapon. Uses 4.6x30mm rounds and is designated the WT-550 Automatic Rifle.",
+   "iconState": "wt550",
+   "itemState": "arg",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/wt550m9"
+   },
+   "fireDelay": 2,
+   "canSuppress": false,
+   "burstSize": 0,
+   "actionsTypes": [],
+   "canBayonet": true,
+   "knifeXOffset": 25,
+   "knifeYOffset": 12,
+   "magDisplay": true,
+   "magDisplayAmmo": true,
+   "emptyIndicator": true
+  },
+  "parent": "/obj/item/gun/ballistic/automatic"
+ },
+ "/obj/item/gun/ballistic/doublebarrel": {
+  "vars": {},
+  "parent": "/obj/item/gun/ballistic"
+ },
+ "/obj/item/gun/ballistic/doublebarrel/improvisedshotpistol": {
+  "vars": {
+   "name": "Improvised Shotgun Pistol",
+   "desc": "The lowest of the low when it comes to improvised firearms.",
+   "iconState": "ishotgunpistol",
+   "itemState": "gun",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/shot/improvised"
+   },
+   "wClass": 2,
+   "weaponWeight": 1,
+   "canBeSawnOff": false,
+   "fireSound": "sound/weapons/shotgunshot.ogg",
+   "loadSound": "sound/weapons/sawclose.ogg",
+   "ejectSound": "sound/weapons/sawopen.ogg",
+   "varyFireSound": false,
+   "fireSoundVolume": 90,
+   "dryFireSound": "sound/items/match_strike.ogg",
+   "casingEjector": false,
+   "internalMagazine": true,
+   "boltType": 3,
+   "tacReloads": false
+  },
+  "parent": "/obj/item/gun/ballistic/doublebarrel"
+ },
+ "/obj/item/gun/ballistic/minigun": {
+  "vars": {
+   "name": "laser gatling gun",
+   "desc": "An advanced laser cannon with an incredible rate of fire. Requires a bulky backpack power source to use.",
+   "icon": "icons/obj/guns/minigun.dmi",
+   "iconState": "minigun_spin",
+   "itemState": "minigun",
+   "flags1": 32,
+   "slowdown": 1,
+   "slotFlags": null,
+   "wClass": 5,
+   "materials": [],
+   "burstSize": 3,
+   "automatic": 0,
+   "fireDelay": 1,
+   "weaponWeight": 3,
+   "fireSound": "sound/weapons/laser.ogg",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/minigun"
+   },
+   "tacReloads": false,
+   "casingEjector": false,
+   "itemFlags": 24
+  },
+  "parent": "/obj/item/gun/ballistic"
+ },
+ "/obj/item/gun/ballistic/revolver": {
+  "vars": {
+   "name": " .357 revolver",
+   "desc": "A suspicious revolver. Uses .357 ammo.",
+   "iconState": "revolver",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/cylinder"
+   },
+   "fireSound": "sound/weapons/revolver357shot.ogg",
+   "loadSound": "sound/weapons/revolverload.ogg",
+   "ejectSound": "sound/weapons/revolverempty.ogg",
+   "varyFireSound": false,
+   "fireSoundVolume": 90,
+   "dryFireSound": "sound/weapons/revolverdry.ogg",
+   "casingEjector": false,
+   "internalMagazine": true,
+   "boltType": 3,
+   "tacReloads": false,
+   "spinDelay": 10,
+   "recentSpin": 0
+  },
+  "parent": "/obj/item/gun/ballistic"
+ },
+ "/obj/item/gun/ballistic/revolver/detective": {
+  "vars": {
+   "name": " Colt Detective Special",
+   "desc": "A classic, if not outdated, law enforcement firearm. Uses .38-special rounds.",
+   "fireSound": "sound/weapons/revolver38shot.ogg",
+   "iconState": "detective",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/cylinder/rev38"
+   },
+   "objFlags": 64,
+   "uniqueReskin": {
+    "Default": "detective",
+    "Fitz Special": "detective_fitz",
+    "Police Positive Special": "detective_police",
+    "Blued Steel": "detective_blued",
+    "Stainless Steel": "detective_stainless",
+    "Gold Trim": "detective_gold",
+    "Leopard Spots": "detective_leopard",
+    "The Peacemaker": "detective_peacemaker",
+    "Black Panther": "detective_panther"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/revolver"
+ },
+ "/obj/item/gun/ballistic/revolver/golden": {
+  "vars": {
+   "name": " Golden revolver",
+   "desc": "This ain't no game, ain't never been no show, And I'll gladly gun down the oldest lady you know. Uses .357 ammo.",
+   "iconState": "goldrevolver",
+   "fireSound": "sound/weapons/resonator_blast.ogg",
+   "recoil": 8,
+   "pin": {
+    "$type": "/obj/item/firing_pin"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/revolver"
+ },
+ "/obj/item/gun/ballistic/revolver/grenadelauncher": {
+  "vars": {
+   "desc": "A break-operated grenade launcher.",
+   "name": "grenade launcher",
+   "iconState": "dshotgun_sawn",
+   "itemState": "gun",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/grenadelauncher"
+   },
+   "fireSound": "sound/weapons/grenadelaunch.ogg",
+   "wClass": 3,
+   "pin": {
+    "$type": "/obj/item/firing_pin/implant/pindicate"
+   },
+   "boltType": 3
+  },
+  "parent": "/obj/item/gun/ballistic/revolver"
+ },
+ "/obj/item/gun/ballistic/revolver/grenadelauncher/cyborg": {
+  "vars": {
+   "desc": "A 6-shot grenade launcher.",
+   "name": "multi grenade launcher",
+   "icon": "icons/mecha/mecha_equipment.dmi",
+   "iconState": "mecha_grenadelnchr",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/cylinder/grenademulti"
+   },
+   "pin": {
+    "$type": "/obj/item/firing_pin"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/revolver/grenadelauncher"
+ },
+ "/obj/item/gun/ballistic/revolver/grenadelauncher/unrestricted": {
+  "vars": {
+   "pin": {
+    "$type": "/obj/item/firing_pin"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/revolver/grenadelauncher"
+ },
+ "/obj/item/gun/ballistic/revolver/mateba": {
+  "vars": {
+   "name": " Unica 6 auto-revolver",
+   "desc": "A retro high-powered autorevolver typically used by officers of the New Russia military. Uses .357 ammo.",
+   "iconState": "mateba"
+  },
+  "parent": "/obj/item/gun/ballistic/revolver"
+ },
+ "/obj/item/gun/ballistic/revolver/nagant": {
+  "vars": {
+   "name": " Nagant revolver",
+   "desc": "An old model of revolver that originated in Russia. Able to be suppressed. Uses 7.62x38mmR ammo.",
+   "iconState": "nagant",
+   "canSuppress": true,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/cylinder/rev762"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/revolver"
+ },
+ "/obj/item/gun/ballistic/revolver/reverse": {
+  "vars": {
+   "clumsyCheck": 0
+  },
+  "parent": "/obj/item/gun/ballistic/revolver"
+ },
+ "/obj/item/gun/ballistic/revolver/russian": {
+  "vars": {
+   "name": " Russian revolver",
+   "desc": "A Russian-made revolver for drinking games. Uses .357 ammo, and has a mechanism requiring you to spin the chamber before each trigger pull.",
+   "iconState": "russianrevolver",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/cylinder/rus357"
+   },
+   "spun": false
+  },
+  "parent": "/obj/item/gun/ballistic/revolver"
+ },
+ "/obj/item/gun/ballistic/revolver/russian/soul": {
+  "vars": {
+   "name": "cursed Russian revolver",
+   "desc": "To play with this revolver requires wagering your very soul."
+  },
+  "parent": "/obj/item/gun/ballistic/revolver/russian"
+ },
+ "/obj/item/gun/ballistic/rifle": {
+  "vars": {
+   "name": "Bolt Rifle",
+   "desc": "Some kind of bolt action rifle. You get the feeling you shouldn't have this.",
+   "iconState": "moistnugget",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/boltaction"
+   },
+   "boltWording": "bolt",
+   "boltType": 1,
+   "semiAuto": false,
+   "internalMagazine": true,
+   "fireSound": "sound/weapons/rifleshot.ogg",
+   "fireSoundVolume": 80,
+   "varyFireSound": false,
+   "rackSound": "sound/weapons/mosinboltout.ogg",
+   "boltDropSound": "sound/weapons/mosinboltin.ogg",
+   "tacReloads": false
+  },
+  "parent": "/obj/item/gun/ballistic"
+ },
+ "/obj/item/gun/ballistic/rifle/boltaction": {
+  "vars": {
+   "name": " Mosin Nagant",
+   "desc": "This piece of junk looks like something that could have been used 700 years ago. It feels slightly moist.",
+   "sawnDesc": "An extremely sawn-off Mosin Nagant, popularly known as an \"obrez\". There was probably a reason it wasn't manufactured this short to begin with.",
+   "wClass": 4,
+   "iconState": "moistnugget",
+   "itemState": "moistnugget",
+   "slotFlags": 0,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/boltaction"
+   },
+   "canBayonet": true,
+   "knifeXOffset": 27,
+   "knifeYOffset": 13,
+   "canBeSawnOff": true
+  },
+  "parent": "/obj/item/gun/ballistic/rifle"
+ },
+ "/obj/item/gun/ballistic/rifle/boltaction/enchanted": {
+  "vars": {
+   "name": "enchanted bolt action rifle",
+   "desc": "Careful not to lose your head.",
+   "gunsLeft": 30,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/boltaction/enchanted"
+   },
+   "canBeSawnOff": false
+  },
+  "parent": "/obj/item/gun/ballistic/rifle/boltaction"
+ },
+ "/obj/item/gun/ballistic/rifle/boltaction/enchanted/arcane_barrage": {
+  "vars": {
+   "name": "arcane barrage",
+   "desc": "Pew Pew Pew.",
+   "fireSound": "sound/weapons/emitter.ogg",
+   "pin": {
+    "$type": "/obj/item/firing_pin/magic"
+   },
+   "iconState": "arcane_barrage",
+   "itemState": "arcane_barrage",
+   "canBayonet": false,
+   "itemFlags": 712,
+   "flags1": 0,
+   "triggerGuard": -1,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/boltaction/enchanted/arcane_barrage"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/rifle/boltaction/enchanted"
+ },
+ "/obj/item/gun/ballistic/rifle/boltaction/enchanted/arcane_barrage/blood": {
+  "vars": {
+   "name": "blood bolt barrage",
+   "desc": "Blood for blood.",
+   "color": "#ff0000",
+   "gunsLeft": 24,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/boltaction/enchanted/arcane_barrage/blood"
+   },
+   "fireSound": "sound/magic/wand_teleport.ogg"
+  },
+  "parent": "/obj/item/gun/ballistic/rifle/boltaction/enchanted/arcane_barrage"
+ },
+ "/obj/item/gun/ballistic/rocketlauncher": {
+  "vars": {
+   "name": " PML-9",
+   "desc": "A reusable rocket propelled grenade launcher. The words \"NT this way\" and an arrow have been written near the barrel.",
+   "iconState": "rocketlauncher",
+   "itemState": "rocketlauncher",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/rocketlauncher"
+   },
+   "fireSound": "sound/weapons/rocketlaunch.ogg",
+   "wClass": 4,
+   "canSuppress": false,
+   "pin": {
+    "$type": "/obj/item/firing_pin/implant/pindicate"
+   },
+   "burstSize": 1,
+   "fireDelay": 0,
+   "casingEjector": false,
+   "weaponWeight": 3,
+   "boltType": 3,
+   "internalMagazine": true,
+   "cartridgeWording": "rocket",
+   "emptyIndicator": true,
+   "tacReloads": false
+  },
+  "parent": "/obj/item/gun/ballistic"
+ },
+ "/obj/item/gun/ballistic/rocketlauncher/unrestricted": {
+  "vars": {
+   "pin": {
+    "$type": "/obj/item/firing_pin"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/rocketlauncher"
+ },
+ "/obj/item/gun/ballistic/shotgun": {
+  "vars": {
+   "name": "shotgun",
+   "desc": "A traditional shotgun with wood furniture and a four-shell capacity underneath.",
+   "iconState": "shotgun",
+   "lefthandFile": "icons/mob/inhands/weapons/64x_guns_left.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/64x_guns_right.dmi",
+   "itemState": "shotgun",
+   "inhandXDimension": 64,
+   "inhandYDimension": 64,
+   "fireSound": "sound/weapons/shotgunshot.ogg",
+   "varyFireSound": false,
+   "fireSoundVolume": 90,
+   "rackSound": "sound/weapons/shotgunpump.ogg",
+   "loadSound": "sound/weapons/shotguninsert.ogg",
+   "wClass": 4,
+   "force": 10,
+   "flags1": 32,
+   "slotFlags": 1024,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/shot"
+   },
+   "weaponWeight": 2,
+   "semiAuto": false,
+   "internalMagazine": true,
+   "casingEjector": false,
+   "boltWording": "pump",
+   "cartridgeWording": "shell",
+   "tacReloads": false
+  },
+  "parent": "/obj/item/gun/ballistic"
+ },
+ "/obj/item/gun/ballistic/shotgun/automatic": {
+  "vars": {},
+  "parent": "/obj/item/gun/ballistic/shotgun"
+ },
+ "/obj/item/gun/ballistic/shotgun/automatic/combat": {
+  "vars": {
+   "name": "combat shotgun",
+   "desc": "A semi automatic shotgun with tactical furniture and a six-shell capacity underneath.",
+   "iconState": "cshotgun",
+   "itemState": "shotgun_combat",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/shot/com"
+   },
+   "wClass": 5
+  },
+  "parent": "/obj/item/gun/ballistic/shotgun/automatic"
+ },
+ "/obj/item/gun/ballistic/shotgun/automatic/combat/compact": {
+  "vars": {
+   "name": "compact combat shotgun",
+   "desc": "A compact version of the semi automatic combat shotgun. For close encounters.",
+   "iconState": "cshotgunc",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/shot/com/compact"
+   },
+   "wClass": 4
+  },
+  "parent": "/obj/item/gun/ballistic/shotgun/automatic/combat"
+ },
+ "/obj/item/gun/ballistic/shotgun/automatic/dual_tube": {
+  "vars": {
+   "name": "cycler shotgun",
+   "desc": "An advanced shotgun with two separate magazine tubes, allowing you to quickly toggle between ammo types.",
+   "iconState": "cycler",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/shot/tube"
+   },
+   "wClass": 5,
+   "toggled": false,
+   "semiAuto": true
+  },
+  "parent": "/obj/item/gun/ballistic/shotgun/automatic"
+ },
+ "/obj/item/gun/ballistic/shotgun/bulldog": {
+  "vars": {
+   "name": " Bulldog Shotgun",
+   "desc": "A semi-auto, mag-fed shotgun for combat in narrow corridors, nicknamed 'Bulldog' by boarding parties. Compatible only with specialized 8-round drum magazines.",
+   "iconState": "bulldog",
+   "itemState": "bulldog",
+   "wClass": 3,
+   "weaponWeight": 2,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/m12g"
+   },
+   "canSuppress": false,
+   "burstSize": 1,
+   "fireDelay": 0,
+   "pin": {
+    "$type": "/obj/item/firing_pin/implant/pindicate"
+   },
+   "actionsTypes": [],
+   "magDisplay": true,
+   "emptyIndicator": true,
+   "emptyAlarm": true,
+   "specialMags": true,
+   "semiAuto": true,
+   "internalMagazine": false,
+   "tacReloads": true
+  },
+  "parent": "/obj/item/gun/ballistic/shotgun"
+ },
+ "/obj/item/gun/ballistic/shotgun/bulldog/unrestricted": {
+  "vars": {
+   "pin": {
+    "$type": "/obj/item/firing_pin"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/shotgun/bulldog"
+ },
+ "/obj/item/gun/ballistic/shotgun/doublebarrel": {
+  "vars": {
+   "name": "double-barreled shotgun",
+   "desc": "A true classic.",
+   "iconState": "dshotgun",
+   "itemState": "shotgun_db",
+   "wClass": 4,
+   "weaponWeight": 2,
+   "force": 10,
+   "flags1": 32,
+   "slotFlags": 1024,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/shot/dual"
+   },
+   "sawnDesc": "Omar's coming!",
+   "objFlags": 64,
+   "rackSoundVolume": 0,
+   "uniqueReskin": {
+    "Default": "dshotgun",
+    "Dark Red Finish": "dshotgun_d",
+    "Ash": "dshotgun_f",
+    "Faded Grey": "dshotgun_g",
+    "Maple": "dshotgun_l",
+    "Rosewood": "dshotgun_p"
+   },
+   "semiAuto": true,
+   "boltType": 3,
+   "canBeSawnOff": true
+  },
+  "parent": "/obj/item/gun/ballistic/shotgun"
+ },
+ "/obj/item/gun/ballistic/shotgun/doublebarrel/hook": {
+  "vars": {
+   "name": "hook modified sawn-off shotgun",
+   "desc": "Range isn't an issue when you can bring your victim to you.",
+   "iconState": "hookshotgun",
+   "itemState": "shotgun",
+   "loadSound": "sound/weapons/shotguninsert.ogg",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/shot/bounty"
+   },
+   "wClass": 4,
+   "weaponWeight": 2,
+   "canBeSawnOff": false,
+   "force": 10,
+   "attackVerb": [
+    "slashed",
+    "hooked",
+    "stabbed"
+   ],
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "toggled": false
+  },
+  "parent": "/obj/item/gun/ballistic/shotgun/doublebarrel"
+ },
+ "/obj/item/gun/ballistic/shotgun/doublebarrel/improvised": {
+  "vars": {
+   "name": "improvised shotgun",
+   "desc": "Essentially a tube that aims shotgun shells.",
+   "iconState": "ishotgun",
+   "itemState": "shotgun",
+   "wClass": 4,
+   "force": 10,
+   "slotFlags": null,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/shot/improvised"
+   },
+   "sawnDesc": "I'm just here for the gasoline.",
+   "uniqueReskin": null,
+   "slung": false
+  },
+  "parent": "/obj/item/gun/ballistic/shotgun/doublebarrel"
+ },
+ "/obj/item/gun/ballistic/shotgun/doublebarrel/improvised/sawn": {
+  "vars": {
+   "name": "sawn-off improvised shotgun",
+   "desc": "A single-shot shotgun. Better not miss.",
+   "iconState": "ishotgun",
+   "itemState": "gun",
+   "wClass": 3,
+   "sawnOff": true,
+   "slotFlags": 512
+  },
+  "parent": "/obj/item/gun/ballistic/shotgun/doublebarrel/improvised"
+ },
+ "/obj/item/gun/ballistic/shotgun/lethal": {
+  "vars": {
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/shot/lethal"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/shotgun"
+ },
+ "/obj/item/gun/ballistic/shotgun/riot": {
+  "vars": {
+   "name": "riot shotgun",
+   "desc": "A sturdy shotgun with a longer magazine and a fixed tactical stock designed for non-lethal riot control.",
+   "iconState": "riotshotgun",
+   "itemState": "shotgun",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/shot/riot"
+   },
+   "sawnDesc": "Come with me if you want to live.",
+   "canBeSawnOff": true
+  },
+  "parent": "/obj/item/gun/ballistic/shotgun"
+ },
+ "/obj/item/gun/ballistic/shotgun/sc_pump": {
+  "vars": {},
+  "parent": "/obj/item/gun/ballistic/shotgun"
+ },
+ "/obj/item/gun/ballistic/shotgun/toy": {
+  "vars": {
+   "name": "foam force shotgun",
+   "desc": "A toy shotgun with wood furniture and a four-shell capacity underneath. Ages 8 and up.",
+   "force": 0,
+   "throwforce": 0,
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/shot/toy"
+   },
+   "clumsyCheck": false,
+   "itemFlags": 0,
+   "casingEjector": false,
+   "canSuppress": false
+  },
+  "parent": "/obj/item/gun/ballistic/shotgun"
+ },
+ "/obj/item/gun/ballistic/shotgun/toy/crossbow": {
+  "vars": {
+   "name": "foam force crossbow",
+   "desc": "A weapon favored by many overactive children. Ages 8 and up.",
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "foamcrossbow",
+   "itemState": "crossbow",
+   "magType": {
+    "$type": "/obj/item/ammo_box/magazine/internal/shot/toy/crossbow"
+   },
+   "fireSound": "sound/items/syringeproj.ogg",
+   "slotFlags": 512,
+   "wClass": 2
+  },
+  "parent": "/obj/item/gun/ballistic/shotgun/toy"
+ },
+ "/obj/item/gun/ballistic/shotgun/toy/unrestricted": {
+  "vars": {
+   "pin": {
+    "$type": "/obj/item/firing_pin"
+   }
+  },
+  "parent": "/obj/item/gun/ballistic/shotgun/toy"
+ },
+ "/obj/item/gun/blastcannon": {
+  "vars": {
+   "name": "pipe gun",
+   "desc": "A pipe welded onto a gun stock, with a mechanical trigger. The pipe has an opening near the top, and there seems to be a spring loaded wheel in the hole.",
+   "iconState": "empty_blastcannon",
+   "iconStateLoaded": "loaded_blastcannon",
+   "itemState": "blastcannon_empty",
+   "wClass": 3,
+   "force": 10,
+   "fireSound": "sound/weapons/blastcannon.ogg",
+   "itemFlags": 0,
+   "clumsyCheck": false,
+   "randomspread": false,
+   "hugbox": true,
+   "maxPower": 1e+31,
+   "reactionVolumeMod": 0,
+   "reactionCycles": 3,
+   "prereaction": true,
+   "bombcheck": true,
+   "debugPower": 0
+  },
+  "parent": "/obj/item/gun"
+ },
+ "/obj/item/gun/blastcannon/debug": {
+  "vars": {
+   "debugPower": 80,
+   "bombcheck": false
+  },
+  "parent": "/obj/item/gun/blastcannon"
+ },
+ "/obj/item/gun/chem": {
+  "vars": {
+   "name": "reagent gun",
+   "desc": "A Nanotrasen syringe gun, modified to automatically synthesise chemical darts, and instead hold reagents.",
+   "iconState": "chemgun",
+   "itemState": "chemgun",
+   "wClass": 3,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "force": 4,
+   "materials": {
+    "/datum/material/iron": 2000
+   },
+   "clumsyCheck": false,
+   "fireSound": "sound/items/syringeproj.ogg",
+   "timePerSyringe": 250,
+   "syringesLeft": 4,
+   "maxSyringes": 4,
+   "lastSynth": 0
+  },
+  "parent": "/obj/item/gun"
+ },
+ "/obj/item/gun/energy": {
+  "vars": {
+   "iconState": "energy",
+   "name": "energy gun",
+   "desc": "A basic energy-based gun.",
+   "icon": "icons/obj/guns/energy.dmi",
+   "cellType": {
+    "$type": "/obj/item/stock_parts/cell"
+   },
+   "modifystate": 0,
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy"
+    }
+   ],
+   "select": 1,
+   "canCharge": true,
+   "automaticChargeOverlays": true,
+   "chargeSections": 4,
+   "ammoXOffset": 2,
+   "shadedCharge": false,
+   "oldRatio": 0,
+   "selfcharge": 0,
+   "chargeTick": 0,
+   "chargeDelay": 4,
+   "useCyborgCell": false,
+   "deadCell": false
+  },
+  "parent": "/obj/item/gun"
+ },
+ "/obj/item/gun/energy/alien": {
+  "vars": {
+   "name": "alien pistol",
+   "desc": "A complicated gun that fires bursts of high-intensity radiation.",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/declone"
+    }
+   ],
+   "pin": {
+    "$type": "/obj/item/firing_pin/abductor"
+   },
+   "iconState": "alienpistol",
+   "itemState": "alienpistol",
+   "triggerGuard": -1
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/beam_rifle": {
+  "vars": {
+   "name": "particle acceleration rifle",
+   "desc": {
+    "$raw": "\"An energy-based anti material marksman rifle that uses highly charged particle beams moving at extreme velocities to decimate whatever is unfortunate enough to be targeted by one."
+   },
+   "icon": "icons/obj/guns/energy.dmi",
+   "iconState": "esniper",
+   "itemState": "esniper",
+   "fireSound": "sound/weapons/beam_sniper.ogg",
+   "slotFlags": 1024,
+   "force": 15,
+   "materials": [],
+   "recoil": 4,
+   "ammoXOffset": 3,
+   "ammoYOffset": 3,
+   "modifystate": false,
+   "weaponWeight": 3,
+   "wClass": 4,
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/beam_rifle/hitscan"
+    }
+   ],
+   "cellType": {
+    "$type": "/obj/item/stock_parts/cell/beam_rifle"
+   },
+   "canMouseDown": true,
+   "pin": null,
+   "aiming": false,
+   "aimingTime": 12,
+   "aimingTimeFireThreshold": 5,
+   "aimingTimeLeft": 12,
+   "aimingTimeIncreaseUserMovement": 3,
+   "scopedSlow": 1,
+   "aimingTimeIncreaseAngleMultiplier": 0.3,
+   "lastProcess": 0,
+   "lastangle": 0,
+   "aimingLastangle": 0,
+   "currentUser": null,
+   "structurePiercing": 2,
+   "structureBleedCoeff": 0.7,
+   "wallPierceAmount": 0,
+   "wallDevastate": 0,
+   "aoeStructureRange": 1,
+   "aoeStructureDamage": 50,
+   "aoeFireRange": 2,
+   "aoeFireChance": 40,
+   "aoeMobRange": 1,
+   "aoeMobDamage": 30,
+   "impactStructureDamage": 60,
+   "projectileDamage": 30,
+   "projectileStun": 0,
+   "projectileSettingPierce": true,
+   "delay": 25,
+   "lastfire": 0,
+   "zoomCurrentViewIncrease": 0,
+   "zoomTargetViewIncrease": 10,
+   "zooming": false,
+   "zoomLock": 3,
+   "currentZoomX": 0,
+   "currentZoomY": 0
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/beam_rifle/debug": {
+  "vars": {
+   "delay": 0,
+   "cellType": {
+    "$type": "/obj/item/stock_parts/cell/infinite"
+   },
+   "aimingTime": 0,
+   "recoil": 0,
+   "pin": {
+    "$type": "/obj/item/firing_pin"
+   }
+  },
+  "parent": "/obj/item/gun/energy/beam_rifle"
+ },
+ "/obj/item/gun/energy/chrono_gun": {
+  "vars": {
+   "name": "T.E.D. Projection Apparatus",
+   "desc": "It's as if they never existed in the first place.",
+   "icon": "icons/obj/chronos.dmi",
+   "iconState": "chronogun",
+   "itemState": "chronogun",
+   "wClass": 3,
+   "itemFlags": 64,
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/chrono_beam"
+    }
+   ],
+   "canCharge": false,
+   "fireDelay": 50,
+   "TED": null,
+   "field": null,
+   "startpos": null
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/decloner": {
+  "vars": {
+   "name": "biological demolecularisor",
+   "desc": "A gun that discharges high amounts of controlled radiation to slowly break a target into component elements.",
+   "iconState": "decloner",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/declone"
+    }
+   ],
+   "pin": null,
+   "ammoXOffset": 1
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/decloner/unrestricted": {
+  "vars": {
+   "pin": {
+    "$type": "/obj/item/firing_pin"
+   },
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/declone/weak"
+    }
+   ]
+  },
+  "parent": "/obj/item/gun/energy/decloner"
+ },
+ "/obj/item/gun/energy/disabler": {
+  "vars": {
+   "name": "disabler",
+   "desc": "A self-defense weapon that exhausts organic targets, weakening them until they collapse.",
+   "iconState": "disabler",
+   "itemState": null,
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/disabler"
+    }
+   ],
+   "ammoXOffset": 2,
+   "canFlashlight": true,
+   "flightXOffset": 15,
+   "flightYOffset": 10
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/disabler/cyborg": {
+  "vars": {
+   "name": "cyborg disabler",
+   "desc": "An integrated disabler that draws from a cyborg's power cell. This weapon contains a limiter to prevent the cyborg's power cell from overheating.",
+   "canCharge": false,
+   "useCyborgCell": true
+  },
+  "parent": "/obj/item/gun/energy/disabler"
+ },
+ "/obj/item/gun/energy/dueling": {
+  "vars": {
+   "name": "dueling pistol",
+   "desc": "High-tech dueling pistol. Launches chaff and projectile according to preset settings.",
+   "iconState": "dueling_pistol",
+   "itemState": "gun",
+   "ammoXOffset": 2,
+   "wClass": 2,
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/duel"
+    }
+   ],
+   "automaticChargeOverlays": false,
+   "unlocked": false,
+   "setting": "wide"
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/e_gun": {
+  "vars": {
+   "name": "energy gun",
+   "desc": "A basic hybrid energy gun with two settings: disable and kill.",
+   "iconState": "energy",
+   "itemState": null,
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/disabler"
+    },
+    {
+     "$type": "/obj/item/ammo_casing/energy/laser"
+    }
+   ],
+   "modifystate": 1,
+   "canFlashlight": true,
+   "ammoXOffset": 3,
+   "flightXOffset": 15,
+   "flightYOffset": 10
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/e_gun/advtaser": {
+  "vars": {
+   "name": "hybrid taser",
+   "desc": "A dual-mode taser designed to fire both short-range high-power electrodes and long-range disabler beams.",
+   "iconState": "advtaser",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/electrode"
+    },
+    {
+     "$type": "/obj/item/ammo_casing/energy/disabler"
+    }
+   ],
+   "ammoXOffset": 2
+  },
+  "parent": "/obj/item/gun/energy/e_gun"
+ },
+ "/obj/item/gun/energy/e_gun/advtaser/cyborg": {
+  "vars": {
+   "name": "cyborg taser",
+   "desc": "An integrated hybrid taser that draws directly from a cyborg's power cell. The weapon contains a limiter to prevent the cyborg's power cell from overheating.",
+   "canFlashlight": false,
+   "canCharge": false,
+   "useCyborgCell": true
+  },
+  "parent": "/obj/item/gun/energy/e_gun/advtaser"
+ },
+ "/obj/item/gun/energy/e_gun/advtaser/mounted": {
+  "vars": {
+   "name": "mounted taser",
+   "desc": "An arm mounted dual-mode weapon that fires electrodes and disabler shots.",
+   "icon": "icons/obj/items_cyborg.dmi",
+   "iconState": "taser",
+   "itemState": "armcannonstun4",
+   "force": 5,
+   "selfcharge": 1,
+   "canFlashlight": false,
+   "triggerGuard": -1
+  },
+  "parent": "/obj/item/gun/energy/e_gun/advtaser"
+ },
+ "/obj/item/gun/energy/e_gun/dragnet": {
+  "vars": {
+   "name": " DRAGnet",
+   "desc": "The \"Dynamic Rapid-Apprehension of the Guilty\" net is a revolution in law enforcement technology.",
+   "iconState": "dragnet",
+   "itemState": "dragnet",
+   "lefthandFile": "icons/mob/inhands/weapons/guns_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/guns_righthand.dmi",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/net"
+    },
+    {
+     "$type": "/obj/item/ammo_casing/energy/trap"
+    }
+   ],
+   "canFlashlight": false,
+   "ammoXOffset": 1
+  },
+  "parent": "/obj/item/gun/energy/e_gun"
+ },
+ "/obj/item/gun/energy/e_gun/dragnet/snare": {
+  "vars": {
+   "name": "Energy Snare Launcher",
+   "desc": "Fires an energy snare that slows the target down.",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/trap"
+    }
+   ]
+  },
+  "parent": "/obj/item/gun/energy/e_gun/dragnet"
+ },
+ "/obj/item/gun/energy/e_gun/hos": {
+  "vars": {
+   "name": " X-01 MultiPhase Energy Gun",
+   "desc": "This is an expensive, modern recreation of an antique laser gun. This gun has several unique firemodes, but lacks the ability to recharge over time.",
+   "cellType": {
+    "$raw": "/obj/item/stock_parts/cell{charge = 1200; maxcharge = 1200}"
+   },
+   "iconState": "hoslaser",
+   "force": 10,
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/disabler/hos"
+    },
+    {
+     "$type": "/obj/item/ammo_casing/energy/laser/hos"
+    },
+    {
+     "$type": "/obj/item/ammo_casing/energy/ion/hos"
+    }
+   ],
+   "ammoXOffset": 4,
+   "resistanceFlags": 99
+  },
+  "parent": "/obj/item/gun/energy/e_gun"
+ },
+ "/obj/item/gun/energy/e_gun/mini": {
+  "vars": {
+   "name": "miniature energy gun",
+   "desc": "A small, pistol-sized energy gun with a built-in flashlight. It has two settings: disable and kill.",
+   "iconState": "mini",
+   "itemState": "gun",
+   "wClass": 2,
+   "cellType": {
+    "$raw": "/obj/item/stock_parts/cell{charge = 600; maxcharge = 600}"
+   },
+   "ammoXOffset": 2,
+   "chargeSections": 3,
+   "canFlashlight": false
+  },
+  "parent": "/obj/item/gun/energy/e_gun"
+ },
+ "/obj/item/gun/energy/e_gun/mini/practice_phaser": {
+  "vars": {
+   "name": "practice phaser",
+   "desc": "A modified version of the basic phaser gun, this one fires less concentrated energy bolts designed for target practice.",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/disabler"
+    },
+    {
+     "$type": "/obj/item/ammo_casing/energy/laser/practice"
+    }
+   ],
+   "iconState": "decloner"
+  },
+  "parent": "/obj/item/gun/energy/e_gun/mini"
+ },
+ "/obj/item/gun/energy/e_gun/nuclear": {
+  "vars": {
+   "name": "advanced energy gun",
+   "desc": "An energy gun with an experimental miniaturized nuclear reactor that automatically charges the internal power cell.",
+   "iconState": "nucgun",
+   "itemState": "nucgun",
+   "chargeDelay": 5,
+   "pin": null,
+   "canCharge": false,
+   "ammoXOffset": 1,
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/laser"
+    },
+    {
+     "$type": "/obj/item/ammo_casing/energy/disabler"
+    }
+   ],
+   "selfcharge": 1,
+   "failTick": 0,
+   "failChance": 0
+  },
+  "parent": "/obj/item/gun/energy/e_gun"
+ },
+ "/obj/item/gun/energy/e_gun/old": {
+  "vars": {
+   "name": "prototype energy gun",
+   "desc": "NT-P:01 Prototype Energy Gun. Early stage development of a unique laser rifle that has multifaceted energy lens allowing the gun to alter the form of projectile it fires on command.",
+   "iconState": "protolaser",
+   "ammoXOffset": 2,
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/laser"
+    },
+    {
+     "$type": "/obj/item/ammo_casing/energy/electrode/old"
+    }
+   ]
+  },
+  "parent": "/obj/item/gun/energy/e_gun"
+ },
+ "/obj/item/gun/energy/e_gun/stun": {
+  "vars": {
+   "name": "tactical energy gun",
+   "desc": "Military issue energy gun, is able to fire stun rounds.",
+   "iconState": "energytac",
+   "ammoXOffset": 2,
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/electrode/spec"
+    },
+    {
+     "$type": "/obj/item/ammo_casing/energy/disabler"
+    },
+    {
+     "$type": "/obj/item/ammo_casing/energy/laser"
+    }
+   ]
+  },
+  "parent": "/obj/item/gun/energy/e_gun"
+ },
+ "/obj/item/gun/energy/e_gun/turret": {
+  "vars": {
+   "name": "hybrid turret gun",
+   "desc": "A heavy hybrid energy cannon with two settings: Stun and kill.",
+   "iconState": "turretlaser",
+   "itemState": "turretlaser",
+   "slotFlags": null,
+   "wClass": 5,
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/electrode"
+    },
+    {
+     "$type": "/obj/item/ammo_casing/energy/laser"
+    }
+   ],
+   "weaponWeight": 3,
+   "canFlashlight": false,
+   "triggerGuard": 0,
+   "ammoXOffset": 2
+  },
+  "parent": "/obj/item/gun/energy/e_gun"
+ },
+ "/obj/item/gun/energy/floragun": {
+  "vars": {
+   "name": "floral somatoray",
+   "desc": "A tool that discharges controlled radiation which induces mutation in plant cells.",
+   "iconState": "flora",
+   "itemState": "gun",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/flora/yield"
+    },
+    {
+     "$type": "/obj/item/ammo_casing/energy/flora/mut"
+    }
+   ],
+   "modifystate": 1,
+   "ammoXOffset": 1,
+   "selfcharge": 1
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/gravity_gun": {
+  "vars": {
+   "name": "one-point bluespace-gravitational manipulator",
+   "desc": "An experimental, multi-mode device that fires bolts of Zero-Point Energy, causing local distortions in gravity.",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/gravity/repulse"
+    },
+    {
+     "$type": "/obj/item/ammo_casing/energy/gravity/attract"
+    },
+    {
+     "$type": "/obj/item/ammo_casing/energy/gravity/chaos"
+    }
+   ],
+   "itemState": "gravity_gun",
+   "iconState": "gravity_gun",
+   "power": 4
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/ionrifle": {
+  "vars": {
+   "name": "ion rifle",
+   "desc": "A man-portable anti-armor weapon designed to disable mechanical threats at range.",
+   "iconState": "ionrifle",
+   "itemState": null,
+   "canFlashlight": true,
+   "wClass": 5,
+   "flags1": 32,
+   "slotFlags": 1024,
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/ion"
+    }
+   ],
+   "ammoXOffset": 3,
+   "flightXOffset": 17,
+   "flightYOffset": 9
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/ionrifle/carbine": {
+  "vars": {
+   "name": "ion carbine",
+   "desc": "The MK.II Prototype Ion Projector is a lightweight carbine version of the larger ion rifle, built to be ergonomic and efficient.",
+   "iconState": "ioncarbine",
+   "wClass": 3,
+   "slotFlags": 512,
+   "pin": null,
+   "ammoXOffset": 2,
+   "flightXOffset": 18,
+   "flightYOffset": 11
+  },
+  "parent": "/obj/item/gun/energy/ionrifle"
+ },
+ "/obj/item/gun/energy/kinetic_accelerator": {
+  "vars": {
+   "name": "proto-kinetic accelerator",
+   "desc": "A self recharging, ranged mining tool that does increased damage in low pressure.",
+   "iconState": "kineticgun",
+   "itemState": "kineticgun",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/kinetic"
+    }
+   ],
+   "cellType": {
+    "$type": "/obj/item/stock_parts/cell/emproof"
+   },
+   "itemFlags": 0,
+   "objFlags": 64,
+   "weaponWeight": 1,
+   "canFlashlight": true,
+   "flightXOffset": 15,
+   "flightYOffset": 9,
+   "automaticChargeOverlays": false,
+   "overheatTime": 16,
+   "holdsCharge": false,
+   "uniqueFrequency": false,
+   "overheat": false,
+   "canBayonet": true,
+   "knifeXOffset": 20,
+   "knifeYOffset": 12,
+   "maxModCapacity": 100,
+   "modkits": []
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/kinetic_accelerator/crossbow": {
+  "vars": {
+   "name": "mini energy crossbow",
+   "desc": "A weapon favored by syndicate stealth specialists.",
+   "iconState": "crossbow",
+   "itemState": "crossbow",
+   "wClass": 2,
+   "materials": {
+    "/datum/material/iron": 2000
+   },
+   "suppressed": true,
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/bolt"
+    }
+   ],
+   "weaponWeight": 1,
+   "objFlags": 0,
+   "overheatTime": 20,
+   "holdsCharge": true,
+   "uniqueFrequency": true,
+   "canFlashlight": false,
+   "maxModCapacity": 0
+  },
+  "parent": "/obj/item/gun/energy/kinetic_accelerator"
+ },
+ "/obj/item/gun/energy/kinetic_accelerator/crossbow/halloween": {
+  "vars": {
+   "name": "candy corn crossbow",
+   "desc": "A weapon favored by Syndicate trick-or-treaters.",
+   "iconState": "crossbow_halloween",
+   "itemState": "crossbow",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/bolt/halloween"
+    }
+   ]
+  },
+  "parent": "/obj/item/gun/energy/kinetic_accelerator/crossbow"
+ },
+ "/obj/item/gun/energy/kinetic_accelerator/crossbow/large": {
+  "vars": {
+   "name": "energy crossbow",
+   "desc": "A reverse engineered weapon using syndicate technology.",
+   "iconState": "crossbowlarge",
+   "wClass": 3,
+   "materials": {
+    "/datum/material/iron": 4000
+   },
+   "suppressed": null,
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/bolt/large"
+    }
+   ],
+   "pin": null
+  },
+  "parent": "/obj/item/gun/energy/kinetic_accelerator/crossbow"
+ },
+ "/obj/item/gun/energy/kinetic_accelerator/cyborg": {
+  "vars": {
+   "holdsCharge": true,
+   "uniqueFrequency": true,
+   "maxModCapacity": 80
+  },
+  "parent": "/obj/item/gun/energy/kinetic_accelerator"
+ },
+ "/obj/item/gun/energy/kinetic_accelerator/minebot": {
+  "vars": {
+   "triggerGuard": -1,
+   "overheatTime": 20,
+   "holdsCharge": true,
+   "uniqueFrequency": true
+  },
+  "parent": "/obj/item/gun/energy/kinetic_accelerator"
+ },
+ "/obj/item/gun/energy/laser": {
+  "vars": {
+   "name": "laser gun",
+   "desc": "A basic energy-based laser gun that fires concentrated beams of light which pass through glass and thin metal.",
+   "iconState": "laser",
+   "itemState": "laser",
+   "wClass": 3,
+   "materials": {
+    "/datum/material/iron": 2000
+   },
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/lasergun"
+    }
+   ],
+   "ammoXOffset": 1,
+   "shadedCharge": 1
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/laser/bluetag": {
+  "vars": {
+   "name": "laser tag gun",
+   "iconState": "bluetag",
+   "desc": "A retro laser gun modified to fire harmless blue beams of light. Sound effects included!",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/laser/bluetag"
+    }
+   ],
+   "itemFlags": 0,
+   "clumsyCheck": false,
+   "pin": {
+    "$type": "/obj/item/firing_pin/tag/blue"
+   },
+   "ammoXOffset": 2,
+   "selfcharge": true
+  },
+  "parent": "/obj/item/gun/energy/laser"
+ },
+ "/obj/item/gun/energy/laser/bluetag/hitscan": {
+  "vars": {
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/laser/bluetag/hitscan"
+    }
+   ]
+  },
+  "parent": "/obj/item/gun/energy/laser/bluetag"
+ },
+ "/obj/item/gun/energy/laser/captain": {
+  "vars": {
+   "name": "antique laser gun",
+   "iconState": "caplaser",
+   "itemState": "caplaser",
+   "desc": "This is an antique laser gun. All craftsmanship is of the highest quality. It is decorated with assistant leather and chrome. The object menaces with spikes of energy. On the item is an image of Space Station 13. The station is exploding.",
+   "force": 10,
+   "ammoXOffset": 3,
+   "selfcharge": 1,
+   "resistanceFlags": 99
+  },
+  "parent": "/obj/item/gun/energy/laser"
+ },
+ "/obj/item/gun/energy/laser/captain/scattershot": {
+  "vars": {
+   "name": "scatter shot laser rifle",
+   "iconState": "lasercannon",
+   "itemState": "laser",
+   "desc": "An industrial-grade heavy-duty laser rifle with a modified laser lens to scatter its shot into multiple smaller lasers. The inner-core can self-charge for theoretically infinite use.",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/laser/scatter"
+    },
+    {
+     "$type": "/obj/item/ammo_casing/energy/laser"
+    }
+   ]
+  },
+  "parent": "/obj/item/gun/energy/laser/captain"
+ },
+ "/obj/item/gun/energy/laser/cyborg": {
+  "vars": {
+   "canCharge": false,
+   "desc": "An energy-based laser gun that draws power from the cyborg's internal energy cell directly. So this is what freedom looks like?",
+   "useCyborgCell": true
+  },
+  "parent": "/obj/item/gun/energy/laser"
+ },
+ "/obj/item/gun/energy/laser/instakill": {
+  "vars": {
+   "name": "instakill rifle",
+   "iconState": "instagib",
+   "itemState": "instagib",
+   "desc": "A specialized ASMD laser-rifle, capable of flat-out disintegrating most targets in a single hit.",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/instakill"
+    }
+   ],
+   "force": 60
+  },
+  "parent": "/obj/item/gun/energy/laser"
+ },
+ "/obj/item/gun/energy/laser/instakill/blue": {
+  "vars": {
+   "desc": "A specialized ASMD laser-rifle, capable of flat-out disintegrating most targets in a single hit. This one has a blue design.",
+   "iconState": "instagibblue",
+   "itemState": "instagibblue",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/instakill/blue"
+    }
+   ]
+  },
+  "parent": "/obj/item/gun/energy/laser/instakill"
+ },
+ "/obj/item/gun/energy/laser/instakill/red": {
+  "vars": {
+   "desc": "A specialized ASMD laser-rifle, capable of flat-out disintegrating most targets in a single hit. This one has a red design.",
+   "iconState": "instagibred",
+   "itemState": "instagibred",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/instakill/red"
+    }
+   ]
+  },
+  "parent": "/obj/item/gun/energy/laser/instakill"
+ },
+ "/obj/item/gun/energy/laser/mounted": {
+  "vars": {
+   "name": "mounted laser",
+   "desc": "An arm mounted cannon that fires lethal lasers.",
+   "icon": "icons/obj/items_cyborg.dmi",
+   "iconState": "laser",
+   "itemState": "armcannonlase",
+   "force": 5,
+   "selfcharge": 1,
+   "triggerGuard": -1
+  },
+  "parent": "/obj/item/gun/energy/laser"
+ },
+ "/obj/item/gun/energy/laser/practice": {
+  "vars": {
+   "name": "practice laser gun",
+   "desc": "A modified version of the basic laser gun, this one fires less concentrated energy bolts designed for target practice.",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/laser/practice"
+    }
+   ],
+   "clumsyCheck": 0,
+   "itemFlags": 0
+  },
+  "parent": "/obj/item/gun/energy/laser"
+ },
+ "/obj/item/gun/energy/laser/practice/sc_laser": {
+  "vars": {
+   "name": "Old laser",
+   "desc": "A once potent weapon, years of dust have collected in the chamber and lens of this weapon, weakening the beam significantly.",
+   "clumsyCheck": 0
+  },
+  "parent": "/obj/item/gun/energy/laser/practice"
+ },
+ "/obj/item/gun/energy/laser/redtag": {
+  "vars": {
+   "name": "laser tag gun",
+   "iconState": "redtag",
+   "desc": "A retro laser gun modified to fire harmless beams red of light. Sound effects included!",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/laser/redtag"
+    }
+   ],
+   "itemFlags": 0,
+   "clumsyCheck": false,
+   "pin": {
+    "$type": "/obj/item/firing_pin/tag/red"
+   },
+   "ammoXOffset": 2,
+   "selfcharge": true
+  },
+  "parent": "/obj/item/gun/energy/laser"
+ },
+ "/obj/item/gun/energy/laser/redtag/hitscan": {
+  "vars": {
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/laser/redtag/hitscan"
+    }
+   ]
+  },
+  "parent": "/obj/item/gun/energy/laser/redtag"
+ },
+ "/obj/item/gun/energy/laser/retro": {
+  "vars": {
+   "name": "retro laser gun",
+   "iconState": "retro",
+   "desc": "An older model of the basic lasergun, no longer used by Nanotrasen's private security or military forces. Nevertheless, it is still quite deadly and easy to maintain, making it a favorite amongst pirates and other outlaws.",
+   "ammoXOffset": 3
+  },
+  "parent": "/obj/item/gun/energy/laser"
+ },
+ "/obj/item/gun/energy/laser/retro/old": {
+  "vars": {
+   "name": "laser gun",
+   "iconState": "retro",
+   "desc": "First generation lasergun, developed by Nanotrasen. Suffers from ammo issues but its unique ability to recharge its ammo without the need of a magazine helps compensate. You really hope someone has developed a better lasergun while you were in cryo.",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/lasergun/old"
+    }
+   ],
+   "ammoXOffset": 3
+  },
+  "parent": "/obj/item/gun/energy/laser/retro"
+ },
+ "/obj/item/gun/energy/laser/retro/sc_retro": {
+  "vars": {
+   "name": "retro laser",
+   "iconState": "retro",
+   "desc": "An older model of the basic lasergun, no longer used by Nanotrasen's security or military forces.",
+   "clumsyCheck": 0
+  },
+  "parent": "/obj/item/gun/energy/laser/retro"
+ },
+ "/obj/item/gun/energy/laser/scatter": {
+  "vars": {
+   "name": "scatter laser gun",
+   "desc": "A laser gun equipped with a refraction kit that spreads bolts.",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/laser/scatter"
+    },
+    {
+     "$type": "/obj/item/ammo_casing/energy/laser"
+    }
+   ]
+  },
+  "parent": "/obj/item/gun/energy/laser"
+ },
+ "/obj/item/gun/energy/laser/scatter/shotty": {
+  "vars": {
+   "name": "energy shotgun",
+   "icon": "icons/obj/guns/projectile.dmi",
+   "iconState": "cshotgun",
+   "itemState": "shotgun",
+   "desc": "A combat shotgun gutted and refitted with an internal laser system. Can switch between taser and scattered disabler shots.",
+   "shadedCharge": 0,
+   "pin": {
+    "$type": "/obj/item/firing_pin/implant/mindshield"
+   },
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/laser/scatter/disabler"
+    },
+    {
+     "$type": "/obj/item/ammo_casing/energy/electrode"
+    }
+   ]
+  },
+  "parent": "/obj/item/gun/energy/laser/scatter"
+ },
+ "/obj/item/gun/energy/lasercannon": {
+  "vars": {
+   "name": "accelerator laser cannon",
+   "desc": "An advanced laser cannon that does more damage the farther away the target is.",
+   "iconState": "lasercannon",
+   "itemState": "laser",
+   "wClass": 4,
+   "force": 10,
+   "flags1": 32,
+   "slotFlags": 1024,
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/laser/accelerator"
+    }
+   ],
+   "pin": null,
+   "ammoXOffset": 3
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/meteorgun": {
+  "vars": {
+   "name": "meteor gun",
+   "desc": "For the love of god, make sure you're aiming this the right way!",
+   "iconState": "meteor_gun",
+   "itemState": "c20r",
+   "wClass": 4,
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/meteor"
+    }
+   ],
+   "cellType": "/obj/item/stock_parts/cell/potato",
+   "clumsyCheck": 0,
+   "selfcharge": 1
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/meteorgun/pen": {
+  "vars": {
+   "name": "meteor pen",
+   "desc": "The pen is mightier than the sword.",
+   "icon": "icons/obj/bureaucracy.dmi",
+   "iconState": "pen",
+   "itemState": "pen",
+   "lefthandFile": "icons/mob/inhands/items_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/items_righthand.dmi",
+   "wClass": 1
+  },
+  "parent": "/obj/item/gun/energy/meteorgun"
+ },
+ "/obj/item/gun/energy/mindflayer": {
+  "vars": {
+   "name": " Mind Flayer",
+   "desc": "A prototype weapon recovered from the ruins of Research-Station Epsilon.",
+   "iconState": "xray",
+   "itemState": null,
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/mindflayer"
+    }
+   ],
+   "ammoXOffset": 2
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/plasmacutter": {
+  "vars": {
+   "name": "plasma cutter",
+   "desc": "A mining tool capable of expelling concentrated plasma bursts. You could use it to cut limbs off xenos! Or, you know, mine stuff.",
+   "iconState": "plasmacutter",
+   "itemState": "plasmacutter",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/plasma"
+    }
+   ],
+   "flags1": 32,
+   "attackVerb": [
+    "attacked",
+    "slashed",
+    "cut",
+    "sliced"
+   ],
+   "force": 12,
+   "sharpness": 1,
+   "canCharge": false,
+   "heat": 3800,
+   "usesound": [
+    "sound/items/welder.ogg",
+    "sound/items/welder2.ogg"
+   ],
+   "toolBehaviour": "welder",
+   "toolspeed": 0.7,
+   "progressFlashDivisor": 10,
+   "lightIntensity": 1,
+   "chargeWeld": 25
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/plasmacutter/adv": {
+  "vars": {
+   "name": "advanced plasma cutter",
+   "iconState": "adv_plasmacutter",
+   "force": 15,
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/plasma/adv"
+    }
+   ]
+  },
+  "parent": "/obj/item/gun/energy/plasmacutter"
+ },
+ "/obj/item/gun/energy/printer": {
+  "vars": {
+   "name": "cyborg lmg",
+   "desc": "An LMG that fires 3D-printed flechettes. They are slowly resupplied using the cyborg's internal power source.",
+   "iconState": "l6_cyborg",
+   "icon": "icons/obj/guns/projectile.dmi",
+   "cellType": "/obj/item/stock_parts/cell/secborg",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/c3dbullet"
+    }
+   ],
+   "canCharge": false,
+   "useCyborgCell": true
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/pulse": {
+  "vars": {
+   "name": "pulse rifle",
+   "desc": "A heavy-duty, multifaceted energy rifle with three modes. Preferred by front-line combat personnel.",
+   "iconState": "pulse",
+   "itemState": null,
+   "wClass": 4,
+   "force": 10,
+   "modifystate": true,
+   "flags1": 32,
+   "slotFlags": 1024,
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/laser/pulse"
+    },
+    {
+     "$type": "/obj/item/ammo_casing/energy/electrode"
+    },
+    {
+     "$type": "/obj/item/ammo_casing/energy/laser"
+    }
+   ],
+   "cellType": "/obj/item/stock_parts/cell/pulse"
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/pulse/carbine": {
+  "vars": {
+   "name": "pulse carbine",
+   "desc": "A compact variant of the pulse rifle with less firepower but easier storage.",
+   "wClass": 3,
+   "slotFlags": 512,
+   "iconState": "pulse_carbine",
+   "itemState": null,
+   "cellType": "/obj/item/stock_parts/cell/pulse/carbine",
+   "canFlashlight": true,
+   "flightXOffset": 18,
+   "flightYOffset": 12
+  },
+  "parent": "/obj/item/gun/energy/pulse"
+ },
+ "/obj/item/gun/energy/pulse/carbine/loyalpin": {
+  "vars": {
+   "pin": {
+    "$type": "/obj/item/firing_pin/implant/mindshield"
+   }
+  },
+  "parent": "/obj/item/gun/energy/pulse/carbine"
+ },
+ "/obj/item/gun/energy/pulse/destroyer": {
+  "vars": {
+   "name": "pulse destroyer",
+   "desc": "A heavy-duty energy rifle built for pure destruction.",
+   "cellType": "/obj/item/stock_parts/cell/infinite",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/laser/pulse"
+    }
+   ]
+  },
+  "parent": "/obj/item/gun/energy/pulse"
+ },
+ "/obj/item/gun/energy/pulse/loyalpin": {
+  "vars": {
+   "pin": {
+    "$type": "/obj/item/firing_pin/implant/mindshield"
+   }
+  },
+  "parent": "/obj/item/gun/energy/pulse"
+ },
+ "/obj/item/gun/energy/pulse/pistol": {
+  "vars": {
+   "name": "pulse pistol",
+   "desc": "A pulse rifle in an easily concealed handgun package with low capacity.",
+   "wClass": 2,
+   "slotFlags": 512,
+   "iconState": "pulse_pistol",
+   "itemState": "gun",
+   "cellType": "/obj/item/stock_parts/cell/pulse/pistol"
+  },
+  "parent": "/obj/item/gun/energy/pulse"
+ },
+ "/obj/item/gun/energy/pulse/pistol/loyalpin": {
+  "vars": {
+   "pin": {
+    "$type": "/obj/item/firing_pin/implant/mindshield"
+   }
+  },
+  "parent": "/obj/item/gun/energy/pulse/pistol"
+ },
+ "/obj/item/gun/energy/pulse/pistol/m1911": {
+  "vars": {
+   "name": " M1911-P",
+   "desc": "A compact pulse core in a classic handgun frame for Nanotrasen officers. It's not the size of the gun, it's the size of the hole it puts through people.",
+   "iconState": "m1911",
+   "itemState": "gun",
+   "cellType": "/obj/item/stock_parts/cell/infinite"
+  },
+  "parent": "/obj/item/gun/energy/pulse/pistol"
+ },
+ "/obj/item/gun/energy/pulse/prize": {
+  "vars": {
+   "pin": {
+    "$type": "/obj/item/firing_pin"
+   }
+  },
+  "parent": "/obj/item/gun/energy/pulse"
+ },
+ "/obj/item/gun/energy/taser": {
+  "vars": {
+   "name": "taser gun",
+   "desc": "A low-capacity, energy-based stun gun used by security teams to subdue targets at range.",
+   "iconState": "taser",
+   "itemState": null,
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/electrode"
+    }
+   ],
+   "ammoXOffset": 3
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/temperature": {
+  "vars": {
+   "name": "temperature gun",
+   "iconState": "freezegun",
+   "desc": "A gun that changes temperatures.",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/temp"
+    },
+    {
+     "$type": "/obj/item/ammo_casing/energy/temp/hot"
+    }
+   ],
+   "cellType": "/obj/item/stock_parts/cell/high",
+   "pin": null
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/temperature/security": {
+  "vars": {
+   "name": "security temperature gun",
+   "desc": "A weapon that can only be used to its full potential by the truly robust.",
+   "pin": {
+    "$type": "/obj/item/firing_pin"
+   }
+  },
+  "parent": "/obj/item/gun/energy/temperature"
+ },
+ "/obj/item/gun/energy/tesla_revolver": {
+  "vars": {
+   "name": "tesla gun",
+   "desc": "An experimental gun based on an experimental engine, it's about as likely to kill its operator as it is the target.",
+   "iconState": "tesla",
+   "itemState": "tesla",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/tesla_revolver"
+    }
+   ],
+   "canFlashlight": false,
+   "pin": null,
+   "shadedCharge": 1
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/wormhole_projector": {
+  "vars": {
+   "name": "bluespace wormhole projector",
+   "desc": "A projector that emits high density quantum-coupled bluespace beams.",
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/wormhole"
+    },
+    {
+     "$type": "/obj/item/ammo_casing/energy/wormhole/orange"
+    }
+   ],
+   "itemState": null,
+   "iconState": "wormhole_projector",
+   "atmosLink": false
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/energy/xray": {
+  "vars": {
+   "name": " X-ray laser gun",
+   "desc": "A high-power laser gun capable of expelling concentrated X-ray blasts that pass through multiple soft targets and heavier materials.",
+   "iconState": "xray",
+   "itemState": null,
+   "ammoType": [
+    {
+     "$type": "/obj/item/ammo_casing/energy/xray"
+    }
+   ],
+   "pin": null,
+   "ammoXOffset": 3
+  },
+  "parent": "/obj/item/gun/energy"
+ },
+ "/obj/item/gun/grenadelauncher": {
+  "vars": {
+   "name": "grenade launcher",
+   "desc": "A terrible, terrible thing. It's really awful!",
+   "icon": "icons/obj/guns/projectile.dmi",
+   "iconState": "riotgun",
+   "itemState": "riotgun",
+   "wClass": 4,
+   "throwSpeed": 2,
+   "throwRange": 7,
+   "force": 5,
+   "grenades": {
+    "$new": "/list"
+   },
+   "maxGrenades": 3,
+   "materials": {
+    "/datum/material/iron": 2000
+   }
+  },
+  "parent": "/obj/item/gun"
+ },
+ "/obj/item/gun/magic": {
+  "vars": {
+   "name": "staff of nothing",
+   "desc": "This staff is boring to watch because even though it came first you've seen everything it can do in other staves for years.",
+   "icon": "icons/obj/guns/magic.dmi",
+   "iconState": "staffofnothing",
+   "itemState": "staff",
+   "lefthandFile": "icons/mob/inhands/items_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/items_righthand.dmi",
+   "fireSound": "sound/weapons/emitter.ogg",
+   "flags1": 32,
+   "wClass": 5,
+   "checksAntimagic": true,
+   "maxCharges": 6,
+   "charges": 0,
+   "rechargeRate": 4,
+   "chargeTick": 0,
+   "canCharge": true,
+   "clumsyCheck": 0,
+   "triggerGuard": -1,
+   "pin": {
+    "$type": "/obj/item/firing_pin/magic"
+   }
+  },
+  "parent": "/obj/item/gun"
+ },
+ "/obj/item/gun/magic/bloodchill": {
+  "vars": {
+   "name": "blood chiller",
+   "desc": "A horrifying weapon made of your own bone and blood vessels. It shoots slowing globules of your own blood. Ech.",
+   "icon": "icons/obj/slimecrossing.dmi",
+   "iconState": "bloodgun",
+   "itemState": "bloodgun",
+   "lefthandFile": "icons/mob/inhands/weapons/guns_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/guns_righthand.dmi",
+   "itemFlags": 576,
+   "wClass": 5,
+   "slotFlags": 0,
+   "force": 5,
+   "maxCharges": 1,
+   "rechargeRate": 1,
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/bloodchill"
+   },
+   "fireSound": "sound/effects/attackblob.ogg"
+  },
+  "parent": "/obj/item/gun/magic"
+ },
+ "/obj/item/gun/magic/hook": {
+  "vars": {
+   "name": "meat hook",
+   "desc": "Mid or feed.",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/hook"
+   },
+   "iconState": "hook",
+   "itemState": "chain",
+   "lefthandFile": "icons/mob/inhands/weapons/melee_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/melee_righthand.dmi",
+   "fireSound": "sound/weapons/batonextend.ogg",
+   "maxCharges": 1,
+   "itemFlags": 136,
+   "force": 18
+  },
+  "parent": "/obj/item/gun/magic"
+ },
+ "/obj/item/gun/magic/hook/bounty": {
+  "vars": {
+   "name": "hook",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/hook/bounty"
+   }
+  },
+  "parent": "/obj/item/gun/magic/hook"
+ },
+ "/obj/item/gun/magic/staff": {
+  "vars": {
+   "slotFlags": 1024,
+   "lefthandFile": "icons/mob/inhands/weapons/staves_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/staves_righthand.dmi",
+   "itemFlags": 40
+  },
+  "parent": "/obj/item/gun/magic"
+ },
+ "/obj/item/gun/magic/staff/animate": {
+  "vars": {
+   "name": "staff of animation",
+   "desc": "An artefact that spits bolts of life-force which causes objects which are hit by it to animate and come to life! This magic doesn't affect machines.",
+   "fireSound": "sound/magic/staff_animation.ogg",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/animate"
+   },
+   "iconState": "staffofanimation",
+   "itemState": "staffofanimation"
+  },
+  "parent": "/obj/item/gun/magic/staff"
+ },
+ "/obj/item/gun/magic/staff/change": {
+  "vars": {
+   "name": "staff of change",
+   "desc": "An artefact that spits bolts of coruscating energy which cause the target's very form to reshape itself.",
+   "fireSound": "sound/magic/staff_change.ogg",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/change"
+   },
+   "iconState": "staffofchange",
+   "itemState": "staffofchange"
+  },
+  "parent": "/obj/item/gun/magic/staff"
+ },
+ "/obj/item/gun/magic/staff/chaos": {
+  "vars": {
+   "name": "staff of chaos",
+   "desc": "An artefact that spits bolts of chaotic magic that can potentially do anything.",
+   "fireSound": "sound/magic/staff_chaos.ogg",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/chaos"
+   },
+   "iconState": "staffofchaos",
+   "itemState": "staffofchaos",
+   "maxCharges": 10,
+   "rechargeRate": 2,
+   "noDenUsage": 1,
+   "allowedProjectileTypes": [
+    {
+     "$type": "/obj/item/projectile/magic/change"
+    },
+    {
+     "$type": "/obj/item/projectile/magic/animate"
+    },
+    {
+     "$type": "/obj/item/projectile/magic/resurrection"
+    },
+    {
+     "$type": "/obj/item/projectile/magic/death"
+    },
+    {
+     "$type": "/obj/item/projectile/magic/teleport"
+    },
+    {
+     "$type": "/obj/item/projectile/magic/door"
+    },
+    {
+     "$type": "/obj/item/projectile/magic/aoe/fireball"
+    },
+    {
+     "$type": "/obj/item/projectile/magic/spellblade"
+    },
+    {
+     "$type": "/obj/item/projectile/magic/arcane_barrage"
+    },
+    {
+     "$type": "/obj/item/projectile/magic/locker"
+    },
+    {
+     "$type": "/obj/item/projectile/magic/flying"
+    },
+    {
+     "$type": "/obj/item/projectile/magic/bounty"
+    },
+    {
+     "$type": "/obj/item/projectile/magic/antimagic"
+    },
+    {
+     "$type": "/obj/item/projectile/magic/fetch"
+    },
+    {
+     "$type": "/obj/item/projectile/magic/sapping"
+    },
+    {
+     "$type": "/obj/item/projectile/magic/necropotence"
+    },
+    {
+     "$type": "/obj/item/projectile/magic"
+    },
+    {
+     "$type": "/obj/item/projectile/temp/chill"
+    },
+    {
+     "$type": "/obj/item/projectile/magic/wipe"
+    }
+   ]
+  },
+  "parent": "/obj/item/gun/magic/staff"
+ },
+ "/obj/item/gun/magic/staff/door": {
+  "vars": {
+   "name": "staff of door creation",
+   "desc": "An artefact that spits bolts of transformative magic that can create doors in walls.",
+   "fireSound": "sound/magic/staff_door.ogg",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/door"
+   },
+   "iconState": "staffofdoor",
+   "itemState": "staffofdoor",
+   "maxCharges": 10,
+   "rechargeRate": 2,
+   "noDenUsage": 1
+  },
+  "parent": "/obj/item/gun/magic/staff"
+ },
+ "/obj/item/gun/magic/staff/flying": {
+  "vars": {
+   "name": "staff of flying",
+   "desc": "An artefact that spits bolts of graceful magic that can make something fly.",
+   "fireSound": "sound/magic/staff_healing.ogg",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/flying"
+   },
+   "iconState": "staffofflight",
+   "itemState": "staffofflight"
+  },
+  "parent": "/obj/item/gun/magic/staff"
+ },
+ "/obj/item/gun/magic/staff/healing": {
+  "vars": {
+   "name": "staff of healing",
+   "desc": "An artefact that spits bolts of restoring magic which can remove ailments of all kinds and even raise the dead.",
+   "fireSound": "sound/magic/staff_healing.ogg",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/heal"
+   },
+   "iconState": "staffofhealing",
+   "itemState": "staffofhealing"
+  },
+  "parent": "/obj/item/gun/magic/staff"
+ },
+ "/obj/item/gun/magic/staff/honk": {
+  "vars": {
+   "name": "staff of the honkmother",
+   "desc": "Honk.",
+   "fireSound": "sound/items/airhorn.ogg",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/honk"
+   },
+   "iconState": "honker",
+   "itemState": "honker",
+   "maxCharges": 4,
+   "rechargeRate": 8
+  },
+  "parent": "/obj/item/gun/magic/staff"
+ },
+ "/obj/item/gun/magic/staff/locker": {
+  "vars": {
+   "name": "staff of the locker",
+   "desc": "An artefact that expells encapsulating bolts, for incapacitating thy enemy.",
+   "fireSound": "sound/magic/staff_change.ogg",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/locker"
+   },
+   "iconState": "locker",
+   "itemState": "locker",
+   "maxCharges": 6,
+   "rechargeRate": 4
+  },
+  "parent": "/obj/item/gun/magic/staff"
+ },
+ "/obj/item/gun/magic/staff/necropotence": {
+  "vars": {
+   "name": "staff of necropotence",
+   "desc": "An artefact that spits bolts of death magic that can repurpose the soul.",
+   "fireSound": "sound/magic/staff_change.ogg",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/necropotence"
+   },
+   "iconState": "staffofnecropotence",
+   "itemState": "staffofnecropotence"
+  },
+  "parent": "/obj/item/gun/magic/staff"
+ },
+ "/obj/item/gun/magic/staff/sapping": {
+  "vars": {
+   "name": "staff of sapping",
+   "desc": "An artefact that spits bolts of sapping magic that can make something sad.",
+   "fireSound": "sound/magic/staff_change.ogg",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/sapping"
+   },
+   "iconState": "staffofsapping",
+   "itemState": "staffofsapping"
+  },
+  "parent": "/obj/item/gun/magic/staff"
+ },
+ "/obj/item/gun/magic/staff/spellblade": {
+  "vars": {
+   "name": "spellblade",
+   "desc": "A deadly combination of laziness and boodlust, this blade allows the user to dismember their enemies without all the hard work of actually swinging the sword.",
+   "fireSound": "sound/magic/fireball.ogg",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/spellblade"
+   },
+   "iconState": "spellblade",
+   "itemState": "spellblade",
+   "lefthandFile": "icons/mob/inhands/weapons/swords_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/swords_righthand.dmi",
+   "hitsound": "sound/weapons/rapierhit.ogg",
+   "force": 20,
+   "armourPenetration": 75,
+   "blockChance": 50,
+   "sharpness": 1,
+   "maxCharges": 4
+  },
+  "parent": "/obj/item/gun/magic/staff"
+ },
+ "/obj/item/gun/magic/staff/wipe": {
+  "vars": {
+   "name": "staff of possession",
+   "desc": "An artefact that spits bolts of mind-unlocking magic that can let ghosts invade the victim's mind.",
+   "fireSound": "sound/magic/staff_change.ogg",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/wipe"
+   },
+   "iconState": "staffofwipe",
+   "itemState": "staffofwipe"
+  },
+  "parent": "/obj/item/gun/magic/staff"
+ },
+ "/obj/item/gun/magic/tentacle": {
+  "vars": {
+   "name": "tentacle",
+   "desc": "A fleshy tentacle that can stretch out and grab things or people.",
+   "icon": "icons/obj/changeling_items.dmi",
+   "iconState": "tentacle",
+   "itemState": "tentacle",
+   "lefthandFile": "icons/mob/inhands/antag/changeling_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/antag/changeling_righthand.dmi",
+   "itemFlags": 712,
+   "flags1": 0,
+   "wClass": 5,
+   "slotFlags": 0,
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/tentacle"
+   },
+   "fireSound": "sound/effects/splat.ogg",
+   "force": 0,
+   "maxCharges": 1,
+   "fireDelay": 1,
+   "throwforce": 0,
+   "throwRange": 0,
+   "throwSpeed": 0
+  },
+  "parent": "/obj/item/gun/magic"
+ },
+ "/obj/item/gun/magic/wand": {
+  "vars": {
+   "name": "wand of nothing",
+   "desc": "It's not just a stick, it's a MAGIC stick!",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic"
+   },
+   "iconState": "nothingwand",
+   "itemState": "wand",
+   "wClass": 2,
+   "canCharge": false,
+   "maxCharges": 100,
+   "variableCharges": true
+  },
+  "parent": "/obj/item/gun/magic"
+ },
+ "/obj/item/gun/magic/wand/death": {
+  "vars": {
+   "name": "wand of death",
+   "desc": "This deadly wand overwhelms the victim's body with pure energy, slaying them without fail.",
+   "fireSound": "sound/magic/wandodeath.ogg",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/death"
+   },
+   "iconState": "deathwand",
+   "maxCharges": 3
+  },
+  "parent": "/obj/item/gun/magic/wand"
+ },
+ "/obj/item/gun/magic/wand/death/debug": {
+  "vars": {
+   "desc": "In some obscure circles, this is known as the 'cloning tester's friend'.",
+   "maxCharges": 500,
+   "variableCharges": false,
+   "canCharge": true,
+   "rechargeRate": 1
+  },
+  "parent": "/obj/item/gun/magic/wand/death"
+ },
+ "/obj/item/gun/magic/wand/door": {
+  "vars": {
+   "name": "wand of door creation",
+   "desc": "This particular wand can create doors in any wall for the unscrupulous wizard who shuns teleportation magics.",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/door"
+   },
+   "iconState": "doorwand",
+   "fireSound": "sound/magic/staff_door.ogg",
+   "maxCharges": 20,
+   "noDenUsage": 1
+  },
+  "parent": "/obj/item/gun/magic/wand"
+ },
+ "/obj/item/gun/magic/wand/fireball": {
+  "vars": {
+   "name": "wand of fireball",
+   "desc": "This wand shoots scorching balls of fire that explode into destructive flames.",
+   "fireSound": "sound/magic/fireball.ogg",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/fireball"
+   },
+   "iconState": "firewand",
+   "maxCharges": 8
+  },
+  "parent": "/obj/item/gun/magic/wand"
+ },
+ "/obj/item/gun/magic/wand/fireball/inert": {
+  "vars": {
+   "name": "weakened wand of fireball",
+   "desc": "This wand shoots scorching balls of fire that explode into destructive flames. The years of the cold have weakened the magic inside the wand.",
+   "maxCharges": 4
+  },
+  "parent": "/obj/item/gun/magic/wand/fireball"
+ },
+ "/obj/item/gun/magic/wand/polymorph": {
+  "vars": {
+   "name": "wand of polymorph",
+   "desc": "This wand is attuned to chaos and will radically alter the victim's form.",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/change"
+   },
+   "iconState": "polywand",
+   "fireSound": "sound/magic/staff_change.ogg",
+   "maxCharges": 10
+  },
+  "parent": "/obj/item/gun/magic/wand"
+ },
+ "/obj/item/gun/magic/wand/resurrection": {
+  "vars": {
+   "name": "wand of healing",
+   "desc": "This wand uses healing magics to heal and revive. They are rarely utilized within the Wizard Federation for some reason.",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/heal"
+   },
+   "fireSound": "sound/magic/staff_healing.ogg",
+   "iconState": "revivewand",
+   "maxCharges": 10
+  },
+  "parent": "/obj/item/gun/magic/wand"
+ },
+ "/obj/item/gun/magic/wand/resurrection/debug": {
+  "vars": {
+   "desc": "Is it possible for something to be even more powerful than regular magic? This wand is.",
+   "maxCharges": 500,
+   "variableCharges": false,
+   "canCharge": true,
+   "rechargeRate": 1
+  },
+  "parent": "/obj/item/gun/magic/wand/resurrection"
+ },
+ "/obj/item/gun/magic/wand/resurrection/inert": {
+  "vars": {
+   "name": "weakened wand of healing",
+   "desc": "This wand uses healing magics to heal and revive. The years of the cold have weakened the magic inside the wand.",
+   "maxCharges": 5
+  },
+  "parent": "/obj/item/gun/magic/wand/resurrection"
+ },
+ "/obj/item/gun/magic/wand/safety": {
+  "vars": {
+   "name": "wand of safety",
+   "desc": "This wand will use the lightest of bluespace currents to gently place the target somewhere safe.",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/safety"
+   },
+   "fireSound": "sound/magic/wand_teleport.ogg",
+   "iconState": "telewand",
+   "maxCharges": 10,
+   "noDenUsage": false
+  },
+  "parent": "/obj/item/gun/magic/wand"
+ },
+ "/obj/item/gun/magic/wand/safety/debug": {
+  "vars": {
+   "desc": "This wand has 'find_safe_turf()' engraved into its blue wood. Perhaps it's a secret message?",
+   "maxCharges": 500,
+   "variableCharges": false,
+   "canCharge": true,
+   "rechargeRate": 1
+  },
+  "parent": "/obj/item/gun/magic/wand/safety"
+ },
+ "/obj/item/gun/magic/wand/teleport": {
+  "vars": {
+   "name": "wand of teleportation",
+   "desc": "This wand will wrench targets through space and time to move them somewhere else.",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/teleport"
+   },
+   "fireSound": "sound/magic/wand_teleport.ogg",
+   "iconState": "telewand",
+   "maxCharges": 10,
+   "noDenUsage": true
+  },
+  "parent": "/obj/item/gun/magic/wand"
+ },
+ "/obj/item/gun/medbeam": {
+  "vars": {
+   "name": "Medical Beamgun",
+   "desc": "Don't cross the streams!",
+   "icon": "icons/obj/chronos.dmi",
+   "iconState": "chronogun",
+   "itemState": "chronogun",
+   "wClass": 3,
+   "lastCheck": 0,
+   "checkDelay": 10,
+   "maxRange": 8,
+   "active": 0,
+   "currentBeam": null,
+   "mounted": 0,
+   "weaponWeight": 2
+  },
+  "parent": "/obj/item/gun"
+ },
+ "/obj/item/gun/medbeam/mech": {
+  "vars": {
+   "mounted": 1
+  },
+  "parent": "/obj/item/gun/medbeam"
+ },
+ "/obj/item/gun/syringe": {
+  "vars": {
+   "name": "syringe gun",
+   "desc": "A spring loaded rifle designed to fit syringes, used to incapacitate unruly patients from a distance.",
+   "iconState": "syringegun",
+   "itemState": "syringegun",
+   "wClass": 3,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "force": 4,
+   "materials": {
+    "/datum/material/iron": 2000
+   },
+   "clumsyCheck": 0,
+   "fireSound": "sound/items/syringeproj.ogg",
+   "syringes": [],
+   "maxSyringes": 1
+  },
+  "parent": "/obj/item/gun"
+ },
+ "/obj/item/gun/syringe/blowgun": {
+  "vars": {
+   "name": "blowgun",
+   "desc": "Fire syringes at a short distance.",
+   "iconState": "blowgun",
+   "itemState": "blowgun",
+   "fireSound": "sound/items/syringeproj.ogg"
+  },
+  "parent": "/obj/item/gun/syringe"
+ },
+ "/obj/item/gun/syringe/dna": {
+  "vars": {
+   "name": "modified syringe gun",
+   "desc": "A syringe gun that has been modified to fit DNA injectors instead of normal syringes."
+  },
+  "parent": "/obj/item/gun/syringe"
+ },
+ "/obj/item/gun/syringe/rapidsyringe": {
+  "vars": {
+   "name": "rapid syringe gun",
+   "desc": "A modification of the syringe gun design, using a rotating cylinder to store up to six syringes.",
+   "iconState": "rapidsyringegun",
+   "maxSyringes": 6
+  },
+  "parent": "/obj/item/gun/syringe"
+ },
+ "/obj/item/gun/syringe/syndicate": {
+  "vars": {
+   "name": "dart pistol",
+   "desc": "A small spring-loaded sidearm that functions identically to a syringe gun.",
+   "iconState": "syringe_pistol",
+   "itemState": "gun",
+   "wClass": 2,
+   "force": 2,
+   "suppressed": true,
+   "canUnsuppress": false
+  },
+  "parent": "/obj/item/gun/syringe"
+ }
+}

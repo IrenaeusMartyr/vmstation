@@ -1,0 +1,20 @@
+{
+ "/obj/item/zombie_hand": {
+  "vars": {
+   "name": "zombie claw",
+   "desc": {
+    "$raw": "\"A zombie's claw is its primary tool, capable of infecting"
+   },
+   "itemFlags": 576,
+   "resistanceFlags": 115,
+   "icon": "icons/effects/blood.dmi",
+   "iconState": "bloodhand_left",
+   "iconLeft": "bloodhand_left",
+   "iconRight": "bloodhand_right",
+   "hitsound": "sound/hallucinations/growl1.ogg",
+   "force": 21,
+   "damtype": "brute"
+  },
+  "parent": "/obj/item"
+ }
+}

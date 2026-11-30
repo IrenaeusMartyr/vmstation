@@ -1,0 +1,1462 @@
+{
+ "/turf/closed": {
+  "vars": {
+   "layer": 2.05,
+   "opacity": 1,
+   "density": true,
+   "blocksAir": true,
+   "radFlags": 3,
+   "radInsulation": 0.7
+  },
+  "parent": "/turf"
+ },
+ "/turf/closed/indestructible": {
+  "vars": {
+   "name": "wall",
+   "icon": "icons/turf/walls.dmi",
+   "explosionBlock": 50
+  },
+  "parent": "/turf/closed"
+ },
+ "/turf/closed/indestructible/abductor": {
+  "vars": {
+   "iconState": "alien1"
+  },
+  "parent": "/turf/closed/indestructible"
+ },
+ "/turf/closed/indestructible/fakedoor": {
+  "vars": {
+   "name": "CentCom Access",
+   "icon": "icons/obj/doors/airlocks/centcom/centcom.dmi",
+   "iconState": "fake_door"
+  },
+  "parent": "/turf/closed/indestructible"
+ },
+ "/turf/closed/indestructible/fakeglass": {
+  "vars": {
+   "name": "window",
+   "iconState": "fake_window",
+   "opacity": 0,
+   "smooth": 1,
+   "icon": "icons/obj/smooth_structures/reinforced_window.dmi"
+  },
+  "parent": "/turf/closed/indestructible"
+ },
+ "/turf/closed/indestructible/hoteldoor": {
+  "vars": {
+   "name": "Hotel Door",
+   "iconState": "hoteldoor",
+   "explosionBlock": 1e+31
+  },
+  "parent": "/turf/closed/indestructible"
+ },
+ "/turf/closed/indestructible/hotelwall": {
+  "vars": {
+   "name": "hotel wall",
+   "desc": "A wall designed to protect the security of the hotel's guests.",
+   "iconState": "hotelwall",
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/indestructible/hotelwall"
+    }
+   ],
+   "explosionBlock": 1e+31
+  },
+  "parent": "/turf/closed/indestructible"
+ },
+ "/turf/closed/indestructible/necropolis": {
+  "vars": {
+   "name": "necropolis wall",
+   "desc": "A seemingly impenetrable wall.",
+   "icon": "icons/turf/walls.dmi",
+   "iconState": "necro",
+   "explosionBlock": 50,
+   "baseturfs": {
+    "$type": "/turf/closed/indestructible/necropolis"
+   }
+  },
+  "parent": "/turf/closed/indestructible"
+ },
+ "/turf/closed/indestructible/oldshuttle": {
+  "vars": {
+   "name": "strange shuttle wall",
+   "icon": "icons/turf/shuttleold.dmi",
+   "iconState": "block"
+  },
+  "parent": "/turf/closed/indestructible"
+ },
+ "/turf/closed/indestructible/oldshuttle/corner": {
+  "vars": {
+   "iconState": "corner"
+  },
+  "parent": "/turf/closed/indestructible/oldshuttle"
+ },
+ "/turf/closed/indestructible/opsglass": {
+  "vars": {
+   "name": "window",
+   "iconState": "plastitanium_window",
+   "opacity": 0,
+   "smooth": 1,
+   "icon": "icons/obj/smooth_structures/plastitanium_window.dmi"
+  },
+  "parent": "/turf/closed/indestructible"
+ },
+ "/turf/closed/indestructible/opshuttle": {
+  "vars": {
+   "iconState": "wall3"
+  },
+  "parent": "/turf/closed/indestructible"
+ },
+ "/turf/closed/indestructible/paper": {
+  "vars": {
+   "name": "thick paper wall",
+   "desc": "A wall layered with impenetrable sheets of paper.",
+   "icon": "icons/turf/walls.dmi",
+   "iconState": "paperwall"
+  },
+  "parent": "/turf/closed/indestructible"
+ },
+ "/turf/closed/indestructible/riveted": {
+  "vars": {
+   "icon": "icons/turf/walls/riveted.dmi",
+   "iconState": "riveted",
+   "smooth": 1
+  },
+  "parent": "/turf/closed/indestructible"
+ },
+ "/turf/closed/indestructible/riveted/boss": {
+  "vars": {
+   "name": "necropolis wall",
+   "desc": "A thick, seemingly indestructible stone wall.",
+   "icon": "icons/turf/walls/boss_wall.dmi",
+   "iconState": "wall",
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/indestructible/riveted/boss"
+    },
+    {
+     "$type": "/turf/closed/indestructible/riveted/boss/see_through"
+    }
+   ],
+   "explosionBlock": 50,
+   "baseturfs": {
+    "$type": "/turf/closed/indestructible/riveted/boss"
+   }
+  },
+  "parent": "/turf/closed/indestructible/riveted"
+ },
+ "/turf/closed/indestructible/riveted/boss/see_through": {
+  "vars": {
+   "opacity": false
+  },
+  "parent": "/turf/closed/indestructible/riveted/boss"
+ },
+ "/turf/closed/indestructible/riveted/hierophant": {
+  "vars": {
+   "name": "wall",
+   "desc": "A wall made out of a strange metal. The squares on it pulse in a predictable pattern.",
+   "icon": "icons/turf/walls/hierophant_wall.dmi",
+   "iconState": "wall"
+  },
+  "parent": "/turf/closed/indestructible/riveted"
+ },
+ "/turf/closed/indestructible/riveted/uranium": {
+  "vars": {
+   "icon": "icons/turf/walls/uranium_wall.dmi",
+   "iconState": "uranium"
+  },
+  "parent": "/turf/closed/indestructible/riveted"
+ },
+ "/turf/closed/indestructible/rock": {
+  "vars": {
+   "name": "dense rock",
+   "desc": "An extremely densely-packed rock, most mining tools or explosives would never get through this.",
+   "icon": "icons/turf/mining.dmi",
+   "iconState": "rock"
+  },
+  "parent": "/turf/closed/indestructible"
+ },
+ "/turf/closed/indestructible/rock/snow": {
+  "vars": {
+   "name": "mountainside",
+   "desc": "An extremely densely-packed rock, sheeted over with centuries worth of ice and snow.",
+   "icon": "icons/turf/walls.dmi",
+   "iconState": "snowrock",
+   "bulletSizzle": true,
+   "bulletBounceSound": null
+  },
+  "parent": "/turf/closed/indestructible/rock"
+ },
+ "/turf/closed/indestructible/rock/snow/ice": {
+  "vars": {
+   "name": "iced rock",
+   "desc": "Extremely densely-packed sheets of ice and rock, forged over the years of the harsh cold.",
+   "icon": "icons/turf/walls.dmi",
+   "iconState": "icerock"
+  },
+  "parent": "/turf/closed/indestructible/rock/snow"
+ },
+ "/turf/closed/indestructible/sandstone": {
+  "vars": {
+   "name": "sandstone wall",
+   "desc": "A wall with sandstone plating. Rough.",
+   "icon": "icons/turf/walls/sandstone_wall.dmi",
+   "iconState": "sandstone",
+   "baseturfs": {
+    "$type": "/turf/closed/indestructible/sandstone"
+   },
+   "smooth": 1
+  },
+  "parent": "/turf/closed/indestructible"
+ },
+ "/turf/closed/indestructible/splashscreen": {
+  "vars": {
+   "name": "Space Station 13",
+   "icon": "icons/blank_title.png",
+   "iconState": "",
+   "layer": 5,
+   "bulletBounceSound": null
+  },
+  "parent": "/turf/closed/indestructible"
+ },
+ "/turf/closed/indestructible/syndicate": {
+  "vars": {
+   "icon": "icons/turf/walls/plastitanium_wall.dmi",
+   "iconState": "map-shuttle",
+   "smooth": 2
+  },
+  "parent": "/turf/closed/indestructible"
+ },
+ "/turf/closed/mineral": {
+  "vars": {
+   "name": "rock",
+   "icon": "icons/turf/mining.dmi",
+   "iconState": "rock",
+   "smoothIcon": "icons/turf/smoothrocks.dmi",
+   "smooth": 10,
+   "canSmoothWith": null,
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/airless"
+   },
+   "initialGasMix": "TEMP=2.7",
+   "opacity": 1,
+   "density": true,
+   "layer": 4.3,
+   "temperature": 2.7,
+   "environmentType": "asteroid",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/airless"
+   },
+   "mineralType": null,
+   "mineralAmt": 3,
+   "spread": 0,
+   "spreadChance": 0,
+   "lastAct": 0,
+   "scanState": "",
+   "deferChange": 0
+  },
+  "parent": "/turf/closed"
+ },
+ "/turf/closed/mineral/ash_rock": {
+  "vars": {
+   "name": "rock",
+   "icon": "icons/turf/mining.dmi",
+   "smoothIcon": "icons/turf/walls/rock_wall.dmi",
+   "iconState": "rock2",
+   "smooth": 10,
+   "canSmoothWith": {
+    "$raw": "list (/turf/closed)"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/ashplanet/wateryrock"
+   },
+   "initialGasMix": "LAVALAND_ATMOS",
+   "environmentType": "waste",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/ashplanet/rocky"
+   },
+   "deferChange": 1
+  },
+  "parent": "/turf/closed/mineral"
+ },
+ "/turf/closed/mineral/bananium": {
+  "vars": {
+   "mineralType": {
+    "$type": "/obj/item/stack/ore/bananium"
+   },
+   "mineralAmt": 3,
+   "spreadChance": 0,
+   "spread": 0,
+   "scanState": "rock_Bananium"
+  },
+  "parent": "/turf/closed/mineral"
+ },
+ "/turf/closed/mineral/bscrystal": {
+  "vars": {
+   "mineralType": {
+    "$type": "/obj/item/stack/ore/bluespace_crystal"
+   },
+   "mineralAmt": 1,
+   "spreadChance": 0,
+   "spread": 0,
+   "scanState": "rock_BScrystal"
+  },
+  "parent": "/turf/closed/mineral"
+ },
+ "/turf/closed/mineral/bscrystal/volcanic": {
+  "vars": {
+   "environmentType": "basalt",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "initialGasMix": "LAVALAND_ATMOS",
+   "deferChange": 1
+  },
+  "parent": "/turf/closed/mineral/bscrystal"
+ },
+ "/turf/closed/mineral/diamond": {
+  "vars": {
+   "mineralType": {
+    "$type": "/obj/item/stack/ore/diamond"
+   },
+   "spreadChance": 0,
+   "spread": 1,
+   "scanState": "rock_Diamond"
+  },
+  "parent": "/turf/closed/mineral"
+ },
+ "/turf/closed/mineral/diamond/ice": {
+  "vars": {
+   "environmentType": "snow_cavern",
+   "iconState": "icerock_diamond",
+   "smoothIcon": "icons/turf/walls/icerock_wall.dmi",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/snow/ice"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/snow/ice"
+   },
+   "initialGasMix": "o2=22;n2=82;TEMP=180",
+   "deferChange": true
+  },
+  "parent": "/turf/closed/mineral/diamond"
+ },
+ "/turf/closed/mineral/diamond/volcanic": {
+  "vars": {
+   "environmentType": "basalt",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "initialGasMix": "LAVALAND_ATMOS",
+   "deferChange": 1
+  },
+  "parent": "/turf/closed/mineral/diamond"
+ },
+ "/turf/closed/mineral/gibtonite": {
+  "vars": {
+   "mineralAmt": 1,
+   "spreadChance": 0,
+   "spread": 0,
+   "scanState": "rock_Gibtonite",
+   "detTime": 8,
+   "stage": 0,
+   "activatedCkey": null,
+   "activatedName": null
+  },
+  "parent": "/turf/closed/mineral"
+ },
+ "/turf/closed/mineral/gibtonite/volcanic": {
+  "vars": {
+   "environmentType": "basalt",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "initialGasMix": "LAVALAND_ATMOS",
+   "deferChange": 1
+  },
+  "parent": "/turf/closed/mineral/gibtonite"
+ },
+ "/turf/closed/mineral/gold": {
+  "vars": {
+   "mineralType": {
+    "$type": "/obj/item/stack/ore/gold"
+   },
+   "spreadChance": 5,
+   "spread": 1,
+   "scanState": "rock_Gold"
+  },
+  "parent": "/turf/closed/mineral"
+ },
+ "/turf/closed/mineral/gold/volcanic": {
+  "vars": {
+   "environmentType": "basalt",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "initialGasMix": "LAVALAND_ATMOS",
+   "deferChange": 1
+  },
+  "parent": "/turf/closed/mineral/gold"
+ },
+ "/turf/closed/mineral/iron": {
+  "vars": {
+   "mineralType": {
+    "$type": "/obj/item/stack/ore/iron"
+   },
+   "spreadChance": 20,
+   "spread": 1,
+   "scanState": "rock_Iron"
+  },
+  "parent": "/turf/closed/mineral"
+ },
+ "/turf/closed/mineral/iron/ice": {
+  "vars": {
+   "environmentType": "snow_cavern",
+   "iconState": "icerock_iron",
+   "smoothIcon": "icons/turf/walls/icerock_wall.dmi",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/snow/ice"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/snow/ice"
+   },
+   "initialGasMix": "o2=22;n2=82;TEMP=180",
+   "deferChange": true
+  },
+  "parent": "/turf/closed/mineral/iron"
+ },
+ "/turf/closed/mineral/iron/volcanic": {
+  "vars": {
+   "environmentType": "basalt",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "initialGasMix": "LAVALAND_ATMOS",
+   "deferChange": 1
+  },
+  "parent": "/turf/closed/mineral/iron"
+ },
+ "/turf/closed/mineral/plasma": {
+  "vars": {
+   "mineralType": {
+    "$type": "/obj/item/stack/ore/plasma"
+   },
+   "spreadChance": 8,
+   "spread": 1,
+   "scanState": "rock_Plasma"
+  },
+  "parent": "/turf/closed/mineral"
+ },
+ "/turf/closed/mineral/plasma/ice": {
+  "vars": {
+   "environmentType": "snow_cavern",
+   "iconState": "icerock_plasma",
+   "smoothIcon": "icons/turf/walls/icerock_wall.dmi",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/snow/ice"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/snow/ice"
+   },
+   "initialGasMix": "o2=22;n2=82;TEMP=180",
+   "deferChange": true
+  },
+  "parent": "/turf/closed/mineral/plasma"
+ },
+ "/turf/closed/mineral/plasma/volcanic": {
+  "vars": {
+   "environmentType": "basalt",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "initialGasMix": "LAVALAND_ATMOS",
+   "deferChange": 1
+  },
+  "parent": "/turf/closed/mineral/plasma"
+ },
+ "/turf/closed/mineral/random": {
+  "vars": {
+   "mineralSpawnChanceList": {
+    "/turf/closed/mineral/uranium": 5,
+    "/turf/closed/mineral/diamond": 1,
+    "/turf/closed/mineral/gold": 10,
+    "/turf/closed/mineral/silver": 12,
+    "/turf/closed/mineral/plasma": 20,
+    "/turf/closed/mineral/iron": 40,
+    "/turf/closed/mineral/titanium": 11,
+    "/turf/closed/mineral/gibtonite": 4,
+    "/turf/open/floor/plating/asteroid/airless/cave": 2,
+    "/turf/closed/mineral/bscrystal": 1
+   },
+   "mineralChance": 13,
+   "displayIconState": "rock"
+  },
+  "parent": "/turf/closed/mineral"
+ },
+ "/turf/closed/mineral/random/high_chance": {
+  "vars": {
+   "iconState": "rock_highchance",
+   "mineralChance": 25,
+   "mineralSpawnChanceList": {
+    "/turf/closed/mineral/uranium": 35,
+    "/turf/closed/mineral/diamond": 30,
+    "/turf/closed/mineral/gold": 45,
+    "/turf/closed/mineral/titanium": 45,
+    "/turf/closed/mineral/silver": 50,
+    "/turf/closed/mineral/plasma": 50,
+    "/turf/closed/mineral/bscrystal": 20
+   }
+  },
+  "parent": "/turf/closed/mineral/random"
+ },
+ "/turf/closed/mineral/random/high_chance/volcanic": {
+  "vars": {
+   "environmentType": "basalt",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "initialGasMix": "LAVALAND_ATMOS",
+   "deferChange": 1,
+   "mineralSpawnChanceList": {
+    "/turf/closed/mineral/uranium/volcanic": 35,
+    "/turf/closed/mineral/diamond/volcanic": 30,
+    "/turf/closed/mineral/gold/volcanic": 45,
+    "/turf/closed/mineral/titanium/volcanic": 45,
+    "/turf/closed/mineral/silver/volcanic": 50,
+    "/turf/closed/mineral/plasma/volcanic": 50,
+    "/turf/closed/mineral/bscrystal/volcanic": 20
+   }
+  },
+  "parent": "/turf/closed/mineral/random/high_chance"
+ },
+ "/turf/closed/mineral/random/labormineral": {
+  "vars": {
+   "mineralSpawnChanceList": {
+    "/turf/closed/mineral/uranium": 3,
+    "/turf/closed/mineral/diamond": 1,
+    "/turf/closed/mineral/gold": 8,
+    "/turf/closed/mineral/titanium": 8,
+    "/turf/closed/mineral/silver": 20,
+    "/turf/closed/mineral/plasma": 30,
+    "/turf/closed/mineral/iron": 95,
+    "/turf/closed/mineral/gibtonite": 2
+   },
+   "iconState": "rock_labor"
+  },
+  "parent": "/turf/closed/mineral/random"
+ },
+ "/turf/closed/mineral/random/labormineral/volcanic": {
+  "vars": {
+   "environmentType": "basalt",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "initialGasMix": "LAVALAND_ATMOS",
+   "deferChange": 1,
+   "mineralSpawnChanceList": {
+    "/turf/closed/mineral/uranium/volcanic": 3,
+    "/turf/closed/mineral/diamond/volcanic": 1,
+    "/turf/closed/mineral/gold/volcanic": 8,
+    "/turf/closed/mineral/titanium/volcanic": 8,
+    "/turf/closed/mineral/silver/volcanic": 20,
+    "/turf/closed/mineral/plasma/volcanic": 30,
+    "/turf/closed/mineral/bscrystal/volcanic": 1,
+    "/turf/closed/mineral/gibtonite/volcanic": 2,
+    "/turf/closed/mineral/iron/volcanic": 95
+   }
+  },
+  "parent": "/turf/closed/mineral/random/labormineral"
+ },
+ "/turf/closed/mineral/random/low_chance": {
+  "vars": {
+   "iconState": "rock_lowchance",
+   "mineralChance": 6,
+   "mineralSpawnChanceList": {
+    "/turf/closed/mineral/uranium": 2,
+    "/turf/closed/mineral/diamond": 1,
+    "/turf/closed/mineral/gold": 4,
+    "/turf/closed/mineral/titanium": 4,
+    "/turf/closed/mineral/silver": 6,
+    "/turf/closed/mineral/plasma": 15,
+    "/turf/closed/mineral/iron": 40,
+    "/turf/closed/mineral/gibtonite": 2,
+    "/turf/closed/mineral/bscrystal": 1
+   }
+  },
+  "parent": "/turf/closed/mineral/random"
+ },
+ "/turf/closed/mineral/random/volcanic": {
+  "vars": {
+   "environmentType": "basalt",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "initialGasMix": "LAVALAND_ATMOS",
+   "deferChange": 1,
+   "mineralChance": 10,
+   "mineralSpawnChanceList": {
+    "/turf/closed/mineral/uranium/volcanic": 5,
+    "/turf/closed/mineral/diamond/volcanic": 1,
+    "/turf/closed/mineral/gold/volcanic": 10,
+    "/turf/closed/mineral/titanium/volcanic": 11,
+    "/turf/closed/mineral/silver/volcanic": 12,
+    "/turf/closed/mineral/plasma/volcanic": 20,
+    "/turf/closed/mineral/iron/volcanic": 40,
+    "/turf/closed/mineral/gibtonite/volcanic": 4,
+    "/turf/open/floor/plating/asteroid/airless/cave/volcanic": 1,
+    "/turf/closed/mineral/bscrystal/volcanic": 1
+   }
+  },
+  "parent": "/turf/closed/mineral/random"
+ },
+ "/turf/closed/mineral/silver": {
+  "vars": {
+   "mineralType": {
+    "$type": "/obj/item/stack/ore/silver"
+   },
+   "spreadChance": 5,
+   "spread": 1,
+   "scanState": "rock_Silver"
+  },
+  "parent": "/turf/closed/mineral"
+ },
+ "/turf/closed/mineral/silver/volcanic": {
+  "vars": {
+   "environmentType": "basalt",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "initialGasMix": "LAVALAND_ATMOS",
+   "deferChange": 1
+  },
+  "parent": "/turf/closed/mineral/silver"
+ },
+ "/turf/closed/mineral/snowmountain": {
+  "vars": {
+   "name": "snowy mountainside",
+   "icon": "icons/turf/mining.dmi",
+   "smoothIcon": "icons/turf/walls/mountain_wall.dmi",
+   "iconState": "mountainrock",
+   "smooth": 10,
+   "canSmoothWith": {
+    "$raw": "list (/turf/closed)"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/snow"
+   },
+   "initialGasMix": "o2=22;n2=82;TEMP=180",
+   "environmentType": "snow",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/snow"
+   },
+   "deferChange": true
+  },
+  "parent": "/turf/closed/mineral"
+ },
+ "/turf/closed/mineral/snowmountain/cavern": {
+  "vars": {
+   "name": "ice cavern rock",
+   "icon": "icons/turf/mining.dmi",
+   "smoothIcon": "icons/turf/walls/icerock_wall.dmi",
+   "iconState": "icerock",
+   "smooth": 10,
+   "canSmoothWith": {
+    "$raw": "list (/turf/closed)"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/snow/ice"
+   },
+   "environmentType": "snow_cavern",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/snow/ice"
+   }
+  },
+  "parent": "/turf/closed/mineral/snowmountain"
+ },
+ "/turf/closed/mineral/titanium": {
+  "vars": {
+   "mineralType": {
+    "$type": "/obj/item/stack/ore/titanium"
+   },
+   "spreadChance": 5,
+   "spread": 1,
+   "scanState": "rock_Titanium"
+  },
+  "parent": "/turf/closed/mineral"
+ },
+ "/turf/closed/mineral/titanium/volcanic": {
+  "vars": {
+   "environmentType": "basalt",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "initialGasMix": "LAVALAND_ATMOS",
+   "deferChange": 1
+  },
+  "parent": "/turf/closed/mineral/titanium"
+ },
+ "/turf/closed/mineral/uranium": {
+  "vars": {
+   "mineralType": {
+    "$type": "/obj/item/stack/ore/uranium"
+   },
+   "spreadChance": 5,
+   "spread": 1,
+   "scanState": "rock_Uranium"
+  },
+  "parent": "/turf/closed/mineral"
+ },
+ "/turf/closed/mineral/uranium/volcanic": {
+  "vars": {
+   "environmentType": "basalt",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "initialGasMix": "LAVALAND_ATMOS",
+   "deferChange": 1
+  },
+  "parent": "/turf/closed/mineral/uranium"
+ },
+ "/turf/closed/mineral/volcanic": {
+  "vars": {
+   "environmentType": "basalt",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt"
+   },
+   "initialGasMix": "LAVALAND_ATMOS"
+  },
+  "parent": "/turf/closed/mineral"
+ },
+ "/turf/closed/mineral/volcanic/lava_land_surface": {
+  "vars": {
+   "environmentType": "basalt",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "deferChange": 1
+  },
+  "parent": "/turf/closed/mineral/volcanic"
+ },
+ "/turf/closed/wall": {
+  "vars": {
+   "name": "wall",
+   "desc": "A huge chunk of metal used to separate rooms.",
+   "icon": "icons/turf/walls/wall.dmi",
+   "iconState": "wall",
+   "explosionBlock": 1,
+   "thermalConductivity": 0.0,
+   "heatCapacity": 312500,
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating"
+   },
+   "hardness": 40,
+   "slicingDuration": 100,
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/metal"
+   },
+   "sheetAmount": 2,
+   "girderType": {
+    "$type": "/obj/structure/girder"
+   },
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/wall"
+    },
+    {
+     "$type": "/turf/closed/wall/r_wall"
+    },
+    {
+     "$type": "/obj/structure/falsewall"
+    },
+    {
+     "$type": "/obj/structure/falsewall/brass"
+    },
+    {
+     "$type": "/obj/structure/falsewall/reinforced"
+    },
+    {
+     "$type": "/turf/closed/wall/rust"
+    },
+    {
+     "$type": "/turf/closed/wall/r_wall/rust"
+    },
+    {
+     "$type": "/turf/closed/wall/clockwork"
+    }
+   ],
+   "smooth": 1
+  },
+  "parent": "/turf/closed"
+ },
+ "/turf/closed/wall/clockwork": {
+  "vars": {
+   "name": "clockwork wall",
+   "desc": "A huge chunk of warm metal. The clanging of machinery emanates from within.",
+   "explosionBlock": 2,
+   "hardness": 10,
+   "slicingDuration": 80,
+   "sheetType": {
+    "$type": "/obj/item/stack/tile/brass"
+   },
+   "sheetAmount": 1,
+   "girderType": {
+    "$type": "/obj/structure/destructible/clockwork/wall_gear"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/floor/clockwork/reebe"
+   }
+  },
+  "parent": "/turf/closed/wall"
+ },
+ "/turf/closed/wall/ice": {
+  "vars": {
+   "icon": "icons/turf/walls/icedmetal_wall.dmi",
+   "iconState": "iced",
+   "desc": "A wall covered in a thick sheet of ice.",
+   "canSmoothWith": null,
+   "hardness": 35,
+   "slicingDuration": 150,
+   "bulletSizzle": true
+  },
+  "parent": "/turf/closed/wall"
+ },
+ "/turf/closed/wall/mineral": {
+  "vars": {
+   "name": "mineral wall",
+   "desc": "This shouldn't exist",
+   "iconState": "",
+   "lastEvent": 0,
+   "active": null,
+   "canSmoothWith": null,
+   "smooth": 1
+  },
+  "parent": "/turf/closed/wall"
+ },
+ "/turf/closed/wall/mineral/abductor": {
+  "vars": {
+   "name": "alien wall",
+   "desc": "A wall with alien alloy plating.",
+   "icon": "icons/turf/walls/abductor_wall.dmi",
+   "iconState": "abductor",
+   "smooth": 5,
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/abductor"
+   },
+   "slicingDuration": 200,
+   "explosionBlock": 3,
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/wall/mineral/abductor"
+    },
+    {
+     "$type": "/obj/structure/falsewall/abductor"
+    }
+   ]
+  },
+  "parent": "/turf/closed/wall/mineral"
+ },
+ "/turf/closed/wall/mineral/bananium": {
+  "vars": {
+   "name": "bananium wall",
+   "desc": "A wall with bananium plating. Honk!",
+   "icon": "icons/turf/walls/bananium_wall.dmi",
+   "iconState": "bananium",
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/bananium"
+   },
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/wall/mineral/bananium"
+    },
+    {
+     "$type": "/obj/structure/falsewall/bananium"
+    }
+   ]
+  },
+  "parent": "/turf/closed/wall/mineral"
+ },
+ "/turf/closed/wall/mineral/bronze": {
+  "vars": {
+   "name": "clockwork wall",
+   "desc": "A huge chunk of bronze, decorated like gears and cogs.",
+   "icon": "icons/turf/walls/clockwork_wall.dmi",
+   "iconState": "clockwork_wall",
+   "sheetType": {
+    "$type": "/obj/item/stack/tile/bronze"
+   },
+   "sheetAmount": 2,
+   "girderType": {
+    "$type": "/obj/structure/girder/bronze"
+   }
+  },
+  "parent": "/turf/closed/wall/mineral"
+ },
+ "/turf/closed/wall/mineral/cult": {
+  "vars": {
+   "name": "runed metal wall",
+   "desc": "A cold metal wall engraved with indecipherable symbols. Studying them causes your head to pound.",
+   "icon": "icons/turf/walls/cult_wall.dmi",
+   "iconState": "cult",
+   "canSmoothWith": null,
+   "smooth": 2,
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/runed_metal"
+   },
+   "sheetAmount": 1,
+   "girderType": {
+    "$type": "/obj/structure/girder/cult"
+   }
+  },
+  "parent": "/turf/closed/wall/mineral"
+ },
+ "/turf/closed/wall/mineral/cult/artificer": {
+  "vars": {
+   "name": "runed stone wall",
+   "desc": "A cold stone wall engraved with indecipherable symbols. Studying them causes your head to pound."
+  },
+  "parent": "/turf/closed/wall/mineral/cult"
+ },
+ "/turf/closed/wall/mineral/diamond": {
+  "vars": {
+   "name": "diamond wall",
+   "desc": "A wall with diamond plating. You monster.",
+   "icon": "icons/turf/walls/diamond_wall.dmi",
+   "iconState": "diamond",
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/diamond"
+   },
+   "slicingDuration": 200,
+   "explosionBlock": 3,
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/wall/mineral/diamond"
+    },
+    {
+     "$type": "/obj/structure/falsewall/diamond"
+    }
+   ]
+  },
+  "parent": "/turf/closed/wall/mineral"
+ },
+ "/turf/closed/wall/mineral/gold": {
+  "vars": {
+   "name": "gold wall",
+   "desc": "A wall with gold plating. Swag!",
+   "icon": "icons/turf/walls/gold_wall.dmi",
+   "iconState": "gold",
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/gold"
+   },
+   "explosionBlock": 0,
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/wall/mineral/gold"
+    },
+    {
+     "$type": "/obj/structure/falsewall/gold"
+    }
+   ]
+  },
+  "parent": "/turf/closed/wall/mineral"
+ },
+ "/turf/closed/wall/mineral/iron": {
+  "vars": {
+   "name": "rough metal wall",
+   "desc": "A wall with rough metal plating.",
+   "icon": "icons/turf/walls/iron_wall.dmi",
+   "iconState": "iron",
+   "sheetType": {
+    "$type": "/obj/item/stack/rods"
+   },
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/wall/mineral/iron"
+    },
+    {
+     "$type": "/obj/structure/falsewall/iron"
+    }
+   ]
+  },
+  "parent": "/turf/closed/wall/mineral"
+ },
+ "/turf/closed/wall/mineral/plasma": {
+  "vars": {
+   "name": "plasma wall",
+   "desc": "A wall with plasma plating. This is definitely a bad idea.",
+   "icon": "icons/turf/walls/plasma_wall.dmi",
+   "iconState": "plasma",
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/plasma"
+   },
+   "thermalConductivity": 0.04,
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/wall/mineral/plasma"
+    },
+    {
+     "$type": "/obj/structure/falsewall/plasma"
+    }
+   ]
+  },
+  "parent": "/turf/closed/wall/mineral"
+ },
+ "/turf/closed/wall/mineral/plastitanium": {
+  "vars": {
+   "name": "wall",
+   "desc": "A durable wall made of an alloy of plasma and titanium.",
+   "icon": "icons/turf/walls/plastitanium_wall.dmi",
+   "iconState": "map-shuttle",
+   "explosionBlock": 4,
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/plastitanium"
+   },
+   "smooth": 6,
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/wall/mineral/plastitanium"
+    },
+    {
+     "$type": "/obj/machinery/door/airlock/shuttle"
+    },
+    {
+     "$type": "/obj/machinery/door/airlock"
+    },
+    {
+     "$type": "/obj/structure/window/plastitanium"
+    },
+    {
+     "$type": "/obj/structure/shuttle/engine"
+    },
+    {
+     "$type": "/obj/structure/falsewall/plastitanium"
+    }
+   ]
+  },
+  "parent": "/turf/closed/wall/mineral"
+ },
+ "/turf/closed/wall/mineral/plastitanium/nodiagonal": {
+  "vars": {
+   "smooth": 2,
+   "iconState": "map-shuttle_nd"
+  },
+  "parent": "/turf/closed/wall/mineral/plastitanium"
+ },
+ "/turf/closed/wall/mineral/plastitanium/nosmooth": {
+  "vars": {
+   "icon": "icons/turf/shuttle.dmi",
+   "iconState": "wall",
+   "smooth": 0
+  },
+  "parent": "/turf/closed/wall/mineral/plastitanium"
+ },
+ "/turf/closed/wall/mineral/plastitanium/overspace": {
+  "vars": {
+   "iconState": "map-overspace",
+   "fixedUnderlay": {
+    "space": 1
+   }
+  },
+  "parent": "/turf/closed/wall/mineral/plastitanium"
+ },
+ "/turf/closed/wall/mineral/sandstone": {
+  "vars": {
+   "name": "sandstone wall",
+   "desc": "A wall with sandstone plating. Rough.",
+   "icon": "icons/turf/walls/sandstone_wall.dmi",
+   "iconState": "sandstone",
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/sandstone"
+   },
+   "explosionBlock": 0,
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/wall/mineral/sandstone"
+    },
+    {
+     "$type": "/obj/structure/falsewall/sandstone"
+    }
+   ]
+  },
+  "parent": "/turf/closed/wall/mineral"
+ },
+ "/turf/closed/wall/mineral/silver": {
+  "vars": {
+   "name": "silver wall",
+   "desc": "A wall with silver plating. Shiny!",
+   "icon": "icons/turf/walls/silver_wall.dmi",
+   "iconState": "silver",
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/silver"
+   },
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/wall/mineral/silver"
+    },
+    {
+     "$type": "/obj/structure/falsewall/silver"
+    }
+   ]
+  },
+  "parent": "/turf/closed/wall/mineral"
+ },
+ "/turf/closed/wall/mineral/snow": {
+  "vars": {
+   "name": "packed snow wall",
+   "desc": "A wall made of densely packed snow blocks.",
+   "icon": "icons/turf/walls/snow_wall.dmi",
+   "iconState": "snow",
+   "hardness": 80,
+   "explosionBlock": 0,
+   "slicingDuration": 30,
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/snow"
+   },
+   "canSmoothWith": null,
+   "girderType": null,
+   "bulletSizzle": true,
+   "bulletBounceSound": null
+  },
+  "parent": "/turf/closed/wall/mineral"
+ },
+ "/turf/closed/wall/mineral/titanium": {
+  "vars": {
+   "name": "wall",
+   "desc": "A light-weight titanium wall used in shuttles.",
+   "icon": "icons/turf/walls/shuttle_wall.dmi",
+   "iconState": "map-shuttle",
+   "explosionBlock": 3,
+   "flags1": 20,
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/titanium"
+   },
+   "smooth": 6,
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/wall/mineral/titanium"
+    },
+    {
+     "$type": "/obj/machinery/door/airlock/shuttle"
+    },
+    {
+     "$type": "/obj/machinery/door/airlock"
+    },
+    {
+     "$type": "/obj/structure/window/shuttle"
+    },
+    {
+     "$type": "/obj/structure/shuttle/engine/heater"
+    },
+    {
+     "$type": "/obj/structure/falsewall/titanium"
+    }
+   ]
+  },
+  "parent": "/turf/closed/wall/mineral"
+ },
+ "/turf/closed/wall/mineral/titanium/nodiagonal": {
+  "vars": {
+   "smooth": 2,
+   "iconState": "map-shuttle_nd"
+  },
+  "parent": "/turf/closed/wall/mineral/titanium"
+ },
+ "/turf/closed/wall/mineral/titanium/nosmooth": {
+  "vars": {
+   "icon": "icons/turf/shuttle.dmi",
+   "iconState": "wall",
+   "smooth": 0
+  },
+  "parent": "/turf/closed/wall/mineral/titanium"
+ },
+ "/turf/closed/wall/mineral/titanium/overspace": {
+  "vars": {
+   "iconState": "map-overspace",
+   "fixedUnderlay": {
+    "space": 1
+   }
+  },
+  "parent": "/turf/closed/wall/mineral/titanium"
+ },
+ "/turf/closed/wall/mineral/titanium/survival": {
+  "vars": {
+   "name": "pod wall",
+   "desc": "An easily-compressable wall used for temporary shelter.",
+   "icon": "icons/turf/walls/survival_pod_walls.dmi",
+   "iconState": "smooth",
+   "smooth": 6,
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/wall/mineral/titanium/survival"
+    },
+    {
+     "$type": "/obj/machinery/door/airlock"
+    },
+    {
+     "$type": "/obj/structure/window/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/reinforced/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/reinforced/tinted/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/shuttle"
+    },
+    {
+     "$type": "/obj/structure/shuttle/engine"
+    }
+   ]
+  },
+  "parent": "/turf/closed/wall/mineral/titanium"
+ },
+ "/turf/closed/wall/mineral/titanium/survival/nodiagonal": {
+  "vars": {
+   "smooth": 2
+  },
+  "parent": "/turf/closed/wall/mineral/titanium/survival"
+ },
+ "/turf/closed/wall/mineral/titanium/survival/pod": {
+  "vars": {
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/wall/mineral/titanium/survival"
+    },
+    {
+     "$type": "/obj/machinery/door/airlock/survival_pod"
+    },
+    {
+     "$type": "/obj/structure/window/shuttle/survival_pod"
+    }
+   ]
+  },
+  "parent": "/turf/closed/wall/mineral/titanium/survival"
+ },
+ "/turf/closed/wall/mineral/uranium": {
+  "vars": {
+   "article": "a",
+   "name": "uranium wall",
+   "desc": "A wall with uranium plating. This is probably a bad idea.",
+   "icon": "icons/turf/walls/uranium_wall.dmi",
+   "iconState": "uranium",
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/uranium"
+   },
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/wall/mineral/uranium"
+    },
+    {
+     "$type": "/obj/structure/falsewall/uranium"
+    }
+   ]
+  },
+  "parent": "/turf/closed/wall/mineral"
+ },
+ "/turf/closed/wall/mineral/wood": {
+  "vars": {
+   "name": "wooden wall",
+   "desc": "A wall with wooden plating. Stiff.",
+   "icon": "icons/turf/walls/wood_wall.dmi",
+   "iconState": "wood",
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/wood"
+   },
+   "hardness": 70,
+   "explosionBlock": 0,
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/wall/mineral/wood"
+    },
+    {
+     "$type": "/obj/structure/falsewall/wood"
+    },
+    {
+     "$type": "/turf/closed/wall/mineral/wood/nonmetal"
+    }
+   ]
+  },
+  "parent": "/turf/closed/wall/mineral"
+ },
+ "/turf/closed/wall/mineral/wood/nonmetal": {
+  "vars": {
+   "desc": "A solidly wooden wall. It's a bit weaker than a wall made with metal.",
+   "girderType": {
+    "$type": "/obj/structure/barricade/wooden"
+   },
+   "hardness": 50,
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/wall/mineral/wood"
+    },
+    {
+     "$type": "/obj/structure/falsewall/wood"
+    },
+    {
+     "$type": "/turf/closed/wall/mineral/wood/nonmetal"
+    }
+   ]
+  },
+  "parent": "/turf/closed/wall/mineral/wood"
+ },
+ "/turf/closed/wall/r_wall": {
+  "vars": {
+   "name": "reinforced wall",
+   "desc": "A huge chunk of reinforced metal used to separate rooms.",
+   "icon": "icons/turf/walls/reinforced_wall.dmi",
+   "iconState": "r_wall",
+   "opacity": 1,
+   "density": true,
+   "dState": 0,
+   "hardness": 10,
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/plasteel"
+   },
+   "sheetAmount": 1,
+   "girderType": {
+    "$type": "/obj/structure/girder/reinforced"
+   },
+   "explosionBlock": 2,
+   "radInsulation": 0.6
+  },
+  "parent": "/turf/closed/wall"
+ },
+ "/turf/closed/wall/r_wall/rust": {
+  "vars": {
+   "name": "rusted reinforced wall",
+   "desc": "A huge chunk of rusted reinforced metal.",
+   "icon": "icons/turf/walls/rusty_reinforced_wall.dmi",
+   "hardness": 15
+  },
+  "parent": "/turf/closed/wall/r_wall"
+ },
+ "/turf/closed/wall/r_wall/syndicate": {
+  "vars": {
+   "name": "hull",
+   "desc": "The armored hull of an ominous looking ship.",
+   "icon": "icons/turf/walls/plastitanium_wall.dmi",
+   "iconState": "map-shuttle",
+   "explosionBlock": 20,
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/plastitanium"
+   },
+   "smooth": 6,
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/wall/r_wall/syndicate"
+    },
+    {
+     "$type": "/turf/closed/wall/mineral/plastitanium"
+    },
+    {
+     "$type": "/obj/machinery/door/airlock/shuttle"
+    },
+    {
+     "$type": "/obj/machinery/door/airlock"
+    },
+    {
+     "$type": "/obj/structure/window/plastitanium"
+    },
+    {
+     "$type": "/obj/structure/shuttle/engine"
+    },
+    {
+     "$type": "/obj/structure/falsewall/plastitanium"
+    }
+   ]
+  },
+  "parent": "/turf/closed/wall/r_wall"
+ },
+ "/turf/closed/wall/r_wall/syndicate/nodiagonal": {
+  "vars": {
+   "smooth": 2,
+   "iconState": "map-shuttle_nd"
+  },
+  "parent": "/turf/closed/wall/r_wall/syndicate"
+ },
+ "/turf/closed/wall/r_wall/syndicate/nosmooth": {
+  "vars": {
+   "icon": "icons/turf/shuttle.dmi",
+   "iconState": "wall",
+   "smooth": 0
+  },
+  "parent": "/turf/closed/wall/r_wall/syndicate"
+ },
+ "/turf/closed/wall/r_wall/syndicate/overspace": {
+  "vars": {
+   "iconState": "map-overspace",
+   "fixedUnderlay": {
+    "space": 1
+   }
+  },
+  "parent": "/turf/closed/wall/r_wall/syndicate"
+ },
+ "/turf/closed/wall/rust": {
+  "vars": {
+   "name": "rusted wall",
+   "desc": "A rusted metal wall.",
+   "icon": "icons/turf/walls/rusty_wall.dmi",
+   "hardness": 45
+  },
+  "parent": "/turf/closed/wall"
+ },
+ "/turf/closed/wall/smooth": {
+  "vars": {
+   "name": "smooth wall",
+   "icon": "icons/turf/smooth_wall.dmi",
+   "iconState": "smooth",
+   "smooth": 13,
+   "canSmoothWith": null
+  },
+  "parent": "/turf/closed/wall"
+ },
+ "/turf/closed/wall/vault": {
+  "vars": {
+   "icon": "icons/turf/walls.dmi",
+   "iconState": "rockvault"
+  },
+  "parent": "/turf/closed/wall"
+ }
+}

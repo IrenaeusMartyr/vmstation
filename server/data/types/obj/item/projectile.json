@@ -1,0 +1,2157 @@
+{
+ "/obj/item/projectile": {
+  "vars": {
+   "name": "projectile",
+   "icon": "icons/obj/projectiles.dmi",
+   "iconState": "bullet",
+   "density": false,
+   "anchored": true,
+   "itemFlags": 512,
+   "passFlags": 1,
+   "mouseOpacity": 0,
+   "movementType": 2,
+   "hitsound": "sound/weapons/pierce.ogg",
+   "hitsoundWall": "",
+   "resistanceFlags": 51,
+   "defZone": "",
+   "firer": null,
+   "firedFrom": null,
+   "suppressed": false,
+   "yo": null,
+   "xo": null,
+   "original": null,
+   "starting": null,
+   "permutated": [],
+   "pX": 16,
+   "pY": 16,
+   "fired": false,
+   "paused": false,
+   "lastProjectileMove": 0,
+   "lastProcess": 0,
+   "timeOffset": 0,
+   "trajectoryIgnoreForcemove": false,
+   "speed": 0.8,
+   "Angle": 0,
+   "originalAngle": 0,
+   "nondirectionalSprite": false,
+   "spread": 0,
+   "animateMovement": 0,
+   "ricochets": 0,
+   "ricochetsMax": 2,
+   "ricochetChance": 30,
+   "forceHit": false,
+   "hitscan": false,
+   "hitscanLightIntensity": 1.5,
+   "hitscanLightRange": 0.75,
+   "muzzleFlashIntensity": 3,
+   "muzzleFlashRange": 1.5,
+   "impactLightIntensity": 3,
+   "impactLightRange": 2,
+   "homing": false,
+   "homingTurnSpeed": 10,
+   "homingInaccuracyMin": 0,
+   "homingInaccuracyMax": 0,
+   "homingOffsetX": 0,
+   "homingOffsetY": 0,
+   "ignoreSourceCheck": false,
+   "damage": 10,
+   "damageType": "brute",
+   "nodamage": false,
+   "flag": "bullet",
+   "projectileType": {
+    "$type": "/obj/item/projectile"
+   },
+   "range": 50,
+   "reflectRangeDecrease": 5,
+   "reflectable": 0,
+   "stun": 0,
+   "knockdown": 0,
+   "paralyze": 0,
+   "immobilize": 0,
+   "unconscious": 0,
+   "irradiate": 0,
+   "stutter": 0,
+   "slur": 0,
+   "eyeblur": 0,
+   "drowsy": 0,
+   "stamina": 0,
+   "jitter": 0,
+   "dismemberment": 0,
+   "logOverride": false,
+   "temporaryUnstoppableMovement": false
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/projectile/beam": {
+  "vars": {
+   "name": "laser",
+   "iconState": "laser",
+   "passFlags": 7,
+   "damage": 20,
+   "lightRange": 2,
+   "damageType": "fire",
+   "hitsound": "sound/weapons/sear.ogg",
+   "hitsoundWall": "sound/weapons/effects/searwall.ogg",
+   "flag": "laser",
+   "eyeblur": 2,
+   "impactEffectType": {
+    "$type": "/obj/effect/temp_visual/impact_effect/red_laser"
+   },
+   "lightColor": "#FA8282",
+   "ricochetsMax": 50,
+   "ricochetChance": 80,
+   "reflectable": 1
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/beam/beam_rifle": {
+  "vars": {
+   "name": "particle beam",
+   "icon": null,
+   "hitsound": "sound/effects/explosion3.ogg",
+   "damage": 0,
+   "damageType": "fire",
+   "flag": "energy",
+   "range": 150,
+   "jitter": 10,
+   "structurePierceAmount": 0,
+   "structureBleedCoeff": 0,
+   "structurePierce": 0,
+   "doPierce": true,
+   "wallPierceAmount": 0,
+   "wallPierce": 0,
+   "wallDevastate": 0,
+   "aoeStructureRange": 0,
+   "aoeStructureDamage": 0,
+   "aoeFireRange": 0,
+   "aoeFireChance": 0,
+   "aoeMobRange": 0,
+   "aoeMobDamage": 0,
+   "impactStructureDamage": 0,
+   "impactDirectDamage": 0,
+   "pierced": []
+  },
+  "parent": "/obj/item/projectile/beam"
+ },
+ "/obj/item/projectile/beam/beam_rifle/hitscan": {
+  "vars": {
+   "iconState": "",
+   "hitscan": true,
+   "tracerType": {
+    "$type": "/obj/effect/projectile/tracer/tracer/beam_rifle"
+   }
+  },
+  "parent": "/obj/item/projectile/beam/beam_rifle"
+ },
+ "/obj/item/projectile/beam/beam_rifle/hitscan/aiming_beam": {
+  "vars": {
+   "tracerType": {
+    "$type": "/obj/effect/projectile/tracer/tracer/aiming"
+   },
+   "name": "aiming beam",
+   "hitsound": null,
+   "hitsoundWall": null,
+   "nodamage": true,
+   "damage": 0,
+   "constantTracer": true,
+   "hitscanLightRange": 0,
+   "hitscanLightIntensity": 0,
+   "hitscanLightColorOverride": "#99ff99",
+   "reflectable": 2
+  },
+  "parent": "/obj/item/projectile/beam/beam_rifle/hitscan"
+ },
+ "/obj/item/projectile/beam/ctf": {
+  "vars": {
+   "damage": 0,
+   "iconState": "omnilaser"
+  },
+  "parent": "/obj/item/projectile/beam"
+ },
+ "/obj/item/projectile/beam/ctf/blue": {
+  "vars": {
+   "iconState": "bluelaser",
+   "impactEffectType": {
+    "$type": "/obj/effect/temp_visual/impact_effect/blue_laser"
+   }
+  },
+  "parent": "/obj/item/projectile/beam/ctf"
+ },
+ "/obj/item/projectile/beam/ctf/red": {
+  "vars": {
+   "iconState": "laser",
+   "impactEffectType": {
+    "$type": "/obj/effect/temp_visual/impact_effect/red_laser"
+   }
+  },
+  "parent": "/obj/item/projectile/beam/ctf"
+ },
+ "/obj/item/projectile/beam/disabler": {
+  "vars": {
+   "name": "disabler beam",
+   "iconState": "omnilaser",
+   "damage": 30,
+   "damageType": "stamina",
+   "flag": "energy",
+   "hitsound": "sound/weapons/tap.ogg",
+   "eyeblur": 0,
+   "impactEffectType": {
+    "$type": "/obj/effect/temp_visual/impact_effect/blue_laser"
+   },
+   "lightColor": "#6496FA",
+   "tracerType": {
+    "$type": "/obj/effect/projectile/tracer/disabler"
+   },
+   "muzzleType": {
+    "$type": "/obj/effect/projectile/muzzle/disabler"
+   },
+   "impactType": {
+    "$type": "/obj/effect/projectile/impact/disabler"
+   }
+  },
+  "parent": "/obj/item/projectile/beam"
+ },
+ "/obj/item/projectile/beam/emitter": {
+  "vars": {
+   "name": "emitter beam",
+   "iconState": "emitter",
+   "damage": 30,
+   "impactEffectType": {
+    "$type": "/obj/effect/temp_visual/impact_effect/green_laser"
+   },
+   "lightColor": "#64C864"
+  },
+  "parent": "/obj/item/projectile/beam"
+ },
+ "/obj/item/projectile/beam/instakill": {
+  "vars": {
+   "name": "instagib laser",
+   "iconState": "purple_laser",
+   "damage": 200,
+   "damageType": "fire",
+   "impactEffectType": {
+    "$type": "/obj/effect/temp_visual/impact_effect/purple_laser"
+   },
+   "lightColor": "#952CF4"
+  },
+  "parent": "/obj/item/projectile/beam"
+ },
+ "/obj/item/projectile/beam/instakill/blue": {
+  "vars": {
+   "iconState": "blue_laser",
+   "impactEffectType": {
+    "$type": "/obj/effect/temp_visual/impact_effect/blue_laser"
+   },
+   "lightColor": "#6496FA"
+  },
+  "parent": "/obj/item/projectile/beam/instakill"
+ },
+ "/obj/item/projectile/beam/instakill/red": {
+  "vars": {
+   "iconState": "red_laser",
+   "impactEffectType": {
+    "$type": "/obj/effect/temp_visual/impact_effect/red_laser"
+   },
+   "lightColor": "#FA8282"
+  },
+  "parent": "/obj/item/projectile/beam/instakill"
+ },
+ "/obj/item/projectile/beam/laser": {
+  "vars": {
+   "tracerType": {
+    "$type": "/obj/effect/projectile/tracer/laser"
+   },
+   "muzzleType": {
+    "$type": "/obj/effect/projectile/muzzle/laser"
+   },
+   "impactType": {
+    "$type": "/obj/effect/projectile/impact/laser"
+   }
+  },
+  "parent": "/obj/item/projectile/beam"
+ },
+ "/obj/item/projectile/beam/laser/accelerator": {
+  "vars": {
+   "name": "accelerator laser",
+   "iconState": "scatterlaser",
+   "range": 255,
+   "damage": 6
+  },
+  "parent": "/obj/item/projectile/beam/laser"
+ },
+ "/obj/item/projectile/beam/laser/heavylaser": {
+  "vars": {
+   "name": "heavy laser",
+   "iconState": "heavylaser",
+   "damage": 40,
+   "tracerType": {
+    "$type": "/obj/effect/projectile/tracer/heavy_laser"
+   },
+   "muzzleType": {
+    "$type": "/obj/effect/projectile/muzzle/heavy_laser"
+   },
+   "impactType": {
+    "$type": "/obj/effect/projectile/impact/heavy_laser"
+   }
+  },
+  "parent": "/obj/item/projectile/beam/laser"
+ },
+ "/obj/item/projectile/beam/lasertag": {
+  "vars": {
+   "name": "laser tag beam",
+   "iconState": "omnilaser",
+   "hitsound": null,
+   "damage": 0,
+   "damageType": "stamina",
+   "flag": "laser",
+   "suitTypes": [
+    {
+     "$type": "/obj/item/clothing/suit/redtag"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/bluetag"
+    }
+   ],
+   "impactEffectType": {
+    "$type": "/obj/effect/temp_visual/impact_effect/blue_laser"
+   },
+   "lightColor": "#6496FA"
+  },
+  "parent": "/obj/item/projectile/beam"
+ },
+ "/obj/item/projectile/beam/lasertag/bluetag": {
+  "vars": {
+   "iconState": "bluelaser",
+   "suitTypes": [
+    {
+     "$type": "/obj/item/clothing/suit/redtag"
+    }
+   ],
+   "tracerType": {
+    "$type": "/obj/effect/projectile/tracer/laser/blue"
+   },
+   "muzzleType": {
+    "$type": "/obj/effect/projectile/muzzle/laser/blue"
+   },
+   "impactType": {
+    "$type": "/obj/effect/projectile/impact/laser/blue"
+   }
+  },
+  "parent": "/obj/item/projectile/beam/lasertag"
+ },
+ "/obj/item/projectile/beam/lasertag/bluetag/hitscan": {
+  "vars": {
+   "hitscan": true
+  },
+  "parent": "/obj/item/projectile/beam/lasertag/bluetag"
+ },
+ "/obj/item/projectile/beam/lasertag/redtag": {
+  "vars": {
+   "iconState": "laser",
+   "suitTypes": [
+    {
+     "$type": "/obj/item/clothing/suit/bluetag"
+    }
+   ],
+   "impactEffectType": {
+    "$type": "/obj/effect/temp_visual/impact_effect/red_laser"
+   },
+   "lightColor": "#FA8282",
+   "tracerType": {
+    "$type": "/obj/effect/projectile/tracer/laser"
+   },
+   "muzzleType": {
+    "$type": "/obj/effect/projectile/muzzle/laser"
+   },
+   "impactType": {
+    "$type": "/obj/effect/projectile/impact/laser"
+   }
+  },
+  "parent": "/obj/item/projectile/beam/lasertag"
+ },
+ "/obj/item/projectile/beam/lasertag/redtag/hitscan": {
+  "vars": {
+   "hitscan": true
+  },
+  "parent": "/obj/item/projectile/beam/lasertag/redtag"
+ },
+ "/obj/item/projectile/beam/legion": {
+  "vars": {
+   "name": "blood pulse",
+   "hitsound": "sound/magic/magic_missile.ogg",
+   "damage": 19,
+   "range": 6,
+   "eyeblur": 0,
+   "lightColor": "#FA8282",
+   "impactEffectType": {
+    "$type": "/obj/effect/temp_visual/kinetic_blast"
+   },
+   "tracerType": {
+    "$type": "/obj/effect/projectile/tracer/legion"
+   },
+   "muzzleType": {
+    "$type": "/obj/effect/projectile/tracer/legion"
+   },
+   "impactType": {
+    "$type": "/obj/effect/projectile/tracer/legion"
+   },
+   "hitscan": true,
+   "movementType": 16
+  },
+  "parent": "/obj/item/projectile/beam"
+ },
+ "/obj/item/projectile/beam/mindflayer": {
+  "vars": {
+   "name": "flayer ray"
+  },
+  "parent": "/obj/item/projectile/beam"
+ },
+ "/obj/item/projectile/beam/practice": {
+  "vars": {
+   "name": "practice laser",
+   "damage": 0,
+   "nodamage": true
+  },
+  "parent": "/obj/item/projectile/beam"
+ },
+ "/obj/item/projectile/beam/pulse": {
+  "vars": {
+   "name": "pulse",
+   "iconState": "u_laser",
+   "damage": 50,
+   "impactEffectType": {
+    "$type": "/obj/effect/temp_visual/impact_effect/blue_laser"
+   },
+   "lightColor": "#6496FA",
+   "tracerType": {
+    "$type": "/obj/effect/projectile/tracer/pulse"
+   },
+   "muzzleType": {
+    "$type": "/obj/effect/projectile/muzzle/pulse"
+   },
+   "impactType": {
+    "$type": "/obj/effect/projectile/impact/pulse"
+   }
+  },
+  "parent": "/obj/item/projectile/beam"
+ },
+ "/obj/item/projectile/beam/pulse/heavy": {
+  "vars": {
+   "name": "heavy pulse laser",
+   "iconState": "pulse1_bl",
+   "life": 20
+  },
+  "parent": "/obj/item/projectile/beam/pulse"
+ },
+ "/obj/item/projectile/beam/pulse/shotgun": {
+  "vars": {
+   "damage": 40
+  },
+  "parent": "/obj/item/projectile/beam/pulse"
+ },
+ "/obj/item/projectile/beam/scatter": {
+  "vars": {
+   "name": "laser pellet",
+   "iconState": "scatterlaser",
+   "damage": 5
+  },
+  "parent": "/obj/item/projectile/beam"
+ },
+ "/obj/item/projectile/beam/weak": {
+  "vars": {
+   "damage": 15
+  },
+  "parent": "/obj/item/projectile/beam"
+ },
+ "/obj/item/projectile/beam/weak/penetrator": {
+  "vars": {
+   "armourPenetration": 50
+  },
+  "parent": "/obj/item/projectile/beam/weak"
+ },
+ "/obj/item/projectile/beam/wormhole": {
+  "vars": {
+   "name": "bluespace beam",
+   "iconState": "spark",
+   "hitsound": "sparks",
+   "damage": 0,
+   "nodamage": true,
+   "passFlags": 23,
+   "color": "#33CCFF",
+   "tracerType": {
+    "$type": "/obj/effect/projectile/tracer/wormhole"
+   },
+   "impactType": {
+    "$type": "/obj/effect/projectile/impact/wormhole"
+   },
+   "muzzleType": {
+    "$type": "/obj/effect/projectile/muzzle/wormhole"
+   },
+   "hitscan": true
+  },
+  "parent": "/obj/item/projectile/beam"
+ },
+ "/obj/item/projectile/beam/wormhole/orange": {
+  "vars": {
+   "name": "orange bluespace beam",
+   "color": "#FF6600"
+  },
+  "parent": "/obj/item/projectile/beam/wormhole"
+ },
+ "/obj/item/projectile/beam/xray": {
+  "vars": {
+   "name": " X-ray beam",
+   "iconState": "xray",
+   "flag": "rad",
+   "damage": 15,
+   "irradiate": 300,
+   "range": 15,
+   "passFlags": 39,
+   "impactEffectType": {
+    "$type": "/obj/effect/temp_visual/impact_effect/green_laser"
+   },
+   "lightColor": "#64C864",
+   "tracerType": {
+    "$type": "/obj/effect/projectile/tracer/xray"
+   },
+   "muzzleType": {
+    "$type": "/obj/effect/projectile/muzzle/xray"
+   },
+   "impactType": {
+    "$type": "/obj/effect/projectile/impact/xray"
+   }
+  },
+  "parent": "/obj/item/projectile/beam"
+ },
+ "/obj/item/projectile/blastwave": {
+  "vars": {
+   "name": "blast wave",
+   "iconState": "blastwave",
+   "damage": 0,
+   "nodamage": false,
+   "movementType": 18,
+   "heavyr": 0,
+   "mediumr": 0,
+   "lightr": 0,
+   "hugbox": true,
+   "range": 150
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/bullet": {
+  "vars": {
+   "name": "bullet",
+   "iconState": "bullet",
+   "damage": 60,
+   "damageType": "brute",
+   "nodamage": false,
+   "flag": "bullet",
+   "hitsoundWall": "ricochet",
+   "impactEffectType": {
+    "$type": "/obj/effect/temp_visual/impact_effect"
+   }
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/bullet/a357": {
+  "vars": {
+   "name": ".357 bullet",
+   "damage": 60
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/a40mm": {
+  "vars": {
+   "name": "40mm grenade",
+   "desc": "USE A WEEL GUN",
+   "iconState": "bolter",
+   "damage": 60
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/a50AE": {
+  "vars": {
+   "name": ".50AE bullet",
+   "damage": 60
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/a556": {
+  "vars": {
+   "name": "5.56mm bullet",
+   "damage": 35
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/a762": {
+  "vars": {
+   "name": "7.62 bullet",
+   "damage": 60
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/a762_enchanted": {
+  "vars": {
+   "name": "enchanted 7.62 bullet",
+   "damage": 20,
+   "stamina": 80
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/a84mm": {
+  "vars": {
+   "name": " HEDP rocket",
+   "desc": "USE A WEEL GUN",
+   "iconState": "84mm-hedp",
+   "damage": 80,
+   "antiArmourDamage": 200,
+   "armourPenetration": 100,
+   "dismemberment": 100
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/a84mm_br": {
+  "vars": {
+   "name": " HE missile",
+   "desc": "Boom.",
+   "iconState": "missile",
+   "damage": 30,
+   "ricochetsMax": 0,
+   "sturdy": [
+    {
+     "$type": "/turf/closed"
+    },
+    {
+     "$type": "/obj/mecha"
+    },
+    {
+     "$type": "/obj/machinery/door/"
+    },
+    {
+     "$type": "/obj/machinery/door/poddoor/shutters"
+    }
+   ]
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/a84mm_he": {
+  "vars": {
+   "name": " HE missile",
+   "desc": "Boom.",
+   "iconState": "missile",
+   "damage": 30,
+   "ricochetsMax": 0
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/c10mm": {
+  "vars": {
+   "name": "10mm bullet",
+   "damage": 30
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/c10mm_ap": {
+  "vars": {
+   "name": "10mm armor-piercing bullet",
+   "damage": 27,
+   "armourPenetration": 40
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/c10mm_hp": {
+  "vars": {
+   "name": "10mm hollow-point bullet",
+   "damage": 40,
+   "armourPenetration": -50
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/c38": {
+  "vars": {
+   "name": ".38 bullet",
+   "damage": 25
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/c38/hotshot": {
+  "vars": {
+   "name": ".38 Hot Shot bullet",
+   "damage": 20
+  },
+  "parent": "/obj/item/projectile/bullet/c38"
+ },
+ "/obj/item/projectile/bullet/c38/iceblox": {
+  "vars": {
+   "name": ".38 Iceblox bullet",
+   "damage": 20,
+   "temperature": 100
+  },
+  "parent": "/obj/item/projectile/bullet/c38"
+ },
+ "/obj/item/projectile/bullet/c38/trac": {
+  "vars": {
+   "name": ".38 TRAC bullet",
+   "damage": 10
+  },
+  "parent": "/obj/item/projectile/bullet/c38"
+ },
+ "/obj/item/projectile/bullet/c3d": {
+  "vars": {
+   "damage": 20
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/c45": {
+  "vars": {
+   "name": ".45 bullet",
+   "damage": 30
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/c46x30mm": {
+  "vars": {
+   "name": "4.6x30mm bullet",
+   "damage": 20
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/c46x30mm_ap": {
+  "vars": {
+   "name": "4.6x30mm armor-piercing bullet",
+   "damage": 15,
+   "armourPenetration": 40
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/c9mm": {
+  "vars": {
+   "name": "9mm bullet",
+   "damage": 20
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/c9mm_ap": {
+  "vars": {
+   "name": "9mm armor-piercing bullet",
+   "damage": 15,
+   "armourPenetration": 40
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/ctf": {
+  "vars": {
+   "damage": 0
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/dart": {
+  "vars": {
+   "name": "dart",
+   "iconState": "cbbolt",
+   "damage": 6,
+   "piercing": false
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/dart/syringe": {
+  "vars": {
+   "name": "syringe",
+   "iconState": "syringeproj"
+  },
+  "parent": "/obj/item/projectile/bullet/dart"
+ },
+ "/obj/item/projectile/bullet/dnainjector": {
+  "vars": {
+   "name": " DNA injector",
+   "iconState": "syringeproj",
+   "damage": 5,
+   "hitsoundWall": "shatter"
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/gyro": {
+  "vars": {
+   "name": "explosive bolt",
+   "iconState": "bolter",
+   "damage": 50
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/honker": {
+  "vars": {
+   "name": "banana",
+   "damage": 0,
+   "movementType": 18,
+   "nodamage": true,
+   "hitsound": "sound/items/bikehorn.ogg",
+   "icon": "icons/obj/hydroponics/harvest.dmi",
+   "iconState": "banana",
+   "range": 200
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/incendiary": {
+  "vars": {
+   "damage": 20,
+   "fireStacks": 4
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/incendiary/c10mm": {
+  "vars": {
+   "name": "10mm incendiary bullet",
+   "damage": 15,
+   "fireStacks": 2
+  },
+  "parent": "/obj/item/projectile/bullet/incendiary"
+ },
+ "/obj/item/projectile/bullet/incendiary/c46x30mm": {
+  "vars": {
+   "name": "4.6x30mm incendiary bullet",
+   "damage": 10,
+   "fireStacks": 1
+  },
+  "parent": "/obj/item/projectile/bullet/incendiary"
+ },
+ "/obj/item/projectile/bullet/incendiary/c9mm": {
+  "vars": {
+   "name": "9mm incendiary bullet",
+   "damage": 10,
+   "fireStacks": 1
+  },
+  "parent": "/obj/item/projectile/bullet/incendiary"
+ },
+ "/obj/item/projectile/bullet/incendiary/fnx99": {
+  "vars": {
+   "damage": 20
+  },
+  "parent": "/obj/item/projectile/bullet/incendiary"
+ },
+ "/obj/item/projectile/bullet/incendiary/mm712x82": {
+  "vars": {
+   "name": "7.12x82mm incendiary bullet",
+   "damage": 20,
+   "fireStacks": 3
+  },
+  "parent": "/obj/item/projectile/bullet/incendiary"
+ },
+ "/obj/item/projectile/bullet/incendiary/shotgun": {
+  "vars": {
+   "name": "incendiary slug",
+   "damage": 20
+  },
+  "parent": "/obj/item/projectile/bullet/incendiary"
+ },
+ "/obj/item/projectile/bullet/incendiary/shotgun/dragonsbreath": {
+  "vars": {
+   "name": "dragonsbreath pellet",
+   "damage": 5
+  },
+  "parent": "/obj/item/projectile/bullet/incendiary/shotgun"
+ },
+ "/obj/item/projectile/bullet/lmg": {
+  "vars": {
+   "damage": 20
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/manned_turret": {
+  "vars": {
+   "damage": 20
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/mime": {
+  "vars": {
+   "damage": 40
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/mm712x82": {
+  "vars": {
+   "name": "7.12x82mm bullet",
+   "damage": 45,
+   "armourPenetration": 5
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/mm712x82_ap": {
+  "vars": {
+   "name": "7.12x82mm armor-piercing bullet",
+   "damage": 40,
+   "armourPenetration": 75
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/mm712x82_hp": {
+  "vars": {
+   "name": "7.12x82mm hollow-point bullet",
+   "damage": 60,
+   "armourPenetration": -60
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/n762": {
+  "vars": {
+   "name": "7.62x38mmR bullet",
+   "damage": 60
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/neurotoxin": {
+  "vars": {
+   "name": "neurotoxin spit",
+   "iconState": "neurotoxin",
+   "damage": 5,
+   "damageType": "tox",
+   "paralyze": 100
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/p50": {
+  "vars": {
+   "name": ".50 bullet",
+   "speed": 0.4,
+   "damage": 70,
+   "paralyze": 100,
+   "dismemberment": 50,
+   "armourPenetration": 50,
+   "breakthings": true
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/p50/penetrator": {
+  "vars": {
+   "name": "penetrator round",
+   "iconState": "gauss",
+   "damage": 60,
+   "movementType": 18,
+   "dismemberment": 0,
+   "paralyze": 0,
+   "breakthings": false
+  },
+  "parent": "/obj/item/projectile/bullet/p50"
+ },
+ "/obj/item/projectile/bullet/p50/penetrator/shuttle": {
+  "vars": {
+   "iconState": "gaussstrong",
+   "damage": 25,
+   "speed": 0.3,
+   "range": 16
+  },
+  "parent": "/obj/item/projectile/bullet/p50/penetrator"
+ },
+ "/obj/item/projectile/bullet/p50/soporific": {
+  "vars": {
+   "name": ".50 soporific bullet",
+   "armourPenetration": 0,
+   "damage": 0,
+   "dismemberment": 0,
+   "paralyze": 0,
+   "breakthings": false
+  },
+  "parent": "/obj/item/projectile/bullet/p50"
+ },
+ "/obj/item/projectile/bullet/pellet": {
+  "vars": {
+   "tileDropoff": 0.75,
+   "tileDropoffS": 0.5
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/pellet/shotgun_buckshot": {
+  "vars": {
+   "name": "buckshot pellet",
+   "damage": 12.5
+  },
+  "parent": "/obj/item/projectile/bullet/pellet"
+ },
+ "/obj/item/projectile/bullet/pellet/shotgun_improvised": {
+  "vars": {
+   "tileDropoff": 0.55,
+   "damage": 6
+  },
+  "parent": "/obj/item/projectile/bullet/pellet"
+ },
+ "/obj/item/projectile/bullet/pellet/shotgun_incapacitate": {
+  "vars": {
+   "name": "incapacitating pellet",
+   "damage": 1,
+   "stamina": 6
+  },
+  "parent": "/obj/item/projectile/bullet/pellet"
+ },
+ "/obj/item/projectile/bullet/pellet/shotgun_rubbershot": {
+  "vars": {
+   "name": "rubbershot pellet",
+   "damage": 3,
+   "stamina": 11
+  },
+  "parent": "/obj/item/projectile/bullet/pellet"
+ },
+ "/obj/item/projectile/bullet/reusable": {
+  "vars": {
+   "name": "reusable bullet",
+   "desc": "How do you even reuse a bullet?",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/caseless"
+   },
+   "dropped": false,
+   "impactEffectType": null
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/reusable/foam_dart": {
+  "vars": {
+   "name": "foam dart",
+   "desc": "I hope you're wearing eye protection.",
+   "damage": 0,
+   "damageType": "oxy",
+   "nodamage": true,
+   "icon": "icons/obj/guns/toy.dmi",
+   "iconState": "foamdart_proj",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/caseless/foam_dart"
+   },
+   "range": 10,
+   "modified": false,
+   "pen": null
+  },
+  "parent": "/obj/item/projectile/bullet/reusable"
+ },
+ "/obj/item/projectile/bullet/reusable/foam_dart/riot": {
+  "vars": {
+   "name": "riot foam dart",
+   "iconState": "foamdart_riot_proj",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/caseless/foam_dart/riot"
+   },
+   "stamina": 25
+  },
+  "parent": "/obj/item/projectile/bullet/reusable/foam_dart"
+ },
+ "/obj/item/projectile/bullet/reusable/gumball": {
+  "vars": {
+   "name": "gumball",
+   "desc": "Oh noes! A fast-moving gumball!",
+   "iconState": "gumball",
+   "ammoType": {
+    "$type": "/obj/item/reagent_containers/food/snacks/gumball/cyborg"
+   },
+   "nodamage": true
+  },
+  "parent": "/obj/item/projectile/bullet/reusable"
+ },
+ "/obj/item/projectile/bullet/reusable/lollipop": {
+  "vars": {
+   "name": "lollipop",
+   "desc": "Oh noes! A fast-moving lollipop!",
+   "iconState": "lollipop_1",
+   "ammoType": {
+    "$type": "/obj/item/reagent_containers/food/snacks/lollipop/cyborg"
+   },
+   "color2": {
+    "$raw": "rgb(0, 0, 0)"
+   },
+   "nodamage": true
+  },
+  "parent": "/obj/item/projectile/bullet/reusable"
+ },
+ "/obj/item/projectile/bullet/scattershot": {
+  "vars": {
+   "damage": 24
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/shotgun_beanbag": {
+  "vars": {
+   "name": "beanbag slug",
+   "damage": 5,
+   "stamina": 55
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/shotgun_frag12": {
+  "vars": {
+   "name": "frag12 slug",
+   "damage": 25,
+   "paralyze": 50
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/shotgun_meteorslug": {
+  "vars": {
+   "name": "meteorslug",
+   "icon": "icons/obj/meteor.dmi",
+   "iconState": "dust",
+   "damage": 20,
+   "paralyze": 80,
+   "hitsound": "sound/effects/meteorimpact.ogg"
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/shotgun_slug": {
+  "vars": {
+   "name": "12g shotgun slug",
+   "damage": 60
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/shotgun_stunslug": {
+  "vars": {
+   "name": "stunslug",
+   "damage": 5,
+   "paralyze": 100,
+   "stutter": 5,
+   "jitter": 20,
+   "range": 7,
+   "iconState": "spark",
+   "color": "#FFFF00"
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/bullet/syndicate_turret": {
+  "vars": {
+   "damage": 20
+  },
+  "parent": "/obj/item/projectile/bullet"
+ },
+ "/obj/item/projectile/colossus": {
+  "vars": {
+   "name": "death bolt",
+   "iconState": "chronobolt",
+   "damage": 25,
+   "armourPenetration": 100,
+   "speed": 2,
+   "eyeblur": 0,
+   "damageType": "brute",
+   "passFlags": 1
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/curse_hand": {
+  "vars": {
+   "name": "curse hand",
+   "iconState": "cursehand0",
+   "hitsound": "sound/effects/curse4.ogg",
+   "layer": 4.4,
+   "damageType": "fire",
+   "damage": 10,
+   "paralyze": 20,
+   "speed": 2,
+   "range": 16,
+   "handedness": 0
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/destabilizer": {
+  "vars": {
+   "name": "destabilizing force",
+   "iconState": "pulse1",
+   "nodamage": true,
+   "damage": 0,
+   "damageType": "brute",
+   "flag": "bomb",
+   "range": 6,
+   "logOverride": true
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/energy": {
+  "vars": {
+   "name": "energy",
+   "iconState": "spark",
+   "damage": 0,
+   "damageType": "fire",
+   "flag": "energy",
+   "reflectable": 1
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/energy/bolt": {
+  "vars": {
+   "name": "bolt",
+   "iconState": "cbbolt",
+   "damage": 15,
+   "damageType": "tox",
+   "nodamage": false,
+   "stamina": 60,
+   "eyeblur": 10,
+   "knockdown": 10,
+   "slur": 5
+  },
+  "parent": "/obj/item/projectile/energy"
+ },
+ "/obj/item/projectile/energy/bolt/halloween": {
+  "vars": {
+   "name": "candy corn",
+   "iconState": "candy_corn"
+  },
+  "parent": "/obj/item/projectile/energy/bolt"
+ },
+ "/obj/item/projectile/energy/bolt/large": {
+  "vars": {
+   "damage": 20
+  },
+  "parent": "/obj/item/projectile/energy/bolt"
+ },
+ "/obj/item/projectile/energy/chrono_beam": {
+  "vars": {
+   "name": "eradication beam",
+   "iconState": "chronobolt",
+   "range": 3,
+   "nodamage": true,
+   "gun": null
+  },
+  "parent": "/obj/item/projectile/energy"
+ },
+ "/obj/item/projectile/energy/dart": {
+  "vars": {
+   "name": "dart",
+   "iconState": "toxin",
+   "damage": 5,
+   "damageType": "tox",
+   "paralyze": 100,
+   "range": 7
+  },
+  "parent": "/obj/item/projectile/energy"
+ },
+ "/obj/item/projectile/energy/declone": {
+  "vars": {
+   "name": "radiation beam",
+   "iconState": "declone",
+   "damage": 20,
+   "damageType": "clone",
+   "irradiate": 100,
+   "impactEffectType": {
+    "$type": "/obj/effect/temp_visual/impact_effect/green_laser"
+   }
+  },
+  "parent": "/obj/item/projectile/energy"
+ },
+ "/obj/item/projectile/energy/declone/weak": {
+  "vars": {
+   "damage": 9,
+   "irradiate": 30
+  },
+  "parent": "/obj/item/projectile/energy/declone"
+ },
+ "/obj/item/projectile/energy/duel": {
+  "vars": {
+   "name": "dueling beam",
+   "iconState": "declone",
+   "reflectable": false,
+   "homing": true
+  },
+  "parent": "/obj/item/projectile/energy"
+ },
+ "/obj/item/projectile/energy/electrode": {
+  "vars": {
+   "name": "electrode",
+   "iconState": "spark",
+   "color": "#FFFF00",
+   "nodamage": false,
+   "paralyze": 100,
+   "stutter": 5,
+   "jitter": 20,
+   "hitsound": "sound/weapons/taserhit.ogg",
+   "range": 7,
+   "tracerType": {
+    "$type": "/obj/effect/projectile/tracer/stun"
+   },
+   "muzzleType": {
+    "$type": "/obj/effect/projectile/muzzle/stun"
+   },
+   "impactType": {
+    "$type": "/obj/effect/projectile/impact/stun"
+   }
+  },
+  "parent": "/obj/item/projectile/energy"
+ },
+ "/obj/item/projectile/energy/floramut": {
+  "vars": {
+   "name": "alpha somatoray",
+   "iconState": "energy",
+   "damage": 0,
+   "damageType": "tox",
+   "nodamage": true,
+   "flag": "energy"
+  },
+  "parent": "/obj/item/projectile/energy"
+ },
+ "/obj/item/projectile/energy/florayield": {
+  "vars": {
+   "name": "beta somatoray",
+   "iconState": "energy2",
+   "damage": 0,
+   "damageType": "tox",
+   "nodamage": true,
+   "flag": "energy"
+  },
+  "parent": "/obj/item/projectile/energy"
+ },
+ "/obj/item/projectile/energy/net": {
+  "vars": {
+   "name": "energy netting",
+   "iconState": "e_netting",
+   "damage": 10,
+   "damageType": "stamina",
+   "hitsound": "sound/weapons/taserhit.ogg",
+   "range": 10
+  },
+  "parent": "/obj/item/projectile/energy"
+ },
+ "/obj/item/projectile/energy/nuclear_particle": {
+  "vars": {
+   "name": "nuclear particle",
+   "iconState": "nuclear_particle",
+   "passFlags": 7,
+   "flag": "rad",
+   "irradiate": 5000,
+   "speed": 0.4,
+   "hitsound": "sound/weapons/emitter2.ogg",
+   "impactType": {
+    "$type": "/obj/effect/projectile/impact/xray"
+   }
+  },
+  "parent": "/obj/item/projectile/energy"
+ },
+ "/obj/item/projectile/energy/tesla": {
+  "vars": {
+   "name": "tesla bolt",
+   "iconState": "tesla_projectile",
+   "impactEffectType": {
+    "$type": "/obj/effect/temp_visual/impact_effect/blue_laser"
+   },
+   "teslaFlags": 12,
+   "zapRange": 3,
+   "power": 10000
+  },
+  "parent": "/obj/item/projectile/energy"
+ },
+ "/obj/item/projectile/energy/tesla/cannon": {
+  "vars": {
+   "name": "tesla orb",
+   "power": 20000
+  },
+  "parent": "/obj/item/projectile/energy/tesla"
+ },
+ "/obj/item/projectile/energy/tesla/revolver": {
+  "vars": {
+   "name": "energy orb"
+  },
+  "parent": "/obj/item/projectile/energy/tesla"
+ },
+ "/obj/item/projectile/energy/trap": {
+  "vars": {
+   "name": "energy snare",
+   "iconState": "e_snare",
+   "nodamage": true,
+   "hitsound": "sound/weapons/taserhit.ogg",
+   "range": 4
+  },
+  "parent": "/obj/item/projectile/energy"
+ },
+ "/obj/item/projectile/energy/trap/cyborg": {
+  "vars": {
+   "name": "Energy Bola",
+   "iconState": "e_snare",
+   "nodamage": true,
+   "paralyze": 0,
+   "hitsound": "sound/weapons/taserhit.ogg",
+   "range": 10
+  },
+  "parent": "/obj/item/projectile/energy/trap"
+ },
+ "/obj/item/projectile/gravityattract": {
+  "vars": {
+   "name": "attraction bolt",
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "chronofield",
+   "hitsound": "sound/weapons/wave.ogg",
+   "damage": 0,
+   "damageType": "brute",
+   "nodamage": true,
+   "color": "#FF6600",
+   "power": 4,
+   "thrownItems": []
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/gravitychaos": {
+  "vars": {
+   "name": "gravitational blast",
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "chronofield",
+   "hitsound": "sound/weapons/wave.ogg",
+   "damage": 0,
+   "damageType": "brute",
+   "nodamage": true,
+   "color": "#101010",
+   "power": 4,
+   "thrownItems": []
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/gravityrepulse": {
+  "vars": {
+   "name": "repulsion bolt",
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "chronofield",
+   "hitsound": "sound/weapons/wave.ogg",
+   "damage": 0,
+   "damageType": "brute",
+   "nodamage": true,
+   "color": "#33CCFF",
+   "power": 4,
+   "thrownItems": []
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/guardian": {
+  "vars": {
+   "name": "crystal spray",
+   "iconState": "guardian",
+   "damage": 5,
+   "damageType": "brute",
+   "armourPenetration": 100
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/hallucination": {
+  "vars": {
+   "name": "bullet",
+   "icon": null,
+   "iconState": null,
+   "hitsound": "",
+   "suppressed": true,
+   "ricochetsMax": 0,
+   "ricochetChance": 0,
+   "damage": 0,
+   "nodamage": true,
+   "projectileType": {
+    "$type": "/obj/item/projectile/hallucination"
+   },
+   "logOverride": true
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/hallucination/bullet": {
+  "vars": {
+   "name": "bullet",
+   "halIconState": "bullet",
+   "halFireSound": "gunshot",
+   "halHitsound": "sound/weapons/pierce.ogg",
+   "halHitsoundWall": "ricochet",
+   "halImpactEffect": "impact_bullet",
+   "halImpactEffectWall": "impact_bullet",
+   "hitDuration": 5,
+   "hitDurationWall": 5
+  },
+  "parent": "/obj/item/projectile/hallucination"
+ },
+ "/obj/item/projectile/hallucination/change": {
+  "vars": {
+   "name": "bolt of change",
+   "damageType": "fire",
+   "halIconState": "ice_1",
+   "halFireSound": "sound/magic/staff_change.ogg",
+   "halHitsound": null,
+   "halHitsoundWall": null,
+   "halImpactEffect": null,
+   "halImpactEffectWall": null
+  },
+  "parent": "/obj/item/projectile/hallucination"
+ },
+ "/obj/item/projectile/hallucination/death": {
+  "vars": {
+   "name": "bolt of death",
+   "damageType": "fire",
+   "halIconState": "pulse1_bl",
+   "halFireSound": "sound/magic/wandodeath.ogg",
+   "halHitsound": null,
+   "halHitsoundWall": null,
+   "halImpactEffect": null,
+   "halImpactEffectWall": null
+  },
+  "parent": "/obj/item/projectile/hallucination"
+ },
+ "/obj/item/projectile/hallucination/disabler": {
+  "vars": {
+   "name": "disabler beam",
+   "damageType": "stamina",
+   "halIconState": "omnilaser",
+   "halFireSound": "sound/weapons/taser2.ogg",
+   "halHitsound": "sound/weapons/tap.ogg",
+   "halHitsoundWall": "sound/weapons/effects/searwall.ogg",
+   "halImpactEffect": "impact_laser_blue",
+   "halImpactEffectWall": null,
+   "hitDuration": 4,
+   "passFlags": 7
+  },
+  "parent": "/obj/item/projectile/hallucination"
+ },
+ "/obj/item/projectile/hallucination/ebow": {
+  "vars": {
+   "name": "bolt",
+   "damageType": "tox",
+   "halIconState": "cbbolt",
+   "halFireSound": "sound/weapons/genhit.ogg",
+   "halHitsound": null,
+   "halHitsoundWall": null,
+   "halImpactEffect": null,
+   "halImpactEffectWall": null
+  },
+  "parent": "/obj/item/projectile/hallucination"
+ },
+ "/obj/item/projectile/hallucination/laser": {
+  "vars": {
+   "name": "laser",
+   "damageType": "fire",
+   "halIconState": "laser",
+   "halFireSound": "sound/weapons/laser.ogg",
+   "halHitsound": "sound/weapons/sear.ogg",
+   "halHitsoundWall": "sound/weapons/effects/searwall.ogg",
+   "halImpactEffect": "impact_laser",
+   "halImpactEffectWall": "impact_laser_wall",
+   "hitDuration": 4,
+   "hitDurationWall": 10,
+   "passFlags": 7
+  },
+  "parent": "/obj/item/projectile/hallucination"
+ },
+ "/obj/item/projectile/hallucination/taser": {
+  "vars": {
+   "name": "electrode",
+   "damageType": "fire",
+   "halIconState": "spark",
+   "color": "#FFFF00",
+   "halFireSound": "sound/weapons/taser.ogg",
+   "halHitsound": "sound/weapons/taserhit.ogg",
+   "halHitsoundWall": null,
+   "halImpactEffect": null,
+   "halImpactEffectWall": null
+  },
+  "parent": "/obj/item/projectile/hallucination"
+ },
+ "/obj/item/projectile/hivebotbullet": {
+  "vars": {
+   "damage": 10,
+   "damageType": "brute"
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/hook": {
+  "vars": {
+   "name": "hook",
+   "iconState": "hook",
+   "icon": "icons/obj/lavaland/artefacts.dmi",
+   "passFlags": 1,
+   "damage": 25,
+   "armourPenetration": 100,
+   "damageType": "brute",
+   "hitsound": "sound/effects/splat.ogg",
+   "paralyze": 30
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/hook/bounty": {
+  "vars": {
+   "damage": 0,
+   "paralyze": 20
+  },
+  "parent": "/obj/item/projectile/hook"
+ },
+ "/obj/item/projectile/ion": {
+  "vars": {
+   "name": "ion bolt",
+   "iconState": "ion",
+   "damage": 0,
+   "damageType": "fire",
+   "nodamage": true,
+   "flag": "energy",
+   "impactEffectType": {
+    "$type": "/obj/effect/temp_visual/impact_effect/ion"
+   },
+   "empRadius": 1
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/ion/weak": {
+  "vars": {
+   "empRadius": 0
+  },
+  "parent": "/obj/item/projectile/ion"
+ },
+ "/obj/item/projectile/kindle": {
+  "vars": {
+   "name": "kindled flame",
+   "iconState": "pulse0",
+   "nodamage": true,
+   "damage": 0,
+   "damageType": "fire",
+   "flag": "bomb",
+   "range": 3,
+   "logOverride": true
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/kinetic": {
+  "vars": {
+   "name": "kinetic force",
+   "iconState": null,
+   "damage": 40,
+   "damageType": "brute",
+   "flag": "bomb",
+   "range": 3,
+   "logOverride": true,
+   "pressureDecreaseActive": false,
+   "pressureDecrease": 0.25
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/kinetic/miner": {
+  "vars": {
+   "damage": 20,
+   "speed": 0.9,
+   "iconState": "ka_tracer",
+   "range": 4
+  },
+  "parent": "/obj/item/projectile/kinetic"
+ },
+ "/obj/item/projectile/leaper": {
+  "vars": {
+   "name": "leaper bubble",
+   "iconState": "leaper",
+   "paralyze": 50,
+   "damage": 0,
+   "range": 7,
+   "hitsound": "sound/effects/snap.ogg",
+   "nondirectionalSprite": true,
+   "impactEffectType": {
+    "$type": "/obj/effect/temp_visual/leaper_projectile_impact"
+   }
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/magic": {
+  "vars": {
+   "name": "bolt of nothing",
+   "iconState": "energy",
+   "damage": 0,
+   "damageType": "oxy",
+   "nodamage": true,
+   "armourPenetration": 100,
+   "flag": "magic"
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/magic/animate": {
+  "vars": {
+   "name": "bolt of animation",
+   "iconState": "red_1",
+   "damage": 0,
+   "damageType": "fire",
+   "nodamage": true
+  },
+  "parent": "/obj/item/projectile/magic"
+ },
+ "/obj/item/projectile/magic/antimagic": {
+  "vars": {
+   "name": "bolt of antimagic",
+   "iconState": "antimagic"
+  },
+  "parent": "/obj/item/projectile/magic"
+ },
+ "/obj/item/projectile/magic/aoe": {
+  "vars": {
+   "name": "Area Bolt",
+   "desc": "What the fuck does this do?!",
+   "damage": 0,
+   "proxdet": true
+  },
+  "parent": "/obj/item/projectile/magic"
+ },
+ "/obj/item/projectile/magic/aoe/fireball": {
+  "vars": {
+   "name": "bolt of fireball",
+   "iconState": "fireball",
+   "damage": 10,
+   "damageType": "brute",
+   "nodamage": false,
+   "expHeavy": 0,
+   "expLight": 2,
+   "expFlash": 3,
+   "expFire": 2
+  },
+  "parent": "/obj/item/projectile/magic/aoe"
+ },
+ "/obj/item/projectile/magic/aoe/fireball/firebreath": {
+  "vars": {
+   "name": "fire breath",
+   "expHeavy": 0,
+   "expLight": 0,
+   "expFlash": 0,
+   "expFire": 4
+  },
+  "parent": "/obj/item/projectile/magic/aoe/fireball"
+ },
+ "/obj/item/projectile/magic/aoe/fireball/infernal": {
+  "vars": {
+   "name": "infernal fireball",
+   "expHeavy": -1,
+   "expLight": -1,
+   "expFlash": 4,
+   "expFire": 5
+  },
+  "parent": "/obj/item/projectile/magic/aoe/fireball"
+ },
+ "/obj/item/projectile/magic/aoe/lightning": {
+  "vars": {
+   "name": "lightning bolt",
+   "iconState": "tesla_projectile",
+   "damage": 15,
+   "damageType": "fire",
+   "nodamage": false,
+   "speed": 0.3,
+   "flag": "magic",
+   "teslaPower": 20000,
+   "teslaRange": 15,
+   "teslaFlags": 28
+  },
+  "parent": "/obj/item/projectile/magic/aoe"
+ },
+ "/obj/item/projectile/magic/arcane_barrage": {
+  "vars": {
+   "name": "arcane bolt",
+   "iconState": "arcane_barrage",
+   "damage": 20,
+   "damageType": "fire",
+   "nodamage": false,
+   "armourPenetration": 0,
+   "flag": "magic",
+   "hitsound": "sound/weapons/barragespellhit.ogg"
+  },
+  "parent": "/obj/item/projectile/magic"
+ },
+ "/obj/item/projectile/magic/arcane_barrage/blood": {
+  "vars": {
+   "name": "blood bolt",
+   "iconState": "mini_leaper",
+   "nondirectionalSprite": true,
+   "damageType": "brute",
+   "impactEffectType": {
+    "$type": "/obj/effect/temp_visual/dir_setting/bloodsplatter"
+   }
+  },
+  "parent": "/obj/item/projectile/magic/arcane_barrage"
+ },
+ "/obj/item/projectile/magic/bloodchill": {
+  "vars": {
+   "name": "blood ball",
+   "iconState": "pulse0_bl",
+   "damage": 0,
+   "damageType": "oxy",
+   "nodamage": true,
+   "hitsound": "sound/effects/splat.ogg"
+  },
+  "parent": "/obj/item/projectile/magic"
+ },
+ "/obj/item/projectile/magic/bounty": {
+  "vars": {
+   "name": "bolt of bounty",
+   "iconState": "bounty"
+  },
+  "parent": "/obj/item/projectile/magic"
+ },
+ "/obj/item/projectile/magic/change": {
+  "vars": {
+   "name": "bolt of change",
+   "iconState": "ice_1",
+   "damage": 0,
+   "damageType": "fire",
+   "nodamage": true
+  },
+  "parent": "/obj/item/projectile/magic"
+ },
+ "/obj/item/projectile/magic/death": {
+  "vars": {
+   "name": "bolt of death",
+   "iconState": "pulse1_bl"
+  },
+  "parent": "/obj/item/projectile/magic"
+ },
+ "/obj/item/projectile/magic/door": {
+  "vars": {
+   "name": "bolt of door creation",
+   "iconState": "energy",
+   "damage": 0,
+   "damageType": "oxy",
+   "nodamage": true,
+   "doorTypes": [
+    {
+     "$type": "/obj/structure/mineral_door/wood"
+    },
+    {
+     "$type": "/obj/structure/mineral_door/iron"
+    },
+    {
+     "$type": "/obj/structure/mineral_door/silver"
+    },
+    {
+     "$type": "/obj/structure/mineral_door/gold"
+    },
+    {
+     "$type": "/obj/structure/mineral_door/uranium"
+    },
+    {
+     "$type": "/obj/structure/mineral_door/sandstone"
+    },
+    {
+     "$type": "/obj/structure/mineral_door/transparent/plasma"
+    },
+    {
+     "$type": "/obj/structure/mineral_door/transparent/diamond"
+    }
+   ]
+  },
+  "parent": "/obj/item/projectile/magic"
+ },
+ "/obj/item/projectile/magic/fetch": {
+  "vars": {
+   "name": "bolt of fetching",
+   "iconState": "fetch"
+  },
+  "parent": "/obj/item/projectile/magic"
+ },
+ "/obj/item/projectile/magic/flying": {
+  "vars": {
+   "name": "bolt of flying",
+   "iconState": "flight"
+  },
+  "parent": "/obj/item/projectile/magic"
+ },
+ "/obj/item/projectile/magic/locker": {
+  "vars": {
+   "name": "locker bolt",
+   "iconState": "locker",
+   "nodamage": true,
+   "flag": "magic",
+   "weld": true,
+   "created": false,
+   "lockerSuck": true,
+   "lockerTempInstance": {
+    "$type": "/obj/structure/closet/decay"
+   }
+  },
+  "parent": "/obj/item/projectile/magic"
+ },
+ "/obj/item/projectile/magic/necropotence": {
+  "vars": {
+   "name": "bolt of necropotence",
+   "iconState": "necropotence"
+  },
+  "parent": "/obj/item/projectile/magic"
+ },
+ "/obj/item/projectile/magic/resurrection": {
+  "vars": {
+   "name": "bolt of resurrection",
+   "iconState": "ion",
+   "damage": 0,
+   "damageType": "oxy",
+   "nodamage": true
+  },
+  "parent": "/obj/item/projectile/magic"
+ },
+ "/obj/item/projectile/magic/safety": {
+  "vars": {
+   "name": "bolt of safety",
+   "iconState": "bluespace",
+   "damage": 0,
+   "damageType": "oxy",
+   "nodamage": true
+  },
+  "parent": "/obj/item/projectile/magic"
+ },
+ "/obj/item/projectile/magic/sapping": {
+  "vars": {
+   "name": "bolt of sapping",
+   "iconState": "sapping"
+  },
+  "parent": "/obj/item/projectile/magic"
+ },
+ "/obj/item/projectile/magic/spell": {
+  "vars": {
+   "name": "custom spell projectile",
+   "checkHoly": false,
+   "checkAntimagic": false,
+   "triggerRange": 0,
+   "linger": false,
+   "trail": false,
+   "trailLifespan": 0,
+   "trailIcon": "icons/obj/wizard.dmi",
+   "trailIconState": "trail"
+  },
+  "parent": "/obj/item/projectile/magic"
+ },
+ "/obj/item/projectile/magic/spell/juggernaut": {
+  "vars": {
+   "name": "Gauntlet Echo",
+   "iconState": "cultfist",
+   "alpha": 180,
+   "damage": 30,
+   "damageType": "brute",
+   "knockdown": 50,
+   "hitsound": "sound/weapons/punch3.ogg",
+   "triggerRange": 0,
+   "checkHoly": true,
+   "ignoredFactions": [
+    "cult"
+   ],
+   "range": 15,
+   "speed": 7
+  },
+  "parent": "/obj/item/projectile/magic/spell"
+ },
+ "/obj/item/projectile/magic/spell/magic_missile": {
+  "vars": {
+   "name": "magic missile",
+   "iconState": "magicm",
+   "range": 20,
+   "speed": 5,
+   "triggerRange": 0,
+   "linger": true,
+   "nodamage": false,
+   "paralyze": 60,
+   "hitsound": "sound/magic/mm_hit.ogg",
+   "trail": true,
+   "trailLifespan": 5,
+   "trailIconState": "magicmd"
+  },
+  "parent": "/obj/item/projectile/magic/spell"
+ },
+ "/obj/item/projectile/magic/spell/magic_missile/lesser": {
+  "vars": {
+   "color": "red",
+   "range": 10
+  },
+  "parent": "/obj/item/projectile/magic/spell/magic_missile"
+ },
+ "/obj/item/projectile/magic/spellblade": {
+  "vars": {
+   "name": "blade energy",
+   "iconState": "lavastaff",
+   "damage": 15,
+   "damageType": "fire",
+   "flag": "magic",
+   "dismemberment": 50,
+   "nodamage": false
+  },
+  "parent": "/obj/item/projectile/magic"
+ },
+ "/obj/item/projectile/magic/teleport": {
+  "vars": {
+   "name": "bolt of teleportation",
+   "iconState": "bluespace",
+   "damage": 0,
+   "damageType": "oxy",
+   "nodamage": true,
+   "innerTeleRadius": 0,
+   "outerTeleRadius": 6
+  },
+  "parent": "/obj/item/projectile/magic"
+ },
+ "/obj/item/projectile/magic/wipe": {
+  "vars": {
+   "name": "bolt of possession",
+   "iconState": "wipe"
+  },
+  "parent": "/obj/item/projectile/magic"
+ },
+ "/obj/item/projectile/mega_arachnid": {
+  "vars": {
+   "name": "flesh snare",
+   "nodamage": true,
+   "damage": 0,
+   "iconState": "tentacle_end"
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/meteor": {
+  "vars": {
+   "name": "meteor",
+   "icon": "icons/obj/meteor.dmi",
+   "iconState": "small1",
+   "damage": 0,
+   "damageType": "brute",
+   "nodamage": true,
+   "flag": "bullet"
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/neurotox": {
+  "vars": {
+   "name": "neurotoxin",
+   "damage": 30,
+   "iconState": "toxin"
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/plasma": {
+  "vars": {
+   "name": "plasma blast",
+   "iconState": "plasmacutter",
+   "damageType": "brute",
+   "damage": 5,
+   "range": 4,
+   "dismemberment": 20,
+   "impactEffectType": {
+    "$type": "/obj/effect/temp_visual/impact_effect/purple_laser"
+   },
+   "mineRange": 3,
+   "tracerType": {
+    "$type": "/obj/effect/projectile/tracer/plasma_cutter"
+   },
+   "muzzleType": {
+    "$type": "/obj/effect/projectile/muzzle/plasma_cutter"
+   },
+   "impactType": {
+    "$type": "/obj/effect/projectile/impact/plasma_cutter"
+   }
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/plasma/adv": {
+  "vars": {
+   "damage": 7,
+   "range": 5,
+   "mineRange": 5
+  },
+  "parent": "/obj/item/projectile/plasma"
+ },
+ "/obj/item/projectile/plasma/adv/mech": {
+  "vars": {
+   "damage": 10,
+   "range": 9,
+   "mineRange": 3
+  },
+  "parent": "/obj/item/projectile/plasma/adv"
+ },
+ "/obj/item/projectile/plasma/turret": {
+  "vars": {
+   "name": "plasma beam",
+   "damage": 24,
+   "range": 7,
+   "passFlags": 7
+  },
+  "parent": "/obj/item/projectile/plasma"
+ },
+ "/obj/item/projectile/seedling": {
+  "vars": {
+   "name": "solar energy",
+   "iconState": "seedling",
+   "damage": 10,
+   "damageType": "fire",
+   "lightRange": 2,
+   "flag": "energy",
+   "lightColor": "#E1E17D",
+   "hitsound": "sound/weapons/sear.ogg",
+   "hitsoundWall": "sound/weapons/effects/searwall.ogg",
+   "nondirectionalSprite": true
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/spellcard": {
+  "vars": {
+   "name": "enchanted card",
+   "desc": "A piece of paper enchanted to give it extreme durability and stiffness, along with a very hot burn to anyone unfortunate enough to get hit by a charged one.",
+   "iconState": "spellcard",
+   "damageType": "fire",
+   "damage": 2
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/temp": {
+  "vars": {
+   "name": "freeze beam",
+   "iconState": "ice_2",
+   "damage": 0,
+   "damageType": "fire",
+   "nodamage": false,
+   "flag": "energy",
+   "temperature": 100
+  },
+  "parent": "/obj/item/projectile"
+ },
+ "/obj/item/projectile/temp/basilisk": {
+  "vars": {
+   "name": "freezing blast",
+   "iconState": "ice_2",
+   "damage": 0,
+   "damageType": "fire",
+   "nodamage": true,
+   "flag": "energy",
+   "temperature": 50
+  },
+  "parent": "/obj/item/projectile/temp"
+ },
+ "/obj/item/projectile/temp/basilisk/icewing": {
+  "vars": {
+   "damage": 5,
+   "damageType": "fire",
+   "nodamage": false
+  },
+  "parent": "/obj/item/projectile/temp/basilisk"
+ },
+ "/obj/item/projectile/temp/basilisk/magmawing": {
+  "vars": {
+   "name": "scorching blast",
+   "iconState": "lava",
+   "damage": 5,
+   "damageType": "fire",
+   "nodamage": false,
+   "temperature": 500
+  },
+  "parent": "/obj/item/projectile/temp/basilisk"
+ },
+ "/obj/item/projectile/temp/chill": {
+  "vars": {
+   "name": "bolt of chills",
+   "iconState": "ice_2",
+   "damage": 0,
+   "damageType": "fire",
+   "nodamage": true,
+   "armourPenetration": 100,
+   "temperature": 50,
+   "flag": "magic"
+  },
+  "parent": "/obj/item/projectile/temp"
+ },
+ "/obj/item/projectile/temp/cryo": {
+  "vars": {
+   "name": "cryo beam",
+   "range": 3
+  },
+  "parent": "/obj/item/projectile/temp"
+ },
+ "/obj/item/projectile/temp/hot": {
+  "vars": {
+   "name": "heat beam",
+   "temperature": 400
+  },
+  "parent": "/obj/item/projectile/temp"
+ },
+ "/obj/item/projectile/tentacle": {
+  "vars": {
+   "name": "tentacle",
+   "iconState": "tentacle_end",
+   "passFlags": 1,
+   "damage": 0,
+   "damageType": "brute",
+   "range": 8,
+   "hitsound": "sound/weapons/thudswoosh.ogg"
+  },
+  "parent": "/obj/item/projectile"
+ }
+}

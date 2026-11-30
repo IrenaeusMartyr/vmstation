@@ -1,0 +1,32 @@
+{
+ "/datum/ntnet": {
+  "vars": {
+   "networkId": "Network",
+   "connectedInterfacesById": [],
+   "servicesByPath": [],
+   "servicesById": [],
+   "autoinitServicePaths": [],
+   "relays": [],
+   "logs": [],
+   "availableStationSoftware": [],
+   "availableAntagSoftware": [],
+   "chatChannels": [],
+   "fileservers": [],
+   "settingMaxlogcount": 100,
+   "settingSoftwaredownload": true,
+   "settingPeertopeer": true,
+   "settingCommunication": true,
+   "settingSystemcontrol": true,
+   "settingDisabled": false,
+   "intrusionDetectionEnabled": true,
+   "intrusionDetectionAlarm": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/ntnet/station": {
+  "vars": {
+   "networkId": "SS13-NTNET"
+  },
+  "parent": "/datum/ntnet"
+ }
+}

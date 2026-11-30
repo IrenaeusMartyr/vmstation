@@ -1,0 +1,91 @@
+{
+ "/obj/machinery/modular_computer": {
+  "vars": {
+   "name": "modular computer",
+   "desc": "An advanced computer.",
+   "usePower": 1,
+   "idlePowerUsage": 5,
+   "hardwareFlag": 0,
+   "lastPowerUsage": 0,
+   "icon": null,
+   "iconState": null,
+   "iconStateUnpowered": null,
+   "iconStatePowered": null,
+   "screenIconStateMenu": "menu",
+   "screenIconScreensaver": "standby",
+   "maxHardwareSize": 0,
+   "steelSheetCost": 10,
+   "lightStrength": 0,
+   "baseActivePowerUsage": 100,
+   "baseIdlePowerUsage": 10,
+   "cpu": null
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/modular_computer/console": {
+  "vars": {
+   "name": "console",
+   "desc": "A stationary computer.",
+   "icon": "icons/obj/modular_console.dmi",
+   "iconState": "console",
+   "iconStatePowered": "console",
+   "iconStateUnpowered": "console-off",
+   "screenIconStateMenu": "menu",
+   "hardwareFlag": 1,
+   "density": true,
+   "baseIdlePowerUsage": 100,
+   "baseActivePowerUsage": 500,
+   "maxHardwareSize": 4,
+   "steelSheetCost": 10,
+   "lightStrength": 2,
+   "maxIntegrity": 300,
+   "integrityFailure": 150,
+   "consoleDepartment": ""
+  },
+  "parent": "/obj/machinery/modular_computer"
+ },
+ "/obj/machinery/modular_computer/console/preset": {
+  "vars": {
+   "HasIdSlot": false,
+   "HasPrinter": false,
+   "HasBattery": false,
+   "HasAi": false
+  },
+  "parent": "/obj/machinery/modular_computer/console"
+ },
+ "/obj/machinery/modular_computer/console/preset/civilian": {
+  "vars": {
+   "consoleDepartment": "Civilian",
+   "name": "civilian console",
+   "desc": "A stationary computer. This one comes preloaded with generic programs."
+  },
+  "parent": "/obj/machinery/modular_computer/console/preset"
+ },
+ "/obj/machinery/modular_computer/console/preset/command": {
+  "vars": {
+   "consoleDepartment": "Command",
+   "name": "command console",
+   "desc": "A stationary computer. This one comes preloaded with command programs.",
+   "HasIdSlot": true,
+   "HasPrinter": true
+  },
+  "parent": "/obj/machinery/modular_computer/console/preset"
+ },
+ "/obj/machinery/modular_computer/console/preset/engineering": {
+  "vars": {
+   "consoleDepartment": "Engineering",
+   "name": "engineering console",
+   "desc": "A stationary computer. This one comes preloaded with engineering programs."
+  },
+  "parent": "/obj/machinery/modular_computer/console/preset"
+ },
+ "/obj/machinery/modular_computer/console/preset/research": {
+  "vars": {
+   "consoleDepartment": "Research",
+   "name": "research director's console",
+   "desc": "A stationary computer. This one comes preloaded with research programs.",
+   "HasAi": true
+  },
+  "parent": "/obj/machinery/modular_computer/console/preset"
+ }
+}

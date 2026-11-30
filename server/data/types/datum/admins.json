@@ -1,0 +1,21 @@
+{
+ "/datum/admins": {
+  "vars": {
+   "name": "nobody's admin datum (no rank)",
+   "owner": null,
+   "fakekey": null,
+   "spamcooldown": 0,
+   "admincasterScreen": 0,
+   "admincasterFeedMessage": {
+    "$new": "/datum/newscaster/feed_message"
+   },
+   "admincasterWantedMessage": {
+    "$new": "/datum/newscaster/wanted_message"
+   },
+   "admincasterFeedChannel": {
+    "$new": "/datum/newscaster/feed_channel"
+   }
+  },
+  "parent": "/datum"
+ }
+}

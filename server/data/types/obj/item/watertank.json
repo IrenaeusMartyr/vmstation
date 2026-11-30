@@ -1,0 +1,67 @@
+{
+ "/obj/item/watertank": {
+  "vars": {
+   "name": "backpack water tank",
+   "desc": "A S.U.N.S.H.I.N.E. brand watertank backpack with nozzle to water plants.",
+   "icon": "icons/obj/hydroponics/equipment.dmi",
+   "iconState": "waterbackpack",
+   "itemState": "waterbackpack",
+   "wClass": 4,
+   "slotFlags": 1024,
+   "slowdown": 1,
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/toggle_mister"
+    }
+   ],
+   "maxIntegrity": 200,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 30
+   },
+   "resistanceFlags": 2,
+   "volume": 500
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/watertank/atmos": {
+  "vars": {
+   "name": "backpack firefighter tank",
+   "desc": "A refrigerated and pressurized backpack tank with extinguisher nozzle, intended to fight fires. Swaps between extinguisher, resin launcher and a smaller scale resin foamer.",
+   "itemState": "waterbackpackatmos",
+   "iconState": "waterbackpackatmos",
+   "volume": 200,
+   "slowdown": 0
+  },
+  "parent": "/obj/item/watertank"
+ },
+ "/obj/item/watertank/janitor": {
+  "vars": {
+   "name": "backpack cleaner tank",
+   "desc": "A janitorial cleaner backpack with nozzle to clean blood and graffiti.",
+   "iconState": "waterbackpackjani",
+   "itemState": "waterbackpackjani",
+   "customPrice": 100
+  },
+  "parent": "/obj/item/watertank"
+ },
+ "/obj/item/watertank/op": {
+  "vars": {
+   "name": "backpack water tank",
+   "desc": "A New Russian backpack spray for systematic cleansing of carbon lifeforms.",
+   "iconState": "waterbackpackjani",
+   "itemState": "waterbackpackjani",
+   "wClass": 3,
+   "volume": 2000,
+   "slowdown": 0
+  },
+  "parent": "/obj/item/watertank"
+ }
+}

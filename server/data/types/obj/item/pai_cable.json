@@ -1,0 +1,12 @@
+{
+ "/obj/item/pai_cable": {
+  "vars": {
+   "desc": "A flexible coated cable with a universal jack on one end.",
+   "name": "data cable",
+   "icon": "icons/obj/power.dmi",
+   "iconState": "wire1",
+   "itemFlags": 128
+  },
+  "parent": "/obj/item"
+ }
+}

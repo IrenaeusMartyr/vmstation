@@ -1,0 +1,36 @@
+{
+ "/obj/machinery/manned_turret": {
+  "vars": {
+   "name": "machine gun turret",
+   "desc": "While the trigger is held down, this gun will redistribute recoil to allow its user to easily shift targets.",
+   "icon": "icons/obj/turrets.dmi",
+   "iconState": "machinegun",
+   "canBuckle": true,
+   "anchored": false,
+   "density": true,
+   "maxIntegrity": 100,
+   "buckleLying": false,
+   "layer": 4.1,
+   "viewRange": 10,
+   "cooldown": 0,
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/manned_turret"
+   },
+   "rateOfFire": 1,
+   "numberOfShots": 40,
+   "cooldownDuration": 90,
+   "warned": false
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/manned_turret/ultimate": {
+  "vars": {
+   "name": "Infinity Gun",
+   "viewRange": 12,
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/manned_turret"
+   }
+  },
+  "parent": "/obj/machinery/manned_turret"
+ }
+}

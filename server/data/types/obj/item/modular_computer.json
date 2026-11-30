@@ -1,0 +1,137 @@
+{
+ "/obj/item/modular_computer": {
+  "vars": {
+   "name": "modular microcomputer",
+   "desc": "A small portable microcomputer.",
+   "enabled": 0,
+   "screenOn": 1,
+   "activeProgram": null,
+   "hardwareFlag": 0,
+   "lastPowerUsage": 0,
+   "lastBatteryPercent": 0,
+   "lastWorldTime": "00:00",
+   "baseActivePowerUsage": 50,
+   "baseIdlePowerUsage": 5,
+   "icon": "icons/obj/computer.dmi",
+   "iconState": "laptop-open",
+   "iconStateUnpowered": null,
+   "iconStatePowered": null,
+   "iconStateMenu": "menu",
+   "maxHardwareSize": 0,
+   "steelSheetCost": 5,
+   "integrityFailure": 50,
+   "maxIntegrity": 100,
+   "armor": {
+    "melee": 0,
+    "bullet": 20,
+    "laser": 20,
+    "energy": 100,
+    "bomb": 0,
+    "bio": 100,
+    "rad": 100,
+    "fire": 0,
+    "acid": 0
+   },
+   "allComponents": [],
+   "physical": null,
+   "hasLight": false,
+   "lightOn": false,
+   "compLightLuminosity": 3
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/modular_computer/laptop": {
+  "vars": {
+   "name": "laptop",
+   "desc": "A portable laptop computer.",
+   "icon": "icons/obj/modular_laptop.dmi",
+   "iconState": "laptop-closed",
+   "iconStatePowered": "laptop",
+   "iconStateUnpowered": "laptop-off",
+   "iconStateMenu": "menu",
+   "hardwareFlag": 2,
+   "maxHardwareSize": 2,
+   "wClass": 3,
+   "itemFlags": 16,
+   "screenOn": 0,
+   "startOpen": true,
+   "iconStateClosed": "laptop-closed",
+   "wClassOpen": 4,
+   "slowdownOpen": true
+  },
+  "parent": "/obj/item/modular_computer"
+ },
+ "/obj/item/modular_computer/laptop/buildable": {
+  "vars": {
+   "startOpen": false
+  },
+  "parent": "/obj/item/modular_computer/laptop"
+ },
+ "/obj/item/modular_computer/laptop/preset": {
+  "vars": {},
+  "parent": "/obj/item/modular_computer/laptop"
+ },
+ "/obj/item/modular_computer/laptop/preset/civillian": {
+  "vars": {
+   "desc": "A low-end laptop often used for personal recreation."
+  },
+  "parent": "/obj/item/modular_computer/laptop/preset"
+ },
+ "/obj/item/modular_computer/processor": {
+  "vars": {
+   "name": "processing unit",
+   "desc": "You shouldn't see this. If you do, report it.",
+   "icon": null,
+   "iconState": null,
+   "iconStateUnpowered": null,
+   "iconStateMenu": null,
+   "hardwareFlag": 0,
+   "machineryComputer": null
+  },
+  "parent": "/obj/item/modular_computer"
+ },
+ "/obj/item/modular_computer/tablet": {
+  "vars": {
+   "name": "tablet computer",
+   "icon": "icons/obj/modular_tablet.dmi",
+   "iconState": "tablet-red",
+   "iconStateUnpowered": "tablet",
+   "iconStatePowered": "tablet",
+   "iconStateMenu": "menu",
+   "hardwareFlag": 4,
+   "maxHardwareSize": 1,
+   "wClass": 2,
+   "steelSheetCost": 1,
+   "slotFlags": 768,
+   "hasLight": true,
+   "compLightLuminosity": 2.3,
+   "finishColor": null
+  },
+  "parent": "/obj/item/modular_computer"
+ },
+ "/obj/item/modular_computer/tablet/preset": {
+  "vars": {},
+  "parent": "/obj/item/modular_computer/tablet"
+ },
+ "/obj/item/modular_computer/tablet/preset/cheap": {
+  "vars": {
+   "desc": "A low-end tablet often seen among low ranked station personnel."
+  },
+  "parent": "/obj/item/modular_computer/tablet/preset"
+ },
+ "/obj/item/modular_computer/tablet/syndicate_contract_uplink": {
+  "vars": {
+   "name": "tablet computer",
+   "icon": "icons/obj/modular_tablet.dmi",
+   "iconState": "tablet-red",
+   "iconStateUnpowered": "tablet",
+   "iconStatePowered": "tablet",
+   "iconStateMenu": "hostile",
+   "wClass": 2,
+   "slotFlags": 768,
+   "compLightLuminosity": 4.3,
+   "finishColor": "red"
+  },
+  "parent": "/obj/item/modular_computer/tablet"
+ }
+}

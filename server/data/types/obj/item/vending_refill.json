@@ -1,0 +1,299 @@
+{
+ "/obj/item/vending_refill": {
+  "vars": {
+   "name": "resupply canister",
+   "machineName": "Generic",
+   "icon": "icons/obj/vending_restock.dmi",
+   "iconState": "refill_snack",
+   "itemState": "restock_unit",
+   "desc": "A vending machine restock cart.",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "flags1": 32,
+   "force": 7,
+   "throwforce": 10,
+   "throwSpeed": 1,
+   "throwRange": 7,
+   "wClass": 4,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 70,
+    "acid": 30
+   }
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/vending_refill/assist": {
+  "vars": {
+   "machineName": "Vendomat",
+   "iconState": "refill_engi"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/autodrobe": {
+  "vars": {
+   "machineName": "AutoDrobe",
+   "iconState": "refill_costume"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/boozeomat": {
+  "vars": {
+   "machineName": "Booze-O-Mat",
+   "iconState": "refill_booze"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/cart": {
+  "vars": {
+   "machineName": "PTech",
+   "iconState": "refill_smoke"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/cigarette": {
+  "vars": {
+   "machineName": "ShadyCigs Deluxe",
+   "iconState": "refill_smoke"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/clothing": {
+  "vars": {
+   "machineName": "ClothesMate",
+   "iconState": "refill_clothes"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/coffee": {
+  "vars": {
+   "machineName": "Solar's Best Hot Drinks",
+   "iconState": "refill_joe"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/cola": {
+  "vars": {
+   "machineName": "Robust Softdrinks",
+   "iconState": "refill_cola"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/dinnerware": {
+  "vars": {
+   "machineName": "Plasteel Chef's Dinnerware Vendor",
+   "iconState": "refill_smoke"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/donksoft": {
+  "vars": {
+   "machineName": "Donksoft Toy Vendor",
+   "iconState": "refill_donksoft"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/engineering": {
+  "vars": {
+   "machineName": "Robco Tool Maker",
+   "iconState": "refill_engi"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/engivend": {
+  "vars": {
+   "machineName": "Engi-Vend",
+   "iconState": "refill_engi"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/games": {
+  "vars": {
+   "machineName": " Good Clean Fun",
+   "iconState": "refill_games"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/hydronutrients": {
+  "vars": {
+   "machineName": "NutriMax",
+   "iconState": "refill_plant"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/hydroseeds": {
+  "vars": {
+   "machineName": "MegaSeed Servitor",
+   "iconState": "refill_plant"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/medical": {
+  "vars": {
+   "machineName": "NanoMed Plus",
+   "iconState": "refill_medical"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/modularpc": {
+  "vars": {
+   "machineName": "Deluxe Silicate Selections",
+   "iconState": "refill_engi"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/robotics": {
+  "vars": {
+   "machineName": "Robotech Deluxe",
+   "iconState": "refill_engi"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/security": {
+  "vars": {
+   "iconState": "refill_sec"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/snack": {
+  "vars": {
+   "machineName": "Getmore Chocolate Corp"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/sovietsoda": {
+  "vars": {
+   "machineName": "BODA",
+   "iconState": "refill_cola"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/sustenance": {
+  "vars": {
+   "machineName": "Sustenance Vendor",
+   "iconState": "refill_snack"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/wallmed": {
+  "vars": {
+   "machineName": "NanoMed",
+   "iconState": "refill_medical"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/wardrobe": {
+  "vars": {
+   "iconState": "refill_clothes"
+  },
+  "parent": "/obj/item/vending_refill"
+ },
+ "/obj/item/vending_refill/wardrobe/atmos_wardrobe": {
+  "vars": {
+   "machineName": "AtmosDrobe"
+  },
+  "parent": "/obj/item/vending_refill/wardrobe"
+ },
+ "/obj/item/vending_refill/wardrobe/bar_wardrobe": {
+  "vars": {
+   "machineName": "BarDrobe"
+  },
+  "parent": "/obj/item/vending_refill/wardrobe"
+ },
+ "/obj/item/vending_refill/wardrobe/cargo_wardrobe": {
+  "vars": {
+   "machineName": "CargoDrobe"
+  },
+  "parent": "/obj/item/vending_refill/wardrobe"
+ },
+ "/obj/item/vending_refill/wardrobe/chap_wardrobe": {
+  "vars": {
+   "machineName": "ChapDrobe"
+  },
+  "parent": "/obj/item/vending_refill/wardrobe"
+ },
+ "/obj/item/vending_refill/wardrobe/chef_wardrobe": {
+  "vars": {
+   "machineName": "ChefDrobe"
+  },
+  "parent": "/obj/item/vending_refill/wardrobe"
+ },
+ "/obj/item/vending_refill/wardrobe/chem_wardrobe": {
+  "vars": {
+   "machineName": "ChemDrobe"
+  },
+  "parent": "/obj/item/vending_refill/wardrobe"
+ },
+ "/obj/item/vending_refill/wardrobe/curator_wardrobe": {
+  "vars": {
+   "machineName": "CuraDrobe"
+  },
+  "parent": "/obj/item/vending_refill/wardrobe"
+ },
+ "/obj/item/vending_refill/wardrobe/engi_wardrobe": {
+  "vars": {
+   "machineName": "EngiDrobe"
+  },
+  "parent": "/obj/item/vending_refill/wardrobe"
+ },
+ "/obj/item/vending_refill/wardrobe/gene_wardrobe": {
+  "vars": {
+   "machineName": "GeneDrobe"
+  },
+  "parent": "/obj/item/vending_refill/wardrobe"
+ },
+ "/obj/item/vending_refill/wardrobe/hydro_wardrobe": {
+  "vars": {
+   "machineName": "HyDrobe"
+  },
+  "parent": "/obj/item/vending_refill/wardrobe"
+ },
+ "/obj/item/vending_refill/wardrobe/jani_wardrobe": {
+  "vars": {
+   "machineName": "JaniDrobe"
+  },
+  "parent": "/obj/item/vending_refill/wardrobe"
+ },
+ "/obj/item/vending_refill/wardrobe/law_wardrobe": {
+  "vars": {
+   "machineName": "LawDrobe"
+  },
+  "parent": "/obj/item/vending_refill/wardrobe"
+ },
+ "/obj/item/vending_refill/wardrobe/medi_wardrobe": {
+  "vars": {
+   "machineName": "MediDrobe"
+  },
+  "parent": "/obj/item/vending_refill/wardrobe"
+ },
+ "/obj/item/vending_refill/wardrobe/robo_wardrobe": {
+  "vars": {
+   "machineName": "RoboDrobe"
+  },
+  "parent": "/obj/item/vending_refill/wardrobe"
+ },
+ "/obj/item/vending_refill/wardrobe/science_wardrobe": {
+  "vars": {
+   "machineName": "SciDrobe"
+  },
+  "parent": "/obj/item/vending_refill/wardrobe"
+ },
+ "/obj/item/vending_refill/wardrobe/sec_wardrobe": {
+  "vars": {
+   "machineName": "SecDrobe"
+  },
+  "parent": "/obj/item/vending_refill/wardrobe"
+ },
+ "/obj/item/vending_refill/wardrobe/viro_wardrobe": {
+  "vars": {
+   "machineName": "ViroDrobe"
+  },
+  "parent": "/obj/item/vending_refill/wardrobe"
+ }
+}

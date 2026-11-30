@@ -1,0 +1,6190 @@
+{
+ "/datum/chemical_reaction": {
+  "vars": {
+   "name": null,
+   "id": null,
+   "results": {
+    "$new": "/list"
+   },
+   "requiredReagents": {
+    "$new": "/list"
+   },
+   "requiredCatalysts": {
+    "$new": "/list"
+   },
+   "requiredContainer": null,
+   "requiredOther": 0,
+   "mobReact": true,
+   "requiredTemp": 0,
+   "isColdRecipe": 0,
+   "mixMessage": "The solution begins to bubble.",
+   "mixSound": "sound/effects/bubbles.ogg"
+  },
+  "parent": "/datum"
+ },
+ "/datum/chemical_reaction/acetone": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/acetone"
+   },
+   "id": {
+    "$type": "/datum/reagent/acetone"
+   },
+   "results": {
+    "/datum/reagent/acetone": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/oil": 1,
+    "/datum/reagent/fuel": 1,
+    "/datum/reagent/oxygen": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/acidspit": {
+  "vars": {
+   "name": "Acid Spit",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/acid_spit"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/acid_spit": 6
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/acid": 1,
+    "/datum/reagent/consumable/ethanol/wine": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/alexander": {
+  "vars": {
+   "name": "Alexander",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/alexander"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/alexander": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/cognac": 1,
+    "/datum/reagent/consumable/ethanol/creme_de_cacao": 1,
+    "/datum/reagent/consumable/cream": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/alliescocktail": {
+  "vars": {
+   "name": "Allies Cocktail",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/alliescocktail"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/alliescocktail": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/martini": 1,
+    "/datum/reagent/consumable/ethanol/vodka": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/aloe": {
+  "vars": {
+   "name": "Aloe",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/aloe"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/aloe": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/irish_cream": 1,
+    "/datum/reagent/consumable/watermelonjuice": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/amasec": {
+  "vars": {
+   "name": "Amasec",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/amasec"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/amasec": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/iron": 1,
+    "/datum/reagent/consumable/ethanol/wine": 5,
+    "/datum/reagent/consumable/ethanol/vodka": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/ammonia": {
+  "vars": {
+   "name": "Ammonia",
+   "id": {
+    "$type": "/datum/reagent/ammonia"
+   },
+   "results": {
+    "/datum/reagent/ammonia": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/hydrogen": 3,
+    "/datum/reagent/nitrogen": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/anacea": {
+  "vars": {
+   "name": "Anacea",
+   "id": {
+    "$type": "/datum/reagent/toxin/anacea"
+   },
+   "results": {
+    "/datum/reagent/toxin/anacea": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/medicine/haloperidol": 1,
+    "/datum/reagent/impedrezene": 1,
+    "/datum/reagent/uranium/radium": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/andalusia": {
+  "vars": {
+   "name": "Andalusia",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/andalusia"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/andalusia": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/rum": 1,
+    "/datum/reagent/consumable/ethanol/whiskey": 1,
+    "/datum/reagent/consumable/lemonjuice": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/antifreeze": {
+  "vars": {
+   "name": "Anti-freeze",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/antifreeze"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/antifreeze": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/vodka": 2,
+    "/datum/reagent/consumable/cream": 1,
+    "/datum/reagent/consumable/ice": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/antihol": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/medicine/antihol"
+   },
+   "id": {
+    "$type": "/datum/reagent/medicine/antihol"
+   },
+   "results": {
+    "/datum/reagent/medicine/antihol": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol": 1,
+    "/datum/reagent/medicine/charcoal": 1,
+    "/datum/reagent/copper": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/aranesp": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/drug/aranesp"
+   },
+   "id": {
+    "$type": "/datum/reagent/drug/aranesp"
+   },
+   "results": {
+    "/datum/reagent/drug/aranesp": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/medicine/epinephrine": 1,
+    "/datum/reagent/medicine/atropine": 1,
+    "/datum/reagent/medicine/morphine": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/arnold_palmer": {
+  "vars": {
+   "name": "Arnold Palmer",
+   "id": {
+    "$type": "/datum/reagent/consumable/tea/arnold_palmer"
+   },
+   "results": {
+    "/datum/reagent/consumable/tea/arnold_palmer": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/tea": 1,
+    "/datum/reagent/consumable/lemonade": 1
+   },
+   "mixMessage": "The smells of fresh green grass and sand traps waft through the air as the mixture turns a friendly yellow-orange."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/ash": {
+  "vars": {
+   "name": "Ash",
+   "id": {
+    "$type": "/datum/reagent/ash"
+   },
+   "results": {
+    "/datum/reagent/ash": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/oil": 1
+   },
+   "requiredTemp": 480
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/atomicbomb": {
+  "vars": {
+   "name": "Atomic Bomb",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/atomicbomb"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/atomicbomb": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/b52": 10,
+    "/datum/reagent/uranium": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/atropine": {
+  "vars": {
+   "name": "Atropine",
+   "id": {
+    "$type": "/datum/reagent/medicine/atropine"
+   },
+   "results": {
+    "/datum/reagent/medicine/atropine": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol": 1,
+    "/datum/reagent/acetone": 1,
+    "/datum/reagent/diethylamine": 1,
+    "/datum/reagent/phenol": 1,
+    "/datum/reagent/toxin/acid": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/b52": {
+  "vars": {
+   "name": "B-52",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/b52"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/b52": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/irish_cream": 1,
+    "/datum/reagent/consumable/ethanol/kahlua": 1,
+    "/datum/reagent/consumable/ethanol/cognac": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/bacchus_blessing": {
+  "vars": {
+   "name": "Bacchus' Blessing",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/bacchus_blessing"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/bacchus_blessing": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/hooch": 1,
+    "/datum/reagent/consumable/ethanol/absinthe": 1,
+    "/datum/reagent/consumable/ethanol/manly_dorf": 1,
+    "/datum/reagent/consumable/ethanol/syndicatebomb": 1
+   },
+   "mixMessage": "<span class='warning'>The mixture turns to a sickening froth.</span>"
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/bahama_mama": {
+  "vars": {
+   "name": "Bahama mama",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/bahama_mama"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/bahama_mama": 6
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/rum": 2,
+    "/datum/reagent/consumable/orangejuice": 2,
+    "/datum/reagent/consumable/limejuice": 1,
+    "/datum/reagent/consumable/ice": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/bananahonk": {
+  "vars": {
+   "name": "Banana Honk",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/bananahonk"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/bananahonk": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/laughter": 1,
+    "/datum/reagent/consumable/cream": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/barbers_aid": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/barbers_aid"
+   },
+   "id": {
+    "$type": "/datum/reagent/barbers_aid"
+   },
+   "results": {
+    "/datum/reagent/barbers_aid": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/carpet": 1,
+    "/datum/reagent/uranium/radium": 1,
+    "/datum/reagent/drug/space_drugs": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/barefoot": {
+  "vars": {
+   "name": "Barefoot",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/barefoot"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/barefoot": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/berryjuice": 1,
+    "/datum/reagent/consumable/cream": 1,
+    "/datum/reagent/consumable/ethanol/vermouth": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/bastion_bourbon": {
+  "vars": {
+   "name": "Bastion Bourbon",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/bastion_bourbon"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/bastion_bourbon": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/tea": 1,
+    "/datum/reagent/consumable/ethanol/creme_de_menthe": 1,
+    "/datum/reagent/consumable/triple_citrus": 1,
+    "/datum/reagent/consumable/berryjuice": 1
+   },
+   "mixMessage": "You catch an aroma of hot tea and fruits as the mix blends into a blue-green color."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/bath_salts": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/drug/bath_salts"
+   },
+   "id": {
+    "$type": "/datum/reagent/drug/bath_salts"
+   },
+   "results": {
+    "/datum/reagent/drug/bath_salts": 7
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/bad_food": 1,
+    "/datum/reagent/saltpetre": 1,
+    "/datum/reagent/consumable/nutriment": 1,
+    "/datum/reagent/space_cleaner": 1,
+    "/datum/reagent/consumable/enzyme": 1,
+    "/datum/reagent/consumable/tea": 1,
+    "/datum/reagent/mercury": 1
+   },
+   "requiredTemp": 374
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/beepsky_smash": {
+  "vars": {
+   "name": "Beepksy Smash",
+   "id": "beepksysmash",
+   "results": {
+    "/datum/reagent/consumable/ethanol/beepsky_smash": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/limejuice": 2,
+    "/datum/reagent/consumable/ethanol/quadruple_sec": 2,
+    "/datum/reagent/iron": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/beesplosion": {
+  "vars": {
+   "name": "Bee Explosion",
+   "id": "beesplosion",
+   "requiredReagents": {
+    "/datum/reagent/consumable/honey": 1,
+    "/datum/reagent/medicine/strange_reagent": 1,
+    "/datum/reagent/uranium/radium": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/between_the_sheets": {
+  "vars": {
+   "name": "Between the Sheets",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/between_the_sheets"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/between_the_sheets": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/rum": 1,
+    "/datum/reagent/consumable/ethanol/sidecar": 4
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/bilk": {
+  "vars": {
+   "name": "Bilk",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/bilk"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/bilk": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/milk": 1,
+    "/datum/reagent/consumable/ethanol/beer": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/black_russian": {
+  "vars": {
+   "name": "Black Russian",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/black_russian"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/black_russian": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/vodka": 3,
+    "/datum/reagent/consumable/ethanol/kahlua": 2
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/blackpowder": {
+  "vars": {
+   "name": "Black Powder",
+   "id": {
+    "$type": "/datum/reagent/blackpowder"
+   },
+   "results": {
+    "/datum/reagent/blackpowder": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/saltpetre": 1,
+    "/datum/reagent/medicine/charcoal": 1,
+    "/datum/reagent/sulfur": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/blank_paper": {
+  "vars": {
+   "name": "Blank Paper",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/blank_paper"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/blank_paper": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/silencer": 1,
+    "/datum/reagent/consumable/nothing": 1,
+    "/datum/reagent/consumable/nuka_cola": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/blazaam": {
+  "vars": {
+   "name": "Blazaam",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/blazaam"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/blazaam": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/gin": 2,
+    "/datum/reagent/consumable/peachjuice": 1,
+    "/datum/reagent/bluespace": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/bloody_mary": {
+  "vars": {
+   "name": "Bloody Mary",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/bloody_mary"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/bloody_mary": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/vodka": 1,
+    "/datum/reagent/consumable/tomatojuice": 2,
+    "/datum/reagent/consumable/limejuice": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/bluecherryshake": {
+  "vars": {
+   "name": "Blue Cherry Shake",
+   "id": {
+    "$type": "/datum/reagent/consumable/bluecherryshake"
+   },
+   "results": {
+    "/datum/reagent/consumable/bluecherryshake": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/bluecherryjelly": 1,
+    "/datum/reagent/consumable/ice": 1,
+    "/datum/reagent/consumable/cream": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/bonehurtingjuice": {
+  "vars": {
+   "name": "Bone Hurting Juice",
+   "id": {
+    "$type": "/datum/reagent/toxin/bonehurtingjuice"
+   },
+   "results": {
+    "/datum/reagent/toxin/bonehurtingjuice": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/mutagen": 1,
+    "/datum/reagent/toxin/itching_powder": 3,
+    "/datum/reagent/consumable/milk": 1
+   },
+   "mixMessage": "<span class='danger'>The mixture suddenly becomes clear and looks a lot like water. You feel a strong urge to drink it.</span>"
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/booger": {
+  "vars": {
+   "name": "Booger",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/booger"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/booger": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/cream": 1,
+    "/datum/reagent/consumable/banana": 1,
+    "/datum/reagent/consumable/ethanol/rum": 1,
+    "/datum/reagent/consumable/watermelonjuice": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/branca_menta": {
+  "vars": {
+   "name": "Branca Menta",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/branca_menta"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/branca_menta": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/fernet": 1,
+    "/datum/reagent/consumable/ethanol/creme_de_menthe": 1,
+    "/datum/reagent/consumable/ice": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/brave_bull": {
+  "vars": {
+   "name": "Brave Bull",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/brave_bull"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/brave_bull": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/tequila": 2,
+    "/datum/reagent/consumable/ethanol/kahlua": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/bug_spray": {
+  "vars": {
+   "name": "Bug Spray",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/bug_spray"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/bug_spray": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/triple_sec": 2,
+    "/datum/reagent/consumable/lemon_lime": 1,
+    "/datum/reagent/consumable/ethanol/rum": 2,
+    "/datum/reagent/consumable/ethanol/vodka": 1
+   },
+   "mixMessage": "The faint aroma of summer camping trips wafts through the air; but what's that buzzing noise?",
+   "mixSound": "sound/creatures/bee.ogg"
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/cafe_latte": {
+  "vars": {
+   "name": "Cafe Latte",
+   "id": {
+    "$type": "/datum/reagent/consumable/cafe_latte"
+   },
+   "results": {
+    "/datum/reagent/consumable/cafe_latte": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/coffee": 1,
+    "/datum/reagent/consumable/milk": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/cakebatter": {
+  "vars": {
+   "name": "Cake Batter",
+   "id": "cakebatter",
+   "requiredReagents": {
+    "/datum/reagent/consumable/eggyolk": 15,
+    "/datum/reagent/consumable/flour": 15,
+    "/datum/reagent/consumable/sugar": 5
+   },
+   "mixMessage": "The ingredients form a cake batter."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/cakebatter/vegan": {
+  "vars": {
+   "id": "vegancakebatter",
+   "requiredReagents": {
+    "/datum/reagent/consumable/soymilk": 15,
+    "/datum/reagent/consumable/flour": 15,
+    "/datum/reagent/consumable/sugar": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction/cakebatter"
+ },
+ "/datum/chemical_reaction/calomel": {
+  "vars": {
+   "name": "Calomel",
+   "id": {
+    "$type": "/datum/reagent/medicine/calomel"
+   },
+   "results": {
+    "/datum/reagent/medicine/calomel": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/mercury": 1,
+    "/datum/reagent/chlorine": 1
+   },
+   "requiredTemp": 374
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/candlefication": {
+  "vars": {
+   "name": "Candlefication",
+   "id": "candlefication",
+   "requiredReagents": {
+    "/datum/reagent/liquidgibs": 5,
+    "/datum/reagent/oxygen": 5
+   },
+   "requiredTemp": 374,
+   "mobReact": false
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/capsaicincondensation": {
+  "vars": {
+   "name": "Capsaicincondensation",
+   "id": "capsaicincondensation",
+   "results": {
+    "/datum/reagent/consumable/condensedcapsaicin": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/capsaicin": 1,
+    "/datum/reagent/consumable/ethanol": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/caramel": {
+  "vars": {
+   "name": "Caramel",
+   "id": {
+    "$type": "/datum/reagent/consumable/caramel"
+   },
+   "results": {
+    "/datum/reagent/consumable/caramel": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/sugar": 1
+   },
+   "requiredTemp": 413.15,
+   "mobReact": false
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/caramel_burned": {
+  "vars": {
+   "name": "Caramel burned",
+   "id": "caramel_burned",
+   "results": {
+    "/datum/reagent/carbon": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/caramel": 1
+   },
+   "requiredTemp": 483.15,
+   "mobReact": false
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/carbondioxide": {
+  "vars": {
+   "name": "Direct Carbon Oxidation",
+   "id": "burningcarbon",
+   "results": {
+    "/datum/reagent/carbondioxide": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/carbon": 1,
+    "/datum/reagent/oxygen": 2
+   },
+   "requiredTemp": 777
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/carpet": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/carpet"
+   },
+   "id": {
+    "$type": "/datum/reagent/carpet"
+   },
+   "results": {
+    "/datum/reagent/carpet": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/drug/space_drugs": 1,
+    "/datum/reagent/blood": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/changelingsting": {
+  "vars": {
+   "name": "Changeling Sting",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/changelingsting"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/changelingsting": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/screwdrivercocktail": 1,
+    "/datum/reagent/consumable/lemon_lime": 2
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/charcoal": {
+  "vars": {
+   "name": "Charcoal",
+   "id": {
+    "$type": "/datum/reagent/medicine/charcoal"
+   },
+   "results": {
+    "/datum/reagent/medicine/charcoal": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/ash": 1,
+    "/datum/reagent/consumable/sodiumchloride": 1
+   },
+   "mixMessage": "The mixture yields a fine black powder.",
+   "requiredTemp": 380
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/cheesewheel": {
+  "vars": {
+   "name": "Cheesewheel",
+   "id": "cheesewheel",
+   "requiredReagents": {
+    "/datum/reagent/consumable/milk": 40
+   },
+   "requiredCatalysts": {
+    "/datum/reagent/consumable/enzyme": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/cherryshake": {
+  "vars": {
+   "name": "Cherry Shake",
+   "id": {
+    "$type": "/datum/reagent/consumable/cherryshake"
+   },
+   "results": {
+    "/datum/reagent/consumable/cherryshake": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/cherryjelly": 1,
+    "/datum/reagent/consumable/ice": 1,
+    "/datum/reagent/consumable/cream": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/chloralhydrate": {
+  "vars": {
+   "name": "Chloral Hydrate",
+   "id": {
+    "$type": "/datum/reagent/toxin/chloralhydrate"
+   },
+   "results": {
+    "/datum/reagent/toxin/chloralhydrate": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol": 1,
+    "/datum/reagent/chlorine": 3,
+    "/datum/reagent/water": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/chocolate_bar": {
+  "vars": {
+   "name": "Chocolate Bar",
+   "id": "chocolate_bar",
+   "requiredReagents": {
+    "/datum/reagent/consumable/soymilk": 2,
+    "/datum/reagent/consumable/coco": 2,
+    "/datum/reagent/consumable/sugar": 2
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/chocolate_bar2": {
+  "vars": {
+   "name": "Chocolate Bar",
+   "id": "chocolate_bar",
+   "requiredReagents": {
+    "/datum/reagent/consumable/milk/chocolate_milk": 4,
+    "/datum/reagent/consumable/sugar": 2
+   },
+   "mobReact": false
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/chocolate_milk": {
+  "vars": {
+   "name": "chocolate milk",
+   "id": {
+    "$type": "/datum/reagent/consumable/milk/chocolate_milk"
+   },
+   "results": {
+    "/datum/reagent/consumable/milk/chocolate_milk": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/milk": 1,
+    "/datum/reagent/consumable/coco": 1
+   },
+   "mixMessage": "The color changes as the mixture blends smoothly."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/chocolatepudding": {
+  "vars": {
+   "name": "Chocolate Pudding",
+   "id": {
+    "$type": "/datum/reagent/consumable/chocolatepudding"
+   },
+   "results": {
+    "/datum/reagent/consumable/chocolatepudding": 20
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/milk/chocolate_milk": 10,
+    "/datum/reagent/consumable/eggyolk": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/clf3": {
+  "vars": {
+   "name": "Chlorine Trifluoride",
+   "id": {
+    "$type": "/datum/reagent/clf3"
+   },
+   "results": {
+    "/datum/reagent/clf3": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/chlorine": 1,
+    "/datum/reagent/fluorine": 3
+   },
+   "requiredTemp": 424
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/clonexadone": {
+  "vars": {
+   "name": "Clonexadone",
+   "id": {
+    "$type": "/datum/reagent/medicine/clonexadone"
+   },
+   "results": {
+    "/datum/reagent/medicine/clonexadone": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/medicine/cryoxadone": 1,
+    "/datum/reagent/sodium": 1
+   },
+   "requiredCatalysts": {
+    "/datum/reagent/toxin/plasma": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/coffee": {
+  "vars": {
+   "name": "Coffee",
+   "id": {
+    "$type": "/datum/reagent/consumable/coffee"
+   },
+   "results": {
+    "/datum/reagent/consumable/coffee": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/coffeepowder": 1,
+    "/datum/reagent/water": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/colorful_reagent": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/colorful_reagent"
+   },
+   "id": {
+    "$type": "/datum/reagent/colorful_reagent"
+   },
+   "results": {
+    "/datum/reagent/colorful_reagent": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/stable_plasma": 1,
+    "/datum/reagent/uranium/radium": 1,
+    "/datum/reagent/drug/space_drugs": 1,
+    "/datum/reagent/medicine/cryoxadone": 1,
+    "/datum/reagent/consumable/triple_citrus": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/concentrated_barbers_aid": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/concentrated_barbers_aid"
+   },
+   "id": {
+    "$type": "/datum/reagent/concentrated_barbers_aid"
+   },
+   "results": {
+    "/datum/reagent/concentrated_barbers_aid": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/barbers_aid": 1,
+    "/datum/reagent/toxin/mutagen": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/corazone": {
+  "vars": {
+   "name": "Corazone",
+   "id": {
+    "$type": "/datum/reagent/medicine/corazone"
+   },
+   "results": {
+    "/datum/reagent/medicine/corazone": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/phenol": 2,
+    "/datum/reagent/lithium": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/corgium": {
+  "vars": {
+   "name": "corgium",
+   "id": "corgium",
+   "requiredReagents": {
+    "/datum/reagent/consumable/nutriment": 1,
+    "/datum/reagent/colorful_reagent": 1,
+    "/datum/reagent/medicine/strange_reagent": 1,
+    "/datum/reagent/blood": 1
+   },
+   "requiredTemp": 374
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/corn_syrup": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/consumable/corn_syrup"
+   },
+   "id": {
+    "$type": "/datum/reagent/consumable/corn_syrup"
+   },
+   "results": {
+    "/datum/reagent/consumable/corn_syrup": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/corn_starch": 1,
+    "/datum/reagent/toxin/acid": 1
+   },
+   "requiredTemp": 374
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/crank": {
+  "vars": {
+   "name": "Crank",
+   "id": {
+    "$type": "/datum/reagent/drug/crank"
+   },
+   "results": {
+    "/datum/reagent/drug/crank": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/medicine/diphenhydramine": 1,
+    "/datum/reagent/ammonia": 1,
+    "/datum/reagent/lithium": 1,
+    "/datum/reagent/toxin/acid": 1,
+    "/datum/reagent/fuel": 1
+   },
+   "mixMessage": "The mixture violently reacts, leaving behind a few crystalline shards.",
+   "requiredTemp": 390
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/cream_soda": {
+  "vars": {
+   "name": "Cream Soda",
+   "id": {
+    "$type": "/datum/reagent/consumable/cream_soda"
+   },
+   "results": {
+    "/datum/reagent/consumable/cream_soda": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/sugar": 2,
+    "/datum/reagent/consumable/sodawater": 2,
+    "/datum/reagent/consumable/vanilla": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/crevice_spike": {
+  "vars": {
+   "name": "Crevice Spike",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/crevice_spike"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/crevice_spike": 6
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/limejuice": 2,
+    "/datum/reagent/consumable/capsaicin": 4
+   },
+   "mixMessage": "The mixture stings your eyes as it settles."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/cryostylane": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/cryostylane"
+   },
+   "id": {
+    "$type": "/datum/reagent/cryostylane"
+   },
+   "results": {
+    "/datum/reagent/cryostylane": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/water": 1,
+    "/datum/reagent/stable_plasma": 1,
+    "/datum/reagent/nitrogen": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/cryostylane_oxygen": {
+  "vars": {
+   "name": "ephemeral cryostylane reaction",
+   "id": "cryostylane_oxygen",
+   "results": {
+    "/datum/reagent/cryostylane": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/cryostylane": 1,
+    "/datum/reagent/oxygen": 1
+   },
+   "mobReact": false
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/cryoxadone": {
+  "vars": {
+   "name": "Cryoxadone",
+   "id": {
+    "$type": "/datum/reagent/medicine/cryoxadone"
+   },
+   "results": {
+    "/datum/reagent/medicine/cryoxadone": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/stable_plasma": 1,
+    "/datum/reagent/acetone": 1,
+    "/datum/reagent/toxin/mutagen": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/cryptobiolin": {
+  "vars": {
+   "name": "Cryptobiolin",
+   "id": {
+    "$type": "/datum/reagent/cryptobiolin"
+   },
+   "results": {
+    "/datum/reagent/cryptobiolin": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/potassium": 1,
+    "/datum/reagent/oxygen": 1,
+    "/datum/reagent/consumable/sugar": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/cuba_libre": {
+  "vars": {
+   "name": "Cuba Libre",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/cuba_libre"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/cuba_libre": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/rum_coke": 3,
+    "/datum/reagent/consumable/limejuice": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/cyanide": {
+  "vars": {
+   "name": "Cyanide",
+   "id": {
+    "$type": "/datum/reagent/toxin/cyanide"
+   },
+   "results": {
+    "/datum/reagent/toxin/cyanide": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/oil": 1,
+    "/datum/reagent/ammonia": 1,
+    "/datum/reagent/oxygen": 1
+   },
+   "requiredTemp": 380
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/demonsblood": {
+  "vars": {
+   "name": "Demons Blood",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/demonsblood"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/demonsblood": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/rum": 1,
+    "/datum/reagent/consumable/spacemountainwind": 1,
+    "/datum/reagent/blood": 1,
+    "/datum/reagent/consumable/dr_gibb": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/devilskiss": {
+  "vars": {
+   "name": "Devils Kiss",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/devilskiss"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/devilskiss": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/blood": 1,
+    "/datum/reagent/consumable/ethanol/kahlua": 1,
+    "/datum/reagent/consumable/ethanol/rum": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/diethylamine": {
+  "vars": {
+   "name": "Diethylamine",
+   "id": {
+    "$type": "/datum/reagent/diethylamine"
+   },
+   "results": {
+    "/datum/reagent/diethylamine": 2
+   },
+   "requiredReagents": {
+    "$raw": "list (/datum/reagent/ammonia = 1, /datum/reagent/consumable/ethanol = 1)"
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/diphenhydramine": {
+  "vars": {
+   "name": "Diphenhydramine",
+   "id": {
+    "$type": "/datum/reagent/medicine/diphenhydramine"
+   },
+   "results": {
+    "/datum/reagent/medicine/diphenhydramine": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/oil": 1,
+    "/datum/reagent/carbon": 1,
+    "/datum/reagent/bromine": 1,
+    "/datum/reagent/diethylamine": 1,
+    "/datum/reagent/consumable/ethanol": 1
+   },
+   "mixMessage": "The mixture dries into a pale blue powder."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/doctor_delight": {
+  "vars": {
+   "name": "The Doctor's Delight",
+   "id": "doctordelight",
+   "results": {
+    "/datum/reagent/consumable/doctor_delight": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/limejuice": 1,
+    "/datum/reagent/consumable/tomatojuice": 1,
+    "/datum/reagent/consumable/orangejuice": 1,
+    "/datum/reagent/consumable/cream": 1,
+    "/datum/reagent/medicine/cryoxadone": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/dough": {
+  "vars": {
+   "name": "Dough",
+   "id": "dough",
+   "requiredReagents": {
+    "/datum/reagent/water": 10,
+    "/datum/reagent/consumable/flour": 15
+   },
+   "mixMessage": "The ingredients form a dough."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/driestmartini": {
+  "vars": {
+   "name": "Driest Martini",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/driestmartini"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/driestmartini": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/nothing": 1,
+    "/datum/reagent/consumable/ethanol/gin": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/drunkenblumpkin": {
+  "vars": {
+   "name": "Drunken Blumpkin",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/drunkenblumpkin"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/drunkenblumpkin": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/blumpkinjuice": 1,
+    "/datum/reagent/consumable/ethanol/irish_cream": 2,
+    "/datum/reagent/consumable/ice": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/drying_agent": {
+  "vars": {
+   "name": "Drying agent",
+   "id": {
+    "$type": "/datum/reagent/drying_agent"
+   },
+   "results": {
+    "/datum/reagent/drying_agent": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/stable_plasma": 2,
+    "/datum/reagent/consumable/ethanol": 1,
+    "/datum/reagent/sodium": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/duplex": {
+  "vars": {
+   "name": "Duplex",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/duplex"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/duplex": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/hcider": 2,
+    "/datum/reagent/consumable/applejuice": 1,
+    "/datum/reagent/consumable/berryjuice": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/eggnog": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/consumable/ethanol/eggnog"
+   },
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/eggnog"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/eggnog": 15
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/rum": 5,
+    "/datum/reagent/consumable/cream": 5,
+    "/datum/reagent/consumable/eggyolk": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/emp_pulse": {
+  "vars": {
+   "name": "EMP Pulse",
+   "id": "emp_pulse",
+   "requiredReagents": {
+    "/datum/reagent/uranium": 1,
+    "/datum/reagent/iron": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/energized_jelly": {
+  "vars": {
+   "name": "Energized Jelly",
+   "id": {
+    "$type": "/datum/reagent/teslium/energized_jelly"
+   },
+   "results": {
+    "/datum/reagent/teslium/energized_jelly": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/slimejelly": 1,
+    "/datum/reagent/teslium": 1
+   },
+   "mixMessage": "<span class='danger'>The slime jelly starts glowing intermittently.</span>"
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/ephedrine": {
+  "vars": {
+   "name": "Ephedrine",
+   "id": {
+    "$type": "/datum/reagent/medicine/ephedrine"
+   },
+   "results": {
+    "/datum/reagent/medicine/ephedrine": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/sugar": 1,
+    "/datum/reagent/oil": 1,
+    "/datum/reagent/hydrogen": 1,
+    "/datum/reagent/diethylamine": 1
+   },
+   "mixMessage": "The solution fizzes and gives off toxic fumes."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/epinephrine": {
+  "vars": {
+   "name": "Epinephrine",
+   "id": {
+    "$type": "/datum/reagent/medicine/epinephrine"
+   },
+   "results": {
+    "/datum/reagent/medicine/epinephrine": 6
+   },
+   "requiredReagents": {
+    "/datum/reagent/phenol": 1,
+    "/datum/reagent/acetone": 1,
+    "/datum/reagent/diethylamine": 1,
+    "/datum/reagent/oxygen": 1,
+    "/datum/reagent/chlorine": 1,
+    "/datum/reagent/hydrogen": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/erikasurprise": {
+  "vars": {
+   "name": "Erika Surprise",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/erikasurprise"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/erikasurprise": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/ale": 1,
+    "/datum/reagent/consumable/limejuice": 1,
+    "/datum/reagent/consumable/ethanol/whiskey": 1,
+    "/datum/reagent/consumable/banana": 1,
+    "/datum/reagent/consumable/ice": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/facid": {
+  "vars": {
+   "name": "Fluorosulfuric acid",
+   "id": {
+    "$type": "/datum/reagent/toxin/acid/fluacid"
+   },
+   "results": {
+    "/datum/reagent/toxin/acid/fluacid": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/acid": 1,
+    "/datum/reagent/fluorine": 1,
+    "/datum/reagent/hydrogen": 1,
+    "/datum/reagent/potassium": 1
+   },
+   "requiredTemp": 380
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/fanciulli": {
+  "vars": {
+   "name": "Fanciulli",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/fanciulli"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/fanciulli": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/manhattan": 1,
+    "/datum/reagent/consumable/ethanol/fernet": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/fentanyl": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/toxin/fentanyl"
+   },
+   "id": {
+    "$type": "/datum/reagent/toxin/fentanyl"
+   },
+   "results": {
+    "/datum/reagent/toxin/fentanyl": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/drug/space_drugs": 1
+   },
+   "requiredTemp": 674
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/fernet_cola": {
+  "vars": {
+   "name": "Fernet Cola",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/fernet_cola"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/fernet_cola": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/fernet": 1,
+    "/datum/reagent/consumable/space_cola": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/fetching_fizz": {
+  "vars": {
+   "name": "Fetching Fizz",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/fetching_fizz"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/fetching_fizz": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/nuka_cola": 1,
+    "/datum/reagent/iron": 1
+   },
+   "mixMessage": "The mixture slightly vibrates before settling."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/firefighting_foam": {
+  "vars": {
+   "name": "Firefighting Foam",
+   "id": {
+    "$type": "/datum/reagent/firefighting_foam"
+   },
+   "results": {
+    "/datum/reagent/firefighting_foam": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/stabilizing_agent": 1,
+    "/datum/reagent/fluorosurfactant": 1,
+    "/datum/reagent/carbon": 1
+   },
+   "requiredTemp": 200,
+   "isColdRecipe": 1
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/flash_powder": {
+  "vars": {
+   "name": "Flash powder",
+   "id": {
+    "$type": "/datum/reagent/flash_powder"
+   },
+   "results": {
+    "/datum/reagent/flash_powder": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/aluminium": 1,
+    "/datum/reagent/potassium": 1,
+    "/datum/reagent/sulfur": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/flash_powder_flash": {
+  "vars": {
+   "name": "Flash powder activation",
+   "id": "flash_powder_flash",
+   "requiredReagents": {
+    "/datum/reagent/flash_powder": 1
+   },
+   "requiredTemp": 374
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/foam": {
+  "vars": {
+   "name": "Foam",
+   "id": "foam",
+   "requiredReagents": {
+    "/datum/reagent/fluorosurfactant": 1,
+    "/datum/reagent/water": 1
+   },
+   "mobReact": false
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/foaming_agent": {
+  "vars": {
+   "name": "Foaming Agent",
+   "id": {
+    "$type": "/datum/reagent/foaming_agent"
+   },
+   "results": {
+    "/datum/reagent/foaming_agent": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/lithium": 1,
+    "/datum/reagent/hydrogen": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/formaldehyde": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/toxin/formaldehyde"
+   },
+   "id": "Formaldehyde",
+   "results": {
+    "/datum/reagent/toxin/formaldehyde": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol": 1,
+    "/datum/reagent/oxygen": 1,
+    "/datum/reagent/silver": 1
+   },
+   "requiredTemp": 420
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/fringe_weaver": {
+  "vars": {
+   "name": "Fringe Weaver",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/fringe_weaver"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/fringe_weaver": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol": 9,
+    "/datum/reagent/consumable/sugar": 1
+   },
+   "mixMessage": "The mix turns a pleasant cream color and foams up."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/gargle_blaster": {
+  "vars": {
+   "name": "Pan-Galactic Gargle Blaster",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/gargle_blaster"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/gargle_blaster": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/vodka": 1,
+    "/datum/reagent/consumable/ethanol/gin": 1,
+    "/datum/reagent/consumable/ethanol/whiskey": 1,
+    "/datum/reagent/consumable/ethanol/cognac": 1,
+    "/datum/reagent/consumable/limejuice": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/ghoulpowder": {
+  "vars": {
+   "name": "Ghoul Powder",
+   "id": {
+    "$type": "/datum/reagent/toxin/ghoulpowder"
+   },
+   "results": {
+    "/datum/reagent/toxin/ghoulpowder": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/zombiepowder": 1,
+    "/datum/reagent/medicine/epinephrine": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/gibbfloats": {
+  "vars": {
+   "name": "Gibb Floats",
+   "id": {
+    "$type": "/datum/reagent/consumable/gibbfloats"
+   },
+   "results": {
+    "/datum/reagent/consumable/gibbfloats": 15
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/dr_gibb": 5,
+    "/datum/reagent/consumable/ice": 5,
+    "/datum/reagent/consumable/cream": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/gin_fizz": {
+  "vars": {
+   "name": "Gin Fizz",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/ginfizz"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/ginfizz": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/gin": 2,
+    "/datum/reagent/consumable/sodawater": 1,
+    "/datum/reagent/consumable/limejuice": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/gin_tonic": {
+  "vars": {
+   "name": "Gin and Tonic",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/gintonic"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/gintonic": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/gin": 2,
+    "/datum/reagent/consumable/tonic": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/glycerol": {
+  "vars": {
+   "name": "Glycerol",
+   "id": {
+    "$type": "/datum/reagent/glycerol"
+   },
+   "results": {
+    "/datum/reagent/glycerol": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/cornoil": 3,
+    "/datum/reagent/toxin/acid": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/goldschlager": {
+  "vars": {
+   "name": "Goldschlager",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/goldschlager"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/goldschlager": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/vodka": 10,
+    "/datum/reagent/gold": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/goldsolidification": {
+  "vars": {
+   "name": "Solid Gold",
+   "id": "solidgold",
+   "requiredReagents": {
+    "/datum/reagent/consumable/frostoil": 5,
+    "/datum/reagent/gold": 20,
+    "/datum/reagent/iron": 1
+   },
+   "mobReact": false
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/grape_soda": {
+  "vars": {
+   "name": "grape soda",
+   "id": {
+    "$type": "/datum/reagent/consumable/grape_soda"
+   },
+   "results": {
+    "/datum/reagent/consumable/grape_soda": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/grapejuice": 1,
+    "/datum/reagent/consumable/sodawater": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/grappa": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/consumable/ethanol/grappa"
+   },
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/grappa"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/grappa": 10
+   },
+   "requiredReagents": {
+    "$raw": "list (/datum/reagent/consumable/ethanol/wine = 10)"
+   },
+   "requiredCatalysts": {
+    "$raw": "list (/datum/reagent/consumable/enzyme = 5)"
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/grasshopper": {
+  "vars": {
+   "name": "Grasshopper",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/grasshopper"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/grasshopper": 15
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/cream": 5,
+    "/datum/reagent/consumable/ethanol/creme_de_menthe": 5,
+    "/datum/reagent/consumable/ethanol/creme_de_cacao": 5
+   },
+   "mixMessage": "A vibrant green bubbles forth as the mixture emulsifies."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/greenbeer": {
+  "vars": {
+   "name": "Green Beer",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/beer/green"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/beer/green": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/colorful_reagent/crayonpowder/green": 1,
+    "/datum/reagent/consumable/ethanol/beer": 10
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/grog": {
+  "vars": {
+   "name": "Grog",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/grog"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/grog": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/rum": 1,
+    "/datum/reagent/water": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/hair_dye": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/hair_dye"
+   },
+   "id": {
+    "$type": "/datum/reagent/hair_dye"
+   },
+   "results": {
+    "/datum/reagent/hair_dye": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/colorful_reagent": 1,
+    "/datum/reagent/uranium/radium": 1,
+    "/datum/reagent/drug/space_drugs": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/haloperidol": {
+  "vars": {
+   "name": "Haloperidol",
+   "id": {
+    "$type": "/datum/reagent/medicine/haloperidol"
+   },
+   "results": {
+    "/datum/reagent/medicine/haloperidol": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/chlorine": 1,
+    "/datum/reagent/fluorine": 1,
+    "/datum/reagent/aluminium": 1,
+    "/datum/reagent/medicine/potass_iodide": 1,
+    "/datum/reagent/oil": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/happiness": {
+  "vars": {
+   "name": "Happiness",
+   "id": {
+    "$type": "/datum/reagent/drug/happiness"
+   },
+   "results": {
+    "/datum/reagent/drug/happiness": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/nitrous_oxide": 2,
+    "/datum/reagent/medicine/epinephrine": 1,
+    "/datum/reagent/consumable/ethanol": 1
+   },
+   "requiredCatalysts": {
+    "/datum/reagent/toxin/plasma": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/hearty_punch": {
+  "vars": {
+   "name": "Hearty Punch",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/hearty_punch"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/hearty_punch": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/brave_bull": 5,
+    "/datum/reagent/consumable/ethanol/syndicatebomb": 5,
+    "/datum/reagent/consumable/ethanol/absinthe": 5
+   },
+   "mixMessage": "The mixture darkens to a healthy crimson.",
+   "requiredTemp": 315
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/hell_ramen": {
+  "vars": {
+   "name": "Hell Ramen",
+   "id": {
+    "$type": "/datum/reagent/consumable/hell_ramen"
+   },
+   "results": {
+    "/datum/reagent/consumable/hell_ramen": 6
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/capsaicin": 1,
+    "/datum/reagent/consumable/hot_ramen": 6
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/heparin": {
+  "vars": {
+   "name": "Heparin",
+   "id": "Heparin",
+   "results": {
+    "/datum/reagent/toxin/heparin": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/formaldehyde": 1,
+    "/datum/reagent/sodium": 1,
+    "/datum/reagent/chlorine": 1,
+    "/datum/reagent/lithium": 1
+   },
+   "mixMessage": "<span class='danger'>The mixture thins and loses all color.</span>"
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/hippiesdelight": {
+  "vars": {
+   "name": "Hippies Delight",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/hippies_delight"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/hippies_delight": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/drug/mushroomhallucinogen": 1,
+    "/datum/reagent/consumable/ethanol/gargle_blaster": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/hooch": {
+  "vars": {
+   "name": "Hooch",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/hooch"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/hooch": 3
+   },
+   "requiredReagents": {
+    "$raw": "list (/datum/reagent/consumable/ethanol = 2, /datum/reagent/fuel = 1)"
+   },
+   "requiredCatalysts": {
+    "/datum/reagent/consumable/enzyme": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/hot_coco": {
+  "vars": {
+   "name": "Hot Coco",
+   "id": {
+    "$type": "/datum/reagent/consumable/hot_coco"
+   },
+   "results": {
+    "/datum/reagent/consumable/hot_coco": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/water": 5,
+    "/datum/reagent/consumable/coco": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/hot_ramen": {
+  "vars": {
+   "name": "Hot Ramen",
+   "id": {
+    "$type": "/datum/reagent/consumable/hot_ramen"
+   },
+   "results": {
+    "/datum/reagent/consumable/hot_ramen": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/water": 1,
+    "/datum/reagent/consumable/dry_ramen": 3
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/icecoffee": {
+  "vars": {
+   "name": "Iced Coffee",
+   "id": {
+    "$type": "/datum/reagent/consumable/icecoffee"
+   },
+   "results": {
+    "/datum/reagent/consumable/icecoffee": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ice": 1,
+    "/datum/reagent/consumable/coffee": 3
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/iced_beer": {
+  "vars": {
+   "name": "Iced Beer",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/iced_beer"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/iced_beer": 6
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/beer": 5,
+    "/datum/reagent/consumable/ice": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/icetea": {
+  "vars": {
+   "name": "Iced Tea",
+   "id": {
+    "$type": "/datum/reagent/consumable/icetea"
+   },
+   "results": {
+    "/datum/reagent/consumable/icetea": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ice": 1,
+    "/datum/reagent/consumable/tea": 3
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/imitationcarpmeat": {
+  "vars": {
+   "name": "Imitation Carpmeat",
+   "id": "imitationcarpmeat",
+   "requiredReagents": {
+    "/datum/reagent/toxin/carpotoxin": 5
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/reagent_containers/food/snacks/tofu"
+   },
+   "mixMessage": "The mixture becomes similar to carp meat."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/impedrezene": {
+  "vars": {
+   "name": "Impedrezene",
+   "id": {
+    "$type": "/datum/reagent/impedrezene"
+   },
+   "results": {
+    "/datum/reagent/impedrezene": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/mercury": 1,
+    "/datum/reagent/oxygen": 1,
+    "/datum/reagent/consumable/sugar": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/inacusiate": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/medicine/inacusiate"
+   },
+   "id": {
+    "$type": "/datum/reagent/medicine/inacusiate"
+   },
+   "results": {
+    "/datum/reagent/medicine/inacusiate": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/water": 1,
+    "/datum/reagent/carbon": 1,
+    "/datum/reagent/medicine/charcoal": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/irish_coffee": {
+  "vars": {
+   "name": "Irish Coffee",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/irishcoffee"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/irishcoffee": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/irish_cream": 1,
+    "/datum/reagent/consumable/coffee": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/irish_cream": {
+  "vars": {
+   "name": "Irish Cream",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/irish_cream"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/irish_cream": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/whiskey": 2,
+    "/datum/reagent/consumable/cream": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/irishcarbomb": {
+  "vars": {
+   "name": "Irish Car Bomb",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/irishcarbomb"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/irishcarbomb": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/ale": 1,
+    "/datum/reagent/consumable/ethanol/irish_cream": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/ironfoam": {
+  "vars": {
+   "name": "Iron Foam",
+   "id": "ironlfoam",
+   "requiredReagents": {
+    "/datum/reagent/iron": 3,
+    "/datum/reagent/foaming_agent": 1,
+    "/datum/reagent/toxin/acid/fluacid": 1
+   },
+   "mobReact": false
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/itching_powder": {
+  "vars": {
+   "name": "Itching Powder",
+   "id": {
+    "$type": "/datum/reagent/toxin/itching_powder"
+   },
+   "results": {
+    "/datum/reagent/toxin/itching_powder": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/fuel": 1,
+    "/datum/reagent/ammonia": 1,
+    "/datum/reagent/medicine/charcoal": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/jack_rose": {
+  "vars": {
+   "name": "Jack Rose",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/jack_rose"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/jack_rose": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/grenadine": 1,
+    "/datum/reagent/consumable/ethanol/applejack": 2,
+    "/datum/reagent/consumable/limejuice": 1
+   },
+   "mixMessage": "As the grenadine incorporates, the beverage takes on a mellow, red-orange glow."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/kahlua": {
+  "vars": {
+   "name": "Kahlua",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/kahlua"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/kahlua": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/coffee": 5,
+    "/datum/reagent/consumable/sugar": 5
+   },
+   "requiredCatalysts": {
+    "/datum/reagent/consumable/enzyme": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/kamikaze": {
+  "vars": {
+   "name": "Kamikaze",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/kamikaze"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/kamikaze": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/vodka": 1,
+    "/datum/reagent/consumable/ethanol/triple_sec": 1,
+    "/datum/reagent/consumable/limejuice": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/krokodil": {
+  "vars": {
+   "name": "Krokodil",
+   "id": {
+    "$type": "/datum/reagent/drug/krokodil"
+   },
+   "results": {
+    "/datum/reagent/drug/krokodil": 6
+   },
+   "requiredReagents": {
+    "/datum/reagent/medicine/diphenhydramine": 1,
+    "/datum/reagent/medicine/morphine": 1,
+    "/datum/reagent/space_cleaner": 1,
+    "/datum/reagent/potassium": 1,
+    "/datum/reagent/phosphorus": 1,
+    "/datum/reagent/fuel": 1
+   },
+   "mixMessage": "The mixture dries into a pale blue powder.",
+   "requiredTemp": 380
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/laughter": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/consumable/laughter"
+   },
+   "id": {
+    "$type": "/datum/reagent/consumable/laughter"
+   },
+   "results": {
+    "/datum/reagent/consumable/laughter": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/sugar": 1,
+    "/datum/reagent/consumable/banana": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/ldm_vortex": {
+  "vars": {
+   "name": "LDM Vortex",
+   "id": "ldm_vortex",
+   "requiredReagents": {
+    "/datum/reagent/liquid_dark_matter": 1
+   },
+   "requiredTemp": 474
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/lemonade": {
+  "vars": {
+   "name": "Lemonade",
+   "id": {
+    "$type": "/datum/reagent/consumable/lemonade"
+   },
+   "results": {
+    "/datum/reagent/consumable/lemonade": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/lemonjuice": 2,
+    "/datum/reagent/water": 2,
+    "/datum/reagent/consumable/sugar": 1,
+    "/datum/reagent/consumable/ice": 1
+   },
+   "mixMessage": "You're suddenly reminded of home."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/leporazine": {
+  "vars": {
+   "name": "Leporazine",
+   "id": {
+    "$type": "/datum/reagent/medicine/leporazine"
+   },
+   "results": {
+    "/datum/reagent/medicine/leporazine": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/silicon": 1,
+    "/datum/reagent/copper": 1
+   },
+   "requiredCatalysts": {
+    "/datum/reagent/toxin/plasma": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/lexorin": {
+  "vars": {
+   "name": "Lexorin",
+   "id": {
+    "$type": "/datum/reagent/toxin/lexorin"
+   },
+   "results": {
+    "/datum/reagent/toxin/lexorin": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1,
+    "/datum/reagent/hydrogen": 1,
+    "/datum/reagent/medicine/salbutamol": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/life": {
+  "vars": {
+   "name": "Life",
+   "id": "life",
+   "requiredReagents": {
+    "/datum/reagent/medicine/strange_reagent": 1,
+    "/datum/reagent/medicine/synthflesh": 1,
+    "/datum/reagent/blood": 1
+   },
+   "requiredTemp": 374
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/life_friendly": {
+  "vars": {
+   "name": "Life (Friendly)",
+   "id": "life_friendly",
+   "requiredReagents": {
+    "/datum/reagent/medicine/strange_reagent": 1,
+    "/datum/reagent/medicine/synthflesh": 1,
+    "/datum/reagent/consumable/sugar": 1
+   },
+   "requiredTemp": 374
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/lipolicide": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/toxin/lipolicide"
+   },
+   "id": {
+    "$type": "/datum/reagent/toxin/lipolicide"
+   },
+   "results": {
+    "/datum/reagent/toxin/lipolicide": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/mercury": 1,
+    "/datum/reagent/diethylamine": 1,
+    "/datum/reagent/medicine/ephedrine": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/liquid_dark_matter": {
+  "vars": {
+   "name": "Liquid Dark Matter",
+   "id": {
+    "$type": "/datum/reagent/liquid_dark_matter"
+   },
+   "results": {
+    "/datum/reagent/liquid_dark_matter": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/stable_plasma": 1,
+    "/datum/reagent/uranium/radium": 1,
+    "/datum/reagent/carbon": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/longislandicedtea": {
+  "vars": {
+   "name": "Long Island Iced Tea",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/longislandicedtea"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/longislandicedtea": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/vodka": 1,
+    "/datum/reagent/consumable/ethanol/gin": 1,
+    "/datum/reagent/consumable/ethanol/tequila": 1,
+    "/datum/reagent/consumable/ethanol/cuba_libre": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/lube": {
+  "vars": {
+   "name": "Space Lube",
+   "id": {
+    "$type": "/datum/reagent/lube"
+   },
+   "results": {
+    "/datum/reagent/lube": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/water": 1,
+    "/datum/reagent/silicon": 1,
+    "/datum/reagent/oxygen": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/lye": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/lye"
+   },
+   "id": {
+    "$type": "/datum/reagent/lye"
+   },
+   "results": {
+    "/datum/reagent/lye": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/sodium": 1,
+    "/datum/reagent/hydrogen": 1,
+    "/datum/reagent/oxygen": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/lye2": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/lye"
+   },
+   "id": {
+    "$type": "/datum/reagent/lye"
+   },
+   "results": {
+    "/datum/reagent/lye": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/ash": 1,
+    "/datum/reagent/water": 1,
+    "/datum/reagent/carbon": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/manhattan": {
+  "vars": {
+   "name": "Manhattan",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/manhattan"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/manhattan": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/whiskey": 2,
+    "/datum/reagent/consumable/ethanol/vermouth": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/manhattan_proj": {
+  "vars": {
+   "name": "Manhattan Project",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/manhattan_proj"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/manhattan_proj": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/manhattan": 10,
+    "/datum/reagent/uranium": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/manly_dorf": {
+  "vars": {
+   "name": "The Manly Dorf",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/manly_dorf"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/manly_dorf": 3
+   },
+   "requiredReagents": {
+    "$raw": "list (/datum/reagent/consumable/ethanol/beer = 1, /datum/reagent/consumable/ethanol/ale = 2)"
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/mannitol": {
+  "vars": {
+   "name": "Mannitol",
+   "id": {
+    "$type": "/datum/reagent/medicine/mannitol"
+   },
+   "results": {
+    "/datum/reagent/medicine/mannitol": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/sugar": 1,
+    "/datum/reagent/hydrogen": 1,
+    "/datum/reagent/water": 1
+   },
+   "mixMessage": "The solution slightly bubbles, becoming thicker."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/margarita": {
+  "vars": {
+   "name": "Margarita",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/margarita"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/margarita": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/tequila": 2,
+    "/datum/reagent/consumable/limejuice": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/martini": {
+  "vars": {
+   "name": "Classic Martini",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/martini"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/martini": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/gin": 2,
+    "/datum/reagent/consumable/ethanol/vermouth": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/mead": {
+  "vars": {
+   "name": "Mead",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/mead"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/mead": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/honey": 2
+   },
+   "requiredCatalysts": {
+    "/datum/reagent/consumable/enzyme": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/meatification": {
+  "vars": {
+   "name": "Meatification",
+   "id": "meatification",
+   "requiredReagents": {
+    "/datum/reagent/liquidgibs": 10,
+    "/datum/reagent/consumable/nutriment": 10,
+    "/datum/reagent/carbon": 10
+   },
+   "mobReact": false
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/metalfoam": {
+  "vars": {
+   "name": "Metal Foam",
+   "id": "metalfoam",
+   "requiredReagents": {
+    "/datum/reagent/aluminium": 3,
+    "/datum/reagent/foaming_agent": 1,
+    "/datum/reagent/toxin/acid/fluacid": 1
+   },
+   "mobReact": false
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/methamphetamine": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/drug/methamphetamine"
+   },
+   "id": {
+    "$type": "/datum/reagent/drug/methamphetamine"
+   },
+   "results": {
+    "/datum/reagent/drug/methamphetamine": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/medicine/ephedrine": 1,
+    "/datum/reagent/iodine": 1,
+    "/datum/reagent/phosphorus": 1,
+    "/datum/reagent/hydrogen": 1
+   },
+   "requiredTemp": 374
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/mimesbane": {
+  "vars": {
+   "name": "Mime's Bane",
+   "id": {
+    "$type": "/datum/reagent/toxin/mimesbane"
+   },
+   "results": {
+    "/datum/reagent/toxin/mimesbane": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/uranium/radium": 1,
+    "/datum/reagent/toxin/mutetoxin": 1,
+    "/datum/reagent/consumable/nothing": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/mindbreaker": {
+  "vars": {
+   "name": "Mindbreaker Toxin",
+   "id": {
+    "$type": "/datum/reagent/toxin/mindbreaker"
+   },
+   "results": {
+    "/datum/reagent/toxin/mindbreaker": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/silicon": 1,
+    "/datum/reagent/hydrogen": 1,
+    "/datum/reagent/medicine/charcoal": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/mine_salve": {
+  "vars": {
+   "name": "Miner's Salve",
+   "id": {
+    "$type": "/datum/reagent/medicine/mine_salve"
+   },
+   "results": {
+    "/datum/reagent/medicine/mine_salve": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/oil": 1,
+    "/datum/reagent/water": 1,
+    "/datum/reagent/iron": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/mine_salve2": {
+  "vars": {
+   "name": "Miner's Salve",
+   "id": {
+    "$type": "/datum/reagent/medicine/mine_salve"
+   },
+   "results": {
+    "/datum/reagent/medicine/mine_salve": 15
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 5,
+    "/datum/reagent/iron": 5,
+    "/datum/reagent/consumable/sugar": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/mix_virus": {
+  "vars": {
+   "name": "Mix Virus",
+   "id": "mixvirus",
+   "results": {
+    "/datum/reagent/blood": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/virus_food": 1
+   },
+   "requiredCatalysts": {
+    "/datum/reagent/blood": 1
+   },
+   "levelMin": 1,
+   "levelMax": 2
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/mix_virus/mix_virus_10": {
+  "vars": {
+   "name": "Mix Virus 10",
+   "id": "mixvirus10",
+   "requiredReagents": {
+    "/datum/reagent/uranium/uraniumvirusfood": 1
+   },
+   "levelMin": 6,
+   "levelMax": 7
+  },
+  "parent": "/datum/chemical_reaction/mix_virus"
+ },
+ "/datum/chemical_reaction/mix_virus/mix_virus_11": {
+  "vars": {
+   "name": "Mix Virus 11",
+   "id": "mixvirus11",
+   "requiredReagents": {
+    "/datum/reagent/uranium/uraniumvirusfood/unstable": 1
+   },
+   "levelMin": 7,
+   "levelMax": 7
+  },
+  "parent": "/datum/chemical_reaction/mix_virus"
+ },
+ "/datum/chemical_reaction/mix_virus/mix_virus_12": {
+  "vars": {
+   "name": "Mix Virus 12",
+   "id": "mixvirus12",
+   "requiredReagents": {
+    "/datum/reagent/uranium/uraniumvirusfood/stable": 1
+   },
+   "levelMin": 8,
+   "levelMax": 8
+  },
+  "parent": "/datum/chemical_reaction/mix_virus"
+ },
+ "/datum/chemical_reaction/mix_virus/mix_virus_2": {
+  "vars": {
+   "name": "Mix Virus 2",
+   "id": "mixvirus2",
+   "requiredReagents": {
+    "/datum/reagent/toxin/mutagen": 1
+   },
+   "levelMin": 2,
+   "levelMax": 4
+  },
+  "parent": "/datum/chemical_reaction/mix_virus"
+ },
+ "/datum/chemical_reaction/mix_virus/mix_virus_3": {
+  "vars": {
+   "name": "Mix Virus 3",
+   "id": "mixvirus3",
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "levelMin": 4,
+   "levelMax": 6
+  },
+  "parent": "/datum/chemical_reaction/mix_virus"
+ },
+ "/datum/chemical_reaction/mix_virus/mix_virus_4": {
+  "vars": {
+   "name": "Mix Virus 4",
+   "id": "mixvirus4",
+   "requiredReagents": {
+    "/datum/reagent/uranium": 1
+   },
+   "levelMin": 5,
+   "levelMax": 6
+  },
+  "parent": "/datum/chemical_reaction/mix_virus"
+ },
+ "/datum/chemical_reaction/mix_virus/mix_virus_5": {
+  "vars": {
+   "name": "Mix Virus 5",
+   "id": "mixvirus5",
+   "requiredReagents": {
+    "/datum/reagent/toxin/mutagen/mutagenvirusfood": 1
+   },
+   "levelMin": 3,
+   "levelMax": 3
+  },
+  "parent": "/datum/chemical_reaction/mix_virus"
+ },
+ "/datum/chemical_reaction/mix_virus/mix_virus_6": {
+  "vars": {
+   "name": "Mix Virus 6",
+   "id": "mixvirus6",
+   "requiredReagents": {
+    "/datum/reagent/toxin/mutagen/mutagenvirusfood/sugar": 1
+   },
+   "levelMin": 4,
+   "levelMax": 4
+  },
+  "parent": "/datum/chemical_reaction/mix_virus"
+ },
+ "/datum/chemical_reaction/mix_virus/mix_virus_7": {
+  "vars": {
+   "name": "Mix Virus 7",
+   "id": "mixvirus7",
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma/plasmavirusfood/weak": 1
+   },
+   "levelMin": 5,
+   "levelMax": 5
+  },
+  "parent": "/datum/chemical_reaction/mix_virus"
+ },
+ "/datum/chemical_reaction/mix_virus/mix_virus_8": {
+  "vars": {
+   "name": "Mix Virus 8",
+   "id": "mixvirus8",
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma/plasmavirusfood": 1
+   },
+   "levelMin": 6,
+   "levelMax": 6
+  },
+  "parent": "/datum/chemical_reaction/mix_virus"
+ },
+ "/datum/chemical_reaction/mix_virus/mix_virus_9": {
+  "vars": {
+   "name": "Mix Virus 9",
+   "id": "mixvirus9",
+   "requiredReagents": {
+    "/datum/reagent/medicine/synaptizine/synaptizinevirusfood": 1
+   },
+   "levelMin": 1,
+   "levelMax": 1
+  },
+  "parent": "/datum/chemical_reaction/mix_virus"
+ },
+ "/datum/chemical_reaction/mix_virus/neuter_virus": {
+  "vars": {
+   "name": "Neuter Virus",
+   "id": "neutervirus",
+   "requiredReagents": {
+    "/datum/reagent/toxin/formaldehyde": 1
+   },
+   "requiredCatalysts": {
+    "/datum/reagent/blood": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction/mix_virus"
+ },
+ "/datum/chemical_reaction/mix_virus/rem_virus": {
+  "vars": {
+   "name": "Devolve Virus",
+   "id": "remvirus",
+   "requiredReagents": {
+    "/datum/reagent/medicine/synaptizine": 1
+   },
+   "requiredCatalysts": {
+    "/datum/reagent/blood": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction/mix_virus"
+ },
+ "/datum/chemical_reaction/modafinil": {
+  "vars": {
+   "name": "Modafinil",
+   "id": {
+    "$type": "/datum/reagent/medicine/modafinil"
+   },
+   "results": {
+    "/datum/reagent/medicine/modafinil": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/diethylamine": 1,
+    "/datum/reagent/ammonia": 1,
+    "/datum/reagent/phenol": 1,
+    "/datum/reagent/acetone": 1,
+    "/datum/reagent/toxin/acid": 1
+   },
+   "requiredCatalysts": {
+    "/datum/reagent/bromine": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/mojito": {
+  "vars": {
+   "name": "Mojito",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/mojito"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/mojito": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/rum": 1,
+    "/datum/reagent/consumable/sugar": 1,
+    "/datum/reagent/consumable/limejuice": 1,
+    "/datum/reagent/consumable/sodawater": 1,
+    "/datum/reagent/consumable/menthol": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/moonshine": {
+  "vars": {
+   "name": "Moonshine",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/moonshine"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/moonshine": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/nutriment": 5,
+    "/datum/reagent/consumable/sugar": 5
+   },
+   "requiredCatalysts": {
+    "/datum/reagent/consumable/enzyme": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/morphine": {
+  "vars": {
+   "name": "Morphine",
+   "id": {
+    "$type": "/datum/reagent/medicine/morphine"
+   },
+   "results": {
+    "/datum/reagent/medicine/morphine": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/carbon": 2,
+    "/datum/reagent/hydrogen": 2,
+    "/datum/reagent/consumable/ethanol": 1,
+    "/datum/reagent/oxygen": 1
+   },
+   "requiredTemp": 480
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/mulligan": {
+  "vars": {
+   "name": "Mulligan",
+   "id": {
+    "$type": "/datum/reagent/mulligan"
+   },
+   "results": {
+    "/datum/reagent/mulligan": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/slime_toxin": 1,
+    "/datum/reagent/toxin/mutagen": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/mutadone": {
+  "vars": {
+   "name": "Mutadone",
+   "id": {
+    "$type": "/datum/reagent/medicine/mutadone"
+   },
+   "results": {
+    "/datum/reagent/medicine/mutadone": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/mutagen": 1,
+    "/datum/reagent/acetone": 1,
+    "/datum/reagent/bromine": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/mutagen": {
+  "vars": {
+   "name": "Unstable mutagen",
+   "id": {
+    "$type": "/datum/reagent/toxin/mutagen"
+   },
+   "results": {
+    "/datum/reagent/toxin/mutagen": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/uranium/radium": 1,
+    "/datum/reagent/phosphorus": 1,
+    "/datum/reagent/chlorine": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/mutetoxin": {
+  "vars": {
+   "name": "Mute Toxin",
+   "id": {
+    "$type": "/datum/reagent/toxin/mutetoxin"
+   },
+   "results": {
+    "/datum/reagent/toxin/mutetoxin": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/uranium": 2,
+    "/datum/reagent/water": 1,
+    "/datum/reagent/carbon": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/napalm": {
+  "vars": {
+   "name": "Napalm",
+   "id": {
+    "$type": "/datum/reagent/napalm"
+   },
+   "results": {
+    "/datum/reagent/napalm": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/oil": 1,
+    "/datum/reagent/fuel": 1,
+    "/datum/reagent/consumable/ethanol": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/narsour": {
+  "vars": {
+   "name": "Nar'sour",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/narsour"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/narsour": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/blood": 1,
+    "/datum/reagent/consumable/lemonjuice": 1,
+    "/datum/reagent/consumable/ethanol/demonsblood": 1
+   },
+   "mixMessage": "The mixture develops a sinister glow.",
+   "mixSound": "sound/effects/singlebeat.ogg"
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/neurine": {
+  "vars": {
+   "name": "Neurine",
+   "id": {
+    "$type": "/datum/reagent/medicine/neurine"
+   },
+   "results": {
+    "/datum/reagent/medicine/neurine": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/medicine/mannitol": 1,
+    "/datum/reagent/acetone": 1,
+    "/datum/reagent/oxygen": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/neurotoxin": {
+  "vars": {
+   "name": "Neurotoxin",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/neurotoxin"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/neurotoxin": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/gargle_blaster": 1,
+    "/datum/reagent/medicine/morphine": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/nitrous_oxide": {
+  "vars": {
+   "name": "Nitrous Oxide",
+   "id": {
+    "$type": "/datum/reagent/nitrous_oxide"
+   },
+   "results": {
+    "/datum/reagent/nitrous_oxide": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/ammonia": 2,
+    "/datum/reagent/nitrogen": 1,
+    "/datum/reagent/oxygen": 2
+   },
+   "requiredTemp": 525
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/nuka_cola": {
+  "vars": {
+   "name": "Nuka Cola",
+   "id": {
+    "$type": "/datum/reagent/consumable/nuka_cola"
+   },
+   "results": {
+    "/datum/reagent/consumable/nuka_cola": 6
+   },
+   "requiredReagents": {
+    "/datum/reagent/uranium": 1,
+    "/datum/reagent/consumable/space_cola": 6
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/nutriconversion": {
+  "vars": {
+   "name": "Nutriment Conversion",
+   "id": "nutriconversion",
+   "results": {
+    "/datum/reagent/consumable/nutriment/peptides": 0.5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/nutriment/": 0.5
+   },
+   "requiredCatalysts": {
+    "/datum/reagent/medicine/metafactor": 0.5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/oculine": {
+  "vars": {
+   "name": "Oculine",
+   "id": {
+    "$type": "/datum/reagent/medicine/oculine"
+   },
+   "results": {
+    "/datum/reagent/medicine/oculine": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/medicine/charcoal": 1,
+    "/datum/reagent/carbon": 1,
+    "/datum/reagent/hydrogen": 1
+   },
+   "mixMessage": "The mixture sputters loudly and becomes a pale pink color."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/oil": {
+  "vars": {
+   "name": "Oil",
+   "id": {
+    "$type": "/datum/reagent/oil"
+   },
+   "results": {
+    "/datum/reagent/oil": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/fuel": 1,
+    "/datum/reagent/carbon": 1,
+    "/datum/reagent/hydrogen": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/old_timer": {
+  "vars": {
+   "name": "Old Timer",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/old_timer"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/old_timer": 6
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/whiskeysoda": 3,
+    "/datum/reagent/consumable/parsnipjuice": 2,
+    "/datum/reagent/consumable/ethanol/alexander": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/oxandrolone": {
+  "vars": {
+   "name": "Oxandrolone",
+   "id": {
+    "$type": "/datum/reagent/medicine/oxandrolone"
+   },
+   "results": {
+    "/datum/reagent/medicine/oxandrolone": 6
+   },
+   "requiredReagents": {
+    "/datum/reagent/carbon": 3,
+    "/datum/reagent/phenol": 1,
+    "/datum/reagent/hydrogen": 1,
+    "/datum/reagent/oxygen": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/patron": {
+  "vars": {
+   "name": "Patron",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/patron"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/patron": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/tequila": 10,
+    "/datum/reagent/silver": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/pax": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/pax"
+   },
+   "id": {
+    "$type": "/datum/reagent/pax"
+   },
+   "results": {
+    "/datum/reagent/pax": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/mindbreaker": 1,
+    "/datum/reagent/medicine/synaptizine": 1,
+    "/datum/reagent/water": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/pen_acid": {
+  "vars": {
+   "name": "Pentetic Acid",
+   "id": {
+    "$type": "/datum/reagent/medicine/pen_acid"
+   },
+   "results": {
+    "/datum/reagent/medicine/pen_acid": 6
+   },
+   "requiredReagents": {
+    "/datum/reagent/fuel": 1,
+    "/datum/reagent/chlorine": 1,
+    "/datum/reagent/ammonia": 1,
+    "/datum/reagent/toxin/formaldehyde": 1,
+    "/datum/reagent/sodium": 1,
+    "/datum/reagent/toxin/cyanide": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/peppermint_patty": {
+  "vars": {
+   "name": "Peppermint Patty",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/peppermint_patty"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/peppermint_patty": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/hot_coco": 6,
+    "/datum/reagent/consumable/ethanol/creme_de_cacao": 1,
+    "/datum/reagent/consumable/ethanol/creme_de_menthe": 1,
+    "/datum/reagent/consumable/ethanol/vodka": 1,
+    "/datum/reagent/consumable/menthol": 1
+   },
+   "mixMessage": "The coco turns mint green just as the strong scent hits your nose."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/perfluorodecalin": {
+  "vars": {
+   "name": "Perfluorodecalin",
+   "id": {
+    "$type": "/datum/reagent/medicine/perfluorodecalin"
+   },
+   "results": {
+    "/datum/reagent/medicine/perfluorodecalin": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/hydrogen": 1,
+    "/datum/reagent/fluorine": 1,
+    "/datum/reagent/oil": 1
+   },
+   "requiredTemp": 370,
+   "mixMessage": "The mixture rapidly turns into a dense pink liquid."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/pestkiller": {
+  "vars": {
+   "name": "Pest Killer",
+   "id": {
+    "$type": "/datum/reagent/toxin/pestkiller"
+   },
+   "results": {
+    "/datum/reagent/toxin/pestkiller": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin": 1,
+    "/datum/reagent/consumable/ethanol": 4
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/phenol": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/phenol"
+   },
+   "id": {
+    "$type": "/datum/reagent/phenol"
+   },
+   "results": {
+    "/datum/reagent/phenol": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/water": 1,
+    "/datum/reagent/chlorine": 1,
+    "/datum/reagent/oil": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/phlogiston": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/phlogiston"
+   },
+   "id": {
+    "$type": "/datum/reagent/phlogiston"
+   },
+   "results": {
+    "/datum/reagent/phlogiston": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/phosphorus": 1,
+    "/datum/reagent/toxin/acid": 1,
+    "/datum/reagent/stable_plasma": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/planet_cracker": {
+  "vars": {
+   "name": "Planet Cracker",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/planet_cracker"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/planet_cracker": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/champagne": 2,
+    "/datum/reagent/consumable/ethanol/lizardwine": 2,
+    "/datum/reagent/consumable/eggyolk": 1,
+    "/datum/reagent/gold": 1
+   },
+   "mixMessage": "The liquid's color starts shifting as the nanogold is alternately corroded and redeposited."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/plantbgone": {
+  "vars": {
+   "name": "Plant-B-Gone",
+   "id": {
+    "$type": "/datum/reagent/toxin/plantbgone"
+   },
+   "results": {
+    "/datum/reagent/toxin/plantbgone": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin": 1,
+    "/datum/reagent/water": 4
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/plasmasolidification": {
+  "vars": {
+   "name": "Solid Plasma",
+   "id": "solidplasma",
+   "requiredReagents": {
+    "/datum/reagent/iron": 5,
+    "/datum/reagent/consumable/frostoil": 5,
+    "/datum/reagent/toxin/plasma": 20
+   },
+   "mobReact": false
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/plastic_polymers": {
+  "vars": {
+   "name": "plastic polymers",
+   "id": {
+    "$type": "/datum/reagent/plastic_polymers"
+   },
+   "requiredReagents": {
+    "/datum/reagent/oil": 5,
+    "/datum/reagent/toxin/acid": 2,
+    "/datum/reagent/ash": 3
+   },
+   "requiredTemp": 374
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/potass_iodide": {
+  "vars": {
+   "name": "Potassium Iodide",
+   "id": {
+    "$type": "/datum/reagent/medicine/potass_iodide"
+   },
+   "results": {
+    "/datum/reagent/medicine/potass_iodide": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/potassium": 1,
+    "/datum/reagent/iodine": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/psicodine": {
+  "vars": {
+   "name": "Psicodine",
+   "id": {
+    "$type": "/datum/reagent/medicine/psicodine"
+   },
+   "results": {
+    "/datum/reagent/medicine/psicodine": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/medicine/mannitol": 2,
+    "/datum/reagent/water": 2,
+    "/datum/reagent/impedrezene": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/pumpkin_latte": {
+  "vars": {
+   "name": "Pumpkin space latte",
+   "id": {
+    "$type": "/datum/reagent/consumable/pumpkin_latte"
+   },
+   "results": {
+    "/datum/reagent/consumable/pumpkin_latte": 15
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/pumpkinjuice": 5,
+    "/datum/reagent/consumable/coffee": 5,
+    "/datum/reagent/consumable/cream": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/pyrosium": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/pyrosium"
+   },
+   "id": {
+    "$type": "/datum/reagent/pyrosium"
+   },
+   "results": {
+    "/datum/reagent/pyrosium": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/stable_plasma": 1,
+    "/datum/reagent/uranium/radium": 1,
+    "/datum/reagent/phosphorus": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/pyrosium_oxygen": {
+  "vars": {
+   "name": "ephemeral pyrosium reaction",
+   "id": "pyrosium_oxygen",
+   "results": {
+    "/datum/reagent/pyrosium": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/pyrosium": 1,
+    "/datum/reagent/oxygen": 1
+   },
+   "mobReact": false
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/pyroxadone": {
+  "vars": {
+   "name": "Pyroxadone",
+   "id": {
+    "$type": "/datum/reagent/medicine/pyroxadone"
+   },
+   "results": {
+    "/datum/reagent/medicine/pyroxadone": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/medicine/cryoxadone": 1,
+    "/datum/reagent/toxin/slimejelly": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/quadruplesec": {
+  "vars": {
+   "name": "Quadruple Sec",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/quadruple_sec"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/quadruple_sec": 15
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/triple_sec": 5,
+    "/datum/reagent/consumable/triple_citrus": 5,
+    "/datum/reagent/consumable/ethanol/creme_de_menthe": 5
+   },
+   "mixMessage": "The snap of a taser emanates clearly from the mixture as it settles.",
+   "mixSound": "sound/weapons/taser.ogg"
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/quintuplesec": {
+  "vars": {
+   "name": "Quintuple Sec",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/quintuple_sec"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/quintuple_sec": 15
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/quadruple_sec": 5,
+    "/datum/reagent/consumable/clownstears": 5,
+    "/datum/reagent/consumable/ethanol/syndicatebomb": 5
+   },
+   "mixMessage": "Judgement is upon you.",
+   "mixSound": "sound/items/airhorn2.ogg"
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/randomized": {
+  "vars": {
+   "name": "semi randomized reaction",
+   "persistent": false,
+   "persistencePeriod": 7,
+   "randomizeContainer": false,
+   "possibleContainers": [],
+   "randomizeReqTemperature": true,
+   "minTemp": 1,
+   "maxTemp": 600,
+   "randomizeInputs": true,
+   "minInputReagentAmount": 1,
+   "maxInputReagentAmount": 10,
+   "minInputReagents": 2,
+   "maxInputReagents": 5,
+   "possibleReagents": [],
+   "minCatalysts": 0,
+   "maxCatalysts": 2,
+   "possibleCatalysts": [],
+   "randomizeResults": false,
+   "minOutputReagentAmount": 1,
+   "maxOutputReagentAmount": 5,
+   "minResultReagents": 1,
+   "maxResultReagents": 1,
+   "possibleResults": []
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/randomized/secret_sauce": {
+  "vars": {
+   "name": "secret sauce creation",
+   "id": "secretsauce",
+   "persistent": true,
+   "persistencePeriod": 7,
+   "randomizeContainer": true,
+   "possibleContainers": [
+    {
+     "$type": "/obj/item/reagent_containers/glass/bucket"
+    }
+   ],
+   "randomizeReqTemperature": true,
+   "results": {
+    "/datum/reagent/consumable/secretsauce": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction/randomized"
+ },
+ "/datum/chemical_reaction/reagent_explosion": {
+  "vars": {
+   "name": "Generic explosive",
+   "id": "reagent_explosion",
+   "strengthdiv": 10,
+   "modifier": 0
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/reagent_explosion/blackpowder_explosion": {
+  "vars": {
+   "name": "Black Powder Kaboom",
+   "id": "blackpowder_explosion",
+   "requiredReagents": {
+    "/datum/reagent/blackpowder": 1
+   },
+   "requiredTemp": 474,
+   "strengthdiv": 6,
+   "modifier": 1,
+   "mixMessage": "<span class='boldannounce'>Sparks start flying around the black powder!</span>"
+  },
+  "parent": "/datum/chemical_reaction/reagent_explosion"
+ },
+ "/datum/chemical_reaction/reagent_explosion/methsplosion": {
+  "vars": {
+   "name": "Meth explosion",
+   "id": "methboom1",
+   "requiredTemp": 380,
+   "requiredReagents": {
+    "/datum/reagent/drug/methamphetamine": 1
+   },
+   "strengthdiv": 6,
+   "modifier": 1,
+   "mobReact": false
+  },
+  "parent": "/datum/chemical_reaction/reagent_explosion"
+ },
+ "/datum/chemical_reaction/reagent_explosion/methsplosion/methboom2": {
+  "vars": {
+   "id": "methboom2",
+   "requiredReagents": {
+    "/datum/reagent/diethylamine": 1,
+    "/datum/reagent/iodine": 1,
+    "/datum/reagent/phosphorus": 1,
+    "/datum/reagent/hydrogen": 1
+   },
+   "requiredTemp": 300
+  },
+  "parent": "/datum/chemical_reaction/reagent_explosion/methsplosion"
+ },
+ "/datum/chemical_reaction/reagent_explosion/nitroglycerin": {
+  "vars": {
+   "name": "Nitroglycerin",
+   "id": {
+    "$type": "/datum/reagent/nitroglycerin"
+   },
+   "results": {
+    "/datum/reagent/nitroglycerin": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/glycerol": 1,
+    "/datum/reagent/toxin/acid/fluacid": 1,
+    "/datum/reagent/toxin/acid": 1
+   },
+   "strengthdiv": 2
+  },
+  "parent": "/datum/chemical_reaction/reagent_explosion"
+ },
+ "/datum/chemical_reaction/reagent_explosion/nitroglycerin_explosion": {
+  "vars": {
+   "name": "Nitroglycerin explosion",
+   "id": "nitroglycerin_explosion",
+   "requiredReagents": {
+    "/datum/reagent/nitroglycerin": 1
+   },
+   "requiredTemp": 474,
+   "strengthdiv": 2
+  },
+  "parent": "/datum/chemical_reaction/reagent_explosion"
+ },
+ "/datum/chemical_reaction/reagent_explosion/nitrous_oxide": {
+  "vars": {
+   "name": "N2O explosion",
+   "id": "n2o_explosion",
+   "requiredReagents": {
+    "/datum/reagent/nitrous_oxide": 1
+   },
+   "strengthdiv": 7,
+   "requiredTemp": 575,
+   "modifier": 1
+  },
+  "parent": "/datum/chemical_reaction/reagent_explosion"
+ },
+ "/datum/chemical_reaction/reagent_explosion/potassium_explosion": {
+  "vars": {
+   "name": "Explosion",
+   "id": "potassium_explosion",
+   "requiredReagents": {
+    "/datum/reagent/water": 1,
+    "/datum/reagent/potassium": 1
+   },
+   "strengthdiv": 10
+  },
+  "parent": "/datum/chemical_reaction/reagent_explosion"
+ },
+ "/datum/chemical_reaction/reagent_explosion/potassium_explosion/holyboom": {
+  "vars": {
+   "name": "Holy Explosion",
+   "id": "holyboom",
+   "requiredReagents": {
+    "/datum/reagent/water/holywater": 1,
+    "/datum/reagent/potassium": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction/reagent_explosion/potassium_explosion"
+ },
+ "/datum/chemical_reaction/reagent_explosion/teslium_lightning": {
+  "vars": {
+   "name": "Teslium Destabilization",
+   "id": "teslium_lightning",
+   "requiredReagents": {
+    "/datum/reagent/teslium": 1,
+    "/datum/reagent/water": 1
+   },
+   "strengthdiv": 100,
+   "modifier": -100,
+   "mixMessage": "<span class='boldannounce'>The teslium starts to spark as electricity arcs away from it!</span>",
+   "mixSound": "sound/machines/defib_zap.ogg",
+   "teslaFlags": 28
+  },
+  "parent": "/datum/chemical_reaction/reagent_explosion"
+ },
+ "/datum/chemical_reaction/reagent_explosion/teslium_lightning/heat": {
+  "vars": {
+   "id": "teslium_lightning2",
+   "requiredTemp": 474,
+   "requiredReagents": {
+    "/datum/reagent/teslium": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction/reagent_explosion/teslium_lightning"
+ },
+ "/datum/chemical_reaction/red_mead": {
+  "vars": {
+   "name": "Red Mead",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/red_mead"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/red_mead": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/blood": 1,
+    "/datum/reagent/consumable/ethanol/mead": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/red_queen": {
+  "vars": {
+   "name": "Red Queen",
+   "id": {
+    "$type": "/datum/reagent/consumable/red_queen"
+   },
+   "results": {
+    "/datum/reagent/consumable/red_queen": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/tea": 6,
+    "/datum/reagent/mercury": 2,
+    "/datum/reagent/consumable/blackpepper": 1,
+    "/datum/reagent/growthserum": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/regen_jelly": {
+  "vars": {
+   "name": "Regenerative Jelly",
+   "id": {
+    "$type": "/datum/reagent/medicine/regen_jelly"
+   },
+   "results": {
+    "/datum/reagent/medicine/regen_jelly": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/medicine/tricordrazine": 1,
+    "/datum/reagent/toxin/slimejelly": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/rezadone": {
+  "vars": {
+   "name": "Rezadone",
+   "id": {
+    "$type": "/datum/reagent/medicine/rezadone"
+   },
+   "results": {
+    "/datum/reagent/medicine/rezadone": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/carpotoxin": 1,
+    "/datum/reagent/cryptobiolin": 1,
+    "/datum/reagent/copper": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/rhigoxane": {
+  "vars": {
+   "name": "Rhigoxane",
+   "id": {
+    "$type": "/datum/reagent/medicine/rhigoxane"
+   },
+   "results": {
+    "/datum/reagent/medicine/rhigoxane/": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/cryostylane": 3,
+    "/datum/reagent/bromine": 1,
+    "/datum/reagent/lye": 1
+   },
+   "requiredTemp": 47,
+   "isColdRecipe": true
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/ricebowl": {
+  "vars": {
+   "name": "Rice Bowl",
+   "id": "ricebowl",
+   "requiredReagents": {
+    "/datum/reagent/consumable/rice": 10,
+    "/datum/reagent/water": 10
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/reagent_containers/glass/bowl"
+   },
+   "mixMessage": "The rice absorbs the water."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/rotatium": {
+  "vars": {
+   "name": "Rotatium",
+   "id": "Rotatium",
+   "results": {
+    "/datum/reagent/toxin/rotatium": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/mindbreaker": 1,
+    "/datum/reagent/teslium": 1,
+    "/datum/reagent/toxin/fentanyl": 1
+   },
+   "mixMessage": "<span class='danger'>After sparks, fire, and the smell of mindbreaker, the mix is constantly spinning with no stop in sight.</span>"
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/royal_bee_jelly": {
+  "vars": {
+   "name": "royal bee jelly",
+   "id": {
+    "$type": "/datum/reagent/royal_bee_jelly"
+   },
+   "results": {
+    "/datum/reagent/royal_bee_jelly": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/mutagen": 10,
+    "/datum/reagent/consumable/honey": 40
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/rubberneck": {
+  "vars": {
+   "name": "Rubberneck",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/rubberneck"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/rubberneck": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol": 4,
+    "/datum/reagent/consumable/grey_bull": 5,
+    "/datum/reagent/consumable/astrotame": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/rum_coke": {
+  "vars": {
+   "name": "Rum and Coke",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/rum_coke"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/rum_coke": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/rum": 2,
+    "/datum/reagent/consumable/space_cola": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/sake": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/consumable/ethanol/sake"
+   },
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/sake"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/sake": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/rice": 10
+   },
+   "requiredCatalysts": {
+    "/datum/reagent/consumable/enzyme": 5
+   },
+   "mixMessage": "The rice grains ferment into a clear, sweet-smelling liquid."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/sal_acid": {
+  "vars": {
+   "name": "Salicyclic Acid",
+   "id": {
+    "$type": "/datum/reagent/medicine/sal_acid"
+   },
+   "results": {
+    "/datum/reagent/medicine/sal_acid": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/sodium": 1,
+    "/datum/reagent/phenol": 1,
+    "/datum/reagent/carbon": 1,
+    "/datum/reagent/oxygen": 1,
+    "/datum/reagent/toxin/acid": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/salbutamol": {
+  "vars": {
+   "name": "Salbutamol",
+   "id": {
+    "$type": "/datum/reagent/medicine/salbutamol"
+   },
+   "results": {
+    "/datum/reagent/medicine/salbutamol": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/medicine/sal_acid": 1,
+    "/datum/reagent/lithium": 1,
+    "/datum/reagent/aluminium": 1,
+    "/datum/reagent/bromine": 1,
+    "/datum/reagent/ammonia": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/salglu_solution": {
+  "vars": {
+   "name": "Saline-Glucose Solution",
+   "id": {
+    "$type": "/datum/reagent/medicine/salglu_solution"
+   },
+   "results": {
+    "/datum/reagent/medicine/salglu_solution": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/sodiumchloride": 1,
+    "/datum/reagent/water": 1,
+    "/datum/reagent/consumable/sugar": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/saltpetre": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/saltpetre"
+   },
+   "id": {
+    "$type": "/datum/reagent/saltpetre"
+   },
+   "results": {
+    "/datum/reagent/saltpetre": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/potassium": 1,
+    "/datum/reagent/nitrogen": 1,
+    "/datum/reagent/oxygen": 3
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/sbiten": {
+  "vars": {
+   "name": "Sbiten",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/sbiten"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/sbiten": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/vodka": 10,
+    "/datum/reagent/consumable/capsaicin": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/screwdriver": {
+  "vars": {
+   "name": "Screwdriver",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/screwdrivercocktail"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/screwdrivercocktail": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/vodka": 2,
+    "/datum/reagent/consumable/orangejuice": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/sidecar": {
+  "vars": {
+   "name": "Sidecar",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/sidecar"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/sidecar": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/cognac": 2,
+    "/datum/reagent/consumable/ethanol/triple_sec": 1,
+    "/datum/reagent/consumable/lemonjuice": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/silencer": {
+  "vars": {
+   "name": "Silencer",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/silencer"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/silencer": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/nothing": 1,
+    "/datum/reagent/consumable/cream": 1,
+    "/datum/reagent/consumable/sugar": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/silver_sulfadiazine": {
+  "vars": {
+   "name": "Silver Sulfadiazine",
+   "id": {
+    "$type": "/datum/reagent/medicine/silver_sulfadiazine"
+   },
+   "results": {
+    "/datum/reagent/medicine/silver_sulfadiazine": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/ammonia": 1,
+    "/datum/reagent/silver": 1,
+    "/datum/reagent/sulfur": 1,
+    "/datum/reagent/oxygen": 1,
+    "/datum/reagent/chlorine": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/singulo": {
+  "vars": {
+   "name": "Singulo",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/singulo"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/singulo": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/vodka": 5,
+    "/datum/reagent/uranium/radium": 1,
+    "/datum/reagent/consumable/ethanol/wine": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/skewium": {
+  "vars": {
+   "name": "Skewium",
+   "id": "Skewium",
+   "results": {
+    "/datum/reagent/toxin/skewium": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/rotatium": 2,
+    "/datum/reagent/toxin/plasma": 2,
+    "/datum/reagent/toxin/acid": 1
+   },
+   "mixMessage": "<span class='danger'>Wow! it turns out if you mix rotatium with some plasma and sulphuric acid, it gets even worse!</span>"
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/slime": {
+  "vars": {
+   "deletesExtract": true
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/slime/adamantine": {
+  "vars": {
+   "name": "Adamantine",
+   "id": "adamantine",
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/adamantine"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/docility": {
+  "vars": {
+   "name": "Docility Potion",
+   "id": "m_potion",
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/pink"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/flight_potion": {
+  "vars": {
+   "name": "Flight Potion",
+   "id": {
+    "$type": "/datum/reagent/flightpotion"
+   },
+   "requiredReagents": {
+    "/datum/reagent/water/holywater": 5,
+    "/datum/reagent/uranium": 5
+   },
+   "requiredOther": true,
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/rainbow"
+   }
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/gender": {
+  "vars": {
+   "name": "Gender Potion",
+   "id": "m_gender",
+   "requiredReagents": {
+    "/datum/reagent/blood": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/pink"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/renaming": {
+  "vars": {
+   "name": "Renaming Potion",
+   "id": "m_renaming_potion",
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/lightpink"
+   },
+   "requiredReagents": {
+    "/datum/reagent/water": 1
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimeRNG": {
+  "vars": {
+   "name": "Random Core",
+   "id": "slimerng",
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredOther": true,
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/rainbow"
+   }
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slime_territory": {
+  "vars": {
+   "name": "Slime Territory",
+   "id": "s_territory",
+   "requiredReagents": {
+    "/datum/reagent/blood": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/cerulean"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slime_transfer": {
+  "vars": {
+   "name": "Transfer Potion",
+   "id": "slimetransfer",
+   "requiredReagents": {
+    "/datum/reagent/blood": 1
+   },
+   "requiredOther": true,
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/rainbow"
+   }
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimebloodlust": {
+  "vars": {
+   "name": "Bloodlust",
+   "id": "m_bloodlust",
+   "requiredReagents": {
+    "/datum/reagent/blood": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/red"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimebomb": {
+  "vars": {
+   "name": "Clusterblorble",
+   "id": "slimebomb",
+   "requiredReagents": {
+    "/datum/reagent/toxin/slimejelly": 1
+   },
+   "requiredOther": true,
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/rainbow"
+   }
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimebork": {
+  "vars": {
+   "name": "Slime Bork",
+   "id": "m_tele2",
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/silver"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimebork/drinks": {
+  "vars": {
+   "name": "Slime Bork 2",
+   "id": "m_tele4",
+   "requiredReagents": {
+    "/datum/reagent/water": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction/slime/slimebork"
+ },
+ "/datum/chemical_reaction/slime/slimecamera": {
+  "vars": {
+   "name": "Slime Camera",
+   "id": "m_camera",
+   "requiredReagents": {
+    "/datum/reagent/water": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/sepia"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimecasp": {
+  "vars": {
+   "name": "Slime Capsaicin Oil",
+   "id": "m_capsaicinoil",
+   "results": {
+    "/datum/reagent/consumable/capsaicin": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/blood": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/orange"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimecell": {
+  "vars": {
+   "name": "Slime Powercell",
+   "id": "m_cell",
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/yellow"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimecornoil": {
+  "vars": {
+   "name": "Slime Corn Oil",
+   "id": "m_cornoil",
+   "results": {
+    "/datum/reagent/consumable/cornoil": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/blood": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/oil"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimecrayon": {
+  "vars": {
+   "name": "Slime Crayon",
+   "id": "s_crayon",
+   "requiredReagents": {
+    "/datum/reagent/blood": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/pyrite"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimecrystal": {
+  "vars": {
+   "name": "Slime Crystal",
+   "id": "m_crystal",
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/bluespace"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimeexplosion": {
+  "vars": {
+   "name": "Slime Explosion",
+   "id": "m_explosion",
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/oil"
+   },
+   "requiredOther": true,
+   "deletesExtract": false
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimefire": {
+  "vars": {
+   "name": "Slime fire",
+   "id": "m_fire",
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/orange"
+   },
+   "requiredOther": true,
+   "deletesExtract": false
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimefireproof": {
+  "vars": {
+   "name": "Slime Fireproof",
+   "id": "m_fireproof",
+   "requiredReagents": {
+    "/datum/reagent/water": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/darkblue"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimefloor": {
+  "vars": {
+   "name": "Sepia Floor",
+   "id": "m_floor",
+   "requiredReagents": {
+    "/datum/reagent/blood": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/sepia"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimefloor2": {
+  "vars": {
+   "name": "Bluespace Floor",
+   "id": "m_floor2",
+   "requiredReagents": {
+    "/datum/reagent/blood": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/bluespace"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimefoam": {
+  "vars": {
+   "name": "Slime Foam",
+   "id": "m_foam",
+   "results": {
+    "/datum/reagent/fluorosurfactant": 20,
+    "/datum/reagent/water": 20
+   },
+   "requiredReagents": {
+    "/datum/reagent/water": 5
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/blue"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimefreeze": {
+  "vars": {
+   "name": "Slime Freeze",
+   "id": "m_freeze",
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/darkblue"
+   },
+   "requiredOther": true,
+   "deletesExtract": false
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimefrost": {
+  "vars": {
+   "name": "Slime Frost Oil",
+   "id": "m_frostoil",
+   "results": {
+    "/datum/reagent/consumable/frostoil": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/blue"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimeglass": {
+  "vars": {
+   "name": "Slime Glass",
+   "id": "m_glass",
+   "requiredReagents": {
+    "/datum/reagent/water": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/metal"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimeglow": {
+  "vars": {
+   "name": "Slime Glow",
+   "id": "m_glow",
+   "requiredReagents": {
+    "/datum/reagent/water": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/yellow"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimehuman": {
+  "vars": {
+   "name": "Human Mutation Toxin",
+   "id": "humanmuttoxin",
+   "results": {
+    "/datum/reagent/mutationtoxin": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/blood": 1
+   },
+   "requiredOther": true,
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/green"
+   }
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimeinaprov": {
+  "vars": {
+   "name": "Slime epinephrine",
+   "id": "m_inaprov",
+   "results": {
+    "/datum/reagent/medicine/epinephrine": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/water": 5
+   },
+   "requiredOther": true,
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/grey"
+   }
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimelizard": {
+  "vars": {
+   "name": "Lizard Mutation Toxin",
+   "id": "lizardmuttoxin",
+   "results": {
+    "/datum/reagent/mutationtoxin/lizard": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/uranium/radium": 1
+   },
+   "requiredOther": true,
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/green"
+   }
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimemetal": {
+  "vars": {
+   "name": "Slime Metal",
+   "id": "m_metal",
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/metal"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimemobspawn": {
+  "vars": {
+   "name": "Slime Crit",
+   "id": "m_tele",
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/gold"
+   },
+   "requiredOther": true,
+   "deletesExtract": false
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimemobspawn/friendly": {
+  "vars": {
+   "name": "Slime Crit Friendly",
+   "id": "m_tele5",
+   "requiredReagents": {
+    "/datum/reagent/water": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction/slime/slimemobspawn"
+ },
+ "/datum/chemical_reaction/slime/slimemobspawn/lesser": {
+  "vars": {
+   "name": "Slime Crit Lesser",
+   "id": "m_tele3",
+   "requiredReagents": {
+    "/datum/reagent/blood": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction/slime/slimemobspawn"
+ },
+ "/datum/chemical_reaction/slime/slimemobspawn/spider": {
+  "vars": {
+   "name": "Slime Crit Traitor Spider",
+   "id": "m_tele6",
+   "requiredReagents": {
+    "/datum/reagent/spider_extract": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction/slime/slimemobspawn"
+ },
+ "/datum/chemical_reaction/slime/slimemonkey": {
+  "vars": {
+   "name": "Slime Monkey",
+   "id": "m_monkey",
+   "requiredReagents": {
+    "/datum/reagent/blood": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/grey"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimemutate": {
+  "vars": {
+   "name": "Mutation Toxin",
+   "id": "slimetoxin",
+   "results": {
+    "/datum/reagent/slime_toxin": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredOther": true,
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/green"
+   }
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimemutate2": {
+  "vars": {
+   "name": "Advanced Mutation Toxin",
+   "id": "mutationtoxin2",
+   "results": {
+    "/datum/reagent/aslimetoxin": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredOther": true,
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/black"
+   }
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimemutator": {
+  "vars": {
+   "name": "Slime Mutator",
+   "id": "m_slimemutator",
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/red"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimeoverload": {
+  "vars": {
+   "name": "Slime EMP",
+   "id": "m_emp",
+   "requiredReagents": {
+    "/datum/reagent/blood": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/yellow"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimepaint": {
+  "vars": {
+   "name": "Slime Paint",
+   "id": "s_paint",
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/pyrite"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimeplasma": {
+  "vars": {
+   "name": "Slime Plasma",
+   "id": "m_plasma",
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/darkpurple"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimepotion2": {
+  "vars": {
+   "name": "Slime Potion 2",
+   "id": "m_potion2",
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/lightpink"
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimepsteroid": {
+  "vars": {
+   "name": "Slime Steroid",
+   "id": "m_steroid",
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/purple"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimepsteroid2": {
+  "vars": {
+   "name": "Slime Steroid 2",
+   "id": "m_steroid2",
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/cerulean"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimeradio": {
+  "vars": {
+   "name": "Slime Radio",
+   "id": "m_radio",
+   "requiredReagents": {
+    "/datum/reagent/water": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/bluespace"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimeregen": {
+  "vars": {
+   "name": "Slime Regen",
+   "id": "m_regen",
+   "results": {
+    "/datum/reagent/medicine/regen_jelly": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/blood": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/purple"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimesmoke": {
+  "vars": {
+   "name": "Slime Smoke",
+   "id": "m_smoke",
+   "results": {
+    "/datum/reagent/phosphorus": 10,
+    "/datum/reagent/potassium": 10,
+    "/datum/reagent/consumable/sugar": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/water": 5
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/orange"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimespawn": {
+  "vars": {
+   "name": "Slime Spawn",
+   "id": "m_spawn",
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/grey"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimespeed": {
+  "vars": {
+   "name": "Slime Speed",
+   "id": "m_speed",
+   "requiredReagents": {
+    "/datum/reagent/water": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/red"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimestabilizer": {
+  "vars": {
+   "name": "Slime Stabilizer",
+   "id": "m_slimestabilizer",
+   "requiredReagents": {
+    "/datum/reagent/blood": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/blue"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/slime/slimestop": {
+  "vars": {
+   "name": "Slime Stop",
+   "id": "m_stop",
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/slime_extract/sepia"
+   },
+   "requiredOther": true
+  },
+  "parent": "/datum/chemical_reaction/slime"
+ },
+ "/datum/chemical_reaction/smart_foam": {
+  "vars": {
+   "name": "Smart Metal Foam",
+   "id": "smart_metal_foam",
+   "requiredReagents": {
+    "/datum/reagent/aluminium": 3,
+    "/datum/reagent/smart_foaming_agent": 1,
+    "/datum/reagent/toxin/acid/fluacid": 1
+   },
+   "mobReact": true
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/smart_foaming_agent": {
+  "vars": {
+   "name": "Smart foaming Agent",
+   "id": {
+    "$type": "/datum/reagent/smart_foaming_agent"
+   },
+   "results": {
+    "/datum/reagent/smart_foaming_agent": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/foaming_agent": 3,
+    "/datum/reagent/acetone": 1,
+    "/datum/reagent/iron": 1
+   },
+   "mixMessage": "The solution mixes into a frothy metal foam and conforms to the walls of its container."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/smoke_powder": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/smoke_powder"
+   },
+   "id": {
+    "$type": "/datum/reagent/smoke_powder"
+   },
+   "results": {
+    "/datum/reagent/smoke_powder": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/potassium": 1,
+    "/datum/reagent/consumable/sugar": 1,
+    "/datum/reagent/phosphorus": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/smoke_powder_smoke": {
+  "vars": {
+   "name": "smoke_powder_smoke",
+   "id": "smoke_powder_smoke",
+   "requiredReagents": {
+    "/datum/reagent/smoke_powder": 1
+   },
+   "requiredTemp": 374,
+   "mobReact": false
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/snowwhite": {
+  "vars": {
+   "name": "Snow White",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/snowwhite"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/snowwhite": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/beer": 1,
+    "/datum/reagent/consumable/lemon_lime": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/soapification": {
+  "vars": {
+   "name": "Soapification",
+   "id": "soapification",
+   "requiredReagents": {
+    "/datum/reagent/liquidgibs": 10,
+    "/datum/reagent/lye": 10
+   },
+   "requiredTemp": 374,
+   "mobReact": false
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/sodiumchloride": {
+  "vars": {
+   "name": "Sodium Chloride",
+   "id": {
+    "$type": "/datum/reagent/consumable/sodiumchloride"
+   },
+   "results": {
+    "/datum/reagent/consumable/sodiumchloride": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/water": 1,
+    "/datum/reagent/sodium": 1,
+    "/datum/reagent/chlorine": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/sonic_powder": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/sonic_powder"
+   },
+   "id": {
+    "$type": "/datum/reagent/sonic_powder"
+   },
+   "results": {
+    "/datum/reagent/sonic_powder": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/oxygen": 1,
+    "/datum/reagent/consumable/space_cola": 1,
+    "/datum/reagent/phosphorus": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/sonic_powder_deafen": {
+  "vars": {
+   "name": "sonic_powder_deafen",
+   "id": "sonic_powder_deafen",
+   "requiredReagents": {
+    "/datum/reagent/sonic_powder": 1
+   },
+   "requiredTemp": 374
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/sorium": {
+  "vars": {
+   "name": "Sorium",
+   "id": {
+    "$type": "/datum/reagent/sorium"
+   },
+   "results": {
+    "/datum/reagent/sorium": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/mercury": 1,
+    "/datum/reagent/oxygen": 1,
+    "/datum/reagent/nitrogen": 1,
+    "/datum/reagent/carbon": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/sorium_vortex": {
+  "vars": {
+   "name": "sorium_vortex",
+   "id": "sorium_vortex",
+   "requiredReagents": {
+    "/datum/reagent/sorium": 1
+   },
+   "requiredTemp": 474
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/soy_latte": {
+  "vars": {
+   "name": "Soy Latte",
+   "id": {
+    "$type": "/datum/reagent/consumable/soy_latte"
+   },
+   "results": {
+    "/datum/reagent/consumable/soy_latte": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/coffee": 1,
+    "/datum/reagent/consumable/soymilk": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/soysauce": {
+  "vars": {
+   "name": "Soy Sauce",
+   "id": {
+    "$type": "/datum/reagent/consumable/soysauce"
+   },
+   "results": {
+    "/datum/reagent/consumable/soysauce": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/soymilk": 4,
+    "/datum/reagent/toxin/acid": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/space_cleaner": {
+  "vars": {
+   "name": "Space cleaner",
+   "id": {
+    "$type": "/datum/reagent/space_cleaner"
+   },
+   "results": {
+    "/datum/reagent/space_cleaner": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/ammonia": 1,
+    "/datum/reagent/water": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/space_drugs": {
+  "vars": {
+   "name": "Space Drugs",
+   "id": {
+    "$type": "/datum/reagent/drug/space_drugs"
+   },
+   "results": {
+    "/datum/reagent/drug/space_drugs": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/mercury": 1,
+    "/datum/reagent/consumable/sugar": 1,
+    "/datum/reagent/lithium": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/spaceacillin": {
+  "vars": {
+   "name": "Spaceacillin",
+   "id": {
+    "$type": "/datum/reagent/medicine/spaceacillin"
+   },
+   "results": {
+    "/datum/reagent/medicine/spaceacillin": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/cryptobiolin": 1,
+    "/datum/reagent/medicine/epinephrine": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/spacebeer": {
+  "vars": {
+   "name": "Space Beer",
+   "id": "spacebeer",
+   "results": {
+    "/datum/reagent/consumable/ethanol/beer": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/flour": 10
+   },
+   "requiredCatalysts": {
+    "/datum/reagent/consumable/enzyme": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/spraytan": {
+  "vars": {
+   "name": "Spray Tan",
+   "id": {
+    "$type": "/datum/reagent/spraytan"
+   },
+   "results": {
+    "/datum/reagent/spraytan": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/orangejuice": 1,
+    "/datum/reagent/oil": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/spraytan2": {
+  "vars": {
+   "name": "Spray Tan",
+   "id": {
+    "$type": "/datum/reagent/spraytan"
+   },
+   "results": {
+    "/datum/reagent/spraytan": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/orangejuice": 1,
+    "/datum/reagent/consumable/cornoil": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/squirt_cider": {
+  "vars": {
+   "name": "Squirt Cider",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/squirt_cider"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/squirt_cider": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/water": 1,
+    "/datum/reagent/consumable/tomatojuice": 1,
+    "/datum/reagent/consumable/nutriment": 1
+   },
+   "mixMessage": "The mix swirls and turns a bright red that reminds you of an apple's skin."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/stabilizing_agent": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/stabilizing_agent"
+   },
+   "id": {
+    "$type": "/datum/reagent/stabilizing_agent"
+   },
+   "results": {
+    "/datum/reagent/stabilizing_agent": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/iron": 1,
+    "/datum/reagent/oxygen": 1,
+    "/datum/reagent/hydrogen": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/sterilizine": {
+  "vars": {
+   "name": "Sterilizine",
+   "id": {
+    "$type": "/datum/reagent/space_cleaner/sterilizine"
+   },
+   "results": {
+    "/datum/reagent/space_cleaner/sterilizine": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol": 1,
+    "/datum/reagent/medicine/charcoal": 1,
+    "/datum/reagent/chlorine": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/stinger": {
+  "vars": {
+   "name": "Stinger",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/stinger"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/stinger": 15
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/whiskey": 10,
+    "/datum/reagent/consumable/ethanol/creme_de_menthe": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/strange_reagent": {
+  "vars": {
+   "name": "Strange Reagent",
+   "id": {
+    "$type": "/datum/reagent/medicine/strange_reagent"
+   },
+   "results": {
+    "/datum/reagent/medicine/strange_reagent": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/medicine/omnizine": 1,
+    "/datum/reagent/water/holywater": 1,
+    "/datum/reagent/toxin/mutagen": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/styptic_powder": {
+  "vars": {
+   "name": "Styptic Powder",
+   "id": {
+    "$type": "/datum/reagent/medicine/styptic_powder"
+   },
+   "results": {
+    "/datum/reagent/medicine/styptic_powder": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/aluminium": 1,
+    "/datum/reagent/hydrogen": 1,
+    "/datum/reagent/oxygen": 1,
+    "/datum/reagent/toxin/acid": 1
+   },
+   "mixMessage": "The solution yields an astringent powder."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/sugar_rush": {
+  "vars": {
+   "name": "Sugar Rush",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/sugar_rush"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/sugar_rush": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/sugar": 2,
+    "/datum/reagent/consumable/lemonjuice": 1,
+    "/datum/reagent/consumable/ethanol/wine": 1
+   },
+   "mixMessage": "The mixture bubbles and brightens into a girly pink."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/sulfonal": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/toxin/sulfonal"
+   },
+   "id": {
+    "$type": "/datum/reagent/toxin/sulfonal"
+   },
+   "results": {
+    "/datum/reagent/toxin/sulfonal": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/acetone": 1,
+    "/datum/reagent/diethylamine": 1,
+    "/datum/reagent/sulfur": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/surfactant": {
+  "vars": {
+   "name": "Foam surfactant",
+   "id": "foam surfactant",
+   "results": {
+    "/datum/reagent/fluorosurfactant": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/fluorine": 2,
+    "/datum/reagent/carbon": 2,
+    "/datum/reagent/toxin/acid": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/synaptizine": {
+  "vars": {
+   "name": "Synaptizine",
+   "id": {
+    "$type": "/datum/reagent/medicine/synaptizine"
+   },
+   "results": {
+    "/datum/reagent/medicine/synaptizine": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/sugar": 1,
+    "/datum/reagent/lithium": 1,
+    "/datum/reagent/water": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/syndicatebomb": {
+  "vars": {
+   "name": "Syndicate Bomb",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/syndicatebomb"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/syndicatebomb": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/beer": 1,
+    "/datum/reagent/consumable/ethanol/whiskey_cola": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/synthflesh": {
+  "vars": {
+   "name": "Synthflesh",
+   "id": {
+    "$type": "/datum/reagent/medicine/synthflesh"
+   },
+   "results": {
+    "/datum/reagent/medicine/synthflesh": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/blood": 1,
+    "/datum/reagent/carbon": 1,
+    "/datum/reagent/medicine/styptic_powder": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/synthmeat": {
+  "vars": {
+   "name": "synthmeat",
+   "id": "synthmeat",
+   "requiredReagents": {
+    "/datum/reagent/blood": 5,
+    "/datum/reagent/medicine/cryoxadone": 1
+   },
+   "mobReact": false
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/tea": {
+  "vars": {
+   "name": "Tea",
+   "id": {
+    "$type": "/datum/reagent/consumable/tea"
+   },
+   "results": {
+    "/datum/reagent/consumable/tea": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/teapowder": 1,
+    "/datum/reagent/water": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/tequila_sunrise": {
+  "vars": {
+   "name": "Tequila Sunrise",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/tequila_sunrise"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/tequila_sunrise": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/tequila": 2,
+    "/datum/reagent/consumable/orangejuice": 2,
+    "/datum/reagent/consumable/grenadine": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/teslium": {
+  "vars": {
+   "name": "Teslium",
+   "id": {
+    "$type": "/datum/reagent/teslium"
+   },
+   "results": {
+    "/datum/reagent/teslium": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/stable_plasma": 1,
+    "/datum/reagent/silver": 1,
+    "/datum/reagent/blackpowder": 1
+   },
+   "mixMessage": "<span class='danger'>A jet of sparks flies from the mixture as it merges into a flickering slurry.</span>",
+   "requiredTemp": 400
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/thermite": {
+  "vars": {
+   "name": "Thermite",
+   "id": {
+    "$type": "/datum/reagent/thermite"
+   },
+   "results": {
+    "/datum/reagent/thermite": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/aluminium": 1,
+    "/datum/reagent/iron": 1,
+    "/datum/reagent/oxygen": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/thializid": {
+  "vars": {
+   "name": "Thializid",
+   "id": {
+    "$type": "/datum/reagent/medicine/thializid"
+   },
+   "results": {
+    "/datum/reagent/medicine/thializid": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/sulfur": 1,
+    "/datum/reagent/fluorine": 1,
+    "/datum/reagent/toxin": 1,
+    "/datum/reagent/nitrous_oxide": 2
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/thirteenloko": {
+  "vars": {
+   "name": "Thirteen Loko",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/thirteenloko"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/thirteenloko": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/vodka": 1,
+    "/datum/reagent/consumable/coffee": 1,
+    "/datum/reagent/consumable/limejuice": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/threemileisland": {
+  "vars": {
+   "name": "Three Mile Island Iced Tea",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/threemileisland"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/threemileisland": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/longislandicedtea": 10,
+    "/datum/reagent/uranium": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/tofu": {
+  "vars": {
+   "name": "Tofu",
+   "id": "tofu",
+   "requiredReagents": {
+    "/datum/reagent/consumable/soymilk": 10
+   },
+   "requiredCatalysts": {
+    "/datum/reagent/consumable/enzyme": 5
+   },
+   "mobReact": false
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/toxins_special": {
+  "vars": {
+   "name": "Toxins Special",
+   "id": {
+    "$type": "/datum/chemical_reaction/toxins_special"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/toxins_special": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/rum": 2,
+    "/datum/reagent/consumable/ethanol/vermouth": 1,
+    "/datum/reagent/toxin/plasma": 2
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/trappist": {
+  "vars": {
+   "name": "Trappist",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/trappist"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/trappist": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/ale": 2,
+    "/datum/reagent/water/holywater": 2,
+    "/datum/reagent/consumable/sugar": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/tricordrazine": {
+  "vars": {
+   "name": "Tricordrazine",
+   "id": {
+    "$type": "/datum/reagent/medicine/tricordrazine"
+   },
+   "results": {
+    "/datum/reagent/medicine/tricordrazine": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/medicine/bicaridine": 1,
+    "/datum/reagent/medicine/kelotane": 1,
+    "/datum/reagent/medicine/antitoxin": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/triple_citrus": {
+  "vars": {
+   "name": {
+    "$type": "/datum/reagent/consumable/triple_citrus"
+   },
+   "id": {
+    "$type": "/datum/reagent/consumable/triple_citrus"
+   },
+   "results": {
+    "/datum/reagent/consumable/triple_citrus": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/lemonjuice": 1,
+    "/datum/reagent/consumable/limejuice": 1,
+    "/datum/reagent/consumable/orangejuice": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/trophazole": {
+  "vars": {
+   "name": "Trophazole",
+   "id": {
+    "$type": "/datum/reagent/medicine/trophazole"
+   },
+   "results": {
+    "/datum/reagent/medicine/trophazole": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/copper": 1,
+    "/datum/reagent/acetone": 2,
+    "/datum/reagent/phosphorus": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/turbo": {
+  "vars": {
+   "name": "Turbo",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/turbo"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/turbo": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/moonshine": 2,
+    "/datum/reagent/nitrous_oxide": 1,
+    "/datum/reagent/consumable/ethanol/sugar_rush": 1,
+    "/datum/reagent/consumable/pwr_game": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/vanillapudding": {
+  "vars": {
+   "name": "Vanilla Pudding",
+   "id": {
+    "$type": "/datum/reagent/consumable/vanillapudding"
+   },
+   "results": {
+    "/datum/reagent/consumable/vanillapudding": 20
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/vanilla": 5,
+    "/datum/reagent/consumable/milk": 5,
+    "/datum/reagent/consumable/eggyolk": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/virus_food": {
+  "vars": {
+   "name": "Virus Food",
+   "id": {
+    "$type": "/datum/reagent/consumable/virus_food"
+   },
+   "results": {
+    "/datum/reagent/consumable/virus_food": 15
+   },
+   "requiredReagents": {
+    "/datum/reagent/water": 5,
+    "/datum/reagent/consumable/milk": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/virus_food_mutagen": {
+  "vars": {
+   "name": "mutagenic agar",
+   "id": {
+    "$type": "/datum/reagent/toxin/mutagen/mutagenvirusfood"
+   },
+   "results": {
+    "/datum/reagent/toxin/mutagen/mutagenvirusfood": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/mutagen": 1,
+    "/datum/reagent/consumable/virus_food": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/virus_food_mutagen_salineglucose": {
+  "vars": {
+   "name": "sucrose agar",
+   "id": "salineglucosevirusfood",
+   "results": {
+    "/datum/reagent/toxin/mutagen/mutagenvirusfood/sugar": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/medicine/salglu_solution": 1,
+    "/datum/reagent/toxin/mutagen/mutagenvirusfood": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/virus_food_mutagen_sugar": {
+  "vars": {
+   "name": "sucrose agar",
+   "id": {
+    "$type": "/datum/reagent/toxin/mutagen/mutagenvirusfood/sugar"
+   },
+   "results": {
+    "/datum/reagent/toxin/mutagen/mutagenvirusfood/sugar": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/sugar": 1,
+    "/datum/reagent/toxin/mutagen/mutagenvirusfood": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/virus_food_plasma": {
+  "vars": {
+   "name": "virus plasma",
+   "id": {
+    "$type": "/datum/reagent/toxin/plasma/plasmavirusfood"
+   },
+   "results": {
+    "/datum/reagent/toxin/plasma/plasmavirusfood": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/plasma": 1,
+    "/datum/reagent/consumable/virus_food": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/virus_food_plasma_synaptizine": {
+  "vars": {
+   "name": "weakened virus plasma",
+   "id": {
+    "$type": "/datum/reagent/toxin/plasma/plasmavirusfood/weak"
+   },
+   "results": {
+    "/datum/reagent/toxin/plasma/plasmavirusfood/weak": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/medicine/synaptizine": 1,
+    "/datum/reagent/toxin/plasma/plasmavirusfood": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/virus_food_synaptizine": {
+  "vars": {
+   "name": "virus rations",
+   "id": {
+    "$type": "/datum/reagent/medicine/synaptizine/synaptizinevirusfood"
+   },
+   "results": {
+    "/datum/reagent/medicine/synaptizine/synaptizinevirusfood": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/medicine/synaptizine": 1,
+    "/datum/reagent/consumable/virus_food": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/virus_food_uranium": {
+  "vars": {
+   "name": "Decaying uranium gel",
+   "id": {
+    "$type": "/datum/reagent/uranium/uraniumvirusfood"
+   },
+   "results": {
+    "/datum/reagent/uranium/uraniumvirusfood": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/uranium": 1,
+    "/datum/reagent/consumable/virus_food": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/virus_food_uranium_plasma": {
+  "vars": {
+   "name": "Unstable uranium gel",
+   "id": "uraniumvirusfood_plasma",
+   "results": {
+    "/datum/reagent/uranium/uraniumvirusfood/unstable": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/uranium": 5,
+    "/datum/reagent/toxin/plasma/plasmavirusfood": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/virus_food_uranium_plasma_gold": {
+  "vars": {
+   "name": "Stable uranium gel",
+   "id": "uraniumvirusfood_gold",
+   "results": {
+    "/datum/reagent/uranium/uraniumvirusfood/stable": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/uranium": 10,
+    "/datum/reagent/gold": 10,
+    "/datum/reagent/toxin/plasma": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/virus_food_uranium_plasma_silver": {
+  "vars": {
+   "name": "Stable uranium gel",
+   "id": "uraniumvirusfood_silver",
+   "results": {
+    "/datum/reagent/uranium/uraniumvirusfood/stable": 1
+   },
+   "requiredReagents": {
+    "/datum/reagent/uranium": 10,
+    "/datum/reagent/silver": 10,
+    "/datum/reagent/toxin/plasma": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/vodka": {
+  "vars": {
+   "name": "Vodka",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/vodka"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/vodka": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/potato_juice": 10
+   },
+   "requiredCatalysts": {
+    "/datum/reagent/consumable/enzyme": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/vodka_tonic": {
+  "vars": {
+   "name": "Vodka and Tonic",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/vodkatonic"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/vodkatonic": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/vodka": 2,
+    "/datum/reagent/consumable/tonic": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/vodkamartini": {
+  "vars": {
+   "name": "Vodka Martini",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/vodkamartini"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/vodkamartini": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/vodka": 2,
+    "/datum/reagent/consumable/ethanol/vermouth": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/weedkiller": {
+  "vars": {
+   "name": "Weed Killer",
+   "id": {
+    "$type": "/datum/reagent/toxin/plantbgone/weedkiller"
+   },
+   "results": {
+    "/datum/reagent/toxin/plantbgone/weedkiller": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin": 1,
+    "/datum/reagent/ammonia": 4
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/whiskey_cola": {
+  "vars": {
+   "name": "Whiskey Cola",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/whiskey_cola"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/whiskey_cola": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/whiskey": 2,
+    "/datum/reagent/consumable/space_cola": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/whiskey_sour": {
+  "vars": {
+   "name": "Whiskey Sour",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/whiskey_sour"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/whiskey_sour": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/whiskey": 1,
+    "/datum/reagent/consumable/lemonjuice": 1,
+    "/datum/reagent/consumable/sugar": 1
+   },
+   "mixMessage": "The mixture darkens to a rich gold hue."
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/whiskeysoda": {
+  "vars": {
+   "name": "Whiskey Soda",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/whiskeysoda"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/whiskeysoda": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/whiskey": 2,
+    "/datum/reagent/consumable/sodawater": 1
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/white_russian": {
+  "vars": {
+   "name": "White Russian",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/white_russian"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/white_russian": 5
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/black_russian": 3,
+    "/datum/reagent/consumable/cream": 2
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/wine": {
+  "vars": {
+   "name": "Wine",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/wine"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/wine": 10
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/grapejuice": 10
+   },
+   "requiredCatalysts": {
+    "/datum/reagent/consumable/enzyme": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/wizz_fizz": {
+  "vars": {
+   "name": "Wizz Fizz",
+   "id": {
+    "$type": "/datum/reagent/consumable/ethanol/wizz_fizz"
+   },
+   "results": {
+    "/datum/reagent/consumable/ethanol/wizz_fizz": 3
+   },
+   "requiredReagents": {
+    "/datum/reagent/consumable/ethanol/triple_sec": 1,
+    "/datum/reagent/consumable/sodawater": 1,
+    "/datum/reagent/consumable/ethanol/champagne": 1
+   },
+   "mixMessage": "The beverage starts to froth with an almost mystical zeal!",
+   "mixSound": "sound/effects/bubbles2.ogg"
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/yuck": {
+  "vars": {
+   "name": "Organic Fluid",
+   "id": {
+    "$type": "/datum/reagent/yuck"
+   },
+   "results": {
+    "/datum/reagent/yuck": 4
+   },
+   "requiredReagents": {
+    "/datum/reagent/fuel": 3
+   },
+   "requiredContainer": {
+    "$type": "/obj/item/reagent_containers/food/snacks/deadmouse"
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ },
+ "/datum/chemical_reaction/zombiepowder": {
+  "vars": {
+   "name": "Zombie Powder",
+   "id": {
+    "$type": "/datum/reagent/toxin/zombiepowder"
+   },
+   "results": {
+    "/datum/reagent/toxin/zombiepowder": 2
+   },
+   "requiredReagents": {
+    "/datum/reagent/toxin/carpotoxin": 5,
+    "/datum/reagent/medicine/morphine": 5,
+    "/datum/reagent/copper": 5
+   }
+  },
+  "parent": "/datum/chemical_reaction"
+ }
+}

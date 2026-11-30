@@ -1,0 +1,1654 @@
+{
+ "/obj/item/organ": {
+  "vars": {
+   "name": "organ",
+   "icon": "icons/obj/surgery.dmi",
+   "owner": null,
+   "status": 1,
+   "wClass": 2,
+   "throwforce": 0,
+   "zone": "chest",
+   "organFlags": 0,
+   "maxHealth": 100,
+   "damage": 0,
+   "healingFactor": 0,
+   "decayFactor": 0,
+   "highThreshold": 45,
+   "lowThreshold": 10,
+   "prevDamage": 0
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/organ/adamantine_resonator": {
+  "vars": {
+   "name": "adamantine resonator",
+   "desc": "Fragments of adamantine exist in all golems, stemming from their origins as purely magical constructs. These are used to \"hear\" messages from their leaders.",
+   "zone": "head",
+   "slot": "adamantine_resonator",
+   "iconState": "adamantine_resonator"
+  },
+  "parent": "/obj/item/organ"
+ },
+ "/obj/item/organ/alien": {
+  "vars": {
+   "iconState": "xgibmid2",
+   "alienPowers": []
+  },
+  "parent": "/obj/item/organ"
+ },
+ "/obj/item/organ/alien/acid": {
+  "vars": {
+   "name": "acid gland",
+   "iconState": "acid",
+   "zone": "mouth",
+   "slot": "acidgland",
+   "alienPowers": [
+    {
+     "$type": "/obj/effect/proc_holder/alien/acid"
+    }
+   ]
+  },
+  "parent": "/obj/item/organ/alien"
+ },
+ "/obj/item/organ/alien/eggsac": {
+  "vars": {
+   "name": "egg sac",
+   "iconState": "eggsac",
+   "zone": "groin",
+   "slot": "eggsac",
+   "wClass": 4,
+   "alienPowers": [
+    {
+     "$type": "/obj/effect/proc_holder/alien/lay_egg"
+    }
+   ]
+  },
+  "parent": "/obj/item/organ/alien"
+ },
+ "/obj/item/organ/alien/hivenode": {
+  "vars": {
+   "name": "hive node",
+   "iconState": "hivenode",
+   "zone": "head",
+   "slot": "hivenode",
+   "wClass": 1,
+   "recentQueenDeath": 0,
+   "alienPowers": [
+    {
+     "$type": "/obj/effect/proc_holder/alien/whisper"
+    }
+   ]
+  },
+  "parent": "/obj/item/organ/alien"
+ },
+ "/obj/item/organ/alien/neurotoxin": {
+  "vars": {
+   "name": "neurotoxin gland",
+   "iconState": "neurotox",
+   "zone": "mouth",
+   "slot": "neurotoxingland",
+   "alienPowers": [
+    {
+     "$type": "/obj/effect/proc_holder/alien/neurotoxin"
+    }
+   ]
+  },
+  "parent": "/obj/item/organ/alien"
+ },
+ "/obj/item/organ/alien/plasmavessel": {
+  "vars": {
+   "name": "plasma vessel",
+   "iconState": "plasma",
+   "wClass": 3,
+   "zone": "chest",
+   "slot": "plasmavessel",
+   "alienPowers": [
+    {
+     "$type": "/obj/effect/proc_holder/alien/plant"
+    },
+    {
+     "$type": "/obj/effect/proc_holder/alien/transfer"
+    }
+   ],
+   "storedPlasma": 100,
+   "maxPlasma": 250,
+   "healRate": 5,
+   "plasmaRate": 10
+  },
+  "parent": "/obj/item/organ/alien"
+ },
+ "/obj/item/organ/alien/plasmavessel/large": {
+  "vars": {
+   "name": "large plasma vessel",
+   "iconState": "plasma_large",
+   "wClass": 4,
+   "storedPlasma": 200,
+   "maxPlasma": 500,
+   "plasmaRate": 15
+  },
+  "parent": "/obj/item/organ/alien/plasmavessel"
+ },
+ "/obj/item/organ/alien/plasmavessel/large/queen": {
+  "vars": {
+   "plasmaRate": 20
+  },
+  "parent": "/obj/item/organ/alien/plasmavessel/large"
+ },
+ "/obj/item/organ/alien/plasmavessel/small": {
+  "vars": {
+   "name": "small plasma vessel",
+   "iconState": "plasma_small",
+   "wClass": 2,
+   "storedPlasma": 100,
+   "maxPlasma": 150,
+   "plasmaRate": 5
+  },
+  "parent": "/obj/item/organ/alien/plasmavessel"
+ },
+ "/obj/item/organ/alien/plasmavessel/small/tiny": {
+  "vars": {
+   "name": "tiny plasma vessel",
+   "iconState": "plasma_tiny",
+   "wClass": 1,
+   "maxPlasma": 100,
+   "alienPowers": [
+    {
+     "$type": "/obj/effect/proc_holder/alien/transfer"
+    }
+   ]
+  },
+  "parent": "/obj/item/organ/alien/plasmavessel/small"
+ },
+ "/obj/item/organ/alien/resinspinner": {
+  "vars": {
+   "name": "resin spinner",
+   "iconState": "stomach-x",
+   "zone": "mouth",
+   "slot": "resinspinner",
+   "alienPowers": [
+    {
+     "$type": "/obj/effect/proc_holder/alien/resin"
+    }
+   ]
+  },
+  "parent": "/obj/item/organ/alien"
+ },
+ "/obj/item/organ/appendix": {
+  "vars": {
+   "name": "appendix",
+   "iconState": "appendix",
+   "zone": "groin",
+   "slot": "appendix",
+   "healingFactor": 0.001,
+   "decayFactor": 0.00222,
+   "nowFailing": "<span class='warning'>An explosion of pain erupts in your lower right abdomen!</span>",
+   "nowFixed": "<span class='info'>The pain in your abdomen has subsided.</span>"
+  },
+  "parent": "/obj/item/organ"
+ },
+ "/obj/item/organ/body_egg": {
+  "vars": {
+   "name": "body egg",
+   "desc": "All slimy and yuck.",
+   "iconState": "innards",
+   "zone": "chest",
+   "slot": "parasite_egg"
+  },
+  "parent": "/obj/item/organ"
+ },
+ "/obj/item/organ/body_egg/alien_embryo": {
+  "vars": {
+   "name": "alien embryo",
+   "icon": "icons/mob/alien.dmi",
+   "iconState": "larva0_dead",
+   "stage": 0,
+   "bursting": false
+  },
+  "parent": "/obj/item/organ/body_egg"
+ },
+ "/obj/item/organ/body_egg/changeling_egg": {
+  "vars": {
+   "name": "changeling egg",
+   "desc": "Twitching and disgusting."
+  },
+  "parent": "/obj/item/organ/body_egg"
+ },
+ "/obj/item/organ/brain": {
+  "vars": {
+   "name": "brain",
+   "desc": "A piece of juicy meat found in a person's head.",
+   "iconState": "brain",
+   "throwSpeed": 3,
+   "throwRange": 5,
+   "layer": 4.1,
+   "zone": "head",
+   "slot": "brain",
+   "organFlags": 16,
+   "attackVerb": [
+    "attacked",
+    "slapped",
+    "whacked"
+   ],
+   "decayFactor": 0.00111,
+   "maxHealth": 200,
+   "lowThreshold": 45,
+   "highThreshold": 120,
+   "suicided": false,
+   "brainmob": null,
+   "brainDeath": false,
+   "decoyOverride": false,
+   "damageDelta": 0,
+   "traumas": []
+  },
+  "parent": "/obj/item/organ"
+ },
+ "/obj/item/organ/brain/alien": {
+  "vars": {
+   "name": "alien brain",
+   "desc": "We barely understand the brains of terrestial animals. Who knows what we may find in the brain of such an advanced species?",
+   "iconState": "brain-x"
+  },
+  "parent": "/obj/item/organ/brain"
+ },
+ "/obj/item/organ/brain/dullahan": {
+  "vars": {
+   "decoyOverride": true,
+   "organFlags": 0
+  },
+  "parent": "/obj/item/organ/brain"
+ },
+ "/obj/item/organ/brain/nightmare": {
+  "vars": {
+   "name": "tumorous mass",
+   "desc": "A fleshy growth that was dug out of the skull of a Nightmare.",
+   "iconState": "brain-x-d"
+  },
+  "parent": "/obj/item/organ/brain"
+ },
+ "/obj/item/organ/cyberimp": {
+  "vars": {
+   "name": "cybernetic implant",
+   "desc": "A state-of-the-art implant that improves a baseline's functionality.",
+   "status": 2,
+   "organFlags": 1,
+   "implantColor": "#FFFFFF",
+   "syndicateImplant": false
+  },
+  "parent": "/obj/item/organ"
+ },
+ "/obj/item/organ/cyberimp/arm": {
+  "vars": {
+   "name": "arm-mounted implant",
+   "desc": "You shouldn't see this! Adminhelp and report this as an issue on github!",
+   "zone": "r_arm",
+   "iconState": "implant-toolkit",
+   "wClass": 3,
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/organ_action/toggle"
+    }
+   ],
+   "itemsList": [],
+   "holder": null
+  },
+  "parent": "/obj/item/organ/cyberimp"
+ },
+ "/obj/item/organ/cyberimp/arm/baton": {
+  "vars": {
+   "name": "arm electrification implant",
+   "desc": "An illegal combat implant that allows the user to administer disabling shocks from their arm.",
+   "contents": {
+    "$raw": "newlist(/obj/item/borg/stun)"
+   }
+  },
+  "parent": "/obj/item/organ/cyberimp/arm"
+ },
+ "/obj/item/organ/cyberimp/arm/combat": {
+  "vars": {
+   "name": "combat cybernetics implant",
+   "desc": "A powerful cybernetic implant that contains combat modules built into the user's arm.",
+   "contents": {
+    "$raw": "newlist(/obj/item/melee/transforming/energy/blade/hardlight, /obj/item/gun/medbeam, /obj/item/borg/stun, /obj/item/assembly/flash/armimplant)"
+   }
+  },
+  "parent": "/obj/item/organ/cyberimp/arm"
+ },
+ "/obj/item/organ/cyberimp/arm/esword": {
+  "vars": {
+   "name": "arm-mounted energy blade",
+   "desc": "An illegal and highly dangerous cybernetic implant that can project a deadly blade of concentrated energy.",
+   "contents": {
+    "$raw": "newlist(/obj/item/melee/transforming/energy/blade/hardlight)"
+   }
+  },
+  "parent": "/obj/item/organ/cyberimp/arm"
+ },
+ "/obj/item/organ/cyberimp/arm/flash": {
+  "vars": {
+   "name": "integrated high-intensity photon projector",
+   "desc": "An integrated projector mounted onto a user's arm that is able to be used as a powerful flash.",
+   "contents": {
+    "$raw": "newlist(/obj/item/assembly/flash/armimplant)"
+   }
+  },
+  "parent": "/obj/item/organ/cyberimp/arm"
+ },
+ "/obj/item/organ/cyberimp/arm/gun": {
+  "vars": {},
+  "parent": "/obj/item/organ/cyberimp/arm"
+ },
+ "/obj/item/organ/cyberimp/arm/gun/laser": {
+  "vars": {
+   "name": "arm-mounted laser implant",
+   "desc": "A variant of the arm cannon implant that fires lethal laser beams. The cannon emerges from the subject's arm and remains inside when not in use.",
+   "iconState": "arm_laser",
+   "contents": {
+    "$raw": "newlist(/obj/item/gun/energy/laser/mounted)"
+   }
+  },
+  "parent": "/obj/item/organ/cyberimp/arm/gun"
+ },
+ "/obj/item/organ/cyberimp/arm/gun/laser/l": {
+  "vars": {
+   "zone": "l_arm"
+  },
+  "parent": "/obj/item/organ/cyberimp/arm/gun/laser"
+ },
+ "/obj/item/organ/cyberimp/arm/gun/taser": {
+  "vars": {
+   "name": "arm-mounted taser implant",
+   "desc": "A variant of the arm cannon implant that fires electrodes and disabler shots. The cannon emerges from the subject's arm and remains inside when not in use.",
+   "iconState": "arm_taser",
+   "contents": {
+    "$raw": "newlist(/obj/item/gun/energy/e_gun/advtaser/mounted)"
+   }
+  },
+  "parent": "/obj/item/organ/cyberimp/arm/gun"
+ },
+ "/obj/item/organ/cyberimp/arm/gun/taser/l": {
+  "vars": {
+   "zone": "l_arm"
+  },
+  "parent": "/obj/item/organ/cyberimp/arm/gun/taser"
+ },
+ "/obj/item/organ/cyberimp/arm/medibeam": {
+  "vars": {
+   "name": "integrated medical beamgun",
+   "desc": "A cybernetic implant that allows the user to project a healing beam from their hand.",
+   "contents": {
+    "$raw": "newlist(/obj/item/gun/medbeam)"
+   }
+  },
+  "parent": "/obj/item/organ/cyberimp/arm"
+ },
+ "/obj/item/organ/cyberimp/arm/surgery": {
+  "vars": {
+   "name": "surgical toolset implant",
+   "desc": "A set of surgical tools hidden behind a concealed panel on the user's arm.",
+   "contents": {
+    "$raw": "newlist(/obj/item/retractor/augment, /obj/item/hemostat/augment, /obj/item/cautery/augment, /obj/item/surgicaldrill/augment, /obj/item/scalpel/augment, /obj/item/circular_saw/augment, /obj/item/surgical_drapes)"
+   }
+  },
+  "parent": "/obj/item/organ/cyberimp/arm"
+ },
+ "/obj/item/organ/cyberimp/arm/toolset": {
+  "vars": {
+   "name": "integrated toolset implant",
+   "desc": "A stripped-down version of the engineering cyborg toolset, designed to be installed on subject's arm. Contains all necessary tools.",
+   "contents": {
+    "$raw": "newlist(/obj/item/screwdriver/cyborg, /obj/item/wrench/cyborg, /obj/item/weldingtool/largetank/cyborg, /obj/item/crowbar/cyborg, /obj/item/wirecutters/cyborg, /obj/item/multitool/cyborg)"
+   }
+  },
+  "parent": "/obj/item/organ/cyberimp/arm"
+ },
+ "/obj/item/organ/cyberimp/arm/toolset/l": {
+  "vars": {
+   "zone": "l_arm"
+  },
+  "parent": "/obj/item/organ/cyberimp/arm/toolset"
+ },
+ "/obj/item/organ/cyberimp/brain": {
+  "vars": {
+   "name": "cybernetic brain implant",
+   "desc": "Injectors of extra sub-routines for the brain.",
+   "iconState": "brain_implant",
+   "implantOverlay": "brain_implant_overlay",
+   "zone": "head",
+   "wClass": 1
+  },
+  "parent": "/obj/item/organ/cyberimp"
+ },
+ "/obj/item/organ/cyberimp/brain/anti_drop": {
+  "vars": {
+   "name": "anti-drop implant",
+   "desc": "This cybernetic brain implant will allow you to force your hand muscles to contract, preventing item dropping. Twitch ear to toggle.",
+   "active": 0,
+   "storedItems": [],
+   "implantColor": "#DE7E00",
+   "slot": "brain_antidrop",
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/organ_action/toggle"
+    }
+   ]
+  },
+  "parent": "/obj/item/organ/cyberimp/brain"
+ },
+ "/obj/item/organ/cyberimp/brain/anti_stun": {
+  "vars": {
+   "name": "CNS Rebooter implant",
+   "desc": "This implant will automatically give you back control over your central nervous system, reducing downtime when stunned.",
+   "implantColor": "#FFFF00",
+   "slot": "brain_antistun",
+   "stunCapAmount": 40
+  },
+  "parent": "/obj/item/organ/cyberimp/brain"
+ },
+ "/obj/item/organ/cyberimp/chest": {
+  "vars": {
+   "name": "cybernetic torso implant",
+   "desc": "Implants for the organs in your torso.",
+   "iconState": "chest_implant",
+   "implantOverlay": "chest_implant_overlay",
+   "zone": "chest"
+  },
+  "parent": "/obj/item/organ/cyberimp"
+ },
+ "/obj/item/organ/cyberimp/chest/nutriment": {
+  "vars": {
+   "name": "Nutriment pump implant",
+   "desc": "This implant will synthesize and pump into your bloodstream a small amount of nutriment when you are starving.",
+   "iconState": "chest_implant",
+   "implantColor": "#00AA00",
+   "hungerThreshold": 150,
+   "synthesizing": 0,
+   "poisonAmount": 5,
+   "slot": "stomach_aid"
+  },
+  "parent": "/obj/item/organ/cyberimp/chest"
+ },
+ "/obj/item/organ/cyberimp/chest/nutriment/plus": {
+  "vars": {
+   "name": "Nutriment pump implant PLUS",
+   "desc": "This implant will synthesize and pump into your bloodstream a small amount of nutriment when you are hungry.",
+   "iconState": "chest_implant",
+   "implantColor": "#006607",
+   "hungerThreshold": 250,
+   "poisonAmount": 10
+  },
+  "parent": "/obj/item/organ/cyberimp/chest/nutriment"
+ },
+ "/obj/item/organ/cyberimp/chest/reviver": {
+  "vars": {
+   "name": "Reviver implant",
+   "desc": "This implant will attempt to revive and heal you if you lose consciousness. For the faint of heart!",
+   "iconState": "chest_implant",
+   "implantColor": "#AD0000",
+   "slot": "heartdrive",
+   "reviveCost": 0,
+   "reviving": 0,
+   "cooldown": 0
+  },
+  "parent": "/obj/item/organ/cyberimp/chest"
+ },
+ "/obj/item/organ/cyberimp/chest/thrusters": {
+  "vars": {
+   "name": "implantable thrusters set",
+   "desc": {
+    "$raw": "\"An implantable set of thruster ports. They use the gas from environment or subject's internals for propulsion in zero-gravity areas."
+   },
+   "slot": "thrusters",
+   "iconState": "imp_jetpack",
+   "implantOverlay": null,
+   "implantColor": null,
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/organ_action/toggle"
+    }
+   ],
+   "wClass": 3,
+   "on": false
+  },
+  "parent": "/obj/item/organ/cyberimp/chest"
+ },
+ "/obj/item/organ/cyberimp/eyes": {
+  "vars": {},
+  "parent": "/obj/item/organ/cyberimp"
+ },
+ "/obj/item/organ/cyberimp/eyes/hud": {
+  "vars": {
+   "name": "HUD implant",
+   "desc": "These cybernetic eyes will display a HUD over everything you see. Maybe.",
+   "iconState": "eye_implant",
+   "implantOverlay": "eye_implant_overlay",
+   "slot": "eye_hud",
+   "zone": "eyes",
+   "wClass": 1,
+   "HUDType": 0,
+   "HUDTrait": null
+  },
+  "parent": "/obj/item/organ/cyberimp/eyes"
+ },
+ "/obj/item/organ/cyberimp/eyes/hud/diagnostic": {
+  "vars": {
+   "name": "Diagnostic HUD implant",
+   "desc": "These cybernetic eye implants will display a diagnostic HUD over everything you see.",
+   "HUDType": 6
+  },
+  "parent": "/obj/item/organ/cyberimp/eyes/hud"
+ },
+ "/obj/item/organ/cyberimp/eyes/hud/medical": {
+  "vars": {
+   "name": "Medical HUD implant",
+   "desc": "These cybernetic eye implants will display a medical HUD over everything you see.",
+   "HUDType": 4,
+   "HUDTrait": "med_hud"
+  },
+  "parent": "/obj/item/organ/cyberimp/eyes/hud"
+ },
+ "/obj/item/organ/cyberimp/eyes/hud/security": {
+  "vars": {
+   "name": "Security HUD implant",
+   "desc": "These cybernetic eye implants will display a security HUD over everything you see.",
+   "HUDType": 2,
+   "HUDTrait": "sec_hud"
+  },
+  "parent": "/obj/item/organ/cyberimp/eyes/hud"
+ },
+ "/obj/item/organ/cyberimp/eyes/hud/security/syndicate": {
+  "vars": {
+   "name": "Contraband Security HUD Implant",
+   "desc": "A Cybersun Industries brand Security HUD Implant. These illicit cybernetic eye implants will display a security HUD over everything you see.",
+   "syndicateImplant": true
+  },
+  "parent": "/obj/item/organ/cyberimp/eyes/hud/security"
+ },
+ "/obj/item/organ/cyberimp/mouth": {
+  "vars": {
+   "zone": "mouth"
+  },
+  "parent": "/obj/item/organ/cyberimp"
+ },
+ "/obj/item/organ/cyberimp/mouth/breathing_tube": {
+  "vars": {
+   "name": "breathing tube implant",
+   "desc": "This simple implant adds an internals connector to your back, allowing you to use internals without a mask and protecting you from being choked.",
+   "iconState": "implant_mask",
+   "slot": "breathing_tube",
+   "wClass": 1
+  },
+  "parent": "/obj/item/organ/cyberimp/mouth"
+ },
+ "/obj/item/organ/ears": {
+  "vars": {
+   "name": "ears",
+   "iconState": "ears",
+   "desc": "There are three parts to the ear. Inner, middle and outer. Only one of these parts should be normally visible.",
+   "zone": "head",
+   "slot": "ears",
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "healingFactor": 0.001,
+   "decayFactor": 0.00222,
+   "lowThresholdPassed": "<span class='info'>Your ears begin to resonate with an internal ring sometimes.</span>",
+   "nowFailing": "<span class='warning'>You are unable to hear at all!</span>",
+   "nowFixed": "<span class='info'>Noise slowly begins filling your ears once more.</span>",
+   "lowThresholdCleared": "<span class='info'>The ringing in your ears has died down.</span>",
+   "deaf": 0,
+   "bangProtect": 0,
+   "damageMultiplier": 1
+  },
+  "parent": "/obj/item/organ"
+ },
+ "/obj/item/organ/ears/bronze": {
+  "vars": {
+   "name": "tin ears",
+   "desc": "The robust ears of a bronze golem. ",
+   "damageMultiplier": 0.1,
+   "bangProtect": 1
+  },
+  "parent": "/obj/item/organ/ears"
+ },
+ "/obj/item/organ/ears/cat": {
+  "vars": {
+   "name": "cat ears",
+   "icon": "icons/obj/clothing/hats.dmi",
+   "iconState": "kitty",
+   "damageMultiplier": 2
+  },
+  "parent": "/obj/item/organ/ears"
+ },
+ "/obj/item/organ/ears/dullahan": {
+  "vars": {
+   "zone": "abstract"
+  },
+  "parent": "/obj/item/organ/ears"
+ },
+ "/obj/item/organ/ears/invincible": {
+  "vars": {
+   "damageMultiplier": 0
+  },
+  "parent": "/obj/item/organ/ears"
+ },
+ "/obj/item/organ/ears/penguin": {
+  "vars": {
+   "name": "penguin ears",
+   "desc": "The source of a penguin's happy feet."
+  },
+  "parent": "/obj/item/organ/ears"
+ },
+ "/obj/item/organ/eyes": {
+  "vars": {
+   "name": "eyes",
+   "iconState": "eyeballs",
+   "desc": "I see you!",
+   "zone": "eyes",
+   "slot": "eye_sight",
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "healingFactor": 0.001,
+   "decayFactor": 0.00222,
+   "maxHealth": 50,
+   "highThreshold": 30,
+   "lowThreshold": 20,
+   "lowThresholdPassed": "<span class='info'>Distant objects become somewhat less tangible.</span>",
+   "highThresholdPassed": "<span class='info'>Everything starts to look a lot less clear.</span>",
+   "nowFailing": "<span class='warning'>Darkness envelopes you, as your eyes go blind!</span>",
+   "nowFixed": "<span class='info'>Color and shapes are once again perceivable.</span>",
+   "highThresholdCleared": "<span class='info'>Your vision functions passably once more.</span>",
+   "lowThresholdCleared": "<span class='info'>Your vision is cleared of any ailment.</span>",
+   "sightFlags": 0,
+   "seeInDark": 2,
+   "tint": 0,
+   "eyeColor": "",
+   "eyeIconState": "eyes",
+   "oldEyeColor": "fff",
+   "flashProtect": 0,
+   "seeInvisible": 25,
+   "damaged": false
+  },
+  "parent": "/obj/item/organ"
+ },
+ "/obj/item/organ/eyes/dullahan": {
+  "vars": {
+   "name": "head vision",
+   "desc": "An abstraction.",
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/organ_action/dullahan"
+    }
+   ],
+   "zone": "abstract"
+  },
+  "parent": "/obj/item/organ/eyes"
+ },
+ "/obj/item/organ/eyes/moth": {
+  "vars": {
+   "name": "moth eyes",
+   "desc": "These eyes seem to have increased sensitivity to bright light, with no improvement to low light vision.",
+   "flashProtect": -1
+  },
+  "parent": "/obj/item/organ/eyes"
+ },
+ "/obj/item/organ/eyes/night_vision": {
+  "vars": {
+   "name": "shadow eyes",
+   "desc": "A spooky set of eyes that can see in the dark.",
+   "seeInDark": 8,
+   "lightingAlpha": 192,
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/organ_action/use"
+    }
+   ],
+   "nightVision": true
+  },
+  "parent": "/obj/item/organ/eyes"
+ },
+ "/obj/item/organ/eyes/night_vision/alien": {
+  "vars": {
+   "name": "alien eyes",
+   "desc": "It turned out they had them after all!",
+   "sightFlags": 4
+  },
+  "parent": "/obj/item/organ/eyes/night_vision"
+ },
+ "/obj/item/organ/eyes/night_vision/mushroom": {
+  "vars": {
+   "name": "fung-eye",
+   "desc": "While on the outside they look inert and dead, the eyes of mushroom people are actually very advanced."
+  },
+  "parent": "/obj/item/organ/eyes/night_vision"
+ },
+ "/obj/item/organ/eyes/night_vision/nightmare": {
+  "vars": {
+   "name": "burning red eyes",
+   "desc": "Even without their shadowy owner, looking at these eyes gives you a sense of dread.",
+   "iconState": "burning_eyes"
+  },
+  "parent": "/obj/item/organ/eyes/night_vision"
+ },
+ "/obj/item/organ/eyes/night_vision/zombie": {
+  "vars": {
+   "name": "undead eyes",
+   "desc": "Somewhat counterintuitively, these half-rotten eyes actually have superior vision to those of a living human."
+  },
+  "parent": "/obj/item/organ/eyes/night_vision"
+ },
+ "/obj/item/organ/eyes/robotic": {
+  "vars": {
+   "name": "robotic eyes",
+   "iconState": "cybernetic_eyeballs",
+   "desc": "Your vision is augmented.",
+   "status": 2,
+   "organFlags": 1
+  },
+  "parent": "/obj/item/organ/eyes"
+ },
+ "/obj/item/organ/eyes/robotic/flashlight": {
+  "vars": {
+   "name": "flashlight eyes",
+   "desc": "It's two flashlights rigged together with some wire. Why would you put these in someone's head?",
+   "eyeColor": "fee5a3",
+   "icon": "icons/obj/lighting.dmi",
+   "iconState": "flashlight_eyes",
+   "flashProtect": 2,
+   "tint": 1e+31
+  },
+  "parent": "/obj/item/organ/eyes/robotic"
+ },
+ "/obj/item/organ/eyes/robotic/glow": {
+  "vars": {
+   "name": "High Luminosity Eyes",
+   "desc": "Special glowing eyes, used by snowflakes who want to be special.",
+   "eyeColor": "000",
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/organ_action/use"
+    },
+    {
+     "$type": "/datum/action/item_action/organ_action/toggle"
+    }
+   ],
+   "currentColorString": "#ffffff",
+   "active": false,
+   "maxLightBeamDistance": 5,
+   "lightBeamDistance": 5,
+   "lightObjectRange": 1,
+   "lightObjectPower": 2
+  },
+  "parent": "/obj/item/organ/eyes/robotic"
+ },
+ "/obj/item/organ/eyes/robotic/shield": {
+  "vars": {
+   "name": "shielded robotic eyes",
+   "desc": "These reactive micro-shields will protect you from welders and flashes without obscuring your vision.",
+   "flashProtect": 2
+  },
+  "parent": "/obj/item/organ/eyes/robotic"
+ },
+ "/obj/item/organ/eyes/robotic/thermals": {
+  "vars": {
+   "name": "thermal eyes",
+   "desc": "These cybernetic eye implants will give you thermal vision. Vertical slit pupil included.",
+   "eyeColor": "FC0",
+   "sightFlags": 4,
+   "lightingAlpha": 192,
+   "flashProtect": -1,
+   "seeInDark": 8
+  },
+  "parent": "/obj/item/organ/eyes/robotic"
+ },
+ "/obj/item/organ/eyes/robotic/xray": {
+  "vars": {
+   "name": " X-ray eyes",
+   "desc": "These cybernetic eyes will give you X-ray vision. Blinking is futile.",
+   "eyeColor": "000",
+   "seeInDark": 8,
+   "sightFlags": 28
+  },
+  "parent": "/obj/item/organ/eyes/robotic"
+ },
+ "/obj/item/organ/eyes/snail": {
+  "vars": {
+   "name": "snail eyes",
+   "desc": "These eyes seem to have a large range, but might be cumbersome with glasses.",
+   "eyeIconState": "snail_eyes",
+   "iconState": "snail_eyeballs"
+  },
+  "parent": "/obj/item/organ/eyes"
+ },
+ "/obj/item/organ/heart": {
+  "vars": {
+   "name": "heart",
+   "desc": "I feel bad for the heartless bastard who lost this.",
+   "iconState": "heart-on",
+   "zone": "chest",
+   "slot": "heart",
+   "healingFactor": 0.001,
+   "decayFactor": 0.0111,
+   "lowThresholdPassed": "<span class='info'>Prickles of pain appear then die out from within your chest...</span>",
+   "highThresholdPassed": "<span class='warning'>Something inside your chest hurts, and the pain isn't subsiding. You notice yourself breathing far faster than before.</span>",
+   "nowFixed": "<span class='info'>Your heart begins to beat again.</span>",
+   "highThresholdCleared": "<span class='info'>The pain in your chest has died down, and your breathing becomes more relaxed.</span>",
+   "beating": 1,
+   "iconBase": "heart",
+   "attackVerb": [
+    "beat",
+    "thumped"
+   ],
+   "beat": 0,
+   "failed": false,
+   "operated": false
+  },
+  "parent": "/obj/item/organ"
+ },
+ "/obj/item/organ/heart/cursed": {
+  "vars": {
+   "name": "cursed heart",
+   "desc": "A heart that, when inserted, will force you to pump it manually.",
+   "iconState": "cursedheart-off",
+   "iconBase": "cursedheart",
+   "decayFactor": 0,
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/organ_action/cursed_heart"
+    }
+   ],
+   "lastPump": 0,
+   "addColour": true,
+   "pumpDelay": 30,
+   "bloodLoss": 100,
+   "healBrute": 0,
+   "healBurn": 0,
+   "healOxy": 0
+  },
+  "parent": "/obj/item/organ/heart"
+ },
+ "/obj/item/organ/heart/cursed/wizard": {
+  "vars": {
+   "pumpDelay": 60,
+   "healBrute": 25,
+   "healBurn": 25,
+   "healOxy": 25
+  },
+  "parent": "/obj/item/organ/heart/cursed"
+ },
+ "/obj/item/organ/heart/cybernetic": {
+  "vars": {
+   "name": "cybernetic heart",
+   "desc": "An electronic device designed to mimic the functions of an organic human heart. Also holds an emergency dose of epinephrine, used automatically after facing severe trauma.",
+   "iconState": "heart-c",
+   "organFlags": 1,
+   "doseAvailable": true,
+   "rid": {
+    "$type": "/datum/reagent/medicine/epinephrine"
+   },
+   "ramount": 10
+  },
+  "parent": "/obj/item/organ/heart"
+ },
+ "/obj/item/organ/heart/cybernetic/upgraded": {
+  "vars": {
+   "name": "upgraded cybernetic heart",
+   "desc": "An electronic device designed to mimic the functions of an organic human heart. Also holds an emergency dose of epinephrine, used automatically after facing severe trauma. This upgraded model can regenerate its dose after use.",
+   "iconState": "heart-c-u"
+  },
+  "parent": "/obj/item/organ/heart/cybernetic"
+ },
+ "/obj/item/organ/heart/demon": {
+  "vars": {
+   "name": "demon heart",
+   "desc": "Still it beats furiously, emanating an aura of utter hate.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "demon_heart-on",
+   "decayFactor": 0
+  },
+  "parent": "/obj/item/organ/heart"
+ },
+ "/obj/item/organ/heart/freedom": {
+  "vars": {
+   "name": "heart of freedom",
+   "desc": "This heart pumps with the passion to give... something freedom.",
+   "organFlags": 1,
+   "minNextAdrenaline": 0
+  },
+  "parent": "/obj/item/organ/heart"
+ },
+ "/obj/item/organ/heart/gland": {
+  "vars": {
+   "name": "fleshy mass",
+   "desc": "A nausea-inducing hunk of twisting flesh and metal.",
+   "icon": "icons/obj/abductor.dmi",
+   "iconState": "gland",
+   "status": 2,
+   "beating": true,
+   "trueName": "baseline placebo referencer",
+   "cooldownLow": 300,
+   "cooldownHigh": 300,
+   "nextActivation": 0,
+   "humanOnly": false,
+   "active": false,
+   "mindControlUses": 1,
+   "mindControlDuration": 1800,
+   "activeMindControl": false
+  },
+  "parent": "/obj/item/organ/heart"
+ },
+ "/obj/item/organ/heart/gland/access": {
+  "vars": {
+   "trueName": "anagraphic electro-scrambler",
+   "cooldownLow": 600,
+   "cooldownHigh": 1200,
+   "uses": 1,
+   "iconState": "mindshock",
+   "mindControlUses": 3,
+   "mindControlDuration": 900
+  },
+  "parent": "/obj/item/organ/heart/gland"
+ },
+ "/obj/item/organ/heart/gland/blood": {
+  "vars": {
+   "trueName": "pseudonuclear hemo-destabilizer",
+   "cooldownLow": 1200,
+   "cooldownHigh": 1800,
+   "uses": -1,
+   "iconState": "egg",
+   "lefthandFile": "icons/mob/inhands/misc/food_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/food_righthand.dmi",
+   "mindControlUses": 3,
+   "mindControlDuration": 1500
+  },
+  "parent": "/obj/item/organ/heart/gland"
+ },
+ "/obj/item/organ/heart/gland/chem": {
+  "vars": {
+   "trueName": "intrinsic pharma-provider",
+   "cooldownLow": 50,
+   "cooldownHigh": 50,
+   "uses": -1,
+   "iconState": "viral",
+   "mindControlUses": 3,
+   "mindControlDuration": 1200,
+   "possibleReagents": []
+  },
+  "parent": "/obj/item/organ/heart/gland"
+ },
+ "/obj/item/organ/heart/gland/egg": {
+  "vars": {
+   "trueName": "roe/enzymatic synthesizer",
+   "cooldownLow": 300,
+   "cooldownHigh": 400,
+   "uses": -1,
+   "iconState": "egg",
+   "lefthandFile": "icons/mob/inhands/misc/food_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/food_righthand.dmi",
+   "mindControlUses": 2,
+   "mindControlDuration": 1800
+  },
+  "parent": "/obj/item/organ/heart/gland"
+ },
+ "/obj/item/organ/heart/gland/electric": {
+  "vars": {
+   "trueName": "electron accumulator/discharger",
+   "cooldownLow": 800,
+   "cooldownHigh": 1200,
+   "iconState": "species",
+   "uses": -1,
+   "mindControlUses": 2,
+   "mindControlDuration": 900
+  },
+  "parent": "/obj/item/organ/heart/gland"
+ },
+ "/obj/item/organ/heart/gland/heal": {
+  "vars": {
+   "trueName": "organic replicator",
+   "cooldownLow": 200,
+   "cooldownHigh": 400,
+   "uses": -1,
+   "humanOnly": true,
+   "iconState": "health",
+   "mindControlUses": 3,
+   "mindControlDuration": 3000
+  },
+  "parent": "/obj/item/organ/heart/gland"
+ },
+ "/obj/item/organ/heart/gland/mindshock": {
+  "vars": {
+   "trueName": "neural crosstalk uninhibitor",
+   "cooldownLow": 400,
+   "cooldownHigh": 700,
+   "uses": -1,
+   "iconState": "mindshock",
+   "mindControlUses": 1,
+   "mindControlDuration": 6000,
+   "broadcastedMobs": []
+  },
+  "parent": "/obj/item/organ/heart/gland"
+ },
+ "/obj/item/organ/heart/gland/plasma": {
+  "vars": {
+   "trueName": "effluvium sanguine-synonym emitter",
+   "cooldownLow": 1200,
+   "cooldownHigh": 1800,
+   "iconState": "slime",
+   "uses": -1,
+   "mindControlUses": 1,
+   "mindControlDuration": 800
+  },
+  "parent": "/obj/item/organ/heart/gland"
+ },
+ "/obj/item/organ/heart/gland/quantum": {
+  "vars": {
+   "trueName": "quantic de-observation matrix",
+   "cooldownLow": 150,
+   "cooldownHigh": 150,
+   "uses": -1,
+   "iconState": "emp",
+   "mindControlUses": 2,
+   "mindControlDuration": 1200
+  },
+  "parent": "/obj/item/organ/heart/gland"
+ },
+ "/obj/item/organ/heart/gland/slime": {
+  "vars": {
+   "trueName": "gastric animation galvanizer",
+   "cooldownLow": 600,
+   "cooldownHigh": 1200,
+   "uses": -1,
+   "iconState": "slime",
+   "mindControlUses": 1,
+   "mindControlDuration": 2400
+  },
+  "parent": "/obj/item/organ/heart/gland"
+ },
+ "/obj/item/organ/heart/gland/spiderman": {
+  "vars": {
+   "trueName": "araneae cloister accelerator",
+   "cooldownLow": 450,
+   "cooldownHigh": 900,
+   "uses": -1,
+   "iconState": "spider",
+   "mindControlUses": 2,
+   "mindControlDuration": 2400
+  },
+  "parent": "/obj/item/organ/heart/gland"
+ },
+ "/obj/item/organ/heart/gland/transform": {
+  "vars": {
+   "trueName": "anthropmorphic transmorphosizer",
+   "cooldownLow": 900,
+   "cooldownHigh": 1800,
+   "uses": -1,
+   "humanOnly": true,
+   "iconState": "species",
+   "mindControlUses": 7,
+   "mindControlDuration": 300
+  },
+  "parent": "/obj/item/organ/heart/gland"
+ },
+ "/obj/item/organ/heart/gland/trauma": {
+  "vars": {
+   "trueName": "white matter randomiser",
+   "cooldownLow": 800,
+   "cooldownHigh": 1200,
+   "uses": 5,
+   "iconState": "emp",
+   "mindControlUses": 3,
+   "mindControlDuration": 1800
+  },
+  "parent": "/obj/item/organ/heart/gland"
+ },
+ "/obj/item/organ/heart/gland/ventcrawling": {
+  "vars": {
+   "trueName": "pliant cartilage enabler",
+   "cooldownLow": 1800,
+   "cooldownHigh": 2400,
+   "uses": 1,
+   "iconState": "vent",
+   "mindControlUses": 4,
+   "mindControlDuration": 1800
+  },
+  "parent": "/obj/item/organ/heart/gland"
+ },
+ "/obj/item/organ/heart/gland/viral": {
+  "vars": {
+   "trueName": "contamination incubator",
+   "cooldownLow": 1800,
+   "cooldownHigh": 2400,
+   "uses": 1,
+   "iconState": "viral",
+   "mindControlUses": 1,
+   "mindControlDuration": 1800
+  },
+  "parent": "/obj/item/organ/heart/gland"
+ },
+ "/obj/item/organ/heart/nightmare": {
+  "vars": {
+   "name": "heart of darkness",
+   "desc": "An alien organ that twists and writhes when exposed to light.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "demon_heart-on",
+   "color": "#1C1C1C",
+   "respawnProgress": 0,
+   "decayFactor": 0
+  },
+  "parent": "/obj/item/organ/heart"
+ },
+ "/obj/item/organ/heart/vampire": {
+  "vars": {
+   "name": "vampire heart",
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/organ_action/vampire_heart"
+    }
+   ],
+   "color": "#1C1C1C"
+  },
+  "parent": "/obj/item/organ/heart"
+ },
+ "/obj/item/organ/liver": {
+  "vars": {
+   "name": "liver",
+   "iconState": "liver",
+   "wClass": 3,
+   "zone": "chest",
+   "slot": "liver",
+   "desc": "Pairing suggestion: chianti and fava beans.",
+   "maxHealth": 100,
+   "healingFactor": 0.001,
+   "decayFactor": 0.00222,
+   "alcoholTolerance": 0.005,
+   "toxTolerance": 3,
+   "toxLethality": 0.01,
+   "filterToxins": true
+  },
+  "parent": "/obj/item/organ"
+ },
+ "/obj/item/organ/liver/alien": {
+  "vars": {
+   "name": "alien liver",
+   "iconState": "liver-x",
+   "desc": "A liver that used to belong to a killer alien, who knows what it used to eat.",
+   "toxLethality": 0.025,
+   "toxTolerance": 15
+  },
+  "parent": "/obj/item/organ/liver"
+ },
+ "/obj/item/organ/liver/cybernetic": {
+  "vars": {
+   "name": "cybernetic liver",
+   "iconState": "liver-c",
+   "desc": "An electronic device designed to mimic the functions of a human liver. Handles toxins slightly better than an organic liver.",
+   "organFlags": 1,
+   "maxHealth": 110.00000000000001,
+   "toxTolerance": 3.3,
+   "toxLethality": 0.009
+  },
+  "parent": "/obj/item/organ/liver"
+ },
+ "/obj/item/organ/liver/cybernetic/upgraded": {
+  "vars": {
+   "name": "upgraded cybernetic liver",
+   "iconState": "liver-c-u",
+   "desc": "An upgraded version of the cybernetic liver, designed to improve further upon organic livers. It is resistant to alcohol poisoning and is very robust at filtering toxins.",
+   "alcoholTolerance": 0.001,
+   "maxHealth": 200,
+   "toxTolerance": 15,
+   "toxLethality": 0.008
+  },
+  "parent": "/obj/item/organ/liver/cybernetic"
+ },
+ "/obj/item/organ/liver/fly": {
+  "vars": {
+   "name": "insectoid liver",
+   "iconState": "liver-x",
+   "desc": "A mutant liver designed to handle the unique diet of a flyperson.",
+   "alcoholTolerance": 0.007
+  },
+  "parent": "/obj/item/organ/liver"
+ },
+ "/obj/item/organ/liver/plasmaman": {
+  "vars": {
+   "name": "reagent processing crystal",
+   "iconState": "liver-p",
+   "desc": "A large crystal that is somehow capable of metabolizing chemicals, these are found in plasmamen."
+  },
+  "parent": "/obj/item/organ/liver"
+ },
+ "/obj/item/organ/lungs": {
+  "vars": {
+   "failed": false,
+   "operated": false,
+   "name": "lungs",
+   "iconState": "lungs",
+   "zone": "chest",
+   "slot": "lungs",
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "wClass": 3,
+   "healingFactor": 0.001,
+   "decayFactor": 0.00222,
+   "highThresholdPassed": "<span class='warning'>You feel some sort of constriction around your chest as your breathing becomes shallow and rapid.</span>",
+   "nowFixed": "<span class='warning'>Your lungs seem to once again be able to hold air.</span>",
+   "highThresholdCleared": "<span class='info'>The constriction around your chest loosens as your breathing calms down.</span>",
+   "safeOxygenMin": 16,
+   "safeOxygenMax": 0,
+   "safeNitroMin": 0,
+   "safeNitroMax": 0,
+   "safeCo2Min": 0,
+   "safeCo2Max": 10,
+   "safeToxinsMin": 0,
+   "safeToxinsMax": 0.05,
+   "SAParaMin": 1,
+   "SASleepMin": 5,
+   "BZTripBallsMin": 1,
+   "gasStimulationMin": 0.002,
+   "oxyBreathDamMin": 1,
+   "oxyBreathDamMax": 10,
+   "oxyDamageType": "oxy",
+   "nitroBreathDamMin": 1,
+   "nitroBreathDamMax": 10,
+   "nitroDamageType": "oxy",
+   "co2BreathDamMin": 1,
+   "co2BreathDamMax": 10,
+   "co2DamageType": "oxy",
+   "toxBreathDamMin": 1,
+   "toxBreathDamMax": 10,
+   "toxDamageType": "tox",
+   "coldMessage": "your face freezing and an icicle forming",
+   "coldLevel1Threshold": 260,
+   "coldLevel2Threshold": 200,
+   "coldLevel3Threshold": 120,
+   "coldLevel1Damage": 0.5,
+   "coldLevel2Damage": 1.5,
+   "coldLevel3Damage": 3,
+   "coldDamageType": "fire",
+   "hotMessage": "your face burning and a searing heat",
+   "heatLevel1Threshold": 360,
+   "heatLevel2Threshold": 400,
+   "heatLevel3Threshold": 1000,
+   "heatLevel1Damage": 2,
+   "heatLevel2Damage": 4,
+   "heatLevel3Damage": 8,
+   "heatDamageType": "fire",
+   "critStabilizingReagent": {
+    "$type": "/datum/reagent/medicine/epinephrine"
+   }
+  },
+  "parent": "/obj/item/organ"
+ },
+ "/obj/item/organ/lungs/cybernetic": {
+  "vars": {
+   "name": "cybernetic lungs",
+   "desc": "A cybernetic version of the lungs found in traditional humanoid entities. Allows for greater intakes of oxygen than organic lungs, requiring slightly less pressure.",
+   "iconState": "lungs-c",
+   "organFlags": 1,
+   "maxHealth": 110.00000000000001,
+   "safeOxygenMin": 13
+  },
+  "parent": "/obj/item/organ/lungs"
+ },
+ "/obj/item/organ/lungs/cybernetic/upgraded": {
+  "vars": {
+   "name": "upgraded cybernetic lungs",
+   "desc": "A more advanced version of the stock cybernetic lungs. Features the ability to filter out lower levels of toxins and carbon dioxide.",
+   "iconState": "lungs-c-u",
+   "safeToxinsMax": 20,
+   "safeCo2Max": 20,
+   "maxHealth": 200,
+   "coldLevel1Threshold": 200,
+   "coldLevel2Threshold": 140,
+   "coldLevel3Threshold": 100
+  },
+  "parent": "/obj/item/organ/lungs/cybernetic"
+ },
+ "/obj/item/organ/lungs/plasmaman": {
+  "vars": {
+   "name": "plasma filter",
+   "desc": "A spongy rib-shaped mass for filtering plasma from the air.",
+   "iconState": "lungs-plasma",
+   "safeOxygenMin": 0,
+   "safeToxinsMin": 16,
+   "safeToxinsMax": 0
+  },
+  "parent": "/obj/item/organ/lungs"
+ },
+ "/obj/item/organ/lungs/slime": {
+  "vars": {
+   "name": "vacuole",
+   "desc": "A large organelle designed to store oxygen and other important gasses.",
+   "safeToxinsMax": 0
+  },
+  "parent": "/obj/item/organ/lungs"
+ },
+ "/obj/item/organ/regenerative_core": {
+  "vars": {
+   "name": "regenerative core",
+   "desc": "All that remains of a hivelord. It can be used to help keep your body going, but it will rapidly decay into uselessness.",
+   "iconState": "roro core 2",
+   "itemFlags": 128,
+   "slot": "hivecore",
+   "force": 0,
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/organ_action/use"
+    }
+   ],
+   "inert": 0,
+   "preserved": 0
+  },
+  "parent": "/obj/item/organ"
+ },
+ "/obj/item/organ/regenerative_core/legion": {
+  "vars": {
+   "desc": "A strange rock that crackles with power. It can be used to heal completely, but it will rapidly decay into uselessness.",
+   "iconState": "legion_soul"
+  },
+  "parent": "/obj/item/organ/regenerative_core"
+ },
+ "/obj/item/organ/stomach": {
+  "vars": {
+   "name": "stomach",
+   "iconState": "stomach",
+   "wClass": 3,
+   "zone": "chest",
+   "slot": "stomach",
+   "attackVerb": [
+    "gored",
+    "squished",
+    "slapped",
+    "digested"
+   ],
+   "desc": "Onaka ga suite imasu.",
+   "healingFactor": 0.001,
+   "decayFactor": 0.00222,
+   "lowThresholdPassed": "<span class='info'>Your stomach flashes with pain before subsiding. Food doesn't seem like a good idea right now.</span>",
+   "highThresholdPassed": "<span class='warning'>Your stomach flares up with constant pain- you can hardly stomach the idea of food right now!</span>",
+   "highThresholdCleared": "<span class='info'>The pain in your stomach dies down for now, but food still seems unappealing.</span>",
+   "lowThresholdCleared": "<span class='info'>The last bouts of pain in your stomach have died out.</span>",
+   "disgustMetabolism": 1
+  },
+  "parent": "/obj/item/organ"
+ },
+ "/obj/item/organ/stomach/ethereal": {
+  "vars": {
+   "name": "biological battery",
+   "iconState": "stomach-p",
+   "desc": "A crystal-like organ that stores the electric charge of ethereals.",
+   "crystalCharge": 100
+  },
+  "parent": "/obj/item/organ/stomach"
+ },
+ "/obj/item/organ/stomach/fly": {
+  "vars": {
+   "name": "insectoid stomach",
+   "iconState": "stomach-x",
+   "desc": "A mutant stomach designed to handle the unique diet of a flyperson."
+  },
+  "parent": "/obj/item/organ/stomach"
+ },
+ "/obj/item/organ/stomach/plasmaman": {
+  "vars": {
+   "name": "digestive crystal",
+   "iconState": "stomach-p",
+   "desc": "A strange crystal that is responsible for metabolizing the unseen energy force that feeds plasmamen."
+  },
+  "parent": "/obj/item/organ/stomach"
+ },
+ "/obj/item/organ/tail": {
+  "vars": {
+   "name": "tail",
+   "desc": "A severed tail. What did you cut this off of?",
+   "iconState": "severedtail",
+   "zone": "groin",
+   "slot": "tail",
+   "tailType": "None"
+  },
+  "parent": "/obj/item/organ"
+ },
+ "/obj/item/organ/tail/cat": {
+  "vars": {
+   "name": "cat tail",
+   "desc": "A severed cat tail. Who's wagging now?",
+   "tailType": "Cat"
+  },
+  "parent": "/obj/item/organ/tail"
+ },
+ "/obj/item/organ/tail/lizard": {
+  "vars": {
+   "name": "lizard tail",
+   "desc": "A severed lizard tail. Somewhere, no doubt, a lizard hater is very pleased with themselves.",
+   "color": "#116611",
+   "tailType": "Smooth",
+   "spines": "None"
+  },
+  "parent": "/obj/item/organ/tail"
+ },
+ "/obj/item/organ/tongue": {
+  "vars": {
+   "name": "tongue",
+   "desc": "A fleshy muscle mostly used for lying.",
+   "iconState": "tonguenormal",
+   "zone": "mouth",
+   "slot": "tongue",
+   "attackVerb": [
+    "licked",
+    "slobbered",
+    "slapped",
+    "frenched",
+    "tongued"
+   ],
+   "sayMod": null,
+   "tasteSensitivity": 15,
+   "modifiesSpeech": false
+  },
+  "parent": "/obj/item/organ"
+ },
+ "/obj/item/organ/tongue/abductor": {
+  "vars": {
+   "name": "superlingual matrix",
+   "desc": "A mysterious structure that allows for instant communication between users. Pretty impressive until you need to eat something.",
+   "iconState": "tongueayylmao",
+   "sayMod": "gibbers",
+   "tasteSensitivity": 101,
+   "modifiesSpeech": true
+  },
+  "parent": "/obj/item/organ/tongue"
+ },
+ "/obj/item/organ/tongue/alien": {
+  "vars": {
+   "name": "alien tongue",
+   "desc": "According to leading xenobiologists the evolutionary benefit of having a second mouth in your mouth is \"that it looks badass\".",
+   "iconState": "tonguexeno",
+   "sayMod": "hisses",
+   "tasteSensitivity": 10,
+   "modifiesSpeech": true
+  },
+  "parent": "/obj/item/organ/tongue"
+ },
+ "/obj/item/organ/tongue/bone": {
+  "vars": {
+   "name": "bone \"tongue\"",
+   "desc": "Apparently skeletons alter the sounds they produce through oscillation of their teeth, hence their characteristic rattling.",
+   "iconState": "tonguebone",
+   "sayMod": "rattles",
+   "attackVerb": [
+    "bitten",
+    "chattered",
+    "chomped",
+    "enamelled",
+    "boned"
+   ],
+   "tasteSensitivity": 101,
+   "modifiesSpeech": true,
+   "chattering": false,
+   "phomemeType": "sans",
+   "phomemeTypes": [
+    "sans",
+    "papyrus"
+   ]
+  },
+  "parent": "/obj/item/organ/tongue"
+ },
+ "/obj/item/organ/tongue/bone/plasmaman": {
+  "vars": {
+   "name": "plasma bone \"tongue\"",
+   "desc": "Like animated skeletons, Plasmamen vibrate their teeth in order to produce speech.",
+   "iconState": "tongueplasma",
+   "modifiesSpeech": false
+  },
+  "parent": "/obj/item/organ/tongue/bone"
+ },
+ "/obj/item/organ/tongue/dullahan": {
+  "vars": {
+   "zone": "abstract",
+   "modifiesSpeech": true
+  },
+  "parent": "/obj/item/organ/tongue"
+ },
+ "/obj/item/organ/tongue/fly": {
+  "vars": {
+   "name": "proboscis",
+   "desc": "A freakish looking meat tube that apparently can take in liquids.",
+   "iconState": "tonguefly",
+   "sayMod": "buzzes",
+   "tasteSensitivity": 25,
+   "modifiesSpeech": true
+  },
+  "parent": "/obj/item/organ/tongue"
+ },
+ "/obj/item/organ/tongue/lizard": {
+  "vars": {
+   "name": "forked tongue",
+   "desc": "A thin and long muscle typically found in reptilian races, apparently moonlights as a nose.",
+   "iconState": "tonguelizard",
+   "sayMod": "hisses",
+   "tasteSensitivity": 10,
+   "modifiesSpeech": true
+  },
+  "parent": "/obj/item/organ/tongue"
+ },
+ "/obj/item/organ/tongue/robot": {
+  "vars": {
+   "name": "robotic voicebox",
+   "desc": "A voice synthesizer that can interface with organic lifeforms.",
+   "status": 2,
+   "iconState": "tonguerobot",
+   "sayMod": "states",
+   "attackVerb": [
+    "beeped",
+    "booped"
+   ],
+   "modifiesSpeech": true,
+   "tasteSensitivity": 25
+  },
+  "parent": "/obj/item/organ/tongue"
+ },
+ "/obj/item/organ/tongue/snail": {
+  "vars": {
+   "name": "snailtongue",
+   "modifiesSpeech": true
+  },
+  "parent": "/obj/item/organ/tongue"
+ },
+ "/obj/item/organ/tongue/vampire": {
+  "vars": {
+   "name": "vampire tongue",
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/organ_action/vampire"
+    }
+   ],
+   "color": "#1C1C1C",
+   "drainCooldown": 0
+  },
+  "parent": "/obj/item/organ/tongue"
+ },
+ "/obj/item/organ/tongue/zombie": {
+  "vars": {
+   "name": "rotting tongue",
+   "desc": "Between the decay and the fact that it's just lying there you doubt a tongue has ever seemed less sexy.",
+   "iconState": "tonguezombie",
+   "sayMod": "moans",
+   "modifiesSpeech": true,
+   "tasteSensitivity": 32
+  },
+  "parent": "/obj/item/organ/tongue"
+ },
+ "/obj/item/organ/vocal_cords": {
+  "vars": {
+   "name": "vocal cords",
+   "iconState": "appendix",
+   "zone": "mouth",
+   "slot": "vocal_cords",
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "decayFactor": 0,
+   "healingFactor": 0,
+   "spans": null
+  },
+  "parent": "/obj/item/organ"
+ },
+ "/obj/item/organ/vocal_cords/adamantine": {
+  "vars": {
+   "name": "adamantine vocal cords",
+   "desc": "When adamantine resonates, it causes all nearby pieces of adamantine to resonate as well. Adamantine golems use this to broadcast messages to nearby golems.",
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/organ_action/use/adamantine_vocal_cords"
+    }
+   ],
+   "iconState": "adamantine_cords"
+  },
+  "parent": "/obj/item/organ/vocal_cords"
+ },
+ "/obj/item/organ/vocal_cords/colossus": {
+  "vars": {
+   "name": "divine vocal cords",
+   "desc": "They carry the voice of an ancient god.",
+   "iconState": "voice_of_god",
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/organ_action/colossus"
+    }
+   ],
+   "nextCommand": 0,
+   "cooldownMod": 1,
+   "baseMultiplier": 1,
+   "spans": [
+    "colossus",
+    "yell"
+   ]
+  },
+  "parent": "/obj/item/organ/vocal_cords"
+ },
+ "/obj/item/organ/zombie_infection": {
+  "vars": {
+   "name": "festering ooze",
+   "desc": "A black web of pus and viscera.",
+   "zone": "head",
+   "slot": "zombie_infection",
+   "iconState": "blacktumor",
+   "causesDamage": true,
+   "oldSpecies": {
+    "$type": "/datum/species/human"
+   },
+   "livingTransformationTime": 30,
+   "convertsLiving": false,
+   "reviveTimeMin": 450,
+   "reviveTimeMax": 700
+  },
+  "parent": "/obj/item/organ"
+ },
+ "/obj/item/organ/zombie_infection/nodamage": {
+  "vars": {
+   "causesDamage": false
+  },
+  "parent": "/obj/item/organ/zombie_infection"
+ }
+}

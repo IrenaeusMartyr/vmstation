@@ -1,0 +1,34 @@
+{
+ "/obj/machinery/conveyor": {
+  "vars": {
+   "icon": "icons/obj/recycling.dmi",
+   "iconState": "conveyor_map",
+   "name": "conveyor belt",
+   "desc": "A conveyor belt.",
+   "layer": 2.6,
+   "operating": 0,
+   "operable": 1,
+   "id": "",
+   "verted": 1,
+   "speedProcess": true
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/conveyor/centcom_auto": {
+  "vars": {
+   "id": "round_end_belt"
+  },
+  "parent": "/obj/machinery/conveyor"
+ },
+ "/obj/machinery/conveyor/holodeck": {
+  "vars": {},
+  "parent": "/obj/machinery/conveyor"
+ },
+ "/obj/machinery/conveyor/inverted": {
+  "vars": {
+   "iconState": "conveyor_map_inverted",
+   "verted": -1
+  },
+  "parent": "/obj/machinery/conveyor"
+ }
+}

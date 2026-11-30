@@ -1,0 +1,9 @@
+{
+ "/datum/playingcard": {
+  "vars": {
+   "name": "playing card",
+   "cardIcon": "card_back"
+  },
+  "parent": "/datum"
+ }
+}

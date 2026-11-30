@@ -1,0 +1,1648 @@
+{
+ "/obj/effect/spawner": {
+  "vars": {
+   "name": "object spawner"
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/spawner/bundle": {
+  "vars": {
+   "name": "bundle spawner",
+   "icon": "icons/mob/screen_gen.dmi",
+   "iconState": "x2",
+   "color": "#00FF00"
+  },
+  "parent": "/obj/effect/spawner"
+ },
+ "/obj/effect/spawner/bundle/costume": {
+  "vars": {},
+  "parent": "/obj/effect/spawner/bundle"
+ },
+ "/obj/effect/spawner/bundle/costume/butler": {
+  "vars": {
+   "name": "butler costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/accessory/waistcoat"
+    },
+    {
+     "$type": "/obj/item/clothing/under/suit/black"
+    },
+    {
+     "$type": "/obj/item/clothing/head/that"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/bundle/costume/chicken": {
+  "vars": {
+   "name": "chicken costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/suit/chickensuit"
+    },
+    {
+     "$type": "/obj/item/clothing/head/chicken"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/egg"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/bundle/costume/commie": {
+  "vars": {
+   "name": "commie costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/under/costume/soviet"
+    },
+    {
+     "$type": "/obj/item/clothing/head/ushanka"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/bundle/costume/cutewitch": {
+  "vars": {
+   "name": "cute witch costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/under/dress/sundress"
+    },
+    {
+     "$type": "/obj/item/clothing/head/witchwig"
+    },
+    {
+     "$type": "/obj/item/staff/broom"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/bundle/costume/elpresidente": {
+  "vars": {
+   "name": "el presidente costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/under/rank/captain/suit"
+    },
+    {
+     "$type": "/obj/item/clothing/head/flatcap"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/cigarette/cigar/havana"
+    },
+    {
+     "$type": "/obj/item/clothing/shoes/jackboots"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/bundle/costume/gladiator": {
+  "vars": {
+   "name": "gladiator costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/under/costume/gladiator"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/gladiator"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/bundle/costume/griffin": {
+  "vars": {
+   "name": "griffin costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/suit/toggle/owlwings/griffinwings"
+    },
+    {
+     "$type": "/obj/item/clothing/shoes/griffin"
+    },
+    {
+     "$type": "/obj/item/clothing/under/costume/griffin"
+    },
+    {
+     "$type": "/obj/item/clothing/head/griffin"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/bundle/costume/highlander": {
+  "vars": {
+   "name": "highlander costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/under/costume/kilt"
+    },
+    {
+     "$type": "/obj/item/clothing/head/beret"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/bundle/costume/holiday_priest": {
+  "vars": {
+   "name": "holiday priest costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/suit/chaplainsuit/holidaypriest"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/bundle/costume/imperium_monk": {
+  "vars": {
+   "name": "imperium monk costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/suit/imperium_monk"
+    },
+    {
+     "$type": "/obj/effect/spawner/lootdrop/minor/twentyfive_percent_cyborg_mask"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/bundle/costume/madscientist": {
+  "vars": {
+   "name": "mad scientist costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/under/rank/captain/suit"
+    },
+    {
+     "$type": "/obj/item/clothing/head/flatcap"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/toggle/labcoat/mad"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/bundle/costume/maid": {
+  "vars": {
+   "name": "maid costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/under/dress/skirt"
+    },
+    {
+     "$type": "/obj/effect/spawner/lootdrop/minor/beret_or_rabbitears"
+    },
+    {
+     "$type": "/obj/item/clothing/glasses/blindfold"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/bundle/costume/marisawizard": {
+  "vars": {
+   "name": "marisa wizard costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/shoes/sandal/marisa"
+    },
+    {
+     "$type": "/obj/item/clothing/head/wizard/marisa/fake"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/wizrobe/marisa/fake"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/bundle/costume/nightowl": {
+  "vars": {
+   "name": "night owl costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/suit/toggle/owlwings"
+    },
+    {
+     "$type": "/obj/item/clothing/under/costume/owl"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/gas/owl_mask"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/bundle/costume/nyangirl": {
+  "vars": {
+   "name": "nyangirl costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/under/costume/schoolgirl"
+    },
+    {
+     "$type": "/obj/item/clothing/head/kitty"
+    },
+    {
+     "$type": "/obj/item/clothing/glasses/blindfold"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/bundle/costume/pirate": {
+  "vars": {
+   "name": "pirate costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/under/costume/pirate"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/pirate"
+    },
+    {
+     "$type": "/obj/effect/spawner/lootdrop/minor/pirate_or_bandana"
+    },
+    {
+     "$type": "/obj/item/clothing/glasses/eyepatch"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/bundle/costume/plaguedoctor": {
+  "vars": {
+   "name": "plague doctor costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/suit/bio_suit/plaguedoctorsuit"
+    },
+    {
+     "$type": "/obj/item/clothing/head/plaguedoctorhat"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/gas/plaguedoctor"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/bundle/costume/prig": {
+  "vars": {
+   "name": "prig costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/accessory/waistcoat"
+    },
+    {
+     "$type": "/obj/item/clothing/glasses/monocle"
+    },
+    {
+     "$type": "/obj/effect/spawner/lootdrop/minor/bowler_or_that"
+    },
+    {
+     "$type": "/obj/item/clothing/shoes/sneakers/black"
+    },
+    {
+     "$type": "/obj/item/cane"
+    },
+    {
+     "$type": "/obj/item/clothing/under/suit/sl"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/fakemoustache"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/bundle/costume/sexyclown": {
+  "vars": {
+   "name": "sexy clown costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/mask/gas/sexyclown"
+    },
+    {
+     "$type": "/obj/item/clothing/under/rank/civilian/clown/sexy"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/bundle/costume/sexymime": {
+  "vars": {
+   "name": "sexy mime costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/mask/gas/sexymime"
+    },
+    {
+     "$type": "/obj/item/clothing/under/rank/civilian/mime/sexy"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/bundle/costume/waiter": {
+  "vars": {
+   "name": "waiter costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/under/suit/waiter"
+    },
+    {
+     "$type": "/obj/effect/spawner/lootdrop/minor/kittyears_or_rabbitears"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/apron"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/bundle/costume/wizard": {
+  "vars": {
+   "name": "wizard costume spawner",
+   "items": [
+    {
+     "$type": "/obj/item/clothing/shoes/sandal"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/wizrobe/fake"
+    },
+    {
+     "$type": "/obj/item/clothing/head/wizard/fake"
+    },
+    {
+     "$type": "/obj/item/staff"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/bundle/costume"
+ },
+ "/obj/effect/spawner/lootdrop": {
+  "vars": {
+   "icon": "icons/effects/landmarks_static.dmi",
+   "iconState": "random_loot",
+   "layer": 3,
+   "lootcount": 1,
+   "lootdoubles": true,
+   "fanOutItems": false
+  },
+  "parent": "/obj/effect/spawner"
+ },
+ "/obj/effect/spawner/lootdrop/aimodule_harmful": {
+  "vars": {
+   "name": "harmful AI module spawner",
+   "loot": [
+    {
+     "$type": "/obj/item/aiModule/core/full/antimov"
+    },
+    {
+     "$type": "/obj/item/aiModule/core/full/balance"
+    },
+    {
+     "$type": "/obj/item/aiModule/core/full/tyrant"
+    },
+    {
+     "$type": "/obj/item/aiModule/core/full/thermurderdynamic"
+    },
+    {
+     "$type": "/obj/item/aiModule/core/full/damaged"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/lootdrop/aimodule_harmless": {
+  "vars": {
+   "name": "harmless AI module spawner",
+   "loot": [
+    {
+     "$type": "/obj/item/aiModule/core/full/asimov"
+    },
+    {
+     "$type": "/obj/item/aiModule/core/full/asimovpp"
+    },
+    {
+     "$type": "/obj/item/aiModule/core/full/hippocratic"
+    },
+    {
+     "$type": "/obj/item/aiModule/core/full/paladin_devotion"
+    },
+    {
+     "$type": "/obj/item/aiModule/core/full/paladin"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/lootdrop/aimodule_neutral": {
+  "vars": {
+   "name": "neutral AI module spawner",
+   "loot": [
+    {
+     "$type": "/obj/item/aiModule/core/full/corp"
+    },
+    {
+     "$type": "/obj/item/aiModule/core/full/maintain"
+    },
+    {
+     "$type": "/obj/item/aiModule/core/full/drone"
+    },
+    {
+     "$type": "/obj/item/aiModule/core/full/peacekeeper"
+    },
+    {
+     "$type": "/obj/item/aiModule/core/full/reporter"
+    },
+    {
+     "$type": "/obj/item/aiModule/core/full/robocop"
+    },
+    {
+     "$type": "/obj/item/aiModule/core/full/liveandletlive"
+    },
+    {
+     "$type": "/obj/item/aiModule/core/full/hulkamania"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/lootdrop/armory_contraband": {
+  "vars": {
+   "name": "armory contraband gun spawner",
+   "lootdoubles": false,
+   "loot": {
+    "/obj/item/gun/ballistic/automatic/pistol": 8,
+    "/obj/item/gun/ballistic/shotgun/automatic/combat": 5,
+    "{'$type': '/obj/item/gun/ballistic/revolver/mateba'}": null,
+    "{'$type': '/obj/item/gun/ballistic/automatic/pistol/deagle'}": null
+   }
+  },
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/lootdrop/armory_contraband/donutstation": {
+  "vars": {
+   "loot": {
+    "/obj/item/grenade/clusterbuster/teargas": 5,
+    "/obj/item/gun/ballistic/shotgun/automatic/combat": 5,
+    "{'$type': '/obj/item/bikehorn/golden'}": null,
+    "{'$type': '/obj/item/grenade/clusterbuster'}": null,
+    "/obj/item/storage/box/syndie_kit/throwing_weapons": 3
+   }
+  },
+  "parent": "/obj/effect/spawner/lootdrop/armory_contraband"
+ },
+ "/obj/effect/spawner/lootdrop/armory_contraband/metastation": {
+  "vars": {
+   "loot": {
+    "/obj/item/gun/ballistic/automatic/pistol": 5,
+    "/obj/item/gun/ballistic/shotgun/automatic/combat": 5,
+    "{'$type': '/obj/item/gun/ballistic/revolver/mateba'}": null,
+    "{'$type': '/obj/item/gun/ballistic/automatic/pistol/deagle'}": null,
+    "/obj/item/storage/box/syndie_kit/throwing_weapons": 3
+   }
+  },
+  "parent": "/obj/effect/spawner/lootdrop/armory_contraband"
+ },
+ "/obj/effect/spawner/lootdrop/costume": {
+  "vars": {
+   "name": "random costume spawner"
+  },
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/lootdrop/crate_spawner": {
+  "vars": {
+   "name": "lootcrate spawner",
+   "lootdoubles": false,
+   "loot": {
+    "/obj/structure/closet/crate/secure/loot": 20,
+    "": 80
+   }
+  },
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/lootdrop/gambling": {
+  "vars": {
+   "name": "gambling valuables spawner",
+   "loot": {
+    "/obj/item/gun/ballistic/revolver/russian": 5,
+    "/obj/item/storage/box/syndie_kit/throwing_weapons": 1,
+    "/obj/item/toy/cards/deck/syndicate": 2
+   }
+  },
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/lootdrop/gloves": {
+  "vars": {
+   "name": "random gloves",
+   "desc": "These gloves are supposed to be a random color...",
+   "icon": "icons/obj/clothing/gloves.dmi",
+   "iconState": "random_gloves",
+   "loot": {
+    "/obj/item/clothing/gloves/color/orange": 1,
+    "/obj/item/clothing/gloves/color/red": 1,
+    "/obj/item/clothing/gloves/color/blue": 1,
+    "/obj/item/clothing/gloves/color/purple": 1,
+    "/obj/item/clothing/gloves/color/green": 1,
+    "/obj/item/clothing/gloves/color/grey": 1,
+    "/obj/item/clothing/gloves/color/light_brown": 1,
+    "/obj/item/clothing/gloves/color/brown": 1,
+    "/obj/item/clothing/gloves/color/white": 1,
+    "/obj/item/clothing/gloves/color/rainbow": 1
+   }
+  },
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/lootdrop/glowstick": {
+  "vars": {
+   "name": "random colored glowstick",
+   "icon": "icons/obj/lighting.dmi",
+   "iconState": "random_glowstick"
+  },
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/lootdrop/grille_or_trash": {
+  "vars": {
+   "name": "maint grille or trash spawner",
+   "loot": {
+    "/obj/structure/grille": 5,
+    "/obj/item/cigbutt": 1,
+    "/obj/item/trash/cheesie": 1,
+    "/obj/item/trash/candy": 1,
+    "/obj/item/trash/chips": 1,
+    "/obj/item/reagent_containers/food/snacks/deadmouse": 1,
+    "/obj/item/trash/pistachios": 1,
+    "/obj/item/trash/plate": 1,
+    "/obj/item/trash/popcorn": 1,
+    "/obj/item/trash/raisins": 1,
+    "/obj/item/trash/sosjerky": 1,
+    "/obj/item/trash/syndi_cakes": 1
+   }
+  },
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/lootdrop/lizardboots": {
+  "vars": {
+   "name": "random lizard boot quality",
+   "desc": "Which ever gets picked, the lizard race loses",
+   "icon": "icons/obj/clothing/shoes.dmi",
+   "iconState": "lizardboots_green",
+   "loot": {
+    "/obj/item/clothing/shoes/cowboy/lizard": 7,
+    "/obj/item/clothing/shoes/cowboy/lizard/masterwork": 1
+   }
+  },
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/lootdrop/maintenance": {
+  "vars": {
+   "name": "maintenance loot spawner"
+  },
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/lootdrop/maintenance/eight": {
+  "vars": {
+   "name": "8 x maintenance loot spawner",
+   "lootcount": 8
+  },
+  "parent": "/obj/effect/spawner/lootdrop/maintenance"
+ },
+ "/obj/effect/spawner/lootdrop/maintenance/five": {
+  "vars": {
+   "name": "5 x maintenance loot spawner",
+   "lootcount": 5
+  },
+  "parent": "/obj/effect/spawner/lootdrop/maintenance"
+ },
+ "/obj/effect/spawner/lootdrop/maintenance/four": {
+  "vars": {
+   "name": "4 x maintenance loot spawner",
+   "lootcount": 4
+  },
+  "parent": "/obj/effect/spawner/lootdrop/maintenance"
+ },
+ "/obj/effect/spawner/lootdrop/maintenance/seven": {
+  "vars": {
+   "name": "7 x maintenance loot spawner",
+   "lootcount": 7
+  },
+  "parent": "/obj/effect/spawner/lootdrop/maintenance"
+ },
+ "/obj/effect/spawner/lootdrop/maintenance/six": {
+  "vars": {
+   "name": "6 x maintenance loot spawner",
+   "lootcount": 6
+  },
+  "parent": "/obj/effect/spawner/lootdrop/maintenance"
+ },
+ "/obj/effect/spawner/lootdrop/maintenance/three": {
+  "vars": {
+   "name": "3 x maintenance loot spawner",
+   "lootcount": 3
+  },
+  "parent": "/obj/effect/spawner/lootdrop/maintenance"
+ },
+ "/obj/effect/spawner/lootdrop/maintenance/two": {
+  "vars": {
+   "name": "2 x maintenance loot spawner",
+   "lootcount": 2
+  },
+  "parent": "/obj/effect/spawner/lootdrop/maintenance"
+ },
+ "/obj/effect/spawner/lootdrop/minor": {
+  "vars": {},
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/lootdrop/minor/beret_or_rabbitears": {
+  "vars": {
+   "name": "beret or rabbit ears spawner",
+   "loot": {
+    "/obj/item/clothing/head/beret": 1,
+    "/obj/item/clothing/head/rabbitears": 1
+   }
+  },
+  "parent": "/obj/effect/spawner/lootdrop/minor"
+ },
+ "/obj/effect/spawner/lootdrop/minor/bowler_or_that": {
+  "vars": {
+   "name": "bowler or top hat spawner",
+   "loot": {
+    "/obj/item/clothing/head/bowler": 1,
+    "/obj/item/clothing/head/that": 1
+   }
+  },
+  "parent": "/obj/effect/spawner/lootdrop/minor"
+ },
+ "/obj/effect/spawner/lootdrop/minor/kittyears_or_rabbitears": {
+  "vars": {
+   "name": "kitty ears or rabbit ears spawner",
+   "loot": {
+    "/obj/item/clothing/head/kitty": 1,
+    "/obj/item/clothing/head/rabbitears": 1
+   }
+  },
+  "parent": "/obj/effect/spawner/lootdrop/minor"
+ },
+ "/obj/effect/spawner/lootdrop/minor/pirate_or_bandana": {
+  "vars": {
+   "name": "pirate hat or bandana spawner",
+   "loot": {
+    "/obj/item/clothing/head/pirate": 1,
+    "/obj/item/clothing/head/bandana": 1
+   }
+  },
+  "parent": "/obj/effect/spawner/lootdrop/minor"
+ },
+ "/obj/effect/spawner/lootdrop/minor/twentyfive_percent_cyborg_mask": {
+  "vars": {
+   "name": "25% cyborg mask spawner",
+   "loot": {
+    "/obj/item/clothing/mask/gas/cyborg": 25,
+    "": 75
+   }
+  },
+  "parent": "/obj/effect/spawner/lootdrop/minor"
+ },
+ "/obj/effect/spawner/lootdrop/organ_spawner": {
+  "vars": {
+   "name": "organ spawner",
+   "loot": {
+    "/obj/item/organ/heart/gland/electric": 3,
+    "/obj/item/organ/heart/gland/trauma": 4,
+    "/obj/item/organ/heart/gland/egg": 7,
+    "/obj/item/organ/heart/gland/chem": 5,
+    "/obj/item/organ/heart/gland/mindshock": 5,
+    "/obj/item/organ/heart/gland/plasma": 7,
+    "/obj/item/organ/heart/gland/transform": 5,
+    "/obj/item/organ/heart/gland/slime": 4,
+    "/obj/item/organ/heart/gland/spiderman": 5,
+    "/obj/item/organ/heart/gland/ventcrawling": 1,
+    "/obj/item/organ/body_egg/alien_embryo": 1,
+    "/obj/item/organ/regenerative_core": 2
+   },
+   "lootcount": 3
+  },
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/lootdrop/pizzaparty": {
+  "vars": {
+   "name": "pizza bomb spawner",
+   "loot": {
+    "/obj/item/pizzabox/margherita": 3,
+    "/obj/item/pizzabox/meat": 3,
+    "/obj/item/pizzabox/mushroom": 3,
+    "/obj/item/pizzabox/bomb": 1
+   },
+   "lootdoubles": false
+  },
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/lootdrop/seed_vault": {
+  "vars": {
+   "name": "seed vault seeds",
+   "lootcount": 1,
+   "loot": {
+    "/obj/item/seeds/gatfruit": 10,
+    "/obj/item/seeds/cherry/bomb": 10,
+    "/obj/item/seeds/berry/glow": 10,
+    "/obj/item/seeds/sunflower/moonflower": 8
+   }
+  },
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/lootdrop/snowdin": {
+  "vars": {
+   "name": "why are you using this dummy",
+   "lootdoubles": 0,
+   "lootcount": 1,
+   "loot": {
+    "/obj/item/bikehorn": 100
+   }
+  },
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/lootdrop/snowdin/dungeonheavy": {
+  "vars": {
+   "name": "dungeon heavy",
+   "loot": {
+    "/obj/item/twohanded/singularityhammer": 25,
+    "/obj/item/twohanded/mjollnir": 10,
+    "/obj/item/twohanded/fireaxe": 25,
+    "/obj/item/organ/brain/alien": 17,
+    "/obj/item/twohanded/dualsaber": 15,
+    "/obj/item/organ/heart/demon": 7,
+    "/obj/item/gun/ballistic/automatic/c20r/unrestricted": 16,
+    "/obj/item/gun/magic/wand/resurrection/inert": 15,
+    "/obj/item/gun/magic/wand/resurrection": 10,
+    "/obj/item/uplink/old": 2,
+    "/obj/item/book/granter/spell/charge": 12,
+    "/obj/item/grenade/clusterbuster/spawner_manhacks": 15,
+    "/obj/item/book/granter/spell/fireball": 10,
+    "/obj/item/pickaxe/drill/jackhammer": 30,
+    "/obj/item/borg/upgrade/syndicate": 13,
+    "/obj/item/borg/upgrade/selfrepair": 17
+   }
+  },
+  "parent": "/obj/effect/spawner/lootdrop/snowdin"
+ },
+ "/obj/effect/spawner/lootdrop/snowdin/dungeonlite": {
+  "vars": {
+   "name": "dungeon lite",
+   "loot": {
+    "/obj/item/melee/classic_baton": 11,
+    "/obj/item/melee/classic_baton/telescopic": 12,
+    "/obj/item/book/granter/spell/smoke": 10,
+    "/obj/item/book/granter/spell/blind": 10,
+    "/obj/item/storage/firstaid/regular": 45,
+    "/obj/item/storage/firstaid/toxin": 35,
+    "/obj/item/storage/firstaid/brute": 27,
+    "/obj/item/storage/firstaid/fire": 27,
+    "/obj/item/storage/toolbox/syndicate": 12,
+    "/obj/item/grenade/c4": 7,
+    "/obj/item/grenade/clusterbuster/smoke": 15,
+    "/obj/item/clothing/under/chameleon": 13,
+    "/obj/item/clothing/shoes/chameleon/noslip": 10,
+    "/obj/item/borg/upgrade/ddrill": 3,
+    "/obj/item/borg/upgrade/soh": 3
+   }
+  },
+  "parent": "/obj/effect/spawner/lootdrop/snowdin"
+ },
+ "/obj/effect/spawner/lootdrop/snowdin/dungeonmid": {
+  "vars": {
+   "name": "dungeon mid",
+   "loot": {
+    "$raw": "list(/obj/item/defibrillator/compact = 6, /obj/item/storage/firstaid/tactical = 35, /obj/item/shield/energy = 6, /obj/item/shield/riot/tele = 12, /obj/item/dnainjector/lasereyesmut = 7, /obj/item/gun/magic/wand/fireball/inert = 3, /obj/item/pneumatic_cannon = 15, /obj/item/melee/transforming/energy/"
+   }
+  },
+  "parent": "/obj/effect/spawner/lootdrop/snowdin"
+ },
+ "/obj/effect/spawner/lootdrop/snowdin/dungeonmisc": {
+  "vars": {
+   "name": "dungeon misc",
+   "lootdoubles": 2,
+   "lootcount": 1,
+   "loot": {
+    "$raw": "list(/obj/item/stack/sheet/mineral/snow{amount = 25} = 10, /obj/item/toy/snowball = 15, /obj/item/shovel = 10, /obj/item/twohanded/spear = 8, )"
+   }
+  },
+  "parent": "/obj/effect/spawner/lootdrop/snowdin"
+ },
+ "/obj/effect/spawner/lootdrop/techstorage": {
+  "vars": {
+   "name": "generic circuit board spawner",
+   "lootdoubles": false,
+   "fanOutItems": true,
+   "lootcount": 1e+31
+  },
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/lootdrop/techstorage/AI": {
+  "vars": {
+   "name": "secure AI circuit board spawner",
+   "loot": [
+    {
+     "$type": "/obj/item/circuitboard/computer/aiupload"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/borgupload"
+    },
+    {
+     "$type": "/obj/item/circuitboard/aicore"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/lootdrop/techstorage"
+ },
+ "/obj/effect/spawner/lootdrop/techstorage/RnD_secure": {
+  "vars": {
+   "name": "secure RnD circuit board spawner",
+   "loot": [
+    {
+     "$type": "/obj/item/circuitboard/computer/mecha_control"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/apc_control"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/robotics"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/lootdrop/techstorage"
+ },
+ "/obj/effect/spawner/lootdrop/techstorage/command": {
+  "vars": {
+   "name": "secure command circuit board spawner",
+   "loot": [
+    {
+     "$type": "/obj/item/circuitboard/computer/crew"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/communications"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/card"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/lootdrop/techstorage"
+ },
+ "/obj/effect/spawner/lootdrop/techstorage/engineering": {
+  "vars": {
+   "name": "engineering circuit board spawner",
+   "loot": [
+    {
+     "$type": "/obj/item/circuitboard/computer/atmos_alert"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/stationalert"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/powermonitor"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/lootdrop/techstorage"
+ },
+ "/obj/effect/spawner/lootdrop/techstorage/medical": {
+  "vars": {
+   "name": "medical circuit board spawner",
+   "loot": [
+    {
+     "$type": "/obj/item/circuitboard/computer/cloning"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/clonepod"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/chem_dispenser"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/scan_consolenew"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/med_data"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/smoke_machine"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/chem_master"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/clonescanner"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/pandemic"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/lootdrop/techstorage"
+ },
+ "/obj/effect/spawner/lootdrop/techstorage/rnd": {
+  "vars": {
+   "name": "RnD circuit board spawner",
+   "loot": [
+    {
+     "$type": "/obj/item/circuitboard/computer/aifixer"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/rdserver"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/mechfab"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/circuit_imprinter/department"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/teleporter"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/destructive_analyzer"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/rdconsole"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/nanite_chamber_control"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/nanite_cloud_controller"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/nanite_chamber"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/nanite_programmer"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/nanite_program_hub"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/lootdrop/techstorage"
+ },
+ "/obj/effect/spawner/lootdrop/techstorage/security": {
+  "vars": {
+   "name": "security circuit board spawner",
+   "loot": [
+    {
+     "$type": "/obj/item/circuitboard/computer/secure_data"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/security"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/prisoner"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/lootdrop/techstorage"
+ },
+ "/obj/effect/spawner/lootdrop/techstorage/service": {
+  "vars": {
+   "name": "service circuit board spawner",
+   "loot": [
+    {
+     "$type": "/obj/item/circuitboard/computer/arcade/battle"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/arcade/orion_trail"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/autolathe"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/mining"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/ore_redemption"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/mining_equipment_vendor"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/microwave"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/chem_dispenser/drinks"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/chem_dispenser/drinks/beer"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/slot_machine"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/lootdrop/techstorage"
+ },
+ "/obj/effect/spawner/lootdrop/techstorage/tcomms": {
+  "vars": {
+   "name": "tcomms circuit board spawner",
+   "loot": [
+    {
+     "$type": "/obj/item/circuitboard/computer/message_monitor"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/telecomms/broadcaster"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/telecomms/bus"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/telecomms/server"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/telecomms/receiver"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/telecomms/processor"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/announcement_system"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/comm_server"
+    },
+    {
+     "$type": "/obj/item/circuitboard/computer/comm_monitor"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/lootdrop/techstorage"
+ },
+ "/obj/effect/spawner/lootdrop/three_course_meal": {
+  "vars": {
+   "name": "three course meal spawner",
+   "lootcount": 3,
+   "lootdoubles": false,
+   "soups": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/soup/beet"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/soup/sweetpotato"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/soup/stew"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/soup/hotchili"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/soup/nettle"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/soup/meatball"
+    }
+   ],
+   "salads": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/salad/herbsalad"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/salad/validsalad"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/salad/fruit"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/salad/jungle"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/salad/aesirsalad"
+    }
+   ],
+   "mains": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/bearsteak"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/enchiladas"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/stewedsoymeat"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/burger/bigbite"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/burger/superbite"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/burger/fivealarm"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/lootdrop/trash": {
+  "vars": {
+   "name": "trash spawner",
+   "loot": {
+    "/obj/item/cigbutt": 1,
+    "/obj/item/trash/cheesie": 1,
+    "/obj/item/trash/candy": 1,
+    "/obj/item/trash/chips": 1,
+    "/obj/item/reagent_containers/food/snacks/deadmouse": 1,
+    "/obj/item/trash/pistachios": 1,
+    "/obj/item/trash/plate": 1,
+    "/obj/item/trash/popcorn": 1,
+    "/obj/item/trash/raisins": 1,
+    "/obj/item/trash/sosjerky": 1,
+    "/obj/item/trash/syndi_cakes": 1
+   }
+  },
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/lootdrop/two_percent_xeno_egg_spawner": {
+  "vars": {
+   "name": "2% chance xeno egg spawner",
+   "loot": {
+    "/obj/effect/decal/remains/xeno": 49,
+    "/obj/effect/spawner/xeno_egg_delivery": 1
+   }
+  },
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/lootdrop/whiteship_cere_ripley": {
+  "vars": {
+   "name": "25% mech 75% wreckage ripley spawner",
+   "loot": {
+    "/obj/mecha/working/ripley/mining": 1,
+    "/obj/structure/mecha_wreckage/ripley": 5
+   },
+   "lootdoubles": false
+  },
+  "parent": "/obj/effect/spawner/lootdrop"
+ },
+ "/obj/effect/spawner/newbomb": {
+  "vars": {
+   "name": "bomb",
+   "icon": "icons/mob/screen_gen.dmi",
+   "iconState": "x",
+   "tempP": 1500,
+   "tempO": 1000,
+   "pressureP": 1013.25,
+   "pressureO": 1013.25
+  },
+  "parent": "/obj/effect/spawner"
+ },
+ "/obj/effect/spawner/newbomb/proximity": {
+  "vars": {
+   "assemblyType": {
+    "$type": "/obj/item/assembly/prox_sensor"
+   }
+  },
+  "parent": "/obj/effect/spawner/newbomb"
+ },
+ "/obj/effect/spawner/newbomb/radio": {
+  "vars": {
+   "assemblyType": {
+    "$type": "/obj/item/assembly/signaler"
+   }
+  },
+  "parent": "/obj/effect/spawner/newbomb"
+ },
+ "/obj/effect/spawner/newbomb/timer": {
+  "vars": {
+   "assemblyType": {
+    "$type": "/obj/item/assembly/timer"
+   }
+  },
+  "parent": "/obj/effect/spawner/newbomb"
+ },
+ "/obj/effect/spawner/newbomb/timer/syndicate": {
+  "vars": {
+   "pressureO": 3038.75,
+   "tempO": 20,
+   "pressureP": 3038.75
+  },
+  "parent": "/obj/effect/spawner/newbomb/timer"
+ },
+ "/obj/effect/spawner/structure": {
+  "vars": {
+   "name": "map structure spawner"
+  },
+  "parent": "/obj/effect/spawner"
+ },
+ "/obj/effect/spawner/structure/window": {
+  "vars": {
+   "icon": "icons/obj/structures_spawners.dmi",
+   "iconState": "window_spawner",
+   "name": "window spawner",
+   "spawnList": [
+    {
+     "$type": "/obj/structure/grille"
+    },
+    {
+     "$type": "/obj/structure/window/fulltile"
+    }
+   ],
+   "dir": 2
+  },
+  "parent": "/obj/effect/spawner/structure"
+ },
+ "/obj/effect/spawner/structure/window/hollow": {
+  "vars": {
+   "name": "hollow window spawner",
+   "iconState": "hwindow_spawner_full",
+   "spawnList": [
+    {
+     "$type": "/obj/structure/grille"
+    },
+    {
+     "$type": "/obj/structure/window"
+    },
+    {
+     "$type": "/obj/structure/window/spawner/north"
+    },
+    {
+     "$type": "/obj/structure/window/spawner/east"
+    },
+    {
+     "$type": "/obj/structure/window/spawner/west"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/structure/window"
+ },
+ "/obj/effect/spawner/structure/window/hollow/directional": {
+  "vars": {
+   "iconState": "hwindow_spawner_directional"
+  },
+  "parent": "/obj/effect/spawner/structure/window/hollow"
+ },
+ "/obj/effect/spawner/structure/window/hollow/end": {
+  "vars": {
+   "iconState": "hwindow_spawner_end"
+  },
+  "parent": "/obj/effect/spawner/structure/window/hollow"
+ },
+ "/obj/effect/spawner/structure/window/hollow/middle": {
+  "vars": {
+   "iconState": "hwindow_spawner_middle"
+  },
+  "parent": "/obj/effect/spawner/structure/window/hollow"
+ },
+ "/obj/effect/spawner/structure/window/hollow/plasma": {
+  "vars": {
+   "name": "hollow plasma window spawner",
+   "iconState": "phwindow_spawner_full",
+   "spawnList": [
+    {
+     "$type": "/obj/structure/grille"
+    },
+    {
+     "$type": "/obj/structure/window/plasma"
+    },
+    {
+     "$type": "/obj/structure/window/plasma/spawner/north"
+    },
+    {
+     "$type": "/obj/structure/window/plasma/spawner/east"
+    },
+    {
+     "$type": "/obj/structure/window/plasma/spawner/west"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/structure/window/hollow"
+ },
+ "/obj/effect/spawner/structure/window/hollow/plasma/directional": {
+  "vars": {
+   "iconState": "phwindow_spawner_directional"
+  },
+  "parent": "/obj/effect/spawner/structure/window/hollow/plasma"
+ },
+ "/obj/effect/spawner/structure/window/hollow/plasma/end": {
+  "vars": {
+   "iconState": "phwindow_spawner_end"
+  },
+  "parent": "/obj/effect/spawner/structure/window/hollow/plasma"
+ },
+ "/obj/effect/spawner/structure/window/hollow/plasma/middle": {
+  "vars": {
+   "iconState": "phwindow_spawner_middle"
+  },
+  "parent": "/obj/effect/spawner/structure/window/hollow/plasma"
+ },
+ "/obj/effect/spawner/structure/window/hollow/plasma/reinforced": {
+  "vars": {
+   "name": "hollow reinforced plasma window spawner",
+   "iconState": "phrwindow_spawner_full",
+   "spawnList": [
+    {
+     "$type": "/obj/structure/grille"
+    },
+    {
+     "$type": "/obj/structure/window/plasma/reinforced"
+    },
+    {
+     "$type": "/obj/structure/window/plasma/reinforced/spawner/north"
+    },
+    {
+     "$type": "/obj/structure/window/plasma/reinforced/spawner/east"
+    },
+    {
+     "$type": "/obj/structure/window/plasma/reinforced/spawner/west"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/structure/window/hollow/plasma"
+ },
+ "/obj/effect/spawner/structure/window/hollow/plasma/reinforced/directional": {
+  "vars": {
+   "iconState": "phrwindow_spawner_directional"
+  },
+  "parent": "/obj/effect/spawner/structure/window/hollow/plasma/reinforced"
+ },
+ "/obj/effect/spawner/structure/window/hollow/plasma/reinforced/end": {
+  "vars": {
+   "iconState": "phrwindow_spawner_end"
+  },
+  "parent": "/obj/effect/spawner/structure/window/hollow/plasma/reinforced"
+ },
+ "/obj/effect/spawner/structure/window/hollow/plasma/reinforced/middle": {
+  "vars": {
+   "iconState": "phrwindow_spawner_middle"
+  },
+  "parent": "/obj/effect/spawner/structure/window/hollow/plasma/reinforced"
+ },
+ "/obj/effect/spawner/structure/window/hollow/reinforced": {
+  "vars": {
+   "name": "hollow reinforced window spawner",
+   "iconState": "hrwindow_spawner_full",
+   "spawnList": [
+    {
+     "$type": "/obj/structure/grille"
+    },
+    {
+     "$type": "/obj/structure/window/reinforced"
+    },
+    {
+     "$type": "/obj/structure/window/reinforced/spawner/north"
+    },
+    {
+     "$type": "/obj/structure/window/reinforced/spawner/east"
+    },
+    {
+     "$type": "/obj/structure/window/reinforced/spawner/west"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/structure/window/hollow"
+ },
+ "/obj/effect/spawner/structure/window/hollow/reinforced/directional": {
+  "vars": {
+   "iconState": "hrwindow_spawner_directional"
+  },
+  "parent": "/obj/effect/spawner/structure/window/hollow/reinforced"
+ },
+ "/obj/effect/spawner/structure/window/hollow/reinforced/end": {
+  "vars": {
+   "iconState": "hrwindow_spawner_end"
+  },
+  "parent": "/obj/effect/spawner/structure/window/hollow/reinforced"
+ },
+ "/obj/effect/spawner/structure/window/hollow/reinforced/middle": {
+  "vars": {
+   "iconState": "hrwindow_spawner_middle"
+  },
+  "parent": "/obj/effect/spawner/structure/window/hollow/reinforced"
+ },
+ "/obj/effect/spawner/structure/window/hollow/survival_pod": {
+  "vars": {
+   "name": "hollow pod window spawner",
+   "iconState": "podwindow_spawner_full",
+   "spawnList": [
+    {
+     "$type": "/obj/structure/grille"
+    },
+    {
+     "$type": "/obj/structure/window/shuttle/survival_pod"
+    },
+    {
+     "$type": "/obj/structure/window/shuttle/survival_pod/spawner/north"
+    },
+    {
+     "$type": "/obj/structure/window/shuttle/survival_pod/spawner/east"
+    },
+    {
+     "$type": "/obj/structure/window/shuttle/survival_pod/spawner/west"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/structure/window/hollow"
+ },
+ "/obj/effect/spawner/structure/window/hollow/survival_pod/directional": {
+  "vars": {
+   "iconState": "podwindow_spawner_directional"
+  },
+  "parent": "/obj/effect/spawner/structure/window/hollow/survival_pod"
+ },
+ "/obj/effect/spawner/structure/window/hollow/survival_pod/end": {
+  "vars": {
+   "iconState": "podwindow_spawner_end"
+  },
+  "parent": "/obj/effect/spawner/structure/window/hollow/survival_pod"
+ },
+ "/obj/effect/spawner/structure/window/hollow/survival_pod/middle": {
+  "vars": {
+   "iconState": "podwindow_spawner_middle"
+  },
+  "parent": "/obj/effect/spawner/structure/window/hollow/survival_pod"
+ },
+ "/obj/effect/spawner/structure/window/ice": {
+  "vars": {
+   "name": "ice window spawner",
+   "iconState": "icewindow_spawner",
+   "spawnList": [
+    {
+     "$type": "/obj/structure/grille"
+    },
+    {
+     "$type": "/obj/structure/window/reinforced/fulltile/ice"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/structure/window"
+ },
+ "/obj/effect/spawner/structure/window/plasma": {
+  "vars": {
+   "name": "plasma window spawner",
+   "iconState": "pwindow_spawner",
+   "spawnList": [
+    {
+     "$type": "/obj/structure/grille"
+    },
+    {
+     "$type": "/obj/structure/window/plasma/fulltile"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/structure/window"
+ },
+ "/obj/effect/spawner/structure/window/plasma/reinforced": {
+  "vars": {
+   "name": "reinforced plasma window spawner",
+   "iconState": "prwindow_spawner",
+   "spawnList": [
+    {
+     "$type": "/obj/structure/grille"
+    },
+    {
+     "$type": "/obj/structure/window/plasma/reinforced/fulltile"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/structure/window/plasma"
+ },
+ "/obj/effect/spawner/structure/window/plastitanium": {
+  "vars": {
+   "name": "plastitanium window spawner",
+   "iconState": "plastitaniumwindow_spawner",
+   "spawnList": [
+    {
+     "$type": "/obj/structure/grille"
+    },
+    {
+     "$type": "/obj/structure/window/plastitanium"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/structure/window"
+ },
+ "/obj/effect/spawner/structure/window/reinforced": {
+  "vars": {
+   "name": "reinforced window spawner",
+   "iconState": "rwindow_spawner",
+   "spawnList": [
+    {
+     "$type": "/obj/structure/grille"
+    },
+    {
+     "$type": "/obj/structure/window/reinforced/fulltile"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/structure/window"
+ },
+ "/obj/effect/spawner/structure/window/reinforced/indestructable": {
+  "vars": {
+   "spawnList": [
+    {
+     "$type": "/obj/structure/grille/indestructable"
+    },
+    {
+     "$type": "/obj/structure/window/reinforced/fulltile/indestructable"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/structure/window/reinforced"
+ },
+ "/obj/effect/spawner/structure/window/reinforced/tinted": {
+  "vars": {
+   "name": "tinted reinforced window spawner",
+   "iconState": "twindow_spawner",
+   "spawnList": [
+    {
+     "$type": "/obj/structure/grille"
+    },
+    {
+     "$type": "/obj/structure/window/reinforced/tinted/fulltile"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/structure/window/reinforced"
+ },
+ "/obj/effect/spawner/structure/window/shuttle": {
+  "vars": {
+   "name": "shuttle window spawner",
+   "iconState": "swindow_spawner",
+   "spawnList": [
+    {
+     "$type": "/obj/structure/grille"
+    },
+    {
+     "$type": "/obj/structure/window/shuttle"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/structure/window"
+ },
+ "/obj/effect/spawner/structure/window/survival_pod": {
+  "vars": {
+   "name": "pod window spawner",
+   "iconState": "podwindow_spawner",
+   "spawnList": [
+    {
+     "$type": "/obj/structure/grille"
+    },
+    {
+     "$type": "/obj/structure/window/reinforced/survival_pod"
+    }
+   ]
+  },
+  "parent": "/obj/effect/spawner/structure/window"
+ },
+ "/obj/effect/spawner/trap": {
+  "vars": {
+   "name": "random trap",
+   "icon": "icons/obj/hand_of_god_structures.dmi",
+   "iconState": "trap_rand"
+  },
+  "parent": "/obj/effect/spawner"
+ },
+ "/obj/effect/spawner/xeno_egg_delivery": {
+  "vars": {
+   "name": "xeno egg delivery",
+   "icon": "icons/mob/alien.dmi",
+   "iconState": "egg_growing",
+   "announcementTime": 1200
+  },
+  "parent": "/obj/effect/spawner"
+ },
+ "/obj/effect/spawner/xmastree": {
+  "vars": {
+   "name": "christmas tree spawner",
+   "icon": "icons/effects/landmarks_static.dmi",
+   "iconState": "x2",
+   "layer": 5,
+   "festiveTree": {
+    "$type": "/obj/structure/flora/tree/pine/xmas"
+   },
+   "christmasTree": {
+    "$type": "/obj/structure/flora/tree/pine/xmas/presents"
+   }
+  },
+  "parent": "/obj/effect/spawner"
+ },
+ "/obj/effect/spawner/xmastree/rdrod": {
+  "vars": {
+   "name": "festivus pole spawner",
+   "festiveTree": {
+    "$type": "/obj/structure/festivus"
+   },
+   "christmasTree": null
+  },
+  "parent": "/obj/effect/spawner/xmastree"
+ }
+}

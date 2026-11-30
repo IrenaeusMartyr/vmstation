@@ -1,0 +1,1544 @@
+{
+ "/obj/item/ammo_casing": {
+  "vars": {
+   "name": "bullet casing",
+   "desc": "A bullet casing.",
+   "icon": "icons/obj/ammo.dmi",
+   "iconState": "s-casing",
+   "flags1": 32,
+   "slotFlags": 512,
+   "throwforce": 0,
+   "wClass": 1,
+   "materials": {
+    "/datum/material/iron": 500
+   },
+   "fireSound": null,
+   "caliber": null,
+   "projectileType": null,
+   "BB": null,
+   "pellets": 1,
+   "variance": 0,
+   "randomspread": 0,
+   "delay": 0,
+   "clickCooldownOverride": 0,
+   "firingEffectType": {
+    "$type": "/obj/effect/temp_visual/dir_setting/firing_effect"
+   },
+   "heavyMetal": true,
+   "harmful": true
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/ammo_casing/a357": {
+  "vars": {
+   "name": ".357 bullet casing",
+   "desc": "A .357 bullet casing.",
+   "caliber": "357",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/a357"
+   }
+  },
+  "parent": "/obj/item/ammo_casing"
+ },
+ "/obj/item/ammo_casing/a40mm": {
+  "vars": {
+   "name": "40mm HE shell",
+   "desc": "A cased high explosive grenade that can only be activated once fired out of a grenade launcher.",
+   "caliber": "40mm",
+   "iconState": "40mmHE",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/a40mm"
+   }
+  },
+  "parent": "/obj/item/ammo_casing"
+ },
+ "/obj/item/ammo_casing/a50": {
+  "vars": {},
+  "parent": "/obj/item/ammo_casing"
+ },
+ "/obj/item/ammo_casing/a50/ctf": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/ctf"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/a50"
+ },
+ "/obj/item/ammo_casing/a50AE": {
+  "vars": {
+   "name": ".50AE bullet casing",
+   "desc": "A .50AE bullet casing.",
+   "caliber": ".50",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/a50AE"
+   }
+  },
+  "parent": "/obj/item/ammo_casing"
+ },
+ "/obj/item/ammo_casing/a556": {
+  "vars": {
+   "name": "5.56mm bullet casing",
+   "desc": "A 5.56mm bullet casing.",
+   "caliber": "a556",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/a556"
+   }
+  },
+  "parent": "/obj/item/ammo_casing"
+ },
+ "/obj/item/ammo_casing/a762": {
+  "vars": {
+   "name": "7.62 bullet casing",
+   "desc": "A 7.62 bullet casing.",
+   "iconState": "762-casing",
+   "caliber": "a762",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/a762"
+   }
+  },
+  "parent": "/obj/item/ammo_casing"
+ },
+ "/obj/item/ammo_casing/a762/enchanted": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/a762_enchanted"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/a762"
+ },
+ "/obj/item/ammo_casing/c10mm": {
+  "vars": {
+   "name": "10mm bullet casing",
+   "desc": "A 10mm bullet casing.",
+   "caliber": "10mm",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/c10mm"
+   }
+  },
+  "parent": "/obj/item/ammo_casing"
+ },
+ "/obj/item/ammo_casing/c10mm/ap": {
+  "vars": {
+   "name": "10mm armor-piercing bullet casing",
+   "desc": "A 10mm armor-piercing bullet casing.",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/c10mm_ap"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/c10mm"
+ },
+ "/obj/item/ammo_casing/c10mm/fire": {
+  "vars": {
+   "name": "10mm incendiary bullet casing",
+   "desc": "A 10mm incendiary bullet casing.",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/incendiary/c10mm"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/c10mm"
+ },
+ "/obj/item/ammo_casing/c10mm/hp": {
+  "vars": {
+   "name": "10mm hollow-point bullet casing",
+   "desc": "A 10mm hollow-point bullet casing.",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/c10mm_hp"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/c10mm"
+ },
+ "/obj/item/ammo_casing/c38": {
+  "vars": {
+   "name": ".38 bullet casing",
+   "desc": "A .38 bullet casing.",
+   "caliber": "38",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/c38"
+   }
+  },
+  "parent": "/obj/item/ammo_casing"
+ },
+ "/obj/item/ammo_casing/c38/hotshot": {
+  "vars": {
+   "name": ".38 Hot Shot bullet casing",
+   "desc": "A .38 Hot Shot bullet casing.",
+   "caliber": "38",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/c38/hotshot"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/c38"
+ },
+ "/obj/item/ammo_casing/c38/iceblox": {
+  "vars": {
+   "name": ".38 Iceblox bullet casing",
+   "desc": "A .38 Iceblox bullet casing.",
+   "caliber": "38",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/c38/iceblox"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/c38"
+ },
+ "/obj/item/ammo_casing/c38/trac": {
+  "vars": {
+   "name": ".38 TRAC bullet casing",
+   "desc": "A .38 \"TRAC\" bullet casing.",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/c38/trac"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/c38"
+ },
+ "/obj/item/ammo_casing/c45": {
+  "vars": {
+   "name": ".45 bullet casing",
+   "desc": "A .45 bullet casing.",
+   "caliber": ".45",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/c45"
+   }
+  },
+  "parent": "/obj/item/ammo_casing"
+ },
+ "/obj/item/ammo_casing/c46x30mm": {
+  "vars": {
+   "name": "4.6x30mm bullet casing",
+   "desc": "A 4.6x30mm bullet casing.",
+   "caliber": "4.6x30mm",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/c46x30mm"
+   }
+  },
+  "parent": "/obj/item/ammo_casing"
+ },
+ "/obj/item/ammo_casing/c46x30mm/ap": {
+  "vars": {
+   "name": "4.6x30mm armor-piercing bullet casing",
+   "desc": "A 4.6x30mm armor-piercing bullet casing.",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/c46x30mm_ap"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/c46x30mm"
+ },
+ "/obj/item/ammo_casing/c46x30mm/inc": {
+  "vars": {
+   "name": "4.6x30mm incendiary bullet casing",
+   "desc": "A 4.6x30mm incendiary bullet casing.",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/incendiary/c46x30mm"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/c46x30mm"
+ },
+ "/obj/item/ammo_casing/c9mm": {
+  "vars": {
+   "name": "9mm bullet casing",
+   "desc": "A 9mm bullet casing.",
+   "caliber": "9mm",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/c9mm"
+   }
+  },
+  "parent": "/obj/item/ammo_casing"
+ },
+ "/obj/item/ammo_casing/c9mm/ap": {
+  "vars": {
+   "name": "9mm armor-piercing bullet casing",
+   "desc": "A 9mm armor-piercing bullet casing.",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/c9mm_ap"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/c9mm"
+ },
+ "/obj/item/ammo_casing/c9mm/inc": {
+  "vars": {
+   "name": "9mm incendiary bullet casing",
+   "desc": "A 9mm incendiary bullet casing.",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/incendiary/c9mm"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/c9mm"
+ },
+ "/obj/item/ammo_casing/caseless": {
+  "vars": {
+   "desc": "A caseless bullet casing.",
+   "firingEffectType": null,
+   "heavyMetal": false
+  },
+  "parent": "/obj/item/ammo_casing"
+ },
+ "/obj/item/ammo_casing/caseless/a75": {
+  "vars": {
+   "desc": "A .75 bullet casing.",
+   "caliber": "75",
+   "iconState": "s-casing-live",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/gyro"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/caseless"
+ },
+ "/obj/item/ammo_casing/caseless/foam_dart": {
+  "vars": {
+   "name": "foam dart",
+   "desc": "It's nerf or nothing! Ages 8 and up.",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/reusable/foam_dart"
+   },
+   "caliber": "foam_force",
+   "icon": "icons/obj/guns/toy.dmi",
+   "iconState": "foamdart",
+   "materials": {
+    "/datum/material/iron": 11.25
+   },
+   "harmful": false,
+   "modified": false
+  },
+  "parent": "/obj/item/ammo_casing/caseless"
+ },
+ "/obj/item/ammo_casing/caseless/foam_dart/riot": {
+  "vars": {
+   "name": "riot foam dart",
+   "desc": "Whose smart idea was it to use toys as crowd control? Ages 18 and up.",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/reusable/foam_dart/riot"
+   },
+   "iconState": "foamdart_riot",
+   "materials": {
+    "/datum/material/iron": 1125
+   }
+  },
+  "parent": "/obj/item/ammo_casing/caseless/foam_dart"
+ },
+ "/obj/item/ammo_casing/caseless/gumball": {
+  "vars": {
+   "name": "Gumball",
+   "desc": "Why are you seeing this?!",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/reusable/gumball"
+   },
+   "clickCooldownOverride": 2
+  },
+  "parent": "/obj/item/ammo_casing/caseless"
+ },
+ "/obj/item/ammo_casing/caseless/laser": {
+  "vars": {
+   "name": "laser casing",
+   "desc": "You shouldn't be seeing this.",
+   "caliber": "laser",
+   "iconState": "s-casing-live",
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam"
+   },
+   "fireSound": "sound/weapons/laser.ogg",
+   "firingEffectType": {
+    "$type": "/obj/effect/temp_visual/dir_setting/firing_effect/energy"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/caseless"
+ },
+ "/obj/item/ammo_casing/caseless/laser/ctf": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/ctf"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/caseless/laser"
+ },
+ "/obj/item/ammo_casing/caseless/laser/ctf/blue": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/ctf/blue"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/caseless/laser/ctf"
+ },
+ "/obj/item/ammo_casing/caseless/laser/ctf/red": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/ctf/red"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/caseless/laser/ctf"
+ },
+ "/obj/item/ammo_casing/caseless/laser/gatling": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/weak/penetrator"
+   },
+   "variance": 0.8,
+   "clickCooldownOverride": 1
+  },
+  "parent": "/obj/item/ammo_casing/caseless/laser"
+ },
+ "/obj/item/ammo_casing/caseless/lollipop": {
+  "vars": {
+   "name": "Lollipop",
+   "desc": "Why are you seeing this?!",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/reusable/lollipop"
+   },
+   "clickCooldownOverride": 2
+  },
+  "parent": "/obj/item/ammo_casing/caseless"
+ },
+ "/obj/item/ammo_casing/caseless/rocket": {
+  "vars": {
+   "name": " PM-9HE",
+   "desc": "An 84mm High Explosive rocket. Fire at people and pray.",
+   "caliber": "84mm",
+   "iconState": "srm-8",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/a84mm_he"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/caseless"
+ },
+ "/obj/item/ammo_casing/caseless/rocket/hedp": {
+  "vars": {
+   "name": " PM-9HEDP",
+   "desc": "An 84mm High Explosive Dual Purpose rocket. Pointy end toward mechs.",
+   "caliber": "84mm",
+   "iconState": "84mm-hedp",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/a84mm"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/caseless/rocket"
+ },
+ "/obj/item/ammo_casing/chemgun": {
+  "vars": {
+   "name": "dart synthesiser",
+   "desc": "A high-power spring, linked to an energy-based dart synthesiser.",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/dart"
+   },
+   "firingEffectType": null
+  },
+  "parent": "/obj/item/ammo_casing"
+ },
+ "/obj/item/ammo_casing/dnainjector": {
+  "vars": {
+   "name": "rigged syringe gun spring",
+   "desc": "A high-power spring that throws DNA injectors.",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/dnainjector"
+   },
+   "firingEffectType": null
+  },
+  "parent": "/obj/item/ammo_casing"
+ },
+ "/obj/item/ammo_casing/energy": {
+  "vars": {
+   "name": "energy weapon lens",
+   "desc": "The part of the gun that makes the laser go pew.",
+   "caliber": "energy",
+   "projectileType": {
+    "$type": "/obj/item/projectile/energy"
+   },
+   "eCost": 100,
+   "selectName": "energy",
+   "fireSound": "sound/weapons/laser.ogg",
+   "firingEffectType": {
+    "$type": "/obj/effect/temp_visual/dir_setting/firing_effect/energy"
+   },
+   "heavyMetal": false
+  },
+  "parent": "/obj/item/ammo_casing"
+ },
+ "/obj/item/ammo_casing/energy/beam_rifle": {
+  "vars": {
+   "name": "particle acceleration lens",
+   "desc": "Don't look into barrel!",
+   "wallPierceAmount": 0,
+   "wallDevastate": 0,
+   "aoeStructureRange": 1,
+   "aoeStructureDamage": 30,
+   "aoeFireRange": 2,
+   "aoeFireChance": 66,
+   "aoeMobRange": 1,
+   "aoeMobDamage": 20,
+   "impactStructureDamage": 50,
+   "projectileDamage": 40,
+   "projectileStun": 0,
+   "structurePiercing": 2,
+   "structureBleedCoeff": 0.7,
+   "doPierce": true
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/beam_rifle/hitscan": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/beam_rifle/hitscan"
+   },
+   "selectName": "beam",
+   "eCost": 10000,
+   "fireSound": "sound/weapons/beam_sniper.ogg"
+  },
+  "parent": "/obj/item/ammo_casing/energy/beam_rifle"
+ },
+ "/obj/item/ammo_casing/energy/bolt": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/energy/bolt"
+   },
+   "selectName": "bolt",
+   "eCost": 500,
+   "fireSound": "sound/weapons/genhit.ogg"
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/bolt/halloween": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/energy/bolt/halloween"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/energy/bolt"
+ },
+ "/obj/item/ammo_casing/energy/bolt/large": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/energy/bolt/large"
+   },
+   "selectName": "heavy bolt"
+  },
+  "parent": "/obj/item/ammo_casing/energy/bolt"
+ },
+ "/obj/item/ammo_casing/energy/c3dbullet": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/c3d"
+   },
+   "selectName": "spraydown",
+   "fireSound": "sound/weapons/gunshot_smg.ogg",
+   "eCost": 20,
+   "firingEffectType": {
+    "$type": "/obj/effect/temp_visual/dir_setting/firing_effect"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/chrono_beam": {
+  "vars": {
+   "name": "eradication beam",
+   "projectileType": {
+    "$type": "/obj/item/projectile/energy/chrono_beam"
+   },
+   "iconState": "chronobolt",
+   "eCost": 0
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/declone": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/energy/declone"
+   },
+   "selectName": "declone",
+   "fireSound": "sound/weapons/pulse3.ogg"
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/declone/weak": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/energy/declone/weak"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/energy/declone"
+ },
+ "/obj/item/ammo_casing/energy/disabler": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/disabler"
+   },
+   "selectName": "disable",
+   "eCost": 50,
+   "fireSound": "sound/weapons/taser2.ogg",
+   "harmful": false
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/disabler/hos": {
+  "vars": {
+   "eCost": 60
+  },
+  "parent": "/obj/item/ammo_casing/energy/disabler"
+ },
+ "/obj/item/ammo_casing/energy/duel": {
+  "vars": {
+   "eCost": 0,
+   "projectileType": {
+    "$type": "/obj/item/projectile/energy/duel"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/electrode": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/energy/electrode"
+   },
+   "selectName": "stun",
+   "fireSound": "sound/weapons/taser.ogg",
+   "eCost": 200,
+   "harmful": false
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/electrode/gun": {
+  "vars": {
+   "fireSound": "sound/weapons/gunshot.ogg",
+   "eCost": 100
+  },
+  "parent": "/obj/item/ammo_casing/energy/electrode"
+ },
+ "/obj/item/ammo_casing/energy/electrode/old": {
+  "vars": {
+   "eCost": 1000
+  },
+  "parent": "/obj/item/ammo_casing/energy/electrode"
+ },
+ "/obj/item/ammo_casing/energy/electrode/spec": {
+  "vars": {
+   "eCost": 100
+  },
+  "parent": "/obj/item/ammo_casing/energy/electrode"
+ },
+ "/obj/item/ammo_casing/energy/flora": {
+  "vars": {
+   "fireSound": "sound/effects/stealthoff.ogg",
+   "harmful": false
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/flora/mut": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/energy/floramut"
+   },
+   "selectName": "mutation"
+  },
+  "parent": "/obj/item/ammo_casing/energy/flora"
+ },
+ "/obj/item/ammo_casing/energy/flora/yield": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/energy/florayield"
+   },
+   "selectName": "yield"
+  },
+  "parent": "/obj/item/ammo_casing/energy/flora"
+ },
+ "/obj/item/ammo_casing/energy/gravity": {
+  "vars": {
+   "eCost": 0,
+   "fireSound": "sound/weapons/wave.ogg",
+   "selectName": "gravity",
+   "delay": 50
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/gravity/attract": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/gravityattract"
+   },
+   "selectName": "attract"
+  },
+  "parent": "/obj/item/ammo_casing/energy/gravity"
+ },
+ "/obj/item/ammo_casing/energy/gravity/chaos": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/gravitychaos"
+   },
+   "selectName": "chaos"
+  },
+  "parent": "/obj/item/ammo_casing/energy/gravity"
+ },
+ "/obj/item/ammo_casing/energy/gravity/repulse": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/gravityrepulse"
+   },
+   "selectName": "repulse"
+  },
+  "parent": "/obj/item/ammo_casing/energy/gravity"
+ },
+ "/obj/item/ammo_casing/energy/instakill": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/instakill"
+   },
+   "eCost": 0,
+   "selectName": "DESTROY"
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/instakill/blue": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/instakill/blue"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/energy/instakill"
+ },
+ "/obj/item/ammo_casing/energy/instakill/red": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/instakill/red"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/energy/instakill"
+ },
+ "/obj/item/ammo_casing/energy/ion": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/ion"
+   },
+   "selectName": "ion",
+   "fireSound": "sound/weapons/ionrifle.ogg"
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/ion/hos": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/ion/weak"
+   },
+   "eCost": 300
+  },
+  "parent": "/obj/item/ammo_casing/energy/ion"
+ },
+ "/obj/item/ammo_casing/energy/kinetic": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/kinetic"
+   },
+   "selectName": "kinetic",
+   "eCost": 500,
+   "fireSound": "sound/weapons/kenetic_accel.ogg"
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/laser": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/laser"
+   },
+   "selectName": "kill"
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/laser/accelerator": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/laser/accelerator"
+   },
+   "selectName": "accelerator",
+   "fireSound": "sound/weapons/lasercannonfire.ogg"
+  },
+  "parent": "/obj/item/ammo_casing/energy/laser"
+ },
+ "/obj/item/ammo_casing/energy/laser/bluetag": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/lasertag/bluetag"
+   },
+   "selectName": "bluetag",
+   "harmful": false
+  },
+  "parent": "/obj/item/ammo_casing/energy/laser"
+ },
+ "/obj/item/ammo_casing/energy/laser/bluetag/hitscan": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/lasertag/bluetag/hitscan"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/energy/laser/bluetag"
+ },
+ "/obj/item/ammo_casing/energy/laser/heavy": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/laser/heavylaser"
+   },
+   "selectName": "anti-vehicle",
+   "fireSound": "sound/weapons/lasercannonfire.ogg"
+  },
+  "parent": "/obj/item/ammo_casing/energy/laser"
+ },
+ "/obj/item/ammo_casing/energy/laser/hos": {
+  "vars": {
+   "eCost": 120
+  },
+  "parent": "/obj/item/ammo_casing/energy/laser"
+ },
+ "/obj/item/ammo_casing/energy/laser/practice": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/practice"
+   },
+   "selectName": "practice",
+   "harmful": false
+  },
+  "parent": "/obj/item/ammo_casing/energy/laser"
+ },
+ "/obj/item/ammo_casing/energy/laser/pulse": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/pulse"
+   },
+   "eCost": 200,
+   "selectName": "DESTROY",
+   "fireSound": "sound/weapons/pulse.ogg"
+  },
+  "parent": "/obj/item/ammo_casing/energy/laser"
+ },
+ "/obj/item/ammo_casing/energy/laser/redtag": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/lasertag/redtag"
+   },
+   "selectName": "redtag",
+   "harmful": false
+  },
+  "parent": "/obj/item/ammo_casing/energy/laser"
+ },
+ "/obj/item/ammo_casing/energy/laser/redtag/hitscan": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/lasertag/redtag/hitscan"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/energy/laser/redtag"
+ },
+ "/obj/item/ammo_casing/energy/laser/scatter": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/scatter"
+   },
+   "pellets": 5,
+   "variance": 25,
+   "selectName": "scatter"
+  },
+  "parent": "/obj/item/ammo_casing/energy/laser"
+ },
+ "/obj/item/ammo_casing/energy/laser/scatter/disabler": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/disabler"
+   },
+   "pellets": 3,
+   "variance": 15,
+   "harmful": false
+  },
+  "parent": "/obj/item/ammo_casing/energy/laser/scatter"
+ },
+ "/obj/item/ammo_casing/energy/lasergun": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/laser"
+   },
+   "eCost": 83,
+   "selectName": "kill"
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/lasergun/old": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/laser"
+   },
+   "eCost": 200,
+   "selectName": "kill"
+  },
+  "parent": "/obj/item/ammo_casing/energy/lasergun"
+ },
+ "/obj/item/ammo_casing/energy/meteor": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/meteor"
+   },
+   "selectName": "goddamn meteor"
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/mindflayer": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/mindflayer"
+   },
+   "selectName": "MINDFUCK",
+   "fireSound": "sound/weapons/laser.ogg"
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/net": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/energy/net"
+   },
+   "selectName": "netting",
+   "pellets": 6,
+   "variance": 40,
+   "harmful": false
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/plasma": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/plasma"
+   },
+   "selectName": "plasma burst",
+   "fireSound": "sound/weapons/plasma_cutter.ogg",
+   "delay": 15,
+   "eCost": 25
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/plasma/adv": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/plasma/adv"
+   },
+   "delay": 10,
+   "eCost": 10
+  },
+  "parent": "/obj/item/ammo_casing/energy/plasma"
+ },
+ "/obj/item/ammo_casing/energy/temp": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/temp"
+   },
+   "selectName": "freeze",
+   "eCost": 250,
+   "fireSound": "sound/weapons/pulse3.ogg"
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/temp/hot": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/temp/hot"
+   },
+   "selectName": "bake"
+  },
+  "parent": "/obj/item/ammo_casing/energy/temp"
+ },
+ "/obj/item/ammo_casing/energy/tesla_revolver": {
+  "vars": {
+   "fireSound": "sound/magic/lightningbolt.ogg",
+   "eCost": 200,
+   "selectName": "stun",
+   "projectileType": {
+    "$type": "/obj/item/projectile/energy/tesla/revolver"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/trap": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/energy/trap"
+   },
+   "selectName": "snare",
+   "harmful": false
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/wormhole": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/wormhole"
+   },
+   "eCost": 0,
+   "harmful": false,
+   "fireSound": "sound/weapons/pulse3.ogg",
+   "selectName": "blue"
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/energy/wormhole/orange": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/wormhole/orange"
+   },
+   "selectName": "orange"
+  },
+  "parent": "/obj/item/ammo_casing/energy/wormhole"
+ },
+ "/obj/item/ammo_casing/energy/xray": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/xray"
+   },
+   "eCost": 50,
+   "fireSound": "sound/weapons/laser3.ogg"
+  },
+  "parent": "/obj/item/ammo_casing/energy"
+ },
+ "/obj/item/ammo_casing/magic": {
+  "vars": {
+   "name": "magic casing",
+   "desc": "I didn't even know magic needed ammo...",
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic"
+   },
+   "firingEffectType": {
+    "$type": "/obj/effect/temp_visual/dir_setting/firing_effect/magic"
+   },
+   "heavyMetal": false
+  },
+  "parent": "/obj/item/ammo_casing"
+ },
+ "/obj/item/ammo_casing/magic/animate": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic/animate"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/magic/antimagic": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic/antimagic"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/magic/arcane_barrage": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic/arcane_barrage"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/magic/arcane_barrage/blood": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic/arcane_barrage/blood"
+   },
+   "firingEffectType": {
+    "$type": "/obj/effect/temp_visual/cult/sparks"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/magic/arcane_barrage"
+ },
+ "/obj/item/ammo_casing/magic/bloodchill": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic/bloodchill"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/magic/bounty": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic/bounty"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/magic/change": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic/change"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/magic/chaos": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/magic/death": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic/death"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/magic/door": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic/door"
+   },
+   "harmful": false
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/magic/fireball": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic/aoe/fireball"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/magic/flying": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic/flying"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/magic/heal": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic/resurrection"
+   },
+   "harmful": false
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/magic/honk": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/honker"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/magic/hook": {
+  "vars": {
+   "name": "hook",
+   "desc": "A hook.",
+   "projectileType": {
+    "$type": "/obj/item/projectile/hook"
+   },
+   "caliber": "hook",
+   "iconState": "hook"
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/magic/hook/bounty": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/hook/bounty"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/magic/hook"
+ },
+ "/obj/item/ammo_casing/magic/locker": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic/locker"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/magic/necropotence": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic/necropotence"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/magic/safety": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic/safety"
+   },
+   "harmful": false
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/magic/sapping": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic/sapping"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/magic/spellblade": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic/spellblade"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/magic/teleport": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic/teleport"
+   },
+   "harmful": false
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/magic/tentacle": {
+  "vars": {
+   "name": "tentacle",
+   "desc": "A tentacle.",
+   "projectileType": {
+    "$type": "/obj/item/projectile/tentacle"
+   },
+   "caliber": "tentacle",
+   "iconState": "tentacle_end",
+   "firingEffectType": null
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/magic/wipe": {
+  "vars": {
+   "projectileType": {
+    "$type": "/obj/item/projectile/magic/wipe"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/magic"
+ },
+ "/obj/item/ammo_casing/mm712x82": {
+  "vars": {
+   "name": "7.12x82mm bullet casing",
+   "desc": "A 7.12x82mm bullet casing.",
+   "iconState": "762-casing",
+   "caliber": "mm71282",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/mm712x82"
+   }
+  },
+  "parent": "/obj/item/ammo_casing"
+ },
+ "/obj/item/ammo_casing/mm712x82/ap": {
+  "vars": {
+   "name": "7.12x82mm armor-piercing bullet casing",
+   "desc": "A 7.12x82mm bullet casing designed with a hardened-tipped core to help penetrate armored targets.",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/mm712x82_ap"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/mm712x82"
+ },
+ "/obj/item/ammo_casing/mm712x82/hollow": {
+  "vars": {
+   "name": "7.12x82mm hollow-point bullet casing",
+   "desc": "A 7.12x82mm bullet casing designed to cause more damage to unarmored targets.",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/mm712x82_hp"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/mm712x82"
+ },
+ "/obj/item/ammo_casing/mm712x82/incen": {
+  "vars": {
+   "name": "7.12x82mm incendiary bullet casing",
+   "desc": "A 7.12x82mm bullet casing designed with a chemical-filled capsule on the tip that when bursted, reacts with the atmosphere to produce a fireball, engulfing the target in flames.",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/incendiary/mm712x82"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/mm712x82"
+ },
+ "/obj/item/ammo_casing/n762": {
+  "vars": {
+   "name": "7.62x38mmR bullet casing",
+   "desc": "A 7.62x38mmR bullet casing.",
+   "caliber": "n762",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/n762"
+   }
+  },
+  "parent": "/obj/item/ammo_casing"
+ },
+ "/obj/item/ammo_casing/p50": {
+  "vars": {
+   "name": ".50 bullet casing",
+   "desc": "A .50 bullet casing.",
+   "caliber": ".50",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/p50"
+   },
+   "iconState": ".50"
+  },
+  "parent": "/obj/item/ammo_casing"
+ },
+ "/obj/item/ammo_casing/p50/penetrator": {
+  "vars": {
+   "name": ".50 penetrator round bullet casing",
+   "desc": "A .50 caliber penetrator round casing.",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/p50/penetrator"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/p50"
+ },
+ "/obj/item/ammo_casing/p50/soporific": {
+  "vars": {
+   "name": ".50 soporific bullet casing",
+   "desc": "A .50 bullet casing, specialised in sending the target to sleep, instead of hell.",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/p50/soporific"
+   },
+   "iconState": "sleeper",
+   "harmful": false
+  },
+  "parent": "/obj/item/ammo_casing/p50"
+ },
+ "/obj/item/ammo_casing/shotgun": {
+  "vars": {
+   "name": "shotgun slug",
+   "desc": "A 12 gauge lead slug.",
+   "iconState": "blshell",
+   "caliber": "shotgun",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/shotgun_slug"
+   },
+   "materials": {
+    "/datum/material/iron": 4000
+   }
+  },
+  "parent": "/obj/item/ammo_casing"
+ },
+ "/obj/item/ammo_casing/shotgun/beanbag": {
+  "vars": {
+   "name": "beanbag slug",
+   "desc": "A weak beanbag slug for riot control.",
+   "iconState": "bshell",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/shotgun_beanbag"
+   },
+   "materials": {
+    "/datum/material/iron": 250
+   }
+  },
+  "parent": "/obj/item/ammo_casing/shotgun"
+ },
+ "/obj/item/ammo_casing/shotgun/buckshot": {
+  "vars": {
+   "name": "buckshot shell",
+   "desc": "A 12 gauge buckshot shell.",
+   "iconState": "gshell",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/pellet/shotgun_buckshot"
+   },
+   "pellets": 6,
+   "variance": 25
+  },
+  "parent": "/obj/item/ammo_casing/shotgun"
+ },
+ "/obj/item/ammo_casing/shotgun/dart": {
+  "vars": {
+   "name": "shotgun dart",
+   "desc": "A dart for use in shotguns. Can be injected with up to 30 units of any chemical.",
+   "iconState": "cshell",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/dart"
+   },
+   "reagentAmount": 30
+  },
+  "parent": "/obj/item/ammo_casing/shotgun"
+ },
+ "/obj/item/ammo_casing/shotgun/dart/bioterror": {
+  "vars": {
+   "desc": "A shotgun dart filled with deadly toxins."
+  },
+  "parent": "/obj/item/ammo_casing/shotgun/dart"
+ },
+ "/obj/item/ammo_casing/shotgun/dart/noreact": {
+  "vars": {
+   "name": "cryostasis shotgun dart",
+   "desc": "A dart for use in shotguns, using similar technology as cryostatis beakers to keep internal reagents from reacting. Can be injected with up to 10 units of any chemical.",
+   "iconState": "cnrshell",
+   "reagentAmount": 10
+  },
+  "parent": "/obj/item/ammo_casing/shotgun/dart"
+ },
+ "/obj/item/ammo_casing/shotgun/dragonsbreath": {
+  "vars": {
+   "name": "dragonsbreath shell",
+   "desc": "A shotgun shell which fires a spread of incendiary pellets.",
+   "iconState": "ishell2",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/incendiary/shotgun/dragonsbreath"
+   },
+   "pellets": 4,
+   "variance": 35
+  },
+  "parent": "/obj/item/ammo_casing/shotgun"
+ },
+ "/obj/item/ammo_casing/shotgun/frag12": {
+  "vars": {
+   "name": "FRAG-12 slug",
+   "desc": "A high explosive breaching round for a 12 gauge shotgun.",
+   "iconState": "heshell",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/shotgun_frag12"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/shotgun"
+ },
+ "/obj/item/ammo_casing/shotgun/improvised": {
+  "vars": {
+   "name": "improvised shell",
+   "desc": "An extremely weak shotgun shell with multiple small pellets made out of metal shards.",
+   "iconState": "improvshell",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/pellet/shotgun_improvised"
+   },
+   "materials": {
+    "/datum/material/iron": 250
+   },
+   "pellets": 10,
+   "variance": 25
+  },
+  "parent": "/obj/item/ammo_casing/shotgun"
+ },
+ "/obj/item/ammo_casing/shotgun/incapacitate": {
+  "vars": {
+   "name": "custom incapacitating shot",
+   "desc": "A shotgun casing filled with... something. used to incapacitate targets.",
+   "iconState": "bountyshell",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/pellet/shotgun_incapacitate"
+   },
+   "pellets": 12,
+   "variance": 25,
+   "materials": {
+    "/datum/material/iron": 4000
+   }
+  },
+  "parent": "/obj/item/ammo_casing/shotgun"
+ },
+ "/obj/item/ammo_casing/shotgun/incendiary": {
+  "vars": {
+   "name": "incendiary slug",
+   "desc": "An incendiary-coated shotgun slug.",
+   "iconState": "ishell",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/incendiary/shotgun"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/shotgun"
+ },
+ "/obj/item/ammo_casing/shotgun/ion": {
+  "vars": {
+   "name": "ion shell",
+   "desc": {
+    "$raw": "\"An advanced shotgun shell which uses a subspace ansible crystal to produce an effect similar to a standard ion rifle."
+   },
+   "iconState": "ionshell",
+   "projectileType": {
+    "$type": "/obj/item/projectile/ion/weak"
+   },
+   "pellets": 4,
+   "variance": 35
+  },
+  "parent": "/obj/item/ammo_casing/shotgun"
+ },
+ "/obj/item/ammo_casing/shotgun/laserslug": {
+  "vars": {
+   "name": "scatter laser shell",
+   "desc": "An advanced shotgun shell that uses a micro laser to replicate the effects of a scatter laser weapon in a ballistic package.",
+   "iconState": "lshell",
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/weak"
+   },
+   "pellets": 6,
+   "variance": 35
+  },
+  "parent": "/obj/item/ammo_casing/shotgun"
+ },
+ "/obj/item/ammo_casing/shotgun/meteorslug": {
+  "vars": {
+   "name": "meteorslug shell",
+   "desc": "A shotgun shell rigged with CMC technology, which launches a massive slug when fired.",
+   "iconState": "mshell",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/shotgun_meteorslug"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/shotgun"
+ },
+ "/obj/item/ammo_casing/shotgun/pulseslug": {
+  "vars": {
+   "name": "pulse slug",
+   "desc": {
+    "$raw": "\"A delicate device which can be loaded into a shotgun. The primer acts as a button which triggers the gain medium and fires a powerful"
+   },
+   "iconState": "pshell",
+   "projectileType": {
+    "$type": "/obj/item/projectile/beam/pulse/shotgun"
+   }
+  },
+  "parent": "/obj/item/ammo_casing/shotgun"
+ },
+ "/obj/item/ammo_casing/shotgun/rubbershot": {
+  "vars": {
+   "name": "rubber shot",
+   "desc": "A shotgun casing filled with densely-packed rubber balls, used to incapacitate crowds from a distance.",
+   "iconState": "bshell",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/pellet/shotgun_rubbershot"
+   },
+   "pellets": 6,
+   "variance": 25,
+   "materials": {
+    "/datum/material/iron": 4000
+   }
+  },
+  "parent": "/obj/item/ammo_casing/shotgun"
+ },
+ "/obj/item/ammo_casing/shotgun/stunslug": {
+  "vars": {
+   "name": "taser slug",
+   "desc": "A stunning taser slug.",
+   "iconState": "stunshell",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/shotgun_stunslug"
+   },
+   "materials": {
+    "/datum/material/iron": 250
+   }
+  },
+  "parent": "/obj/item/ammo_casing/shotgun"
+ },
+ "/obj/item/ammo_casing/shotgun/techshell": {
+  "vars": {
+   "name": "unloaded technological shell",
+   "desc": "A high-tech shotgun shell which can be loaded with materials to produce unique effects.",
+   "iconState": "cshell",
+   "projectileType": null
+  },
+  "parent": "/obj/item/ammo_casing/shotgun"
+ },
+ "/obj/item/ammo_casing/spent": {
+  "vars": {
+   "name": "spent bullet casing",
+   "BB": null
+  },
+  "parent": "/obj/item/ammo_casing"
+ },
+ "/obj/item/ammo_casing/syringegun": {
+  "vars": {
+   "name": "syringe gun spring",
+   "desc": "A high-power spring that throws syringes.",
+   "projectileType": {
+    "$type": "/obj/item/projectile/bullet/dart/syringe"
+   },
+   "firingEffectType": null
+  },
+  "parent": "/obj/item/ammo_casing"
+ }
+}

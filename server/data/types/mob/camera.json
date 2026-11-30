@@ -1,0 +1,213 @@
+{
+ "/mob/camera": {
+  "vars": {
+   "name": "camera mob",
+   "density": false,
+   "moveForce": 1e+31,
+   "moveResist": 1e+31,
+   "statusFlags": 16,
+   "mouseOpacity": 0,
+   "seeInDark": 7,
+   "invisibility": 101,
+   "sight": 32,
+   "moveOnShuttle": false
+  },
+  "parent": "/mob"
+ },
+ "/mob/camera/aiEye": {
+  "vars": {
+   "name": "Inactive AI Eye",
+   "iconState": "ai_camera",
+   "icon": "icons/mob/cameramob.dmi",
+   "invisibility": 100,
+   "hudPossible": {
+    "23": null,
+    "19": 1
+   },
+   "visibleCameraChunks": [],
+   "ai": null,
+   "relaySpeech": false,
+   "useStatic": 2,
+   "aiDetectorVisible": true,
+   "aiDetectorColor": "#FF0000"
+  },
+  "parent": "/mob/camera"
+ },
+ "/mob/camera/aiEye/pic_in_pic": {
+  "vars": {
+   "name": "Secondary AI Eye",
+   "invisibility": 60,
+   "mouseOpacity": 1,
+   "iconState": "ai_pip_camera",
+   "camerasTelegraphed": [],
+   "telegraphCameras": true,
+   "telegraphRange": 7,
+   "aiDetectorColor": "#FF9900"
+  },
+  "parent": "/mob/camera/aiEye"
+ },
+ "/mob/camera/aiEye/remote": {
+  "vars": {
+   "name": "Inactive Camera Eye",
+   "aiDetectorVisible": false,
+   "sprint": 10,
+   "cooldown": 0,
+   "acceleration": 1,
+   "eyeUser": null,
+   "eyeInitialized": 0,
+   "visibleIcon": 0,
+   "userImage": null
+  },
+  "parent": "/mob/camera/aiEye"
+ },
+ "/mob/camera/aiEye/remote/ai_detector": {
+  "vars": {
+   "name": "AI detector eye",
+   "aiDetectorVisible": false,
+   "useStatic": 1,
+   "visibleIcon": false
+  },
+  "parent": "/mob/camera/aiEye/remote"
+ },
+ "/mob/camera/aiEye/remote/base_construction": {
+  "vars": {
+   "name": "construction holo-drone",
+   "moveOnShuttle": 1,
+   "icon": "icons/obj/mining.dmi",
+   "iconState": "construction_drone"
+  },
+  "parent": "/mob/camera/aiEye/remote"
+ },
+ "/mob/camera/aiEye/remote/shuttle_docker": {
+  "vars": {
+   "visibleIcon": false,
+   "useStatic": 0,
+   "placementImages": [],
+   "placedImages": []
+  },
+  "parent": "/mob/camera/aiEye/remote"
+ },
+ "/mob/camera/aiEye/remote/xenobio": {
+  "vars": {
+   "visibleIcon": true,
+   "icon": "icons/mob/cameramob.dmi",
+   "iconState": "generic_camera",
+   "allowedArea": null
+  },
+  "parent": "/mob/camera/aiEye/remote"
+ },
+ "/mob/camera/blob": {
+  "vars": {
+   "name": "Blob Overmind",
+   "realName": "Blob Overmind",
+   "desc": "The overmind. It controls the blob.",
+   "icon": "icons/mob/cameramob.dmi",
+   "iconState": "marker",
+   "mouseOpacity": 1,
+   "moveOnShuttle": 1,
+   "seeInDark": 8,
+   "invisibility": 60,
+   "layer": 5,
+   "passFlags": 8,
+   "faction": [
+    "Blob"
+   ],
+   "lightingAlpha": 128,
+   "hudType": {
+    "$type": "/datum/hud/blob_overmind"
+   },
+   "blobCore": null,
+   "blobPoints": 0,
+   "maxBlobPoints": 100,
+   "lastAttack": 0,
+   "blobMobs": [],
+   "resourceBlobs": [],
+   "freeStrainRerolls": 1,
+   "lastRerollTime": 0,
+   "nodesRequired": 1,
+   "placed": 0,
+   "manualplaceMinTime": 600,
+   "autoplaceMaxTime": 3600,
+   "blobsLegit": [],
+   "maxCount": 0,
+   "blobwincount": 400,
+   "victoryInProgress": false,
+   "rerolling": false
+  },
+  "parent": "/mob/camera"
+ },
+ "/mob/camera/disease": {
+  "vars": {
+   "name": "Sentient Disease",
+   "realName": "Sentient Disease",
+   "desc": "",
+   "icon": "icons/mob/cameramob.dmi",
+   "iconState": "marker",
+   "mouseOpacity": 1,
+   "moveOnShuttle": false,
+   "seeInDark": 8,
+   "invisibility": 60,
+   "layer": 3.7,
+   "lightingAlpha": 128,
+   "sight": 544,
+   "initialLanguageHolder": {
+    "$type": "/datum/language_holder/universal"
+   },
+   "freemove": true,
+   "freemoveEnd": 0,
+   "browserOpen": false,
+   "totalPoints": 0,
+   "points": 0,
+   "lastMoveTick": 0,
+   "moveDelay": 1,
+   "nextAdaptationTime": 0,
+   "adaptationCooldown": 1200
+  },
+  "parent": "/mob/camera"
+ },
+ "/mob/camera/eminence": {
+  "vars": {
+   "name": "\the Emininence",
+   "realName": "\the Eminence",
+   "desc": "The leader-elect of the servants of Ratvar.",
+   "icon": "icons/effects/clockwork_effects.dmi",
+   "iconState": "eminence",
+   "mouseOpacity": 2,
+   "moveOnShuttle": true,
+   "seeInDark": 8,
+   "invisibility": 60,
+   "layer": 5,
+   "faction": [
+    "ratvar"
+   ],
+   "lightingAlpha": 128,
+   "lastWarning": 0
+  },
+  "parent": "/mob/camera"
+ },
+ "/mob/camera/imaginary_friend": {
+  "vars": {
+   "name": "imaginary friend",
+   "realName": "imaginary friend",
+   "moveOnShuttle": true,
+   "desc": "A wonderful yet fake friend.",
+   "seeInDark": 0,
+   "lightingAlpha": 255,
+   "sight": 0,
+   "mouseOpacity": 2,
+   "seeInvisible": 25,
+   "invisibility": 100,
+   "hidden": false,
+   "moveDelay": 0
+  },
+  "parent": "/mob/camera"
+ },
+ "/mob/camera/imaginary_friend/trapped": {
+  "vars": {
+   "name": "figment of imagination?",
+   "realName": "figment of imagination?",
+   "desc": "The previous host of this body."
+  },
+  "parent": "/mob/camera/imaginary_friend"
+ }
+}

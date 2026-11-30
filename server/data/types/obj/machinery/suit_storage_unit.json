@@ -1,0 +1,278 @@
+{
+ "/obj/machinery/suit_storage_unit": {
+  "vars": {
+   "name": "suit storage unit",
+   "desc": "An industrial unit made to hold and decontaminate irradiated equipment. It comes with a built-in UV cauterization mechanism. A small warning label advises that organic matter should not be placed into the unit.",
+   "icon": "icons/obj/machines/suit_storage.dmi",
+   "iconState": "close",
+   "density": true,
+   "maxIntegrity": 250,
+   "suit": null,
+   "helmet": null,
+   "mask": null,
+   "storage": null,
+   "suitType": null,
+   "helmetType": null,
+   "maskType": null,
+   "storageType": null,
+   "stateOpen": false,
+   "locked": false,
+   "panelOpen": false,
+   "safeties": true,
+   "uv": false,
+   "uvSuper": false,
+   "uvCycles": 6,
+   "breakoutTime": 300
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/suit_storage_unit/atmos": {
+  "vars": {
+   "suitType": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/engine/atmos"
+   },
+   "maskType": {
+    "$type": "/obj/item/clothing/mask/gas"
+   },
+   "storageType": {
+    "$type": "/obj/item/watertank/atmos"
+   }
+  },
+  "parent": "/obj/machinery/suit_storage_unit"
+ },
+ "/obj/machinery/suit_storage_unit/captain": {
+  "vars": {
+   "suitType": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/swat/captain"
+   },
+   "maskType": {
+    "$type": "/obj/item/clothing/mask/gas/sechailer"
+   },
+   "storageType": {
+    "$type": "/obj/item/tank/jetpack/oxygen/captain"
+   }
+  },
+  "parent": "/obj/machinery/suit_storage_unit"
+ },
+ "/obj/machinery/suit_storage_unit/ce": {
+  "vars": {
+   "suitType": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/engine/elite"
+   },
+   "maskType": {
+    "$type": "/obj/item/clothing/mask/breath"
+   },
+   "storageType": {
+    "$type": "/obj/item/clothing/shoes/magboots/advance"
+   }
+  },
+  "parent": "/obj/machinery/suit_storage_unit"
+ },
+ "/obj/machinery/suit_storage_unit/cmo": {
+  "vars": {
+   "suitType": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/medical"
+   },
+   "maskType": {
+    "$type": "/obj/item/clothing/mask/breath"
+   }
+  },
+  "parent": "/obj/machinery/suit_storage_unit"
+ },
+ "/obj/machinery/suit_storage_unit/engine": {
+  "vars": {
+   "suitType": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/engine"
+   },
+   "maskType": {
+    "$type": "/obj/item/clothing/mask/breath"
+   }
+  },
+  "parent": "/obj/machinery/suit_storage_unit"
+ },
+ "/obj/machinery/suit_storage_unit/ert": {
+  "vars": {},
+  "parent": "/obj/machinery/suit_storage_unit"
+ },
+ "/obj/machinery/suit_storage_unit/ert/command": {
+  "vars": {
+   "suitType": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/ert"
+   },
+   "maskType": {
+    "$type": "/obj/item/clothing/mask/breath"
+   },
+   "storageType": {
+    "$type": "/obj/item/tank/internals/emergency_oxygen/double"
+   }
+  },
+  "parent": "/obj/machinery/suit_storage_unit/ert"
+ },
+ "/obj/machinery/suit_storage_unit/ert/engineer": {
+  "vars": {
+   "suitType": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/ert/engi"
+   },
+   "maskType": {
+    "$type": "/obj/item/clothing/mask/breath"
+   },
+   "storageType": {
+    "$type": "/obj/item/tank/internals/emergency_oxygen/double"
+   }
+  },
+  "parent": "/obj/machinery/suit_storage_unit/ert"
+ },
+ "/obj/machinery/suit_storage_unit/ert/medical": {
+  "vars": {
+   "suitType": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/ert/med"
+   },
+   "maskType": {
+    "$type": "/obj/item/clothing/mask/breath"
+   },
+   "storageType": {
+    "$type": "/obj/item/tank/internals/emergency_oxygen/double"
+   }
+  },
+  "parent": "/obj/machinery/suit_storage_unit/ert"
+ },
+ "/obj/machinery/suit_storage_unit/ert/security": {
+  "vars": {
+   "suitType": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/ert/sec"
+   },
+   "maskType": {
+    "$type": "/obj/item/clothing/mask/breath"
+   },
+   "storageType": {
+    "$type": "/obj/item/tank/internals/emergency_oxygen/double"
+   }
+  },
+  "parent": "/obj/machinery/suit_storage_unit/ert"
+ },
+ "/obj/machinery/suit_storage_unit/hos": {
+  "vars": {
+   "suitType": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/security/hos"
+   },
+   "maskType": {
+    "$type": "/obj/item/clothing/mask/gas/sechailer"
+   },
+   "storageType": {
+    "$type": "/obj/item/tank/internals/oxygen"
+   }
+  },
+  "parent": "/obj/machinery/suit_storage_unit"
+ },
+ "/obj/machinery/suit_storage_unit/mining": {
+  "vars": {
+   "suitType": {
+    "$type": "/obj/item/clothing/suit/hooded/explorer"
+   },
+   "maskType": {
+    "$type": "/obj/item/clothing/mask/gas/explorer"
+   }
+  },
+  "parent": "/obj/machinery/suit_storage_unit"
+ },
+ "/obj/machinery/suit_storage_unit/mining/eva": {
+  "vars": {
+   "suitType": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/mining"
+   },
+   "maskType": {
+    "$type": "/obj/item/clothing/mask/breath"
+   }
+  },
+  "parent": "/obj/machinery/suit_storage_unit/mining"
+ },
+ "/obj/machinery/suit_storage_unit/open": {
+  "vars": {
+   "stateOpen": true,
+   "density": false
+  },
+  "parent": "/obj/machinery/suit_storage_unit"
+ },
+ "/obj/machinery/suit_storage_unit/pirate": {
+  "vars": {
+   "suitType": {
+    "$type": "/obj/item/clothing/suit/space"
+   },
+   "helmetType": {
+    "$type": "/obj/item/clothing/head/helmet/space"
+   },
+   "maskType": {
+    "$type": "/obj/item/clothing/mask/breath"
+   },
+   "storageType": {
+    "$type": "/obj/item/tank/internals/oxygen"
+   }
+  },
+  "parent": "/obj/machinery/suit_storage_unit"
+ },
+ "/obj/machinery/suit_storage_unit/radsuit": {
+  "vars": {
+   "name": "radiation suit storage unit",
+   "suitType": {
+    "$type": "/obj/item/clothing/suit/radiation"
+   },
+   "helmetType": {
+    "$type": "/obj/item/clothing/head/radiation"
+   },
+   "storageType": {
+    "$type": "/obj/item/geiger_counter"
+   }
+  },
+  "parent": "/obj/machinery/suit_storage_unit"
+ },
+ "/obj/machinery/suit_storage_unit/rd": {
+  "vars": {
+   "suitType": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/rd"
+   },
+   "maskType": {
+    "$type": "/obj/item/clothing/mask/breath"
+   }
+  },
+  "parent": "/obj/machinery/suit_storage_unit"
+ },
+ "/obj/machinery/suit_storage_unit/security": {
+  "vars": {
+   "suitType": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/security"
+   },
+   "maskType": {
+    "$type": "/obj/item/clothing/mask/gas/sechailer"
+   }
+  },
+  "parent": "/obj/machinery/suit_storage_unit"
+ },
+ "/obj/machinery/suit_storage_unit/standard_unit": {
+  "vars": {
+   "suitType": {
+    "$type": "/obj/item/clothing/suit/space/eva"
+   },
+   "helmetType": {
+    "$type": "/obj/item/clothing/head/helmet/space/eva"
+   },
+   "maskType": {
+    "$type": "/obj/item/clothing/mask/breath"
+   }
+  },
+  "parent": "/obj/machinery/suit_storage_unit"
+ },
+ "/obj/machinery/suit_storage_unit/syndicate": {
+  "vars": {
+   "suitType": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/syndi"
+   },
+   "maskType": {
+    "$type": "/obj/item/clothing/mask/gas/syndicate"
+   },
+   "storageType": {
+    "$type": "/obj/item/tank/jetpack/oxygen/harness"
+   }
+  },
+  "parent": "/obj/machinery/suit_storage_unit"
+ }
+}

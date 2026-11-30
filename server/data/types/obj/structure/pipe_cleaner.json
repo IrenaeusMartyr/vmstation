@@ -1,0 +1,67 @@
+{
+ "/obj/structure/pipe_cleaner": {
+  "vars": {
+   "name": "pipe cleaner",
+   "desc": "A bendable piece of wire covered in fuzz. Fun for arts and crafts!",
+   "icon": "icons/obj/power_cond/pipe_cleaner.dmi",
+   "iconState": "0-1",
+   "layer": 2.4,
+   "anchored": true,
+   "objFlags": 36,
+   "d1": 0,
+   "d2": 1,
+   "pipeCleanerColor": "red",
+   "color": "#ff0000"
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/pipe_cleaner/blue": {
+  "vars": {
+   "pipeCleanerColor": "blue",
+   "color": "#1919c8"
+  },
+  "parent": "/obj/structure/pipe_cleaner"
+ },
+ "/obj/structure/pipe_cleaner/cyan": {
+  "vars": {
+   "pipeCleanerColor": "cyan",
+   "color": "#00ffff"
+  },
+  "parent": "/obj/structure/pipe_cleaner"
+ },
+ "/obj/structure/pipe_cleaner/green": {
+  "vars": {
+   "pipeCleanerColor": "green",
+   "color": "#00aa00"
+  },
+  "parent": "/obj/structure/pipe_cleaner"
+ },
+ "/obj/structure/pipe_cleaner/orange": {
+  "vars": {
+   "pipeCleanerColor": "orange",
+   "color": "#ff8000"
+  },
+  "parent": "/obj/structure/pipe_cleaner"
+ },
+ "/obj/structure/pipe_cleaner/pink": {
+  "vars": {
+   "pipeCleanerColor": "pink",
+   "color": "#ff3cc8"
+  },
+  "parent": "/obj/structure/pipe_cleaner"
+ },
+ "/obj/structure/pipe_cleaner/white": {
+  "vars": {
+   "pipeCleanerColor": "white",
+   "color": "#ffffff"
+  },
+  "parent": "/obj/structure/pipe_cleaner"
+ },
+ "/obj/structure/pipe_cleaner/yellow": {
+  "vars": {
+   "pipeCleanerColor": "yellow",
+   "color": "#ffff00"
+  },
+  "parent": "/obj/structure/pipe_cleaner"
+ }
+}

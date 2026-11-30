@@ -1,0 +1,21 @@
+{
+ "/obj/machinery/defibrillator_mount": {
+  "vars": {
+   "name": "defibrillator mount",
+   "desc": "Holds and recharges defibrillators. You can grab the paddles if one is mounted.",
+   "icon": "icons/obj/machines/defib_mount.dmi",
+   "iconState": "defibrillator_mount",
+   "density": false,
+   "usePower": 1,
+   "idlePowerUsage": 1,
+   "powerChannel": 1,
+   "reqOneAccess": [
+    5,
+    19,
+    1
+   ],
+   "clampsLocked": false
+  },
+  "parent": "/obj/machinery"
+ }
+}

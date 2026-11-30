@@ -1,0 +1,27 @@
+{
+ "/obj/item/holo": {
+  "vars": {
+   "damtype": "stamina"
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/holo/esword": {
+  "vars": {
+   "name": "holographic energy sword",
+   "desc": "May the force be with you. Sorta.",
+   "icon": "icons/obj/transforming_energy.dmi",
+   "iconState": "sword0",
+   "lefthandFile": "icons/mob/inhands/weapons/swords_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/swords_righthand.dmi",
+   "force": 3.0,
+   "throwSpeed": 2,
+   "throwRange": 5,
+   "throwforce": 0,
+   "wClass": 2,
+   "hitsound": "swing_hit",
+   "armourPenetration": 50,
+   "active": 0
+  },
+  "parent": "/obj/item/holo"
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "/obj/item/cult_shift": {
+  "vars": {
+   "name": "veil shifter",
+   "desc": "This relic instantly teleports you, and anything you're pulling, forward by a moderate distance.",
+   "icon": "icons/obj/cult.dmi",
+   "iconState": "shifter",
+   "uses": 4
+  },
+  "parent": "/obj/item"
+ }
+}

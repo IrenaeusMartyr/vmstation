@@ -1,0 +1,1267 @@
+{
+ "/obj/effect/temp_visual": {
+  "vars": {
+   "iconState": "nothing",
+   "anchored": true,
+   "layer": 4.1,
+   "mouseOpacity": 0,
+   "duration": 10,
+   "randomdir": true
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/temp_visual/at_shield": {
+  "vars": {
+   "name": "anti-toolbox field",
+   "desc": "A shimmering forcefield protecting the colossus.",
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "at_shield2",
+   "layer": 5,
+   "lightRange": 2,
+   "duration": 8
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/bleed": {
+  "vars": {
+   "name": "bleed",
+   "icon": "icons/effects/bleed.dmi",
+   "iconState": "bleed0",
+   "duration": 10,
+   "shrink": true
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/bleed/explode": {
+  "vars": {
+   "iconState": "bleed10",
+   "duration": 12,
+   "shrink": false
+  },
+  "parent": "/obj/effect/temp_visual/bleed"
+ },
+ "/obj/effect/temp_visual/blob": {
+  "vars": {
+   "name": "blob",
+   "iconState": "blob_attack",
+   "alpha": 140,
+   "randomdir": 0,
+   "duration": 6
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/bluespace_fissure": {
+  "vars": {
+   "name": "bluespace fissure",
+   "iconState": "bluestream_fade",
+   "duration": 9
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/borgflash": {
+  "vars": {
+   "icon": "icons/mob/mob.dmi",
+   "iconState": "blspell",
+   "duration": 5
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/bsa_splash": {
+  "vars": {
+   "name": " Bluespace energy wave",
+   "desc": "A massive, rippling wave of bluepace energy, all rapidly exhausting itself the moment it leaves the concentrated beam of light.",
+   "icon": "icons/effects/beam_splash.dmi",
+   "iconState": "beam_splash_l",
+   "layer": 4.5,
+   "pixelY": -16,
+   "duration": 50
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/bubblegum_hands": {
+  "vars": {
+   "icon": "icons/effects/bubblegum.dmi",
+   "duration": 9
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/bubblegum_hands/leftpaw": {
+  "vars": {
+   "iconState": "leftpawgrab",
+   "layer": 3.7
+  },
+  "parent": "/obj/effect/temp_visual/bubblegum_hands"
+ },
+ "/obj/effect/temp_visual/bubblegum_hands/leftsmack": {
+  "vars": {
+   "iconState": "leftsmack"
+  },
+  "parent": "/obj/effect/temp_visual/bubblegum_hands"
+ },
+ "/obj/effect/temp_visual/bubblegum_hands/leftthumb": {
+  "vars": {
+   "iconState": "leftthumbgrab"
+  },
+  "parent": "/obj/effect/temp_visual/bubblegum_hands"
+ },
+ "/obj/effect/temp_visual/bubblegum_hands/rightpaw": {
+  "vars": {
+   "iconState": "rightpawgrab",
+   "layer": 3.7
+  },
+  "parent": "/obj/effect/temp_visual/bubblegum_hands"
+ },
+ "/obj/effect/temp_visual/bubblegum_hands/rightsmack": {
+  "vars": {
+   "iconState": "rightsmack"
+  },
+  "parent": "/obj/effect/temp_visual/bubblegum_hands"
+ },
+ "/obj/effect/temp_visual/bubblegum_hands/rightthumb": {
+  "vars": {
+   "iconState": "rightthumbgrab"
+  },
+  "parent": "/obj/effect/temp_visual/bubblegum_hands"
+ },
+ "/obj/effect/temp_visual/cult": {
+  "vars": {
+   "icon": "icons/effects/cult_effects.dmi",
+   "randomdir": 0,
+   "duration": 10
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/cult/blood": {
+  "vars": {
+   "name": "blood jaunt",
+   "duration": 12,
+   "iconState": "bloodin"
+  },
+  "parent": "/obj/effect/temp_visual/cult"
+ },
+ "/obj/effect/temp_visual/cult/blood/out": {
+  "vars": {
+   "iconState": "bloodout"
+  },
+  "parent": "/obj/effect/temp_visual/cult/blood"
+ },
+ "/obj/effect/temp_visual/cult/door": {
+  "vars": {
+   "name": "unholy glow",
+   "iconState": "doorglow",
+   "layer": 3.11
+  },
+  "parent": "/obj/effect/temp_visual/cult"
+ },
+ "/obj/effect/temp_visual/cult/door/unruned": {
+  "vars": {
+   "iconState": "unruneddoorglow"
+  },
+  "parent": "/obj/effect/temp_visual/cult/door"
+ },
+ "/obj/effect/temp_visual/cult/portal": {
+  "vars": {
+   "iconState": "space",
+   "duration": 600,
+   "layer": 3.2
+  },
+  "parent": "/obj/effect/temp_visual/cult"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn": {
+  "vars": {
+   "iconState": "runeouter",
+   "alpha": 0,
+   "turnedness": 179
+  },
+  "parent": "/obj/effect/temp_visual/cult"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn/rune1": {
+  "vars": {
+   "iconState": "rune1words",
+   "turnedness": 181
+  },
+  "parent": "/obj/effect/temp_visual/cult/rune_spawn"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn/rune1/center": {
+  "vars": {
+   "iconState": "rune1center"
+  },
+  "parent": "/obj/effect/temp_visual/cult/rune_spawn/rune1"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn/rune1/inner": {
+  "vars": {
+   "iconState": "rune1inner",
+   "turnedness": 179
+  },
+  "parent": "/obj/effect/temp_visual/cult/rune_spawn/rune1"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn/rune2": {
+  "vars": {
+   "iconState": "rune2words",
+   "turnedness": 181
+  },
+  "parent": "/obj/effect/temp_visual/cult/rune_spawn"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn/rune2/center": {
+  "vars": {
+   "iconState": "rune2center"
+  },
+  "parent": "/obj/effect/temp_visual/cult/rune_spawn/rune2"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn/rune2/inner": {
+  "vars": {
+   "iconState": "rune2inner",
+   "turnedness": 179
+  },
+  "parent": "/obj/effect/temp_visual/cult/rune_spawn/rune2"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn/rune3": {
+  "vars": {
+   "iconState": "rune3words",
+   "turnedness": 181
+  },
+  "parent": "/obj/effect/temp_visual/cult/rune_spawn"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn/rune3/center": {
+  "vars": {
+   "iconState": "rune3center"
+  },
+  "parent": "/obj/effect/temp_visual/cult/rune_spawn/rune3"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn/rune3/inner": {
+  "vars": {
+   "iconState": "rune3inner",
+   "turnedness": 179
+  },
+  "parent": "/obj/effect/temp_visual/cult/rune_spawn/rune3"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn/rune4": {
+  "vars": {
+   "iconState": "rune4words",
+   "turnedness": 181
+  },
+  "parent": "/obj/effect/temp_visual/cult/rune_spawn"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn/rune4/center": {
+  "vars": {
+   "iconState": "rune4center"
+  },
+  "parent": "/obj/effect/temp_visual/cult/rune_spawn/rune4"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn/rune4/inner": {
+  "vars": {
+   "iconState": "rune4inner",
+   "turnedness": 179
+  },
+  "parent": "/obj/effect/temp_visual/cult/rune_spawn/rune4"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn/rune5": {
+  "vars": {
+   "iconState": "rune5words",
+   "turnedness": 181
+  },
+  "parent": "/obj/effect/temp_visual/cult/rune_spawn"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn/rune5/center": {
+  "vars": {
+   "iconState": "rune5center"
+  },
+  "parent": "/obj/effect/temp_visual/cult/rune_spawn/rune5"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn/rune5/inner": {
+  "vars": {
+   "iconState": "rune5inner",
+   "turnedness": 179
+  },
+  "parent": "/obj/effect/temp_visual/cult/rune_spawn/rune5"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn/rune6": {
+  "vars": {
+   "iconState": "rune6words",
+   "turnedness": 181
+  },
+  "parent": "/obj/effect/temp_visual/cult/rune_spawn"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn/rune6/center": {
+  "vars": {
+   "iconState": "rune6center"
+  },
+  "parent": "/obj/effect/temp_visual/cult/rune_spawn/rune6"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn/rune6/inner": {
+  "vars": {
+   "iconState": "rune6inner",
+   "turnedness": 179
+  },
+  "parent": "/obj/effect/temp_visual/cult/rune_spawn/rune6"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn/rune7": {
+  "vars": {
+   "iconState": "rune7words",
+   "turnedness": 181
+  },
+  "parent": "/obj/effect/temp_visual/cult/rune_spawn"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn/rune7/center": {
+  "vars": {
+   "iconState": "rune7center"
+  },
+  "parent": "/obj/effect/temp_visual/cult/rune_spawn/rune7"
+ },
+ "/obj/effect/temp_visual/cult/rune_spawn/rune7/inner": {
+  "vars": {
+   "iconState": "rune7inner",
+   "turnedness": 179
+  },
+  "parent": "/obj/effect/temp_visual/cult/rune_spawn/rune7"
+ },
+ "/obj/effect/temp_visual/cult/sac": {
+  "vars": {
+   "name": "maw of Nar'Sie",
+   "iconState": "sacconsume"
+  },
+  "parent": "/obj/effect/temp_visual/cult"
+ },
+ "/obj/effect/temp_visual/cult/sparks": {
+  "vars": {
+   "randomdir": 1,
+   "name": "blood sparks",
+   "iconState": "bloodsparkles"
+  },
+  "parent": "/obj/effect/temp_visual/cult"
+ },
+ "/obj/effect/temp_visual/cult/turf": {
+  "vars": {
+   "name": "unholy glow",
+   "iconState": "wallglow",
+   "layer": 2.08
+  },
+  "parent": "/obj/effect/temp_visual/cult"
+ },
+ "/obj/effect/temp_visual/cult/turf/floor": {
+  "vars": {
+   "iconState": "floorglow",
+   "duration": 5,
+   "plane": -2
+  },
+  "parent": "/obj/effect/temp_visual/cult/turf"
+ },
+ "/obj/effect/temp_visual/curse": {
+  "vars": {
+   "iconState": "curse"
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/decoy": {
+  "vars": {
+   "desc": "It's a decoy!",
+   "duration": 15
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/decoy/fading": {
+  "vars": {},
+  "parent": "/obj/effect/temp_visual/decoy"
+ },
+ "/obj/effect/temp_visual/decoy/fading/fivesecond": {
+  "vars": {
+   "duration": 50
+  },
+  "parent": "/obj/effect/temp_visual/decoy/fading"
+ },
+ "/obj/effect/temp_visual/decoy/fading/halfsecond": {
+  "vars": {
+   "duration": 5
+  },
+  "parent": "/obj/effect/temp_visual/decoy/fading"
+ },
+ "/obj/effect/temp_visual/decoy/fading/threesecond": {
+  "vars": {
+   "duration": 40
+  },
+  "parent": "/obj/effect/temp_visual/decoy/fading"
+ },
+ "/obj/effect/temp_visual/desynchronizer": {
+  "vars": {
+   "name": "desynchronizer field",
+   "iconState": "chronofield",
+   "duration": 3
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/dir_setting": {
+  "vars": {
+   "randomdir": false
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/dir_setting/bloodsplatter": {
+  "vars": {
+   "icon": "icons/effects/blood.dmi",
+   "duration": 5,
+   "randomdir": false,
+   "layer": 3.7,
+   "splatterType": "splatter"
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting"
+ },
+ "/obj/effect/temp_visual/dir_setting/bloodsplatter/xenosplatter": {
+  "vars": {
+   "splatterType": "xsplatter"
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting/bloodsplatter"
+ },
+ "/obj/effect/temp_visual/dir_setting/cult": {
+  "vars": {},
+  "parent": "/obj/effect/temp_visual/dir_setting"
+ },
+ "/obj/effect/temp_visual/dir_setting/cult/phase": {
+  "vars": {
+   "icon": "icons/effects/cult_effects.dmi",
+   "name": "phase glow",
+   "duration": 7,
+   "iconState": "cultin"
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting/cult"
+ },
+ "/obj/effect/temp_visual/dir_setting/cult/phase/out": {
+  "vars": {
+   "icon": "icons/effects/cult_effects.dmi",
+   "iconState": "cultout"
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting/cult/phase"
+ },
+ "/obj/effect/temp_visual/dir_setting/curse": {
+  "vars": {
+   "iconState": "curse",
+   "duration": 32,
+   "fades": true
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting"
+ },
+ "/obj/effect/temp_visual/dir_setting/curse/blob": {
+  "vars": {
+   "iconState": "curseblob"
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting/curse"
+ },
+ "/obj/effect/temp_visual/dir_setting/curse/grasp_portal": {
+  "vars": {
+   "icon": "icons/effects/64x64.dmi",
+   "layer": 4.4,
+   "pixelY": -16,
+   "pixelX": -16,
+   "duration": 32,
+   "fades": false
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting/curse"
+ },
+ "/obj/effect/temp_visual/dir_setting/curse/grasp_portal/fading": {
+  "vars": {
+   "duration": 32,
+   "fades": true
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting/curse/grasp_portal"
+ },
+ "/obj/effect/temp_visual/dir_setting/curse/hand": {
+  "vars": {
+   "iconState": "cursehand"
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting/curse"
+ },
+ "/obj/effect/temp_visual/dir_setting/firing_effect": {
+  "vars": {
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "firing_effect",
+   "duration": 2
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting"
+ },
+ "/obj/effect/temp_visual/dir_setting/firing_effect/energy": {
+  "vars": {
+   "iconState": "firing_effect_energy",
+   "duration": 3
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting/firing_effect"
+ },
+ "/obj/effect/temp_visual/dir_setting/firing_effect/magic": {
+  "vars": {
+   "iconState": "shieldsparkles",
+   "duration": 3
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting/firing_effect"
+ },
+ "/obj/effect/temp_visual/dir_setting/miner_death": {
+  "vars": {
+   "iconState": "miner_death",
+   "duration": 15
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting"
+ },
+ "/obj/effect/temp_visual/dir_setting/ninja": {
+  "vars": {
+   "name": "ninja shadow",
+   "icon": "icons/mob/mob.dmi",
+   "iconState": "uncloak",
+   "duration": 9
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting"
+ },
+ "/obj/effect/temp_visual/dir_setting/ninja/cloak": {
+  "vars": {
+   "iconState": "cloak"
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting/ninja"
+ },
+ "/obj/effect/temp_visual/dir_setting/ninja/phase": {
+  "vars": {
+   "name": "ninja energy",
+   "iconState": "phasein"
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting/ninja"
+ },
+ "/obj/effect/temp_visual/dir_setting/ninja/phase/out": {
+  "vars": {
+   "iconState": "phaseout"
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting/ninja/phase"
+ },
+ "/obj/effect/temp_visual/dir_setting/ninja/shadow": {
+  "vars": {
+   "iconState": "shadow"
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting/ninja"
+ },
+ "/obj/effect/temp_visual/dir_setting/speedbike_trail": {
+  "vars": {
+   "name": "speedbike trails",
+   "iconState": "ion_fade",
+   "layer": 3.7,
+   "duration": 10,
+   "randomdir": 0
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting"
+ },
+ "/obj/effect/temp_visual/dir_setting/tailsweep": {
+  "vars": {
+   "iconState": "tailsweep",
+   "duration": 4
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting"
+ },
+ "/obj/effect/temp_visual/dir_setting/wraith": {
+  "vars": {
+   "name": "blood",
+   "icon": "icons/mob/mob.dmi",
+   "iconState": "phase_shift2",
+   "duration": 12
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting"
+ },
+ "/obj/effect/temp_visual/dir_setting/wraith/out": {
+  "vars": {
+   "iconState": "phase_shift"
+  },
+  "parent": "/obj/effect/temp_visual/dir_setting/wraith"
+ },
+ "/obj/effect/temp_visual/dragon_flight": {
+  "vars": {
+   "icon": "icons/mob/lavaland/64x64megafauna.dmi",
+   "iconState": "dragon",
+   "layer": 4.5,
+   "pixelX": -16,
+   "duration": 10,
+   "randomdir": false
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/dragon_flight/end": {
+  "vars": {
+   "pixelX": 270,
+   "pixelZ": 270,
+   "duration": 10
+  },
+  "parent": "/obj/effect/temp_visual/dragon_flight"
+ },
+ "/obj/effect/temp_visual/dragon_swoop": {
+  "vars": {
+   "name": "certain death",
+   "desc": "Don't just stand there, move!",
+   "icon": "icons/effects/96x96.dmi",
+   "iconState": "landing",
+   "layer": 3.7,
+   "pixelX": -32,
+   "pixelY": -32,
+   "color": "#FF0000",
+   "duration": 10
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/dragon_swoop/bubblegum": {
+  "vars": {
+   "duration": 10
+  },
+  "parent": "/obj/effect/temp_visual/dragon_swoop"
+ },
+ "/obj/effect/temp_visual/drakewall": {
+  "vars": {
+   "desc": "An ash drakes true flame.",
+   "name": "Fire Barrier",
+   "icon": "icons/effects/fire.dmi",
+   "iconState": "1",
+   "anchored": true,
+   "opacity": 0,
+   "density": true,
+   "CanAtmosPass": -2,
+   "duration": 82,
+   "color": "#C3630C"
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/dueling_chaff": {
+  "vars": {
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "shield-old",
+   "duration": 30
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/dust_animation": {
+  "vars": {
+   "icon": "icons/mob/mob.dmi",
+   "duration": 15
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/emp": {
+  "vars": {
+   "name": "emp sparks",
+   "iconState": "empdisable"
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/emp/pulse": {
+  "vars": {
+   "name": "emp pulse",
+   "iconState": "emppulse",
+   "duration": 8,
+   "randomdir": 0
+  },
+  "parent": "/obj/effect/temp_visual/emp"
+ },
+ "/obj/effect/temp_visual/explosion": {
+  "vars": {
+   "name": "explosion",
+   "icon": "icons/effects/96x96.dmi",
+   "iconState": "explosion",
+   "pixelX": -32,
+   "pixelY": -32,
+   "duration": 8
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/explosion/fast": {
+  "vars": {
+   "iconState": "explosionfast",
+   "duration": 4
+  },
+  "parent": "/obj/effect/temp_visual/explosion"
+ },
+ "/obj/effect/temp_visual/fire": {
+  "vars": {
+   "icon": "icons/effects/fire.dmi",
+   "iconState": "3",
+   "lightRange": 3,
+   "lightColor": "#FAA019",
+   "duration": 10
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/fireball": {
+  "vars": {
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "fireball",
+   "name": "fireball",
+   "desc": "Get out of the way!",
+   "layer": 5,
+   "randomdir": false,
+   "duration": 9,
+   "pixelZ": 270
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/gib_animation": {
+  "vars": {
+   "icon": "icons/mob/mob.dmi",
+   "duration": 15
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/gib_animation/animal": {
+  "vars": {
+   "icon": "icons/mob/animal.dmi"
+  },
+  "parent": "/obj/effect/temp_visual/gib_animation"
+ },
+ "/obj/effect/temp_visual/goliath_tentacle": {
+  "vars": {
+   "name": "goliath tentacle",
+   "icon": "icons/mob/lavaland/lavaland_monsters.dmi",
+   "iconState": "Goliath_tentacle_spawn",
+   "layer": 3.7
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/gravpush": {
+  "vars": {
+   "name": "gravity wave",
+   "iconState": "shieldsparkles",
+   "duration": 5
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/guardian": {
+  "vars": {
+   "randomdir": 0
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/guardian/phase": {
+  "vars": {
+   "duration": 5,
+   "iconState": "phasein"
+  },
+  "parent": "/obj/effect/temp_visual/guardian"
+ },
+ "/obj/effect/temp_visual/guardian/phase/out": {
+  "vars": {
+   "iconState": "phaseout"
+  },
+  "parent": "/obj/effect/temp_visual/guardian/phase"
+ },
+ "/obj/effect/temp_visual/heal": {
+  "vars": {
+   "name": "healing glow",
+   "iconState": "heal",
+   "duration": 15
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/heart": {
+  "vars": {
+   "name": "heart",
+   "icon": "icons/mob/animal.dmi",
+   "iconState": "heart",
+   "duration": 25
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/hierophant": {
+  "vars": {
+   "name": "vortex energy",
+   "layer": 3.7
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/hierophant/blast": {
+  "vars": {
+   "iconState": "hierophant_blast",
+   "name": "vortex blast",
+   "lightRange": 2,
+   "lightPower": 2,
+   "desc": "Get out of the way!",
+   "duration": 9,
+   "damage": 10,
+   "monsterDamageBoost": true,
+   "hitThings": [],
+   "friendlyFireCheck": false,
+   "bursting": false
+  },
+  "parent": "/obj/effect/temp_visual/hierophant"
+ },
+ "/obj/effect/temp_visual/hierophant/chaser": {
+  "vars": {
+   "duration": 98,
+   "moving": 0,
+   "standardMovingBeforeRecalc": 4,
+   "tilesPerStep": 1,
+   "speed": 3,
+   "currentlySeeking": false,
+   "friendlyFireCheck": false,
+   "monsterDamageBoost": true,
+   "damage": 10
+  },
+  "parent": "/obj/effect/temp_visual/hierophant"
+ },
+ "/obj/effect/temp_visual/hierophant/squares": {
+  "vars": {
+   "iconState": "hierophant_squares",
+   "duration": 3,
+   "lightRange": 1.4,
+   "randomdir": false
+  },
+  "parent": "/obj/effect/temp_visual/hierophant"
+ },
+ "/obj/effect/temp_visual/hierophant/telegraph": {
+  "vars": {
+   "icon": "icons/effects/96x96.dmi",
+   "iconState": "hierophant_telegraph",
+   "pixelX": -32,
+   "pixelY": -32,
+   "duration": 3
+  },
+  "parent": "/obj/effect/temp_visual/hierophant"
+ },
+ "/obj/effect/temp_visual/hierophant/telegraph/cardinal": {
+  "vars": {
+   "iconState": "hierophant_telegraph_cardinal"
+  },
+  "parent": "/obj/effect/temp_visual/hierophant/telegraph"
+ },
+ "/obj/effect/temp_visual/hierophant/telegraph/diagonal": {
+  "vars": {
+   "iconState": "hierophant_telegraph_diagonal"
+  },
+  "parent": "/obj/effect/temp_visual/hierophant/telegraph"
+ },
+ "/obj/effect/temp_visual/hierophant/telegraph/edge": {
+  "vars": {
+   "iconState": "hierophant_telegraph_edge",
+   "duration": 40
+  },
+  "parent": "/obj/effect/temp_visual/hierophant/telegraph"
+ },
+ "/obj/effect/temp_visual/hierophant/telegraph/teleport": {
+  "vars": {
+   "iconState": "hierophant_telegraph_teleport",
+   "duration": 9
+  },
+  "parent": "/obj/effect/temp_visual/hierophant/telegraph"
+ },
+ "/obj/effect/temp_visual/hierophant/wall": {
+  "vars": {
+   "name": "vortex wall",
+   "icon": "icons/turf/walls/hierophant_wall_temp.dmi",
+   "iconState": "wall",
+   "lightRange": 1.4,
+   "duration": 100,
+   "smooth": 1
+  },
+  "parent": "/obj/effect/temp_visual/hierophant"
+ },
+ "/obj/effect/temp_visual/hierophant/wall/crusher": {
+  "vars": {
+   "duration": 75
+  },
+  "parent": "/obj/effect/temp_visual/hierophant/wall"
+ },
+ "/obj/effect/temp_visual/impact_effect": {
+  "vars": {
+   "iconState": "impact_bullet",
+   "duration": 5
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/impact_effect/blue_laser": {
+  "vars": {
+   "iconState": "impact_laser_blue",
+   "duration": 4
+  },
+  "parent": "/obj/effect/temp_visual/impact_effect"
+ },
+ "/obj/effect/temp_visual/impact_effect/green_laser": {
+  "vars": {
+   "iconState": "impact_laser_green",
+   "duration": 4
+  },
+  "parent": "/obj/effect/temp_visual/impact_effect"
+ },
+ "/obj/effect/temp_visual/impact_effect/ion": {
+  "vars": {
+   "iconState": "shieldsparkles",
+   "duration": 6
+  },
+  "parent": "/obj/effect/temp_visual/impact_effect"
+ },
+ "/obj/effect/temp_visual/impact_effect/purple_laser": {
+  "vars": {
+   "iconState": "impact_laser_purple",
+   "duration": 4
+  },
+  "parent": "/obj/effect/temp_visual/impact_effect"
+ },
+ "/obj/effect/temp_visual/impact_effect/red_laser": {
+  "vars": {
+   "iconState": "impact_laser",
+   "duration": 4
+  },
+  "parent": "/obj/effect/temp_visual/impact_effect"
+ },
+ "/obj/effect/temp_visual/impact_effect/red_laser/wall": {
+  "vars": {
+   "iconState": "impact_laser_wall",
+   "duration": 10
+  },
+  "parent": "/obj/effect/temp_visual/impact_effect/red_laser"
+ },
+ "/obj/effect/temp_visual/kinetic_blast": {
+  "vars": {
+   "name": "kinetic explosion",
+   "icon": "icons/obj/projectiles.dmi",
+   "iconState": "kinetic_blast",
+   "layer": 4.5,
+   "duration": 4
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/lava_safe": {
+  "vars": {
+   "icon": "icons/obj/hand_of_god_structures.dmi",
+   "iconState": "trap-earth",
+   "layer": 3.7,
+   "lightRange": 2,
+   "duration": 13
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/lava_warning": {
+  "vars": {
+   "iconState": "lavastaff_warn",
+   "layer": 3.7,
+   "lightRange": 2,
+   "duration": 13
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/lavastaff": {
+  "vars": {
+   "iconState": "lavastaff_warn",
+   "duration": 50
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/leaper_crush": {
+  "vars": {
+   "name": "grim tidings",
+   "desc": "Incoming leaper!",
+   "icon": "icons/effects/96x96.dmi",
+   "iconState": "lily_pad",
+   "layer": 3.7,
+   "pixelX": -32,
+   "pixelY": -32,
+   "duration": 30
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/leaper_projectile_impact": {
+  "vars": {
+   "name": "leaper bubble",
+   "icon": "icons/obj/projectiles.dmi",
+   "iconState": "leaper_bubble_pop",
+   "layer": 4.5,
+   "duration": 3
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/love_heart": {
+  "vars": {
+   "name": "love heart",
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "heart",
+   "duration": 25
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/love_heart/invisible": {
+  "vars": {
+   "iconState": null
+  },
+  "parent": "/obj/effect/temp_visual/love_heart"
+ },
+ "/obj/effect/temp_visual/medical_holosign": {
+  "vars": {
+   "name": "medical holosign",
+   "desc": "A small holographic glow that indicates a medic is coming to treat a patient.",
+   "iconState": "medi_holo",
+   "duration": 30
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/mining_overlay": {
+  "vars": {
+   "plane": 20,
+   "layer": 20,
+   "icon": "icons/effects/ore_visuals.dmi",
+   "appearanceFlags": 0,
+   "duration": 35,
+   "pixelX": -224,
+   "pixelY": -224
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/monkeyify": {
+  "vars": {
+   "icon": "icons/mob/mob.dmi",
+   "iconState": "h2monkey",
+   "duration": 22
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/monkeyify/humanify": {
+  "vars": {
+   "iconState": "monkey2h"
+  },
+  "parent": "/obj/effect/temp_visual/monkeyify"
+ },
+ "/obj/effect/temp_visual/mook_dust": {
+  "vars": {
+   "name": "dust",
+   "desc": "It's just a dust cloud!",
+   "icon": "icons/mob/jungle/mook.dmi",
+   "iconState": "mook_leap_cloud",
+   "layer": 3.7,
+   "pixelX": -16,
+   "pixelY": -16,
+   "duration": 10
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/mummy_animation": {
+  "vars": {
+   "icon": "icons/mob/mob.dmi",
+   "iconState": "mummy_revive",
+   "duration": 20
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/necropolis": {
+  "vars": {
+   "icon": "icons/effects/96x96.dmi",
+   "iconState": "door_closing",
+   "appearanceFlags": 0,
+   "duration": 6,
+   "layer": 4.3,
+   "pixelX": -32,
+   "pixelY": -32
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/necropolis/open": {
+  "vars": {
+   "iconState": "door_opening",
+   "duration": 38
+  },
+  "parent": "/obj/effect/temp_visual/necropolis"
+ },
+ "/obj/effect/temp_visual/paper_scatter": {
+  "vars": {
+   "name": "scattering paper",
+   "desc": "Pieces of paper scattering to the wind.",
+   "layer": 2.04,
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "paper_scatter",
+   "anchored": true,
+   "duration": 5,
+   "randomdir": false
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/paperwiz_dying": {
+  "vars": {
+   "name": "craft portal",
+   "desc": "A wormhole sucking the wizard into the void. Neat.",
+   "layer": 2.04,
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "paperwiz_poof",
+   "anchored": true,
+   "duration": 18,
+   "randomdir": false
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/point": {
+  "vars": {
+   "name": "pointer",
+   "icon": "icons/mob/screen_gen.dmi",
+   "iconState": "arrow",
+   "layer": 12,
+   "duration": 25
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/ratvar": {
+  "vars": {
+   "name": "ratvar's light",
+   "icon": "icons/effects/clockwork_effects.dmi",
+   "duration": 8,
+   "randomdir": 0,
+   "layer": 2.08
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/resonance": {
+  "vars": {
+   "name": "resonance field",
+   "desc": "A resonating field that significantly damages anything inside of it when the field eventually ruptures. More damaging in low pressure environments.",
+   "iconState": "shield1",
+   "layer": 4.5,
+   "duration": 50,
+   "resonanceDamage": 20,
+   "damageMultiplier": 1
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/resonance_crush": {
+  "vars": {
+   "iconState": "shield1",
+   "layer": 4.5,
+   "duration": 4
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/revenant": {
+  "vars": {
+   "name": "spooky lights",
+   "iconState": "purplesparkles"
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/revenant/cracks": {
+  "vars": {
+   "name": "glowing cracks",
+   "iconState": "purplecrack",
+   "duration": 6
+  },
+  "parent": "/obj/effect/temp_visual/revenant"
+ },
+ "/obj/effect/temp_visual/small_smoke": {
+  "vars": {
+   "iconState": "smoke",
+   "duration": 50
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/small_smoke/halfsecond": {
+  "vars": {
+   "duration": 5
+  },
+  "parent": "/obj/effect/temp_visual/small_smoke"
+ },
+ "/obj/effect/temp_visual/solarbeam_killsat": {
+  "vars": {
+   "name": "beam of solar energy",
+   "iconState": "solar_beam",
+   "icon": "icons/effects/beam.dmi",
+   "layer": 15,
+   "duration": 5,
+   "randomdir": false
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/steam": {
+  "vars": {
+   "name": "steam",
+   "desc": "Steam! It's hot. It also serves as a game distribution platform.",
+   "iconState": "smoke",
+   "duration": 15
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/steam_release": {
+  "vars": {
+   "name": "all the steam"
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/swarmer": {
+  "vars": {
+   "icon": "icons/mob/swarmer.dmi",
+   "layer": 3.7
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/swarmer/disintegration": {
+  "vars": {
+   "iconState": "disintegrate",
+   "duration": 10
+  },
+  "parent": "/obj/effect/temp_visual/swarmer"
+ },
+ "/obj/effect/temp_visual/swarmer/dismantle": {
+  "vars": {
+   "iconState": "dismantle",
+   "duration": 25
+  },
+  "parent": "/obj/effect/temp_visual/swarmer"
+ },
+ "/obj/effect/temp_visual/swarmer/integrate": {
+  "vars": {
+   "iconState": "integrate",
+   "duration": 5
+  },
+  "parent": "/obj/effect/temp_visual/swarmer"
+ },
+ "/obj/effect/temp_visual/target": {
+  "vars": {
+   "icon": "icons/mob/actions/actions_items.dmi",
+   "iconState": "sniper_zoom",
+   "layer": 3.7,
+   "lightRange": 2,
+   "duration": 9
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/telekinesis": {
+  "vars": {
+   "name": "telekinetic force",
+   "iconState": "empdisable",
+   "duration": 5
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/teleport_abductor": {
+  "vars": {
+   "name": "Huh",
+   "icon": "icons/obj/abductor.dmi",
+   "iconState": "teleport",
+   "duration": 80
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/tornado": {
+  "vars": {
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "tornado",
+   "name": "tornado",
+   "desc": "This thing sucks!",
+   "layer": 5,
+   "randomdir": 0,
+   "duration": 40,
+   "pixelX": 500
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/warp_cube": {
+  "vars": {
+   "duration": 5,
+   "outgoing": true
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/wizard": {
+  "vars": {
+   "name": "water",
+   "icon": "icons/mob/mob.dmi",
+   "iconState": "reappear",
+   "duration": 5
+  },
+  "parent": "/obj/effect/temp_visual"
+ },
+ "/obj/effect/temp_visual/wizard/out": {
+  "vars": {
+   "iconState": "liquify",
+   "duration": 12
+  },
+  "parent": "/obj/effect/temp_visual/wizard"
+ }
+}

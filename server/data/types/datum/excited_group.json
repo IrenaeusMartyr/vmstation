@@ -1,0 +1,10 @@
+{
+ "/datum/excited_group": {
+  "vars": {
+   "turfList": [],
+   "breakdownCooldown": 0,
+   "dismantleCooldown": 0
+  },
+  "parent": "/datum"
+ }
+}

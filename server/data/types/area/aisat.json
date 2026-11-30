@@ -1,0 +1,9 @@
+{
+ "/area/aisat": {
+  "vars": {
+   "name": "AI Satellite Exterior",
+   "iconState": "yellow"
+  },
+  "parent": "/area"
+ }
+}

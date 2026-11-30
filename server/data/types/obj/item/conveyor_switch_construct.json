@@ -1,0 +1,13 @@
+{
+ "/obj/item/conveyor_switch_construct": {
+  "vars": {
+   "name": "conveyor switch assembly",
+   "desc": "A conveyor control switch assembly.",
+   "icon": "icons/obj/recycling.dmi",
+   "iconState": "switch-off",
+   "wClass": 4,
+   "id": ""
+  },
+  "parent": "/obj/item"
+ }
+}

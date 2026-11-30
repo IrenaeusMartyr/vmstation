@@ -1,0 +1,13 @@
+{
+ "/obj/item/launchpad_remote": {
+  "vars": {
+   "name": "folder",
+   "desc": "A folder.",
+   "icon": "icons/obj/bureaucracy.dmi",
+   "iconState": "folder",
+   "wClass": 2,
+   "sending": true
+  },
+  "parent": "/obj/item"
+ }
+}

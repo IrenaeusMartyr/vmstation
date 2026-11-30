@@ -1,0 +1,215 @@
+{
+ "/obj/machinery/button": {
+  "vars": {
+   "name": "button",
+   "desc": "A remote control switch.",
+   "icon": "icons/obj/stationobjs.dmi",
+   "iconState": "doorctrl",
+   "skin": "doorctrl",
+   "powerChannel": 3,
+   "deviceType": null,
+   "id": null,
+   "initializedButton": 0,
+   "armor": {
+    "melee": 50,
+    "bullet": 50,
+    "laser": 50,
+    "energy": 50,
+    "bomb": 10,
+    "bio": 100,
+    "rad": 100,
+    "fire": 90,
+    "acid": 70
+   },
+   "usePower": 1,
+   "idlePowerUsage": 2,
+   "resistanceFlags": 3
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/button/crematorium": {
+  "vars": {
+   "name": "crematorium igniter",
+   "desc": "Burn baby burn!",
+   "iconState": "launcher",
+   "skin": "launcher",
+   "deviceType": {
+    "$type": "/obj/item/assembly/control/crematorium"
+   },
+   "reqAccess": [],
+   "id": 1
+  },
+  "parent": "/obj/machinery/button"
+ },
+ "/obj/machinery/button/crematorium/indestructible": {
+  "vars": {
+   "resistanceFlags": 115
+  },
+  "parent": "/obj/machinery/button/crematorium"
+ },
+ "/obj/machinery/button/door": {
+  "vars": {
+   "name": "door button",
+   "desc": "A door remote control switch.",
+   "normaldoorcontrol": false,
+   "specialfunctions": 1,
+   "syncDoors": true
+  },
+  "parent": "/obj/machinery/button"
+ },
+ "/obj/machinery/button/door/incinerator_vent_atmos_aux": {
+  "vars": {
+   "name": "combustion chamber vent control",
+   "id": "atmos_incinerator_auxvent",
+   "reqOneAccess": [
+    24,
+    12
+   ]
+  },
+  "parent": "/obj/machinery/button/door"
+ },
+ "/obj/machinery/button/door/incinerator_vent_atmos_main": {
+  "vars": {
+   "name": "turbine vent control",
+   "id": "atmos_incinerator_mainvent",
+   "reqOneAccess": [
+    24,
+    12
+   ]
+  },
+  "parent": "/obj/machinery/button/door"
+ },
+ "/obj/machinery/button/door/incinerator_vent_syndicatelava_aux": {
+  "vars": {
+   "name": "combustion chamber vent control",
+   "id": "syndicatelava_auxvent",
+   "reqAccess": [
+    150
+   ]
+  },
+  "parent": "/obj/machinery/button/door"
+ },
+ "/obj/machinery/button/door/incinerator_vent_syndicatelava_main": {
+  "vars": {
+   "name": "turbine vent control",
+   "id": "syndicatelava_mainvent",
+   "reqAccess": [
+    150
+   ]
+  },
+  "parent": "/obj/machinery/button/door"
+ },
+ "/obj/machinery/button/door/incinerator_vent_toxmix": {
+  "vars": {
+   "name": "combustion chamber vent control",
+   "id": "toxmix_vent",
+   "reqAccess": [
+    7
+   ]
+  },
+  "parent": "/obj/machinery/button/door"
+ },
+ "/obj/machinery/button/door/indestructible": {
+  "vars": {
+   "resistanceFlags": 115
+  },
+  "parent": "/obj/machinery/button/door"
+ },
+ "/obj/machinery/button/flasher": {
+  "vars": {
+   "name": "flasher button",
+   "desc": "A remote control switch for a mounted flasher.",
+   "iconState": "launcher",
+   "skin": "launcher",
+   "deviceType": {
+    "$type": "/obj/item/assembly/control/flasher"
+   }
+  },
+  "parent": "/obj/machinery/button"
+ },
+ "/obj/machinery/button/flasher/indestructible": {
+  "vars": {
+   "resistanceFlags": 115
+  },
+  "parent": "/obj/machinery/button/flasher"
+ },
+ "/obj/machinery/button/ignition": {
+  "vars": {
+   "name": "ignition switch",
+   "desc": "A remote control switch for a mounted igniter.",
+   "iconState": "launcher",
+   "skin": "launcher",
+   "deviceType": {
+    "$type": "/obj/item/assembly/control/igniter"
+   }
+  },
+  "parent": "/obj/machinery/button"
+ },
+ "/obj/machinery/button/ignition/incinerator": {
+  "vars": {
+   "name": "combustion chamber ignition switch",
+   "desc": "A remote control switch for the combustion chamber's igniter."
+  },
+  "parent": "/obj/machinery/button/ignition"
+ },
+ "/obj/machinery/button/ignition/incinerator/atmos": {
+  "vars": {
+   "id": "atmos_incinerator_igniter"
+  },
+  "parent": "/obj/machinery/button/ignition/incinerator"
+ },
+ "/obj/machinery/button/ignition/incinerator/syndicatelava": {
+  "vars": {
+   "id": "syndicatelava_igniter"
+  },
+  "parent": "/obj/machinery/button/ignition/incinerator"
+ },
+ "/obj/machinery/button/ignition/incinerator/toxmix": {
+  "vars": {
+   "id": "toxmix_igniter"
+  },
+  "parent": "/obj/machinery/button/ignition/incinerator"
+ },
+ "/obj/machinery/button/ignition/indestructible": {
+  "vars": {
+   "resistanceFlags": 115
+  },
+  "parent": "/obj/machinery/button/ignition"
+ },
+ "/obj/machinery/button/indestructible": {
+  "vars": {
+   "resistanceFlags": 115
+  },
+  "parent": "/obj/machinery/button"
+ },
+ "/obj/machinery/button/massdriver": {
+  "vars": {
+   "name": "mass driver button",
+   "desc": "A remote control switch for a mass driver.",
+   "iconState": "launcher",
+   "skin": "launcher",
+   "deviceType": {
+    "$type": "/obj/item/assembly/control/massdriver"
+   }
+  },
+  "parent": "/obj/machinery/button"
+ },
+ "/obj/machinery/button/massdriver/indestructible": {
+  "vars": {
+   "resistanceFlags": 115
+  },
+  "parent": "/obj/machinery/button/massdriver"
+ },
+ "/obj/machinery/button/ticket_machine": {
+  "vars": {
+   "name": "increment ticket counter",
+   "desc": "Use this button when you've served a customer to tell the next one to come forward.",
+   "deviceType": {
+    "$type": "/obj/item/assembly/control/ticket_machine"
+   },
+   "reqAccess": [],
+   "id": "ticket_machine_default"
+  },
+  "parent": "/obj/machinery/button"
+ }
+}

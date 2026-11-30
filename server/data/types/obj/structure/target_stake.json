@@ -1,0 +1,16 @@
+{
+ "/obj/structure/target_stake": {
+  "vars": {
+   "name": "target stake",
+   "desc": "A thin platform with negatively-magnetized wheels.",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "target_stake",
+   "density": false,
+   "flags1": 32,
+   "canBuckle": true,
+   "maxBuckledMobs": 1,
+   "buckleLying": false
+  },
+  "parent": "/obj/structure"
+ }
+}

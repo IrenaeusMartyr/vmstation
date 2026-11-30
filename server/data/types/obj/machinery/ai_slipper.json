@@ -1,0 +1,31 @@
+{
+ "/obj/machinery/ai_slipper": {
+  "vars": {
+   "name": "foam dispenser",
+   "desc": "A remotely-activatable dispenser for crowd-controlling foam.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "ai-slipper0",
+   "layer": 2.75,
+   "plane": -2,
+   "maxIntegrity": 200,
+   "armor": {
+    "melee": 50,
+    "bullet": 20,
+    "laser": 20,
+    "energy": 20,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 50,
+    "acid": 30
+   },
+   "uses": 20,
+   "cooldown": 0,
+   "cooldownTime": 100,
+   "reqAccess": [
+    16
+   ]
+  },
+  "parent": "/obj/machinery"
+ }
+}

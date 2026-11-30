@@ -1,0 +1,321 @@
+{
+ "/obj/machinery/portable_atmospherics": {
+  "vars": {
+   "name": "portable_atmospherics",
+   "icon": "icons/obj/atmos.dmi",
+   "usePower": 0,
+   "maxIntegrity": 250,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 100,
+    "bomb": 0,
+    "bio": 100,
+    "rad": 100,
+    "fire": 60,
+    "acid": 30
+   },
+   "anchored": false,
+   "volume": 0,
+   "maximumPressure": 9119.25
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/portable_atmospherics/canister": {
+  "vars": {
+   "name": "canister",
+   "desc": "A canister for the storage of gas.",
+   "iconState": "yellow",
+   "density": true,
+   "valveOpen": false,
+   "releaseLog": "",
+   "volume": 1000,
+   "filled": 0.5,
+   "releasePressure": 101.325,
+   "canMaxReleasePressure": 1013.25,
+   "canMinReleasePressure": 10.1325,
+   "armor": {
+    "melee": 50,
+    "bullet": 50,
+    "laser": 50,
+    "energy": 100,
+    "bomb": 10,
+    "bio": 100,
+    "rad": 100,
+    "fire": 80,
+    "acid": 50
+   },
+   "maxIntegrity": 250,
+   "integrityFailure": 100,
+   "pressureResistance": 709.275,
+   "temperatureResistance": 1273.15,
+   "prototype": false,
+   "valveTimer": null,
+   "timerSet": 30,
+   "defaultTimerSet": 30,
+   "minimumTimerSet": 1,
+   "maximumTimerSet": 300,
+   "timing": false,
+   "restricted": false,
+   "reqAccess": [],
+   "update": 0
+  },
+  "parent": "/obj/machinery/portable_atmospherics"
+ },
+ "/obj/machinery/portable_atmospherics/canister/air": {
+  "vars": {
+   "name": "air canister",
+   "desc": "Pre-mixed air.",
+   "iconState": "grey"
+  },
+  "parent": "/obj/machinery/portable_atmospherics/canister"
+ },
+ "/obj/machinery/portable_atmospherics/canister/bz": {
+  "vars": {
+   "name": " BZ canister",
+   "desc": "BZ, a powerful hallucinogenic nerve agent.",
+   "iconState": "purple",
+   "gasType": {
+    "$type": "/datum/gas/bz"
+   }
+  },
+  "parent": "/obj/machinery/portable_atmospherics/canister"
+ },
+ "/obj/machinery/portable_atmospherics/canister/carbon_dioxide": {
+  "vars": {
+   "name": "co2 canister",
+   "desc": "Carbon dioxide. What the fuck is carbon dioxide?",
+   "iconState": "black",
+   "gasType": {
+    "$type": "/datum/gas/carbon_dioxide"
+   }
+  },
+  "parent": "/obj/machinery/portable_atmospherics/canister"
+ },
+ "/obj/machinery/portable_atmospherics/canister/miasma": {
+  "vars": {
+   "name": "miasma canister",
+   "desc": "Miasma. Makes you wish your nose were blocked.",
+   "iconState": "miasma",
+   "gasType": {
+    "$type": "/datum/gas/miasma"
+   },
+   "filled": 1
+  },
+  "parent": "/obj/machinery/portable_atmospherics/canister"
+ },
+ "/obj/machinery/portable_atmospherics/canister/nitrogen": {
+  "vars": {
+   "name": "n2 canister",
+   "desc": "Nitrogen gas. Reportedly useful for something.",
+   "iconState": "red",
+   "gasType": {
+    "$type": "/datum/gas/nitrogen"
+   }
+  },
+  "parent": "/obj/machinery/portable_atmospherics/canister"
+ },
+ "/obj/machinery/portable_atmospherics/canister/nitrous_oxide": {
+  "vars": {
+   "name": "n2o canister",
+   "desc": "Nitrous oxide gas. Known to cause drowsiness.",
+   "iconState": "redws",
+   "gasType": {
+    "$type": "/datum/gas/nitrous_oxide"
+   }
+  },
+  "parent": "/obj/machinery/portable_atmospherics/canister"
+ },
+ "/obj/machinery/portable_atmospherics/canister/nitryl": {
+  "vars": {
+   "name": "nitryl canister",
+   "desc": "Nitryl gas. Feels great 'til the acid eats your lungs.",
+   "iconState": "brown",
+   "gasType": {
+    "$type": "/datum/gas/nitryl"
+   }
+  },
+  "parent": "/obj/machinery/portable_atmospherics/canister"
+ },
+ "/obj/machinery/portable_atmospherics/canister/nob": {
+  "vars": {
+   "name": "hyper-noblium canister",
+   "desc": "Hyper-Noblium. More noble than all other gases.",
+   "iconState": "freon",
+   "gasType": {
+    "$type": "/datum/gas/hypernoblium"
+   }
+  },
+  "parent": "/obj/machinery/portable_atmospherics/canister"
+ },
+ "/obj/machinery/portable_atmospherics/canister/oxygen": {
+  "vars": {
+   "name": "o2 canister",
+   "desc": "Oxygen. Necessary for human life.",
+   "iconState": "blue",
+   "gasType": {
+    "$type": "/datum/gas/oxygen"
+   }
+  },
+  "parent": "/obj/machinery/portable_atmospherics/canister"
+ },
+ "/obj/machinery/portable_atmospherics/canister/pluoxium": {
+  "vars": {
+   "name": "pluoxium canister",
+   "desc": "Pluoxium. Like oxygen, but more bang for your buck.",
+   "iconState": "darkblue",
+   "gasType": {
+    "$type": "/datum/gas/pluoxium"
+   }
+  },
+  "parent": "/obj/machinery/portable_atmospherics/canister"
+ },
+ "/obj/machinery/portable_atmospherics/canister/proto": {
+  "vars": {
+   "name": "prototype canister"
+  },
+  "parent": "/obj/machinery/portable_atmospherics/canister"
+ },
+ "/obj/machinery/portable_atmospherics/canister/proto/default": {
+  "vars": {
+   "name": "prototype canister",
+   "desc": "The best way to fix an atmospheric emergency... or the best way to introduce one.",
+   "iconState": "proto",
+   "volume": 5000,
+   "maxIntegrity": 300,
+   "temperatureResistance": 2273.15,
+   "canMaxReleasePressure": 3039.75,
+   "canMinReleasePressure": 3.3775,
+   "prototype": true
+  },
+  "parent": "/obj/machinery/portable_atmospherics/canister/proto"
+ },
+ "/obj/machinery/portable_atmospherics/canister/proto/default/oxygen": {
+  "vars": {
+   "name": "prototype canister",
+   "desc": "A prototype canister for a prototype bike, what could go wrong?",
+   "iconState": "proto",
+   "gasType": {
+    "$type": "/datum/gas/oxygen"
+   },
+   "filled": 1,
+   "releasePressure": 202.65
+  },
+  "parent": "/obj/machinery/portable_atmospherics/canister/proto/default"
+ },
+ "/obj/machinery/portable_atmospherics/canister/stimulum": {
+  "vars": {
+   "name": "stimulum canister",
+   "desc": "Stimulum. High energy gas, high energy people.",
+   "iconState": "darkpurple",
+   "gasType": {
+    "$type": "/datum/gas/stimulum"
+   }
+  },
+  "parent": "/obj/machinery/portable_atmospherics/canister"
+ },
+ "/obj/machinery/portable_atmospherics/canister/toxins": {
+  "vars": {
+   "name": "plasma canister",
+   "desc": "Plasma gas. The reason YOU are here. Highly toxic.",
+   "iconState": "orange",
+   "gasType": {
+    "$type": "/datum/gas/plasma"
+   }
+  },
+  "parent": "/obj/machinery/portable_atmospherics/canister"
+ },
+ "/obj/machinery/portable_atmospherics/canister/tritium": {
+  "vars": {
+   "name": "tritium canister",
+   "desc": "Tritium. Inhalation might cause irradiation.",
+   "iconState": "green",
+   "gasType": {
+    "$type": "/datum/gas/tritium"
+   }
+  },
+  "parent": "/obj/machinery/portable_atmospherics/canister"
+ },
+ "/obj/machinery/portable_atmospherics/canister/water_vapor": {
+  "vars": {
+   "name": "water vapor canister",
+   "desc": "Water Vapor. We get it, you vape.",
+   "iconState": "water_vapor",
+   "gasType": {
+    "$type": "/datum/gas/water_vapor"
+   },
+   "filled": 1
+  },
+  "parent": "/obj/machinery/portable_atmospherics/canister"
+ },
+ "/obj/machinery/portable_atmospherics/pump": {
+  "vars": {
+   "name": "portable air pump",
+   "iconState": "psiphon:0",
+   "density": true,
+   "on": false,
+   "direction": "out",
+   "volume": 1000
+  },
+  "parent": "/obj/machinery/portable_atmospherics"
+ },
+ "/obj/machinery/portable_atmospherics/scrubber": {
+  "vars": {
+   "name": "portable air scrubber",
+   "iconState": "pscrubber:0",
+   "density": true,
+   "on": false,
+   "volumeRate": 1000,
+   "overpressureM": 80,
+   "volume": 1000,
+   "scrubbing": [
+    {
+     "$type": "/datum/gas/plasma"
+    },
+    {
+     "$type": "/datum/gas/carbon_dioxide"
+    },
+    {
+     "$type": "/datum/gas/nitrous_oxide"
+    },
+    {
+     "$type": "/datum/gas/bz"
+    },
+    {
+     "$type": "/datum/gas/nitryl"
+    },
+    {
+     "$type": "/datum/gas/tritium"
+    },
+    {
+     "$type": "/datum/gas/hypernoblium"
+    },
+    {
+     "$type": "/datum/gas/water_vapor"
+    }
+   ]
+  },
+  "parent": "/obj/machinery/portable_atmospherics"
+ },
+ "/obj/machinery/portable_atmospherics/scrubber/huge": {
+  "vars": {
+   "name": "huge air scrubber",
+   "iconState": "scrubber:0",
+   "anchored": true,
+   "activePowerUsage": 500,
+   "idlePowerUsage": 10,
+   "overpressureM": 200,
+   "volumeRate": 1500,
+   "volume": 50000,
+   "movable": false
+  },
+  "parent": "/obj/machinery/portable_atmospherics/scrubber"
+ },
+ "/obj/machinery/portable_atmospherics/scrubber/huge/movable": {
+  "vars": {
+   "movable": true
+  },
+  "parent": "/obj/machinery/portable_atmospherics/scrubber/huge"
+ }
+}

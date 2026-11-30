@@ -1,0 +1,5814 @@
+{
+ "/datum/reagent": {
+  "vars": {
+   "nitrogen": {
+    "$raw": "'sound/vox_fem/nitrogen.ogg',"
+   },
+   "name": "Reagent",
+   "description": "",
+   "specificHeat": 200,
+   "tasteDescription": "metaphorical salt",
+   "tasteMult": 1,
+   "glassName": "glass of ...what?",
+   "glassDesc": "You can't really tell what this is.",
+   "glassIconState": null,
+   "shotGlassIconState": null,
+   "holder": null,
+   "reagentState": 2,
+   "currentCycle": 0,
+   "volume": 0,
+   "color": "#000000",
+   "canSynth": true,
+   "metabolizationRate": 0.4,
+   "overridesMetab": 0,
+   "overdoseThreshold": 0,
+   "addictionThreshold": 0,
+   "addictionStage": 0,
+   "overdosed": 0,
+   "selfConsuming": false,
+   "reagentWeight": 1,
+   "metabolizing": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/reagent/acetone": {
+  "vars": {
+   "name": "Acetone",
+   "description": "A slick, slightly carcinogenic liquid. Has a multitude of mundane uses in everyday life.",
+   "reagentState": 2,
+   "color": "#C8A5DC",
+   "tasteDescription": "acid"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/aluminium": {
+  "vars": {
+   "name": "Aluminium",
+   "description": "A silvery white and ductile member of the boron group of chemical elements.",
+   "reagentState": 1,
+   "color": "#A8A8A8",
+   "tasteDescription": "metal"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/ammonia": {
+  "vars": {
+   "name": "Ammonia",
+   "description": "A caustic substance commonly used in fertilizer or household cleaners.",
+   "reagentState": 3,
+   "color": "#404030",
+   "tasteDescription": "mordant"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/ash": {
+  "vars": {
+   "name": "Ash",
+   "description": "Supposedly phoenixes rise from these, but you've never seen it.",
+   "reagentState": 2,
+   "color": "#C8A5DC",
+   "tasteDescription": "ash"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/aslimetoxin": {
+  "vars": {
+   "name": "Advanced Mutation Toxin",
+   "description": "An advanced corruptive toxin produced by slimes.",
+   "color": "#13BC5E",
+   "tasteDescription": "slime"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/barbers_aid": {
+  "vars": {
+   "name": "Barber's Aid",
+   "description": "A solution to hair loss across the world.",
+   "reagentState": 2,
+   "color": "#C8A5DC",
+   "tasteDescription": "sourness"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/blackpowder": {
+  "vars": {
+   "name": "Black Powder",
+   "description": "Explodes. Violently.",
+   "reagentState": 2,
+   "color": "#000000",
+   "metabolizationRate": 0.05,
+   "tasteDescription": "salt"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/blob": {
+  "vars": {
+   "name": "Unknown",
+   "description": "shouldn't exist and you should adminhelp immediately.",
+   "color": "#FFFFFF",
+   "tasteDescription": "bad code and slime",
+   "canSynth": false
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/blob/blazing_oil": {
+  "vars": {
+   "name": "Blazing Oil",
+   "tasteDescription": "burning oil",
+   "color": "#B68D00"
+  },
+  "parent": "/datum/reagent/blob"
+ },
+ "/datum/reagent/blob/cryogenic_poison": {
+  "vars": {
+   "name": "Cryogenic Poison",
+   "description": "will inject targets with a freezing poison that does high damage over time.",
+   "color": "#8BA6E9",
+   "tasteDescription": "brain freeze"
+  },
+  "parent": "/datum/reagent/blob"
+ },
+ "/datum/reagent/blob/electromagnetic_web": {
+  "vars": {
+   "name": "Electromagnetic Web",
+   "tasteDescription": "pop rocks",
+   "color": "#83ECEC"
+  },
+  "parent": "/datum/reagent/blob"
+ },
+ "/datum/reagent/blob/energized_jelly": {
+  "vars": {
+   "name": "Energized Jelly",
+   "tasteDescription": "gelatin",
+   "color": "#EFD65A"
+  },
+  "parent": "/datum/reagent/blob"
+ },
+ "/datum/reagent/blob/explosive_lattice": {
+  "vars": {
+   "name": "Explosive Lattice",
+   "tasteDescription": "the bomb",
+   "color": "#8B2500"
+  },
+  "parent": "/datum/reagent/blob"
+ },
+ "/datum/reagent/blob/networked_fibers": {
+  "vars": {
+   "name": "Networked Fibers",
+   "tasteDescription": "efficiency",
+   "color": "#4F4441"
+  },
+  "parent": "/datum/reagent/blob"
+ },
+ "/datum/reagent/blob/pressurized_slime": {
+  "vars": {
+   "name": "Pressurized Slime",
+   "tasteDescription": "a sponge",
+   "color": "#AAAABB"
+  },
+  "parent": "/datum/reagent/blob"
+ },
+ "/datum/reagent/blob/reactive_spines": {
+  "vars": {
+   "name": "Reactive Spines",
+   "tasteDescription": "rock",
+   "color": "#9ACD32"
+  },
+  "parent": "/datum/reagent/blob"
+ },
+ "/datum/reagent/blob/regenerative_materia": {
+  "vars": {
+   "name": "Regenerative Materia",
+   "tasteDescription": "heaven",
+   "color": "#C8A5DC"
+  },
+  "parent": "/datum/reagent/blob"
+ },
+ "/datum/reagent/blob/replicating_foam": {
+  "vars": {
+   "name": "Replicating Foam",
+   "tasteDescription": "duplication",
+   "color": "#7B5A57"
+  },
+  "parent": "/datum/reagent/blob"
+ },
+ "/datum/reagent/blob/shifting_fragments": {
+  "vars": {
+   "name": "Shifting Fragments",
+   "color": "#C8963C"
+  },
+  "parent": "/datum/reagent/blob"
+ },
+ "/datum/reagent/blob/synchronous_mesh": {
+  "vars": {
+   "name": "Synchronous Mesh",
+   "tasteDescription": "toxic mold",
+   "color": "#65ADA2"
+  },
+  "parent": "/datum/reagent/blob"
+ },
+ "/datum/reagent/blob/zombifying_pods": {
+  "vars": {
+   "name": "Zombifying Pods",
+   "color": "#E88D5D"
+  },
+  "parent": "/datum/reagent/blob"
+ },
+ "/datum/reagent/blood": {
+  "vars": {
+   "data": {
+    "donor": null,
+    "viruses": null,
+    "blood_DNA": null,
+    "blood_type": null,
+    "resistances": null,
+    "trace_chem": null,
+    "mind": null,
+    "ckey": null,
+    "gender": null,
+    "real_name": null,
+    "cloneable": null,
+    "factions": null,
+    "quirks": null
+   },
+   "name": "Blood",
+   "color": "#C80000",
+   "metabolizationRate": 5,
+   "tasteDescription": "iron",
+   "tasteMult": 1.3,
+   "glassIconState": "glass_red",
+   "glassName": "glass of tomato juice",
+   "glassDesc": "Are you sure this is tomato juice?",
+   "shotGlassIconState": "shotglassred"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/bluespace": {
+  "vars": {
+   "name": "Bluespace Dust",
+   "description": "A dust composed of microscopic bluespace crystals, with minor space-warping properties.",
+   "reagentState": 1,
+   "color": "#0000CC",
+   "tasteDescription": "fizzling blue"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/bromine": {
+  "vars": {
+   "name": "Bromine",
+   "description": "A brownish liquid that's highly reactive. Useful for stopping free radicals, but not intended for human consumption.",
+   "reagentState": 2,
+   "color": "#C8A5DC",
+   "tasteDescription": "chemicals"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/bz_metabolites": {
+  "vars": {
+   "name": "BZ metabolites",
+   "description": "A harmless metabolite of BZ gas",
+   "color": "#FAFF00",
+   "tasteDescription": "acrid cinnamon",
+   "metabolizationRate": 0.08000000000000002
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/carbon": {
+  "vars": {
+   "name": "Carbon",
+   "description": "A crumbly black solid that, while unexciting on a physical level, forms the base of all known life. Kind of a big deal.",
+   "reagentState": 1,
+   "color": "#1C1300",
+   "tasteDescription": "sour chalk"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/carbondioxide": {
+  "vars": {
+   "name": "Carbon Dioxide",
+   "reagentState": 3,
+   "description": "A gas commonly produced by burning carbon fuels. You're constantly producing this in your lungs.",
+   "color": "#B0B0B0",
+   "tasteDescription": "something unknowable"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/carpet": {
+  "vars": {
+   "name": "Carpet",
+   "description": "For those that need a more creative way to roll out a red carpet.",
+   "reagentState": 2,
+   "color": "#C8A5DC",
+   "tasteDescription": "carpet"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/chlorine": {
+  "vars": {
+   "name": "Chlorine",
+   "description": "A pale yellow gas that's well known as an oxidizer. While it forms many harmless molecules in its elemental form it is far from harmless.",
+   "reagentState": 3,
+   "color": "#808080",
+   "tasteDescription": "chlorine"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/clf3": {
+  "vars": {
+   "name": "Chlorine Trifluoride",
+   "description": "Makes a temporary 3x3 fireball when it comes into existence, so be careful when mixing. ClF3 applied to a surface burns things that wouldn't otherwise burn, sometimes through the very floors of the station and exposing it to the vacuum of space.",
+   "reagentState": 2,
+   "color": "#FFC8C8",
+   "metabolizationRate": 4,
+   "tasteDescription": "burning"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/colorful_reagent": {
+  "vars": {
+   "name": "Colorful Reagent",
+   "description": "Thoroughly sample the rainbow.",
+   "reagentState": 2,
+   "color": "#C8A5DC",
+   "randomColorList": [
+    "#00aedb",
+    "#a200ff",
+    "#f47835",
+    "#d41243",
+    "#d11141",
+    "#00b159",
+    "#00aedb",
+    "#f37735",
+    "#ffc425",
+    "#008744",
+    "#0057e7",
+    "#d62d20",
+    "#ffa700"
+   ],
+   "tasteDescription": "rainbows"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/colorful_reagent/crayonpowder": {
+  "vars": {
+   "name": "Crayon Powder",
+   "colorname": "none",
+   "description": "A powder made by grinding down crayons, good for colouring chemical reagents.",
+   "reagentState": 1,
+   "color": "#FFFFFF",
+   "tasteDescription": "the back of class"
+  },
+  "parent": "/datum/reagent/colorful_reagent"
+ },
+ "/datum/reagent/colorful_reagent/crayonpowder/black": {
+  "vars": {
+   "name": "Black Crayon Powder",
+   "colorname": "black",
+   "color": "#1C1C1C",
+   "randomColorList": [
+    "#8D8D8D"
+   ]
+  },
+  "parent": "/datum/reagent/colorful_reagent/crayonpowder"
+ },
+ "/datum/reagent/colorful_reagent/crayonpowder/blue": {
+  "vars": {
+   "name": "Blue Crayon Powder",
+   "colorname": "blue",
+   "color": "#00B7EF",
+   "randomColorList": [
+    "#71CAE5"
+   ]
+  },
+  "parent": "/datum/reagent/colorful_reagent/crayonpowder"
+ },
+ "/datum/reagent/colorful_reagent/crayonpowder/green": {
+  "vars": {
+   "name": "Green Crayon Powder",
+   "colorname": "green",
+   "color": "#A8E61D",
+   "randomColorList": [
+    "#A8E61D"
+   ]
+  },
+  "parent": "/datum/reagent/colorful_reagent/crayonpowder"
+ },
+ "/datum/reagent/colorful_reagent/crayonpowder/invisible": {
+  "vars": {
+   "name": "Invisible Crayon Powder",
+   "colorname": "invisible",
+   "color": "#FFFFFF00",
+   "randomColorList": [
+    null
+   ]
+  },
+  "parent": "/datum/reagent/colorful_reagent/crayonpowder"
+ },
+ "/datum/reagent/colorful_reagent/crayonpowder/orange": {
+  "vars": {
+   "name": "Orange Crayon Powder",
+   "colorname": "orange",
+   "color": "#FF9300",
+   "randomColorList": [
+    "#FF9300"
+   ]
+  },
+  "parent": "/datum/reagent/colorful_reagent/crayonpowder"
+ },
+ "/datum/reagent/colorful_reagent/crayonpowder/purple": {
+  "vars": {
+   "name": "Purple Crayon Powder",
+   "colorname": "purple",
+   "color": "#DA00FF",
+   "randomColorList": [
+    "#DA00FF"
+   ]
+  },
+  "parent": "/datum/reagent/colorful_reagent/crayonpowder"
+ },
+ "/datum/reagent/colorful_reagent/crayonpowder/red": {
+  "vars": {
+   "name": "Red Crayon Powder",
+   "colorname": "red",
+   "color": "#DA0000",
+   "randomColorList": [
+    "#DA0000"
+   ]
+  },
+  "parent": "/datum/reagent/colorful_reagent/crayonpowder"
+ },
+ "/datum/reagent/colorful_reagent/crayonpowder/white": {
+  "vars": {
+   "name": "White Crayon Powder",
+   "colorname": "white",
+   "color": "#FFFFFF",
+   "randomColorList": [
+    "#FFFFFF"
+   ]
+  },
+  "parent": "/datum/reagent/colorful_reagent/crayonpowder"
+ },
+ "/datum/reagent/colorful_reagent/crayonpowder/yellow": {
+  "vars": {
+   "name": "Yellow Crayon Powder",
+   "colorname": "yellow",
+   "color": "#FFF200",
+   "randomColorList": [
+    "#FFF200"
+   ]
+  },
+  "parent": "/datum/reagent/colorful_reagent/crayonpowder"
+ },
+ "/datum/reagent/concentrated_barbers_aid": {
+  "vars": {
+   "name": "Concentrated Barber's Aid",
+   "description": "A concentrated solution to hair loss across the world.",
+   "reagentState": 2,
+   "color": "#C8A5DC",
+   "tasteDescription": "sourness"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/consumable": {
+  "vars": {
+   "name": "Consumable",
+   "tasteDescription": "generic food",
+   "tasteMult": 4,
+   "nutrimentFactor": 0.4,
+   "quality": 0
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/consumable/applejuice": {
+  "vars": {
+   "name": "Apple Juice",
+   "description": "The sweet juice of an apple, fit for all ages.",
+   "color": "#ECFF56",
+   "tasteDescription": "apples"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/astrotame": {
+  "vars": {
+   "name": "Astrotame",
+   "description": "A space age artifical sweetener.",
+   "nutrimentFactor": 0,
+   "metabolizationRate": 0.8,
+   "reagentState": 1,
+   "color": "#FFFFFF",
+   "tasteMult": 8,
+   "tasteDescription": "sweetness",
+   "overdoseThreshold": 17
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/banana": {
+  "vars": {
+   "name": "Banana Juice",
+   "description": "The raw essence of a banana. HONK",
+   "color": "#863333",
+   "tasteDescription": "banana",
+   "glassIconState": "banana",
+   "glassName": "glass of banana juice",
+   "glassDesc": "The raw essence of a banana. HONK."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/berryjuice": {
+  "vars": {
+   "name": "Berry Juice",
+   "description": "A delicious blend of several different kinds of berries.",
+   "color": "#863333",
+   "tasteDescription": "berries",
+   "glassIconState": "berryjuice",
+   "glassName": "glass of berry juice",
+   "glassDesc": "Berry juice. Or maybe it's jam. Who cares?"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/blackpepper": {
+  "vars": {
+   "name": "Black Pepper",
+   "description": "A powder ground from peppercorns. *AAAACHOOO*",
+   "reagentState": 1,
+   "tasteDescription": "pepper"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/bluecherryjelly": {
+  "vars": {
+   "name": "Blue Cherry Jelly",
+   "description": "Blue and tastier kind of cherry jelly.",
+   "color": "#00F0FF",
+   "tasteDescription": "blue cherry"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/bluecherryshake": {
+  "vars": {
+   "name": "Blue Cherry Shake",
+   "description": "An exotic milkshake.",
+   "color": "#00F1FF",
+   "quality": 3,
+   "nutrimentFactor": 1.6,
+   "tasteDescription": "creamy blue cherry",
+   "glassIconState": "bluecherryshake",
+   "glassName": "blue cherry shake",
+   "glassDesc": "An exotic blue milkshake."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/blumpkinjuice": {
+  "vars": {
+   "name": "Blumpkin Juice",
+   "description": "Juiced from real blumpkin.",
+   "color": "#00BFFF",
+   "tasteDescription": "a mouthful of pool water"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/cafe_latte": {
+  "vars": {
+   "name": "Cafe Latte",
+   "description": "A nice, strong and tasty beverage while you are reading.",
+   "color": "#664300",
+   "quality": 1,
+   "tasteDescription": "bitter cream",
+   "glassIconState": "cafe_latte",
+   "glassName": "cafe latte",
+   "glassDesc": "A nice, strong and refreshing beverage while you're reading."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/capsaicin": {
+  "vars": {
+   "name": "Capsaicin Oil",
+   "description": "This is what makes chilis hot.",
+   "color": "#B31008",
+   "tasteDescription": "hot peppers",
+   "tasteMult": 1.5
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/caramel": {
+  "vars": {
+   "name": "Caramel",
+   "description": "Who would have guessed that heating sugar is so delicious?",
+   "nutrimentFactor": 4,
+   "color": "#D98736",
+   "tasteMult": 2,
+   "tasteDescription": "caramel",
+   "reagentState": 1
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/carrotjuice": {
+  "vars": {
+   "name": "Carrot Juice",
+   "description": "It is just like a carrot but without crunching.",
+   "color": "#973800",
+   "tasteDescription": "carrots",
+   "glassIconState": "carrotjuice",
+   "glassName": "glass of  carrot juice",
+   "glassDesc": "It's just like a carrot but without crunching."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/cherryjelly": {
+  "vars": {
+   "name": "Cherry Jelly",
+   "description": "Totally the best. Only to be spread on foods with excellent lateral symmetry.",
+   "color": "#801E28",
+   "tasteDescription": "cherry"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/cherryshake": {
+  "vars": {
+   "name": "Cherry Shake",
+   "description": "A cherry flavored milkshake.",
+   "color": "#FFB6C1",
+   "quality": 3,
+   "nutrimentFactor": 1.6,
+   "tasteDescription": "creamy cherry",
+   "glassIconState": "cherryshake",
+   "glassName": "cherry shake",
+   "glassDesc": "A cherry flavored milkshake."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/chocolatepudding": {
+  "vars": {
+   "name": "Chocolate Pudding",
+   "description": "A great dessert for chocolate lovers.",
+   "color": "#800000",
+   "quality": 3,
+   "nutrimentFactor": 1.6,
+   "tasteDescription": "sweet chocolate",
+   "glassIconState": "chocolatepudding",
+   "glassName": "chocolate pudding",
+   "glassDesc": "Tasty."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/clownstears": {
+  "vars": {
+   "name": "Clown's Tears",
+   "description": "The sorrow and melancholy of a thousand bereaved clowns, forever denied their Honkmechs.",
+   "nutrimentFactor": 2,
+   "color": "#eef442",
+   "tasteDescription": "mournful honking"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/coco": {
+  "vars": {
+   "name": "Coco Powder",
+   "description": "A fatty, bitter paste made from coco beans.",
+   "reagentState": 1,
+   "nutrimentFactor": 2,
+   "color": "#302000",
+   "tasteDescription": "bitterness"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/coffee": {
+  "vars": {
+   "name": "Coffee",
+   "description": "Coffee is a brewed drink prepared from roasted seeds, commonly called coffee beans, of the coffee plant.",
+   "color": "#482000",
+   "nutrimentFactor": 0,
+   "overdoseThreshold": 80,
+   "tasteDescription": "bitterness",
+   "glassIconState": "glass_brown",
+   "glassName": "glass of coffee",
+   "glassDesc": "Don't drop it, or you'll send scalding liquid and glass shards everywhere."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/condensedcapsaicin": {
+  "vars": {
+   "name": "Condensed Capsaicin",
+   "description": "A chemical agent used for self-defense and in police work.",
+   "color": "#B31008",
+   "tasteDescription": "scorching agony"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/cooking_oil": {
+  "vars": {
+   "name": "Cooking Oil",
+   "description": "A variety of cooking oil derived from fat or plants. Used in food preparation and frying.",
+   "color": "#EADD6B",
+   "tasteMult": 0.8,
+   "tasteDescription": "oil",
+   "nutrimentFactor": 2.8000000000000003,
+   "metabolizationRate": 4,
+   "fryTemperature": 450
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/corn_starch": {
+  "vars": {
+   "name": "Corn Starch",
+   "description": "A slippery solution.",
+   "color": "#C8A5DC",
+   "tasteDescription": "slime"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/corn_syrup": {
+  "vars": {
+   "name": "Corn Syrup",
+   "description": "Decays into sugar.",
+   "color": "#C8A5DC",
+   "metabolizationRate": 1.2000000000000002,
+   "tasteDescription": "sweet slime"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/cornoil": {
+  "vars": {
+   "name": "Corn Oil",
+   "description": "An oil derived from various types of corn.",
+   "nutrimentFactor": 8,
+   "color": "#302000",
+   "tasteDescription": "slime"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/cream": {
+  "vars": {
+   "name": "Cream",
+   "description": "The fatty, still liquid part of milk. Why don't you mix this with sum scotch, eh?",
+   "color": "#DFD7AF",
+   "tasteDescription": "creamy milk",
+   "glassIconState": "glass_white",
+   "glassName": "glass of cream",
+   "glassDesc": "Ewwww..."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/cream_soda": {
+  "vars": {
+   "name": "Cream Soda",
+   "description": "A classic space-American vanilla flavored soft drink.",
+   "color": "#dcb137",
+   "quality": 3,
+   "tasteDescription": "fizzy vanilla",
+   "glassIconState": "cream_soda",
+   "glassName": "Cream Soda",
+   "glassDesc": "A classic space-American vanilla flavored soft drink."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/doctor_delight": {
+  "vars": {
+   "name": "The Doctor's Delight",
+   "description": "A gulp a day keeps the Medibot away! A mixture of juices that heals most damage types fairly quickly at the cost of hunger.",
+   "color": "#FF8CFF",
+   "quality": 3,
+   "tasteDescription": "homely fruit",
+   "glassIconState": "doctorsdelightglass",
+   "glassName": "Doctor's Delight",
+   "glassDesc": "The space doctor's favorite. Guaranteed to restore bodily injury; side effects include cravings and hunger."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/dr_gibb": {
+  "vars": {
+   "name": "Dr. Gibb",
+   "description": "A delicious blend of 42 different flavours.",
+   "color": "#102000",
+   "tasteDescription": "cherry soda",
+   "glassIconState": "dr_gibb_glass",
+   "glassName": "glass of Dr. Gibb",
+   "glassDesc": "Dr. Gibb. Not as dangerous as the glass_name might imply."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/dry_ramen": {
+  "vars": {
+   "name": "Dry Ramen",
+   "description": "Space age food, since August 25, 1958. Contains dried noodles, vegetables, and chemicals that boil in contact with water.",
+   "reagentState": 1,
+   "color": "#302000",
+   "tasteDescription": "dry and cheap noodles"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/eggyolk": {
+  "vars": {
+   "name": "Egg Yolk",
+   "description": "It's full of protein.",
+   "nutrimentFactor": 1.2000000000000002,
+   "color": "#FFB500",
+   "tasteDescription": "egg"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/entpoly": {
+  "vars": {
+   "name": "Entropic Polypnium",
+   "description": "An ichor, derived from a certain mushroom, makes for a bad time.",
+   "color": "#1d043d",
+   "tasteDescription": "bitter mushroom"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/enzyme": {
+  "vars": {
+   "name": "Universal Enzyme",
+   "description": "A universal enzyme used in the preperation of certain chemicals and foods.",
+   "color": "#365E30",
+   "tasteDescription": "sweetness"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/ethanol": {
+  "vars": {
+   "name": "Ethanol",
+   "description": "A well-known alcohol with a variety of applications.",
+   "color": "#404030",
+   "nutrimentFactor": 0,
+   "tasteDescription": "alcohol",
+   "metabolizationRate": 0.2,
+   "boozepwr": 65
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/ethanol/absinthe": {
+  "vars": {
+   "name": "Absinthe",
+   "description": "A powerful alcoholic drink. Rumored to cause hallucinations but does not.",
+   "color": {
+    "$raw": "rgb(10, 206, 0)"
+   },
+   "boozepwr": 80,
+   "tasteDescription": "death and licorice",
+   "glassIconState": "absinthe",
+   "glassName": "glass of absinthe",
+   "glassDesc": "It's as strong as it smells.",
+   "shotGlassIconState": "shotglassgreen"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/acid_spit": {
+  "vars": {
+   "name": "Acid Spit",
+   "description": "A drink for the daring, can be deadly if incorrectly prepared!",
+   "color": "#365000",
+   "boozepwr": 80,
+   "quality": 3,
+   "tasteDescription": "stomach acid",
+   "glassIconState": "acidspitglass",
+   "glassName": "Acid Spit",
+   "glassDesc": "A drink from Nanotrasen. Made from live aliens."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/ale": {
+  "vars": {
+   "name": "Ale",
+   "description": "A dark alcoholic beverage made with malted barley and yeast.",
+   "color": "#664300",
+   "boozepwr": 65,
+   "tasteDescription": "hearty barley ale",
+   "glassIconState": "aleglass",
+   "glassName": "glass of ale",
+   "glassDesc": "A freezing pint of delicious Ale."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/alexander": {
+  "vars": {
+   "name": "Alexander",
+   "description": "Named after a Greek hero, this mix is said to embolden a user's shield as if they were in a phalanx.",
+   "color": "#F5E9D3",
+   "boozepwr": 80,
+   "quality": 2,
+   "tasteDescription": "bitter, creamy cacao",
+   "glassIconState": "alexander",
+   "glassName": "Alexander",
+   "glassDesc": "A creamy, indulgent delight that is stronger than it seems."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/alliescocktail": {
+  "vars": {
+   "name": "Allies Cocktail",
+   "description": "A drink made from your allies. Not as sweet as those made from your enemies.",
+   "color": "#664300",
+   "boozepwr": 45,
+   "quality": 1,
+   "tasteDescription": "bitter yet free",
+   "glassIconState": "alliescocktail",
+   "glassName": "Allies cocktail",
+   "glassDesc": "A drink made from your allies."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/aloe": {
+  "vars": {
+   "name": "Aloe",
+   "description": "So very, very, very good.",
+   "color": "#664300",
+   "boozepwr": 35,
+   "quality": 3,
+   "tasteDescription": "sweet 'n creamy",
+   "glassIconState": "aloe",
+   "glassName": "Aloe",
+   "glassDesc": "Very, very, very good."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/amasec": {
+  "vars": {
+   "name": "Amasec",
+   "description": "Official drink of the Nanotrasen Gun-Club!",
+   "color": "#664300",
+   "boozepwr": 35,
+   "quality": 2,
+   "tasteDescription": "dark and metallic",
+   "glassIconState": "amasecglass",
+   "glassName": "Amasec",
+   "glassDesc": "Always handy before COMBAT!!!"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/andalusia": {
+  "vars": {
+   "name": "Andalusia",
+   "description": "A nice, strangely named drink.",
+   "color": "#664300",
+   "boozepwr": 40,
+   "quality": 2,
+   "tasteDescription": "lemons",
+   "glassIconState": "andalusia",
+   "glassName": "Andalusia",
+   "glassDesc": "A nice, strangely named drink."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/antifreeze": {
+  "vars": {
+   "name": "Anti-freeze",
+   "description": "The ultimate refreshment. Not what it sounds like.",
+   "color": "#664300",
+   "boozepwr": 35,
+   "quality": 1,
+   "tasteDescription": "Jack Frost's piss",
+   "glassIconState": "antifreeze",
+   "glassName": "Anti-freeze",
+   "glassDesc": "The ultimate refreshment."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/applejack": {
+  "vars": {
+   "name": "Applejack",
+   "description": "The perfect beverage for when you feel the need to horse around.",
+   "color": "#ff6633",
+   "boozepwr": 20,
+   "tasteDescription": "an honest day's work at the orchard",
+   "glassIconState": "applejack_glass",
+   "glassName": "Applejack",
+   "glassDesc": "You feel like you could drink this all neight."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/atomicbomb": {
+  "vars": {
+   "name": "Atomic Bomb",
+   "description": "Nuclear proliferation never tasted so good.",
+   "color": "#666300",
+   "boozepwr": 0,
+   "quality": 4,
+   "tasteDescription": "da bomb",
+   "glassIconState": "atomicbombglass",
+   "glassName": "Atomic Bomb",
+   "glassDesc": "Nanotrasen cannot take legal responsibility for your actions after imbibing."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/b52": {
+  "vars": {
+   "name": "B-52",
+   "description": "Coffee, Irish Cream, and cognac. You will get bombed.",
+   "color": "#664300",
+   "boozepwr": 85,
+   "quality": 2,
+   "tasteDescription": "angry and irish",
+   "glassIconState": "b52glass",
+   "glassName": "B-52",
+   "glassDesc": "Kahlua, Irish Cream, and cognac. You will get bombed.",
+   "shotGlassIconState": "b52glass"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/bacchus_blessing": {
+  "vars": {
+   "name": "Bacchus' Blessing",
+   "description": "Unidentifiable mixture. Unmeasurably high alcohol content.",
+   "color": {
+    "$raw": "rgb(51, 19, 3)"
+   },
+   "boozepwr": 300,
+   "tasteDescription": "a wall of bricks",
+   "glassIconState": "glass_brown2",
+   "glassName": "Bacchus' Blessing",
+   "glassDesc": "You didn't think it was possible for a liquid to be so utterly revolting. Are you sure about this...?"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/bahama_mama": {
+  "vars": {
+   "name": "Bahama Mama",
+   "description": "Tropical cocktail.",
+   "color": "#FF7F3B",
+   "boozepwr": 35,
+   "quality": 2,
+   "tasteDescription": "lime and orange",
+   "glassIconState": "bahama_mama",
+   "glassName": "Bahama Mama",
+   "glassDesc": "Tropical cocktail."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/bananahonk": {
+  "vars": {
+   "name": "Banana Honk",
+   "description": "A drink from Clown Heaven.",
+   "nutrimentFactor": 0.4,
+   "color": "#FFFF91",
+   "boozepwr": 60,
+   "quality": 2,
+   "tasteDescription": "a bad joke",
+   "glassIconState": "bananahonkglass",
+   "glassName": "Banana Honk",
+   "glassDesc": "A drink from Clown Heaven."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/barefoot": {
+  "vars": {
+   "name": "Barefoot",
+   "description": "Barefoot and pregnant.",
+   "color": "#664300",
+   "boozepwr": 45,
+   "quality": 3,
+   "tasteDescription": "creamy berries",
+   "glassIconState": "b&p",
+   "glassName": "Barefoot",
+   "glassDesc": "Barefoot and pregnant."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/bastion_bourbon": {
+  "vars": {
+   "name": "Bastion Bourbon",
+   "description": "Soothing hot herbal brew with restorative properties. Hints of citrus and berry flavors.",
+   "color": "#00FFFF",
+   "boozepwr": 30,
+   "quality": 4,
+   "tasteDescription": "hot herbal brew with a hint of fruit",
+   "metabolizationRate": 0.8,
+   "glassIconState": "bastion_bourbon",
+   "glassName": "Bastion Bourbon",
+   "glassDesc": "If you're feeling low, count on the buttery flavor of our own bastion bourbon.",
+   "shotGlassIconState": "shotglassgreen"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/beepsky_smash": {
+  "vars": {
+   "name": "Beepsky Smash",
+   "description": "Drink this and prepare for the LAW.",
+   "color": "#664300",
+   "boozepwr": 90,
+   "quality": 2,
+   "metabolizationRate": 0.5,
+   "tasteDescription": "JUSTICE",
+   "glassIconState": "beepskysmashglass",
+   "glassName": "Beepsky Smash",
+   "glassDesc": "Heavy, hot and strong. Just like the Iron fist of the LAW.",
+   "overdoseThreshold": 40
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/beer": {
+  "vars": {
+   "name": "Beer",
+   "description": "An alcoholic beverage brewed since ancient times on Old Earth. Still popular today.",
+   "color": "#664300",
+   "nutrimentFactor": 0.4,
+   "boozepwr": 25,
+   "tasteDescription": "piss water",
+   "glassName": "glass of beer",
+   "glassDesc": "A freezing pint of beer."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/beer/green": {
+  "vars": {
+   "name": "Green Beer",
+   "description": "An alcoholic beverage brewed since ancient times on Old Earth. This variety is dyed a festive green.",
+   "color": "#A8E61D",
+   "tasteDescription": "green piss water",
+   "glassIconState": "greenbeerglass",
+   "glassName": "glass of green beer",
+   "glassDesc": "A freezing pint of green beer. Festive."
+  },
+  "parent": "/datum/reagent/consumable/ethanol/beer"
+ },
+ "/datum/reagent/consumable/ethanol/beer/light": {
+  "vars": {
+   "name": "Light Beer",
+   "description": "An alcoholic beverage brewed since ancient times on Old Earth. This variety has reduced calorie and alcohol content.",
+   "boozepwr": 5,
+   "tasteDescription": "dish water",
+   "glassName": "glass of light beer",
+   "glassDesc": "A freezing pint of watery light beer."
+  },
+  "parent": "/datum/reagent/consumable/ethanol/beer"
+ },
+ "/datum/reagent/consumable/ethanol/between_the_sheets": {
+  "vars": {
+   "name": "Between the Sheets",
+   "description": "A provocatively named classic. Funny enough, doctors recommend drinking it before taking a nap.",
+   "color": "#F4C35A",
+   "boozepwr": 80,
+   "quality": 2,
+   "tasteDescription": "seduction",
+   "glassIconState": "between_the_sheets",
+   "glassName": "Between the Sheets",
+   "glassDesc": "The only drink that comes with a label reminding you of Nanotrasen's zero-tolerance promiscuity policy."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/bilk": {
+  "vars": {
+   "name": "Bilk",
+   "description": "This appears to be beer mixed with milk. Disgusting.",
+   "color": "#895C4C",
+   "nutrimentFactor": 0.8,
+   "boozepwr": 15,
+   "tasteDescription": "desperation and lactate",
+   "glassIconState": "glass_brown",
+   "glassName": "glass of bilk",
+   "glassDesc": "A brew of milk and beer. For those alcoholics who fear osteoporosis."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/black_russian": {
+  "vars": {
+   "name": "Black Russian",
+   "description": "For the lactose-intolerant. Still as classy as a White Russian.",
+   "color": "#360000",
+   "boozepwr": 70,
+   "quality": 1,
+   "tasteDescription": "bitterness",
+   "glassIconState": "blackrussianglass",
+   "glassName": "Black Russian",
+   "glassDesc": "For the lactose-intolerant. Still as classy as a White Russian."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/blank_paper": {
+  "vars": {
+   "name": "Blank Paper",
+   "description": "A bubbling glass of blank paper. Just looking at it makes you feel fresh.",
+   "nutrimentFactor": 0.4,
+   "color": "#DCDCDC",
+   "boozepwr": 20,
+   "quality": 2,
+   "tasteDescription": "bubbling possibility",
+   "glassIconState": "blank_paper",
+   "glassName": "glass of blank paper",
+   "glassDesc": "A fizzy cocktail for those looking to start fresh."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/blazaam": {
+  "vars": {
+   "name": "Blazaam",
+   "description": "A strange drink that few people seem to remember existing. Doubles as a Berenstain remover.",
+   "boozepwr": 70,
+   "quality": 4,
+   "tasteDescription": "alternate realities",
+   "glassIconState": "blazaamglass",
+   "glassName": "Blazaam",
+   "glassDesc": "The glass seems to be sliding between realities. Doubles as a Berenstain remover.",
+   "storedTeleports": 0
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/bloody_mary": {
+  "vars": {
+   "name": "Bloody Mary",
+   "description": "A strange yet pleasurable mixture made of vodka, tomato and lime juice. Or at least you THINK the red stuff is tomato juice.",
+   "color": "#664300",
+   "boozepwr": 55,
+   "quality": 2,
+   "tasteDescription": "tomatoes with a hint of lime",
+   "glassIconState": "bloodymaryglass",
+   "glassName": "Bloody Mary",
+   "glassDesc": "Tomato juice, mixed with Vodka and a lil' bit of lime. Tastes like liquid murder."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/booger": {
+  "vars": {
+   "name": "Booger",
+   "description": "Ewww...",
+   "color": "#8CFF8C",
+   "boozepwr": 45,
+   "tasteDescription": "sweet 'n creamy",
+   "glassIconState": "booger",
+   "glassName": "Booger",
+   "glassDesc": "Ewww..."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/branca_menta": {
+  "vars": {
+   "name": "Branca Menta",
+   "description": "A refreshing mixture of bitter Fernet with mint creme liquour.",
+   "color": "#4B5746",
+   "boozepwr": 35,
+   "quality": 2,
+   "tasteDescription": "a bitter freshness",
+   "glassIconState": "minted_fernet",
+   "glassName": "glass of branca menta",
+   "glassDesc": "A glass of Branca Menta, perfect for those lazy and hot sunday summer afternoons."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/brave_bull": {
+  "vars": {
+   "name": "Brave Bull",
+   "description": "It's just as effective as Dutch-Courage!",
+   "color": "#664300",
+   "boozepwr": 80,
+   "quality": 1,
+   "tasteDescription": "alcoholic bravery",
+   "glassIconState": "bravebullglass",
+   "glassName": "Brave Bull",
+   "glassDesc": "Tequila and Coffee liqueur, brought together in a mouthwatering mixture. Drink up."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/bug_spray": {
+  "vars": {
+   "name": "Bug Spray",
+   "description": "A harsh, acrid, bitter drink, for those who need something to brace themselves.",
+   "color": "#33ff33",
+   "boozepwr": 50,
+   "quality": 2,
+   "tasteDescription": "the pain of ten thousand slain mosquitos",
+   "glassIconState": "bug_spray",
+   "glassName": "Bug Spray",
+   "glassDesc": "Your eyes begin to water as the sting of alcohol reaches them."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/champagne": {
+  "vars": {
+   "name": "Champagne",
+   "description": "A sparkling wine known for its ability to strike fast and hard.",
+   "color": "#ffffc1",
+   "boozepwr": 40,
+   "tasteDescription": "auspicious occasions and bad decisions",
+   "glassIconState": "champagne_glass",
+   "glassName": "Champagne",
+   "glassDesc": "The flute clearly displays the slowly rising bubbles."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/changelingsting": {
+  "vars": {
+   "name": "Changeling Sting",
+   "description": "You take a tiny sip and feel a burning sensation...",
+   "color": "#2E6671",
+   "boozepwr": 95,
+   "quality": 2,
+   "tasteDescription": "your brain coming out your nose",
+   "glassIconState": "changelingsting",
+   "glassName": "Changeling Sting",
+   "glassDesc": "A stingy drink."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/cognac": {
+  "vars": {
+   "name": "Cognac",
+   "description": "A sweet and strongly alcoholic drink, made after numerous distillations and years of maturing. Classy as fornication.",
+   "color": "#AB3C05",
+   "boozepwr": 75,
+   "tasteDescription": "angry and irish",
+   "glassIconState": "cognacglass",
+   "glassName": "glass of cognac",
+   "glassDesc": "Damn, you feel like some kind of French aristocrat just by holding this.",
+   "shotGlassIconState": "shotglassbrown"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/creme_de_cacao": {
+  "vars": {
+   "name": "Creme de Cacao",
+   "description": "A chocolatey liqueur excellent for adding dessert notes to beverages and bribing sororities.",
+   "color": "#996633",
+   "boozepwr": 20,
+   "tasteDescription": "a slick and aromatic hint of chocolates swirling in a bite of alcohol",
+   "glassIconState": "glass_brown",
+   "glassName": "Creme de Cacao",
+   "glassDesc": "A million hazing lawsuits and alcohol poisonings have started with this humble ingredient."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/creme_de_menthe": {
+  "vars": {
+   "name": "Creme de Menthe",
+   "description": "A minty liqueur excellent for refreshing, cool drinks.",
+   "color": "#00cc00",
+   "boozepwr": 20,
+   "tasteDescription": "a minty, cool, and invigorating splash of cold streamwater",
+   "glassIconState": "glass_green",
+   "glassName": "Creme de Menthe",
+   "glassDesc": "You can almost feel the first breath of spring just looking at it."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/crevice_spike": {
+  "vars": {
+   "name": "Crevice Spike",
+   "description": "Sour, bitter, and smashingly sobering.",
+   "color": "#5BD231",
+   "boozepwr": -10,
+   "quality": 3,
+   "tasteDescription": "a bitter SPIKE with a sour aftertaste",
+   "glassIconState": "crevice_spike",
+   "glassName": "Crevice Spike",
+   "glassDesc": "It'll either knock the drunkenness out of you or knock you out cold. Both, probably."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/cuba_libre": {
+  "vars": {
+   "name": "Cuba Libre",
+   "description": "Viva la Revolucion! Viva Cuba Libre!",
+   "color": "#3E1B00",
+   "boozepwr": 50,
+   "quality": 2,
+   "tasteDescription": "a refreshing marriage of citrus and rum",
+   "glassIconState": "cubalibreglass",
+   "glassName": "Cuba Libre",
+   "glassDesc": "A classic mix of rum, cola, and lime. A favorite of revolutionaries everywhere!"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/demonsblood": {
+  "vars": {
+   "name": "Demon's Blood",
+   "description": "AHHHH!!!!",
+   "color": "#820000",
+   "boozepwr": 75,
+   "quality": 3,
+   "tasteDescription": "sweet tasting iron",
+   "glassIconState": "demonsblood",
+   "glassName": "Demons Blood",
+   "glassDesc": "Just looking at this thing makes the hair at the back of your neck stand up."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/devilskiss": {
+  "vars": {
+   "name": "Devil's Kiss",
+   "description": "Creepy time!",
+   "color": "#A68310",
+   "boozepwr": 70,
+   "quality": 3,
+   "tasteDescription": "bitter iron",
+   "glassIconState": "devilskiss",
+   "glassName": "Devils Kiss",
+   "glassDesc": "Creepy time!"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/driestmartini": {
+  "vars": {
+   "name": "Driest Martini",
+   "description": "Only for the experienced. You think you see sand floating in the glass.",
+   "nutrimentFactor": 0.4,
+   "color": "#2E6671",
+   "boozepwr": 65,
+   "quality": 2,
+   "tasteDescription": "a beach",
+   "glassIconState": "driestmartiniglass",
+   "glassName": "Driest Martini",
+   "glassDesc": "Only for the experienced. You think you see sand floating in the glass."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/drunkenblumpkin": {
+  "vars": {
+   "name": "Drunken Blumpkin",
+   "description": "A weird mix of whiskey and blumpkin juice.",
+   "color": "#1EA0FF",
+   "boozepwr": 50,
+   "quality": 3,
+   "tasteDescription": "molasses and a mouthful of pool water",
+   "glassIconState": "drunkenblumpkin",
+   "glassName": "Drunken Blumpkin",
+   "glassDesc": "A drink for the drunks."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/duplex": {
+  "vars": {
+   "name": "Duplex",
+   "description": "An inseparable combination of two fruity drinks.",
+   "color": "#50e5cf",
+   "boozepwr": 25,
+   "quality": 1,
+   "tasteDescription": "green apples and blue raspberries",
+   "glassIconState": "duplex",
+   "glassName": "Duplex",
+   "glassDesc": "To imbibe one component separately from the other is consider a great faux pas."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/eggnog": {
+  "vars": {
+   "name": "Eggnog",
+   "description": "For enjoying the most wonderful time of the year.",
+   "color": "#fcfdc6",
+   "nutrimentFactor": 0.8,
+   "boozepwr": 1,
+   "quality": 3,
+   "tasteDescription": "custard and alcohol",
+   "glassIconState": "glass_yellow",
+   "glassName": "eggnog",
+   "glassDesc": "For enjoying the most wonderful time of the year."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/erikasurprise": {
+  "vars": {
+   "name": "Erika Surprise",
+   "description": "The surprise is, it's green!",
+   "color": "#2E6671",
+   "boozepwr": 35,
+   "quality": 3,
+   "tasteDescription": "tartness and bananas",
+   "glassIconState": "erikasurprise",
+   "glassName": "Erika Surprise",
+   "glassDesc": "The surprise is, it's green!"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/fanciulli": {
+  "vars": {
+   "name": "Fanciulli",
+   "description": "What if the Manhattan coctail ACTUALLY used a bitter herb liquour? Helps you sobers up.",
+   "color": "#CA933F",
+   "boozepwr": -10,
+   "quality": 1,
+   "tasteDescription": "a sweet sobering mix",
+   "glassIconState": "fanciulli",
+   "glassName": "glass of fanciulli",
+   "glassDesc": "A glass of Fanciulli. It's just Manhattan with Fernet."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/fernet": {
+  "vars": {
+   "name": "Fernet",
+   "description": "An incredibly bitter herbal liqueur used as a digestif.",
+   "color": "#1B2E24",
+   "boozepwr": 80,
+   "tasteDescription": "utter bitterness",
+   "glassName": "glass of fernet",
+   "glassDesc": "A glass of pure Fernet. Only an absolute madman would drink this alone."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/fernet_cola": {
+  "vars": {
+   "name": "Fernet Cola",
+   "description": "A very popular and bittersweet digestif, ideal after a heavy meal. Best served on a sawed-off cola bottle as per tradition.",
+   "color": "#390600",
+   "boozepwr": 25,
+   "quality": 1,
+   "tasteDescription": "sweet relief",
+   "glassIconState": "godlyblend",
+   "glassName": "glass of fernet cola",
+   "glassDesc": "A sawed-off cola bottle filled with Fernet Cola. Nothing better after eating like a lardass."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/fetching_fizz": {
+  "vars": {
+   "name": "Fetching Fizz",
+   "description": "Whiskey sour/iron/uranium mixture resulting in a highly magnetic slurry. Mild alcohol content.",
+   "color": {
+    "$raw": "rgb(255, 91, 15)"
+   },
+   "boozepwr": 10,
+   "quality": 3,
+   "metabolizationRate": 0.04000000000000001,
+   "tasteDescription": "charged metal",
+   "glassIconState": "fetching_fizz",
+   "glassName": "Fetching Fizz",
+   "glassDesc": "Induces magnetism in the imbiber. Started as a barroom prank but evolved to become popular with miners and scrappers. Metallic aftertaste."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/fringe_weaver": {
+  "vars": {
+   "name": "Fringe Weaver",
+   "description": "Bubbly, classy, and undoubtedly strong - a Glitch City classic.",
+   "color": "#FFEAC4",
+   "boozepwr": 90,
+   "quality": 2,
+   "tasteDescription": "ethylic alcohol with a hint of sugar",
+   "glassIconState": "fringe_weaver",
+   "glassName": "Fringe Weaver",
+   "glassDesc": "It's a wonder it doesn't spill out of the glass."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/fruit_wine": {
+  "vars": {
+   "name": "Fruit Wine",
+   "description": "A wine made from grown plants.",
+   "color": "#FFFFFF",
+   "boozepwr": 35,
+   "quality": 2,
+   "tasteDescription": "bad coding",
+   "canSynth": false,
+   "names": {
+    "null fruit": 1
+   },
+   "tastes": {
+    "bad coding": 1
+   }
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/gargle_blaster": {
+  "vars": {
+   "name": "Pan-Galactic Gargle Blaster",
+   "description": "Whoah, this stuff looks volatile!",
+   "color": "#664300",
+   "boozepwr": 0,
+   "quality": 2,
+   "tasteDescription": "your brains smashed out by a lemon wrapped around a gold brick",
+   "glassIconState": "gargleblasterglass",
+   "glassName": "Pan-Galactic Gargle Blaster",
+   "glassDesc": "Like having your brain smashed out by a slice of lemon wrapped around a large gold brick."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/gin": {
+  "vars": {
+   "name": "Gin",
+   "description": "It's gin. In space. I say, good sir.",
+   "color": "#664300",
+   "boozepwr": 45,
+   "tasteDescription": "an alcoholic christmas tree",
+   "glassIconState": "ginvodkaglass",
+   "glassName": "glass of gin",
+   "glassDesc": "A crystal clear glass of Griffeater gin."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/ginfizz": {
+  "vars": {
+   "name": "Gin Fizz",
+   "description": "Refreshingly lemony, deliciously dry.",
+   "color": "#664300",
+   "boozepwr": 45,
+   "quality": 2,
+   "tasteDescription": "dry, tart lemons",
+   "glassIconState": "ginfizzglass",
+   "glassName": "gin fizz",
+   "glassDesc": "Refreshingly lemony, deliciously dry."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/gintonic": {
+  "vars": {
+   "name": "Gin and Tonic",
+   "description": "An all time classic, mild cocktail.",
+   "color": "#664300",
+   "boozepwr": 25,
+   "quality": 1,
+   "tasteDescription": "mild and tart",
+   "glassIconState": "gintonicglass",
+   "glassName": "Gin and Tonic",
+   "glassDesc": "A mild but still great cocktail. Drink up, like a true Englishman."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/goldschlager": {
+  "vars": {
+   "name": "Goldschlager",
+   "description": "100 proof cinnamon schnapps, made for alcoholic teen girls on spring break.",
+   "color": "#FFFF91",
+   "boozepwr": 25,
+   "quality": 3,
+   "tasteDescription": "burning cinnamon",
+   "glassIconState": "goldschlagerglass",
+   "glassName": "glass of goldschlager",
+   "glassDesc": "100% proof that teen girls will drink anything with gold in it.",
+   "shotGlassIconState": "shotglassgold"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/grappa": {
+  "vars": {
+   "name": "Grappa",
+   "description": "A fine Italian brandy, for when regular wine just isn't alcoholic enough for you.",
+   "color": "#F8EBF1",
+   "boozepwr": 60,
+   "tasteDescription": "classy bitter sweetness",
+   "glassIconState": "grappa",
+   "glassName": "glass of grappa",
+   "glassDesc": "A fine drink originally made to prevent waste by using the leftovers from winemaking."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/grasshopper": {
+  "vars": {
+   "name": "Grasshopper",
+   "description": "A fresh and sweet dessert shooter. Difficult to look manly while drinking this.",
+   "color": "00ff00",
+   "boozepwr": 25,
+   "quality": 2,
+   "tasteDescription": "chocolate and mint dancing around your mouth",
+   "glassIconState": "grasshopper",
+   "glassName": "Grasshopper",
+   "glassDesc": "You weren't aware edible beverages could be that green."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/grog": {
+  "vars": {
+   "name": "Grog",
+   "description": "Watered down rum, Nanotrasen approves!",
+   "color": "#664300",
+   "boozepwr": 1,
+   "tasteDescription": "a poor excuse for alcohol",
+   "glassIconState": "grogglass",
+   "glassName": "Grog",
+   "glassDesc": "A fine and cepa drink for Space."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/hcider": {
+  "vars": {
+   "name": "Hard Cider",
+   "description": "Apple juice, for adults.",
+   "color": "#CD6839",
+   "nutrimentFactor": 0.4,
+   "boozepwr": 25,
+   "tasteDescription": "the season that <i>falls</i> between summer and winter",
+   "glassIconState": "whiskeyglass",
+   "glassName": "hard cider",
+   "glassDesc": "Tastes like autumn... no wait, fall!",
+   "shotGlassIconState": "shotglassbrown"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/hearty_punch": {
+  "vars": {
+   "name": "Hearty Punch",
+   "description": "Brave bull/syndicate bomb/absinthe mixture resulting in an energizing beverage. Mild alcohol content.",
+   "color": {
+    "$raw": "rgb(140, 0, 0)"
+   },
+   "boozepwr": 90,
+   "quality": 3,
+   "metabolizationRate": 0.16000000000000003,
+   "tasteDescription": "bravado in the face of disaster",
+   "glassIconState": "hearty_punch",
+   "glassName": "Hearty Punch",
+   "glassDesc": "Aromatic beverage served piping hot. According to folk tales it can almost wake the dead."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/hippies_delight": {
+  "vars": {
+   "name": "Hippie's Delight",
+   "description": "You just don't get it maaaan.",
+   "color": "#664300",
+   "nutrimentFactor": 0,
+   "boozepwr": 0,
+   "quality": 4,
+   "metabolizationRate": 0.08000000000000002,
+   "tasteDescription": "giving peace a chance",
+   "glassIconState": "hippiesdelightglass",
+   "glassName": "Hippie's Delight",
+   "glassDesc": "A drink enjoyed by people during the 1960's."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/hooch": {
+  "vars": {
+   "name": "Hooch",
+   "description": "Either someone's failure at cocktail making or attempt in alcohol production. In any case, do you really want to drink that?",
+   "color": "#664300",
+   "boozepwr": 100,
+   "tasteDescription": "pure resignation",
+   "glassIconState": "glass_brown2",
+   "glassName": "Hooch",
+   "glassDesc": "You've really hit rock bottom now... your liver packed its bags and left last night."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/iced_beer": {
+  "vars": {
+   "name": "Iced Beer",
+   "description": "A beer which is so cold the air around it freezes.",
+   "color": "#664300",
+   "boozepwr": 15,
+   "tasteDescription": "refreshingly cold",
+   "glassIconState": "iced_beerglass",
+   "glassName": "iced beer",
+   "glassDesc": "A beer so frosty, the air around it freezes."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/irish_cream": {
+  "vars": {
+   "name": "Irish Cream",
+   "description": "Whiskey-imbued cream, what else would you expect from the Irish?",
+   "color": "#664300",
+   "boozepwr": 50,
+   "quality": 1,
+   "tasteDescription": "creamy alcohol",
+   "glassIconState": "irishcreamglass",
+   "glassName": "Irish Cream",
+   "glassDesc": "It's cream, mixed with whiskey. What else would you expect from the Irish?"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/irishcarbomb": {
+  "vars": {
+   "name": "Irish Car Bomb",
+   "description": "Mmm, tastes like chocolate cake...",
+   "color": "#2E6671",
+   "boozepwr": 25,
+   "quality": 2,
+   "tasteDescription": "delicious anger",
+   "glassIconState": "irishcarbomb",
+   "glassName": "Irish Car Bomb",
+   "glassDesc": "An Irish car bomb."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/irishcoffee": {
+  "vars": {
+   "name": "Irish Coffee",
+   "description": "Coffee, and alcohol. More fun than a Mimosa to drink in the morning.",
+   "color": "#664300",
+   "boozepwr": 35,
+   "quality": 1,
+   "tasteDescription": "giving up on the day",
+   "glassIconState": "irishcoffeeglass",
+   "glassName": "Irish Coffee",
+   "glassDesc": "Coffee and alcohol. More fun than a Mimosa to drink in the morning."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/jack_rose": {
+  "vars": {
+   "name": "Jack Rose",
+   "description": "A light cocktail perfect for sipping with a slice of pie.",
+   "color": "#ff6633",
+   "boozepwr": 15,
+   "quality": 1,
+   "tasteDescription": "a sweet and sour slice of apple",
+   "glassIconState": "jack_rose",
+   "glassName": "Jack Rose",
+   "glassDesc": "Enough of these, and you really will start to suppose your toeses are roses."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/kahlua": {
+  "vars": {
+   "name": "Kahlua",
+   "description": "A widely known, Mexican coffee-flavoured liqueur. In production since 1936!",
+   "color": "#664300",
+   "boozepwr": 45,
+   "glassIconState": "kahluaglass",
+   "glassName": "glass of RR coffee liquor",
+   "glassDesc": "DAMN, THIS THING LOOKS ROBUST!",
+   "shotGlassIconState": "shotglasscream"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/kamikaze": {
+  "vars": {
+   "name": "Kamikaze",
+   "description": "Divinely windy.",
+   "color": "#EEF191",
+   "boozepwr": 60,
+   "quality": 2,
+   "tasteDescription": "divine windiness",
+   "glassIconState": "kamikaze",
+   "glassName": "Kamikaze",
+   "glassDesc": "Divinely windy."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/lizardwine": {
+  "vars": {
+   "name": "Lizard wine",
+   "description": "An alcoholic beverage from Space China, made by infusing lizard tails in ethanol.",
+   "color": "#7E4043",
+   "boozepwr": 45,
+   "quality": 4,
+   "tasteDescription": "scaley sweetness"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/longislandicedtea": {
+  "vars": {
+   "name": "Long Island Iced Tea",
+   "description": "The liquor cabinet, brought together in a delicious mix. Intended for middle-aged alcoholic women only.",
+   "color": "#664300",
+   "boozepwr": 35,
+   "quality": 3,
+   "tasteDescription": "a mixture of cola and alcohol",
+   "glassIconState": "longislandicedteaglass",
+   "glassName": "Long Island Iced Tea",
+   "glassDesc": "The liquor cabinet, brought together in a delicious mix. Intended for middle-aged alcoholic women only."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/manhattan": {
+  "vars": {
+   "name": "Manhattan",
+   "description": "The Detective's undercover drink of choice. He never could stomach gin...",
+   "color": "#664300",
+   "boozepwr": 30,
+   "quality": 1,
+   "tasteDescription": "mild dryness",
+   "glassIconState": "manhattanglass",
+   "glassName": "Manhattan",
+   "glassDesc": "The Detective's undercover drink of choice. He never could stomach gin..."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/manhattan_proj": {
+  "vars": {
+   "name": "Manhattan Project",
+   "description": "A scientist's drink of choice, for pondering ways to blow up the station.",
+   "color": "#664300",
+   "boozepwr": 45,
+   "quality": 3,
+   "tasteDescription": "death, the destroyer of worlds",
+   "glassIconState": "proj_manhattanglass",
+   "glassName": "Manhattan Project",
+   "glassDesc": "A scientist's drink of choice, for thinking how to blow up the station."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/manly_dorf": {
+  "vars": {
+   "name": "The Manly Dorf",
+   "description": "Beer and Ale, brought together in a delicious mix. Intended for true men only.",
+   "color": "#664300",
+   "boozepwr": 100,
+   "quality": 1,
+   "tasteDescription": "hair on your chest and your chin",
+   "glassIconState": "manlydorfglass",
+   "glassName": "The Manly Dorf",
+   "glassDesc": "A manly concoction made from Ale and Beer. Intended for true men only."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/margarita": {
+  "vars": {
+   "name": "Margarita",
+   "description": "On the rocks with salt on the rim. Arriba~!",
+   "color": "#8CFF8C",
+   "boozepwr": 35,
+   "quality": 1,
+   "tasteDescription": "dry and salty",
+   "glassIconState": "margaritaglass",
+   "glassName": "Margarita",
+   "glassDesc": "On the rocks with salt on the rim. Arriba~!"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/martini": {
+  "vars": {
+   "name": "Classic Martini",
+   "description": "Vermouth with Gin. Not quite how 007 enjoyed it, but still delicious.",
+   "color": "#664300",
+   "boozepwr": 60,
+   "quality": 1,
+   "tasteDescription": "dry class",
+   "glassIconState": "martiniglass",
+   "glassName": "Classic Martini",
+   "glassDesc": "Damn, the bartender even stirred it, not shook it."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/mead": {
+  "vars": {
+   "name": "Mead",
+   "description": "A Viking drink, though a cheap one.",
+   "color": "#664300",
+   "nutrimentFactor": 0.4,
+   "boozepwr": 30,
+   "quality": 1,
+   "tasteDescription": "sweet, sweet alcohol",
+   "glassIconState": "meadglass",
+   "glassName": "Mead",
+   "glassDesc": "A Viking's Beverage, though a cheap one."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/mojito": {
+  "vars": {
+   "name": "Mojito",
+   "description": "A drink that looks as refreshing as it tastes.",
+   "color": "#DFFAD9",
+   "boozepwr": 30,
+   "quality": 2,
+   "tasteDescription": "refreshing mint",
+   "glassIconState": "mojito",
+   "glassName": "Mojito",
+   "glassDesc": "A drink that looks as refreshing as it tastes."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/moonshine": {
+  "vars": {
+   "name": "Moonshine",
+   "description": "You've really hit rock bottom now... your liver packed its bags and left last night.",
+   "color": "#664300",
+   "boozepwr": 95,
+   "tasteDescription": "bitterness",
+   "glassIconState": "glass_clear",
+   "glassName": "Moonshine",
+   "glassDesc": "You've really hit rock bottom now... your liver packed its bags and left last night."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/narsour": {
+  "vars": {
+   "name": "Nar'Sour",
+   "description": "Side effects include self-mutilation and hoarding plasteel.",
+   "color": "#7D1717",
+   "boozepwr": 10,
+   "quality": 4,
+   "tasteDescription": "bloody",
+   "glassIconState": "narsour",
+   "glassName": "Nar'Sour",
+   "glassDesc": "A new hit cocktail inspired by THE ARM Breweries will have you shouting Fuu ma'jin in no time!"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/neurotoxin": {
+  "vars": {
+   "name": "Neurotoxin",
+   "description": "A strong neurotoxin that puts the subject into a death-like state.",
+   "color": "#2E2E61",
+   "boozepwr": 50,
+   "quality": 3,
+   "tasteDescription": "a numbing sensation",
+   "metabolizationRate": 0.4,
+   "glassIconState": "neurotoxinglass",
+   "glassName": "Neurotoxin",
+   "glassDesc": "A drink that is guaranteed to knock you silly."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/old_timer": {
+  "vars": {
+   "name": "Old Timer",
+   "description": "An archaic potation enjoyed by old coots of all ages.",
+   "color": "#996835",
+   "boozepwr": 35,
+   "quality": 1,
+   "tasteDescription": "simpler times",
+   "glassIconState": "old_timer",
+   "glassName": "Old Timer",
+   "glassDesc": "WARNING! May cause premature aging!"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/patron": {
+  "vars": {
+   "name": "Patron",
+   "description": "Tequila with silver in it, a favorite of alcoholic women in the club scene.",
+   "color": "#585840",
+   "boozepwr": 60,
+   "quality": 3,
+   "tasteDescription": "metallic and expensive",
+   "glassIconState": "patronglass",
+   "glassName": "glass of patron",
+   "glassDesc": "Drinking patron in the bar, with all the subpar ladies.",
+   "shotGlassIconState": "shotglassclear"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/peppermint_patty": {
+  "vars": {
+   "name": "Peppermint Patty",
+   "description": "This lightly alcoholic drink combines the benefits of menthol and cocoa.",
+   "color": "#45ca7a",
+   "tasteDescription": "mint and chocolate",
+   "boozepwr": 25,
+   "quality": 2,
+   "glassIconState": "peppermint_patty",
+   "glassName": "Peppermint Patty",
+   "glassDesc": "A boozy minty hot cocoa that warms your belly on a cold night."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/planet_cracker": {
+  "vars": {
+   "name": "Planet Cracker",
+   "description": "This jubilant drink celebrates humanity's triumph over the alien menace. May be offensive to non-human crewmembers.",
+   "boozepwr": 50,
+   "quality": 4,
+   "tasteDescription": "triumph with a hint of bitterness",
+   "glassIconState": "planet_cracker",
+   "glassName": "Planet Cracker",
+   "glassDesc": "Although historians believe the drink was originally created to commemorate the end of an important conflict in man's past, its origins have largely been forgotten and it is today seen more as a general symbol of human supremacy."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/quadruple_sec": {
+  "vars": {
+   "name": "Quadruple Sec",
+   "description": "Kicks just as hard as licking the powercell on a baton, but tastier.",
+   "color": "#cc0000",
+   "boozepwr": 35,
+   "quality": 2,
+   "tasteDescription": "an invigorating bitter freshness which suffuses your being; no enemy of the station will go unrobusted this day",
+   "glassIconState": "quadruple_sec",
+   "glassName": "Quadruple Sec",
+   "glassDesc": "An intimidating and lawful beverage dares you to violate the law and make its day. Still can't drink it on duty, though."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/quintuple_sec": {
+  "vars": {
+   "name": "Quintuple Sec",
+   "description": "Law, Order, Alcohol, and Police Brutality distilled into one single elixir of JUSTICE.",
+   "color": "#ff3300",
+   "boozepwr": 80,
+   "quality": 4,
+   "tasteDescription": "THE LAW",
+   "glassIconState": "quintuple_sec",
+   "glassName": "Quintuple Sec",
+   "glassDesc": "Now you are become law, destroyer of clowns."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/red_mead": {
+  "vars": {
+   "name": "Red Mead",
+   "description": "The true Viking drink! Even though it has a strange red color.",
+   "color": "#C73C00",
+   "boozepwr": 31,
+   "quality": 2,
+   "tasteDescription": "sweet and salty alcohol",
+   "glassIconState": "red_meadglass",
+   "glassName": "Red Mead",
+   "glassDesc": "A True Viking's Beverage, though its color is strange."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/rubberneck": {
+  "vars": {
+   "name": "Rubberneck",
+   "description": "A quality rubberneck should not contain any gross natural ingredients.",
+   "color": "#ffe65b",
+   "boozepwr": 60,
+   "quality": 2,
+   "tasteDescription": "artifical fruityness",
+   "glassIconState": "rubberneck",
+   "glassName": "Rubberneck",
+   "glassDesc": "A popular drink amongst those adhering to an all synthetic diet."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/rum": {
+  "vars": {
+   "name": "Rum",
+   "description": "Yohoho and all that.",
+   "color": "#664300",
+   "boozepwr": 60,
+   "tasteDescription": "spiked butterscotch",
+   "glassIconState": "rumglass",
+   "glassName": "glass of rum",
+   "glassDesc": "Now you want to Pray for a pirate suit, don't you?",
+   "shotGlassIconState": "shotglassbrown"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/rum_coke": {
+  "vars": {
+   "name": "Rum and Coke",
+   "description": "Rum, mixed with cola.",
+   "tasteDescription": "cola",
+   "boozepwr": 40,
+   "quality": 1,
+   "color": "#3E1B00",
+   "glassIconState": "whiskeycolaglass",
+   "glassName": "Rum and Coke",
+   "glassDesc": "The classic go-to of space-fratboys."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/sake": {
+  "vars": {
+   "name": "Sake",
+   "description": "A sweet rice wine of questionable legality and extreme potency.",
+   "color": "#DDDDDD",
+   "boozepwr": 70,
+   "tasteDescription": "sweet rice wine",
+   "glassIconState": "sakecup",
+   "glassName": "cup of sake",
+   "glassDesc": "A traditional cup of sake."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/sbiten": {
+  "vars": {
+   "name": "Sbiten",
+   "description": "A spicy Vodka! Might be a little hot for the little guys!",
+   "color": "#664300",
+   "boozepwr": 70,
+   "quality": 2,
+   "tasteDescription": "hot and spice",
+   "glassIconState": "sbitenglass",
+   "glassName": "Sbiten",
+   "glassDesc": "A spicy mix of Vodka and Spice. Very hot."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/screwdrivercocktail": {
+  "vars": {
+   "name": "Screwdriver",
+   "description": "Vodka, mixed with plain ol' orange juice. The result is surprisingly delicious.",
+   "color": "#A68310",
+   "boozepwr": 55,
+   "quality": 1,
+   "tasteDescription": "oranges",
+   "glassIconState": "screwdriverglass",
+   "glassName": "Screwdriver",
+   "glassDesc": "A simple, yet superb mixture of Vodka and orange juice. Just the thing for the tired engineer."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/sidecar": {
+  "vars": {
+   "name": "Sidecar",
+   "description": "The one ride you'll gladly give up the wheel for.",
+   "color": "#FFC55B",
+   "boozepwr": 80,
+   "quality": 2,
+   "tasteDescription": "delicious freedom",
+   "glassIconState": "sidecar",
+   "glassName": "Sidecar",
+   "glassDesc": "The one ride you'll gladly give up the wheel for."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/silencer": {
+  "vars": {
+   "name": "Silencer",
+   "description": "A drink from Mime Heaven.",
+   "nutrimentFactor": 0.4,
+   "color": "#664300",
+   "boozepwr": 59,
+   "quality": 2,
+   "tasteDescription": "a pencil eraser",
+   "glassIconState": "silencerglass",
+   "glassName": "Silencer",
+   "glassDesc": "A drink from Mime Heaven."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/singulo": {
+  "vars": {
+   "name": "Singulo",
+   "description": "A blue-space beverage!",
+   "color": "#2E6671",
+   "boozepwr": 35,
+   "quality": 3,
+   "tasteDescription": "concentrated matter",
+   "glassIconState": "singulo",
+   "glassName": "Singulo",
+   "glassDesc": "A blue-space beverage."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/snowwhite": {
+  "vars": {
+   "name": "Snow White",
+   "description": "A cold refreshment.",
+   "color": "#FFFFFF",
+   "boozepwr": 35,
+   "quality": 1,
+   "tasteDescription": "refreshing cold",
+   "glassIconState": "snowwhite",
+   "glassName": "Snow White",
+   "glassDesc": "A cold refreshment."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/squirt_cider": {
+  "vars": {
+   "name": "Squirt Cider",
+   "description": "Fermented squirt extract with a nose of stale bread and ocean water. Whatever a squirt is.",
+   "color": "#FF0000",
+   "boozepwr": 40,
+   "tasteDescription": "stale bread with a staler aftertaste",
+   "nutrimentFactor": 0.8,
+   "glassIconState": "squirt_cider",
+   "glassName": "Squirt Cider",
+   "glassDesc": "Squirt cider will toughen you right up. Too bad about the musty aftertaste.",
+   "shotGlassIconState": "shotglassgreen"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/stinger": {
+  "vars": {
+   "name": "Stinger",
+   "description": "A snappy way to end the day.",
+   "color": "ccff99",
+   "boozepwr": 25,
+   "quality": 1,
+   "tasteDescription": "a slap on the face in the best possible way",
+   "glassIconState": "stinger",
+   "glassName": "Stinger",
+   "glassDesc": "You wonder what would happen if you pointed this at a heat source..."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/sugar_rush": {
+  "vars": {
+   "name": "Sugar Rush",
+   "description": "Sweet, light, and fruity - as girly as it gets.",
+   "color": "#FF226C",
+   "boozepwr": 10,
+   "quality": 2,
+   "tasteDescription": "your arteries clogging with sugar",
+   "nutrimentFactor": 0.8,
+   "glassIconState": "sugar_rush",
+   "glassName": "Sugar Rush",
+   "glassDesc": "If you can't mix a Sugar Rush, you can't tend bar."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/syndicatebomb": {
+  "vars": {
+   "name": "Syndicate Bomb",
+   "description": "Tastes like terrorism!",
+   "color": "#2E6671",
+   "boozepwr": 90,
+   "quality": 2,
+   "tasteDescription": "purified antagonism",
+   "glassIconState": "syndicatebomb",
+   "glassName": "Syndicate Bomb",
+   "glassDesc": "A syndicate bomb."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/tequila": {
+  "vars": {
+   "name": "Tequila",
+   "description": "A strong and mildly flavoured, Mexican produced spirit. Feeling thirsty, hombre?",
+   "color": "#FFFF91",
+   "boozepwr": 70,
+   "tasteDescription": "paint stripper",
+   "glassIconState": "tequilaglass",
+   "glassName": "glass of tequila",
+   "glassDesc": "Now all that's missing is the weird colored shades!",
+   "shotGlassIconState": "shotglassgold"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/tequila_sunrise": {
+  "vars": {
+   "name": "Tequila Sunrise",
+   "description": "Tequila, Grenadine, and Orange Juice.",
+   "color": "#FFE48C",
+   "boozepwr": 45,
+   "quality": 2,
+   "tasteDescription": "oranges with a hint of pomegranate",
+   "glassIconState": "tequilasunriseglass",
+   "glassName": "tequila Sunrise",
+   "glassDesc": "Oh great, now you feel nostalgic about sunrises back on Terra..."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/thirteenloko": {
+  "vars": {
+   "name": "Thirteen Loko",
+   "description": "A potent mixture of caffeine and alcohol.",
+   "color": "#102000",
+   "nutrimentFactor": 0.4,
+   "boozepwr": 80,
+   "quality": 2,
+   "overdoseThreshold": 60,
+   "addictionThreshold": 30,
+   "tasteDescription": "jitters and death",
+   "glassIconState": "thirteen_loko_glass",
+   "glassName": "glass of Thirteen Loko",
+   "glassDesc": "This is a glass of Thirteen Loko, it appears to be of the highest quality. The drink, not the glass."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/threemileisland": {
+  "vars": {
+   "name": "Three Mile Island Iced Tea",
+   "description": "Made for a woman, strong enough for a man.",
+   "color": "#666340",
+   "boozepwr": 10,
+   "quality": 4,
+   "tasteDescription": "dryness",
+   "glassIconState": "threemileislandglass",
+   "glassName": "Three Mile Island Ice Tea",
+   "glassDesc": "A glass of this is sure to prevent a meltdown."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/toxins_special": {
+  "vars": {
+   "name": "Toxins Special",
+   "description": "This thing is ON FIRE! CALL THE DAMN SHUTTLE!",
+   "color": "#664300",
+   "boozepwr": 25,
+   "quality": 3,
+   "tasteDescription": "spicy toxins",
+   "glassIconState": "toxinsspecialglass",
+   "glassName": "Toxins Special",
+   "glassDesc": "Whoah, this thing is on FIRE!",
+   "shotGlassIconState": "toxinsspecialglass"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/trappist": {
+  "vars": {
+   "name": "Trappist Beer",
+   "description": "A strong dark ale brewed by space-monks.",
+   "color": "#390c00",
+   "boozepwr": 40,
+   "quality": 3,
+   "tasteDescription": "dried plums and malt",
+   "glassIconState": "trappistglass",
+   "glassName": "Trappist Beer",
+   "glassDesc": "boozy Catholicism in a glass."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/triple_sec": {
+  "vars": {
+   "name": "Triple Sec",
+   "description": "A sweet and vibrant orange liqueur.",
+   "color": "#ffcc66",
+   "boozepwr": 30,
+   "tasteDescription": "a warm flowery orange taste which recalls the ocean air and summer wind of the caribbean",
+   "glassIconState": "glass_orange",
+   "glassName": "Triple Sec",
+   "glassDesc": "A glass of straight Triple Sec."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/turbo": {
+  "vars": {
+   "name": "Turbo",
+   "description": "A turbulent cocktail associated with outlaw hoverbike racing. Not for the faint of heart.",
+   "color": "#e94c3a",
+   "boozepwr": 85,
+   "quality": 3,
+   "tasteDescription": "the outlaw spirit",
+   "glassIconState": "turbo",
+   "glassName": "Turbo",
+   "glassDesc": "A turbulent cocktail for outlaw hoverbikers."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/vermouth": {
+  "vars": {
+   "name": "Vermouth",
+   "description": "You suddenly feel a craving for a martini...",
+   "color": "#91FF91",
+   "boozepwr": 45,
+   "tasteDescription": "dry alcohol",
+   "glassIconState": "vermouthglass",
+   "glassName": "glass of vermouth",
+   "glassDesc": "You wonder why you're even drinking this straight.",
+   "shotGlassIconState": "shotglassclear"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/vodka": {
+  "vars": {
+   "name": "Vodka",
+   "description": "Number one drink AND fueling choice for Russians worldwide.",
+   "color": "#0064C8",
+   "boozepwr": 65,
+   "tasteDescription": "grain alcohol",
+   "glassIconState": "ginvodkaglass",
+   "glassName": "glass of vodka",
+   "glassDesc": "The glass contain wodka. Xynta.",
+   "shotGlassIconState": "shotglassclear"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/vodkamartini": {
+  "vars": {
+   "name": "Vodka Martini",
+   "description": "Vodka with Gin. Not quite how 007 enjoyed it, but still delicious.",
+   "color": "#664300",
+   "boozepwr": 65,
+   "quality": 1,
+   "tasteDescription": "shaken, not stirred",
+   "glassIconState": "martiniglass",
+   "glassName": "Vodka martini",
+   "glassDesc": "A bastardisation of the classic martini. Still great."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/vodkatonic": {
+  "vars": {
+   "name": "Vodka and Tonic",
+   "description": "For when a gin and tonic isn't Russian enough.",
+   "color": "#0064C8",
+   "boozepwr": 70,
+   "quality": 1,
+   "tasteDescription": "tart bitterness",
+   "glassIconState": "vodkatonicglass",
+   "glassName": "vodka and tonic",
+   "glassDesc": "For when a gin and tonic isn't Russian enough."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/whiskey": {
+  "vars": {
+   "name": "Whiskey",
+   "description": "A superb and well-aged single-malt whiskey. Damn.",
+   "color": "#664300",
+   "boozepwr": 75,
+   "tasteDescription": "molasses",
+   "glassIconState": "whiskeyglass",
+   "glassName": "glass of whiskey",
+   "glassDesc": "The silky, smokey whiskey goodness inside the glass makes the drink look very classy.",
+   "shotGlassIconState": "shotglassbrown"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/whiskey_cola": {
+  "vars": {
+   "name": "Whiskey Cola",
+   "description": "Whiskey, mixed with cola. Surprisingly refreshing.",
+   "color": "#3E1B00",
+   "boozepwr": 70,
+   "quality": 1,
+   "tasteDescription": "cola",
+   "glassIconState": "whiskeycolaglass",
+   "glassName": "whiskey cola",
+   "glassDesc": "An innocent-looking mixture of cola and Whiskey. Delicious."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/whiskey_sour": {
+  "vars": {
+   "name": "Whiskey Sour",
+   "description": "Lemon juice/whiskey/sugar mixture. Moderate alcohol content.",
+   "color": {
+    "$raw": "rgb(255, 201, 49)"
+   },
+   "boozepwr": 35,
+   "quality": 2,
+   "tasteDescription": "sour lemons",
+   "glassIconState": "whiskey_sour",
+   "glassName": "whiskey sour",
+   "glassDesc": "Lemon juice mixed with whiskey and a dash of sugar. Surprisingly satisfying."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/whiskeysoda": {
+  "vars": {
+   "name": "Whiskey Soda",
+   "description": "For the more refined griffon.",
+   "color": "#664300",
+   "boozepwr": 70,
+   "quality": 1,
+   "tasteDescription": "soda",
+   "glassIconState": "whiskeysodaglass2",
+   "glassName": "whiskey soda",
+   "glassDesc": "Ultimate refreshment."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/white_russian": {
+  "vars": {
+   "name": "White Russian",
+   "description": "That's just, like, your opinion, man...",
+   "color": "#A68340",
+   "boozepwr": 50,
+   "quality": 2,
+   "tasteDescription": "bitter cream",
+   "glassIconState": "whiterussianglass",
+   "glassName": "White Russian",
+   "glassDesc": "A very nice looking drink. But that's just, like, your opinion, man."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/wine": {
+  "vars": {
+   "name": "Wine",
+   "description": "A premium alcoholic beverage made from distilled grape juice.",
+   "color": "#7E4043",
+   "boozepwr": 35,
+   "tasteDescription": "bitter sweetness",
+   "glassIconState": "wineglass",
+   "glassName": "glass of wine",
+   "glassDesc": "A very classy looking drink.",
+   "shotGlassIconState": "shotglassred"
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/ethanol/wizz_fizz": {
+  "vars": {
+   "name": "Wizz Fizz",
+   "description": "A magical potion, fizzy and wild! However the taste, you will find, is quite mild.",
+   "color": "#4235d0",
+   "boozepwr": 50,
+   "quality": 2,
+   "tasteDescription": "friendship! It is magic, after all",
+   "glassIconState": "wizz_fizz",
+   "glassName": "Wizz Fizz",
+   "glassDesc": "The glass bubbles and froths with an almost magical intensity."
+  },
+  "parent": "/datum/reagent/consumable/ethanol"
+ },
+ "/datum/reagent/consumable/flour": {
+  "vars": {
+   "name": "Flour",
+   "description": "This is what you rub all over yourself to pretend to be a ghost.",
+   "reagentState": 1,
+   "color": "#FFFFFF",
+   "tasteDescription": "chalky wheat"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/frostoil": {
+  "vars": {
+   "name": "Frost Oil",
+   "description": "A special oil that noticably chills the body. Extracted from Icepeppers and slimes.",
+   "color": "#8BA6E9",
+   "tasteDescription": "mint"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/garlic": {
+  "vars": {
+   "name": "Garlic Juice",
+   "description": "Crushed garlic. Chefs love it, but it can make you smell bad.",
+   "color": "#FEFEFE",
+   "tasteDescription": "garlic",
+   "metabolizationRate": 0.06
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/gibbfloats": {
+  "vars": {
+   "name": "Gibb Floats",
+   "description": "Ice cream on top of a Dr. Gibb glass.",
+   "color": "#B22222",
+   "quality": 1,
+   "nutrimentFactor": 1.2000000000000002,
+   "tasteDescription": "creamy cherry",
+   "glassIconState": "gibbfloats",
+   "glassName": "Gibbfloat",
+   "glassDesc": "Dr. Gibb with ice cream on top."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/grape_soda": {
+  "vars": {
+   "name": "Grape soda",
+   "description": "Beloved of children and teetotalers.",
+   "color": "#E6CDFF",
+   "tasteDescription": "grape soda",
+   "glassName": "glass of grape juice",
+   "glassDesc": "It's grape (soda)!"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/grapejuice": {
+  "vars": {
+   "name": "Grape Juice",
+   "description": "The juice of a bunch of grapes. Guaranteed non-alcoholic.",
+   "color": "#290029",
+   "tasteDescription": "grape soda"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/grenadine": {
+  "vars": {
+   "name": "Grenadine",
+   "description": "Not cherry flavored!",
+   "color": "#EA1D26",
+   "tasteDescription": "sweet pomegranates",
+   "glassName": "glass of grenadine",
+   "glassDesc": "Delicious flavored syrup."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/grey_bull": {
+  "vars": {
+   "name": "Grey Bull",
+   "description": "Grey Bull, it gives you gloves!",
+   "color": "#EEFF00",
+   "quality": 3,
+   "tasteDescription": "carbonated oil",
+   "glassIconState": "grey_bull_glass",
+   "glassName": "glass of Grey Bull",
+   "glassDesc": "Surprisingly it isnt grey."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/hell_ramen": {
+  "vars": {
+   "name": "Hell Ramen",
+   "description": "The noodles are boiled, the flavors are artificial, just like being back in school.",
+   "nutrimentFactor": 2,
+   "color": "#302000",
+   "tasteDescription": "wet and cheap noodles on fire"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/honey": {
+  "vars": {
+   "name": "Honey",
+   "description": "Sweet sweet honey that decays into sugar. Has antibacterial and natural healing properties.",
+   "color": "#d3a308",
+   "nutrimentFactor": 6,
+   "metabolizationRate": 0.4,
+   "tasteDescription": "sweetness"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/hot_coco": {
+  "vars": {
+   "name": "Hot Chocolate",
+   "description": "Made with love! And coco beans.",
+   "nutrimentFactor": 1.2000000000000002,
+   "color": "#403010",
+   "tasteDescription": "creamy chocolate",
+   "glassIconState": "chocolateglass",
+   "glassName": "glass of chocolate",
+   "glassDesc": "Tasty."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/hot_ramen": {
+  "vars": {
+   "name": "Hot Ramen",
+   "description": "The noodles are boiled, the flavors are artificial, just like being back in school.",
+   "nutrimentFactor": 2,
+   "color": "#302000",
+   "tasteDescription": "wet and cheap noodles"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/ice": {
+  "vars": {
+   "name": "Ice",
+   "description": "Frozen water, your dentist wouldn't like you chewing this.",
+   "reagentState": 1,
+   "color": "#619494",
+   "tasteDescription": "ice",
+   "glassIconState": "iceglass",
+   "glassName": "glass of ice",
+   "glassDesc": "Generally, you're supposed to put something else in there too..."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/icecoffee": {
+  "vars": {
+   "name": "Iced Coffee",
+   "description": "Coffee and ice, refreshing and cool.",
+   "color": "#102838",
+   "nutrimentFactor": 0,
+   "tasteDescription": "bitter coldness",
+   "glassIconState": "icedcoffeeglass",
+   "glassName": "iced coffee",
+   "glassDesc": "A drink to perk you up and refresh you!"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/icetea": {
+  "vars": {
+   "name": "Iced Tea",
+   "description": "No relation to a certain rap artist/actor.",
+   "color": "#104038",
+   "nutrimentFactor": 0,
+   "tasteDescription": "sweet tea",
+   "glassIconState": "icedteaglass",
+   "glassName": "iced tea",
+   "glassDesc": "All natural, antioxidant-rich flavour sensation."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/ketchup": {
+  "vars": {
+   "name": "Ketchup",
+   "description": "Ketchup, catsup, whatever. It's tomato paste.",
+   "nutrimentFactor": 2,
+   "color": "#731008",
+   "tasteDescription": "ketchup"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/laughter": {
+  "vars": {
+   "name": "Laughter",
+   "description": "Some say that this is the best medicine, but recent studies have proven that to be untrue.",
+   "metabolizationRate": 1e+31,
+   "color": "#FF4DD2",
+   "tasteDescription": "laughter"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/lemon_lime": {
+  "vars": {
+   "name": "Lemon Lime",
+   "description": "A tangy substance made of 0.5% natural citrus!",
+   "color": "#8CFF00",
+   "tasteDescription": "tangy lime and lemon soda",
+   "glassIconState": "glass_yellow",
+   "glassName": "glass of lemon-lime",
+   "glassDesc": "You're pretty certain a real fruit has never actually touched this."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/lemonade": {
+  "vars": {
+   "name": "Lemonade",
+   "description": "Sweet, tangy lemonade. Good for the soul.",
+   "quality": 1,
+   "tasteDescription": "sunshine and summertime",
+   "glassIconState": "lemonpitcher",
+   "glassName": "pitcher of lemonade",
+   "glassDesc": "This drink leaves you feeling nostalgic for some reason."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/lemonjuice": {
+  "vars": {
+   "name": "Lemon Juice",
+   "description": "This juice is VERY sour.",
+   "color": "#863333",
+   "tasteDescription": "sourness",
+   "glassIconState": "lemonglass",
+   "glassName": "glass of lemon juice",
+   "glassDesc": "Sour..."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/limejuice": {
+  "vars": {
+   "name": "Lime Juice",
+   "description": "The sweet-sour juice of limes.",
+   "color": "#365E30",
+   "tasteDescription": "unbearable sourness",
+   "glassIconState": "glass_green",
+   "glassName": "glass of lime juice",
+   "glassDesc": "A glass of sweet-sour lime juice."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/liquidelectricity": {
+  "vars": {
+   "name": "Liquid Electricity",
+   "description": "The blood of Ethereals, and the stuff that keeps them going. Great for them, horrid for anyone else.",
+   "nutrimentFactor": 2,
+   "color": "#97ee63",
+   "tasteDescription": "pure electrictiy"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/mayonnaise": {
+  "vars": {
+   "name": "Mayonnaise",
+   "description": "An white and oily mixture of mixed egg yolks.",
+   "color": "#DFDFDF",
+   "tasteDescription": "mayonnaise"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/menthol": {
+  "vars": {
+   "name": "Menthol",
+   "description": "Alleviates coughing symptoms one might have.",
+   "color": "#80AF9C",
+   "tasteDescription": "mint",
+   "glassIconState": "glass_green",
+   "glassName": "glass of menthol",
+   "glassDesc": "Tastes naturally minty, and imparts a very mild numbing sensation."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/milk": {
+  "vars": {
+   "name": "Milk",
+   "description": "An opaque white liquid produced by the mammary glands of mammals.",
+   "color": "#DFDFDF",
+   "tasteDescription": "milk",
+   "glassIconState": "glass_white",
+   "glassName": "glass of milk",
+   "glassDesc": "White and nutritious goodness!"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/milk/chocolate_milk": {
+  "vars": {
+   "name": "Chocolate Milk",
+   "description": "Milk for cool kids.",
+   "color": "#7D4E29",
+   "quality": 1,
+   "tasteDescription": "chocolate milk"
+  },
+  "parent": "/datum/reagent/consumable/milk"
+ },
+ "/datum/reagent/consumable/nothing": {
+  "vars": {
+   "name": "Nothing",
+   "description": "Absolutely nothing.",
+   "tasteDescription": "nothing",
+   "glassIconState": "nothing",
+   "glassName": "nothing",
+   "glassDesc": "Absolutely nothing.",
+   "shotGlassIconState": "shotglass"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/nuka_cola": {
+  "vars": {
+   "name": "Nuka Cola",
+   "description": "Cola, cola never changes.",
+   "color": "#100800",
+   "quality": 3,
+   "tasteDescription": "the future",
+   "glassIconState": "nuka_colaglass",
+   "glassName": "glass of Nuka Cola",
+   "glassDesc": "Don't cry, Don't raise your eye, It's only nuclear wasteland."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/nutriment": {
+  "vars": {
+   "name": "Nutriment",
+   "description": "All the vitamins, minerals, and carbohydrates the body needs in pure form.",
+   "reagentState": 1,
+   "nutrimentFactor": 6,
+   "color": "#664330",
+   "bruteHeal": 1,
+   "burnHeal": 0
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/nutriment/peptides": {
+  "vars": {
+   "name": "Peptides",
+   "color": "#BBD4D9",
+   "tasteDescription": "mint frosting",
+   "description": "These restorative peptides not only speed up wound healing, but are nutrious as well!",
+   "nutrimentFactor": 4,
+   "bruteHeal": 3,
+   "burnHeal": 1
+  },
+  "parent": "/datum/reagent/consumable/nutriment"
+ },
+ "/datum/reagent/consumable/nutriment/stabilized": {
+  "vars": {
+   "name": "Stabilized Nutriment",
+   "description": "A bioengineered protien-nutrient structure designed to decompose in high saturation. In layman's terms, it won't get you fat.",
+   "reagentState": 1,
+   "nutrimentFactor": 6,
+   "color": "#664330"
+  },
+  "parent": "/datum/reagent/consumable/nutriment"
+ },
+ "/datum/reagent/consumable/nutriment/vitamin": {
+  "vars": {
+   "name": "Vitamin",
+   "description": "All the best vitamins, minerals, and carbohydrates the body needs in pure form.",
+   "bruteHeal": 1,
+   "burnHeal": 1
+  },
+  "parent": "/datum/reagent/consumable/nutriment"
+ },
+ "/datum/reagent/consumable/orangejuice": {
+  "vars": {
+   "name": "Orange Juice",
+   "description": "Both delicious AND rich in Vitamin C, what more do you need?",
+   "color": "#E78108",
+   "tasteDescription": "oranges",
+   "glassIconState": "glass_orange",
+   "glassName": "glass of orange juice",
+   "glassDesc": "Vitamins! Yay!"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/parsnipjuice": {
+  "vars": {
+   "name": "Parsnip Juice",
+   "description": "Why...",
+   "color": "#FFA500",
+   "tasteDescription": "parsnip",
+   "glassName": "glass of parsnip juice"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/peachjuice": {
+  "vars": {
+   "name": "Peach Juice",
+   "description": "Just peachy.",
+   "color": "#E78108",
+   "tasteDescription": "peaches",
+   "glassName": "glass of peach juice"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/poisonberryjuice": {
+  "vars": {
+   "name": "Poison Berry Juice",
+   "description": "A tasty juice blended from various kinds of very deadly and toxic berries.",
+   "color": "#863353",
+   "tasteDescription": "berries",
+   "glassIconState": "poisonberryjuice",
+   "glassName": "glass of berry juice",
+   "glassDesc": "Berry juice. Or maybe it's poison. Who cares?"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/potato_juice": {
+  "vars": {
+   "name": "Potato Juice",
+   "description": "Juice of the potato. Bleh.",
+   "nutrimentFactor": 0.8,
+   "color": "#302000",
+   "tasteDescription": "irish sadness",
+   "glassIconState": "glass_brown",
+   "glassName": "glass of potato juice",
+   "glassDesc": "Bleh..."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/pumpkin_latte": {
+  "vars": {
+   "name": "Pumpkin Latte",
+   "description": "A mix of pumpkin juice and coffee.",
+   "color": "#F4A460",
+   "quality": 3,
+   "nutrimentFactor": 1.2000000000000002,
+   "tasteDescription": "creamy pumpkin",
+   "glassIconState": "pumpkin_latte",
+   "glassName": "pumpkin latte",
+   "glassDesc": "A mix of coffee and pumpkin juice."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/pumpkinjuice": {
+  "vars": {
+   "name": "Pumpkin Juice",
+   "description": "Juiced from real pumpkin.",
+   "color": "#FFA500",
+   "tasteDescription": "pumpkin"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/pwr_game": {
+  "vars": {
+   "name": "Pwr Game",
+   "description": "The only drink with the PWR that true gamers crave.",
+   "color": "#9385bf",
+   "tasteDescription": "sweet and salty tang",
+   "glassIconState": "glass_red",
+   "glassName": "glass of Pwr Game",
+   "glassDesc": "Goes well with a Vlad's salad."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/red_queen": {
+  "vars": {
+   "name": "Red Queen",
+   "description": "DRINK ME.",
+   "color": "#e6ddc3",
+   "quality": 2,
+   "tasteDescription": "wonder",
+   "glassIconState": "red_queen",
+   "glassName": "Red Queen",
+   "glassDesc": "DRINK ME.",
+   "currentSize": 1
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/rice": {
+  "vars": {
+   "name": "Rice",
+   "description": "tiny nutritious grains",
+   "reagentState": 1,
+   "nutrimentFactor": 1.2000000000000002,
+   "color": "#FFFFFF",
+   "tasteDescription": "rice"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/secretsauce": {
+  "vars": {
+   "name": "Secret Sauce",
+   "description": "What could it be.",
+   "nutrimentFactor": 0.8,
+   "color": "#792300",
+   "tasteDescription": "indescribable",
+   "quality": 5,
+   "tasteMult": 100,
+   "canSynth": false
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/shamblers": {
+  "vars": {
+   "name": "Shambler's Juice",
+   "description": "~Shake me up some of that Shambler's Juice!~",
+   "color": "#f00060",
+   "tasteDescription": "carbonated metallic soda",
+   "glassIconState": "glass_red",
+   "glassName": "glass of Shambler's juice",
+   "glassDesc": "Mmm mm, shambly."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/sodawater": {
+  "vars": {
+   "name": "Soda Water",
+   "description": "A can of club soda. Why not make a scotch and soda?",
+   "color": "#619494",
+   "tasteDescription": "carbonated water",
+   "glassIconState": "glass_clear",
+   "glassName": "glass of soda water",
+   "glassDesc": "Soda water. Why not make a scotch and soda?"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/sodiumchloride": {
+  "vars": {
+   "name": "Table Salt",
+   "description": "A salt made of sodium chloride. Commonly used to season food.",
+   "reagentState": 1,
+   "color": "#FFFFFF",
+   "tasteDescription": "salt"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/soy_latte": {
+  "vars": {
+   "name": "Soy Latte",
+   "description": "A nice and tasty beverage while you are reading your hippie books.",
+   "color": "#664300",
+   "quality": 1,
+   "tasteDescription": "creamy coffee",
+   "glassIconState": "soy_latte",
+   "glassName": "soy latte",
+   "glassDesc": "A nice and refreshing beverage while you're reading."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/soymilk": {
+  "vars": {
+   "name": "Soy Milk",
+   "description": "An opaque white liquid made from soybeans.",
+   "color": "#DFDFC7",
+   "tasteDescription": "soy milk",
+   "glassIconState": "glass_white",
+   "glassName": "glass of soy milk",
+   "glassDesc": "White and nutritious soy goodness!"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/soysauce": {
+  "vars": {
+   "name": "Soysauce",
+   "description": "A salty sauce made from the soy plant.",
+   "nutrimentFactor": 0.8,
+   "color": "#792300",
+   "tasteDescription": "umami"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/space_cola": {
+  "vars": {
+   "name": "Cola",
+   "description": "A refreshing beverage.",
+   "color": "#100800",
+   "tasteDescription": "cola",
+   "glassIconState": "glass_brown",
+   "glassName": "glass of Space Cola",
+   "glassDesc": "A glass of refreshing Space Cola."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/space_up": {
+  "vars": {
+   "name": "Space-Up",
+   "description": "Tastes like a hull breach in your mouth.",
+   "color": "#00FF00",
+   "tasteDescription": "cherry soda",
+   "glassIconState": "space-up_glass",
+   "glassName": "glass of Space-Up",
+   "glassDesc": "Space-up. It helps you keep your cool."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/spacemountainwind": {
+  "vars": {
+   "name": "SM Wind",
+   "description": "Blows right through you like a space wind.",
+   "color": "#102000",
+   "tasteDescription": "sweet citrus soda",
+   "glassIconState": "Space_mountain_wind_glass",
+   "glassName": "glass of Space Mountain Wind",
+   "glassDesc": "Space Mountain Wind. As you know, there are no mountains in space, only wind."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/sprinkles": {
+  "vars": {
+   "name": "Sprinkles",
+   "description": "Multi-colored little bits of sugar, commonly found on donuts. Loved by cops.",
+   "color": "#FF00FF",
+   "tasteDescription": "childhood whimsy"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/sugar": {
+  "vars": {
+   "name": "Sugar",
+   "description": "The organic compound commonly known as table sugar and sometimes called saccharose. This white, odorless, crystalline powder has a pleasing, sweet taste.",
+   "reagentState": 1,
+   "color": "#FFFFFF",
+   "tasteMult": 1.5,
+   "nutrimentFactor": 4,
+   "metabolizationRate": 0.8,
+   "overdoseThreshold": 200,
+   "tasteDescription": "sweetness"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/superlaughter": {
+  "vars": {
+   "name": "Super Laughter",
+   "description": "Funny until you're the one laughing.",
+   "metabolizationRate": 0.6000000000000001,
+   "color": "#FF4DD2",
+   "tasteDescription": "laughter"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/tea": {
+  "vars": {
+   "name": "Tea",
+   "description": "Tasty black tea, it has antioxidants, it's good for you!",
+   "color": "#101000",
+   "nutrimentFactor": 0,
+   "tasteDescription": "tart black tea",
+   "glassIconState": "teaglass",
+   "glassName": "glass of tea",
+   "glassDesc": "Drinking it from here would not seem right."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/tea/arnold_palmer": {
+  "vars": {
+   "name": "Arnold Palmer",
+   "description": "Encourages the patient to go golfing.",
+   "color": "#FFB766",
+   "quality": 1,
+   "nutrimentFactor": 2,
+   "tasteDescription": "bitter tea",
+   "glassIconState": "arnold_palmer",
+   "glassName": "Arnold Palmer",
+   "glassDesc": "You feel like taking a few golf swings after a few swigs of this."
+  },
+  "parent": "/datum/reagent/consumable/tea"
+ },
+ "/datum/reagent/consumable/tearjuice": {
+  "vars": {
+   "name": "Tear Juice",
+   "description": "A blinding substance extracted from certain onions.",
+   "color": "#c0c9a0",
+   "tasteDescription": "bitterness"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/tinlux": {
+  "vars": {
+   "name": "Tinea Luxor",
+   "description": "A stimulating ichor which causes luminescent fungi to grow on the skin. ",
+   "color": "#b5a213",
+   "tasteDescription": "tingling mushroom"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/tomatojuice": {
+  "vars": {
+   "name": "Tomato Juice",
+   "description": "Tomatoes made into juice. What a waste of big, juicy tomatoes, huh?",
+   "color": "#731008",
+   "tasteDescription": "tomatoes",
+   "glassIconState": "glass_red",
+   "glassName": "glass of tomato juice",
+   "glassDesc": "Are you sure this is tomato juice?"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/tonic": {
+  "vars": {
+   "name": "Tonic Water",
+   "description": "It tastes strange but at least the quinine keeps the Space Malaria at bay.",
+   "color": "#0064C8",
+   "tasteDescription": "tart and fresh",
+   "glassIconState": "glass_clear",
+   "glassName": "glass of tonic water",
+   "glassDesc": "Quinine tastes funny, but at least it'll keep that Space Malaria away."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/triple_citrus": {
+  "vars": {
+   "name": "Triple Citrus",
+   "description": "A solution.",
+   "color": "#C8A5DC",
+   "quality": 1,
+   "tasteDescription": "extreme bitterness",
+   "glassIconState": "triplecitrus",
+   "glassName": "glass of triple citrus",
+   "glassDesc": "A mixture of citrus juices. Tangy, yet smooth."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/vanilla": {
+  "vars": {
+   "name": "Vanilla Powder",
+   "description": "A fatty, bitter paste made from vanilla pods.",
+   "reagentState": 1,
+   "nutrimentFactor": 2,
+   "color": "#FFFACD",
+   "tasteDescription": "vanilla"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/vanillapudding": {
+  "vars": {
+   "name": "Vanilla Pudding",
+   "description": "A great dessert for vanilla lovers.",
+   "color": "#FAFAD2",
+   "quality": 3,
+   "nutrimentFactor": 1.6,
+   "tasteDescription": "sweet vanilla",
+   "glassIconState": "vanillapudding",
+   "glassName": "vanilla pudding",
+   "glassDesc": "Tasty."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/virus_food": {
+  "vars": {
+   "name": "Virus Food",
+   "description": "A mixture of water and milk. Virus cells can use this mixture to reproduce.",
+   "nutrimentFactor": 0.8,
+   "color": "#899613",
+   "tasteDescription": "watery milk"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/vitfro": {
+  "vars": {
+   "name": "Vitrium Froth",
+   "description": "A bubbly paste that heals wounds of the skin.",
+   "color": "#d3a308",
+   "nutrimentFactor": 1.2000000000000002,
+   "tasteDescription": "fruity mushroom"
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/consumable/watermelonjuice": {
+  "vars": {
+   "name": "Watermelon Juice",
+   "description": "Delicious juice made from watermelon.",
+   "color": "#863333",
+   "tasteDescription": "juicy watermelon",
+   "glassIconState": "glass_red",
+   "glassName": "glass of watermelon juice",
+   "glassDesc": "A glass of watermelon juice."
+  },
+  "parent": "/datum/reagent/consumable"
+ },
+ "/datum/reagent/copper": {
+  "vars": {
+   "name": "Copper",
+   "description": "A highly ductile metal. Things made out of copper aren't very durable, but it makes a decent material for electrical wiring.",
+   "reagentState": 1,
+   "color": "#6E3B08",
+   "tasteDescription": "metal"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/cryostylane": {
+  "vars": {
+   "name": "Cryostylane",
+   "description": "Comes into existence at 20K. As long as there is sufficient oxygen for it to react with, Cryostylane slowly cools all other reagents in the container 0K.",
+   "color": "#0000DC",
+   "metabolizationRate": 0.2,
+   "tasteDescription": "bitterness",
+   "selfConsuming": true
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/cryptobiolin": {
+  "vars": {
+   "name": "Cryptobiolin",
+   "description": "Cryptobiolin causes confusion and dizziness.",
+   "color": "#C8A5DC",
+   "metabolizationRate": 0.6000000000000001,
+   "tasteDescription": "sourness"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/diethylamine": {
+  "vars": {
+   "name": "Diethylamine",
+   "description": "A secondary amine, mildly corrosive.",
+   "color": "#604030",
+   "tasteDescription": "iron"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/drug": {
+  "vars": {
+   "name": "Drug",
+   "metabolizationRate": 0.2,
+   "tasteDescription": "bitterness",
+   "trippy": true
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/drug/aranesp": {
+  "vars": {
+   "name": "Aranesp",
+   "description": "Amps you up, gets you going, and rapidly restores stamina damage. Side effects include breathlessness and toxicity.",
+   "reagentState": 2,
+   "color": "#78FFF0"
+  },
+  "parent": "/datum/reagent/drug"
+ },
+ "/datum/reagent/drug/bath_salts": {
+  "vars": {
+   "name": "Bath Salts",
+   "description": "Makes you impervious to stuns and grants a stamina regeneration buff, but you will be a nearly uncontrollable tramp-bearded raving lunatic.",
+   "reagentState": 2,
+   "color": "#FAFAFA",
+   "overdoseThreshold": 20,
+   "addictionThreshold": 10,
+   "tasteDescription": "salt"
+  },
+  "parent": "/datum/reagent/drug"
+ },
+ "/datum/reagent/drug/crank": {
+  "vars": {
+   "name": "Crank",
+   "description": "Reduces stun times by about 200%. If overdosed or addicted it will deal significant Toxin, Brute and Brain damage.",
+   "reagentState": 2,
+   "color": "#FA00C8",
+   "overdoseThreshold": 20,
+   "addictionThreshold": 10
+  },
+  "parent": "/datum/reagent/drug"
+ },
+ "/datum/reagent/drug/happiness": {
+  "vars": {
+   "name": "Happiness",
+   "description": "Fills you with ecstasic numbness and causes minor brain damage. Highly addictive. If overdosed causes sudden mood swings.",
+   "reagentState": 2,
+   "color": "#FFF378",
+   "addictionThreshold": 10,
+   "overdoseThreshold": 20
+  },
+  "parent": "/datum/reagent/drug"
+ },
+ "/datum/reagent/drug/krokodil": {
+  "vars": {
+   "name": "Krokodil",
+   "description": "Cools and calms you down. If overdosed it will deal significant Brain and Toxin damage. If addicted it will begin to deal fatal amounts of Brute damage as the subject's skin falls off.",
+   "reagentState": 2,
+   "color": "#0064B4",
+   "overdoseThreshold": 20,
+   "addictionThreshold": 15
+  },
+  "parent": "/datum/reagent/drug"
+ },
+ "/datum/reagent/drug/methamphetamine": {
+  "vars": {
+   "name": "Methamphetamine",
+   "description": "Reduces stun times by about 300%, speeds the user up, and allows the user to quickly recover stamina while dealing a small amount of Brain damage. If overdosed the subject will move randomly, laugh randomly, drop items and suffer from Toxin and Brain damage. If addicted the subject will constantly jitter and drool, before becoming dizzy and losing motor control and eventually suffer heavy toxin damage.",
+   "reagentState": 2,
+   "color": "#FAFAFA",
+   "overdoseThreshold": 20,
+   "addictionThreshold": 10,
+   "metabolizationRate": 0.30000000000000004
+  },
+  "parent": "/datum/reagent/drug"
+ },
+ "/datum/reagent/drug/mushroomhallucinogen": {
+  "vars": {
+   "name": "Mushroom Hallucinogen",
+   "description": "A strong hallucinogenic drug derived from certain species of mushroom.",
+   "color": "#E700E7",
+   "metabolizationRate": 0.08000000000000002,
+   "tasteDescription": "mushroom"
+  },
+  "parent": "/datum/reagent/drug"
+ },
+ "/datum/reagent/drug/nicotine": {
+  "vars": {
+   "name": "Nicotine",
+   "description": "Slightly reduces stun times. If overdosed it will deal toxin and oxygen damage.",
+   "reagentState": 2,
+   "color": "#60A584",
+   "addictionThreshold": 10,
+   "tasteDescription": "smoke",
+   "trippy": false,
+   "overdoseThreshold": 15,
+   "metabolizationRate": 0.05
+  },
+  "parent": "/datum/reagent/drug"
+ },
+ "/datum/reagent/drug/space_drugs": {
+  "vars": {
+   "name": "Space drugs",
+   "description": "An illegal chemical compound used as drug.",
+   "color": "#60A584",
+   "overdoseThreshold": 30
+  },
+  "parent": "/datum/reagent/drug"
+ },
+ "/datum/reagent/drying_agent": {
+  "vars": {
+   "name": "Drying agent",
+   "description": "A desiccant. Can be used to dry things.",
+   "reagentState": 2,
+   "color": "#A70FFF",
+   "tasteDescription": "dryness"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/firefighting_foam": {
+  "vars": {
+   "name": "Firefighting Foam",
+   "description": "A historical fire suppressant. Originally believed to simply displace oxygen to starve fires, it actually interferes with the combustion reaction itself. Vastly superior to the cheap water-based extinguishers found on NT vessels.",
+   "reagentState": 2,
+   "color": "#A6FAFF55",
+   "tasteDescription": "the inside of a fire extinguisher"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/flash_powder": {
+  "vars": {
+   "name": "Flash Powder",
+   "description": "Makes a very bright flash.",
+   "reagentState": 2,
+   "color": "#C8C8C8",
+   "tasteDescription": "salt"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/flightpotion": {
+  "vars": {
+   "name": "Flight Potion",
+   "description": "Strange mutagenic compound of unknown origins.",
+   "reagentState": 2,
+   "color": "#FFEBEB"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/fluorine": {
+  "vars": {
+   "name": "Fluorine",
+   "description": "A comically-reactive chemical element. The universe does not want this stuff to exist in this form in the slightest.",
+   "reagentState": 3,
+   "color": "#808080",
+   "tasteDescription": "acid"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/fluorosurfactant": {
+  "vars": {
+   "name": "Fluorosurfactant",
+   "description": "A perfluoronated sulfonic acid that forms a foam when mixed with water.",
+   "color": "#9E6B38",
+   "tasteDescription": "metal"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/foaming_agent": {
+  "vars": {
+   "name": "Foaming agent",
+   "description": "An agent that yields metallic foam when mixed with light metal and a strong acid.",
+   "reagentState": 1,
+   "color": "#664B63",
+   "tasteDescription": "metal"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/fuel": {
+  "vars": {
+   "name": "Welding fuel",
+   "description": "Required for welders. Flammable.",
+   "color": "#660000",
+   "tasteDescription": "gross metal",
+   "glassIconState": "dr_gibb_glass",
+   "glassName": "glass of welder fuel",
+   "glassDesc": "Unless you're an industrial tool, this is probably not safe for consumption."
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/fuel/unholywater": {
+  "vars": {
+   "name": "Unholy Water",
+   "description": "Something that shouldn't exist on this plane of existence.",
+   "tasteDescription": "suffering"
+  },
+  "parent": "/datum/reagent/fuel"
+ },
+ "/datum/reagent/fungalspores": {
+  "vars": {
+   "name": "Tubercle bacillus Cosmosis microbes",
+   "description": "Active fungal spores.",
+   "color": "#92D17D",
+   "canSynth": false,
+   "tasteDescription": "slime"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/glitter": {
+  "vars": {
+   "name": "generic glitter",
+   "description": "if you can see this description, contact a coder.",
+   "color": "#FFFFFF",
+   "tasteDescription": "plastic",
+   "reagentState": 1,
+   "glitterType": {
+    "$type": "/obj/effect/decal/cleanable/glitter"
+   }
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/glitter/blue": {
+  "vars": {
+   "name": "blue glitter",
+   "description": "blue sparkles that get everywhere",
+   "color": "#4040FF",
+   "glitterType": {
+    "$type": "/obj/effect/decal/cleanable/glitter/blue"
+   }
+  },
+  "parent": "/datum/reagent/glitter"
+ },
+ "/datum/reagent/glitter/pink": {
+  "vars": {
+   "name": "pink glitter",
+   "description": "pink sparkles that get everywhere",
+   "color": "#ff8080",
+   "glitterType": {
+    "$type": "/obj/effect/decal/cleanable/glitter/pink"
+   }
+  },
+  "parent": "/datum/reagent/glitter"
+ },
+ "/datum/reagent/glitter/white": {
+  "vars": {
+   "name": "white glitter",
+   "description": "white sparkles that get everywhere",
+   "glitterType": {
+    "$type": "/obj/effect/decal/cleanable/glitter/white"
+   }
+  },
+  "parent": "/datum/reagent/glitter"
+ },
+ "/datum/reagent/gluttonytoxin": {
+  "vars": {
+   "name": "Gluttony's Blessing",
+   "description": "An advanced corruptive toxin produced by something terrible.",
+   "color": "#5EFF3B",
+   "canSynth": false,
+   "tasteDescription": "decay"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/glycerol": {
+  "vars": {
+   "name": "Glycerol",
+   "description": "Glycerol is a simple polyol compound. Glycerol is sweet-tasting and of low toxicity.",
+   "color": "#808080",
+   "tasteDescription": "sweetness"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/gold": {
+  "vars": {
+   "name": "Gold",
+   "description": "Gold is a dense, soft, shiny metal and the most malleable and ductile metal known.",
+   "reagentState": 1,
+   "color": "#F7C430",
+   "tasteDescription": "expensive metal"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/growthserum": {
+  "vars": {
+   "name": "Growth Serum",
+   "description": "A commercial chemical designed to help older men in the bedroom.",
+   "color": "#ff0000",
+   "currentSize": 1,
+   "tasteDescription": "bitterness"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/hair_dye": {
+  "vars": {
+   "name": "Quantum Hair Dye",
+   "description": "Has a high chance of making you look like a mad scientist.",
+   "reagentState": 2,
+   "color": "#C8A5DC",
+   "potentialColors": [
+    "0ad",
+    "a0f",
+    "f73",
+    "d14",
+    "d14",
+    "0b5",
+    "0ad",
+    "f73",
+    "fc2",
+    "084",
+    "05e",
+    "d22",
+    "fa0"
+   ],
+   "tasteDescription": "sourness"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/hellwater": {
+  "vars": {
+   "name": "Hell Water",
+   "description": "YOUR FLESH! IT BURNS!",
+   "tasteDescription": "burning"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/hydrogen": {
+  "vars": {
+   "name": "Hydrogen",
+   "description": "A colorless, odorless, nonmetallic, tasteless, highly combustible diatomic gas.",
+   "reagentState": 3,
+   "color": "#808080",
+   "tasteMult": 0
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/impedrezene": {
+  "vars": {
+   "name": "Impedrezene",
+   "description": "Impedrezene is a narcotic that impedes one's ability by slowing down the higher brain cell functions.",
+   "color": "#C8A5DC",
+   "tasteDescription": "numbness"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/iodine": {
+  "vars": {
+   "name": "Iodine",
+   "description": "Commonly added to table salt as a nutrient. On its own it tastes far less pleasing.",
+   "reagentState": 2,
+   "color": "#C8A5DC",
+   "tasteDescription": "metal"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/iron": {
+  "vars": {
+   "name": "Iron",
+   "description": "Pure iron is a metal.",
+   "reagentState": 1,
+   "tasteDescription": "iron",
+   "color": "#C8A5DC"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/liquid_dark_matter": {
+  "vars": {
+   "name": "Liquid Dark Matter",
+   "description": "Sucks everything into the detonation point.",
+   "reagentState": 2,
+   "color": "#210021",
+   "tasteDescription": "compressed bitterness"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/liquidgibs": {
+  "vars": {
+   "name": "Liquid gibs",
+   "color": "#CC4633",
+   "description": "You don't even want to think about what's in here.",
+   "tasteDescription": "gross iron",
+   "shotGlassIconState": "shotglassred"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/lithium": {
+  "vars": {
+   "name": "Lithium",
+   "description": "A silver metal, its claim to fame is its remarkably low density. Using it is a bit too effective in calming oneself down.",
+   "reagentState": 1,
+   "color": "#808080",
+   "tasteDescription": "metal"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/lube": {
+  "vars": {
+   "name": "Space Lube",
+   "description": "Lubricant is a substance introduced between two moving surfaces to reduce the friction and wear between them. giggity.",
+   "color": "#009CA8",
+   "tasteDescription": "cherry",
+   "lubeKind": 8
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/lube/superlube": {
+  "vars": {
+   "name": "Super Duper Lube",
+   "description": "This \\[REDACTED\\] has been outlawed after the incident on \\[DATA EXPUNGED\\].",
+   "lubeKind": 16
+  },
+  "parent": "/datum/reagent/lube"
+ },
+ "/datum/reagent/lye": {
+  "vars": {
+   "name": "Lye",
+   "description": "Also known as sodium hydroxide. As a profession making this is somewhat underwhelming.",
+   "reagentState": 2,
+   "color": "#FFFFD6",
+   "tasteDescription": "acid"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/magillitis": {
+  "vars": {
+   "name": "Magillitis",
+   "description": "An experimental serum which causes rapid muscular growth in Hominidae. Side-affects may include hypertrichosis, violent outbursts, and an unending affinity for bananas.",
+   "reagentState": 2,
+   "color": "#00f041"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/medicine": {
+  "vars": {
+   "name": "Medicine",
+   "tasteDescription": "bitterness"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/medicine/adminordrazine": {
+  "vars": {
+   "name": "Adminordrazine",
+   "description": "It's magic. We don't have to explain it.",
+   "color": "#C8A5DC",
+   "canSynth": false,
+   "tasteDescription": "badmins"
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/adminordrazine/quantum_heal": {
+  "vars": {
+   "name": "Quantum Medicine",
+   "description": "Rare and experimental particles, that apparently swap the user's body with one from an alternate dimension where it's completely healthy.",
+   "tasteDescription": "science"
+  },
+  "parent": "/datum/reagent/medicine/adminordrazine"
+ },
+ "/datum/reagent/medicine/antihol": {
+  "vars": {
+   "name": "Antihol",
+   "description": "Purges alcoholic substance from the patient's body and eliminates its side effects.",
+   "color": "#00B4C8",
+   "tasteDescription": "raw egg"
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/antitoxin": {
+  "vars": {
+   "name": "Anti-Toxin",
+   "description": "Heals toxin damage and removes toxins in the bloodstream. Overdose causes toxin damage.",
+   "reagentState": 2,
+   "color": "#C8A5DC",
+   "overdoseThreshold": 30,
+   "tasteDescription": "a roll of gauze"
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/atropine": {
+  "vars": {
+   "name": "Atropine",
+   "description": "If a patient is in critical condition, rapidly heals all damage types as well as regulating oxygen in the body. Excellent for stabilizing wounded patients.",
+   "reagentState": 2,
+   "color": "#000000",
+   "metabolizationRate": 0.1,
+   "overdoseThreshold": 35
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/bicaridine": {
+  "vars": {
+   "name": "Bicaridine",
+   "description": "Restores bruising. Overdose causes it instead.",
+   "reagentState": 2,
+   "color": "#C8A5DC",
+   "overdoseThreshold": 30
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/calomel": {
+  "vars": {
+   "name": "Calomel",
+   "description": "Quickly purges the body of all chemicals. Toxin damage is dealt if the patient is in good condition.",
+   "reagentState": 2,
+   "color": "#19C832",
+   "metabolizationRate": 0.2,
+   "tasteDescription": "acid"
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/changelingadrenaline": {
+  "vars": {
+   "name": "Changeling Adrenaline",
+   "description": "Reduces the duration of unconciousness, knockdown and stuns. Restores stamina, but deals toxin damage when overdosed.",
+   "color": "#C8A5DC",
+   "overdoseThreshold": 30
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/changelinghaste": {
+  "vars": {
+   "name": "Changeling Haste",
+   "description": "Drastically increases movement speed, but deals toxin damage.",
+   "color": "#C8A5DC",
+   "metabolizationRate": 1
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/charcoal": {
+  "vars": {
+   "name": "Charcoal",
+   "description": "Heals toxin damage as well as slowly removing any other chemicals the patient has in their bloodstream.",
+   "reagentState": 2,
+   "color": "#000000",
+   "metabolizationRate": 0.2,
+   "tasteDescription": "ash"
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/clonexadone": {
+  "vars": {
+   "name": "Clonexadone",
+   "description": "A chemical that derives from Cryoxadone. It specializes in healing clone damage, but nothing else. Requires very cold temperatures to properly metabolize, and metabolizes quicker than cryoxadone.",
+   "color": "#0000C8",
+   "tasteDescription": "muscle",
+   "metabolizationRate": 0.6000000000000001
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/corazone": {
+  "vars": {
+   "name": "Corazone",
+   "description": "A medication used to treat pain, fever, and inflammation, along with heart attacks.",
+   "color": "#F5F5F5",
+   "selfConsuming": true
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/cryoxadone": {
+  "vars": {
+   "name": "Cryoxadone",
+   "description": "A chemical mixture with almost magical healing powers. Its main limitation is that the patient's body temperature must be under 270K for it to metabolise correctly.",
+   "color": "#0000C8",
+   "tasteDescription": "sludge"
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/dexalin": {
+  "vars": {
+   "name": "Dexalin",
+   "description": "Restores oxygen loss. Overdose causes it instead.",
+   "reagentState": 2,
+   "color": "#C8A5DC",
+   "overdoseThreshold": 30
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/diphenhydramine": {
+  "vars": {
+   "name": "Diphenhydramine",
+   "description": "Rapidly purges the body of Histamine and reduces jitteriness. Slight chance of causing drowsiness.",
+   "reagentState": 2,
+   "color": "#64FFE6",
+   "metabolizationRate": 0.2
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/earthsblood": {
+  "vars": {
+   "name": "Earthsblood",
+   "description": "Ichor from an extremely powerful plant. Great for restoring wounds, but it's a little heavy on the brain.",
+   "color": {
+    "$raw": "rgb(255, 175, 0)"
+   },
+   "overdoseThreshold": 25
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/ephedrine": {
+  "vars": {
+   "name": "Ephedrine",
+   "description": "Increases stun resistance and movement speed. Overdose deals toxin damage and inhibits breathing.",
+   "reagentState": 2,
+   "color": "#D2FFFA",
+   "metabolizationRate": 0.2,
+   "overdoseThreshold": 30,
+   "addictionThreshold": 25
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/epinephrine": {
+  "vars": {
+   "name": "Epinephrine",
+   "description": "Minor boost to stun resistance. Slowly heals damage if a patient is in critical condition, as well as regulating oxygen loss. Overdose causes weakness and toxin damage.",
+   "reagentState": 2,
+   "color": "#D2FFFA",
+   "metabolizationRate": 0.1,
+   "overdoseThreshold": 30
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/haloperidol": {
+  "vars": {
+   "name": "Haloperidol",
+   "description": "Increases depletion rates for most stimulating/hallucinogenic drugs. Reduces druggy effects and jitteriness. Severe stamina regeneration penalty, causes drowsiness. Small chance of brain damage.",
+   "reagentState": 2,
+   "color": "#27870a",
+   "metabolizationRate": 0.16000000000000003
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/inacusiate": {
+  "vars": {
+   "name": "Inacusiate",
+   "description": "Instantly restores all hearing to the patient, but does not cure deafness.",
+   "color": "#6600FF"
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/inaprovaline": {
+  "vars": {
+   "name": "Inaprovaline",
+   "description": "Stabilizes the breathing of patients. Good for those in critical condition.",
+   "reagentState": 2,
+   "color": "#C8A5DC"
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/insulin": {
+  "vars": {
+   "name": "Insulin",
+   "description": "Increases sugar depletion rates.",
+   "reagentState": 2,
+   "color": "#FFFFF0",
+   "metabolizationRate": 0.2
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/kelotane": {
+  "vars": {
+   "name": "Kelotane",
+   "description": "Restores fire damage. Overdose causes it instead.",
+   "reagentState": 2,
+   "color": "#C8A5DC",
+   "overdoseThreshold": 30
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/lavaland_extract": {
+  "vars": {
+   "name": "Lavaland Extract",
+   "description": "An extract of lavaland atmospheric and mineral elements. Heals the user in small doses, but is extremely toxic otherwise.",
+   "color": "#C8A5DC",
+   "overdoseThreshold": 3,
+   "canSynth": false
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/leporazine": {
+  "vars": {
+   "name": "Leporazine",
+   "description": "Leporazine will effectively regulate a patient's body temperature, ensuring it never leaves safe levels.",
+   "color": "#C8A5DC"
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/mannitol": {
+  "vars": {
+   "name": "Mannitol",
+   "description": "Efficiently restores brain damage.",
+   "color": "#DCDCFF"
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/metafactor": {
+  "vars": {
+   "name": "Mitogen Metabolism Factor",
+   "description": "This enzyme catalyzes the conversion of nutricious food into healing peptides.",
+   "metabolizationRate": 0.025,
+   "reagentState": 1,
+   "color": "#DC605D",
+   "overdoseThreshold": 10
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/mine_salve": {
+  "vars": {
+   "name": "Miner's Salve",
+   "description": "A powerful painkiller. Restores bruising and burns in addition to making the patient believe they are fully healed.",
+   "reagentState": 2,
+   "color": "#6D6374",
+   "metabolizationRate": 0.16000000000000003
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/modafinil": {
+  "vars": {
+   "name": "Modafinil",
+   "description": "Long-lasting sleep suppressant that very slightly reduces stun and knockdown times. Overdosing has horrendous side effects and deals lethal oxygen damage, will knock you unconscious if not dealt with.",
+   "reagentState": 2,
+   "color": "#BEF7D8",
+   "metabolizationRate": 0.04000000000000001,
+   "overdoseThreshold": 20,
+   "tasteDescription": "salt",
+   "overdoseProgress": 0
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/morphine": {
+  "vars": {
+   "name": "Morphine",
+   "description": "A painkiller that allows the patient to move at full speed even in bulky objects. Causes drowsiness and eventually unconsciousness in high doses. Overdose will cause a variety of effects, ranging from minor to lethal.",
+   "reagentState": 2,
+   "color": "#A9FBFB",
+   "metabolizationRate": 0.2,
+   "overdoseThreshold": 30,
+   "addictionThreshold": 25
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/muscle_stimulant": {
+  "vars": {
+   "name": "Muscle Stimulant",
+   "description": "A potent chemical that allows someone under its influence to be at full physical ability even when under massive amounts of pain."
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/mutadone": {
+  "vars": {
+   "name": "Mutadone",
+   "description": "Removes jitteriness and restores genetic defects.",
+   "color": "#5096C8",
+   "tasteDescription": "acid"
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/neurine": {
+  "vars": {
+   "name": "Neurine",
+   "description": "Reacts with neural tissue, helping reform damaged connections. Can cure minor traumas.",
+   "color": "#EEFF8F"
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/oculine": {
+  "vars": {
+   "name": "Oculine",
+   "description": "Quickly restores eye damage, cures nearsightedness, and has a chance to restore vision to the blind.",
+   "reagentState": 2,
+   "color": "#FFFFFF",
+   "metabolizationRate": 0.1,
+   "tasteDescription": "dull toxin"
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/omnizine": {
+  "vars": {
+   "name": "Omnizine",
+   "description": "Slowly heals all damage types. Overdose will cause damage in all types instead.",
+   "reagentState": 2,
+   "color": "#DCDCDC",
+   "metabolizationRate": 0.1,
+   "overdoseThreshold": 30
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/omnizine/godblood": {
+  "vars": {
+   "name": "Godblood",
+   "description": "Slowly heals all damage types. Has a rather high overdose threshold. Glows with mysterious power.",
+   "overdoseThreshold": 150
+  },
+  "parent": "/datum/reagent/medicine/omnizine"
+ },
+ "/datum/reagent/medicine/oxalizid": {
+  "vars": {
+   "name": "Oxalizid",
+   "description": "The active metabolite of thializid. Causes muscle weakness on overdose",
+   "reagentState": 2,
+   "color": "#DFD54E",
+   "metabolizationRate": 0.1,
+   "overdoseThreshold": 25
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/oxandrolone": {
+  "vars": {
+   "name": "Oxandrolone",
+   "description": "Stimulates the healing of severe burns. Extremely rapidly heals severe burns and slowly heals minor ones. Overdose will worsen existing burns.",
+   "reagentState": 2,
+   "color": "#f7ffa5",
+   "metabolizationRate": 0.2,
+   "overdoseThreshold": 25
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/pen_acid": {
+  "vars": {
+   "name": "Pentetic Acid",
+   "description": "Reduces massive amounts of radiation and toxin damage while purging other chemicals from the body.",
+   "reagentState": 2,
+   "color": "#E6FFF0",
+   "metabolizationRate": 0.2
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/perfluorodecalin": {
+  "vars": {
+   "name": "Perfluorodecalin",
+   "description": "Restores oxygen deprivation while producing a lesser amount of toxic byproducts. Both scale with exposure to the drug and current amount of oxygen deprivation. Overdose causes toxic byproducts regardless of oxygen deprivation.",
+   "reagentState": 2,
+   "color": "#FF6464",
+   "metabolizationRate": 0.1,
+   "overdoseThreshold": 35
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/potass_iodide": {
+  "vars": {
+   "name": "Potassium Iodide",
+   "description": "Efficiently restores low radiation damage.",
+   "reagentState": 2,
+   "color": "#14FF3C",
+   "metabolizationRate": 0.8
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/psicodine": {
+  "vars": {
+   "name": "Psicodine",
+   "description": "Suppresses anxiety and other various forms of mental distress. Overdose causes hallucinations and minor toxin damage.",
+   "reagentState": 2,
+   "color": "#07E79E",
+   "metabolizationRate": 0.1,
+   "overdoseThreshold": 30
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/pyroxadone": {
+  "vars": {
+   "name": "Pyroxadone",
+   "description": "A mixture of cryoxadone and slime jelly, that apparently inverses the requirement for its activation.",
+   "color": "#f7832a",
+   "tasteDescription": "spicy jelly"
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/regen_jelly": {
+  "vars": {
+   "name": "Regenerative Jelly",
+   "description": "Gradually regenerates all types of damage, without harming slime anatomy.",
+   "reagentState": 2,
+   "color": "#91D865",
+   "tasteDescription": "jelly"
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/rezadone": {
+  "vars": {
+   "name": "Rezadone",
+   "description": "A powder derived from fish toxin, Rezadone can effectively treat genetic damage as well as restoring minor wounds. Overdose will cause intense nausea and minor toxin damage.",
+   "reagentState": 1,
+   "color": "#669900",
+   "overdoseThreshold": 30,
+   "tasteDescription": "fish"
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/rhigoxane": {
+  "vars": {
+   "name": "Rhigoxane",
+   "description": "A second generation burn treatment agent exibiting a cooling effect that is especially pronounced when deployed as a spray. It's high halogen content helps extiguish fires.",
+   "reagentState": 2,
+   "color": "#B6D2F2",
+   "overdoseThreshold": 25,
+   "reagentWeight": 0.6
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/sal_acid": {
+  "vars": {
+   "name": "Salicyclic Acid",
+   "description": "Stimulates the healing of severe bruises. Extremely rapidly heals severe bruising and slowly heals minor ones. Overdose will worsen existing bruising.",
+   "reagentState": 2,
+   "color": "#D2D2D2",
+   "metabolizationRate": 0.2,
+   "overdoseThreshold": 25
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/salbutamol": {
+  "vars": {
+   "name": "Salbutamol",
+   "description": "Rapidly restores oxygen deprivation as well as preventing more of it to an extent.",
+   "reagentState": 2,
+   "color": "#00FFFF",
+   "metabolizationRate": 0.1
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/salglu_solution": {
+  "vars": {
+   "name": "Saline-Glucose Solution",
+   "description": "Has a 33% chance per metabolism cycle to heal brute and burn damage. Can be used as a temporary blood substitute.",
+   "reagentState": 2,
+   "color": "#DCDCDC",
+   "metabolizationRate": 0.2,
+   "overdoseThreshold": 60,
+   "tasteDescription": "sweetness and salt",
+   "lastAdded": 0,
+   "maximumReachable": 550
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/silver_sulfadiazine": {
+  "vars": {
+   "name": "Silver Sulfadiazine",
+   "description": "If used in touch-based applications, immediately restores burn wounds as well as restoring more over time. If ingested through other means or overdosed, deals minor toxin damage.",
+   "reagentState": 2,
+   "color": "#C8A5DC",
+   "overdoseThreshold": 45
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/spaceacillin": {
+  "vars": {
+   "name": "Spaceacillin",
+   "description": "Spaceacillin will prevent a patient from conventionally spreading any diseases they are currently infected with.",
+   "color": "#C8A5DC",
+   "metabolizationRate": 0.04000000000000001
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/stimulants": {
+  "vars": {
+   "name": "Stimulants",
+   "description": "Increases stun resistance and movement speed in addition to restoring minor damage and weakness. Overdose causes weakness and toxin damage.",
+   "color": "#78008C",
+   "metabolizationRate": 0.2,
+   "overdoseThreshold": 60
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/strange_reagent": {
+  "vars": {
+   "name": "Strange Reagent",
+   "description": "A miracle drug capable of bringing the dead back to life. Only functions when applied by patch or spray, if the target has less than 100 brute and burn damage (independent of one another) and hasn't been husked. Causes slight damage to the living.",
+   "reagentState": 2,
+   "color": "#A0E85E",
+   "metabolizationRate": 0.2,
+   "tasteDescription": "magnets"
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/styptic_powder": {
+  "vars": {
+   "name": "Styptic Powder",
+   "description": "If used in touch-based applications, immediately restores bruising as well as restoring more over time. If ingested through other means or overdosed, deals minor toxin damage.",
+   "reagentState": 2,
+   "color": "#FF9696",
+   "overdoseThreshold": 45
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/synaphydramine": {
+  "vars": {
+   "name": "Diphen-Synaptizine",
+   "description": "Reduces drowsiness, hallucinations, and Histamine from body.",
+   "color": "#EC536D"
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/synaptizine": {
+  "vars": {
+   "name": "Synaptizine",
+   "description": "Increases resistance to stuns as well as reducing drowsiness and hallucinations.",
+   "color": "#FF00FF"
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/synaptizine/synaptizinevirusfood": {
+  "vars": {
+   "name": "virus rations",
+   "color": "#D18AA5",
+   "tasteDescription": "bitterness"
+  },
+  "parent": "/datum/reagent/medicine/synaptizine"
+ },
+ "/datum/reagent/medicine/syndicate_nanites": {
+  "vars": {
+   "name": "Restorative Nanites",
+   "description": "Miniature medical robots that swiftly restore bodily damage.",
+   "reagentState": 1,
+   "color": "#555555",
+   "overdoseThreshold": 30
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/synthflesh": {
+  "vars": {
+   "name": "Synthflesh",
+   "description": "Has a 100% chance of instantly healing brute and burn damage. One unit of the chemical will heal one point of damage. Touch application only.",
+   "reagentState": 2,
+   "color": "#FFEBEB"
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/thializid": {
+  "vars": {
+   "name": "Thializid",
+   "description": "A potent antidote for intravenous use with a narrow therapeutic index, it is considered an active prodrug of oxalizid.",
+   "reagentState": 2,
+   "color": "#8CDF24",
+   "metabolizationRate": 0.30000000000000004,
+   "overdoseThreshold": 6
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/tricordrazine": {
+  "vars": {
+   "name": "Tricordrazine",
+   "description": "Has a high chance to heal all types of damage. Overdose instead causes it.",
+   "reagentState": 2,
+   "color": "#C8A5DC",
+   "overdoseThreshold": 30,
+   "tasteDescription": "grossness"
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/medicine/trophazole": {
+  "vars": {
+   "name": "Trophazole",
+   "description": "Orginally developed as fitness supplement, this chemical accelerates wound healing and if ingested turns nutriment into healing peptides",
+   "reagentState": 2,
+   "color": "#FFFF6B",
+   "overdoseThreshold": 20
+  },
+  "parent": "/datum/reagent/medicine"
+ },
+ "/datum/reagent/mercury": {
+  "vars": {
+   "name": "Mercury",
+   "description": "A curious metal that's a liquid at room temperature. Neurodegenerative and very bad for the mind.",
+   "color": "#484848",
+   "tasteMult": 0
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/mulligan": {
+  "vars": {
+   "name": "Mulligan Toxin",
+   "description": "This toxin will rapidly change the DNA of human beings. Commonly used by Syndicate spies and assassins in need of an emergency ID change.",
+   "color": "#5EFF3B",
+   "metabolizationRate": 1e+31,
+   "tasteDescription": "slime"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/mutationtoxin": {
+  "vars": {
+   "name": "Stable Mutation Toxin",
+   "description": "A humanizing toxin.",
+   "color": "#5EFF3B",
+   "metabolizationRate": 1e+31,
+   "tasteDescription": "slime",
+   "race": {
+    "$type": "/datum/species/human"
+   },
+   "mutationtext": "<span class='danger'>The pain subsides. You feel... human.</span>"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/mutationtoxin/abductor": {
+  "vars": {
+   "name": "Abductor Mutation Toxin",
+   "description": "An alien toxin.",
+   "color": "#5EFF3B",
+   "race": {
+    "$type": "/datum/species/abductor"
+   },
+   "mutationtext": "<span class='danger'>The pain subsides. You feel... alien.</span>"
+  },
+  "parent": "/datum/reagent/mutationtoxin"
+ },
+ "/datum/reagent/mutationtoxin/android": {
+  "vars": {
+   "name": "Android Mutation Toxin",
+   "description": "A robotic toxin.",
+   "color": "#5EFF3B",
+   "race": {
+    "$type": "/datum/species/android"
+   },
+   "mutationtext": "<span class='danger'>The pain subsides. You feel... artificial.</span>"
+  },
+  "parent": "/datum/reagent/mutationtoxin"
+ },
+ "/datum/reagent/mutationtoxin/ash": {
+  "vars": {
+   "name": "Ash Mutation Toxin",
+   "description": "An ashen toxin.",
+   "color": "#5EFF3B",
+   "race": {
+    "$type": "/datum/species/lizard/ashwalker"
+   },
+   "mutationtext": "<span class='danger'>The pain subsides. You feel... savage.</span>"
+  },
+  "parent": "/datum/reagent/mutationtoxin"
+ },
+ "/datum/reagent/mutationtoxin/classic": {
+  "vars": {
+   "name": "Mutation Toxin",
+   "description": "A corruptive toxin.",
+   "color": "#13BC5E",
+   "race": {
+    "$type": "/datum/species/jelly/slime"
+   },
+   "mutationtext": "<span class='danger'>The pain subsides. Your whole body feels like slime.</span>"
+  },
+  "parent": "/datum/reagent/mutationtoxin"
+ },
+ "/datum/reagent/mutationtoxin/felinid": {
+  "vars": {
+   "name": "Felinid Mutation Toxin",
+   "color": "#5EFF3B",
+   "race": {
+    "$type": "/datum/species/human/felinid"
+   },
+   "mutationtext": "<span class='danger'>The pain subsides. You feel... like a degenerate.</span>"
+  },
+  "parent": "/datum/reagent/mutationtoxin"
+ },
+ "/datum/reagent/mutationtoxin/fly": {
+  "vars": {
+   "name": "Fly Mutation Toxin",
+   "description": "An insectifying toxin.",
+   "color": "#5EFF3B",
+   "race": {
+    "$type": "/datum/species/fly"
+   },
+   "mutationtext": "<span class='danger'>The pain subsides. You feel... buzzy.</span>"
+  },
+  "parent": "/datum/reagent/mutationtoxin"
+ },
+ "/datum/reagent/mutationtoxin/golem": {
+  "vars": {
+   "name": "Golem Mutation Toxin",
+   "description": "A crystal toxin.",
+   "color": "#5EFF3B",
+   "race": {
+    "$type": "/datum/species/golem/random"
+   },
+   "mutationtext": "<span class='danger'>The pain subsides. You feel... rocky.</span>"
+  },
+  "parent": "/datum/reagent/mutationtoxin"
+ },
+ "/datum/reagent/mutationtoxin/jelly": {
+  "vars": {
+   "name": "Imperfect Mutation Toxin",
+   "description": "An jellyfying toxin.",
+   "color": "#5EFF3B",
+   "race": {
+    "$type": "/datum/species/jelly"
+   },
+   "mutationtext": "<span class='danger'>The pain subsides. You feel... wobbly.</span>"
+  },
+  "parent": "/datum/reagent/mutationtoxin"
+ },
+ "/datum/reagent/mutationtoxin/lizard": {
+  "vars": {
+   "name": "Lizard Mutation Toxin",
+   "description": "A lizarding toxin.",
+   "color": "#5EFF3B",
+   "race": {
+    "$type": "/datum/species/lizard"
+   },
+   "mutationtext": "<span class='danger'>The pain subsides. You feel... scaly.</span>"
+  },
+  "parent": "/datum/reagent/mutationtoxin"
+ },
+ "/datum/reagent/mutationtoxin/moth": {
+  "vars": {
+   "name": "Moth Mutation Toxin",
+   "description": "A glowing toxin.",
+   "color": "#5EFF3B",
+   "race": {
+    "$type": "/datum/species/moth"
+   },
+   "mutationtext": "<span class='danger'>The pain subsides. You feel... attracted to light.</span>"
+  },
+  "parent": "/datum/reagent/mutationtoxin"
+ },
+ "/datum/reagent/mutationtoxin/plasma": {
+  "vars": {
+   "name": "Plasma Mutation Toxin",
+   "description": "A plasma-based toxin.",
+   "color": "#5EFF3B",
+   "race": {
+    "$type": "/datum/species/plasmaman"
+   },
+   "mutationtext": "<span class='danger'>The pain subsides. You feel... flammable.</span>"
+  },
+  "parent": "/datum/reagent/mutationtoxin"
+ },
+ "/datum/reagent/mutationtoxin/pod": {
+  "vars": {
+   "name": "Podperson Mutation Toxin",
+   "description": "A vegetalizing toxin.",
+   "color": "#5EFF3B",
+   "race": {
+    "$type": "/datum/species/pod"
+   },
+   "mutationtext": "<span class='danger'>The pain subsides. You feel... plantlike.</span>"
+  },
+  "parent": "/datum/reagent/mutationtoxin"
+ },
+ "/datum/reagent/mutationtoxin/shadow": {
+  "vars": {
+   "name": "Shadow Mutation Toxin",
+   "description": "A dark toxin.",
+   "color": "#5EFF3B",
+   "race": {
+    "$type": "/datum/species/shadow"
+   },
+   "mutationtext": "<span class='danger'>The pain subsides. You feel... darker.</span>"
+  },
+  "parent": "/datum/reagent/mutationtoxin"
+ },
+ "/datum/reagent/mutationtoxin/skeleton": {
+  "vars": {
+   "name": "Skeleton Mutation Toxin",
+   "description": "A scary toxin.",
+   "color": "#5EFF3B",
+   "race": {
+    "$type": "/datum/species/skeleton"
+   },
+   "mutationtext": "<span class='danger'>The pain subsides. You feel... spooky.</span>"
+  },
+  "parent": "/datum/reagent/mutationtoxin"
+ },
+ "/datum/reagent/mutationtoxin/zombie": {
+  "vars": {
+   "name": "Zombie Mutation Toxin",
+   "description": "An undead toxin.",
+   "color": "#5EFF3B",
+   "race": {
+    "$type": "/datum/species/zombie"
+   },
+   "mutationtext": "<span class='danger'>The pain subsides. You feel... undead.</span>"
+  },
+  "parent": "/datum/reagent/mutationtoxin"
+ },
+ "/datum/reagent/nanomachines": {
+  "vars": {
+   "name": "Nanomachines",
+   "description": "Microscopic construction robots.",
+   "color": "#535E66",
+   "canSynth": false,
+   "tasteDescription": "sludge"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/napalm": {
+  "vars": {
+   "name": "Napalm",
+   "description": "Very flammable.",
+   "reagentState": 2,
+   "color": "#FA00AF",
+   "tasteDescription": "burning",
+   "selfConsuming": true
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/nitrogen": {
+  "vars": {
+   "name": "Nitrogen",
+   "description": "A colorless, odorless, tasteless gas. A simple asphyxiant that can silently displace vital oxygen.",
+   "reagentState": 3,
+   "color": "#808080",
+   "tasteMult": 0
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/nitroglycerin": {
+  "vars": {
+   "name": "Nitroglycerin",
+   "description": "Nitroglycerin is a heavy, colorless, oily, explosive liquid obtained by nitrating glycerol.",
+   "color": "#808080",
+   "tasteDescription": "oil"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/nitrous_oxide": {
+  "vars": {
+   "name": "Nitrous Oxide",
+   "description": "A potent oxidizer used as fuel in rockets and as an anaesthetic during surgery.",
+   "reagentState": 2,
+   "metabolizationRate": 0.6000000000000001,
+   "color": "#808080",
+   "tasteDescription": "sweetness"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/nitryl": {
+  "vars": {
+   "name": "Nitryl",
+   "description": "A highly reactive gas that makes you feel faster.",
+   "reagentState": 3,
+   "metabolizationRate": 0.2,
+   "color": "90560B",
+   "tasteDescription": "burning"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/oil": {
+  "vars": {
+   "name": "Oil",
+   "description": "Burns in a small smoky fire, mostly used to get Ash.",
+   "reagentState": 2,
+   "color": "#C8A5DC",
+   "tasteDescription": "oil"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/oxygen": {
+  "vars": {
+   "name": "Oxygen",
+   "description": "A colorless, odorless gas. Grows on trees but is still pretty valuable.",
+   "reagentState": 3,
+   "color": "#808080",
+   "tasteMult": 0
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/pax": {
+  "vars": {
+   "name": "Pax",
+   "description": "A colorless liquid that suppresses violence on the subjects.",
+   "color": "#AAAAAA55",
+   "tasteDescription": "water",
+   "metabolizationRate": 0.1
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/pax/peaceborg": {
+  "vars": {
+   "name": "synth-pax",
+   "description": "A colorless liquid that suppresses violence on the subjects. Cheaper to synthetize, but wears out faster than normal Pax.",
+   "metabolizationRate": 0.6000000000000001
+  },
+  "parent": "/datum/reagent/pax"
+ },
+ "/datum/reagent/peaceborg": {
+  "vars": {
+   "canSynth": false
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/peaceborg/confuse": {
+  "vars": {
+   "name": "Dizzying Solution",
+   "description": "Makes the target off balance and dizzy",
+   "metabolizationRate": 0.6000000000000001,
+   "tasteDescription": "dizziness",
+   "canSynth": true
+  },
+  "parent": "/datum/reagent/peaceborg"
+ },
+ "/datum/reagent/peaceborg/tire": {
+  "vars": {
+   "name": "Tiring Solution",
+   "description": "An extremely weak stamina-toxin that tires out the target. Completely harmless.",
+   "metabolizationRate": 0.6000000000000001,
+   "tasteDescription": "tiredness",
+   "canSynth": true
+  },
+  "parent": "/datum/reagent/peaceborg"
+ },
+ "/datum/reagent/phenol": {
+  "vars": {
+   "name": "Phenol",
+   "description": "An aromatic ring of carbon with a hydroxyl group. A useful precursor to some medicines, but has no healing properties on its own.",
+   "reagentState": 2,
+   "color": "#C8A5DC",
+   "tasteDescription": "acid"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/phlogiston": {
+  "vars": {
+   "name": "Phlogiston",
+   "description": "Catches you on fire and makes you ignite.",
+   "reagentState": 2,
+   "color": "#FA00AF",
+   "tasteDescription": "burning",
+   "selfConsuming": true
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/phosphorus": {
+  "vars": {
+   "name": "Phosphorus",
+   "description": "A ruddy red powder that burns readily. Though it comes in many colors, the general theme is always the same.",
+   "reagentState": 1,
+   "color": "#832828",
+   "tasteDescription": "vinegar"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/plantnutriment": {
+  "vars": {
+   "name": "Generic nutriment",
+   "description": "Some kind of nutriment. You can't really tell what it is. You should probably report it, along with how you obtained it.",
+   "color": "#000000",
+   "toxProb": 0,
+   "tasteDescription": "plant food"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/plantnutriment/eznutriment": {
+  "vars": {
+   "name": "E-Z-Nutrient",
+   "description": "Cheap and extremely common type of plant nutriment.",
+   "color": "#376400",
+   "toxProb": 10
+  },
+  "parent": "/datum/reagent/plantnutriment"
+ },
+ "/datum/reagent/plantnutriment/left4zednutriment": {
+  "vars": {
+   "name": "Left 4 Zed",
+   "description": "Unstable nutriment that makes plants mutate more often than usual.",
+   "color": "#1A1E4D",
+   "toxProb": 25
+  },
+  "parent": "/datum/reagent/plantnutriment"
+ },
+ "/datum/reagent/plantnutriment/robustharvestnutriment": {
+  "vars": {
+   "name": "Robust Harvest",
+   "description": "Very potent nutriment that prevents plants from mutating.",
+   "color": "#9D9D00",
+   "toxProb": 15
+  },
+  "parent": "/datum/reagent/plantnutriment"
+ },
+ "/datum/reagent/plastic_polymers": {
+  "vars": {
+   "name": "plastic polymers",
+   "description": "the petroleum based components of plastic.",
+   "color": "#f7eded",
+   "tasteDescription": "plastic"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/potassium": {
+  "vars": {
+   "name": "Potassium",
+   "description": "A soft, low-melting solid that can easily be cut with a knife. Reacts violently with water.",
+   "reagentState": 1,
+   "color": "#A0A0A0",
+   "tasteDescription": "sweetness"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/pyrosium": {
+  "vars": {
+   "name": "Pyrosium",
+   "description": "Comes into existence at 20K. As long as there is sufficient oxygen for it to react with, Pyrosium slowly heats all other reagents in the container.",
+   "color": "#64FAC8",
+   "metabolizationRate": 0.2,
+   "tasteDescription": "bitterness",
+   "selfConsuming": true
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/romerol": {
+  "vars": {
+   "name": "Romerol",
+   "description": {
+    "$raw": "\"Romerol is a highly experimental bioterror agent"
+   },
+   "color": "#123524",
+   "metabolizationRate": 1e+31,
+   "canSynth": false,
+   "tasteDescription": "brains"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/royal_bee_jelly": {
+  "vars": {
+   "name": "royal bee jelly",
+   "description": "Royal Bee Jelly, if injected into a Queen Space Bee said bee will split into two bees.",
+   "color": "#00ff80",
+   "tasteDescription": "strange honey"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/saltpetre": {
+  "vars": {
+   "name": "Saltpetre",
+   "description": "Volatile. Controversial. Third Thing.",
+   "reagentState": 2,
+   "color": "#60A584",
+   "tasteDescription": "cool salt"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/serotrotium": {
+  "vars": {
+   "name": "Serotrotium",
+   "description": "A chemical compound that promotes concentrated production of the serotonin neurotransmitter in humans.",
+   "color": "#202040",
+   "metabolizationRate": 0.1,
+   "tasteDescription": "bitterness"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/silicon": {
+  "vars": {
+   "name": "Silicon",
+   "description": "A tetravalent metalloid, silicon is less reactive than its chemical analog carbon.",
+   "reagentState": 1,
+   "color": "#A8A8A8",
+   "tasteMult": 0
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/silver": {
+  "vars": {
+   "name": "Silver",
+   "description": "A soft, white, lustrous transition metal, it has the highest electrical conductivity of any element and the highest thermal conductivity of any metal.",
+   "reagentState": 1,
+   "color": "#D0D0D0",
+   "tasteDescription": "expensive yet reasonable metal"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/slime_toxin": {
+  "vars": {
+   "name": "Slime Mutation Toxin",
+   "description": "A toxin that turns organic material into slime.",
+   "color": "#5EFF3B",
+   "tasteDescription": "slime",
+   "metabolizationRate": 0.2
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/smart_foaming_agent": {
+  "vars": {
+   "name": "Smart foaming agent",
+   "description": "An agent that yields metallic foam which conforms to area boundaries when mixed with light metal and a strong acid.",
+   "reagentState": 1,
+   "color": "#664B63",
+   "tasteDescription": "metal"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/smoke_powder": {
+  "vars": {
+   "name": "Smoke Powder",
+   "description": "Makes a large cloud of smoke that can carry reagents.",
+   "reagentState": 2,
+   "color": "#C8C8C8",
+   "tasteDescription": "smoke"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/snail": {
+  "vars": {
+   "name": "Agent-S",
+   "description": "Virological agent that infects the subject with Gastrolosis.",
+   "color": "#003300",
+   "tasteDescription": "goo",
+   "canSynth": false
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/sodium": {
+  "vars": {
+   "name": "Sodium",
+   "description": "A soft silver metal that can easily be cut with a knife. It's not salt just yet, so refrain from putting in on your chips.",
+   "reagentState": 1,
+   "color": "#808080",
+   "tasteDescription": "salty metal"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/sonic_powder": {
+  "vars": {
+   "name": "Sonic Powder",
+   "description": "Makes a deafening noise.",
+   "reagentState": 2,
+   "color": "#C8C8C8",
+   "tasteDescription": "loud noises"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/sorium": {
+  "vars": {
+   "name": "Sorium",
+   "description": "Sends everything flying from the detonation point.",
+   "reagentState": 2,
+   "color": "#5A64C8",
+   "tasteDescription": "air and bitterness"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/space_cleaner": {
+  "vars": {
+   "name": "Space cleaner",
+   "description": "A compound used to clean things. Now with 50% more sodium hypochlorite!",
+   "color": "#A5F0EE",
+   "tasteDescription": "sourness",
+   "reagentWeight": 0.6
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/space_cleaner/ez_clean": {
+  "vars": {
+   "name": "EZ Clean",
+   "description": "A powerful, acidic cleaner sold by Waffle Co. Affects organic matter while leaving other objects unaffected.",
+   "metabolizationRate": 0.6000000000000001,
+   "tasteDescription": "acid"
+  },
+  "parent": "/datum/reagent/space_cleaner"
+ },
+ "/datum/reagent/space_cleaner/sterilizine": {
+  "vars": {
+   "name": "Sterilizine",
+   "description": "Sterilizes wounds in preparation for surgery.",
+   "color": "#C8A5DC",
+   "tasteDescription": "bitterness"
+  },
+  "parent": "/datum/reagent/space_cleaner"
+ },
+ "/datum/reagent/spider_extract": {
+  "vars": {
+   "name": "Spider Extract",
+   "description": "A highly specialized extract coming from the Australicus sector, used to create broodmother spiders.",
+   "color": "#ED2939",
+   "tasteDescription": "upside down",
+   "canSynth": false
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/spraytan": {
+  "vars": {
+   "name": "Spray Tan",
+   "description": "A substance applied to the skin to darken the skin.",
+   "color": "#FFC080",
+   "metabolizationRate": 4,
+   "overdoseThreshold": 11,
+   "tasteDescription": "sour oranges"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/stabilizing_agent": {
+  "vars": {
+   "name": "Stabilizing Agent",
+   "description": "Keeps unstable chemicals stable. This does not work on everything.",
+   "reagentState": 2,
+   "color": "#FFFF00",
+   "tasteDescription": "metal"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/stable_plasma": {
+  "vars": {
+   "name": "Stable Plasma",
+   "description": "Non-flammable plasma locked into a liquid form that cannot ignite or become gaseous/solid.",
+   "reagentState": 2,
+   "color": "#C8A5DC",
+   "tasteDescription": "bitterness",
+   "tasteMult": 1.5
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/stimulum": {
+  "vars": {
+   "name": "Stimulum",
+   "description": "An unstable experimental gas that greatly increases the energy of those that inhale it, while dealing increasing toxin damage over time.",
+   "reagentState": 3,
+   "metabolizationRate": 0.2,
+   "color": "E1A116",
+   "tasteDescription": "sourness"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/sulfur": {
+  "vars": {
+   "name": "Sulfur",
+   "description": "A sickly yellow solid mostly known for its nasty smell. It's actually much more helpful than it looks in biochemisty.",
+   "reagentState": 1,
+   "color": "#BF8C00",
+   "tasteDescription": "rotten eggs"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/teslium": {
+  "vars": {
+   "name": "Teslium",
+   "description": "An unstable, electrically-charged metallic slurry. Periodically electrocutes its victim, and makes electrocutions against them more deadly. Excessively heating teslium results in dangerous destabilization. Do not allow to come into contact with water.",
+   "reagentState": 2,
+   "color": "#20324D",
+   "metabolizationRate": 0.2,
+   "tasteDescription": "charged metal",
+   "selfConsuming": true,
+   "shockTimer": 0
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/teslium/energized_jelly": {
+  "vars": {
+   "name": "Energized Jelly",
+   "description": "Electrically-charged jelly. Boosts jellypeople's nervous system, but only shocks other lifeforms.",
+   "reagentState": 2,
+   "color": "#CAFF43",
+   "tasteDescription": "jelly"
+  },
+  "parent": "/datum/reagent/teslium"
+ },
+ "/datum/reagent/thermite": {
+  "vars": {
+   "name": "Thermite",
+   "description": "Thermite produces an aluminothermic reaction known as a thermite reaction. Can be used to melt walls.",
+   "reagentState": 1,
+   "color": "#550000",
+   "tasteDescription": "sweet tasting metal"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/toxin": {
+  "vars": {
+   "name": "Toxin",
+   "description": "A toxic chemical.",
+   "color": "#CF3600",
+   "tasteDescription": "bitterness",
+   "tasteMult": 1.2,
+   "toxpwr": 1.5,
+   "silentToxin": false
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/toxin/acid": {
+  "vars": {
+   "name": "Sulphuric acid",
+   "description": "A strong mineral acid with the molecular formula H2SO4.",
+   "color": "#00FF32",
+   "toxpwr": 1,
+   "acidpwr": 10,
+   "tasteDescription": "acid",
+   "selfConsuming": true
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/acid/fluacid": {
+  "vars": {
+   "name": "Fluorosulfuric acid",
+   "description": "Fluorosulfuric acid is an extremely corrosive chemical substance.",
+   "color": "#5050FF",
+   "toxpwr": 2,
+   "acidpwr": 42.0
+  },
+  "parent": "/datum/reagent/toxin/acid"
+ },
+ "/datum/reagent/toxin/amanitin": {
+  "vars": {
+   "name": "Amanitin",
+   "description": "A very powerful delayed toxin. Upon full metabolization, a massive amount of toxin damage will be dealt depending on how long it has been in the victim's bloodstream.",
+   "silentToxin": true,
+   "reagentState": 2,
+   "color": "#FFFFFF",
+   "toxpwr": 0,
+   "metabolizationRate": 0.2
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/amatoxin": {
+  "vars": {
+   "name": "Amatoxin",
+   "description": "A powerful poison derived from certain species of mushroom.",
+   "color": "#792300",
+   "toxpwr": 2.5,
+   "tasteDescription": "mushroom"
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/anacea": {
+  "vars": {
+   "name": "Anacea",
+   "description": "A toxin that quickly purges medicines and metabolizes very slowly.",
+   "reagentState": 2,
+   "color": "#3C5133",
+   "metabolizationRate": 0.032,
+   "toxpwr": 0.15
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/bad_food": {
+  "vars": {
+   "name": "Bad Food",
+   "description": "The result of some abomination of cookery, food so bad it's toxic.",
+   "reagentState": 2,
+   "color": "#d6d6d8",
+   "metabolizationRate": 0.1,
+   "toxpwr": 0.5,
+   "tasteDescription": "bad cooking"
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/bonehurtingjuice": {
+  "vars": {
+   "name": "Bone Hurting Juice",
+   "description": "A strange substance that looks a lot like water. Drinking it is oddly tempting. Oof ouch.",
+   "silentToxin": true,
+   "color": "#AAAAAA77",
+   "toxpwr": 0,
+   "tasteDescription": "bone hurting",
+   "overdoseThreshold": 50
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/carpotoxin": {
+  "vars": {
+   "name": "Carpotoxin",
+   "description": "A deadly neurotoxin produced by the dreaded spess carp.",
+   "silentToxin": true,
+   "color": "#003333",
+   "toxpwr": 2,
+   "tasteDescription": "fish"
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/chloralhydrate": {
+  "vars": {
+   "name": "Chloral Hydrate",
+   "description": "A powerful sedative that induces confusion and drowsiness before putting its target to sleep.",
+   "silentToxin": true,
+   "reagentState": 1,
+   "color": "#000067",
+   "toxpwr": 0,
+   "metabolizationRate": 0.6000000000000001
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/coffeepowder": {
+  "vars": {
+   "name": "Coffee Grounds",
+   "description": "Finely ground coffee beans, used to make coffee.",
+   "reagentState": 1,
+   "color": "#5B2E0D",
+   "toxpwr": 0.5
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/coniine": {
+  "vars": {
+   "name": "Coniine",
+   "description": "Coniine metabolizes extremely slowly, but deals high amounts of toxin damage and stops breathing.",
+   "reagentState": 2,
+   "color": "#7DC3A0",
+   "metabolizationRate": 0.024,
+   "toxpwr": 1.75
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/curare": {
+  "vars": {
+   "name": "Curare",
+   "description": "Causes slight toxin damage followed by chain-stunning and oxygen damage.",
+   "reagentState": 2,
+   "color": "#191919",
+   "metabolizationRate": 0.05,
+   "toxpwr": 1
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/cyanide": {
+  "vars": {
+   "name": "Cyanide",
+   "description": "An infamous poison known for its use in assassination. Causes small amounts of toxin damage with a small chance of oxygen damage or a stun.",
+   "reagentState": 2,
+   "color": "#00B4FF",
+   "metabolizationRate": 0.05,
+   "toxpwr": 1.25
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/delayed": {
+  "vars": {
+   "name": "Toxin Microcapsules",
+   "description": "Causes heavy toxin damage after a brief time of inactivity.",
+   "reagentState": 2,
+   "metabolizationRate": 0,
+   "actualMetaboliztionRate": 0.4,
+   "toxpwr": 0,
+   "actualToxpwr": 5,
+   "delay": 30
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/fakebeer": {
+  "vars": {
+   "name": "Beer",
+   "description": "A specially-engineered sedative disguised as beer. It induces instant sleep in its target.",
+   "color": "#664300",
+   "metabolizationRate": 0.6000000000000001,
+   "tasteDescription": "piss water",
+   "glassIconState": "beerglass",
+   "glassName": "glass of beer",
+   "glassDesc": "A freezing pint of beer."
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/fentanyl": {
+  "vars": {
+   "name": "Fentanyl",
+   "description": "Fentanyl will inhibit brain function and cause toxin damage before eventually knocking out its victim.",
+   "reagentState": 2,
+   "color": "#64916E",
+   "metabolizationRate": 0.2,
+   "toxpwr": 0
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/formaldehyde": {
+  "vars": {
+   "name": "Formaldehyde",
+   "description": "Formaldehyde, on its own, is a fairly weak toxin. It contains trace amounts of Histamine, very rarely making it decay into Histamine.",
+   "silentToxin": true,
+   "reagentState": 2,
+   "color": "#B4004B",
+   "metabolizationRate": 0.2,
+   "toxpwr": 1
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/ghoulpowder": {
+  "vars": {
+   "name": "Ghoul Powder",
+   "description": "A strong neurotoxin that slows metabolism to a death-like state, while keeping the patient fully active. Causes toxin buildup if used too long.",
+   "reagentState": 1,
+   "color": "#664700",
+   "toxpwr": 0.8,
+   "tasteDescription": "death"
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/heparin": {
+  "vars": {
+   "name": "Heparin",
+   "description": "A powerful anticoagulant. Victims will bleed uncontrollably and suffer scaling bruising.",
+   "silentToxin": true,
+   "reagentState": 2,
+   "color": "#C8C8C8",
+   "metabolizationRate": 0.08000000000000002,
+   "toxpwr": 0
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/histamine": {
+  "vars": {
+   "name": "Histamine",
+   "description": "Histamine's effects become more dangerous depending on the dosage amount. They range from mildly annoying to incredibly lethal.",
+   "silentToxin": true,
+   "reagentState": 2,
+   "color": "#FA6464",
+   "metabolizationRate": 0.1,
+   "overdoseThreshold": 30,
+   "toxpwr": 0
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/initropidril": {
+  "vars": {
+   "name": "Initropidril",
+   "description": "A powerful poison with insidious effects. It can cause stuns, lethal breathing failure, and cardiac arrest.",
+   "silentToxin": true,
+   "reagentState": 2,
+   "color": "#7F10C0",
+   "metabolizationRate": 0.2,
+   "toxpwr": 2.5
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/itching_powder": {
+  "vars": {
+   "name": "Itching Powder",
+   "description": "A powder that induces itching upon contact with the skin. Causes the victim to scratch at their itches and has a very low chance to decay into Histamine.",
+   "silentToxin": true,
+   "reagentState": 2,
+   "color": "#C8C8C8",
+   "metabolizationRate": 0.16000000000000003,
+   "toxpwr": 0
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/leaper_venom": {
+  "vars": {
+   "name": "Leaper venom",
+   "description": "A toxin spat out by leapers that, while harmless in small doses, quickly creates a toxic reaction if too much is in the body.",
+   "color": "#801E28",
+   "toxpwr": 0,
+   "tasteDescription": "french cuisine",
+   "tasteMult": 1.3
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/lexorin": {
+  "vars": {
+   "name": "Lexorin",
+   "description": "A powerful poison used to stop respiration.",
+   "color": "#7DC3A0",
+   "toxpwr": 0,
+   "tasteDescription": "acid"
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/lipolicide": {
+  "vars": {
+   "name": "Lipolicide",
+   "description": "A powerful toxin that will destroy fat cells, massively reducing body weight in a short time. Deadly to those without nutriment in their body.",
+   "silentToxin": true,
+   "tasteDescription": "mothballs",
+   "reagentState": 2,
+   "color": "#F0FFF0",
+   "metabolizationRate": 0.2,
+   "toxpwr": 0
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/mimesbane": {
+  "vars": {
+   "name": "Mime's Bane",
+   "description": "A nonlethal neurotoxin that interferes with the victim's ability to gesture.",
+   "silentToxin": true,
+   "color": "#F0F8FF",
+   "toxpwr": 0,
+   "tasteDescription": "stillness"
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/mindbreaker": {
+  "vars": {
+   "name": "Mindbreaker Toxin",
+   "description": "A powerful hallucinogen. Not a thing to be messed with. For some mental patients. it counteracts their symptoms and anchors them to reality.",
+   "color": "#B31008",
+   "toxpwr": 0,
+   "tasteDescription": "sourness"
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/minttoxin": {
+  "vars": {
+   "name": "Mint Toxin",
+   "description": "Useful for dealing with undesirable customers.",
+   "color": "#CF3600",
+   "toxpwr": 0,
+   "tasteDescription": "mint"
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/mutagen": {
+  "vars": {
+   "name": "Unstable mutagen",
+   "description": "Might cause unpredictable mutations. Keep away from children.",
+   "color": "#00FF00",
+   "toxpwr": 0,
+   "tasteDescription": "slime",
+   "tasteMult": 0.9
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/mutagen/mutagenvirusfood": {
+  "vars": {
+   "name": "mutagenic agar",
+   "color": "#A3C00F",
+   "tasteDescription": "sourness"
+  },
+  "parent": "/datum/reagent/toxin/mutagen"
+ },
+ "/datum/reagent/toxin/mutagen/mutagenvirusfood/sugar": {
+  "vars": {
+   "name": "sucrose agar",
+   "color": "#41B0C0",
+   "tasteDescription": "sweetness"
+  },
+  "parent": "/datum/reagent/toxin/mutagen/mutagenvirusfood"
+ },
+ "/datum/reagent/toxin/mutetoxin": {
+  "vars": {
+   "name": "Mute Toxin",
+   "description": "A nonlethal poison that inhibits speech in its victim.",
+   "silentToxin": true,
+   "color": "#F0F8FF",
+   "toxpwr": 0,
+   "tasteDescription": "silence"
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/pancuronium": {
+  "vars": {
+   "name": "Pancuronium",
+   "description": "An undetectable toxin that swiftly incapacitates its victim. May also cause breathing failure.",
+   "silentToxin": true,
+   "reagentState": 2,
+   "color": "#195096",
+   "metabolizationRate": 0.1,
+   "toxpwr": 0,
+   "tasteMult": 0
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/pestkiller": {
+  "vars": {
+   "name": "Pest Killer",
+   "description": "A harmful toxic mixture to kill pests. Do not ingest!",
+   "color": "#4B004B",
+   "toxpwr": 1
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/plantbgone": {
+  "vars": {
+   "name": "Plant-B-Gone",
+   "description": "A harmful toxic mixture to kill plantlife. Do not ingest!",
+   "color": "#49002E",
+   "toxpwr": 1,
+   "tasteMult": 1
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/plantbgone/weedkiller": {
+  "vars": {
+   "name": "Weed Killer",
+   "description": "A harmful toxic mixture to kill weeds. Do not ingest!",
+   "color": "#4B004B"
+  },
+  "parent": "/datum/reagent/toxin/plantbgone"
+ },
+ "/datum/reagent/toxin/plasma": {
+  "vars": {
+   "name": "Plasma",
+   "description": "Plasma in its liquid form.",
+   "tasteDescription": "bitterness",
+   "specificHeat": 500,
+   "tasteMult": 1.5,
+   "color": "#8228A0",
+   "toxpwr": 3
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/plasma/plasmavirusfood": {
+  "vars": {
+   "name": "virus plasma",
+   "color": "#A69DA9",
+   "tasteDescription": "bitterness",
+   "tasteMult": 1.5
+  },
+  "parent": "/datum/reagent/toxin/plasma"
+ },
+ "/datum/reagent/toxin/plasma/plasmavirusfood/weak": {
+  "vars": {
+   "name": "weakened virus plasma",
+   "color": "#CEC3C6",
+   "tasteDescription": "bitterness",
+   "tasteMult": 1.5
+  },
+  "parent": "/datum/reagent/toxin/plasma/plasmavirusfood"
+ },
+ "/datum/reagent/toxin/polonium": {
+  "vars": {
+   "name": "Polonium",
+   "description": "An extremely radioactive material in liquid form. Ingestion results in fatal irradiation.",
+   "reagentState": 2,
+   "color": "#787878",
+   "metabolizationRate": 0.05,
+   "toxpwr": 0
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/rotatium": {
+  "vars": {
+   "name": "Rotatium",
+   "description": "A constantly swirling, oddly colourful fluid. Causes the consumer's sense of direction and hand-eye coordination to become wild.",
+   "silentToxin": true,
+   "reagentState": 2,
+   "color": "#AC88CA",
+   "metabolizationRate": 0.24,
+   "toxpwr": 0.5,
+   "tasteDescription": "spinning"
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/skewium": {
+  "vars": {
+   "name": "Skewium",
+   "description": "A strange, dull coloured liquid that appears to warp back and forth inside its container. Causes any consumer to experience a visual phenomena similar to said warping.",
+   "silentToxin": true,
+   "reagentState": 2,
+   "color": "#ADBDCD",
+   "metabolizationRate": 0.32000000000000006,
+   "toxpwr": 0.25,
+   "tasteDescription": "skewing"
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/slimejelly": {
+  "vars": {
+   "name": "Slime Jelly",
+   "description": "A gooey semi-liquid produced from one of the deadliest lifeforms in existence. SO REAL.",
+   "color": "#801E28",
+   "toxpwr": 0,
+   "tasteDescription": "slime",
+   "tasteMult": 1.3
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/sodium_thiopental": {
+  "vars": {
+   "name": "Sodium Thiopental",
+   "description": "Sodium Thiopental induces heavy weakness in its target as well as unconsciousness.",
+   "silentToxin": true,
+   "reagentState": 2,
+   "color": "#6496FA",
+   "metabolizationRate": 0.30000000000000004,
+   "toxpwr": 0
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/spewium": {
+  "vars": {
+   "name": "Spewium",
+   "description": "A powerful emetic, causes uncontrollable vomiting.  May result in vomiting organs at high doses.",
+   "reagentState": 2,
+   "color": "#2f6617",
+   "metabolizationRate": 0.4,
+   "overdoseThreshold": 29,
+   "toxpwr": 0,
+   "tasteDescription": "vomit"
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/spore": {
+  "vars": {
+   "name": "Spore Toxin",
+   "description": "A natural toxin produced by blob spores that inhibits vision when ingested.",
+   "color": "#9ACD32",
+   "toxpwr": 1
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/spore_burning": {
+  "vars": {
+   "name": "Burning Spore Toxin",
+   "description": "A natural toxin produced by blob spores that induces combustion in its victim.",
+   "color": "#9ACD32",
+   "toxpwr": 0.5,
+   "tasteDescription": "burning"
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/staminatoxin": {
+  "vars": {
+   "name": "Tirizene",
+   "description": "A nonlethal poison that causes extreme fatigue and weakness in its victim.",
+   "silentToxin": true,
+   "color": "#6E2828",
+   "data": 13,
+   "toxpwr": 0
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/sulfonal": {
+  "vars": {
+   "name": "Sulfonal",
+   "description": "A stealthy poison that deals minor toxin damage and eventually puts the target to sleep.",
+   "silentToxin": true,
+   "reagentState": 2,
+   "color": "#7DC3A0",
+   "metabolizationRate": 0.05,
+   "toxpwr": 0.5
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/teapowder": {
+  "vars": {
+   "name": "Ground Tea Leaves",
+   "description": "Finely shredded tea leaves, used for making tea.",
+   "reagentState": 1,
+   "color": "#7F8400",
+   "toxpwr": 0.5
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/venom": {
+  "vars": {
+   "name": "Venom",
+   "description": "An exotic poison extracted from highly toxic fauna. Causes scaling amounts of toxin damage and bruising depending and dosage. Often decays into Histamine.",
+   "reagentState": 2,
+   "color": "#F0FFF0",
+   "metabolizationRate": 0.1,
+   "toxpwr": 0
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/toxin/zombiepowder": {
+  "vars": {
+   "name": "Zombie Powder",
+   "description": "A strong neurotoxin that puts the subject into a death-like state.",
+   "silentToxin": true,
+   "reagentState": 1,
+   "color": "#669900",
+   "toxpwr": 0.5,
+   "tasteDescription": "death"
+  },
+  "parent": "/datum/reagent/toxin"
+ },
+ "/datum/reagent/tranquility": {
+  "vars": {
+   "name": "Tranquility",
+   "description": "A highly mutative liquid of unknown origin.",
+   "color": "#9A6750",
+   "tasteDescription": "inner peace",
+   "canSynth": false
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/uranium": {
+  "vars": {
+   "name": "Uranium",
+   "description": "A silvery-white metallic chemical element in the actinide series, weakly radioactive.",
+   "reagentState": 1,
+   "color": "#B8B8C0",
+   "tasteDescription": "the inside of a reactor",
+   "irradiationLevel": 1
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/uranium/radium": {
+  "vars": {
+   "name": "Radium",
+   "description": "Radium is an alkaline earth metal. It is extremely radioactive.",
+   "reagentState": 1,
+   "color": "#C7C7C7",
+   "tasteDescription": "the colour blue and regret",
+   "irradiationLevel": 2
+  },
+  "parent": "/datum/reagent/uranium"
+ },
+ "/datum/reagent/uranium/uraniumvirusfood": {
+  "vars": {
+   "name": "decaying uranium gel",
+   "color": "#67ADBA",
+   "tasteDescription": "the inside of a reactor"
+  },
+  "parent": "/datum/reagent/uranium"
+ },
+ "/datum/reagent/uranium/uraniumvirusfood/stable": {
+  "vars": {
+   "name": "stable uranium gel",
+   "color": "#04506C",
+   "tasteDescription": "the inside of a reactor"
+  },
+  "parent": "/datum/reagent/uranium/uraniumvirusfood"
+ },
+ "/datum/reagent/uranium/uraniumvirusfood/unstable": {
+  "vars": {
+   "name": "unstable uranium gel",
+   "color": "#2FF2CB",
+   "tasteDescription": "the inside of a reactor"
+  },
+  "parent": "/datum/reagent/uranium/uraniumvirusfood"
+ },
+ "/datum/reagent/vaccine": {
+  "vars": {
+   "name": "Vaccine",
+   "color": "#C81040",
+   "tasteDescription": "slime"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/water": {
+  "vars": {
+   "name": "Water",
+   "description": "An ubiquitous chemical substance that is composed of hydrogen and oxygen.",
+   "color": "#AAAAAA77",
+   "tasteDescription": "water",
+   "coolingTemperature": 2,
+   "glassIconState": "glass_clear",
+   "glassName": "glass of water",
+   "glassDesc": "The father of all refreshments.",
+   "shotGlassIconState": "shotglassclear"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/water/holywater": {
+  "vars": {
+   "name": "Holy Water",
+   "description": "Water blessed by some deity.",
+   "color": "#E0E8EF",
+   "glassIconState": "glass_clear",
+   "glassName": "glass of holy water",
+   "glassDesc": "A glass of holy water.",
+   "selfConsuming": true
+  },
+  "parent": "/datum/reagent/water"
+ },
+ "/datum/reagent/xenomicrobes": {
+  "vars": {
+   "name": "Xenomicrobes",
+   "description": "Microbes with an entirely alien cellular structure.",
+   "color": "#535E66",
+   "canSynth": false,
+   "tasteDescription": "sludge"
+  },
+  "parent": "/datum/reagent"
+ },
+ "/datum/reagent/yuck": {
+  "vars": {
+   "name": "Organic Slurry",
+   "description": "A mixture of various colors of fluid. Induces vomiting.",
+   "glassName": "glass of ...yuck!",
+   "glassDesc": "It smells like a carcass, and doesn't look much better.",
+   "color": "#545000",
+   "tasteDescription": "insides",
+   "tasteMult": 4,
+   "canSynth": false,
+   "metabolizationRate": 0.16000000000000003,
+   "yuckCycle": 0
+  },
+  "parent": "/datum/reagent"
+ }
+}

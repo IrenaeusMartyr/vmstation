@@ -1,0 +1,34 @@
+{
+ "/obj/item/canvas": {
+  "vars": {
+   "name": "canvas",
+   "desc": "Draw out your soul on this canvas!",
+   "icon": "icons/obj/artstuff.dmi",
+   "iconState": "11x11",
+   "resistanceFlags": 4,
+   "whichGlobalBackup": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/canvas/nineteenXnineteen": {
+  "vars": {
+   "iconState": "19x19",
+   "whichGlobalBackup": 2
+  },
+  "parent": "/obj/item/canvas"
+ },
+ "/obj/item/canvas/twentythreeXnineteen": {
+  "vars": {
+   "iconState": "23x19",
+   "whichGlobalBackup": 3
+  },
+  "parent": "/obj/item/canvas"
+ },
+ "/obj/item/canvas/twentythreeXtwentythree": {
+  "vars": {
+   "iconState": "23x23",
+   "whichGlobalBackup": 4
+  },
+  "parent": "/obj/item/canvas"
+ }
+}

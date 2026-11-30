@@ -1,0 +1,22 @@
+{
+ "/datum/beam": {
+  "vars": {
+   "origin": null,
+   "target": null,
+   "elements": [],
+   "baseIcon": null,
+   "iconState": "",
+   "maxDistance": 0,
+   "sleepTime": 3,
+   "finished": 0,
+   "targetOldloc": null,
+   "originOldloc": null,
+   "beamType": {
+    "$type": "/obj/effect/ebeam"
+   },
+   "timingId": null,
+   "recalculating": false
+  },
+  "parent": "/datum"
+ }
+}

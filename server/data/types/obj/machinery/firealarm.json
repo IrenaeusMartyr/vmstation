@@ -1,0 +1,43 @@
+{
+ "/obj/machinery/firealarm": {
+  "vars": {
+   "name": "fire alarm",
+   "desc": "<i>\"Pull this in case of emergency\"</i>. Thus, keep pulling it forever.",
+   "icon": "icons/obj/monitors.dmi",
+   "iconState": "fire0",
+   "maxIntegrity": 250,
+   "integrityFailure": 100,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 100,
+    "rad": 100,
+    "fire": 90,
+    "acid": 30
+   },
+   "usePower": 1,
+   "idlePowerUsage": 2,
+   "activePowerUsage": 6,
+   "powerChannel": 3,
+   "resistanceFlags": 2,
+   "lightPower": 0,
+   "lightRange": 7,
+   "lightColor": "#ff3232",
+   "detecting": 1,
+   "buildstage": 2,
+   "lastAlarm": 0,
+   "myarea": null
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/firealarm/partyalarm": {
+  "vars": {
+   "name": " PARTY BUTTON",
+   "desc": "Cuban Pete is in the house!"
+  },
+  "parent": "/obj/machinery/firealarm"
+ }
+}

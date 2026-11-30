@@ -1,0 +1,71 @@
+{
+ "/obj/effect/step_trigger": {
+  "vars": {
+   "affectGhosts": 0,
+   "stopper": 1,
+   "mobsOnly": false,
+   "invisibility": 101,
+   "anchored": true
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/step_trigger/message": {
+  "vars": {
+   "once": 1,
+   "mobsOnly": true
+  },
+  "parent": "/obj/effect/step_trigger"
+ },
+ "/obj/effect/step_trigger/sound_effect": {
+  "vars": {
+   "volume": 100,
+   "freqVary": 1,
+   "extraRange": 0,
+   "happensOnce": 0,
+   "triggererOnly": 0
+  },
+  "parent": "/obj/effect/step_trigger"
+ },
+ "/obj/effect/step_trigger/stopper": {
+  "vars": {},
+  "parent": "/obj/effect/step_trigger"
+ },
+ "/obj/effect/step_trigger/teleport_fancy": {
+  "vars": {
+   "uses": 1,
+   "entersparks": 0,
+   "exitsparks": 0,
+   "entersmoke": 0,
+   "exitsmoke": 0
+  },
+  "parent": "/obj/effect/step_trigger"
+ },
+ "/obj/effect/step_trigger/teleporter": {
+  "vars": {
+   "teleportX": 0,
+   "teleportY": 0,
+   "teleportZ": 0
+  },
+  "parent": "/obj/effect/step_trigger"
+ },
+ "/obj/effect/step_trigger/teleporter/random": {
+  "vars": {
+   "teleportXOffset": 0,
+   "teleportYOffset": 0,
+   "teleportZOffset": 0
+  },
+  "parent": "/obj/effect/step_trigger/teleporter"
+ },
+ "/obj/effect/step_trigger/thrower": {
+  "vars": {
+   "direction": 2,
+   "tiles": 3,
+   "immobilize": 1,
+   "speed": 1,
+   "facedir": 0,
+   "nostop": 0,
+   "affecting": []
+  },
+  "parent": "/obj/effect/step_trigger"
+ }
+}

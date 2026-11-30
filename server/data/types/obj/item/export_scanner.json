@@ -1,0 +1,18 @@
+{
+ "/obj/item/export_scanner": {
+  "vars": {
+   "name": "export scanner",
+   "desc": "A device used to check objects against Nanotrasen exports and bounty database.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "export_scanner",
+   "itemState": "radio",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "itemFlags": 128,
+   "wClass": 2,
+   "siemensCoefficient": 1,
+   "cargoConsole": null
+  },
+  "parent": "/obj/item"
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "/datum/tooltip": {
+  "vars": {
+   "control": "mainwindow.tooltip",
+   "showing": 0,
+   "queueHide": 0,
+   "init": 0
+  },
+  "parent": "/datum"
+ }
+}

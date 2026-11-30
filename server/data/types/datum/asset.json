@@ -1,0 +1,362 @@
+{
+ "/datum/asset": {
+  "vars": {
+   "Abstract": {
+    "$type": "/datum/asset"
+   }
+  },
+  "parent": "/datum"
+ },
+ "/datum/asset/group": {
+  "vars": {
+   "Abstract": {
+    "$type": "/datum/asset/group"
+   }
+  },
+  "parent": "/datum/asset"
+ },
+ "/datum/asset/group/IRV": {
+  "vars": {
+   "children": [
+    {
+     "$type": "/datum/asset/simple/jquery"
+    },
+    {
+     "$type": "/datum/asset/simple/IRV"
+    }
+   ]
+  },
+  "parent": "/datum/asset/group"
+ },
+ "/datum/asset/group/goonchat": {
+  "vars": {
+   "children": [
+    {
+     "$type": "/datum/asset/simple/jquery"
+    },
+    {
+     "$type": "/datum/asset/simple/goonchat"
+    },
+    {
+     "$type": "/datum/asset/spritesheet/goonchat"
+    },
+    {
+     "$type": "/datum/asset/simple/fontawesome"
+    }
+   ]
+  },
+  "parent": "/datum/asset/group"
+ },
+ "/datum/asset/group/tgui": {
+  "vars": {
+   "children": [
+    {
+     "$type": "/datum/asset/simple/tgui"
+    },
+    {
+     "$type": "/datum/asset/simple/fontawesome"
+    }
+   ]
+  },
+  "parent": "/datum/asset/group"
+ },
+ "/datum/asset/simple": {
+  "vars": {
+   "Abstract": {
+    "$type": "/datum/asset/simple"
+   },
+   "assets": [],
+   "verify": false
+  },
+  "parent": "/datum/asset"
+ },
+ "/datum/asset/simple/IRV": {
+  "vars": {
+   "assets": {
+    "$raw": "list( \"jquery-ui.custom-core-widgit-mouse-sortable-min.js\" = 'html/IRV/jquery-ui.custom-core-widgit-mouse-sortable-min.js', )"
+   }
+  },
+  "parent": "/datum/asset/simple"
+ },
+ "/datum/asset/simple/changelog": {
+  "vars": {
+   "assets": {
+    "88x31.png": "html/88x31.png",
+    "bug-minus.png": "html/bug-minus.png",
+    "cross-circle.png": "html/cross-circle.png",
+    "hard-hat-exclamation.png": "html/hard-hat-exclamation.png",
+    "image-minus.png": "html/image-minus.png",
+    "image-plus.png": "html/image-plus.png",
+    "music-minus.png": "html/music-minus.png",
+    "music-plus.png": "html/music-plus.png",
+    "tick-circle.png": "html/tick-circle.png",
+    "wrench-screwdriver.png": "html/wrench-screwdriver.png",
+    "spell-check.png": "html/spell-check.png",
+    "burn-exclamation.png": "html/burn-exclamation.png",
+    "chevron.png": "html/chevron.png",
+    "chevron-expand.png": "html/chevron-expand.png",
+    "scales.png": "html/scales.png",
+    "coding.png": "html/coding.png",
+    "ban.png": "html/ban.png",
+    "chrome-wrench.png": "html/chrome-wrench.png",
+    "changelog.css": "html/changelog.css"
+   }
+  },
+  "parent": "/datum/asset/simple"
+ },
+ "/datum/asset/simple/fontawesome": {
+  "vars": {
+   "verify": false,
+   "assets": {
+    "fa-regular-400.eot": "html/font-awesome/webfonts/fa-regular-400.eot",
+    "fa-regular-400.woff": "html/font-awesome/webfonts/fa-regular-400.woff",
+    "fa-solid-900.eot": "html/font-awesome/webfonts/fa-solid-900.eot",
+    "fa-solid-900.woff": "html/font-awesome/webfonts/fa-solid-900.woff",
+    "font-awesome.css": "html/font-awesome/css/all.min.css",
+    "v4shim.css": "html/font-awesome/css/v4-shims.min.css"
+   }
+  },
+  "parent": "/datum/asset/simple"
+ },
+ "/datum/asset/simple/genetics": {
+  "vars": {
+   "assets": {
+    "dna_discovered.png": "html/dna_discovered.png",
+    "dna_undiscovered.png": "html/dna_undiscovered.png",
+    "dna_extra.png": "html/dna_extra.png"
+   }
+  },
+  "parent": "/datum/asset/simple"
+ },
+ "/datum/asset/simple/goonchat": {
+  "vars": {
+   "verify": false,
+   "assets": {
+    "$raw": "list( \"json2.min.js\"             = 'code/modules/goonchat/browserassets/js/json2.min.js', \"browserOutput.js\"         = 'code/modules/goonchat/browserassets/js/browserOutput.js', \"browserOutput.css\"\t       = 'code/modules/goonchat/browserassets/css/browserOutput.css', \"browserOutput_white.css\"  = 'co"
+   }
+  },
+  "parent": "/datum/asset/simple"
+ },
+ "/datum/asset/simple/headers": {
+  "vars": {
+   "assets": {
+    "alarm_green.gif": "icons/program_icons/alarm_green.gif",
+    "alarm_red.gif": "icons/program_icons/alarm_red.gif",
+    "batt_5.gif": "icons/program_icons/batt_5.gif",
+    "batt_20.gif": "icons/program_icons/batt_20.gif",
+    "batt_40.gif": "icons/program_icons/batt_40.gif",
+    "batt_60.gif": "icons/program_icons/batt_60.gif",
+    "batt_80.gif": "icons/program_icons/batt_80.gif",
+    "batt_100.gif": "icons/program_icons/batt_100.gif",
+    "charging.gif": "icons/program_icons/charging.gif",
+    "downloader_finished.gif": "icons/program_icons/downloader_finished.gif",
+    "downloader_running.gif": "icons/program_icons/downloader_running.gif",
+    "ntnrc_idle.gif": "icons/program_icons/ntnrc_idle.gif",
+    "ntnrc_new.gif": "icons/program_icons/ntnrc_new.gif",
+    "power_norm.gif": "icons/program_icons/power_norm.gif",
+    "power_warn.gif": "icons/program_icons/power_warn.gif",
+    "sig_high.gif": "icons/program_icons/sig_high.gif",
+    "sig_low.gif": "icons/program_icons/sig_low.gif",
+    "sig_lan.gif": "icons/program_icons/sig_lan.gif",
+    "sig_none.gif": "icons/program_icons/sig_none.gif",
+    "smmon_0.gif": "icons/program_icons/smmon_0.gif",
+    "smmon_1.gif": "icons/program_icons/smmon_1.gif",
+    "smmon_2.gif": "icons/program_icons/smmon_2.gif",
+    "smmon_3.gif": "icons/program_icons/smmon_3.gif",
+    "smmon_4.gif": "icons/program_icons/smmon_4.gif",
+    "smmon_5.gif": "icons/program_icons/smmon_5.gif",
+    "smmon_6.gif": "icons/program_icons/smmon_6.gif"
+   }
+  },
+  "parent": "/datum/asset/simple"
+ },
+ "/datum/asset/simple/icon_states": {
+  "vars": {
+   "Abstract": {
+    "$type": "/datum/asset/simple/icon_states"
+   },
+   "directions": [
+    2
+   ],
+   "frame": 1,
+   "movementStates": false,
+   "prefix": "default",
+   "genericIconNames": false,
+   "verify": false
+  },
+  "parent": "/datum/asset/simple"
+ },
+ "/datum/asset/simple/icon_states/multiple_icons": {
+  "vars": {
+   "Abstract": {
+    "$type": "/datum/asset/simple/icon_states/multiple_icons"
+   }
+  },
+  "parent": "/datum/asset/simple/icon_states"
+ },
+ "/datum/asset/simple/jquery": {
+  "vars": {
+   "verify": false,
+   "assets": {
+    "$raw": "list( \"jquery.min.js\"            = 'code/modules/goonchat/browserassets/js/jquery.min.js', )"
+   }
+  },
+  "parent": "/datum/asset/simple"
+ },
+ "/datum/asset/simple/notes": {
+  "vars": {
+   "assets": {
+    "$raw": "list( \"high_button.png\" = 'html/high_button.png', \"medium_button.png\" = 'html/medium_button.png', \"minor_button.png\" = 'html/minor_button.png', \"none_button.png\" = 'html/none_button.png', )"
+   }
+  },
+  "parent": "/datum/asset/simple"
+ },
+ "/datum/asset/simple/permissions": {
+  "vars": {
+   "assets": {
+    "padlock.png": "html/padlock.png"
+   }
+  },
+  "parent": "/datum/asset/simple"
+ },
+ "/datum/asset/simple/rules": {
+  "vars": {
+   "assets": {
+    "88x31.png": "html/88x31.png",
+    "bug-minus.png": "html/bug-minus.png",
+    "cross-circle.png": "html/cross-circle.png",
+    "hard-hat-exclamation.png": "html/hard-hat-exclamation.png",
+    "image-minus.png": "html/image-minus.png",
+    "image-plus.png": "html/image-plus.png",
+    "music-minus.png": "html/music-minus.png",
+    "music-plus.png": "html/music-plus.png",
+    "tick-circle.png": "html/tick-circle.png",
+    "wrench-screwdriver.png": "html/wrench-screwdriver.png",
+    "spell-check.png": "html/spell-check.png",
+    "burn-exclamation.png": "html/burn-exclamation.png",
+    "chevron.png": "html/chevron.png",
+    "chevron-expand.png": "html/chevron-expand.png",
+    "scales.png": "html/scales.png",
+    "coding.png": "html/coding.png",
+    "ban.png": "html/ban.png",
+    "chrome-wrench.png": "html/chrome-wrench.png",
+    "rules.css": "html/rules.css"
+   }
+  },
+  "parent": "/datum/asset/simple"
+ },
+ "/datum/asset/simple/tgui": {
+  "vars": {
+   "assets": {
+    "$raw": "list( \"tgui.css\"\t= 'tgui/assets/tgui.css', \"tgui.js\"\t= 'tgui/assets/tgui.js', )"
+   }
+  },
+  "parent": "/datum/asset/simple"
+ },
+ "/datum/asset/spritesheet": {
+  "vars": {
+   "Abstract": {
+    "$type": "/datum/asset/spritesheet"
+   },
+   "sizes": [],
+   "sprites": [],
+   "verify": false
+  },
+  "parent": "/datum/asset"
+ },
+ "/datum/asset/spritesheet/goonchat": {
+  "vars": {
+   "name": "chat"
+  },
+  "parent": "/datum/asset/spritesheet"
+ },
+ "/datum/asset/spritesheet/pipes": {
+  "vars": {
+   "name": "pipes"
+  },
+  "parent": "/datum/asset/spritesheet"
+ },
+ "/datum/asset/spritesheet/research_designs": {
+  "vars": {
+   "name": "design"
+  },
+  "parent": "/datum/asset/spritesheet"
+ },
+ "/datum/asset/spritesheet/simple": {
+  "vars": {
+   "Abstract": {
+    "$type": "/datum/asset/spritesheet/simple"
+   }
+  },
+  "parent": "/datum/asset/spritesheet"
+ },
+ "/datum/asset/spritesheet/simple/paper": {
+  "vars": {
+   "name": "paper",
+   "assets": {
+    "stamp-clown": "icons/stamp_icons/large_stamp-clown.png",
+    "stamp-deny": "icons/stamp_icons/large_stamp-deny.png",
+    "stamp-ok": "icons/stamp_icons/large_stamp-ok.png",
+    "stamp-hop": "icons/stamp_icons/large_stamp-hop.png",
+    "stamp-cmo": "icons/stamp_icons/large_stamp-cmo.png",
+    "stamp-ce": "icons/stamp_icons/large_stamp-ce.png",
+    "stamp-hos": "icons/stamp_icons/large_stamp-hos.png",
+    "stamp-rd": "icons/stamp_icons/large_stamp-rd.png",
+    "stamp-cap": "icons/stamp_icons/large_stamp-cap.png",
+    "stamp-qm": "icons/stamp_icons/large_stamp-qm.png",
+    "stamp-law": "icons/stamp_icons/large_stamp-law.png"
+   }
+  },
+  "parent": "/datum/asset/spritesheet/simple"
+ },
+ "/datum/asset/spritesheet/simple/pda": {
+  "vars": {
+   "name": "pda",
+   "assets": {
+    "atmos": "icons/pda_icons/pda_atmos.png",
+    "back": "icons/pda_icons/pda_back.png",
+    "bell": "icons/pda_icons/pda_bell.png",
+    "blank": "icons/pda_icons/pda_blank.png",
+    "boom": "icons/pda_icons/pda_boom.png",
+    "bucket": "icons/pda_icons/pda_bucket.png",
+    "medbot": "icons/pda_icons/pda_medbot.png",
+    "floorbot": "icons/pda_icons/pda_floorbot.png",
+    "cleanbot": "icons/pda_icons/pda_cleanbot.png",
+    "crate": "icons/pda_icons/pda_crate.png",
+    "cuffs": "icons/pda_icons/pda_cuffs.png",
+    "eject": "icons/pda_icons/pda_eject.png",
+    "flashlight": "icons/pda_icons/pda_flashlight.png",
+    "honk": "icons/pda_icons/pda_honk.png",
+    "mail": "icons/pda_icons/pda_mail.png",
+    "medical": "icons/pda_icons/pda_medical.png",
+    "menu": "icons/pda_icons/pda_menu.png",
+    "mule": "icons/pda_icons/pda_mule.png",
+    "notes": "icons/pda_icons/pda_notes.png",
+    "power": "icons/pda_icons/pda_power.png",
+    "rdoor": "icons/pda_icons/pda_rdoor.png",
+    "reagent": "icons/pda_icons/pda_reagent.png",
+    "refresh": "icons/pda_icons/pda_refresh.png",
+    "scanner": "icons/pda_icons/pda_scanner.png",
+    "signaler": "icons/pda_icons/pda_signaler.png",
+    "status": "icons/pda_icons/pda_status.png",
+    "dronephone": "icons/pda_icons/pda_dronephone.png"
+   }
+  },
+  "parent": "/datum/asset/spritesheet/simple"
+ },
+ "/datum/asset/spritesheet/simple/pills": {
+  "vars": {
+   "name": "pills",
+   "assets": {
+    "$raw": "list( \"pill1\" = 'icons/UI_Icons/Pills/pill1.png', \"pill2\" = 'icons/UI_Icons/Pills/pill2.png', \"pill3\" = 'icons/UI_Icons/Pills/pill3.png', \"pill4\" = 'icons/UI_Icons/Pills/pill4.png', \"pill5\" = 'icons/UI_Icons/Pills/pill5.png', \"pill6\" = 'icons/UI_Icons/Pills/pill6.png', \"pill7\" = 'icons/UI_Icons/Pill"
+   }
+  },
+  "parent": "/datum/asset/spritesheet/simple"
+ },
+ "/datum/asset/spritesheet/vending": {
+  "vars": {
+   "name": "vending"
+  },
+  "parent": "/datum/asset/spritesheet"
+ }
+}

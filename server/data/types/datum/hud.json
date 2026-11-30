@@ -1,0 +1,53 @@
+{
+ "/datum/hud": {
+  "vars": {
+   "hudShown": true,
+   "hudVersion": 1,
+   "inventoryShown": false,
+   "hotkeyUiHidden": false,
+   "toggleableInventory": [],
+   "hotkeybuttons": [],
+   "infodisplay": [],
+   "screenoverlays": [],
+   "planeMasters": [],
+   "actionButtonsHidden": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/hud/ai": {
+  "vars": {
+   "uiStyle": "icons/mob/screen_ai.dmi"
+  },
+  "parent": "/datum/hud"
+ },
+ "/datum/hud/alien": {
+  "vars": {
+   "uiStyle": "icons/mob/screen_alien.dmi"
+  },
+  "parent": "/datum/hud"
+ },
+ "/datum/hud/constructs": {
+  "vars": {
+   "uiStyle": "icons/mob/screen_construct.dmi"
+  },
+  "parent": "/datum/hud"
+ },
+ "/datum/hud/larva": {
+  "vars": {
+   "uiStyle": "icons/mob/screen_alien.dmi"
+  },
+  "parent": "/datum/hud"
+ },
+ "/datum/hud/robot": {
+  "vars": {
+   "uiStyle": "icons/mob/screen_cyborg.dmi"
+  },
+  "parent": "/datum/hud"
+ },
+ "/datum/hud/slime": {
+  "vars": {
+   "uiStyle": "icons/mob/screen_slime.dmi"
+  },
+  "parent": "/datum/hud"
+ }
+}

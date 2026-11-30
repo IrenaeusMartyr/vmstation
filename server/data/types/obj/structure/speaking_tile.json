@@ -1,0 +1,17 @@
+{
+ "/obj/structure/speaking_tile": {
+  "vars": {
+   "name": "strange tile",
+   "desc": "A weird tile that beckons you towards it. Maybe it can help you get out of this mess...",
+   "verbSay": "intones",
+   "icon": "icons/obj/structures.dmi",
+   "iconState": "speaking_tile",
+   "layer": 5,
+   "resistanceFlags": 64,
+   "speaking": false,
+   "timesSpokenTo": 0,
+   "shenanigans": []
+  },
+  "parent": "/obj/structure"
+ }
+}

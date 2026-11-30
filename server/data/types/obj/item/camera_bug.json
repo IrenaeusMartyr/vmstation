@@ -1,0 +1,26 @@
+{
+ "/obj/item/camera_bug": {
+  "vars": {
+   "name": "camera bug",
+   "desc": "For illicit snooping through the camera network.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "camera_bug",
+   "wClass": 1,
+   "itemState": "camera_bug",
+   "throwSpeed": 4,
+   "throwRange": 20,
+   "itemFlags": 128,
+   "current": null,
+   "lastNetUpdate": 0,
+   "buggedCameras": [],
+   "trackMode": 0,
+   "lastTracked": 0,
+   "refreshInterval": 50,
+   "trackedName": null,
+   "tracking": null,
+   "lastFound": null,
+   "lastSeen": null
+  },
+  "parent": "/obj/item"
+ }
+}

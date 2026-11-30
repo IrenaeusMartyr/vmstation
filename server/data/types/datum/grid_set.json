@@ -1,0 +1,6 @@
+{
+ "/datum/grid_set": {
+  "vars": {},
+  "parent": "/datum"
+ }
+}

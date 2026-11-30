@@ -1,0 +1,159 @@
+{
+ "/datum/gas": {
+  "vars": {
+   "id": "",
+   "specificHeat": 0,
+   "name": "",
+   "gasOverlay": "",
+   "molesVisible": null,
+   "dangerous": false,
+   "fusionPower": 0,
+   "rarity": 0
+  },
+  "parent": "/datum"
+ },
+ "/datum/gas/bz": {
+  "vars": {
+   "id": "bz",
+   "specificHeat": 20,
+   "name": "BZ",
+   "dangerous": true,
+   "fusionPower": 8,
+   "rarity": 400
+  },
+  "parent": "/datum/gas"
+ },
+ "/datum/gas/carbon_dioxide": {
+  "vars": {
+   "id": "co2",
+   "specificHeat": 30,
+   "name": "Carbon Dioxide",
+   "rarity": 700
+  },
+  "parent": "/datum/gas"
+ },
+ "/datum/gas/hypernoblium": {
+  "vars": {
+   "id": "nob",
+   "specificHeat": 2000,
+   "name": "Hyper-noblium",
+   "gasOverlay": "freon",
+   "molesVisible": 0.25,
+   "dangerous": true,
+   "rarity": 50
+  },
+  "parent": "/datum/gas"
+ },
+ "/datum/gas/miasma": {
+  "vars": {
+   "id": "miasma",
+   "specificHeat": 20,
+   "name": "Miasma",
+   "gasOverlay": "miasma",
+   "molesVisible": 15,
+   "rarity": 250
+  },
+  "parent": "/datum/gas"
+ },
+ "/datum/gas/nitrogen": {
+  "vars": {
+   "id": "n2",
+   "specificHeat": 20,
+   "name": "Nitrogen",
+   "rarity": 1000
+  },
+  "parent": "/datum/gas"
+ },
+ "/datum/gas/nitrous_oxide": {
+  "vars": {
+   "id": "n2o",
+   "specificHeat": 40,
+   "name": "Nitrous Oxide",
+   "gasOverlay": "nitrous_oxide",
+   "molesVisible": 0.5,
+   "fusionPower": 10,
+   "dangerous": true,
+   "rarity": 600
+  },
+  "parent": "/datum/gas"
+ },
+ "/datum/gas/nitryl": {
+  "vars": {
+   "id": "no2",
+   "specificHeat": 20,
+   "name": "Nitryl",
+   "gasOverlay": "nitryl",
+   "molesVisible": 0.25,
+   "dangerous": true,
+   "fusionPower": 16,
+   "rarity": 100
+  },
+  "parent": "/datum/gas"
+ },
+ "/datum/gas/oxygen": {
+  "vars": {
+   "id": "o2",
+   "specificHeat": 20,
+   "name": "Oxygen",
+   "rarity": 900
+  },
+  "parent": "/datum/gas"
+ },
+ "/datum/gas/plasma": {
+  "vars": {
+   "id": "plasma",
+   "specificHeat": 200,
+   "name": "Plasma",
+   "gasOverlay": "plasma",
+   "molesVisible": 0.25,
+   "dangerous": true,
+   "rarity": 800
+  },
+  "parent": "/datum/gas"
+ },
+ "/datum/gas/pluoxium": {
+  "vars": {
+   "id": "pluox",
+   "specificHeat": 80,
+   "name": "Pluoxium",
+   "fusionPower": -10,
+   "rarity": 200
+  },
+  "parent": "/datum/gas"
+ },
+ "/datum/gas/stimulum": {
+  "vars": {
+   "id": "stim",
+   "specificHeat": 5,
+   "name": "Stimulum",
+   "fusionPower": 7,
+   "rarity": 1
+  },
+  "parent": "/datum/gas"
+ },
+ "/datum/gas/tritium": {
+  "vars": {
+   "id": "tritium",
+   "specificHeat": 10,
+   "name": "Tritium",
+   "gasOverlay": "tritium",
+   "molesVisible": 0.25,
+   "dangerous": true,
+   "fusionPower": 1,
+   "rarity": 300
+  },
+  "parent": "/datum/gas"
+ },
+ "/datum/gas/water_vapor": {
+  "vars": {
+   "id": "water_vapor",
+   "specificHeat": 40,
+   "name": "Water Vapor",
+   "gasOverlay": "water_vapor",
+   "molesVisible": 0.25,
+   "fusionPower": 8,
+   "rarity": 500
+  },
+  "parent": "/datum/gas"
+ }
+}

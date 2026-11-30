@@ -1,0 +1,59 @@
+{
+ "/obj/item/defibrillator": {
+  "vars": {
+   "name": "defibrillator",
+   "desc": "A device that delivers powerful shocks to detachable paddles that resuscitate incapacitated patients.",
+   "icon": "icons/obj/defib.dmi",
+   "iconState": "defibunit",
+   "itemState": "defibunit",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "slotFlags": 1024,
+   "force": 5,
+   "throwforce": 6,
+   "wClass": 4,
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/toggle_paddles"
+    }
+   ],
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 50,
+    "acid": 50
+   },
+   "on": false,
+   "safety": true,
+   "powered": false,
+   "combat": false,
+   "grabGhost": false
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/defibrillator/compact": {
+  "vars": {
+   "name": "compact defibrillator",
+   "desc": "A belt-equipped defibrillator that can be rapidly deployed.",
+   "iconState": "defibcompact",
+   "itemState": "defibcompact",
+   "wClass": 3,
+   "slotFlags": 512
+  },
+  "parent": "/obj/item/defibrillator"
+ },
+ "/obj/item/defibrillator/compact/combat": {
+  "vars": {
+   "name": "combat defibrillator",
+   "desc": "A belt-equipped blood-red defibrillator that can be rapidly deployed. Does not have the restrictions or safeties of conventional defibrillators and can revive through space suits.",
+   "combat": true,
+   "safety": false
+  },
+  "parent": "/obj/item/defibrillator/compact"
+ }
+}

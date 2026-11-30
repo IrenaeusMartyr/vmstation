@@ -1,0 +1,4518 @@
+{
+ "/datum/outfit": {
+  "vars": {
+   "name": "Naked",
+   "uniform": null,
+   "suit": null,
+   "back": null,
+   "belt": null,
+   "gloves": null,
+   "shoes": null,
+   "head": null,
+   "mask": null,
+   "neck": null,
+   "ears": null,
+   "glasses": null,
+   "id": null,
+   "lPocket": null,
+   "rPocket": null,
+   "suitStore": null,
+   "rHand": null,
+   "lHand": null,
+   "toggleHelmet": true,
+   "internalsSlot": null,
+   "backpackContents": null,
+   "implants": null,
+   "undershirt": null,
+   "accessory": null,
+   "canBeAdminEquipped": true,
+   "updateIdName": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/outfit/abductor": {
+  "vars": {
+   "name": "Abductor Basic",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/abductor"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/combat"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/abductor"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/abductor/agent": {
+  "vars": {
+   "name": "Abductor Agent",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/abductor"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/abductor/vest"
+   },
+   "suitStore": {
+    "$type": "/obj/item/abductor/baton"
+   },
+   "belt": {
+    "$type": "/obj/item/storage/belt/military/abductor/full"
+   },
+   "backpackContents": {
+    "/obj/item/gun/energy/alien": 1,
+    "/obj/item/abductor/silencer": 1
+   }
+  },
+  "parent": "/datum/outfit/abductor"
+ },
+ "/datum/outfit/abductor/scientist": {
+  "vars": {
+   "name": "Abductor Scientist",
+   "backpackContents": {
+    "/obj/item/abductor/gizmo": 1
+   }
+  },
+  "parent": "/datum/outfit/abductor"
+ },
+ "/datum/outfit/abductorcorpse": {
+  "vars": {
+   "name": "Abductor Corpse",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/color/grey"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/combat"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/ashwalker": {
+  "vars": {
+   "name": "Ashwalker",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/gladiator"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/costume/gladiator/ash_walker"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/assassin": {
+  "vars": {
+   "name": "Assassin",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/suit/black"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/black"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/black"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/sunglasses"
+   },
+   "lPocket": {
+    "$type": "/obj/item/melee/transforming/energy/sword/saber"
+   },
+   "lHand": {
+    "$type": "/obj/item/storage/secure/briefcase"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/syndicate"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/heads"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/beachbum": {
+  "vars": {
+   "name": "Beach Bum",
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/sunglasses"
+   },
+   "rPocket": {
+    "$type": "/obj/item/storage/wallet/random"
+   },
+   "lPocket": {
+    "$raw": "/obj/item/reagent_containers/food/snacks/pizzaslice/dank;"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/pants/youngfolksjeans"
+   },
+   "id": {
+    "$type": "/obj/item/card/id"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/bee_terrorist": {
+  "vars": {
+   "name": "BLF Operative",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/color/yellow"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/hooded/bee_costume"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/yellow"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/yellow"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "belt": {
+    "$type": "/obj/item/storage/belt/fannypack/yellow/bee_terrorist"
+   },
+   "id": {
+    "$type": "/obj/item/card/id"
+   },
+   "lPocket": {
+    "$type": "/obj/item/paper/fluff/bee_objectives"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/rat/bee"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/bountyarmor": {
+  "vars": {
+   "name": "Bounty Hunter - Armored",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/prisoner"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/hunter"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hunter"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/combat"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/jackboots"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas/hunter"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/sunglasses/garb"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "lPocket": {
+    "$type": "/obj/item/tank/internals/plasma/full"
+   },
+   "rPocket": {
+    "$type": "/obj/item/restraints/handcuffs/cable"
+   },
+   "id": {
+    "$type": "/obj/item/card/id"
+   },
+   "rHand": {
+    "$type": "/obj/item/flamethrower/full/tank"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/bountyhook": {
+  "vars": {
+   "name": "Bounty Hunter - Hook",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/prisoner"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/scarecrow_hat"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/botanic_leather"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/jackboots"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/scarecrow"
+   },
+   "rPocket": {
+    "$type": "/obj/item/restraints/handcuffs/cable"
+   },
+   "id": {
+    "$type": "/obj/item/card/id"
+   },
+   "rHand": {
+    "$type": "/obj/item/gun/ballistic/shotgun/doublebarrel/hook"
+   },
+   "backpackContents": {
+    "/obj/item/ammo_casing/shotgun/incapacitate": 6
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/bountysynth": {
+  "vars": {
+   "name": "Bounty Hunter - Synth",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/prisoner"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/riot"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/jackboots"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/eyepatch"
+   },
+   "rPocket": {
+    "$type": "/obj/item/restraints/handcuffs/cable"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "id": {
+    "$type": "/obj/item/card/id"
+   },
+   "rHand": {
+    "$type": "/obj/item/storage/firstaid/regular"
+   },
+   "lHand": {
+    "$type": "/obj/item/pinpointer/shuttle"
+   },
+   "backpackContents": {
+    "/obj/item/bountytrap": 4
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/butler": {
+  "vars": {
+   "name": "Butler",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/suit/black_really"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/laceup"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/bowler"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/monocle"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/white"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/cat_butcher": {
+  "vars": {
+   "name": "Cat Butcher Uniform",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/medical/doctor/green"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/apron/surgical"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/white"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/latex/nitrile"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/satchel/med"
+   },
+   "id": {
+    "$type": "/obj/item/card/id"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/hud/health"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/centcom": {
+  "vars": {},
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/centcom/commander": {
+  "vars": {
+   "name": "CentCom Commander",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/centcom/commander"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/bulletproof"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/combat/swat"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/combat"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_cent/commander"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/eyepatch"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/cigarette/cigar/cohiba"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/centhat"
+   },
+   "belt": {
+    "$type": "/obj/item/gun/ballistic/revolver/mateba"
+   },
+   "rPocket": {
+    "$type": "/obj/item/lighter"
+   },
+   "lPocket": {
+    "$type": "/obj/item/ammo_box/a357"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/satchel/leather"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/centcom"
+   }
+  },
+  "parent": "/datum/outfit/centcom"
+ },
+ "/datum/outfit/centcom_official": {
+  "vars": {
+   "name": "CentCom Official",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/centcom/officer"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/black"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/black"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_cent"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/sunglasses"
+   },
+   "belt": {
+    "$type": "/obj/item/gun/energy/e_gun"
+   },
+   "lPocket": {
+    "$type": "/obj/item/pen"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/satchel"
+   },
+   "rPocket": {
+    "$type": "/obj/item/pda/heads"
+   },
+   "lHand": {
+    "$type": "/obj/item/clipboard"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/centcom"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/chrono_agent": {
+  "vars": {
+   "name": "Timeline Eradication Agent",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/color/white"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/chronos"
+   },
+   "back": {
+    "$type": "/obj/item/chrono_eraser"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/chronos"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/breath"
+   },
+   "suitStore": {
+    "$type": "/obj/item/tank/internals/oxygen"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/contractor_partner": {
+  "vars": {
+   "name": "Contractor Support Unit",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/chameleon"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/chameleon"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/chameleon"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/cigarette/syndicate"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/chameleon/noslip"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/chameleon"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/syndicate"
+   },
+   "rHand": {
+    "$type": "/obj/item/storage/toolbox/syndicate"
+   },
+   "backpackContents": [
+    {
+     "$type": "/obj/item/storage/box/survival"
+    },
+    {
+     "$type": "/obj/item/implanter/uplink"
+    },
+    {
+     "$type": "/obj/item/clothing/mask/chameleon"
+    },
+    {
+     "$type": "/obj/item/storage/fancy/cigarettes/cigpack_syndicate"
+    },
+    {
+     "$type": "/obj/item/lighter"
+    }
+   ]
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/cryobartender": {
+  "vars": {
+   "name": "Cryogenic Bartender",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/civilian/bartender"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/black"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/vest"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/sunglasses/reagent"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/ctf": {
+  "vars": {
+   "name": "CTF",
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/syndicate"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/shielded/ctf"
+   },
+   "toggleHelmet": false,
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/combat"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/combat"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/away"
+   },
+   "belt": {
+    "$type": "/obj/item/gun/ballistic/automatic/pistol/deagle/ctf"
+   },
+   "lPocket": {
+    "$type": "/obj/item/ammo_box/magazine/recharge/ctf"
+   },
+   "rPocket": {
+    "$type": "/obj/item/ammo_box/magazine/recharge/ctf"
+   },
+   "rHand": {
+    "$type": "/obj/item/gun/ballistic/automatic/laser/ctf"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/ctf/blue": {
+  "vars": {
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/shielded/ctf/blue"
+   },
+   "rHand": {
+    "$type": "/obj/item/gun/ballistic/automatic/laser/ctf/blue"
+   },
+   "lPocket": {
+    "$type": "/obj/item/ammo_box/magazine/recharge/ctf/blue"
+   },
+   "rPocket": {
+    "$type": "/obj/item/ammo_box/magazine/recharge/ctf/blue"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/centcom"
+   }
+  },
+  "parent": "/datum/outfit/ctf"
+ },
+ "/datum/outfit/ctf/blue/instagib": {
+  "vars": {
+   "rHand": {
+    "$type": "/obj/item/gun/energy/laser/instakill/blue"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/jackboots/fast"
+   }
+  },
+  "parent": "/datum/outfit/ctf/blue"
+ },
+ "/datum/outfit/ctf/instagib": {
+  "vars": {
+   "rHand": {
+    "$type": "/obj/item/gun/energy/laser/instakill"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/jackboots/fast"
+   }
+  },
+  "parent": "/datum/outfit/ctf"
+ },
+ "/datum/outfit/ctf/red": {
+  "vars": {
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/shielded/ctf/red"
+   },
+   "rHand": {
+    "$type": "/obj/item/gun/ballistic/automatic/laser/ctf/red"
+   },
+   "lPocket": {
+    "$type": "/obj/item/ammo_box/magazine/recharge/ctf/red"
+   },
+   "rPocket": {
+    "$type": "/obj/item/ammo_box/magazine/recharge/ctf/red"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/syndicate_command"
+   }
+  },
+  "parent": "/datum/outfit/ctf"
+ },
+ "/datum/outfit/ctf/red/instagib": {
+  "vars": {
+   "rHand": {
+    "$type": "/obj/item/gun/energy/laser/instakill/red"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/jackboots/fast"
+   }
+  },
+  "parent": "/datum/outfit/ctf/red"
+ },
+ "/datum/outfit/death_commando": {
+  "vars": {
+   "name": "Death Commando",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/centcom/commander"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/deathsquad"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/combat/swat"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/combat"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas/sechailer/swat"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/hud/toggle/thermal"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/security"
+   },
+   "lPocket": {
+    "$type": "/obj/item/melee/transforming/energy/sword/saber"
+   },
+   "rPocket": {
+    "$type": "/obj/item/shield/energy"
+   },
+   "suitStore": {
+    "$type": "/obj/item/tank/internals/emergency_oxygen/double"
+   },
+   "belt": {
+    "$type": "/obj/item/gun/ballistic/revolver/mateba"
+   },
+   "rHand": {
+    "$type": "/obj/item/gun/energy/pulse/loyalpin"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/centcom"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_cent/alt"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box": 1,
+    "/obj/item/ammo_box/a357": 1,
+    "/obj/item/storage/firstaid/regular": 1,
+    "/obj/item/storage/box/flashbangs": 1,
+    "/obj/item/flashlight": 1,
+    "/obj/item/grenade/c4/x4": 1
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/death_commando/officer": {
+  "vars": {
+   "name": "Death Commando Officer",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/beret"
+   }
+  },
+  "parent": "/datum/outfit/death_commando"
+ },
+ "/datum/outfit/debug": {
+  "vars": {
+   "name": "Debug outfit",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/misc/patriotsuit"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/syndi/elite"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/magboots/advance"
+   },
+   "suitStore": {
+    "$type": "/obj/item/tank/internals/oxygen"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas/welding"
+   },
+   "belt": {
+    "$type": "/obj/item/storage/belt/utility/chief/full"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/combat"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/ert"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/meson/night"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_cent/commander"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/holding"
+   },
+   "backpackContents": {
+    "/obj/item/card/emag": 1,
+    "/obj/item/flashlight/emp/debug": 1,
+    "/obj/item/construction/rcd/combat": 1,
+    "/obj/item/gun/magic/wand/resurrection/debug": 1,
+    "/obj/item/melee/transforming/energy/axe": 1,
+    "/obj/item/storage/part_replacer/bluespace/tier4": 1
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/demonic_friend": {
+  "vars": {
+   "name": "Demonic Friend",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/misc/assistantformal"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/laceup"
+   },
+   "rPocket": {
+    "$type": "/obj/item/radio/off"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack"
+   },
+   "implants": [
+    {
+     "$type": "/obj/item/implant/mindshield"
+    }
+   ],
+   "id": {
+    "$type": "/obj/item/card/id"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/ert": {
+  "vars": {
+   "name": "ERT Common",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/centcom/officer"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/combat/swat"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/combat"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_cent/alt"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/ert/chaplain": {
+  "vars": {
+   "name": "ERT Chaplain",
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/ert/paranormal/inquisitor"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/ert/chaplain"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/hud/health"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/cultpack"
+   },
+   "belt": {
+    "$type": "/obj/item/storage/belt/soulstone"
+   },
+   "backpackContents": {
+    "$raw": "list(/obj/item/storage/box/engineer=1, /obj/item/nullrod=1, /obj/item/clothing/mask/gas/sechailer=1, /obj/item/gun/energy/e_gun=1, )"
+   }
+  },
+  "parent": "/datum/outfit/ert"
+ },
+ "/datum/outfit/ert/chaplain/inquisitor": {
+  "vars": {
+   "name": "Inquisition Chaplain",
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/ert/paranormal/inquisitor"
+   },
+   "belt": {
+    "$type": "/obj/item/storage/belt/soulstone/full/chappy"
+   },
+   "backpackContents": {
+    "$raw": "list(/obj/item/storage/box/engineer=1, /obj/item/grenade/chem_grenade/holy=1, /obj/item/nullrod=1, /obj/item/clothing/mask/gas/sechailer=1, /obj/item/gun/energy/e_gun=1, )"
+   }
+  },
+  "parent": "/datum/outfit/ert/chaplain"
+ },
+ "/datum/outfit/ert/commander": {
+  "vars": {
+   "name": "ERT Commander",
+   "id": {
+    "$type": "/obj/item/card/id/ert"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/ert"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/hud/security/sunglasses"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/ert"
+   },
+   "belt": {
+    "$type": "/obj/item/storage/belt/security/full"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box/engineer": 1,
+    "/obj/item/melee/baton/loaded": 1,
+    "/obj/item/clothing/mask/gas/sechailer": 1,
+    "/obj/item/gun/energy/e_gun": 1
+   },
+   "lPocket": {
+    "$type": "/obj/item/switchblade"
+   }
+  },
+  "parent": "/datum/outfit/ert"
+ },
+ "/datum/outfit/ert/commander/alert": {
+  "vars": {
+   "name": "ERT Commander - High Alert",
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/thermal/eyepatch"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box/engineer": 1,
+    "/obj/item/melee/baton/loaded": 1,
+    "/obj/item/clothing/mask/gas/sechailer/swat": 1,
+    "/obj/item/gun/energy/pulse/pistol/loyalpin": 1
+   },
+   "lPocket": {
+    "$type": "/obj/item/melee/transforming/energy/sword/saber"
+   }
+  },
+  "parent": "/datum/outfit/ert/commander"
+ },
+ "/datum/outfit/ert/commander/inquisitor": {
+  "vars": {
+   "name": "Inquisition Commander",
+   "rHand": {
+    "$type": "/obj/item/nullrod/scythe/talking/chainsword"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/ert/paranormal"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box/engineer": 1,
+    "/obj/item/clothing/mask/gas/sechailer": 1,
+    "/obj/item/gun/energy/e_gun": 1
+   }
+  },
+  "parent": "/datum/outfit/ert/commander"
+ },
+ "/datum/outfit/ert/engineer": {
+  "vars": {
+   "name": "ERT Engineer",
+   "id": {
+    "$type": "/obj/item/card/id/ert/Engineer"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/ert/engi"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/meson/engine"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/ert/engineer"
+   },
+   "belt": {
+    "$type": "/obj/item/storage/belt/utility/full"
+   },
+   "lPocket": {
+    "$type": "/obj/item/rcd_ammo/large"
+   },
+   "rHand": {
+    "$type": "/obj/item/storage/firstaid/regular"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box/engineer": 1,
+    "/obj/item/melee/baton/loaded": 1,
+    "/obj/item/clothing/mask/gas/sechailer": 1,
+    "/obj/item/gun/energy/e_gun": 1,
+    "/obj/item/construction/rcd/loaded": 1
+   }
+  },
+  "parent": "/datum/outfit/ert"
+ },
+ "/datum/outfit/ert/engineer/alert": {
+  "vars": {
+   "name": "ERT Engineer - High Alert",
+   "backpackContents": {
+    "/obj/item/storage/box/engineer": 1,
+    "/obj/item/melee/baton/loaded": 1,
+    "/obj/item/clothing/mask/gas/sechailer/swat": 1,
+    "/obj/item/gun/energy/pulse/pistol/loyalpin": 1,
+    "/obj/item/construction/rcd/combat": 1
+   }
+  },
+  "parent": "/datum/outfit/ert/engineer"
+ },
+ "/datum/outfit/ert/janitor": {
+  "vars": {
+   "name": "ERT Janitor",
+   "id": {
+    "$type": "/obj/item/card/id/ert/Janitor"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/ert/jani"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/night"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack"
+   },
+   "belt": {
+    "$type": "/obj/item/storage/belt/janitor/full"
+   },
+   "rPocket": {
+    "$type": "/obj/item/grenade/chem_grenade/cleaner"
+   },
+   "lPocket": {
+    "$type": "/obj/item/grenade/chem_grenade/cleaner"
+   },
+   "lHand": {
+    "$type": "/obj/item/storage/bag/trash/bluespace"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box/engineer": 1,
+    "/obj/item/storage/box/lights/mixed": 1,
+    "/obj/item/melee/baton/loaded": 1,
+    "/obj/item/clothing/mask/gas/sechailer": 1,
+    "/obj/item/mop/advanced": 1,
+    "/obj/item/reagent_containers/glass/bucket": 1,
+    "/obj/item/grenade/clusterbuster/cleaner": 1
+   }
+  },
+  "parent": "/datum/outfit/ert"
+ },
+ "/datum/outfit/ert/janitor/heavy": {
+  "vars": {
+   "name": "ERT Janitor - Heavy Duty",
+   "rHand": {
+    "$type": "/obj/item/reagent_containers/spray/chemsprayer/janitor"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box/engineer": 1,
+    "/obj/item/storage/box/lights/mixed": 1,
+    "/obj/item/melee/baton/loaded": 1,
+    "/obj/item/clothing/mask/gas/sechailer": 1,
+    "/obj/item/grenade/clusterbuster/cleaner": 3
+   }
+  },
+  "parent": "/datum/outfit/ert/janitor"
+ },
+ "/datum/outfit/ert/medic": {
+  "vars": {
+   "name": "ERT Medic",
+   "id": {
+    "$type": "/obj/item/card/id/ert/Medical"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/ert/med"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/hud/health"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/ert/medical"
+   },
+   "belt": {
+    "$type": "/obj/item/storage/belt/medical"
+   },
+   "rHand": {
+    "$type": "/obj/item/storage/firstaid/regular"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box/engineer": 1,
+    "/obj/item/melee/baton/loaded": 1,
+    "/obj/item/clothing/mask/gas/sechailer": 1,
+    "/obj/item/gun/energy/e_gun": 1,
+    "/obj/item/reagent_containers/hypospray/combat": 1,
+    "/obj/item/gun/medbeam": 1
+   }
+  },
+  "parent": "/datum/outfit/ert"
+ },
+ "/datum/outfit/ert/medic/alert": {
+  "vars": {
+   "name": "ERT Medic - High Alert",
+   "backpackContents": {
+    "/obj/item/storage/box/engineer": 1,
+    "/obj/item/melee/baton/loaded": 1,
+    "/obj/item/clothing/mask/gas/sechailer/swat": 1,
+    "/obj/item/gun/energy/pulse/pistol/loyalpin": 1,
+    "/obj/item/reagent_containers/hypospray/combat/nanites": 1,
+    "/obj/item/gun/medbeam": 1
+   }
+  },
+  "parent": "/datum/outfit/ert/medic"
+ },
+ "/datum/outfit/ert/medic/inquisitor": {
+  "vars": {
+   "name": "Inquisition Medic",
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/ert/paranormal/inquisitor"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box/engineer": 1,
+    "/obj/item/melee/baton/loaded": 1,
+    "/obj/item/clothing/mask/gas/sechailer": 1,
+    "/obj/item/gun/energy/e_gun": 1,
+    "/obj/item/reagent_containers/hypospray/combat": 1,
+    "/obj/item/reagent_containers/hypospray/combat/heresypurge": 1,
+    "/obj/item/gun/medbeam": 1
+   }
+  },
+  "parent": "/datum/outfit/ert/medic"
+ },
+ "/datum/outfit/ert/security": {
+  "vars": {
+   "name": "ERT Security",
+   "id": {
+    "$type": "/obj/item/card/id/ert/Security"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/ert/sec"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/hud/security/sunglasses"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/ert/security"
+   },
+   "belt": {
+    "$type": "/obj/item/storage/belt/security/full"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box/engineer": 1,
+    "/obj/item/storage/box/handcuffs": 1,
+    "/obj/item/clothing/mask/gas/sechailer": 1,
+    "/obj/item/gun/energy/e_gun/stun": 1,
+    "/obj/item/melee/baton/loaded": 1
+   }
+  },
+  "parent": "/datum/outfit/ert"
+ },
+ "/datum/outfit/ert/security/alert": {
+  "vars": {
+   "name": "ERT Security - High Alert",
+   "backpackContents": {
+    "/obj/item/storage/box/engineer": 1,
+    "/obj/item/storage/box/handcuffs": 1,
+    "/obj/item/clothing/mask/gas/sechailer/swat": 1,
+    "/obj/item/melee/baton/loaded": 1,
+    "/obj/item/gun/energy/pulse/carbine/loyalpin": 1
+   }
+  },
+  "parent": "/datum/outfit/ert/security"
+ },
+ "/datum/outfit/ert/security/inquisitor": {
+  "vars": {
+   "name": "Inquisition Security",
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/ert/paranormal/inquisitor"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box/engineer": 1,
+    "/obj/item/storage/box/handcuffs": 1,
+    "/obj/item/clothing/mask/gas/sechailer": 1,
+    "/obj/item/gun/energy/e_gun/stun": 1,
+    "/obj/item/melee/baton/loaded": 1,
+    "/obj/item/construction/rcd/loaded": 1
+   }
+  },
+  "parent": "/datum/outfit/ert/security"
+ },
+ "/datum/outfit/ghost_cultist": {
+  "vars": {
+   "name": "Cultist Ghost",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/color/black/ghost"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/hooded/cultrobes/alt/ghost"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/cult/alt/ghost"
+   },
+   "rHand": {
+    "$type": "/obj/item/melee/cultblade/ghost"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/hermit": {
+  "vars": {
+   "name": "Lavaland hermit",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/color/grey/glorf"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/black"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/breath"
+   },
+   "lPocket": {
+    "$type": "/obj/item/tank/internals/emergency_oxygen"
+   },
+   "rPocket": {
+    "$type": "/obj/item/flashlight/glowstick"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/hotelstaff": {
+  "vars": {
+   "name": "Hotel Staff",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/misc/assistantformal"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/laceup"
+   },
+   "rPocket": {
+    "$type": "/obj/item/radio/off"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack"
+   },
+   "implants": [
+    {
+     "$type": "/obj/item/implant/mindshield"
+    }
+   ]
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/hotelstaff/security": {
+  "vars": {
+   "name": "Hotel Security",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/security/officer/blueshirt"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/jackboots"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/vest/blueshirt"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/blueshirt"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/security"
+   },
+   "belt": {
+    "$type": "/obj/item/storage/belt/security/full"
+   }
+  },
+  "parent": "/datum/outfit/hotelstaff"
+ },
+ "/datum/outfit/job": {
+  "vars": {
+   "name": "Standard Gear",
+   "jobtype": null,
+   "uniform": {
+    "$type": "/obj/item/clothing/under/color/grey"
+   },
+   "id": {
+    "$type": "/obj/item/card/id"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "belt": {
+    "$type": "/obj/item/pda"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/black"
+   },
+   "box": {
+    "$type": "/obj/item/storage/box/survival"
+   },
+   "backpack": {
+    "$type": "/obj/item/storage/backpack"
+   },
+   "satchel": {
+    "$type": "/obj/item/storage/backpack/satchel"
+   },
+   "duffelbag": {
+    "$type": "/obj/item/storage/backpack/duffelbag"
+   },
+   "pdaSlot": 5
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/job/assistant": {
+  "vars": {
+   "name": "Assistant",
+   "jobtype": {
+    "$type": "/datum/job/assistant"
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/atmos": {
+  "vars": {
+   "name": "Atmospheric Technician",
+   "jobtype": {
+    "$type": "/datum/job/atmos"
+   },
+   "belt": {
+    "$type": "/obj/item/storage/belt/utility/atmostech"
+   },
+   "lPocket": {
+    "$type": "/obj/item/pda/atmos"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_eng"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/engineering/atmospheric_technician"
+   },
+   "rPocket": {
+    "$type": "/obj/item/analyzer"
+   },
+   "backpack": {
+    "$type": "/obj/item/storage/backpack/industrial"
+   },
+   "satchel": {
+    "$type": "/obj/item/storage/backpack/satchel/eng"
+   },
+   "duffelbag": {
+    "$type": "/obj/item/storage/backpack/duffelbag/engineering"
+   },
+   "box": {
+    "$type": "/obj/item/storage/box/engineer"
+   },
+   "pdaSlot": 15,
+   "backpackContents": {
+    "/obj/item/modular_computer/tablet/preset/advanced": 1
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/atmos/rig": {
+  "vars": {
+   "name": "Atmospheric Technician (Hardsuit)",
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/engine/atmos"
+   },
+   "suitStore": {
+    "$type": "/obj/item/tank/internals/oxygen"
+   },
+   "internalsSlot": 17
+  },
+  "parent": "/datum/outfit/job/atmos"
+ },
+ "/datum/outfit/job/bartender": {
+  "vars": {
+   "name": "Bartender",
+   "jobtype": {
+    "$type": "/datum/job/bartender"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/sunglasses/reagent"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/bar"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_srv"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/civilian/bartender"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/vest"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box/beanbag": 1
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/laceup"
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/botanist": {
+  "vars": {
+   "name": "Botanist",
+   "jobtype": {
+    "$type": "/datum/job/hydro"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/botanist"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_srv"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/civilian/hydroponics"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/apron"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/botanic_leather"
+   },
+   "suitStore": {
+    "$type": "/obj/item/plant_analyzer"
+   },
+   "backpack": {
+    "$type": "/obj/item/storage/backpack/botany"
+   },
+   "satchel": {
+    "$type": "/obj/item/storage/backpack/satchel/hyd"
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/captain": {
+  "vars": {
+   "name": "Captain",
+   "jobtype": {
+    "$type": "/datum/job/captain"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/gold"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/captain"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/sunglasses"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/heads/captain/alt"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/captain"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/captain"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/vest/capcarapace"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/brown"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/caphat"
+   },
+   "backpackContents": {
+    "/obj/item/melee/classic_baton/telescopic": 1,
+    "/obj/item/station_charter": 1
+   },
+   "backpack": {
+    "$type": "/obj/item/storage/backpack/captain"
+   },
+   "satchel": {
+    "$type": "/obj/item/storage/backpack/satchel/cap"
+   },
+   "duffelbag": {
+    "$type": "/obj/item/storage/backpack/duffelbag/captain"
+   },
+   "implants": [
+    {
+     "$type": "/obj/item/implant/mindshield"
+    }
+   ],
+   "accessory": {
+    "$type": "/obj/item/clothing/accessory/medal/gold/captain"
+   },
+   "chameleonExtras": [
+    {
+     "$type": "/obj/item/gun/energy/e_gun"
+    },
+    {
+     "$type": "/obj/item/stamp/captain"
+    }
+   ]
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/captain/hardsuit": {
+  "vars": {
+   "name": "Captain (Hardsuit)",
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas/sechailer"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/swat/captain"
+   },
+   "suitStore": {
+    "$type": "/obj/item/tank/internals/oxygen"
+   }
+  },
+  "parent": "/datum/outfit/job/captain"
+ },
+ "/datum/outfit/job/cargo_tech": {
+  "vars": {
+   "name": "Cargo Technician",
+   "jobtype": {
+    "$type": "/datum/job/cargo_tech"
+   },
+   "backpackContents": {
+    "/obj/item/pipe_dispenser/belt": 1
+   },
+   "belt": {
+    "$type": "/obj/item/pda/cargo"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_cargo"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/cargo/tech"
+   },
+   "lHand": {
+    "$type": "/obj/item/export_scanner"
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/ce": {
+  "vars": {
+   "name": "Chief Engineer",
+   "jobtype": {
+    "$type": "/datum/job/chief_engineer"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/silver"
+   },
+   "belt": {
+    "$type": "/obj/item/storage/belt/utility/chief/full"
+   },
+   "lPocket": {
+    "$type": "/obj/item/pda/heads/ce"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/heads/ce"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/engineering/chief_engineer"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/brown"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/hardhat/white"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/black/ce"
+   },
+   "backpackContents": {
+    "/obj/item/melee/classic_baton/telescopic": 1,
+    "/obj/item/modular_computer/tablet/preset/advanced": 1
+   },
+   "backpack": {
+    "$type": "/obj/item/storage/backpack/industrial"
+   },
+   "satchel": {
+    "$type": "/obj/item/storage/backpack/satchel/eng"
+   },
+   "duffelbag": {
+    "$type": "/obj/item/storage/backpack/duffelbag/engineering"
+   },
+   "box": {
+    "$type": "/obj/item/storage/box/engineer"
+   },
+   "pdaSlot": 15,
+   "chameleonExtras": {
+    "$type": "/obj/item/stamp/ce"
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/ce/rig": {
+  "vars": {
+   "name": "Chief Engineer (Hardsuit)",
+   "mask": {
+    "$type": "/obj/item/clothing/mask/breath"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/engine/elite"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/magboots/advance"
+   },
+   "suitStore": {
+    "$type": "/obj/item/tank/internals/oxygen"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/meson/engine"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/yellow"
+   },
+   "head": null,
+   "internalsSlot": 17
+  },
+  "parent": "/datum/outfit/job/ce"
+ },
+ "/datum/outfit/job/chaplain": {
+  "vars": {
+   "name": "Chaplain",
+   "jobtype": {
+    "$type": "/datum/job/chaplain"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/chaplain"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_srv"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/civilian/chaplain"
+   },
+   "backpackContents": {
+    "/obj/item/camera/spooky": 1
+   },
+   "backpack": {
+    "$type": "/obj/item/storage/backpack/cultpack"
+   },
+   "satchel": {
+    "$type": "/obj/item/storage/backpack/cultpack"
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/chemist": {
+  "vars": {
+   "name": "Chemist",
+   "jobtype": {
+    "$type": "/datum/job/chemist"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/science"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/chemist"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_med"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/medical/chemist"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/white"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/toggle/labcoat/chemist"
+   },
+   "backpack": {
+    "$type": "/obj/item/storage/backpack/chemistry"
+   },
+   "satchel": {
+    "$type": "/obj/item/storage/backpack/satchel/chem"
+   },
+   "duffelbag": {
+    "$type": "/obj/item/storage/backpack/duffelbag/med"
+   },
+   "chameleonExtras": {
+    "$type": "/obj/item/gun/syringe"
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/clown": {
+  "vars": {
+   "name": "Clown",
+   "jobtype": {
+    "$type": "/datum/job/clown"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/clown"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_srv"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/civilian/clown"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/clown_shoes"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas/clown_hat"
+   },
+   "lPocket": {
+    "$type": "/obj/item/bikehorn"
+   },
+   "backpackContents": {
+    "$raw": "list( /obj/item/stamp/clown = 1, /obj/item/reagent_containers/spray/waterflower = 1, /obj/item/reagent_containers/food/snacks/grown/banana = 1, /obj/item/instrument/bikehorn = 1, )"
+   },
+   "implants": [
+    {
+     "$type": "/obj/item/implant/sad_trombone"
+    }
+   ],
+   "backpack": {
+    "$type": "/obj/item/storage/backpack/clown"
+   },
+   "satchel": {
+    "$type": "/obj/item/storage/backpack/clown"
+   },
+   "duffelbag": {
+    "$type": "/obj/item/storage/backpack/duffelbag/clown"
+   },
+   "box": {
+    "$type": "/obj/item/storage/box/hug/survival"
+   },
+   "chameleonExtras": {
+    "$type": "/obj/item/stamp/clown"
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/cmo": {
+  "vars": {
+   "name": "Chief Medical Officer",
+   "jobtype": {
+    "$type": "/datum/job/cmo"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/silver"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/heads/cmo"
+   },
+   "lPocket": {
+    "$type": "/obj/item/pinpointer/crew"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/heads/cmo"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/medical/chief_medical_officer"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/brown"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/toggle/labcoat/cmo"
+   },
+   "lHand": {
+    "$type": "/obj/item/storage/firstaid/regular"
+   },
+   "suitStore": {
+    "$type": "/obj/item/flashlight/pen"
+   },
+   "backpackContents": {
+    "/obj/item/melee/classic_baton/telescopic": 1
+   },
+   "backpack": {
+    "$type": "/obj/item/storage/backpack/medic"
+   },
+   "satchel": {
+    "$type": "/obj/item/storage/backpack/satchel/med"
+   },
+   "duffelbag": {
+    "$type": "/obj/item/storage/backpack/duffelbag/med"
+   },
+   "chameleonExtras": [
+    {
+     "$type": "/obj/item/gun/syringe"
+    },
+    {
+     "$type": "/obj/item/stamp/cmo"
+    }
+   ]
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/cmo/hardsuit": {
+  "vars": {
+   "name": "Chief Medical Officer (Hardsuit)",
+   "mask": {
+    "$type": "/obj/item/clothing/mask/breath"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/medical"
+   },
+   "suitStore": {
+    "$type": "/obj/item/tank/internals/oxygen"
+   },
+   "rPocket": {
+    "$type": "/obj/item/flashlight/pen"
+   }
+  },
+  "parent": "/datum/outfit/job/cmo"
+ },
+ "/datum/outfit/job/cook": {
+  "vars": {
+   "name": "Cook",
+   "jobtype": {
+    "$type": "/datum/job/cook"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/cook"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_srv"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/civilian/chef"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/toggle/chef"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/chefhat"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/fakemoustache/italian"
+   },
+   "backpackContents": {
+    "/obj/item/sharpener": 1
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/curator": {
+  "vars": {
+   "name": "Curator",
+   "jobtype": {
+    "$type": "/datum/job/curator"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/laceup"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/curator"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_srv"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/civilian/curator"
+   },
+   "lHand": {
+    "$type": "/obj/item/storage/bag/books"
+   },
+   "rPocket": {
+    "$type": "/obj/item/key/displaycase"
+   },
+   "lPocket": {
+    "$type": "/obj/item/laser_pointer"
+   },
+   "accessory": {
+    "$type": "/obj/item/clothing/accessory/pocketprotector/full"
+   },
+   "backpackContents": {
+    "/obj/item/choice_beacon/hero": 1,
+    "/obj/item/soapstone": 1,
+    "/obj/item/barcodescanner": 1
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/detective": {
+  "vars": {
+   "name": "Detective",
+   "jobtype": {
+    "$type": "/datum/job/detective"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/detective"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_sec/alt"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/security/detective"
+   },
+   "neck": {
+    "$type": "/obj/item/clothing/neck/tie/detective"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/brown"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/det_suit"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/black"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/fedora/det_hat"
+   },
+   "lPocket": {
+    "$type": "/obj/item/toy/crayon/white"
+   },
+   "rPocket": {
+    "$type": "/obj/item/lighter"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box/evidence": 1,
+    "/obj/item/detective_scanner": 1,
+    "/obj/item/melee/classic_baton": 1
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/cigarette"
+   },
+   "implants": [
+    {
+     "$type": "/obj/item/implant/mindshield"
+    }
+   ],
+   "chameleonExtras": [
+    {
+     "$type": "/obj/item/gun/ballistic/revolver/detective"
+    },
+    {
+     "$type": "/obj/item/clothing/glasses/sunglasses"
+    }
+   ]
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/doctor": {
+  "vars": {
+   "name": "Medical Doctor",
+   "jobtype": {
+    "$type": "/datum/job/doctor"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/medical"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_med"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/medical/doctor"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/white"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/toggle/labcoat"
+   },
+   "lHand": {
+    "$type": "/obj/item/storage/firstaid/regular"
+   },
+   "suitStore": {
+    "$type": "/obj/item/flashlight/pen"
+   },
+   "backpack": {
+    "$type": "/obj/item/storage/backpack/medic"
+   },
+   "satchel": {
+    "$type": "/obj/item/storage/backpack/satchel/med"
+   },
+   "duffelbag": {
+    "$type": "/obj/item/storage/backpack/duffelbag/med"
+   },
+   "chameleonExtras": {
+    "$type": "/obj/item/gun/syringe"
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/engineer": {
+  "vars": {
+   "name": "Station Engineer",
+   "jobtype": {
+    "$type": "/datum/job/engineer"
+   },
+   "belt": {
+    "$type": "/obj/item/storage/belt/utility/full/engi"
+   },
+   "lPocket": {
+    "$type": "/obj/item/pda/engineering"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_eng"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/engineering/engineer"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/workboots"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/hardhat"
+   },
+   "rPocket": {
+    "$type": "/obj/item/t_scanner"
+   },
+   "backpack": {
+    "$type": "/obj/item/storage/backpack/industrial"
+   },
+   "satchel": {
+    "$type": "/obj/item/storage/backpack/satchel/eng"
+   },
+   "duffelbag": {
+    "$type": "/obj/item/storage/backpack/duffelbag/engineering"
+   },
+   "box": {
+    "$type": "/obj/item/storage/box/engineer"
+   },
+   "pdaSlot": 15,
+   "backpackContents": {
+    "/obj/item/modular_computer/tablet/preset/advanced": 1
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/engineer/gloved": {
+  "vars": {
+   "name": "Station Engineer (Gloves)",
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/yellow"
+   }
+  },
+  "parent": "/datum/outfit/job/engineer"
+ },
+ "/datum/outfit/job/engineer/gloved/rig": {
+  "vars": {
+   "name": "Station Engineer (Hardsuit)",
+   "mask": {
+    "$type": "/obj/item/clothing/mask/breath"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/engine"
+   },
+   "suitStore": {
+    "$type": "/obj/item/tank/internals/oxygen"
+   },
+   "head": null,
+   "internalsSlot": 17
+  },
+  "parent": "/datum/outfit/job/engineer/gloved"
+ },
+ "/datum/outfit/job/geneticist": {
+  "vars": {
+   "name": "Geneticist",
+   "jobtype": {
+    "$type": "/datum/job/geneticist"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/geneticist"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_medsci"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/medical/geneticist"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/white"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/toggle/labcoat/genetics"
+   },
+   "suitStore": {
+    "$type": "/obj/item/flashlight/pen"
+   },
+   "lPocket": {
+    "$type": "/obj/item/sequence_scanner"
+   },
+   "backpack": {
+    "$type": "/obj/item/storage/backpack/genetics"
+   },
+   "satchel": {
+    "$type": "/obj/item/storage/backpack/satchel/gen"
+   },
+   "duffelbag": {
+    "$type": "/obj/item/storage/backpack/duffelbag/med"
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/hop": {
+  "vars": {
+   "name": "Head of Personnel",
+   "jobtype": {
+    "$type": "/datum/job/hop"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/silver"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/heads/hop"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/heads/hop"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/civilian/head_of_personnel"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/brown"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/hopcap"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box/ids": 1,
+    "/obj/item/melee/classic_baton/telescopic": 1,
+    "/obj/item/modular_computer/tablet/preset/advanced": 1
+   },
+   "chameleonExtras": [
+    {
+     "$type": "/obj/item/gun/energy/e_gun"
+    },
+    {
+     "$type": "/obj/item/stamp/hop"
+    }
+   ]
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/hos": {
+  "vars": {
+   "name": "Head of Security",
+   "jobtype": {
+    "$type": "/datum/job/hos"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/silver"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/heads/hos"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/heads/hos/alt"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/security/head_of_security"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/jackboots"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/hos/trenchcoat"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/black/hos"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/HoS/beret"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/hud/security/sunglasses"
+   },
+   "suitStore": {
+    "$type": "/obj/item/gun/energy/e_gun"
+   },
+   "rPocket": {
+    "$type": "/obj/item/assembly/flash/handheld"
+   },
+   "lPocket": {
+    "$type": "/obj/item/restraints/handcuffs"
+   },
+   "backpackContents": {
+    "/obj/item/melee/baton/loaded": 1
+   },
+   "backpack": {
+    "$type": "/obj/item/storage/backpack/security"
+   },
+   "satchel": {
+    "$type": "/obj/item/storage/backpack/satchel/sec"
+   },
+   "duffelbag": {
+    "$type": "/obj/item/storage/backpack/duffelbag/sec"
+   },
+   "box": {
+    "$type": "/obj/item/storage/box/security"
+   },
+   "implants": [
+    {
+     "$type": "/obj/item/implant/mindshield"
+    }
+   ],
+   "chameleonExtras": [
+    {
+     "$type": "/obj/item/gun/energy/e_gun/hos"
+    },
+    {
+     "$type": "/obj/item/stamp/hos"
+    }
+   ]
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/hos/hardsuit": {
+  "vars": {
+   "name": "Head of Security (Hardsuit)",
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas/sechailer"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/security/hos"
+   },
+   "suitStore": {
+    "$type": "/obj/item/tank/internals/oxygen"
+   },
+   "backpackContents": {
+    "/obj/item/melee/baton/loaded": 1,
+    "/obj/item/gun/energy/e_gun": 1
+   }
+  },
+  "parent": "/datum/outfit/job/hos"
+ },
+ "/datum/outfit/job/janitor": {
+  "vars": {
+   "name": "Janitor",
+   "jobtype": {
+    "$type": "/datum/job/janitor"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/janitor"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_srv"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/civilian/janitor"
+   },
+   "backpackContents": {
+    "/obj/item/modular_computer/tablet/preset/advanced": 1
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/lawyer": {
+  "vars": {
+   "name": "Lawyer",
+   "jobtype": {
+    "$type": "/datum/job/lawyer"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/lawyer"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_srvsec"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/civilian/lawyer/bluesuit"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/toggle/lawyer"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/laceup"
+   },
+   "lHand": {
+    "$type": "/obj/item/storage/briefcase/lawyer"
+   },
+   "lPocket": {
+    "$type": "/obj/item/laser_pointer"
+   },
+   "rPocket": {
+    "$type": "/obj/item/clothing/accessory/lawyers_badge"
+   },
+   "chameleonExtras": {
+    "$type": "/obj/item/stamp/law"
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/mime": {
+  "vars": {
+   "name": "Mime",
+   "jobtype": {
+    "$type": "/datum/job/mime"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/mime"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_srv"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/civilian/mime"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas/mime"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/white"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/frenchberet"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/suspenders"
+   },
+   "backpackContents": {
+    "/obj/item/book/mimery": 1,
+    "/obj/item/reagent_containers/food/drinks/bottle/bottleofnothing": 1
+   },
+   "backpack": {
+    "$type": "/obj/item/storage/backpack/mime"
+   },
+   "satchel": {
+    "$type": "/obj/item/storage/backpack/mime"
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/miner": {
+  "vars": {
+   "name": "Shaft Miner",
+   "jobtype": {
+    "$type": "/datum/job/mining"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/shaftminer"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_cargo/mining"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/workboots/mining"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/black"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/cargo/miner/lavaland"
+   },
+   "lPocket": {
+    "$type": "/obj/item/reagent_containers/hypospray/medipen/survival"
+   },
+   "rPocket": {
+    "$type": "/obj/item/storage/bag/ore"
+   },
+   "backpackContents": {
+    "/obj/item/flashlight/seclite": 1,
+    "/obj/item/kitchen/knife/combat/survival": 1,
+    "/obj/item/mining_voucher": 1,
+    "/obj/item/stack/marker_beacon/ten": 1
+   },
+   "backpack": {
+    "$type": "/obj/item/storage/backpack/explorer"
+   },
+   "satchel": {
+    "$type": "/obj/item/storage/backpack/satchel/explorer"
+   },
+   "duffelbag": {
+    "$type": "/obj/item/storage/backpack/duffelbag"
+   },
+   "box": {
+    "$type": "/obj/item/storage/box/survival_mining"
+   },
+   "chameleonExtras": {
+    "$type": "/obj/item/gun/energy/kinetic_accelerator"
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/miner/equipped": {
+  "vars": {
+   "name": "Shaft Miner (Equipment)",
+   "suit": {
+    "$type": "/obj/item/clothing/suit/hooded/explorer"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas/explorer"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/meson"
+   },
+   "suitStore": {
+    "$type": "/obj/item/tank/internals/oxygen"
+   },
+   "internalsSlot": 17,
+   "backpackContents": {
+    "/obj/item/flashlight/seclite": 1,
+    "/obj/item/kitchen/knife/combat/survival": 1,
+    "/obj/item/mining_voucher": 1,
+    "/obj/item/t_scanner/adv_mining_scanner/lesser": 1,
+    "/obj/item/gun/energy/kinetic_accelerator": 1,
+    "/obj/item/stack/marker_beacon/ten": 1
+   }
+  },
+  "parent": "/datum/outfit/job/miner"
+ },
+ "/datum/outfit/job/miner/equipped/hardsuit": {
+  "vars": {
+   "name": "Shaft Miner (Equipment + Hardsuit)",
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/mining"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/breath"
+   }
+  },
+  "parent": "/datum/outfit/job/miner/equipped"
+ },
+ "/datum/outfit/job/quartermaster": {
+  "vars": {
+   "name": "Quartermaster",
+   "jobtype": {
+    "$type": "/datum/job/qm"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/quartermaster"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_cargo"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/cargo/qm"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/brown"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/sunglasses"
+   },
+   "lHand": {
+    "$type": "/obj/item/clipboard"
+   },
+   "chameleonExtras": {
+    "$type": "/obj/item/stamp/qm"
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/rd": {
+  "vars": {
+   "name": "Research Director",
+   "jobtype": {
+    "$type": "/datum/job/rd"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/silver"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/heads/rd"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/heads/rd"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/rnd/research_director"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/brown"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/toggle/labcoat"
+   },
+   "lHand": {
+    "$type": "/obj/item/clipboard"
+   },
+   "lPocket": {
+    "$type": "/obj/item/laser_pointer"
+   },
+   "backpackContents": {
+    "/obj/item/melee/classic_baton/telescopic": 1,
+    "/obj/item/modular_computer/tablet/preset/advanced": 1
+   },
+   "backpack": {
+    "$type": "/obj/item/storage/backpack/science"
+   },
+   "satchel": {
+    "$type": "/obj/item/storage/backpack/satchel/tox"
+   },
+   "chameleonExtras": {
+    "$type": "/obj/item/stamp/rd"
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/rd/rig": {
+  "vars": {
+   "name": "Research Director (Hardsuit)",
+   "lHand": null,
+   "mask": {
+    "$type": "/obj/item/clothing/mask/breath"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/rd"
+   },
+   "suitStore": {
+    "$type": "/obj/item/tank/internals/oxygen"
+   },
+   "internalsSlot": 17
+  },
+  "parent": "/datum/outfit/job/rd"
+ },
+ "/datum/outfit/job/roboticist": {
+  "vars": {
+   "name": "Roboticist",
+   "jobtype": {
+    "$type": "/datum/job/roboticist"
+   },
+   "belt": {
+    "$type": "/obj/item/storage/belt/utility/full"
+   },
+   "lPocket": {
+    "$type": "/obj/item/pda/roboticist"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_sci"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/rnd/roboticist"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/toggle/labcoat"
+   },
+   "backpack": {
+    "$type": "/obj/item/storage/backpack/science"
+   },
+   "satchel": {
+    "$type": "/obj/item/storage/backpack/satchel/tox"
+   },
+   "pdaSlot": 15
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/scientist": {
+  "vars": {
+   "name": "Scientist",
+   "jobtype": {
+    "$type": "/datum/job/scientist"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/toxins"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_sci"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/rnd/scientist"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/white"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/toggle/labcoat/science"
+   },
+   "backpack": {
+    "$type": "/obj/item/storage/backpack/science"
+   },
+   "satchel": {
+    "$type": "/obj/item/storage/backpack/satchel/tox"
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/security": {
+  "vars": {
+   "name": "Security Officer",
+   "jobtype": {
+    "$type": "/datum/job/officer"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/security"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_sec/alt"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/security/officer"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/black"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/sec"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/vest/alt"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/jackboots"
+   },
+   "lPocket": {
+    "$type": "/obj/item/restraints/handcuffs"
+   },
+   "rPocket": {
+    "$type": "/obj/item/assembly/flash/handheld"
+   },
+   "suitStore": {
+    "$type": "/obj/item/gun/energy/disabler"
+   },
+   "backpackContents": {
+    "/obj/item/melee/baton/loaded": 1
+   },
+   "backpack": {
+    "$type": "/obj/item/storage/backpack/security"
+   },
+   "satchel": {
+    "$type": "/obj/item/storage/backpack/satchel/sec"
+   },
+   "duffelbag": {
+    "$type": "/obj/item/storage/backpack/duffelbag/sec"
+   },
+   "box": {
+    "$type": "/obj/item/storage/box/security"
+   },
+   "implants": [
+    {
+     "$type": "/obj/item/implant/mindshield"
+    }
+   ],
+   "chameleonExtras": [
+    {
+     "$type": "/obj/item/gun/energy/disabler"
+    },
+    {
+     "$type": "/obj/item/clothing/glasses/hud/security/sunglasses"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet"
+    }
+   ]
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/virologist": {
+  "vars": {
+   "name": "Virologist",
+   "jobtype": {
+    "$type": "/datum/job/virologist"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/viro"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_med"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/medical/virologist"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/surgical"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/white"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/toggle/labcoat/virologist"
+   },
+   "suitStore": {
+    "$type": "/obj/item/flashlight/pen"
+   },
+   "backpack": {
+    "$type": "/obj/item/storage/backpack/virology"
+   },
+   "satchel": {
+    "$type": "/obj/item/storage/backpack/satchel/vir"
+   },
+   "duffelbag": {
+    "$type": "/obj/item/storage/backpack/duffelbag/med"
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/job/warden": {
+  "vars": {
+   "name": "Warden",
+   "jobtype": {
+    "$type": "/datum/job/warden"
+   },
+   "belt": {
+    "$type": "/obj/item/pda/warden"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_sec/alt"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/security/warden"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/jackboots"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/vest/warden/alt"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/black"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/warden"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/hud/security/sunglasses"
+   },
+   "rPocket": {
+    "$type": "/obj/item/assembly/flash/handheld"
+   },
+   "lPocket": {
+    "$type": "/obj/item/restraints/handcuffs"
+   },
+   "suitStore": {
+    "$type": "/obj/item/gun/energy/disabler"
+   },
+   "backpackContents": {
+    "/obj/item/melee/baton/loaded": 1
+   },
+   "backpack": {
+    "$type": "/obj/item/storage/backpack/security"
+   },
+   "satchel": {
+    "$type": "/obj/item/storage/backpack/satchel/sec"
+   },
+   "duffelbag": {
+    "$type": "/obj/item/storage/backpack/duffelbag/sec"
+   },
+   "box": {
+    "$type": "/obj/item/storage/box/security"
+   },
+   "implants": [
+    {
+     "$type": "/obj/item/implant/mindshield"
+    }
+   ],
+   "chameleonExtras": {
+    "$type": "/obj/item/gun/ballistic/shotgun/automatic/combat/compact"
+   }
+  },
+  "parent": "/datum/outfit/job"
+ },
+ "/datum/outfit/laser_tag": {
+  "vars": {
+   "name": "Laser Tag Red",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/color/red"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/red"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/redtaghelm"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/red"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/redtag"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack"
+   },
+   "suitStore": {
+    "$type": "/obj/item/gun/energy/laser/redtag"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box": 1
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/laser_tag/blue": {
+  "vars": {
+   "name": "Laser Tag Blue",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/color/blue"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/blue"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/bluetaghelm"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/blue"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/bluetag"
+   },
+   "suitStore": {
+    "$type": "/obj/item/gun/energy/laser/bluetag"
+   }
+  },
+  "parent": "/datum/outfit/laser_tag"
+ },
+ "/datum/outfit/lavaland_syndicate": {
+  "vars": {
+   "name": "Lavaland Syndicate Agent",
+   "rHand": {
+    "$type": "/obj/item/gun/ballistic/automatic/sniper_rifle"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/syndicate"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/toggle/labcoat"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/combat"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/combat"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/syndicate/alt"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack"
+   },
+   "rPocket": {
+    "$type": "/obj/item/gun/ballistic/automatic/pistol"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/syndicate/anyone"
+   },
+   "implants": [
+    {
+     "$type": "/obj/item/implant/weapons_auth"
+    }
+   ]
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/lavaland_syndicate/comms": {
+  "vars": {
+   "name": "Lavaland Syndicate Comms Agent",
+   "rHand": {
+    "$type": "/obj/item/melee/transforming/energy/sword/saber"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/chameleon/gps"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/vest"
+   }
+  },
+  "parent": "/datum/outfit/lavaland_syndicate"
+ },
+ "/datum/outfit/lavalandprisoner": {
+  "vars": {
+   "name": "Lavaland Prisoner",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/prisoner"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/breath"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/orange"
+   },
+   "rPocket": {
+    "$type": "/obj/item/tank/internals/emergency_oxygen"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/merchant": {
+  "vars": {
+   "name": "Space Merchant",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/cargo/tech"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/black"
+   },
+   "backpackContents": {
+    "/obj/item/pipe_dispenser/belt": 1,
+    "/obj/item/export_scanner": 1
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/mobster": {
+  "vars": {
+   "name": "Mobster",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/suit/black_really"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/fedora"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/laceup"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/black"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/sunglasses"
+   },
+   "rHand": {
+    "$type": "/obj/item/gun/ballistic/automatic/tommygun"
+   },
+   "id": {
+    "$type": "/obj/item/card/id"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/nanotrasenbridgeofficercorpse": {
+  "vars": {
+   "name": "Bridge Officer Corpse",
+   "ears": {
+    "$type": "/obj/item/radio/headset/heads/hop"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/centcom/officer"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/bulletproof"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/black"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/sunglasses"
+   },
+   "id": {
+    "$type": "/obj/item/card/id"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/nanotrasencommandercorpse": {
+  "vars": {
+   "name": "Nanotrasen Private Security Commander",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/centcom/commander"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/bulletproof"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/heads/captain"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/eyepatch"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/cigarette/cigar/cohiba"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/centhat"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/combat"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/combat/swat"
+   },
+   "rPocket": {
+    "$type": "/obj/item/lighter"
+   },
+   "id": {
+    "$type": "/obj/item/card/id"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/nanotrasensoldiercorpse": {
+  "vars": {
+   "name": "NT Private Security Officer Corpse",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/security/officer"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/vest"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/combat"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/combat"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas/sechailer/swat"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/swat/nanotrasen"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/security"
+   },
+   "id": {
+    "$type": "/obj/item/card/id"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/nanotrasensoldiercorpse2": {
+  "vars": {
+   "name": "NT Private Security Officer Corpse",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/security/officer"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/vest"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/combat"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/combat"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas/sechailer/swat"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/swat/nanotrasen"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/security"
+   },
+   "id": {
+    "$type": "/obj/item/card/id"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/ninja": {
+  "vars": {
+   "name": "Space Ninja",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/color/black"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/space_ninja"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/night"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas/space_ninja"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/space_ninja"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/space_ninja"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/space_ninja"
+   },
+   "back": {
+    "$type": "/obj/item/tank/jetpack/carbondioxide"
+   },
+   "lPocket": {
+    "$type": "/obj/item/grenade/c4/x4"
+   },
+   "rPocket": {
+    "$type": "/obj/item/tank/internals/emergency_oxygen"
+   },
+   "internalsSlot": 16,
+   "belt": {
+    "$type": "/obj/item/energy_katana"
+   },
+   "implants": [
+    {
+     "$type": "/obj/item/implant/explosive"
+    }
+   ]
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/pirate": {
+  "vars": {
+   "name": "Space Pirate",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/costume/pirate"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/brown"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/pirate"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/bandana"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/eyepatch"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/pirate/space": {
+  "vars": {
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/pirate"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/pirate/bandana"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/breath"
+   },
+   "suitStore": {
+    "$type": "/obj/item/tank/internals/oxygen"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/syndicate"
+   },
+   "id": {
+    "$type": "/obj/item/card/id"
+   }
+  },
+  "parent": "/datum/outfit/pirate"
+ },
+ "/datum/outfit/pirate/space/captain": {
+  "vars": {
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/pirate"
+   }
+  },
+  "parent": "/datum/outfit/pirate/space"
+ },
+ "/datum/outfit/piratecorpse": {
+  "vars": {
+   "name": "Pirate Corpse",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/costume/pirate"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/jackboots"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/eyepatch"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/bandana"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/piratecorpse/ranged": {
+  "vars": {
+   "name": "Pirate Gunner Corpse",
+   "suit": {
+    "$type": "/obj/item/clothing/suit/pirate"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/pirate"
+   }
+  },
+  "parent": "/datum/outfit/piratecorpse"
+ },
+ "/datum/outfit/plasmaman": {
+  "vars": {
+   "name": "Plasmaman",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman"
+   },
+   "rHand": {
+    "$type": "/obj/item/tank/internals/plasmaman/belt/full"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/breath"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/plasmaman/atmospherics": {
+  "vars": {
+   "name": "Atmospherics Plasmaman",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman/atmospherics"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman/atmospherics"
+   }
+  },
+  "parent": "/datum/outfit/plasmaman"
+ },
+ "/datum/outfit/plasmaman/bar": {
+  "vars": {
+   "name": "Bartender Plasmaman",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman/white"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman/enviroslacks"
+   }
+  },
+  "parent": "/datum/outfit/plasmaman"
+ },
+ "/datum/outfit/plasmaman/botany": {
+  "vars": {
+   "name": "Botany Plasmaman",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman/botany"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman/botany"
+   }
+  },
+  "parent": "/datum/outfit/plasmaman"
+ },
+ "/datum/outfit/plasmaman/cargo": {
+  "vars": {
+   "name": "Cargo Plasmaman",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman/cargo"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman/cargo"
+   }
+  },
+  "parent": "/datum/outfit/plasmaman"
+ },
+ "/datum/outfit/plasmaman/chaplain": {
+  "vars": {
+   "name": "Chaplain Plasmaman",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman/chaplain"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman/chaplain"
+   }
+  },
+  "parent": "/datum/outfit/plasmaman"
+ },
+ "/datum/outfit/plasmaman/chef": {
+  "vars": {
+   "name": "Chef Plasmaman",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman/white"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman/chef"
+   }
+  },
+  "parent": "/datum/outfit/plasmaman"
+ },
+ "/datum/outfit/plasmaman/chemist": {
+  "vars": {
+   "name": "Chemist Plasmaman",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman/chemist"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman/chemist"
+   }
+  },
+  "parent": "/datum/outfit/plasmaman"
+ },
+ "/datum/outfit/plasmaman/clown": {
+  "vars": {
+   "name": "Plasmaclown",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman/clown"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman/clown"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas/clown_hat"
+   }
+  },
+  "parent": "/datum/outfit/plasmaman"
+ },
+ "/datum/outfit/plasmaman/curator": {
+  "vars": {
+   "name": "Curator Plasmaman",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman/curator"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman/curator"
+   }
+  },
+  "parent": "/datum/outfit/plasmaman"
+ },
+ "/datum/outfit/plasmaman/detective": {
+  "vars": {
+   "name": "Detective Plasmaman",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman/white"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman/enviroslacks"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_sec"
+   }
+  },
+  "parent": "/datum/outfit/plasmaman"
+ },
+ "/datum/outfit/plasmaman/engineering": {
+  "vars": {
+   "name": "Engineering Plasmaman",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman/engineering"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman/engineering"
+   }
+  },
+  "parent": "/datum/outfit/plasmaman"
+ },
+ "/datum/outfit/plasmaman/genetics": {
+  "vars": {
+   "name": "Genetics Plasmaman",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman/genetics"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman/genetics"
+   }
+  },
+  "parent": "/datum/outfit/plasmaman"
+ },
+ "/datum/outfit/plasmaman/janitor": {
+  "vars": {
+   "name": "Janitor Plasmaman",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman/janitor"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman/janitor"
+   }
+  },
+  "parent": "/datum/outfit/plasmaman"
+ },
+ "/datum/outfit/plasmaman/medical": {
+  "vars": {
+   "name": "Medical Plasmaman",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman/medical"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman/medical"
+   }
+  },
+  "parent": "/datum/outfit/plasmaman"
+ },
+ "/datum/outfit/plasmaman/mime": {
+  "vars": {
+   "name": "Plasmamime",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman/mime"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman/mime"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas/mime"
+   }
+  },
+  "parent": "/datum/outfit/plasmaman"
+ },
+ "/datum/outfit/plasmaman/mining": {
+  "vars": {
+   "name": "Mining Plasmaman",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman/mining"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman/mining"
+   }
+  },
+  "parent": "/datum/outfit/plasmaman"
+ },
+ "/datum/outfit/plasmaman/robotics": {
+  "vars": {
+   "name": "Robotics Plasmaman",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman/robotics"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman/robotics"
+   }
+  },
+  "parent": "/datum/outfit/plasmaman"
+ },
+ "/datum/outfit/plasmaman/science": {
+  "vars": {
+   "name": "Science Plasmaman",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman/science"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman/science"
+   }
+  },
+  "parent": "/datum/outfit/plasmaman"
+ },
+ "/datum/outfit/plasmaman/security": {
+  "vars": {
+   "name": "Security Plasmaman",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman/security"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman/security"
+   }
+  },
+  "parent": "/datum/outfit/plasmaman"
+ },
+ "/datum/outfit/plasmaman/viro": {
+  "vars": {
+   "name": "Virology Plasmaman",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman/viro"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman/viro"
+   }
+  },
+  "parent": "/datum/outfit/plasmaman"
+ },
+ "/datum/outfit/plasmaman/warden": {
+  "vars": {
+   "name": "Warden Plasmaman",
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/plasmaman/security/warden"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/plasmaman/security/warden"
+   }
+  },
+  "parent": "/datum/outfit/plasmaman"
+ },
+ "/datum/outfit/prisoner": {
+  "vars": {
+   "name": "Prison Escapee",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/prisoner"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/orange"
+   },
+   "rPocket": {
+    "$type": "/obj/item/kitchen/knife/carrotshiv"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/psycho": {
+  "vars": {
+   "name": "Masked Killer",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/misc/overalls"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/white"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/latex"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/surgical"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/welding"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/thermal/monocle"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/apron"
+   },
+   "lPocket": {
+    "$type": "/obj/item/kitchen/knife"
+   },
+   "rPocket": {
+    "$type": "/obj/item/scalpel"
+   },
+   "rHand": {
+    "$type": "/obj/item/twohanded/fireaxe"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/russiancorpse": {
+  "vars": {
+   "name": "Russian Corpse",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/costume/soviet"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/jackboots"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/bearpelt"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/black"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/russiancorpse/hunter": {
+  "vars": {
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "rHand": {
+    "$type": "/obj/item/gun/ballistic/rifle/boltaction"
+   }
+  },
+  "parent": "/datum/outfit/russiancorpse"
+ },
+ "/datum/outfit/russiancorpse/officer": {
+  "vars": {
+   "name": "Russian Officer Corpse",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/costume/russian_officer"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/security/officer/russian"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/combat"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/ushanka"
+   }
+  },
+  "parent": "/datum/outfit/russiancorpse"
+ },
+ "/datum/outfit/russiancorpse/ranged": {
+  "vars": {
+   "name": "Ranged Russian Corpse",
+   "head": {
+    "$type": "/obj/item/clothing/head/ushanka"
+   }
+  },
+  "parent": "/datum/outfit/russiancorpse"
+ },
+ "/datum/outfit/russiancorpse/ranged/trooper": {
+  "vars": {
+   "name": "Ranged Russian Trooper Corpse",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/syndicate/camo"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/bulletproof"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/combat"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/combat"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/alt"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/balaclava"
+   }
+  },
+  "parent": "/datum/outfit/russiancorpse/ranged"
+ },
+ "/datum/outfit/santa": {
+  "vars": {
+   "name": "Santa Claus",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/color/red"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/red"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/santa"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/santa"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/santabag"
+   },
+   "rPocket": {
+    "$type": "/obj/item/flashlight"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/red"
+   },
+   "box": {
+    "$type": "/obj/item/storage/box/engineer"
+   },
+   "backpackContents": {
+    "/obj/item/a_gift/anything": 5
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/servant_of_ratvar": {
+  "vars": {
+   "name": "Servant of Ratvar",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/chameleon/ratvar"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/black"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/yellow"
+   },
+   "belt": {
+    "$type": "/obj/item/storage/belt/utility/servant"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box/engineer": 1,
+    "/obj/item/clockwork/replica_fabricator": 1,
+    "/obj/item/stack/tile/brass/fifty": 1,
+    "/obj/item/paper/servant_primer": 1
+   },
+   "id": {
+    "$type": "/obj/item/pda"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/snowsyndie": {
+  "vars": {
+   "name": "Syndicate Snow Operative",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/syndicate/coldres"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/combat/coldres"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/syndicate/alt"
+   },
+   "rPocket": {
+    "$type": "/obj/item/gun/ballistic/automatic/pistol"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/syndicate"
+   },
+   "implants": [
+    {
+     "$type": "/obj/item/implant/exile"
+    }
+   ]
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/snowsyndie/corpse": {
+  "vars": {
+   "name": "Syndicate Snow Operative Corpse",
+   "implants": null
+  },
+  "parent": "/datum/outfit/snowsyndie"
+ },
+ "/datum/outfit/soviet": {
+  "vars": {
+   "name": "Soviet Admiral",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/costume/soviet"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/pirate/captain"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/combat"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/combat"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_cent"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/thermal/eyepatch"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/pirate/captain"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/satchel/leather"
+   },
+   "belt": {
+    "$type": "/obj/item/gun/ballistic/revolver/mateba"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/centcom"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/space": {
+  "vars": {
+   "name": "Standard Space Gear",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/color/grey"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/black"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space"
+   },
+   "back": {
+    "$type": "/obj/item/tank/jetpack/oxygen"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/breath"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/spacebartender": {
+  "vars": {
+   "name": "Space Bartender",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/civilian/bartender"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/black"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/vest"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/sunglasses/reagent"
+   },
+   "id": {
+    "$type": "/obj/item/card/id"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/spacepol": {
+  "vars": {
+   "name": "Spacepol Officer",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/security/officer/spacepol"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/vest/blueshirt"
+   },
+   "belt": {
+    "$type": "/obj/item/gun/ballistic/automatic/pistol/m1911"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/police"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/combat"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/jackboots"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas/sechailer/swat/spacepol"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/sunglasses"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "lPocket": {
+    "$type": "/obj/item/ammo_box/magazine/m45"
+   },
+   "rPocket": {
+    "$type": "/obj/item/restraints/handcuffs"
+   },
+   "id": {
+    "$type": "/obj/item/card/id"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/spec_ops": {
+  "vars": {
+   "name": "Special Ops Officer",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/syndicate"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/officer"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/combat/swat"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/combat"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/thermal/eyepatch"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_cent/commander"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/cigarette/cigar/havana"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/space/beret"
+   },
+   "belt": {
+    "$type": "/obj/item/gun/energy/pulse/pistol/m1911"
+   },
+   "rPocket": {
+    "$type": "/obj/item/lighter"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/satchel/leather"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/centcom"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/syndicate": {
+  "vars": {
+   "name": "Syndicate Operative - Basic",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/syndicate"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/combat"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/combat"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/fireproof"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/syndicate/alt"
+   },
+   "lPocket": {
+    "$type": "/obj/item/pinpointer/nuke/syndicate"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/syndicate"
+   },
+   "belt": {
+    "$type": "/obj/item/gun/ballistic/automatic/pistol"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box/syndie": 1,
+    "{'$type': '/obj/item/kitchen/knife/combat/survival'}": null
+   },
+   "tc": 25,
+   "commandRadio": false,
+   "uplinkType": {
+    "$type": "/obj/item/uplink/nuclear"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/syndicate/clownop": {
+  "vars": {
+   "name": "Clown Operative - Basic",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/syndicate"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/clown_shoes/combat"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas/clown_hat"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/combat"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/clown"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/syndicate/alt"
+   },
+   "lPocket": {
+    "$type": "/obj/item/pinpointer/nuke/syndicate"
+   },
+   "rPocket": {
+    "$type": "/obj/item/bikehorn"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/syndicate"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box/syndie": 1,
+    "{'$type': '/obj/item/kitchen/knife/combat/survival'}": null,
+    "{'$type': '/obj/item/reagent_containers/spray/waterflower/lube'}": null
+   },
+   "implants": [
+    {
+     "$type": "/obj/item/implant/sad_trombone"
+    }
+   ],
+   "uplinkType": {
+    "$type": "/obj/item/uplink/clownop"
+   }
+  },
+  "parent": "/datum/outfit/syndicate"
+ },
+ "/datum/outfit/syndicate/clownop/leader": {
+  "vars": {
+   "name": "Clown Operative Leader - Basic",
+   "id": {
+    "$type": "/obj/item/card/id/syndicate/nuke_leader"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/krav_maga/combatglovesplus"
+   },
+   "rHand": {
+    "$type": "/obj/item/nuclear_challenge/clownops"
+   },
+   "commandRadio": true
+  },
+  "parent": "/datum/outfit/syndicate/clownop"
+ },
+ "/datum/outfit/syndicate/clownop/no_crystals": {
+  "vars": {
+   "tc": 0
+  },
+  "parent": "/datum/outfit/syndicate/clownop"
+ },
+ "/datum/outfit/syndicate/full": {
+  "vars": {
+   "name": "Syndicate Operative - Full Kit",
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/night"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas/syndicate"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/syndi"
+   },
+   "rPocket": {
+    "$type": "/obj/item/tank/internals/emergency_oxygen/engi"
+   },
+   "internalsSlot": 16,
+   "belt": {
+    "$type": "/obj/item/storage/belt/military"
+   },
+   "rHand": {
+    "$type": "/obj/item/gun/ballistic/shotgun/bulldog"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box/syndie": 1,
+    "/obj/item/tank/jetpack/oxygen/harness": 1,
+    "/obj/item/gun/ballistic/automatic/pistol": 1,
+    "{'$type': '/obj/item/kitchen/knife/combat/survival'}": null
+   }
+  },
+  "parent": "/datum/outfit/syndicate"
+ },
+ "/datum/outfit/syndicate/leader": {
+  "vars": {
+   "name": "Syndicate Leader - Basic",
+   "id": {
+    "$type": "/obj/item/card/id/syndicate/nuke_leader"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/krav_maga/combatglovesplus"
+   },
+   "rHand": {
+    "$type": "/obj/item/nuclear_challenge"
+   },
+   "commandRadio": true
+  },
+  "parent": "/datum/outfit/syndicate"
+ },
+ "/datum/outfit/syndicate/no_crystals": {
+  "vars": {
+   "name": "Syndicate Operative - Reinforcement",
+   "tc": 0
+  },
+  "parent": "/datum/outfit/syndicate"
+ },
+ "/datum/outfit/syndicate_empty": {
+  "vars": {
+   "name": "Syndicate Operative Empty",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/syndicate"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/combat"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/combat"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/syndicate/alt"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack"
+   },
+   "implants": [
+    {
+     "$type": "/obj/item/implant/weapons_auth"
+    }
+   ],
+   "id": {
+    "$type": "/obj/item/card/id/syndicate"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/syndicate_empty/SBC": {
+  "vars": {
+   "name": "Syndicate Battlecruiser Ship Operative",
+   "lPocket": {
+    "$type": "/obj/item/gun/ballistic/automatic/pistol"
+   },
+   "rPocket": {
+    "$type": "/obj/item/kitchen/knife/combat/survival"
+   },
+   "belt": {
+    "$type": "/obj/item/storage/belt/military/assault"
+   }
+  },
+  "parent": "/datum/outfit/syndicate_empty"
+ },
+ "/datum/outfit/syndicate_empty/SBC/assault": {
+  "vars": {
+   "name": "Syndicate Battlecruiser Assault Operative",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/syndicate/combat"
+   },
+   "lPocket": {
+    "$type": "/obj/item/ammo_box/magazine/m10mm"
+   },
+   "rPocket": {
+    "$type": "/obj/item/kitchen/knife/combat/survival"
+   },
+   "belt": {
+    "$type": "/obj/item/storage/belt/military"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/vest"
+   },
+   "suitStore": {
+    "$type": "/obj/item/gun/ballistic/automatic/pistol"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/security"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas/syndicate"
+   }
+  },
+  "parent": "/datum/outfit/syndicate_empty/SBC"
+ },
+ "/datum/outfit/syndicate_empty/SBC/assault/captain": {
+  "vars": {
+   "name": "Syndicate Battlecruiser Captain",
+   "lPocket": {
+    "$type": "/obj/item/melee/transforming/energy/sword/saber/red"
+   },
+   "rPocket": {
+    "$type": "/obj/item/melee/classic_baton/telescopic"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/vest/capcarapace/syndicate"
+   },
+   "suitStore": {
+    "$type": "/obj/item/gun/ballistic/revolver/mateba"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/satchel/leather"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/HoS/syndicate"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/cigarette/cigar/havana"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/thermal/eyepatch"
+   }
+  },
+  "parent": "/datum/outfit/syndicate_empty/SBC/assault"
+ },
+ "/datum/outfit/syndicatecommandocorpse": {
+  "vars": {
+   "name": "Syndicate Commando Corpse",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/syndicate"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/syndi"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/combat"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/combat"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas/syndicate"
+   },
+   "back": {
+    "$type": "/obj/item/tank/jetpack/oxygen"
+   },
+   "rPocket": {
+    "$type": "/obj/item/tank/internals/emergency_oxygen"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/syndicate"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/syndicatesoldiercorpse": {
+  "vars": {
+   "name": "Syndicate Operative Corpse",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/syndicate"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/vest"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/combat"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/combat"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/swat"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/syndicate"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/syndicatestormtroopercorpse": {
+  "vars": {
+   "name": "Syndicate Stormtrooper Corpse",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/syndicate"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/syndi/elite"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/combat"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/combat"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas/syndicate"
+   },
+   "back": {
+    "$type": "/obj/item/tank/jetpack/oxygen/harness"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/syndicate"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/synthetic": {
+  "vars": {
+   "name": "Factory Error Synth",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/color/white"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/tournament": {
+  "vars": {
+   "name": "tournament standard red",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/color/red"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/black"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/vest"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/helmet/thunderdome"
+   },
+   "rHand": {
+    "$type": "/obj/item/gun/energy/pulse/destroyer"
+   },
+   "lHand": {
+    "$type": "/obj/item/kitchen/knife"
+   },
+   "rPocket": {
+    "$type": "/obj/item/grenade/smokebomb"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/tournament/gangster": {
+  "vars": {
+   "name": "tournament gangster",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/security/detective"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/det_suit"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/thermal/monocle"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/fedora/det_hat"
+   },
+   "rHand": {
+    "$type": "/obj/item/gun/ballistic"
+   },
+   "lHand": null,
+   "rPocket": {
+    "$type": "/obj/item/ammo_box/c10mm"
+   }
+  },
+  "parent": "/datum/outfit/tournament"
+ },
+ "/datum/outfit/tournament/green": {
+  "vars": {
+   "name": "tournament standard green",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/color/green"
+   }
+  },
+  "parent": "/datum/outfit/tournament"
+ },
+ "/datum/outfit/tournament/janitor": {
+  "vars": {
+   "name": "tournament janitor",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/civilian/janitor"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack"
+   },
+   "suit": null,
+   "head": null,
+   "rHand": {
+    "$type": "/obj/item/mop"
+   },
+   "lHand": {
+    "$type": "/obj/item/reagent_containers/glass/bucket"
+   },
+   "rPocket": {
+    "$type": "/obj/item/grenade/chem_grenade/cleaner"
+   },
+   "lPocket": {
+    "$type": "/obj/item/grenade/chem_grenade/cleaner"
+   },
+   "backpackContents": {
+    "/obj/item/stack/tile/plasteel": 6
+   }
+  },
+  "parent": "/datum/outfit/tournament"
+ },
+ "/datum/outfit/tunnel_clown": {
+  "vars": {
+   "name": "Tunnel Clown",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/civilian/clown"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/clown_shoes"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/black"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas/clown_hat"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/thermal/monocle"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/hooded/chaplain_hoodie"
+   },
+   "lPocket": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/banana"
+   },
+   "rPocket": {
+    "$type": "/obj/item/bikehorn"
+   },
+   "id": {
+    "$type": "/obj/item/card/id"
+   },
+   "rHand": {
+    "$type": "/obj/item/twohanded/fireaxe"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/vr": {
+  "vars": {
+   "name": "Basic VR",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/color/random"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/black"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "id": {
+    "$type": "/obj/item/card/id"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/vr/syndicate": {
+  "vars": {
+   "name": "Syndicate VR Operative - Basic",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/syndicate"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/combat"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/combat"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/syndicate"
+   },
+   "belt": {
+    "$type": "/obj/item/gun/ballistic/automatic/pistol"
+   },
+   "lPocket": {
+    "$type": "/obj/item/paper/fluff/vr/fluke_ops"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box/syndie": 1,
+    "{'$type': '/obj/item/kitchen/knife/combat/survival'}": null
+   }
+  },
+  "parent": "/datum/outfit/vr"
+ },
+ "/datum/outfit/waldo": {
+  "vars": {
+   "name": "Waldo",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/pants/jeans"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/striped_sweater"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/beanie/waldo"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/brown"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/regular/circle"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/wizard": {
+  "vars": {
+   "name": "Blue Wizard",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/color/lightpurple"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/wizrobe"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sandal/magic"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/wizard"
+   },
+   "rPocket": {
+    "$type": "/obj/item/teleportation_scroll"
+   },
+   "rHand": {
+    "$type": "/obj/item/spellbook"
+   },
+   "lHand": {
+    "$type": "/obj/item/staff"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box": 1
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/wizard/academy": {
+  "vars": {
+   "name": "Academy Wizard",
+   "rPocket": null,
+   "rHand": null,
+   "suit": {
+    "$type": "/obj/item/clothing/suit/wizrobe/red"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/wizard/red"
+   },
+   "backpackContents": {
+    "/obj/item/storage/box/survival": 1
+   }
+  },
+  "parent": "/datum/outfit/wizard"
+ },
+ "/datum/outfit/wizard/apprentice": {
+  "vars": {
+   "name": "Wizard Apprentice",
+   "rHand": null,
+   "lHand": null,
+   "rPocket": {
+    "$type": "/obj/item/teleportation_scroll/apprentice"
+   }
+  },
+  "parent": "/datum/outfit/wizard"
+ },
+ "/datum/outfit/wizard/red": {
+  "vars": {
+   "name": "Red Wizard",
+   "suit": {
+    "$type": "/obj/item/clothing/suit/wizrobe/red"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/wizard/red"
+   }
+  },
+  "parent": "/datum/outfit/wizard"
+ },
+ "/datum/outfit/wizard/weeb": {
+  "vars": {
+   "name": "Marisa Wizard",
+   "suit": {
+    "$type": "/obj/item/clothing/suit/wizrobe/marisa"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sandal/marisa"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/wizard/marisa"
+   }
+  },
+  "parent": "/datum/outfit/wizard"
+ },
+ "/datum/outfit/wizardcorpse": {
+  "vars": {
+   "name": "Space Wizard Corpse",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/color/lightpurple"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/wizrobe"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sandal/magic"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/wizard"
+   }
+  },
+  "parent": "/datum/outfit"
+ },
+ "/datum/outfit/yalp_cultist": {
+  "vars": {
+   "name": "Cultist of Yalp Elor",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/civilian/chaplain"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/chaplainsuit/holidaypriest"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/red"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/black"
+   },
+   "mask": {
+    "$type": "/obj/item/clothing/mask/gas/tiki_mask/yalp_elor"
+   }
+  },
+  "parent": "/datum/outfit"
+ }
+}

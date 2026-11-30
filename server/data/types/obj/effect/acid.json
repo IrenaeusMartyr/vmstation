@@ -1,0 +1,24 @@
+{
+ "/obj/effect/acid": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "acid",
+   "desc": "Burbling corrosive stuff.",
+   "iconState": "acid",
+   "density": false,
+   "opacity": 0,
+   "anchored": true,
+   "resistanceFlags": 50,
+   "layer": 2.08
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/acid/alien": {
+  "vars": {
+   "targetStrength": 30
+  },
+  "parent": "/obj/effect/acid"
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "/datum/player_details": {
+  "vars": {
+   "playerActions": [],
+   "logging": [],
+   "postLoginCallbacks": [],
+   "postLogoutCallbacks": [],
+   "playedNames": [],
+   "byondVersion": "Unknown"
+  },
+  "parent": "/datum"
+ }
+}

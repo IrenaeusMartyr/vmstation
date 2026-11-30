@@ -1,0 +1,150 @@
+{
+ "/obj/item/firing_pin": {
+  "vars": {
+   "name": "electronic firing pin",
+   "desc": "A small authentication device, to be inserted into a firearm receiver to allow operation. NT safety regulations require all new designs to incorporate one.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "firing_pin",
+   "itemState": "pen",
+   "flags1": 32,
+   "wClass": 1,
+   "attackVerb": [
+    "poked"
+   ],
+   "failMessage": "<span class='warning'>INVALID USER.</span>",
+   "selfdestruct": 0,
+   "forceReplace": 0,
+   "pinRemoveable": 0
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/firing_pin/abductor": {
+  "vars": {
+   "name": "alien firing pin",
+   "iconState": "firing_pin_ayy",
+   "desc": {
+    "$raw": "\"This firing pin is slimy and warm; you can swear you feel it"
+   },
+   "failMessage": {
+    "$raw": "\"<span class='abductor'>"
+   }
+  },
+  "parent": "/obj/item/firing_pin"
+ },
+ "/obj/item/firing_pin/clown": {
+  "vars": {
+   "name": "hilarious firing pin",
+   "desc": "Advanced clowntech that can convert any firearm into a far more useful object.",
+   "color": "#FFFF00",
+   "failMessage": "<span class='warning'>HONK!</span>",
+   "forceReplace": true
+  },
+  "parent": "/obj/item/firing_pin"
+ },
+ "/obj/item/firing_pin/clown/ultra": {
+  "vars": {},
+  "parent": "/obj/item/firing_pin/clown"
+ },
+ "/obj/item/firing_pin/clown/ultra/selfdestruct": {
+  "vars": {
+   "desc": "Advanced clowntech that can convert any firearm into a far more useful object. It has a small nitrobananium charge on it.",
+   "selfdestruct": true
+  },
+  "parent": "/obj/item/firing_pin/clown/ultra"
+ },
+ "/obj/item/firing_pin/dna": {
+  "vars": {
+   "name": "DNA-keyed firing pin",
+   "desc": "This is a DNA-locked firing pin which only authorizes one user. Attempt to fire once to DNA-link.",
+   "iconState": "firing_pin_dna",
+   "failMessage": "<span class='warning'>DNA CHECK FAILED.</span>",
+   "uniqueEnzymes": null
+  },
+  "parent": "/obj/item/firing_pin"
+ },
+ "/obj/item/firing_pin/dna/dredd": {
+  "vars": {
+   "desc": "This is a DNA-locked firing pin which only authorizes one user. Attempt to fire once to DNA-link. It has a small explosive charge on it.",
+   "selfdestruct": true
+  },
+  "parent": "/obj/item/firing_pin/dna"
+ },
+ "/obj/item/firing_pin/implant": {
+  "vars": {
+   "name": "implant-keyed firing pin",
+   "desc": "This is a security firing pin which only authorizes users who are implanted with a certain device.",
+   "failMessage": "<span class='warning'>IMPLANT CHECK FAILED.</span>",
+   "reqImplant": null
+  },
+  "parent": "/obj/item/firing_pin"
+ },
+ "/obj/item/firing_pin/implant/mindshield": {
+  "vars": {
+   "name": "mindshield firing pin",
+   "desc": "This Security firing pin authorizes the weapon for only mindshield-implanted users.",
+   "iconState": "firing_pin_loyalty",
+   "reqImplant": {
+    "$type": "/obj/item/implant/mindshield"
+   }
+  },
+  "parent": "/obj/item/firing_pin/implant"
+ },
+ "/obj/item/firing_pin/implant/pindicate": {
+  "vars": {
+   "name": "syndicate firing pin",
+   "iconState": "firing_pin_pindi",
+   "reqImplant": {
+    "$type": "/obj/item/implant/weapons_auth"
+   }
+  },
+  "parent": "/obj/item/firing_pin/implant"
+ },
+ "/obj/item/firing_pin/magic": {
+  "vars": {
+   "name": "magic crystal shard",
+   "desc": "A small enchanted shard which allows magical weapons to fire."
+  },
+  "parent": "/obj/item/firing_pin"
+ },
+ "/obj/item/firing_pin/tag": {
+  "vars": {
+   "name": "laser tag firing pin",
+   "desc": "A recreational firing pin, used in laser tag units to ensure users have their vests on.",
+   "failMessage": "<span class='warning'>SUIT CHECK FAILED.</span>",
+   "suitRequirement": null,
+   "tagcolor": ""
+  },
+  "parent": "/obj/item/firing_pin"
+ },
+ "/obj/item/firing_pin/tag/blue": {
+  "vars": {
+   "name": "blue laser tag firing pin",
+   "iconState": "firing_pin_blue",
+   "suitRequirement": {
+    "$type": "/obj/item/clothing/suit/bluetag"
+   },
+   "tagcolor": "blue"
+  },
+  "parent": "/obj/item/firing_pin/tag"
+ },
+ "/obj/item/firing_pin/tag/red": {
+  "vars": {
+   "name": "red laser tag firing pin",
+   "iconState": "firing_pin_red",
+   "suitRequirement": {
+    "$type": "/obj/item/clothing/suit/redtag"
+   },
+   "tagcolor": "red"
+  },
+  "parent": "/obj/item/firing_pin/tag"
+ },
+ "/obj/item/firing_pin/test_range": {
+  "vars": {
+   "name": "test-range firing pin",
+   "desc": "This safety firing pin allows weapons to be fired within proximity to a firing range.",
+   "failMessage": "<span class='warning'>TEST RANGE CHECK FAILED.</span>",
+   "pinRemoveable": true
+  },
+  "parent": "/obj/item/firing_pin"
+ }
+}

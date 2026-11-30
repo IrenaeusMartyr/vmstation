@@ -1,0 +1,73 @@
+{
+ "/obj/structure/fence": {
+  "vars": {
+   "name": "fence",
+   "desc": "A chain link fence. Not as effective as a wall, but generally it keeps people out.",
+   "density": true,
+   "anchored": true,
+   "icon": "icons/obj/fence.dmi",
+   "iconState": "straight",
+   "cuttable": true,
+   "holeSize": 0,
+   "invulnerable": false
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/fence/corner": {
+  "vars": {
+   "iconState": "corner",
+   "cuttable": false
+  },
+  "parent": "/obj/structure/fence"
+ },
+ "/obj/structure/fence/cut": {
+  "vars": {},
+  "parent": "/obj/structure/fence"
+ },
+ "/obj/structure/fence/cut/large": {
+  "vars": {
+   "iconState": "straight_cut3",
+   "holeSize": 2
+  },
+  "parent": "/obj/structure/fence/cut"
+ },
+ "/obj/structure/fence/cut/medium": {
+  "vars": {
+   "iconState": "straight_cut2",
+   "holeSize": 1
+  },
+  "parent": "/obj/structure/fence/cut"
+ },
+ "/obj/structure/fence/door": {
+  "vars": {
+   "name": "fence door",
+   "desc": "Not very useful without a real lock.",
+   "iconState": "door_closed",
+   "cuttable": false,
+   "open": false
+  },
+  "parent": "/obj/structure/fence"
+ },
+ "/obj/structure/fence/door/opened": {
+  "vars": {
+   "iconState": "door_opened",
+   "open": true,
+   "density": true
+  },
+  "parent": "/obj/structure/fence/door"
+ },
+ "/obj/structure/fence/end": {
+  "vars": {
+   "iconState": "end",
+   "cuttable": false
+  },
+  "parent": "/obj/structure/fence"
+ },
+ "/obj/structure/fence/post": {
+  "vars": {
+   "iconState": "post",
+   "cuttable": false
+  },
+  "parent": "/obj/structure/fence"
+ }
+}

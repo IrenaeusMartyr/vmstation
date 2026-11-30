@@ -1,0 +1,12 @@
+{
+ "/obj/item/warpwhistle": {
+  "vars": {
+   "name": "warp whistle",
+   "desc": "One toot on this whistle will send you to a far away land!",
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "whistle",
+   "onCooldown": 0
+  },
+  "parent": "/obj/item"
+ }
+}

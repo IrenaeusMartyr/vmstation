@@ -1,0 +1,71 @@
+{
+ "/obj/item/hemostat": {
+  "vars": {
+   "name": "hemostat",
+   "desc": "You think you have seen this before.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "hemostat",
+   "materials": {
+    "/datum/material/iron": 5000,
+    "/datum/material/glass": 2500
+   },
+   "flags1": 32,
+   "itemFlags": 4096,
+   "wClass": 1,
+   "attackVerb": [
+    "attacked",
+    "pinched"
+   ]
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/hemostat/advanced": {
+  "vars": {
+   "name": "mechanical pinches",
+   "desc": "An agglomerate of rods and gears. It resembles an hemostat.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "hemostat_a",
+   "toolspeed": 0.7
+  },
+  "parent": "/obj/item/hemostat"
+ },
+ "/obj/item/hemostat/alien": {
+  "vars": {
+   "name": "alien hemostat",
+   "desc": "You've never seen this before.",
+   "icon": "icons/obj/abductor.dmi",
+   "toolspeed": 0.25
+  },
+  "parent": "/obj/item/hemostat"
+ },
+ "/obj/item/hemostat/augment": {
+  "vars": {
+   "name": "hemostat",
+   "desc": "Tiny servos power a pair of pincers to stop bleeding.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "hemostat",
+   "materials": {
+    "/datum/material/iron": 5000,
+    "/datum/material/glass": 2500
+   },
+   "wClass": 1,
+   "toolspeed": 0.5,
+   "attackVerb": [
+    "attacked",
+    "pinched"
+   ]
+  },
+  "parent": "/obj/item/hemostat"
+ },
+ "/obj/item/hemostat/supermatter": {
+  "vars": {
+   "name": "supermatter extraction tongs",
+   "desc": "A pair of tongs made from condensed hyper-noblium gas, searingly cold to the touch, that can safely grip a supermatter sliver.",
+   "icon": "icons/obj/nuke_tools.dmi",
+   "iconState": "supermatter_tongs",
+   "toolspeed": 0.75,
+   "damtype": "fire"
+  },
+  "parent": "/obj/item/hemostat"
+ }
+}

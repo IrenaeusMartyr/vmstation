@@ -1,0 +1,2351 @@
+{
+ "/obj/machinery/computer": {
+  "vars": {
+   "name": "computer",
+   "icon": "icons/obj/computer.dmi",
+   "iconState": "computer",
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 300,
+   "activePowerUsage": 300,
+   "maxIntegrity": 200,
+   "integrityFailure": 100,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 40,
+    "acid": 20
+   },
+   "brightnessOn": 1,
+   "iconKeyboard": "generic_key",
+   "iconScreen": "generic",
+   "clockwork": false,
+   "timeToScrewdrive": 20
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/computer/aifixer": {
+  "vars": {
+   "name": " AI system integrity restorer",
+   "desc": "Used with intelliCards containing nonfunctional AIs to restore them to working order.",
+   "reqAccess": [
+    20,
+    29,
+    19
+   ],
+   "occupier": null,
+   "active": 0,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/aifixer"
+   },
+   "iconKeyboard": "tech_key",
+   "iconScreen": "ai-fixer",
+   "lightColor": "#E17DE1"
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/apc_control": {
+  "vars": {
+   "name": "power flow control console",
+   "desc": "Used to remotely control the flow of power to different parts of the station.",
+   "iconScreen": "solar",
+   "iconKeyboard": "power_key",
+   "reqAccess": [
+    10
+   ],
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/apc_control"
+   },
+   "lightColor": "#E1E17D",
+   "checkingLogs": 0,
+   "authId": "\\[NULL\\]"
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/arcade": {
+  "vars": {
+   "name": "random arcade",
+   "desc": "random arcade machine",
+   "iconState": "arcade",
+   "iconKeyboard": null,
+   "iconScreen": "invaders",
+   "clockwork": true,
+   "lightColor": "#64C864"
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/arcade/amputation": {
+  "vars": {
+   "name": "Mediborg's Amputation Adventure",
+   "desc": "A picture of a blood-soaked medical cyborg flashes on the screen. The mediborg has a speech bubble that says, \"Put your hand in the machine if you aren't a <b>coward!</b>\"",
+   "iconState": "arcade",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/arcade/amputation"
+   }
+  },
+  "parent": "/obj/machinery/computer/arcade"
+ },
+ "/obj/machinery/computer/arcade/battle": {
+  "vars": {
+   "name": "arcade machine",
+   "desc": "Does not support Pinball.",
+   "iconState": "arcade",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/arcade/battle"
+   },
+   "enemyName": "Space Villain",
+   "temp": "Winners don't use space drugs",
+   "playerHp": 30,
+   "playerMp": 10,
+   "enemyHp": 45,
+   "enemyMp": 20,
+   "gameover": false,
+   "blocked": false,
+   "turtle": 0
+  },
+  "parent": "/obj/machinery/computer/arcade"
+ },
+ "/obj/machinery/computer/arcade/orion_trail": {
+  "vars": {
+   "name": "The Orion Trail",
+   "desc": "Learn how our ancestors got to Orion, and have fun in the process!",
+   "iconState": "arcade",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/arcade/orion_trail"
+   },
+   "busy": false,
+   "engine": 0,
+   "hull": 0,
+   "electronics": 0,
+   "food": 80,
+   "fuel": 60,
+   "turns": 4,
+   "alive": 4,
+   "eventdat": null,
+   "event": null,
+   "settlers": [
+    "Harry",
+    "Larry",
+    "Bob"
+   ],
+   "events": {
+    "Raiders": 3,
+    "Interstellar Flux": 1,
+    "Illness": 3,
+    "Breakdown": 2,
+    "Changelings?": 3,
+    "Malfunction": 2,
+    "Collision": 1,
+    "Spaceport": 2
+   },
+   "stops": [],
+   "stopblurbs": [],
+   "lingsAboard": 0,
+   "spaceportRaided": 0,
+   "spaceportFreebie": 0,
+   "lastSpaceportAction": "",
+   "gameStatus": 1,
+   "canContinueEvent": 0
+  },
+  "parent": "/obj/machinery/computer/arcade"
+ },
+ "/obj/machinery/computer/arcade/orion_trail/kobayashi": {
+  "vars": {
+   "name": "Kobayashi Maru control computer",
+   "desc": "A test for cadets",
+   "icon": "icons/obj/machines/particle_accelerator.dmi",
+   "iconState": "control_boxp",
+   "events": {
+    "Raiders": 3,
+    "Interstellar Flux": 1,
+    "Illness": 3,
+    "Breakdown": 2,
+    "Malfunction": 2,
+    "Collision": 1,
+    "Spaceport": 2
+   },
+   "prizeOverride": {
+    "/obj/item/paper/fluff/holodeck/trek_diploma": 1
+   },
+   "settlers": [
+    "Kirk",
+    "Worf",
+    "Gene"
+   ]
+  },
+  "parent": "/obj/machinery/computer/arcade/orion_trail"
+ },
+ "/obj/machinery/computer/atmos_alert": {
+  "vars": {
+   "name": "atmospheric alert console",
+   "desc": "Used to monitor the station's air alarms.",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/atmos_alert"
+   },
+   "iconScreen": "alert:0",
+   "iconKeyboard": "atmos_key",
+   "priorityAlarms": [],
+   "minorAlarms": [],
+   "receiveFrequency": 1437,
+   "lightColor": "#7DE1E1"
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/atmos_control": {
+  "vars": {
+   "name": "atmospherics monitoring",
+   "desc": "Used to monitor the station's atmospherics sensors.",
+   "iconScreen": "tank",
+   "iconKeyboard": "atmos_key",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/atmos_control"
+   },
+   "frequency": 1441,
+   "sensors": {
+    "n2_sensor": "Nitrogen Tank",
+    "o2_sensor": "Oxygen Tank",
+    "co2_sensor": "Carbon Dioxide Tank",
+    "tox_sensor": "Plasma Tank",
+    "n2o_sensor": "Nitrous Oxide Tank",
+    "air_sensor": "Mixed Air Tank",
+    "mix_sensor": "Mix Tank",
+    "distro-loop_meter": "Distribution Loop",
+    "atmos-waste_loop_meter": "Atmos Waste Loop",
+    "incinerator_sensor": "Incinerator Chamber",
+    "toxinslab_sensor": "Toxins Mixing Chamber"
+   },
+   "sensorInformation": [],
+   "lightColor": "#7DE1E1"
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/atmos_control/tank": {
+  "vars": {
+   "frequency": 1441,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/atmos_control/tank"
+   }
+  },
+  "parent": "/obj/machinery/computer/atmos_control"
+ },
+ "/obj/machinery/computer/atmos_control/tank/air_tank": {
+  "vars": {
+   "name": "Mixed Air Supply Control",
+   "inputTag": "air_in",
+   "outputTag": "air_out",
+   "sensors": {
+    "air_sensor": "Air Mix Tank"
+   },
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/atmos_control/tank/air_tank"
+   }
+  },
+  "parent": "/obj/machinery/computer/atmos_control/tank"
+ },
+ "/obj/machinery/computer/atmos_control/tank/carbon_tank": {
+  "vars": {
+   "name": "Carbon Dioxide Supply Control",
+   "inputTag": "co2_in",
+   "outputTag": "co2_out",
+   "sensors": {
+    "co2_sensor": "Carbon Dioxide Tank"
+   },
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/atmos_control/tank/carbon_tank"
+   }
+  },
+  "parent": "/obj/machinery/computer/atmos_control/tank"
+ },
+ "/obj/machinery/computer/atmos_control/tank/incinerator": {
+  "vars": {
+   "name": "Incinerator Air Control",
+   "inputTag": "incinerator_in",
+   "outputTag": "incinerator_out",
+   "sensors": {
+    "incinerator_sensor": "Incinerator Chamber"
+   },
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/atmos_control/tank/incinerator"
+   }
+  },
+  "parent": "/obj/machinery/computer/atmos_control/tank"
+ },
+ "/obj/machinery/computer/atmos_control/tank/mix_tank": {
+  "vars": {
+   "name": "Gas Mix Tank Control",
+   "inputTag": "mix_in",
+   "outputTag": "mix_out",
+   "sensors": {
+    "mix_sensor": "Gas Mix Tank"
+   },
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/atmos_control/tank/mix_tank"
+   }
+  },
+  "parent": "/obj/machinery/computer/atmos_control/tank"
+ },
+ "/obj/machinery/computer/atmos_control/tank/nitrogen_tank": {
+  "vars": {
+   "name": "Nitrogen Supply Control",
+   "inputTag": "n2_in",
+   "outputTag": "n2_out",
+   "sensors": {
+    "n2_sensor": "Nitrogen Tank"
+   },
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/atmos_control/tank/nitrogen_tank"
+   }
+  },
+  "parent": "/obj/machinery/computer/atmos_control/tank"
+ },
+ "/obj/machinery/computer/atmos_control/tank/nitrous_tank": {
+  "vars": {
+   "name": "Nitrous Oxide Supply Control",
+   "inputTag": "n2o_in",
+   "outputTag": "n2o_out",
+   "sensors": {
+    "n2o_sensor": "Nitrous Oxide Tank"
+   },
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/atmos_control/tank/nitrous_tank"
+   }
+  },
+  "parent": "/obj/machinery/computer/atmos_control/tank"
+ },
+ "/obj/machinery/computer/atmos_control/tank/oxygen_tank": {
+  "vars": {
+   "name": "Oxygen Supply Control",
+   "inputTag": "o2_in",
+   "outputTag": "o2_out",
+   "sensors": {
+    "o2_sensor": "Oxygen Tank"
+   },
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/atmos_control/tank/oxygen_tank"
+   }
+  },
+  "parent": "/obj/machinery/computer/atmos_control/tank"
+ },
+ "/obj/machinery/computer/atmos_control/tank/toxin_tank": {
+  "vars": {
+   "name": "Plasma Supply Control",
+   "inputTag": "tox_in",
+   "outputTag": "tox_out",
+   "sensors": {
+    "tox_sensor": "Plasma Tank"
+   },
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/atmos_control/tank/toxin_tank"
+   }
+  },
+  "parent": "/obj/machinery/computer/atmos_control/tank"
+ },
+ "/obj/machinery/computer/auxillary_base": {
+  "vars": {
+   "name": "auxillary base management console",
+   "icon": "icons/obj/terminals.dmi",
+   "iconState": "dorm_available",
+   "shuttleId": "colony_drop",
+   "desc": {
+    "$raw": "\"Allows a deployable expedition base to be dropped from the station to a designated mining location. It can also"
+   }
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/bank_machine": {
+  "vars": {
+   "name": "bank machine",
+   "desc": "A machine used to deposit and withdraw station funds.",
+   "icon": "goon/icons/obj/goon_terminals.dmi",
+   "idlePowerUsage": 100,
+   "siphoning": false,
+   "nextWarning": 0,
+   "radioChannel": "Common",
+   "minimumTimeBetweenWarnings": 400,
+   "syphoningCredits": 0
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/bookmanagement": {
+  "vars": {
+   "name": "book inventory management console",
+   "desc": "Librarian's command station.",
+   "verbSay": "beeps",
+   "verbAsk": "beeps",
+   "verbExclaim": "beeps",
+   "passFlags": 1,
+   "iconState": "oldcomp",
+   "iconScreen": "library",
+   "iconKeyboard": null,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/libraryconsole"
+   },
+   "screenstate": 0,
+   "arcanecheckout": 0,
+   "uploadCategory": "Fiction",
+   "checkouts": [],
+   "inventory": [],
+   "checkoutperiod": 5,
+   "page": 1,
+   "cooldown": 0
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/bounty": {
+  "vars": {
+   "name": "Nanotrasen bounty console",
+   "desc": "Used to check and claim bounties offered by Nanotrasen",
+   "iconScreen": "bounty",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/bounty"
+   },
+   "lightColor": "#E2853D",
+   "printerReady": 0
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/bsa_control": {
+  "vars": {
+   "name": "bluespace artillery control",
+   "usePower": 0,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/bsa_control"
+   },
+   "icon": "icons/obj/machines/particle_accelerator.dmi",
+   "iconState": "control_boxp",
+   "areaAim": false
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/camera_advanced": {
+  "vars": {
+   "name": "advanced camera console",
+   "desc": "Used to access the various cameras on the station.",
+   "iconScreen": "cameras",
+   "iconKeyboard": "security_key",
+   "zLock": [],
+   "lockOverride": 0,
+   "currentUser": null,
+   "networks": [
+    "ss13"
+   ],
+   "offAction": {
+    "$raw": "new"
+   },
+   "jumpAction": {
+    "$raw": "new"
+   },
+   "actions": [],
+   "lightColor": "#FA8282"
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/camera_advanced/abductor": {
+  "vars": {
+   "name": "Human Observation Console",
+   "teamNumber": 0,
+   "networks": [
+    "ss13",
+    "abductor"
+   ],
+   "teleInAction": {
+    "$raw": "new"
+   },
+   "teleOutAction": {
+    "$raw": "new"
+   },
+   "teleSelfAction": {
+    "$raw": "new"
+   },
+   "vestModeAction": {
+    "$raw": "new"
+   },
+   "vestDisguiseAction": {
+    "$raw": "new"
+   },
+   "setDroppointAction": {
+    "$raw": "new"
+   },
+   "lockOverride": true,
+   "icon": "icons/obj/abductor.dmi",
+   "iconState": "camera",
+   "resistanceFlags": 99
+  },
+  "parent": "/obj/machinery/computer/camera_advanced"
+ },
+ "/obj/machinery/computer/camera_advanced/base_construction": {
+  "vars": {
+   "name": "base construction console",
+   "desc": "An industrial computer integrated with a camera-assisted rapid construction drone.",
+   "networks": [
+    "ss13"
+   ],
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/base_construction"
+   },
+   "offAction": {
+    "$new": "/datum/action/innate/camera_off/base_construction"
+   },
+   "jumpAction": null,
+   "switchModeAction": {
+    "$raw": "new"
+   },
+   "buildAction": {
+    "$raw": "new"
+   },
+   "airlockModeAction": {
+    "$raw": "new"
+   },
+   "windowAction": {
+    "$raw": "new"
+   },
+   "fanAction": {
+    "$raw": "new"
+   },
+   "fansRemaining": 0,
+   "turretAction": {
+    "$raw": "new"
+   },
+   "turretStock": 0,
+   "iconScreen": "mining",
+   "iconKeyboard": "rd_key",
+   "lightColor": "#E17DE1"
+  },
+  "parent": "/obj/machinery/computer/camera_advanced"
+ },
+ "/obj/machinery/computer/camera_advanced/ratvar": {
+  "vars": {
+   "name": "ratvarian camera observer",
+   "desc": "A console used to snoop on the station's goings-on. A jet of steam occasionally whooshes out from slats on its sides.",
+   "usePower": false,
+   "networks": [
+    "ss13",
+    "minisat"
+   ],
+   "warpAction": {
+    "$raw": "new"
+   }
+  },
+  "parent": "/obj/machinery/computer/camera_advanced"
+ },
+ "/obj/machinery/computer/camera_advanced/shuttle_docker": {
+  "vars": {
+   "name": "navigation computer",
+   "desc": "Used to designate a precise transit location for a spacecraft.",
+   "jumpAction": null,
+   "rotateAction": {
+    "$raw": "new"
+   },
+   "placeAction": {
+    "$raw": "new"
+   },
+   "shuttleId": "",
+   "shuttlePortId": "",
+   "shuttlePortName": "custom location",
+   "jumptoPorts": [],
+   "lockedTraits": [
+    "Transit/Reserved",
+    "CentCom",
+    "Away Mission",
+    "Reebe"
+   ],
+   "viewRange": 7,
+   "xOffset": 0,
+   "yOffset": 0,
+   "whitelistTurfs": [
+    {
+     "$type": "/turf/open/space"
+    },
+    {
+     "$type": "/turf/open/floor/plating"
+    },
+    {
+     "$type": "/turf/open/lava"
+    }
+   ],
+   "seeHidden": false,
+   "designateTime": 0,
+   "jammed": false
+  },
+  "parent": "/obj/machinery/computer/camera_advanced"
+ },
+ "/obj/machinery/computer/camera_advanced/shuttle_docker/caravan": {
+  "vars": {},
+  "parent": "/obj/machinery/computer/camera_advanced/shuttle_docker"
+ },
+ "/obj/machinery/computer/camera_advanced/shuttle_docker/caravan/pirate": {
+  "vars": {
+   "name": "Pirate Cutter Navigation Computer",
+   "desc": "Used to designate a precise transit location for the Pirate Cutter.",
+   "iconScreen": "syndishuttle",
+   "iconKeyboard": "syndie_key",
+   "shuttleId": "caravanpirate",
+   "lockOverride": 0,
+   "shuttlePortId": "caravanpirate_custom",
+   "jumptoPorts": {
+    "caravanpirate_ambush": 1
+   },
+   "viewRange": 14,
+   "xOffset": 3,
+   "yOffset": -6
+  },
+  "parent": "/obj/machinery/computer/camera_advanced/shuttle_docker/caravan"
+ },
+ "/obj/machinery/computer/camera_advanced/shuttle_docker/caravan/syndicate1": {
+  "vars": {
+   "name": "Syndicate Fighter Navigation Computer",
+   "desc": "Used to designate a precise transit location for the Syndicate Fighter.",
+   "iconScreen": "syndishuttle",
+   "iconKeyboard": "syndie_key",
+   "shuttleId": "caravansyndicate1",
+   "lockOverride": 0,
+   "shuttlePortId": "caravansyndicate1_custom",
+   "jumptoPorts": {
+    "caravansyndicate1_ambush": 1,
+    "caravansyndicate1_listeningpost": 1
+   },
+   "viewRange": 7,
+   "xOffset": 2,
+   "yOffset": 0
+  },
+  "parent": "/obj/machinery/computer/camera_advanced/shuttle_docker/caravan"
+ },
+ "/obj/machinery/computer/camera_advanced/shuttle_docker/caravan/syndicate2": {
+  "vars": {
+   "name": "Syndicate Fighter Navigation Computer",
+   "desc": "Used to designate a precise transit location for the Syndicate Fighter.",
+   "iconScreen": "syndishuttle",
+   "iconKeyboard": "syndie_key",
+   "shuttleId": "caravansyndicate2",
+   "lockOverride": 0,
+   "shuttlePortId": "caravansyndicate2_custom",
+   "jumptoPorts": {
+    "caravansyndicate2_ambush": 1,
+    "caravansyndicate1_listeningpost": 1
+   },
+   "viewRange": 7,
+   "xOffset": 0,
+   "yOffset": 2
+  },
+  "parent": "/obj/machinery/computer/camera_advanced/shuttle_docker/caravan"
+ },
+ "/obj/machinery/computer/camera_advanced/shuttle_docker/caravan/syndicate3": {
+  "vars": {
+   "name": "Syndicate Drop Ship Navigation Computer",
+   "desc": "Used to designate a precise transit location for the Syndicate Drop Ship.",
+   "iconScreen": "syndishuttle",
+   "iconKeyboard": "syndie_key",
+   "shuttleId": "caravansyndicate3",
+   "lockOverride": 0,
+   "shuttlePortId": "caravansyndicate3_custom",
+   "jumptoPorts": {
+    "caravansyndicate3_ambush": 1,
+    "caravansyndicate3_listeningpost": 1
+   },
+   "viewRange": 10,
+   "xOffset": -1,
+   "yOffset": -3
+  },
+  "parent": "/obj/machinery/computer/camera_advanced/shuttle_docker/caravan"
+ },
+ "/obj/machinery/computer/camera_advanced/shuttle_docker/caravan/trade1": {
+  "vars": {
+   "name": "Small Freighter Navigation Computer",
+   "desc": "Used to designate a precise transit location for the Small Freighter.",
+   "shuttleId": "caravantrade1",
+   "lockOverride": 0,
+   "shuttlePortId": "caravantrade1_custom",
+   "jumptoPorts": {
+    "whiteship_away": 1,
+    "whiteship_home": 1,
+    "whiteship_z4": 1,
+    "caravantrade1_ambush": 1
+   },
+   "viewRange": 14,
+   "xOffset": -5,
+   "yOffset": -5,
+   "designateTime": 100
+  },
+  "parent": "/obj/machinery/computer/camera_advanced/shuttle_docker/caravan"
+ },
+ "/obj/machinery/computer/camera_advanced/shuttle_docker/merchant": {
+  "vars": {},
+  "parent": "/obj/machinery/computer/camera_advanced/shuttle_docker"
+ },
+ "/obj/machinery/computer/camera_advanced/shuttle_docker/merchant/merchant": {
+  "vars": {
+   "name": "Space Merchant Navigation Computer",
+   "desc": "Used to designate a precise transit location for the Space Merchant Freighter.",
+   "shuttleId": "merchant",
+   "lockOverride": 0,
+   "shuttlePortId": "merchant_away",
+   "jumptoPorts": {
+    "whiteship_away": 1,
+    "whiteship_home": 1,
+    "whiteship_z4": 1,
+    "caravantrade1_ambush": 1,
+    "merchant_away": 1
+   },
+   "viewRange": 14,
+   "xOffset": -5,
+   "yOffset": -5,
+   "designateTime": 100
+  },
+  "parent": "/obj/machinery/computer/camera_advanced/shuttle_docker/merchant"
+ },
+ "/obj/machinery/computer/camera_advanced/shuttle_docker/syndicate": {
+  "vars": {
+   "name": "syndicate shuttle navigation computer",
+   "desc": "Used to designate a precise transit location for the syndicate shuttle.",
+   "iconScreen": "syndishuttle",
+   "iconKeyboard": "syndie_key",
+   "shuttleId": "syndicate",
+   "lockOverride": 1,
+   "shuttlePortId": "syndicate_custom",
+   "jumptoPorts": {
+    "syndicate_ne": 1,
+    "syndicate_nw": 1,
+    "syndicate_n": 1,
+    "syndicate_se": 1,
+    "syndicate_sw": 1,
+    "syndicate_s": 1
+   },
+   "viewRange": 13,
+   "xOffset": -7,
+   "yOffset": -1,
+   "seeHidden": true
+  },
+  "parent": "/obj/machinery/computer/camera_advanced/shuttle_docker"
+ },
+ "/obj/machinery/computer/camera_advanced/shuttle_docker/syndicate/hunter": {
+  "vars": {
+   "name": "shuttle navigation computer",
+   "desc": "Used to designate a precise transit location to travel to.",
+   "shuttleId": "huntership",
+   "lockOverride": 1,
+   "shuttlePortId": "huntership_custom",
+   "seeHidden": false
+  },
+  "parent": "/obj/machinery/computer/camera_advanced/shuttle_docker/syndicate"
+ },
+ "/obj/machinery/computer/camera_advanced/shuttle_docker/syndicate/pirate": {
+  "vars": {
+   "name": "pirate shuttle navigation computer",
+   "desc": "Used to designate a precise transit location for the pirate shuttle.",
+   "shuttleId": "pirateship",
+   "lockOverride": 1,
+   "shuttlePortId": "pirateship_custom",
+   "xOffset": 9,
+   "yOffset": 0,
+   "seeHidden": false
+  },
+  "parent": "/obj/machinery/computer/camera_advanced/shuttle_docker/syndicate"
+ },
+ "/obj/machinery/computer/camera_advanced/shuttle_docker/whiteship": {
+  "vars": {
+   "name": "White Ship Navigation Computer",
+   "desc": "Used to designate a precise transit location for the White Ship.",
+   "shuttleId": "whiteship",
+   "lockOverride": 0,
+   "shuttlePortId": "whiteship_custom",
+   "jumptoPorts": {
+    "whiteship_away": 1,
+    "whiteship_home": 1,
+    "whiteship_z4": 1
+   },
+   "viewRange": 18,
+   "xOffset": -6,
+   "yOffset": -10,
+   "designateTime": 100
+  },
+  "parent": "/obj/machinery/computer/camera_advanced/shuttle_docker"
+ },
+ "/obj/machinery/computer/camera_advanced/shuttle_docker/whiteship/pod": {
+  "vars": {
+   "name": "Salvage Pod Navigation Computer",
+   "desc": "Used to designate a precise transit location for the Salvage Pod.",
+   "shuttleId": "whiteship_pod",
+   "shuttlePortId": "whiteship_pod_custom",
+   "jumptoPorts": {
+    "whiteship_pod_home": 1
+   },
+   "viewRange": 7,
+   "xOffset": -2,
+   "yOffset": 0,
+   "designateTime": 0
+  },
+  "parent": "/obj/machinery/computer/camera_advanced/shuttle_docker/whiteship"
+ },
+ "/obj/machinery/computer/camera_advanced/shuttle_docker/whiteship/ruin": {
+  "vars": {
+   "shuttleId": "whiteship_ruin"
+  },
+  "parent": "/obj/machinery/computer/camera_advanced/shuttle_docker/whiteship"
+ },
+ "/obj/machinery/computer/camera_advanced/syndie": {
+  "vars": {
+   "iconKeyboard": "syndie_key",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/advanced_camera"
+   }
+  },
+  "parent": "/obj/machinery/computer/camera_advanced"
+ },
+ "/obj/machinery/computer/camera_advanced/xenobio": {
+  "vars": {
+   "name": "Slime management console",
+   "desc": "A computer used for remotely handling slimes.",
+   "networks": [
+    "ss13"
+   ],
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/xenobiology"
+   },
+   "maxSlimes": 5,
+   "monkeys": 0,
+   "iconScreen": "slime_comp",
+   "iconKeyboard": "rd_key",
+   "lightColor": "#E17DE1"
+  },
+  "parent": "/obj/machinery/computer/camera_advanced"
+ },
+ "/obj/machinery/computer/card": {
+  "vars": {
+   "name": "identification console",
+   "desc": "You can use this to manage jobs and ID access.",
+   "iconScreen": "id",
+   "iconKeyboard": "id_key",
+   "reqOneAccess": [
+    19,
+    15
+   ],
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/card"
+   },
+   "mode": 0,
+   "printing": null,
+   "targetDept": 0,
+   "changePositionCooldown": 30,
+   "blacklisted": [
+    "AI",
+    "Assistant",
+    "Cyborg",
+    "Captain",
+    "Head of Personnel",
+    "Head of Security",
+    "Chief Engineer",
+    "Research Director",
+    "Chief Medical Officer"
+   ],
+   "maxRelativePositions": 30,
+   "openedPositions": {
+    "$raw": "list();"
+   },
+   "lightColor": "#6496FA"
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/card/centcom": {
+  "vars": {
+   "name": " CentCom identification console",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/card/centcom"
+   },
+   "reqAccess": [
+    109
+   ]
+  },
+  "parent": "/obj/machinery/computer/card"
+ },
+ "/obj/machinery/computer/card/minor": {
+  "vars": {
+   "name": "department management console",
+   "desc": "You can use this to change ID's for specific departments.",
+   "iconScreen": "idminor",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/card/minor"
+   }
+  },
+  "parent": "/obj/machinery/computer/card"
+ },
+ "/obj/machinery/computer/card/minor/ce": {
+  "vars": {
+   "targetDept": 5,
+   "iconScreen": "idce",
+   "lightColor": "#E1E17D"
+  },
+  "parent": "/obj/machinery/computer/card/minor"
+ },
+ "/obj/machinery/computer/card/minor/cmo": {
+  "vars": {
+   "targetDept": 3,
+   "iconScreen": "idcmo"
+  },
+  "parent": "/obj/machinery/computer/card/minor"
+ },
+ "/obj/machinery/computer/card/minor/hos": {
+  "vars": {
+   "targetDept": 2,
+   "iconScreen": "idhos",
+   "lightColor": "#FA8282"
+  },
+  "parent": "/obj/machinery/computer/card/minor"
+ },
+ "/obj/machinery/computer/card/minor/rd": {
+  "vars": {
+   "targetDept": 4,
+   "iconScreen": "idrd",
+   "lightColor": "#E17DE1"
+  },
+  "parent": "/obj/machinery/computer/card/minor"
+ },
+ "/obj/machinery/computer/cargo": {
+  "vars": {
+   "name": "supply console",
+   "desc": "Used to order supplies, approve requests, and control the shuttle.",
+   "iconScreen": "supply",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/cargo"
+   },
+   "requestonly": false,
+   "contraband": false,
+   "safetyWarning": {
+    "$raw": "\"For safety reasons, the automated supply shuttle"
+   },
+   "blockadeWarning": "Bluespace instability detected. Shuttle movement impossible.",
+   "lightColor": "#E2853D"
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/cargo/express": {
+  "vars": {
+   "name": "express supply console",
+   "desc": {
+    "$raw": "\"This console allows the user to purchase a package"
+   },
+   "iconScreen": "supply_express",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/cargo/express"
+   },
+   "blockadeWarning": "Bluespace instability detected. Delivery impossible.",
+   "reqAccess": [
+    41
+   ],
+   "printedBeacons": 0,
+   "landingzone": {
+    "$type": "/area/quartermaster/storage"
+   },
+   "podType": {
+    "$type": "/obj/structure/closet/supplypod"
+   },
+   "cooldown": 0,
+   "locked": true,
+   "usingBeacon": false
+  },
+  "parent": "/obj/machinery/computer/cargo"
+ },
+ "/obj/machinery/computer/cargo/request": {
+  "vars": {
+   "name": "supply request console",
+   "desc": "Used to request supplies from cargo.",
+   "iconScreen": "request",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/cargo/request"
+   },
+   "requestonly": true
+  },
+  "parent": "/obj/machinery/computer/cargo"
+ },
+ "/obj/machinery/computer/cloning": {
+  "vars": {
+   "name": "cloning console",
+   "desc": "Used to clone people and manage DNA.",
+   "iconScreen": "dna",
+   "iconKeyboard": "med_key",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/cloning"
+   },
+   "reqAccess": [
+    9
+   ],
+   "temp": "Inactive",
+   "scantemp": "Ready to Scan",
+   "menu": 1,
+   "records": [],
+   "includeSe": false,
+   "includeUi": false,
+   "includeUe": false,
+   "loading": false,
+   "autoprocess": false,
+   "lightColor": "#6496FA"
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/communications": {
+  "vars": {
+   "name": "communications console",
+   "desc": "A console used for high-priority announcements and emergencies.",
+   "iconScreen": "comm",
+   "iconKeyboard": "tech_key",
+   "reqAccess": [
+    19
+   ],
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/communications"
+   },
+   "authId": "Unknown",
+   "messages": [],
+   "state": {
+    "$raw": "STATE_DEFAULT"
+   },
+   "aistate": {
+    "$raw": "STATE_DEFAULT"
+   },
+   "messageCooldown": 0,
+   "aiMessageCooldown": 0,
+   "tmpAlertlevel": 0,
+   "lightColor": "#6496FA"
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/crew": {
+  "vars": {
+   "name": "crew monitoring console",
+   "desc": "Used to monitor active health sensors built into most of the crew's uniforms.",
+   "iconScreen": "crew",
+   "iconKeyboard": "med_key",
+   "usePower": 1,
+   "idlePowerUsage": 250,
+   "activePowerUsage": 500,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/crew"
+   },
+   "lightColor": "#6496FA"
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/crew/syndie": {
+  "vars": {
+   "iconKeyboard": "syndie_key"
+  },
+  "parent": "/obj/machinery/computer/crew"
+ },
+ "/obj/machinery/computer/emergency_shuttle": {
+  "vars": {
+   "name": "emergency shuttle console",
+   "desc": "For shuttle control.",
+   "iconScreen": "shuttle",
+   "iconKeyboard": "tech_key",
+   "authNeed": 3,
+   "authorized": []
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/holodeck": {
+  "vars": {
+   "name": "holodeck control console",
+   "desc": "A computer used to control a nearby holodeck.",
+   "iconScreen": "holocontrol",
+   "idlePowerUsage": 10,
+   "activePowerUsage": 50,
+   "offlineProgram": {
+    "$type": "/area/holodeck/rec_center/offline"
+   },
+   "holodeckType": {
+    "$type": "/area/holodeck/rec_center"
+   },
+   "programType": {
+    "$type": "/area/holodeck/rec_center"
+   },
+   "active": false,
+   "damaged": false,
+   "spawned": [],
+   "effects": [],
+   "currentCd": 0
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/launchpad": {
+  "vars": {
+   "name": " launchpad control console",
+   "desc": "Used to teleport objects to and from a launchpad.",
+   "iconScreen": "teleport",
+   "iconKeyboard": "teleport_key",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/launchpad_console"
+   },
+   "screen": "select",
+   "maximumPads": 4
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/libraryconsole": {
+  "vars": {
+   "name": "library visitor console",
+   "iconState": "oldcomp",
+   "iconScreen": "library",
+   "iconKeyboard": null,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/libraryconsole"
+   },
+   "desc": "Checked out books MUST be returned on time.",
+   "screenstate": 0,
+   "category": "Any",
+   "searchPage": 0,
+   "clockwork": true
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/mech_bay_power_console": {
+  "vars": {
+   "name": "mech bay power control console",
+   "desc": "Displays the status of mechs connected to the recharge station.",
+   "iconScreen": "recharge_comp",
+   "iconKeyboard": "rd_key",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/mech_bay_power_console"
+   },
+   "lightColor": "#E17DE1"
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/mecha": {
+  "vars": {
+   "name": "exosuit control console",
+   "desc": "Used to remotely locate or lockdown exosuits.",
+   "iconScreen": "mecha",
+   "iconKeyboard": "tech_key",
+   "reqAccess": [
+    29
+   ],
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/mecha_control"
+   },
+   "located": []
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/med_data": {
+  "vars": {
+   "name": "medical records console",
+   "desc": "This can be used to check medical records.",
+   "iconScreen": "medcomp",
+   "iconKeyboard": "med_key",
+   "reqOneAccess": [
+    5,
+    4
+   ],
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/med_data"
+   },
+   "rank": null,
+   "screen": null,
+   "temp": null,
+   "printing": null,
+   "sortBy": "name",
+   "order": 1,
+   "lightColor": "#6496FA"
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/med_data/laptop": {
+  "vars": {
+   "name": "medical laptop",
+   "desc": "A cheap Nanotrasen medical laptop, it functions as a medical records computer. It's bolted to the table.",
+   "iconState": "laptop",
+   "iconScreen": "medlaptop",
+   "iconKeyboard": "laptop_key",
+   "clockwork": true,
+   "passFlags": 1
+  },
+  "parent": "/obj/machinery/computer/med_data"
+ },
+ "/obj/machinery/computer/med_data/syndie": {
+  "vars": {
+   "iconKeyboard": "syndie_key"
+  },
+  "parent": "/obj/machinery/computer/med_data"
+ },
+ "/obj/machinery/computer/message_monitor": {
+  "vars": {
+   "name": "message monitor console",
+   "desc": "Used to monitor the crew's PDA messages, as well as request console messages.",
+   "iconScreen": "comm_logs",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/message_monitor"
+   },
+   "linkedServer": null,
+   "sparkSystem": {
+    "$new": "/datum/effect_system/spark_spread"
+   },
+   "noserver": "<span class='alert'>ALERT: No server detected.</span>",
+   "incorrectkey": "<span class='warning'>ALERT: Incorrect decryption key!</span>",
+   "defaultmsg": "<span class='notice'>Welcome. Please select an option.</span>",
+   "rebootmsg": "<span class='warning'>%$&(£: Critical %$$@ Error // !RestArting! <lOadiNg backUp iNput ouTput> - ?pLeaSe wAit!</span>",
+   "screen": 0,
+   "hacking": false,
+   "message": "<span class='notice'>System bootup complete. Please select an option.</span>",
+   "auth": false,
+   "optioncount": 7,
+   "customsender": "System Administrator",
+   "customrecepient": null,
+   "customjob": "Admin",
+   "custommessage": "This is a test, please ignore.",
+   "lightColor": "#64C864"
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/monitor": {
+  "vars": {
+   "name": "power monitoring console",
+   "desc": "It monitors power levels across the station.",
+   "iconScreen": "power",
+   "iconKeyboard": "power_key",
+   "lightColor": "#E1E17D",
+   "usePower": 2,
+   "idlePowerUsage": 20,
+   "activePowerUsage": 100,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/powermonitor"
+   },
+   "history": [],
+   "recordSize": 60,
+   "recordInterval": 50,
+   "nextRecord": 0,
+   "isSecretMonitor": false
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/monitor/secret": {
+  "vars": {
+   "name": "outdated power monitoring console",
+   "desc": "It monitors power levels across the local powernet.",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/powermonitor/secret"
+   },
+   "isSecretMonitor": true
+  },
+  "parent": "/obj/machinery/computer/monitor"
+ },
+ "/obj/machinery/computer/nanite_chamber_control": {
+  "vars": {
+   "name": "nanite chamber control console",
+   "desc": "Controls a connected nanite chamber. Can inoculate nanites, load programs, and analyze existing nanite swarms.",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/nanite_chamber_control"
+   },
+   "iconScreen": "nanite_chamber_control"
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/nanite_cloud_controller": {
+  "vars": {
+   "name": "nanite cloud controller",
+   "desc": "Stores and controls nanite cloud backups.",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/nanite_cloud_controller"
+   },
+   "icon": "icons/obj/machines/research.dmi",
+   "iconState": "nanite_cloud_controller",
+   "cloudBackups": [],
+   "currentView": 0
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/operating": {
+  "vars": {
+   "name": "operating computer",
+   "desc": "Monitors patient vitals and displays surgery steps. Can be loaded with surgery disks to perform experimental procedures.",
+   "iconScreen": "crew",
+   "iconKeyboard": "med_key",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/operating"
+   },
+   "advancedSurgeries": [],
+   "menu": 1,
+   "lightColor": "#6496FA"
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/pandemic": {
+  "vars": {
+   "name": "PanD.E.M.I.C 2200",
+   "desc": "Used to work with viruses.",
+   "density": true,
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "mixer0",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/pandemic"
+   },
+   "usePower": true,
+   "idlePowerUsage": 20,
+   "resistanceFlags": 32,
+   "mode": 1
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/piratepad_control": {
+  "vars": {
+   "name": "cargo hold control terminal",
+   "statusReport": "Idle",
+   "warmupTime": 100,
+   "sending": false,
+   "points": 0
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/pod": {
+  "vars": {
+   "name": "mass driver launch control",
+   "desc": "A combined blastdoor and mass driver control unit.",
+   "connected": null,
+   "title": "Mass Driver Controls",
+   "id": 1,
+   "timing": 0,
+   "time": 30,
+   "range": 4
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/pod/old": {
+  "vars": {
+   "name": " DoorMex control console",
+   "title": "Door Controls",
+   "iconState": "oldcomp",
+   "iconScreen": "library",
+   "iconKeyboard": null
+  },
+  "parent": "/obj/machinery/computer/pod"
+ },
+ "/obj/machinery/computer/pod/old/swf": {
+  "vars": {
+   "name": " Magix System IV",
+   "desc": "An arcane artifact that holds much magic. Running E-Knock 2.2: Sorcerer's Edition."
+  },
+  "parent": "/obj/machinery/computer/pod/old"
+ },
+ "/obj/machinery/computer/pod/old/syndicate": {
+  "vars": {
+   "name": " ProComp Executive IIc",
+   "desc": "The Syndicate operate on a tight budget. Operates external airlocks.",
+   "title": "External Airlock Controls",
+   "reqAccess": [
+    150
+   ]
+  },
+  "parent": "/obj/machinery/computer/pod/old"
+ },
+ "/obj/machinery/computer/prisoner": {
+  "vars": {},
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/prisoner/gulag_teleporter_computer": {
+  "vars": {
+   "name": "labor camp teleporter console",
+   "desc": "Used to send criminals to the Labor Camp.",
+   "iconScreen": "explosive",
+   "iconKeyboard": "security_key",
+   "reqAccess": [
+    3
+   ],
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/gulag_teleporter_console"
+   },
+   "defaultGoal": 200,
+   "teleporter": null,
+   "beacon": null,
+   "prisoner": null,
+   "temporaryRecord": null,
+   "lightColor": "#FA8282"
+  },
+  "parent": "/obj/machinery/computer/prisoner"
+ },
+ "/obj/machinery/computer/prisoner/management": {
+  "vars": {
+   "name": "prisoner management console",
+   "desc": "Used to manage tracking implants placed inside criminals.",
+   "iconScreen": "explosive",
+   "iconKeyboard": "security_key",
+   "reqAccess": [
+    2
+   ],
+   "id": 0,
+   "temp": null,
+   "status": 0,
+   "timeleft": 60,
+   "stop": 0,
+   "screen": 0,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/prisoner"
+   },
+   "lightColor": "#FA8282"
+  },
+  "parent": "/obj/machinery/computer/prisoner"
+ },
+ "/obj/machinery/computer/prototype_cloning": {
+  "vars": {
+   "name": "prototype cloning console",
+   "desc": "Used to operate an experimental cloner.",
+   "iconScreen": "dna",
+   "iconKeyboard": "med_key",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/prototype_cloning"
+   },
+   "scanner": null,
+   "temp": "Inactive",
+   "scantemp": "Ready to Scan",
+   "loading": false,
+   "lightColor": "#6496FA"
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/rdconsole": {
+  "vars": {
+   "name": "R&D Console",
+   "desc": "A console used to interface with R&D tools.",
+   "iconScreen": "rdcomp",
+   "iconKeyboard": "rd_key",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/rdconsole"
+   },
+   "reqAccess": [
+    7
+   ],
+   "screen": 0,
+   "back": 0,
+   "locked": false,
+   "tdiskUple": false,
+   "ddiskUple": false,
+   "searchstring": "",
+   "searchtype": "",
+   "uiMode": 1,
+   "researchControl": true
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/rdconsole/core": {
+  "vars": {
+   "name": "Core R&D Console"
+  },
+  "parent": "/obj/machinery/computer/rdconsole"
+ },
+ "/obj/machinery/computer/rdconsole/experiment": {
+  "vars": {
+   "name": "E.X.P.E.R.I-MENTOR R&D Console"
+  },
+  "parent": "/obj/machinery/computer/rdconsole"
+ },
+ "/obj/machinery/computer/rdconsole/production": {
+  "vars": {
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/rdconsole/production"
+   },
+   "researchControl": false
+  },
+  "parent": "/obj/machinery/computer/rdconsole"
+ },
+ "/obj/machinery/computer/rdconsole/robotics": {
+  "vars": {
+   "name": "Robotics R&D Console",
+   "reqAccess": null,
+   "reqAccessTxt": "29"
+  },
+  "parent": "/obj/machinery/computer/rdconsole"
+ },
+ "/obj/machinery/computer/rdservercontrol": {
+  "vars": {
+   "name": "R&D Server Controller",
+   "desc": "Used to manage access to research and manufacturing databases.",
+   "iconScreen": "rdcomp",
+   "iconKeyboard": "rd_key",
+   "screen": 0,
+   "servers": [],
+   "consoles": [],
+   "reqAccess": [
+    30
+   ],
+   "badmin": 0,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/rdservercontrol"
+   }
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/robotics": {
+  "vars": {
+   "name": "robotics control console",
+   "desc": "Used to remotely lockdown or detonate linked Cyborgs and Drones.",
+   "iconScreen": "robot",
+   "iconKeyboard": "rd_key",
+   "reqAccess": [
+    29
+   ],
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/robotics"
+   },
+   "lightColor": "#E17DE1",
+   "temp": null
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/sat_control": {
+  "vars": {
+   "name": "satellite control",
+   "desc": "Used to control the satellite network.",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/sat_control"
+   }
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/scan_consolenew": {
+  "vars": {
+   "name": " DNA scanner access console",
+   "desc": "Scan DNA.",
+   "iconScreen": "dna",
+   "iconKeyboard": "med_key",
+   "density": true,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/scan_consolenew"
+   },
+   "usePower": 1,
+   "idlePowerUsage": 10,
+   "activePowerUsage": 400,
+   "lightColor": "#6496FA",
+   "maxStorage": 6,
+   "radduration": 2,
+   "radstrength": 1,
+   "maxChromosomes": 6,
+   "storedMutations": [],
+   "storedChromosomes": [],
+   "injectorready": 0,
+   "jokerready": 0,
+   "scrambleready": 0,
+   "currentScreen": "mainmenu",
+   "connected": null,
+   "diskette": null,
+   "delayedAction": null
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/secure_data": {
+  "vars": {
+   "name": "security records console",
+   "desc": "Used to view and edit personnel's security records.",
+   "iconScreen": "security",
+   "iconKeyboard": "security_key",
+   "reqOneAccess": [
+    1,
+    4
+   ],
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/secure_data"
+   },
+   "rank": null,
+   "screen": null,
+   "active1": null,
+   "active2": null,
+   "temp": null,
+   "printing": null,
+   "canChangeId": 0,
+   "tempname": null,
+   "sortBy": "name",
+   "order": 1,
+   "maxFine": 1000,
+   "lightColor": "#FA8282"
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/secure_data/laptop": {
+  "vars": {
+   "name": "security laptop",
+   "desc": "A cheap Nanotrasen security laptop, it functions as a security records console. It's bolted to the table.",
+   "iconState": "laptop",
+   "iconScreen": "seclaptop",
+   "iconKeyboard": "laptop_key",
+   "clockwork": true,
+   "passFlags": 1
+  },
+  "parent": "/obj/machinery/computer/secure_data"
+ },
+ "/obj/machinery/computer/secure_data/syndie": {
+  "vars": {
+   "iconKeyboard": "syndie_key"
+  },
+  "parent": "/obj/machinery/computer/secure_data"
+ },
+ "/obj/machinery/computer/security": {
+  "vars": {
+   "name": "security camera console",
+   "desc": "Used to access the various cameras on the station.",
+   "iconScreen": "cameras",
+   "iconKeyboard": "security_key",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/security"
+   },
+   "lightColor": "#FA8282",
+   "lastPic": 1,
+   "network": [
+    "ss13"
+   ],
+   "watchers": [],
+   "longRanged": false
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/security/hos": {
+  "vars": {
+   "name": " Head of Security's camera console",
+   "desc": "A custom security console with added access to the labor camp network.",
+   "network": [
+    "ss13",
+    "labor"
+   ],
+   "circuit": null
+  },
+  "parent": "/obj/machinery/computer/security"
+ },
+ "/obj/machinery/computer/security/labor": {
+  "vars": {
+   "name": "labor camp monitoring",
+   "desc": "Used to access the various cameras on the labor camp.",
+   "network": [
+    "labor"
+   ],
+   "circuit": null
+  },
+  "parent": "/obj/machinery/computer/security"
+ },
+ "/obj/machinery/computer/security/mining": {
+  "vars": {
+   "name": "outpost camera console",
+   "desc": "Used to access the various cameras on the outpost.",
+   "iconScreen": "mining",
+   "iconKeyboard": "mining_key",
+   "network": [
+    "mine",
+    "auxbase"
+   ],
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/mining"
+   }
+  },
+  "parent": "/obj/machinery/computer/security"
+ },
+ "/obj/machinery/computer/security/qm": {
+  "vars": {
+   "name": " Quartermaster's camera console",
+   "desc": "A console with access to the mining, auxillary base and vault camera networks.",
+   "network": [
+    "mine",
+    "auxbase",
+    "vault"
+   ],
+   "circuit": null
+  },
+  "parent": "/obj/machinery/computer/security"
+ },
+ "/obj/machinery/computer/security/research": {
+  "vars": {
+   "name": "research camera console",
+   "desc": "Used to access the various cameras in science.",
+   "network": [
+    "rd"
+   ],
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/research"
+   }
+  },
+  "parent": "/obj/machinery/computer/security"
+ },
+ "/obj/machinery/computer/security/telescreen": {
+  "vars": {
+   "name": " Telescreen",
+   "desc": "Used for watching an empty arena.",
+   "icon": "icons/obj/stationobjs.dmi",
+   "iconState": "telescreen",
+   "layer": 3.4,
+   "network": [
+    "thunder"
+   ],
+   "density": false,
+   "circuit": null,
+   "clockwork": true,
+   "lightPower": 0
+  },
+  "parent": "/obj/machinery/computer/security"
+ },
+ "/obj/machinery/computer/security/telescreen/aiupload": {
+  "vars": {
+   "name": " AI upload monitor",
+   "desc": "A telescreen that connects to the AI upload's camera network.",
+   "network": [
+    "aiupload"
+   ]
+  },
+  "parent": "/obj/machinery/computer/security/telescreen"
+ },
+ "/obj/machinery/computer/security/telescreen/auxbase": {
+  "vars": {
+   "name": "auxillary base monitor",
+   "desc": "A telescreen that connects to the auxillary base's camera.",
+   "network": [
+    "auxbase"
+   ]
+  },
+  "parent": "/obj/machinery/computer/security/telescreen"
+ },
+ "/obj/machinery/computer/security/telescreen/ce": {
+  "vars": {
+   "name": " Chief Engineer's telescreen",
+   "desc": "Used for watching the engine, telecommunications and the minisat.",
+   "network": [
+    "engine",
+    "singularity",
+    "tcomms",
+    "minisat"
+   ]
+  },
+  "parent": "/obj/machinery/computer/security/telescreen"
+ },
+ "/obj/machinery/computer/security/telescreen/cmo": {
+  "vars": {
+   "name": " Chief Medical Officer's telescreen",
+   "desc": "A telescreen with access to the medbay's camera network.",
+   "network": [
+    "medbay"
+   ]
+  },
+  "parent": "/obj/machinery/computer/security/telescreen"
+ },
+ "/obj/machinery/computer/security/telescreen/engine": {
+  "vars": {
+   "name": "engine monitor",
+   "desc": "A telescreen that connects to the engine's camera network.",
+   "network": [
+    "engine"
+   ]
+  },
+  "parent": "/obj/machinery/computer/security/telescreen"
+ },
+ "/obj/machinery/computer/security/telescreen/entertainment": {
+  "vars": {
+   "name": "entertainment monitor",
+   "desc": "Damn, they better have the /tg/ channel on these things.",
+   "icon": "icons/obj/status_display.dmi",
+   "iconState": "entertainment_blank",
+   "network": [
+    "thunder"
+   ],
+   "density": false,
+   "circuit": null,
+   "longRanged": true,
+   "interactionFlagsAtom": 0,
+   "iconStateOff": "entertainment_blank",
+   "iconStateOn": "entertainment"
+  },
+  "parent": "/obj/machinery/computer/security/telescreen"
+ },
+ "/obj/machinery/computer/security/telescreen/interrogation": {
+  "vars": {
+   "name": "interrogation room monitor",
+   "desc": "A telescreen that connects to the interrogation room's camera.",
+   "network": [
+    "interrogation"
+   ]
+  },
+  "parent": "/obj/machinery/computer/security/telescreen"
+ },
+ "/obj/machinery/computer/security/telescreen/minisat": {
+  "vars": {
+   "name": "minisat monitor",
+   "desc": "A telescreen that connects to the minisat's camera network.",
+   "network": [
+    "minisat"
+   ]
+  },
+  "parent": "/obj/machinery/computer/security/telescreen"
+ },
+ "/obj/machinery/computer/security/telescreen/prison": {
+  "vars": {
+   "name": "prison monitor",
+   "desc": "A telescreen that connects to the permabrig's camera network.",
+   "network": [
+    "prison"
+   ]
+  },
+  "parent": "/obj/machinery/computer/security/telescreen"
+ },
+ "/obj/machinery/computer/security/telescreen/rd": {
+  "vars": {
+   "name": " Research Director's telescreen",
+   "desc": "Used for watching the AI and the RD's goons from the safety of his office.",
+   "network": [
+    "rd",
+    "aicore",
+    "aiupload",
+    "minisat",
+    "xeno",
+    "test"
+   ]
+  },
+  "parent": "/obj/machinery/computer/security/telescreen"
+ },
+ "/obj/machinery/computer/security/telescreen/research": {
+  "vars": {
+   "name": "research telescreen",
+   "desc": "A telescreen with access to the research division's camera network.",
+   "network": [
+    "rd"
+   ]
+  },
+  "parent": "/obj/machinery/computer/security/telescreen"
+ },
+ "/obj/machinery/computer/security/telescreen/toxins": {
+  "vars": {
+   "name": "bomb test site monitor",
+   "desc": "A telescreen that connects to the bomb test site's camera.",
+   "network": [
+    "toxins"
+   ]
+  },
+  "parent": "/obj/machinery/computer/security/telescreen"
+ },
+ "/obj/machinery/computer/security/telescreen/turbine": {
+  "vars": {
+   "name": "turbine monitor",
+   "desc": "A telescreen that connects to the turbine's camera.",
+   "network": [
+    "turbine"
+   ]
+  },
+  "parent": "/obj/machinery/computer/security/telescreen"
+ },
+ "/obj/machinery/computer/security/telescreen/vault": {
+  "vars": {
+   "name": "vault monitor",
+   "desc": "A telescreen that connects to the vault's camera network.",
+   "network": [
+    "vault"
+   ]
+  },
+  "parent": "/obj/machinery/computer/security/telescreen"
+ },
+ "/obj/machinery/computer/security/wooden_tv": {
+  "vars": {
+   "name": "security camera monitor",
+   "desc": "An old TV hooked into the station's camera network.",
+   "iconState": "television",
+   "iconKeyboard": null,
+   "iconScreen": "detective_tv",
+   "clockwork": true,
+   "passFlags": 1
+  },
+  "parent": "/obj/machinery/computer/security"
+ },
+ "/obj/machinery/computer/shuttle": {
+  "vars": {
+   "name": "shuttle console",
+   "desc": "A shuttle control computer.",
+   "iconScreen": "shuttle",
+   "iconKeyboard": "tech_key",
+   "lightColor": "#7DE1E1",
+   "reqAccess": [],
+   "possibleDestinations": "",
+   "noDestinationSwap": 0
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/shuttle/caravan": {
+  "vars": {},
+  "parent": "/obj/machinery/computer/shuttle"
+ },
+ "/obj/machinery/computer/shuttle/caravan/pirate": {
+  "vars": {
+   "name": "Pirate Cutter Shuttle Console",
+   "desc": "Used to control the Pirate Cutter.",
+   "iconScreen": "syndishuttle",
+   "iconKeyboard": "syndie_key",
+   "lightColor": "#FA8282",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/caravan/pirate"
+   },
+   "shuttleId": "caravanpirate",
+   "possibleDestinations": "caravanpirate_custom;caravanpirate_ambush"
+  },
+  "parent": "/obj/machinery/computer/shuttle/caravan"
+ },
+ "/obj/machinery/computer/shuttle/caravan/syndicate1": {
+  "vars": {
+   "name": "Syndicate Fighter Shuttle Console",
+   "desc": "Used to control the Syndicate Fighter.",
+   "iconScreen": "syndishuttle",
+   "iconKeyboard": "syndie_key",
+   "lightColor": "#FA8282",
+   "reqAccess": [
+    150
+   ],
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/caravan/syndicate1"
+   },
+   "shuttleId": "caravansyndicate1",
+   "possibleDestinations": "caravansyndicate1_custom;caravansyndicate1_ambush;caravansyndicate1_listeningpost"
+  },
+  "parent": "/obj/machinery/computer/shuttle/caravan"
+ },
+ "/obj/machinery/computer/shuttle/caravan/syndicate2": {
+  "vars": {
+   "name": "Syndicate Fighter Shuttle Console",
+   "desc": "Used to control the Syndicate Fighter.",
+   "iconScreen": "syndishuttle",
+   "iconKeyboard": "syndie_key",
+   "reqAccess": [
+    150
+   ],
+   "lightColor": "#FA8282",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/caravan/syndicate2"
+   },
+   "shuttleId": "caravansyndicate2",
+   "possibleDestinations": "caravansyndicate2_custom;caravansyndicate2_ambush;caravansyndicate1_listeningpost"
+  },
+  "parent": "/obj/machinery/computer/shuttle/caravan"
+ },
+ "/obj/machinery/computer/shuttle/caravan/syndicate3": {
+  "vars": {
+   "name": "Syndicate Drop Ship Console",
+   "desc": "Used to control the Syndicate Drop Ship.",
+   "iconScreen": "syndishuttle",
+   "iconKeyboard": "syndie_key",
+   "reqAccess": [
+    150
+   ],
+   "lightColor": "#FA8282",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/caravan/syndicate3"
+   },
+   "shuttleId": "caravansyndicate3",
+   "possibleDestinations": "caravansyndicate3_custom;caravansyndicate3_ambush;caravansyndicate3_listeningpost"
+  },
+  "parent": "/obj/machinery/computer/shuttle/caravan"
+ },
+ "/obj/machinery/computer/shuttle/caravan/trade1": {
+  "vars": {
+   "name": "Small Freighter Shuttle Console",
+   "desc": "Used to control the Small Freighter.",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/caravan/trade1"
+   },
+   "shuttleId": "caravantrade1",
+   "possibleDestinations": "whiteship_away;whiteship_home;whiteship_z4;whiteship_lavaland;caravantrade1_custom;caravantrade1_ambush"
+  },
+  "parent": "/obj/machinery/computer/shuttle/caravan"
+ },
+ "/obj/machinery/computer/shuttle/ferry": {
+  "vars": {
+   "name": "transport ferry console",
+   "desc": "A console that controls the transport ferry.",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/ferry"
+   },
+   "shuttleId": "ferry",
+   "possibleDestinations": "ferry_home;ferry_away",
+   "reqAccess": [
+    101
+   ],
+   "allowSilicons": false,
+   "allowEmag": false
+  },
+  "parent": "/obj/machinery/computer/shuttle"
+ },
+ "/obj/machinery/computer/shuttle/ferry/request": {
+  "vars": {
+   "name": "ferry console",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/ferry/request"
+   },
+   "cooldown": 600,
+   "possibleDestinations": "ferry_home;ferry_away",
+   "reqAccess": [
+    101
+   ],
+   "resistanceFlags": 99
+  },
+  "parent": "/obj/machinery/computer/shuttle/ferry"
+ },
+ "/obj/machinery/computer/shuttle/hunter": {
+  "vars": {
+   "name": "shuttle console",
+   "shuttleId": "huntership",
+   "possibleDestinations": "huntership_away;huntership_home;huntership_custom"
+  },
+  "parent": "/obj/machinery/computer/shuttle"
+ },
+ "/obj/machinery/computer/shuttle/labor": {
+  "vars": {
+   "name": "labor shuttle console",
+   "desc": "Used to call and send the labor camp shuttle.",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/labor_shuttle"
+   },
+   "shuttleId": "laborcamp",
+   "possibleDestinations": "laborcamp_home;laborcamp_away",
+   "reqAccess": [
+    2
+   ]
+  },
+  "parent": "/obj/machinery/computer/shuttle"
+ },
+ "/obj/machinery/computer/shuttle/labor/one_way": {
+  "vars": {
+   "name": "prisoner shuttle console",
+   "desc": "A one-way shuttle console, used to summon the shuttle to the labor camp.",
+   "possibleDestinations": "laborcamp_away",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/labor_shuttle/one_way"
+   },
+   "reqAccess": []
+  },
+  "parent": "/obj/machinery/computer/shuttle/labor"
+ },
+ "/obj/machinery/computer/shuttle/merchant": {
+  "vars": {
+   "name": "Space Merchant Shuttle Console",
+   "desc": "Used to control the Space Merchant Freighter.",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/merchant"
+   },
+   "shuttleId": "merchant",
+   "possibleDestinations": "whiteship_away;whiteship_home;whiteship_z4;whiteship_lavaland;caravantrade1_custom;caravantrade1_ambush;merchant_away"
+  },
+  "parent": "/obj/machinery/computer/shuttle"
+ },
+ "/obj/machinery/computer/shuttle/mining": {
+  "vars": {
+   "name": "mining shuttle console",
+   "desc": "Used to call and send the mining shuttle.",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/mining_shuttle"
+   },
+   "shuttleId": "mining",
+   "possibleDestinations": "mining_home;mining_away;landing_zone_dock;mining_public",
+   "noDestinationSwap": 1
+  },
+  "parent": "/obj/machinery/computer/shuttle"
+ },
+ "/obj/machinery/computer/shuttle/mining/common": {
+  "vars": {
+   "name": "lavaland shuttle console",
+   "desc": "Used to call and send the lavaland shuttle.",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/mining_shuttle/common"
+   },
+   "shuttleId": "mining_common",
+   "possibleDestinations": "whiteship_home;lavaland_common_away;landing_zone_dock;mining_public"
+  },
+  "parent": "/obj/machinery/computer/shuttle/mining"
+ },
+ "/obj/machinery/computer/shuttle/monastery_shuttle": {
+  "vars": {
+   "name": "monastery shuttle console",
+   "desc": "Used to control the monastery shuttle.",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/monastery_shuttle"
+   },
+   "shuttleId": "pod1",
+   "possibleDestinations": "monastery_shuttle_asteroid;monastery_shuttle_station",
+   "noDestinationSwap": true
+  },
+  "parent": "/obj/machinery/computer/shuttle"
+ },
+ "/obj/machinery/computer/shuttle/pirate": {
+  "vars": {
+   "name": "pirate shuttle console",
+   "shuttleId": "pirateship",
+   "iconScreen": "syndishuttle",
+   "iconKeyboard": "syndie_key",
+   "lightColor": "#FA8282",
+   "possibleDestinations": "pirateship_away;pirateship_home;pirateship_custom"
+  },
+  "parent": "/obj/machinery/computer/shuttle"
+ },
+ "/obj/machinery/computer/shuttle/pod": {
+  "vars": {
+   "name": "pod control computer",
+   "adminControlled": 1,
+   "possibleDestinations": "pod_asteroid",
+   "icon": "icons/obj/terminals.dmi",
+   "iconState": "dorm_available",
+   "lightColor": "#6496FA",
+   "density": false,
+   "clockwork": true
+  },
+  "parent": "/obj/machinery/computer/shuttle"
+ },
+ "/obj/machinery/computer/shuttle/snowdin": {
+  "vars": {},
+  "parent": "/obj/machinery/computer/shuttle"
+ },
+ "/obj/machinery/computer/shuttle/snowdin/mining": {
+  "vars": {
+   "name": "shuttle console",
+   "desc": "A shuttle control computer.",
+   "iconScreen": "shuttle",
+   "iconKeyboard": "tech_key",
+   "lightColor": "#7DE1E1",
+   "shuttleId": "snowdin_mining",
+   "possibleDestinations": "snowdin_mining_top;snowdin_mining_down"
+  },
+  "parent": "/obj/machinery/computer/shuttle/snowdin"
+ },
+ "/obj/machinery/computer/shuttle/syndicate": {
+  "vars": {
+   "name": "syndicate shuttle terminal",
+   "desc": "The terminal used to control the syndicate transport shuttle.",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/syndicate_shuttle"
+   },
+   "iconScreen": "syndishuttle",
+   "iconKeyboard": "syndie_key",
+   "lightColor": "#FA8282",
+   "reqAccess": [
+    150
+   ],
+   "shuttleId": "syndicate",
+   "possibleDestinations": "syndicate_away;syndicate_z5;syndicate_ne;syndicate_nw;syndicate_n;syndicate_se;syndicate_sw;syndicate_s;syndicate_custom",
+   "resistanceFlags": 99
+  },
+  "parent": "/obj/machinery/computer/shuttle"
+ },
+ "/obj/machinery/computer/shuttle/syndicate/drop_pod": {
+  "vars": {
+   "name": "syndicate assault pod control",
+   "desc": "Controls the drop pod's launch system.",
+   "icon": "icons/obj/terminals.dmi",
+   "iconState": "dorm_available",
+   "lightColor": "#6496FA",
+   "reqAccess": [
+    150
+   ],
+   "shuttleId": "steel_rain",
+   "possibleDestinations": null,
+   "clockwork": true
+  },
+  "parent": "/obj/machinery/computer/shuttle/syndicate"
+ },
+ "/obj/machinery/computer/shuttle/syndicate/recall": {
+  "vars": {
+   "name": "syndicate shuttle recall terminal",
+   "desc": "Use this if your friends left you behind.",
+   "possibleDestinations": "syndicate_away"
+  },
+  "parent": "/obj/machinery/computer/shuttle/syndicate"
+ },
+ "/obj/machinery/computer/shuttle/white_ship": {
+  "vars": {
+   "name": "White Ship Console",
+   "desc": "Used to control the White Ship.",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/white_ship"
+   },
+   "shuttleId": "whiteship",
+   "possibleDestinations": "whiteship_away;whiteship_home;whiteship_z4;whiteship_lavaland;whiteship_custom"
+  },
+  "parent": "/obj/machinery/computer/shuttle"
+ },
+ "/obj/machinery/computer/shuttle/white_ship/pod": {
+  "vars": {
+   "name": "Salvage Pod Console",
+   "desc": "Used to control the Salvage Pod.",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/white_ship/pod"
+   },
+   "shuttleId": "whiteship_pod",
+   "possibleDestinations": "whiteship_pod_home;whiteship_pod_custom"
+  },
+  "parent": "/obj/machinery/computer/shuttle/white_ship"
+ },
+ "/obj/machinery/computer/shuttle/white_ship/pod/recall": {
+  "vars": {
+   "name": "Salvage Pod Recall Console",
+   "desc": "Used to recall the Salvage Pod.",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/white_ship/pod/recall"
+   },
+   "possibleDestinations": "whiteship_pod_home"
+  },
+  "parent": "/obj/machinery/computer/shuttle/white_ship/pod"
+ },
+ "/obj/machinery/computer/shuttle/white_ship/ruin": {
+  "vars": {
+   "shuttleId": "whiteship_ruin",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/white_ship/ruin"
+   }
+  },
+  "parent": "/obj/machinery/computer/shuttle/white_ship"
+ },
+ "/obj/machinery/computer/slot_machine": {
+  "vars": {
+   "name": "slot machine",
+   "desc": "Gambling for the antisocial.",
+   "icon": "icons/obj/economy.dmi",
+   "iconState": "slots1",
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 50,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/slot_machine"
+   },
+   "money": 3000,
+   "plays": 0,
+   "working": 0,
+   "balance": 0,
+   "jackpots": 0,
+   "paymode": 1,
+   "cointype": {
+    "$type": "/obj/item/coin/iron"
+   },
+   "coinvalues": [],
+   "reels": {
+    "$raw": "list(list(\"\", \"\", \"\") = 0, list(\"\", \"\", \"\") = 0, list(\"\", \"\", \"\") = 0, list(\"\", \"\", \"\") = 0, list(\"\", \"\", \"\") = 0)"
+   },
+   "symbols": {
+    "$raw": "list(SEVEN = 1, \"<font color='orange'>&</font>\" = 2, \"<font color='yellow'>@</font>\" = 2, \"<font color='green'>$</font>\" = 2, \"<font color='blue'>?</font>\" = 2, \"<font color='grey'>#</font>\" = 2, \"<font color='white'>!</font>\" = 2, \"<font color='fuchsia'>%</font>\" = 2)"
+   },
+   "lightColor": "#966432"
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/station_alert": {
+  "vars": {
+   "name": "station alert console",
+   "desc": "Used to access the station's automated alert system.",
+   "iconScreen": "alert:0",
+   "iconKeyboard": "atmos_key",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/stationalert"
+   },
+   "alarms": {
+    "Fire": [],
+    "Atmosphere": [],
+    "Power": []
+   },
+   "lightColor": "#7DE1E1"
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/telecomms": {
+  "vars": {},
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/telecomms/monitor": {
+  "vars": {
+   "name": "telecommunications monitoring console",
+   "iconScreen": "comm_monitor",
+   "desc": "Monitors the details of the telecommunications network it's synced with.",
+   "screen": 0,
+   "machinelist": [],
+   "network": "NULL",
+   "temp": "",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/comm_monitor"
+   }
+  },
+  "parent": "/obj/machinery/computer/telecomms"
+ },
+ "/obj/machinery/computer/telecomms/server": {
+  "vars": {
+   "name": "telecommunications server monitoring console",
+   "iconScreen": "comm_logs",
+   "desc": "Has full access to all details and record of the telecommunications network it's monitoring.",
+   "screen": 0,
+   "servers": [],
+   "network": "NULL",
+   "temp": "",
+   "universalTranslate": 0,
+   "reqAccess": [
+    61
+   ],
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/comm_server"
+   }
+  },
+  "parent": "/obj/machinery/computer/telecomms"
+ },
+ "/obj/machinery/computer/teleporter": {
+  "vars": {
+   "name": "teleporter control console",
+   "desc": "Used to control a linked teleportation Hub and Station.",
+   "iconScreen": "teleport",
+   "iconKeyboard": "teleport_key",
+   "lightColor": "#6496FA",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/teleporter"
+   },
+   "regimeSet": "Teleporter"
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/turbine_computer": {
+  "vars": {
+   "name": "gas turbine control computer",
+   "desc": "A computer to remotely control a gas turbine.",
+   "iconScreen": "turbinecomp",
+   "iconKeyboard": "tech_key",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/turbine_computer"
+   },
+   "id": 0
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/upload": {
+  "vars": {
+   "current": null,
+   "iconScreen": "command",
+   "timeToScrewdrive": 60
+  },
+  "parent": "/obj/machinery/computer"
+ },
+ "/obj/machinery/computer/upload/ai": {
+  "vars": {
+   "name": " AI upload console",
+   "desc": "Used to upload laws to the AI.",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/aiupload"
+   }
+  },
+  "parent": "/obj/machinery/computer/upload"
+ },
+ "/obj/machinery/computer/upload/borg": {
+  "vars": {
+   "name": "cyborg upload console",
+   "desc": "Used to upload laws to Cyborgs.",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/borgupload"
+   }
+  },
+  "parent": "/obj/machinery/computer/upload"
+ },
+ "/obj/machinery/computer/warrant": {
+  "vars": {
+   "name": "security warrant console",
+   "desc": "Used to view crewmember security records",
+   "iconScreen": "security",
+   "iconKeyboard": "security_key",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/warrant"
+   },
+   "lightColor": "#FA8282",
+   "screen": null,
+   "current": null
+  },
+  "parent": "/obj/machinery/computer"
+ }
+}

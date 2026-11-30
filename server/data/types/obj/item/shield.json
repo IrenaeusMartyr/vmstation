@@ -1,0 +1,201 @@
+{
+ "/obj/item/shield": {
+  "vars": {
+   "name": "shield",
+   "icon": "icons/obj/shields.dmi",
+   "blockChance": 50,
+   "armor": {
+    "melee": 50,
+    "bullet": 50,
+    "laser": 50,
+    "energy": 0,
+    "bomb": 30,
+    "bio": 0,
+    "rad": 0,
+    "fire": 80,
+    "acid": 70
+   },
+   "transparent": false
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/shield/changeling": {
+  "vars": {
+   "name": "shield-like mass",
+   "desc": "A mass of tough, boney tissue. You can still see the fingers as a twisted pattern in the shield.",
+   "itemFlags": 576,
+   "icon": "icons/obj/changeling_items.dmi",
+   "iconState": "ling_shield",
+   "lefthandFile": "icons/mob/inhands/antag/changeling_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/antag/changeling_righthand.dmi",
+   "blockChance": 50
+  },
+  "parent": "/obj/item/shield"
+ },
+ "/obj/item/shield/energy": {
+  "vars": {
+   "name": "energy combat shield",
+   "desc": "A shield that reflects almost all energy projectiles, but is useless against physical attacks. It can be retracted, expanded, and stored anywhere.",
+   "lefthandFile": "icons/mob/inhands/equipment/shields_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/shields_righthand.dmi",
+   "wClass": 1,
+   "attackVerb": [
+    "shoved",
+    "bashed"
+   ],
+   "throwRange": 5,
+   "force": 3,
+   "throwforce": 3,
+   "throwSpeed": 3,
+   "baseIconState": "eshield",
+   "onForce": 10,
+   "onThrowforce": 8,
+   "onThrowSpeed": 2,
+   "active": 0,
+   "clumsyCheck": true
+  },
+  "parent": "/obj/item/shield"
+ },
+ "/obj/item/shield/energy/bananium": {
+  "vars": {
+   "name": "bananium energy shield",
+   "desc": "A shield that stops most melee attacks, protects user from almost all energy projectiles, and can be thrown to slip opponents.",
+   "throwSpeed": 1,
+   "clumsyCheck": 0,
+   "baseIconState": "bananaeshield",
+   "force": 0,
+   "throwforce": 0,
+   "throwRange": 5,
+   "onForce": 0,
+   "onThrowforce": 0,
+   "onThrowSpeed": 1
+  },
+  "parent": "/obj/item/shield/energy"
+ },
+ "/obj/item/shield/mirror": {
+  "vars": {
+   "name": "mirror shield",
+   "desc": "An infamous shield used by Nar'Sien sects to confuse and disorient their enemies. Its edges are weighted for use as a throwing weapon - capable of disabling multiple foes with preternatural accuracy.",
+   "iconState": "mirror_shield",
+   "lefthandFile": "icons/mob/inhands/equipment/shields_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/shields_righthand.dmi",
+   "force": 5,
+   "throwforce": 15,
+   "throwSpeed": 1,
+   "throwRange": 4,
+   "wClass": 4,
+   "attackVerb": [
+    "bumped",
+    "prodded"
+   ],
+   "hitsound": "sound/weapons/smash.ogg",
+   "illusions": 2
+  },
+  "parent": "/obj/item/shield"
+ },
+ "/obj/item/shield/riot": {
+  "vars": {
+   "name": "riot shield",
+   "desc": "A shield adept at blocking blunt objects from connecting with the torso of the shield wielder.",
+   "iconState": "riot",
+   "lefthandFile": "icons/mob/inhands/equipment/shields_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/shields_righthand.dmi",
+   "slotFlags": 1024,
+   "force": 10,
+   "throwforce": 5,
+   "throwSpeed": 2,
+   "throwRange": 3,
+   "wClass": 4,
+   "materials": {
+    "/datum/material/glass": 7500,
+    "/datum/material/iron": 1000
+   },
+   "attackVerb": [
+    "shoved",
+    "bashed"
+   ],
+   "cooldown": 0,
+   "transparent": true,
+   "maxIntegrity": 75
+  },
+  "parent": "/obj/item/shield"
+ },
+ "/obj/item/shield/riot/buckler": {
+  "vars": {
+   "name": "wooden buckler",
+   "desc": "A medieval wooden buckler.",
+   "iconState": "buckler",
+   "itemState": "buckler",
+   "lefthandFile": "icons/mob/inhands/equipment/shields_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/shields_righthand.dmi",
+   "materials": [],
+   "resistanceFlags": 4,
+   "blockChance": 30,
+   "transparent": false,
+   "maxIntegrity": 55,
+   "wClass": 3
+  },
+  "parent": "/obj/item/shield/riot"
+ },
+ "/obj/item/shield/riot/flash": {
+  "vars": {
+   "name": "strobe shield",
+   "desc": "A shield with a built in, high intensity light capable of blinding and disorienting suspects. Takes regular handheld flashes as bulbs.",
+   "iconState": "flashshield",
+   "itemState": "flashshield"
+  },
+  "parent": "/obj/item/shield/riot"
+ },
+ "/obj/item/shield/riot/roman": {
+  "vars": {
+   "name": " Roman shield",
+   "desc": "Bears an inscription on the inside: <i>\"Romanes venio domus\"</i>.",
+   "iconState": "roman_shield",
+   "itemState": "roman_shield",
+   "lefthandFile": "icons/mob/inhands/equipment/shields_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/shields_righthand.dmi",
+   "transparent": false,
+   "materials": {
+    "/datum/material/iron": 8500
+   },
+   "maxIntegrity": 65
+  },
+  "parent": "/obj/item/shield/riot"
+ },
+ "/obj/item/shield/riot/roman/fake": {
+  "vars": {
+   "desc": "Bears an inscription on the inside: <i>\"Romanes venio domus\"</i>. It appears to be a bit flimsy.",
+   "blockChance": 0,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 0,
+    "acid": 0
+   },
+   "maxIntegrity": 30
+  },
+  "parent": "/obj/item/shield/riot/roman"
+ },
+ "/obj/item/shield/riot/tele": {
+  "vars": {
+   "name": "telescopic shield",
+   "desc": "An advanced riot shield made of lightweight materials that collapses for easy storage.",
+   "iconState": "teleriot0",
+   "lefthandFile": "icons/mob/inhands/equipment/shields_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/shields_righthand.dmi",
+   "slotFlags": null,
+   "force": 3,
+   "throwforce": 3,
+   "throwSpeed": 3,
+   "throwRange": 4,
+   "wClass": 3,
+   "active": 0
+  },
+  "parent": "/obj/item/shield/riot"
+ }
+}

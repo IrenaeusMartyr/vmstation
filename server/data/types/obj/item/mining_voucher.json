@@ -1,0 +1,12 @@
+{
+ "/obj/item/mining_voucher": {
+  "vars": {
+   "name": "mining voucher",
+   "desc": "A token to redeem a piece of equipment. Use it on a mining equipment vendor.",
+   "icon": "icons/obj/mining.dmi",
+   "iconState": "mining_voucher",
+   "wClass": 1
+  },
+  "parent": "/obj/item"
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "/obj/item/nanite_scanner": {
+  "vars": {
+   "name": "nanite scanner",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "nanite_scanner",
+   "itemState": "nanite_remote",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "desc": "A hand-held body scanner able to detect nanites and their programming.",
+   "flags1": 32,
+   "itemFlags": 128,
+   "slotFlags": 512,
+   "throwforce": 3,
+   "wClass": 1,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "materials": {
+    "/datum/material/iron": 200
+   }
+  },
+  "parent": "/obj/item"
+ }
+}

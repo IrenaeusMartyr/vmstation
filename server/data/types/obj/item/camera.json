@@ -1,0 +1,108 @@
+{
+ "/obj/item/camera": {
+  "vars": {
+   "name": "camera",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "desc": "A polaroid camera.",
+   "iconState": "camera",
+   "itemState": "camera",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "lightColor": "#FFFFFF",
+   "lightPower": 3,
+   "wClass": 2,
+   "flags1": 32,
+   "slotFlags": 8192,
+   "materials": {
+    "/datum/material/iron": 50,
+    "/datum/material/glass": 150
+   },
+   "flashEnabled": true,
+   "stateOn": "camera",
+   "stateOff": "camera_off",
+   "picturesMax": 10,
+   "picturesLeft": 10,
+   "on": true,
+   "cooldown": 64,
+   "blending": false,
+   "seeGhosts": 0,
+   "silent": false,
+   "pictureSizeX": 2,
+   "pictureSizeY": 2,
+   "pictureSizeXMin": 1,
+   "pictureSizeYMin": 1,
+   "pictureSizeXMax": 4,
+   "pictureSizeYMax": 4,
+   "canCustomise": true
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/camera/detective": {
+  "vars": {
+   "name": "Detective's camera",
+   "desc": "A polaroid camera with extra capacity for crime investigations.",
+   "picturesMax": 30,
+   "picturesLeft": 30
+  },
+  "parent": "/obj/item/camera"
+ },
+ "/obj/item/camera/rewind": {
+  "vars": {
+   "name": "sepia-tinted camera",
+   "desc": "They say a picture is like a moment stopped in time.",
+   "picturesLeft": 1,
+   "picturesMax": 1,
+   "canCustomise": false,
+   "defaultPictureName": "A nostalgic picture",
+   "used": false
+  },
+  "parent": "/obj/item/camera"
+ },
+ "/obj/item/camera/siliconcam": {
+  "vars": {
+   "name": "silicon photo camera",
+   "inCameraMode": false,
+   "stored": []
+  },
+  "parent": "/obj/item/camera"
+ },
+ "/obj/item/camera/siliconcam/ai_camera": {
+  "vars": {
+   "name": "AI photo camera",
+   "flashEnabled": false
+  },
+  "parent": "/obj/item/camera/siliconcam"
+ },
+ "/obj/item/camera/siliconcam/robot_camera": {
+  "vars": {
+   "name": "Cyborg photo camera",
+   "printcost": 2
+  },
+  "parent": "/obj/item/camera/siliconcam"
+ },
+ "/obj/item/camera/spooky": {
+  "vars": {
+   "name": "camera obscura",
+   "desc": "A polaroid camera, some say it can see ghosts!",
+   "seeGhosts": 1
+  },
+  "parent": "/obj/item/camera"
+ },
+ "/obj/item/camera/spooky/badmin": {
+  "vars": {
+   "desc": "A polaroid camera, some say it can see ghosts! It seems to have an extra magnifier on the end.",
+   "seeGhosts": 2
+  },
+  "parent": "/obj/item/camera/spooky"
+ },
+ "/obj/item/camera/timefreeze": {
+  "vars": {
+   "name": "sepia-tinted camera",
+   "desc": "They say a picture is like a moment stopped in time.",
+   "picturesLeft": 1,
+   "picturesMax": 1,
+   "used": false
+  },
+  "parent": "/obj/item/camera"
+ }
+}

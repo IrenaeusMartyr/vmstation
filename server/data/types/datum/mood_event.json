@@ -1,0 +1,961 @@
+{
+ "/datum/mood_event": {
+  "vars": {
+   "moodChange": 0,
+   "timeout": 0,
+   "hidden": false,
+   "specialScreenReplace": true
+  },
+  "parent": "/datum"
+ },
+ "/datum/mood_event/amazingtaste": {
+  "vars": {
+   "description": "<span class='nicegreen'>Amazing taste!</span>\n",
+   "moodChange": 50,
+   "timeout": {
+    "$raw": "10 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/arcade": {
+  "vars": {
+   "description": "<span class='nicegreen'>I beat the arcade game!</span>\n",
+   "moodChange": 3,
+   "timeout": {
+    "$raw": "8 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/area": {
+  "vars": {
+   "description": "",
+   "moodChange": 0
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/artbad": {
+  "vars": {
+   "description": "<span class='warning'>I've produced better art than that from my ass.</span>\n",
+   "moodChange": -2,
+   "timeout": 1200
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/artgood": {
+  "vars": {
+   "description": "<span class='nicegreen'>What a thought-provoking piece of art. I'll remember that for a while.</span>\n",
+   "moodChange": 4,
+   "timeout": {
+    "$raw": "5 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/artgreat": {
+  "vars": {
+   "description": "<span class='nicegreen'>That work of art was so great it made me believe in the goodness of humanity. Says a lot in a place like this.</span>\n",
+   "moodChange": 6,
+   "timeout": {
+    "$raw": "5 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/artok": {
+  "vars": {
+   "description": "<span class='nicegreen'>It's nice to see people are making art around here.</span>\n",
+   "moodChange": 2,
+   "timeout": {
+    "$raw": "5 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/back_pain": {
+  "vars": {
+   "description": "<span class='boldwarning'>Bags never sit right on my back, this hurts like hell!</span>\n",
+   "moodChange": -15
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/badass_antag": {
+  "vars": {
+   "description": "<span class='greentext'>I'm a fucking badass and everyone around me knows it. Just look at them; they're all fucking shaking at the mere thought of me around.</span>\n",
+   "moodChange": 7,
+   "hidden": true,
+   "specialScreenObj": "badass_sun",
+   "specialScreenReplace": false
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/besthug": {
+  "vars": {
+   "description": "<span class='nicegreen'>Someone is great to be around, they make me feel so happy!</span>\n",
+   "moodChange": 5,
+   "timeout": {
+    "$raw": "4 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/betterhug": {
+  "vars": {
+   "description": "<span class='nicegreen'>Someone was very nice to me.</span>\n",
+   "moodChange": 3,
+   "timeout": {
+    "$raw": "4 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/blessing": {
+  "vars": {
+   "description": "<span class='nicegreen'>I've been blessed.</span>\n",
+   "moodChange": 3,
+   "timeout": {
+    "$raw": "8 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/book_nerd": {
+  "vars": {
+   "description": "<span class='nicegreen'>I have recently read a book.</span>\n",
+   "moodChange": 1,
+   "timeout": {
+    "$raw": "5 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/brain_damage": {
+  "vars": {
+   "moodChange": -3
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/breakfast": {
+  "vars": {
+   "description": "<span class='nicegreen'>Nothing like a hearty breakfast to start the shift.</span>\n",
+   "moodChange": 2,
+   "timeout": {
+    "$raw": "10 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/broken_vow": {
+  "vars": {
+   "description": "<span class='boldwarning'>I have brought shame upon my name, and betrayed my fellow mimes by breaking our sacred vow...</span>\n",
+   "moodChange": -8
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/burnt_thumb": {
+  "vars": {
+   "description": "<span class='warning'>I shouldn't play with lighters...</span>\n",
+   "moodChange": -1,
+   "timeout": {
+    "$raw": "2 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/charged": {
+  "vars": {
+   "description": "<span class='nicegreen'>I feel the power in my veins!</span>\n",
+   "moodChange": 6
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/chemical_euphoria": {
+  "vars": {
+   "description": "<span class='nicegreen'>Heh...hehehe...hehe...</span>\n",
+   "moodChange": 4
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/chemical_laughter": {
+  "vars": {
+   "description": "<span class='nicegreen'>Laughter really is the best medicine! Or is it?</span>\n",
+   "moodChange": 4,
+   "timeout": {
+    "$raw": "3 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/chemical_superlaughter": {
+  "vars": {
+   "description": "<span class='nicegreen'>*WHEEZE*</span>\n",
+   "moodChange": 12,
+   "timeout": {
+    "$raw": "3 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/cloned_corpse": {
+  "vars": {
+   "description": "<span class='boldwarning'>I recently saw my own corpse...</span>\n",
+   "moodChange": -6
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/clownshoes": {
+  "vars": {
+   "description": "<span class='nicegreen'>The shoes are a clown's legacy, I never want to take them off!</span>\n",
+   "moodChange": 5
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/cold": {
+  "vars": {
+   "description": "<span class='warning'>It's way too cold in here.</span>\n",
+   "moodChange": -5
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/creampie": {
+  "vars": {
+   "description": "<span class='warning'>I've been creamed. Tastes like pie flavor.</span>\n",
+   "moodChange": -2,
+   "timeout": {
+    "$raw": "3 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/creeping": {
+  "vars": {
+   "description": "<span class='greentext'>The voices have released their hooks on my mind! I feel free again!</span>\n",
+   "moodChange": 18,
+   "timeout": {
+    "$raw": "3 SECONDS"
+   },
+   "hidden": true
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/cult": {
+  "vars": {
+   "description": "<span class='nicegreen'>I have seen the truth, praise the almighty one!</span>\n",
+   "moodChange": 10,
+   "hidden": true
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/decharged": {
+  "vars": {
+   "description": "<span class='boldwarning'>I'm in desperate need of some electricity!</span>\n",
+   "moodChange": -15
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/delam": {
+  "vars": {
+   "description": "<span class='boldwarning'>Those God damn engineers can't do anything right...</span>\n",
+   "moodChange": -2,
+   "timeout": {
+    "$raw": "4 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/depression": {
+  "vars": {
+   "description": "<span class='warning'>I feel sad for no particular reason.</span>\n",
+   "moodChange": -12,
+   "timeout": {
+    "$raw": "2 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/disgust": {
+  "vars": {},
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/disgust/bad_smell": {
+  "vars": {
+   "description": "<span class='warning'>You smell something horribly decayed inside this room.</span>\n",
+   "moodChange": -6
+  },
+  "parent": "/datum/mood_event/disgust"
+ },
+ "/datum/mood_event/disgust/nauseating_stench": {
+  "vars": {
+   "description": "<span class='warning'>The stench of rotting carcasses is unbearable!</span>\n",
+   "moodChange": -12
+  },
+  "parent": "/datum/mood_event/disgust"
+ },
+ "/datum/mood_event/disgusted": {
+  "vars": {
+   "description": "<span class='boldwarning'>Oh god that's disgusting...</span>\n",
+   "moodChange": -8
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/disgusting_food": {
+  "vars": {
+   "description": "<span class='warning'>That food was disgusting!</span>\n",
+   "moodChange": -6,
+   "timeout": {
+    "$raw": "4 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/dismembered": {
+  "vars": {
+   "description": "<span class='boldwarning'>AHH! I WAS USING THAT LIMB!</span>\n",
+   "moodChange": -10,
+   "timeout": {
+    "$raw": "8 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/drunk": {
+  "vars": {
+   "moodChange": 3,
+   "description": "<span class='nicegreen'>Everything just feels better after a drink or two.</span>\n"
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/embedded": {
+  "vars": {
+   "description": "<span class='boldwarning'>Pull it out!</span>\n",
+   "moodChange": -7
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/epilepsy": {
+  "vars": {
+   "description": "<span class='warning'>I should have paid attention to the epilepsy warning.</span>\n",
+   "moodChange": -3,
+   "timeout": {
+    "$raw": "5 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/exercise": {
+  "vars": {
+   "description": "<span class='nicegreen'>Working out releases those endorphins!</span>\n",
+   "moodChange": 2,
+   "timeout": {
+    "$raw": "5 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/eye_stab": {
+  "vars": {
+   "description": "<span class='boldwarning'>I used to be an adventurer like you, until I took a screwdriver to the eye.</span>\n",
+   "moodChange": -4,
+   "timeout": {
+    "$raw": "3 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/family_heirloom": {
+  "vars": {
+   "description": "<span class='nicegreen'>My family heirloom is safe with me.</span>\n",
+   "moodChange": 1
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/family_heirloom_missing": {
+  "vars": {
+   "description": "<span class='warning'>I'm missing my family heirloom...</span>\n",
+   "moodChange": -4
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/fat": {
+  "vars": {
+   "description": "<span class='warning'><B>I'm so fat...</B></span>\n",
+   "moodChange": -6
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/favorite_food": {
+  "vars": {
+   "description": "<span class='nicegreen'>I really enjoyed eating that.</span>\n",
+   "moodChange": 5,
+   "timeout": {
+    "$raw": "4 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/fed": {
+  "vars": {
+   "description": "<span class='nicegreen'>I have recently had some food.</span>\n",
+   "moodChange": 5
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/focused": {
+  "vars": {
+   "description": "<span class='nicegreen'>I have a goal, and I will reach it, whatever it takes!</span>\n",
+   "moodChange": 4,
+   "hidden": true
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/fresh_laundry": {
+  "vars": {
+   "description": "<span class='nicegreen'>There's nothing like the feeling of a freshly laundered jumpsuit.</span>\n",
+   "moodChange": 2,
+   "timeout": {
+    "$raw": "10 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/goodmusic": {
+  "vars": {
+   "description": "<span class='nicegreen'>There is something soothing about this music.</span>\n",
+   "moodChange": 3,
+   "timeout": {
+    "$raw": "60 SECONDS"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/gross": {
+  "vars": {
+   "description": "<span class='warning'>I saw something gross.</span>\n",
+   "moodChange": -4
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/gross_food": {
+  "vars": {
+   "description": "<span class='warning'>I really didn't like that food.</span>\n",
+   "moodChange": -2,
+   "timeout": {
+    "$raw": "4 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/handcuffed": {
+  "vars": {
+   "description": "<span class='warning'>I guess my antics have finally caught up with me.</span>\n",
+   "moodChange": -1
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/happiness_drug": {
+  "vars": {
+   "description": "<span class='nicegreen'>I can't feel anything and I never want this to end.</span>\n",
+   "moodChange": 50
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/happiness_drug_bad_od": {
+  "vars": {
+   "description": "<span class='boldwarning'>NO! NO!! NO!!!</span>\n",
+   "moodChange": -100,
+   "timeout": {
+    "$raw": "30 SECONDS"
+   },
+   "specialScreenObj": "mood_happiness_bad"
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/happiness_drug_good_od": {
+  "vars": {
+   "description": "<span class='nicegreen'>YES! YES!! YES!!!</span>\n",
+   "moodChange": 100,
+   "timeout": {
+    "$raw": "30 SECONDS"
+   },
+   "specialScreenObj": "mood_happiness_good"
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/healsbadman": {
+  "vars": {
+   "description": "<span class='warning'>I feel like I'm held together by flimsy string, and could fall apart at any moment!</span>\n",
+   "moodChange": -4,
+   "timeout": {
+    "$raw": "2 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/high": {
+  "vars": {
+   "moodChange": 6,
+   "description": "<span class='nicegreen'>Woooow duudeeeeee...I'm tripping baaalls...</span>\n"
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/honk": {
+  "vars": {
+   "description": "<span class='nicegreen'>I've been honked!</span>\n",
+   "moodChange": 2,
+   "timeout": {
+    "$raw": "4 MINUTES"
+   },
+   "specialScreenObj": "honked_nose",
+   "specialScreenReplace": false
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/hot": {
+  "vars": {
+   "description": "<span class='warning'>It's getting hot in here.</span>\n",
+   "moodChange": -5
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/hug": {
+  "vars": {
+   "description": "<span class='nicegreen'>Hugs are nice.</span>\n",
+   "moodChange": 1,
+   "timeout": {
+    "$raw": "2 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/hulk": {
+  "vars": {
+   "description": "<span class='warning'>HULK SMASH!</span>\n",
+   "moodChange": -4
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/hungry": {
+  "vars": {
+   "description": "<span class='warning'>I'm getting a bit hungry.</span>\n",
+   "moodChange": -8
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/jittery": {
+  "vars": {
+   "description": "<span class='warning'>I'm nervous and on edge and I can't stand still!!</span>\n",
+   "moodChange": -2
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/jolly": {
+  "vars": {
+   "description": "<span class='nicegreen'>I feel happy for no particular reason.</span>\n",
+   "moodChange": 6,
+   "timeout": {
+    "$raw": "2 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/loud_gong": {
+  "vars": {
+   "description": "<span class='warning'>That loud gong noise really hurt my ears!</span>\n",
+   "moodChange": -3,
+   "timeout": {
+    "$raw": "2 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/lowpower": {
+  "vars": {
+   "description": "<span class='warning'>My power is running low, I should go charge up somewhere.</span>\n",
+   "moodChange": -10
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/narcotic_heavy": {
+  "vars": {
+   "description": "<span class='nicegreen'>I feel like I'm wrapped in cotton!</span>\n",
+   "moodChange": 9,
+   "timeout": {
+    "$raw": "3 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/narcotic_medium": {
+  "vars": {
+   "description": "<span class='nicegreen'>I feel comfortably numb.</span>\n",
+   "moodChange": 4,
+   "timeout": {
+    "$raw": "3 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/nice_shower": {
+  "vars": {
+   "description": "<span class='nicegreen'>I have recently had a nice shower.</span>\n",
+   "moodChange": 4,
+   "timeout": {
+    "$raw": "5 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/notcreeping": {
+  "vars": {
+   "description": "<span class='warning'>The voices are not happy, and they painfully contort my thoughts into getting back on task.</span>\n",
+   "moodChange": -6,
+   "timeout": 30,
+   "hidden": true
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/notcreepingsevere": {
+  "vars": {
+   "description": "<span class='boldwarning'>THEY NEEEEEEED OBSESSIONNNN!!</span>\n",
+   "moodChange": -30,
+   "timeout": 30
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/nyctophobia": {
+  "vars": {
+   "description": "<span class='warning'>It sure is dark around here...</span>\n",
+   "moodChange": -3
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/oblivious": {
+  "vars": {
+   "description": "<span class='nicegreen'>What a lovely day.</span>\n",
+   "moodChange": 3
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/on_fire": {
+  "vars": {
+   "description": "<span class='boldwarning'>I'M ON FIRE!!!</span>\n",
+   "moodChange": -12
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/overdose": {
+  "vars": {
+   "moodChange": -8,
+   "timeout": {
+    "$raw": "5 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/painful_medicine": {
+  "vars": {
+   "description": "<span class='warning'>Medicine may be good for me but right now it stings like hell.</span>\n",
+   "moodChange": -5,
+   "timeout": {
+    "$raw": "60 SECONDS"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/perform_cpr": {
+  "vars": {
+   "description": "<span class='nicegreen'>It feels good to save a life.</span>\n",
+   "moodChange": 6,
+   "timeout": {
+    "$raw": "8 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/pet_animal": {
+  "vars": {
+   "description": "<span class='nicegreen'>Animals are adorable! I can't stop petting them!</span>\n",
+   "moodChange": 2,
+   "timeout": {
+    "$raw": "5 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/quality_fantastic": {
+  "vars": {
+   "description": "<span class='nicegreen'>That drink was amazing!</span>\n",
+   "moodChange": 8,
+   "timeout": {
+    "$raw": "7 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/quality_good": {
+  "vars": {
+   "description": "<span class='nicegreen'>That drink was pretty good.</span>\n",
+   "moodChange": 4,
+   "timeout": {
+    "$raw": "7 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/quality_nice": {
+  "vars": {
+   "description": "<span class='nicegreen'>That drink wasn't bad at all.</span>\n",
+   "moodChange": 2,
+   "timeout": {
+    "$raw": "7 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/quality_verygood": {
+  "vars": {
+   "description": "<span class='nicegreen'>That drink was great!</span>\n",
+   "moodChange": 6,
+   "timeout": {
+    "$raw": "7 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/religiously_comforted": {
+  "vars": {
+   "description": "<span class='nicegreen'>You are comforted by the presence of a holy person.</span>\n",
+   "moodChange": 3,
+   "timeout": {
+    "$raw": "5 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/revolution": {
+  "vars": {
+   "description": "<span class='nicegreen'>VIVA LA REVOLUTION!</span>\n",
+   "moodChange": 3,
+   "hidden": true
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/sacrifice_bad": {
+  "vars": {
+   "description": "<span class='warning'>Those darn savages!</span>\n",
+   "moodChange": -5,
+   "timeout": {
+    "$raw": "2 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/sacrifice_good": {
+  "vars": {
+   "description": "<span class='nicegreen'>The gods are pleased with this offering!</span>\n",
+   "moodChange": 5,
+   "timeout": {
+    "$raw": "3 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/sad_empath": {
+  "vars": {
+   "description": "<span class='warning'>Someone seems upset...</span>\n",
+   "moodChange": -2,
+   "timeout": {
+    "$raw": "60 SECONDS"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/sapped": {
+  "vars": {
+   "description": "<span class='boldwarning'>Some unexplainable sadness is consuming me...</span>\n",
+   "moodChange": -15,
+   "timeout": {
+    "$raw": "90 SECONDS"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/shameful_suicide": {
+  "vars": {
+   "description": "<span class='boldwarning'>I can't even end it all!</span>\n",
+   "moodChange": -15,
+   "timeout": {
+    "$raw": "60 SECONDS"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/slipped": {
+  "vars": {
+   "description": "<span class='warning'>I slipped. I should be more careful next time...</span>\n",
+   "moodChange": -2,
+   "timeout": {
+    "$raw": "3 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/smoked": {
+  "vars": {
+   "description": "<span class='nicegreen'>I have had a smoke recently.</span>\n",
+   "moodChange": 2,
+   "timeout": {
+    "$raw": "6 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/spooked": {
+  "vars": {
+   "description": "<span class='warning'>The rattling of those bones...It still haunts me.</span>\n",
+   "moodChange": -4,
+   "timeout": {
+    "$raw": "4 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/squid": {
+  "vars": {
+   "description": "<span class='nicegreen'>Spongebob isn't on this station with me.</span>\n",
+   "moodChange": 0,
+   "hidden": false
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/starving": {
+  "vars": {
+   "description": "<span class='boldwarning'>I'm starving!</span>\n",
+   "moodChange": -14
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/stimulant_heavy": {
+  "vars": {
+   "description": "<span class='nicegreen'>Eh ah AAAAH! HA HA HA HA HAA! Uuuh.</span>\n",
+   "moodChange": 6,
+   "timeout": {
+    "$raw": "3 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/stimulant_medium": {
+  "vars": {
+   "description": "<span class='nicegreen'>I have so much energy and I feel like I could do anything.</span>\n",
+   "moodChange": 4,
+   "timeout": {
+    "$raw": "3 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/suffocation": {
+  "vars": {
+   "description": "<span class='boldwarning'>CAN'T... BREATHE...</span>\n",
+   "moodChange": -12
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/surgery": {
+  "vars": {
+   "description": "<span class='boldwarning'>HE'S CUTTING ME OPEN!!</span>\n",
+   "moodChange": -8
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/table": {
+  "vars": {
+   "description": "<span class='warning'>Someone threw me on a table!</span>\n",
+   "moodChange": -2,
+   "timeout": {
+    "$raw": "2 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/tased": {
+  "vars": {
+   "description": "<span class='warning'>There's no \"z\" in \"taser\". It's in the zap.</span>\n",
+   "moodChange": -3,
+   "timeout": {
+    "$raw": "2 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/verygross": {
+  "vars": {
+   "description": "<span class='warning'>I think I'm going to puke...</span>\n",
+   "moodChange": -6
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/vomit": {
+  "vars": {
+   "description": "<span class='warning'>I just threw up. Gross.</span>\n",
+   "moodChange": -2,
+   "timeout": {
+    "$raw": "2 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/vomitself": {
+  "vars": {
+   "description": "<span class='warning'>I just threw up all over myself. This is disgusting.</span>\n",
+   "moodChange": -4,
+   "timeout": {
+    "$raw": "3 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/wellfed": {
+  "vars": {
+   "description": "<span class='nicegreen'>I'm stuffed!</span>\n",
+   "moodChange": 8
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/withdrawal_critical": {
+  "vars": {
+   "moodChange": -10
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/withdrawal_light": {
+  "vars": {
+   "moodChange": -2
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/withdrawal_medium": {
+  "vars": {
+   "moodChange": -5
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/withdrawal_severe": {
+  "vars": {
+   "moodChange": -8
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/wrong_brand": {
+  "vars": {
+   "description": "<span class='warning'>I hate that brand of cigarettes.</span>\n",
+   "moodChange": -2,
+   "timeout": {
+    "$raw": "6 MINUTES"
+   }
+  },
+  "parent": "/datum/mood_event"
+ }
+}

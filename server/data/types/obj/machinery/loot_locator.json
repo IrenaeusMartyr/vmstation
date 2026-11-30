@@ -1,0 +1,14 @@
+{
+ "/obj/machinery/loot_locator": {
+  "vars": {
+   "name": "Booty Locator",
+   "desc": "This sophisticated machine scans the nearby space for items of value.",
+   "icon": "icons/obj/machines/research.dmi",
+   "iconState": "tdoppler",
+   "density": true,
+   "cooldown": 300,
+   "nextUse": 0
+  },
+  "parent": "/obj/machinery"
+ }
+}

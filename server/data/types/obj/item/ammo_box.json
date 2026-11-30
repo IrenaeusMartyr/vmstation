@@ -1,0 +1,930 @@
+{
+ "/obj/item/ammo_box": {
+  "vars": {
+   "name": "ammo box (null_reference_exception)",
+   "desc": "A box of ammo.",
+   "icon": "icons/obj/ammo.dmi",
+   "flags1": 32,
+   "slotFlags": 512,
+   "itemState": "syringe_kit",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "materials": {
+    "/datum/material/iron": 30000
+   },
+   "throwforce": 2,
+   "wClass": 1,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "storedAmmo": [],
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing"
+   },
+   "maxAmmo": 7,
+   "multipleSprites": 0,
+   "multiload": true,
+   "startEmpty": false
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/ammo_box/a357": {
+  "vars": {
+   "name": "speed loader (.357)",
+   "desc": "Designed to quickly reload revolvers.",
+   "iconState": "357",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/a357"
+   },
+   "maxAmmo": 7,
+   "multipleSprites": 1
+  },
+  "parent": "/obj/item/ammo_box"
+ },
+ "/obj/item/ammo_box/a40mm": {
+  "vars": {
+   "name": "ammo box (40mm grenades)",
+   "iconState": "40mm",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/a40mm"
+   },
+   "maxAmmo": 4,
+   "multipleSprites": 1
+  },
+  "parent": "/obj/item/ammo_box"
+ },
+ "/obj/item/ammo_box/a762": {
+  "vars": {
+   "name": "stripper clip (7.62mm)",
+   "desc": "A stripper clip.",
+   "iconState": "762",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/a762"
+   },
+   "maxAmmo": 5,
+   "multipleSprites": 1
+  },
+  "parent": "/obj/item/ammo_box"
+ },
+ "/obj/item/ammo_box/c10mm": {
+  "vars": {
+   "name": "ammo box (10mm)",
+   "iconState": "10mmbox",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c10mm"
+   },
+   "maxAmmo": 20
+  },
+  "parent": "/obj/item/ammo_box"
+ },
+ "/obj/item/ammo_box/c38": {
+  "vars": {
+   "name": "speed loader (.38)",
+   "desc": "Designed to quickly reload revolvers.",
+   "iconState": "38",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c38"
+   },
+   "maxAmmo": 6,
+   "multipleSprites": 1,
+   "materials": {
+    "/datum/material/iron": 20000
+   }
+  },
+  "parent": "/obj/item/ammo_box"
+ },
+ "/obj/item/ammo_box/c38/hotshot": {
+  "vars": {
+   "name": "speed loader (.38 Hot Shot)",
+   "desc": "Designed to quickly reload revolvers. Hot Shot bullets contain an incendiary payload.",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c38/hotshot"
+   }
+  },
+  "parent": "/obj/item/ammo_box/c38"
+ },
+ "/obj/item/ammo_box/c38/iceblox": {
+  "vars": {
+   "name": "speed loader (.38 Iceblox)",
+   "desc": "Designed to quickly reload revolvers. Iceblox bullets contain a cryogenic payload.",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c38/iceblox"
+   }
+  },
+  "parent": "/obj/item/ammo_box/c38"
+ },
+ "/obj/item/ammo_box/c38/trac": {
+  "vars": {
+   "name": "speed loader (.38 TRAC)",
+   "desc": "Designed to quickly reload revolvers. TRAC bullets embed a tracking implant within the target's body.",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c38/trac"
+   }
+  },
+  "parent": "/obj/item/ammo_box/c38"
+ },
+ "/obj/item/ammo_box/c45": {
+  "vars": {
+   "name": "ammo box (.45)",
+   "iconState": "45box",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c45"
+   },
+   "maxAmmo": 20
+  },
+  "parent": "/obj/item/ammo_box"
+ },
+ "/obj/item/ammo_box/c9mm": {
+  "vars": {
+   "name": "ammo box (9mm)",
+   "iconState": "9mmbox",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c9mm"
+   },
+   "maxAmmo": 30
+  },
+  "parent": "/obj/item/ammo_box"
+ },
+ "/obj/item/ammo_box/foambox": {
+  "vars": {
+   "name": "ammo box (Foam Darts)",
+   "icon": "icons/obj/guns/toy.dmi",
+   "iconState": "foambox",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/caseless/foam_dart"
+   },
+   "maxAmmo": 40,
+   "materials": {
+    "/datum/material/iron": 500
+   }
+  },
+  "parent": "/obj/item/ammo_box"
+ },
+ "/obj/item/ammo_box/foambox/riot": {
+  "vars": {
+   "iconState": "foambox_riot",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/caseless/foam_dart/riot"
+   },
+   "materials": {
+    "/datum/material/iron": 50000
+   }
+  },
+  "parent": "/obj/item/ammo_box/foambox"
+ },
+ "/obj/item/ammo_box/magazine": {
+  "vars": {},
+  "parent": "/obj/item/ammo_box"
+ },
+ "/obj/item/ammo_box/magazine/internal": {
+  "vars": {
+   "desc": "Oh god, this shouldn't be here",
+   "flags1": 32,
+   "itemFlags": 512
+  },
+  "parent": "/obj/item/ammo_box/magazine"
+ },
+ "/obj/item/ammo_box/magazine/internal/boltaction": {
+  "vars": {
+   "name": "bolt action rifle internal magazine",
+   "desc": "Oh god, this shouldn't be here",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/a762"
+   },
+   "caliber": "a762",
+   "maxAmmo": 5,
+   "multiload": 1
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal"
+ },
+ "/obj/item/ammo_box/magazine/internal/boltaction/enchanted": {
+  "vars": {
+   "maxAmmo": 1,
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/a762/enchanted"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal/boltaction"
+ },
+ "/obj/item/ammo_box/magazine/internal/boltaction/enchanted/arcane_barrage": {
+  "vars": {
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/arcane_barrage"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal/boltaction/enchanted"
+ },
+ "/obj/item/ammo_box/magazine/internal/boltaction/enchanted/arcane_barrage/blood": {
+  "vars": {
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/arcane_barrage/blood"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal/boltaction/enchanted/arcane_barrage"
+ },
+ "/obj/item/ammo_box/magazine/internal/cylinder": {
+  "vars": {
+   "name": "revolver cylinder",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/a357"
+   },
+   "caliber": "357",
+   "maxAmmo": 7
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal"
+ },
+ "/obj/item/ammo_box/magazine/internal/cylinder/grenademulti": {
+  "vars": {
+   "name": "grenade launcher internal magazine",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/a40mm"
+   },
+   "caliber": "40mm",
+   "maxAmmo": 6
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal/cylinder"
+ },
+ "/obj/item/ammo_box/magazine/internal/cylinder/rev38": {
+  "vars": {
+   "name": "detective revolver cylinder",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c38"
+   },
+   "caliber": "38",
+   "maxAmmo": 6
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal/cylinder"
+ },
+ "/obj/item/ammo_box/magazine/internal/cylinder/rev762": {
+  "vars": {
+   "name": " Nagant revolver cylinder",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/n762"
+   },
+   "caliber": "n762",
+   "maxAmmo": 7
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal/cylinder"
+ },
+ "/obj/item/ammo_box/magazine/internal/cylinder/rus357": {
+  "vars": {
+   "name": " Russian revolver cylinder",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/a357"
+   },
+   "caliber": "357",
+   "maxAmmo": 6,
+   "multiload": 0
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal/cylinder"
+ },
+ "/obj/item/ammo_box/magazine/internal/grenadelauncher": {
+  "vars": {
+   "name": "grenade launcher internal magazine",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/a40mm"
+   },
+   "caliber": "40mm",
+   "maxAmmo": 1
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal"
+ },
+ "/obj/item/ammo_box/magazine/internal/hook": {
+  "vars": {
+   "name": "hook internal tube",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/magic/hook"
+   },
+   "caliber": "hook",
+   "maxAmmo": 1
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal"
+ },
+ "/obj/item/ammo_box/magazine/internal/minigun": {
+  "vars": {
+   "name": "gatling gun fusion core",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/caseless/laser/gatling"
+   },
+   "caliber": "gatling",
+   "maxAmmo": 5000
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal"
+ },
+ "/obj/item/ammo_box/magazine/internal/rocketlauncher": {
+  "vars": {
+   "name": "rocket launcher internal magazine",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/caseless/rocket"
+   },
+   "caliber": "84mm",
+   "maxAmmo": 1
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal"
+ },
+ "/obj/item/ammo_box/magazine/internal/shot": {
+  "vars": {
+   "name": "shotgun internal magazine",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/shotgun/beanbag"
+   },
+   "caliber": "shotgun",
+   "maxAmmo": 4,
+   "multiload": 0
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal"
+ },
+ "/obj/item/ammo_box/magazine/internal/shot/bounty": {
+  "vars": {
+   "name": "triple-barrel shotgun internal magazine",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/shotgun/incapacitate"
+   },
+   "maxAmmo": 3
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal/shot"
+ },
+ "/obj/item/ammo_box/magazine/internal/shot/com": {
+  "vars": {
+   "name": "combat shotgun internal magazine",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/shotgun/buckshot"
+   },
+   "maxAmmo": 6
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal/shot"
+ },
+ "/obj/item/ammo_box/magazine/internal/shot/com/compact": {
+  "vars": {
+   "name": "compact combat shotgun internal magazine",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/shotgun/buckshot"
+   },
+   "maxAmmo": 4
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal/shot/com"
+ },
+ "/obj/item/ammo_box/magazine/internal/shot/dual": {
+  "vars": {
+   "name": "double-barrel shotgun internal magazine",
+   "maxAmmo": 2
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal/shot"
+ },
+ "/obj/item/ammo_box/magazine/internal/shot/improvised": {
+  "vars": {
+   "name": "improvised shotgun internal magazine",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/shotgun/improvised"
+   },
+   "maxAmmo": 1
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal/shot"
+ },
+ "/obj/item/ammo_box/magazine/internal/shot/lethal": {
+  "vars": {
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/shotgun/buckshot"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal/shot"
+ },
+ "/obj/item/ammo_box/magazine/internal/shot/riot": {
+  "vars": {
+   "name": "riot shotgun internal magazine",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/shotgun/rubbershot"
+   },
+   "maxAmmo": 6
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal/shot"
+ },
+ "/obj/item/ammo_box/magazine/internal/shot/toy": {
+  "vars": {
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/caseless/foam_dart"
+   },
+   "caliber": "foam_force",
+   "maxAmmo": 4
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal/shot"
+ },
+ "/obj/item/ammo_box/magazine/internal/shot/toy/crossbow": {
+  "vars": {
+   "maxAmmo": 5
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal/shot/toy"
+ },
+ "/obj/item/ammo_box/magazine/internal/shot/tube": {
+  "vars": {
+   "name": "dual feed shotgun internal tube",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/shotgun/rubbershot"
+   },
+   "maxAmmo": 4
+  },
+  "parent": "/obj/item/ammo_box/magazine/internal/shot"
+ },
+ "/obj/item/ammo_box/magazine/m10mm": {
+  "vars": {
+   "name": "pistol magazine (10mm)",
+   "desc": "A gun magazine.",
+   "iconState": "9x19p",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c10mm"
+   },
+   "caliber": "10mm",
+   "maxAmmo": 8,
+   "multipleSprites": 2
+  },
+  "parent": "/obj/item/ammo_box/magazine"
+ },
+ "/obj/item/ammo_box/magazine/m10mm/ap": {
+  "vars": {
+   "name": "pistol magazine (10mm AP)",
+   "iconState": "9x19pA",
+   "desc": "A gun magazine. Loaded with rounds which penetrate armour, but are less effective against normal targets.",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c10mm/ap"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/m10mm"
+ },
+ "/obj/item/ammo_box/magazine/m10mm/fire": {
+  "vars": {
+   "name": "pistol magazine (10mm incendiary)",
+   "iconState": "9x19pI",
+   "desc": "A gun magazine. Loaded with rounds which ignite the target.",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c10mm/fire"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/m10mm"
+ },
+ "/obj/item/ammo_box/magazine/m10mm/hp": {
+  "vars": {
+   "name": "pistol magazine (10mm HP)",
+   "iconState": "9x19pH",
+   "desc": "A gun magazine. Loaded with hollow-point rounds, extremely effective against unarmored targets, but nearly useless against protective clothing.",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c10mm/hp"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/m10mm"
+ },
+ "/obj/item/ammo_box/magazine/m10mm/rifle": {
+  "vars": {
+   "name": "rifle magazine (10mm)",
+   "desc": "A well-worn magazine fitted for the surplus rifle.",
+   "iconState": "75-8",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c10mm"
+   },
+   "caliber": "10mm",
+   "maxAmmo": 10
+  },
+  "parent": "/obj/item/ammo_box/magazine/m10mm"
+ },
+ "/obj/item/ammo_box/magazine/m12g": {
+  "vars": {
+   "name": "shotgun magazine (12g buckshot slugs)",
+   "desc": "A drum magazine.",
+   "iconState": "m12gb",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/shotgun/buckshot"
+   },
+   "caliber": "shotgun",
+   "maxAmmo": 8
+  },
+  "parent": "/obj/item/ammo_box/magazine"
+ },
+ "/obj/item/ammo_box/magazine/m12g/bioterror": {
+  "vars": {
+   "name": "shotgun magazine (12g bioterror)",
+   "iconState": "m12gt",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/shotgun/dart/bioterror"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/m12g"
+ },
+ "/obj/item/ammo_box/magazine/m12g/dragon": {
+  "vars": {
+   "name": "shotgun magazine (12g dragon's breath)",
+   "iconState": "m12gf",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/shotgun/dragonsbreath"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/m12g"
+ },
+ "/obj/item/ammo_box/magazine/m12g/meteor": {
+  "vars": {
+   "name": "shotgun magazine (12g meteor slugs)",
+   "iconState": "m12gbc",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/shotgun/meteorslug"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/m12g"
+ },
+ "/obj/item/ammo_box/magazine/m12g/slug": {
+  "vars": {
+   "name": "shotgun magazine (12g slugs)",
+   "iconState": "m12gb",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/shotgun"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/m12g"
+ },
+ "/obj/item/ammo_box/magazine/m12g/stun": {
+  "vars": {
+   "name": "shotgun magazine (12g taser slugs)",
+   "iconState": "m12gs",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/shotgun/stunslug"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/m12g"
+ },
+ "/obj/item/ammo_box/magazine/m45": {
+  "vars": {
+   "name": "handgun magazine (.45)",
+   "iconState": "45-8",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c45"
+   },
+   "caliber": ".45",
+   "maxAmmo": 8
+  },
+  "parent": "/obj/item/ammo_box/magazine"
+ },
+ "/obj/item/ammo_box/magazine/m50": {
+  "vars": {
+   "name": "handgun magazine (.50ae)",
+   "iconState": "50ae",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/a50AE"
+   },
+   "caliber": ".50",
+   "maxAmmo": 7,
+   "multipleSprites": 1
+  },
+  "parent": "/obj/item/ammo_box/magazine"
+ },
+ "/obj/item/ammo_box/magazine/m50/ctf": {
+  "vars": {
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/a50/ctf"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/m50"
+ },
+ "/obj/item/ammo_box/magazine/m556": {
+  "vars": {
+   "name": "toploader magazine (5.56mm)",
+   "iconState": "5.56m",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/a556"
+   },
+   "caliber": "a556",
+   "maxAmmo": 30,
+   "multipleSprites": 2
+  },
+  "parent": "/obj/item/ammo_box/magazine"
+ },
+ "/obj/item/ammo_box/magazine/m75": {
+  "vars": {
+   "name": "specialized magazine (.75)",
+   "iconState": "75",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/caseless/a75"
+   },
+   "caliber": "75",
+   "multipleSprites": 2,
+   "maxAmmo": 8
+  },
+  "parent": "/obj/item/ammo_box/magazine"
+ },
+ "/obj/item/ammo_box/magazine/mm712x82": {
+  "vars": {
+   "name": "box magazine (7.12x82mm)",
+   "iconState": "a762-50",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/mm712x82"
+   },
+   "caliber": "mm71282",
+   "maxAmmo": 50
+  },
+  "parent": "/obj/item/ammo_box/magazine"
+ },
+ "/obj/item/ammo_box/magazine/mm712x82/ap": {
+  "vars": {
+   "name": "box magazine (Armor Penetrating 7.12x82mm)",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/mm712x82/ap"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/mm712x82"
+ },
+ "/obj/item/ammo_box/magazine/mm712x82/hollow": {
+  "vars": {
+   "name": "box magazine (Hollow-Point 7.12x82mm)",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/mm712x82/hollow"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/mm712x82"
+ },
+ "/obj/item/ammo_box/magazine/mm712x82/incen": {
+  "vars": {
+   "name": "box magazine (Incendiary 7.12x82mm)",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/mm712x82/incen"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/mm712x82"
+ },
+ "/obj/item/ammo_box/magazine/pistolm9mm": {
+  "vars": {
+   "name": "pistol magazine (9mm)",
+   "iconState": "9x19p-8",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c9mm"
+   },
+   "caliber": "9mm",
+   "maxAmmo": 15
+  },
+  "parent": "/obj/item/ammo_box/magazine"
+ },
+ "/obj/item/ammo_box/magazine/recharge": {
+  "vars": {
+   "name": "power pack",
+   "desc": "A rechargeable, detachable battery that serves as a magazine for laser rifles.",
+   "iconState": "oldrifle-20",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/caseless/laser"
+   },
+   "caliber": "laser",
+   "maxAmmo": 20
+  },
+  "parent": "/obj/item/ammo_box/magazine"
+ },
+ "/obj/item/ammo_box/magazine/recharge/ctf": {
+  "vars": {
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/caseless/laser/ctf"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/recharge"
+ },
+ "/obj/item/ammo_box/magazine/recharge/ctf/blue": {
+  "vars": {
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/caseless/laser/ctf/blue"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/recharge/ctf"
+ },
+ "/obj/item/ammo_box/magazine/recharge/ctf/red": {
+  "vars": {
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/caseless/laser/ctf/red"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/recharge/ctf"
+ },
+ "/obj/item/ammo_box/magazine/smgm45": {
+  "vars": {
+   "name": "SMG magazine (.45)",
+   "iconState": "c20r45-24",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c45"
+   },
+   "caliber": ".45",
+   "maxAmmo": 24
+  },
+  "parent": "/obj/item/ammo_box/magazine"
+ },
+ "/obj/item/ammo_box/magazine/smgm9mm": {
+  "vars": {
+   "name": "SMG magazine (9mm)",
+   "iconState": "smg9mm-42",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c9mm"
+   },
+   "caliber": "9mm",
+   "maxAmmo": 21
+  },
+  "parent": "/obj/item/ammo_box/magazine"
+ },
+ "/obj/item/ammo_box/magazine/smgm9mm/ap": {
+  "vars": {
+   "name": "SMG magazine (Armour Piercing 9mm)",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c9mm/ap"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/smgm9mm"
+ },
+ "/obj/item/ammo_box/magazine/smgm9mm/fire": {
+  "vars": {
+   "name": "SMG Magazine (Incendiary 9mm)",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c9mm/inc"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/smgm9mm"
+ },
+ "/obj/item/ammo_box/magazine/sniper_rounds": {
+  "vars": {
+   "name": "sniper rounds (.50)",
+   "iconState": ".50mag",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/p50"
+   },
+   "maxAmmo": 6,
+   "caliber": ".50"
+  },
+  "parent": "/obj/item/ammo_box/magazine"
+ },
+ "/obj/item/ammo_box/magazine/sniper_rounds/penetrator": {
+  "vars": {
+   "name": "sniper rounds (penetrator)",
+   "desc": "An extremely powerful round capable of passing straight through cover and anyone unfortunate enough to be behind it.",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/p50/penetrator"
+   },
+   "maxAmmo": 5
+  },
+  "parent": "/obj/item/ammo_box/magazine/sniper_rounds"
+ },
+ "/obj/item/ammo_box/magazine/sniper_rounds/soporific": {
+  "vars": {
+   "name": "sniper rounds (Zzzzz)",
+   "desc": "Soporific sniper rounds, designed for happy days and dead quiet nights...",
+   "iconState": "soporific",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/p50/soporific"
+   },
+   "maxAmmo": 3,
+   "caliber": ".50"
+  },
+  "parent": "/obj/item/ammo_box/magazine/sniper_rounds"
+ },
+ "/obj/item/ammo_box/magazine/tommygunm45": {
+  "vars": {
+   "name": "drum magazine (.45)",
+   "iconState": "drum45",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c45"
+   },
+   "caliber": ".45",
+   "maxAmmo": 50
+  },
+  "parent": "/obj/item/ammo_box/magazine"
+ },
+ "/obj/item/ammo_box/magazine/toy": {
+  "vars": {
+   "name": "foam force META magazine",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/caseless/foam_dart"
+   },
+   "caliber": "foam_force"
+  },
+  "parent": "/obj/item/ammo_box/magazine"
+ },
+ "/obj/item/ammo_box/magazine/toy/m762": {
+  "vars": {
+   "name": "donksoft box magazine",
+   "iconState": "a762-toy",
+   "caliber": "foam_force",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/caseless/foam_dart"
+   },
+   "maxAmmo": 50
+  },
+  "parent": "/obj/item/ammo_box/magazine/toy"
+ },
+ "/obj/item/ammo_box/magazine/toy/m762/riot": {
+  "vars": {
+   "iconState": "a762-riot",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/caseless/foam_dart/riot"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/toy/m762"
+ },
+ "/obj/item/ammo_box/magazine/toy/pistol": {
+  "vars": {
+   "name": "foam force pistol magazine",
+   "iconState": "9x19p",
+   "maxAmmo": 8,
+   "multipleSprites": 2
+  },
+  "parent": "/obj/item/ammo_box/magazine/toy"
+ },
+ "/obj/item/ammo_box/magazine/toy/pistol/riot": {
+  "vars": {
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/caseless/foam_dart/riot"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/toy/pistol"
+ },
+ "/obj/item/ammo_box/magazine/toy/smg": {
+  "vars": {
+   "name": "foam force SMG magazine",
+   "iconState": "smg9mm-42",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/caseless/foam_dart"
+   },
+   "maxAmmo": 20
+  },
+  "parent": "/obj/item/ammo_box/magazine/toy"
+ },
+ "/obj/item/ammo_box/magazine/toy/smg/riot": {
+  "vars": {
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/caseless/foam_dart/riot"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/toy/smg"
+ },
+ "/obj/item/ammo_box/magazine/toy/smgm45": {
+  "vars": {
+   "name": "donksoft SMG magazine",
+   "iconState": "c20r45-toy",
+   "caliber": "foam_force",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/caseless/foam_dart"
+   },
+   "maxAmmo": 20
+  },
+  "parent": "/obj/item/ammo_box/magazine/toy"
+ },
+ "/obj/item/ammo_box/magazine/toy/smgm45/riot": {
+  "vars": {
+   "iconState": "c20r45-riot",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/caseless/foam_dart/riot"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/toy/smgm45"
+ },
+ "/obj/item/ammo_box/magazine/uzim9mm": {
+  "vars": {
+   "name": "uzi magazine (9mm)",
+   "iconState": "uzi9mm-32",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c9mm"
+   },
+   "caliber": "9mm",
+   "maxAmmo": 32
+  },
+  "parent": "/obj/item/ammo_box/magazine"
+ },
+ "/obj/item/ammo_box/magazine/wt550m9": {
+  "vars": {
+   "name": "wt550 magazine (4.6x30mm)",
+   "iconState": "46x30mmt-20",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c46x30mm"
+   },
+   "caliber": "4.6x30mm",
+   "maxAmmo": 20
+  },
+  "parent": "/obj/item/ammo_box/magazine"
+ },
+ "/obj/item/ammo_box/magazine/wt550m9/wtap": {
+  "vars": {
+   "name": "wt550 magazine (Armour Piercing 4.6x30mm)",
+   "iconState": "46x30mmtA-20",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c46x30mm/ap"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/wt550m9"
+ },
+ "/obj/item/ammo_box/magazine/wt550m9/wtic": {
+  "vars": {
+   "name": "wt550 magazine (Incendiary 4.6x30mm)",
+   "iconState": "46x30mmtI-20",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/c46x30mm/inc"
+   }
+  },
+  "parent": "/obj/item/ammo_box/magazine/wt550m9"
+ },
+ "/obj/item/ammo_box/n762": {
+  "vars": {
+   "name": "ammo box (7.62x38mmR)",
+   "iconState": "10mmbox",
+   "ammoType": {
+    "$type": "/obj/item/ammo_casing/n762"
+   },
+   "maxAmmo": 14
+  },
+  "parent": "/obj/item/ammo_box"
+ }
+}

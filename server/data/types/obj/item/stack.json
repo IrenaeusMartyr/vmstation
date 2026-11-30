@@ -1,0 +1,2579 @@
+{
+ "/obj/item/stack": {
+  "vars": {
+   "icon": "icons/obj/stack_objects.dmi",
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "amount": 1,
+   "maxAmount": 50,
+   "isCyborg": 0,
+   "cost": 1,
+   "mergeType": null,
+   "fullWClass": 3,
+   "novariants": true
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/stack/cable_coil": {
+  "vars": {
+   "name": "cable coil",
+   "customPrice": 30,
+   "gender": {
+    "$raw": "NEUTER"
+   },
+   "icon": "icons/obj/power.dmi",
+   "iconState": "coil",
+   "itemState": "coil",
+   "lefthandFile": "icons/mob/inhands/equipment/tools_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tools_righthand.dmi",
+   "maxAmount": 30,
+   "amount": 30,
+   "mergeType": {
+    "$type": "/obj/item/stack/cable_coil"
+   },
+   "itemColor": "red",
+   "desc": "A coil of insulated power cable.",
+   "throwforce": 0,
+   "wClass": 2,
+   "throwSpeed": 3,
+   "throwRange": 5,
+   "materials": {
+    "/datum/material/iron": 10,
+    "/datum/material/glass": 5
+   },
+   "flags1": 32,
+   "slotFlags": 512,
+   "attackVerb": [
+    "whipped",
+    "lashed",
+    "disciplined",
+    "flogged"
+   ],
+   "singularName": "cable piece",
+   "fullWClass": 2,
+   "grindResults": {
+    "/datum/reagent/copper": 2
+   },
+   "usesound": "sound/items/deconstruct.ogg"
+  },
+  "parent": "/obj/item/stack"
+ },
+ "/obj/item/stack/cable_coil/cut": {
+  "vars": {
+   "amount": null,
+   "iconState": "coil2"
+  },
+  "parent": "/obj/item/stack/cable_coil"
+ },
+ "/obj/item/stack/cable_coil/cyborg": {
+  "vars": {
+   "isCyborg": 1,
+   "materials": [],
+   "cost": 1
+  },
+  "parent": "/obj/item/stack/cable_coil"
+ },
+ "/obj/item/stack/cable_coil/five": {
+  "vars": {
+   "amount": 5
+  },
+  "parent": "/obj/item/stack/cable_coil"
+ },
+ "/obj/item/stack/light_w": {
+  "vars": {
+   "name": "wired glass tile",
+   "singularName": "wired glass floor tile",
+   "desc": "A glass tile, which is wired, somehow.",
+   "icon": "icons/obj/tiles.dmi",
+   "iconState": "glass_wire",
+   "wClass": 3,
+   "force": 3,
+   "throwforce": 5,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "flags1": 32,
+   "maxAmount": 60,
+   "grindResults": {
+    "/datum/reagent/silicon": 20,
+    "/datum/reagent/copper": 5
+   }
+  },
+  "parent": "/obj/item/stack"
+ },
+ "/obj/item/stack/marker_beacon": {
+  "vars": {
+   "name": "marker beacon",
+   "singularName": "marker beacon",
+   "desc": "Prism-brand path illumination devices. Used by miners to mark paths and warn of danger.",
+   "icon": "icons/obj/lighting.dmi",
+   "iconState": "marker",
+   "mergeType": {
+    "$type": "/obj/item/stack/marker_beacon"
+   },
+   "maxAmount": 100,
+   "novariants": true,
+   "pickedColor": "random"
+  },
+  "parent": "/obj/item/stack"
+ },
+ "/obj/item/stack/marker_beacon/ten": {
+  "vars": {
+   "amount": 10
+  },
+  "parent": "/obj/item/stack/marker_beacon"
+ },
+ "/obj/item/stack/marker_beacon/thirty": {
+  "vars": {
+   "amount": 30
+  },
+  "parent": "/obj/item/stack/marker_beacon"
+ },
+ "/obj/item/stack/medical": {
+  "vars": {
+   "name": "medical pack",
+   "singularName": "medical pack",
+   "icon": "icons/obj/stack_objects.dmi",
+   "amount": 6,
+   "maxAmount": 6,
+   "wClass": 1,
+   "fullWClass": 1,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "resistanceFlags": 4,
+   "maxIntegrity": 40,
+   "novariants": false,
+   "itemFlags": 128,
+   "selfDelay": 50
+  },
+  "parent": "/obj/item/stack"
+ },
+ "/obj/item/stack/medical/bruise_pack": {
+  "vars": {
+   "name": "bruise pack",
+   "singularName": "bruise pack",
+   "desc": "A therapeutic gel pack and bandages designed to treat blunt-force trauma.",
+   "iconState": "brutepack",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "healBrute": 40,
+   "selfDelay": 20,
+   "grindResults": {
+    "/datum/reagent/medicine/styptic_powder": 10
+   }
+  },
+  "parent": "/obj/item/stack/medical"
+ },
+ "/obj/item/stack/medical/gauze": {
+  "vars": {
+   "name": "medical gauze",
+   "desc": "A roll of elastic cloth that is extremely effective at stopping bleeding, but does not heal wounds.",
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "singularName": "medical gauze",
+   "iconState": "gauze",
+   "stopBleeding": 1800,
+   "selfDelay": 20,
+   "maxAmount": 12
+  },
+  "parent": "/obj/item/stack/medical"
+ },
+ "/obj/item/stack/medical/gauze/cyborg": {
+  "vars": {
+   "materials": [],
+   "isCyborg": 1,
+   "cost": 250
+  },
+  "parent": "/obj/item/stack/medical/gauze"
+ },
+ "/obj/item/stack/medical/gauze/improvised": {
+  "vars": {
+   "name": "improvised gauze",
+   "singularName": "improvised gauze",
+   "desc": "A roll of cloth roughly cut from something that can stop bleeding, but does not heal wounds.",
+   "stopBleeding": 900
+  },
+  "parent": "/obj/item/stack/medical/gauze"
+ },
+ "/obj/item/stack/medical/ointment": {
+  "vars": {
+   "name": "ointment",
+   "desc": "Used to treat those nasty burn wounds.",
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "singularName": "ointment",
+   "iconState": "ointment",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "healBurn": 40,
+   "selfDelay": 20,
+   "grindResults": {
+    "/datum/reagent/medicine/silver_sulfadiazine": 10
+   }
+  },
+  "parent": "/obj/item/stack/medical"
+ },
+ "/obj/item/stack/ore": {
+  "vars": {
+   "name": "rock",
+   "icon": "icons/obj/mining.dmi",
+   "iconState": "ore",
+   "itemState": "ore",
+   "fullWClass": 4,
+   "singularName": "ore chunk",
+   "points": 0,
+   "refinedType": null,
+   "novariants": true
+  },
+  "parent": "/obj/item/stack"
+ },
+ "/obj/item/stack/ore/bananium": {
+  "vars": {
+   "name": "bananium ore",
+   "iconState": "Bananium ore",
+   "itemState": "Bananium ore",
+   "singularName": "bananium ore chunk",
+   "points": 60,
+   "materials": {
+    "/datum/material/bananium": 2000
+   },
+   "refinedType": {
+    "$type": "/obj/item/stack/sheet/mineral/bananium"
+   }
+  },
+  "parent": "/obj/item/stack/ore"
+ },
+ "/obj/item/stack/ore/bluespace_crystal": {
+  "vars": {
+   "name": "bluespace crystal",
+   "desc": "A glowing bluespace crystal, not much is known about how they work. It looks very delicate.",
+   "icon": "icons/obj/telescience.dmi",
+   "iconState": "bluespace_crystal",
+   "itemColor": "cosmos",
+   "singularName": "bluespace crystal",
+   "wClass": 1,
+   "materials": {
+    "/datum/material/bluespace": 2000
+   },
+   "points": 50,
+   "blinkRange": 8,
+   "refinedType": {
+    "$type": "/obj/item/stack/sheet/bluespace_crystal"
+   },
+   "grindResults": {
+    "/datum/reagent/bluespace": 20
+   }
+  },
+  "parent": "/obj/item/stack/ore"
+ },
+ "/obj/item/stack/ore/bluespace_crystal/artificial": {
+  "vars": {
+   "name": "artificial bluespace crystal",
+   "desc": "An artificially made bluespace crystal, it looks delicate.",
+   "materials": {
+    "/datum/material/bluespace": 1000
+   },
+   "blinkRange": 4,
+   "points": 0,
+   "refinedType": null,
+   "grindResults": {
+    "/datum/reagent/bluespace": 10,
+    "/datum/reagent/silicon": 20
+   }
+  },
+  "parent": "/obj/item/stack/ore/bluespace_crystal"
+ },
+ "/obj/item/stack/ore/bluespace_crystal/refined": {
+  "vars": {
+   "name": "refined bluespace crystal",
+   "points": 0,
+   "refinedType": null
+  },
+  "parent": "/obj/item/stack/ore/bluespace_crystal"
+ },
+ "/obj/item/stack/ore/diamond": {
+  "vars": {
+   "name": "diamond ore",
+   "iconState": "Diamond ore",
+   "itemState": "Diamond ore",
+   "singularName": "diamond ore chunk",
+   "points": 50,
+   "materials": {
+    "/datum/material/diamond": 2000
+   },
+   "refinedType": {
+    "$type": "/obj/item/stack/sheet/mineral/diamond"
+   }
+  },
+  "parent": "/obj/item/stack/ore"
+ },
+ "/obj/item/stack/ore/glass": {
+  "vars": {
+   "name": "sand pile",
+   "iconState": "Glass ore",
+   "itemState": "Glass ore",
+   "singularName": "sand pile",
+   "points": 1,
+   "materials": {
+    "/datum/material/glass": 2000
+   },
+   "refinedType": {
+    "$type": "/obj/item/stack/sheet/glass"
+   },
+   "wClass": 1
+  },
+  "parent": "/obj/item/stack/ore"
+ },
+ "/obj/item/stack/ore/glass/basalt": {
+  "vars": {
+   "name": "volcanic ash",
+   "iconState": "volcanic_sand",
+   "singularName": "volcanic ash pile"
+  },
+  "parent": "/obj/item/stack/ore/glass"
+ },
+ "/obj/item/stack/ore/gold": {
+  "vars": {
+   "name": "gold ore",
+   "iconState": "Gold ore",
+   "singularName": "gold ore chunk",
+   "points": 18,
+   "materials": {
+    "/datum/material/gold": 2000
+   },
+   "refinedType": {
+    "$type": "/obj/item/stack/sheet/mineral/gold"
+   }
+  },
+  "parent": "/obj/item/stack/ore"
+ },
+ "/obj/item/stack/ore/iron": {
+  "vars": {
+   "name": "iron ore",
+   "iconState": "Iron ore",
+   "itemState": "Iron ore",
+   "singularName": "iron ore chunk",
+   "points": 1,
+   "materials": {
+    "/datum/material/iron": 2000
+   },
+   "refinedType": {
+    "$type": "/obj/item/stack/sheet/metal"
+   }
+  },
+  "parent": "/obj/item/stack/ore"
+ },
+ "/obj/item/stack/ore/plasma": {
+  "vars": {
+   "name": "plasma ore",
+   "iconState": "Plasma ore",
+   "itemState": "Plasma ore",
+   "singularName": "plasma ore chunk",
+   "points": 15,
+   "materials": {
+    "/datum/material/plasma": 2000
+   },
+   "refinedType": {
+    "$type": "/obj/item/stack/sheet/mineral/plasma"
+   }
+  },
+  "parent": "/obj/item/stack/ore"
+ },
+ "/obj/item/stack/ore/silver": {
+  "vars": {
+   "name": "silver ore",
+   "iconState": "Silver ore",
+   "itemState": "Silver ore",
+   "singularName": "silver ore chunk",
+   "points": 16,
+   "materials": {
+    "/datum/material/silver": 2000
+   },
+   "refinedType": {
+    "$type": "/obj/item/stack/sheet/mineral/silver"
+   }
+  },
+  "parent": "/obj/item/stack/ore"
+ },
+ "/obj/item/stack/ore/slag": {
+  "vars": {
+   "name": "slag",
+   "desc": "Completely useless.",
+   "iconState": "slag",
+   "itemState": "slag",
+   "singularName": "slag chunk"
+  },
+  "parent": "/obj/item/stack/ore"
+ },
+ "/obj/item/stack/ore/titanium": {
+  "vars": {
+   "name": "titanium ore",
+   "iconState": "Titanium ore",
+   "itemState": "Titanium ore",
+   "singularName": "titanium ore chunk",
+   "points": 50,
+   "materials": {
+    "/datum/material/titanium": 2000
+   },
+   "refinedType": {
+    "$type": "/obj/item/stack/sheet/mineral/titanium"
+   }
+  },
+  "parent": "/obj/item/stack/ore"
+ },
+ "/obj/item/stack/ore/uranium": {
+  "vars": {
+   "name": "uranium ore",
+   "iconState": "Uranium ore",
+   "itemState": "Uranium ore",
+   "singularName": "uranium ore chunk",
+   "points": 30,
+   "materials": {
+    "/datum/material/uranium": 2000
+   },
+   "refinedType": {
+    "$type": "/obj/item/stack/sheet/mineral/uranium"
+   }
+  },
+  "parent": "/obj/item/stack/ore"
+ },
+ "/obj/item/stack/packageWrap": {
+  "vars": {
+   "name": "package wrapper",
+   "singularName": "wrapping sheet",
+   "desc": "You can use this to wrap items in.",
+   "icon": "icons/obj/stack_objects.dmi",
+   "iconState": "deliveryPaper",
+   "itemFlags": 128,
+   "amount": 25,
+   "maxAmount": 25,
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item/stack"
+ },
+ "/obj/item/stack/pipe_cleaner_coil": {
+  "vars": {
+   "name": "pipe cleaner coil",
+   "desc": "A coil of pipe cleaners. Good for arts and crafts, not to build with.",
+   "customPrice": 15,
+   "gender": {
+    "$raw": "NEUTER"
+   },
+   "icon": "icons/obj/power.dmi",
+   "iconState": "pipecleaner",
+   "itemState": "pipecleaner",
+   "lefthandFile": "icons/mob/inhands/equipment/tools_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tools_righthand.dmi",
+   "maxAmount": 30,
+   "amount": 30,
+   "mergeType": {
+    "$type": "/obj/item/stack/pipe_cleaner_coil"
+   },
+   "itemColor": "red",
+   "throwforce": 0,
+   "wClass": 2,
+   "throwSpeed": 3,
+   "throwRange": 5,
+   "materials": {
+    "/datum/material/iron": 10,
+    "/datum/material/glass": 5
+   },
+   "flags1": 32,
+   "slotFlags": 512,
+   "attackVerb": [
+    "whipped",
+    "lashed",
+    "disciplined",
+    "flogged"
+   ],
+   "singularName": "pipe cleaner piece",
+   "fullWClass": 2,
+   "grindResults": {
+    "copper": 2
+   },
+   "usesound": "sound/items/deconstruct.ogg"
+  },
+  "parent": "/obj/item/stack"
+ },
+ "/obj/item/stack/pipe_cleaner_coil/blue": {
+  "vars": {
+   "itemColor": "blue",
+   "color": "#1919c8"
+  },
+  "parent": "/obj/item/stack/pipe_cleaner_coil"
+ },
+ "/obj/item/stack/pipe_cleaner_coil/cut": {
+  "vars": {
+   "amount": null,
+   "iconState": "pipecleaner2"
+  },
+  "parent": "/obj/item/stack/pipe_cleaner_coil"
+ },
+ "/obj/item/stack/pipe_cleaner_coil/cut/blue": {
+  "vars": {
+   "itemColor": "blue",
+   "color": "#1919c8"
+  },
+  "parent": "/obj/item/stack/pipe_cleaner_coil/cut"
+ },
+ "/obj/item/stack/pipe_cleaner_coil/cut/cyan": {
+  "vars": {
+   "itemColor": "cyan",
+   "color": "#00ffff"
+  },
+  "parent": "/obj/item/stack/pipe_cleaner_coil/cut"
+ },
+ "/obj/item/stack/pipe_cleaner_coil/cut/green": {
+  "vars": {
+   "itemColor": "green",
+   "color": "#00aa00"
+  },
+  "parent": "/obj/item/stack/pipe_cleaner_coil/cut"
+ },
+ "/obj/item/stack/pipe_cleaner_coil/cut/orange": {
+  "vars": {
+   "itemColor": "orange",
+   "color": "#ff8000"
+  },
+  "parent": "/obj/item/stack/pipe_cleaner_coil/cut"
+ },
+ "/obj/item/stack/pipe_cleaner_coil/cut/pink": {
+  "vars": {
+   "itemColor": "pink",
+   "color": "#ff3ccd"
+  },
+  "parent": "/obj/item/stack/pipe_cleaner_coil/cut"
+ },
+ "/obj/item/stack/pipe_cleaner_coil/cut/random": {
+  "vars": {
+   "itemColor": null,
+   "color": "#ffffff"
+  },
+  "parent": "/obj/item/stack/pipe_cleaner_coil/cut"
+ },
+ "/obj/item/stack/pipe_cleaner_coil/cut/red": {
+  "vars": {
+   "itemColor": "red",
+   "color": "#ff0000"
+  },
+  "parent": "/obj/item/stack/pipe_cleaner_coil/cut"
+ },
+ "/obj/item/stack/pipe_cleaner_coil/cut/white": {
+  "vars": {
+   "itemColor": "white"
+  },
+  "parent": "/obj/item/stack/pipe_cleaner_coil/cut"
+ },
+ "/obj/item/stack/pipe_cleaner_coil/cut/yellow": {
+  "vars": {
+   "itemColor": "yellow",
+   "color": "#ffff00"
+  },
+  "parent": "/obj/item/stack/pipe_cleaner_coil/cut"
+ },
+ "/obj/item/stack/pipe_cleaner_coil/cyan": {
+  "vars": {
+   "itemColor": "cyan",
+   "color": "#00ffff"
+  },
+  "parent": "/obj/item/stack/pipe_cleaner_coil"
+ },
+ "/obj/item/stack/pipe_cleaner_coil/cyborg": {
+  "vars": {
+   "isCyborg": 1,
+   "materials": [],
+   "cost": 1
+  },
+  "parent": "/obj/item/stack/pipe_cleaner_coil"
+ },
+ "/obj/item/stack/pipe_cleaner_coil/green": {
+  "vars": {
+   "itemColor": "green",
+   "color": "#00aa00"
+  },
+  "parent": "/obj/item/stack/pipe_cleaner_coil"
+ },
+ "/obj/item/stack/pipe_cleaner_coil/orange": {
+  "vars": {
+   "itemColor": "orange",
+   "color": "#ff8000"
+  },
+  "parent": "/obj/item/stack/pipe_cleaner_coil"
+ },
+ "/obj/item/stack/pipe_cleaner_coil/pink": {
+  "vars": {
+   "itemColor": "pink",
+   "color": "#ff3ccd"
+  },
+  "parent": "/obj/item/stack/pipe_cleaner_coil"
+ },
+ "/obj/item/stack/pipe_cleaner_coil/random": {
+  "vars": {
+   "itemColor": null,
+   "color": "#ffffff"
+  },
+  "parent": "/obj/item/stack/pipe_cleaner_coil"
+ },
+ "/obj/item/stack/pipe_cleaner_coil/random/five": {
+  "vars": {
+   "amount": 5
+  },
+  "parent": "/obj/item/stack/pipe_cleaner_coil/random"
+ },
+ "/obj/item/stack/pipe_cleaner_coil/red": {
+  "vars": {
+   "itemColor": "red",
+   "color": "#ff0000"
+  },
+  "parent": "/obj/item/stack/pipe_cleaner_coil"
+ },
+ "/obj/item/stack/pipe_cleaner_coil/white": {
+  "vars": {
+   "itemColor": "white"
+  },
+  "parent": "/obj/item/stack/pipe_cleaner_coil"
+ },
+ "/obj/item/stack/pipe_cleaner_coil/yellow": {
+  "vars": {
+   "itemColor": "yellow",
+   "color": "#ffff00"
+  },
+  "parent": "/obj/item/stack/pipe_cleaner_coil"
+ },
+ "/obj/item/stack/rods": {
+  "vars": {
+   "name": "metal rod",
+   "desc": "Some rods. Can be used for building or something.",
+   "singularName": "metal rod",
+   "iconState": "rods",
+   "itemState": "rods",
+   "flags1": 32,
+   "wClass": 3,
+   "force": 9,
+   "throwforce": 10,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "materials": {
+    "/datum/material/iron": 1000
+   },
+   "maxAmount": 50,
+   "attackVerb": [
+    "hit",
+    "bludgeoned",
+    "whacked"
+   ],
+   "hitsound": "sound/weapons/grenadelaunch.ogg",
+   "novariants": true
+  },
+  "parent": "/obj/item/stack"
+ },
+ "/obj/item/stack/rods/cyborg": {
+  "vars": {
+   "materials": [],
+   "isCyborg": 1,
+   "cost": 250
+  },
+  "parent": "/obj/item/stack/rods"
+ },
+ "/obj/item/stack/rods/fifty": {
+  "vars": {
+   "amount": 50
+  },
+  "parent": "/obj/item/stack/rods"
+ },
+ "/obj/item/stack/rods/ten": {
+  "vars": {
+   "amount": 10
+  },
+  "parent": "/obj/item/stack/rods"
+ },
+ "/obj/item/stack/rods/twentyfive": {
+  "vars": {
+   "amount": 25
+  },
+  "parent": "/obj/item/stack/rods"
+ },
+ "/obj/item/stack/sheet": {
+  "vars": {
+   "name": "sheet",
+   "lefthandFile": "icons/mob/inhands/misc/sheets_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/sheets_righthand.dmi",
+   "fullWClass": 3,
+   "force": 5,
+   "throwforce": 5,
+   "maxAmount": 50,
+   "throwSpeed": 1,
+   "throwRange": 3,
+   "attackVerb": [
+    "bashed",
+    "battered",
+    "bludgeoned",
+    "thrashed",
+    "smashed"
+   ],
+   "novariants": false,
+   "perunit": 2000,
+   "sheettype": null,
+   "pointValue": 0
+  },
+  "parent": "/obj/item/stack"
+ },
+ "/obj/item/stack/sheet/animalhide": {
+  "vars": {
+   "name": "hide",
+   "desc": "Something went wrong.",
+   "iconState": "sheet-hide",
+   "itemState": "sheet-hide",
+   "novariants": true
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/animalhide/ashdrake": {
+  "vars": {
+   "name": "ash drake hide",
+   "desc": "The strong, scaled hide of an ash drake.",
+   "icon": "icons/obj/mining.dmi",
+   "iconState": "dragon_hide",
+   "singularName": "drake plate",
+   "maxAmount": 10,
+   "novariants": false,
+   "itemFlags": 128,
+   "wClass": 3,
+   "layer": 4
+  },
+  "parent": "/obj/item/stack/sheet/animalhide"
+ },
+ "/obj/item/stack/sheet/animalhide/cat": {
+  "vars": {
+   "name": "cat hide",
+   "desc": "The by-product of cat farming.",
+   "singularName": "cat hide piece",
+   "iconState": "sheet-cat",
+   "itemState": "sheet-cat"
+  },
+  "parent": "/obj/item/stack/sheet/animalhide"
+ },
+ "/obj/item/stack/sheet/animalhide/corgi": {
+  "vars": {
+   "name": "corgi hide",
+   "desc": "The by-product of corgi farming.",
+   "singularName": "corgi hide piece",
+   "iconState": "sheet-corgi",
+   "itemState": "sheet-corgi"
+  },
+  "parent": "/obj/item/stack/sheet/animalhide"
+ },
+ "/obj/item/stack/sheet/animalhide/generic": {
+  "vars": {
+   "name": "skin",
+   "desc": "A piece of skin.",
+   "singularName": "skin piece",
+   "novariants": false
+  },
+  "parent": "/obj/item/stack/sheet/animalhide"
+ },
+ "/obj/item/stack/sheet/animalhide/goliath_hide": {
+  "vars": {
+   "name": "goliath hide plates",
+   "desc": "Pieces of a goliath's rocky hide, these might be able to make your suit a bit more durable to attack from the local fauna.",
+   "icon": "icons/obj/mining.dmi",
+   "iconState": "goliath_hide",
+   "singularName": "hide plate",
+   "maxAmount": 6,
+   "novariants": false,
+   "itemFlags": 128,
+   "wClass": 3,
+   "layer": 4
+  },
+  "parent": "/obj/item/stack/sheet/animalhide"
+ },
+ "/obj/item/stack/sheet/animalhide/gondola": {
+  "vars": {
+   "name": "gondola hide",
+   "desc": "The extremely valuable product of gondola hunting.",
+   "singularName": "gondola hide piece",
+   "iconState": "sheet-gondola",
+   "itemState": "sheet-gondola"
+  },
+  "parent": "/obj/item/stack/sheet/animalhide"
+ },
+ "/obj/item/stack/sheet/animalhide/human": {
+  "vars": {
+   "name": "human skin",
+   "desc": "The by-product of human farming.",
+   "singularName": "human skin piece",
+   "novariants": false
+  },
+  "parent": "/obj/item/stack/sheet/animalhide"
+ },
+ "/obj/item/stack/sheet/animalhide/lizard": {
+  "vars": {
+   "name": "lizard skin",
+   "desc": "Sssssss...",
+   "singularName": "lizard skin piece",
+   "iconState": "sheet-lizard",
+   "itemState": "sheet-lizard"
+  },
+  "parent": "/obj/item/stack/sheet/animalhide"
+ },
+ "/obj/item/stack/sheet/animalhide/monkey": {
+  "vars": {
+   "name": "monkey hide",
+   "desc": "The by-product of monkey farming.",
+   "singularName": "monkey hide piece",
+   "iconState": "sheet-monkey"
+  },
+  "parent": "/obj/item/stack/sheet/animalhide"
+ },
+ "/obj/item/stack/sheet/animalhide/xeno": {
+  "vars": {
+   "name": "alien hide",
+   "desc": "The skin of a terrible creature.",
+   "singularName": "alien hide piece",
+   "iconState": "sheet-xeno",
+   "itemState": "sheet-xeno"
+  },
+  "parent": "/obj/item/stack/sheet/animalhide"
+ },
+ "/obj/item/stack/sheet/bluespace_crystal": {
+  "vars": {
+   "name": "bluespace polycrystal",
+   "icon": "icons/obj/telescience.dmi",
+   "iconState": "polycrystal",
+   "itemState": "sheet-polycrystal",
+   "singularName": "bluespace polycrystal",
+   "desc": "A stable polycrystal, made of fused-together bluespace crystals. You could probably break one off.",
+   "materials": {
+    "/datum/material/bluespace": 2000
+   },
+   "attackVerb": [
+    "bluespace polybashed",
+    "bluespace polybattered",
+    "bluespace polybludgeoned",
+    "bluespace polythrashed",
+    "bluespace polysmashed"
+   ],
+   "novariants": true,
+   "grindResults": {
+    "/datum/reagent/bluespace": 20
+   },
+   "pointValue": 30,
+   "crystalType": {
+    "$type": "/obj/item/stack/ore/bluespace_crystal/refined"
+   }
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/bone": {
+  "vars": {
+   "name": "bones",
+   "icon": "icons/obj/mining.dmi",
+   "iconState": "bone",
+   "itemState": "sheet-bone",
+   "singularName": "bone",
+   "desc": "Someone's been drinking their milk.",
+   "force": 7,
+   "throwforce": 5,
+   "maxAmount": 12,
+   "wClass": 3,
+   "throwSpeed": 1,
+   "throwRange": 3,
+   "grindResults": {
+    "/datum/reagent/carbon": 10
+   },
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/bone"
+   }
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/capitalisium": {
+  "vars": {
+   "name": "capitalisium sheet",
+   "desc": "A source of raw capitalism, capable of bringing forth the prophesized Capitalist Golem.",
+   "iconState": "sheet-capitalisium",
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/capitalisium"
+   }
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/cardboard": {
+  "vars": {
+   "name": "cardboard",
+   "desc": "Large sheets of card, like boxes folded flat.",
+   "singularName": "cardboard sheet",
+   "iconState": "sheet-card",
+   "itemState": "sheet-card",
+   "resistanceFlags": 4,
+   "force": 0,
+   "throwforce": 0,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/cardboard"
+   },
+   "novariants": true
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/cardboard/fifty": {
+  "vars": {
+   "amount": 50
+  },
+  "parent": "/obj/item/stack/sheet/cardboard"
+ },
+ "/obj/item/stack/sheet/cloth": {
+  "vars": {
+   "name": "cloth",
+   "desc": "Is it cotton? Linen? Denim? Burlap? Canvas? You can't tell.",
+   "singularName": "cloth roll",
+   "iconState": "sheet-cloth",
+   "itemState": "sheet-cloth",
+   "resistanceFlags": 4,
+   "force": 0,
+   "throwforce": 0,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/cloth"
+   }
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/cloth/five": {
+  "vars": {
+   "amount": 5
+  },
+  "parent": "/obj/item/stack/sheet/cloth"
+ },
+ "/obj/item/stack/sheet/cloth/ten": {
+  "vars": {
+   "amount": 10
+  },
+  "parent": "/obj/item/stack/sheet/cloth"
+ },
+ "/obj/item/stack/sheet/cotton": {
+  "vars": {
+   "name": "raw cotton bundle",
+   "desc": "A bundle of raw cotton ready to be spun on the loom.",
+   "singularName": "raw cotton ball",
+   "iconState": "sheet-cotton",
+   "resistanceFlags": 4,
+   "force": 0,
+   "throwforce": 0,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/cotton"
+   },
+   "pullEffort": 30,
+   "loomResult": {
+    "$type": "/obj/item/stack/sheet/cloth"
+   }
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/cotton/durathread": {
+  "vars": {
+   "name": "raw durathread bundle",
+   "desc": "A bundle of raw durathread ready to be spun on the loom.",
+   "singularName": "raw durathread ball",
+   "iconState": "sheet-durathreadraw",
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/cotton/durathread"
+   },
+   "pullEffort": 70,
+   "loomResult": {
+    "$type": "/obj/item/stack/sheet/durathread"
+   }
+  },
+  "parent": "/obj/item/stack/sheet/cotton"
+ },
+ "/obj/item/stack/sheet/durathread": {
+  "vars": {
+   "name": "durathread",
+   "desc": "A fabric sown from incredibly durable threads, known for its usefulness in armor production.",
+   "singularName": "durathread roll",
+   "iconState": "sheet-durathread",
+   "itemState": "sheet-cloth",
+   "resistanceFlags": 4,
+   "force": 0,
+   "throwforce": 0,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/durathread"
+   }
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/glass": {
+  "vars": {
+   "name": "glass",
+   "desc": "HOLY SHEET! That is a lot of glass.",
+   "singularName": "glass sheet",
+   "iconState": "sheet-glass",
+   "itemState": "sheet-glass",
+   "materials": {
+    "/datum/material/glass": 2000
+   },
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 50,
+    "acid": 100
+   },
+   "resistanceFlags": 32,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/glass"
+   },
+   "grindResults": {
+    "/datum/reagent/silicon": 20
+   },
+   "pointValue": 1
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/glass/cyborg": {
+  "vars": {
+   "materials": [],
+   "isCyborg": 1,
+   "cost": 500
+  },
+  "parent": "/obj/item/stack/sheet/glass"
+ },
+ "/obj/item/stack/sheet/glass/fifty": {
+  "vars": {
+   "amount": 50
+  },
+  "parent": "/obj/item/stack/sheet/glass"
+ },
+ "/obj/item/stack/sheet/greatergem": {
+  "vars": {
+   "name": "greater gems",
+   "desc": "Rare kind of gems which are only gained by blood sacrifice to minor deities. They are needed in crafting powerful objects.",
+   "singularName": "greater gem",
+   "iconState": "sheet-greatergem",
+   "itemState": "sheet-greatergem",
+   "novariants": true
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/hairlesshide": {
+  "vars": {
+   "name": "hairless hide",
+   "desc": "This hide was stripped of its hair, but still needs washing and tanning.",
+   "singularName": "hairless hide piece",
+   "iconState": "sheet-hairlesshide",
+   "itemState": "sheet-hairlesshide"
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/leather": {
+  "vars": {
+   "name": "leather",
+   "desc": "The by-product of mob grinding.",
+   "singularName": "leather piece",
+   "iconState": "sheet-leather",
+   "itemState": "sheet-leather"
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/lessergem": {
+  "vars": {
+   "name": "lesser gems",
+   "desc": "Rare kind of gems which are only gained by blood sacrifice to minor deities. They are needed in crafting powerful objects.",
+   "singularName": "lesser gem",
+   "iconState": "sheet-lessergem",
+   "itemState": "sheet-lessergem",
+   "novariants": true
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/metal": {
+  "vars": {
+   "name": "metal",
+   "desc": "Sheets made out of metal.",
+   "singularName": "metal sheet",
+   "iconState": "sheet-metal",
+   "itemState": "sheet-metal",
+   "materials": {
+    "/datum/material/iron": 2000
+   },
+   "throwforce": 10,
+   "flags1": 32,
+   "resistanceFlags": 2,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/metal"
+   },
+   "grindResults": {
+    "/datum/reagent/iron": 20
+   },
+   "pointValue": 2
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/metal/cyborg": {
+  "vars": {
+   "materials": [],
+   "isCyborg": 1,
+   "cost": 500
+  },
+  "parent": "/obj/item/stack/sheet/metal"
+ },
+ "/obj/item/stack/sheet/metal/fifty": {
+  "vars": {
+   "amount": 50
+  },
+  "parent": "/obj/item/stack/sheet/metal"
+ },
+ "/obj/item/stack/sheet/metal/five": {
+  "vars": {
+   "amount": 5
+  },
+  "parent": "/obj/item/stack/sheet/metal"
+ },
+ "/obj/item/stack/sheet/metal/ten": {
+  "vars": {
+   "amount": 10
+  },
+  "parent": "/obj/item/stack/sheet/metal"
+ },
+ "/obj/item/stack/sheet/metal/twenty": {
+  "vars": {
+   "amount": 20
+  },
+  "parent": "/obj/item/stack/sheet/metal"
+ },
+ "/obj/item/stack/sheet/mineral": {
+  "vars": {},
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/mineral/abductor": {
+  "vars": {
+   "name": "alien alloy",
+   "icon": "icons/obj/abductor.dmi",
+   "iconState": "sheet-abductor",
+   "itemState": "sheet-abductor",
+   "singularName": "alien alloy sheet",
+   "sheettype": "abductor",
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/mineral/abductor"
+   }
+  },
+  "parent": "/obj/item/stack/sheet/mineral"
+ },
+ "/obj/item/stack/sheet/mineral/adamantine": {
+  "vars": {
+   "name": "adamantine",
+   "iconState": "sheet-adamantine",
+   "itemState": "sheet-adamantine",
+   "singularName": "adamantine sheet",
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/mineral/adamantine"
+   }
+  },
+  "parent": "/obj/item/stack/sheet/mineral"
+ },
+ "/obj/item/stack/sheet/mineral/bamboo": {
+  "vars": {
+   "name": "bamboo cuttings",
+   "desc": "Finely cut bamboo sticks.",
+   "singularName": "cut bamboo",
+   "iconState": "sheet-bamboo",
+   "itemState": "sheet-bamboo",
+   "icon": "icons/obj/stack_objects.dmi",
+   "sheettype": "bamboo",
+   "throwforce": 15,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 50,
+    "acid": 0
+   },
+   "resistanceFlags": 4,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/mineral/bamboo"
+   },
+   "grindResults": {
+    "carbon": 5
+   }
+  },
+  "parent": "/obj/item/stack/sheet/mineral"
+ },
+ "/obj/item/stack/sheet/mineral/bananium": {
+  "vars": {
+   "name": "bananium",
+   "iconState": "sheet-bananium",
+   "itemState": "sheet-bananium",
+   "singularName": "bananium sheet",
+   "sheettype": "bananium",
+   "materials": {
+    "/datum/material/bananium": 2000
+   },
+   "novariants": true,
+   "grindResults": {
+    "/datum/reagent/consumable/banana": 20
+   },
+   "pointValue": 50,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/mineral/bananium"
+   }
+  },
+  "parent": "/obj/item/stack/sheet/mineral"
+ },
+ "/obj/item/stack/sheet/mineral/diamond": {
+  "vars": {
+   "name": "diamond",
+   "iconState": "sheet-diamond",
+   "itemState": "sheet-diamond",
+   "singularName": "diamond",
+   "sheettype": "diamond",
+   "materials": {
+    "/datum/material/diamond": 2000
+   },
+   "novariants": true,
+   "grindResults": {
+    "/datum/reagent/carbon": 20
+   },
+   "pointValue": 25,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/mineral/diamond"
+   }
+  },
+  "parent": "/obj/item/stack/sheet/mineral"
+ },
+ "/obj/item/stack/sheet/mineral/gold": {
+  "vars": {
+   "name": "gold",
+   "iconState": "sheet-gold",
+   "itemState": "sheet-gold",
+   "singularName": "gold bar",
+   "sheettype": "gold",
+   "materials": {
+    "/datum/material/gold": 2000
+   },
+   "grindResults": {
+    "/datum/reagent/gold": 20
+   },
+   "pointValue": 20,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/mineral/gold"
+   }
+  },
+  "parent": "/obj/item/stack/sheet/mineral"
+ },
+ "/obj/item/stack/sheet/mineral/mythril": {
+  "vars": {
+   "name": "mythril",
+   "iconState": "sheet-mythril",
+   "itemState": "sheet-mythril",
+   "singularName": "mythril sheet",
+   "novariants": true,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/mineral/mythril"
+   }
+  },
+  "parent": "/obj/item/stack/sheet/mineral"
+ },
+ "/obj/item/stack/sheet/mineral/plasma": {
+  "vars": {
+   "name": "solid plasma",
+   "iconState": "sheet-plasma",
+   "itemState": "sheet-plasma",
+   "singularName": "plasma sheet",
+   "sheettype": "plasma",
+   "resistanceFlags": 4,
+   "maxIntegrity": 100,
+   "materials": {
+    "/datum/material/plasma": 2000
+   },
+   "grindResults": {
+    "/datum/reagent/toxin/plasma": 20
+   },
+   "pointValue": 20,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/mineral/plasma"
+   }
+  },
+  "parent": "/obj/item/stack/sheet/mineral"
+ },
+ "/obj/item/stack/sheet/mineral/plastitanium": {
+  "vars": {
+   "name": "plastitanium",
+   "iconState": "sheet-plastitanium",
+   "itemState": "sheet-plastitanium",
+   "singularName": "plastitanium sheet",
+   "force": 5,
+   "throwforce": 5,
+   "wClass": 3,
+   "throwSpeed": 1,
+   "throwRange": 3,
+   "sheettype": "plastitanium",
+   "materials": {
+    "/datum/material/titanium": 2000,
+    "/datum/material/plasma": 2000
+   },
+   "pointValue": 45,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/mineral/plastitanium"
+   }
+  },
+  "parent": "/obj/item/stack/sheet/mineral"
+ },
+ "/obj/item/stack/sheet/mineral/sandbags": {
+  "vars": {
+   "name": "sandbags",
+   "iconState": "sandbags",
+   "singularName": "sandbag",
+   "layer": 2.95,
+   "novariants": true,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/mineral/sandbags"
+   }
+  },
+  "parent": "/obj/item/stack/sheet/mineral"
+ },
+ "/obj/item/stack/sheet/mineral/sandstone": {
+  "vars": {
+   "name": "sandstone brick",
+   "desc": "This appears to be a combination of both sand and stone.",
+   "singularName": "sandstone brick",
+   "iconState": "sheet-sandstone",
+   "itemState": "sheet-sandstone",
+   "throwSpeed": 3,
+   "throwRange": 5,
+   "materials": {
+    "/datum/material/glass": 2000
+   },
+   "sheettype": "sandstone",
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/mineral/sandstone"
+   }
+  },
+  "parent": "/obj/item/stack/sheet/mineral"
+ },
+ "/obj/item/stack/sheet/mineral/sandstone/thirty": {
+  "vars": {
+   "amount": 30
+  },
+  "parent": "/obj/item/stack/sheet/mineral/sandstone"
+ },
+ "/obj/item/stack/sheet/mineral/silver": {
+  "vars": {
+   "name": "silver",
+   "iconState": "sheet-silver",
+   "itemState": "sheet-silver",
+   "singularName": "silver bar",
+   "sheettype": "silver",
+   "materials": {
+    "/datum/material/silver": 2000
+   },
+   "grindResults": {
+    "/datum/reagent/silver": 20
+   },
+   "pointValue": 20,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/mineral/silver"
+   }
+  },
+  "parent": "/obj/item/stack/sheet/mineral"
+ },
+ "/obj/item/stack/sheet/mineral/snow": {
+  "vars": {
+   "name": "snow",
+   "iconState": "sheet-snow",
+   "itemState": "sheet-snow",
+   "singularName": "snow block",
+   "force": 1,
+   "throwforce": 2,
+   "grindResults": {
+    "/datum/reagent/consumable/ice": 20
+   },
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/mineral/snow"
+   }
+  },
+  "parent": "/obj/item/stack/sheet/mineral"
+ },
+ "/obj/item/stack/sheet/mineral/titanium": {
+  "vars": {
+   "name": "titanium",
+   "iconState": "sheet-titanium",
+   "itemState": "sheet-titanium",
+   "singularName": "titanium sheet",
+   "force": 5,
+   "throwforce": 5,
+   "wClass": 3,
+   "throwSpeed": 1,
+   "throwRange": 3,
+   "sheettype": "titanium",
+   "materials": {
+    "/datum/material/titanium": 2000
+   },
+   "pointValue": 20,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/mineral/titanium"
+   }
+  },
+  "parent": "/obj/item/stack/sheet/mineral"
+ },
+ "/obj/item/stack/sheet/mineral/titanium/fifty": {
+  "vars": {
+   "amount": 50
+  },
+  "parent": "/obj/item/stack/sheet/mineral/titanium"
+ },
+ "/obj/item/stack/sheet/mineral/uranium": {
+  "vars": {
+   "name": "uranium",
+   "iconState": "sheet-uranium",
+   "itemState": "sheet-uranium",
+   "singularName": "uranium sheet",
+   "sheettype": "uranium",
+   "materials": {
+    "/datum/material/uranium": 2000
+   },
+   "novariants": true,
+   "grindResults": {
+    "/datum/reagent/uranium": 20
+   },
+   "pointValue": 20,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/mineral/uranium"
+   }
+  },
+  "parent": "/obj/item/stack/sheet/mineral"
+ },
+ "/obj/item/stack/sheet/mineral/wood": {
+  "vars": {
+   "name": "wooden plank",
+   "desc": "One can only guess that this is a bunch of wood.",
+   "singularName": "wood plank",
+   "iconState": "sheet-wood",
+   "itemState": "sheet-wood",
+   "icon": "icons/obj/stack_objects.dmi",
+   "sheettype": "wood",
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 50,
+    "acid": 0
+   },
+   "resistanceFlags": 4,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/mineral/wood"
+   },
+   "novariants": true,
+   "grindResults": {
+    "/datum/reagent/carbon": 20
+   }
+  },
+  "parent": "/obj/item/stack/sheet/mineral"
+ },
+ "/obj/item/stack/sheet/mineral/wood/fifty": {
+  "vars": {
+   "amount": 50
+  },
+  "parent": "/obj/item/stack/sheet/mineral/wood"
+ },
+ "/obj/item/stack/sheet/paperframes": {
+  "vars": {
+   "name": "paper frames",
+   "desc": "A thin wooden frame with paper attached.",
+   "singularName": "paper frame",
+   "iconState": "sheet-paper",
+   "itemState": "sheet-paper",
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/paperframes"
+   },
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/paperframes/fifty": {
+  "vars": {
+   "amount": 50
+  },
+  "parent": "/obj/item/stack/sheet/paperframes"
+ },
+ "/obj/item/stack/sheet/paperframes/five": {
+  "vars": {
+   "amount": 5
+  },
+  "parent": "/obj/item/stack/sheet/paperframes"
+ },
+ "/obj/item/stack/sheet/paperframes/twenty": {
+  "vars": {
+   "amount": 20
+  },
+  "parent": "/obj/item/stack/sheet/paperframes"
+ },
+ "/obj/item/stack/sheet/plasmaglass": {
+  "vars": {
+   "name": "plasma glass",
+   "desc": "A glass sheet made out of a plasma-silicate alloy. It looks extremely tough and heavily fire resistant.",
+   "singularName": "plasma glass sheet",
+   "iconState": "sheet-pglass",
+   "itemState": "sheet-pglass",
+   "materials": {
+    "/datum/material/plasma": 1000,
+    "/datum/material/glass": 2000
+   },
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 75,
+    "acid": 100
+   },
+   "resistanceFlags": 32,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/plasmaglass"
+   },
+   "grindResults": {
+    "/datum/reagent/silicon": 20,
+    "/datum/reagent/toxin/plasma": 10
+   }
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/plasmaglass/fifty": {
+  "vars": {
+   "amount": 50
+  },
+  "parent": "/obj/item/stack/sheet/plasmaglass"
+ },
+ "/obj/item/stack/sheet/plasmarglass": {
+  "vars": {
+   "name": "reinforced plasma glass",
+   "desc": "A glass sheet made out of a plasma-silicate alloy and a rod matrix. It looks hopelessly tough and nearly fire-proof!",
+   "singularName": "reinforced plasma glass sheet",
+   "iconState": "sheet-prglass",
+   "itemState": "sheet-prglass",
+   "materials": {
+    "$raw": "list(/datum/material/plasma=MINERAL_MATERIAL_AMOUNT * 0.5, /datum/material/glass=MINERAL_MATERIAL_AMOUNT, /datum/material/iron = MINERAL_MATERIAL_AMOUNT * 0.5,)"
+   },
+   "armor": {
+    "melee": 20,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 80,
+    "acid": 100
+   },
+   "resistanceFlags": 32,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/plasmarglass"
+   },
+   "grindResults": {
+    "/datum/reagent/silicon": 20,
+    "/datum/reagent/toxin/plasma": 10,
+    "/datum/reagent/iron": 10
+   },
+   "pointValue": 23
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/plasteel": {
+  "vars": {
+   "name": "plasteel",
+   "singularName": "plasteel sheet",
+   "desc": "This sheet is an alloy of iron and plasma.",
+   "iconState": "sheet-plasteel",
+   "itemState": "sheet-metal",
+   "materials": {
+    "/datum/material/iron": 2000,
+    "/datum/material/plasma": 2000
+   },
+   "throwforce": 10,
+   "flags1": 32,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 80
+   },
+   "resistanceFlags": 2,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/plasteel"
+   },
+   "grindResults": {
+    "/datum/reagent/iron": 20,
+    "/datum/reagent/toxin/plasma": 20
+   },
+   "pointValue": 23
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/plasteel/fifty": {
+  "vars": {
+   "amount": 50
+  },
+  "parent": "/obj/item/stack/sheet/plasteel"
+ },
+ "/obj/item/stack/sheet/plasteel/twenty": {
+  "vars": {
+   "amount": 20
+  },
+  "parent": "/obj/item/stack/sheet/plasteel"
+ },
+ "/obj/item/stack/sheet/plastic": {
+  "vars": {
+   "name": "plastic",
+   "desc": "Compress dinosaur over millions of years, then refine, split and mold, and voila! You have plastic.",
+   "singularName": "plastic sheet",
+   "iconState": "sheet-plastic",
+   "itemState": "sheet-plastic",
+   "materials": {
+    "/datum/material/plastic": 2000
+   },
+   "throwforce": 7,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/plastic"
+   }
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/plastic/fifty": {
+  "vars": {
+   "amount": 50
+  },
+  "parent": "/obj/item/stack/sheet/plastic"
+ },
+ "/obj/item/stack/sheet/plastic/five": {
+  "vars": {
+   "amount": 5
+  },
+  "parent": "/obj/item/stack/sheet/plastic"
+ },
+ "/obj/item/stack/sheet/plastitaniumglass": {
+  "vars": {
+   "name": "plastitanium glass",
+   "desc": "A glass sheet made out of a plasma-titanium-silicate alloy.",
+   "singularName": "plastitanium glass sheet",
+   "iconState": "sheet-plastitaniumglass",
+   "itemState": "sheet-plastitaniumglass",
+   "materials": {
+    "/datum/material/titanium": 1000,
+    "/datum/material/plasma": 1000,
+    "/datum/material/glass": 2000
+   },
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 80,
+    "acid": 100
+   },
+   "resistanceFlags": 32,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/plastitaniumglass"
+   }
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/rglass": {
+  "vars": {
+   "name": "reinforced glass",
+   "desc": "Glass which seems to have rods or something stuck in them.",
+   "singularName": "reinforced glass sheet",
+   "iconState": "sheet-rglass",
+   "itemState": "sheet-rglass",
+   "materials": {
+    "/datum/material/iron": 1000,
+    "/datum/material/glass": 2000
+   },
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 70,
+    "acid": 100
+   },
+   "resistanceFlags": 32,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/rglass"
+   },
+   "grindResults": {
+    "/datum/reagent/silicon": 20,
+    "/datum/reagent/iron": 10
+   },
+   "pointValue": 4
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/rglass/cyborg": {
+  "vars": {
+   "materials": [],
+   "metcost": 250,
+   "glacost": 500
+  },
+  "parent": "/obj/item/stack/sheet/rglass"
+ },
+ "/obj/item/stack/sheet/runed_metal": {
+  "vars": {
+   "name": "runed metal",
+   "desc": "Sheets of cold metal with shifting inscriptions writ upon them.",
+   "singularName": "runed metal sheet",
+   "iconState": "sheet-runed",
+   "itemState": "sheet-runed",
+   "icon": "icons/obj/stack_objects.dmi",
+   "sheettype": "runed",
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/runed_metal"
+   },
+   "novariants": true,
+   "grindResults": {
+    "/datum/reagent/iron": 5,
+    "/datum/reagent/blood": 15
+   }
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/runed_metal/fifty": {
+  "vars": {
+   "amount": 50
+  },
+  "parent": "/obj/item/stack/sheet/runed_metal"
+ },
+ "/obj/item/stack/sheet/runed_metal/five": {
+  "vars": {
+   "amount": 5
+  },
+  "parent": "/obj/item/stack/sheet/runed_metal"
+ },
+ "/obj/item/stack/sheet/runed_metal/ten": {
+  "vars": {
+   "amount": 10
+  },
+  "parent": "/obj/item/stack/sheet/runed_metal"
+ },
+ "/obj/item/stack/sheet/sinew": {
+  "vars": {
+   "name": "watcher sinew",
+   "icon": "icons/obj/mining.dmi",
+   "desc": "Long stringy filaments which presumably came from a watcher's wings.",
+   "singularName": "watcher sinew",
+   "iconState": "sinew",
+   "novariants": true
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/stalinium": {
+  "vars": {
+   "name": "stalinium sheet",
+   "desc": "A source of raw socialism, capable of bringing forth the prophesized Soviet Golem.",
+   "iconState": "sheet-stalinium",
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/stalinium"
+   }
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/titaniumglass": {
+  "vars": {
+   "name": "titanium glass",
+   "desc": "A glass sheet made out of a titanium-silicate alloy.",
+   "singularName": "titanium glass sheet",
+   "iconState": "sheet-titaniumglass",
+   "itemState": "sheet-titaniumglass",
+   "materials": {
+    "/datum/material/titanium": 1000,
+    "/datum/material/glass": 2000
+   },
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 80,
+    "acid": 100
+   },
+   "resistanceFlags": 32,
+   "mergeType": {
+    "$type": "/obj/item/stack/sheet/titaniumglass"
+   }
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/wetleather": {
+  "vars": {
+   "name": "wet leather",
+   "desc": "This leather has been cleaned but still needs to be dried.",
+   "singularName": "wet leather piece",
+   "iconState": "sheet-wetleather",
+   "itemState": "sheet-wetleather",
+   "wetness": 30,
+   "dryingThresholdTemperature": 500
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/sheet/xenochitin": {
+  "vars": {
+   "name": "alien chitin",
+   "desc": "A piece of the hide of a terrible creature.",
+   "singularName": "alien hide piece",
+   "icon": "icons/mob/alien.dmi",
+   "iconState": "chitin",
+   "novariants": true
+  },
+  "parent": "/obj/item/stack/sheet"
+ },
+ "/obj/item/stack/spacecash": {
+  "vars": {
+   "name": "space cash",
+   "singularName": "bill",
+   "icon": "icons/obj/economy.dmi",
+   "iconState": "spacecash",
+   "amount": 1,
+   "maxAmount": 1e+31,
+   "throwforce": 0,
+   "throwSpeed": 2,
+   "throwRange": 2,
+   "wClass": 1,
+   "fullWClass": 1,
+   "resistanceFlags": 4,
+   "value": 0
+  },
+  "parent": "/obj/item/stack"
+ },
+ "/obj/item/stack/spacecash/c1": {
+  "vars": {
+   "iconState": "spacecash",
+   "singularName": "one credit bill",
+   "value": 1
+  },
+  "parent": "/obj/item/stack/spacecash"
+ },
+ "/obj/item/stack/spacecash/c10": {
+  "vars": {
+   "iconState": "spacecash10",
+   "singularName": "ten credit bill",
+   "value": 10
+  },
+  "parent": "/obj/item/stack/spacecash"
+ },
+ "/obj/item/stack/spacecash/c100": {
+  "vars": {
+   "iconState": "spacecash100",
+   "singularName": "one hundred credit bill",
+   "value": 100
+  },
+  "parent": "/obj/item/stack/spacecash"
+ },
+ "/obj/item/stack/spacecash/c1000": {
+  "vars": {
+   "iconState": "spacecash1000",
+   "singularName": "one thousand credit bill",
+   "value": 1000
+  },
+  "parent": "/obj/item/stack/spacecash"
+ },
+ "/obj/item/stack/spacecash/c20": {
+  "vars": {
+   "iconState": "spacecash20",
+   "singularName": "twenty credit bill",
+   "value": 20
+  },
+  "parent": "/obj/item/stack/spacecash"
+ },
+ "/obj/item/stack/spacecash/c200": {
+  "vars": {
+   "iconState": "spacecash200",
+   "singularName": "two hundred credit bill",
+   "value": 200
+  },
+  "parent": "/obj/item/stack/spacecash"
+ },
+ "/obj/item/stack/spacecash/c50": {
+  "vars": {
+   "iconState": "spacecash50",
+   "singularName": "fifty credit bill",
+   "value": 50
+  },
+  "parent": "/obj/item/stack/spacecash"
+ },
+ "/obj/item/stack/spacecash/c500": {
+  "vars": {
+   "iconState": "spacecash500",
+   "singularName": "five hundred credit bill",
+   "value": 500
+  },
+  "parent": "/obj/item/stack/spacecash"
+ },
+ "/obj/item/stack/telecrystal": {
+  "vars": {
+   "name": "telecrystal",
+   "desc": "It seems to be pulsing with suspiciously enticing energies.",
+   "singularName": "telecrystal",
+   "icon": "icons/obj/telescience.dmi",
+   "iconState": "telecrystal",
+   "wClass": 1,
+   "maxAmount": 50,
+   "itemFlags": 128
+  },
+  "parent": "/obj/item/stack"
+ },
+ "/obj/item/stack/telecrystal/five": {
+  "vars": {
+   "amount": 5
+  },
+  "parent": "/obj/item/stack/telecrystal"
+ },
+ "/obj/item/stack/telecrystal/twenty": {
+  "vars": {
+   "amount": 20
+  },
+  "parent": "/obj/item/stack/telecrystal"
+ },
+ "/obj/item/stack/tile": {
+  "vars": {
+   "name": "broken tile",
+   "singularName": "broken tile",
+   "desc": "A broken tile. This should not exist.",
+   "lefthandFile": "icons/mob/inhands/misc/tiles_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/tiles_righthand.dmi",
+   "icon": "icons/obj/tiles.dmi",
+   "wClass": 3,
+   "force": 1,
+   "throwforce": 1,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "maxAmount": 60,
+   "turfType": null,
+   "mineralType": null,
+   "novariants": true
+  },
+  "parent": "/obj/item/stack"
+ },
+ "/obj/item/stack/tile/basalt": {
+  "vars": {
+   "name": "basalt tile",
+   "singularName": "basalt floor tile",
+   "desc": "Artificially made ashy soil themed on a hostile environment.",
+   "iconState": "tile_basalt",
+   "itemState": "tile-basalt",
+   "turfType": {
+    "$type": "/turf/open/floor/grass/fakebasalt"
+   }
+  },
+  "parent": "/obj/item/stack/tile"
+ },
+ "/obj/item/stack/tile/bluespace": {
+  "vars": {
+   "name": "bluespace floor tile",
+   "singularName": "floor tile",
+   "desc": "Through a series of micro-teleports these tiles let people move at incredible speeds.",
+   "iconState": "tile-bluespace",
+   "itemState": "tile-bluespace",
+   "wClass": 3,
+   "force": 6,
+   "materials": {
+    "/datum/material/iron": 500
+   },
+   "throwforce": 10,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "flags1": 32,
+   "maxAmount": 60,
+   "turfType": {
+    "$type": "/turf/open/floor/bluespace"
+   }
+  },
+  "parent": "/obj/item/stack/tile"
+ },
+ "/obj/item/stack/tile/brass": {
+  "vars": {
+   "name": "brass",
+   "desc": "Sheets made out of brass.",
+   "singularName": "brass sheet",
+   "iconState": "sheet-brass",
+   "itemState": "sheet-brass",
+   "icon": "icons/obj/stack_objects.dmi",
+   "resistanceFlags": 34,
+   "throwforce": 10,
+   "maxAmount": 50,
+   "throwSpeed": 1,
+   "throwRange": 3,
+   "turfType": {
+    "$type": "/turf/open/floor/clockwork"
+   },
+   "novariants": false,
+   "grindResults": {
+    "/datum/reagent/iron": 5,
+    "/datum/reagent/teslium": 15
+   },
+   "mergeType": {
+    "$type": "/obj/item/stack/tile/brass"
+   }
+  },
+  "parent": "/obj/item/stack/tile"
+ },
+ "/obj/item/stack/tile/brass/fifty": {
+  "vars": {
+   "amount": 50
+  },
+  "parent": "/obj/item/stack/tile/brass"
+ },
+ "/obj/item/stack/tile/bronze": {
+  "vars": {
+   "name": "brass",
+   "desc": "On closer inspection, what appears to be wholly-unsuitable-for-building brass is actually more structurally stable bronze.",
+   "singularName": "bronze sheet",
+   "iconState": "sheet-brass",
+   "itemState": "sheet-brass",
+   "icon": "icons/obj/stack_objects.dmi",
+   "resistanceFlags": 34,
+   "throwforce": 10,
+   "maxAmount": 50,
+   "throwSpeed": 1,
+   "throwRange": 3,
+   "turfType": {
+    "$type": "/turf/open/floor/bronze"
+   },
+   "novariants": false,
+   "grindResults": {
+    "/datum/reagent/iron": 5,
+    "/datum/reagent/copper": 3
+   },
+   "mergeType": {
+    "$type": "/obj/item/stack/tile/bronze"
+   }
+  },
+  "parent": "/obj/item/stack/tile"
+ },
+ "/obj/item/stack/tile/bronze/thirty": {
+  "vars": {
+   "amount": 30
+  },
+  "parent": "/obj/item/stack/tile/bronze"
+ },
+ "/obj/item/stack/tile/carpet": {
+  "vars": {
+   "name": "carpet",
+   "singularName": "carpet",
+   "desc": "A piece of carpet. It is the same size as a floor tile.",
+   "iconState": "tile-carpet",
+   "itemState": "tile-carpet",
+   "turfType": {
+    "$type": "/turf/open/floor/carpet"
+   },
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item/stack/tile"
+ },
+ "/obj/item/stack/tile/carpet/black": {
+  "vars": {
+   "name": "black carpet",
+   "iconState": "tile-carpet-black",
+   "itemState": "tile-carpet-black",
+   "turfType": {
+    "$type": "/turf/open/floor/carpet/black"
+   }
+  },
+  "parent": "/obj/item/stack/tile/carpet"
+ },
+ "/obj/item/stack/tile/carpet/black/fifty": {
+  "vars": {
+   "amount": 50
+  },
+  "parent": "/obj/item/stack/tile/carpet/black"
+ },
+ "/obj/item/stack/tile/carpet/fifty": {
+  "vars": {
+   "amount": 50
+  },
+  "parent": "/obj/item/stack/tile/carpet"
+ },
+ "/obj/item/stack/tile/circuit": {
+  "vars": {
+   "name": "blue circuit tile",
+   "singularName": "blue circuit tile",
+   "desc": "A blue circuit tile.",
+   "iconState": "tile_bcircuit",
+   "itemState": "tile-bcircuit",
+   "turfType": {
+    "$type": "/turf/open/floor/circuit"
+   }
+  },
+  "parent": "/obj/item/stack/tile"
+ },
+ "/obj/item/stack/tile/circuit/green": {
+  "vars": {
+   "name": "green circuit tile",
+   "singularName": "green circuit tile",
+   "desc": "A green circuit tile.",
+   "iconState": "tile_gcircuit",
+   "itemState": "tile-gcircuit",
+   "turfType": {
+    "$type": "/turf/open/floor/circuit/green"
+   }
+  },
+  "parent": "/obj/item/stack/tile/circuit"
+ },
+ "/obj/item/stack/tile/circuit/green/anim": {
+  "vars": {
+   "turfType": {
+    "$type": "/turf/open/floor/circuit/green/anim"
+   }
+  },
+  "parent": "/obj/item/stack/tile/circuit/green"
+ },
+ "/obj/item/stack/tile/circuit/red": {
+  "vars": {
+   "name": "red circuit tile",
+   "singularName": "red circuit tile",
+   "desc": "A red circuit tile.",
+   "iconState": "tile_rcircuit",
+   "itemState": "tile-rcircuit",
+   "turfType": {
+    "$type": "/turf/open/floor/circuit/red"
+   }
+  },
+  "parent": "/obj/item/stack/tile/circuit"
+ },
+ "/obj/item/stack/tile/circuit/red/anim": {
+  "vars": {
+   "turfType": {
+    "$type": "/turf/open/floor/circuit/red/anim"
+   }
+  },
+  "parent": "/obj/item/stack/tile/circuit/red"
+ },
+ "/obj/item/stack/tile/fakepit": {
+  "vars": {
+   "name": "fake pits",
+   "singularName": "fake pit",
+   "desc": "A piece of carpet with a forced perspective illusion of a pit. No way this could fool anyone!",
+   "iconState": "tile_pit",
+   "itemState": "tile-basalt",
+   "turfType": {
+    "$type": "/turf/open/floor/fakepit"
+   },
+   "resistanceFlags": 4,
+   "mergeType": {
+    "$type": "/obj/item/stack/tile/fakepit"
+   }
+  },
+  "parent": "/obj/item/stack/tile"
+ },
+ "/obj/item/stack/tile/fakepit/loaded": {
+  "vars": {
+   "amount": 30
+  },
+  "parent": "/obj/item/stack/tile/fakepit"
+ },
+ "/obj/item/stack/tile/fakespace": {
+  "vars": {
+   "name": "astral carpet",
+   "singularName": "astral carpet",
+   "desc": "A piece of carpet with a convincing star pattern.",
+   "iconState": "tile_space",
+   "itemState": "tile-space",
+   "turfType": {
+    "$type": "/turf/open/floor/fakespace"
+   },
+   "resistanceFlags": 4,
+   "mergeType": {
+    "$type": "/obj/item/stack/tile/fakespace"
+   }
+  },
+  "parent": "/obj/item/stack/tile"
+ },
+ "/obj/item/stack/tile/fakespace/loaded": {
+  "vars": {
+   "amount": 30
+  },
+  "parent": "/obj/item/stack/tile/fakespace"
+ },
+ "/obj/item/stack/tile/grass": {
+  "vars": {
+   "name": "grass tile",
+   "singularName": "grass floor tile",
+   "desc": "A patch of grass like they use on space golf courses.",
+   "iconState": "tile_grass",
+   "itemState": "tile-grass",
+   "turfType": {
+    "$type": "/turf/open/floor/grass"
+   },
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item/stack/tile"
+ },
+ "/obj/item/stack/tile/light": {
+  "vars": {
+   "name": "light tile",
+   "singularName": "light floor tile",
+   "desc": "A floor tile, made out of glass. It produces light.",
+   "iconState": "tile_e",
+   "flags1": 32,
+   "attackVerb": [
+    "bashed",
+    "battered",
+    "bludgeoned",
+    "thrashed",
+    "smashed"
+   ],
+   "turfType": {
+    "$type": "/turf/open/floor/light"
+   },
+   "state": 0
+  },
+  "parent": "/obj/item/stack/tile"
+ },
+ "/obj/item/stack/tile/mineral": {
+  "vars": {},
+  "parent": "/obj/item/stack/tile"
+ },
+ "/obj/item/stack/tile/mineral/abductor": {
+  "vars": {
+   "name": "alien floor tile",
+   "singularName": "alien floor tile",
+   "desc": "A tile made out of alien alloy.",
+   "icon": "icons/obj/abductor.dmi",
+   "iconState": "tile_abductor",
+   "itemState": "tile-abductor",
+   "turfType": {
+    "$type": "/turf/open/floor/mineral/abductor"
+   },
+   "mineralType": "abductor"
+  },
+  "parent": "/obj/item/stack/tile/mineral"
+ },
+ "/obj/item/stack/tile/mineral/bananium": {
+  "vars": {
+   "name": "bananium tile",
+   "singularName": "bananium floor tile",
+   "desc": "A tile made out of bananium, HOOOOOOOOONK!",
+   "iconState": "tile_bananium",
+   "itemState": "tile-bananium",
+   "turfType": {
+    "$type": "/turf/open/floor/mineral/bananium"
+   },
+   "mineralType": "bananium",
+   "materials": {
+    "/datum/material/bananium": 500
+   }
+  },
+  "parent": "/obj/item/stack/tile/mineral"
+ },
+ "/obj/item/stack/tile/mineral/diamond": {
+  "vars": {
+   "name": "diamond tile",
+   "singularName": "diamond floor tile",
+   "desc": "A tile made out of diamond. Wow, just, wow.",
+   "iconState": "tile_diamond",
+   "itemState": "tile-diamond",
+   "turfType": {
+    "$type": "/turf/open/floor/mineral/diamond"
+   },
+   "mineralType": "diamond",
+   "materials": {
+    "/datum/material/diamond": 500
+   }
+  },
+  "parent": "/obj/item/stack/tile/mineral"
+ },
+ "/obj/item/stack/tile/mineral/gold": {
+  "vars": {
+   "name": "gold tile",
+   "singularName": "gold floor tile",
+   "desc": "A tile made out of gold, the swag seems strong here.",
+   "iconState": "tile_gold",
+   "itemState": "tile-gold",
+   "turfType": {
+    "$type": "/turf/open/floor/mineral/gold"
+   },
+   "mineralType": "gold",
+   "materials": {
+    "/datum/material/gold": 500
+   }
+  },
+  "parent": "/obj/item/stack/tile/mineral"
+ },
+ "/obj/item/stack/tile/mineral/plasma": {
+  "vars": {
+   "name": "plasma tile",
+   "singularName": "plasma floor tile",
+   "desc": "A tile made out of highly flammable plasma. This can only end well.",
+   "iconState": "tile_plasma",
+   "itemState": "tile-plasma",
+   "turfType": {
+    "$type": "/turf/open/floor/mineral/plasma"
+   },
+   "mineralType": "plasma",
+   "materials": {
+    "/datum/material/plasma": 500
+   }
+  },
+  "parent": "/obj/item/stack/tile/mineral"
+ },
+ "/obj/item/stack/tile/mineral/plastitanium": {
+  "vars": {
+   "name": "plastitanium tile",
+   "singularName": "plastitanium floor tile",
+   "desc": "A tile made of plastitanium, used for very evil shuttles.",
+   "iconState": "tile_darkshuttle",
+   "itemState": "tile-darkshuttle",
+   "turfType": {
+    "$type": "/turf/open/floor/mineral/plastitanium"
+   },
+   "mineralType": "plastitanium",
+   "materials": {
+    "/datum/material/titanium": 250,
+    "/datum/material/plasma": 250
+   }
+  },
+  "parent": "/obj/item/stack/tile/mineral"
+ },
+ "/obj/item/stack/tile/mineral/silver": {
+  "vars": {
+   "name": "silver tile",
+   "singularName": "silver floor tile",
+   "desc": "A tile made out of silver, the light shining from it is blinding.",
+   "iconState": "tile_silver",
+   "itemState": "tile-silver",
+   "turfType": {
+    "$type": "/turf/open/floor/mineral/silver"
+   },
+   "mineralType": "silver",
+   "materials": {
+    "/datum/material/silver": 500
+   }
+  },
+  "parent": "/obj/item/stack/tile/mineral"
+ },
+ "/obj/item/stack/tile/mineral/snow": {
+  "vars": {
+   "name": "snow tile",
+   "singularName": "snow tile",
+   "desc": "A layer of snow.",
+   "iconState": "tile_snow",
+   "itemState": "tile-silver",
+   "turfType": {
+    "$type": "/turf/open/floor/grass/snow/safe"
+   },
+   "mineralType": "snow"
+  },
+  "parent": "/obj/item/stack/tile/mineral"
+ },
+ "/obj/item/stack/tile/mineral/titanium": {
+  "vars": {
+   "name": "titanium tile",
+   "singularName": "titanium floor tile",
+   "desc": "A tile made of titanium, used for shuttles.",
+   "iconState": "tile_shuttle",
+   "itemState": "tile-shuttle",
+   "turfType": {
+    "$type": "/turf/open/floor/mineral/titanium"
+   },
+   "mineralType": "titanium",
+   "materials": {
+    "/datum/material/titanium": 500
+   }
+  },
+  "parent": "/obj/item/stack/tile/mineral"
+ },
+ "/obj/item/stack/tile/mineral/uranium": {
+  "vars": {
+   "name": "uranium tile",
+   "singularName": "uranium floor tile",
+   "desc": "A tile made out of uranium. You feel a bit woozy.",
+   "iconState": "tile_uranium",
+   "itemState": "tile-uranium",
+   "turfType": {
+    "$type": "/turf/open/floor/mineral/uranium"
+   },
+   "mineralType": "uranium",
+   "materials": {
+    "/datum/material/uranium": 500
+   }
+  },
+  "parent": "/obj/item/stack/tile/mineral"
+ },
+ "/obj/item/stack/tile/noslip": {
+  "vars": {
+   "name": "high-traction floor tile",
+   "singularName": "high-traction floor tile",
+   "desc": "A high-traction floor tile. It feels rubbery in your hand.",
+   "iconState": "tile_noslip",
+   "itemState": "tile-noslip",
+   "turfType": {
+    "$type": "/turf/open/floor/noslip"
+   },
+   "mergeType": {
+    "$type": "/obj/item/stack/tile/noslip"
+   }
+  },
+  "parent": "/obj/item/stack/tile"
+ },
+ "/obj/item/stack/tile/noslip/thirty": {
+  "vars": {
+   "amount": 30
+  },
+  "parent": "/obj/item/stack/tile/noslip"
+ },
+ "/obj/item/stack/tile/plasteel": {
+  "vars": {
+   "name": "floor tile",
+   "singularName": "floor tile",
+   "desc": "Those could work as a pretty decent throwing weapon.",
+   "iconState": "tile",
+   "itemState": "tile",
+   "force": 6,
+   "materials": {
+    "/datum/material/iron": 500
+   },
+   "throwforce": 10,
+   "flags1": 32,
+   "turfType": {
+    "$type": "/turf/open/floor/plasteel"
+   },
+   "mineralType": "metal",
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 70
+   },
+   "resistanceFlags": 2
+  },
+  "parent": "/obj/item/stack/tile"
+ },
+ "/obj/item/stack/tile/plasteel/cyborg": {
+  "vars": {
+   "desc": "The ground you walk on.",
+   "materials": [],
+   "isCyborg": 1,
+   "cost": 125
+  },
+  "parent": "/obj/item/stack/tile/plasteel"
+ },
+ "/obj/item/stack/tile/pod": {
+  "vars": {
+   "name": "pod floor tile",
+   "singularName": "pod floor tile",
+   "desc": "A grooved floor tile.",
+   "iconState": "tile_pod",
+   "itemState": "tile-pod",
+   "turfType": {
+    "$type": "/turf/open/floor/pod"
+   }
+  },
+  "parent": "/obj/item/stack/tile"
+ },
+ "/obj/item/stack/tile/pod/dark": {
+  "vars": {
+   "name": "dark pod floor tile",
+   "singularName": "dark pod floor tile",
+   "desc": "A darkly colored grooved floor tile.",
+   "iconState": "tile_poddark",
+   "turfType": {
+    "$type": "/turf/open/floor/pod/dark"
+   }
+  },
+  "parent": "/obj/item/stack/tile/pod"
+ },
+ "/obj/item/stack/tile/pod/light": {
+  "vars": {
+   "name": "light pod floor tile",
+   "singularName": "light pod floor tile",
+   "desc": "A lightly colored grooved floor tile.",
+   "iconState": "tile_podlight",
+   "turfType": {
+    "$type": "/turf/open/floor/pod/light"
+   }
+  },
+  "parent": "/obj/item/stack/tile/pod"
+ },
+ "/obj/item/stack/tile/sepia": {
+  "vars": {
+   "name": "sepia floor tile",
+   "singularName": "floor tile",
+   "desc": "Time seems to flow very slowly around these tiles.",
+   "iconState": "tile-sepia",
+   "itemState": "tile-sepia",
+   "wClass": 3,
+   "force": 6,
+   "materials": {
+    "/datum/material/iron": 500
+   },
+   "throwforce": 10,
+   "throwSpeed": 0.1,
+   "throwRange": 28,
+   "glideSize": 2,
+   "flags1": 32,
+   "maxAmount": 60,
+   "turfType": {
+    "$type": "/turf/open/floor/sepia"
+   }
+  },
+  "parent": "/obj/item/stack/tile"
+ },
+ "/obj/item/stack/tile/wood": {
+  "vars": {
+   "name": "wood floor tile",
+   "singularName": "wood floor tile",
+   "desc": "An easy to fit wood floor tile.",
+   "iconState": "tile-wood",
+   "itemState": "tile-wood",
+   "turfType": {
+    "$type": "/turf/open/floor/wood"
+   },
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item/stack/tile"
+ },
+ "/obj/item/stack/wrapping_paper": {
+  "vars": {
+   "name": "wrapping paper",
+   "desc": "Wrap packages with this festive paper to make gifts.",
+   "icon": "icons/obj/stack_objects.dmi",
+   "iconState": "wrap_paper",
+   "itemFlags": 128,
+   "amount": 25,
+   "maxAmount": 25,
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item/stack"
+ }
+}

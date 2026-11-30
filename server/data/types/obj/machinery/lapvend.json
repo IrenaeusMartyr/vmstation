@@ -1,0 +1,26 @@
+{
+ "/obj/machinery/lapvend": {
+  "vars": {
+   "name": "computer vendor",
+   "desc": "A vending machine with microfabricator capable of dispensing various NT-branded computers.",
+   "icon": "icons/obj/vending.dmi",
+   "iconState": "robotics",
+   "layer": 2.9,
+   "density": true,
+   "fabricatedLaptop": null,
+   "fabricatedTablet": null,
+   "state": 0,
+   "devtype": 0,
+   "totalPrice": 0,
+   "credits": 0,
+   "devCpu": 1,
+   "devBattery": 1,
+   "devDisk": 1,
+   "devNetcard": 0,
+   "devApcRecharger": 0,
+   "devPrinter": 0,
+   "devCard": 0
+  },
+  "parent": "/obj/machinery"
+ }
+}

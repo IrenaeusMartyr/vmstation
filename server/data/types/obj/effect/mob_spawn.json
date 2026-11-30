@@ -1,0 +1,1281 @@
+{
+ "/obj/effect/mob_spawn": {
+  "vars": {
+   "name": "Unknown",
+   "density": true,
+   "anchored": true,
+   "mobType": null,
+   "mobName": "",
+   "mobGender": null,
+   "death": true,
+   "roundstart": true,
+   "instant": false,
+   "flavourText": "The mapper forgot to set this!",
+   "faction": null,
+   "permanent": false,
+   "random": false,
+   "objectives": null,
+   "uses": 1,
+   "bruteDamage": 0,
+   "oxyDamage": 0,
+   "burnDamage": 0,
+   "disease": null,
+   "showFlavour": true,
+   "banType": "lavaland",
+   "ghostUsable": true
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/mob_spawn/cow": {
+  "vars": {
+   "name": "sleeper",
+   "mobType": {
+    "$type": "/mob/living/simple_animal/cow"
+   },
+   "death": false,
+   "roundstart": false,
+   "mobGender": {
+    "$raw": "FEMALE"
+   },
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper"
+  },
+  "parent": "/obj/effect/mob_spawn"
+ },
+ "/obj/effect/mob_spawn/human": {
+  "vars": {
+   "mobType": {
+    "$type": "/mob/living/carbon/human"
+   },
+   "mobSpecies": null,
+   "outfit": {
+    "$type": "/datum/outfit"
+   },
+   "disablePda": true,
+   "disableSensors": true,
+   "idJob": null,
+   "idAccess": null,
+   "idAccessList": null,
+   "assignedrole": "Ghost Role",
+   "husk": null,
+   "uniform": -1,
+   "rHand": -1,
+   "lHand": -1,
+   "suit": -1,
+   "shoes": -1,
+   "gloves": -1,
+   "ears": -1,
+   "glasses": -1,
+   "mask": -1,
+   "head": -1,
+   "belt": -1,
+   "rPocket": -1,
+   "lPocket": -1,
+   "back": -1,
+   "id": -1,
+   "neck": -1,
+   "backpackContents": -1,
+   "suitStore": -1
+  },
+  "parent": "/obj/effect/mob_spawn"
+ },
+ "/obj/effect/mob_spawn/human/abductor": {
+  "vars": {
+   "name": "abductor",
+   "mobName": "alien",
+   "mobSpecies": {
+    "$type": "/datum/species/abductor"
+   },
+   "outfit": {
+    "$type": "/datum/outfit/abductorcorpse"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/alive": {
+  "vars": {
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper",
+   "death": false,
+   "roundstart": false
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/alive/space_bar_patron": {
+  "vars": {
+   "name": "Bar cryogenics",
+   "mobName": "Bar patron",
+   "random": true,
+   "permanent": true,
+   "uses": -1,
+   "outfit": {
+    "$type": "/datum/outfit/spacebartender"
+   },
+   "assignedrole": "Space Bar Patron"
+  },
+  "parent": "/obj/effect/mob_spawn/human/alive"
+ },
+ "/obj/effect/mob_spawn/human/ash_walker": {
+  "vars": {
+   "name": "ash walker egg",
+   "desc": "A man-sized yellow egg, spawned from some unfathomable creature. A humanoid silhouette lurks within.",
+   "mobName": "an ash walker",
+   "icon": "icons/mob/lavaland/lavaland_monsters.dmi",
+   "iconState": "large_egg",
+   "mobSpecies": {
+    "$type": "/datum/species/lizard/ashwalker"
+   },
+   "outfit": {
+    "$type": "/datum/outfit/ashwalker"
+   },
+   "roundstart": false,
+   "death": false,
+   "anchored": false,
+   "moveResist": 1000,
+   "density": false,
+   "flavourText": {
+    "$raw": "\"<span class='big bold'>You are an ash walker.</span><b> Your tribe worships <span class='danger'>the Necropolis</span>. The wastes are sacred ground, its monsters a blessed bounty."
+   },
+   "assignedrole": "Ash Walker"
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/bartender": {
+  "vars": {
+   "name": "Space Bartender",
+   "idJob": "Bartender",
+   "idAccessList": [
+    25
+   ],
+   "outfit": {
+    "$type": "/datum/outfit/spacebartender"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/bartender/alive": {
+  "vars": {
+   "death": false,
+   "roundstart": false,
+   "random": true,
+   "name": "bartender sleeper",
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper",
+   "flavourText": "<span class='big bold'>You are a space bartender!</span><b> Time to mix drinks and change lives. Smoking space drugs makes it easier to understand your patrons' odd dialect.</b>",
+   "assignedrole": "Space Bartender",
+   "idJob": "Bartender"
+  },
+  "parent": "/obj/effect/mob_spawn/human/bartender"
+ },
+ "/obj/effect/mob_spawn/human/beach": {
+  "vars": {
+   "outfit": {
+    "$type": "/datum/outfit/beachbum"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/beach/alive": {
+  "vars": {
+   "death": false,
+   "roundstart": false,
+   "random": true,
+   "mobName": "Beach Bum",
+   "name": "beach bum sleeper",
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper",
+   "flavourText": "<span class='big bold'>You're, like, totally a dudebro, bruh.</span><b> Ch'yea. You came here, like, on spring break, hopin' to pick up some bangin' hot chicks, y'knaw?</b>",
+   "assignedrole": "Beach Bum"
+  },
+  "parent": "/obj/effect/mob_spawn/human/beach"
+ },
+ "/obj/effect/mob_spawn/human/beach/alive/lifeguard": {
+  "vars": {
+   "flavourText": "<span class='big bold'>You're a spunky lifeguard!</span><b> It's up to you to make sure nobody drowns or gets eaten by sharks and stuff.</b>",
+   "mobGender": "female",
+   "name": "lifeguard sleeper",
+   "idJob": "Lifeguard",
+   "uniform": {
+    "$type": "/obj/item/clothing/under/shorts/red"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/beach/alive"
+ },
+ "/obj/effect/mob_spawn/human/bridgeofficer": {
+  "vars": {
+   "name": "Bridge Officer",
+   "idJob": "Bridge Officer",
+   "idAccessList": [
+    109
+   ],
+   "outfit": {
+    "$type": "/datum/outfit/nanotrasenbridgeofficercorpse"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/clown": {
+  "vars": {
+   "name": "Clown",
+   "outfit": {
+    "$type": "/datum/outfit/job/clown"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/clown/corpse": {
+  "vars": {
+   "roundstart": false,
+   "instant": true,
+   "skinTone": "caucasian1",
+   "hairStyle": "Bald",
+   "facialHairStyle": "Shaved"
+  },
+  "parent": "/obj/effect/mob_spawn/human/clown"
+ },
+ "/obj/effect/mob_spawn/human/commander": {
+  "vars": {
+   "name": "Commander",
+   "idJob": "Commander",
+   "idAccessList": [
+    109,
+    101,
+    103,
+    104,
+    106
+   ],
+   "outfit": {
+    "$type": "/datum/outfit/nanotrasencommandercorpse"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/commander/alive": {
+  "vars": {
+   "death": false,
+   "roundstart": false,
+   "mobName": "Nanotrasen Commander",
+   "name": "sleeper",
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper",
+   "flavourText": "<span class='big bold'>You are a Nanotrasen Commander!</span>"
+  },
+  "parent": "/obj/effect/mob_spawn/human/commander"
+ },
+ "/obj/effect/mob_spawn/human/cook": {
+  "vars": {
+   "name": "Cook",
+   "outfit": {
+    "$type": "/datum/outfit/job/cook"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/corpse": {
+  "vars": {
+   "roundstart": false,
+   "instant": true
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/corpse/assistant": {
+  "vars": {
+   "name": "Assistant",
+   "outfit": {
+    "$type": "/datum/outfit/job/assistant"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/corpse"
+ },
+ "/obj/effect/mob_spawn/human/corpse/assistant/beesease_infection": {
+  "vars": {
+   "disease": {
+    "$type": "/datum/disease/beesease"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/corpse/assistant"
+ },
+ "/obj/effect/mob_spawn/human/corpse/assistant/brainrot_infection": {
+  "vars": {
+   "disease": {
+    "$type": "/datum/disease/brainrot"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/corpse/assistant"
+ },
+ "/obj/effect/mob_spawn/human/corpse/assistant/spanishflu_infection": {
+  "vars": {
+   "disease": {
+    "$type": "/datum/disease/fluspanish"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/corpse/assistant"
+ },
+ "/obj/effect/mob_spawn/human/corpse/bee_terrorist": {
+  "vars": {
+   "name": "BLF Operative",
+   "outfit": {
+    "$type": "/datum/outfit/bee_terrorist"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/corpse"
+ },
+ "/obj/effect/mob_spawn/human/corpse/cargo_tech": {
+  "vars": {
+   "name": "Cargo Tech",
+   "outfit": {
+    "$type": "/datum/outfit/job/cargo_tech"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/corpse"
+ },
+ "/obj/effect/mob_spawn/human/corpse/cat_butcher": {
+  "vars": {
+   "name": "The Cat Surgeon",
+   "idJob": "Cat Surgeon",
+   "idAccessList": [
+    200,
+    201
+   ],
+   "hairStyle": "Cut Hair",
+   "facialHairStyle": "Watson Mustache",
+   "skinTone": "caucasian1",
+   "outfit": {
+    "$type": "/datum/outfit/cat_butcher"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/corpse"
+ },
+ "/obj/effect/mob_spawn/human/corpse/charredskeleton": {
+  "vars": {
+   "name": "charred skeletal remains",
+   "burnDamage": 1000,
+   "mobName": "ashen skeleton",
+   "mobGender": {
+    "$raw": "NEUTER"
+   },
+   "husk": false,
+   "mobSpecies": {
+    "$type": "/datum/species/skeleton"
+   },
+   "mobColor": "#454545"
+  },
+  "parent": "/obj/effect/mob_spawn/human/corpse"
+ },
+ "/obj/effect/mob_spawn/human/corpse/damaged": {
+  "vars": {
+   "bruteDamage": 1000
+  },
+  "parent": "/obj/effect/mob_spawn/human/corpse"
+ },
+ "/obj/effect/mob_spawn/human/corpse/delayed": {
+  "vars": {
+   "ghostUsable": false,
+   "instant": false
+  },
+  "parent": "/obj/effect/mob_spawn/human/corpse"
+ },
+ "/obj/effect/mob_spawn/human/corpse/nanotrasensoldier": {
+  "vars": {
+   "name": "Nanotrasen Private Security Officer",
+   "idJob": "Private Security Force",
+   "idAccess": "Security Officer",
+   "outfit": {
+    "$type": "/datum/outfit/nanotrasensoldiercorpse2"
+   },
+   "hairStyle": "Bald",
+   "facialHairStyle": "Shaved"
+  },
+  "parent": "/obj/effect/mob_spawn/human/corpse"
+ },
+ "/obj/effect/mob_spawn/human/corpse/pirate": {
+  "vars": {
+   "name": "Pirate",
+   "skinTone": "caucasian1",
+   "outfit": {
+    "$type": "/datum/outfit/piratecorpse"
+   },
+   "hairStyle": "Bald",
+   "facialHairStyle": "Shaved"
+  },
+  "parent": "/obj/effect/mob_spawn/human/corpse"
+ },
+ "/obj/effect/mob_spawn/human/corpse/pirate/ranged": {
+  "vars": {
+   "name": "Pirate Gunner",
+   "outfit": {
+    "$type": "/datum/outfit/piratecorpse/ranged"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/corpse/pirate"
+ },
+ "/obj/effect/mob_spawn/human/corpse/russian": {
+  "vars": {
+   "name": "Russian",
+   "outfit": {
+    "$type": "/datum/outfit/russiancorpse"
+   },
+   "hairStyle": "Bald",
+   "facialHairStyle": "Shaved"
+  },
+  "parent": "/obj/effect/mob_spawn/human/corpse"
+ },
+ "/obj/effect/mob_spawn/human/corpse/russian/ranged": {
+  "vars": {
+   "outfit": {
+    "$type": "/datum/outfit/russiancorpse/ranged"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/corpse/russian"
+ },
+ "/obj/effect/mob_spawn/human/corpse/russian/ranged/officer": {
+  "vars": {
+   "name": "Russian Officer",
+   "outfit": {
+    "$type": "/datum/outfit/russiancorpse/officer"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/corpse/russian/ranged"
+ },
+ "/obj/effect/mob_spawn/human/corpse/russian/ranged/trooper": {
+  "vars": {
+   "outfit": {
+    "$type": "/datum/outfit/russiancorpse/ranged/trooper"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/corpse/russian/ranged"
+ },
+ "/obj/effect/mob_spawn/human/corpse/syndicatecommando": {
+  "vars": {
+   "name": "Syndicate Commando",
+   "idJob": "Operative",
+   "hairStyle": "Bald",
+   "facialHairStyle": "Shaved",
+   "outfit": {
+    "$type": "/datum/outfit/syndicatecommandocorpse"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/corpse"
+ },
+ "/obj/effect/mob_spawn/human/corpse/syndicatesoldier": {
+  "vars": {
+   "name": "Syndicate Operative",
+   "idJob": "Operative",
+   "hairStyle": "Bald",
+   "facialHairStyle": "Shaved",
+   "outfit": {
+    "$type": "/datum/outfit/syndicatesoldiercorpse"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/corpse"
+ },
+ "/obj/effect/mob_spawn/human/corpse/syndicatestormtrooper": {
+  "vars": {
+   "name": "Syndicate Stormtrooper",
+   "idJob": "Operative",
+   "hairStyle": "Bald",
+   "facialHairStyle": "Shaved",
+   "outfit": {
+    "$type": "/datum/outfit/syndicatestormtroopercorpse"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/corpse"
+ },
+ "/obj/effect/mob_spawn/human/corpse/wizard": {
+  "vars": {
+   "name": "Space Wizard Corpse",
+   "outfit": {
+    "$type": "/datum/outfit/wizardcorpse"
+   },
+   "hairStyle": "Bald",
+   "facialHairStyle": "Long Beard",
+   "skinTone": "caucasian1"
+  },
+  "parent": "/obj/effect/mob_spawn/human/corpse"
+ },
+ "/obj/effect/mob_spawn/human/demonic_friend": {
+  "vars": {
+   "name": "Essence of friendship",
+   "desc": "Oh boy! Oh boy! A friend!",
+   "mobName": "Demonic friend",
+   "icon": "icons/obj/cardboard_cutout.dmi",
+   "iconState": "cutout_basic",
+   "outfit": {
+    "$type": "/datum/outfit/demonic_friend"
+   },
+   "death": false,
+   "roundstart": false,
+   "random": true,
+   "idJob": "SuperFriend",
+   "idAccess": "assistant",
+   "assignedrole": "SuperFriend"
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/doctor": {
+  "vars": {
+   "name": "Doctor",
+   "outfit": {
+    "$type": "/datum/outfit/job/doctor"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/doctor/alive": {
+  "vars": {
+   "death": false,
+   "roundstart": false,
+   "random": true,
+   "name": "sleeper",
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper",
+   "flavourText": "<span class='big bold'>You are a space doctor!</span>",
+   "assignedrole": "Space Doctor"
+  },
+  "parent": "/obj/effect/mob_spawn/human/doctor"
+ },
+ "/obj/effect/mob_spawn/human/doctorhilbert": {
+  "vars": {
+   "name": "Doctor Hilbert",
+   "mobName": "Doctor Hilbert",
+   "mobGender": "male",
+   "assignedrole": null,
+   "ghostUsable": false,
+   "oxyDamage": 500,
+   "mobSpecies": {
+    "$type": "/datum/species/skeleton"
+   },
+   "idJob": "Head Researcher",
+   "idAccess": 47,
+   "idAccessList": [
+    207,
+    47
+   ],
+   "instant": true,
+   "id": {
+    "$type": "/obj/item/card/id/silver"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/rnd/research_director"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/brown"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/satchel/leather"
+   },
+   "suit": {
+    "$type": "/obj/item/clothing/suit/toggle/labcoat"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/engineer": {
+  "vars": {
+   "name": "Engineer",
+   "outfit": {
+    "$type": "/datum/outfit/job/engineer/gloved"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/engineer/rig": {
+  "vars": {
+   "outfit": {
+    "$type": "/datum/outfit/job/engineer/gloved/rig"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/engineer"
+ },
+ "/obj/effect/mob_spawn/human/exile": {
+  "vars": {
+   "name": "timeless prison",
+   "desc": "Although this stasis pod looks medicinal, it seems as though it's meant to preserve something for a very long time.",
+   "mobName": "a penitent exile",
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper",
+   "roundstart": false,
+   "death": false,
+   "mobSpecies": {
+    "$type": "/datum/species/shadow"
+   },
+   "flavourText": {
+    "$raw": "\"<span class='big bold'>You are cursed.</span><b> Years ago, you sacrificed the lives of your trusted friends and the humanity of yourself to reach the Wish Granter. Though you"
+   },
+   "assignedrole": "Exile"
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/fugitive": {
+  "vars": {
+   "assignedrole": "Fugitive Hunter",
+   "flavourText": "",
+   "roundstart": false,
+   "death": false,
+   "random": true,
+   "showFlavour": false,
+   "density": true,
+   "backStory": "error"
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/fugitive/bounty": {
+  "vars": {
+   "name": "bounty hunter pod",
+   "flavourText": "We got a new bounty on some fugitives, dead or alive.",
+   "backStory": "bounty hunters",
+   "desc": "A small sleeper typically used to make long distance travel a bit more bearable.",
+   "mobName": "bounty hunter",
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper"
+  },
+  "parent": "/obj/effect/mob_spawn/human/fugitive"
+ },
+ "/obj/effect/mob_spawn/human/fugitive/bounty/armor": {
+  "vars": {
+   "outfit": {
+    "$type": "/datum/outfit/bountyarmor"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/fugitive/bounty"
+ },
+ "/obj/effect/mob_spawn/human/fugitive/bounty/hook": {
+  "vars": {
+   "outfit": {
+    "$type": "/datum/outfit/bountyhook"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/fugitive/bounty"
+ },
+ "/obj/effect/mob_spawn/human/fugitive/bounty/synth": {
+  "vars": {
+   "outfit": {
+    "$type": "/datum/outfit/bountysynth"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/fugitive/bounty"
+ },
+ "/obj/effect/mob_spawn/human/fugitive/russian": {
+  "vars": {
+   "name": "russian pod",
+   "flavourText": "Ay blyat. I am a space-russian smuggler! We were mid-flight when our cargo was beamed off our ship!",
+   "backStory": "russian",
+   "desc": "A small sleeper typically used to make long distance travel a bit more bearable.",
+   "mobName": "russian",
+   "outfit": {
+    "$type": "/datum/outfit/russiancorpse/hunter"
+   },
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper"
+  },
+  "parent": "/obj/effect/mob_spawn/human/fugitive"
+ },
+ "/obj/effect/mob_spawn/human/fugitive/spacepol": {
+  "vars": {
+   "name": "police pod",
+   "desc": "A small sleeper typically used to put people to sleep for briefing on the mission.",
+   "mobName": "a spacepol officer",
+   "flavourText": "Justice has arrived. I am a member of the Spacepol!",
+   "backStory": "space cop",
+   "outfit": {
+    "$type": "/datum/outfit/spacepol"
+   },
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper"
+  },
+  "parent": "/obj/effect/mob_spawn/human/fugitive"
+ },
+ "/obj/effect/mob_spawn/human/golem": {
+  "vars": {
+   "name": "inert free golem shell",
+   "desc": "A humanoid shape, empty, lifeless, and full of potential.",
+   "mobName": "a free golem",
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "construct",
+   "mobSpecies": {
+    "$type": "/datum/species/golem"
+   },
+   "roundstart": false,
+   "death": false,
+   "anchored": false,
+   "moveResist": 1000,
+   "density": false,
+   "hasOwner": false,
+   "canTransfer": true,
+   "owner": null,
+   "flavourText": {
+    "$raw": "\"<span class='big bold'>You are a Free Golem.</span><b> Your family worships <span class='danger'>The Liberator</span>. In his infinite and divine wisdom, he set your clan free to"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/golem/adamantine": {
+  "vars": {
+   "name": "dust-caked free golem shell",
+   "desc": "A humanoid shape, empty, lifeless, and full of potential.",
+   "mobName": "a free golem",
+   "canTransfer": false,
+   "mobSpecies": {
+    "$type": "/datum/species/golem/adamantine"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/golem"
+ },
+ "/obj/effect/mob_spawn/human/golem/servant": {
+  "vars": {
+   "hasOwner": true,
+   "name": "inert servant golem shell",
+   "mobName": "a servant golem"
+  },
+  "parent": "/obj/effect/mob_spawn/human/golem"
+ },
+ "/obj/effect/mob_spawn/human/hermit": {
+  "vars": {
+   "name": "malfunctioning cryostasis sleeper",
+   "desc": "A humming sleeper with a silhouetted occupant inside. Its stasis function is broken and it's likely being used as a bed.",
+   "mobName": "a stranded hermit",
+   "icon": "icons/obj/lavaland/spawners.dmi",
+   "iconState": "cryostasis_sleeper",
+   "outfit": {
+    "$type": "/datum/outfit/hermit"
+   },
+   "roundstart": false,
+   "death": false,
+   "random": true,
+   "mobSpecies": {
+    "$type": "/datum/species/human"
+   },
+   "flavourText": {
+    "$raw": "\"<span class='big bold'>You've been stranded in this godless prison of a planet for longer than you can remember.</span><b> Each day you barely scrape by, and between the terrible"
+   },
+   "assignedrole": "Hermit"
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/hotel_staff": {
+  "vars": {
+   "name": "staff sleeper",
+   "desc": "A sleeper designed for long-term stasis between guest visits.",
+   "mobName": "hotel staff member",
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper_s",
+   "objectives": "Cater to visiting guests with your fellow staff. Do not leave your assigned hotel and always remember: The customer is always right!",
+   "death": false,
+   "roundstart": false,
+   "random": true,
+   "outfit": {
+    "$type": "/datum/outfit/hotelstaff"
+   },
+   "flavourText": {
+    "$raw": "\"<span class='big bold'>You are a staff member of a top-of-the-line space hotel!</span><b> Cater to guests and <font size=6><b>DON'T</b></font> leave the hotel, lest the manager fire you for"
+   },
+   "assignedrole": "Hotel Staff"
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/hotel_staff/security": {
+  "vars": {
+   "name": "hotel security sleeper",
+   "mobName": "hotel security member",
+   "outfit": {
+    "$type": "/datum/outfit/hotelstaff/security"
+   },
+   "flavourText": {
+    "$raw": "\"<span class='big bold'>You are a peacekeeper</span><b> assigned to this hotel to protect the interests of the company while keeping the peace between"
+   },
+   "objectives": "Do not leave your assigned hotel. Try and keep the peace between staff and guests, non-lethal force heavily advised if possible."
+  },
+  "parent": "/obj/effect/mob_spawn/human/hotel_staff"
+ },
+ "/obj/effect/mob_spawn/human/lavaland_syndicate": {
+  "vars": {
+   "name": "Syndicate Bioweapon Scientist",
+   "roundstart": false,
+   "death": false,
+   "random": true,
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper_s",
+   "flavourText": "<span class='big bold'>You are a syndicate agent,</span><b> employed in a top secret research facility developing biological weapons. Unfortunately, your hated enemy, Nanotrasen, has begun mining in this sector. <b>Continue your research as best you can, and try to keep a low profile. The base is rigged with explosives, <font size=6>DO NOT</font> abandon it or let it fall into enemy hands!</b>",
+   "outfit": {
+    "$type": "/datum/outfit/lavaland_syndicate"
+   },
+   "assignedrole": "Lavaland Syndicate"
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/lavaland_syndicate/comms": {
+  "vars": {
+   "name": "Syndicate Comms Agent",
+   "flavourText": "<span class='big bold'>You are a syndicate agent,</span><b> employed in a top secret research facility developing biological weapons. Unfortunately, your hated enemy, Nanotrasen, has begun mining in this sector. <b>Monitor enemy activity as best you can, and try to keep a low profile. <font size=6>DO NOT</font> abandon the base.</b> Use the communication equipment to provide support to any field agents, and sow disinformation to throw Nanotrasen off your trail. Do not let the base fall into enemy hands!</b>",
+   "outfit": {
+    "$type": "/datum/outfit/lavaland_syndicate/comms"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/lavaland_syndicate"
+ },
+ "/obj/effect/mob_spawn/human/lavaland_syndicate/comms/space": {
+  "vars": {
+   "flavourText": "<span class='big bold'>You are a syndicate agent,</span><b> assigned to a small listening post station situated near your hated enemy's top secret research facility: Space Station 13. <b>Monitor enemy activity as best you can, and try to keep a low profile. <font size=6>DO NOT</font> abandon the base.</b> Use the communication equipment to provide support to any field agents, and sow disinformation to throw Nanotrasen off your trail. Do not let the base fall into enemy hands!</b>"
+  },
+  "parent": "/obj/effect/mob_spawn/human/lavaland_syndicate/comms"
+ },
+ "/obj/effect/mob_spawn/human/merchant": {
+  "vars": {
+   "name": "Space Merchant",
+   "desc": "A humming sleeper with a silhouetted occupant inside. Its stasis function is broken and it's likely being used as a bed.",
+   "mobName": "Space Merchant",
+   "icon": "icons/obj/lavaland/spawners.dmi",
+   "iconState": "cryostasis_sleeper",
+   "outfit": {
+    "$type": "/datum/outfit/merchant"
+   },
+   "roundstart": false,
+   "death": false,
+   "random": true,
+   "mobSpecies": {
+    "$type": "/datum/species/squid"
+   },
+   "flavourText": "<span class='big bold'>You travel the stars looking for good deals and ways to get rich.</span> <b>Money's been getting tight as you haven't heard from your fellow traders in some time.",
+   "assignedrole": "Space Merchant"
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/miner": {
+  "vars": {
+   "name": "Shaft Miner",
+   "outfit": {
+    "$type": "/datum/outfit/job/miner"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/miner/explorer": {
+  "vars": {
+   "outfit": {
+    "$type": "/datum/outfit/job/miner/equipped"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/miner"
+ },
+ "/obj/effect/mob_spawn/human/miner/rig": {
+  "vars": {
+   "outfit": {
+    "$type": "/datum/outfit/job/miner/equipped/hardsuit"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/miner"
+ },
+ "/obj/effect/mob_spawn/human/nanotrasensoldier": {
+  "vars": {
+   "name": "Nanotrasen Private Security Officer",
+   "idJob": "Private Security Force",
+   "idAccessList": [
+    109,
+    101,
+    103,
+    104,
+    106,
+    1,
+    302
+   ],
+   "outfit": {
+    "$type": "/datum/outfit/nanotrasensoldiercorpse"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/nanotrasensoldier/alive": {
+  "vars": {
+   "death": false,
+   "roundstart": false,
+   "mobName": "Private Security Officer",
+   "name": "sleeper",
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper",
+   "faction": "nanotrasenprivate",
+   "flavourText": "<span class='big bold'>You are a Nanotrasen Private Security Officer!</span>"
+  },
+  "parent": "/obj/effect/mob_spawn/human/nanotrasensoldier"
+ },
+ "/obj/effect/mob_spawn/human/oldeng": {
+  "vars": {
+   "name": "old cryogenics pod",
+   "desc": "A humming cryo pod. You can barely recognise an engineering uniform underneath the built up ice. The machine is attempting to wake up its occupant.",
+   "mobName": "an engineer",
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper",
+   "roundstart": false,
+   "death": false,
+   "random": true,
+   "mobSpecies": {
+    "$type": "/datum/species/human"
+   },
+   "flavourText": {
+    "$raw": "\"<span class='big bold'>You are an engineer working for Nanotrasen,</span><b> stationed onboard a state of the art research station. You vaguely recall rushing into a"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/engineering/engineer"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/workboots"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/away/old/eng"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/fyellow/old"
+   },
+   "lPocket": {
+    "$type": "/obj/item/tank/internals/emergency_oxygen"
+   },
+   "assignedrole": "Ancient Crew"
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/oldsci": {
+  "vars": {
+   "name": "old cryogenics pod",
+   "desc": "A humming cryo pod. You can barely recognise a science uniform underneath the built up ice. The machine is attempting to wake up its occupant.",
+   "mobName": "a scientist",
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper",
+   "roundstart": false,
+   "death": false,
+   "random": true,
+   "mobSpecies": {
+    "$type": "/datum/species/human"
+   },
+   "flavourText": {
+    "$raw": "\"<span class='big bold'>You are a scientist working for Nanotrasen,</span><b> stationed onboard a state of the art research station. You vaguely recall rushing into a"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/rnd/scientist"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/laceup"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/away/old/sci"
+   },
+   "lPocket": {
+    "$type": "/obj/item/stack/medical/bruise_pack"
+   },
+   "assignedrole": "Ancient Crew"
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/oldsec": {
+  "vars": {
+   "name": "old cryogenics pod",
+   "desc": "A humming cryo pod. You can barely recognise a security uniform underneath the built up ice. The machine is attempting to wake up its occupant.",
+   "mobName": "a security officer",
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper",
+   "roundstart": false,
+   "death": false,
+   "random": true,
+   "mobSpecies": {
+    "$type": "/datum/species/human"
+   },
+   "flavourText": {
+    "$raw": "\"<span class='big bold'>You are a security officer working for Nanotrasen,</span><b> stationed onboard a state of the art research station. You vaguely recall rushing into a"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/security/officer"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/jackboots"
+   },
+   "id": {
+    "$type": "/obj/item/card/id/away/old/sec"
+   },
+   "rPocket": {
+    "$type": "/obj/item/restraints/handcuffs"
+   },
+   "lPocket": {
+    "$type": "/obj/item/assembly/flash/handheld"
+   },
+   "assignedrole": "Ancient Crew"
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/pirate": {
+  "vars": {
+   "name": "space pirate sleeper",
+   "desc": "A cryo sleeper smelling faintly of rum.",
+   "random": true,
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper",
+   "mobName": "a space pirate",
+   "mobSpecies": {
+    "$type": "/datum/species/skeleton"
+   },
+   "outfit": {
+    "$type": "/datum/outfit/pirate/space"
+   },
+   "roundstart": false,
+   "death": false,
+   "anchored": true,
+   "density": false,
+   "showFlavour": false,
+   "flavourText": "<span class='big bold'>You are a space pirate.</span><b> The station refused to pay for your protection, protect the ship, siphon the credits from the station and raid it for even more loot.</b>",
+   "assignedrole": "Space Pirate",
+   "rank": "Mate"
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/pirate/captain": {
+  "vars": {
+   "rank": "Captain",
+   "outfit": {
+    "$type": "/datum/outfit/pirate/space/captain"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/pirate"
+ },
+ "/obj/effect/mob_spawn/human/pirate/gunner": {
+  "vars": {
+   "rank": "Gunner"
+  },
+  "parent": "/obj/effect/mob_spawn/human/pirate"
+ },
+ "/obj/effect/mob_spawn/human/plasmaman": {
+  "vars": {
+   "mobSpecies": {
+    "$type": "/datum/species/plasmaman"
+   },
+   "outfit": {
+    "$type": "/datum/outfit/plasmaman"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/prisoner_transport": {
+  "vars": {
+   "name": "prisoner containment sleeper",
+   "desc": "A sleeper designed to put its occupant into a deep coma, unbreakable until the sleeper turns off. This one's glass is cracked and you can see a pale, sleeping face staring out.",
+   "mobName": "an escaped prisoner",
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper_s",
+   "outfit": {
+    "$type": "/datum/outfit/lavalandprisoner"
+   },
+   "roundstart": false,
+   "death": false,
+   "flavourText": {
+    "$raw": "\"<b>Good. It seems as though your ship crashed. <span class='big bold'>You're a prisoner,</span> sentenced to hard work in one of Nanotrasen's labor camps, but it seems as"
+   },
+   "assignedrole": "Escaped Prisoner"
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/scientist": {
+  "vars": {
+   "name": "Scientist",
+   "outfit": {
+    "$type": "/datum/outfit/job/scientist"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/seed_vault": {
+  "vars": {
+   "name": "preserved terrarium",
+   "desc": "An ancient machine that seems to be used for storing plant matter. The glass is obstructed by a mat of vines.",
+   "mobName": "a lifebringer",
+   "icon": "icons/obj/lavaland/spawners.dmi",
+   "iconState": "terrarium",
+   "density": true,
+   "roundstart": false,
+   "death": false,
+   "mobSpecies": {
+    "$type": "/datum/species/pod"
+   },
+   "flavourText": {
+    "$raw": "\"<span class='big bold'>You are a sentient ecosystem,</span><b> an example of the mastery over life that your creators possessed. Your masters, benevolent as they were, created uncounted"
+   },
+   "assignedrole": "Lifebringer"
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/skeleton": {
+  "vars": {
+   "name": "skeletal remains",
+   "mobName": "skeleton",
+   "mobSpecies": {
+    "$type": "/datum/species/skeleton"
+   },
+   "mobGender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/skeleton/alive": {
+  "vars": {
+   "death": false,
+   "roundstart": false,
+   "icon": "icons/effects/blood.dmi",
+   "iconState": "remains",
+   "flavourText": "<span class='big bold'>By unknown powers, your skeletal remains have been reanimated!</span><b> Walk this mortal plain and terrorize all living adventurers who dare cross your path.</b>",
+   "assignedrole": "Skeleton"
+  },
+  "parent": "/obj/effect/mob_spawn/human/skeleton"
+ },
+ "/obj/effect/mob_spawn/human/syndicate": {
+  "vars": {
+   "name": "Syndicate Operative",
+   "roundstart": false,
+   "death": false,
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper_s",
+   "outfit": {
+    "$type": "/datum/outfit/syndicate_empty"
+   },
+   "assignedrole": "Space Syndicate"
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/syndicate/battlecruiser": {
+  "vars": {
+   "name": "Syndicate Battlecruiser Ship Operative",
+   "flavourText": {
+    "$raw": "\"<span class='big bold'>You are a crewmember aboard the syndicate flagship: the SBC Starfury.</span><span class='big'> <span class='danger'><b>Your job is to follow your captain's orders, maintain the ship, and keep the engine running.</b></span> If you are not familiar with how the supermatter engi"
+   },
+   "outfit": {
+    "$type": "/datum/outfit/syndicate_empty/SBC"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/syndicate"
+ },
+ "/obj/effect/mob_spawn/human/syndicate/battlecruiser/assault": {
+  "vars": {
+   "name": "Syndicate Battlecruiser Assault Operative",
+   "flavourText": {
+    "$raw": "\"<span class='big bold'>You are an assault operative aboard the syndicate flagship: the SBC Starfury.</span><span class='big'> <span class='danger'><b>Your job is to follow your captain's orders, keep intruders out of the ship, and assault Space Station 13.</b></span> There is an armory, multiple as"
+   },
+   "outfit": {
+    "$type": "/datum/outfit/syndicate_empty/SBC/assault"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/syndicate/battlecruiser"
+ },
+ "/obj/effect/mob_spawn/human/syndicate/battlecruiser/captain": {
+  "vars": {
+   "name": "Syndicate Battlecruiser Captain",
+   "flavourText": {
+    "$raw": "\"<span class='big bold'>You are the captain aboard the syndicate flagship: the SBC Starfury.</span><span class='big'> <span class='danger'><b>Your job is to oversee your crew, defend the ship, and destroy Space Station 13.</b></span> The ship has an armory, multiple ships, beam cannons, and multiple"
+   },
+   "outfit": {
+    "$type": "/datum/outfit/syndicate_empty/SBC/assault/captain"
+   },
+   "idAccessList": [
+    150,
+    151
+   ]
+  },
+  "parent": "/obj/effect/mob_spawn/human/syndicate/battlecruiser"
+ },
+ "/obj/effect/mob_spawn/human/syndicatesoldier": {
+  "vars": {},
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/syndicatesoldier/coldres": {
+  "vars": {
+   "name": "Syndicate Snow Operative",
+   "outfit": {
+    "$type": "/datum/outfit/snowsyndie/corpse"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/syndicatesoldier"
+ },
+ "/obj/effect/mob_spawn/human/syndicatesoldier/coldres/alive": {
+  "vars": {
+   "name": "sleeper",
+   "mobName": "Syndicate Snow Operative",
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper",
+   "roundstart": false,
+   "death": false,
+   "faction": "Syndicate",
+   "outfit": {
+    "$type": "/datum/outfit/snowsyndie"
+   },
+   "flavourText": {
+    "$raw": "\"<span class='big bold'>You are a syndicate operative recently awoken from cryostasis in an underground outpost. Monitor Nanotrasen communications and record information. All intruders should be"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/syndicatesoldier/coldres"
+ },
+ "/obj/effect/mob_spawn/human/syndicatesoldier/coldres/alive/female": {
+  "vars": {
+   "mobGender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/obj/effect/mob_spawn/human/syndicatesoldier/coldres/alive"
+ },
+ "/obj/effect/mob_spawn/human/zombie": {
+  "vars": {
+   "name": "rotting corpse",
+   "mobName": "zombie",
+   "mobSpecies": {
+    "$type": "/datum/species/zombie"
+   },
+   "assignedrole": "Zombie"
+  },
+  "parent": "/obj/effect/mob_spawn/human"
+ },
+ "/obj/effect/mob_spawn/human/zombie/alive": {
+  "vars": {
+   "death": false,
+   "roundstart": false,
+   "icon": "icons/effects/blood.dmi",
+   "iconState": "remains",
+   "flavourText": "<span class='big bold'>By unknown powers, your rotting remains have been resurrected!</span><b> Walk this mortal plain and terrorize all living adventurers who dare cross your path.</b>"
+  },
+  "parent": "/obj/effect/mob_spawn/human/zombie"
+ },
+ "/obj/effect/mob_spawn/mouse": {
+  "vars": {
+   "name": "sleeper",
+   "mobType": {
+    "$type": "/mob/living/simple_animal/mouse"
+   },
+   "death": false,
+   "roundstart": false,
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper"
+  },
+  "parent": "/obj/effect/mob_spawn"
+ },
+ "/obj/effect/mob_spawn/slime": {
+  "vars": {
+   "mobType": {
+    "$type": "/mob/living/simple_animal/slime"
+   },
+   "mobcolour": "grey",
+   "icon": "icons/mob/slimes.dmi",
+   "iconState": "grey baby slime"
+  },
+  "parent": "/obj/effect/mob_spawn"
+ },
+ "/obj/effect/mob_spawn/swarmer": {
+  "vars": {
+   "name": "unactivated swarmer",
+   "desc": "A currently unactivated swarmer. Swarmers can self activate at any time, so it would be wise to immediately dispose of this.",
+   "icon": "icons/mob/swarmer.dmi",
+   "iconState": "swarmer_unactivated",
+   "density": false,
+   "anchored": false,
+   "mobType": {
+    "$type": "/mob/living/simple_animal/hostile/swarmer"
+   },
+   "mobName": "a swarmer",
+   "death": false,
+   "roundstart": false,
+   "flavourText": "\n\t<b>You are a swarmer, a weapon of a long dead civilization. Until further orders from your original masters are received, you must continue to consume and replicate.</b>\n\t<b>Clicking on any object will try to consume it, either deconstructing it into its components, destroying it, or integrating any materials it has into you if successful.</b>\n\t<b>Ctrl-Clicking on a mob will attempt to remove it from the area and place it in a safe environment for storage.</b>\n\t<b>Objectives:</b>\n\t1. Consume resources and replicate until there are no more resources left.\n\t2. Ensure that this location is fit for invasion at a later date; do not perform actions that would render it dangerous or inhospitable.\n\t3. Biological resources will be harvested at a later date; do not harm them.\n\t"
+  },
+  "parent": "/obj/effect/mob_spawn"
+ }
+}

@@ -1,0 +1,97 @@
+{
+ "/obj/item/paint": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "paint",
+   "desc": "Used to recolor floors and walls. Can be removed by the janitor.",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "paint_neutral",
+   "itemColor": "FFFFFF",
+   "itemState": "paintcan",
+   "wClass": 3,
+   "resistanceFlags": 4,
+   "maxIntegrity": 100,
+   "paintleft": 10
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/paint/anycolor": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "adaptive paint",
+   "iconState": "paint_neutral"
+  },
+  "parent": "/obj/item/paint"
+ },
+ "/obj/item/paint/black": {
+  "vars": {
+   "name": "black paint",
+   "itemColor": "333333",
+   "iconState": "paint_black"
+  },
+  "parent": "/obj/item/paint"
+ },
+ "/obj/item/paint/blue": {
+  "vars": {
+   "name": "blue paint",
+   "itemColor": "5998FF",
+   "iconState": "paint_blue"
+  },
+  "parent": "/obj/item/paint"
+ },
+ "/obj/item/paint/green": {
+  "vars": {
+   "name": "green paint",
+   "itemColor": "2A9C3B",
+   "iconState": "paint_green"
+  },
+  "parent": "/obj/item/paint"
+ },
+ "/obj/item/paint/paint_remover": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "paint remover",
+   "desc": "Used to remove color from anything.",
+   "iconState": "paint_neutral"
+  },
+  "parent": "/obj/item/paint"
+ },
+ "/obj/item/paint/red": {
+  "vars": {
+   "name": "red paint",
+   "itemColor": "C73232",
+   "iconState": "paint_red"
+  },
+  "parent": "/obj/item/paint"
+ },
+ "/obj/item/paint/violet": {
+  "vars": {
+   "name": "violet paint",
+   "itemColor": "AE4CCD",
+   "iconState": "paint_violet"
+  },
+  "parent": "/obj/item/paint"
+ },
+ "/obj/item/paint/white": {
+  "vars": {
+   "name": "white paint",
+   "itemColor": "FFFFFF",
+   "iconState": "paint_white"
+  },
+  "parent": "/obj/item/paint"
+ },
+ "/obj/item/paint/yellow": {
+  "vars": {
+   "name": "yellow paint",
+   "itemColor": "CFB52B",
+   "iconState": "paint_yellow"
+  },
+  "parent": "/obj/item/paint"
+ }
+}

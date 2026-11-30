@@ -1,0 +1,69 @@
+{
+ "/obj/item/folder": {
+  "vars": {
+   "name": "folder",
+   "desc": "A folder.",
+   "icon": "icons/obj/bureaucracy.dmi",
+   "iconState": "folder",
+   "wClass": 2,
+   "pressureResistance": 2,
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/folder/blue": {
+  "vars": {
+   "desc": "A blue folder.",
+   "iconState": "folder_blue"
+  },
+  "parent": "/obj/item/folder"
+ },
+ "/obj/item/folder/documents": {
+  "vars": {
+   "name": "folder- 'TOP SECRET'",
+   "desc": "A folder stamped \"Top Secret - Property of Nanotrasen Corporation. Unauthorized distribution is punishable by death.\""
+  },
+  "parent": "/obj/item/folder"
+ },
+ "/obj/item/folder/red": {
+  "vars": {
+   "desc": "A red folder.",
+   "iconState": "folder_red"
+  },
+  "parent": "/obj/item/folder"
+ },
+ "/obj/item/folder/syndicate": {
+  "vars": {
+   "iconState": "folder_syndie",
+   "name": "folder- 'TOP SECRET'",
+   "desc": "A folder stamped \"Top Secret - Property of The Syndicate.\""
+  },
+  "parent": "/obj/item/folder"
+ },
+ "/obj/item/folder/syndicate/blue": {
+  "vars": {
+   "iconState": "folder_sblue"
+  },
+  "parent": "/obj/item/folder/syndicate"
+ },
+ "/obj/item/folder/syndicate/red": {
+  "vars": {
+   "iconState": "folder_sred"
+  },
+  "parent": "/obj/item/folder/syndicate"
+ },
+ "/obj/item/folder/white": {
+  "vars": {
+   "desc": "A white folder.",
+   "iconState": "folder_white"
+  },
+  "parent": "/obj/item/folder"
+ },
+ "/obj/item/folder/yellow": {
+  "vars": {
+   "desc": "A yellow folder.",
+   "iconState": "folder_yellow"
+  },
+  "parent": "/obj/item/folder"
+ }
+}

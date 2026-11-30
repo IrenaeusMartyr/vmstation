@@ -1,0 +1,20 @@
+{
+ "/obj/effect/cross_action": {
+  "vars": {
+   "name": "cross me",
+   "desc": "for crossing",
+   "anchored": true
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/cross_action/spacetime_dist": {
+  "vars": {
+   "name": "spacetime distortion",
+   "desc": "A distortion in spacetime. You can hear faint music...",
+   "iconState": "",
+   "busy": false,
+   "walksLeft": 50
+  },
+  "parent": "/obj/effect/cross_action"
+ }
+}

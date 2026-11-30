@@ -1,0 +1,153 @@
+{
+ "/datum/looping_sound": {
+  "vars": {
+   "volume": 100
+  },
+  "parent": "/datum"
+ },
+ "/datum/looping_sound/active_inside_ashstorm": {
+  "vars": {
+   "midSounds": {
+    "$raw": "list( 'sound/weather/ashstorm/inside/active_mid1.ogg'=1, 'sound/weather/ashstorm/inside/active_mid2.ogg'=1, 'sound/weather/ashstorm/inside/active_mid3.ogg'=1 )"
+   },
+   "midLength": 80,
+   "startSound": "sound/weather/ashstorm/inside/active_start.ogg",
+   "startLength": 130,
+   "endSound": "sound/weather/ashstorm/inside/active_end.ogg",
+   "volume": 60
+  },
+  "parent": "/datum/looping_sound"
+ },
+ "/datum/looping_sound/active_outside_ashstorm": {
+  "vars": {
+   "midSounds": {
+    "$raw": "list( 'sound/weather/ashstorm/outside/active_mid1.ogg'=1, 'sound/weather/ashstorm/outside/active_mid1.ogg'=1, 'sound/weather/ashstorm/outside/active_mid1.ogg'=1 )"
+   },
+   "midLength": 80,
+   "startSound": "sound/weather/ashstorm/outside/active_start.ogg",
+   "startLength": 130,
+   "endSound": "sound/weather/ashstorm/outside/active_end.ogg",
+   "volume": 80
+  },
+  "parent": "/datum/looping_sound"
+ },
+ "/datum/looping_sound/deep_fryer": {
+  "vars": {
+   "startSound": "sound/machines/fryer/deep_fryer_immerse.ogg",
+   "startLength": 10,
+   "midSounds": {
+    "$raw": "list('sound/machines/fryer/deep_fryer_1.ogg' = 1, 'sound/machines/fryer/deep_fryer_2.ogg' = 1)"
+   },
+   "midLength": 2,
+   "endSound": "sound/machines/fryer/deep_fryer_emerge.ogg",
+   "volume": 15
+  },
+  "parent": "/datum/looping_sound"
+ },
+ "/datum/looping_sound/geiger": {
+  "vars": {
+   "midSounds": {
+    "$raw": "list( list('sound/items/geiger/low1.ogg'=1, 'sound/items/geiger/low2.ogg'=1, 'sound/items/geiger/low3.ogg'=1, 'sound/items/geiger/low4.ogg'=1), list('sound/items/geiger/med1.ogg'=1, 'sound/items/geiger/med2.ogg'=1, 'sound/items/geiger/med3.ogg'=1, 'sound/items/geiger/med4.ogg'=1), list('sound/items/"
+   },
+   "midLength": 2,
+   "volume": 25
+  },
+  "parent": "/datum/looping_sound"
+ },
+ "/datum/looping_sound/generator": {
+  "vars": {
+   "startSound": "sound/machines/generator/generator_start.ogg",
+   "startLength": 4,
+   "midSounds": {
+    "$raw": "list('sound/machines/generator/generator_mid1.ogg'=1, 'sound/machines/generator/generator_mid2.ogg'=1, 'sound/machines/generator/generator_mid3.ogg'=1)"
+   },
+   "midLength": 4,
+   "endSound": "sound/machines/generator/generator_end.ogg",
+   "volume": 40
+  },
+  "parent": "/datum/looping_sound"
+ },
+ "/datum/looping_sound/microwave": {
+  "vars": {
+   "startSound": "sound/machines/microwave/microwave-start.ogg",
+   "startLength": 10,
+   "midSounds": {
+    "$raw": "list('sound/machines/microwave/microwave-mid1.ogg'=10, 'sound/machines/microwave/microwave-mid2.ogg'=1)"
+   },
+   "midLength": 10,
+   "endSound": "sound/machines/microwave/microwave-end.ogg",
+   "volume": 90
+  },
+  "parent": "/datum/looping_sound"
+ },
+ "/datum/looping_sound/reverse_bear_trap": {
+  "vars": {
+   "midSounds": [
+    "sound/effects/clock_tick.ogg"
+   ],
+   "midLength": 3.5,
+   "volume": 25
+  },
+  "parent": "/datum/looping_sound"
+ },
+ "/datum/looping_sound/reverse_bear_trap_beep": {
+  "vars": {
+   "midSounds": [
+    "sound/machines/beep.ogg"
+   ],
+   "midLength": 60,
+   "volume": 10
+  },
+  "parent": "/datum/looping_sound"
+ },
+ "/datum/looping_sound/showering": {
+  "vars": {
+   "startSound": "sound/machines/shower/shower_start.ogg",
+   "startLength": 2,
+   "midSounds": {
+    "$raw": "list('sound/machines/shower/shower_mid1.ogg'=1,'sound/machines/shower/shower_mid2.ogg'=1,'sound/machines/shower/shower_mid3.ogg'=1)"
+   },
+   "midLength": 10,
+   "endSound": "sound/machines/shower/shower_end.ogg",
+   "volume": 20
+  },
+  "parent": "/datum/looping_sound"
+ },
+ "/datum/looping_sound/supermatter": {
+  "vars": {
+   "midSounds": {
+    "$raw": "list('sound/machines/sm/loops/calm.ogg' = 1)"
+   },
+   "midLength": 60,
+   "volume": 40,
+   "extraRange": 10
+  },
+  "parent": "/datum/looping_sound"
+ },
+ "/datum/looping_sound/weak_inside_ashstorm": {
+  "vars": {
+   "midSounds": {
+    "$raw": "list( 'sound/weather/ashstorm/inside/weak_mid1.ogg'=1, 'sound/weather/ashstorm/inside/weak_mid2.ogg'=1, 'sound/weather/ashstorm/inside/weak_mid3.ogg'=1 )"
+   },
+   "midLength": 80,
+   "startSound": "sound/weather/ashstorm/inside/weak_start.ogg",
+   "startLength": 130,
+   "endSound": "sound/weather/ashstorm/inside/weak_end.ogg",
+   "volume": 30
+  },
+  "parent": "/datum/looping_sound"
+ },
+ "/datum/looping_sound/weak_outside_ashstorm": {
+  "vars": {
+   "midSounds": {
+    "$raw": "list( 'sound/weather/ashstorm/outside/weak_mid1.ogg'=1, 'sound/weather/ashstorm/outside/weak_mid2.ogg'=1, 'sound/weather/ashstorm/outside/weak_mid3.ogg'=1 )"
+   },
+   "midLength": 80,
+   "startSound": "sound/weather/ashstorm/outside/weak_start.ogg",
+   "startLength": 130,
+   "endSound": "sound/weather/ashstorm/outside/weak_end.ogg",
+   "volume": 50
+  },
+  "parent": "/datum/looping_sound"
+ }
+}

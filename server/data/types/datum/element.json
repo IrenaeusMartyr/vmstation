@@ -1,0 +1,28 @@
+{
+ "/datum/element": {
+  "vars": {
+   "elementFlags": 0
+  },
+  "parent": "/datum"
+ },
+ "/datum/element/earhealing": {
+  "vars": {
+   "elementFlags": 1,
+   "userByItem": []
+  },
+  "parent": "/datum/element"
+ },
+ "/datum/element/firestacker": {
+  "vars": {
+   "elementFlags": 1,
+   "amountByOwner": []
+  },
+  "parent": "/datum/element"
+ },
+ "/datum/element/snailcrawl": {
+  "vars": {
+   "elementFlags": 1
+  },
+  "parent": "/datum/element"
+ }
+}

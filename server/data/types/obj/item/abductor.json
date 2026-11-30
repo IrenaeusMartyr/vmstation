@@ -1,0 +1,60 @@
+{
+ "/obj/item/abductor": {
+  "vars": {
+   "icon": "icons/obj/abductor.dmi",
+   "lefthandFile": "icons/mob/inhands/antag/abductor_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/antag/abductor_righthand.dmi"
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/abductor/baton": {
+  "vars": {
+   "name": "advanced baton",
+   "desc": "A quad-mode baton used for incapacitation and restraining of specimens.",
+   "mode": 0,
+   "iconState": "wonderprodStun",
+   "itemState": "wonderprod",
+   "slotFlags": 512,
+   "force": 7,
+   "wClass": 3,
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/toggle_mode"
+    }
+   ]
+  },
+  "parent": "/obj/item/abductor"
+ },
+ "/obj/item/abductor/gizmo": {
+  "vars": {
+   "name": "science tool",
+   "desc": "A dual-mode tool for retrieving specimens and scanning appearances. Scanning can be done through cameras.",
+   "iconState": "gizmo_scan",
+   "itemState": "silencer",
+   "mode": 1,
+   "marked": null
+  },
+  "parent": "/obj/item/abductor"
+ },
+ "/obj/item/abductor/mind_device": {
+  "vars": {
+   "name": "mental interface device",
+   "desc": {
+    "$raw": "\"A dual-mode tool for directly communicating with sentient brains. It can be used to send a direct message to a target,"
+   },
+   "iconState": "mind_device_message",
+   "itemState": "silencer",
+   "mode": 1
+  },
+  "parent": "/obj/item/abductor"
+ },
+ "/obj/item/abductor/silencer": {
+  "vars": {
+   "name": "abductor silencer",
+   "desc": "A compact device used to shut down communications equipment.",
+   "iconState": "silencer",
+   "itemState": "gizmo"
+  },
+  "parent": "/obj/item/abductor"
+ }
+}

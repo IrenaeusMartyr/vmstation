@@ -1,0 +1,13 @@
+{
+ "/obj/item/evidencebag": {
+  "vars": {
+   "name": "evidence bag",
+   "desc": "An empty evidence bag.",
+   "icon": "icons/obj/storage.dmi",
+   "iconState": "evidenceobj",
+   "itemState": "",
+   "wClass": 1
+  },
+  "parent": "/obj/item"
+ }
+}

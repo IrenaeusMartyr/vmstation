@@ -1,0 +1,16 @@
+{
+ "/obj/effect/bump_teleporter": {
+  "vars": {
+   "name": "bump-teleporter",
+   "icon": "icons/mob/screen_gen.dmi",
+   "iconState": "x2",
+   "id": null,
+   "idTarget": null,
+   "invisibility": 101,
+   "anchored": true,
+   "density": true,
+   "opacity": 0
+  },
+  "parent": "/obj/effect"
+ }
+}

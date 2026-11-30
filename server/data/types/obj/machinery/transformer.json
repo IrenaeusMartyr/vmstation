@@ -1,0 +1,20 @@
+{
+ "/obj/machinery/transformer": {
+  "vars": {
+   "name": " Automatic Robotic Factory 5000",
+   "desc": {
+    "$raw": "\"A large metallic machine with an entrance and an exit. A sign on"
+   },
+   "icon": "icons/obj/recycling.dmi",
+   "iconState": "separator-AO1",
+   "layer": 4.5,
+   "density": false,
+   "transformDead": 0,
+   "transformStanding": 0,
+   "cooldownDuration": 600,
+   "cooldown": 0,
+   "robotCellCharge": 5000
+  },
+  "parent": "/obj/machinery"
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "/datum/comm_message": {
+  "vars": {
+   "possibleAnswers": []
+  },
+  "parent": "/datum"
+ }
+}

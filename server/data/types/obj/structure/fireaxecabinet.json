@@ -1,0 +1,28 @@
+{
+ "/obj/structure/fireaxecabinet": {
+  "vars": {
+   "name": "fire axe cabinet",
+   "desc": "There is a small label that reads \"For Emergency use only\" along with details for safe use of the axe. As if.",
+   "icon": "icons/obj/wallmounts.dmi",
+   "iconState": "fireaxe",
+   "anchored": true,
+   "density": false,
+   "armor": {
+    "melee": 50,
+    "bullet": 20,
+    "laser": 0,
+    "energy": 100,
+    "bomb": 10,
+    "bio": 100,
+    "rad": 100,
+    "fire": 90,
+    "acid": 50
+   },
+   "maxIntegrity": 150,
+   "integrityFailure": 50,
+   "locked": true,
+   "open": false
+  },
+  "parent": "/obj/structure"
+ }
+}

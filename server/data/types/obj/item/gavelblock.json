@@ -1,0 +1,15 @@
+{
+ "/obj/item/gavelblock": {
+  "vars": {
+   "name": "gavel block",
+   "desc": "Smack it with a gavel hammer when the assistants get rowdy.",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "gavelblock",
+   "force": 2,
+   "throwforce": 2,
+   "wClass": 1,
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item"
+ }
+}

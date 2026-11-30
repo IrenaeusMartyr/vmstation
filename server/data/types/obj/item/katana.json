@@ -1,0 +1,50 @@
+{
+ "/obj/item/katana": {
+  "vars": {
+   "name": "katana",
+   "desc": "Woefully underpowered in D20.",
+   "iconState": "katana",
+   "itemState": "katana",
+   "lefthandFile": "icons/mob/inhands/weapons/swords_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/swords_righthand.dmi",
+   "flags1": 32,
+   "slotFlags": 1536,
+   "force": 40,
+   "throwforce": 10,
+   "wClass": 5,
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "attackVerb": [
+    "attacked",
+    "slashed",
+    "stabbed",
+    "sliced",
+    "torn",
+    "ripped",
+    "diced",
+    "cut"
+   ],
+   "blockChance": 50,
+   "sharpness": 1,
+   "maxIntegrity": 200,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 50
+   },
+   "resistanceFlags": 2
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/katana/cursed": {
+  "vars": {
+   "slotFlags": null
+  },
+  "parent": "/obj/item/katana"
+ }
+}

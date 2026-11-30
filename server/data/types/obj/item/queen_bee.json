@@ -1,0 +1,12 @@
+{
+ "/obj/item/queen_bee": {
+  "vars": {
+   "name": "queen bee",
+   "desc": "She's the queen of bees, BZZ BZZ!",
+   "iconState": "queen_item",
+   "itemState": "",
+   "icon": "icons/mob/bees.dmi"
+  },
+  "parent": "/obj/item"
+ }
+}

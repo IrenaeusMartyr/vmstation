@@ -1,0 +1,70 @@
+{
+ "/datum/controller": {
+  "vars": {},
+  "parent": "/datum"
+ },
+ "/datum/controller/configuration": {
+  "vars": {
+   "name": "Configuration",
+   "directory": "config",
+   "warnedDeprecatedConfigs": false,
+   "hidingEntriesByType": true
+  },
+  "parent": "/datum/controller"
+ },
+ "/datum/controller/failsafe": {
+  "vars": {
+   "name": "Failsafe",
+   "processingInterval": 20,
+   "defcon": 5,
+   "lasttick": 0,
+   "masterIteration": 0,
+   "running": true
+  },
+  "parent": "/datum/controller"
+ },
+ "/datum/controller/global_vars": {
+  "vars": {
+   "name": "Global Variables"
+  },
+  "parent": "/datum/controller"
+ },
+ "/datum/controller/master": {
+  "vars": {
+   "name": "Master",
+   "processing": true,
+   "iteration": 0,
+   "tickdrift": 0,
+   "sleepDelta": 1,
+   "makeRuntime": 0,
+   "queuePriorityCount": 0,
+   "queuePriorityCountBg": 0,
+   "mapLoading": false,
+   "sleepOfflineAfterInitializations": true
+  },
+  "parent": "/datum/controller"
+ },
+ "/datum/controller/subsystem": {
+  "vars": {
+   "name": "fire coderbus",
+   "initOrder": 0,
+   "wait": 20,
+   "priority": 50,
+   "flags": 0,
+   "initialized": false,
+   "canFire": true,
+   "lastFire": 0,
+   "nextFire": 0,
+   "cost": 0,
+   "tickUsage": 0,
+   "tickOverrun": 0,
+   "state": 0,
+   "pausedTicks": 0,
+   "ticks": 1,
+   "timesFired": 0,
+   "queuedTime": 0,
+   "runlevels": 14
+  },
+  "parent": "/datum/controller"
+ }
+}

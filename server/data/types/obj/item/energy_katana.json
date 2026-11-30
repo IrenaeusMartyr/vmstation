@@ -1,0 +1,34 @@
+{
+ "/obj/item/energy_katana": {
+  "vars": {
+   "name": "energy katana",
+   "desc": "A katana infused with strong energy.",
+   "iconState": "energy_katana",
+   "itemState": "energy_katana",
+   "lefthandFile": "icons/mob/inhands/weapons/swords_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/swords_righthand.dmi",
+   "force": 40,
+   "throwforce": 20,
+   "blockChance": 50,
+   "armourPenetration": 50,
+   "wClass": 3,
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "attackVerb": [
+    "attacked",
+    "slashed",
+    "stabbed",
+    "sliced",
+    "torn",
+    "ripped",
+    "diced",
+    "cut"
+   ],
+   "slotFlags": 1536,
+   "sharpness": 1,
+   "maxIntegrity": 200,
+   "resistanceFlags": 35,
+   "dashToggled": true
+  },
+  "parent": "/obj/item"
+ }
+}

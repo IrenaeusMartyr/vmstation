@@ -1,0 +1,60 @@
+{
+ "/obj/machinery/capture_the_flag": {
+  "vars": {
+   "name": "CTF Controller",
+   "desc": "Used for running friendly games of capture the flag.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "syndbeacon",
+   "resistanceFlags": 64,
+   "team": "White",
+   "teamSpan": "",
+   "points": 0,
+   "pointsToWin": 3,
+   "respawnCooldown": 150,
+   "controlPoints": 0,
+   "controlPointsToWin": 180,
+   "teamMembers": [],
+   "spawnedMobs": [],
+   "recentlyDeadCkeys": [],
+   "ctfEnabled": false,
+   "ctfGear": {
+    "$type": "/datum/outfit/ctf"
+   },
+   "instagibGear": {
+    "$type": "/datum/outfit/ctf/instagib"
+   },
+   "deadBarricades": []
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/capture_the_flag/blue": {
+  "vars": {
+   "name": "Blue CTF Controller",
+   "iconState": "bluebeacon",
+   "team": "Blue",
+   "teamSpan": "blueteamradio",
+   "ctfGear": {
+    "$type": "/datum/outfit/ctf/blue"
+   },
+   "instagibGear": {
+    "$type": "/datum/outfit/ctf/blue/instagib"
+   }
+  },
+  "parent": "/obj/machinery/capture_the_flag"
+ },
+ "/obj/machinery/capture_the_flag/red": {
+  "vars": {
+   "name": "Red CTF Controller",
+   "iconState": "syndbeacon",
+   "team": "Red",
+   "teamSpan": "redteamradio",
+   "ctfGear": {
+    "$type": "/datum/outfit/ctf/red"
+   },
+   "instagibGear": {
+    "$type": "/datum/outfit/ctf/red/instagib"
+   }
+  },
+  "parent": "/obj/machinery/capture_the_flag"
+ }
+}

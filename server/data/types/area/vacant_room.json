@@ -1,0 +1,34 @@
+{
+ "/area/vacant_room": {
+  "vars": {
+   "name": "Vacant Room",
+   "iconState": "vacant_room",
+   "ambientsounds": [
+    "sound/ambience/ambimaint1.ogg",
+    "sound/ambience/ambimaint2.ogg",
+    "sound/ambience/ambimaint3.ogg",
+    "sound/ambience/ambimaint4.ogg",
+    "sound/ambience/ambimaint5.ogg",
+    "sound/voice/lowHiss2.ogg",
+    "sound/voice/lowHiss3.ogg",
+    "sound/voice/lowHiss4.ogg",
+    "sound/ambience/ambitech2.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/vacant_room/commissary": {
+  "vars": {
+   "name": "Vacant Commissary",
+   "iconState": "vacant_commissary"
+  },
+  "parent": "/area/vacant_room"
+ },
+ "/area/vacant_room/office": {
+  "vars": {
+   "name": "Vacant Office",
+   "iconState": "vacant_office"
+  },
+  "parent": "/area/vacant_room"
+ }
+}

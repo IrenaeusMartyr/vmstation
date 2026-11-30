@@ -1,0 +1,39 @@
+{
+ "/obj/structure/light_construct": {
+  "vars": {
+   "name": "light fixture frame",
+   "desc": "A light fixture under construction.",
+   "icon": "icons/obj/lighting.dmi",
+   "iconState": "tube-construct-stage1",
+   "anchored": true,
+   "layer": 4.25,
+   "maxIntegrity": 200,
+   "armor": {
+    "melee": 50,
+    "bullet": 10,
+    "laser": 10,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 80,
+    "acid": 50
+   },
+   "stage": 1,
+   "fixtureType": "tube",
+   "sheetsRefunded": 2,
+   "newlight": null,
+   "cellConnectors": true
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/light_construct/small": {
+  "vars": {
+   "name": "small light fixture frame",
+   "iconState": "bulb-construct-stage1",
+   "fixtureType": "bulb",
+   "sheetsRefunded": 1
+  },
+  "parent": "/obj/structure/light_construct"
+ }
+}

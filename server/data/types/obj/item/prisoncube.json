@@ -1,0 +1,11 @@
+{
+ "/obj/item/prisoncube": {
+  "vars": {
+   "name": "Prison Cube",
+   "desc": "Dusty cube with humanoid imprint on it.",
+   "icon": "icons/obj/lavaland/artefacts.dmi",
+   "iconState": "prison_cube"
+  },
+  "parent": "/obj/item"
+ }
+}

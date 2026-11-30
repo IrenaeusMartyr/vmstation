@@ -1,0 +1,30 @@
+{
+ "/datum/gas_mixture": {
+  "vars": {
+   "temperature": 0,
+   "temperatureArchived": 0,
+   "volume": 2500,
+   "lastShare": 0,
+   "gcShare": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/gas_mixture/immutable": {
+  "vars": {
+   "gcShare": true
+  },
+  "parent": "/datum/gas_mixture"
+ },
+ "/datum/gas_mixture/immutable/cloner": {
+  "vars": {
+   "initialTemperature": 293.15
+  },
+  "parent": "/datum/gas_mixture/immutable"
+ },
+ "/datum/gas_mixture/immutable/space": {
+  "vars": {
+   "initialTemperature": 2.7
+  },
+  "parent": "/datum/gas_mixture/immutable"
+ }
+}

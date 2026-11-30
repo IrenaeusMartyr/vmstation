@@ -1,0 +1,21 @@
+{
+ "/obj/item/borg_chameleon": {
+  "vars": {
+   "name": "cyborg chameleon projector",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "shield0",
+   "flags1": 32,
+   "itemFlags": 128,
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "wClass": 2,
+   "active": false,
+   "activationCost": 300,
+   "activationUpkeep": 50,
+   "disguise": "engineer",
+   "animationPlaying": false
+  },
+  "parent": "/obj/item"
+ }
+}

@@ -1,0 +1,624 @@
+{
+ "/obj/item/clockwork": {
+  "vars": {
+   "name": "meme blaster",
+   "desc": "What the fuck is this? It looks kinda like a frog.",
+   "resistanceFlags": 34,
+   "clockworkDesc": "A fabled artifact from beyond the stars. Contains concentrated meme essence.",
+   "icon": "icons/obj/clockwork_objects.dmi",
+   "iconState": "rare_pepe",
+   "wClass": 2
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/clockwork/alloy_shards": {
+  "vars": {
+   "name": "replicant alloy shards",
+   "desc": "Broken shards of some oddly malleable metal. They occasionally move and seem to glow.",
+   "clockworkDesc": "Broken shards of replicant alloy.",
+   "iconState": "alloy_shards",
+   "resistanceFlags": 35,
+   "randomsinglesprite": false,
+   "randomspritemax": 2,
+   "spriteShift": 9
+  },
+  "parent": "/obj/item/clockwork"
+ },
+ "/obj/item/clockwork/alloy_shards/clockgolem_remains": {
+  "vars": {
+   "name": "clockwork golem scrap",
+   "desc": "A pile of scrap metal. It seems damaged beyond repair.",
+   "clockworkDesc": "The sad remains of a clockwork golem. It's broken beyond repair.",
+   "iconState": "clockgolem_dead",
+   "spriteShift": 0
+  },
+  "parent": "/obj/item/clockwork/alloy_shards"
+ },
+ "/obj/item/clockwork/alloy_shards/large": {
+  "vars": {
+   "wClass": 1,
+   "randomsinglesprite": true,
+   "iconState": "shard_large",
+   "spriteShift": 9
+  },
+  "parent": "/obj/item/clockwork/alloy_shards"
+ },
+ "/obj/item/clockwork/alloy_shards/medium": {
+  "vars": {
+   "wClass": 1,
+   "randomsinglesprite": true,
+   "iconState": "shard_medium",
+   "spriteShift": 10
+  },
+  "parent": "/obj/item/clockwork/alloy_shards"
+ },
+ "/obj/item/clockwork/alloy_shards/medium/gear_bit": {
+  "vars": {
+   "randomspritemax": 4,
+   "iconState": "gear_bit",
+   "spriteShift": 12
+  },
+  "parent": "/obj/item/clockwork/alloy_shards/medium"
+ },
+ "/obj/item/clockwork/alloy_shards/medium/gear_bit/large": {
+  "vars": {},
+  "parent": "/obj/item/clockwork/alloy_shards/medium/gear_bit"
+ },
+ "/obj/item/clockwork/alloy_shards/pinion_lock": {
+  "vars": {
+   "name": "pinion lock",
+   "desc": "A dented and scratched gear. It's very heavy.",
+   "clockworkDesc": "A broken gear lock for pinion airlocks.",
+   "iconState": "pinion_lock"
+  },
+  "parent": "/obj/item/clockwork/alloy_shards"
+ },
+ "/obj/item/clockwork/alloy_shards/small": {
+  "vars": {
+   "wClass": 1,
+   "randomsinglesprite": true,
+   "randomspritemax": 3,
+   "iconState": "shard_small",
+   "spriteShift": 12
+  },
+  "parent": "/obj/item/clockwork/alloy_shards"
+ },
+ "/obj/item/clockwork/component": {
+  "vars": {
+   "name": "meme component",
+   "desc": "A piece of a famous meme.",
+   "clockworkDesc": null,
+   "resistanceFlags": 35,
+   "cultistMessage": "You are not worthy of this meme.",
+   "servantOfRatvarMessages": {
+    "ayy": false,
+    "lmao": true
+   },
+   "messageSpan": "heavy_brass"
+  },
+  "parent": "/obj/item/clockwork"
+ },
+ "/obj/item/clockwork/component/belligerent_eye": {
+  "vars": {
+   "name": "belligerent eye",
+   "desc": "A brass construct with a rotating red center. It's as though it's looking for something to hurt.",
+   "iconState": "belligerent_eye",
+   "componentId": "belligerent_eye",
+   "cultistMessage": "The eye gives you an intensely hateful glare.",
+   "servantOfRatvarMessages": {
+    "\"...\"": false,
+    "For a moment, your mind is flooded with extremely violent thoughts.": false,
+    "\"...Die.\"": true
+   },
+   "messageSpan": "neovgre"
+  },
+  "parent": "/obj/item/clockwork/component"
+ },
+ "/obj/item/clockwork/component/belligerent_eye/blind_eye": {
+  "vars": {
+   "name": "blind eye",
+   "desc": "A heavy brass eye, its red iris fallen dark.",
+   "clockworkDesc": "A smashed ocular warden covered in dents.",
+   "iconState": "blind_eye",
+   "cultistMessage": "The eye flickers at you with intense hate before falling dark.",
+   "servantOfRatvarMessages": {
+    "The eye flickers before falling dark.": false,
+    "You feel watched.": false,
+    "\"...\"": false
+   },
+   "wClass": 3
+  },
+  "parent": "/obj/item/clockwork/component/belligerent_eye"
+ },
+ "/obj/item/clockwork/component/belligerent_eye/lens_gem": {
+  "vars": {
+   "name": "lens gem",
+   "desc": "A tiny pinkish gem. It catches the light oddly, almost glowing.",
+   "clockworkDesc": "The gem from an interdiction lens.",
+   "iconState": "lens_gem",
+   "cultistMessage": "The gem turns black and cold for a moment before its normal glow returns.",
+   "servantOfRatvarMessages": {
+    "\"Disgusting failure.\"": true,
+    "You feel scrutinized.": false,
+    "\"Weaklings.\"": true,
+    "\"Pathetic defenses.\"": true
+   },
+   "wClass": 1,
+   "lightRange": 1.4,
+   "lightPower": 0.4,
+   "lightColor": "#F42B9D"
+  },
+  "parent": "/obj/item/clockwork/component/belligerent_eye"
+ },
+ "/obj/item/clockwork/component/geis_capacitor": {
+  "vars": {
+   "name": "geis capacitor",
+   "desc": "A curiously cold brass doodad. It seems as though it really doesn't appreciate being held.",
+   "iconState": "geis_capacitor",
+   "componentId": "geis_capacitor",
+   "cultistMessage": "\"Try not to lose your mind - I'll need it. Heh heh...\"",
+   "servantOfRatvarMessages": {
+    "\"Disgusting.\"": false,
+    "\"Well, aren't you an inquisitive fellow?\"": false,
+    "A foul presence pervades your mind, then vanishes.": false,
+    "\"The fact that Ratvar has to depend on simpletons like you is appalling.\"": false
+   },
+   "messageSpan": "sevtug"
+  },
+  "parent": "/obj/item/clockwork/component"
+ },
+ "/obj/item/clockwork/component/geis_capacitor/antennae": {
+  "vars": {
+   "name": "mania motor antennae",
+   "desc": "A pair of dented and bent antennae. They constantly emit a static hiss.",
+   "clockworkDesc": "The antennae from a mania motor.",
+   "iconState": "mania_motor_antennae",
+   "cultistMessage": "Your head is filled with a burst of static.",
+   "servantOfRatvarMessages": {
+    "$raw": "list(\"\\\"Who broke this.\\\"\" = TRUE, \"\\\"Did you break these off YOURSELF?\\\"\" = TRUE, \"\\\"Why did we give this to such simpletons, anyway?\\\"\" = TRUE,  \"\\\"At least we can use these for something - unlike you.\\\"\" = TRUE)"
+   }
+  },
+  "parent": "/obj/item/clockwork/component/geis_capacitor"
+ },
+ "/obj/item/clockwork/component/geis_capacitor/fallen_armor": {
+  "vars": {
+   "name": "fallen armor",
+   "desc": "Lifeless chunks of armor. They're designed in a strange way and won't fit on you.",
+   "clockworkDesc": "The armor from a former clockwork marauder. <b>Serviceable as a substitute for a geis capacitor.</b>",
+   "iconState": "fallen_armor",
+   "cultistMessage": "Red flame sputters from the mask's eye before winking out.",
+   "servantOfRatvarMessages": {
+    "A piece of armor hovers away from the others for a moment.": false,
+    "Red flame appears in the cuirass before sputtering out.": false
+   },
+   "wClass": 3
+  },
+  "parent": "/obj/item/clockwork/component/geis_capacitor"
+ },
+ "/obj/item/clockwork/component/hierophant_ansible": {
+  "vars": {
+   "name": "hierophant ansible",
+   "desc": "Some sort of transmitter? It seems as though it's trying to say something.",
+   "iconState": "hierophant_ansible",
+   "componentId": "hierophant_ansible",
+   "cultistMessage": "\"Gur obff fnlf vg'f abg ntnvafg gur ehyrf gb-xvyy lbh.\"",
+   "servantOfRatvarMessages": {
+    "$raw": "list(\"\\\"Exile is such a bore. There's nothing I can hunt in here.\\\"\" = TRUE, \"\\\"What's keeping you? I want to go kill something.\\\"\" = TRUE,  \"\\\"HEHEHEHEHEHEH!\\\"\" = FALSE, \"\\\"If I killed you fast enough, do you think the boss would notice?\\\"\" = TRUE)"
+   },
+   "messageSpan": "nzcrentr"
+  },
+  "parent": "/obj/item/clockwork/component"
+ },
+ "/obj/item/clockwork/component/hierophant_ansible/obelisk": {
+  "vars": {
+   "name": "obelisk prism",
+   "desc": "A prism that occasionally glows brightly. It seems not-quite there.",
+   "clockworkDesc": "The prism from a clockwork obelisk.",
+   "cultistMessage": "The prism flickers wildly in your hands before resuming its normal glow.",
+   "servantOfRatvarMessages": {
+    "You hear the distinctive sound of the Hierophant Network for a moment.": false,
+    "\"Hieroph'ant Br'o'adcas't fail'ure.\"": true,
+    "The obelisk flickers wildly, as if trying to open a gateway.": false,
+    "\"Spa'tial Ga'tewa'y fai'lure.\"": true
+   },
+   "iconState": "obelisk_prism",
+   "wClass": 3
+  },
+  "parent": "/obj/item/clockwork/component/hierophant_ansible"
+ },
+ "/obj/item/clockwork/component/replicant_alloy": {
+  "vars": {
+   "name": "replicant alloy",
+   "desc": "A seemingly strong but very malleable chunk of metal. It seems as though it wants to be molded into something greater.",
+   "iconState": "replicant_alloy",
+   "componentId": "replicant_alloy",
+   "cultistMessage": "The alloy takes on the appearance of a screaming face for a moment.",
+   "servantOfRatvarMessages": {
+    "\"There's always something to be done. Get to it.\"": false,
+    "\"Idle hands are worse than broken ones. Get to work.\"": false,
+    "A detailed image of Ratvar appears in the alloy for a moment.": false
+   },
+   "messageSpan": "nezbere"
+  },
+  "parent": "/obj/item/clockwork/component"
+ },
+ "/obj/item/clockwork/component/replicant_alloy/replication_plate": {
+  "vars": {
+   "name": "replication plate",
+   "desc": "A flat, heavy disc of metal with a triangular formation on its surface.",
+   "clockworkDesc": "The replication plate from a tinkerer's daemon.",
+   "iconState": "replication_plate",
+   "cultistMessage": "The plate shudders in your hands, as though trying to get away.",
+   "servantOfRatvarMessages": {
+    "$raw": "list(\"\\\"Put this in a slab and get back to work.\\\"\" = FALSE, \"\\\"Worse servants than you have held these.\\\"\" = TRUE,  \"\\\"It would be wise to protect these better, friend.\\\"\" = TRUE)"
+   },
+   "wClass": 3
+  },
+  "parent": "/obj/item/clockwork/component/replicant_alloy"
+ },
+ "/obj/item/clockwork/component/replicant_alloy/smashed_anima_fragment": {
+  "vars": {
+   "name": "smashed anima fragment",
+   "desc": "Shattered chunks of metal. Damaged beyond repair and completely unusable.",
+   "clockworkDesc": "The sad remains of an anima fragment.",
+   "iconState": "smashed_anime_fragment",
+   "cultistMessage": "The shards vibrate in your hands for a moment.",
+   "servantOfRatvarMessages": {
+    "$raw": "list(\"\\\"...still fight...\\\"\" = FALSE, \"\\\"...where am I...?\\\"\" = FALSE, \"\\\"...bring me... back...\\\"\" = FALSE)"
+   },
+   "wClass": 3
+  },
+  "parent": "/obj/item/clockwork/component/replicant_alloy"
+ },
+ "/obj/item/clockwork/component/vanguard_cogwheel": {
+  "vars": {
+   "name": "vanguard cogwheel",
+   "desc": "A sturdy brass cog with a faintly glowing blue gem in its center.",
+   "iconState": "vanguard_cogwheel",
+   "componentId": "vanguard_cogwheel",
+   "cultistMessage": "\"Pray to your god that we never meet.\"",
+   "servantOfRatvarMessages": {
+    "\"Be safe, child.\"": false,
+    "You feel unexplainably comforted.": false,
+    "\"Never forget: Pain is temporary. What you do for the Justiciar is eternal.\"": false
+   },
+   "messageSpan": "inathneq"
+  },
+  "parent": "/obj/item/clockwork/component"
+ },
+ "/obj/item/clockwork/component/vanguard_cogwheel/onyx_prism": {
+  "vars": {
+   "name": "onyx prism",
+   "desc": "An onyx prism with a small aperture. It's very heavy.",
+   "clockworkDesc": "A broken prism from a prolonging prism.",
+   "iconState": "onyx_prism",
+   "cultistMessage": "The prism grows painfully hot in your hands.",
+   "servantOfRatvarMessages": {
+    "The prism isn't getting any lighter.": false,
+    "\"So... you haven't failed yet. Have hope, child.\"": true,
+    "\"Better these machines break than you do.\"": true
+   },
+   "wClass": 3
+  },
+  "parent": "/obj/item/clockwork/component/vanguard_cogwheel"
+ },
+ "/obj/item/clockwork/construct_chassis": {
+  "vars": {
+   "name": "construct chassis",
+   "desc": "A shell formed out of brass, presumably for housing machinery.",
+   "clockworkDesc": "A construct chassis. It can be activated at any time by a willing ghost.",
+   "iconState": "anime_fragment",
+   "resistanceFlags": 34,
+   "wClass": 5
+  },
+  "parent": "/obj/item/clockwork"
+ },
+ "/obj/item/clockwork/construct_chassis/clockwork_marauder": {
+  "vars": {
+   "name": "marauder armor",
+   "desc": "A pile of sleek and well-polished brass armor. A small red gemstone sits in its faceplate.",
+   "iconState": "marauder_armor",
+   "constructName": "clockwork marauder",
+   "constructDesc": "<span class='neovgre_small'>It will become a <b>clockwork marauder,</b> a well-rounded frontline combatant.</span>",
+   "creationMessage": "<span class='neovgre_small bold'>Crimson fire begins to rage in the armor as it rises into the air with its armaments!</span>",
+   "constructType": {
+    "$type": "/mob/living/simple_animal/hostile/clockwork/marauder"
+   }
+  },
+  "parent": "/obj/item/clockwork/construct_chassis"
+ },
+ "/obj/item/clockwork/construct_chassis/cogscarab": {
+  "vars": {
+   "name": "cogscarab shell",
+   "desc": "A small, complex shell that resembles a repair drone, but much larger and made out of brass.",
+   "iconState": "cogscarab_shell",
+   "constructName": "cogscarab",
+   "constructDesc": "<span class='alloy'>It will become a <b>cogscarab,</b> a small and fragile drone that builds, repairs, and maintains.</span>",
+   "creationMessage": "<span class='alloy bold'>The cogscarab clicks and whirrs as it hops up and springs to life!</span>",
+   "constructType": {
+    "$type": "/mob/living/simple_animal/drone/cogscarab"
+   },
+   "wClass": 2
+  },
+  "parent": "/obj/item/clockwork/construct_chassis"
+ },
+ "/obj/item/clockwork/integration_cog": {
+  "vars": {
+   "name": "integration cog",
+   "desc": "A small cogwheel that fits in the palm of your hand.",
+   "clockworkDesc": {
+    "$raw": "\"A small cogwheel that can be inserted into an open APC to siphon power from it passively.<br>"
+   },
+   "iconState": "wall_gear",
+   "wClass": 1,
+   "itemFlags": 128
+  },
+  "parent": "/obj/item/clockwork"
+ },
+ "/obj/item/clockwork/replica_fabricator": {
+  "vars": {
+   "name": "replica fabricator",
+   "desc": "An odd, L-shaped device that hums with energy.",
+   "clockworkDesc": "A device that allows the replacing of mundane objects with Ratvarian variants. It requires power to function.",
+   "iconState": "replica_fabricator",
+   "lefthandFile": "icons/mob/inhands/antag/clockwork_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/antag/clockwork_righthand.dmi",
+   "wClass": 3,
+   "force": 5,
+   "itemFlags": 128,
+   "speedMultiplier": 1,
+   "usesPower": true,
+   "repairing": null
+  },
+  "parent": "/obj/item/clockwork"
+ },
+ "/obj/item/clockwork/replica_fabricator/cyborg": {
+  "vars": {
+   "name": "cyborg fabricator",
+   "clockworkDesc": "A cyborg's internal fabricator."
+  },
+  "parent": "/obj/item/clockwork/replica_fabricator"
+ },
+ "/obj/item/clockwork/replica_fabricator/scarab": {
+  "vars": {
+   "name": "scarab fabricator",
+   "clockworkDesc": "A cogscarab's internal fabricator. It can only be successfully used by a cogscarab and requires power to function.",
+   "itemState": "nothing",
+   "wClass": 1,
+   "speedMultiplier": 0.5,
+   "debug": false
+  },
+  "parent": "/obj/item/clockwork/replica_fabricator"
+ },
+ "/obj/item/clockwork/replica_fabricator/scarab/debug": {
+  "vars": {
+   "clockworkDesc": "A cogscarab's internal fabricator. It can convert nearly any object into a Ratvarian variant.",
+   "usesPower": false,
+   "debug": true
+  },
+  "parent": "/obj/item/clockwork/replica_fabricator/scarab"
+ },
+ "/obj/item/clockwork/slab": {
+  "vars": {
+   "name": "clockwork slab",
+   "desc": "A strange metal tablet. A clock in the center turns around and around.",
+   "clockworkDesc": {
+    "$raw": "\"A link between you and the Celestial Derelict. It contains information, recites scripture, and is your most vital tool as a Servant.<br>"
+   },
+   "iconState": "dread_ipad",
+   "lefthandFile": "icons/mob/inhands/antag/clockwork_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/antag/clockwork_righthand.dmi",
+   "slotFlags": 512,
+   "wClass": 2,
+   "noCost": false,
+   "speedMultiplier": 1,
+   "selectedScripture": "Driver",
+   "recollecting": false,
+   "recollectionCategory": "Default",
+   "quickbound": [
+    {
+     "$type": "/datum/clockwork_scripture/abscond"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/ranged_ability/kindle"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/ranged_ability/hateful_manacles"
+    }
+   ],
+   "maximumQuickbound": 5
+  },
+  "parent": "/obj/item/clockwork"
+ },
+ "/obj/item/clockwork/slab/cyborg": {
+  "vars": {
+   "clockworkDesc": "A divine link to the Celestial Derelict, allowing for limited recital of scripture.",
+   "quickbound": [
+    {
+     "$type": "/datum/clockwork_scripture/abscond"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/ranged_ability/judicial_marker"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/ranged_ability/linked_vanguard"
+    }
+   ],
+   "maximumQuickbound": 6,
+   "actionsTypes": []
+  },
+  "parent": "/obj/item/clockwork/slab"
+ },
+ "/obj/item/clockwork/slab/cyborg/engineer": {
+  "vars": {
+   "quickbound": [
+    {
+     "$type": "/datum/clockwork_scripture/abscond"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/create_object/replicant"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/create_object/sigil_of_transmission"
+    }
+   ]
+  },
+  "parent": "/obj/item/clockwork/slab/cyborg"
+ },
+ "/obj/item/clockwork/slab/cyborg/janitor": {
+  "vars": {
+   "quickbound": [
+    {
+     "$type": "/datum/clockwork_scripture/abscond"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/create_object/replicant"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/create_object/sigil_of_transgression"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/create_object/ocular_warden"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/create_object/mania_motor"
+    }
+   ]
+  },
+  "parent": "/obj/item/clockwork/slab/cyborg"
+ },
+ "/obj/item/clockwork/slab/cyborg/medical": {
+  "vars": {
+   "quickbound": [
+    {
+     "$type": "/datum/clockwork_scripture/abscond"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/ranged_ability/linked_vanguard"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/ranged_ability/sentinels_compromise"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/create_object/vitality_matrix"
+    }
+   ]
+  },
+  "parent": "/obj/item/clockwork/slab/cyborg"
+ },
+ "/obj/item/clockwork/slab/cyborg/miner": {
+  "vars": {
+   "quickbound": [
+    {
+     "$type": "/datum/clockwork_scripture/abscond"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/ranged_ability/linked_vanguard"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/spatial_gateway"
+    }
+   ]
+  },
+  "parent": "/obj/item/clockwork/slab/cyborg"
+ },
+ "/obj/item/clockwork/slab/cyborg/peacekeeper": {
+  "vars": {
+   "quickbound": [
+    {
+     "$type": "/datum/clockwork_scripture/abscond"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/ranged_ability/hateful_manacles"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/ranged_ability/judicial_marker"
+    }
+   ]
+  },
+  "parent": "/obj/item/clockwork/slab/cyborg"
+ },
+ "/obj/item/clockwork/slab/cyborg/security": {
+  "vars": {
+   "quickbound": [
+    {
+     "$type": "/datum/clockwork_scripture/abscond"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/ranged_ability/hateful_manacles"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/ranged_ability/judicial_marker"
+    }
+   ]
+  },
+  "parent": "/obj/item/clockwork/slab/cyborg"
+ },
+ "/obj/item/clockwork/slab/cyborg/service": {
+  "vars": {
+   "quickbound": [
+    {
+     "$type": "/datum/clockwork_scripture/abscond"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/create_object/replicant"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/spatial_gateway"
+    },
+    {
+     "$type": "/datum/clockwork_scripture/create_object/clockwork_obelisk"
+    }
+   ]
+  },
+  "parent": "/obj/item/clockwork/slab/cyborg"
+ },
+ "/obj/item/clockwork/slab/debug": {
+  "vars": {
+   "speedMultiplier": 0,
+   "noCost": true
+  },
+  "parent": "/obj/item/clockwork/slab"
+ },
+ "/obj/item/clockwork/slab/internal": {
+  "vars": {
+   "name": "scripture motor",
+   "quickbound": [],
+   "noCost": true
+  },
+  "parent": "/obj/item/clockwork/slab"
+ },
+ "/obj/item/clockwork/weapon": {
+  "vars": {
+   "name": "clockwork weapon",
+   "desc": "Weaponized brass. Whould've thunk it?",
+   "clockworkDesc": "This shouldn't exist. Report it to a coder.",
+   "icon": "icons/obj/clockwork_objects.dmi",
+   "lefthandFile": "icons/mob/inhands/antag/clockwork_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/antag/clockwork_righthand.dmi"
+  },
+  "parent": "/obj/item/clockwork"
+ },
+ "/obj/item/clockwork/weapon/ratvarian_spear": {
+  "vars": {
+   "name": "ratvarian spear",
+   "desc": "A razor-sharp spear made of brass. It thrums with barely-contained energy.",
+   "clockworkDesc": "A powerful spear of Ratvarian making. It's more effective against enemy cultists and silicons.",
+   "iconState": "ratvarian_spear",
+   "itemState": "ratvarian_spear",
+   "force": 15,
+   "throwforce": 25,
+   "armourPenetration": 10,
+   "sharpness": 2,
+   "attackVerb": [
+    "stabbed",
+    "poked",
+    "slashed"
+   ],
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "wClass": 4,
+   "bonusBurn": 5
+  },
+  "parent": "/obj/item/clockwork/weapon"
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "/obj/item/greentext": {
+  "vars": {
+   "name": "greentext",
+   "desc": "No one knows what this massive tome does, but it feels <i><font color='green'>desirable</font></i> all the same...",
+   "wClass": 4,
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "greentext",
+   "colorAlteredMobs": [],
+   "resistanceFlags": 34,
+   "quiet": false
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/greentext/quiet": {
+  "vars": {
+   "quiet": true
+  },
+  "parent": "/obj/item/greentext"
+ }
+}

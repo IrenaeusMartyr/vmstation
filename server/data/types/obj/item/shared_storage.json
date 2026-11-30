@@ -1,0 +1,20 @@
+{
+ "/obj/item/shared_storage": {
+  "vars": {
+   "name": "paradox bag",
+   "desc": "Somehow, it's in two places at once.",
+   "icon": "icons/obj/storage.dmi",
+   "iconState": "cultpack",
+   "slotFlags": 1024,
+   "resistanceFlags": 64
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/shared_storage/red": {
+  "vars": {
+   "name": "paradox bag",
+   "desc": "Somehow, it's in two places at once."
+  },
+  "parent": "/obj/item/shared_storage"
+ }
+}

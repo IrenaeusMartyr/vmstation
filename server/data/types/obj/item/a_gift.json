@@ -1,0 +1,20 @@
+{
+ "/obj/item/a_gift": {
+  "vars": {
+   "name": "gift",
+   "desc": "PRESENTS!!!! eek!",
+   "icon": "icons/obj/storage.dmi",
+   "iconState": "giftdeliverypackage3",
+   "itemState": "gift",
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/a_gift/anything": {
+  "vars": {
+   "name": "christmas gift",
+   "desc": "It could be anything!"
+  },
+  "parent": "/obj/item/a_gift"
+ }
+}

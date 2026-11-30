@@ -1,0 +1,25 @@
+{
+ "/obj/item/lightreplacer": {
+  "vars": {
+   "name": "light replacer",
+   "desc": "A device to automatically replace lights. Refill with broken or working light bulbs, or sheets of glass.",
+   "icon": "icons/obj/janitor.dmi",
+   "iconState": "lightreplacer0",
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "wClass": 2,
+   "flags1": 32,
+   "slotFlags": 512,
+   "force": 8,
+   "maxUses": 20,
+   "uses": 10,
+   "increment": 5,
+   "decrement": 1,
+   "charge": 1,
+   "bulbShards": 0,
+   "shardsRequired": 4
+  },
+  "parent": "/obj/item"
+ }
+}

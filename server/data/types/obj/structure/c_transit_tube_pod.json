@@ -1,0 +1,12 @@
+{
+ "/obj/structure/c_transit_tube_pod": {
+  "vars": {
+   "name": "unattached transit tube pod",
+   "icon": "icons/obj/atmospherics/pipes/transit_tube.dmi",
+   "iconState": "pod",
+   "anchored": false,
+   "density": false
+  },
+  "parent": "/obj/structure"
+ }
+}

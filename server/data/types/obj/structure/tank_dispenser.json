@@ -1,0 +1,28 @@
+{
+ "/obj/structure/tank_dispenser": {
+  "vars": {
+   "name": "tank dispenser",
+   "desc": "A simple yet bulky storage device for gas tanks. Holds up to 10 oxygen tanks and 10 plasma tanks.",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "dispenser",
+   "density": true,
+   "anchored": true,
+   "maxIntegrity": 300,
+   "oxygentanks": 10,
+   "plasmatanks": 10
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/tank_dispenser/oxygen": {
+  "vars": {
+   "plasmatanks": 0
+  },
+  "parent": "/obj/structure/tank_dispenser"
+ },
+ "/obj/structure/tank_dispenser/plasma": {
+  "vars": {
+   "oxygentanks": 0
+  },
+  "parent": "/obj/structure/tank_dispenser"
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "/obj/item/newspaper": {
+  "vars": {
+   "name": "newspaper",
+   "desc": "An issue of The Griffon, the newspaper circulating aboard Nanotrasen Space Stations.",
+   "icon": "icons/obj/bureaucracy.dmi",
+   "iconState": "newspaper",
+   "lefthandFile": "icons/mob/inhands/misc/books_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/books_righthand.dmi",
+   "wClass": 2,
+   "attackVerb": [
+    "bapped"
+   ],
+   "screen": 0,
+   "pages": 0,
+   "currPage": 0,
+   "newsContent": [],
+   "scribble": "",
+   "scribblePage": null
+  },
+  "parent": "/obj/item"
+ }
+}

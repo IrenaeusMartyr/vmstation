@@ -1,0 +1,32 @@
+{
+ "/obj/item/station_charter": {
+  "vars": {
+   "name": "station charter",
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "scroll2",
+   "desc": {
+    "$raw": "\"An official document entrusting the governance of the station"
+   },
+   "used": false,
+   "nameType": "station",
+   "responseTimerId": null,
+   "approvalTime": 600
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/station_charter/flag": {
+  "vars": {
+   "name": "nanotrasen banner",
+   "icon": "icons/obj/banner.dmi",
+   "nameType": "planet",
+   "iconState": "banner",
+   "itemState": "banner",
+   "lefthandFile": "icons/mob/inhands/equipment/banners_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/banners_righthand.dmi",
+   "desc": "A cunning device used to claim ownership of planets.",
+   "wClass": 5,
+   "force": 15
+  },
+  "parent": "/obj/item/station_charter"
+ }
+}

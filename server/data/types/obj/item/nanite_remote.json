@@ -1,0 +1,32 @@
+{
+ "/obj/item/nanite_remote": {
+  "vars": {
+   "name": "nanite remote control",
+   "desc": "A device that can remotely control active nanites through wireless signals.",
+   "wClass": 2,
+   "reqAccess": [
+    29
+   ],
+   "icon": "icons/obj/device.dmi",
+   "iconState": "nanite_remote",
+   "itemFlags": 128,
+   "locked": false,
+   "mode": "Off",
+   "savedSettings": [],
+   "lastId": 0,
+   "code": 0,
+   "relayCode": 0
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/nanite_remote/comm": {
+  "vars": {
+   "name": "nanite communication remote",
+   "desc": "A device that can send text messages to specific programs.",
+   "iconState": "nanite_comm_remote",
+   "commCode": 0,
+   "commMessage": ""
+  },
+  "parent": "/obj/item/nanite_remote"
+ }
+}

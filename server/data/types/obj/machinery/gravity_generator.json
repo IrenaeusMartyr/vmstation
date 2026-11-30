@@ -1,0 +1,52 @@
+{
+ "/obj/machinery/gravity_generator": {
+  "vars": {
+   "name": "gravitational generator",
+   "desc": "A device which produces a graviton field when set up.",
+   "icon": "icons/obj/machines/gravity_generator.dmi",
+   "density": true,
+   "moveResist": 1e+31,
+   "usePower": 0,
+   "resistanceFlags": 115,
+   "spriteNumber": 0
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/gravity_generator/main": {
+  "vars": {
+   "iconState": "on_8",
+   "idlePowerUsage": 0,
+   "activePowerUsage": 3000,
+   "powerChannel": 3,
+   "spriteNumber": 8,
+   "usePower": 1,
+   "interactionFlagsMachine": 10,
+   "on": true,
+   "breaker": 1,
+   "parts": [],
+   "middle": null,
+   "chargingState": 0,
+   "chargeCount": 100,
+   "currentOverlay": null,
+   "brokenState": 0,
+   "setting": 1
+  },
+  "parent": "/obj/machinery/gravity_generator"
+ },
+ "/obj/machinery/gravity_generator/main/station": {
+  "vars": {},
+  "parent": "/obj/machinery/gravity_generator/main"
+ },
+ "/obj/machinery/gravity_generator/main/station/admin": {
+  "vars": {
+   "usePower": 0
+  },
+  "parent": "/obj/machinery/gravity_generator/main/station"
+ },
+ "/obj/machinery/gravity_generator/part": {
+  "vars": {
+   "mainPart": null
+  },
+  "parent": "/obj/machinery/gravity_generator"
+ }
+}

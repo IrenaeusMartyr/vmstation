@@ -1,0 +1,138 @@
+{
+ "/obj/machinery/plumbing": {
+  "vars": {
+   "name": "pipe thing",
+   "icon": "icons/obj/plumbing/plumbers.dmi",
+   "iconState": "pump",
+   "density": true,
+   "activePowerUsage": 30,
+   "usePower": 2,
+   "buffer": 50,
+   "reagentFlags": 16
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/plumbing/acclimator": {
+  "vars": {
+   "name": "chemical acclimator",
+   "desc": "An efficient cooler and heater for the perfect showering temperature or illicit chemical factory.",
+   "iconState": "acclimator",
+   "buffer": 200,
+   "targetTemperature": 300,
+   "allowedTemperatureDifference": 0,
+   "heaterCoefficient": 0.1,
+   "enabled": true
+  },
+  "parent": "/obj/machinery/plumbing"
+ },
+ "/obj/machinery/plumbing/input": {
+  "vars": {
+   "name": "input gate",
+   "desc": "Can be manually filled with reagents from containers.",
+   "iconState": "pipe_input",
+   "reagentFlags": 20
+  },
+  "parent": "/obj/machinery/plumbing"
+ },
+ "/obj/machinery/plumbing/output": {
+  "vars": {
+   "name": "output gate",
+   "desc": "A manual output for plumbing systems, for taking reagents directly into containers.",
+   "iconState": "pipe_output",
+   "reagentFlags": 24
+  },
+  "parent": "/obj/machinery/plumbing"
+ },
+ "/obj/machinery/plumbing/synthesizer": {
+  "vars": {
+   "name": "chemical synthesizer",
+   "desc": "Produces a single chemical at a given volume. Must be plumbed. Most effective when working in unison with other chemical synthesizers, heaters and filters.",
+   "iconState": "synthesizer",
+   "icon": "icons/obj/plumbing/plumbers.dmi",
+   "amount": 1,
+   "buffer": 5,
+   "reagentId": null,
+   "dispensableReagents": [
+    {
+     "$type": "/datum/reagent/aluminium"
+    },
+    {
+     "$type": "/datum/reagent/bromine"
+    },
+    {
+     "$type": "/datum/reagent/carbon"
+    },
+    {
+     "$type": "/datum/reagent/chlorine"
+    },
+    {
+     "$type": "/datum/reagent/copper"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol"
+    },
+    {
+     "$type": "/datum/reagent/fluorine"
+    },
+    {
+     "$type": "/datum/reagent/hydrogen"
+    },
+    {
+     "$type": "/datum/reagent/iodine"
+    },
+    {
+     "$type": "/datum/reagent/iron"
+    },
+    {
+     "$type": "/datum/reagent/lithium"
+    },
+    {
+     "$type": "/datum/reagent/mercury"
+    },
+    {
+     "$type": "/datum/reagent/nitrogen"
+    },
+    {
+     "$type": "/datum/reagent/oxygen"
+    },
+    {
+     "$type": "/datum/reagent/phosphorus"
+    },
+    {
+     "$type": "/datum/reagent/potassium"
+    },
+    {
+     "$type": "/datum/reagent/uranium/radium"
+    },
+    {
+     "$type": "/datum/reagent/silicon"
+    },
+    {
+     "$type": "/datum/reagent/silver"
+    },
+    {
+     "$type": "/datum/reagent/sodium"
+    },
+    {
+     "$type": "/datum/reagent/stable_plasma"
+    },
+    {
+     "$type": "/datum/reagent/consumable/sugar"
+    },
+    {
+     "$type": "/datum/reagent/sulfur"
+    },
+    {
+     "$type": "/datum/reagent/toxin/acid"
+    },
+    {
+     "$type": "/datum/reagent/water"
+    },
+    {
+     "$type": "/datum/reagent/fuel"
+    }
+   ]
+  },
+  "parent": "/obj/machinery/plumbing"
+ }
+}

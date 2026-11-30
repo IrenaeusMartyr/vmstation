@@ -1,0 +1,13 @@
+{
+ "/obj/structure/mopbucket": {
+  "vars": {
+   "name": "mop bucket",
+   "desc": "Fill it with water, but don't forget a mop!",
+   "icon": "icons/obj/janitor.dmi",
+   "iconState": "mopbucket",
+   "density": true,
+   "amountPerTransferFromThis": 5
+  },
+  "parent": "/obj/structure"
+ }
+}

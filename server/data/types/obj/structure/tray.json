@@ -1,0 +1,29 @@
+{
+ "/obj/structure/tray": {
+  "vars": {
+   "icon": "icons/obj/stationobjs.dmi",
+   "density": true,
+   "connected": null,
+   "anchored": true,
+   "passFlags": 64,
+   "maxIntegrity": 350
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/tray/c_tray": {
+  "vars": {
+   "name": "crematorium tray",
+   "desc": "Apply body before burning.",
+   "iconState": "cremat"
+  },
+  "parent": "/obj/structure/tray"
+ },
+ "/obj/structure/tray/m_tray": {
+  "vars": {
+   "name": "morgue tray",
+   "desc": "Apply corpse before closing.",
+   "iconState": "morguet"
+  },
+  "parent": "/obj/structure/tray"
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "/obj/machinery": {
+  "vars": {
+   "name": "machinery",
+   "icon": "icons/obj/stationobjs.dmi",
+   "desc": "Some kind of machine.",
+   "verbSay": "beeps",
+   "verbYell": "blares",
+   "pressureResistance": 15,
+   "maxIntegrity": 200,
+   "layer": 2.9,
+   "anchored": true,
+   "interactionFlagsAtom": 6,
+   "stat": 0,
+   "usePower": 1,
+   "idlePowerUsage": 0,
+   "activePowerUsage": 0,
+   "powerChannel": 1,
+   "wireCompatible": false,
+   "componentParts": null,
+   "panelOpen": false,
+   "stateOpen": false,
+   "criticalMachine": false,
+   "occupant": null,
+   "speedProcess": false,
+   "damageDeflection": 0,
+   "regionAccess": null,
+   "headSubordinates": null,
+   "authenticated": 0,
+   "interactionFlagsMachine": 92,
+   "fairMarketPrice": 69,
+   "marketVerb": "Customer",
+   "paymentDepartment": "ENG"
+  },
+  "parent": "/obj"
+ }
+}

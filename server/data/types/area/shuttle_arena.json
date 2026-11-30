@@ -1,0 +1,10 @@
+{
+ "/area/shuttle_arena": {
+  "vars": {
+   "name": "arena",
+   "hasGravity": 1,
+   "requiresPower": false
+  },
+  "parent": "/area"
+ }
+}

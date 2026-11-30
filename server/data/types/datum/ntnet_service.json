@@ -1,0 +1,9 @@
+{
+ "/datum/ntnet_service": {
+  "vars": {
+   "name": "Unidentified Network Service",
+   "networksById": []
+  },
+  "parent": "/datum"
+ }
+}

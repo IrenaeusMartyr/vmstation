@@ -1,0 +1,24 @@
+{
+ "/obj/structure/ice_stasis": {
+  "vars": {
+   "name": "ice block",
+   "desc": "A massive block of ice. You can see something vaguely humanoid inside.",
+   "icon": "icons/obj/slimecrossing.dmi",
+   "iconState": "frozen",
+   "density": true,
+   "maxIntegrity": 100,
+   "armor": {
+    "melee": 30,
+    "bullet": 50,
+    "laser": -50,
+    "energy": -50,
+    "bomb": 0,
+    "bio": 100,
+    "rad": 100,
+    "fire": -80,
+    "acid": 30
+   }
+  },
+  "parent": "/obj/structure"
+ }
+}

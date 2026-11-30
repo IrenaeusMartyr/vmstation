@@ -1,0 +1,21 @@
+{
+ "/obj/item/batterer": {
+  "vars": {
+   "name": "mind batterer",
+   "desc": "A strange device with twin antennas.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "batterer",
+   "throwforce": 5,
+   "wClass": 1,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "flags1": 32,
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "timesUsed": 0,
+   "maxUses": 2
+  },
+  "parent": "/obj/item"
+ }
+}

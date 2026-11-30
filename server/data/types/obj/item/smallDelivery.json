@@ -1,0 +1,14 @@
+{
+ "/obj/item/smallDelivery": {
+  "vars": {
+   "name": "parcel",
+   "desc": "A brown paper delivery parcel.",
+   "icon": "icons/obj/storage.dmi",
+   "iconState": "deliverypackage3",
+   "itemState": "deliverypackage",
+   "giftwrapped": 0,
+   "sortTag": 0
+  },
+  "parent": "/obj/item"
+ }
+}

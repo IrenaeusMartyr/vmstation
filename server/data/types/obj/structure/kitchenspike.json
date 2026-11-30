@@ -1,0 +1,16 @@
+{
+ "/obj/structure/kitchenspike": {
+  "vars": {
+   "name": "meat spike",
+   "icon": "icons/obj/kitchen.dmi",
+   "iconState": "spike",
+   "desc": "A spike for collecting meat from animals.",
+   "density": true,
+   "anchored": true,
+   "buckleLying": 0,
+   "canBuckle": 1,
+   "maxIntegrity": 250
+  },
+  "parent": "/obj/structure"
+ }
+}

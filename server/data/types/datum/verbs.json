@@ -1,0 +1,57 @@
+{
+ "/datum/verbs": {
+  "vars": {
+   "abstract": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/verbs/menu": {
+  "vars": {
+   "checkbox": 0
+  },
+  "parent": "/datum/verbs"
+ },
+ "/datum/verbs/menu/Icon": {
+  "vars": {},
+  "parent": "/datum/verbs/menu"
+ },
+ "/datum/verbs/menu/Icon/Scaling": {
+  "vars": {
+   "checkbox": 1,
+   "name": "Scaling Mode",
+   "default": {
+    "$type": "/datum/verbs/menu/Icon/Scaling/verb/NN"
+   }
+  },
+  "parent": "/datum/verbs/menu/Icon"
+ },
+ "/datum/verbs/menu/Icon/Size": {
+  "vars": {
+   "checkbox": 1,
+   "default": {
+    "$type": "/datum/verbs/menu/Icon/Size/verb/iconstretchtofit"
+   }
+  },
+  "parent": "/datum/verbs/menu/Icon"
+ },
+ "/datum/verbs/menu/Settings": {
+  "vars": {},
+  "parent": "/datum/verbs/menu"
+ },
+ "/datum/verbs/menu/Settings/Ghost": {
+  "vars": {},
+  "parent": "/datum/verbs/menu/Settings"
+ },
+ "/datum/verbs/menu/Settings/Ghost/chatterbox": {
+  "vars": {
+   "name": "Chat Box Spam"
+  },
+  "parent": "/datum/verbs/menu/Settings/Ghost"
+ },
+ "/datum/verbs/menu/Settings/Ghost/chatterbox/Events": {
+  "vars": {
+   "name": "Events"
+  },
+  "parent": "/datum/verbs/menu/Settings/Ghost/chatterbox"
+ }
+}

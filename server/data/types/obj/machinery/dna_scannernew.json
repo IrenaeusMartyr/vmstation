@@ -1,0 +1,31 @@
+{
+ "/obj/machinery/dna_scannernew": {
+  "vars": {
+   "name": " DNA scanner",
+   "desc": "It scans DNA structures.",
+   "icon": "icons/obj/machines/cloning.dmi",
+   "iconState": "scanner",
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 50,
+   "activePowerUsage": 300,
+   "occupantTypecache": [
+    {
+     "$type": "/mob/living"
+    },
+    {
+     "$type": "/obj/item/bodypart/head"
+    },
+    {
+     "$type": "/obj/item/organ/brain"
+    }
+   ],
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/clonescanner"
+   },
+   "locked": false,
+   "breakoutTime": 1200
+  },
+  "parent": "/obj/machinery"
+ }
+}

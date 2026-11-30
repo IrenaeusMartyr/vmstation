@@ -1,0 +1,45 @@
+{
+ "/obj/structure/glowshroom": {
+  "vars": {
+   "name": "glowshroom",
+   "desc": "Mycena Bregprox, a species of mushroom that glows in the dark.",
+   "anchored": true,
+   "opacity": 0,
+   "density": false,
+   "icon": "icons/obj/lighting.dmi",
+   "iconState": "glowshroom",
+   "layer": 2.08,
+   "maxIntegrity": 30,
+   "delay": 1200,
+   "floor": 0,
+   "generation": 1,
+   "spreadIntoAdjacentChance": 60,
+   "myseed": {
+    "$type": "/obj/item/seeds/glowshroom"
+   }
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/glowshroom/glowcap": {
+  "vars": {
+   "name": "glowcap",
+   "desc": "Mycena Ruthenia, a species of mushroom that, while it does glow in the dark, is not actually bioluminescent.",
+   "iconState": "glowcap",
+   "myseed": {
+    "$type": "/obj/item/seeds/glowshroom/glowcap"
+   }
+  },
+  "parent": "/obj/structure/glowshroom"
+ },
+ "/obj/structure/glowshroom/shadowshroom": {
+  "vars": {
+   "name": "shadowshroom",
+   "desc": "Mycena Umbra, a species of mushroom that emits shadow instead of light.",
+   "iconState": "shadowshroom",
+   "myseed": {
+    "$type": "/obj/item/seeds/glowshroom/shadowshroom"
+   }
+  },
+  "parent": "/obj/structure/glowshroom"
+ }
+}

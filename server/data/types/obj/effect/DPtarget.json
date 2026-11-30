@@ -1,0 +1,13 @@
+{
+ "/obj/effect/DPtarget": {
+  "vars": {
+   "name": "Landing Zone Indicator",
+   "desc": "A holographic projection designating the landing zone of something. It's probably best to stand back.",
+   "icon": "icons/mob/actions/actions_items.dmi",
+   "iconState": "sniper_zoom",
+   "layer": 2.75,
+   "lightRange": 2
+  },
+  "parent": "/obj/effect"
+ }
+}

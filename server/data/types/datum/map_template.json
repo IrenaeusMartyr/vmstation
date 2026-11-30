@@ -1,0 +1,1677 @@
+{
+ "/datum/map_template": {
+  "vars": {
+   "name": "Default Template Name",
+   "width": 0,
+   "height": 0,
+   "mappath": null,
+   "loaded": 0,
+   "keepCachedMap": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/map_template/hilbertshotel": {
+  "vars": {
+   "name": "Hilbert's Hotel Room",
+   "mappath": "_maps/templates/hilbertshotel.dmm",
+   "landingZoneRelativeX": 2,
+   "landingZoneRelativeY": 8
+  },
+  "parent": "/datum/map_template"
+ },
+ "/datum/map_template/hilbertshotel/empty": {
+  "vars": {
+   "name": "Empty Hilbert's Hotel Room",
+   "mappath": "_maps/templates/hilbertshotelempty.dmm"
+  },
+  "parent": "/datum/map_template/hilbertshotel"
+ },
+ "/datum/map_template/hilbertshotel/lore": {
+  "vars": {
+   "name": "Doctor Hilbert's Deathbed",
+   "mappath": "_maps/templates/hilbertshotellore.dmm"
+  },
+  "parent": "/datum/map_template/hilbertshotel"
+ },
+ "/datum/map_template/hilbertshotelstorage": {
+  "vars": {
+   "name": "Hilbert's Hotel Storage",
+   "mappath": "_maps/templates/hilbertshotelstorage.dmm"
+  },
+  "parent": "/datum/map_template"
+ },
+ "/datum/map_template/ruin": {
+  "vars": {
+   "name": null,
+   "id": null,
+   "description": {
+    "$raw": "\"In the middle of a clearing in the rockface, there's a chest filled with gold coins with Spanish engravings."
+   },
+   "unpickable": false,
+   "alwaysPlace": false,
+   "placementWeight": 1,
+   "cost": 0,
+   "allowDuplicates": true,
+   "alwaysSpawnWith": null,
+   "neverSpawnWith": null,
+   "prefix": null,
+   "suffix": null
+  },
+  "parent": "/datum/map_template"
+ },
+ "/datum/map_template/ruin/lavaland": {
+  "vars": {
+   "prefix": "_maps/RandomRuins/LavaRuins/"
+  },
+  "parent": "/datum/map_template/ruin"
+ },
+ "/datum/map_template/ruin/lavaland/ash_walker": {
+  "vars": {
+   "name": "Ash Walker Nest",
+   "id": "ash-walker",
+   "description": {
+    "$raw": "\"A race of unbreathing lizards live here, that run faster than a human can, worship a broken dead city, and are capable of reproducing by something involving tentacles?"
+   },
+   "suffix": "lavaland_surface_ash_walker1.dmm",
+   "cost": 20,
+   "allowDuplicates": false
+  },
+  "parent": "/datum/map_template/ruin/lavaland"
+ },
+ "/datum/map_template/ruin/lavaland/biodome": {
+  "vars": {
+   "cost": 5,
+   "allowDuplicates": false
+  },
+  "parent": "/datum/map_template/ruin/lavaland"
+ },
+ "/datum/map_template/ruin/lavaland/biodome/beach": {
+  "vars": {
+   "name": "Biodome Beach",
+   "id": "biodome-beach",
+   "description": {
+    "$raw": "\"Seemingly plucked from a tropical destination, this beach is calm and cool, with the salty waves roaring softly in the background."
+   },
+   "suffix": "lavaland_biodome_beach.dmm"
+  },
+  "parent": "/datum/map_template/ruin/lavaland/biodome"
+ },
+ "/datum/map_template/ruin/lavaland/biodome/clown": {
+  "vars": {
+   "name": "Biodome Clown Planet",
+   "id": "biodome-clown",
+   "description": "WELCOME TO CLOWN PLANET! HONK HONK HONK etc.!",
+   "suffix": "lavaland_biodome_clown_planet.dmm"
+  },
+  "parent": "/datum/map_template/ruin/lavaland/biodome"
+ },
+ "/datum/map_template/ruin/lavaland/biodome/winter": {
+  "vars": {
+   "name": "Biodome Winter",
+   "id": "biodome-winter",
+   "description": {
+    "$raw": "\"For those getaways where you want to get back to nature, but you don't want to leave the fortified military compound where you spend your days."
+   },
+   "suffix": "lavaland_surface_biodome_winter.dmm"
+  },
+  "parent": "/datum/map_template/ruin/lavaland/biodome"
+ },
+ "/datum/map_template/ruin/lavaland/blood_drunk_miner": {
+  "vars": {
+   "name": "Blood-Drunk Miner",
+   "id": "blooddrunk",
+   "description": "A strange arrangement of stone tiles and an insane, beastly miner contemplating them.",
+   "suffix": "lavaland_surface_blooddrunk1.dmm",
+   "cost": 0,
+   "allowDuplicates": false
+  },
+  "parent": "/datum/map_template/ruin/lavaland"
+ },
+ "/datum/map_template/ruin/lavaland/blood_drunk_miner/guidance": {
+  "vars": {
+   "name": "Blood-Drunk Miner (Guidance)",
+   "suffix": "lavaland_surface_blooddrunk2.dmm"
+  },
+  "parent": "/datum/map_template/ruin/lavaland/blood_drunk_miner"
+ },
+ "/datum/map_template/ruin/lavaland/blood_drunk_miner/hunter": {
+  "vars": {
+   "name": "Blood-Drunk Miner (Hunter)",
+   "suffix": "lavaland_surface_blooddrunk3.dmm"
+  },
+  "parent": "/datum/map_template/ruin/lavaland/blood_drunk_miner"
+ },
+ "/datum/map_template/ruin/lavaland/cube": {
+  "vars": {
+   "name": "The Wishgranter Cube",
+   "id": "wishgranter-cube",
+   "description": "Nothing good can come from this. Learn from their mistakes and turn around.",
+   "suffix": "lavaland_surface_cube.dmm",
+   "cost": 10,
+   "allowDuplicates": false
+  },
+  "parent": "/datum/map_template/ruin/lavaland"
+ },
+ "/datum/map_template/ruin/lavaland/cultaltar": {
+  "vars": {
+   "name": "Summoning Ritual",
+   "id": "cultaltar",
+   "description": "A place of vile worship, the scrawling of blood in the middle glowing eerily. A demonic laugh echoes throughout the caverns.",
+   "suffix": "lavaland_surface_cultaltar.dmm",
+   "allowDuplicates": false,
+   "cost": 10
+  },
+  "parent": "/datum/map_template/ruin/lavaland"
+ },
+ "/datum/map_template/ruin/lavaland/fountain": {
+  "vars": {
+   "name": "Fountain Hall",
+   "id": "fountain",
+   "description": "The fountain has a warning on the side. DANGER: May have undeclared side effects that only become obvious when implemented.",
+   "suffix": "lavaland_surface_fountain_hall.dmm",
+   "cost": 5
+  },
+  "parent": "/datum/map_template/ruin/lavaland"
+ },
+ "/datum/map_template/ruin/lavaland/free_golem": {
+  "vars": {
+   "name": "Free Golem Ship",
+   "id": "golem-ship",
+   "description": {
+    "$raw": "\"Lumbering humanoids, made out of precious metals, move inside this ship. They frequently leave to mine more minerals, which they somehow turn into more of them."
+   },
+   "cost": 20,
+   "suffix": "lavaland_surface_golem_ship.dmm",
+   "allowDuplicates": false
+  },
+  "parent": "/datum/map_template/ruin/lavaland"
+ },
+ "/datum/map_template/ruin/lavaland/gaia": {
+  "vars": {
+   "name": "Patch of Eden",
+   "id": "gaia",
+   "description": "Who would have thought that such a peaceful place could be on such a horrific planet?",
+   "cost": 5,
+   "suffix": "lavaland_surface_gaia.dmm",
+   "allowDuplicates": false
+  },
+  "parent": "/datum/map_template/ruin/lavaland"
+ },
+ "/datum/map_template/ruin/lavaland/hermit": {
+  "vars": {
+   "name": "Makeshift Shelter",
+   "id": "hermitcave",
+   "description": "A place of shelter for a lone hermit, scraping by to live another day.",
+   "suffix": "lavaland_surface_hermit.dmm",
+   "allowDuplicates": false,
+   "cost": 10
+  },
+  "parent": "/datum/map_template/ruin/lavaland"
+ },
+ "/datum/map_template/ruin/lavaland/hierophant": {
+  "vars": {
+   "name": "Hierophant's Arena",
+   "id": "hierophant",
+   "description": "A strange, square chunk of metal of massive size. Inside awaits only death and many, many squares.",
+   "suffix": "lavaland_surface_hierophant.dmm",
+   "alwaysPlace": true,
+   "allowDuplicates": false
+  },
+  "parent": "/datum/map_template/ruin/lavaland"
+ },
+ "/datum/map_template/ruin/lavaland/miningripley": {
+  "vars": {
+   "name": "Ripley",
+   "id": "ripley",
+   "description": "A heavily-damaged mining ripley, property of a very unfortunate miner. You might have to do a bit of work to fix this thing up.",
+   "suffix": "lavaland_surface_random_ripley.dmm",
+   "allowDuplicates": false,
+   "cost": 5
+  },
+  "parent": "/datum/map_template/ruin/lavaland"
+ },
+ "/datum/map_template/ruin/lavaland/pizza": {
+  "vars": {
+   "name": "Ruined Pizza Party",
+   "id": "pizza",
+   "description": "Little Timmy's birthday pizza bash took a turn for the worse when a bluespace anomaly passed by.",
+   "suffix": "lavaland_surface_pizzaparty.dmm",
+   "allowDuplicates": false,
+   "cost": 5
+  },
+  "parent": "/datum/map_template/ruin/lavaland"
+ },
+ "/datum/map_template/ruin/lavaland/puzzle": {
+  "vars": {
+   "name": "Ancient Puzzle",
+   "id": "puzzle",
+   "description": "Mystery to be solved.",
+   "suffix": "lavaland_surface_puzzle.dmm",
+   "cost": 5
+  },
+  "parent": "/datum/map_template/ruin/lavaland"
+ },
+ "/datum/map_template/ruin/lavaland/ratvar": {
+  "vars": {
+   "name": "Dead God",
+   "id": "ratvar",
+   "description": "Ratvar's final resting place.",
+   "suffix": "lavaland_surface_dead_ratvar.dmm",
+   "cost": 0,
+   "allowDuplicates": false
+  },
+  "parent": "/datum/map_template/ruin/lavaland"
+ },
+ "/datum/map_template/ruin/lavaland/seed_vault": {
+  "vars": {
+   "name": "Seed Vault",
+   "id": "seed-vault",
+   "description": {
+    "$raw": "\"The creators of these vaults were a highly advanced and benevolent race, and launched many into the stars, hoping to aid fledgling civilizations."
+   },
+   "suffix": "lavaland_surface_seed_vault.dmm",
+   "cost": 10,
+   "allowDuplicates": false
+  },
+  "parent": "/datum/map_template/ruin/lavaland"
+ },
+ "/datum/map_template/ruin/lavaland/sin": {
+  "vars": {
+   "cost": 10,
+   "allowDuplicates": false
+  },
+  "parent": "/datum/map_template/ruin/lavaland"
+ },
+ "/datum/map_template/ruin/lavaland/sin/envy": {
+  "vars": {
+   "name": "Ruin of Envy",
+   "id": "envy",
+   "description": "When you get what they have, then you'll finally be happy.",
+   "suffix": "lavaland_surface_envy.dmm"
+  },
+  "parent": "/datum/map_template/ruin/lavaland/sin"
+ },
+ "/datum/map_template/ruin/lavaland/sin/gluttony": {
+  "vars": {
+   "name": "Ruin of Gluttony",
+   "id": "gluttony",
+   "description": "If you eat enough, then eating will be all that you do.",
+   "suffix": "lavaland_surface_gluttony.dmm"
+  },
+  "parent": "/datum/map_template/ruin/lavaland/sin"
+ },
+ "/datum/map_template/ruin/lavaland/sin/greed": {
+  "vars": {
+   "name": "Ruin of Greed",
+   "id": "greed",
+   "description": {
+    "$raw": "\"Sure you don't need magical powers, but you WANT them, and"
+   },
+   "suffix": "lavaland_surface_greed.dmm"
+  },
+  "parent": "/datum/map_template/ruin/lavaland/sin"
+ },
+ "/datum/map_template/ruin/lavaland/sin/pride": {
+  "vars": {
+   "name": "Ruin of Pride",
+   "id": "pride",
+   "description": "Wormhole lifebelts are for LOSERS, whom you are better than.",
+   "suffix": "lavaland_surface_pride.dmm"
+  },
+  "parent": "/datum/map_template/ruin/lavaland/sin"
+ },
+ "/datum/map_template/ruin/lavaland/sin/sloth": {
+  "vars": {
+   "name": "Ruin of Sloth",
+   "id": "sloth",
+   "description": "...",
+   "suffix": "lavaland_surface_sloth.dmm",
+   "cost": 0
+  },
+  "parent": "/datum/map_template/ruin/lavaland/sin"
+ },
+ "/datum/map_template/ruin/lavaland/survivalcapsule": {
+  "vars": {
+   "name": "Survival Capsule Ruins",
+   "id": "survivalcapsule",
+   "description": "What was once sanctuary to the common miner, is now their tomb.",
+   "suffix": "lavaland_surface_survivalpod.dmm",
+   "cost": 5
+  },
+  "parent": "/datum/map_template/ruin/lavaland"
+ },
+ "/datum/map_template/ruin/lavaland/swarmer_boss": {
+  "vars": {
+   "name": "Crashed Shuttle",
+   "id": "swarmerboss",
+   "description": "A Syndicate shuttle had an unfortunate stowaway...",
+   "suffix": "lavaland_surface_swarmer_crash.dmm",
+   "allowDuplicates": false,
+   "cost": 20
+  },
+  "parent": "/datum/map_template/ruin/lavaland"
+ },
+ "/datum/map_template/ruin/lavaland/syndicate_base": {
+  "vars": {
+   "name": "Syndicate Lava Base",
+   "id": "lava-base",
+   "description": "A secret base researching illegal bioweapons, it is closely guarded by an elite team of syndicate agents.",
+   "suffix": "lavaland_surface_syndicate_base1.dmm",
+   "cost": 20,
+   "allowDuplicates": false
+  },
+  "parent": "/datum/map_template/ruin/lavaland"
+ },
+ "/datum/map_template/ruin/lavaland/ufo_crash": {
+  "vars": {
+   "name": "UFO Crash",
+   "id": "ufo-crash",
+   "description": "Turns out that keeping your abductees unconscious is really important. Who knew?",
+   "suffix": "lavaland_surface_ufo_crash.dmm",
+   "cost": 5
+  },
+  "parent": "/datum/map_template/ruin/lavaland"
+ },
+ "/datum/map_template/ruin/lavaland/xeno_nest": {
+  "vars": {
+   "name": "Xenomorph Nest",
+   "id": "xeno-nest",
+   "description": {
+    "$raw": "\"These xenomorphs got bored of horrifically slaughtering people on space stations, and have settled down on a nice lava-filled hellscape to focus on what's really important in life."
+   },
+   "suffix": "lavaland_surface_xeno_nest.dmm",
+   "cost": 20
+  },
+  "parent": "/datum/map_template/ruin/lavaland"
+ },
+ "/datum/map_template/ruin/space": {
+  "vars": {
+   "prefix": "_maps/RandomRuins/SpaceRuins/",
+   "cost": 1,
+   "allowDuplicates": false
+  },
+  "parent": "/datum/map_template/ruin"
+ },
+ "/datum/map_template/ruin/space/abandonedteleporter": {
+  "vars": {
+   "id": "abandonedteleporter",
+   "suffix": "abandonedteleporter.dmm",
+   "name": "Abandoned Teleporter",
+   "description": {
+    "$raw": "\"In space construction the teleporter is often the first system brought online."
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/asteroid1": {
+  "vars": {
+   "id": "asteroid1",
+   "suffix": "asteroid1.dmm",
+   "name": "Asteroid 1",
+   "description": "I-spy with my little eye, something beginning with R."
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/asteroid2": {
+  "vars": {
+   "id": "asteroid2",
+   "suffix": "asteroid2.dmm",
+   "name": "Asteroid 2",
+   "description": "Oh my god, a giant rock!"
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/asteroid3": {
+  "vars": {
+   "id": "asteroid3",
+   "suffix": "asteroid3.dmm",
+   "name": "Asteroid 3",
+   "description": "This asteroid floating in space has no official designation, because the scientist that discovered it deemed it 'super dull'."
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/asteroid4": {
+  "vars": {
+   "id": "asteroid4",
+   "suffix": "asteroid4.dmm",
+   "name": "Asteroid 4",
+   "description": {
+    "$raw": "\"Nanotrasen Escape Pods have a 100%* success rate, and a 99%* customer satisfaction rate."
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/asteroid5": {
+  "vars": {
+   "id": "asteroid5",
+   "suffix": "asteroid5.dmm",
+   "name": "Asteroid 5",
+   "description": "Oh my god, another giant rock!"
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/bigderelict1": {
+  "vars": {
+   "id": "bigderelict1",
+   "suffix": "bigderelict1.dmm",
+   "name": "Derelict Tradepost",
+   "description": {
+    "$raw": "\"A once-bustling tradestation that handled imports and exports from nearby stations now lays eerily dormant."
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/bus": {
+  "vars": {
+   "id": "bus",
+   "suffix": "bus.dmm",
+   "name": "Waylaid Buses",
+   "description": {
+    "$raw": "\"There seems to be a pair of buses that pulled over for repairs. What were they doing...? Their shipment sure  seems to be filled with a strange mix."
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/caravanambush": {
+  "vars": {
+   "id": "space/caravanambush",
+   "suffix": "caravanambush.dmm",
+   "name": "Syndicate Ambush",
+   "description": {
+    "$raw": "\"A caravan route used by passing cargo freights has been ambushed by a salvage team manned by the syndicate."
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/cat_experiments": {
+  "vars": {
+   "id": "meow",
+   "suffix": "mrow_thats_right.dmm",
+   "name": "Feline-Human Combination Den",
+   "description": {
+    "$raw": "\"With heated debates over the legality of the catperson and their status in the workforce, there's always a place for the blackmarket to slip in for some cash. Whether the results"
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/cloning_facility": {
+  "vars": {
+   "id": "cloning_facility",
+   "suffix": "cloning_facility.dmm",
+   "name": "Ancient Cloning Lab",
+   "description": "An experimental cloning lab snapped off from an ancient ship. The cloner model inside lacks many modern functionalities and security measures."
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/crashedclownship": {
+  "vars": {
+   "id": "crashedclownship",
+   "suffix": "crashedclownship.dmm",
+   "name": "Crashed Clown Ship",
+   "description": {
+    "$raw": "\"For centuries the promise of a new clown homeworld has been the siren call for countless clown vessels."
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/crashedship": {
+  "vars": {
+   "id": "crashedship",
+   "suffix": "crashedship.dmm",
+   "name": "Crashed Ship",
+   "description": {
+    "$raw": "\"Among civilian vessels the most common cause of tragedy is lack of food."
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/deep_storage": {
+  "vars": {
+   "id": "deep-storage",
+   "suffix": "deepstorage.dmm",
+   "name": "Survivalist Bunker",
+   "description": {
+    "$raw": "\"Assume the best, prepare for the worst. Generally, you should do so by digging a three-man heavily fortified bunker into a giant unused asteroid."
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/derelict1": {
+  "vars": {
+   "id": "derelict1",
+   "suffix": "derelict1.dmm",
+   "name": "Derelict 1",
+   "description": {
+    "$raw": "\"Nothing to see here citizen, move along, certainly no xeno outbreaks on this piece of station debris. That purple stuff? It's uh... station nectar."
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/derelict2": {
+  "vars": {
+   "id": "derelict2",
+   "suffix": "derelict2.dmm",
+   "name": "Dinner for Two",
+   "description": {
+    "$raw": "\"Oh this is the night\\n"
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/derelict3": {
+  "vars": {
+   "id": "derelict3",
+   "suffix": "derelict3.dmm",
+   "name": "Derelict 3",
+   "description": "These hulks were once part of a larger structure, where the three great \\[REDACTED\\] were forged."
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/derelict4": {
+  "vars": {
+   "id": "derelict4",
+   "suffix": "derelict4.dmm",
+   "name": "Derelict 4",
+   "description": {
+    "$raw": "\"CentCom ferries have never crashed, will never crash, there is no current investigation into a crashed ferry, and we will not let Internal Affairs trample over high security"
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/derelict5": {
+  "vars": {
+   "id": "derelict5",
+   "suffix": "derelict5.dmm",
+   "name": "Derelict 5",
+   "description": "The plan is, we put a whole bunch of crates full of treasure in this disused warehouse, launch it into space, and then ignore it. Forever."
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/derelict6": {
+  "vars": {
+   "id": "derelict6",
+   "suffix": "derelict6.dmm",
+   "name": "Derelict 6",
+   "description": {
+    "$raw": "\"The hush-hush of Nanotrasen when it comes to stations seemingly vanishing off the radar is an interesting topic, theories of nuclear destruction float about while Nanotrasen"
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/djstation": {
+  "vars": {
+   "id": "djstation",
+   "suffix": "djstation.dmm",
+   "name": "DJ Station",
+   "description": {
+    "$raw": "\"Until very recently this pirate radio station was used to harangue local space stations over a variety of perceived \\\"ethics violations\\\"."
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/empty_shell": {
+  "vars": {
+   "id": "empty-shell",
+   "suffix": "emptyshell.dmm",
+   "name": "Empty Shell",
+   "description": "Cosy, rural property available for young professional couple. Only twelve parsecs from the nearest hyperspace lane!"
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/gas_the_lizards": {
+  "vars": {
+   "id": "gas-the-lizards",
+   "suffix": "gasthelizards.dmm",
+   "name": "Disposal Facility 17",
+   "description": "Gas efficiency at 95.6%, fluid elimination at 96.2%. Will require renewed supplies of 'carpet' before the end of the quarter."
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/gondoland": {
+  "vars": {
+   "id": "gondolaasteroid",
+   "suffix": "gondolaasteroid.dmm",
+   "name": "Gondoland",
+   "description": "Just an ordinary rock- wait, what's that thing?"
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/hilbertresearchfacility": {
+  "vars": {
+   "id": "hilbert_facility",
+   "suffix": "hilbertshoteltestingsite.dmm",
+   "name": "Hilbert Research Facility",
+   "description": "A research facility of great bluespace discoveries. Long since abandoned, willingly or not..."
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/intact_empty_ship": {
+  "vars": {
+   "id": "intact-empty-ship",
+   "suffix": "intactemptyship.dmm",
+   "name": "Authorship",
+   "description": "Just somewhere quiet, where I can focus on my work with no interruptions."
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/listeningstation": {
+  "vars": {
+   "id": "listeningstation",
+   "suffix": "listeningstation.dmm",
+   "name": "Syndicate Listening Station",
+   "description": {
+    "$raw": "\"Listening stations form the backbone of the syndicate's information-gathering operations."
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/mech_transport": {
+  "vars": {
+   "id": "mech-transport",
+   "suffix": "mechtransport.dmm",
+   "name": "CF Corsair",
+   "description": "Well, when is it getting here? I have bills to pay; very well-armed clients who want their shipments as soon as possible! I don't care, just find it!"
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/merchantdock": {
+  "vars": {
+   "id": "merchantdock",
+   "suffix": "merchantdock.dmm",
+   "name": "Merchant Dock",
+   "description": "An active merchant vessel."
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/miracle": {
+  "vars": {
+   "id": "miracle",
+   "suffix": "miracle.dmm",
+   "name": "Ordinary Space Tile",
+   "description": "Absolutely nothing strange going on here, please move along, plenty more space to see right this way!"
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/oldAIsat": {
+  "vars": {
+   "id": "oldAIsat",
+   "suffix": "oldAIsat.dmm",
+   "name": "Abandoned Telecommunications Satellite",
+   "description": {
+    "$raw": "\"When the inspector told the employees that they were all fired, and that their jobs \\\"could be done by trained lizards anyway\\\", they reacted badly."
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/oldshuttle": {
+  "vars": {
+   "id": "spaceman-origins",
+   "suffix": "shuttlerelic.dmm",
+   "name": "Strange Ship",
+   "description": "A ship seemingly lost, drifting along the stars. This thing looks like it belongs in ancient times."
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/oldstation": {
+  "vars": {
+   "id": "oldstation",
+   "suffix": "oldstation.dmm",
+   "name": "Ancient Space Station",
+   "description": {
+    "$raw": "\"The crew of a space station awaken one hundred years after a crisis. Awaking to a derelict space station on the verge of collapse, and a hostile force of invading"
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/oldteleporter": {
+  "vars": {
+   "id": "oldteleporter",
+   "suffix": "oldteleporter.dmm",
+   "name": "Detached Teleporter",
+   "description": "The structure of this surprisingly intact teleporter suggests that it was once part of a larger structure, but what remains of said structure, if anything, can only be guessed at."
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/onehalf": {
+  "vars": {
+   "id": "onehalf",
+   "suffix": "onehalf.dmm",
+   "name": "DK Excavator 453",
+   "description": {
+    "$raw": "\"Based on the trace elements we've detected on the gutted asteroids, we suspect that a mining ship using a restricted engine is somewhere in the area."
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/originalcontent": {
+  "vars": {
+   "id": "paperwizard",
+   "suffix": "originalcontent.dmm",
+   "name": "A Giant Ball of Paper in Space",
+   "description": {
+    "$raw": "\"Sightings of a giant wad of paper hurling through the depths of space have been recently reported by multiple outposts near this sector."
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/spacehotel": {
+  "vars": {
+   "id": "spacehotel",
+   "suffix": "spacehotel.dmm",
+   "name": "The Twin-Nexus Hotel",
+   "description": "An interstellar hotel, where the weary spaceman can rest their head and relax, assured that the residental staff will not murder them in their sleep. Probably."
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/thederelict": {
+  "vars": {
+   "id": "thederelict",
+   "suffix": "thederelict.dmm",
+   "name": "Kosmicheskaya Stantsiya 13",
+   "description": "The true fate of Kosmicheskaya Stantsiya 13 is an open question to this day. Most corporations deny its existence, for fear of questioning on what became of its crew."
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/turreted_outpost": {
+  "vars": {
+   "id": "turreted-outpost",
+   "suffix": "turretedoutpost.dmm",
+   "name": "Unnamed Turreted Outpost",
+   "description": "We'd ask them to stop blaring that ruskiepop music, but none of us are brave enough to go near those death turrets they have."
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/vaporwave": {
+  "vars": {
+   "id": "vaporwave",
+   "suffix": "vaporwave.dmm",
+   "name": "Aesthetic Outpost",
+   "description": {
+    "$raw": "\"Pause and remember-- You are unique.You are special. Every mistake, trial, and hardship has helped to sculpt your real beauty."
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/way_home": {
+  "vars": {
+   "id": "way-home",
+   "suffix": "way_home.dmm",
+   "name": "Salvation",
+   "description": "In the darkest times, we will find our way home."
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/whiteshipdock": {
+  "vars": {
+   "id": "whiteshipdock",
+   "suffix": "whiteshipdock.dmm",
+   "name": "Whiteship Dock",
+   "description": "An abandoned but functional vessel parked in deep space, ripe for the taking."
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/whiteshipruin_box": {
+  "vars": {
+   "id": "whiteshipruin_box",
+   "suffix": "whiteshipruin_box.dmm",
+   "name": "NT Medical Ship",
+   "description": {
+    "$raw": "\"An ancient ship, said to be among the first discovered derelicts near Space Station 13 that was still in working order."
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/ruin/space/zoo": {
+  "vars": {
+   "id": "zoo",
+   "suffix": "abandonedzoo.dmm",
+   "name": "Biological Storage Facility",
+   "description": {
+    "$raw": "\"In case society crumbles, we will be able to restore our zoos to working order with the breeding stock kept in these 100% secure and unbreachable storage facilities."
+   }
+  },
+  "parent": "/datum/map_template/ruin/space"
+ },
+ "/datum/map_template/shelter": {
+  "vars": {},
+  "parent": "/datum/map_template"
+ },
+ "/datum/map_template/shelter/alpha": {
+  "vars": {
+   "name": "Shelter Alpha",
+   "shelterId": "shelter_alpha",
+   "description": {
+    "$raw": "\"A cosy self-contained pressurized shelter, with"
+   },
+   "mappath": "_maps/templates/shelter_1.dmm"
+  },
+  "parent": "/datum/map_template/shelter"
+ },
+ "/datum/map_template/shelter/beta": {
+  "vars": {
+   "name": "Shelter Beta",
+   "shelterId": "shelter_beta",
+   "description": {
+    "$raw": "\"An extremely luxurious shelter, containing all"
+   },
+   "mappath": "_maps/templates/shelter_2.dmm"
+  },
+  "parent": "/datum/map_template/shelter"
+ },
+ "/datum/map_template/shuttle": {
+  "vars": {
+   "name": "Base Shuttle Template",
+   "prefix": "_maps/shuttles/",
+   "creditCost": 1e+31,
+   "canBeBought": true
+  },
+  "parent": "/datum/map_template"
+ },
+ "/datum/map_template/shuttle/arrival": {
+  "vars": {
+   "portId": "arrival",
+   "canBeBought": false
+  },
+  "parent": "/datum/map_template/shuttle"
+ },
+ "/datum/map_template/shuttle/arrival/box": {
+  "vars": {
+   "suffix": "box",
+   "name": "arrival shuttle (Box)"
+  },
+  "parent": "/datum/map_template/shuttle/arrival"
+ },
+ "/datum/map_template/shuttle/arrival/delta": {
+  "vars": {
+   "suffix": "delta",
+   "name": "arrival shuttle (Delta)"
+  },
+  "parent": "/datum/map_template/shuttle/arrival"
+ },
+ "/datum/map_template/shuttle/arrival/donut": {
+  "vars": {
+   "suffix": "donut",
+   "name": "arrival shuttle (Donut)"
+  },
+  "parent": "/datum/map_template/shuttle/arrival"
+ },
+ "/datum/map_template/shuttle/arrival/kilo": {
+  "vars": {
+   "suffix": "kilo",
+   "name": "arrival shuttle (Kilo)"
+  },
+  "parent": "/datum/map_template/shuttle/arrival"
+ },
+ "/datum/map_template/shuttle/arrival/omega": {
+  "vars": {
+   "suffix": "omega",
+   "name": "arrival shuttle (Omega)"
+  },
+  "parent": "/datum/map_template/shuttle/arrival"
+ },
+ "/datum/map_template/shuttle/arrival/pubby": {
+  "vars": {
+   "suffix": "pubby",
+   "name": "arrival shuttle (Pubby)"
+  },
+  "parent": "/datum/map_template/shuttle/arrival"
+ },
+ "/datum/map_template/shuttle/assault_pod": {
+  "vars": {
+   "portId": "assault_pod",
+   "canBeBought": false
+  },
+  "parent": "/datum/map_template/shuttle"
+ },
+ "/datum/map_template/shuttle/assault_pod/default": {
+  "vars": {
+   "suffix": "default",
+   "name": "assault pod (Default)"
+  },
+  "parent": "/datum/map_template/shuttle/assault_pod"
+ },
+ "/datum/map_template/shuttle/aux_base": {
+  "vars": {
+   "portId": "aux_base",
+   "canBeBought": false
+  },
+  "parent": "/datum/map_template/shuttle"
+ },
+ "/datum/map_template/shuttle/aux_base/default": {
+  "vars": {
+   "suffix": "default",
+   "name": "auxilliary base (Default)"
+  },
+  "parent": "/datum/map_template/shuttle/aux_base"
+ },
+ "/datum/map_template/shuttle/aux_base/small": {
+  "vars": {
+   "suffix": "small",
+   "name": "auxilliary base (Small)"
+  },
+  "parent": "/datum/map_template/shuttle/aux_base"
+ },
+ "/datum/map_template/shuttle/cargo": {
+  "vars": {
+   "portId": "cargo",
+   "name": "Base Shuttle Template (Cargo)",
+   "canBeBought": false
+  },
+  "parent": "/datum/map_template/shuttle"
+ },
+ "/datum/map_template/shuttle/cargo/birdboat": {
+  "vars": {
+   "suffix": "birdboat",
+   "name": "supply shuttle (Birdboat)"
+  },
+  "parent": "/datum/map_template/shuttle/cargo"
+ },
+ "/datum/map_template/shuttle/cargo/box": {
+  "vars": {
+   "suffix": "box",
+   "name": "cargo ferry (Box)"
+  },
+  "parent": "/datum/map_template/shuttle/cargo"
+ },
+ "/datum/map_template/shuttle/cargo/delta": {
+  "vars": {
+   "suffix": "delta",
+   "name": "cargo ferry (Delta)"
+  },
+  "parent": "/datum/map_template/shuttle/cargo"
+ },
+ "/datum/map_template/shuttle/cargo/donut": {
+  "vars": {
+   "suffix": "donut",
+   "name": "supply shuttle (Donut)"
+  },
+  "parent": "/datum/map_template/shuttle/cargo"
+ },
+ "/datum/map_template/shuttle/cargo/kilo": {
+  "vars": {
+   "suffix": "kilo",
+   "name": "supply shuttle (Kilo)"
+  },
+  "parent": "/datum/map_template/shuttle/cargo"
+ },
+ "/datum/map_template/shuttle/cargo/mini": {
+  "vars": {
+   "suffix": "mini",
+   "name": "supply shuttle (Mini)"
+  },
+  "parent": "/datum/map_template/shuttle/cargo"
+ },
+ "/datum/map_template/shuttle/emergency": {
+  "vars": {
+   "portId": "emergency",
+   "name": "Base Shuttle Template (Emergency)"
+  },
+  "parent": "/datum/map_template/shuttle"
+ },
+ "/datum/map_template/shuttle/emergency/arena": {
+  "vars": {
+   "suffix": "arena",
+   "name": "The Arena",
+   "description": "The crew must pass through an otherworldy arena to board this shuttle. Expect massive casualties. The source of the Bloody Signal must be tracked down and eliminated to unlock this shuttle.",
+   "adminNotes": "RIP AND TEAR.",
+   "creditCost": 10000
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/asteroid": {
+  "vars": {
+   "suffix": "asteroid",
+   "name": "Asteroid Station Emergency Shuttle",
+   "description": "A respectable mid-sized shuttle that first saw service shuttling Nanotrasen crew to and from their asteroid belt embedded facilities.",
+   "creditCost": 3000
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/backup": {
+  "vars": {
+   "suffix": "backup",
+   "name": "Backup Shuttle",
+   "canBeBought": false
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/bar": {
+  "vars": {
+   "suffix": "bar",
+   "name": "The Emergency Escape Bar",
+   "description": "Features include sentient bar staff (a Bardrone and a Barmaid), bathroom, a quality lounge for the heads, and a large gathering table.",
+   "adminNotes": {
+    "$raw": "\"Bardrone and Barmaid are GODMODE, will be automatically sentienced by the fun balloon at 60 seconds before arrival."
+   },
+   "creditCost": 5000
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/birdboat": {
+  "vars": {
+   "suffix": "birdboat",
+   "name": "Birdboat Station Emergency Shuttle",
+   "description": "Though a little on the small side, this shuttle is feature complete, which is more than can be said for the pattern of station it was commissioned for.",
+   "creditCost": 1000
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/box": {
+  "vars": {
+   "suffix": "box",
+   "name": "Box Station Emergency Shuttle",
+   "creditCost": 2000,
+   "description": "The gold standard in emergency exfiltration, this tried and true design is equipped with everything the crew needs for a safe flight home."
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/cere": {
+  "vars": {
+   "suffix": "cere",
+   "name": "Cere Station Emergency Shuttle",
+   "description": {
+    "$raw": "\"The large, beefed-up version of the box-standard shuttle. Includes an expanded brig, fully stocked medbay, enhanced cargo storage with mech chargers,"
+   },
+   "adminNotes": "Seriously big, even larger than the Delta shuttle.",
+   "creditCost": 10000
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/clown": {
+  "vars": {
+   "suffix": "clown",
+   "name": "Snappop(tm)!",
+   "description": {
+    "$raw": "\"Hey kids and grownups!"
+   },
+   "adminNotes": "Brig is replaced by anchored greentext book surrounded by lavaland chasms, stationside door has been removed to prevent accidental dropping. No brig.",
+   "creditCost": 8000
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/construction": {
+  "vars": {
+   "suffix": "construction",
+   "name": "Build your own shuttle kit",
+   "description": "For the enterprising shuttle engineer! The chassis will dock upon purchase, but launch will have to be authorized as usual via shuttle call. Comes stocked with construction materials.",
+   "adminNotes": "No brig, no medical facilities, no shuttle console.",
+   "creditCost": 2500
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/cramped": {
+  "vars": {
+   "suffix": "cramped",
+   "name": "Secure Transport Vessel 5 (STV5)",
+   "description": {
+    "$raw": "\"Well, looks like CentCom only had this ship in the area, they probably weren't expecting you to need evac for a while."
+   },
+   "adminNotes": "Due to origin as a solo piloted secure vessel, has an active GPS onboard labeled STV5. Has roughly as much space as Hi Daniel, except with explosive crates.",
+   "creditCost": 3500
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/delta": {
+  "vars": {
+   "suffix": "delta",
+   "name": "Delta Station Emergency Shuttle",
+   "description": "A large shuttle for a large station, this shuttle can comfortably fit all your overpopulation and crowding needs. Complete with all facilities plus additional equipment.",
+   "adminNotes": "Go big or go home.",
+   "creditCost": 7500
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/discoinferno": {
+  "vars": {
+   "suffix": "discoinferno",
+   "name": "Disco Inferno",
+   "description": "The glorious results of centuries of plasma research done by Nanotrasen employees. This is the reason why you are here. Get on and dance like you're on fire, burn baby burn!",
+   "adminNotes": "Flaming hot. The main area has a dance machine as well as plasma floor tiles that will be ignited by players every single time.",
+   "creditCost": 10000
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/donut": {
+  "vars": {
+   "suffix": "donut",
+   "name": "Donutstation Emergency Shuttle",
+   "description": "The perfect spearhead for any crude joke involving the station's shape, this shuttle supports a separate containment cell for prisoners and a compact medical wing.",
+   "adminNotes": "Has airlocks on both sides of the shuttle and will probably intersect near the front on some stations that build past departures.",
+   "creditCost": 2500
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/goon": {
+  "vars": {
+   "suffix": "goon",
+   "name": "NES Port",
+   "description": "The Nanotrasen Emergency Shuttle Port(NES Port for short) is a shuttle used at other less known Nanotrasen facilities and has a more open inside for larger crowds, but fewer onboard shuttle facilities.",
+   "creditCost": 500
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/imfedupwiththisworld": {
+  "vars": {
+   "suffix": "imfedupwiththisworld",
+   "name": "Oh, Hi Daniel",
+   "description": {
+    "$raw": "\"How was space work today? Oh, pretty good. We got a new space station and the company will make a lot of money. What space station? I cannot tell you; it's space confidential."
+   },
+   "adminNotes": "Tiny, with a single airlock and wooden walls. What could go wrong?",
+   "creditCost": 3500,
+   "movementForce": {
+    "KNOCKDOWN": 3,
+    "THROW": 2
+   }
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/kilo": {
+  "vars": {
+   "suffix": "kilo",
+   "name": "Kilo Station Emergency Shuttle",
+   "creditCost": 5000,
+   "description": "A fully functional shuttle including a complete infirmary, storage facilties and regular amenities."
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/luxury": {
+  "vars": {
+   "suffix": "luxury",
+   "name": "Luxury Shuttle",
+   "description": "A luxurious golden shuttle complete with an indoor swimming pool. Each crewmember wishing to board must bring 500 credits, payable in cash and mineral coin.",
+   "adminNotes": "Due to the limited space for non paying crew, this shuttle may cause a riot.",
+   "creditCost": 10000
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/meta": {
+  "vars": {
+   "suffix": "meta",
+   "name": "Meta Station Emergency Shuttle",
+   "creditCost": 4000,
+   "description": "A fairly standard shuttle, though larger and slightly better equipped than the Box Station variant."
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/meteor": {
+  "vars": {
+   "suffix": "meteor",
+   "name": "Asteroid With Engines Strapped To It",
+   "description": "A hollowed out asteroid with engines strapped to it, the hollowing procedure makes it very difficult to hijack but is very expensive. Due to its size and difficulty in steering it, this shuttle may damage the docking area.",
+   "adminNotes": "This shuttle will likely crush escape, killing anyone there.",
+   "creditCost": 15000,
+   "movementForce": {
+    "KNOCKDOWN": 3,
+    "THROW": 2
+   }
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/mini": {
+  "vars": {
+   "suffix": "mini",
+   "name": "Ministation emergency shuttle",
+   "creditCost": 1000,
+   "description": "Despite its namesake, this shuttle is actually only slightly smaller than standard, and still complete with a brig and medbay."
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/narnar": {
+  "vars": {
+   "suffix": "narnar",
+   "name": "Shuttle 667",
+   "description": "Looks like this shuttle may have wandered into the darkness between the stars on route to the station. Let's not think too hard about where all the bodies came from.",
+   "adminNotes": {
+    "$raw": "\"Contains real cult ruins, mob eyeballs, and inactive constructs. Cult mobs will automatically be sentienced by fun balloon."
+   }
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/omega": {
+  "vars": {
+   "suffix": "omega",
+   "name": "Omegastation Emergency Shuttle",
+   "description": "On the smaller size with a modern design, this shuttle is for the crew who like the cosier things, while still being able to stretch their legs.",
+   "creditCost": 1000
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/pod": {
+  "vars": {
+   "suffix": "pod",
+   "name": "Emergency Pods",
+   "description": "We did not expect an evacuation this quickly. All we have available is two escape pods.",
+   "adminNotes": "For player punishment.",
+   "canBeBought": false
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/pubby": {
+  "vars": {
+   "suffix": "pubby",
+   "name": "Pubby Station Emergency Shuttle",
+   "description": "A train but in space! Complete with a first, second class, brig and storage area.",
+   "adminNotes": "Choo choo motherfucker!",
+   "creditCost": 1000
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/raven": {
+  "vars": {
+   "suffix": "raven",
+   "name": "CentCom Raven Cruiser",
+   "description": {
+    "$raw": "\"The CentCom Raven Cruiser is a former high-risk salvage vessel, now repurposed into an emergency escape shuttle."
+   },
+   "adminNotes": "Comes with turrets that will target anything without the neutral faction (nuke ops, xenos etc, but not pets).",
+   "creditCost": 30000
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/russiafightpit": {
+  "vars": {
+   "suffix": "russiafightpit",
+   "name": "Mother Russia Bleeds",
+   "description": "Dis is a high-quality shuttle, da. Many seats, lots of space, all equipment! Even includes entertainment! Such as lots to drink, and a fighting arena for drunk crew to have fun! If arena not fun enough, simply press button of releasing bears. Do not worry, bears trained not to break out of fighting pit, so totally safe so long as nobody stupid or drunk enough to leave door open. Try not to let asimov babycons ruin fun!",
+   "adminNotes": "Includes a small variety of weapons. And bears. Only captain-access can release the bears. Bears won't smash the windows themselves, but they can escape if someone lets them.",
+   "creditCost": 5000
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/scrapheap": {
+  "vars": {
+   "suffix": "scrapheap",
+   "name": "Standby Evacuation Vessel \"Scrapheap Challenge\"",
+   "creditCost": -1000,
+   "description": "Due to a lack of functional emergency shuttles, we bought this second hand from a scrapyard and pressed it into service. Please do not lean too heavily on the exterior windows, they are fragile.",
+   "adminNotes": "An abomination with no functional medbay, sections missing, and some very fragile windows. Surprisingly airtight.",
+   "movementForce": {
+    "KNOCKDOWN": 3,
+    "THROW": 2
+   }
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/supermatter": {
+  "vars": {
+   "suffix": "supermatter",
+   "name": "Hyperfractal Gigashuttle",
+   "description": {
+    "$raw": "\"\\\"I dunno, this seems kinda needlessly complicated.\\\"\\n"
+   },
+   "adminNotes": {
+    "$raw": "\"Supermatter that spawns on shuttle is special anchored 'hugbox' supermatter that cannot take damage and does not take in or emit gas."
+   },
+   "creditCost": 100000,
+   "movementForce": {
+    "KNOCKDOWN": 3,
+    "THROW": 2
+   }
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/wabbajack": {
+  "vars": {
+   "suffix": "wabbajack",
+   "name": "NT Lepton Violet",
+   "description": {
+    "$raw": "\"The research team based on this vessel went missing one day, and no amount of investigation could discover what happened to them."
+   },
+   "adminNotes": "If the crew can solve the puzzle, they will wake the wabbajack statue. It will likely not end well. There's a reason it's boarded up. Maybe they should have just left it alone.",
+   "creditCost": 15000
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/emergency/zeta": {
+  "vars": {
+   "suffix": "zeta",
+   "name": "Tr%nPo2r& Z3TA",
+   "description": {
+    "$raw": "\"A glitch appears on your monitor, flickering in and out of the options laid before you."
+   },
+   "adminNotes": "Has an on-board experimental cloner that creates copies of its user, alien surgery tools, and a void core that provides unlimited power.",
+   "creditCost": 8000
+  },
+  "parent": "/datum/map_template/shuttle/emergency"
+ },
+ "/datum/map_template/shuttle/escape_pod": {
+  "vars": {
+   "portId": "escape_pod",
+   "canBeBought": false
+  },
+  "parent": "/datum/map_template/shuttle"
+ },
+ "/datum/map_template/shuttle/escape_pod/default": {
+  "vars": {
+   "suffix": "default",
+   "name": "escape pod (Default)"
+  },
+  "parent": "/datum/map_template/shuttle/escape_pod"
+ },
+ "/datum/map_template/shuttle/escape_pod/large": {
+  "vars": {
+   "suffix": "large",
+   "name": "escape pod (Large)"
+  },
+  "parent": "/datum/map_template/shuttle/escape_pod"
+ },
+ "/datum/map_template/shuttle/ferry": {
+  "vars": {
+   "portId": "ferry",
+   "name": "Base Shuttle Template (Ferry)"
+  },
+  "parent": "/datum/map_template/shuttle"
+ },
+ "/datum/map_template/shuttle/ferry/base": {
+  "vars": {
+   "suffix": "base",
+   "name": "transport ferry",
+   "description": "Standard issue Box/Metastation CentCom ferry."
+  },
+  "parent": "/datum/map_template/shuttle/ferry"
+ },
+ "/datum/map_template/shuttle/ferry/fancy": {
+  "vars": {
+   "suffix": "fancy",
+   "name": "fancy transport ferry",
+   "description": "At some point, someone upgraded the ferry to have fancier flooring... and fewer seats."
+  },
+  "parent": "/datum/map_template/shuttle/ferry"
+ },
+ "/datum/map_template/shuttle/ferry/kilo": {
+  "vars": {
+   "suffix": "kilo",
+   "name": "kilo transport ferry",
+   "description": "Standard issue CentCom Ferry for Kilo pattern stations. Includes additional equipment and rechargers."
+  },
+  "parent": "/datum/map_template/shuttle/ferry"
+ },
+ "/datum/map_template/shuttle/ferry/lighthouse": {
+  "vars": {
+   "suffix": "lighthouse",
+   "name": "The Lighthouse(?)",
+   "description": {
+    "$raw": "\"*static*... part of a much larger vessel, possibly military in origin."
+   },
+   "adminNotes": "Currently larger than ferry docking port on Box, will not hit anything, but must be force docked. Trader and ERT bodyguards are not included."
+  },
+  "parent": "/datum/map_template/shuttle/ferry"
+ },
+ "/datum/map_template/shuttle/ferry/meat": {
+  "vars": {
+   "suffix": "meat",
+   "name": "\"meat\" ferry",
+   "description": {
+    "$raw": "\"Ahoy! We got all kinds o' meat aft here. Meat from plant people, people who be dark, not in a racist way, just they're dark black."
+   },
+   "adminNotes": "Meat currently contains no zombifying reagents, lizard on meatspike must be spawned in."
+  },
+  "parent": "/datum/map_template/shuttle/ferry"
+ },
+ "/datum/map_template/shuttle/hunter": {
+  "vars": {
+   "portId": "hunter",
+   "canBeBought": false
+  },
+  "parent": "/datum/map_template/shuttle"
+ },
+ "/datum/map_template/shuttle/hunter/bounty": {
+  "vars": {
+   "suffix": "bounty",
+   "name": "Bounty Hunter Ship"
+  },
+  "parent": "/datum/map_template/shuttle/hunter"
+ },
+ "/datum/map_template/shuttle/hunter/russian": {
+  "vars": {
+   "suffix": "russian",
+   "name": "Russian Cargo Ship"
+  },
+  "parent": "/datum/map_template/shuttle/hunter"
+ },
+ "/datum/map_template/shuttle/hunter/space_cop": {
+  "vars": {
+   "suffix": "space_cop",
+   "name": "Police Spacevan"
+  },
+  "parent": "/datum/map_template/shuttle/hunter"
+ },
+ "/datum/map_template/shuttle/infiltrator": {
+  "vars": {
+   "portId": "infiltrator",
+   "canBeBought": false
+  },
+  "parent": "/datum/map_template/shuttle"
+ },
+ "/datum/map_template/shuttle/infiltrator/advanced": {
+  "vars": {
+   "suffix": "basic",
+   "name": "advanced syndicate infiltrator"
+  },
+  "parent": "/datum/map_template/shuttle/infiltrator"
+ },
+ "/datum/map_template/shuttle/infiltrator/basic": {
+  "vars": {
+   "suffix": "basic",
+   "name": "basic syndicate infiltrator"
+  },
+  "parent": "/datum/map_template/shuttle/infiltrator"
+ },
+ "/datum/map_template/shuttle/labour": {
+  "vars": {
+   "portId": "labour",
+   "canBeBought": false
+  },
+  "parent": "/datum/map_template/shuttle"
+ },
+ "/datum/map_template/shuttle/labour/box": {
+  "vars": {
+   "suffix": "box",
+   "name": "labour shuttle (Box)"
+  },
+  "parent": "/datum/map_template/shuttle/labour"
+ },
+ "/datum/map_template/shuttle/labour/delta": {
+  "vars": {
+   "suffix": "delta",
+   "name": "labour shuttle (Delta)"
+  },
+  "parent": "/datum/map_template/shuttle/labour"
+ },
+ "/datum/map_template/shuttle/labour/kilo": {
+  "vars": {
+   "suffix": "kilo",
+   "name": "labour shuttle (Kilo)"
+  },
+  "parent": "/datum/map_template/shuttle/labour"
+ },
+ "/datum/map_template/shuttle/mining": {
+  "vars": {
+   "portId": "mining",
+   "canBeBought": false
+  },
+  "parent": "/datum/map_template/shuttle"
+ },
+ "/datum/map_template/shuttle/mining/box": {
+  "vars": {
+   "suffix": "box",
+   "name": "mining shuttle (Box)"
+  },
+  "parent": "/datum/map_template/shuttle/mining"
+ },
+ "/datum/map_template/shuttle/mining/delta": {
+  "vars": {
+   "suffix": "delta",
+   "name": "mining shuttle (Delta)"
+  },
+  "parent": "/datum/map_template/shuttle/mining"
+ },
+ "/datum/map_template/shuttle/mining/kilo": {
+  "vars": {
+   "suffix": "kilo",
+   "name": "mining shuttle (Kilo)"
+  },
+  "parent": "/datum/map_template/shuttle/mining"
+ },
+ "/datum/map_template/shuttle/mining/large": {
+  "vars": {
+   "suffix": "large",
+   "name": "mining shuttle (Large)"
+  },
+  "parent": "/datum/map_template/shuttle/mining"
+ },
+ "/datum/map_template/shuttle/mining_common": {
+  "vars": {
+   "portId": "mining_common",
+   "canBeBought": false
+  },
+  "parent": "/datum/map_template/shuttle"
+ },
+ "/datum/map_template/shuttle/mining_common/meta": {
+  "vars": {
+   "suffix": "meta",
+   "name": "lavaland shuttle (Meta)"
+  },
+  "parent": "/datum/map_template/shuttle/mining_common"
+ },
+ "/datum/map_template/shuttle/pirate": {
+  "vars": {
+   "portId": "pirate",
+   "canBeBought": false
+  },
+  "parent": "/datum/map_template/shuttle"
+ },
+ "/datum/map_template/shuttle/pirate/default": {
+  "vars": {
+   "suffix": "default",
+   "name": "pirate ship (Default)"
+  },
+  "parent": "/datum/map_template/shuttle/pirate"
+ },
+ "/datum/map_template/shuttle/ruin": {
+  "vars": {
+   "portId": "ruin",
+   "canBeBought": false
+  },
+  "parent": "/datum/map_template/shuttle"
+ },
+ "/datum/map_template/shuttle/ruin/caravan_victim": {
+  "vars": {
+   "suffix": "caravan_victim",
+   "name": "Small Freighter"
+  },
+  "parent": "/datum/map_template/shuttle/ruin"
+ },
+ "/datum/map_template/shuttle/ruin/pirate_cutter": {
+  "vars": {
+   "suffix": "pirate_cutter",
+   "name": "Pirate Cutter"
+  },
+  "parent": "/datum/map_template/shuttle/ruin"
+ },
+ "/datum/map_template/shuttle/ruin/syndicate_dropship": {
+  "vars": {
+   "suffix": "syndicate_dropship",
+   "name": "Syndicate Dropship"
+  },
+  "parent": "/datum/map_template/shuttle/ruin"
+ },
+ "/datum/map_template/shuttle/ruin/syndicate_fighter_shiv": {
+  "vars": {
+   "suffix": "syndicate_fighter_shiv",
+   "name": "Syndicate Fighter"
+  },
+  "parent": "/datum/map_template/shuttle/ruin"
+ },
+ "/datum/map_template/shuttle/snowdin": {
+  "vars": {
+   "portId": "snowdin",
+   "canBeBought": false
+  },
+  "parent": "/datum/map_template/shuttle"
+ },
+ "/datum/map_template/shuttle/snowdin/excavation": {
+  "vars": {
+   "suffix": "excavation",
+   "name": "Snowdin Excavation Elevator"
+  },
+  "parent": "/datum/map_template/shuttle/snowdin"
+ },
+ "/datum/map_template/shuttle/snowdin/mining": {
+  "vars": {
+   "suffix": "mining",
+   "name": "Snowdin Mining Elevator"
+  },
+  "parent": "/datum/map_template/shuttle/snowdin"
+ },
+ "/datum/map_template/shuttle/spawn": {
+  "vars": {
+   "portId": "spawn"
+  },
+  "parent": "/datum/map_template/shuttle"
+ },
+ "/datum/map_template/shuttle/spawn/merchant": {
+  "vars": {
+   "name": "Merchant Ship",
+   "suffix": "merchant",
+   "canBeBought": false
+  },
+  "parent": "/datum/map_template/shuttle/spawn"
+ },
+ "/datum/map_template/shuttle/whiteship": {
+  "vars": {
+   "portId": "whiteship"
+  },
+  "parent": "/datum/map_template/shuttle"
+ },
+ "/datum/map_template/shuttle/whiteship/box": {
+  "vars": {
+   "suffix": "box",
+   "name": "Hospital Ship"
+  },
+  "parent": "/datum/map_template/shuttle/whiteship"
+ },
+ "/datum/map_template/shuttle/whiteship/cere": {
+  "vars": {
+   "suffix": "cere",
+   "name": "NT Construction Vessel"
+  },
+  "parent": "/datum/map_template/shuttle/whiteship"
+ },
+ "/datum/map_template/shuttle/whiteship/delta": {
+  "vars": {
+   "suffix": "delta",
+   "name": "NT Frigate"
+  },
+  "parent": "/datum/map_template/shuttle/whiteship"
+ },
+ "/datum/map_template/shuttle/whiteship/donut": {
+  "vars": {
+   "suffix": "donut",
+   "name": "NT Long-Distance Bluespace Jumper"
+  },
+  "parent": "/datum/map_template/shuttle/whiteship"
+ },
+ "/datum/map_template/shuttle/whiteship/meta": {
+  "vars": {
+   "suffix": "meta",
+   "name": "Salvage Ship"
+  },
+  "parent": "/datum/map_template/shuttle/whiteship"
+ },
+ "/datum/map_template/shuttle/whiteship/pod": {
+  "vars": {
+   "suffix": "whiteship_pod",
+   "name": "Salvage Pod"
+  },
+  "parent": "/datum/map_template/shuttle/whiteship"
+ },
+ "/datum/map_template/shuttle/whiteship/pubby": {
+  "vars": {
+   "suffix": "pubby",
+   "name": "NT White UFO"
+  },
+  "parent": "/datum/map_template/shuttle/whiteship"
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "/datum/comm_log_entry": {
+  "vars": {
+   "inputType": "Speech File",
+   "name": "data packet (#)",
+   "parameters": []
+  },
+  "parent": "/datum"
+ }
+}

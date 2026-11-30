@@ -1,0 +1,18 @@
+{
+ "/obj/item/extraction_pack": {
+  "vars": {
+   "name": "fulton extraction pack",
+   "desc": "A balloon that can be used to extract equipment or personnel to a Fulton Recovery Beacon. Anything not bolted down can be moved. Link the pack to a beacon by using the pack in hand.",
+   "icon": "icons/obj/fulton.dmi",
+   "iconState": "extraction_pack",
+   "wClass": 3,
+   "beaconNetworks": [
+    "station"
+   ],
+   "usesLeft": 3,
+   "safeForLivingCreatures": 1,
+   "maxForceFulton": 2000
+  },
+  "parent": "/obj/item"
+ }
+}

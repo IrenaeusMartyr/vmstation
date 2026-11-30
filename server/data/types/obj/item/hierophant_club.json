@@ -1,0 +1,41 @@
+{
+ "/obj/item/hierophant_club": {
+  "vars": {
+   "name": "hierophant club",
+   "desc": "The strange technology of this large club allows various nigh-magical feats. It used to beat you, but now you can set the beat.",
+   "iconState": "hierophant_club_ready_beacon",
+   "itemState": "hierophant_club_ready_beacon",
+   "icon": "icons/obj/lavaland/artefacts.dmi",
+   "lefthandFile": "icons/mob/inhands/64x64_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/64x64_righthand.dmi",
+   "inhandXDimension": 64,
+   "inhandYDimension": 64,
+   "slotFlags": 1024,
+   "wClass": 4,
+   "force": 15,
+   "attackVerb": [
+    "clubbed",
+    "beat",
+    "pummeled"
+   ],
+   "hitsound": "sound/weapons/sonic_jackhammer.ogg",
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/vortex_recall"
+    },
+    {
+     "$type": "/datum/action/item_action/toggle_unfriendly_fire"
+    }
+   ],
+   "cooldownTime": 20,
+   "chaserCooldown": 81,
+   "chaserTimer": 0,
+   "chaserSpeed": 0.8,
+   "timer": 0,
+   "blastRange": 13,
+   "teleporting": false,
+   "friendlyFireCheck": false
+  },
+  "parent": "/obj/item"
+ }
+}

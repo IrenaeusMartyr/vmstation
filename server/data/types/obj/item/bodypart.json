@@ -1,0 +1,582 @@
+{
+ "/obj/item/bodypart": {
+  "vars": {
+   "name": "limb",
+   "desc": "Why is it detached...",
+   "force": 3,
+   "throwforce": 3,
+   "wClass": 2,
+   "icon": "icons/mob/human_parts.dmi",
+   "iconState": "",
+   "layer": 3.7,
+   "owner": null,
+   "originalOwner": null,
+   "status": 1,
+   "needsProcessing": false,
+   "bodyPart": null,
+   "useDigitigrade": 0,
+   "embeddedObjects": [],
+   "heldIndex": 0,
+   "isPseudopart": false,
+   "disabled": 0,
+   "bodyDamageCoeff": 1,
+   "stamDamageCoeff": 0.75,
+   "brutestate": 0,
+   "burnstate": 0,
+   "bruteDam": 0,
+   "burnDam": 0,
+   "staminaDam": 0,
+   "maxStaminaDamage": 0,
+   "maxDamage": 0,
+   "cremationProgress": 0,
+   "bruteReduction": 0,
+   "burnReduction": 0,
+   "skinTone": "",
+   "bodyGender": "",
+   "speciesId": "",
+   "shouldDrawGender": false,
+   "shouldDrawGreyscale": false,
+   "speciesColor": "",
+   "mutationColor": "",
+   "noUpdate": 0,
+   "animalOrigin": null,
+   "dismemberable": 1,
+   "pxX": 0,
+   "pxY": 0,
+   "speciesFlagsList": [],
+   "lightBruteMsg": "bruised",
+   "mediumBruteMsg": "battered",
+   "heavyBruteMsg": "mangled",
+   "lightBurnMsg": "numb",
+   "mediumBurnMsg": "blistered",
+   "heavyBurnMsg": "peeling away"
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/bodypart/chest": {
+  "vars": {
+   "name": "chest",
+   "desc": "It's impolite to stare at a person's chest.",
+   "iconState": "default_human_chest",
+   "maxDamage": 200,
+   "bodyZone": "chest",
+   "bodyPart": 2,
+   "pxX": 0,
+   "pxY": 0,
+   "stamDamageCoeff": 1,
+   "maxStaminaDamage": 120
+  },
+  "parent": "/obj/item/bodypart"
+ },
+ "/obj/item/bodypart/chest/alien": {
+  "vars": {
+   "icon": "icons/mob/animal_parts.dmi",
+   "iconState": "alien_chest",
+   "dismemberable": 0,
+   "maxDamage": 500,
+   "animalOrigin": "alien"
+  },
+  "parent": "/obj/item/bodypart/chest"
+ },
+ "/obj/item/bodypart/chest/devil": {
+  "vars": {
+   "dismemberable": 0,
+   "maxDamage": 5000,
+   "animalOrigin": "devil"
+  },
+  "parent": "/obj/item/bodypart/chest"
+ },
+ "/obj/item/bodypart/chest/larva": {
+  "vars": {
+   "icon": "icons/mob/animal_parts.dmi",
+   "iconState": "larva_chest",
+   "dismemberable": 0,
+   "maxDamage": 50,
+   "animalOrigin": "larva"
+  },
+  "parent": "/obj/item/bodypart/chest"
+ },
+ "/obj/item/bodypart/chest/monkey": {
+  "vars": {
+   "icon": "icons/mob/animal_parts.dmi",
+   "iconState": "default_monkey_chest",
+   "animalOrigin": "monkey"
+  },
+  "parent": "/obj/item/bodypart/chest"
+ },
+ "/obj/item/bodypart/chest/robot": {
+  "vars": {
+   "name": "cyborg torso",
+   "desc": "A heavily reinforced case containing cyborg logic boards, with space for a standard power cell.",
+   "itemState": "buildpipe",
+   "icon": "icons/mob/augmentation/augments.dmi",
+   "flags1": 32,
+   "iconState": "borg_chest",
+   "status": 2,
+   "bruteReduction": 5,
+   "burnReduction": 4,
+   "lightBruteMsg": "marred",
+   "mediumBruteMsg": "dented",
+   "heavyBruteMsg": "falling apart",
+   "lightBurnMsg": "scorched",
+   "mediumBurnMsg": "charred",
+   "heavyBurnMsg": "smoldering",
+   "wired": false,
+   "cell": null
+  },
+  "parent": "/obj/item/bodypart/chest"
+ },
+ "/obj/item/bodypart/head": {
+  "vars": {
+   "name": "head",
+   "desc": "Didn't make sense not to live for fun, your brain gets smart but your head gets dumb.",
+   "icon": "icons/mob/human_parts.dmi",
+   "iconState": "default_human_head",
+   "maxDamage": 200,
+   "bodyZone": "head",
+   "bodyPart": 1,
+   "wClass": 4,
+   "slowdown": 1,
+   "throwRange": 2,
+   "pxX": 0,
+   "pxY": -8,
+   "stamDamageCoeff": 1,
+   "maxStaminaDamage": 100,
+   "brainmob": null,
+   "brain": null,
+   "realName": "",
+   "hairColor": "000",
+   "hairStyle": "Bald",
+   "hairAlpha": 255,
+   "facialHairColor": "000",
+   "facialHairStyle": "Shaved",
+   "lipStyle": null,
+   "lipColor": "white"
+  },
+  "parent": "/obj/item/bodypart"
+ },
+ "/obj/item/bodypart/head/alien": {
+  "vars": {
+   "icon": "icons/mob/animal_parts.dmi",
+   "iconState": "alien_head",
+   "pxX": 0,
+   "pxY": 0,
+   "dismemberable": 0,
+   "maxDamage": 500,
+   "animalOrigin": "alien"
+  },
+  "parent": "/obj/item/bodypart/head"
+ },
+ "/obj/item/bodypart/head/devil": {
+  "vars": {
+   "dismemberable": 0,
+   "maxDamage": 5000,
+   "animalOrigin": "devil"
+  },
+  "parent": "/obj/item/bodypart/head"
+ },
+ "/obj/item/bodypart/head/larva": {
+  "vars": {
+   "icon": "icons/mob/animal_parts.dmi",
+   "iconState": "larva_head",
+   "pxX": 0,
+   "pxY": 0,
+   "dismemberable": 0,
+   "maxDamage": 50,
+   "animalOrigin": "larva"
+  },
+  "parent": "/obj/item/bodypart/head"
+ },
+ "/obj/item/bodypart/head/monkey": {
+  "vars": {
+   "icon": "icons/mob/animal_parts.dmi",
+   "iconState": "default_monkey_head",
+   "animalOrigin": "monkey"
+  },
+  "parent": "/obj/item/bodypart/head"
+ },
+ "/obj/item/bodypart/head/robot": {
+  "vars": {
+   "name": "cyborg head",
+   "desc": "A standard reinforced braincase, with spine-plugged neural socket and sensor gimbals.",
+   "itemState": "buildpipe",
+   "icon": "icons/mob/augmentation/augments.dmi",
+   "flags1": 32,
+   "iconState": "borg_head",
+   "status": 2,
+   "bruteReduction": 5,
+   "burnReduction": 4,
+   "lightBruteMsg": "marred",
+   "mediumBruteMsg": "dented",
+   "heavyBruteMsg": "falling apart",
+   "lightBurnMsg": "scorched",
+   "mediumBurnMsg": "charred",
+   "heavyBurnMsg": "smoldering",
+   "flash1": null,
+   "flash2": null
+  },
+  "parent": "/obj/item/bodypart/head"
+ },
+ "/obj/item/bodypart/l_arm": {
+  "vars": {
+   "name": "left arm",
+   "desc": {
+    "$raw": "\"Did you know that the word 'sinister' stems originally from the"
+   },
+   "iconState": "default_human_l_arm",
+   "attackVerb": [
+    "slapped",
+    "punched"
+   ],
+   "maxDamage": 50,
+   "maxStaminaDamage": 50,
+   "bodyZone": "l_arm",
+   "bodyPart": 128,
+   "auxZone": "l_hand",
+   "auxLayer": 19,
+   "bodyDamageCoeff": 0.75,
+   "heldIndex": 1,
+   "pxX": -6,
+   "pxY": 0
+  },
+  "parent": "/obj/item/bodypart"
+ },
+ "/obj/item/bodypart/l_arm/alien": {
+  "vars": {
+   "icon": "icons/mob/animal_parts.dmi",
+   "iconState": "alien_l_arm",
+   "pxX": 0,
+   "pxY": 0,
+   "dismemberable": 0,
+   "maxDamage": 100,
+   "animalOrigin": "alien"
+  },
+  "parent": "/obj/item/bodypart/l_arm"
+ },
+ "/obj/item/bodypart/l_arm/devil": {
+  "vars": {
+   "dismemberable": 0,
+   "maxDamage": 5000,
+   "animalOrigin": "devil"
+  },
+  "parent": "/obj/item/bodypart/l_arm"
+ },
+ "/obj/item/bodypart/l_arm/monkey": {
+  "vars": {
+   "icon": "icons/mob/animal_parts.dmi",
+   "iconState": "default_monkey_l_arm",
+   "animalOrigin": "monkey",
+   "pxX": -5,
+   "pxY": -3
+  },
+  "parent": "/obj/item/bodypart/l_arm"
+ },
+ "/obj/item/bodypart/l_arm/robot": {
+  "vars": {
+   "name": "cyborg left arm",
+   "desc": "A skeletal limb wrapped in pseudomuscles, with a low-conductivity case.",
+   "attackVerb": [
+    "slapped",
+    "punched"
+   ],
+   "itemState": "buildpipe",
+   "icon": "icons/mob/augmentation/augments.dmi",
+   "flags1": 32,
+   "iconState": "borg_l_arm",
+   "status": 2,
+   "bruteReduction": 5,
+   "burnReduction": 4,
+   "lightBruteMsg": "marred",
+   "mediumBruteMsg": "dented",
+   "heavyBruteMsg": "falling apart",
+   "lightBurnMsg": "scorched",
+   "mediumBurnMsg": "charred",
+   "heavyBurnMsg": "smoldering"
+  },
+  "parent": "/obj/item/bodypart/l_arm"
+ },
+ "/obj/item/bodypart/l_arm/robot/surplus": {
+  "vars": {
+   "name": "surplus prosthetic left arm",
+   "desc": "A skeletal, robotic limb. Outdated and fragile, but it's still better than nothing.",
+   "icon": "icons/mob/augmentation/surplus_augments.dmi",
+   "bruteReduction": 0,
+   "burnReduction": 0,
+   "maxDamage": 20
+  },
+  "parent": "/obj/item/bodypart/l_arm/robot"
+ },
+ "/obj/item/bodypart/l_leg": {
+  "vars": {
+   "name": "left leg",
+   "desc": {
+    "$raw": "\"Some athletes prefer to tie their left shoelaces first for good"
+   },
+   "iconState": "default_human_l_leg",
+   "attackVerb": [
+    "kicked",
+    "stomped"
+   ],
+   "maxDamage": 50,
+   "bodyZone": "l_leg",
+   "bodyPart": 8,
+   "bodyDamageCoeff": 0.75,
+   "pxX": -2,
+   "pxY": 12,
+   "maxStaminaDamage": 50
+  },
+  "parent": "/obj/item/bodypart"
+ },
+ "/obj/item/bodypart/l_leg/alien": {
+  "vars": {
+   "icon": "icons/mob/animal_parts.dmi",
+   "iconState": "alien_l_leg",
+   "pxX": 0,
+   "pxY": 0,
+   "dismemberable": 0,
+   "maxDamage": 100,
+   "animalOrigin": "alien"
+  },
+  "parent": "/obj/item/bodypart/l_leg"
+ },
+ "/obj/item/bodypart/l_leg/devil": {
+  "vars": {
+   "dismemberable": 0,
+   "maxDamage": 5000,
+   "animalOrigin": "devil"
+  },
+  "parent": "/obj/item/bodypart/l_leg"
+ },
+ "/obj/item/bodypart/l_leg/digitigrade": {
+  "vars": {
+   "name": "left digitigrade leg",
+   "useDigitigrade": 1
+  },
+  "parent": "/obj/item/bodypart/l_leg"
+ },
+ "/obj/item/bodypart/l_leg/monkey": {
+  "vars": {
+   "icon": "icons/mob/animal_parts.dmi",
+   "iconState": "default_monkey_l_leg",
+   "animalOrigin": "monkey",
+   "pxY": 4
+  },
+  "parent": "/obj/item/bodypart/l_leg"
+ },
+ "/obj/item/bodypart/l_leg/robot": {
+  "vars": {
+   "name": "cyborg left leg",
+   "desc": "A skeletal limb wrapped in pseudomuscles, with a low-conductivity case.",
+   "attackVerb": [
+    "kicked",
+    "stomped"
+   ],
+   "itemState": "buildpipe",
+   "icon": "icons/mob/augmentation/augments.dmi",
+   "flags1": 32,
+   "iconState": "borg_l_leg",
+   "status": 2,
+   "bruteReduction": 5,
+   "burnReduction": 4,
+   "lightBruteMsg": "marred",
+   "mediumBruteMsg": "dented",
+   "heavyBruteMsg": "falling apart",
+   "lightBurnMsg": "scorched",
+   "mediumBurnMsg": "charred",
+   "heavyBurnMsg": "smoldering"
+  },
+  "parent": "/obj/item/bodypart/l_leg"
+ },
+ "/obj/item/bodypart/l_leg/robot/surplus": {
+  "vars": {
+   "name": "surplus prosthetic left leg",
+   "desc": "A skeletal, robotic limb. Outdated and fragile, but it's still better than nothing.",
+   "icon": "icons/mob/augmentation/surplus_augments.dmi",
+   "bruteReduction": 0,
+   "burnReduction": 0,
+   "maxDamage": 20
+  },
+  "parent": "/obj/item/bodypart/l_leg/robot"
+ },
+ "/obj/item/bodypart/r_arm": {
+  "vars": {
+   "name": "right arm",
+   "desc": {
+    "$raw": "\"Over 87% of humans are right handed. That figure is much lower"
+   },
+   "iconState": "default_human_r_arm",
+   "attackVerb": [
+    "slapped",
+    "punched"
+   ],
+   "maxDamage": 50,
+   "bodyZone": "r_arm",
+   "bodyPart": 256,
+   "auxZone": "r_hand",
+   "auxLayer": 19,
+   "bodyDamageCoeff": 0.75,
+   "heldIndex": 2,
+   "pxX": 6,
+   "pxY": 0,
+   "maxStaminaDamage": 50
+  },
+  "parent": "/obj/item/bodypart"
+ },
+ "/obj/item/bodypart/r_arm/alien": {
+  "vars": {
+   "icon": "icons/mob/animal_parts.dmi",
+   "iconState": "alien_r_arm",
+   "pxX": 0,
+   "pxY": 0,
+   "dismemberable": 0,
+   "maxDamage": 100,
+   "animalOrigin": "alien"
+  },
+  "parent": "/obj/item/bodypart/r_arm"
+ },
+ "/obj/item/bodypart/r_arm/devil": {
+  "vars": {
+   "dismemberable": 0,
+   "maxDamage": 5000,
+   "animalOrigin": "devil"
+  },
+  "parent": "/obj/item/bodypart/r_arm"
+ },
+ "/obj/item/bodypart/r_arm/monkey": {
+  "vars": {
+   "icon": "icons/mob/animal_parts.dmi",
+   "iconState": "default_monkey_r_arm",
+   "animalOrigin": "monkey",
+   "pxX": 5,
+   "pxY": -3
+  },
+  "parent": "/obj/item/bodypart/r_arm"
+ },
+ "/obj/item/bodypart/r_arm/robot": {
+  "vars": {
+   "name": "cyborg right arm",
+   "desc": "A skeletal limb wrapped in pseudomuscles, with a low-conductivity case.",
+   "attackVerb": [
+    "slapped",
+    "punched"
+   ],
+   "itemState": "buildpipe",
+   "icon": "icons/mob/augmentation/augments.dmi",
+   "flags1": 32,
+   "iconState": "borg_r_arm",
+   "status": 2,
+   "bruteReduction": 5,
+   "burnReduction": 4,
+   "lightBruteMsg": "marred",
+   "mediumBruteMsg": "dented",
+   "heavyBruteMsg": "falling apart",
+   "lightBurnMsg": "scorched",
+   "mediumBurnMsg": "charred",
+   "heavyBurnMsg": "smoldering"
+  },
+  "parent": "/obj/item/bodypart/r_arm"
+ },
+ "/obj/item/bodypart/r_arm/robot/surplus": {
+  "vars": {
+   "name": "surplus prosthetic right arm",
+   "desc": "A skeletal, robotic limb. Outdated and fragile, but it's still better than nothing.",
+   "icon": "icons/mob/augmentation/surplus_augments.dmi",
+   "bruteReduction": 0,
+   "burnReduction": 0,
+   "maxDamage": 20
+  },
+  "parent": "/obj/item/bodypart/r_arm/robot"
+ },
+ "/obj/item/bodypart/r_leg": {
+  "vars": {
+   "name": "right leg",
+   "desc": {
+    "$raw": "\"You put your right leg in, your right leg out. In, out, in, out,"
+   },
+   "iconState": "default_human_r_leg",
+   "attackVerb": [
+    "kicked",
+    "stomped"
+   ],
+   "maxDamage": 50,
+   "bodyZone": "r_leg",
+   "bodyPart": 16,
+   "bodyDamageCoeff": 0.75,
+   "pxX": 2,
+   "pxY": 12,
+   "maxStaminaDamage": 50
+  },
+  "parent": "/obj/item/bodypart"
+ },
+ "/obj/item/bodypart/r_leg/alien": {
+  "vars": {
+   "icon": "icons/mob/animal_parts.dmi",
+   "iconState": "alien_r_leg",
+   "pxX": 0,
+   "pxY": 0,
+   "dismemberable": 0,
+   "maxDamage": 100,
+   "animalOrigin": "alien"
+  },
+  "parent": "/obj/item/bodypart/r_leg"
+ },
+ "/obj/item/bodypart/r_leg/devil": {
+  "vars": {
+   "dismemberable": 0,
+   "maxDamage": 5000,
+   "animalOrigin": "devil"
+  },
+  "parent": "/obj/item/bodypart/r_leg"
+ },
+ "/obj/item/bodypart/r_leg/digitigrade": {
+  "vars": {
+   "name": "right digitigrade leg",
+   "useDigitigrade": 1
+  },
+  "parent": "/obj/item/bodypart/r_leg"
+ },
+ "/obj/item/bodypart/r_leg/monkey": {
+  "vars": {
+   "icon": "icons/mob/animal_parts.dmi",
+   "iconState": "default_monkey_r_leg",
+   "animalOrigin": "monkey",
+   "pxY": 4
+  },
+  "parent": "/obj/item/bodypart/r_leg"
+ },
+ "/obj/item/bodypart/r_leg/robot": {
+  "vars": {
+   "name": "cyborg right leg",
+   "desc": "A skeletal limb wrapped in pseudomuscles, with a low-conductivity case.",
+   "attackVerb": [
+    "kicked",
+    "stomped"
+   ],
+   "itemState": "buildpipe",
+   "icon": "icons/mob/augmentation/augments.dmi",
+   "flags1": 32,
+   "iconState": "borg_r_leg",
+   "status": 2,
+   "bruteReduction": 5,
+   "burnReduction": 4,
+   "lightBruteMsg": "marred",
+   "mediumBruteMsg": "dented",
+   "heavyBruteMsg": "falling apart",
+   "lightBurnMsg": "scorched",
+   "mediumBurnMsg": "charred",
+   "heavyBurnMsg": "smoldering"
+  },
+  "parent": "/obj/item/bodypart/r_leg"
+ },
+ "/obj/item/bodypart/r_leg/robot/surplus": {
+  "vars": {
+   "name": "surplus prosthetic right leg",
+   "desc": "A skeletal, robotic limb. Outdated and fragile, but it's still better than nothing.",
+   "icon": "icons/mob/augmentation/surplus_augments.dmi",
+   "bruteReduction": 0,
+   "burnReduction": 0,
+   "maxDamage": 20
+  },
+  "parent": "/obj/item/bodypart/r_leg/robot"
+ }
+}

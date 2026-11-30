@@ -1,0 +1,37 @@
+{
+ "/obj/structure/fans": {
+  "vars": {
+   "icon": "icons/obj/lavaland/survival_pod.dmi",
+   "iconState": "fans",
+   "name": "environmental regulation system",
+   "desc": "A large machine releasing a constant gust of air.",
+   "anchored": true,
+   "density": true,
+   "buildstacktype": {
+    "$type": "/obj/item/stack/sheet/metal"
+   },
+   "buildstackamount": 5,
+   "CanAtmosPass": 0
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/fans/tiny": {
+  "vars": {
+   "name": "tiny fan",
+   "desc": "A tiny fan, releasing a thin gust of air.",
+   "layer": 2.08,
+   "density": false,
+   "iconState": "fan_tiny",
+   "buildstackamount": 2
+  },
+  "parent": "/obj/structure/fans"
+ },
+ "/obj/structure/fans/tiny/invisible": {
+  "vars": {
+   "name": "air flow blocker",
+   "resistanceFlags": 115,
+   "invisibility": 101
+  },
+  "parent": "/obj/structure/fans/tiny"
+ }
+}

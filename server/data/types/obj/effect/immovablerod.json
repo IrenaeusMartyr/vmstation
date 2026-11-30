@@ -1,0 +1,27 @@
+{
+ "/obj/effect/immovablerod": {
+  "vars": {
+   "name": "immovable rod",
+   "desc": "What the fuck is that?",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "immrod",
+   "throwforce": 100,
+   "moveForce": 1e+31,
+   "moveResist": 1e+31,
+   "pullForce": 1e+31,
+   "density": true,
+   "anchored": true,
+   "zOriginal": 0,
+   "notify": true
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/immovablerod/wizard": {
+  "vars": {
+   "maxDistance": 13,
+   "damageBonus": 0,
+   "notify": false
+  },
+  "parent": "/obj/effect/immovablerod"
+ }
+}

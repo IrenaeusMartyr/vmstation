@@ -1,0 +1,31 @@
+{
+ "/obj/structure/frame": {
+  "vars": {
+   "name": "frame",
+   "icon": "icons/obj/stock_parts.dmi",
+   "iconState": "box_0",
+   "density": true,
+   "maxIntegrity": 250,
+   "circuit": null,
+   "state": 1
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/frame/computer": {
+  "vars": {
+   "name": "computer frame",
+   "iconState": "0",
+   "state": 0
+  },
+  "parent": "/obj/structure/frame"
+ },
+ "/obj/structure/frame/machine": {
+  "vars": {
+   "name": "machine frame",
+   "components": null,
+   "reqComponents": null,
+   "reqComponentNames": null
+  },
+  "parent": "/obj/structure/frame"
+ }
+}

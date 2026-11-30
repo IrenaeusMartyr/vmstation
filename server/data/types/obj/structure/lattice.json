@@ -1,0 +1,97 @@
+{
+ "/obj/structure/lattice": {
+  "vars": {
+   "name": "lattice",
+   "desc": "A lightweight support lattice. These hold our station together.",
+   "icon": "icons/obj/smooth_structures/lattice.dmi",
+   "iconState": "lattice",
+   "density": false,
+   "anchored": true,
+   "armor": {
+    "melee": 50,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 80,
+    "acid": 50
+   },
+   "maxIntegrity": 50,
+   "layer": 2.2,
+   "plane": -2,
+   "numberOfRods": 1,
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/lattice"
+    },
+    {
+     "$type": "/turf/open/floor"
+    },
+    {
+     "$type": "/turf/closed/wall"
+    },
+    {
+     "$type": "/obj/structure/falsewall"
+    }
+   ],
+   "smooth": 2
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/lattice/catwalk": {
+  "vars": {
+   "name": "catwalk",
+   "desc": "A catwalk for easier EVA maneuvering and cable placement.",
+   "icon": "icons/obj/smooth_structures/catwalk.dmi",
+   "iconState": "catwalk",
+   "numberOfRods": 2,
+   "smooth": 1,
+   "canSmoothWith": null
+  },
+  "parent": "/obj/structure/lattice"
+ },
+ "/obj/structure/lattice/catwalk/clockwork": {
+  "vars": {
+   "name": "clockwork catwalk",
+   "icon": "icons/obj/smooth_structures/catwalk_clockwork.dmi",
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/lattice"
+    },
+    {
+     "$type": "/turf/open/floor"
+    },
+    {
+     "$type": "/turf/open/indestructible/clock_spawn_room"
+    },
+    {
+     "$type": "/turf/closed/wall"
+    },
+    {
+     "$type": "/obj/structure/falsewall"
+    }
+   ],
+   "smooth": 2
+  },
+  "parent": "/obj/structure/lattice/catwalk"
+ },
+ "/obj/structure/lattice/catwalk/swarmer_catwalk": {
+  "vars": {
+   "name": "swarmer catwalk",
+   "desc": "A catwalk-like mesh, produced by swarmers to allow them to navigate hostile terrain.",
+   "icon": "icons/obj/smooth_structures/swarmer_catwalk.dmi",
+   "iconState": "swarmer_catwalk"
+  },
+  "parent": "/obj/structure/lattice/catwalk"
+ },
+ "/obj/structure/lattice/clockwork": {
+  "vars": {
+   "name": "cog lattice",
+   "desc": "A lightweight support lattice. These hold the Justicar's station together.",
+   "icon": "icons/obj/smooth_structures/lattice_clockwork.dmi"
+  },
+  "parent": "/obj/structure/lattice"
+ }
+}

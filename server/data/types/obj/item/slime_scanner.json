@@ -1,0 +1,23 @@
+{
+ "/obj/item/slime_scanner": {
+  "vars": {
+   "name": "slime scanner",
+   "desc": "A device that analyzes a slime's internal composition and measures its stats.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "adv_spectrometer",
+   "itemState": "analyzer",
+   "lefthandFile": "icons/mob/inhands/equipment/tools_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tools_righthand.dmi",
+   "wClass": 2,
+   "flags1": 32,
+   "throwforce": 0,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "materials": {
+    "/datum/material/iron": 30,
+    "/datum/material/glass": 20
+   }
+  },
+  "parent": "/obj/item"
+ }
+}

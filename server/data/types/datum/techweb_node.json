@@ -1,0 +1,2690 @@
+{
+ "/datum/techweb_node": {
+  "vars": {
+   "displayName": "Errored Node",
+   "description": "Why are you seeing this?",
+   "hidden": false,
+   "startingNode": false,
+   "prereqIds": [],
+   "designIds": [],
+   "unlockIds": [],
+   "boostItemPaths": [],
+   "autounlockByBoost": true,
+   "exportPrice": 0,
+   "researchCosts": [],
+   "category": "Misc"
+  },
+  "parent": "/datum"
+ },
+ "/datum/techweb_node/NVGtech": {
+  "vars": {
+   "id": "NVGtech",
+   "displayName": "Night Vision Technology",
+   "description": "Allows seeing in the dark without actual light!",
+   "prereqIds": [
+    "integrated_HUDs",
+    "adv_engi",
+    "emp_adv"
+   ],
+   "designIds": [
+    "health_hud_night",
+    "security_hud_night",
+    "diagnostic_hud_night",
+    "night_visision_goggles",
+    "nvgmesons"
+   ],
+   "researchCosts": {
+    "General Research": 5000
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/adv_beam_weapons": {
+  "vars": {
+   "id": "adv_beam_weapons",
+   "displayName": "Advanced Beam Weaponry",
+   "description": "Various advanced beam weapons",
+   "prereqIds": [
+    "beam_weapons"
+   ],
+   "designIds": [
+    "beamrifle"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/adv_biotech": {
+  "vars": {
+   "id": "adv_biotech",
+   "displayName": "Advanced Biotechnology",
+   "description": "Advanced Biotechnology",
+   "prereqIds": [
+    "biotech"
+   ],
+   "designIds": [
+    "piercesyringe",
+    "crewpinpointer",
+    "smoke_machine",
+    "plasmarefiller",
+    "limbgrower",
+    "meta_beaker",
+    "healthanalyzer_advanced",
+    "harvester",
+    "holobarrier_med",
+    "detective_scanner",
+    "defibrillator_compact"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/adv_cyber_implants": {
+  "vars": {
+   "id": "adv_cyber_implants",
+   "displayName": "Advanced Cybernetic Implants",
+   "description": "Upgraded and more powerful cybernetic implants.",
+   "prereqIds": [
+    "neural_programming",
+    "cyber_implants",
+    "integrated_HUDs"
+   ],
+   "designIds": [
+    "ci-toolset",
+    "ci-surgery",
+    "ci-reviver",
+    "ci-nutrimentplus"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/adv_engi": {
+  "vars": {
+   "id": "adv_engi",
+   "displayName": "Advanced Engineering",
+   "description": "Pushing the boundaries of physics, one chainsaw-fist at a time.",
+   "prereqIds": [
+    "engineering",
+    "emp_basic"
+   ],
+   "designIds": [
+    "engine_goggles",
+    "magboots",
+    "forcefield_projector",
+    "weldingmask"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/adv_mecha": {
+  "vars": {
+   "id": "adv_mecha",
+   "displayName": "Advanced Exosuits",
+   "description": "For when you just aren't Gundam enough.",
+   "prereqIds": [
+    "adv_robotics"
+   ],
+   "designIds": [
+    "mech_repair_droid"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/adv_mecha_tools": {
+  "vars": {
+   "id": "adv_mecha_tools",
+   "displayName": "Advanced Exosuit Equipment",
+   "description": "Tools for high level mech suits",
+   "prereqIds": [
+    "adv_mecha"
+   ],
+   "designIds": [
+    "mech_rcd"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/adv_mining": {
+  "vars": {
+   "id": "adv_mining",
+   "displayName": "Advanced Mining Technology",
+   "description": "Efficiency Level 127",
+   "prereqIds": [
+    "basic_mining",
+    "adv_engi",
+    "adv_power",
+    "adv_plasma"
+   ],
+   "designIds": [
+    "drill_diamond",
+    "jackhammer",
+    "hypermod",
+    "plasmacutter_adv"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/adv_plasma": {
+  "vars": {
+   "id": "adv_plasma",
+   "displayName": "Advanced Plasma Research",
+   "description": "Research on how to fully exploit the power of plasma.",
+   "prereqIds": [
+    "basic_plasma"
+   ],
+   "designIds": [
+    "mech_plasma_cutter"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/adv_power": {
+  "vars": {
+   "id": "adv_power",
+   "displayName": "Advanced Power Manipulation",
+   "description": "How to get more zap.",
+   "prereqIds": [
+    "engineering"
+   ],
+   "designIds": [
+    "smes",
+    "super_cell",
+    "hyper_cell",
+    "super_capacitor",
+    "superpacman",
+    "mrspacman",
+    "power_turbine",
+    "power_turbine_console",
+    "power_compressor",
+    "circulator",
+    "teg"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/adv_robotics": {
+  "vars": {
+   "id": "adv_robotics",
+   "displayName": "Advanced Robotics Research",
+   "description": "It can even do the dishes!",
+   "prereqIds": [
+    "robotics"
+   ],
+   "designIds": [
+    "borg_upgrade_diamonddrill",
+    "borg_upgrade_trashofholding",
+    "borg_upgrade_advancedmop"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/adv_surgery": {
+  "vars": {
+   "id": "adv_surgery",
+   "displayName": "Advanced Surgery",
+   "description": "When simple medicine doesn't cut it.",
+   "prereqIds": [
+    "imp_wt_surgery"
+   ],
+   "designIds": [
+    "surgery_lobotomy",
+    "surgery_heal_brute_upgrade_femto",
+    "surgery_heal_burn_upgrade_femto",
+    "surgery_heal_combo",
+    "surgery_revival",
+    "surgery_adv_dissection"
+   ],
+   "researchCosts": {
+    "General Research": 1500
+   },
+   "exportPrice": 4000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/adv_weaponry": {
+  "vars": {
+   "id": "adv_weaponry",
+   "displayName": "Advanced Weapon Development Technology",
+   "description": "Our weapons are breaking the rules of reality by now.",
+   "prereqIds": [
+    "adv_engi",
+    "weaponry"
+   ],
+   "designIds": [
+    "pin_loyalty"
+   ],
+   "researchCosts": {
+    "General Research": 10000
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/advanced_bluespace": {
+  "vars": {
+   "id": "bluespace_storage",
+   "displayName": "Advanced Bluespace Storage",
+   "description": "With the use of bluespace we can create even more advanced storage devices than we could have ever done",
+   "prereqIds": [
+    "micro_bluespace",
+    "janitor"
+   ],
+   "designIds": [
+    "bag_holding"
+   ],
+   "researchCosts": {
+    "General Research": 5000
+   },
+   "exportPrice": 3000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/ai": {
+  "vars": {
+   "id": "ai",
+   "displayName": "Artificial Intelligence",
+   "description": "AI unit research.",
+   "prereqIds": [
+    "robotics",
+    "posibrain"
+   ],
+   "designIds": [
+    "aifixer",
+    "aicore",
+    "safeguard_module",
+    "onehuman_module",
+    "protectstation_module",
+    "quarantine_module",
+    "oxygen_module",
+    "freeform_module",
+    "reset_module",
+    "purge_module",
+    "remove_module",
+    "freeformcore_module",
+    "asimov_module",
+    "paladin_module",
+    "tyrant_module",
+    "overlord_module",
+    "corporate_module",
+    "default_module",
+    "borg_ai_control",
+    "mecha_tracking_ai_control",
+    "aiupload",
+    "intellicard"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/alien_bio": {
+  "vars": {
+   "id": "alien_bio",
+   "displayName": "Alien Biological Tools",
+   "description": "Advanced biological tools.",
+   "prereqIds": [
+    "alientech",
+    "adv_biotech"
+   ],
+   "designIds": [
+    "alien_scalpel",
+    "alien_hemostat",
+    "alien_retractor",
+    "alien_saw",
+    "alien_drill",
+    "alien_cautery"
+   ],
+   "boostItemPaths": [
+    {
+     "$type": "/obj/item/gun/energy/alien"
+    },
+    {
+     "$type": "/obj/item/scalpel/alien"
+    },
+    {
+     "$type": "/obj/item/hemostat/alien"
+    },
+    {
+     "$type": "/obj/item/retractor/alien"
+    },
+    {
+     "$type": "/obj/item/circular_saw/alien"
+    },
+    {
+     "$type": "/obj/item/cautery/alien"
+    },
+    {
+     "$type": "/obj/item/surgicaldrill/alien"
+    },
+    {
+     "$type": "/obj/item/screwdriver/abductor"
+    },
+    {
+     "$type": "/obj/item/wrench/abductor"
+    },
+    {
+     "$type": "/obj/item/crowbar/abductor"
+    },
+    {
+     "$type": "/obj/item/multitool/abductor"
+    },
+    {
+     "$type": "/obj/item/weldingtool/abductor"
+    },
+    {
+     "$type": "/obj/item/wirecutters/abductor"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/abductor"
+    },
+    {
+     "$type": "/obj/item/abductor/baton"
+    },
+    {
+     "$type": "/obj/item/abductor"
+    }
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 20000,
+   "hidden": true
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/alien_engi": {
+  "vars": {
+   "id": "alien_engi",
+   "displayName": "Alien Engineering",
+   "description": "Alien engineering tools",
+   "prereqIds": [
+    "alientech",
+    "adv_engi"
+   ],
+   "designIds": [
+    "alien_wrench",
+    "alien_wirecutters",
+    "alien_screwdriver",
+    "alien_crowbar",
+    "alien_welder",
+    "alien_multitool"
+   ],
+   "boostItemPaths": [
+    {
+     "$type": "/obj/item/screwdriver/abductor"
+    },
+    {
+     "$type": "/obj/item/wrench/abductor"
+    },
+    {
+     "$type": "/obj/item/crowbar/abductor"
+    },
+    {
+     "$type": "/obj/item/multitool/abductor"
+    },
+    {
+     "$type": "/obj/item/weldingtool/abductor"
+    },
+    {
+     "$type": "/obj/item/wirecutters/abductor"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/abductor"
+    },
+    {
+     "$type": "/obj/item/abductor/baton"
+    },
+    {
+     "$type": "/obj/item/abductor"
+    }
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 20000,
+   "hidden": true
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/alien_surgery": {
+  "vars": {
+   "id": "alien_surgery",
+   "displayName": "Alien Surgery",
+   "description": "Abductors did nothing wrong.",
+   "prereqIds": [
+    "exp_surgery",
+    "alientech"
+   ],
+   "designIds": [
+    "surgery_brainwashing",
+    "surgery_zombie",
+    "surgery_heal_combo_upgrade_femto",
+    "surgery_ext_dissection"
+   ],
+   "researchCosts": {
+    "General Research": 10000
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/alientech": {
+  "vars": {
+   "id": "alientech",
+   "displayName": "Alien Technology",
+   "description": "Things used by the greys.",
+   "prereqIds": [
+    "biotech",
+    "engineering"
+   ],
+   "boostItemPaths": [
+    {
+     "$type": "/obj/item/gun/energy/alien"
+    },
+    {
+     "$type": "/obj/item/scalpel/alien"
+    },
+    {
+     "$type": "/obj/item/hemostat/alien"
+    },
+    {
+     "$type": "/obj/item/retractor/alien"
+    },
+    {
+     "$type": "/obj/item/circular_saw/alien"
+    },
+    {
+     "$type": "/obj/item/cautery/alien"
+    },
+    {
+     "$type": "/obj/item/surgicaldrill/alien"
+    },
+    {
+     "$type": "/obj/item/screwdriver/abductor"
+    },
+    {
+     "$type": "/obj/item/wrench/abductor"
+    },
+    {
+     "$type": "/obj/item/crowbar/abductor"
+    },
+    {
+     "$type": "/obj/item/multitool/abductor"
+    },
+    {
+     "$type": "/obj/item/weldingtool/abductor"
+    },
+    {
+     "$type": "/obj/item/wirecutters/abductor"
+    },
+    {
+     "$type": "/obj/item/circuitboard/machine/abductor"
+    },
+    {
+     "$type": "/obj/item/abductor/baton"
+    },
+    {
+     "$type": "/obj/item/abductor"
+    }
+   ],
+   "researchCosts": {
+    "General Research": 5000
+   },
+   "exportPrice": 20000,
+   "hidden": true,
+   "designIds": [
+    "alienalloy"
+   ]
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/anomaly": {
+  "vars": {
+   "id": "anomaly_research",
+   "displayName": "Anomaly Research",
+   "description": "Unlock the potential of the mysterious anomalies that appear on station.",
+   "prereqIds": [
+    "adv_engi",
+    "practical_bluespace"
+   ],
+   "designIds": [
+    "reactive_armour",
+    "anomaly_neutralizer"
+   ],
+   "researchCosts": {
+    "General Research": 5000
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/ballistic_weapons": {
+  "vars": {
+   "id": "ballistic_weapons",
+   "displayName": "Ballistic Weaponry",
+   "description": "This isn't research.. This is reverse-engineering!",
+   "prereqIds": [
+    "weaponry"
+   ],
+   "designIds": [
+    "mag_oldsmg",
+    "mag_oldsmg_ap",
+    "mag_oldsmg_ic"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/base": {
+  "vars": {
+   "id": "base",
+   "startingNode": true,
+   "displayName": "Basic Research Technology",
+   "description": "NT default research technologies.",
+   "designIds": [
+    "basic_matter_bin",
+    "basic_cell",
+    "basic_scanning",
+    "basic_capacitor",
+    "basic_micro_laser",
+    "micro_mani",
+    "desttagger",
+    "handlabel",
+    "packagewrap",
+    "destructive_analyzer",
+    "circuit_imprinter",
+    "experimentor",
+    "rdconsole",
+    "design_disk",
+    "tech_disk",
+    "rdserver",
+    "rdservercontrol",
+    "mechfab",
+    "paystand",
+    "space_heater",
+    "beaker",
+    "large_beaker",
+    "bucket",
+    "xlarge_beaker",
+    "sec_rshot",
+    "sec_beanbag_slug",
+    "sec_bshot",
+    "sec_slug",
+    "sec_Islug",
+    "sec_dart",
+    "sec_38",
+    "rglass",
+    "plasteel",
+    "plastitanium",
+    "plasmaglass",
+    "plasmareinforcedglass",
+    "titaniumglass",
+    "plastitaniumglass"
+   ]
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/basic_mining": {
+  "vars": {
+   "id": "basic_mining",
+   "displayName": "Mining Technology",
+   "description": "Better than Efficiency V.",
+   "prereqIds": [
+    "engineering",
+    "basic_plasma"
+   ],
+   "designIds": [
+    "drill",
+    "superresonator",
+    "triggermod",
+    "damagemod",
+    "cooldownmod",
+    "rangemod",
+    "ore_redemption",
+    "mining_equipment_vendor",
+    "cargoexpress",
+    "plasmacutter"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/basic_plasma": {
+  "vars": {
+   "id": "basic_plasma",
+   "displayName": "Basic Plasma Research",
+   "description": "Research into the mysterious and dangerous substance, plasma.",
+   "prereqIds": [
+    "engineering"
+   ],
+   "designIds": [
+    "mech_generator"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/basic_tools": {
+  "vars": {
+   "id": "basic_tools",
+   "startingNode": true,
+   "displayName": "Basic Tools",
+   "description": "Basic mechanical, electronic, surgical and botanical tools.",
+   "designIds": [
+    "screwdriver",
+    "wrench",
+    "wirecutters",
+    "crowbar",
+    "multitool",
+    "welding_tool",
+    "tscanner",
+    "analyzer",
+    "cable_coil",
+    "pipe_painter",
+    "airlock_painter",
+    "scalpel",
+    "circular_saw",
+    "surgicaldrill",
+    "retractor",
+    "cautery",
+    "hemostat",
+    "surgical_drapes",
+    "syringe",
+    "cultivator",
+    "plant_analyzer",
+    "shovel",
+    "spade",
+    "hatchet",
+    "mop"
+   ]
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/beam_weapons": {
+  "vars": {
+   "id": "beam_weapons",
+   "displayName": "Beam Weaponry",
+   "description": "Various basic beam weapons",
+   "prereqIds": [
+    "adv_weaponry"
+   ],
+   "designIds": [
+    "temp_gun",
+    "xray_laser"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/bio_process": {
+  "vars": {
+   "id": "bio_process",
+   "displayName": "Biological Processing",
+   "description": "From slimes to kitchens.",
+   "prereqIds": [
+    "biotech"
+   ],
+   "designIds": [
+    "smartfridge",
+    "gibber",
+    "deepfryer",
+    "monkey_recycler",
+    "processor",
+    "gibber",
+    "microwave",
+    "reagentgrinder",
+    "dish_drive",
+    "fat_sucker"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/biotech": {
+  "vars": {
+   "id": "biotech",
+   "displayName": "Biological Technology",
+   "description": "What makes us tick.",
+   "prereqIds": [
+    "base"
+   ],
+   "designIds": [
+    "chem_heater",
+    "chem_master",
+    "chem_dispenser",
+    "sleeper",
+    "pandemic",
+    "defibrillator",
+    "defibmount",
+    "operating",
+    "soda_dispenser",
+    "beer_dispenser",
+    "healthanalyzer",
+    "medigel",
+    "genescanner",
+    "med_spray_bottle",
+    "chem_pack",
+    "blood_pack"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/bluespace_basic": {
+  "vars": {
+   "id": "bluespace_basic",
+   "displayName": "Basic Bluespace Theory",
+   "description": "Basic studies into the mysterious alternate dimension known as bluespace.",
+   "prereqIds": [
+    "base"
+   ],
+   "designIds": [
+    "beacon",
+    "xenobioconsole",
+    "telesci_gps",
+    "bluespace_crystal"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/bluespace_power": {
+  "vars": {
+   "id": "bluespace_power",
+   "displayName": "Bluespace Power Technology",
+   "description": "Even more powerful.. power!",
+   "prereqIds": [
+    "adv_power",
+    "practical_bluespace"
+   ],
+   "designIds": [
+    "bluespace_cell",
+    "quadratic_capacitor"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/bluespace_travel": {
+  "vars": {
+   "id": "bluespace_travel",
+   "displayName": "Bluespace Travel",
+   "description": "Application of Bluespace for static teleportation technology.",
+   "prereqIds": [
+    "practical_bluespace"
+   ],
+   "designIds": [
+    "tele_station",
+    "tele_hub",
+    "teleconsole",
+    "quantumpad",
+    "launchpad",
+    "launchpad_console",
+    "bluespace_pod"
+   ],
+   "researchCosts": {
+    "General Research": 5000
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/botany": {
+  "vars": {
+   "id": "botany",
+   "displayName": "Botanical Engineering",
+   "description": "Botanical tools",
+   "prereqIds": [
+    "adv_engi",
+    "biotech"
+   ],
+   "designIds": [
+    "diskplantgene",
+    "portaseeder",
+    "plantgenes",
+    "flora_gun",
+    "hydro_tray",
+    "biogenerator",
+    "seed_extractor"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/cloning": {
+  "vars": {
+   "id": "cloning",
+   "displayName": "Genetic Engineering",
+   "description": "We have the technology to make him.",
+   "prereqIds": [
+    "biotech"
+   ],
+   "designIds": [
+    "clonecontrol",
+    "clonepod",
+    "clonescanner",
+    "scan_console",
+    "cloning_disk"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/clown": {
+  "vars": {
+   "id": "clown",
+   "displayName": "Clown Technology",
+   "description": "Honk?!",
+   "prereqIds": [
+    "base"
+   ],
+   "designIds": [
+    "air_horn",
+    "honker_main",
+    "honker_peri",
+    "honker_targ",
+    "honk_chassis",
+    "honk_head",
+    "honk_torso",
+    "honk_left_arm",
+    "honk_right_arm",
+    "honk_left_leg",
+    "honk_right_leg",
+    "mech_banana_mortar",
+    "mech_mousetrap_mortar",
+    "mech_honker",
+    "mech_punching_face",
+    "implant_trombone",
+    "borg_transform_clown"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/clusterbang_launcher": {
+  "vars": {
+   "id": "clusterbang_launcher",
+   "displayName": "Exosuit Module (SOB-3 Clusterbang Launcher)",
+   "description": "An advanced piece of mech weaponry",
+   "prereqIds": [
+    "explosive_weapons"
+   ],
+   "designIds": [
+    "clusterbang_launcher",
+    "clusterbang_launcher_ammo"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/combat_cyber_implants": {
+  "vars": {
+   "id": "combat_cyber_implants",
+   "displayName": "Combat Cybernetic Implants",
+   "description": "Military grade combat implants to improve performance.",
+   "prereqIds": [
+    "adv_cyber_implants",
+    "weaponry",
+    "NVGtech",
+    "high_efficiency"
+   ],
+   "designIds": [
+    "ci-xray",
+    "ci-thermals",
+    "ci-antidrop",
+    "ci-antistun",
+    "ci-thrusters"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/comp_recordkeeping": {
+  "vars": {
+   "id": "comp_recordkeeping",
+   "displayName": "Computerized Recordkeeping",
+   "description": "Organized record databases and how they're used.",
+   "prereqIds": [
+    "comptech"
+   ],
+   "designIds": [
+    "secdata",
+    "med_data",
+    "prisonmanage",
+    "vendor",
+    "automated_announcement"
+   ],
+   "researchCosts": {
+    "General Research": 1000
+   },
+   "exportPrice": 2000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/comptech": {
+  "vars": {
+   "id": "comptech",
+   "displayName": "Computer Consoles",
+   "description": "Computers and how they work.",
+   "prereqIds": [
+    "datatheory"
+   ],
+   "designIds": [
+    "cargo",
+    "cargorequest",
+    "libraryconsole",
+    "mining",
+    "crewconsole",
+    "rdcamera",
+    "comconsole",
+    "idcard",
+    "idcardconsole",
+    "seccamera"
+   ],
+   "researchCosts": {
+    "General Research": 2000
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/computer_board_gaming": {
+  "vars": {
+   "id": "computer_board_gaming",
+   "displayName": "Arcade Games",
+   "description": "For the slackers on the station.",
+   "prereqIds": [
+    "comptech"
+   ],
+   "designIds": [
+    "arcade_battle",
+    "arcade_orion",
+    "slotmachine"
+   ],
+   "researchCosts": {
+    "General Research": 1000
+   },
+   "exportPrice": 2000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/computer_hardware_basic": {
+  "vars": {
+   "id": "computer_hardware_basic",
+   "displayName": "Computer Hardware",
+   "description": "How computer hardware are made.",
+   "prereqIds": [
+    "comptech"
+   ],
+   "researchCosts": {
+    "General Research": 1000
+   },
+   "exportPrice": 2000,
+   "designIds": [
+    "hdd_basic",
+    "hdd_advanced",
+    "hdd_super",
+    "hdd_cluster",
+    "ssd_small",
+    "ssd_micro",
+    "netcard_basic",
+    "netcard_advanced",
+    "netcard_wired",
+    "portadrive_basic",
+    "portadrive_advanced",
+    "portadrive_super",
+    "cardslot",
+    "aislot",
+    "miniprinter",
+    "APClink",
+    "bat_control",
+    "bat_normal",
+    "bat_advanced",
+    "bat_super",
+    "bat_micro",
+    "bat_nano",
+    "cpu_normal",
+    "pcpu_normal",
+    "cpu_small",
+    "pcpu_small"
+   ]
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/cryotech": {
+  "vars": {
+   "id": "cryotech",
+   "displayName": "Cryostasis Technology",
+   "description": "Smart freezing of objects to preserve them!",
+   "prereqIds": [
+    "adv_engi",
+    "biotech"
+   ],
+   "designIds": [
+    "splitbeaker",
+    "noreactsyringe",
+    "cryotube",
+    "cryo_Grenade",
+    "stasis"
+   ],
+   "researchCosts": {
+    "General Research": 2000
+   },
+   "exportPrice": 4000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/cyber_implants": {
+  "vars": {
+   "id": "cyber_implants",
+   "displayName": "Cybernetic Implants",
+   "description": "Electronic implants that improve humans.",
+   "prereqIds": [
+    "adv_biotech",
+    "datatheory"
+   ],
+   "designIds": [
+    "ci-nutriment",
+    "ci-breather",
+    "ci-gloweyes",
+    "ci-welding",
+    "ci-medhud",
+    "ci-sechud",
+    "ci-diaghud"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/cyber_organs": {
+  "vars": {
+   "id": "cyber_organs",
+   "displayName": "Cybernetic Organs",
+   "description": "We have the technology to rebuild him.",
+   "prereqIds": [
+    "adv_biotech"
+   ],
+   "designIds": [
+    "cybernetic_heart",
+    "cybernetic_liver",
+    "cybernetic_lungs"
+   ],
+   "researchCosts": {
+    "General Research": 1000
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/cyber_organs_upgraded": {
+  "vars": {
+   "id": "cyber_organs_upgraded",
+   "displayName": "Upgraded Cybernetic Organs",
+   "description": "We have the technology to upgrade him.",
+   "prereqIds": [
+    "cyber_organs"
+   ],
+   "designIds": [
+    "cybernetic_heart_u",
+    "cybernetic_liver_u",
+    "cybernetic_lungs_u"
+   ],
+   "researchCosts": {
+    "General Research": 1500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/cyborg": {
+  "vars": {
+   "id": "cyborg",
+   "startingNode": true,
+   "displayName": "Cyborg Construction",
+   "description": "Sapient robots with preloaded tool modules and programmable laws.",
+   "designIds": [
+    "robocontrol",
+    "sflash",
+    "borg_suit",
+    "borg_head",
+    "borg_chest",
+    "borg_r_arm",
+    "borg_l_arm",
+    "borg_r_leg",
+    "borg_l_leg",
+    "borgupload",
+    "cyborgrecharger",
+    "borg_upgrade_restart",
+    "borg_upgrade_rename"
+   ]
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/cyborg_upg_combat": {
+  "vars": {
+   "id": "cyborg_upg_combat",
+   "displayName": "Cyborg Upgrades: Combat",
+   "description": "Military grade upgrades for cyborgs.",
+   "prereqIds": [
+    "adv_robotics",
+    "adv_engi",
+    "weaponry"
+   ],
+   "designIds": [
+    "borg_upgrade_disablercooler"
+   ],
+   "researchCosts": {
+    "General Research": 5000
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/cyborg_upg_med": {
+  "vars": {
+   "id": "cyborg_upg_med",
+   "displayName": "Cyborg Upgrades: Medical",
+   "description": "Medical upgrades for cyborgs.",
+   "prereqIds": [
+    "adv_biotech"
+   ],
+   "designIds": [
+    "borg_upgrade_defibrillator",
+    "borg_upgrade_piercinghypospray",
+    "borg_upgrade_expandedsynthesiser",
+    "borg_upgrade_pinpointer",
+    "borg_upgrade_surgicalprocessor"
+   ],
+   "researchCosts": {
+    "General Research": 2000
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/cyborg_upg_util": {
+  "vars": {
+   "id": "cyborg_upg_util",
+   "displayName": "Cyborg Upgrades: Utility",
+   "description": "Utility upgrades for cyborgs.",
+   "prereqIds": [
+    "engineering"
+   ],
+   "designIds": [
+    "borg_upgrade_holding",
+    "borg_upgrade_lavaproof",
+    "borg_upgrade_thrusters",
+    "borg_upgrade_selfrepair",
+    "borg_upgrade_expand",
+    "borg_upgrade_rped"
+   ],
+   "researchCosts": {
+    "General Research": 2000
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/datatheory": {
+  "vars": {
+   "id": "datatheory",
+   "displayName": "Data Theory",
+   "description": "Big Data, in space!",
+   "prereqIds": [
+    "base"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/durand": {
+  "vars": {
+   "id": "mech_durand",
+   "displayName": "EXOSUIT: Durand",
+   "description": "Durand exosuit designs",
+   "prereqIds": [
+    "adv_mecha",
+    "adv_weaponry"
+   ],
+   "designIds": [
+    "durand_chassis",
+    "durand_torso",
+    "durand_head",
+    "durand_left_arm",
+    "durand_right_arm",
+    "durand_left_leg",
+    "durand_right_leg",
+    "durand_main",
+    "durand_peri",
+    "durand_targ",
+    "durand_armor"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/electric_weapons": {
+  "vars": {
+   "id": "electronic_weapons",
+   "displayName": "Electric Weapons",
+   "description": "Weapons using electric technology",
+   "prereqIds": [
+    "weaponry",
+    "adv_power",
+    "emp_basic"
+   ],
+   "designIds": [
+    "stunrevolver",
+    "ioncarbine"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/emp_adv": {
+  "vars": {
+   "id": "emp_adv",
+   "displayName": "Advanced Electromagnetic Theory",
+   "description": "Determining whether reversing the polarity will actually help in a given situation.",
+   "prereqIds": [
+    "emp_basic"
+   ],
+   "designIds": [
+    "ultra_micro_laser"
+   ],
+   "researchCosts": {
+    "General Research": 3000
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/emp_basic": {
+  "vars": {
+   "id": "emp_basic",
+   "displayName": "Electromagnetic Theory",
+   "description": "Study into usage of frequencies in the electromagnetic spectrum.",
+   "prereqIds": [
+    "base"
+   ],
+   "designIds": [
+    "holosign",
+    "holosignsec",
+    "holosignengi",
+    "holosignatmos",
+    "inducer",
+    "tray_goggles",
+    "holopad"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/emp_super": {
+  "vars": {
+   "id": "emp_super",
+   "displayName": "Quantum Electromagnetic Technology",
+   "description": "Even better electromagnetic technology.",
+   "prereqIds": [
+    "emp_adv"
+   ],
+   "designIds": [
+    "quadultra_micro_laser"
+   ],
+   "researchCosts": {
+    "General Research": 3000
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/engineering": {
+  "vars": {
+   "id": "engineering",
+   "displayName": "Industrial Engineering",
+   "description": "A refresher course on modern engineering technology.",
+   "prereqIds": [
+    "base"
+   ],
+   "designIds": [
+    "solarcontrol",
+    "recharger",
+    "powermonitor",
+    "rped",
+    "pacman",
+    "adv_capacitor",
+    "adv_scanning",
+    "emitter",
+    "high_cell",
+    "adv_matter_bin",
+    "scanner_gate",
+    "atmosalerts",
+    "atmos_control",
+    "recycler",
+    "autolathe",
+    "high_micro_laser",
+    "nano_mani",
+    "mesons",
+    "welding_goggles",
+    "thermomachine",
+    "rad_collector",
+    "tesla_coil",
+    "grounding_rod",
+    "apc_control",
+    "cell_charger",
+    "power control",
+    "airlock_board",
+    "firelock_board",
+    "airalarm_electronics",
+    "firealarm_electronics",
+    "cell_charger",
+    "stack_console",
+    "stack_machine",
+    "oxygen_tank",
+    "plasma_tank",
+    "emergency_oxygen",
+    "emergency_oxygen_engi",
+    "plasmaman_tank_belt"
+   ],
+   "researchCosts": {
+    "General Research": 7500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/error_node": {
+  "vars": {
+   "id": "ERROR",
+   "displayName": "ERROR",
+   "description": "This usually means something in the database has corrupted. If it doesn't go away automatically, inform Central Command for their techs to fix it ASAP(tm)"
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/exotic_ammo": {
+  "vars": {
+   "id": "exotic_ammo",
+   "displayName": "Exotic Ammunition",
+   "description": "They won't know what hit em.",
+   "prereqIds": [
+    "adv_weaponry",
+    "medical_weapons"
+   ],
+   "designIds": [
+    "techshotshell",
+    "c38_hotshot",
+    "c38_iceblox",
+    "shotgundartcryostasis"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/exp_flight": {
+  "vars": {
+   "id": "exp_flight",
+   "displayName": "Experimental Flight Equipment",
+   "description": "Highly advanced construction tools.",
+   "designIds": [
+    "flightshoes",
+    "flightpack",
+    "flightsuit"
+   ],
+   "prereqIds": [
+    "adv_engi",
+    "integrated_HUDs",
+    "adv_power",
+    "high_efficiency"
+   ],
+   "researchCosts": {
+    "General Research": 5000
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/exp_surgery": {
+  "vars": {
+   "id": "exp_surgery",
+   "displayName": "Experimental Surgery",
+   "description": "When evolution isn't fast enough.",
+   "prereqIds": [
+    "adv_surgery"
+   ],
+   "designIds": [
+    "surgery_pacify",
+    "surgery_vein_thread",
+    "surgery_muscled_veins",
+    "surgery_nerve_splice",
+    "surgery_nerve_ground",
+    "surgery_ligament_hook",
+    "surgery_ligament_reinforcement",
+    "surgery_viral_bond",
+    "surgery_heal_combo_upgrade",
+    "surgery_exp_dissection"
+   ],
+   "researchCosts": {
+    "General Research": 5000
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/exp_tools": {
+  "vars": {
+   "id": "exp_tools",
+   "displayName": "Experimental Tools",
+   "description": "Highly advanced tools.",
+   "designIds": [
+    "exwelder",
+    "jawsoflife",
+    "handdrill",
+    "laserscalpel",
+    "mechanicalpinches",
+    "searingtool"
+   ],
+   "prereqIds": [
+    "adv_engi"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/explosive_weapons": {
+  "vars": {
+   "id": "explosive_weapons",
+   "displayName": "Explosive & Pyrotechnical Weaponry",
+   "description": "If the light stuff just won't do it.",
+   "prereqIds": [
+    "adv_weaponry"
+   ],
+   "designIds": [
+    "large_Grenade",
+    "pyro_Grenade",
+    "adv_Grenade"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/gravity_gun": {
+  "vars": {
+   "id": "gravity_gun",
+   "displayName": "One-point Bluespace-gravitational Manipulator",
+   "description": "Fancy wording for gravity gun.",
+   "prereqIds": [
+    "adv_weaponry",
+    "bluespace_travel"
+   ],
+   "designIds": [
+    "gravitygun",
+    "mech_gravcatapult"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/gygax": {
+  "vars": {
+   "id": "mech_gygax",
+   "displayName": "EXOSUIT: Gygax",
+   "description": "Gygax exosuit designs",
+   "prereqIds": [
+    "adv_mecha",
+    "weaponry"
+   ],
+   "designIds": [
+    "gygax_chassis",
+    "gygax_torso",
+    "gygax_head",
+    "gygax_left_arm",
+    "gygax_right_arm",
+    "gygax_left_leg",
+    "gygax_right_leg",
+    "gygax_main",
+    "gygax_peri",
+    "gygax_targ",
+    "gygax_armor"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/high_efficiency": {
+  "vars": {
+   "id": "high_efficiency",
+   "displayName": "High Efficiency Parts",
+   "description": "Finely-tooled manufacturing techniques allowing for picometer-perfect precision levels.",
+   "prereqIds": [
+    "engineering",
+    "datatheory"
+   ],
+   "designIds": [
+    "pico_mani",
+    "super_matter_bin"
+   ],
+   "researchCosts": {
+    "General Research": 7500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/imp_wt_surgery": {
+  "vars": {
+   "id": "imp_wt_surgery",
+   "displayName": "Improved Wound-Tending Surgery",
+   "description": "Who would have known being more gentle with a hemostat decreases patient pain?",
+   "prereqIds": [
+    "biotech"
+   ],
+   "designIds": [
+    "surgery_heal_brute_upgrade",
+    "surgery_heal_burn_upgrade"
+   ],
+   "researchCosts": {
+    "General Research": 1000
+   },
+   "exportPrice": 1000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/integrated_HUDs": {
+  "vars": {
+   "id": "integrated_HUDs",
+   "displayName": "Integrated HUDs",
+   "description": "The usefulness of computerized records, projected straight onto your eyepiece!",
+   "prereqIds": [
+    "comp_recordkeeping",
+    "emp_basic"
+   ],
+   "designIds": [
+    "health_hud",
+    "security_hud",
+    "diagnostic_hud",
+    "scigoggles"
+   ],
+   "researchCosts": {
+    "General Research": 1500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/janitor": {
+  "vars": {
+   "id": "janitor",
+   "displayName": "Advanced Sanitation Technology",
+   "description": "Clean things better, faster, stronger, and harder!",
+   "prereqIds": [
+    "adv_engi"
+   ],
+   "designIds": [
+    "advmop",
+    "buffer",
+    "blutrash",
+    "light_replacer",
+    "spraybottle",
+    "beartrap"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/mech": {
+  "vars": {
+   "id": "mecha",
+   "startingNode": true,
+   "displayName": "Mechanical Exosuits",
+   "description": "Mechanized exosuits that are several magnitudes stronger and more powerful than the average human.",
+   "designIds": [
+    "mecha_tracking",
+    "mechacontrol",
+    "mechapower",
+    "mech_recharger",
+    "ripley_chassis",
+    "firefighter_chassis",
+    "ripley_torso",
+    "ripley_left_arm",
+    "ripley_right_arm",
+    "ripley_left_leg",
+    "ripley_right_leg",
+    "ripley_main",
+    "ripley_peri",
+    "ripleyupgrade",
+    "mech_hydraulic_clamp"
+   ]
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/mech_carbine": {
+  "vars": {
+   "id": "mech_carbine",
+   "displayName": "Exosuit Weapon (FNX-99 \"Hades\" Carbine)",
+   "description": "An advanced piece of mech weaponry",
+   "prereqIds": [
+    "ballistic_weapons"
+   ],
+   "designIds": [
+    "mech_carbine",
+    "mech_carbine_ammo"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/mech_diamond_drill": {
+  "vars": {
+   "id": "mech_diamond_drill",
+   "displayName": "Exosuit Diamond Drill",
+   "description": "A diamond drill fit for a large exosuit",
+   "prereqIds": [
+    "adv_mining"
+   ],
+   "designIds": [
+    "mech_diamond_drill"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/mech_disabler": {
+  "vars": {
+   "id": "mech_disabler",
+   "displayName": "Exosuit Weapon (CH-DS \"Peacemaker\" Mounted Disabler)",
+   "description": "A basic piece of mech weaponry",
+   "prereqIds": [
+    "beam_weapons"
+   ],
+   "designIds": [
+    "mech_disabler"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/mech_grenade_launcher": {
+  "vars": {
+   "id": "mech_grenade_launcher",
+   "displayName": "Exosuit Weapon (SGL-6 Grenade Launcher)",
+   "description": "An advanced piece of mech weaponry",
+   "prereqIds": [
+    "explosive_weapons"
+   ],
+   "designIds": [
+    "mech_grenade_launcher",
+    "mech_grenade_launcher_ammo"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/mech_ion": {
+  "vars": {
+   "id": "mmech_ion",
+   "displayName": "Exosuit Weapon (MKIV Ion Heavy Cannon)",
+   "description": "An advanced piece of mech weaponry",
+   "prereqIds": [
+    "electronic_weapons",
+    "emp_adv"
+   ],
+   "designIds": [
+    "mech_ion"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/mech_laser": {
+  "vars": {
+   "id": "mech_laser",
+   "displayName": "Exosuit Weapon (CH-PS \"Immolator\" Laser)",
+   "description": "A basic piece of mech weaponry",
+   "prereqIds": [
+    "beam_weapons"
+   ],
+   "designIds": [
+    "mech_laser"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/mech_laser_heavy": {
+  "vars": {
+   "id": "mech_laser_heavy",
+   "displayName": "Exosuit Weapon (CH-LC \"Solaris\" Laser Cannon)",
+   "description": "An advanced piece of mech weaponry",
+   "prereqIds": [
+    "adv_beam_weapons"
+   ],
+   "designIds": [
+    "mech_laser_heavy"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/mech_lmg": {
+  "vars": {
+   "id": "mech_lmg",
+   "displayName": "Exosuit Weapon (\"Ultra AC 2\" LMG)",
+   "description": "An advanced piece of mech weaponry",
+   "prereqIds": [
+    "ballistic_weapons"
+   ],
+   "designIds": [
+    "mech_lmg",
+    "mech_lmg_ammo"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/mech_missile_rack": {
+  "vars": {
+   "id": "mech_missile_rack",
+   "displayName": "Exosuit Weapon (BRM-6 Missile Rack)",
+   "description": "An advanced piece of mech weaponry",
+   "prereqIds": [
+    "explosive_weapons"
+   ],
+   "designIds": [
+    "mech_missile_rack",
+    "mech_missile_rack_ammo"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/mech_modules": {
+  "vars": {
+   "id": "adv_mecha_modules",
+   "displayName": "Simple Exosuit Modules",
+   "description": "An advanced piece of mech weaponry",
+   "prereqIds": [
+    "adv_mecha",
+    "bluespace_power"
+   ],
+   "designIds": [
+    "mech_energy_relay",
+    "mech_ccw_armor",
+    "mech_proj_armor",
+    "mech_generator_nuclear"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/mech_scattershot": {
+  "vars": {
+   "id": "mecha_tools",
+   "displayName": "Exosuit Weapon (LBX AC 10 \"Scattershot\")",
+   "description": "An advanced piece of mech weaponry",
+   "prereqIds": [
+    "ballistic_weapons"
+   ],
+   "designIds": [
+    "mech_scattershot",
+    "mech_scattershot_ammo"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/mech_teleporter": {
+  "vars": {
+   "id": "mech_teleporter",
+   "displayName": "Exosuit Module (Teleporter Module)",
+   "description": "An advanced piece of mech Equipment",
+   "prereqIds": [
+    "micro_bluespace"
+   ],
+   "designIds": [
+    "mech_teleporter"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/mech_tesla": {
+  "vars": {
+   "id": "mech_tesla",
+   "displayName": "Exosuit Weapon (MKI Tesla Cannon)",
+   "description": "An advanced piece of mech weaponry",
+   "prereqIds": [
+    "electronic_weapons",
+    "adv_power"
+   ],
+   "designIds": [
+    "mech_tesla"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/mech_tools": {
+  "vars": {
+   "id": "mech_tools",
+   "startingNode": true,
+   "displayName": "Basic Exosuit Equipment",
+   "description": "Various tools fit for basic mech units",
+   "designIds": [
+    "mech_drill",
+    "mech_mscanner",
+    "mech_extinguisher"
+   ]
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/mech_wormhole_gen": {
+  "vars": {
+   "id": "mech_wormhole_gen",
+   "displayName": "Exosuit Module (Localized Wormhole Generator)",
+   "description": "An advanced piece of mech weaponry",
+   "prereqIds": [
+    "bluespace_travel"
+   ],
+   "designIds": [
+    "mech_wormhole_gen"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/med_mech_tools": {
+  "vars": {
+   "id": "med_mech_tools",
+   "displayName": "Medical Exosuit Equipment",
+   "description": "Tools for high level mech suits",
+   "prereqIds": [
+    "adv_biotech"
+   ],
+   "designIds": [
+    "mech_sleeper",
+    "mech_syringe_gun",
+    "mech_medi_beam"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/medical_weapons": {
+  "vars": {
+   "id": "medical_weapons",
+   "displayName": "Medical Weaponry",
+   "description": "Weapons using medical technology.",
+   "prereqIds": [
+    "adv_biotech",
+    "weaponry"
+   ],
+   "designIds": [
+    "rapidsyringe"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/micro_bluespace": {
+  "vars": {
+   "id": "micro_bluespace",
+   "displayName": "Miniaturized Bluespace Research",
+   "description": "Extreme reduction in space required for bluespace engines, leading to portable bluespace technology.",
+   "prereqIds": [
+    "bluespace_travel",
+    "practical_bluespace",
+    "high_efficiency"
+   ],
+   "designIds": [
+    "bluespace_matter_bin",
+    "femto_mani",
+    "bluespacebodybag",
+    "triphasic_scanning",
+    "quantum_keycard",
+    "wormholeprojector",
+    "swapper"
+   ],
+   "researchCosts": {
+    "General Research": 10000
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/mmi": {
+  "vars": {
+   "id": "mmi",
+   "startingNode": true,
+   "displayName": "Man Machine Interface",
+   "description": "A slightly Frankensteinian device that allows human brains to interface natively with software APIs.",
+   "designIds": [
+    "mmi"
+   ]
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/nanite_base": {
+  "vars": {
+   "id": "nanite_base",
+   "displayName": "Basic Nanite Programming",
+   "description": "The basics of nanite construction and programming.",
+   "prereqIds": [
+    "datatheory",
+    "robotics"
+   ],
+   "designIds": [
+    "nanite_disk",
+    "nanite_remote",
+    "nanite_comm_remote",
+    "nanite_scanner",
+    "nanite_chamber",
+    "public_nanite_chamber",
+    "nanite_chamber_control",
+    "nanite_programmer",
+    "nanite_program_hub",
+    "nanite_cloud_control",
+    "relay_nanites",
+    "monitoring_nanites",
+    "access_nanites",
+    "repairing_nanites",
+    "sensor_nanite_volume",
+    "repeater_nanites",
+    "relay_repeater_nanites"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/nanite_bio": {
+  "vars": {
+   "id": "nanite_bio",
+   "displayName": "Biological Nanite Programming",
+   "description": "Nanite programs that require complex biological interaction.",
+   "prereqIds": [
+    "nanite_base",
+    "biotech"
+   ],
+   "designIds": [
+    "regenerative_nanites",
+    "bloodheal_nanites",
+    "coagulating_nanites",
+    "poison_nanites",
+    "flesheating_nanites",
+    "sensor_crit_nanites",
+    "sensor_death_nanites",
+    "sensor_health_nanites",
+    "sensor_damage_nanites"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/nanite_combat": {
+  "vars": {
+   "id": "nanite_military",
+   "displayName": "Military Nanite Programming",
+   "description": "Nanite programs that perform military-grade functions.",
+   "prereqIds": [
+    "nanite_harmonic",
+    "syndicate_basic"
+   ],
+   "designIds": [
+    "explosive_nanites",
+    "pyro_nanites",
+    "meltdown_nanites",
+    "viral_nanites"
+   ],
+   "researchCosts": {
+    "General Research": 7500
+   },
+   "exportPrice": 12500
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/nanite_harmonic": {
+  "vars": {
+   "id": "nanite_harmonic",
+   "displayName": "Harmonic Nanite Programming",
+   "description": "Nanite programs that require seamless integration between nanites and biology.",
+   "prereqIds": [
+    "nanite_bio",
+    "nanite_smart",
+    "nanite_mesh"
+   ],
+   "designIds": [
+    "fakedeath_nanites",
+    "aggressive_nanites",
+    "defib_nanites",
+    "regenerative_plus_nanites",
+    "brainheal_plus_nanites",
+    "purging_plus_nanites",
+    "adrenaline_nanites"
+   ],
+   "researchCosts": {
+    "General Research": 4000
+   },
+   "exportPrice": 8000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/nanite_hazard": {
+  "vars": {
+   "id": "nanite_hazard",
+   "displayName": "Hazard Nanite Programs",
+   "description": "Extremely advanced Nanite programs with the potential of being extremely dangerous.",
+   "prereqIds": [
+    "nanite_harmonic",
+    "alientech"
+   ],
+   "designIds": [
+    "spreading_nanites",
+    "mindcontrol_nanites",
+    "mitosis_nanites"
+   ],
+   "researchCosts": {
+    "General Research": 10000
+   },
+   "exportPrice": 15000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/nanite_mesh": {
+  "vars": {
+   "id": "nanite_mesh",
+   "displayName": "Mesh Nanite Programming",
+   "description": "Nanite programs that require static structures and membranes.",
+   "prereqIds": [
+    "nanite_base",
+    "engineering"
+   ],
+   "designIds": [
+    "hardening_nanites",
+    "refractive_nanites",
+    "cryo_nanites",
+    "conductive_nanites",
+    "shock_nanites",
+    "emp_nanites",
+    "temperature_nanites"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/nanite_neural": {
+  "vars": {
+   "id": "nanite_neural",
+   "displayName": "Neural Nanite Programming",
+   "description": "Nanite programs affecting nerves and brain matter.",
+   "prereqIds": [
+    "nanite_bio"
+   ],
+   "designIds": [
+    "nervous_nanites",
+    "brainheal_nanites",
+    "paralyzing_nanites",
+    "stun_nanites",
+    "selfscan_nanites"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/nanite_smart": {
+  "vars": {
+   "id": "nanite_smart",
+   "displayName": "Smart Nanite Programming",
+   "description": "Nanite programs that require nanites to perform complex actions, act independently, roam or seek targets.",
+   "prereqIds": [
+    "nanite_base",
+    "adv_robotics"
+   ],
+   "designIds": [
+    "purging_nanites",
+    "metabolic_nanites",
+    "stealth_nanites",
+    "memleak_nanites",
+    "sensor_voice_nanites",
+    "voice_nanites"
+   ],
+   "researchCosts": {
+    "General Research": 2000
+   },
+   "exportPrice": 4000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/nanite_synaptic": {
+  "vars": {
+   "id": "nanite_synaptic",
+   "displayName": "Synaptic Nanite Programming",
+   "description": "Nanite programs affecting mind and thoughts.",
+   "prereqIds": [
+    "nanite_neural",
+    "neural_programming"
+   ],
+   "designIds": [
+    "mindshield_nanites",
+    "pacifying_nanites",
+    "blinding_nanites",
+    "sleep_nanites",
+    "mute_nanites",
+    "speech_nanites",
+    "hallucination_nanites"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/neural_programming": {
+  "vars": {
+   "id": "neural_programming",
+   "displayName": "Neural Programming",
+   "description": "Study into networks of processing units that mimic our brains.",
+   "prereqIds": [
+    "biotech",
+    "datatheory"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/odysseus": {
+  "vars": {
+   "id": "mecha_odysseus",
+   "displayName": "EXOSUIT: Odysseus",
+   "description": "Odysseus exosuit designs",
+   "prereqIds": [
+    "base"
+   ],
+   "designIds": [
+    "odysseus_chassis",
+    "odysseus_torso",
+    "odysseus_head",
+    "odysseus_left_arm",
+    "odysseus_right_arm",
+    "odysseus_left_leg",
+    "odysseus_right_leg",
+    "odysseus_main",
+    "odysseus_peri"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/phazon": {
+  "vars": {
+   "id": "mecha_phazon",
+   "displayName": "EXOSUIT: Phazon",
+   "description": "Phazon exosuit designs",
+   "prereqIds": [
+    "adv_mecha",
+    "weaponry",
+    "micro_bluespace"
+   ],
+   "designIds": [
+    "phazon_chassis",
+    "phazon_torso",
+    "phazon_head",
+    "phazon_left_arm",
+    "phazon_right_arm",
+    "phazon_left_leg",
+    "phazon_right_leg",
+    "phazon_main",
+    "phazon_peri",
+    "phazon_targ",
+    "phazon_armor"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/posibrain": {
+  "vars": {
+   "id": "posibrain",
+   "displayName": "Positronic Brain",
+   "description": "Applied usage of neural technology allowing for autonomous AI units based on special metallic cubes with conductive and processing circuits.",
+   "prereqIds": [
+    "neural_programming"
+   ],
+   "designIds": [
+    "mmi_posi"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/practical_bluespace": {
+  "vars": {
+   "id": "practical_bluespace",
+   "displayName": "Applied Bluespace Research",
+   "description": "Using bluespace to make things faster and better.",
+   "prereqIds": [
+    "bluespace_basic",
+    "engineering"
+   ],
+   "designIds": [
+    "bs_rped",
+    "minerbag_holding",
+    "bluespacebeaker",
+    "bluespacesyringe",
+    "phasic_scanning",
+    "roastingstick",
+    "ore_silo"
+   ],
+   "researchCosts": {
+    "General Research": 5000
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/radioactive_weapons": {
+  "vars": {
+   "id": "radioactive_weapons",
+   "displayName": "Radioactive Weaponry",
+   "description": "Weapons using radioactive technology.",
+   "prereqIds": [
+    "adv_engi",
+    "adv_weaponry"
+   ],
+   "designIds": [
+    "nuclear_gun"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/rcd_upgrade": {
+  "vars": {
+   "id": "rcd_upgrade",
+   "displayName": "RCD designs upgrade",
+   "description": "Unlocks new RCD designs.",
+   "designIds": [
+    "rcd_upgrade_frames",
+    "rcd_upgrade_simple_circuits"
+   ],
+   "prereqIds": [
+    "adv_engi"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/regulated_bluespace": {
+  "vars": {
+   "id": "regulated_bluespace",
+   "displayName": "Regulated Bluespace Research",
+   "description": "Bluespace technology using stable and balanced procedures. Required by galactic convention for public use.",
+   "prereqIds": [
+    "base"
+   ],
+   "designIds": [
+    "spaceship_navigation_beacon"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 2500
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/robotics": {
+  "vars": {
+   "id": "robotics",
+   "displayName": "Basic Robotics Research",
+   "description": "Programmable machines that make our lives lazier.",
+   "prereqIds": [
+    "base"
+   ],
+   "designIds": [
+    "paicard"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/sec_basic": {
+  "vars": {
+   "id": "sec_basic",
+   "displayName": "Basic Security Equipment",
+   "description": "Standard equipment used by security.",
+   "designIds": [
+    "seclite",
+    "pepperspray",
+    "bola_energy",
+    "zipties",
+    "evidencebag"
+   ],
+   "prereqIds": [
+    "base"
+   ],
+   "researchCosts": {
+    "General Research": 1000
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/subdermal_implants": {
+  "vars": {
+   "id": "subdermal_implants",
+   "displayName": "Subdermal Implants",
+   "description": "Electronic implants buried beneath the skin.",
+   "prereqIds": [
+    "biotech"
+   ],
+   "designIds": [
+    "implanter",
+    "implantcase",
+    "implant_chem",
+    "implant_tracking",
+    "locator",
+    "c38_trac"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/syndicate_basic": {
+  "vars": {
+   "id": "syndicate_basic",
+   "displayName": "Illegal Technology",
+   "description": "Dangerous research used to create dangerous objects.",
+   "prereqIds": [
+    "adv_engi",
+    "adv_weaponry",
+    "explosive_weapons"
+   ],
+   "designIds": [
+    "decloner",
+    "borg_syndicate_module",
+    "ai_cam_upgrade",
+    "suppressor",
+    "largecrossbow",
+    "donksofttoyvendor",
+    "donksoft_refill",
+    "advanced_camera"
+   ],
+   "researchCosts": {
+    "General Research": 10000
+   },
+   "exportPrice": 5000,
+   "hidden": true
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/telecomms": {
+  "vars": {
+   "id": "telecomms",
+   "displayName": "Telecommunications Technology",
+   "description": "Subspace transmission technology for near-instant communications devices.",
+   "prereqIds": [
+    "comptech",
+    "bluespace_basic"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000,
+   "designIds": [
+    "s-receiver",
+    "s-bus",
+    "s-broadcaster",
+    "s-processor",
+    "s-hub",
+    "s-server",
+    "s-relay",
+    "comm_monitor",
+    "comm_server",
+    "s-ansible",
+    "s-filter",
+    "s-amplifier",
+    "ntnet_relay",
+    "s-treatment",
+    "s-analyzer",
+    "s-crystal",
+    "s-transmitter",
+    "s-messaging"
+   ]
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/unregulated_bluespace": {
+  "vars": {
+   "id": "unregulated_bluespace",
+   "displayName": "Unregulated Bluespace Research",
+   "description": "Bluespace technology using unstable or unbalanced procedures, prone to damaging the fabric of bluespace. Outlawed by galactic conventions.",
+   "prereqIds": [
+    "bluespace_travel",
+    "syndicate_basic"
+   ],
+   "designIds": [
+    "desynchronizer"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 2500
+  },
+  "parent": "/datum/techweb_node"
+ },
+ "/datum/techweb_node/weaponry": {
+  "vars": {
+   "id": "weaponry",
+   "displayName": "Weapon Development Technology",
+   "description": "Our researchers have found new ways to weaponize just about everything now.",
+   "prereqIds": [
+    "engineering"
+   ],
+   "designIds": [
+    "pin_testing",
+    "tele_shield"
+   ],
+   "researchCosts": {
+    "General Research": 10000
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ }
+}

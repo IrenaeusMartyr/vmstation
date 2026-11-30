@@ -1,0 +1,16 @@
+{
+ "/obj/structure/etherealball": {
+  "vars": {
+   "name": "Ethereal Disco Ball",
+   "desc": "The ethics of this discoball are questionable.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "ethdisco_head_0",
+   "anchored": true,
+   "density": true,
+   "TurnedOn": false,
+   "range": 7,
+   "power": 3
+  },
+  "parent": "/obj/structure"
+ }
+}

@@ -1,0 +1,2081 @@
+{
+ "/datum/bounty": {
+  "vars": {
+   "reward": 1000,
+   "claimed": false,
+   "highPriority": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/bounty/item": {
+  "vars": {
+   "requiredCount": 1,
+   "shippedCount": 0,
+   "includeSubtypes": true
+  },
+  "parent": "/datum/bounty"
+ },
+ "/datum/bounty/item/adamantine": {
+  "vars": {
+   "name": "Adamantine",
+   "description": "Nanotrasen's anomalous materials division is in desparate need for Adamantine. Send them a large shipment and we'll make it worth your while.",
+   "reward": 35000,
+   "requiredCount": 10,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/mineral/adamantine"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item"
+ },
+ "/datum/bounty/item/alien_organs": {
+  "vars": {
+   "name": "Alien Organs",
+   "description": "Nanotrasen is interested in studying Xenomorph biology. Ship a set of organs to be thoroughly compensated.",
+   "reward": 25000,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/organ/brain/alien"
+    },
+    {
+     "$type": "/obj/item/organ/alien"
+    },
+    {
+     "$type": "/obj/item/organ/body_egg/alien_embryo"
+    },
+    {
+     "$type": "/obj/item/organ/liver/alien"
+    },
+    {
+     "$type": "/obj/item/organ/tongue/alien"
+    },
+    {
+     "$type": "/obj/item/organ/eyes/night_vision/alien"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item"
+ },
+ "/datum/bounty/item/assistant": {
+  "vars": {},
+  "parent": "/datum/bounty/item"
+ },
+ "/datum/bounty/item/assistant/action_figures": {
+  "vars": {
+   "name": "Action Figures",
+   "description": "The vice president's son saw an ad for action figures on the telescreen and now he won't shut up about them. Ship some to ease his complaints.",
+   "reward": 4000,
+   "requiredCount": 5,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/toy/figure"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/baseball_bat": {
+  "vars": {
+   "name": "Baseball Bat",
+   "description": "Baseball fever is going on at CentCom! Be a dear and ship them some baseball bats, so that management can live out their childhood dream.",
+   "reward": 2000,
+   "requiredCount": 5,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/melee/baseball_bat"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/bonfire": {
+  "vars": {
+   "name": "Lit Bonfire",
+   "description": "Space heaters are malfunctioning and the cargo crew of Central Command is starting to feel cold. Ship a lit bonfire to warm them up.",
+   "reward": 5000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/structure/bonfire"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/briefcase": {
+  "vars": {
+   "name": "Briefcase",
+   "description": "Central Command will be holding a business convention this year. Ship a few briefcases in support.",
+   "reward": 2500,
+   "requiredCount": 5,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/storage/briefcase"
+    },
+    {
+     "$type": "/obj/item/storage/secure/briefcase"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/chainsaw": {
+  "vars": {
+   "name": "Chainsaw",
+   "description": "The chef at CentCom is having trouble butchering her animals. She requests one chainsaw, please.",
+   "reward": 2500,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/twohanded/required/chainsaw"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/cheesiehonkers": {
+  "vars": {
+   "name": "Cheesie Honkers",
+   "description": "Apparently the company that makes Cheesie Honkers is going out of business soon. CentCom wants to stock up before it happens!",
+   "reward": 1200,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/cheesiehonkers"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/clown_box": {
+  "vars": {
+   "name": "Clown Box",
+   "description": "The universe needs laughter. Stamp cardboard with a clown stamp and ship it out.",
+   "reward": 1500,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/storage/box/clown"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/comfy_chair": {
+  "vars": {
+   "name": "Comfy Chairs",
+   "description": "Commander Pat is unhappy with his chair. He claims it hurts his back. Ship some alternatives out to humor him.",
+   "reward": 1500,
+   "requiredCount": 5,
+   "wantedTypes": [
+    {
+     "$type": "/obj/structure/chair/comfy"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/corgifarming": {
+  "vars": {
+   "name": "Corgi Hides",
+   "description": "Admiral Weinstein's space yacht needs new upholstery. A dozen Corgi furs should do just fine.",
+   "reward": 30000,
+   "requiredCount": 12,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/animalhide/corgi"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/corgimeat": {
+  "vars": {
+   "name": "Raw Corgi Meat",
+   "description": "The Syndicate recently stole all of CentCom's Corgi meat. Ship out a replacement immediately.",
+   "reward": 3000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/corgi"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/dead_mice": {
+  "vars": {
+   "name": "Dead Mice",
+   "description": "Station 14 ran out of freeze-dried mice. Ship some fresh ones so their janitor doesn't go on strike.",
+   "reward": 5000,
+   "requiredCount": 5,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/deadmouse"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/donkpocket": {
+  "vars": {
+   "name": "Donk-Pockets",
+   "description": "Consumer safety recall: Warning. Donk-Pockets manufactured in the past year contain hazardous lizard biomatter. Return units to CentCom immediately.",
+   "reward": 3000,
+   "requiredCount": 10,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/donkpocket"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/donut": {
+  "vars": {
+   "name": "Donuts",
+   "description": "CentCom's security forces are facing heavy losses against the Syndicate. Ship donuts to raise morale.",
+   "reward": 3000,
+   "requiredCount": 10,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/donut"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/earmuffs": {
+  "vars": {
+   "name": "Earmuffs",
+   "description": "Central Command is getting tired of your station's messages. They've ordered that you ship some earmuffs to lessen the annoyance.",
+   "reward": 1000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/clothing/ears/earmuffs"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/extendohand": {
+  "vars": {
+   "name": "Extendo-Hand",
+   "description": "Commander Betsy is getting old, and can't bend over to get the telescreen remote anymore. Management has requested an extendo-hand to help her out.",
+   "reward": 2500,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/extendohand"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/geranium": {
+  "vars": {
+   "name": "Geraniums",
+   "description": "Commander Zot has the hots for Commander Zena. Send a shipment of geraniums - her favorite flower - and he'll happily reward you.",
+   "reward": 4000,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/poppy/geranium"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/handcuffs": {
+  "vars": {
+   "name": "Handcuffs",
+   "description": "A large influx of escaped convicts have arrived at Central Command. Now is the perfect time to ship out spare handcuffs (or restraints).",
+   "reward": 1000,
+   "requiredCount": 5,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/restraints/handcuffs"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/ied": {
+  "vars": {
+   "name": "IED",
+   "description": "Nanotrasen's maximum security prison at CentCom is undergoing personnel training. Ship a handful of IEDs to serve as a training tools.",
+   "reward": 2000,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/grenade/iedcasing"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/monkey_cubes": {
+  "vars": {
+   "name": "Monkey Cubes",
+   "description": "Due to a recent genetics accident, Central Command is in serious need of monkeys. Your mission is to ship monkey cubes.",
+   "reward": 2000,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/monkeycube"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/monkey_hide": {
+  "vars": {
+   "name": "Monkey Hide",
+   "description": "One of the scientists at CentCom is interested in testing products on monkey skin. Your mission is to acquire monkey's hide and ship it.",
+   "reward": 1500,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/stack/sheet/animalhide/monkey"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/poppy": {
+  "vars": {
+   "name": "Poppies",
+   "description": "Commander Zot really wants to sweep Security Officer Olivia off her feet. Send a shipment of Poppies - her favorite flower - and he'll happily reward you.",
+   "reward": 1000,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/poppy"
+    }
+   ],
+   "includeSubtypes": false
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/potted_plants": {
+  "vars": {
+   "name": "Potted Plants",
+   "description": "Central Command is looking to commission a new BirdBoat-class station. You've been ordered to supply the potted plants.",
+   "reward": 2000,
+   "requiredCount": 8,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/twohanded/required/kirbyplants"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/scooter": {
+  "vars": {
+   "name": "Scooter",
+   "description": "Nanotrasen has determined walking to be wasteful. Ship a scooter to CentCom to speed operations up.",
+   "reward": 1080,
+   "wantedTypes": [
+    {
+     "$type": "/obj/vehicle/ridden/scooter"
+    }
+   ],
+   "includeSubtypes": false
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/shadyjims": {
+  "vars": {
+   "name": "Shady Jim's",
+   "description": "There's an irate officer at CentCom demanding that he receive a box of Shady Jim's cigarettes. Please ship one. He's starting to make threats.",
+   "reward": 500,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/storage/fancy/cigarettes/cigpack_shadyjims"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/shard": {
+  "vars": {
+   "name": "Shards",
+   "description": "A killer clown has been stalking CentCom, and staff have been unable to catch her because she's not wearing shoes. Please ship some shards so that a booby trap can be constructed.",
+   "reward": 1500,
+   "requiredCount": 15,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/shard"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/skateboard": {
+  "vars": {
+   "name": "Skateboard",
+   "description": "Nanotrasen has determined walking to be wasteful. Ship a skateboard to CentCom to speed operations up.",
+   "reward": 900,
+   "wantedTypes": [
+    {
+     "$type": "/obj/vehicle/ridden/scooter/skateboard"
+    },
+    {
+     "$type": "/obj/item/melee/skateboard"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/soap": {
+  "vars": {
+   "name": "Soap",
+   "description": "Soap has gone missing from CentCom's bathrooms and nobody knows who took it. Replace it and be the hero CentCom needs.",
+   "reward": 2000,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/soap"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/spear": {
+  "vars": {
+   "name": "Spears",
+   "description": "CentCom's security forces are going through budget cuts. You will be paid if you ship a set of spears.",
+   "reward": 2000,
+   "requiredCount": 5,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/twohanded/spear"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/statue": {
+  "vars": {
+   "name": "Statue",
+   "description": "Central Command would like to commision an artsy statue for the lobby. Ship one out, when possible.",
+   "reward": 2000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/structure/statue"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/strange_object": {
+  "vars": {
+   "name": "Strange Object",
+   "description": "Nanotrasen has taken an interest in strange objects. Find one in maint, and ship it off to CentCom right away.",
+   "reward": 1200,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/relic"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/stunprod": {
+  "vars": {
+   "name": "Stunprod",
+   "description": "CentCom demands a stunprod to use against dissidents. Craft one, then ship it.",
+   "reward": 1300,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/melee/baton/cattleprod"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/sunglasses": {
+  "vars": {
+   "name": "Sunglasses",
+   "description": "A famous blues duo is passing through the sector, but they've lost their shades and they can't perform. Ship new sunglasses to CentCom to rectify this.",
+   "reward": 3000,
+   "requiredCount": 2,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/clothing/glasses/sunglasses"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/tail_whip": {
+  "vars": {
+   "name": "Nine Tails whip",
+   "description": "Commander Jackson is looking for a fine addition to her exotic weapons collection. She will reward you handsomely for either a Cat or Liz o' Nine Tails.",
+   "reward": 4000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/melee/chainofcommand/tailwhip"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/assistant/toolbox": {
+  "vars": {
+   "name": "Toolboxes",
+   "description": "There's an absence of robustness at Central Command. Hurry up and ship some toolboxes as a solution.",
+   "reward": 2000,
+   "requiredCount": 6,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/storage/toolbox"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/assistant"
+ },
+ "/datum/bounty/item/botany": {
+  "vars": {
+   "reward": 5000,
+   "multiplier": 0,
+   "foodtype": "meal"
+  },
+  "parent": "/datum/bounty/item"
+ },
+ "/datum/bounty/item/botany/ambrosia_gaia": {
+  "vars": {
+   "name": "Ambrosia Gaia Leaves",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/ambrosia/gaia"
+    }
+   ],
+   "multiplier": 4,
+   "foodtype": "stew"
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/ambrosia_vulgaris": {
+  "vars": {
+   "name": "Ambrosia Vulgaris Leaves",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/ambrosia/vulgaris"
+    }
+   ],
+   "foodtype": "stew"
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/apple_golden": {
+  "vars": {
+   "name": "Golden Apples",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/apple/gold"
+    }
+   ],
+   "multiplier": 4,
+   "foodtype": "dessert"
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/banana": {
+  "vars": {
+   "name": "Bananas",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/banana"
+    }
+   ],
+   "excludeTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/banana/bluespace"
+    }
+   ],
+   "foodtype": "banana split"
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/banana_bluespace": {
+  "vars": {
+   "name": "Bluespace Bananas",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/banana/bluespace"
+    }
+   ],
+   "multiplier": 2,
+   "foodtype": "banana split"
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/beans_koi": {
+  "vars": {
+   "name": "Koi Beans",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/koibeans"
+    }
+   ],
+   "multiplier": 2
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/berries_death": {
+  "vars": {
+   "name": "Death Berries",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/berries/death"
+    }
+   ],
+   "multiplier": 2,
+   "bonusDesc": "He insists that \"he knows what he's doing\".",
+   "foodtype": "sorbet"
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/berries_glow": {
+  "vars": {
+   "name": "Glow-Berries",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/berries/glow"
+    }
+   ],
+   "multiplier": 2,
+   "foodtype": "sorbet"
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/cannabis": {
+  "vars": {
+   "name": "Cannabis Leaves",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/cannabis"
+    }
+   ],
+   "excludeTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/cannabis/white"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/cannabis/death"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/cannabis/ultimate"
+    }
+   ],
+   "multiplier": 4,
+   "bonusDesc": "Do not mention this shipment to security.",
+   "foodtype": "batch of \"muffins\""
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/cannabis_death": {
+  "vars": {
+   "name": "Deathweed Leaves",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/cannabis/death"
+    }
+   ],
+   "multiplier": 6,
+   "bonusDesc": "Do not mention this shipment to security.",
+   "foodtype": "\"meal\""
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/cannabis_ultimate": {
+  "vars": {
+   "name": "Omega Weed Leaves",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/cannabis/ultimate"
+    }
+   ],
+   "multiplier": 6,
+   "bonusDesc": "Under no circumstances mention this shipment to security.",
+   "foodtype": "batch of \"brownies\""
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/cannabis_white": {
+  "vars": {
+   "name": "Lifeweed Leaves",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/cannabis/white"
+    }
+   ],
+   "multiplier": 6,
+   "bonusDesc": "Do not mention this shipment to security.",
+   "foodtype": "\"meal\""
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/chili": {
+  "vars": {
+   "name": "Ghost Chili Peppers",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/ghost_chili"
+    }
+   ],
+   "multiplier": 2
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/citrus_lemon": {
+  "vars": {
+   "name": "Lemons",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/citrus/lemon"
+    }
+   ],
+   "foodtype": "sorbet"
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/citrus_lime": {
+  "vars": {
+   "name": "Limes",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/citrus/lime"
+    }
+   ],
+   "foodtype": "sorbet"
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/citrus_oranges": {
+  "vars": {
+   "name": "Oranges",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/citrus/orange"
+    }
+   ],
+   "bonusDesc": "Do not ship lemons or limes.",
+   "foodtype": "sorbet"
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/eggplant": {
+  "vars": {
+   "name": "Eggplants",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/eggplant"
+    }
+   ],
+   "bonusDesc": "Not to be confused with egg-plants."
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/eggplant_eggy": {
+  "vars": {
+   "name": "Egg-plants",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/shell/eggy"
+    }
+   ],
+   "bonusDesc": "Not to be confused with eggplants.",
+   "multiplier": 2
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/glowshroom": {
+  "vars": {
+   "name": "Glowshrooms",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom"
+    }
+   ],
+   "excludeTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom/glowcap"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom/shadowshroom"
+    }
+   ],
+   "foodtype": "omelet"
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/glowshroom_cap": {
+  "vars": {
+   "name": "Glowcaps",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom/glowcap"
+    }
+   ],
+   "multiplier": 2,
+   "foodtype": "omelet"
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/glowshroom_shadow": {
+  "vars": {
+   "name": "Shadowshrooms",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom/shadowshroom"
+    }
+   ],
+   "multiplier": 2,
+   "foodtype": "omelet"
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/kudzu": {
+  "vars": {
+   "name": "Kudzu Pods",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/kudzupod"
+    }
+   ],
+   "bonusDesc": "Store in a dry, dark place.",
+   "multiplier": 4
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/nettles_death": {
+  "vars": {
+   "name": "Death Nettles",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/nettle/death"
+    }
+   ],
+   "multiplier": 2,
+   "bonusDesc": "Wear protection when handling them.",
+   "foodtype": "cheese"
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/oatz": {
+  "vars": {
+   "name": "Oats",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/oat"
+    }
+   ],
+   "multiplier": 2,
+   "foodtype": "batch of oatmeal",
+   "bonusDesc": "Squats and oats. We're all out of oats."
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/pineapples": {
+  "vars": {
+   "name": "Pineapples",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/pineapple"
+    }
+   ],
+   "bonusDesc": "Not for human consumption.",
+   "foodtype": "ashtray"
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/rice": {
+  "vars": {
+   "name": "Rice Grains",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/rice"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/tomato": {
+  "vars": {
+   "name": "Tomatoes",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/tomato"
+    }
+   ],
+   "excludeTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/tomato/blue"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/tomato_bluespace": {
+  "vars": {
+   "name": "Bluespace Tomatoes",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/tomato/blue/bluespace"
+    }
+   ],
+   "multiplier": 4
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/watermelon": {
+  "vars": {
+   "name": "Watermelons",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/watermelon"
+    }
+   ],
+   "foodtype": "dessert"
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/watermelon_holy": {
+  "vars": {
+   "name": "Holy Melons",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/holymelon"
+    }
+   ],
+   "multiplier": 2,
+   "foodtype": "dessert"
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/wheat": {
+  "vars": {
+   "name": "Wheat Grains",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/wheat"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/chef": {
+  "vars": {},
+  "parent": "/datum/bounty/item"
+ },
+ "/datum/bounty/item/chef/birthday_cake": {
+  "vars": {
+   "name": "Birthday Cake",
+   "description": "Nanotrasen's birthday is coming up! Ship them a birthday cake to celebrate!",
+   "reward": 4000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/store/cake/birthday"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/cakeslice/birthday"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/chef"
+ },
+ "/datum/bounty/item/chef/bread": {
+  "vars": {
+   "name": "Bread",
+   "description": "Problems with central planning have led to bread prices skyrocketing. Ship some bread to ease tensions.",
+   "reward": 1000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/store/bread"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/breadslice"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/bun"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/pizzabread"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/rawpastrybase"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/chef"
+ },
+ "/datum/bounty/item/chef/carrotfries": {
+  "vars": {
+   "name": "Carrot Fries",
+   "description": "Night sight can mean life or death! A shipment of carrot fries is the order.",
+   "reward": 3500,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/carrotfries"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/chef"
+ },
+ "/datum/bounty/item/chef/chawanmushi": {
+  "vars": {
+   "name": "Chawanmushi",
+   "description": "Nanotrasen wants to improve relations with its sister company, Japanotrasen. Ship Chawanmushi immediately.",
+   "reward": 8000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/chawanmushi"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/chef"
+ },
+ "/datum/bounty/item/chef/cubancarp": {
+  "vars": {
+   "name": "Cuban Carp",
+   "description": "To celebrate the birth of Castro XXVII, ship one cuban carp to CentCom.",
+   "reward": 8000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/cubancarp"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/chef"
+ },
+ "/datum/bounty/item/chef/eggplantparm": {
+  "vars": {
+   "name": "Eggplant Parmigianas",
+   "description": "A famous singer will be arriving at CentCom, and their contract demands that they only be served Eggplant Parmigiana. Ship some, please!",
+   "reward": 3500,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/eggplantparm"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/chef"
+ },
+ "/datum/bounty/item/chef/hotdog": {
+  "vars": {
+   "name": "Hot Dog",
+   "description": "Nanotrasen is conducting taste tests to determine the best hot dog recipe. Ship your station's version to participate.",
+   "reward": 8000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/hotdog"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/chef"
+ },
+ "/datum/bounty/item/chef/icecreamsandwich": {
+  "vars": {
+   "name": "Ice Cream Sandwiches",
+   "description": "Upper management has been screaming non-stop for ice cream. Please send some.",
+   "reward": 4000,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/icecreamsandwich"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/chef"
+ },
+ "/datum/bounty/item/chef/kebab": {
+  "vars": {
+   "name": "Kebabs",
+   "description": "Remove all kebab from station you are best food. Ship to CentCom to remove from the premises.",
+   "reward": 3500,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/kebab"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/chef"
+ },
+ "/datum/bounty/item/chef/muffin": {
+  "vars": {
+   "name": "Muffins",
+   "description": "The Muffin Man is visiting CentCom, but he's forgotten his muffins! Your order is to rectify this.",
+   "reward": 3000,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/muffin"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/chef"
+ },
+ "/datum/bounty/item/chef/nuggies": {
+  "vars": {
+   "name": "Chicken Nuggets",
+   "description": "The vice president's son won't shut up about chicken nuggies. Would you mind shipping some?",
+   "reward": 4000,
+   "requiredCount": 6,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/nugget"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/chef"
+ },
+ "/datum/bounty/item/chef/onionrings": {
+  "vars": {
+   "name": "Onion Rings",
+   "description": "Nanotrasen is remembering Saturn day. Ship onion rings to show the station's support.",
+   "reward": 3000,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/onionrings"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/chef"
+ },
+ "/datum/bounty/item/chef/pancakes": {
+  "vars": {
+   "name": "Pancakes",
+   "description": "Here at Nanotrasen we consider employees to be family. And you know what families love? Pancakes. Ship a baker's dozen.",
+   "reward": 5000,
+   "requiredCount": 13,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/pancakes"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/chef"
+ },
+ "/datum/bounty/item/chef/pie": {
+  "vars": {
+   "name": "Pie",
+   "description": "3.14159? No! CentCom management wants edible pie! Ship a whole one.",
+   "reward": 3142,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/pie"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/chef"
+ },
+ "/datum/bounty/item/chef/popcorn": {
+  "vars": {
+   "name": "Popcorn Bags",
+   "description": "Upper management wants to host a movie night. Ship bags of popcorn for the occasion.",
+   "reward": 3000,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/popcorn"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/chef"
+ },
+ "/datum/bounty/item/chef/poppypretzel": {
+  "vars": {
+   "name": "Poppy Pretzel",
+   "description": "Central Command needs a reason to fire their HR head. Send over a poppy pretzel to force a failed drug test.",
+   "reward": 3000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/poppypretzel"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/chef"
+ },
+ "/datum/bounty/item/chef/salad": {
+  "vars": {
+   "name": "Salad or Rice Bowls",
+   "description": "CentCom management is going on a health binge. Your order is to ship salad or rice bowls.",
+   "reward": 3000,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/salad"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/chef"
+ },
+ "/datum/bounty/item/chef/soup": {
+  "vars": {
+   "name": "Soup",
+   "description": "To quell the homeless uprising, Nanotrasen will be serving soup to all underpaid workers. Ship any type of soup.",
+   "reward": 3000,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/soup"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/chef"
+ },
+ "/datum/bounty/item/chef/soylentgreen": {
+  "vars": {
+   "name": "Soylent Green",
+   "description": "CentCom has heard wonderful things about the product 'Soylent Green', and would love to try some. If you endulge them, expect a pleasant bonus.",
+   "reward": 5000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/soylentgreen"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/chef"
+ },
+ "/datum/bounty/item/chef/superbite": {
+  "vars": {
+   "name": "Super Bite Burger",
+   "description": "Commander Tubbs thinks he can set a competitive eating world record. All he needs is a super bite burger shipped to him.",
+   "reward": 12000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/burger/superbite"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/chef"
+ },
+ "/datum/bounty/item/engineering": {
+  "vars": {},
+  "parent": "/datum/bounty/item"
+ },
+ "/datum/bounty/item/engineering/energy_ball": {
+  "vars": {
+   "name": "Contained Tesla Ball",
+   "description": "Station 24 is being overrun by hordes of angry Mothpeople. They are requesting the ultimate bug zapper.",
+   "reward": 75000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/singularity/energy_ball"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/engineering"
+ },
+ "/datum/bounty/item/engineering/gas": {
+  "vars": {
+   "name": "Full Tank of Pluoxium",
+   "description": "CentCom RnD is researching extra compact internals. Ship us a tank full of Pluoxium and you'll be compensated.",
+   "reward": 7500,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/tank"
+    }
+   ],
+   "molesRequired": 20,
+   "gasType": {
+    "$type": "/datum/gas/pluoxium"
+   }
+  },
+  "parent": "/datum/bounty/item/engineering"
+ },
+ "/datum/bounty/item/engineering/gas/nitryl_tank": {
+  "vars": {
+   "name": "Full Tank of Nitryl",
+   "description": "The non-human staff of Station 88 has been volunteered to test performance enhancing drugs. Ship them a tank full of Nitryl so they can get started.",
+   "gasType": {
+    "$type": "/datum/gas/nitryl"
+   }
+  },
+  "parent": "/datum/bounty/item/engineering/gas"
+ },
+ "/datum/bounty/item/engineering/gas/tritium_tank": {
+  "vars": {
+   "name": "Full Tank of Tritium",
+   "description": "Station 49 is looking to kickstart their research program. Ship them a tank full of Tritium.",
+   "gasType": {
+    "$type": "/datum/gas/tritium"
+   }
+  },
+  "parent": "/datum/bounty/item/engineering/gas"
+ },
+ "/datum/bounty/item/mech": {
+  "vars": {},
+  "parent": "/datum/bounty/item"
+ },
+ "/datum/bounty/item/mech/durand": {
+  "vars": {
+   "name": "Durand",
+   "reward": 20000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/mecha/combat/durand"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/mech"
+ },
+ "/datum/bounty/item/mech/firefighter": {
+  "vars": {
+   "name": "APLU \"Firefighter\"",
+   "reward": 18000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/mecha/working/ripley/firefighter"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/mech"
+ },
+ "/datum/bounty/item/mech/gygax": {
+  "vars": {
+   "name": "Gygax",
+   "reward": 28000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/mecha/combat/gygax"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/mech"
+ },
+ "/datum/bounty/item/mech/odysseus": {
+  "vars": {
+   "name": "Odysseus",
+   "reward": 11000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/mecha/medical/odysseus"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/mech"
+ },
+ "/datum/bounty/item/mech/phazon": {
+  "vars": {
+   "name": "Phazon",
+   "reward": 50000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/mecha/combat/phazon"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/mech"
+ },
+ "/datum/bounty/item/mech/ripleymkii": {
+  "vars": {
+   "name": "APLU MK-II \"Ripley\"",
+   "reward": 13000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/mecha/working/ripley/mkii"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/mech"
+ },
+ "/datum/bounty/item/medical": {
+  "vars": {},
+  "parent": "/datum/bounty/item"
+ },
+ "/datum/bounty/item/medical/appendix": {
+  "vars": {
+   "name": "Appendix",
+   "description": "Chef Gibb of Central Command wants to prepare a meal using a very special delicacy: an appendix. If you ship one, he'll pay.",
+   "reward": 5000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/organ/appendix"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/medical"
+ },
+ "/datum/bounty/item/medical/cat_tail": {
+  "vars": {
+   "name": "Cat Tail",
+   "description": "Central Command has run out of heavy duty pipe cleaners. Can you ship over a cat tail to help us out?",
+   "reward": 3000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/organ/tail/cat"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/medical"
+ },
+ "/datum/bounty/item/medical/ears": {
+  "vars": {
+   "name": "Ears",
+   "description": "Multiple staff at Station 12 have been left deaf due to unauthorized clowning. Ship them new ears.",
+   "reward": 10000,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/organ/ears"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/medical"
+ },
+ "/datum/bounty/item/medical/eye": {
+  "vars": {
+   "name": "Organic Eyes",
+   "description": "Station 5's Research Director Willem is requesting a few pairs of non-robotic eyes. Don't ask questions, just ship them.",
+   "reward": 10000,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/organ/eyes"
+    }
+   ],
+   "excludeTypes": [
+    {
+     "$type": "/obj/item/organ/eyes/robotic"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/medical"
+ },
+ "/datum/bounty/item/medical/heart": {
+  "vars": {
+   "name": "Heart",
+   "description": "Commander Johnson is in critical condition after suffering yet another heart attack. Doctors say he needs a new heart fast. Ship one, pronto!",
+   "reward": 3000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/organ/heart"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/medical"
+ },
+ "/datum/bounty/item/medical/liver": {
+  "vars": {
+   "name": "Livers",
+   "description": "Multiple high-ranking CentCom diplomats have been hospitalized with liver failure after a recent meeting with Third Soviet Union ambassadors. Help us out, will you?",
+   "reward": 10000,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/organ/liver"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/medical"
+ },
+ "/datum/bounty/item/medical/lizard_tail": {
+  "vars": {
+   "name": "Lizard Tail",
+   "description": "The Wizard Federation has made off with Nanotrasen's supply of lizard tails. While CentCom is dealing with the wizards, can the station spare a tail of their own?",
+   "reward": 3000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/organ/tail/lizard"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/medical"
+ },
+ "/datum/bounty/item/medical/lung": {
+  "vars": {
+   "name": "Lungs",
+   "description": "A recent explosion at Central Command has left multiple staff with punctured lungs. Ship spare lungs to be rewarded.",
+   "reward": 10000,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/organ/lungs"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/medical"
+ },
+ "/datum/bounty/item/medical/tongue": {
+  "vars": {
+   "name": "Tongues",
+   "description": "A recent attack by Mime extremists has left staff at Station 23 speechless. Ship some spare tongues.",
+   "reward": 10000,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/organ/tongue"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/medical"
+ },
+ "/datum/bounty/item/mining": {
+  "vars": {},
+  "parent": "/datum/bounty/item"
+ },
+ "/datum/bounty/item/mining/bone_armor": {
+  "vars": {
+   "name": "Bone Armor",
+   "description": "Station 14 has volunteered their lizard crew for ballistic armor testing. Ship over some bone armor.",
+   "reward": 5000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/clothing/suit/armor/bone"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/mining"
+ },
+ "/datum/bounty/item/mining/bone_axe": {
+  "vars": {
+   "name": "Bone Axe",
+   "description": "Station 12 has had their fire axes stolen by marauding clowns. Ship them a bone axe as a replacement.",
+   "reward": 7500,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/twohanded/fireaxe/boneaxe"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/mining"
+ },
+ "/datum/bounty/item/mining/bone_dagger": {
+  "vars": {
+   "name": "Bone Daggers",
+   "description": "Central Command's canteen is undergoing budget cuts. Ship over some bone daggers so our Chef can keep working.",
+   "reward": 5000,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/kitchen/knife/combat/bone"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/mining"
+ },
+ "/datum/bounty/item/mining/bone_oar": {
+  "vars": {
+   "name": "Bone Oars",
+   "description": "Commander Menkov requires oars to participate in the annual Lavaland Regatta. Ship a pair over.",
+   "reward": 4000,
+   "requiredCount": 2,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/oar"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/mining"
+ },
+ "/datum/bounty/item/mining/bone_talisman": {
+  "vars": {
+   "name": "Bone Talismans",
+   "description": "Station 14's Research Director claims that pagan bone talismans protect their wearer. Ship them a few so they can start testing.",
+   "reward": 7500,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/clothing/accessory/talisman"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/mining"
+ },
+ "/datum/bounty/item/mining/goliath_boat": {
+  "vars": {
+   "name": "Goliath Hide Boat",
+   "description": "Commander Menkov wants to participate in the annual Lavaland Regatta. He is asking your shipwrights to build the swiftest boat known to man.",
+   "reward": 10000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/vehicle/ridden/lavaboat"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/mining"
+ },
+ "/datum/bounty/item/mining/goliath_steaks": {
+  "vars": {
+   "name": "Lava-Cooked Goliath Steaks",
+   "description": "Admiral Pavlov has gone on hunger strike ever since the canteen started serving only monkey and monkey byproducts. She is demanding lava-cooked Goliath steaks.",
+   "reward": 5000,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/meat/steak/goliath"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/mining"
+ },
+ "/datum/bounty/item/mining/inocybe_mushroom": {
+  "vars": {
+   "name": "Mushroom Caps",
+   "description": "Our botanist claims that he can distill tasty liquor from absolutely any plant. Let's see what he'll do with Inocybe mushroom caps.",
+   "reward": 4500,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_cap"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/mining"
+ },
+ "/datum/bounty/item/mining/polypore_mushroom": {
+  "vars": {
+   "name": "Mushroom Bowl",
+   "description": "Lieutenant Jeb dropped his favorite mushroom bowl. Cheer him up by shipping a new one, will you?",
+   "reward": 7500,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/glass/bowl/mushroom_bowl"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/mining"
+ },
+ "/datum/bounty/item/mining/porcini_mushroom": {
+  "vars": {
+   "name": "Mushroom Leaves",
+   "description": "Porcini mushroom leaves are rumored to have healing properties. Our researchers want to put that claim to the test.",
+   "reward": 4500,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_leaf"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/mining"
+ },
+ "/datum/bounty/item/mining/skull_helmet": {
+  "vars": {
+   "name": "Skull Helmet",
+   "description": "Station 42's Head of Security has her birthday tomorrow! We want to suprise her with a fashionable skull helmet.",
+   "reward": 4000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/clothing/head/helmet/skull"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/mining"
+ },
+ "/datum/bounty/item/science": {
+  "vars": {},
+  "parent": "/datum/bounty/item"
+ },
+ "/datum/bounty/item/science/advanced_egun": {
+  "vars": {
+   "name": "Advanced Energy Gun",
+   "description": "With the price of rechargers on the rise, upper management is interested in purchasing guns that are self-powered. If you ship one, they'll pay.",
+   "reward": 10000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/gun/energy/e_gun/nuclear"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/science"
+ },
+ "/datum/bounty/item/science/advanced_mop": {
+  "vars": {
+   "name": "Advanced Mop",
+   "description": "Excuse me. I'd like to request $17 for a push broom rebristling. Either that, or an advanced mop.",
+   "reward": 10000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/mop/advanced"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/science"
+ },
+ "/datum/bounty/item/science/bluespace_body_bag": {
+  "vars": {
+   "name": "Bluespace Body Bag",
+   "description": "Nanotrasen would make good use of high-capacity body bags. If you have any, please ship them.",
+   "reward": 10000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/bodybag/bluespace"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/science"
+ },
+ "/datum/bounty/item/science/bluespace_syringe": {
+  "vars": {
+   "name": "Bluespace Syringe",
+   "description": "Nanotrasen would make good use of high-capacity syringes. If you have any, please ship them.",
+   "reward": 10000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/syringe/bluespace"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/science"
+ },
+ "/datum/bounty/item/science/boh": {
+  "vars": {
+   "name": "Bag of Holding",
+   "description": "Nanotrasen would make good use of high-capacity backpacks. If you have any, please ship them.",
+   "reward": 10000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/storage/backpack/holding"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/science"
+ },
+ "/datum/bounty/item/science/cryostasis_beaker": {
+  "vars": {
+   "name": "Cryostasis Beaker",
+   "description": "Chemists at Central Command have discovered a new chemical that can only be held in cryostasis beakers. The only problem is they don't have any! Rectify this to receive payment.",
+   "reward": 10000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/glass/beaker/noreact"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/science"
+ },
+ "/datum/bounty/item/science/diamond_drill": {
+  "vars": {
+   "name": "Diamond Mining Drill",
+   "description": "Central Command is willing to pay three months salary in exchange for one diamond mining drill.",
+   "reward": 15000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/pickaxe/drill/diamonddrill"
+    },
+    {
+     "$type": "/obj/item/mecha_parts/mecha_equipment/drill/diamonddrill"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/science"
+ },
+ "/datum/bounty/item/science/experimental_welding_tool": {
+  "vars": {
+   "name": "Experimental Welding Tool",
+   "description": "A recent accident has left most of CentCom's welding tools exploded. Ship replacements to be rewarded.",
+   "reward": 10000,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/weldingtool/experimental"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/science"
+ },
+ "/datum/bounty/item/science/flightsuit": {
+  "vars": {
+   "name": "Flight Suit",
+   "description": "According to all known laws of physics, flight suits are cool. CentCom will pay at a premium for them, so get shipping!",
+   "reward": 30000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/clothing/suit/space/hardsuit/flightsuit"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/science"
+ },
+ "/datum/bounty/item/science/floor_buffer": {
+  "vars": {
+   "name": "Floor Buffer Upgrade",
+   "description": "One of CentCom's janitors made a small fortune betting on carp races. Now they'd like to commission an upgrade to their floor buffer.",
+   "reward": 10000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/janiupgrade"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/science"
+ },
+ "/datum/bounty/item/science/nightvision_goggles": {
+  "vars": {
+   "name": "Night Vision Goggles",
+   "description": "An electrical storm has busted all the lights at CentCom. While management is waiting for replacements, perhaps some night vision goggles can be shipped?",
+   "reward": 10000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/clothing/glasses/night"
+    },
+    {
+     "$type": "/obj/item/clothing/glasses/meson/night"
+    },
+    {
+     "$type": "/obj/item/clothing/glasses/hud/health/night"
+    },
+    {
+     "$type": "/obj/item/clothing/glasses/hud/security/night"
+    },
+    {
+     "$type": "/obj/item/clothing/glasses/hud/diagnostic/night"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/science"
+ },
+ "/datum/bounty/item/science/tboh": {
+  "vars": {
+   "name": "Trash Bag of Holding",
+   "description": "Nanotrasen would make good use of high-capacity trash bags. If you have any, please ship them.",
+   "reward": 10000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/storage/backpack/holding"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/science"
+ },
+ "/datum/bounty/item/security": {
+  "vars": {},
+  "parent": "/datum/bounty/item"
+ },
+ "/datum/bounty/item/security/recharger": {
+  "vars": {
+   "name": "Rechargers",
+   "description": "Nanotrasen military academy is conducting marksmanship exercises. They request that rechargers be shipped.",
+   "reward": 2000,
+   "requiredCount": 3,
+   "wantedTypes": [
+    {
+     "$type": "/obj/machinery/recharger"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/security"
+ },
+ "/datum/bounty/item/security/riotshotgun": {
+  "vars": {
+   "name": "Riot Shotguns",
+   "description": "Hooligans have boarded CentCom! Ship riot shotguns quick, or things are going to get dirty.",
+   "reward": 5000,
+   "requiredCount": 2,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/gun/ballistic/shotgun/riot"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/security"
+ },
+ "/datum/bounty/item/slime": {
+  "vars": {
+   "reward": 3000
+  },
+  "parent": "/datum/bounty/item"
+ },
+ "/datum/bounty/item/slime/adamantine": {
+  "vars": {
+   "name": "Adamantine Slime Extract",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/slime_extract/adamantine"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/slime"
+ },
+ "/datum/bounty/item/slime/black": {
+  "vars": {
+   "name": "Black Slime Extract",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/slime_extract/black"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/slime"
+ },
+ "/datum/bounty/item/slime/gold": {
+  "vars": {
+   "name": "Gold Slime Extract",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/slime_extract/gold"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/slime"
+ },
+ "/datum/bounty/item/slime/green": {
+  "vars": {
+   "name": "Green Slime Extract",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/slime_extract/green"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/slime"
+ },
+ "/datum/bounty/item/slime/lightpink": {
+  "vars": {
+   "name": "Light Pink Slime Extract",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/slime_extract/lightpink"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/slime"
+ },
+ "/datum/bounty/item/slime/oil": {
+  "vars": {
+   "name": "Oil Slime Extract",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/slime_extract/oil"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/slime"
+ },
+ "/datum/bounty/item/slime/pink": {
+  "vars": {
+   "name": "Pink Slime Extract",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/slime_extract/pink"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/slime"
+ },
+ "/datum/bounty/item/slime/rainbow": {
+  "vars": {
+   "name": "Rainbow Slime Extract",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/slime_extract/rainbow"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item/slime"
+ },
+ "/datum/bounty/item/syndicate_documents": {
+  "vars": {
+   "name": "Syndicate Documents",
+   "description": "Intel regarding the syndicate is highly prized at CentCom. If you find syndicate documents, ship them. You could save lives.",
+   "reward": 15000,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/documents/syndicate"
+    },
+    {
+     "$type": "/obj/item/documents/photocopy"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item"
+ },
+ "/datum/bounty/item/trash": {
+  "vars": {
+   "name": "Trash",
+   "description": "Recently a group of janitors have run out of trash to clean up, without any trash Centcom wants to fire them to cut costs. Send a shipment of trash to keep them employed, and they'll give you a small compensation.",
+   "reward": 1000,
+   "requiredCount": 10,
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/trash"
+    }
+   ]
+  },
+  "parent": "/datum/bounty/item"
+ },
+ "/datum/bounty/more_bounties": {
+  "vars": {
+   "name": "More Bounties",
+   "description": "Complete enough bounties and CentCom will issue new ones!",
+   "reward": 5,
+   "requiredBounties": 5
+  },
+  "parent": "/datum/bounty"
+ },
+ "/datum/bounty/reagent": {
+  "vars": {
+   "requiredVolume": 10,
+   "shippedVolume": 0
+  },
+  "parent": "/datum/bounty"
+ },
+ "/datum/bounty/reagent/chemical_complex": {
+  "vars": {
+   "name": "Rare Chemical",
+   "reward": 6000,
+   "requiredVolume": 20
+  },
+  "parent": "/datum/bounty/reagent"
+ },
+ "/datum/bounty/reagent/chemical_simple": {
+  "vars": {
+   "name": "Simple Chemical",
+   "reward": 4000,
+   "requiredVolume": 30
+  },
+  "parent": "/datum/bounty/reagent"
+ },
+ "/datum/bounty/reagent/complex_drink": {
+  "vars": {
+   "name": "Complex Drink",
+   "reward": 4000
+  },
+  "parent": "/datum/bounty/reagent"
+ },
+ "/datum/bounty/reagent/simple_drink": {
+  "vars": {
+   "name": "Simple Drink",
+   "reward": 1500
+  },
+  "parent": "/datum/bounty/reagent"
+ },
+ "/datum/bounty/virus": {
+  "vars": {
+   "reward": 5000,
+   "shipped": false,
+   "statValue": 0,
+   "statName": ""
+  },
+  "parent": "/datum/bounty"
+ },
+ "/datum/bounty/virus/resistance": {
+  "vars": {
+   "statName": "resistance"
+  },
+  "parent": "/datum/bounty/virus"
+ },
+ "/datum/bounty/virus/stage_speed": {
+  "vars": {
+   "statName": "stage speed"
+  },
+  "parent": "/datum/bounty/virus"
+ },
+ "/datum/bounty/virus/stealth": {
+  "vars": {
+   "statName": "stealth"
+  },
+  "parent": "/datum/bounty/virus"
+ },
+ "/datum/bounty/virus/transmit": {
+  "vars": {
+   "statName": "transmissible"
+  },
+  "parent": "/datum/bounty/virus"
+ }
+}

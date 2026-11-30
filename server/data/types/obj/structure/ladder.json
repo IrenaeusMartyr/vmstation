@@ -1,0 +1,40 @@
+{
+ "/obj/structure/ladder": {
+  "vars": {
+   "name": "ladder",
+   "desc": "A sturdy metal ladder.",
+   "icon": "icons/obj/structures.dmi",
+   "iconState": "ladder11",
+   "anchored": true
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/ladder/unbreakable": {
+  "vars": {
+   "name": "sturdy ladder",
+   "desc": "An extremely sturdy metal ladder.",
+   "resistanceFlags": 64,
+   "height": 0
+  },
+  "parent": "/obj/structure/ladder"
+ },
+ "/obj/structure/ladder/unbreakable/jacob": {
+  "vars": {
+   "name": "jacob's ladder",
+   "desc": "An indestructible celestial ladder that violates the laws of physics."
+  },
+  "parent": "/obj/structure/ladder/unbreakable"
+ },
+ "/obj/structure/ladder/unbreakable/rune": {
+  "vars": {
+   "name": " Teleportation Rune",
+   "desc": "Could lead anywhere.",
+   "icon": "icons/obj/rune.dmi",
+   "iconState": "1",
+   "color": {
+    "$raw": "rgb(0,0,255)"
+   }
+  },
+  "parent": "/obj/structure/ladder/unbreakable"
+ }
+}

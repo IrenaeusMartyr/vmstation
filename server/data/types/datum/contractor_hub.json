@@ -1,0 +1,10 @@
+{
+ "/datum/contractor_hub": {
+  "vars": {
+   "contractRep": 0,
+   "hubItems": [],
+   "purchasedItems": []
+  },
+  "parent": "/datum"
+ }
+}

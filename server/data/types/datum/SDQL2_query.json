@@ -1,0 +1,15 @@
+{
+ "/datum/SDQL2_query": {
+  "vars": {
+   "state": 1,
+   "options": 1,
+   "superuser": false,
+   "allowAdminInteract": true,
+   "id": 0,
+   "qdelOnFinish": false,
+   "finished": false,
+   "whereSwitched": false
+  },
+  "parent": "/datum"
+ }
+}

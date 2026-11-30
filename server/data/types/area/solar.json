@@ -1,0 +1,111 @@
+{
+ "/area/solar": {
+  "vars": {
+   "requiresPower": false,
+   "dynamicLighting": 3,
+   "validTerritory": false,
+   "blobAllowed": false,
+   "flags1": 0,
+   "ambientsounds": [
+    "sound/ambience/ambisin1.ogg",
+    "sound/ambience/ambisin2.ogg",
+    "sound/ambience/ambisin3.ogg",
+    "sound/ambience/ambisin4.ogg",
+    "sound/ambience/ambiatmos.ogg",
+    "sound/ambience/ambiatmos2.ogg",
+    "sound/ambience/ambitech.ogg",
+    "sound/ambience/ambitech2.ogg",
+    "sound/ambience/ambitech3.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/solar/aft": {
+  "vars": {
+   "name": "Aft Solar Array",
+   "iconState": "yellow"
+  },
+  "parent": "/area/solar"
+ },
+ "/area/solar/aux": {
+  "vars": {},
+  "parent": "/area/solar"
+ },
+ "/area/solar/aux/port": {
+  "vars": {
+   "name": "Port Bow Auxiliary Solar Array",
+   "iconState": "panelsA"
+  },
+  "parent": "/area/solar/aux"
+ },
+ "/area/solar/aux/starboard": {
+  "vars": {
+   "name": "Starboard Bow Auxiliary Solar Array",
+   "iconState": "panelsA"
+  },
+  "parent": "/area/solar/aux"
+ },
+ "/area/solar/derelict_aft": {
+  "vars": {
+   "name": "Derelict Aft Solar Array",
+   "iconState": "yellow"
+  },
+  "parent": "/area/solar"
+ },
+ "/area/solar/derelict_starboard": {
+  "vars": {
+   "name": "Derelict Starboard Solar Array",
+   "iconState": "panelsS"
+  },
+  "parent": "/area/solar"
+ },
+ "/area/solar/fore": {
+  "vars": {
+   "name": "Fore Solar Array",
+   "iconState": "yellow"
+  },
+  "parent": "/area/solar"
+ },
+ "/area/solar/port": {
+  "vars": {
+   "name": "Port Solar Array",
+   "iconState": "panelsP"
+  },
+  "parent": "/area/solar"
+ },
+ "/area/solar/port/aft": {
+  "vars": {
+   "name": "Port Quarter Solar Array",
+   "iconState": "panelsAP"
+  },
+  "parent": "/area/solar/port"
+ },
+ "/area/solar/port/fore": {
+  "vars": {
+   "name": "Port Bow Solar Array",
+   "iconState": "panelsFP"
+  },
+  "parent": "/area/solar/port"
+ },
+ "/area/solar/starboard": {
+  "vars": {
+   "name": "Starboard Solar Array",
+   "iconState": "panelsS"
+  },
+  "parent": "/area/solar"
+ },
+ "/area/solar/starboard/aft": {
+  "vars": {
+   "name": "Starboard Quarter Solar Array",
+   "iconState": "panelsAS"
+  },
+  "parent": "/area/solar/starboard"
+ },
+ "/area/solar/starboard/fore": {
+  "vars": {
+   "name": "Starboard Bow Solar Array",
+   "iconState": "panelsFS"
+  },
+  "parent": "/area/solar/starboard"
+ }
+}

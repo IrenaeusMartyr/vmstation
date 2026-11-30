@@ -1,0 +1,131 @@
+{
+ "/datum/spacevine_mutation": {
+  "vars": {
+   "name": "",
+   "severity": 1
+  },
+  "parent": "/datum"
+ },
+ "/datum/spacevine_mutation/aggressive_spread": {
+  "vars": {
+   "name": "aggressive spreading",
+   "hue": "#333333",
+   "severity": 3,
+   "quality": 2
+  },
+  "parent": "/datum/spacevine_mutation"
+ },
+ "/datum/spacevine_mutation/carbondioxide_eater": {
+  "vars": {
+   "name": "CO2 consuming",
+   "hue": "#00ffff",
+   "severity": 3,
+   "quality": 1
+  },
+  "parent": "/datum/spacevine_mutation"
+ },
+ "/datum/spacevine_mutation/explosive": {
+  "vars": {
+   "name": "explosive",
+   "hue": "#ff0000",
+   "quality": 2,
+   "severity": 2
+  },
+  "parent": "/datum/spacevine_mutation"
+ },
+ "/datum/spacevine_mutation/fire_proof": {
+  "vars": {
+   "name": "fire proof",
+   "hue": "#ff8888",
+   "quality": 4
+  },
+  "parent": "/datum/spacevine_mutation"
+ },
+ "/datum/spacevine_mutation/flowering": {
+  "vars": {
+   "name": "flowering",
+   "hue": "#0A480D",
+   "quality": 2,
+   "severity": 10
+  },
+  "parent": "/datum/spacevine_mutation"
+ },
+ "/datum/spacevine_mutation/light": {
+  "vars": {
+   "name": "light",
+   "hue": "#ffff00",
+   "quality": 1,
+   "severity": 4
+  },
+  "parent": "/datum/spacevine_mutation"
+ },
+ "/datum/spacevine_mutation/nitro_eater": {
+  "vars": {
+   "name": "nitrogen consuming",
+   "hue": "#8888ff",
+   "severity": 3,
+   "quality": 2
+  },
+  "parent": "/datum/spacevine_mutation"
+ },
+ "/datum/spacevine_mutation/oxy_eater": {
+  "vars": {
+   "name": "oxygen consuming",
+   "hue": "#ffff88",
+   "severity": 3,
+   "quality": 2
+  },
+  "parent": "/datum/spacevine_mutation"
+ },
+ "/datum/spacevine_mutation/plasma_eater": {
+  "vars": {
+   "name": "toxins consuming",
+   "hue": "#ffbbff",
+   "severity": 3,
+   "quality": 1
+  },
+  "parent": "/datum/spacevine_mutation"
+ },
+ "/datum/spacevine_mutation/thorns": {
+  "vars": {
+   "name": "thorny",
+   "hue": "#666666",
+   "severity": 10,
+   "quality": 2
+  },
+  "parent": "/datum/spacevine_mutation"
+ },
+ "/datum/spacevine_mutation/toxicity": {
+  "vars": {
+   "name": "toxic",
+   "hue": "#ff00ff",
+   "severity": 10,
+   "quality": 2
+  },
+  "parent": "/datum/spacevine_mutation"
+ },
+ "/datum/spacevine_mutation/transparency": {
+  "vars": {
+   "name": "transparent",
+   "hue": "",
+   "quality": 1
+  },
+  "parent": "/datum/spacevine_mutation"
+ },
+ "/datum/spacevine_mutation/vine_eating": {
+  "vars": {
+   "name": "vine eating",
+   "hue": "#ff7700",
+   "quality": 4
+  },
+  "parent": "/datum/spacevine_mutation"
+ },
+ "/datum/spacevine_mutation/woodening": {
+  "vars": {
+   "name": "hardened",
+   "hue": "#997700",
+   "quality": 2
+  },
+  "parent": "/datum/spacevine_mutation"
+ }
+}

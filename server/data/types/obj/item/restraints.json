@@ -1,0 +1,335 @@
+{
+ "/obj/item/restraints": {
+  "vars": {
+   "breakouttime": 600
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/restraints/handcuffs": {
+  "vars": {
+   "name": "handcuffs",
+   "desc": "Use this to keep prisoners in line.",
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "handcuff",
+   "lefthandFile": "icons/mob/inhands/equipment/security_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/security_righthand.dmi",
+   "flags1": 32,
+   "slotFlags": 512,
+   "throwforce": 0,
+   "wClass": 2,
+   "throwSpeed": 3,
+   "throwRange": 5,
+   "materials": {
+    "/datum/material/iron": 500
+   },
+   "breakouttime": {
+    "$raw": "1 MINUTES"
+   },
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 50,
+    "acid": 50
+   },
+   "cuffsound": "sound/weapons/handcuffs.ogg",
+   "trashtype": null
+  },
+  "parent": "/obj/item/restraints"
+ },
+ "/obj/item/restraints/handcuffs/alien": {
+  "vars": {
+   "iconState": "handcuffAlien"
+  },
+  "parent": "/obj/item/restraints/handcuffs"
+ },
+ "/obj/item/restraints/handcuffs/cable": {
+  "vars": {
+   "name": "cable restraints",
+   "desc": "Looks like some cables tied together. Could be used to tie something up.",
+   "iconState": "cuff",
+   "itemState": "coil",
+   "itemColor": "red",
+   "color": "#ff0000",
+   "lefthandFile": "icons/mob/inhands/equipment/tools_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tools_righthand.dmi",
+   "materials": {
+    "/datum/material/iron": 150,
+    "/datum/material/glass": 75
+   },
+   "breakouttime": {
+    "$raw": "30 SECONDS"
+   },
+   "cuffsound": "sound/weapons/cablecuff.ogg"
+  },
+  "parent": "/obj/item/restraints/handcuffs"
+ },
+ "/obj/item/restraints/handcuffs/cable/blue": {
+  "vars": {
+   "itemColor": "blue",
+   "color": "#1919c8"
+  },
+  "parent": "/obj/item/restraints/handcuffs/cable"
+ },
+ "/obj/item/restraints/handcuffs/cable/cyan": {
+  "vars": {
+   "itemColor": "cyan",
+   "color": "#00ffff"
+  },
+  "parent": "/obj/item/restraints/handcuffs/cable"
+ },
+ "/obj/item/restraints/handcuffs/cable/green": {
+  "vars": {
+   "itemColor": "green",
+   "color": "#00aa00"
+  },
+  "parent": "/obj/item/restraints/handcuffs/cable"
+ },
+ "/obj/item/restraints/handcuffs/cable/orange": {
+  "vars": {
+   "itemColor": "orange",
+   "color": "#ff8000"
+  },
+  "parent": "/obj/item/restraints/handcuffs/cable"
+ },
+ "/obj/item/restraints/handcuffs/cable/pink": {
+  "vars": {
+   "itemColor": "pink",
+   "color": "#ff3ccd"
+  },
+  "parent": "/obj/item/restraints/handcuffs/cable"
+ },
+ "/obj/item/restraints/handcuffs/cable/red": {
+  "vars": {
+   "itemColor": "red",
+   "color": "#ff0000"
+  },
+  "parent": "/obj/item/restraints/handcuffs/cable"
+ },
+ "/obj/item/restraints/handcuffs/cable/sinew": {
+  "vars": {
+   "name": "sinew restraints",
+   "desc": "A pair of restraints fashioned from long strands of flesh.",
+   "icon": "icons/obj/mining.dmi",
+   "iconState": "sinewcuff",
+   "itemState": "sinewcuff",
+   "materials": null,
+   "itemColor": "white",
+   "color": "#000000"
+  },
+  "parent": "/obj/item/restraints/handcuffs/cable"
+ },
+ "/obj/item/restraints/handcuffs/cable/white": {
+  "vars": {
+   "itemColor": "white"
+  },
+  "parent": "/obj/item/restraints/handcuffs/cable"
+ },
+ "/obj/item/restraints/handcuffs/cable/yellow": {
+  "vars": {
+   "itemColor": "yellow",
+   "color": "#ffff00"
+  },
+  "parent": "/obj/item/restraints/handcuffs/cable"
+ },
+ "/obj/item/restraints/handcuffs/cable/zipties": {
+  "vars": {
+   "name": "zipties",
+   "desc": "Plastic, disposable zipties that can be used to restrain temporarily but are destroyed after use.",
+   "iconState": "cuff",
+   "lefthandFile": "icons/mob/inhands/equipment/security_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/security_righthand.dmi",
+   "materials": [],
+   "breakouttime": {
+    "$raw": "45 SECONDS"
+   },
+   "trashtype": {
+    "$type": "/obj/item/restraints/handcuffs/cable/zipties/used"
+   },
+   "itemColor": "white"
+  },
+  "parent": "/obj/item/restraints/handcuffs/cable"
+ },
+ "/obj/item/restraints/handcuffs/cable/zipties/used": {
+  "vars": {
+   "desc": "A pair of broken zipties.",
+   "iconState": "cuff_used",
+   "itemState": "cuff"
+  },
+  "parent": "/obj/item/restraints/handcuffs/cable/zipties"
+ },
+ "/obj/item/restraints/handcuffs/clockwork": {
+  "vars": {
+   "name": "replicant manacles",
+   "desc": "Heavy manacles made out of freezing-cold metal. It looks like brass, but feels much more solid.",
+   "iconState": "brass_manacles",
+   "itemFlags": 64
+  },
+  "parent": "/obj/item/restraints/handcuffs"
+ },
+ "/obj/item/restraints/handcuffs/energy": {
+  "vars": {
+   "name": "hard-light energy field",
+   "desc": "A hard-light field restraining the hands.",
+   "iconState": "cuff",
+   "lefthandFile": "icons/mob/inhands/equipment/security_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/security_righthand.dmi",
+   "breakouttime": 450,
+   "trashtype": {
+    "$type": "/obj/item/restraints/handcuffs/energy/used"
+   },
+   "flags1": 0
+  },
+  "parent": "/obj/item/restraints/handcuffs"
+ },
+ "/obj/item/restraints/handcuffs/energy/cult": {
+  "vars": {
+   "name": "shadow shackles",
+   "desc": "Shackles that bind the wrists with sinister magic.",
+   "trashtype": {
+    "$type": "/obj/item/restraints/handcuffs/energy/used"
+   },
+   "itemFlags": 64
+  },
+  "parent": "/obj/item/restraints/handcuffs/energy"
+ },
+ "/obj/item/restraints/handcuffs/energy/used": {
+  "vars": {
+   "itemFlags": 64
+  },
+  "parent": "/obj/item/restraints/handcuffs/energy"
+ },
+ "/obj/item/restraints/handcuffs/fake": {
+  "vars": {
+   "name": "fake handcuffs",
+   "desc": "Fake handcuffs meant for gag purposes.",
+   "breakouttime": {
+    "$raw": "1 SECONDS"
+   }
+  },
+  "parent": "/obj/item/restraints/handcuffs"
+ },
+ "/obj/item/restraints/legcuffs": {
+  "vars": {
+   "name": "leg cuffs",
+   "desc": "Use this to keep prisoners in line.",
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "handcuff",
+   "lefthandFile": "icons/mob/inhands/equipment/security_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/security_righthand.dmi",
+   "flags1": 32,
+   "throwforce": 0,
+   "wClass": 3,
+   "slowdown": 7,
+   "breakouttime": {
+    "$raw": "30 SECONDS"
+   }
+  },
+  "parent": "/obj/item/restraints"
+ },
+ "/obj/item/restraints/legcuffs/beartrap": {
+  "vars": {
+   "name": "bear trap",
+   "throwSpeed": 1,
+   "throwRange": 1,
+   "iconState": "beartrap",
+   "desc": "A trap used to catch bears and other legged creatures.",
+   "armed": 0,
+   "trapDamage": 20
+  },
+  "parent": "/obj/item/restraints/legcuffs"
+ },
+ "/obj/item/restraints/legcuffs/beartrap/energy": {
+  "vars": {
+   "name": "energy snare",
+   "armed": 1,
+   "iconState": "e_snare",
+   "trapDamage": 0,
+   "breakouttime": 30,
+   "itemFlags": 64,
+   "flags1": 0
+  },
+  "parent": "/obj/item/restraints/legcuffs/beartrap"
+ },
+ "/obj/item/restraints/legcuffs/beartrap/energy/cyborg": {
+  "vars": {
+   "breakouttime": 20
+  },
+  "parent": "/obj/item/restraints/legcuffs/beartrap/energy"
+ },
+ "/obj/item/restraints/legcuffs/beartrap/mega_arachnid": {
+  "vars": {
+   "name": "fleshy restraints",
+   "desc": "Used by mega arachnids to immobilize their prey.",
+   "itemFlags": 64,
+   "flags1": 0,
+   "iconState": "tentacle_end",
+   "icon": "icons/obj/projectiles.dmi"
+  },
+  "parent": "/obj/item/restraints/legcuffs/beartrap"
+ },
+ "/obj/item/restraints/legcuffs/bola": {
+  "vars": {
+   "name": "bola",
+   "desc": "A restraining device designed to be thrown at the target. Upon connecting with said target, it will wrap around their legs, making it difficult for them to move quickly.",
+   "iconState": "bola",
+   "breakouttime": 35,
+   "gender": {
+    "$raw": "NEUTER"
+   },
+   "knockdown": 0
+  },
+  "parent": "/obj/item/restraints/legcuffs"
+ },
+ "/obj/item/restraints/legcuffs/bola/cult": {
+  "vars": {
+   "name": " Nar'Sien bola",
+   "desc": "A strong bola, bound with dark magic that allows it to pass harmlessly through Nar'Sien cultists. Throw it to trip and slow your victim.",
+   "iconState": "bola_cult",
+   "breakouttime": 60,
+   "knockdown": 20
+  },
+  "parent": "/obj/item/restraints/legcuffs/bola"
+ },
+ "/obj/item/restraints/legcuffs/bola/energy": {
+  "vars": {
+   "name": "energy bola",
+   "desc": "A specialized hard-light bola designed to ensnare fleeing criminals and aid in arrests.",
+   "iconState": "ebola",
+   "hitsound": "sound/weapons/taserhit.ogg",
+   "wClass": 2,
+   "breakouttime": 60
+  },
+  "parent": "/obj/item/restraints/legcuffs/bola"
+ },
+ "/obj/item/restraints/legcuffs/bola/gonbola": {
+  "vars": {
+   "name": "gonbola",
+   "desc": "Hey, if you have to be hugged in the legs by anything, it might as well be this little guy.",
+   "iconState": "gonbola",
+   "breakouttime": 300,
+   "slowdown": 0
+  },
+  "parent": "/obj/item/restraints/legcuffs/bola"
+ },
+ "/obj/item/restraints/legcuffs/bola/tactical": {
+  "vars": {
+   "name": "reinforced bola",
+   "desc": "A strong bola, made with a long steel chain. It looks heavy, enough so that it could trip somebody.",
+   "iconState": "bola_r",
+   "breakouttime": 70,
+   "knockdown": 20
+  },
+  "parent": "/obj/item/restraints/legcuffs/bola"
+ }
+}

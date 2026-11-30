@@ -1,0 +1,1707 @@
+{
+ "/obj/structure/closet": {
+  "vars": {
+   "name": "closet",
+   "desc": "It's a basic storage unit.",
+   "icon": "icons/obj/closet.dmi",
+   "iconState": "generic",
+   "density": true,
+   "iconDoor": null,
+   "iconDoorOverride": false,
+   "secure": false,
+   "opened": false,
+   "welded": false,
+   "locked": false,
+   "large": true,
+   "wallMounted": 0,
+   "maxIntegrity": 200,
+   "integrityFailure": 50,
+   "armor": {
+    "melee": 20,
+    "bullet": 10,
+    "laser": 10,
+    "energy": 0,
+    "bomb": 10,
+    "bio": 0,
+    "rad": 0,
+    "fire": 70,
+    "acid": 60
+   },
+   "breakoutTime": 1200,
+   "canWeldShut": true,
+   "horizontal": false,
+   "allowObjects": false,
+   "allowDense": false,
+   "denseWhenOpen": false,
+   "maxMobSize": 2,
+   "mobStorageCapacity": 3,
+   "storageCapacity": 30,
+   "cuttingTool": {
+    "$type": "/obj/item/weldingtool"
+   },
+   "openSound": "sound/machines/click.ogg",
+   "closeSound": "sound/machines/click.ogg",
+   "materialDrop": {
+    "$type": "/obj/item/stack/sheet/metal"
+   },
+   "materialDropAmount": 2,
+   "deliveryIcon": "deliverycloset",
+   "anchorable": true,
+   "iconWelded": "welded"
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/closet/abductor": {
+  "vars": {
+   "name": "alien locker",
+   "desc": "Contains secrets of the universe.",
+   "iconState": "abductor",
+   "iconDoor": "abductor",
+   "canWeldShut": false,
+   "materialDrop": {
+    "$type": "/obj/item/stack/sheet/mineral/abductor"
+   }
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/acloset": {
+  "vars": {
+   "name": "strange closet",
+   "desc": "It looks alien!",
+   "iconState": "alien"
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/ammunitionlocker": {
+  "vars": {
+   "name": "ammunition locker"
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/athletic_mixed": {
+  "vars": {
+   "name": "athletic wardrobe",
+   "desc": "It's a storage unit for athletic wear.",
+   "iconDoor": "mixed"
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/body_bag": {
+  "vars": {
+   "name": "body bag",
+   "desc": "A plastic bag designed for the storage and transportation of cadavers.",
+   "icon": "icons/obj/bodybag.dmi",
+   "iconState": "bodybag",
+   "density": false,
+   "mobStorageCapacity": 2,
+   "openSound": "sound/items/zip.ogg",
+   "closeSound": "sound/items/zip.ogg",
+   "integrityFailure": 0,
+   "materialDrop": {
+    "$type": "/obj/item/stack/sheet/cloth"
+   },
+   "deliveryIcon": null,
+   "anchorable": false,
+   "mouseDragPointer": 1,
+   "foldedbagPath": {
+    "$type": "/obj/item/bodybag"
+   },
+   "foldedbagInstance": null,
+   "tagged": 0
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/body_bag/bluespace": {
+  "vars": {
+   "name": "bluespace body bag",
+   "desc": "A bluespace body bag designed for the storage and transportation of cadavers.",
+   "icon": "icons/obj/bodybag.dmi",
+   "iconState": "bluebodybag",
+   "foldedbagPath": {
+    "$type": "/obj/item/bodybag/bluespace"
+   },
+   "mobStorageCapacity": 15,
+   "maxMobSize": 3
+  },
+  "parent": "/obj/structure/closet/body_bag"
+ },
+ "/obj/structure/closet/bombcloset": {
+  "vars": {
+   "name": " EOD closet",
+   "desc": "It's a storage unit for explosion-protective suits.",
+   "iconState": "bomb"
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/boxinggloves": {
+  "vars": {
+   "name": "boxing gloves",
+   "desc": "It's a storage unit for gloves for use in the boxing ring."
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/cabinet": {
+  "vars": {
+   "name": "cabinet",
+   "desc": "Old will forever be in fashion.",
+   "iconState": "cabinet",
+   "resistanceFlags": 4,
+   "maxIntegrity": 70
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/cardboard": {
+  "vars": {
+   "name": "large cardboard box",
+   "desc": "Just a box...",
+   "iconState": "cardboard",
+   "mobStorageCapacity": 1,
+   "resistanceFlags": 4,
+   "maxIntegrity": 70,
+   "integrityFailure": 0,
+   "canWeldShut": 0,
+   "cuttingTool": {
+    "$type": "/obj/item/wirecutters"
+   },
+   "openSound": "rustle",
+   "materialDrop": {
+    "$type": "/obj/item/stack/sheet/cardboard"
+   },
+   "deliveryIcon": "deliverybox",
+   "anchorable": false,
+   "moveSpeedMultiplier": 1,
+   "moveDelay": false,
+   "egged": 0
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/cardboard/agent": {
+  "vars": {
+   "name": "inconspicious box",
+   "desc": "It's so normal that you didn't notice it before.",
+   "iconState": "agentbox",
+   "maxIntegrity": 1,
+   "moveSpeedMultiplier": 0.5
+  },
+  "parent": "/obj/structure/closet/cardboard"
+ },
+ "/obj/structure/closet/cardboard/metal": {
+  "vars": {
+   "name": "large metal box",
+   "desc": "THE COWARDS! THE FOOLS!",
+   "iconState": "metalbox",
+   "maxIntegrity": 500,
+   "mobStorageCapacity": 5,
+   "resistanceFlags": 0,
+   "moveSpeedMultiplier": 2,
+   "cuttingTool": {
+    "$type": "/obj/item/weldingtool"
+   },
+   "openSound": "sound/machines/click.ogg",
+   "materialDrop": {
+    "$type": "/obj/item/stack/sheet/plasteel"
+   }
+  },
+  "parent": "/obj/structure/closet/cardboard"
+ },
+ "/obj/structure/closet/chefcloset": {
+  "vars": {
+   "name": " chef's closet",
+   "desc": "It's a storage unit for foodservice garments and mouse traps.",
+   "iconDoor": "black"
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/crate": {
+  "vars": {
+   "name": "crate",
+   "desc": "A rectangular steel crate.",
+   "icon": "icons/obj/crates.dmi",
+   "iconState": "crate",
+   "reqAccess": null,
+   "canWeldShut": false,
+   "horizontal": true,
+   "allowObjects": true,
+   "allowDense": true,
+   "denseWhenOpen": true,
+   "climbable": true,
+   "climbTime": 10,
+   "climbStun": 0,
+   "deliveryIcon": "deliverycrate"
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/crate/bin": {
+  "vars": {
+   "desc": "A trash bin, place your trash here for the janitor to collect.",
+   "name": "trash bin",
+   "iconState": "largebins",
+   "openSound": "sound/effects/bin_open.ogg",
+   "closeSound": "sound/effects/bin_close.ogg",
+   "anchored": true,
+   "horizontal": false,
+   "deliveryIcon": null
+  },
+  "parent": "/obj/structure/closet/crate"
+ },
+ "/obj/structure/closet/crate/coffin": {
+  "vars": {
+   "name": "coffin",
+   "desc": "It's a burial receptacle for the dearly departed.",
+   "iconState": "coffin",
+   "resistanceFlags": 4,
+   "maxIntegrity": 70,
+   "materialDrop": {
+    "$type": "/obj/item/stack/sheet/mineral/wood"
+   },
+   "materialDropAmount": 5
+  },
+  "parent": "/obj/structure/closet/crate"
+ },
+ "/obj/structure/closet/crate/critter": {
+  "vars": {
+   "name": "critter crate",
+   "desc": "A crate designed for safe transport of animals. It has an oxygen tank for safe transport in space.",
+   "iconState": "crittercrate",
+   "horizontal": false,
+   "allowObjects": false,
+   "breakoutTime": 600,
+   "materialDrop": {
+    "$type": "/obj/item/stack/sheet/mineral/wood"
+   },
+   "materialDropAmount": 4,
+   "deliveryIcon": "deliverybox"
+  },
+  "parent": "/obj/structure/closet/crate"
+ },
+ "/obj/structure/closet/crate/engineering": {
+  "vars": {
+   "name": "engineering crate",
+   "iconState": "engi_crate"
+  },
+  "parent": "/obj/structure/closet/crate"
+ },
+ "/obj/structure/closet/crate/engineering/electrical": {
+  "vars": {
+   "iconState": "engi_e_crate"
+  },
+  "parent": "/obj/structure/closet/crate/engineering"
+ },
+ "/obj/structure/closet/crate/freezer": {
+  "vars": {
+   "desc": "A freezer.",
+   "name": "freezer",
+   "iconState": "freezer"
+  },
+  "parent": "/obj/structure/closet/crate"
+ },
+ "/obj/structure/closet/crate/freezer/blood": {
+  "vars": {
+   "name": "blood freezer",
+   "desc": "A freezer containing packs of blood."
+  },
+  "parent": "/obj/structure/closet/crate/freezer"
+ },
+ "/obj/structure/closet/crate/freezer/surplus_limbs": {
+  "vars": {
+   "name": "surplus prosthetic limbs",
+   "desc": "A crate containing an assortment of cheap prosthetic limbs."
+  },
+  "parent": "/obj/structure/closet/crate/freezer"
+ },
+ "/obj/structure/closet/crate/goldcrate": {
+  "vars": {
+   "name": "gold crate"
+  },
+  "parent": "/obj/structure/closet/crate"
+ },
+ "/obj/structure/closet/crate/hydroponics": {
+  "vars": {
+   "name": "hydroponics crate",
+   "desc": "All you need to destroy those pesky weeds and pests.",
+   "iconState": "hydrocrate"
+  },
+  "parent": "/obj/structure/closet/crate"
+ },
+ "/obj/structure/closet/crate/internals": {
+  "vars": {
+   "desc": "An internals crate.",
+   "name": "internals crate",
+   "iconState": "o2crate"
+  },
+  "parent": "/obj/structure/closet/crate"
+ },
+ "/obj/structure/closet/crate/large": {
+  "vars": {
+   "name": "large crate",
+   "desc": "A hefty wooden crate. You'll need a crowbar to get it open.",
+   "iconState": "largecrate",
+   "density": true,
+   "materialDrop": {
+    "$type": "/obj/item/stack/sheet/mineral/wood"
+   },
+   "materialDropAmount": 4,
+   "deliveryIcon": "deliverybox",
+   "integrityFailure": 0
+  },
+  "parent": "/obj/structure/closet/crate"
+ },
+ "/obj/structure/closet/crate/medical": {
+  "vars": {
+   "desc": "A medical crate.",
+   "name": "medical crate",
+   "iconState": "medicalcrate"
+  },
+  "parent": "/obj/structure/closet/crate"
+ },
+ "/obj/structure/closet/crate/miningcar": {
+  "vars": {
+   "desc": "A mining car. This one doesn't work on rails, but has to be dragged.",
+   "name": "Mining car (not for rails)",
+   "iconState": "miningcar"
+  },
+  "parent": "/obj/structure/closet/crate"
+ },
+ "/obj/structure/closet/crate/necropolis": {
+  "vars": {
+   "name": "necropolis chest",
+   "desc": "It's watching you closely.",
+   "iconState": "necrocrate",
+   "resistanceFlags": 35
+  },
+  "parent": "/obj/structure/closet/crate"
+ },
+ "/obj/structure/closet/crate/necropolis/bubblegum": {
+  "vars": {
+   "name": "bubblegum chest"
+  },
+  "parent": "/obj/structure/closet/crate/necropolis"
+ },
+ "/obj/structure/closet/crate/necropolis/bubblegum/crusher": {
+  "vars": {
+   "name": "bloody bubblegum chest"
+  },
+  "parent": "/obj/structure/closet/crate/necropolis/bubblegum"
+ },
+ "/obj/structure/closet/crate/necropolis/colossus": {
+  "vars": {
+   "name": "colossus chest"
+  },
+  "parent": "/obj/structure/closet/crate/necropolis"
+ },
+ "/obj/structure/closet/crate/necropolis/colossus/crusher": {
+  "vars": {
+   "name": "angelic colossus chest"
+  },
+  "parent": "/obj/structure/closet/crate/necropolis/colossus"
+ },
+ "/obj/structure/closet/crate/necropolis/dragon": {
+  "vars": {
+   "name": "dragon chest"
+  },
+  "parent": "/obj/structure/closet/crate/necropolis"
+ },
+ "/obj/structure/closet/crate/necropolis/dragon/crusher": {
+  "vars": {
+   "name": "firey dragon chest"
+  },
+  "parent": "/obj/structure/closet/crate/necropolis/dragon"
+ },
+ "/obj/structure/closet/crate/necropolis/puzzle": {
+  "vars": {
+   "name": "puzzling chest"
+  },
+  "parent": "/obj/structure/closet/crate/necropolis"
+ },
+ "/obj/structure/closet/crate/necropolis/tendril": {
+  "vars": {
+   "desc": "It's watching you suspiciously."
+  },
+  "parent": "/obj/structure/closet/crate/necropolis"
+ },
+ "/obj/structure/closet/crate/radiation": {
+  "vars": {
+   "desc": "A crate with a radiation sign on it.",
+   "name": "radiation crate",
+   "iconState": "radiation"
+  },
+  "parent": "/obj/structure/closet/crate"
+ },
+ "/obj/structure/closet/crate/rcd": {
+  "vars": {
+   "desc": "A crate for the storage of an RCD.",
+   "name": " RCD crate",
+   "iconState": "engi_crate"
+  },
+  "parent": "/obj/structure/closet/crate"
+ },
+ "/obj/structure/closet/crate/science": {
+  "vars": {
+   "name": "science crate",
+   "desc": "A science crate.",
+   "iconState": "scicrate"
+  },
+  "parent": "/obj/structure/closet/crate"
+ },
+ "/obj/structure/closet/crate/secure": {
+  "vars": {
+   "desc": "A secure crate.",
+   "name": "secure crate",
+   "iconState": "securecrate",
+   "secure": true,
+   "locked": true,
+   "maxIntegrity": 500,
+   "armor": {
+    "melee": 30,
+    "bullet": 50,
+    "laser": 50,
+    "energy": 100,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 80,
+    "acid": 80
+   },
+   "tamperproof": 0
+  },
+  "parent": "/obj/structure/closet/crate"
+ },
+ "/obj/structure/closet/crate/secure/engineering": {
+  "vars": {
+   "desc": "A crate with a lock on it, painted in the scheme of the station's engineers.",
+   "name": "secure engineering crate",
+   "iconState": "engi_secure_crate"
+  },
+  "parent": "/obj/structure/closet/crate/secure"
+ },
+ "/obj/structure/closet/crate/secure/gear": {
+  "vars": {
+   "desc": "A secure gear crate.",
+   "name": "gear crate",
+   "iconState": "secgearcrate"
+  },
+  "parent": "/obj/structure/closet/crate/secure"
+ },
+ "/obj/structure/closet/crate/secure/hydroponics": {
+  "vars": {
+   "desc": "A crate with a lock on it, painted in the scheme of the station's botanists.",
+   "name": "secure hydroponics crate",
+   "iconState": "hydrosecurecrate"
+  },
+  "parent": "/obj/structure/closet/crate/secure"
+ },
+ "/obj/structure/closet/crate/secure/loot": {
+  "vars": {
+   "name": "abandoned crate",
+   "desc": "What could be inside?",
+   "iconState": "securecrate",
+   "integrityFailure": 0,
+   "code": null,
+   "lastattempt": null,
+   "attempts": 10,
+   "codelen": 4,
+   "tamperproof": 90
+  },
+  "parent": "/obj/structure/closet/crate/secure"
+ },
+ "/obj/structure/closet/crate/secure/owned": {
+  "vars": {
+   "name": "private crate",
+   "desc": "A crate cover designed to only open for who purchased its contents.",
+   "iconState": "privatecrate",
+   "privacyLock": true
+  },
+  "parent": "/obj/structure/closet/crate/secure"
+ },
+ "/obj/structure/closet/crate/secure/plasma": {
+  "vars": {
+   "desc": "A secure plasma crate.",
+   "name": "plasma crate",
+   "iconState": "plasmacrate"
+  },
+  "parent": "/obj/structure/closet/crate/secure"
+ },
+ "/obj/structure/closet/crate/secure/science": {
+  "vars": {
+   "name": "secure science crate",
+   "desc": "A crate with a lock on it, painted in the scheme of the station's scientists.",
+   "iconState": "scisecurecrate"
+  },
+  "parent": "/obj/structure/closet/crate/secure"
+ },
+ "/obj/structure/closet/crate/secure/weapon": {
+  "vars": {
+   "desc": "A secure weapons crate.",
+   "name": "weapons crate",
+   "iconState": "weaponcrate"
+  },
+  "parent": "/obj/structure/closet/crate/secure"
+ },
+ "/obj/structure/closet/crate/silvercrate": {
+  "vars": {
+   "name": "silver crate"
+  },
+  "parent": "/obj/structure/closet/crate"
+ },
+ "/obj/structure/closet/crate/solarpanel_small": {
+  "vars": {
+   "name": "budget solar panel crate",
+   "iconState": "engi_e_crate"
+  },
+  "parent": "/obj/structure/closet/crate"
+ },
+ "/obj/structure/closet/crate/trashcart": {
+  "vars": {
+   "desc": "A heavy, metal trashcart with wheels.",
+   "name": "trash cart",
+   "iconState": "trashcart"
+  },
+  "parent": "/obj/structure/closet/crate"
+ },
+ "/obj/structure/closet/crate/wooden": {
+  "vars": {
+   "name": "wooden crate",
+   "desc": "Works just as well as a metal one.",
+   "materialDrop": {
+    "$type": "/obj/item/stack/sheet/mineral/wood"
+   },
+   "materialDropAmount": 6,
+   "iconState": "wooden"
+  },
+  "parent": "/obj/structure/closet/crate"
+ },
+ "/obj/structure/closet/crate/wooden/toy": {
+  "vars": {
+   "name": "toy box",
+   "desc": "It has the words \"Clown + Mime\" written underneath of it with marker."
+  },
+  "parent": "/obj/structure/closet/crate/wooden"
+ },
+ "/obj/structure/closet/decay": {
+  "vars": {
+   "breakoutTime": 600,
+   "iconWelded": null,
+   "magicIcon": "cursed",
+   "weakenedIcon": "decursed",
+   "autoDestroy": true
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/emcloset": {
+  "vars": {
+   "name": "emergency closet",
+   "desc": "It's a storage unit for emergency breath masks and O2 tanks.",
+   "iconState": "emergency"
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/emcloset/anchored": {
+  "vars": {
+   "anchored": true
+  },
+  "parent": "/obj/structure/closet/emcloset"
+ },
+ "/obj/structure/closet/firecloset": {
+  "vars": {
+   "name": "fire-safety closet",
+   "desc": "It's a storage unit for fire-fighting supplies.",
+   "iconState": "fire"
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/generic": {
+  "vars": {},
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/generic/engi": {
+  "vars": {
+   "name": "engineering closet",
+   "desc": "It's a storage unit, does well for containing oil stained nuts and bolts, also old pieces of cables.",
+   "iconState": "eng",
+   "iconDoor": "eng_generic"
+  },
+  "parent": "/obj/structure/closet/generic"
+ },
+ "/obj/structure/closet/generic/med": {
+  "vars": {
+   "name": "medical closet",
+   "desc": "A storage unit, great for containing surgical tools or embarrassing messes.",
+   "iconState": "med",
+   "iconDoor": "med_generic"
+  },
+  "parent": "/obj/structure/closet/generic"
+ },
+ "/obj/structure/closet/generic/sci": {
+  "vars": {
+   "name": "research closet",
+   "desc": "A storage unit, does well for containing things with niche uses and boxes of things with niche uses..",
+   "iconState": "sci_generic",
+   "iconDoor": "sci_generic"
+  },
+  "parent": "/obj/structure/closet/generic"
+ },
+ "/obj/structure/closet/generic/sec": {
+  "vars": {
+   "name": "security closet",
+   "desc": "A storage unit, good for holding weapons and \"neutralized\" fugitives.",
+   "iconState": "sec",
+   "iconDoor": "sec_generic"
+  },
+  "parent": "/obj/structure/closet/generic"
+ },
+ "/obj/structure/closet/gimmick": {
+  "vars": {
+   "name": "administrative supply closet",
+   "desc": "It's a storage unit for things that have no right being here.",
+   "iconState": "syndicate"
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/gimmick/russian": {
+  "vars": {
+   "name": " Russian surplus closet",
+   "desc": "It's a storage unit for Russian standard-issue surplus."
+  },
+  "parent": "/obj/structure/closet/gimmick"
+ },
+ "/obj/structure/closet/gimmick/tacticool": {
+  "vars": {
+   "name": "tacticool gear closet",
+   "desc": "It's a storage unit for Tacticool gear."
+  },
+  "parent": "/obj/structure/closet/gimmick"
+ },
+ "/obj/structure/closet/gmcloset": {
+  "vars": {
+   "name": "formal closet",
+   "desc": "It's a storage unit for formal clothing.",
+   "iconDoor": "black"
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/infinite": {
+  "vars": {
+   "name": "infinite closet",
+   "desc": "It's closets, all the way down.",
+   "stopReplicatingAt": 4,
+   "autoCloseTime": {
+    "$raw": "15 SECONDS"
+   }
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/jcloset": {
+  "vars": {
+   "name": "custodial closet",
+   "desc": "It's a storage unit for janitorial clothes and gear.",
+   "iconDoor": "mixed"
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/l3closet": {
+  "vars": {
+   "name": "level 3 biohazard gear closet",
+   "desc": "It's a storage unit for level 3 biohazard gear.",
+   "iconState": "bio"
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/l3closet/janitor": {
+  "vars": {
+   "iconState": "bio_jan"
+  },
+  "parent": "/obj/structure/closet/l3closet"
+ },
+ "/obj/structure/closet/l3closet/scientist": {
+  "vars": {
+   "iconState": "bio_viro"
+  },
+  "parent": "/obj/structure/closet/l3closet"
+ },
+ "/obj/structure/closet/l3closet/security": {
+  "vars": {
+   "iconState": "bio_sec"
+  },
+  "parent": "/obj/structure/closet/l3closet"
+ },
+ "/obj/structure/closet/l3closet/virology": {
+  "vars": {
+   "iconState": "bio_viro"
+  },
+  "parent": "/obj/structure/closet/l3closet"
+ },
+ "/obj/structure/closet/lasertag": {
+  "vars": {},
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/lasertag/blue": {
+  "vars": {
+   "name": "blue laser tag equipment",
+   "desc": "It's a storage unit for laser tag equipment.",
+   "iconDoor": "blue"
+  },
+  "parent": "/obj/structure/closet/lasertag"
+ },
+ "/obj/structure/closet/lasertag/red": {
+  "vars": {
+   "name": "red laser tag equipment",
+   "desc": "It's a storage unit for laser tag equipment.",
+   "iconDoor": "red"
+  },
+  "parent": "/obj/structure/closet/lasertag"
+ },
+ "/obj/structure/closet/lawcloset": {
+  "vars": {
+   "name": "legal closet",
+   "desc": "It's a storage unit for courtroom apparel and items.",
+   "iconDoor": "blue"
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/malf": {
+  "vars": {},
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/malf/suits": {
+  "vars": {
+   "desc": "It's a storage unit for operational gear.",
+   "iconState": "syndicate"
+  },
+  "parent": "/obj/structure/closet/malf"
+ },
+ "/obj/structure/closet/masks": {
+  "vars": {
+   "name": "mask closet",
+   "desc": "IT'S A STORAGE UNIT FOR FIGHTER MASKS OLE!"
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/radiation": {
+  "vars": {
+   "name": "radiation suit closet",
+   "desc": "It's a storage unit for rad-protective suits.",
+   "iconState": "eng",
+   "iconDoor": "eng_rad"
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/secure_closet": {
+  "vars": {
+   "name": "secure locker",
+   "desc": "It's a card-locked storage unit.",
+   "locked": true,
+   "iconState": "secure",
+   "maxIntegrity": 250,
+   "armor": {
+    "melee": 30,
+    "bullet": 50,
+    "laser": 50,
+    "energy": 100,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 80,
+    "acid": 80
+   },
+   "secure": true
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/secure_closet/CMO": {
+  "vars": {
+   "name": " chief medical officer's locker",
+   "reqAccess": [
+    40
+   ],
+   "iconState": "cmo"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/RD": {
+  "vars": {
+   "name": " research director's locker",
+   "reqAccess": [
+    30
+   ],
+   "iconState": "rd"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/animal": {
+  "vars": {
+   "name": "animal control",
+   "reqAccess": [
+    45
+   ]
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/armory1": {
+  "vars": {
+   "name": "armory armor locker",
+   "reqAccess": [
+    3
+   ],
+   "iconState": "armory"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/armory2": {
+  "vars": {
+   "name": "armory ballistics locker",
+   "reqAccess": [
+    3
+   ],
+   "iconState": "armory"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/armory3": {
+  "vars": {
+   "name": "armory energy gun locker",
+   "reqAccess": [
+    3
+   ],
+   "iconState": "armory"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/atmospherics": {
+  "vars": {
+   "name": " atmospheric technician's locker",
+   "reqAccess": [
+    24
+   ],
+   "iconState": "atmos"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/bar": {
+  "vars": {
+   "name": "booze storage",
+   "reqAccess": [
+    25
+   ],
+   "iconState": "cabinet",
+   "resistanceFlags": 4,
+   "maxIntegrity": 70
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/brig": {
+  "vars": {
+   "name": "brig locker",
+   "reqAccess": [
+    2
+   ],
+   "anchored": true,
+   "id": null
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/captains": {
+  "vars": {
+   "name": " captain's locker",
+   "reqAccess": [
+    20
+   ],
+   "iconState": "cap"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/chemical": {
+  "vars": {
+   "name": "chemical closet",
+   "desc": "Store dangerous chemicals in here.",
+   "reqAccess": [
+    33
+   ],
+   "iconDoor": "chemical"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/chemical/heisenberg": {
+  "vars": {
+   "name": "advanced chemical closet"
+  },
+  "parent": "/obj/structure/closet/secure_closet/chemical"
+ },
+ "/obj/structure/closet/secure_closet/contraband": {
+  "vars": {},
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/contraband/armory": {
+  "vars": {
+   "anchored": true,
+   "name": "Contraband Locker",
+   "reqAccess": [
+    3
+   ]
+  },
+  "parent": "/obj/structure/closet/secure_closet/contraband"
+ },
+ "/obj/structure/closet/secure_closet/contraband/heads": {
+  "vars": {
+   "anchored": true,
+   "name": "Contraband Locker",
+   "reqAccess": [
+    19
+   ]
+  },
+  "parent": "/obj/structure/closet/secure_closet/contraband"
+ },
+ "/obj/structure/closet/secure_closet/courtroom": {
+  "vars": {
+   "name": "courtroom locker",
+   "reqAccess": [
+    42
+   ]
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/detective": {
+  "vars": {
+   "name": " detective's cabinet",
+   "reqAccess": [
+    4
+   ],
+   "iconState": "cabinet",
+   "resistanceFlags": 4,
+   "maxIntegrity": 70
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/engineering_chief": {
+  "vars": {
+   "name": " chief engineer's locker",
+   "reqAccess": [
+    56
+   ],
+   "iconState": "ce"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/engineering_electrical": {
+  "vars": {
+   "name": "electrical supplies locker",
+   "reqAccess": [
+    11
+   ],
+   "iconState": "eng",
+   "iconDoor": "eng_elec"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/engineering_personal": {
+  "vars": {
+   "name": "engineer's locker",
+   "reqAccess": [
+    11
+   ],
+   "iconState": "eng_secure"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/engineering_welding": {
+  "vars": {
+   "name": "welding supplies locker",
+   "reqAccess": [
+    11
+   ],
+   "iconState": "eng",
+   "iconDoor": "eng_weld"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/ertCom": {
+  "vars": {
+   "name": "emergency response team commander's locker",
+   "desc": "A storage unit containing equipment for an Emergency Response Team Commander.",
+   "reqAccess": [
+    109
+   ],
+   "iconState": "cap"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/ertEngi": {
+  "vars": {
+   "name": "emergency response team engineer locker",
+   "desc": "A storage unit containing equipment for an Emergency Response Team Engineer.",
+   "reqAccess": [
+    106
+   ],
+   "iconState": "ce"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/ertMed": {
+  "vars": {
+   "name": "emergency response team medical locker",
+   "desc": "A storage unit containing equipment for an Emergency Response Team Medical Officer.",
+   "reqAccess": [
+    104
+   ],
+   "iconState": "cmo"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/ertSec": {
+  "vars": {
+   "name": "emergency response team security locker",
+   "desc": "A storage unit containing equipment for an Emergency Response Team Security Officer.",
+   "reqAccess": [
+    103
+   ],
+   "iconState": "hos"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/evidence": {
+  "vars": {
+   "anchored": true,
+   "name": "Secure Evidence Closet",
+   "reqAccessTxt": "0",
+   "reqOneAccessTxt": [
+    3,
+    4
+   ]
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/exile": {
+  "vars": {
+   "name": "exile implants",
+   "reqAccess": [
+    58
+   ]
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/freezer": {
+  "vars": {
+   "iconState": "freezer",
+   "jones": false
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/freezer/cream_pie": {
+  "vars": {
+   "name": "cream pie closet",
+   "desc": "Contains pies filled with cream and/or custard, you sickos.",
+   "reqAccess": [
+    46
+   ]
+  },
+  "parent": "/obj/structure/closet/secure_closet/freezer"
+ },
+ "/obj/structure/closet/secure_closet/freezer/fridge": {
+  "vars": {
+   "name": "refrigerator",
+   "reqAccess": [
+    28
+   ]
+  },
+  "parent": "/obj/structure/closet/secure_closet/freezer"
+ },
+ "/obj/structure/closet/secure_closet/freezer/fridge/open": {
+  "vars": {
+   "reqAccess": null,
+   "locked": false
+  },
+  "parent": "/obj/structure/closet/secure_closet/freezer/fridge"
+ },
+ "/obj/structure/closet/secure_closet/freezer/gulag_fridge": {
+  "vars": {
+   "name": "refrigerator"
+  },
+  "parent": "/obj/structure/closet/secure_closet/freezer"
+ },
+ "/obj/structure/closet/secure_closet/freezer/kitchen": {
+  "vars": {
+   "name": "kitchen cabinet",
+   "reqAccess": [
+    28
+   ]
+  },
+  "parent": "/obj/structure/closet/secure_closet/freezer"
+ },
+ "/obj/structure/closet/secure_closet/freezer/kitchen/maintenance": {
+  "vars": {
+   "name": "maintenance refrigerator",
+   "desc": "This refrigerator looks quite dusty, is there anything edible still inside?",
+   "reqAccess": []
+  },
+  "parent": "/obj/structure/closet/secure_closet/freezer/kitchen"
+ },
+ "/obj/structure/closet/secure_closet/freezer/kitchen/mining": {
+  "vars": {
+   "reqAccess": []
+  },
+  "parent": "/obj/structure/closet/secure_closet/freezer/kitchen"
+ },
+ "/obj/structure/closet/secure_closet/freezer/meat": {
+  "vars": {
+   "name": "meat fridge",
+   "reqAccess": [
+    28
+   ]
+  },
+  "parent": "/obj/structure/closet/secure_closet/freezer"
+ },
+ "/obj/structure/closet/secure_closet/freezer/meat/open": {
+  "vars": {
+   "reqAccess": null,
+   "locked": false
+  },
+  "parent": "/obj/structure/closet/secure_closet/freezer/meat"
+ },
+ "/obj/structure/closet/secure_closet/freezer/money": {
+  "vars": {
+   "name": "freezer",
+   "desc": "This contains cold hard cash.",
+   "reqAccess": [
+    53
+   ]
+  },
+  "parent": "/obj/structure/closet/secure_closet/freezer"
+ },
+ "/obj/structure/closet/secure_closet/hop": {
+  "vars": {
+   "name": " head of personnel's locker",
+   "reqAccess": [
+    57
+   ],
+   "iconState": "hop"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/hos": {
+  "vars": {
+   "name": " head of security's locker",
+   "reqAccess": [
+    58
+   ],
+   "iconState": "hos"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/hydroponics": {
+  "vars": {
+   "name": "botanist's locker",
+   "reqAccess": [
+    35
+   ],
+   "iconState": "hydro"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/injection": {
+  "vars": {
+   "name": "lethal injections",
+   "reqAccess": [
+    58
+   ]
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/labor_camp_security": {
+  "vars": {
+   "name": "labor camp security locker",
+   "reqAccess": [
+    1
+   ],
+   "iconState": "sec"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/lethalshots": {
+  "vars": {
+   "name": "shotgun lethal rounds",
+   "reqAccess": [
+    3
+   ],
+   "iconState": "tac"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/medical1": {
+  "vars": {
+   "name": "medicine closet",
+   "desc": "Filled to the brim with medical junk.",
+   "iconState": "med",
+   "reqAccess": [
+    5
+   ]
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/medical2": {
+  "vars": {
+   "name": "anesthetic closet",
+   "desc": "Used to knock people out.",
+   "reqAccess": [
+    45
+   ]
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/medical3": {
+  "vars": {
+   "name": "medical doctor's locker",
+   "reqAccess": [
+    45
+   ],
+   "iconState": "med_secure"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/miner": {
+  "vars": {
+   "name": "miner's equipment",
+   "iconState": "mining",
+   "reqAccess": [
+    48
+   ]
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/miner/unlocked": {
+  "vars": {
+   "locked": false
+  },
+  "parent": "/obj/structure/closet/secure_closet/miner"
+ },
+ "/obj/structure/closet/secure_closet/personal": {
+  "vars": {
+   "desc": "It's a secure locker for personnel. The first card swiped gains control.",
+   "name": "personal closet",
+   "reqAccess": [
+    21
+   ],
+   "registeredName": null
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/personal/cabinet": {
+  "vars": {
+   "iconState": "cabinet",
+   "resistanceFlags": 4,
+   "maxIntegrity": 70
+  },
+  "parent": "/obj/structure/closet/secure_closet/personal"
+ },
+ "/obj/structure/closet/secure_closet/personal/patient": {
+  "vars": {
+   "name": "patient's closet"
+  },
+  "parent": "/obj/structure/closet/secure_closet/personal"
+ },
+ "/obj/structure/closet/secure_closet/quartermaster": {
+  "vars": {
+   "name": " quartermaster's locker",
+   "reqAccess": [
+    41
+   ],
+   "iconState": "qm"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/security": {
+  "vars": {
+   "name": "security officer's locker",
+   "reqAccess": [
+    1
+   ],
+   "iconState": "sec"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/security/cargo": {
+  "vars": {},
+  "parent": "/obj/structure/closet/secure_closet/security"
+ },
+ "/obj/structure/closet/secure_closet/security/engine": {
+  "vars": {},
+  "parent": "/obj/structure/closet/secure_closet/security"
+ },
+ "/obj/structure/closet/secure_closet/security/med": {
+  "vars": {},
+  "parent": "/obj/structure/closet/secure_closet/security"
+ },
+ "/obj/structure/closet/secure_closet/security/science": {
+  "vars": {},
+  "parent": "/obj/structure/closet/secure_closet/security"
+ },
+ "/obj/structure/closet/secure_closet/security/sec": {
+  "vars": {},
+  "parent": "/obj/structure/closet/secure_closet/security"
+ },
+ "/obj/structure/closet/secure_closet/tac": {
+  "vars": {
+   "name": "armory tac locker",
+   "reqAccess": [
+    3
+   ],
+   "iconState": "tac"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/secure_closet/warden": {
+  "vars": {
+   "name": " warden's locker",
+   "reqAccess": [
+    3
+   ],
+   "iconState": "warden"
+  },
+  "parent": "/obj/structure/closet/secure_closet"
+ },
+ "/obj/structure/closet/stasis": {
+  "vars": {
+   "name": "quantum entanglement stasis warp field",
+   "desc": "You can hardly comprehend this thing... which is why you can't see it.",
+   "iconState": null,
+   "density": true,
+   "anchored": true,
+   "resistanceFlags": 98
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/supplypod": {
+  "vars": {
+   "name": "supply pod",
+   "desc": "A Nanotrasen supply drop pod.",
+   "icon": "icons/obj/supplypods.dmi",
+   "iconState": "supplypod",
+   "pixelX": -16,
+   "pixelY": -5,
+   "layer": 2.8,
+   "allowObjects": true,
+   "allowDense": true,
+   "deliveryIcon": null,
+   "canWeldShut": false,
+   "armor": {
+    "melee": 30,
+    "bullet": 50,
+    "laser": 50,
+    "energy": 100,
+    "bomb": 100,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 80
+   },
+   "anchored": true,
+   "anchorable": false,
+   "adminNamed": false,
+   "bluespace": false,
+   "landingDelay": 30,
+   "openingDelay": 30,
+   "departureDelay": 30,
+   "damage": 0,
+   "effectStun": false,
+   "effectLimb": false,
+   "effectOrgans": false,
+   "effectGib": false,
+   "effectStealth": false,
+   "effectQuiet": false,
+   "effectMissile": false,
+   "effectCircle": false,
+   "style": 1,
+   "reversing": false,
+   "fallDuration": 4,
+   "fallingSoundLength": 11,
+   "fallingSound": "sound/weapons/mortar_long_whistle.ogg",
+   "soundVolume": 80,
+   "explosionSize": [
+    0,
+    0,
+    2,
+    3
+   ],
+   "stayAfterDrop": false,
+   "specialised": true
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/supplypod/bluespacepod": {
+  "vars": {
+   "style": 2,
+   "bluespace": true,
+   "explosionSize": [
+    0,
+    0,
+    1,
+    2
+   ],
+   "landingDelay": 15
+  },
+  "parent": "/obj/structure/closet/supplypod"
+ },
+ "/obj/structure/closet/supplypod/centcompod": {
+  "vars": {
+   "style": 3,
+   "bluespace": true,
+   "explosionSize": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "landingDelay": 20,
+   "resistanceFlags": 115
+  },
+  "parent": "/obj/structure/closet/supplypod"
+ },
+ "/obj/structure/closet/supplypod/extractionpod": {
+  "vars": {
+   "name": "Syndicate Extraction Pod",
+   "desc": "A specalised, blood-red styled pod for extracting high-value targets out of active mission areas.",
+   "specialised": true,
+   "style": 4,
+   "bluespace": true,
+   "explosionSize": [
+    0,
+    0,
+    1,
+    2
+   ],
+   "landingDelay": 25
+  },
+  "parent": "/obj/structure/closet/supplypod"
+ },
+ "/obj/structure/closet/syndicate": {
+  "vars": {
+   "name": "armory closet",
+   "desc": "Why is this here?",
+   "iconState": "syndicate"
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/syndicate/nuclear": {
+  "vars": {
+   "desc": "It's a storage unit for a Syndicate boarding party."
+  },
+  "parent": "/obj/structure/closet/syndicate"
+ },
+ "/obj/structure/closet/syndicate/personal": {
+  "vars": {
+   "desc": "It's a personal storage unit for operative gear."
+  },
+  "parent": "/obj/structure/closet/syndicate"
+ },
+ "/obj/structure/closet/syndicate/resources": {
+  "vars": {
+   "desc": "An old, dusty locker."
+  },
+  "parent": "/obj/structure/closet/syndicate"
+ },
+ "/obj/structure/closet/syndicate/resources/everything": {
+  "vars": {
+   "desc": "It's an emergency storage closet for repairs."
+  },
+  "parent": "/obj/structure/closet/syndicate/resources"
+ },
+ "/obj/structure/closet/thunderdome": {
+  "vars": {
+   "name": " Thunderdome closet",
+   "desc": "Everything you need!",
+   "anchored": true
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/thunderdome/tdgreen": {
+  "vars": {
+   "name": "green-team Thunderdome closet",
+   "iconDoor": "green"
+  },
+  "parent": "/obj/structure/closet/thunderdome"
+ },
+ "/obj/structure/closet/thunderdome/tdred": {
+  "vars": {
+   "name": "red-team Thunderdome closet",
+   "iconDoor": "red"
+  },
+  "parent": "/obj/structure/closet/thunderdome"
+ },
+ "/obj/structure/closet/toolcloset": {
+  "vars": {
+   "name": "tool closet",
+   "desc": "It's a storage unit for tools.",
+   "iconState": "eng",
+   "iconDoor": "eng_tool"
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/wardrobe": {
+  "vars": {
+   "name": "wardrobe",
+   "desc": "It's a storage unit for standard-issue Nanotrasen attire.",
+   "iconDoor": "blue"
+  },
+  "parent": "/obj/structure/closet"
+ },
+ "/obj/structure/closet/wardrobe/atmospherics_yellow": {
+  "vars": {
+   "name": "atmospherics wardrobe",
+   "iconDoor": "atmos_wardrobe"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ },
+ "/obj/structure/closet/wardrobe/black": {
+  "vars": {
+   "name": "black wardrobe",
+   "iconDoor": "black"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ },
+ "/obj/structure/closet/wardrobe/botanist": {
+  "vars": {
+   "name": "botanist wardrobe",
+   "iconDoor": "green"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ },
+ "/obj/structure/closet/wardrobe/cargotech": {
+  "vars": {
+   "name": "cargo wardrobe",
+   "iconDoor": "orange"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ },
+ "/obj/structure/closet/wardrobe/chaplain_black": {
+  "vars": {
+   "name": "chapel wardrobe",
+   "desc": "It's a storage unit for Nanotrasen-approved religious attire.",
+   "iconDoor": "black"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ },
+ "/obj/structure/closet/wardrobe/chemistry_white": {
+  "vars": {
+   "name": "chemistry wardrobe",
+   "iconDoor": "white"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ },
+ "/obj/structure/closet/wardrobe/curator": {
+  "vars": {
+   "name": "treasure hunting wardrobe",
+   "iconDoor": "black"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ },
+ "/obj/structure/closet/wardrobe/engineering_yellow": {
+  "vars": {
+   "name": "engineering wardrobe",
+   "iconDoor": "yellow"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ },
+ "/obj/structure/closet/wardrobe/genetics_white": {
+  "vars": {
+   "name": "genetics wardrobe",
+   "iconDoor": "white"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ },
+ "/obj/structure/closet/wardrobe/green": {
+  "vars": {
+   "name": "green wardrobe",
+   "iconDoor": "green"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ },
+ "/obj/structure/closet/wardrobe/grey": {
+  "vars": {
+   "name": "grey wardrobe",
+   "iconDoor": "grey"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ },
+ "/obj/structure/closet/wardrobe/miner": {
+  "vars": {
+   "name": "mining wardrobe",
+   "iconDoor": "mixed"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ },
+ "/obj/structure/closet/wardrobe/mixed": {
+  "vars": {
+   "name": "mixed wardrobe",
+   "iconDoor": "mixed"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ },
+ "/obj/structure/closet/wardrobe/orange": {
+  "vars": {
+   "name": "prison wardrobe",
+   "desc": "It's a storage unit for Nanotrasen-regulation prisoner attire.",
+   "iconDoor": "orange"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ },
+ "/obj/structure/closet/wardrobe/pink": {
+  "vars": {
+   "name": "pink wardrobe",
+   "iconDoor": "pink"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ },
+ "/obj/structure/closet/wardrobe/pjs": {
+  "vars": {
+   "name": "pajama wardrobe",
+   "iconDoor": "white"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ },
+ "/obj/structure/closet/wardrobe/red": {
+  "vars": {
+   "name": "security wardrobe",
+   "iconDoor": "red"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ },
+ "/obj/structure/closet/wardrobe/robotics_black": {
+  "vars": {
+   "name": "robotics wardrobe",
+   "iconDoor": "black"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ },
+ "/obj/structure/closet/wardrobe/science_white": {
+  "vars": {
+   "name": "science wardrobe",
+   "iconDoor": "white"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ },
+ "/obj/structure/closet/wardrobe/virology_white": {
+  "vars": {
+   "name": "virology wardrobe",
+   "iconDoor": "white"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ },
+ "/obj/structure/closet/wardrobe/white": {
+  "vars": {
+   "name": "white wardrobe",
+   "iconDoor": "white"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ },
+ "/obj/structure/closet/wardrobe/white/medical": {
+  "vars": {
+   "name": "medical doctor's wardrobe"
+  },
+  "parent": "/obj/structure/closet/wardrobe/white"
+ },
+ "/obj/structure/closet/wardrobe/yellow": {
+  "vars": {
+   "name": "yellow wardrobe",
+   "iconDoor": "yellow"
+  },
+  "parent": "/obj/structure/closet/wardrobe"
+ }
+}

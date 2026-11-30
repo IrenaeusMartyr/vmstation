@@ -1,0 +1,629 @@
+{
+ "/datum/spellbook_entry": {
+  "vars": {
+   "name": "Entry Name",
+   "spellType": null,
+   "desc": "",
+   "category": "Offensive",
+   "cost": 2,
+   "refundable": true,
+   "surplus": -1,
+   "S": null,
+   "buyWord": "Learn"
+  },
+  "parent": "/datum"
+ },
+ "/datum/spellbook_entry/arcane_barrage": {
+  "vars": {
+   "name": "Arcane Barrage",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/infinite_guns/arcane_barrage"
+   },
+   "cost": 3,
+   "noCoexistanceTypecache": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/infinite_guns/gun"
+   }
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/barnyard": {
+  "vars": {
+   "name": "Barnyard Curse",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/barnyardcurse"
+   }
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/blind": {
+  "vars": {
+   "name": "Blind",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/trigger/blind"
+   },
+   "cost": 1
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/blink": {
+  "vars": {
+   "name": "Blink",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/turf_teleport/blink"
+   },
+   "category": "Mobility"
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/charge": {
+  "vars": {
+   "name": "Charge",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/charge"
+   },
+   "category": "Assistance",
+   "cost": 1
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/disabletech": {
+  "vars": {
+   "name": "Disable Tech",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/emplosion/disable_tech"
+   },
+   "category": "Defensive",
+   "cost": 1
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/disintegrate": {
+  "vars": {
+   "name": "Disintegrate",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/touch/disintegrate"
+   }
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/fireball": {
+  "vars": {
+   "name": "Fireball",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/aimed/fireball"
+   }
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/fleshtostone": {
+  "vars": {
+   "name": "Flesh to Stone",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/touch/flesh_to_stone"
+   }
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/forcewall": {
+  "vars": {
+   "name": "Force Wall",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/forcewall"
+   },
+   "category": "Defensive",
+   "cost": 1
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/infinite_guns": {
+  "vars": {
+   "name": "Lesser Summon Guns",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/infinite_guns/gun"
+   },
+   "cost": 3,
+   "noCoexistanceTypecache": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/infinite_guns/arcane_barrage"
+   }
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/item": {
+  "vars": {
+   "name": "Buy Item",
+   "refundable": false,
+   "buyWord": "Summon",
+   "itemPath": null
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/item/armor": {
+  "vars": {
+   "name": "Mastercrafted Armor Set",
+   "desc": "An artefact suit of armor that allows you to cast spells while providing more protection against attacks and the void of space.",
+   "itemPath": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/wizard"
+   },
+   "category": "Defensive"
+  },
+  "parent": "/datum/spellbook_entry/item"
+ },
+ "/datum/spellbook_entry/item/battlemage": {
+  "vars": {
+   "name": "Battlemage Armour",
+   "desc": "An ensorceled suit of armour, protected by a powerful shield. The shield can completely negate sixteen attacks before being permanently depleted.",
+   "itemPath": {
+    "$type": "/obj/item/clothing/suit/space/hardsuit/shielded/wizard"
+   },
+   "limit": 1,
+   "category": "Defensive"
+  },
+  "parent": "/datum/spellbook_entry/item"
+ },
+ "/datum/spellbook_entry/item/battlemage_charge": {
+  "vars": {
+   "name": "Battlemage Armour Charges",
+   "desc": "A powerful defensive rune, it will grant eight additional charges to a suit of battlemage armour.",
+   "itemPath": {
+    "$type": "/obj/item/wizard_armour_charge"
+   },
+   "category": "Defensive",
+   "cost": 1
+  },
+  "parent": "/datum/spellbook_entry/item"
+ },
+ "/datum/spellbook_entry/item/bloodbottle": {
+  "vars": {
+   "name": "Bottle of Blood",
+   "desc": "A bottle of magically infused blood, the smell of which will attract extradimensional beings when broken. Be careful though, the kinds of creatures summoned by blood magic are indiscriminate in their killing, and you yourself may become a victim.",
+   "itemPath": {
+    "$type": "/obj/item/antag_spawner/slaughter_demon"
+   },
+   "limit": 3,
+   "category": "Assistance"
+  },
+  "parent": "/datum/spellbook_entry/item"
+ },
+ "/datum/spellbook_entry/item/contract": {
+  "vars": {
+   "name": "Contract of Apprenticeship",
+   "desc": "A magical contract binding an apprentice wizard to your service, using it will summon them to your side.",
+   "itemPath": {
+    "$type": "/obj/item/antag_spawner/contract"
+   },
+   "category": "Assistance"
+  },
+  "parent": "/datum/spellbook_entry/item"
+ },
+ "/datum/spellbook_entry/item/guardian": {
+  "vars": {
+   "name": "Guardian Deck",
+   "desc": {
+    "$raw": "\"A deck of guardian tarot cards, capable of binding a personal guardian to your body. There are multiple types of guardian available, but all of them will transfer some amount of damage to you."
+   },
+   "itemPath": {
+    "$type": "/obj/item/guardiancreator/choose/wizard"
+   },
+   "category": "Assistance"
+  },
+  "parent": "/datum/spellbook_entry/item"
+ },
+ "/datum/spellbook_entry/item/hugbottle": {
+  "vars": {
+   "name": "Bottle of Tickles",
+   "desc": {
+    "$raw": "\"A bottle of magically infused fun, the smell of which will"
+   },
+   "itemPath": {
+    "$type": "/obj/item/antag_spawner/slaughter_demon/laughter"
+   },
+   "cost": 1,
+   "limit": 3,
+   "category": "Assistance"
+  },
+  "parent": "/datum/spellbook_entry/item"
+ },
+ "/datum/spellbook_entry/item/lockerstaff": {
+  "vars": {
+   "name": "Staff of the Locker",
+   "desc": "A staff that shoots lockers. It eats anyone it hits on its way, leaving a welded locker with your victims behind.",
+   "itemPath": {
+    "$type": "/obj/item/gun/magic/staff/locker"
+   },
+   "category": "Defensive"
+  },
+  "parent": "/datum/spellbook_entry/item"
+ },
+ "/datum/spellbook_entry/item/mjolnir": {
+  "vars": {
+   "name": "Mjolnir",
+   "desc": "A mighty hammer on loan from Thor, God of Thunder. It crackles with barely contained power.",
+   "itemPath": {
+    "$type": "/obj/item/twohanded/mjollnir"
+   }
+  },
+  "parent": "/datum/spellbook_entry/item"
+ },
+ "/datum/spellbook_entry/item/necrostone": {
+  "vars": {
+   "name": "A Necromantic Stone",
+   "desc": "A Necromantic stone is able to resurrect three dead individuals as skeletal thralls for you to command.",
+   "itemPath": {
+    "$type": "/obj/item/necromantic_stone"
+   },
+   "category": "Assistance"
+  },
+  "parent": "/datum/spellbook_entry/item"
+ },
+ "/datum/spellbook_entry/item/scryingorb": {
+  "vars": {
+   "name": "Scrying Orb",
+   "desc": "An incandescent orb of crackling energy. Using it will allow you to release your ghost while alive, allowing you to spy upon the station and talk to the deceased. In addition, buying it will permanently grant you X-ray vision.",
+   "itemPath": {
+    "$type": "/obj/item/scrying"
+   },
+   "category": "Defensive"
+  },
+  "parent": "/datum/spellbook_entry/item"
+ },
+ "/datum/spellbook_entry/item/singularity_hammer": {
+  "vars": {
+   "name": "Singularity Hammer",
+   "desc": "A hammer that creates an intensely powerful field of gravity where it strikes, pulling everything nearby to the point of impact.",
+   "itemPath": {
+    "$type": "/obj/item/twohanded/singularityhammer"
+   }
+  },
+  "parent": "/datum/spellbook_entry/item"
+ },
+ "/datum/spellbook_entry/item/soulstones": {
+  "vars": {
+   "name": "Six Soul Stone Shards and the spell Artificer",
+   "desc": "Soul Stone Shards are ancient tools capable of capturing and harnessing the spirits of the dead and dying. The spell Artificer allows you to create arcane machines for the captured souls to pilot.",
+   "itemPath": {
+    "$type": "/obj/item/storage/belt/soulstone/full"
+   },
+   "category": "Assistance"
+  },
+  "parent": "/datum/spellbook_entry/item"
+ },
+ "/datum/spellbook_entry/item/spellblade": {
+  "vars": {
+   "name": "Spellblade",
+   "desc": "A sword capable of firing blasts of energy which rip targets limb from limb.",
+   "itemPath": {
+    "$type": "/obj/item/gun/magic/staff/spellblade"
+   }
+  },
+  "parent": "/datum/spellbook_entry/item"
+ },
+ "/datum/spellbook_entry/item/staffanimation": {
+  "vars": {
+   "name": "Staff of Animation",
+   "desc": "An arcane staff capable of shooting bolts of eldritch energy which cause inanimate objects to come to life. This magic doesn't affect machines.",
+   "itemPath": {
+    "$type": "/obj/item/gun/magic/staff/animate"
+   },
+   "category": "Assistance"
+  },
+  "parent": "/datum/spellbook_entry/item"
+ },
+ "/datum/spellbook_entry/item/staffchange": {
+  "vars": {
+   "name": "Staff of Change",
+   "desc": "An artefact that spits bolts of coruscating energy which cause the target's very form to reshape itself.",
+   "itemPath": {
+    "$type": "/obj/item/gun/magic/staff/change"
+   }
+  },
+  "parent": "/datum/spellbook_entry/item"
+ },
+ "/datum/spellbook_entry/item/staffchaos": {
+  "vars": {
+   "name": "Staff of Chaos",
+   "desc": "A caprious tool that can fire all sorts of magic without any rhyme or reason. Using it on people you care about is not recommended.",
+   "itemPath": {
+    "$type": "/obj/item/gun/magic/staff/chaos"
+   }
+  },
+  "parent": "/datum/spellbook_entry/item"
+ },
+ "/datum/spellbook_entry/item/staffdoor": {
+  "vars": {
+   "name": "Staff of Door Creation",
+   "desc": "A particular staff that can mold solid walls into ornate doors. Useful for getting around in the absence of other transportation. Does not work on glass.",
+   "itemPath": {
+    "$type": "/obj/item/gun/magic/staff/door"
+   },
+   "cost": 1,
+   "category": "Mobility"
+  },
+  "parent": "/datum/spellbook_entry/item"
+ },
+ "/datum/spellbook_entry/item/staffhealing": {
+  "vars": {
+   "name": "Staff of Healing",
+   "desc": "An altruistic staff that can heal the lame and raise the dead.",
+   "itemPath": {
+    "$type": "/obj/item/gun/magic/staff/healing"
+   },
+   "cost": 1,
+   "category": "Defensive"
+  },
+  "parent": "/datum/spellbook_entry/item"
+ },
+ "/datum/spellbook_entry/item/wands": {
+  "vars": {
+   "name": "Wand Assortment",
+   "desc": "A collection of wands that allow for a wide variety of utility. Wands have a limited number of charges, so be conservative with their use. Comes in a handy belt.",
+   "itemPath": {
+    "$type": "/obj/item/storage/belt/wands/full"
+   },
+   "category": "Defensive"
+  },
+  "parent": "/datum/spellbook_entry/item"
+ },
+ "/datum/spellbook_entry/item/warpwhistle": {
+  "vars": {
+   "name": "Warp Whistle",
+   "desc": "A strange whistle that will transport you to a distant safe place on the station. There is a window of vulnerability at the beginning of every use.",
+   "itemPath": {
+    "$type": "/obj/item/warpwhistle"
+   },
+   "category": "Mobility",
+   "cost": 1
+  },
+  "parent": "/datum/spellbook_entry/item"
+ },
+ "/datum/spellbook_entry/jaunt": {
+  "vars": {
+   "name": "Ethereal Jaunt",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/ethereal_jaunt"
+   },
+   "category": "Mobility"
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/knock": {
+  "vars": {
+   "name": "Knock",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/aoe_turf/knock"
+   },
+   "category": "Mobility",
+   "cost": 1
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/lichdom": {
+  "vars": {
+   "name": "Bind Soul",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/lichdom"
+   },
+   "category": "Defensive"
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/lightningPacket": {
+  "vars": {
+   "name": "Lightning bolt!  Lightning bolt!",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/conjure_item/spellpacket"
+   },
+   "category": "Defensive"
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/lightningbolt": {
+  "vars": {
+   "name": "Lightning Bolt",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/aimed/lightningbolt"
+   },
+   "cost": 3
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/magicm": {
+  "vars": {
+   "name": "Magic Missile",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/projectile/magic_missile"
+   },
+   "category": "Defensive"
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/mindswap": {
+  "vars": {
+   "name": "Mindswap",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/mind_transfer"
+   },
+   "category": "Mobility"
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/mutate": {
+  "vars": {
+   "name": "Mutate",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/genetic/mutate"
+   }
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/repulse": {
+  "vars": {
+   "name": "Repulse",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/aoe_turf/repulse"
+   },
+   "category": "Defensive"
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/rod_form": {
+  "vars": {
+   "name": "Rod Form",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/rod_form"
+   }
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/shapeshift": {
+  "vars": {
+   "name": "Wild Shapeshift",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/shapeshift"
+   },
+   "category": "Assistance",
+   "cost": 1
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/smoke": {
+  "vars": {
+   "name": "Smoke",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/smoke"
+   },
+   "category": "Defensive",
+   "cost": 1
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/spacetime_dist": {
+  "vars": {
+   "name": "Spacetime Distortion",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/spacetime_dist"
+   },
+   "category": "Defensive",
+   "cost": 1
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/spell_cards": {
+  "vars": {
+   "name": "Spell Cards",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/aimed/spell_cards"
+   }
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/summon": {
+  "vars": {
+   "name": "Summon Stuff",
+   "category": "Rituals",
+   "refundable": false,
+   "buyWord": "Cast",
+   "active": false
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/summon/curse_of_madness": {
+  "vars": {
+   "name": "Curse of Madness",
+   "desc": "Curses the station, warping the minds of everyone inside, causing lasting traumas. Warning: this spell can affect you if not cast from a safe distance.",
+   "cost": 4
+  },
+  "parent": "/datum/spellbook_entry/summon"
+ },
+ "/datum/spellbook_entry/summon/events": {
+  "vars": {
+   "name": "Summon Events",
+   "desc": "Give Murphy's law a little push and replace all events with special wizard ones that will confound and confuse everyone. Multiple castings increase the rate of these events.",
+   "times": 0
+  },
+  "parent": "/datum/spellbook_entry/summon"
+ },
+ "/datum/spellbook_entry/summon/ghosts": {
+  "vars": {
+   "name": "Summon Ghosts",
+   "desc": "Spook the crew out by making them see dead people. Be warned, ghosts are capricious and occasionally vindicative, and some will use their incredibly minor abilities to frustrate you.",
+   "cost": 0
+  },
+  "parent": "/datum/spellbook_entry/summon"
+ },
+ "/datum/spellbook_entry/summon/guns": {
+  "vars": {
+   "name": "Summon Guns",
+   "desc": "Nothing could possibly go wrong with arming a crew of lunatics just itching for an excuse to kill you. There is a good chance that they will shoot each other first."
+  },
+  "parent": "/datum/spellbook_entry/summon"
+ },
+ "/datum/spellbook_entry/summon/magic": {
+  "vars": {
+   "name": "Summon Magic",
+   "desc": "Share the wonders of magic with the crew and show them why they aren't to be trusted with it at the same time."
+  },
+  "parent": "/datum/spellbook_entry/summon"
+ },
+ "/datum/spellbook_entry/summonitem": {
+  "vars": {
+   "name": "Summon Item",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/summonitem"
+   },
+   "category": "Assistance",
+   "cost": 1
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/tap": {
+  "vars": {
+   "name": "Soul Tap",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/self/tap"
+   },
+   "category": "Assistance",
+   "cost": 3
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/teleport": {
+  "vars": {
+   "name": "Teleport",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/area_teleport/teleport"
+   },
+   "category": "Mobility"
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/teslablast": {
+  "vars": {
+   "name": "Tesla Blast",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/tesla"
+   }
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/the_traps": {
+  "vars": {
+   "name": "The Traps!",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/aoe_turf/conjure/the_traps"
+   },
+   "category": "Defensive",
+   "cost": 1
+  },
+  "parent": "/datum/spellbook_entry"
+ },
+ "/datum/spellbook_entry/timestop": {
+  "vars": {
+   "name": "Time Stop",
+   "spellType": {
+    "$type": "/obj/effect/proc_holder/spell/aoe_turf/conjure/timestop"
+   },
+   "category": "Defensive"
+  },
+  "parent": "/datum/spellbook_entry"
+ }
+}

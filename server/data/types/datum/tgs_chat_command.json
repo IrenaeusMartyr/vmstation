@@ -1,0 +1,89 @@
+{
+ "/datum/tgs_chat_command": {
+  "vars": {
+   "name": "",
+   "helpText": "",
+   "adminOnly": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/tgs_chat_command/adminwho": {
+  "vars": {
+   "name": "adminwho",
+   "helpText": "Lists administrators currently on the server",
+   "adminOnly": true
+  },
+  "parent": "/datum/tgs_chat_command"
+ },
+ "/datum/tgs_chat_command/ahelp": {
+  "vars": {
+   "name": "ahelp",
+   "helpText": "<ckey|ticket #> <message|ticket <close|resolve|icissue|reject|reopen <ticket #>|list>>",
+   "adminOnly": true
+  },
+  "parent": "/datum/tgs_chat_command"
+ },
+ "/datum/tgs_chat_command/endnotify": {
+  "vars": {
+   "name": "endnotify",
+   "helpText": "Pings the invoker when the round ends",
+   "adminOnly": true
+  },
+  "parent": "/datum/tgs_chat_command"
+ },
+ "/datum/tgs_chat_command/irccheck": {
+  "vars": {
+   "name": "check",
+   "helpText": "Gets the playercount, gamemode, and address of the server",
+   "lastIrcCheck": 0
+  },
+  "parent": "/datum/tgs_chat_command"
+ },
+ "/datum/tgs_chat_command/ircstatus": {
+  "vars": {
+   "name": "status",
+   "helpText": "Gets the admincount, playercount, gamemode, and true game mode of the server",
+   "adminOnly": true,
+   "lastIrcStatus": 0
+  },
+  "parent": "/datum/tgs_chat_command"
+ },
+ "/datum/tgs_chat_command/namecheck": {
+  "vars": {
+   "name": "namecheck",
+   "helpText": "Returns info on the specified target",
+   "adminOnly": true
+  },
+  "parent": "/datum/tgs_chat_command"
+ },
+ "/datum/tgs_chat_command/notify": {
+  "vars": {
+   "name": "notify",
+   "helpText": "Pings the invoker when the round ends"
+  },
+  "parent": "/datum/tgs_chat_command"
+ },
+ "/datum/tgs_chat_command/reload_admins": {
+  "vars": {
+   "name": "reload_admins",
+   "helpText": "Forces the server to reload admins.",
+   "adminOnly": true
+  },
+  "parent": "/datum/tgs_chat_command"
+ },
+ "/datum/tgs_chat_command/sdql": {
+  "vars": {
+   "name": "sdql",
+   "helpText": "Runs an SDQL query",
+   "adminOnly": true
+  },
+  "parent": "/datum/tgs_chat_command"
+ },
+ "/datum/tgs_chat_command/verify": {
+  "vars": {
+   "name": "verify",
+   "helpText": "Verifies your discord account and your BYOND account linkage"
+  },
+  "parent": "/datum/tgs_chat_command"
+ }
+}

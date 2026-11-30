@@ -1,0 +1,126 @@
+{
+ "/obj/machinery/sleeper": {
+  "vars": {
+   "name": "sleeper",
+   "desc": "An enclosed machine used to stabilize and heal patients.",
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper",
+   "density": false,
+   "stateOpen": true,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/sleeper"
+   },
+   "efficiency": 1,
+   "minHealth": -25,
+   "controlsInside": false,
+   "possibleChems": [
+    [
+     {
+      "$type": "/datum/reagent/medicine/epinephrine"
+     },
+     {
+      "$type": "/datum/reagent/medicine/morphine"
+     },
+     {
+      "$type": "/datum/reagent/medicine/perfluorodecalin"
+     },
+     {
+      "$type": "/datum/reagent/medicine/bicaridine"
+     },
+     {
+      "$type": "/datum/reagent/medicine/kelotane"
+     }
+    ],
+    [
+     {
+      "$type": "/datum/reagent/medicine/oculine"
+     },
+     {
+      "$type": "/datum/reagent/medicine/inacusiate"
+     }
+    ],
+    [
+     {
+      "$type": "/datum/reagent/medicine/antitoxin"
+     },
+     {
+      "$type": "/datum/reagent/medicine/mutadone"
+     },
+     {
+      "$type": "/datum/reagent/medicine/mannitol"
+     },
+     {
+      "$type": "/datum/reagent/medicine/salbutamol"
+     },
+     {
+      "$type": "/datum/reagent/medicine/pen_acid"
+     }
+    ],
+    [
+     {
+      "$type": "/datum/reagent/medicine/omnizine"
+     }
+    ]
+   ],
+   "scrambledChems": false,
+   "enterMessage": "<span class='notice'><b>You feel cool air surround you. You go numb as your senses turn inward.</b></span>",
+   "paymentDepartment": "MED",
+   "fairMarketPrice": 5
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/sleeper/clockwork": {
+  "vars": {
+   "name": "soothing sleeper",
+   "desc": "A large cryogenics unit built from brass. Its surface is pleasantly cool the touch.",
+   "iconState": "sleeper_clockwork",
+   "enterMessage": "<span class='bold inathneq_small'>You hear the gentle hum and click of machinery, and are lulled into a sense of peace.</span>",
+   "possibleChems": [
+    [
+     {
+      "$type": "/datum/reagent/medicine/epinephrine"
+     },
+     {
+      "$type": "/datum/reagent/medicine/salbutamol"
+     },
+     {
+      "$type": "/datum/reagent/medicine/bicaridine"
+     },
+     {
+      "$type": "/datum/reagent/medicine/kelotane"
+     },
+     {
+      "$type": "/datum/reagent/medicine/oculine"
+     },
+     {
+      "$type": "/datum/reagent/medicine/inacusiate"
+     },
+     {
+      "$type": "/datum/reagent/medicine/mannitol"
+     }
+    ]
+   ]
+  },
+  "parent": "/obj/machinery/sleeper"
+ },
+ "/obj/machinery/sleeper/old": {
+  "vars": {
+   "iconState": "oldpod"
+  },
+  "parent": "/obj/machinery/sleeper"
+ },
+ "/obj/machinery/sleeper/survival_pod": {
+  "vars": {
+   "icon": "icons/obj/lavaland/survival_pod.dmi",
+   "iconState": "sleeper"
+  },
+  "parent": "/obj/machinery/sleeper"
+ },
+ "/obj/machinery/sleeper/syndie": {
+  "vars": {
+   "iconState": "sleeper_s",
+   "controlsInside": true
+  },
+  "parent": "/obj/machinery/sleeper"
+ }
+}

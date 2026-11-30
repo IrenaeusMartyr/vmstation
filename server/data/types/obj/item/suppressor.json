@@ -1,0 +1,21 @@
+{
+ "/obj/item/suppressor": {
+  "vars": {
+   "name": "suppressor",
+   "desc": "A syndicate small-arms suppressor for maximum espionage.",
+   "icon": "icons/obj/guns/projectile.dmi",
+   "iconState": "suppressor",
+   "wClass": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/suppressor/specialoffer": {
+  "vars": {
+   "name": "cheap suppressor",
+   "desc": "A foreign knock-off suppressor, it feels flimsy, cheap, and brittle. Still fits most weapons.",
+   "icon": "icons/obj/guns/projectile.dmi",
+   "iconState": "suppressor"
+  },
+  "parent": "/obj/item/suppressor"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "/obj/effect/hierophant": {
+  "vars": {
+   "name": "hierophant beacon",
+   "desc": "A strange beacon, allowing mass teleportation for those able to use it.",
+   "icon": "icons/obj/lavaland/artefacts.dmi",
+   "iconState": "hierophant_tele_off",
+   "lightRange": 2,
+   "layer": 2.5,
+   "anchored": true
+  },
+  "parent": "/obj/effect"
+ }
+}

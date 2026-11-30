@@ -1,0 +1,27 @@
+{
+ "/obj/item/powersink": {
+  "vars": {
+   "desc": "A nulling power sink which drains energy from electrical systems.",
+   "name": "power sink",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "powersink0",
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "wClass": 4,
+   "flags1": 32,
+   "throwforce": 5,
+   "throwSpeed": 1,
+   "throwRange": 2,
+   "materials": {
+    "/datum/material/iron": 750
+   },
+   "drainRate": 2000000,
+   "powerDrained": 0,
+   "maxPower": 600000000.0,
+   "mode": 0,
+   "adminsWarned": false
+  },
+  "parent": "/obj/item"
+ }
+}

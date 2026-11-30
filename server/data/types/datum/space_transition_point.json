@@ -1,0 +1,8 @@
+{
+ "/datum/space_transition_point": {
+  "vars": {
+   "neigbours": []
+  },
+  "parent": "/datum"
+ }
+}

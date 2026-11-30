@@ -1,0 +1,11 @@
+{
+ "/datum/map_report": {
+  "vars": {
+   "badPaths": [],
+   "badKeys": [],
+   "loadable": true,
+   "crashed": true
+  },
+  "parent": "/datum"
+ }
+}

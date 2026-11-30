@@ -1,0 +1,24 @@
+{
+ "/obj/machinery/harvester": {
+  "vars": {
+   "name": "organ harvester",
+   "desc": "An advanced machine used for harvesting organs and limbs from the deceased.",
+   "density": true,
+   "icon": "icons/obj/machines/harvester.dmi",
+   "iconState": "harvester",
+   "verbSay": "states",
+   "stateOpen": false,
+   "idlePowerUsage": 50,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/harvester"
+   },
+   "lightColor": "#6496FA",
+   "interval": 20,
+   "harvesting": false,
+   "operationOrder": [],
+   "allowClothing": false,
+   "allowLiving": false
+  },
+  "parent": "/obj/machinery"
+ }
+}

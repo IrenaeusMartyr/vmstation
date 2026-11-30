@@ -1,0 +1,59 @@
+{
+ "/datum/bioware": {
+  "vars": {
+   "name": "Generic Bioware",
+   "desc": "If you see this something's wrong, warn a coder.",
+   "active": false,
+   "modType": "generic"
+  },
+  "parent": "/datum"
+ },
+ "/datum/bioware/grounded_nerves": {
+  "vars": {
+   "name": "Grounded Nerves",
+   "desc": "Nerves form a safe path for electricity to traverse, protecting the body from electric shocks.",
+   "modType": "nerves"
+  },
+  "parent": "/datum/bioware"
+ },
+ "/datum/bioware/hooked_ligaments": {
+  "vars": {
+   "name": "Hooked Ligaments",
+   "desc": "The ligaments and nerve endings that connect the torso to the limbs are formed into a hook-like shape, so limbs can be attached without requiring surgery, but are easier to sever.",
+   "modType": "ligaments"
+  },
+  "parent": "/datum/bioware"
+ },
+ "/datum/bioware/muscled_veins": {
+  "vars": {
+   "name": "Threaded Veins",
+   "desc": "The circulatory system is woven into a mesh, severely reducing the amount of blood lost from wounds.",
+   "modType": "circulation"
+  },
+  "parent": "/datum/bioware"
+ },
+ "/datum/bioware/reinforced_ligaments": {
+  "vars": {
+   "name": "Reinforced Ligaments",
+   "desc": "The ligaments and nerve endings that connect the torso to the limbs are protected by a mix of bone and tissues, and are much harder to separate from the body, but are also easier to disable.",
+   "modType": "ligaments"
+  },
+  "parent": "/datum/bioware"
+ },
+ "/datum/bioware/spliced_nerves": {
+  "vars": {
+   "name": "Spliced Nerves",
+   "desc": "Nerves are connected to each other multiple times, greatly reducing the impact of stunning effects.",
+   "modType": "nerves"
+  },
+  "parent": "/datum/bioware"
+ },
+ "/datum/bioware/threaded_veins": {
+  "vars": {
+   "name": "Threaded Veins",
+   "desc": "The circulatory system is woven into a mesh, severely reducing the amount of blood lost from wounds.",
+   "modType": "circulation"
+  },
+  "parent": "/datum/bioware"
+ }
+}

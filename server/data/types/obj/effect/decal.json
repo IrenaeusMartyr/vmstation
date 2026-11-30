@@ -1,0 +1,923 @@
+{
+ "/obj/effect/decal": {
+  "vars": {
+   "name": "decal",
+   "plane": -2,
+   "anchored": true,
+   "resistanceFlags": 50,
+   "turfLocCheck": true
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/decal/chempuff": {
+  "vars": {
+   "name": "chemicals",
+   "icon": "icons/obj/chempuff.dmi",
+   "passFlags": 5,
+   "layer": 5
+  },
+  "parent": "/obj/effect/decal"
+ },
+ "/obj/effect/decal/cleanable": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "layer": 2.08,
+   "randomIconStates": null,
+   "bloodState": "",
+   "bloodiness": 0,
+   "mergeableDecal": true
+  },
+  "parent": "/obj/effect/decal"
+ },
+ "/obj/effect/decal/cleanable/ash": {
+  "vars": {
+   "name": "ashes",
+   "desc": "Ashes to ashes, dust to dust, and into space.",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "ash",
+   "mergeableDecal": false
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/ash/crematorium": {
+  "vars": {
+   "turfLocCheck": false
+  },
+  "parent": "/obj/effect/decal/cleanable/ash"
+ },
+ "/obj/effect/decal/cleanable/ash/large": {
+  "vars": {
+   "name": "large pile of ashes",
+   "iconState": "big_ash"
+  },
+  "parent": "/obj/effect/decal/cleanable/ash"
+ },
+ "/obj/effect/decal/cleanable/ash/snappop_phoenix": {
+  "vars": {
+   "respawnTime": 300
+  },
+  "parent": "/obj/effect/decal/cleanable/ash"
+ },
+ "/obj/effect/decal/cleanable/blood": {
+  "vars": {
+   "name": "blood",
+   "desc": "It's red and gooey. Perhaps it's the chef's cooking?",
+   "icon": "icons/effects/blood.dmi",
+   "iconState": "floor1",
+   "randomIconStates": [
+    "floor1",
+    "floor2",
+    "floor3",
+    "floor4",
+    "floor5",
+    "floor6",
+    "floor7"
+   ],
+   "bloodState": "blood",
+   "bloodiness": 20
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/blood/bubblegum": {
+  "vars": {
+   "bloodiness": 0
+  },
+  "parent": "/obj/effect/decal/cleanable/blood"
+ },
+ "/obj/effect/decal/cleanable/blood/drip": {
+  "vars": {
+   "name": "drips of blood",
+   "desc": "It's red.",
+   "iconState": "drip5",
+   "randomIconStates": [
+    "drip1",
+    "drip2",
+    "drip3",
+    "drip4",
+    "drip5"
+   ],
+   "bloodiness": 0,
+   "drips": 1
+  },
+  "parent": "/obj/effect/decal/cleanable/blood"
+ },
+ "/obj/effect/decal/cleanable/blood/footprints": {
+  "vars": {
+   "name": "footprints",
+   "icon": "icons/effects/footprints.dmi",
+   "iconState": "blood1",
+   "desc": "WHOSE FOOTPRINTS ARE THESE?",
+   "randomIconStates": null,
+   "bloodState": "blood",
+   "enteredDirs": 0,
+   "exitedDirs": 0,
+   "shoeTypes": []
+  },
+  "parent": "/obj/effect/decal/cleanable/blood"
+ },
+ "/obj/effect/decal/cleanable/blood/gibs": {
+  "vars": {
+   "name": "gibs",
+   "desc": "They look bloody and gruesome.",
+   "icon": "icons/effects/blood.dmi",
+   "iconState": "gib1",
+   "layer": 2.5,
+   "randomIconStates": [
+    "gib1",
+    "gib2",
+    "gib3",
+    "gib4",
+    "gib5",
+    "gib6"
+   ],
+   "mergeableDecal": false,
+   "alreadyRotting": false
+  },
+  "parent": "/obj/effect/decal/cleanable/blood"
+ },
+ "/obj/effect/decal/cleanable/blood/gibs/body": {
+  "vars": {
+   "iconState": "gibtorso",
+   "randomIconStates": [
+    "gibhead",
+    "gibtorso"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable/blood/gibs"
+ },
+ "/obj/effect/decal/cleanable/blood/gibs/bubblegum": {
+  "vars": {
+   "name": "thick blood",
+   "desc": "Thick, splattered blood.",
+   "randomIconStates": [
+    "gib3",
+    "gib5",
+    "gib6"
+   ],
+   "bloodiness": 20
+  },
+  "parent": "/obj/effect/decal/cleanable/blood/gibs"
+ },
+ "/obj/effect/decal/cleanable/blood/gibs/core": {
+  "vars": {
+   "iconState": "gibmid1",
+   "randomIconStates": [
+    "gibmid1",
+    "gibmid2",
+    "gibmid3"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable/blood/gibs"
+ },
+ "/obj/effect/decal/cleanable/blood/gibs/down": {
+  "vars": {
+   "iconState": "gibdown1",
+   "randomIconStates": [
+    "gib1",
+    "gib2",
+    "gib3",
+    "gib4",
+    "gib5",
+    "gib6",
+    "gibdown1",
+    "gibdown1",
+    "gibdown1"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable/blood/gibs"
+ },
+ "/obj/effect/decal/cleanable/blood/gibs/limb": {
+  "vars": {
+   "iconState": "gibleg",
+   "randomIconStates": [
+    "gibleg",
+    "gibarm"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable/blood/gibs"
+ },
+ "/obj/effect/decal/cleanable/blood/gibs/old": {
+  "vars": {
+   "name": "old rotting gibs",
+   "desc": "Space Jesus, why didn't anyone clean this up? They smell terrible.",
+   "bloodiness": 0,
+   "alreadyRotting": true
+  },
+  "parent": "/obj/effect/decal/cleanable/blood/gibs"
+ },
+ "/obj/effect/decal/cleanable/blood/gibs/torso": {
+  "vars": {
+   "iconState": "gibtorso",
+   "randomIconStates": null
+  },
+  "parent": "/obj/effect/decal/cleanable/blood/gibs"
+ },
+ "/obj/effect/decal/cleanable/blood/gibs/up": {
+  "vars": {
+   "iconState": "gibup1",
+   "randomIconStates": [
+    "gib1",
+    "gib2",
+    "gib3",
+    "gib4",
+    "gib5",
+    "gib6",
+    "gibup1",
+    "gibup1",
+    "gibup1"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable/blood/gibs"
+ },
+ "/obj/effect/decal/cleanable/blood/innards": {
+  "vars": {
+   "name": "pile of viscera",
+   "desc": "A repulsive pile of guts and gore.",
+   "gender": {
+    "$raw": "NEUTER"
+   },
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "innards",
+   "randomIconStates": null
+  },
+  "parent": "/obj/effect/decal/cleanable/blood"
+ },
+ "/obj/effect/decal/cleanable/blood/old": {
+  "vars": {
+   "name": "dried blood",
+   "desc": "Looks like it's been here a while.  Eew.",
+   "bloodiness": 0,
+   "iconState": "floor1-old"
+  },
+  "parent": "/obj/effect/decal/cleanable/blood"
+ },
+ "/obj/effect/decal/cleanable/blood/splatter": {
+  "vars": {
+   "iconState": "gibbl1",
+   "randomIconStates": [
+    "gibbl1",
+    "gibbl2",
+    "gibbl3",
+    "gibbl4",
+    "gibbl5"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable/blood"
+ },
+ "/obj/effect/decal/cleanable/blood/tracks": {
+  "vars": {
+   "iconState": "tracks",
+   "desc": "They look like tracks left by wheels.",
+   "randomIconStates": null
+  },
+  "parent": "/obj/effect/decal/cleanable/blood"
+ },
+ "/obj/effect/decal/cleanable/blood/xtracks": {
+  "vars": {
+   "iconState": "xtracks",
+   "randomIconStates": null
+  },
+  "parent": "/obj/effect/decal/cleanable/blood"
+ },
+ "/obj/effect/decal/cleanable/chem_pile": {
+  "vars": {
+   "name": "chemical pile",
+   "desc": "A pile of chemicals. You can't quite tell what's inside it.",
+   "gender": {
+    "$raw": "NEUTER"
+   },
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "ash"
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/cobweb": {
+  "vars": {
+   "name": "cobweb",
+   "desc": "Somebody should remove that.",
+   "gender": {
+    "$raw": "NEUTER"
+   },
+   "layer": 4.25,
+   "iconState": "cobweb1",
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/cobweb/cobweb2": {
+  "vars": {
+   "iconState": "cobweb2"
+  },
+  "parent": "/obj/effect/decal/cleanable/cobweb"
+ },
+ "/obj/effect/decal/cleanable/confetti": {
+  "vars": {
+   "name": "confetti",
+   "desc": "Tiny bits of colored paper thrown about for the janitor to enjoy!",
+   "icon": "icons/effects/confetti_and_decor.dmi",
+   "iconState": "confetti",
+   "mouseOpacity": 0
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/crayon": {
+  "vars": {
+   "name": "rune",
+   "desc": "Graffiti. Damn kids.",
+   "icon": "icons/effects/crayondecal.dmi",
+   "iconState": "rune1",
+   "gender": {
+    "$raw": "NEUTER"
+   },
+   "plane": -1,
+   "mergeableDecal": false,
+   "doIconRotate": true,
+   "rotation": 0,
+   "paintColour": "#FFFFFF"
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/dirt": {
+  "vars": {
+   "name": "dirt",
+   "desc": "Someone should clean that up.",
+   "iconState": "dirt",
+   "canSmoothWith": [
+    {
+     "$type": "/obj/effect/decal/cleanable/dirt"
+    },
+    {
+     "$type": "/turf/closed/wall"
+    },
+    {
+     "$type": "/obj/structure/falsewall"
+    }
+   ],
+   "smooth": 0,
+   "mouseOpacity": 0
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/dirt/dust": {
+  "vars": {
+   "name": "dust",
+   "desc": "A thin layer of dust coating the floor."
+  },
+  "parent": "/obj/effect/decal/cleanable/dirt"
+ },
+ "/obj/effect/decal/cleanable/food": {
+  "vars": {
+   "icon": "icons/effects/tomatodecal.dmi",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/food/egg_smudge": {
+  "vars": {
+   "name": "smashed egg",
+   "desc": "Seems like this one won't hatch.",
+   "iconState": "smashed_egg1",
+   "randomIconStates": [
+    "smashed_egg1",
+    "smashed_egg2",
+    "smashed_egg3"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable/food"
+ },
+ "/obj/effect/decal/cleanable/food/flour": {
+  "vars": {
+   "name": "flour",
+   "desc": "It's still good. Four second rule!",
+   "iconState": "flour"
+  },
+  "parent": "/obj/effect/decal/cleanable/food"
+ },
+ "/obj/effect/decal/cleanable/food/pie_smudge": {
+  "vars": {
+   "name": "smashed pie",
+   "desc": "It's pie cream from a cream pie.",
+   "iconState": "smashed_pie"
+  },
+  "parent": "/obj/effect/decal/cleanable/food"
+ },
+ "/obj/effect/decal/cleanable/food/plant_smudge": {
+  "vars": {
+   "name": "plant smudge",
+   "desc": "Chlorophyll? More like borophyll!",
+   "iconState": "smashed_plant"
+  },
+  "parent": "/obj/effect/decal/cleanable/food"
+ },
+ "/obj/effect/decal/cleanable/food/salt": {
+  "vars": {
+   "name": "salt pile",
+   "desc": "A sizable pile of table salt. Someone must be upset.",
+   "iconState": "salt_pile"
+  },
+  "parent": "/obj/effect/decal/cleanable/food"
+ },
+ "/obj/effect/decal/cleanable/food/tomato_smudge": {
+  "vars": {
+   "name": "tomato smudge",
+   "desc": "It's red.",
+   "iconState": "tomato_floor1",
+   "randomIconStates": [
+    "tomato_floor1",
+    "tomato_floor2",
+    "tomato_floor3"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable/food"
+ },
+ "/obj/effect/decal/cleanable/generic": {
+  "vars": {
+   "name": "clutter",
+   "desc": "Someone should clean that up.",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "shards"
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/glass": {
+  "vars": {
+   "name": "tiny shards",
+   "desc": "Back to sand.",
+   "icon": "icons/obj/shards.dmi",
+   "iconState": "tiny"
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/glass/plasma": {
+  "vars": {
+   "iconState": "plasmatiny"
+  },
+  "parent": "/obj/effect/decal/cleanable/glass"
+ },
+ "/obj/effect/decal/cleanable/glitter": {
+  "vars": {
+   "name": "generic glitter pile",
+   "desc": "The herpes of arts and crafts.",
+   "icon": "icons/effects/atmospherics.dmi",
+   "iconState": "plasma_old",
+   "gender": {
+    "$raw": "NEUTER"
+   },
+   "mouseOpacity": 0
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/glitter/blue": {
+  "vars": {
+   "name": "blue glitter",
+   "iconState": "freon"
+  },
+  "parent": "/obj/effect/decal/cleanable/glitter"
+ },
+ "/obj/effect/decal/cleanable/glitter/pink": {
+  "vars": {
+   "name": "pink glitter",
+   "iconState": "plasma"
+  },
+  "parent": "/obj/effect/decal/cleanable/glitter"
+ },
+ "/obj/effect/decal/cleanable/glitter/white": {
+  "vars": {
+   "name": "white glitter",
+   "iconState": "nitrous_oxide"
+  },
+  "parent": "/obj/effect/decal/cleanable/glitter"
+ },
+ "/obj/effect/decal/cleanable/greenglow": {
+  "vars": {
+   "name": "glowing goo",
+   "desc": "Jeez. I hope that's not for lunch.",
+   "iconState": "greenglow",
+   "lightPower": 3,
+   "lightRange": 2,
+   "lightColor": "#64C864"
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/insectguts": {
+  "vars": {
+   "name": "insect guts",
+   "desc": "One bug squashed. Four more will rise in its place.",
+   "icon": "icons/effects/blood.dmi",
+   "iconState": "xfloor1",
+   "randomIconStates": [
+    "xfloor1",
+    "xfloor2",
+    "xfloor3",
+    "xfloor4",
+    "xfloor5",
+    "xfloor6",
+    "xfloor7"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/leaper_sludge": {
+  "vars": {
+   "name": "leaper sludge",
+   "desc": "A small pool of sludge, containing trace amounts of leaper venom.",
+   "icon": "icons/effects/tomatodecal.dmi",
+   "iconState": "tomato_floor1"
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/molten_object": {
+  "vars": {
+   "name": "gooey grey mass",
+   "desc": "It looks like a melted... something.",
+   "gender": {
+    "$raw": "NEUTER"
+   },
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "molten",
+   "mergeableDecal": false
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/molten_object/large": {
+  "vars": {
+   "name": "big gooey grey mass",
+   "iconState": "big_molten"
+  },
+  "parent": "/obj/effect/decal/cleanable/molten_object"
+ },
+ "/obj/effect/decal/cleanable/oil": {
+  "vars": {
+   "name": "motor oil",
+   "desc": "It's black and greasy. Looks like Beepsky made another mess.",
+   "icon": "icons/mob/robots.dmi",
+   "iconState": "floor1",
+   "randomIconStates": [
+    "floor1",
+    "floor2",
+    "floor3",
+    "floor4",
+    "floor5",
+    "floor6",
+    "floor7"
+   ],
+   "bloodState": "oil",
+   "bloodiness": 20
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/oil/streak": {
+  "vars": {
+   "iconState": "streak1",
+   "randomIconStates": [
+    "streak1",
+    "streak2",
+    "streak3",
+    "streak4",
+    "streak5"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable/oil"
+ },
+ "/obj/effect/decal/cleanable/plasma": {
+  "vars": {
+   "name": "stabilized plasma",
+   "desc": "A puddle of stabilized plasma.",
+   "iconState": "flour",
+   "icon": "icons/effects/tomatodecal.dmi",
+   "color": "#C8A5DC"
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/robot_debris": {
+  "vars": {
+   "name": "robot debris",
+   "desc": "It's a useless heap of junk... <i>or is it?</i>",
+   "icon": "icons/mob/robots.dmi",
+   "iconState": "gib1",
+   "layer": 2.5,
+   "randomIconStates": [
+    "gib1",
+    "gib2",
+    "gib3",
+    "gib4",
+    "gib5",
+    "gib6",
+    "gib7"
+   ],
+   "bloodState": "oil",
+   "bloodiness": 20,
+   "mergeableDecal": false
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/robot_debris/down": {
+  "vars": {
+   "iconState": "gibdown1",
+   "randomIconStates": [
+    "gib1",
+    "gib2",
+    "gib3",
+    "gib4",
+    "gib5",
+    "gib6",
+    "gib7",
+    "gibdown1",
+    "gibdown1"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable/robot_debris"
+ },
+ "/obj/effect/decal/cleanable/robot_debris/limb": {
+  "vars": {
+   "iconState": "gibarm",
+   "randomIconStates": [
+    "gibarm",
+    "gibleg"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable/robot_debris"
+ },
+ "/obj/effect/decal/cleanable/robot_debris/old": {
+  "vars": {
+   "name": "dusty robot debris",
+   "desc": "Looks like nobody has touched this in a while."
+  },
+  "parent": "/obj/effect/decal/cleanable/robot_debris"
+ },
+ "/obj/effect/decal/cleanable/robot_debris/up": {
+  "vars": {
+   "iconState": "gibup1",
+   "randomIconStates": [
+    "gib1",
+    "gib2",
+    "gib3",
+    "gib4",
+    "gib5",
+    "gib6",
+    "gib7",
+    "gibup1",
+    "gibup1"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable/robot_debris"
+ },
+ "/obj/effect/decal/cleanable/shreds": {
+  "vars": {
+   "name": "shreds",
+   "desc": "The shredded remains of what appears to be clothing.",
+   "iconState": "shreds",
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "mergeableDecal": false
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/trail_holder": {
+  "vars": {
+   "name": "blood",
+   "icon": "icons/effects/blood.dmi",
+   "desc": "Your instincts say you shouldn't be following these.",
+   "existingDirs": []
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/vomit": {
+  "vars": {
+   "name": "vomit",
+   "desc": "Gosh, how unpleasant.",
+   "icon": "icons/effects/blood.dmi",
+   "iconState": "vomit_1",
+   "randomIconStates": [
+    "vomit_1",
+    "vomit_2",
+    "vomit_3",
+    "vomit_4"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/vomit/old": {
+  "vars": {
+   "name": "crusty dried vomit",
+   "desc": "You try not to look at the chunks, and fail."
+  },
+  "parent": "/obj/effect/decal/cleanable/vomit"
+ },
+ "/obj/effect/decal/cleanable/xenoblood": {
+  "vars": {
+   "name": "xeno blood",
+   "desc": "It's green and acidic. It looks like... <i>blood?</i>",
+   "icon": "icons/effects/blood.dmi",
+   "iconState": "xfloor1",
+   "randomIconStates": [
+    "xfloor1",
+    "xfloor2",
+    "xfloor3",
+    "xfloor4",
+    "xfloor5",
+    "xfloor6",
+    "xfloor7"
+   ],
+   "bloodiness": 20,
+   "bloodState": "xeno"
+  },
+  "parent": "/obj/effect/decal/cleanable"
+ },
+ "/obj/effect/decal/cleanable/xenoblood/xgibs": {
+  "vars": {
+   "name": "xeno gibs",
+   "desc": "Gnarly...",
+   "icon": "icons/effects/blood.dmi",
+   "iconState": "xgib1",
+   "layer": 2.5,
+   "randomIconStates": [
+    "xgib1",
+    "xgib2",
+    "xgib3",
+    "xgib4",
+    "xgib5",
+    "xgib6"
+   ],
+   "mergeableDecal": false
+  },
+  "parent": "/obj/effect/decal/cleanable/xenoblood"
+ },
+ "/obj/effect/decal/cleanable/xenoblood/xgibs/body": {
+  "vars": {
+   "iconState": "xgibtorso",
+   "randomIconStates": [
+    "xgibhead",
+    "xgibtorso"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable/xenoblood/xgibs"
+ },
+ "/obj/effect/decal/cleanable/xenoblood/xgibs/core": {
+  "vars": {
+   "iconState": "xgibmid1",
+   "randomIconStates": [
+    "xgibmid1",
+    "xgibmid2",
+    "xgibmid3"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable/xenoblood/xgibs"
+ },
+ "/obj/effect/decal/cleanable/xenoblood/xgibs/down": {
+  "vars": {
+   "iconState": "xgibdown1",
+   "randomIconStates": [
+    "xgib1",
+    "xgib2",
+    "xgib3",
+    "xgib4",
+    "xgib5",
+    "xgib6",
+    "xgibdown1",
+    "xgibdown1",
+    "xgibdown1"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable/xenoblood/xgibs"
+ },
+ "/obj/effect/decal/cleanable/xenoblood/xgibs/larva": {
+  "vars": {
+   "iconState": "xgiblarva1",
+   "randomIconStates": [
+    "xgiblarva1",
+    "xgiblarva2"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable/xenoblood/xgibs"
+ },
+ "/obj/effect/decal/cleanable/xenoblood/xgibs/larva/body": {
+  "vars": {
+   "iconState": "xgiblarvatorso",
+   "randomIconStates": [
+    "xgiblarvahead",
+    "xgiblarvatorso"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable/xenoblood/xgibs/larva"
+ },
+ "/obj/effect/decal/cleanable/xenoblood/xgibs/limb": {
+  "vars": {
+   "iconState": "xgibleg",
+   "randomIconStates": [
+    "xgibleg",
+    "xgibarm"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable/xenoblood/xgibs"
+ },
+ "/obj/effect/decal/cleanable/xenoblood/xgibs/torso": {
+  "vars": {
+   "iconState": "xgibtorso",
+   "randomIconStates": [
+    "xgibtorso"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable/xenoblood/xgibs"
+ },
+ "/obj/effect/decal/cleanable/xenoblood/xgibs/up": {
+  "vars": {
+   "iconState": "xgibup1",
+   "randomIconStates": [
+    "xgib1",
+    "xgib2",
+    "xgib3",
+    "xgib4",
+    "xgib5",
+    "xgib6",
+    "xgibup1",
+    "xgibup1",
+    "xgibup1"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable/xenoblood/xgibs"
+ },
+ "/obj/effect/decal/cleanable/xenoblood/xsplatter": {
+  "vars": {
+   "randomIconStates": [
+    "xgibbl1",
+    "xgibbl2",
+    "xgibbl3",
+    "xgibbl4",
+    "xgibbl5"
+   ]
+  },
+  "parent": "/obj/effect/decal/cleanable/xenoblood"
+ },
+ "/obj/effect/decal/fakelattice": {
+  "vars": {
+   "name": "lattice",
+   "desc": "A lightweight support lattice.",
+   "icon": "icons/obj/smooth_structures/lattice.dmi",
+   "iconState": "lattice",
+   "density": true
+  },
+  "parent": "/obj/effect/decal"
+ },
+ "/obj/effect/decal/hammerandsickle": {
+  "vars": {
+   "name": "hammer and sickle",
+   "desc": "Communism powerful force.",
+   "icon": "icons/effects/96x96.dmi",
+   "iconState": "communist",
+   "layer": 2.04,
+   "pixelX": -32,
+   "pixelY": -32
+  },
+  "parent": "/obj/effect/decal"
+ },
+ "/obj/effect/decal/remains": {
+  "vars": {
+   "name": "remains",
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "icon": "icons/effects/blood.dmi"
+  },
+  "parent": "/obj/effect/decal"
+ },
+ "/obj/effect/decal/remains/human": {
+  "vars": {
+   "desc": "They look like human remains. They have a strange aura about them.",
+   "iconState": "remains"
+  },
+  "parent": "/obj/effect/decal/remains"
+ },
+ "/obj/effect/decal/remains/plasma": {
+  "vars": {
+   "iconState": "remainsplasma"
+  },
+  "parent": "/obj/effect/decal/remains"
+ },
+ "/obj/effect/decal/remains/robot": {
+  "vars": {
+   "desc": "They look like the remains of something mechanical. They have a strange aura about them.",
+   "icon": "icons/mob/robots.dmi",
+   "iconState": "remainsrobot"
+  },
+  "parent": "/obj/effect/decal/remains"
+ },
+ "/obj/effect/decal/remains/xeno": {
+  "vars": {
+   "desc": "They look like the remains of something... alien. They have a strange aura about them.",
+   "iconState": "remainsxeno"
+  },
+  "parent": "/obj/effect/decal/remains"
+ },
+ "/obj/effect/decal/remains/xeno/larva": {
+  "vars": {
+   "iconState": "remainslarva"
+  },
+  "parent": "/obj/effect/decal/remains/xeno"
+ }
+}

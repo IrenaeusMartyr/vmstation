@@ -1,0 +1,22 @@
+{
+ "/obj/machinery/turretid": {
+  "vars": {
+   "name": "turret control panel",
+   "desc": "Used to control a room's automated defenses.",
+   "icon": "icons/obj/machines/turret_control.dmi",
+   "iconState": "control_standby",
+   "density": false,
+   "enabled": 1,
+   "lethal": 0,
+   "locked": true,
+   "controlArea": null,
+   "ailock": 0,
+   "reqAccess": [
+    16
+   ],
+   "turrets": [],
+   "resistanceFlags": 115
+  },
+  "parent": "/obj/machinery"
+ }
+}

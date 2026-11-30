@@ -1,0 +1,8 @@
+{
+ "/datum/pipeline": {
+  "vars": {
+   "update": true
+  },
+  "parent": "/datum"
+ }
+}

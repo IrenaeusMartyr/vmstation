@@ -1,0 +1,64 @@
+{
+ "/obj/item/soap": {
+  "vars": {
+   "name": "soap",
+   "desc": "A cheap bar of soap. Doesn't smell.",
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "soap",
+   "lefthandFile": "icons/mob/inhands/equipment/custodial_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/custodial_righthand.dmi",
+   "wClass": 1,
+   "itemFlags": 128,
+   "throwforce": 0,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "grindResults": {
+    "/datum/reagent/lye": 10
+   },
+   "cleanspeed": 35,
+   "forceString": "robust... against germs",
+   "uses": 100
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/soap/deluxe": {
+  "vars": {
+   "desc": "A deluxe Waffle Co. brand bar of soap. Smells of high-class luxury.",
+   "iconState": "soapdeluxe",
+   "cleanspeed": 20
+  },
+  "parent": "/obj/item/soap"
+ },
+ "/obj/item/soap/homemade": {
+  "vars": {
+   "desc": "A homemade bar of soap. Smells of... well....",
+   "iconState": "soapgibs",
+   "cleanspeed": 30
+  },
+  "parent": "/obj/item/soap"
+ },
+ "/obj/item/soap/nanotrasen": {
+  "vars": {
+   "desc": "A heavy duty bar of Nanotrasen brand soap. Smells of plasma.",
+   "grindResults": {
+    "/datum/reagent/toxin/plasma": 10,
+    "/datum/reagent/lye": 10
+   },
+   "iconState": "soapnt",
+   "cleanspeed": 28,
+   "uses": 300
+  },
+  "parent": "/obj/item/soap"
+ },
+ "/obj/item/soap/syndie": {
+  "vars": {
+   "desc": "An untrustworthy bar of soap made of strong chemical agents that dissolve blood faster.",
+   "iconState": "soapsyndie",
+   "cleanspeed": 5
+  },
+  "parent": "/obj/item/soap"
+ }
+}

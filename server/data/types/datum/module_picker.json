@@ -1,0 +1,8 @@
+{
+ "/datum/module_picker": {
+  "vars": {
+   "processingTime": 50
+  },
+  "parent": "/datum"
+ }
+}

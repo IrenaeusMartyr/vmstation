@@ -1,0 +1,23 @@
+{
+ "/obj/item/necromantic_stone": {
+  "vars": {
+   "name": "necromantic stone",
+   "desc": "A shard capable of resurrecting humans as skeleton thralls.",
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "necrostone",
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "wClass": 1,
+   "spookyScaries": [],
+   "unlimited": 0
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/necromantic_stone/unlimited": {
+  "vars": {
+   "unlimited": 1
+  },
+  "parent": "/obj/item/necromantic_stone"
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "/obj/machinery/ticket_machine": {
+  "vars": {
+   "name": "ticket machine",
+   "icon": "icons/obj/bureaucracy.dmi",
+   "iconState": "ticketmachine",
+   "desc": "A marvel of bureaucratic engineering encased in an efficient plastic shell. It can be refilled with a hand labeler refill roll and linked to buttons with a multitool.",
+   "density": false,
+   "maptextHeight": 26,
+   "maptextWidth": 32,
+   "maptextX": 7,
+   "maptextY": 10,
+   "layer": 3.6,
+   "ticketNumber": 0,
+   "currentNumber": 0,
+   "maxNumber": 999,
+   "cooldown": 50,
+   "ready": true,
+   "id": "ticket_machine_default"
+  },
+  "parent": "/obj/machinery"
+ }
+}

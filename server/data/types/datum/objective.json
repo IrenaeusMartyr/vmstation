@@ -1,0 +1,511 @@
+{
+ "/datum/objective": {
+  "vars": {
+   "name": "generic objective",
+   "explanationText": "Nothing",
+   "target": null,
+   "targetAmount": 0,
+   "completed": 0,
+   "martyrCompatible": 0
+  },
+  "parent": "/datum"
+ },
+ "/datum/objective/abductee": {
+  "vars": {
+   "completed": 1
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/abductee/capture": {
+  "vars": {
+   "explanationText": "Capture"
+  },
+  "parent": "/datum/objective/abductee"
+ },
+ "/datum/objective/abductee/forbiddennumber": {
+  "vars": {},
+  "parent": "/datum/objective/abductee"
+ },
+ "/datum/objective/abductee/paint": {
+  "vars": {
+   "explanationText": "The station is hideous. You must color it all"
+  },
+  "parent": "/datum/objective/abductee"
+ },
+ "/datum/objective/abductee/random": {
+  "vars": {},
+  "parent": "/datum/objective/abductee"
+ },
+ "/datum/objective/abductee/speech": {
+  "vars": {
+   "explanationText": "Your brain is broken... you can only communicate in"
+  },
+  "parent": "/datum/objective/abductee"
+ },
+ "/datum/objective/abductee/steal": {
+  "vars": {
+   "explanationText": "Steal all"
+  },
+  "parent": "/datum/objective/abductee"
+ },
+ "/datum/objective/absorb": {
+  "vars": {
+   "name": "absorb"
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/absorb_changeling": {
+  "vars": {
+   "name": "absorb changeling",
+   "explanationText": "Absorb another Changeling."
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/absorb_most": {
+  "vars": {
+   "name": "absorb most",
+   "explanationText": "Extract more compatible genomes than any other Changeling."
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/assassinate": {
+  "vars": {
+   "name": "assasinate",
+   "targetRoleType": false,
+   "martyrCompatible": 1
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/assassinate/internal": {
+  "vars": {
+   "stolen": 0
+  },
+  "parent": "/datum/objective/assassinate"
+ },
+ "/datum/objective/assassinate/jealous": {
+  "vars": {},
+  "parent": "/datum/objective/assassinate"
+ },
+ "/datum/objective/assassinate/obsessed": {
+  "vars": {},
+  "parent": "/datum/objective/assassinate"
+ },
+ "/datum/objective/blob_takeover": {
+  "vars": {
+   "explanationText": "Reach critical mass!"
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/block": {
+  "vars": {
+   "name": "no organics on shuttle",
+   "explanationText": "Do not allow any organic lifeforms to escape on the shuttle alive.",
+   "martyrCompatible": 1
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/brainwashing": {
+  "vars": {
+   "completed": true
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/capture": {
+  "vars": {
+   "name": "capture"
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/changeling_team_objective": {
+  "vars": {
+   "martyrCompatible": 0,
+   "explanationText": "Changeling Friendship!",
+   "minLings": 3,
+   "escapeObjectiveCompatible": false
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/changeling_team_objective/impersonate_department": {
+  "vars": {
+   "explanationText": "Ensure X department are killed, impersonated, and replaced by Changelings",
+   "commandStaffOnly": false,
+   "departmentMinds": [],
+   "departmentRealNames": [],
+   "departmentString": ""
+  },
+  "parent": "/datum/objective/changeling_team_objective"
+ },
+ "/datum/objective/changeling_team_objective/impersonate_department/impersonate_heads": {
+  "vars": {
+   "explanationText": "Have X or more heads of staff escape on the shuttle disguised as heads, while the real heads are dead",
+   "commandStaffOnly": true
+  },
+  "parent": "/datum/objective/changeling_team_objective/impersonate_department"
+ },
+ "/datum/objective/contract": {
+  "vars": {
+   "payout": 0,
+   "payoutBonus": 0,
+   "dropoff": null
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/custom": {
+  "vars": {
+   "name": "custom"
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/debrain": {
+  "vars": {
+   "name": "debrain",
+   "targetRoleType": 0
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/destroy": {
+  "vars": {
+   "name": "destroy AI",
+   "martyrCompatible": 1
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/destroy/internal": {
+  "vars": {
+   "stolen": false
+  },
+  "parent": "/datum/objective/destroy"
+ },
+ "/datum/objective/devil": {
+  "vars": {},
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/devil/buy_target": {
+  "vars": {
+   "explanationText": "You shouldn't see this text.  Error:DEVIL4"
+  },
+  "parent": "/datum/objective/devil"
+ },
+ "/datum/objective/devil/outsell": {
+  "vars": {
+   "explanationText": "You shouldn't see this text.  Error:DEVIL5"
+  },
+  "parent": "/datum/objective/devil"
+ },
+ "/datum/objective/devil/sintouch": {
+  "vars": {
+   "explanationText": "You shouldn't see this text.  Error:DEVIL3"
+  },
+  "parent": "/datum/objective/devil"
+ },
+ "/datum/objective/devil/soulquality": {
+  "vars": {
+   "explanationText": "You shouldn't see this text.  Error:DEVIL2"
+  },
+  "parent": "/datum/objective/devil"
+ },
+ "/datum/objective/devil/soulquantity": {
+  "vars": {
+   "explanationText": "You shouldn't see this text.  Error:DEVIL1",
+   "targetAmount": 4
+  },
+  "parent": "/datum/objective/devil"
+ },
+ "/datum/objective/disease_infect": {
+  "vars": {
+   "explanationText": "Survive and infect as many people as possible."
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/disease_infect_centcom": {
+  "vars": {
+   "explanationText": "Ensure that at least one infected host escapes on the shuttle or an escape pod."
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/download": {
+  "vars": {
+   "name": "download"
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/eldergod": {
+  "vars": {
+   "summoned": false,
+   "summonSpots": []
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/escape": {
+  "vars": {
+   "name": "escape",
+   "explanationText": "Escape on the shuttle or an escape pod alive and without being in custody.",
+   "teamExplanationText": "Have all members of your team escape on a shuttle or pod alive, without being in custody."
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/escape/escape_with_identity": {
+  "vars": {
+   "name": "escape with identity"
+  },
+  "parent": "/datum/objective/escape"
+ },
+ "/datum/objective/experiment": {
+  "vars": {
+   "targetAmount": 6
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/hijack": {
+  "vars": {
+   "name": "hijack",
+   "explanationText": "Hijack the shuttle to ensure no loyalist Nanotrasen crew escape alive and out of custody.",
+   "teamExplanationText": "Hijack the shuttle to ensure no loyalist Nanotrasen crew escape alive and out of custody. Leave no team member behind.",
+   "martyrCompatible": 0
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/hug": {
+  "vars": {
+   "name": "hugs"
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/loot": {
+  "vars": {
+   "explanationText": "Acquire valuable loot and store it in designated area.",
+   "targetValue": 50000
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/maroon": {
+  "vars": {
+   "name": "maroon",
+   "targetRoleType": false,
+   "martyrCompatible": 1
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/martyr": {
+  "vars": {
+   "name": "martyr",
+   "explanationText": "Die a glorious death."
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/monkey": {
+  "vars": {
+   "explanationText": "Ensure that infected monkeys escape on the emergency shuttle!",
+   "martyrCompatible": true,
+   "monkeysToWin": 1,
+   "escapedMonkeys": 0
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/mutiny": {
+  "vars": {
+   "name": "mutiny",
+   "targetRoleType": false,
+   "martyrCompatible": 1
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/nuclear": {
+  "vars": {
+   "name": "nuclear",
+   "explanationText": "Destroy the station with a nuclear device.",
+   "martyrCompatible": 1
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/polaroid": {
+  "vars": {
+   "name": "polaroid"
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/protect": {
+  "vars": {
+   "name": "protect",
+   "martyrCompatible": 1,
+   "targetRoleType": false,
+   "humanCheck": true
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/protect/nonhuman": {
+  "vars": {
+   "name": "protect nonhuman",
+   "humanCheck": false
+  },
+  "parent": "/datum/objective/protect"
+ },
+ "/datum/objective/protect_object": {
+  "vars": {
+   "name": "protect object"
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/purge": {
+  "vars": {
+   "name": "no mutants on shuttle",
+   "explanationText": "Ensure no mutant humanoid species are present aboard the escape shuttle.",
+   "martyrCompatible": 1
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/revenant": {
+  "vars": {
+   "targetAmount": 100
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/revenantFluff": {
+  "vars": {},
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/robot_army": {
+  "vars": {
+   "name": "robot army",
+   "explanationText": "Have at least eight active cyborgs synced to you.",
+   "martyrCompatible": 0
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/sacrifice": {
+  "vars": {
+   "sacced": false
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/sintouched": {
+  "vars": {
+   "completed": 1
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/sintouched/acedia": {
+  "vars": {
+   "explanationText": "Angels, devils, good, evil... who cares?  Just ignore any hellish threats and do your job."
+  },
+  "parent": "/datum/objective/sintouched"
+ },
+ "/datum/objective/sintouched/envy": {
+  "vars": {
+   "explanationText": "Why should you be stuck with your rank? Show everyone you can do other jobs too, and don't let anyone stop you, least of all because you have no training"
+  },
+  "parent": "/datum/objective/sintouched"
+ },
+ "/datum/objective/sintouched/gluttony": {
+  "vars": {
+   "explanationText": "Everything is so delicious. Go eat everything."
+  },
+  "parent": "/datum/objective/sintouched"
+ },
+ "/datum/objective/sintouched/greed": {
+  "vars": {
+   "explanationText": "You want MORE, more money, more wealth, more riches.  Go get it, but don't hurt people for it."
+  },
+  "parent": "/datum/objective/sintouched"
+ },
+ "/datum/objective/sintouched/pride": {
+  "vars": {
+   "explanationText": "You are the BEST thing on the station.  Make sure everyone knows it."
+  },
+  "parent": "/datum/objective/sintouched"
+ },
+ "/datum/objective/sintouched/sloth": {
+  "vars": {
+   "explanationText": "You just get tired randomly.  Go take a nap at a time that would inconvenience other people."
+  },
+  "parent": "/datum/objective/sintouched"
+ },
+ "/datum/objective/sintouched/wrath": {
+  "vars": {
+   "explanationText": "What have your coworkers ever done for you? Don't offer to help them in any matter, and refuse if asked."
+  },
+  "parent": "/datum/objective/sintouched"
+ },
+ "/datum/objective/spendtime": {
+  "vars": {
+   "name": "spendtime",
+   "timer": 1800
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/steal": {
+  "vars": {
+   "name": "steal",
+   "targetinfo": null,
+   "stealTarget": null,
+   "martyrCompatible": 0
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/steal/exchange": {
+  "vars": {
+   "name": "exchange",
+   "martyrCompatible": 0
+  },
+  "parent": "/datum/objective/steal"
+ },
+ "/datum/objective/steal/exchange/backstab": {
+  "vars": {
+   "name": "prevent exchange"
+  },
+  "parent": "/datum/objective/steal/exchange"
+ },
+ "/datum/objective/steal/heirloom_thief": {
+  "vars": {
+   "name": "heirloomthief"
+  },
+  "parent": "/datum/objective/steal"
+ },
+ "/datum/objective/steal/special": {
+  "vars": {
+   "name": "steal special"
+  },
+  "parent": "/datum/objective/steal"
+ },
+ "/datum/objective/steal_five_of_type": {
+  "vars": {
+   "name": "steal five of",
+   "explanationText": "Steal at least five items!",
+   "wantedItems": []
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/steal_five_of_type/summon_guns": {
+  "vars": {
+   "name": "steal guns",
+   "explanationText": "Steal at least five guns!",
+   "wantedItems": [
+    {
+     "$type": "/obj/item/gun"
+    }
+   ]
+  },
+  "parent": "/datum/objective/steal_five_of_type"
+ },
+ "/datum/objective/steal_five_of_type/summon_magic": {
+  "vars": {
+   "name": "steal magic",
+   "explanationText": "Steal at least five magical artefacts!",
+   "wantedItems": []
+  },
+  "parent": "/datum/objective/steal_five_of_type"
+ },
+ "/datum/objective/survive": {
+  "vars": {
+   "name": "survive",
+   "explanationText": "Stay alive until the end."
+  },
+  "parent": "/datum/objective"
+ },
+ "/datum/objective/survive/exist": {
+  "vars": {
+   "name": "survive nonhuman"
+  },
+  "parent": "/datum/objective/survive"
+ }
+}

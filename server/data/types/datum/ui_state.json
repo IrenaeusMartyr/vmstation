@@ -1,0 +1,12 @@
+{
+ "/datum/ui_state": {
+  "vars": {},
+  "parent": "/datum"
+ },
+ "/datum/ui_state/not_incapacitated_state": {
+  "vars": {
+   "turfCheck": false
+  },
+  "parent": "/datum/ui_state"
+ }
+}

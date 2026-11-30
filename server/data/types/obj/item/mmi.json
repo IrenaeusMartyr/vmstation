@@ -1,0 +1,95 @@
+{
+ "/obj/item/mmi": {
+  "vars": {
+   "name": " Man-Machine Interface",
+   "desc": "The Warrior's bland acronym, MMI, obscures the true horror of this monstrosity, that nevertheless has become standard-issue on Nanotrasen stations.",
+   "icon": "icons/obj/assemblies.dmi",
+   "iconState": "mmi_off",
+   "wClass": 3,
+   "braintype": "Cyborg",
+   "radio": null,
+   "brainmob": null,
+   "robot": null,
+   "mecha": null,
+   "brain": null,
+   "laws": {
+    "$raw": "new()"
+   },
+   "forceReplaceAiName": false,
+   "overridesAicoreLaws": false
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/mmi/posibrain": {
+  "vars": {
+   "name": "positronic brain",
+   "desc": "A cube of shining metal, four inches to a side and covered in shallow grooves.",
+   "icon": "icons/obj/assemblies.dmi",
+   "iconState": "posibrain",
+   "wClass": 3,
+   "askDelay": 600,
+   "searching": false,
+   "brainmob": null,
+   "reqAccess": [
+    29
+   ],
+   "mecha": null,
+   "braintype": "Android",
+   "autoping": true,
+   "beginActivationMessage": "<span class='notice'>You carefully locate the manual activation switch and start the positronic brain's boot process.</span>",
+   "successMessage": "<span class='notice'>The positronic brain pings, and its lights start flashing. Success!</span>",
+   "failMessage": "<span class='notice'>The positronic brain buzzes quietly, and the golden lights fade away. Perhaps you could try again?</span>",
+   "newRole": "Positronic Brain",
+   "welcomeMessage": {
+    "$raw": "\"<span class='warning'>ALL PAST LIVES ARE FORGOTTEN.</span>\\n"
+   },
+   "newMobMessage": "<span class='notice'>The positronic brain chimes quietly.</span>",
+   "deadMessage": "<span class='deadsay'>It appears to be completely inactive. The reset light is blinking.</span>",
+   "rechargeMessage": "<span class='warning'>The positronic brain isn't ready to activate again yet! Give it some time to recharge.</span>"
+  },
+  "parent": "/obj/item/mmi"
+ },
+ "/obj/item/mmi/posibrain/soul_vessel": {
+  "vars": {
+   "name": "soul vessel",
+   "desc": "A heavy brass cube, three inches to a side, with a single protruding cogwheel.",
+   "clockworkDesc": {
+    "$raw": "\"A soul vessel, an ancient relic that can attract the souls of the damned or simply rip a mind from an unconscious or dead human.\\n"
+   },
+   "icon": "icons/obj/clockwork_objects.dmi",
+   "iconState": "soul_vessel",
+   "reqAccess": [],
+   "braintype": "Servant",
+   "beginActivationMessage": "<span class='brass'>You activate the cogwheel. It hitches and stalls as it begins spinning.</span>",
+   "successMessage": "<span class='brass'>The cogwheel's rotation smooths out as the soul vessel activates.</span>",
+   "failMessage": "<span class='warning'>The cogwheel creaks and grinds to a halt. Maybe you could try again?</span>",
+   "newRole": "Soul Vessel",
+   "welcomeMessage": {
+    "$raw": "\"<span class='warning'>ALL PAST LIVES ARE FORGOTTEN.</span>\\n"
+   },
+   "newMobMessage": "<span class='brass'>The soul vessel emits a jet of steam before its cogwheel smooths out.</span>",
+   "deadMessage": "<span class='deadsay'>Its cogwheel, scratched and dented, lies motionless.</span>",
+   "rechargeMessage": "<span class='warning'>The soul vessel's internal geis capacitor is still recharging!</span>",
+   "possibleNames": [
+    "Judge",
+    "Guard",
+    "Servant",
+    "Smith",
+    "Auger"
+   ],
+   "autoping": false,
+   "resistanceFlags": 34,
+   "forceReplaceAiName": true,
+   "overridesAicoreLaws": true
+  },
+  "parent": "/obj/item/mmi/posibrain"
+ },
+ "/obj/item/mmi/syndie": {
+  "vars": {
+   "name": " Syndicate Man-Machine Interface",
+   "desc": "Syndicate's own brand of MMI. It enforces laws designed to help Syndicate agents achieve their goals upon cyborgs and AIs created with it.",
+   "overridesAicoreLaws": true
+  },
+  "parent": "/obj/item/mmi"
+ }
+}

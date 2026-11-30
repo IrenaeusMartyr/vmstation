@@ -1,0 +1,9 @@
+{
+ "/area/comms": {
+  "vars": {
+   "name": "Communications Relay",
+   "iconState": "tcomsatcham"
+  },
+  "parent": "/area"
+ }
+}

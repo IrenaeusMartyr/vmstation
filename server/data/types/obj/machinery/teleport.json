@@ -1,0 +1,42 @@
+{
+ "/obj/machinery/teleport": {
+  "vars": {
+   "name": "teleport",
+   "icon": "icons/obj/machines/teleporter.dmi",
+   "density": true
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/teleport/hub": {
+  "vars": {
+   "name": "teleporter hub",
+   "desc": "It's the hub of a teleporting machine.",
+   "iconState": "tele0",
+   "usePower": 1,
+   "idlePowerUsage": 10,
+   "activePowerUsage": 2000,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/teleporter_hub"
+   },
+   "accuracy": 0
+  },
+  "parent": "/obj/machinery/teleport"
+ },
+ "/obj/machinery/teleport/station": {
+  "vars": {
+   "name": "teleporter station",
+   "desc": "The power control station for a bluespace teleporter. Used for toggling power, and can activate a test-fire to prevent malfunctions.",
+   "iconState": "controller",
+   "usePower": 1,
+   "idlePowerUsage": 10,
+   "activePowerUsage": 2000,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/teleporter_station"
+   },
+   "engaged": false,
+   "linkedStations": [],
+   "efficiency": 0
+  },
+  "parent": "/obj/machinery/teleport"
+ }
+}

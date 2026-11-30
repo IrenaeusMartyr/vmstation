@@ -1,0 +1,9 @@
+{
+ "/obj/item/hothands": {
+  "vars": {
+   "name": "burning fingertips",
+   "desc": "You shouldn't see this."
+  },
+  "parent": "/obj/item"
+ }
+}

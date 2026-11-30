@@ -1,0 +1,9 @@
+{
+ "/datum/admin_help": {
+  "vars": {
+   "state": 1,
+   "heardByNoAdmins": false
+  },
+  "parent": "/datum"
+ }
+}

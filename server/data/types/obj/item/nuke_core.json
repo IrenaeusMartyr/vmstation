@@ -1,0 +1,26 @@
+{
+ "/obj/item/nuke_core": {
+  "vars": {
+   "name": "plutonium core",
+   "desc": "Extremely radioactive. Wear goggles.",
+   "icon": "icons/obj/nuke_tools.dmi",
+   "iconState": "plutonium_core",
+   "itemState": "plutoniumcore",
+   "resistanceFlags": 99,
+   "pulse": 0,
+   "cooldown": 0,
+   "pulseicon": "plutonium_core_pulse"
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/nuke_core/supermatter_sliver": {
+  "vars": {
+   "name": "supermatter sliver",
+   "desc": "A tiny, highly volatile sliver of a supermatter crystal. Do not handle without protection!",
+   "iconState": "supermatter_sliver",
+   "itemState": "supermattersliver",
+   "pulseicon": "supermatter_sliver_pulse"
+  },
+  "parent": "/obj/item/nuke_core"
+ }
+}

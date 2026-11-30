@@ -1,0 +1,1806 @@
+{
+ "/obj/machinery/atmospherics": {
+  "vars": {
+   "anchored": true,
+   "moveResist": 1e+31,
+   "idlePowerUsage": 0,
+   "activePowerUsage": 0,
+   "powerChannel": 3,
+   "layer": 2.35,
+   "resistanceFlags": 2,
+   "maxIntegrity": 200,
+   "objFlags": 36,
+   "canUnwrench": 0,
+   "initializeDirections": 0,
+   "pipingLayer": 2,
+   "pipeFlags": 0,
+   "pipeVisionImg": null,
+   "deviceType": 0,
+   "on": false
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/atmospherics/components": {
+  "vars": {
+   "welded": false,
+   "showpipe": false,
+   "shiftUnderlayOnly": true
+  },
+  "parent": "/obj/machinery/atmospherics"
+ },
+ "/obj/machinery/atmospherics/components/binary": {
+  "vars": {
+   "icon": "icons/obj/atmospherics/components/binary_devices.dmi",
+   "dir": 2,
+   "initializeDirections": 3,
+   "usePower": 1,
+   "deviceType": 2,
+   "layer": 2.49
+  },
+  "parent": "/obj/machinery/atmospherics/components"
+ },
+ "/obj/machinery/atmospherics/components/binary/circulator": {
+  "vars": {
+   "name": "circulator/heat exchanger",
+   "desc": "A gas circulator pump and heat exchanger.",
+   "iconState": "circ-off-0",
+   "active": false,
+   "lastPressureDelta": 0,
+   "pipeFlags": 6,
+   "density": true,
+   "flipped": 0,
+   "mode": 0
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary"
+ },
+ "/obj/machinery/atmospherics/components/binary/circulator/cold": {
+  "vars": {
+   "mode": 1
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/circulator"
+ },
+ "/obj/machinery/atmospherics/components/binary/dp_vent_pump": {
+  "vars": {
+   "icon": "icons/obj/atmospherics/components/unary_devices.dmi",
+   "iconState": "dpvent_map-2",
+   "name": "dual-port air vent",
+   "desc": "Has a valve and pump attached to it. There are two ports.",
+   "level": 1,
+   "frequency": 0,
+   "id": null,
+   "pumpDirection": 1,
+   "externalPressureBound": 101.325,
+   "inputPressureMin": 0,
+   "outputPressureMax": 0,
+   "pressureChecks": 1
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary"
+ },
+ "/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume": {
+  "vars": {
+   "name": "large dual-port air vent"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/dp_vent_pump"
+ },
+ "/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/incinerator_atmos": {
+  "vars": {
+   "id": "atmos_incinerator_airlock_pump",
+   "frequency": 1449
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume"
+ },
+ "/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/incinerator_syndicatelava": {
+  "vars": {
+   "id": "syndicatelava_airlock_pump",
+   "frequency": 1449
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume"
+ },
+ "/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/incinerator_toxmix": {
+  "vars": {
+   "id": "toxmix_airlock_pump",
+   "frequency": 1449
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume"
+ },
+ "/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "dpvent_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume"
+ },
+ "/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "dpvent_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume"
+ },
+ "/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/on": {
+  "vars": {
+   "on": true,
+   "iconState": "dpvent_map_on-2"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume"
+ },
+ "/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/on/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "dpvent_map_on-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/on"
+ },
+ "/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/on/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "dpvent_map_on-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/on"
+ },
+ "/obj/machinery/atmospherics/components/binary/dp_vent_pump/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "dpvent_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/dp_vent_pump"
+ },
+ "/obj/machinery/atmospherics/components/binary/dp_vent_pump/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "dpvent_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/dp_vent_pump"
+ },
+ "/obj/machinery/atmospherics/components/binary/dp_vent_pump/on": {
+  "vars": {
+   "on": true,
+   "iconState": "dpvent_map_on-2"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/dp_vent_pump"
+ },
+ "/obj/machinery/atmospherics/components/binary/dp_vent_pump/on/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "dpvent_map_on-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/dp_vent_pump/on"
+ },
+ "/obj/machinery/atmospherics/components/binary/dp_vent_pump/on/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "dpvent_map_on-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/dp_vent_pump/on"
+ },
+ "/obj/machinery/atmospherics/components/binary/passive_gate": {
+  "vars": {
+   "iconState": "passgate_map-2",
+   "name": "passive gate",
+   "desc": "A one-way air valve that does not require power.",
+   "canUnwrench": true,
+   "shiftUnderlayOnly": false,
+   "interactionFlagsMachine": 94,
+   "targetPressure": 101.325,
+   "frequency": 0,
+   "id": null,
+   "constructionType": {
+    "$type": "/obj/item/pipe/directional"
+   },
+   "pipeState": "passivegate"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary"
+ },
+ "/obj/machinery/atmospherics/components/binary/passive_gate/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "passgate_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/passive_gate"
+ },
+ "/obj/machinery/atmospherics/components/binary/passive_gate/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "passgate_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/passive_gate"
+ },
+ "/obj/machinery/atmospherics/components/binary/pump": {
+  "vars": {
+   "iconState": "pump_map-2",
+   "name": "gas pump",
+   "desc": "A pump that moves gas by pressure.",
+   "canUnwrench": true,
+   "shiftUnderlayOnly": false,
+   "targetPressure": 101.325,
+   "frequency": 0,
+   "id": null,
+   "constructionType": {
+    "$type": "/obj/item/pipe/directional"
+   },
+   "pipeState": "pump"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary"
+ },
+ "/obj/machinery/atmospherics/components/binary/pump/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "pump_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/pump"
+ },
+ "/obj/machinery/atmospherics/components/binary/pump/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "pump_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/pump"
+ },
+ "/obj/machinery/atmospherics/components/binary/pump/on": {
+  "vars": {
+   "on": true,
+   "iconState": "pump_on_map-2"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/pump"
+ },
+ "/obj/machinery/atmospherics/components/binary/pump/on/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "pump_on_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/pump/on"
+ },
+ "/obj/machinery/atmospherics/components/binary/pump/on/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "pump_on_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/pump/on"
+ },
+ "/obj/machinery/atmospherics/components/binary/valve": {
+  "vars": {
+   "iconState": "mvalve_map-2",
+   "name": "manual valve",
+   "desc": "A pipe with a valve that can be used to disable flow of gas through it.",
+   "canUnwrench": true,
+   "shiftUnderlayOnly": false,
+   "interactionFlagsMachine": 3,
+   "pipeFlags": 8,
+   "frequency": 0,
+   "id": null,
+   "valveType": "m",
+   "constructionType": {
+    "$type": "/obj/item/pipe/binary"
+   },
+   "pipeState": "mvalve",
+   "switching": false
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary"
+ },
+ "/obj/machinery/atmospherics/components/binary/valve/digital": {
+  "vars": {
+   "iconState": "dvalve_map-2",
+   "name": "digital valve",
+   "desc": "A digitally controlled valve.",
+   "valveType": "d",
+   "pipeState": "dvalve",
+   "interactionFlagsMachine": 27
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/valve"
+ },
+ "/obj/machinery/atmospherics/components/binary/valve/digital/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "dvalve_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/valve/digital"
+ },
+ "/obj/machinery/atmospherics/components/binary/valve/digital/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "dvalve_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/valve/digital"
+ },
+ "/obj/machinery/atmospherics/components/binary/valve/digital/on": {
+  "vars": {
+   "on": true
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/valve/digital"
+ },
+ "/obj/machinery/atmospherics/components/binary/valve/digital/on/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "dvalve_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/valve/digital/on"
+ },
+ "/obj/machinery/atmospherics/components/binary/valve/digital/on/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "dvalve_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/valve/digital/on"
+ },
+ "/obj/machinery/atmospherics/components/binary/valve/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "mvalve_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/valve"
+ },
+ "/obj/machinery/atmospherics/components/binary/valve/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "mvalve_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/valve"
+ },
+ "/obj/machinery/atmospherics/components/binary/valve/on": {
+  "vars": {
+   "on": true
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/valve"
+ },
+ "/obj/machinery/atmospherics/components/binary/valve/on/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "mvalve_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/valve/on"
+ },
+ "/obj/machinery/atmospherics/components/binary/valve/on/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "mvalve_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/valve/on"
+ },
+ "/obj/machinery/atmospherics/components/binary/volume_pump": {
+  "vars": {
+   "iconState": "volpump_map-2",
+   "name": "volumetric gas pump",
+   "desc": "A pump that moves gas by volume.",
+   "canUnwrench": true,
+   "shiftUnderlayOnly": false,
+   "transferRate": 200,
+   "overclocked": false,
+   "frequency": 0,
+   "id": null,
+   "constructionType": {
+    "$type": "/obj/item/pipe/directional"
+   },
+   "pipeState": "volumepump"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary"
+ },
+ "/obj/machinery/atmospherics/components/binary/volume_pump/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "volpump_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/volume_pump"
+ },
+ "/obj/machinery/atmospherics/components/binary/volume_pump/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "volpump_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/volume_pump"
+ },
+ "/obj/machinery/atmospherics/components/binary/volume_pump/on": {
+  "vars": {
+   "on": true,
+   "iconState": "volpump_on_map"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/volume_pump"
+ },
+ "/obj/machinery/atmospherics/components/binary/volume_pump/on/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "volpump_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/volume_pump/on"
+ },
+ "/obj/machinery/atmospherics/components/binary/volume_pump/on/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "volpump_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/binary/volume_pump/on"
+ },
+ "/obj/machinery/atmospherics/components/trinary": {
+  "vars": {
+   "icon": "icons/obj/atmospherics/components/trinary_devices.dmi",
+   "dir": 2,
+   "initializeDirections": 11,
+   "usePower": 1,
+   "deviceType": 3,
+   "layer": 2.48,
+   "pipeFlags": 2,
+   "flipped": false
+  },
+  "parent": "/obj/machinery/atmospherics/components"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter": {
+  "vars": {
+   "iconState": "filter_off",
+   "density": false,
+   "name": "gas filter",
+   "desc": "Very useful for filtering gasses.",
+   "canUnwrench": true,
+   "transferRate": 200,
+   "filterType": null,
+   "frequency": 0,
+   "constructionType": {
+    "$type": "/obj/item/pipe/trinary/flippable"
+   },
+   "pipeState": "filter"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/atmos": {
+  "vars": {
+   "on": true,
+   "iconState": "filter_on"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/atmos/co2": {
+  "vars": {
+   "name": "carbon dioxide filter",
+   "filterType": "co2"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter/atmos"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped": {
+  "vars": {
+   "iconState": "filter_on_f",
+   "flipped": true
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter/atmos"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/co2": {
+  "vars": {
+   "name": "carbon dioxide filter",
+   "filterType": "co2"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/n2": {
+  "vars": {
+   "name": "nitrogen filter",
+   "filterType": "n2"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/n2o": {
+  "vars": {
+   "name": "nitrous oxide filter",
+   "filterType": "n2o"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/o2": {
+  "vars": {
+   "name": "oxygen filter",
+   "filterType": "o2"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/plasma": {
+  "vars": {
+   "name": "plasma filter",
+   "filterType": "plasma"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/atmos/n2": {
+  "vars": {
+   "name": "nitrogen filter",
+   "filterType": "n2"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter/atmos"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/atmos/n2o": {
+  "vars": {
+   "name": "nitrous oxide filter",
+   "filterType": "n2o"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter/atmos"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/atmos/o2": {
+  "vars": {
+   "name": "oxygen filter",
+   "filterType": "o2"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter/atmos"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/atmos/plasma": {
+  "vars": {
+   "name": "plasma filter",
+   "filterType": "plasma"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter/atmos"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/critical": {
+  "vars": {
+   "criticalMachine": true
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/flipped": {
+  "vars": {
+   "iconState": "filter_off_f",
+   "flipped": true
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/flipped/critical": {
+  "vars": {
+   "criticalMachine": true
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter/flipped"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/flipped/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "filter_off_f_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter/flipped"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/flipped/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "filter_off_f_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter/flipped"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/flipped/on": {
+  "vars": {
+   "on": true,
+   "iconState": "filter_on_f"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter/flipped"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/flipped/on/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "filter_on_f_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter/flipped/on"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/flipped/on/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "filter_on_f_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter/flipped/on"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "filter_off_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "filter_off_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/on": {
+  "vars": {
+   "on": true,
+   "iconState": "filter_on"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/on/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "filter_on_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter/on"
+ },
+ "/obj/machinery/atmospherics/components/trinary/filter/on/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "filter_on_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/filter/on"
+ },
+ "/obj/machinery/atmospherics/components/trinary/mixer": {
+  "vars": {
+   "iconState": "mixer_off",
+   "density": false,
+   "name": "gas mixer",
+   "desc": "Very useful for mixing gasses.",
+   "canUnwrench": true,
+   "targetPressure": 101.325,
+   "node1Concentration": 0.5,
+   "node2Concentration": 0.5,
+   "constructionType": {
+    "$type": "/obj/item/pipe/trinary/flippable"
+   },
+   "pipeState": "mixer"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary"
+ },
+ "/obj/machinery/atmospherics/components/trinary/mixer/airmix": {
+  "vars": {
+   "name": "air mixer",
+   "iconState": "mixer_on",
+   "node1Concentration": 0.79,
+   "node2Concentration": 0.21,
+   "targetPressure": 4500,
+   "on": true
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/mixer"
+ },
+ "/obj/machinery/atmospherics/components/trinary/mixer/airmix/flipped": {
+  "vars": {
+   "iconState": "mixer_on_f",
+   "flipped": true
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/mixer/airmix"
+ },
+ "/obj/machinery/atmospherics/components/trinary/mixer/airmix/flipped/inverse": {
+  "vars": {
+   "node1Concentration": 0.21,
+   "node2Concentration": 0.79
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/mixer/airmix/flipped"
+ },
+ "/obj/machinery/atmospherics/components/trinary/mixer/airmix/inverse": {
+  "vars": {
+   "node1Concentration": 0.21,
+   "node2Concentration": 0.79
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/mixer/airmix"
+ },
+ "/obj/machinery/atmospherics/components/trinary/mixer/flipped": {
+  "vars": {
+   "iconState": "mixer_off_f",
+   "flipped": true
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/mixer"
+ },
+ "/obj/machinery/atmospherics/components/trinary/mixer/flipped/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "mixer_off_f_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/mixer/flipped"
+ },
+ "/obj/machinery/atmospherics/components/trinary/mixer/flipped/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "mixer_off_f_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/mixer/flipped"
+ },
+ "/obj/machinery/atmospherics/components/trinary/mixer/flipped/on": {
+  "vars": {
+   "on": true,
+   "iconState": "mixer_on_f"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/mixer/flipped"
+ },
+ "/obj/machinery/atmospherics/components/trinary/mixer/flipped/on/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "mixer_on_f_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/mixer/flipped/on"
+ },
+ "/obj/machinery/atmospherics/components/trinary/mixer/flipped/on/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "mixer_on_f_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/mixer/flipped/on"
+ },
+ "/obj/machinery/atmospherics/components/trinary/mixer/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "mixer_off_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/mixer"
+ },
+ "/obj/machinery/atmospherics/components/trinary/mixer/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "mixer_off_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/mixer"
+ },
+ "/obj/machinery/atmospherics/components/trinary/mixer/on": {
+  "vars": {
+   "on": true,
+   "iconState": "mixer_on"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/mixer"
+ },
+ "/obj/machinery/atmospherics/components/trinary/mixer/on/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "mixer_on_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/mixer/on"
+ },
+ "/obj/machinery/atmospherics/components/trinary/mixer/on/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "mixer_on_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/trinary/mixer/on"
+ },
+ "/obj/machinery/atmospherics/components/unary": {
+  "vars": {
+   "icon": "icons/obj/atmospherics/components/unary_devices.dmi",
+   "dir": 2,
+   "initializeDirections": 2,
+   "deviceType": 1,
+   "pipeFlags": 2,
+   "constructionType": {
+    "$type": "/obj/item/pipe/directional"
+   }
+  },
+  "parent": "/obj/machinery/atmospherics/components"
+ },
+ "/obj/machinery/atmospherics/components/unary/cryo_cell": {
+  "vars": {
+   "name": "cryo cell",
+   "icon": "icons/obj/cryogenics.dmi",
+   "iconState": "pod-off",
+   "density": true,
+   "maxIntegrity": 350,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 100,
+    "bomb": 0,
+    "bio": 100,
+    "rad": 100,
+    "fire": 30,
+    "acid": 30
+   },
+   "layer": 3.3,
+   "stateOpen": false,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/cryo_tube"
+   },
+   "pipeFlags": 6,
+   "occupantTypecache": [
+    {
+     "$type": "/mob/living/carbon"
+    },
+    {
+     "$type": "/mob/living/simple_animal"
+    }
+   ],
+   "autoeject": true,
+   "volume": 100,
+   "efficiency": 1,
+   "sleepFactor": 0.00125,
+   "unconsciousFactor": 0.001,
+   "heatCapacity": 20000,
+   "conductionCoefficient": 0.3,
+   "beaker": null,
+   "reagentTransfer": 0,
+   "radioKey": {
+    "$type": "/obj/item/encryptionkey/headset_med"
+   },
+   "radioChannel": "Medical",
+   "runningAnim": false,
+   "escapeInProgress": false,
+   "breakoutTime": 300,
+   "fairMarketPrice": 10,
+   "paymentDepartment": "MED"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary"
+ },
+ "/obj/machinery/atmospherics/components/unary/heat_exchanger": {
+  "vars": {
+   "iconState": "he1",
+   "name": "heat exchanger",
+   "desc": "Exchanges heat between two input gases. Set up for fast heat transfer.",
+   "canUnwrench": true,
+   "shiftUnderlayOnly": false,
+   "layer": 2.5,
+   "partner": null,
+   "pipeState": "heunary"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary"
+ },
+ "/obj/machinery/atmospherics/components/unary/heat_exchanger/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "he_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/heat_exchanger"
+ },
+ "/obj/machinery/atmospherics/components/unary/heat_exchanger/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "he_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/heat_exchanger"
+ },
+ "/obj/machinery/atmospherics/components/unary/outlet_injector": {
+  "vars": {
+   "iconState": "inje_map-2",
+   "name": "air injector",
+   "desc": "Has a valve and pump attached to it.",
+   "usePower": 1,
+   "canUnwrench": true,
+   "shiftUnderlayOnly": false,
+   "resistanceFlags": 50,
+   "injecting": 0,
+   "volumeRate": 50,
+   "frequency": 0,
+   "id": null,
+   "level": 1,
+   "layer": 2.46,
+   "pipeState": "injector"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary"
+ },
+ "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos": {
+  "vars": {
+   "frequency": 1441,
+   "on": true,
+   "volumeRate": 200
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/outlet_injector"
+ },
+ "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos/air_input": {
+  "vars": {
+   "name": "air mix tank input injector",
+   "id": "air_in"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos"
+ },
+ "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos/atmos_waste": {
+  "vars": {
+   "name": "atmos waste outlet injector",
+   "id": "atmos-waste_out"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos"
+ },
+ "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos/carbon_input": {
+  "vars": {
+   "name": "carbon dioxide tank input injector",
+   "id": "co2_in"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos"
+ },
+ "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos/engine_waste": {
+  "vars": {
+   "name": "engine outlet injector",
+   "id": "engine-waste_out"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos"
+ },
+ "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos/incinerator_input": {
+  "vars": {
+   "name": "incinerator chamber input injector",
+   "id": "incinerator_in"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos"
+ },
+ "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos/mix_input": {
+  "vars": {
+   "name": "mix tank input injector",
+   "id": "mix_in"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos"
+ },
+ "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos/nitrogen_input": {
+  "vars": {
+   "name": "nitrogen tank input injector",
+   "id": "n2_in"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos"
+ },
+ "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos/nitrous_input": {
+  "vars": {
+   "name": "nitrous oxide tank input injector",
+   "id": "n2o_in"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos"
+ },
+ "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos/oxygen_input": {
+  "vars": {
+   "name": "oxygen tank input injector",
+   "id": "o2_in"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos"
+ },
+ "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos/toxin_input": {
+  "vars": {
+   "name": "plasma tank input injector",
+   "id": "tox_in"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos"
+ },
+ "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos/toxins_mixing_input": {
+  "vars": {
+   "name": "toxins mixing input injector",
+   "id": "toxinslab_in"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/outlet_injector/atmos"
+ },
+ "/obj/machinery/atmospherics/components/unary/outlet_injector/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "inje_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/outlet_injector"
+ },
+ "/obj/machinery/atmospherics/components/unary/outlet_injector/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "inje_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/outlet_injector"
+ },
+ "/obj/machinery/atmospherics/components/unary/outlet_injector/on": {
+  "vars": {
+   "on": true
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/outlet_injector"
+ },
+ "/obj/machinery/atmospherics/components/unary/outlet_injector/on/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "inje_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/outlet_injector/on"
+ },
+ "/obj/machinery/atmospherics/components/unary/outlet_injector/on/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "inje_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/outlet_injector/on"
+ },
+ "/obj/machinery/atmospherics/components/unary/portables_connector": {
+  "vars": {
+   "iconState": "connector_map-2",
+   "name": "connector port",
+   "desc": "For connecting portables devices related to atmospherics control.",
+   "canUnwrench": true,
+   "usePower": 0,
+   "level": 0,
+   "layer": 2.48,
+   "pipeFlags": 2,
+   "pipeState": "connector"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary"
+ },
+ "/obj/machinery/atmospherics/components/unary/portables_connector/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "connector_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/portables_connector"
+ },
+ "/obj/machinery/atmospherics/components/unary/portables_connector/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "connector_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/portables_connector"
+ },
+ "/obj/machinery/atmospherics/components/unary/portables_connector/visible": {
+  "vars": {
+   "level": 2
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/portables_connector"
+ },
+ "/obj/machinery/atmospherics/components/unary/portables_connector/visible/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "connector_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/portables_connector/visible"
+ },
+ "/obj/machinery/atmospherics/components/unary/portables_connector/visible/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "connector_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/portables_connector/visible"
+ },
+ "/obj/machinery/atmospherics/components/unary/tank": {
+  "vars": {
+   "icon": "icons/obj/atmospherics/pipes/pressure_tank.dmi",
+   "iconState": "generic",
+   "name": "pressure tank",
+   "desc": "A large vessel containing pressurized gas.",
+   "maxIntegrity": 800,
+   "density": true,
+   "layer": 3.3,
+   "pipeFlags": 2,
+   "volume": 10000,
+   "gasType": 0
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary"
+ },
+ "/obj/machinery/atmospherics/components/unary/tank/air": {
+  "vars": {
+   "iconState": "grey",
+   "name": "pressure tank (Air)"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/tank"
+ },
+ "/obj/machinery/atmospherics/components/unary/tank/carbon_dioxide": {
+  "vars": {
+   "gasType": {
+    "$type": "/datum/gas/carbon_dioxide"
+   }
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/tank"
+ },
+ "/obj/machinery/atmospherics/components/unary/tank/nitrogen": {
+  "vars": {
+   "iconState": "red",
+   "gasType": {
+    "$type": "/datum/gas/nitrogen"
+   }
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/tank"
+ },
+ "/obj/machinery/atmospherics/components/unary/tank/oxygen": {
+  "vars": {
+   "iconState": "blue",
+   "gasType": {
+    "$type": "/datum/gas/oxygen"
+   }
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/tank"
+ },
+ "/obj/machinery/atmospherics/components/unary/tank/toxins": {
+  "vars": {
+   "iconState": "orange",
+   "gasType": {
+    "$type": "/datum/gas/plasma"
+   }
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/tank"
+ },
+ "/obj/machinery/atmospherics/components/unary/thermomachine": {
+  "vars": {
+   "icon": "icons/obj/atmospherics/components/thermomachine.dmi",
+   "iconState": "freezer",
+   "name": "thermomachine",
+   "desc": "Heats or cools gas in connected pipes.",
+   "density": true,
+   "maxIntegrity": 300,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 100,
+    "bomb": 0,
+    "bio": 100,
+    "rad": 100,
+    "fire": 80,
+    "acid": 30
+   },
+   "layer": 3,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/thermomachine"
+   },
+   "pipeFlags": 6,
+   "iconStateOff": "freezer",
+   "iconStateOn": "freezer_1",
+   "iconStateOpen": "freezer-o",
+   "minTemperature": 0,
+   "maxTemperature": 0,
+   "targetTemperature": 293.15,
+   "heatCapacity": 0,
+   "interactive": true
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary"
+ },
+ "/obj/machinery/atmospherics/components/unary/thermomachine/freezer": {
+  "vars": {
+   "name": "freezer",
+   "iconState": "freezer",
+   "iconStateOff": "freezer",
+   "iconStateOn": "freezer_1",
+   "iconStateOpen": "freezer-o",
+   "maxTemperature": 293.15,
+   "minTemperature": 170,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/thermomachine/freezer"
+   }
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/thermomachine"
+ },
+ "/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on": {
+  "vars": {
+   "on": true,
+   "iconState": "freezer_1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/thermomachine/freezer"
+ },
+ "/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/coldroom": {
+  "vars": {
+   "name": "cold room freezer"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on"
+ },
+ "/obj/machinery/atmospherics/components/unary/thermomachine/heater": {
+  "vars": {
+   "name": "heater",
+   "iconState": "heater",
+   "iconStateOff": "heater",
+   "iconStateOn": "heater_1",
+   "iconStateOpen": "heater-o",
+   "maxTemperature": 140,
+   "minTemperature": 293.15,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/thermomachine/heater"
+   }
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/thermomachine"
+ },
+ "/obj/machinery/atmospherics/components/unary/thermomachine/heater/on": {
+  "vars": {
+   "on": true,
+   "iconState": "heater_1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/thermomachine/heater"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump": {
+  "vars": {
+   "iconState": "vent_map-2",
+   "name": "air vent",
+   "desc": "Has a valve and pump attached to it.",
+   "usePower": 1,
+   "canUnwrench": true,
+   "welded": false,
+   "level": 1,
+   "layer": 2.46,
+   "idTag": null,
+   "pumpDirection": 1,
+   "pressureChecks": 1,
+   "externalPressureBound": 101.325,
+   "internalPressureBound": 0,
+   "frequency": 1439,
+   "pipeState": "uvent"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume": {
+  "vars": {
+   "name": "large air vent",
+   "powerChannel": 1
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "vent_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "map_vent-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/on": {
+  "vars": {
+   "on": true,
+   "iconState": "vent_map_on-2"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/on/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "vent_map_on-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/on"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/on/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "map_vent_on-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/on"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/siphon": {
+  "vars": {
+   "pumpDirection": 0,
+   "pressureChecks": 2,
+   "internalPressureBound": 2000,
+   "externalPressureBound": 0
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/siphon/atmos": {
+  "vars": {
+   "frequency": 1441,
+   "on": true,
+   "iconState": "vent_map_siphon_on-2"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/siphon"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/siphon/atmos/air_output": {
+  "vars": {
+   "name": "air mix tank output inlet",
+   "idTag": "air_out"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/siphon/atmos"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/siphon/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "vent_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/siphon"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/siphon/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "map_vent-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/siphon"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/siphon/on": {
+  "vars": {
+   "on": true,
+   "iconState": "vent_map_siphon_on-2"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/siphon"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/siphon/on/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "vent_map_siphon_on-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/siphon/on"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/siphon/on/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "vent_map_siphon_on-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/siphon/on"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "vent_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "vent_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/on": {
+  "vars": {
+   "on": true,
+   "iconState": "vent_map_on-2"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/on/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "vent_map_on-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/on"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/on/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "vent_map_on-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/on"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/siphon": {
+  "vars": {
+   "pumpDirection": 0,
+   "pressureChecks": 2,
+   "internalPressureBound": 4000,
+   "externalPressureBound": 0
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/atmos": {
+  "vars": {
+   "frequency": 1441,
+   "on": true,
+   "iconState": "vent_map_siphon_on-2"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/siphon"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/atmos/carbon_output": {
+  "vars": {
+   "name": "carbon dioxide tank output inlet",
+   "idTag": "co2_out"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/atmos"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/atmos/incinerator_output": {
+  "vars": {
+   "name": "incinerator chamber output inlet",
+   "idTag": "incinerator_out",
+   "frequency": 1439
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/atmos"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/atmos/mix_output": {
+  "vars": {
+   "name": "mix tank output inlet",
+   "idTag": "mix_out"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/atmos"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/atmos/nitrogen_output": {
+  "vars": {
+   "name": "nitrogen tank output inlet",
+   "idTag": "n2_out"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/atmos"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/atmos/nitrous_output": {
+  "vars": {
+   "name": "nitrous oxide tank output inlet",
+   "idTag": "n2o_out"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/atmos"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/atmos/oxygen_output": {
+  "vars": {
+   "name": "oxygen tank output inlet",
+   "idTag": "o2_out"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/atmos"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/atmos/toxin_output": {
+  "vars": {
+   "name": "plasma tank output inlet",
+   "idTag": "tox_out"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/atmos"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/atmos/toxins_mixing_output": {
+  "vars": {
+   "name": "toxins mixing output inlet",
+   "idTag": "toxinslab_out",
+   "frequency": 1439
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/atmos"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "vent_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/siphon"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "vent_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/siphon"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/on": {
+  "vars": {
+   "on": true,
+   "iconState": "vent_map_siphon_on-2"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/siphon"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/on/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "vent_map_siphon_on-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/on"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/on/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "vent_map_siphon_on-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_pump/siphon/on"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_scrubber": {
+  "vars": {
+   "iconState": "scrub_map-2",
+   "name": "air scrubber",
+   "desc": "Has a valve and pump attached to it.",
+   "usePower": 1,
+   "idlePowerUsage": 10,
+   "activePowerUsage": 60,
+   "canUnwrench": true,
+   "welded": false,
+   "level": 1,
+   "layer": 2.46,
+   "idTag": null,
+   "scrubbing": 1,
+   "filterTypes": [
+    {
+     "$type": "/datum/gas/carbon_dioxide"
+    }
+   ],
+   "volumeRate": 200,
+   "widenet": 0,
+   "adjacentTurfs": [],
+   "frequency": 1439,
+   "pipeState": "scrubber"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_scrubber/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "scrub_map-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_scrubber"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_scrubber/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "scrub_map-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_scrubber"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_scrubber/on": {
+  "vars": {
+   "on": true,
+   "iconState": "scrub_map_on-2"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_scrubber"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "scrub_map_on-1"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on"
+ },
+ "/obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "scrub_map_on-3"
+  },
+  "parent": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on"
+ },
+ "/obj/machinery/atmospherics/miner": {
+  "vars": {
+   "name": "gas miner",
+   "desc": "Gasses mined from the gas giant below (above?) flow out through this massive vent.",
+   "icon": "icons/obj/atmospherics/components/miners.dmi",
+   "iconState": "miner",
+   "density": false,
+   "resistanceFlags": 98,
+   "spawnId": null,
+   "spawnTemp": 293.15,
+   "spawnMol": 1039.8380346430006,
+   "maxExtMol": 1e+31,
+   "maxExtKpa": 6500,
+   "overlayColor": "#FFFFFF",
+   "active": true,
+   "powerDraw": 0,
+   "powerDrawStatic": 2000,
+   "powerDrawDynamicMolCoeff": 5,
+   "powerDrawDynamicKpaCoeff": 0.5,
+   "broken": false,
+   "brokenMessage": "ERROR",
+   "idlePowerUsage": 150,
+   "activePowerUsage": 2000
+  },
+  "parent": "/obj/machinery/atmospherics"
+ },
+ "/obj/machinery/atmospherics/miner/bz": {
+  "vars": {
+   "name": " BZ Gas Miner",
+   "overlayColor": "#FAFF00",
+   "spawnId": {
+    "$type": "/datum/gas/bz"
+   }
+  },
+  "parent": "/obj/machinery/atmospherics/miner"
+ },
+ "/obj/machinery/atmospherics/miner/carbon_dioxide": {
+  "vars": {
+   "name": " CO2 Gas Miner",
+   "overlayColor": "#CDCDCD",
+   "spawnId": {
+    "$type": "/datum/gas/carbon_dioxide"
+   }
+  },
+  "parent": "/obj/machinery/atmospherics/miner"
+ },
+ "/obj/machinery/atmospherics/miner/n2o": {
+  "vars": {
+   "name": " N2O Gas Miner",
+   "overlayColor": "#FFCCCC",
+   "spawnId": {
+    "$type": "/datum/gas/nitrous_oxide"
+   }
+  },
+  "parent": "/obj/machinery/atmospherics/miner"
+ },
+ "/obj/machinery/atmospherics/miner/nitrogen": {
+  "vars": {
+   "name": " N2 Gas Miner",
+   "overlayColor": "#CCFFCC",
+   "spawnId": {
+    "$type": "/datum/gas/nitrogen"
+   }
+  },
+  "parent": "/obj/machinery/atmospherics/miner"
+ },
+ "/obj/machinery/atmospherics/miner/oxygen": {
+  "vars": {
+   "name": " O2 Gas Miner",
+   "overlayColor": "#007FFF",
+   "spawnId": {
+    "$type": "/datum/gas/oxygen"
+   }
+  },
+  "parent": "/obj/machinery/atmospherics/miner"
+ },
+ "/obj/machinery/atmospherics/miner/toxins": {
+  "vars": {
+   "name": " Plasma Gas Miner",
+   "overlayColor": "#FF0000",
+   "spawnId": {
+    "$type": "/datum/gas/plasma"
+   }
+  },
+  "parent": "/obj/machinery/atmospherics/miner"
+ },
+ "/obj/machinery/atmospherics/miner/water_vapor": {
+  "vars": {
+   "name": " Water Vapor Gas Miner",
+   "overlayColor": "#99928E",
+   "spawnId": {
+    "$type": "/datum/gas/water_vapor"
+   }
+  },
+  "parent": "/obj/machinery/atmospherics/miner"
+ },
+ "/obj/machinery/atmospherics/pipe": {
+  "vars": {
+   "volume": 0,
+   "level": 1,
+   "usePower": 0,
+   "canUnwrench": 1,
+   "parent": null,
+   "canBuckle": 1,
+   "buckleRequiresRestraints": 1,
+   "buckleLying": -1
+  },
+  "parent": "/obj/machinery/atmospherics"
+ },
+ "/obj/machinery/atmospherics/pipe/heat_exchanging": {
+  "vars": {
+   "level": 2,
+   "minimumTemperatureDifference": 20,
+   "thermalConductivity": 0.1,
+   "color": "#404040",
+   "buckleLying": -1,
+   "iconTemperature": 293.15,
+   "resistanceFlags": 3
+  },
+  "parent": "/obj/machinery/atmospherics/pipe"
+ },
+ "/obj/machinery/atmospherics/pipe/heat_exchanging/junction": {
+  "vars": {
+   "icon": "icons/obj/atmospherics/pipes/he-junction.dmi",
+   "iconState": "pipe11-2",
+   "name": "junction",
+   "desc": "A one meter junction that connects regular and heat-exchanging pipe.",
+   "minimumTemperatureDifference": 300,
+   "thermalConductivity": 0.0,
+   "dir": 2,
+   "deviceType": 2,
+   "constructionType": {
+    "$type": "/obj/item/pipe/directional"
+   },
+   "pipeState": "junction"
+  },
+  "parent": "/obj/machinery/atmospherics/pipe/heat_exchanging"
+ },
+ "/obj/machinery/atmospherics/pipe/heat_exchanging/junction/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "pipe11-1"
+  },
+  "parent": "/obj/machinery/atmospherics/pipe/heat_exchanging/junction"
+ },
+ "/obj/machinery/atmospherics/pipe/heat_exchanging/junction/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "pipe11-3"
+  },
+  "parent": "/obj/machinery/atmospherics/pipe/heat_exchanging/junction"
+ },
+ "/obj/machinery/atmospherics/pipe/heat_exchanging/manifold": {
+  "vars": {
+   "icon": "icons/obj/atmospherics/pipes/he-manifold.dmi",
+   "iconState": "manifold-2",
+   "name": "pipe manifold",
+   "desc": "A manifold composed of regular pipes.",
+   "dir": 2,
+   "initializeDirections": 13,
+   "deviceType": 3,
+   "constructionType": {
+    "$type": "/obj/item/pipe/trinary"
+   },
+   "pipeState": "he_manifold"
+  },
+  "parent": "/obj/machinery/atmospherics/pipe/heat_exchanging"
+ },
+ "/obj/machinery/atmospherics/pipe/heat_exchanging/manifold/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "manifold-1"
+  },
+  "parent": "/obj/machinery/atmospherics/pipe/heat_exchanging/manifold"
+ },
+ "/obj/machinery/atmospherics/pipe/heat_exchanging/manifold/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "manifold-3"
+  },
+  "parent": "/obj/machinery/atmospherics/pipe/heat_exchanging/manifold"
+ },
+ "/obj/machinery/atmospherics/pipe/heat_exchanging/manifold4w": {
+  "vars": {
+   "icon": "icons/obj/atmospherics/pipes/he-manifold.dmi",
+   "iconState": "manifold4w-2",
+   "name": "4-way pipe manifold",
+   "desc": "A manifold composed of heat-exchanging pipes.",
+   "initializeDirections": 15,
+   "deviceType": 4,
+   "constructionType": {
+    "$type": "/obj/item/pipe/quaternary"
+   },
+   "pipeState": "he_manifold4w"
+  },
+  "parent": "/obj/machinery/atmospherics/pipe/heat_exchanging"
+ },
+ "/obj/machinery/atmospherics/pipe/heat_exchanging/manifold4w/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "manifold4w-1"
+  },
+  "parent": "/obj/machinery/atmospherics/pipe/heat_exchanging/manifold4w"
+ },
+ "/obj/machinery/atmospherics/pipe/heat_exchanging/manifold4w/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "manifold4w-3"
+  },
+  "parent": "/obj/machinery/atmospherics/pipe/heat_exchanging/manifold4w"
+ },
+ "/obj/machinery/atmospherics/pipe/heat_exchanging/simple": {
+  "vars": {
+   "icon": "icons/obj/atmospherics/pipes/he-simple.dmi",
+   "iconState": "pipe11-2",
+   "name": "pipe",
+   "desc": "A one meter section of heat-exchanging pipe.",
+   "dir": 2,
+   "initializeDirections": 3,
+   "pipeFlags": 8,
+   "deviceType": 2,
+   "constructionType": {
+    "$type": "/obj/item/pipe/binary/bendable"
+   },
+   "pipeState": "he"
+  },
+  "parent": "/obj/machinery/atmospherics/pipe/heat_exchanging"
+ },
+ "/obj/machinery/atmospherics/pipe/heat_exchanging/simple/layer1": {
+  "vars": {
+   "pipingLayer": 1,
+   "iconState": "pipe11-1"
+  },
+  "parent": "/obj/machinery/atmospherics/pipe/heat_exchanging/simple"
+ },
+ "/obj/machinery/atmospherics/pipe/heat_exchanging/simple/layer3": {
+  "vars": {
+   "pipingLayer": 3,
+   "iconState": "pipe11-3"
+  },
+  "parent": "/obj/machinery/atmospherics/pipe/heat_exchanging/simple"
+ },
+ "/obj/machinery/atmospherics/pipe/layer_manifold": {
+  "vars": {
+   "name": "layer adaptor",
+   "icon": "icons/obj/atmospherics/pipes/manifold.dmi",
+   "iconState": "manifoldlayer",
+   "desc": "A special pipe to bridge pipe layers with.",
+   "dir": 2,
+   "initializeDirections": 3,
+   "pipeFlags": 13,
+   "pipingLayer": 2,
+   "deviceType": 0,
+   "volume": 260,
+   "constructionType": {
+    "$type": "/obj/item/pipe/binary"
+   },
+   "pipeState": "manifoldlayer"
+  },
+  "parent": "/obj/machinery/atmospherics/pipe"
+ },
+ "/obj/machinery/atmospherics/pipe/layer_manifold/visible": {
+  "vars": {
+   "level": 2,
+   "layer": 2.47
+  },
+  "parent": "/obj/machinery/atmospherics/pipe/layer_manifold"
+ },
+ "/obj/machinery/atmospherics/pipe/manifold": {
+  "vars": {
+   "icon": "icons/obj/atmospherics/pipes/manifold.dmi",
+   "iconState": "manifold-2",
+   "name": "pipe manifold",
+   "desc": "A manifold composed of regular pipes.",
+   "dir": 2,
+   "initializeDirections": 13,
+   "deviceType": 3,
+   "constructionType": {
+    "$type": "/obj/item/pipe/trinary"
+   },
+   "pipeState": "manifold"
+  },
+  "parent": "/obj/machinery/atmospherics/pipe"
+ },
+ "/obj/machinery/atmospherics/pipe/manifold4w": {
+  "vars": {
+   "icon": "icons/obj/atmospherics/pipes/manifold.dmi",
+   "iconState": "manifold4w-2",
+   "name": "4-way pipe manifold",
+   "desc": "A manifold composed of regular pipes.",
+   "initializeDirections": 15,
+   "deviceType": 4,
+   "constructionType": {
+    "$type": "/obj/item/pipe/quaternary"
+   },
+   "pipeState": "manifold4w"
+  },
+  "parent": "/obj/machinery/atmospherics/pipe"
+ },
+ "/obj/machinery/atmospherics/pipe/simple": {
+  "vars": {
+   "icon": "icons/obj/atmospherics/pipes/simple.dmi",
+   "iconState": "pipe11-2",
+   "name": "pipe",
+   "desc": "A one meter section of regular pipe.",
+   "dir": 2,
+   "initializeDirections": 3,
+   "pipeFlags": 8,
+   "deviceType": 2,
+   "constructionType": {
+    "$type": "/obj/item/pipe/binary/bendable"
+   },
+   "pipeState": "simple"
+  },
+  "parent": "/obj/machinery/atmospherics/pipe"
+ }
+}

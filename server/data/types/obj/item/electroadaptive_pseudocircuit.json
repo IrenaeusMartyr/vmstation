@@ -1,0 +1,18 @@
+{
+ "/obj/item/electroadaptive_pseudocircuit": {
+  "vars": {
+   "name": "electroadaptive pseudocircuit",
+   "desc": "An all-in-one circuit imprinter, designer, synthesizer, outfitter, creator, and chef. It can be used in place of any generic circuit board during construction.",
+   "icon": "icons/obj/module.dmi",
+   "iconState": "boris",
+   "wClass": 1,
+   "materials": {
+    "/datum/material/iron": 50,
+    "/datum/material/glass": 300
+   },
+   "recharging": false,
+   "circuits": 5
+  },
+  "parent": "/obj/item"
+ }
+}

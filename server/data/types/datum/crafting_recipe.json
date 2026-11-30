@@ -1,0 +1,5354 @@
+{
+ "/datum/crafting_recipe": {
+  "vars": {
+   "name": "",
+   "time": 30,
+   "category": "",
+   "subcategory": "",
+   "alwaysAvailible": true
+  },
+  "parent": "/datum"
+ },
+ "/datum/crafting_recipe/Firebot": {
+  "vars": {
+   "name": "Firebot",
+   "result": {
+    "$type": "/mob/living/simple_animal/bot/firebot"
+   },
+   "reqs": {
+    "/obj/item/extinguisher": 1,
+    "/obj/item/bodypart/r_arm/robot": 1,
+    "/obj/item/assembly/prox_sensor": 1,
+    "/obj/item/clothing/head/hardhat/red": 1
+   },
+   "time": 40,
+   "category": "Robots"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/IED": {
+  "vars": {
+   "name": "IED",
+   "result": {
+    "$type": "/obj/item/grenade/iedcasing"
+   },
+   "reqs": {
+    "/datum/reagent/fuel": 50,
+    "/obj/item/stack/cable_coil": 1,
+    "/obj/item/assembly/igniter": 1,
+    "/obj/item/reagent_containers/food/drinks/soda_cans": 1
+   },
+   "parts": {
+    "/obj/item/reagent_containers/food/drinks/soda_cans": 1
+   },
+   "time": 15,
+   "category": "Weaponry",
+   "subcategory": "Weapons"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/aispook": {
+  "vars": {
+   "name": "intelliLantern",
+   "result": {
+    "$type": "/obj/item/aicard/aispook"
+   },
+   "time": 30,
+   "tools": [
+    "wirecutter"
+   ],
+   "reqs": {
+    "/obj/item/aicard": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/pumpkin": 1,
+    "/obj/item/stack/cable_coil": 5
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/aitater": {
+  "vars": {
+   "name": "intelliTater",
+   "result": {
+    "$type": "/obj/item/aicard/aitater"
+   },
+   "time": 30,
+   "tools": [
+    "wirecutter"
+   ],
+   "reqs": {
+    "/obj/item/aicard": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/potato": 1,
+    "/obj/item/stack/cable_coil": 5
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/beergoggles": {
+  "vars": {
+   "name": "Beer Goggles",
+   "result": {
+    "$type": "/obj/item/clothing/glasses/sunglasses/reagent"
+   },
+   "time": 20,
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "reqs": {
+    "/obj/item/clothing/glasses/science": 1,
+    "/obj/item/clothing/glasses/sunglasses": 1,
+    "/obj/item/stack/cable_coil": 5
+   },
+   "category": "Clothing"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/beergogglesremoval": {
+  "vars": {
+   "name": "Beer Goggles removal",
+   "result": {
+    "$type": "/obj/item/clothing/glasses/sunglasses"
+   },
+   "time": 20,
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "reqs": {
+    "/obj/item/clothing/glasses/sunglasses/reagent": 1
+   },
+   "category": "Clothing"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/blackcarpet": {
+  "vars": {
+   "name": "Black Carpet",
+   "reqs": {
+    "/obj/item/stack/tile/carpet": 50,
+    "/obj/item/toy/crayon/black": 1
+   },
+   "result": {
+    "$type": "/obj/item/stack/tile/carpet/black/fifty"
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/boat": {
+  "vars": {
+   "name": "Goliath Hide Boat",
+   "result": {
+    "$type": "/obj/vehicle/ridden/lavaboat"
+   },
+   "reqs": {
+    "/obj/item/stack/sheet/animalhide/goliath_hide": 3
+   },
+   "time": 50,
+   "category": "Tribal"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/bola": {
+  "vars": {
+   "name": "Bola",
+   "result": {
+    "$type": "/obj/item/restraints/legcuffs/bola"
+   },
+   "reqs": {
+    "/obj/item/restraints/handcuffs/cable": 1,
+    "/obj/item/stack/sheet/metal": 6
+   },
+   "time": 20,
+   "category": "Weaponry",
+   "subcategory": "Weapons"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/bonearmor": {
+  "vars": {
+   "name": "Bone Armor",
+   "result": {
+    "$type": "/obj/item/clothing/suit/armor/bone"
+   },
+   "time": 30,
+   "reqs": {
+    "/obj/item/stack/sheet/bone": 6
+   },
+   "category": "Tribal"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/boneaxe": {
+  "vars": {
+   "name": "Bone Axe",
+   "result": {
+    "$type": "/obj/item/twohanded/fireaxe/boneaxe"
+   },
+   "time": 50,
+   "reqs": {
+    "/obj/item/stack/sheet/bone": 6,
+    "/obj/item/stack/sheet/sinew": 3
+   },
+   "category": "Tribal"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/bonecodpiece": {
+  "vars": {
+   "name": "Skull Codpiece",
+   "result": {
+    "$type": "/obj/item/clothing/accessory/skullcodpiece"
+   },
+   "time": 20,
+   "reqs": {
+    "/obj/item/stack/sheet/bone": 2,
+    "/obj/item/stack/sheet/animalhide/goliath_hide": 1
+   },
+   "category": "Tribal"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/bonedagger": {
+  "vars": {
+   "name": "Bone Dagger",
+   "result": {
+    "$type": "/obj/item/kitchen/knife/combat/bone"
+   },
+   "time": 20,
+   "reqs": {
+    "/obj/item/stack/sheet/bone": 2
+   },
+   "category": "Tribal"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/bonespear": {
+  "vars": {
+   "name": "Bone Spear",
+   "result": {
+    "$type": "/obj/item/twohanded/bonespear"
+   },
+   "time": 30,
+   "reqs": {
+    "/obj/item/stack/sheet/bone": 4,
+    "/obj/item/stack/sheet/sinew": 1
+   },
+   "category": "Tribal"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/bonetalisman": {
+  "vars": {
+   "name": "Bone Talisman",
+   "result": {
+    "$type": "/obj/item/clothing/accessory/talisman"
+   },
+   "time": 20,
+   "reqs": {
+    "/obj/item/stack/sheet/bone": 2,
+    "/obj/item/stack/sheet/sinew": 1
+   },
+   "category": "Tribal"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/bonfire": {
+  "vars": {
+   "name": "Bonfire",
+   "time": 60,
+   "reqs": {
+    "/obj/item/grown/log": 5
+   },
+   "result": {
+    "$type": "/obj/structure/bonfire"
+   },
+   "category": "Tribal"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/bracers": {
+  "vars": {
+   "name": "Bone Bracers",
+   "result": {
+    "$type": "/obj/item/clothing/gloves/bracer"
+   },
+   "time": 20,
+   "reqs": {
+    "/obj/item/stack/sheet/bone": 2,
+    "/obj/item/stack/sheet/sinew": 1
+   },
+   "category": "Tribal"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/cargo_banner": {
+  "vars": {
+   "name": "Cargonia Banner",
+   "result": {
+    "$type": "/obj/item/banner/cargo/mundane"
+   },
+   "time": 40,
+   "reqs": {
+    "/obj/item/stack/rods": 2,
+    "/obj/item/clothing/under/rank/cargo/tech": 1
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/catwhip": {
+  "vars": {
+   "name": "Cat O' Nine Tails",
+   "result": {
+    "$type": "/obj/item/melee/chainofcommand/tailwhip/kitty"
+   },
+   "reqs": {
+    "/obj/item/organ/tail/cat": 1,
+    "/obj/item/stack/cable_coil": 1
+   },
+   "time": 40,
+   "category": "Weaponry",
+   "subcategory": "Weapons"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/chainsaw": {
+  "vars": {
+   "name": "Chainsaw",
+   "result": {
+    "$type": "/obj/item/twohanded/required/chainsaw"
+   },
+   "reqs": {
+    "/obj/item/circular_saw": 1,
+    "/obj/item/stack/cable_coil": 3,
+    "/obj/item/stack/sheet/plasteel": 5
+   },
+   "tools": [
+    "welder"
+   ],
+   "time": 50,
+   "category": "Weaponry",
+   "subcategory": "Weapons"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/chaplain_hood": {
+  "vars": {
+   "name": "Follower Hoodie",
+   "result": {
+    "$type": "/obj/item/clothing/suit/hooded/chaplain_hoodie"
+   },
+   "time": 10,
+   "tools": [
+    {
+     "$type": "/obj/item/clothing/suit/hooded/chaplain_hoodie"
+    },
+    {
+     "$type": "/obj/item/storage/book/bible"
+    }
+   ],
+   "reqs": {
+    "/obj/item/stack/sheet/cloth": 4
+   },
+   "category": "Clothing"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/chemical_payload": {
+  "vars": {
+   "name": "Chemical Payload (C4)",
+   "result": {
+    "$type": "/obj/item/bombcore/chemical"
+   },
+   "reqs": {
+    "/obj/item/stock_parts/matter_bin": 1,
+    "/obj/item/grenade/c4": 1,
+    "/obj/item/grenade/chem_grenade": 2
+   },
+   "parts": {
+    "/obj/item/stock_parts/matter_bin": 1,
+    "/obj/item/grenade/chem_grenade": 2
+   },
+   "time": 30,
+   "category": "Weaponry",
+   "subcategory": "Weapons"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/chemical_payload2": {
+  "vars": {
+   "name": "Chemical Payload (Gibtonite)",
+   "result": {
+    "$type": "/obj/item/bombcore/chemical"
+   },
+   "reqs": {
+    "/obj/item/stock_parts/matter_bin": 1,
+    "/obj/item/twohanded/required/gibtonite": 1,
+    "/obj/item/grenade/chem_grenade": 2
+   },
+   "parts": {
+    "/obj/item/stock_parts/matter_bin": 1,
+    "/obj/item/grenade/chem_grenade": 2
+   },
+   "time": 50,
+   "category": "Weaponry",
+   "subcategory": "Weapons"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/cleanbot": {
+  "vars": {
+   "name": "Cleanbot",
+   "result": {
+    "$type": "/mob/living/simple_animal/bot/cleanbot"
+   },
+   "reqs": {
+    "/obj/item/reagent_containers/glass/bucket": 1,
+    "/obj/item/assembly/prox_sensor": 1,
+    "/obj/item/bodypart/r_arm/robot": 1
+   },
+   "time": 40,
+   "category": "Robots"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/command_banner": {
+  "vars": {
+   "name": "Command Banner",
+   "result": {
+    "$type": "/obj/item/banner/command/mundane"
+   },
+   "time": 40,
+   "reqs": {
+    "/obj/item/stack/rods": 2,
+    "/obj/item/clothing/under/rank/captain/parade": 1
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/cowboyboots": {
+  "vars": {
+   "name": "Cowboy Boots",
+   "result": {
+    "$type": "/obj/item/clothing/shoes/cowboy"
+   },
+   "reqs": {
+    "/obj/item/stack/sheet/leather": 2
+   },
+   "time": 45,
+   "category": "Clothing"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/dragonsbreath": {
+  "vars": {
+   "name": "Dragonsbreath Shell",
+   "result": {
+    "$type": "/obj/item/ammo_casing/shotgun/dragonsbreath"
+   },
+   "reqs": {
+    "/obj/item/ammo_casing/shotgun/techshell": 1,
+    "/datum/reagent/phosphorus": 5
+   },
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 5,
+   "category": "Weaponry",
+   "subcategory": "Ammunition"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/drakecloak": {
+  "vars": {
+   "name": "Ash Drake Armour",
+   "result": {
+    "$type": "/obj/item/clothing/suit/hooded/cloak/drake"
+   },
+   "time": 60,
+   "reqs": {
+    "/obj/item/stack/sheet/bone": 10,
+    "/obj/item/stack/sheet/sinew": 2,
+    "/obj/item/stack/sheet/animalhide/ashdrake": 5
+   },
+   "category": "Tribal"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/durathread_bandana": {
+  "vars": {
+   "name": "Durathread Bandana",
+   "result": {
+    "$type": "/obj/item/clothing/mask/bandana/durathread"
+   },
+   "reqs": {
+    "/obj/item/stack/sheet/durathread": 1
+   },
+   "time": 25,
+   "category": "Clothing"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/durathread_beanie": {
+  "vars": {
+   "name": "Durathread Beanie",
+   "result": {
+    "$type": "/obj/item/clothing/head/beanie/durathread"
+   },
+   "reqs": {
+    "/obj/item/stack/sheet/durathread": 2
+   },
+   "time": 40,
+   "category": "Clothing"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/durathread_beret": {
+  "vars": {
+   "name": "Durathread Beret",
+   "result": {
+    "$type": "/obj/item/clothing/head/beret/durathread"
+   },
+   "reqs": {
+    "/obj/item/stack/sheet/durathread": 2
+   },
+   "time": 40,
+   "category": "Clothing"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/durathread_helmet": {
+  "vars": {
+   "name": "Durathread Helmet",
+   "result": {
+    "$type": "/obj/item/clothing/head/helmet/durathread"
+   },
+   "reqs": {
+    "/obj/item/stack/sheet/durathread": 4,
+    "/obj/item/stack/sheet/leather": 5
+   },
+   "time": 40,
+   "category": "Clothing"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/durathread_jumpsuit": {
+  "vars": {
+   "name": "Durathread Jumpsuit",
+   "result": {
+    "$type": "/obj/item/clothing/under/misc/durathread"
+   },
+   "reqs": {
+    "/obj/item/stack/sheet/durathread": 4
+   },
+   "time": 40,
+   "category": "Clothing"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/durathread_vest": {
+  "vars": {
+   "name": "Durathread Vest",
+   "result": {
+    "$type": "/obj/item/clothing/suit/armor/vest/durathread"
+   },
+   "reqs": {
+    "/obj/item/stack/sheet/durathread": 5,
+    "/obj/item/stack/sheet/leather": 4
+   },
+   "time": 50,
+   "category": "Clothing"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/ed209": {
+  "vars": {
+   "name": "ED209",
+   "result": {
+    "$type": "/mob/living/simple_animal/bot/ed209"
+   },
+   "reqs": {
+    "/obj/item/robot_suit": 1,
+    "/obj/item/clothing/head/helmet": 1,
+    "/obj/item/clothing/suit/armor/vest": 1,
+    "/obj/item/bodypart/l_leg/robot": 1,
+    "/obj/item/bodypart/r_leg/robot": 1,
+    "/obj/item/stack/sheet/metal": 1,
+    "/obj/item/stack/cable_coil": 1,
+    "/obj/item/gun/energy/e_gun/dragnet": 1,
+    "/obj/item/stock_parts/cell": 1,
+    "/obj/item/assembly/prox_sensor": 1
+   },
+   "tools": [
+    "welder",
+    "screwdriver"
+   ],
+   "time": 60,
+   "category": "Robots"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/engineering_banner": {
+  "vars": {
+   "name": "Engitopia Banner",
+   "result": {
+    "$type": "/obj/item/banner/engineering/mundane"
+   },
+   "time": 40,
+   "reqs": {
+    "/obj/item/stack/rods": 2,
+    "/obj/item/clothing/under/rank/engineering/engineer": 1
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/extendohand": {
+  "vars": {
+   "name": "Extendo-Hand",
+   "reqs": {
+    "/obj/item/bodypart/r_arm/robot": 1,
+    "/obj/item/clothing/gloves/boxing": 1
+   },
+   "result": {
+    "$type": "/obj/item/extendohand"
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/fannypack": {
+  "vars": {
+   "name": "Fannypack",
+   "result": {
+    "$type": "/obj/item/storage/belt/fannypack"
+   },
+   "reqs": {
+    "/obj/item/stack/sheet/cloth": 2,
+    "/obj/item/stack/sheet/leather": 1
+   },
+   "time": 20,
+   "category": "Clothing"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/fermenting_barrel": {
+  "vars": {
+   "name": "Wooden Barrel",
+   "result": {
+    "$type": "/obj/structure/fermenting_barrel"
+   },
+   "reqs": {
+    "/obj/item/stack/sheet/mineral/wood": 30
+   },
+   "time": 50,
+   "category": "Tribal"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/firebrand": {
+  "vars": {
+   "name": "Firebrand",
+   "result": {
+    "$type": "/obj/item/match/firebrand"
+   },
+   "time": 100,
+   "reqs": {
+    "/obj/item/stack/sheet/mineral/wood": 2
+   },
+   "category": "Tribal"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/flamethrower": {
+  "vars": {
+   "name": "Flamethrower",
+   "result": {
+    "$type": "/obj/item/flamethrower"
+   },
+   "reqs": {
+    "/obj/item/weldingtool": 1,
+    "/obj/item/assembly/igniter": 1,
+    "/obj/item/stack/rods": 1
+   },
+   "parts": {
+    "/obj/item/assembly/igniter": 1,
+    "/obj/item/weldingtool": 1
+   },
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 10,
+   "category": "Weaponry",
+   "subcategory": "Weapons"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/flashlight_eyes": {
+  "vars": {
+   "name": "Flashlight Eyes",
+   "result": {
+    "$type": "/obj/item/organ/eyes/robotic/flashlight"
+   },
+   "time": 10,
+   "reqs": {
+    "/obj/item/flashlight": 2,
+    "/obj/item/restraints/handcuffs/cable": 1
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/floorbot": {
+  "vars": {
+   "name": "Floorbot",
+   "result": {
+    "$type": "/mob/living/simple_animal/bot/floorbot"
+   },
+   "reqs": {
+    "/obj/item/storage/toolbox": 1,
+    "/obj/item/stack/tile/plasteel": 10,
+    "/obj/item/assembly/prox_sensor": 1,
+    "/obj/item/bodypart/r_arm/robot": 1
+   },
+   "time": 40,
+   "category": "Robots"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/food": {
+  "vars": {
+   "category": "Foods"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/food/aesirsalad": {
+  "vars": {
+   "name": "Aesir salad",
+   "reqs": {
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/ambrosia/deus": 3,
+    "/obj/item/reagent_containers/food/snacks/grown/apple/gold": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/salad/aesirsalad"
+   },
+   "subcategory": "Salads"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/amanitajelly": {
+  "vars": {
+   "name": "Amanita jelly",
+   "reqs": {
+    "/datum/reagent/consumable/ethanol/vodka": 5,
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/mushroom/amanita": 3
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/amanitajelly"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/amanitapie": {
+  "vars": {
+   "name": "Amanita pie",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pie/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/mushroom/amanita": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pie/amanita_pie"
+   },
+   "subcategory": "Pies"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/appendixburger": {
+  "vars": {
+   "name": "Appendix burger",
+   "reqs": {
+    "/obj/item/organ/appendix": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/appendix"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/apple_sc": {
+  "vars": {
+   "name": "Apple snowcone",
+   "reqs": {
+    "/obj/item/reagent_containers/food/drinks/sillycup": 1,
+    "/datum/reagent/water": 5,
+    "/datum/reagent/consumable/ice": 15,
+    "/datum/reagent/consumable/applejuice": 5
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/snowcones/apple"
+   },
+   "subcategory": "Frozen"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/applecake": {
+  "vars": {
+   "name": "Apple cake",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/store/cake/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/apple": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/store/cake/apple"
+   },
+   "subcategory": "Cakes"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/applepie": {
+  "vars": {
+   "name": "Apple pie",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pie/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/apple": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pie/applepie"
+   },
+   "subcategory": "Pies"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/arnold": {
+  "vars": {
+   "name": "Arnold pizza",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pizzabread": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/cutlet": 3,
+    "/obj/item/ammo_casing/c9mm": 8,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/tomato": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pizza/arnold"
+   },
+   "subcategory": "Pizzas"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/baconburger": {
+  "vars": {
+   "name": "Bacon Burger",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/meat/bacon": 3,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/baconburger"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/baguette": {
+  "vars": {
+   "name": "Baguette",
+   "time": 40,
+   "reqs": {
+    "/datum/reagent/consumable/sodiumchloride": 1,
+    "/datum/reagent/consumable/blackpepper": 1,
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/baguette"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/bananacreampie": {
+  "vars": {
+   "name": "Banana cream pie",
+   "reqs": {
+    "/datum/reagent/consumable/milk": 5,
+    "/obj/item/reagent_containers/food/snacks/pie/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/banana": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pie/cream"
+   },
+   "subcategory": "Pies"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/banananutbread": {
+  "vars": {
+   "name": "Banana nut bread",
+   "reqs": {
+    "/datum/reagent/consumable/milk": 5,
+    "/obj/item/reagent_containers/food/snacks/store/bread/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/boiledegg": 3,
+    "/obj/item/reagent_containers/food/snacks/grown/banana": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/store/bread/banana"
+   },
+   "subcategory": "Breads"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/baseballburger": {
+  "vars": {
+   "name": "Home run baseball burger",
+   "reqs": {
+    "/obj/item/melee/baseball_bat": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/baseball"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/bbpancakes": {
+  "vars": {
+   "name": "Blueberry pancake",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/berries": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pancakes/blueberry"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/beans": {
+  "vars": {
+   "name": "Beans",
+   "time": 40,
+   "reqs": {
+    "/datum/reagent/consumable/ketchup": 5,
+    "/obj/item/reagent_containers/food/snacks/grown/soybeans": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/beans"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/bearger": {
+  "vars": {
+   "name": "Bearger",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/meat/steak/bear": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/bearger"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/bearsteak": {
+  "vars": {
+   "name": "Filet migrawr",
+   "reqs": {
+    "$raw": "list( /datum/reagent/consumable/ethanol/manly_dorf = 5, /obj/item/reagent_containers/food/snacks/meat/steak/bear = 1, )"
+   },
+   "tools": [
+    {
+     "$type": "/obj/item/lighter"
+    }
+   ],
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/bearsteak"
+   },
+   "subcategory": "Meats"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/bearypie": {
+  "vars": {
+   "name": "Beary Pie",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pie/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/berries": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/steak/bear": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pie/bearypie"
+   },
+   "subcategory": "Pies"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/beefnoodle": {
+  "vars": {
+   "name": "Beef noodle",
+   "reqs": {
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/spaghetti/boiledspaghetti": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/cutlet": 2,
+    "/obj/item/reagent_containers/food/snacks/grown/cabbage": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/spaghetti/beefnoodle"
+   },
+   "subcategory": "Spaghettis"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/beetsoup": {
+  "vars": {
+   "name": "Beet soup",
+   "reqs": {
+    "$raw": "list( /datum/reagent/water = 10, /obj/item/reagent_containers/glass/bowl = 1, /obj/item/reagent_containers/food/snacks/grown/whitebeet = 1, /obj/item/reagent_containers/food/snacks/grown/cabbage = 1, )"
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/beet"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/berryclafoutis": {
+  "vars": {
+   "name": "Berry clafoutis",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pie/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/berries": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pie/berryclafoutis"
+   },
+   "subcategory": "Pies"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/berrymuffin": {
+  "vars": {
+   "name": "Berry muffin",
+   "reqs": {
+    "/datum/reagent/consumable/milk": 5,
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/berries": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/muffin/berry"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/bigbiteburger": {
+  "vars": {
+   "name": "Big bite burger",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/meat/steak/plain": 3,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/bigbite"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/birthdaycake": {
+  "vars": {
+   "name": "Birthday cake",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/store/cake/plain": 1,
+    "/obj/item/candle": 1,
+    "/datum/reagent/consumable/sugar": 5,
+    "/datum/reagent/consumable/caramel": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/store/cake/birthday"
+   },
+   "subcategory": "Cakes"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/blackburger": {
+  "vars": {
+   "name": "Black burger",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/meat/steak/plain": 1,
+    "/obj/item/toy/crayon/black": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/black"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/bloodsoup": {
+  "vars": {
+   "name": "Blood soup",
+   "reqs": {
+    "/datum/reagent/blood": 10,
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/tomato/blood": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/blood"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/blue_sc": {
+  "vars": {
+   "name": "Bluecherry snowcone",
+   "reqs": {
+    "/obj/item/reagent_containers/food/drinks/sillycup": 1,
+    "/datum/reagent/water": 5,
+    "/datum/reagent/consumable/ice": 15,
+    "/datum/reagent/consumable/bluecherryjelly": 5
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/snowcones/blue"
+   },
+   "subcategory": "Frozen"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/blueburger": {
+  "vars": {
+   "name": "Blue burger",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/meat/steak/plain": 1,
+    "/obj/item/toy/crayon/blue": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/blue"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/bluecherrycupcake": {
+  "vars": {
+   "name": "Blue cherry cupcake",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/bluecherries": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/bluecherrycupcake"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/blumpkinpie": {
+  "vars": {
+   "name": "Blumpkin pie",
+   "reqs": {
+    "/datum/reagent/consumable/milk": 5,
+    "/datum/reagent/consumable/sugar": 5,
+    "/obj/item/reagent_containers/food/snacks/pie/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/blumpkin": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pie/blumpkinpie"
+   },
+   "subcategory": "Pies"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/booberrymuffin": {
+  "vars": {
+   "name": "Booberry muffin",
+   "reqs": {
+    "/datum/reagent/consumable/milk": 5,
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/berries": 1,
+    "/obj/item/ectoplasm": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/muffin/booberry"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/brainburger": {
+  "vars": {
+   "name": "Brain burger",
+   "reqs": {
+    "/obj/item/organ/brain": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/brain"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/braincake": {
+  "vars": {
+   "name": "Brain cake",
+   "reqs": {
+    "/obj/item/organ/brain": 1,
+    "/obj/item/reagent_containers/food/snacks/store/cake/plain": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/store/cake/brain"
+   },
+   "subcategory": "Cakes"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/branrequests": {
+  "vars": {
+   "name": "Bran Requests Cereal",
+   "reqs": {
+    "$raw": "list( /obj/item/reagent_containers/food/snacks/grown/wheat = 1, /obj/item/reagent_containers/food/snacks/no_raisin = 1, )"
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/branrequests"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/briochecake": {
+  "vars": {
+   "name": "Brioche cake",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/store/cake/plain": 1,
+    "/datum/reagent/consumable/sugar": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/store/cake/brioche"
+   },
+   "category": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/burger": {
+  "vars": {
+   "name": "Burger",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/meat/steak/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/plain"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/burrito": {
+  "vars": {
+   "name": "Burrito",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/tortilla": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/soybeans": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burrito"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/butterbiscuit": {
+  "vars": {
+   "name": "Butter Biscuit",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/bun": 1,
+    "/obj/item/reagent_containers/food/snacks/butter": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/butterbiscuit"
+   },
+   "subcategory": "Breads"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/butterdog": {
+  "vars": {
+   "name": "Butterdog",
+   "reqs": {
+    "$raw": "list( /obj/item/reagent_containers/food/snacks/bun = 1, /obj/item/reagent_containers/food/snacks/butter = 3, )"
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/butterdog"
+   },
+   "subcategory": "Breads"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/butteredtoast": {
+  "vars": {
+   "name": "Buttered Toast",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/breadslice/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/butter": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/butteredtoast"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/butternoodles": {
+  "vars": {
+   "name": "Butter Noodles",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/spaghetti/boiledspaghetti": 1,
+    "/obj/item/reagent_containers/food/snacks/butter": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/spaghetti/butternoodles"
+   },
+   "subcategory": "Spaghettis"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/cak": {
+  "vars": {
+   "name": "Living cat/cake hybrid",
+   "reqs": {
+    "/obj/item/organ/brain": 1,
+    "/obj/item/organ/heart": 1,
+    "/obj/item/reagent_containers/food/snacks/store/cake/birthday": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/slab": 3,
+    "/datum/reagent/blood": 30,
+    "/datum/reagent/consumable/sprinkles": 5,
+    "/datum/reagent/teslium": 1
+   },
+   "result": {
+    "$type": "/mob/living/simple_animal/pet/cat/cak"
+   },
+   "subcategory": "Cakes"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/candiedapple": {
+  "vars": {
+   "name": "Candied apple",
+   "reqs": {
+    "/datum/reagent/consumable/caramel": 5,
+    "/obj/item/reagent_containers/food/snacks/grown/apple": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/candiedapple"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/carneburrito": {
+  "vars": {
+   "name": "Carne de asada burrito",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/tortilla": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/cutlet": 2,
+    "/obj/item/reagent_containers/food/snacks/grown/soybeans": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/carneburrito"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/carrotcake": {
+  "vars": {
+   "name": "Carrot cake",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/store/cake/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/carrot": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/store/cake/carrot"
+   },
+   "subcategory": "Cakes"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/ccpancakes": {
+  "vars": {
+   "name": "Chocolate chip pancake",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1,
+    "/obj/item/reagent_containers/food/snacks/chocolatebar": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pancakes/chocolatechip"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/chaosdonut": {
+  "vars": {
+   "name": "Chaos donut",
+   "reqs": {
+    "/datum/reagent/consumable/frostoil": 5,
+    "/datum/reagent/consumable/capsaicin": 5,
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/donut/chaos"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/chawanmushi": {
+  "vars": {
+   "name": "Chawanmushi",
+   "reqs": {
+    "/datum/reagent/water": 5,
+    "/datum/reagent/consumable/soysauce": 5,
+    "/obj/item/reagent_containers/food/snacks/boiledegg": 2,
+    "/obj/item/reagent_containers/food/snacks/grown/mushroom/chanterelle": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/chawanmushi"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/cheesecake": {
+  "vars": {
+   "name": "Cheese cake",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/store/cake/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/store/cake/cheese"
+   },
+   "subcategory": "Cakes"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/cheesyburrito": {
+  "vars": {
+   "name": "Cheesy burrito",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/tortilla": 1,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 2,
+    "/obj/item/reagent_containers/food/snacks/grown/soybeans": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/cheesyburrito"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/cheesyfries": {
+  "vars": {
+   "name": "Cheesy fries",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/fries": 1,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/cheesyfries"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/cheesynachos": {
+  "vars": {
+   "name": "Cheesy nachos",
+   "reqs": {
+    "/datum/reagent/consumable/sodiumchloride": 1,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 1,
+    "/obj/item/reagent_containers/food/snacks/tortilla": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/cheesynachos"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/cherrycupcake": {
+  "vars": {
+   "name": "Cherry cupcake",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/cherries": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/cherrycupcake"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/cherryjellydonut": {
+  "vars": {
+   "name": "Cherry jelly donut",
+   "reqs": {
+    "/datum/reagent/consumable/cherryjelly": 5,
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/donut/jelly/cherryjelly"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/cherrypie": {
+  "vars": {
+   "name": "Cherry pie",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pie/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/cherries": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pie/cherrypie"
+   },
+   "subcategory": "Pies"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/cherrysandwich": {
+  "vars": {
+   "name": "Jelly sandwich",
+   "reqs": {
+    "$raw": "list( /datum/reagent/consumable/cherryjelly = 5, /obj/item/reagent_containers/food/snacks/breadslice/plain = 2, )"
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/jellysandwich/cherry"
+   },
+   "subcategory": "Sandwiches"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/chococoin": {
+  "vars": {
+   "name": "Choco coin",
+   "reqs": {
+    "$raw": "list( /obj/item/coin = 1, /obj/item/reagent_containers/food/snacks/chocolatebar = 1, )"
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/chococoin"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/chococornet": {
+  "vars": {
+   "name": "Choco cornet",
+   "reqs": {
+    "/datum/reagent/consumable/sodiumchloride": 1,
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1,
+    "/obj/item/reagent_containers/food/snacks/chocolatebar": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/chococornet"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/chocolatebunny": {
+  "vars": {
+   "name": "Chocolate bunny",
+   "reqs": {
+    "/datum/reagent/consumable/sugar": 2,
+    "/obj/item/reagent_containers/food/snacks/chocolatebar": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/chocolatebunny"
+   },
+   "category": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/chocolatecake": {
+  "vars": {
+   "name": "Chocolate cake",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/store/cake/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/chocolatebar": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/store/cake/chocolate"
+   },
+   "subcategory": "Cakes"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/chocolateegg": {
+  "vars": {
+   "name": "Chocolate egg",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/boiledegg": 1,
+    "/obj/item/reagent_containers/food/snacks/chocolatebar": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/chocolateegg"
+   },
+   "subcategory": "Egg-Based Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/chocoorange": {
+  "vars": {
+   "name": "Choco orange",
+   "reqs": {
+    "$raw": "list( /obj/item/reagent_containers/food/snacks/grown/citrus/orange = 1, /obj/item/reagent_containers/food/snacks/chocolatebar = 1, )"
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/chocoorange"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/chowmein": {
+  "vars": {
+   "name": "Chowmein",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/spaghetti/boiledspaghetti": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/cutlet": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/cabbage": 2,
+    "/obj/item/reagent_containers/food/snacks/grown/carrot": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/spaghetti/chowmein"
+   },
+   "subcategory": "Spaghettis"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/citrusdelight": {
+  "vars": {
+   "name": "Citrus delight",
+   "reqs": {
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/citrus/lime": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/citrus/lemon": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/citrus/orange": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/salad/citrusdelight"
+   },
+   "subcategory": "Salads"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/clown_sc": {
+  "vars": {
+   "name": "Clown snowcone",
+   "reqs": {
+    "/obj/item/reagent_containers/food/drinks/sillycup": 1,
+    "/datum/reagent/water": 5,
+    "/datum/reagent/consumable/ice": 15,
+    "/datum/reagent/consumable/clownstears": 5
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/snowcones/clown"
+   },
+   "subcategory": "Frozen"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/clownburger": {
+  "vars": {
+   "name": "Clown burger",
+   "reqs": {
+    "/obj/item/clothing/mask/gas/clown_hat": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/clown"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/clownstears": {
+  "vars": {
+   "name": "Clowns tears",
+   "reqs": {
+    "/datum/reagent/water": 10,
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/banana": 1,
+    "/obj/item/stack/ore/bananium": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/clownstears"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/coldchili": {
+  "vars": {
+   "name": "Cold chili",
+   "reqs": {
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/cutlet": 2,
+    "/obj/item/reagent_containers/food/snacks/grown/icepepper": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/tomato": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/coldchili"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/copypasta": {
+  "vars": {
+   "name": "Copypasta",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/spaghetti/pastatomato": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/spaghetti/copypasta"
+   },
+   "subcategory": "Spaghettis"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/corgiburger": {
+  "vars": {
+   "name": "Corgi burger",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/meat/slab/corgi": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/corgi"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/cornedbeef": {
+  "vars": {
+   "name": "Corned beef",
+   "reqs": {
+    "/datum/reagent/consumable/sodiumchloride": 5,
+    "/obj/item/reagent_containers/food/snacks/meat/steak": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/cabbage": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/cornedbeef"
+   },
+   "subcategory": "Meats"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/cracker": {
+  "vars": {
+   "time": 15,
+   "name": "Cracker",
+   "reqs": {
+    "$raw": "list( /datum/reagent/consumable/sodiumchloride = 1, /obj/item/reagent_containers/food/snacks/pastrybase = 1, )"
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/cracker"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/creamcheesebread": {
+  "vars": {
+   "name": "Cream cheese bread",
+   "reqs": {
+    "/datum/reagent/consumable/milk": 5,
+    "/obj/item/reagent_containers/food/snacks/store/bread/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/store/bread/creamcheese"
+   },
+   "subcategory": "Breads"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/cubancarp": {
+  "vars": {
+   "name": "Cuban carp",
+   "reqs": {
+    "/datum/reagent/consumable/flour": 5,
+    "/obj/item/reagent_containers/food/snacks/grown/chili": 1,
+    "/obj/item/reagent_containers/food/snacks/carpmeat": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/cubancarp"
+   },
+   "subcategory": "Meats"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/cubannachos": {
+  "vars": {
+   "name": "Cuban nachos",
+   "reqs": {
+    "/datum/reagent/consumable/ketchup": 5,
+    "/obj/item/reagent_containers/food/snacks/grown/chili": 2,
+    "/obj/item/reagent_containers/food/snacks/tortilla": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/cubannachos"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/dankpizza": {
+  "vars": {
+   "name": "Dank pizza",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pizzabread": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/ambrosia/vulgaris": 3,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/tomato": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pizza/dank"
+   },
+   "subcategory": "Pizzas"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/dankpocket": {
+  "vars": {
+   "time": 15,
+   "name": "Dankpocket",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/cannabis": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/dankpocket"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/donkpocket": {
+  "vars": {
+   "time": 15,
+   "name": "Donkpocket",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1,
+    "/obj/item/reagent_containers/food/snacks/faggot": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/donkpocket"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/donkpocketpizza": {
+  "vars": {
+   "name": "Donkpocket pizza",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pizzabread": 1,
+    "/obj/item/reagent_containers/food/snacks/donkpocket/warm": 3,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/tomato": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pizza/donkpocket"
+   },
+   "subcategory": "Pizzas"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/donut": {
+  "vars": {
+   "time": 15,
+   "name": "Donut",
+   "reqs": {
+    "/datum/reagent/consumable/sugar": 1,
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/donut"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/donut/meat": {
+  "vars": {
+   "time": 15,
+   "name": "Meat donut",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/meat/slab": 1,
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/donut/meat"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food/donut"
+ },
+ "/datum/crafting_recipe/food/doubleratkebab": {
+  "vars": {
+   "name": "Double Rat Kebab",
+   "reqs": {
+    "/obj/item/stack/rods": 1,
+    "/obj/item/reagent_containers/food/snacks/deadmouse": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/kebab/rat/double"
+   },
+   "subcategory": "Meats"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/dulcedebatata": {
+  "vars": {
+   "name": "Dulce de batata",
+   "reqs": {
+    "/datum/reagent/consumable/vanilla": 5,
+    "/datum/reagent/water": 5,
+    "/obj/item/reagent_containers/food/snacks/grown/potato/sweet": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pie/dulcedebatata"
+   },
+   "subcategory": "Pies"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/eggbowl": {
+  "vars": {
+   "name": "Egg bowl",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/salad/boiledrice": 1,
+    "/obj/item/reagent_containers/food/snacks/boiledegg": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/carrot": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/corn": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/salad/eggbowl"
+   },
+   "subcategory": "Egg-Based Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/eggplantparm": {
+  "vars": {
+   "name": "Eggplant parmigiana",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 2,
+    "/obj/item/reagent_containers/food/snacks/grown/eggplant": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/eggplantparm"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/eggsbenedict": {
+  "vars": {
+   "name": "Eggs benedict",
+   "reqs": {
+    "$raw": "list( /obj/item/reagent_containers/food/snacks/friedegg = 1, /obj/item/reagent_containers/food/snacks/meat/steak = 1, /obj/item/reagent_containers/food/snacks/breadslice/plain = 1, )"
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/benedict"
+   },
+   "subcategory": "Egg-Based Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/empoweredburger": {
+  "vars": {
+   "name": "Empowered Burger",
+   "reqs": {
+    "/obj/item/stack/sheet/mineral/plasma": 2,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/empoweredburger"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/enchiladas": {
+  "vars": {
+   "name": "Enchiladas",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/meat/cutlet": 2,
+    "/obj/item/reagent_containers/food/snacks/grown/chili": 2,
+    "/obj/item/reagent_containers/food/snacks/tortilla": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/enchiladas"
+   },
+   "subcategory": "Meats"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/eyeballsoup": {
+  "vars": {
+   "name": "Eyeball soup",
+   "reqs": {
+    "/datum/reagent/water": 10,
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/tomato": 2,
+    "/obj/item/organ/eyes": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/tomato/eyeball"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/fishandchips": {
+  "vars": {
+   "name": "Fish and chips",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/fries": 1,
+    "/obj/item/reagent_containers/food/snacks/carpmeat": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/fishandchips"
+   },
+   "subcategory": "Meats"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/fishburger": {
+  "vars": {
+   "name": "Fish burger",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/carpmeat": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/fish"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/fishfingers": {
+  "vars": {
+   "name": "Fish fingers",
+   "reqs": {
+    "/datum/reagent/consumable/flour": 5,
+    "/obj/item/reagent_containers/food/snacks/bun": 1,
+    "/obj/item/reagent_containers/food/snacks/carpmeat": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/fishfingers"
+   },
+   "subcategory": "Meats"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/fivealarmburger": {
+  "vars": {
+   "name": "Five alarm burger",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/grown/ghost_chili": 2,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/fivealarm"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/flaverless_sc": {
+  "vars": {
+   "name": "Flaverless snowcone",
+   "reqs": {
+    "/obj/item/reagent_containers/food/drinks/sillycup": 1,
+    "/datum/reagent/water": 5,
+    "/datum/reagent/consumable/ice": 15
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/snowcones"
+   },
+   "subcategory": "Frozen"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/fortunecookie": {
+  "vars": {
+   "time": 15,
+   "name": "Fortune cookie",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1,
+    "/obj/item/paper": 1
+   },
+   "parts": {
+    "/obj/item/paper": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/fortunecookie"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/friedegg": {
+  "vars": {
+   "name": "Fried egg",
+   "reqs": {
+    "/datum/reagent/consumable/sodiumchloride": 1,
+    "/datum/reagent/consumable/blackpepper": 1,
+    "/obj/item/reagent_containers/food/snacks/egg": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/friedegg"
+   },
+   "subcategory": "Egg-Based Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/frostypie": {
+  "vars": {
+   "name": "Frosty pie",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pie/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/bluecherries": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pie/frostypie"
+   },
+   "subcategory": "Pies"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/fruitsalad": {
+  "vars": {
+   "name": "Fruit salad",
+   "reqs": {
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/citrus/orange": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/apple": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/grapes": 1,
+    "/obj/item/reagent_containers/food/snacks/watermelonslice": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/salad/fruit"
+   },
+   "subcategory": "Salads"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/fruitsalad_sc": {
+  "vars": {
+   "name": "Fruit Salad snowcone",
+   "reqs": {
+    "/obj/item/reagent_containers/food/drinks/sillycup": 1,
+    "/datum/reagent/water": 5,
+    "/datum/reagent/consumable/ice": 15,
+    "/datum/reagent/consumable/orangejuice": 5,
+    "/datum/reagent/consumable/limejuice": 5,
+    "/datum/reagent/consumable/lemonjuice": 5
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/snowcones/fruitsalad"
+   },
+   "subcategory": "Frozen"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/fudgedice": {
+  "vars": {
+   "name": "Fudge dice",
+   "reqs": {
+    "$raw": "list( /obj/item/dice = 1, /obj/item/reagent_containers/food/snacks/chocolatebar = 1, )"
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/fudgedice"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/fuegoburrito": {
+  "vars": {
+   "name": "Fuego plasma burrito",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/tortilla": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/ghost_chili": 2,
+    "/obj/item/reagent_containers/food/snacks/grown/soybeans": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/fuegoburrito"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/garlicbread": {
+  "vars": {
+   "name": "Garlic Bread",
+   "time": 40,
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/grown/garlic": 1,
+    "/obj/item/reagent_containers/food/snacks/breadslice/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/butter": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/garlicbread"
+   },
+   "subcategory": "Breads"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/ghostburger": {
+  "vars": {
+   "name": "Ghost burger",
+   "reqs": {
+    "/obj/item/ectoplasm": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/ghost"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/goldenappletart": {
+  "vars": {
+   "name": "Golden apple tart",
+   "reqs": {
+    "/datum/reagent/consumable/milk": 5,
+    "/datum/reagent/consumable/sugar": 5,
+    "/obj/item/reagent_containers/food/snacks/pie/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/apple/gold": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pie/appletart"
+   },
+   "subcategory": "Pies"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/grape_sc": {
+  "vars": {
+   "name": "Grape snowcone",
+   "reqs": {
+    "/obj/item/reagent_containers/food/drinks/sillycup": 1,
+    "/datum/reagent/water": 5,
+    "/datum/reagent/consumable/ice": 15,
+    "/datum/reagent/consumable/berryjuice": 5
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/snowcones/grape"
+   },
+   "subcategory": "Frozen"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/grapetart": {
+  "vars": {
+   "name": "Grape tart",
+   "reqs": {
+    "/datum/reagent/consumable/milk": 5,
+    "/datum/reagent/consumable/sugar": 5,
+    "/obj/item/reagent_containers/food/snacks/pie/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/grapes": 3
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pie/grapetart"
+   },
+   "subcategory": "Pies"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/greenburger": {
+  "vars": {
+   "name": "Green burger",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/meat/steak/plain": 1,
+    "/obj/item/toy/crayon/green": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/green"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/grilledcheesesandwich": {
+  "vars": {
+   "name": "Grilled cheese sandwich",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/breadslice/plain": 2,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grilledcheese"
+   },
+   "subcategory": "Sandwiches"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/herbsalad": {
+  "vars": {
+   "name": "Herb salad",
+   "reqs": {
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/ambrosia/vulgaris": 3,
+    "/obj/item/reagent_containers/food/snacks/grown/apple": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/salad/herbsalad"
+   },
+   "subcategory": "Salads"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/honey_sc": {
+  "vars": {
+   "name": "Rainbow snowcone",
+   "reqs": {
+    "/obj/item/reagent_containers/food/drinks/sillycup": 1,
+    "/datum/reagent/water": 5,
+    "/datum/reagent/consumable/ice": 15,
+    "/datum/reagent/colorful_reagent": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/snowcones/rainbow"
+   },
+   "subcategory": "Frozen"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/honeybar": {
+  "vars": {
+   "name": "Honey nut bar",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/grown/oat": 1,
+    "/datum/reagent/consumable/honey": 5
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/honeybar"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/honeybun": {
+  "vars": {
+   "name": "Honey bun",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1,
+    "/datum/reagent/consumable/honey": 5
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/honeybun"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/honkdae": {
+  "vars": {
+   "name": "Honkdae",
+   "reqs": {
+    "/datum/reagent/consumable/cream": 5,
+    "/obj/item/clothing/mask/gas/clown_hat": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/cherries": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/banana": 2,
+    "/obj/item/reagent_containers/food/snacks/icecream": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/honkdae"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/hotchili": {
+  "vars": {
+   "name": "Hot chili",
+   "reqs": {
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/cutlet": 2,
+    "/obj/item/reagent_containers/food/snacks/grown/chili": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/tomato": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/hotchili"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/hotcrossbun": {
+  "vars": {
+   "name": "Hot-Cross Bun",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/store/bread/plain": 1,
+    "/datum/reagent/consumable/sugar": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/hotcrossbun"
+   },
+   "category": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/hotdog": {
+  "vars": {
+   "name": "Hot dog",
+   "reqs": {
+    "/datum/reagent/consumable/ketchup": 5,
+    "/obj/item/reagent_containers/food/snacks/bun": 1,
+    "/obj/item/reagent_containers/food/snacks/sausage": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/hotdog"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/humanburger": {
+  "vars": {
+   "name": "Human burger",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/bun": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/steak/plain/human": 1
+   },
+   "parts": {
+    "/obj/item/reagent_containers/food/snacks/meat/steak/plain/human": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/human"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/humankebab": {
+  "vars": {
+   "name": "Human kebab",
+   "reqs": {
+    "/obj/item/stack/rods": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/steak/plain/human": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/kebab/human"
+   },
+   "subcategory": "Meats"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/icecreamsandwich": {
+  "vars": {
+   "name": "Icecream sandwich",
+   "reqs": {
+    "/datum/reagent/consumable/cream": 5,
+    "/datum/reagent/consumable/ice": 5,
+    "/obj/item/reagent_containers/food/snacks/icecream": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/icecreamsandwich"
+   },
+   "subcategory": "Sandwiches"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/jelliedyoast": {
+  "vars": {
+   "name": "Jellied toast",
+   "reqs": {
+    "/datum/reagent/consumable/cherryjelly": 5,
+    "/obj/item/reagent_containers/food/snacks/breadslice/plain": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/jelliedtoast/cherry"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/jellyburger": {
+  "vars": {
+   "name": "Jelly burger",
+   "reqs": {
+    "/datum/reagent/consumable/cherryjelly": 5,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/jelly/cherry"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/jellydonut": {
+  "vars": {
+   "name": "Jelly donut",
+   "reqs": {
+    "/datum/reagent/consumable/berryjuice": 5,
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/donut/jelly"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/junglesalad": {
+  "vars": {
+   "name": "Jungle salad",
+   "reqs": {
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/apple": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/grapes": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/banana": 2,
+    "/obj/item/reagent_containers/food/snacks/watermelonslice": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/salad/jungle"
+   },
+   "subcategory": "Salads"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/kebab": {
+  "vars": {
+   "name": "Kebab",
+   "reqs": {
+    "/obj/item/stack/rods": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/steak": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/kebab/monkey"
+   },
+   "subcategory": "Meats"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/khachapuri": {
+  "vars": {
+   "name": "Khachapuri",
+   "reqs": {
+    "/datum/reagent/consumable/eggyolk": 5,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 1,
+    "/obj/item/reagent_containers/food/snacks/store/bread/plain": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/khachapuri"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/lemon_sc": {
+  "vars": {
+   "name": "Lemon snowcone",
+   "reqs": {
+    "/obj/item/reagent_containers/food/drinks/sillycup": 1,
+    "/datum/reagent/water": 5,
+    "/datum/reagent/consumable/ice": 15,
+    "/datum/reagent/consumable/lemonjuice": 5
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/snowcones/lemon"
+   },
+   "subcategory": "Frozen"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/lemoncake": {
+  "vars": {
+   "name": "Lemon cake",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/store/cake/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/citrus/lemon": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/store/cake/lemon"
+   },
+   "subcategory": "Cakes"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/lime_sc": {
+  "vars": {
+   "name": "Lime snowcone",
+   "reqs": {
+    "/obj/item/reagent_containers/food/drinks/sillycup": 1,
+    "/datum/reagent/water": 5,
+    "/datum/reagent/consumable/ice": 15,
+    "/datum/reagent/consumable/limejuice": 5
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/snowcones/lime"
+   },
+   "subcategory": "Frozen"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/limecake": {
+  "vars": {
+   "name": "Lime cake",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/store/cake/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/citrus/lime": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/store/cake/lime"
+   },
+   "subcategory": "Cakes"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/loadedbakedpotato": {
+  "vars": {
+   "name": "Loaded baked potato",
+   "time": 40,
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/grown/potato": 1,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/loadedbakedpotato"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/mammi": {
+  "vars": {
+   "name": "Mammi",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/store/bread/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/chocolatebar": 1,
+    "/datum/reagent/consumable/milk": 5
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/mammi"
+   },
+   "category": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/margheritapizza": {
+  "vars": {
+   "name": "Margherita pizza",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pizzabread": 1,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 4,
+    "/obj/item/reagent_containers/food/snacks/grown/tomato": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pizza/margherita"
+   },
+   "subcategory": "Pizzas"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/meatballsoup": {
+  "vars": {
+   "name": "Meatball soup",
+   "reqs": {
+    "/datum/reagent/water": 10,
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/faggot": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/carrot": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/potato": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/meatball"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/meatbread": {
+  "vars": {
+   "name": "Meat bread",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/store/bread/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/cutlet/plain": 3,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 3
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/store/bread/meat"
+   },
+   "subcategory": "Breads"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/meatbun": {
+  "vars": {
+   "name": "Meat bun",
+   "reqs": {
+    "/datum/reagent/consumable/soysauce": 5,
+    "/obj/item/reagent_containers/food/snacks/bun": 1,
+    "/obj/item/reagent_containers/food/snacks/faggot": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/cabbage": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/meatbun"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/meatpie": {
+  "vars": {
+   "name": "Meat pie",
+   "reqs": {
+    "/datum/reagent/consumable/blackpepper": 1,
+    "/datum/reagent/consumable/sodiumchloride": 1,
+    "/obj/item/reagent_containers/food/snacks/pie/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/steak/plain": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pie/meatpie"
+   },
+   "subcategory": "Pies"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/meatpizza": {
+  "vars": {
+   "name": "Meat pizza",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pizzabread": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/cutlet": 4,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/tomato": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pizza/meat"
+   },
+   "subcategory": "Pizzas"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/melonfruitbowl": {
+  "vars": {
+   "name": "Melon fruit bowl",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/grown/watermelon": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/apple": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/citrus/orange": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/citrus/lemon": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/banana": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/ambrosia": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/melonfruitbowl"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/melonkeg": {
+  "vars": {
+   "name": "Melon keg",
+   "reqs": {
+    "/datum/reagent/consumable/ethanol/vodka": 25,
+    "/obj/item/reagent_containers/food/snacks/grown/holymelon": 1,
+    "/obj/item/reagent_containers/food/drinks/bottle/vodka": 1
+   },
+   "parts": {
+    "/obj/item/reagent_containers/food/drinks/bottle/vodka": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/melonkeg"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/milosoup": {
+  "vars": {
+   "name": "Milo soup",
+   "reqs": {
+    "/datum/reagent/water": 10,
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/soydope": 2,
+    "/obj/item/reagent_containers/food/snacks/tofu": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/milo"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/mimanabread": {
+  "vars": {
+   "name": "Mimana bread",
+   "reqs": {
+    "/datum/reagent/consumable/soymilk": 5,
+    "/obj/item/reagent_containers/food/snacks/store/bread/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/tofu": 3,
+    "/obj/item/reagent_containers/food/snacks/grown/banana/mime": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/store/bread/mimana"
+   },
+   "subcategory": "Breads"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/mime_sc": {
+  "vars": {
+   "name": "Mime snowcone",
+   "reqs": {
+    "/obj/item/reagent_containers/food/drinks/sillycup": 1,
+    "/datum/reagent/water": 5,
+    "/datum/reagent/consumable/ice": 15,
+    "/datum/reagent/consumable/nothing": 5
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/snowcones/mime"
+   },
+   "subcategory": "Frozen"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/mimeburger": {
+  "vars": {
+   "name": "Mime burger",
+   "reqs": {
+    "/obj/item/clothing/mask/gas/mime": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/mime"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/mix_sc": {
+  "vars": {
+   "name": "Mixed berrie snowcone",
+   "reqs": {
+    "/obj/item/reagent_containers/food/drinks/sillycup": 1,
+    "/datum/reagent/water": 5,
+    "/datum/reagent/consumable/ice": 15,
+    "/datum/reagent/consumable/berryjuice": 15
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/snowcones/mix"
+   },
+   "subcategory": "Frozen"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/monkeysdelight": {
+  "vars": {
+   "name": "Monkeys delight",
+   "reqs": {
+    "/datum/reagent/consumable/flour": 5,
+    "/datum/reagent/consumable/sodiumchloride": 1,
+    "/datum/reagent/consumable/blackpepper": 1,
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/monkeycube": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/banana": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/monkeysdelight"
+   },
+   "subcategory": "Salads"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/muffin": {
+  "vars": {
+   "time": 15,
+   "name": "Muffin",
+   "reqs": {
+    "/datum/reagent/consumable/milk": 5,
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/muffin"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/mushroompizza": {
+  "vars": {
+   "name": "Mushroom pizza",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pizzabread": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/mushroom": 5
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pizza/mushroom"
+   },
+   "subcategory": "Pizzas"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/mushroomsoup": {
+  "vars": {
+   "name": "Mushroom soup",
+   "reqs": {
+    "/datum/reagent/consumable/milk": 5,
+    "/datum/reagent/water": 5,
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/mushroom/chanterelle": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/mushroom"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/mysterysoup": {
+  "vars": {
+   "name": "Mystery soup",
+   "reqs": {
+    "$raw": "list( /datum/reagent/water = 10, /obj/item/reagent_containers/glass/bowl = 1, /obj/item/reagent_containers/food/snacks/badrecipe = 1, /obj/item/reagent_containers/food/snacks/tofu = 1, /obj/item/reagent_containers/food/snacks/boiledegg = 1, /obj/item/reagent_containers/food/snacks/cheesewedge = 1, )"
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/mystery"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/nachos": {
+  "vars": {
+   "name": "Nachos",
+   "reqs": {
+    "/datum/reagent/consumable/sodiumchloride": 1,
+    "/obj/item/reagent_containers/food/snacks/tortilla": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/nachos"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/nettlesoup": {
+  "vars": {
+   "name": "Nettle soup",
+   "reqs": {
+    "/datum/reagent/water": 10,
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/nettle": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/potato": 1,
+    "/obj/item/reagent_containers/food/snacks/boiledegg": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/nettle"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/notasandwich": {
+  "vars": {
+   "name": "Not a sandwich",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/breadslice/plain": 2,
+    "/obj/item/clothing/mask/fakemoustache": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/notasandwich"
+   },
+   "subcategory": "Sandwiches"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/nugget": {
+  "vars": {
+   "name": "Chicken nugget",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/meat/cutlet": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/nugget"
+   },
+   "subcategory": "Meats"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/oatmeal": {
+  "vars": {
+   "name": "Oatmeal",
+   "reqs": {
+    "/datum/reagent/consumable/milk": 10,
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/oat": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/salad/oatmeal"
+   },
+   "subcategory": "Salads"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/oatmealcookie": {
+  "vars": {
+   "name": "Oatmeal cookie",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/oat": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/oatmealcookie"
+   }
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/omelette": {
+  "vars": {
+   "name": "Omelette",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/egg": 2,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/omelette"
+   },
+   "subcategory": "Egg-Based Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/onionsoup": {
+  "vars": {
+   "name": "French onion soup",
+   "reqs": {
+    "$raw": "list( /datum/reagent/water = 10, /obj/item/reagent_containers/glass/bowl = 1, /obj/item/reagent_containers/food/snacks/grown/onion = 1, /obj/item/reagent_containers/food/snacks/cheesewedge = 1, )"
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/onion"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/orange_sc": {
+  "vars": {
+   "name": "Orange snowcone",
+   "reqs": {
+    "/obj/item/reagent_containers/food/drinks/sillycup": 1,
+    "/datum/reagent/water": 5,
+    "/datum/reagent/consumable/ice": 15,
+    "/datum/reagent/consumable/orangejuice": 5
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/snowcones/orange"
+   },
+   "subcategory": "Frozen"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/orangeburger": {
+  "vars": {
+   "name": "Orange burger",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/meat/steak/plain": 1,
+    "/obj/item/toy/crayon/orange": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/orange"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/orangecake": {
+  "vars": {
+   "name": "Orange cake",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/store/cake/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/citrus/orange": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/store/cake/orange"
+   },
+   "subcategory": "Cakes"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/pancakes": {
+  "vars": {
+   "name": "Pancake",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pancakes"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/pigblanket": {
+  "vars": {
+   "name": "Pig in a Blanket",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/bun": 1,
+    "/obj/item/reagent_containers/food/snacks/butter": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/cutlet": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pigblanket"
+   },
+   "subcategory": "Meats"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/pineapple_sc": {
+  "vars": {
+   "name": "Pineapple snowcone",
+   "reqs": {
+    "/obj/item/reagent_containers/food/drinks/sillycup": 1,
+    "/datum/reagent/water": 5,
+    "/datum/reagent/consumable/ice": 15,
+    "/obj/item/reagent_containers/food/snacks/pineappleslice": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/snowcones/pineapple"
+   },
+   "subcategory": "Frozen"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/pineapplepizza": {
+  "vars": {
+   "name": "Hawaiian pizza",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pizzabread": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/cutlet": 2,
+    "/obj/item/reagent_containers/food/snacks/pineappleslice": 3,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/tomato": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pizza/pineapple"
+   },
+   "subcategory": "Pizzas"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/plumphelmetbiscuit": {
+  "vars": {
+   "time": 15,
+   "name": "Plumphelmet biscuit",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/mushroom/plumphelmet": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/plumphelmetbiscuit"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/plumppie": {
+  "vars": {
+   "name": "Plump pie",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pie/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/mushroom/plumphelmet": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pie/plump_pie"
+   },
+   "subcategory": "Pies"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/poppypretzel": {
+  "vars": {
+   "time": 15,
+   "name": "Poppy pretzel",
+   "reqs": {
+    "/obj/item/seeds/poppy": 1,
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/poppypretzel"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/powercrepe": {
+  "vars": {
+   "name": "Powercrepe",
+   "time": 40,
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/flatdough": 1,
+    "/datum/reagent/consumable/milk": 1,
+    "/datum/reagent/consumable/cherryjelly": 5,
+    "/obj/item/stock_parts/cell/super": 1,
+    "/obj/item/melee/sabre": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/powercrepe"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/pumpkinpie": {
+  "vars": {
+   "name": "Pumpkin pie",
+   "reqs": {
+    "/datum/reagent/consumable/milk": 5,
+    "/datum/reagent/consumable/sugar": 5,
+    "/obj/item/reagent_containers/food/snacks/pie/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/pumpkin": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pie/pumpkinpie"
+   },
+   "subcategory": "Pies"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/pumpkinspicecake": {
+  "vars": {
+   "name": "Pumpkin spice cake",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/store/cake/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/pumpkin": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/store/cake/pumpkinspice"
+   },
+   "subcategory": "Cakes"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/purpleburger": {
+  "vars": {
+   "name": "Purple burger",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/meat/steak/plain": 1,
+    "/obj/item/toy/crayon/purple": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/purple"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/pwgrmer_sc": {
+  "vars": {
+   "name": "Pwergamer snowcone",
+   "reqs": {
+    "/obj/item/reagent_containers/food/drinks/sillycup": 1,
+    "/datum/reagent/water": 5,
+    "/datum/reagent/consumable/ice": 15,
+    "/datum/reagent/consumable/pwr_game": 15
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/snowcones/pwgrmer"
+   },
+   "subcategory": "Frozen"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/raisincookie": {
+  "vars": {
+   "name": "Raisin cookie",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/no_raisin": 1,
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/oat": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/raisincookie"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/ratburger": {
+  "vars": {
+   "name": "Rat burger",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/deadmouse": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/rat"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/ratkebab": {
+  "vars": {
+   "name": "Rat Kebab",
+   "reqs": {
+    "/obj/item/stack/rods": 1,
+    "/obj/item/reagent_containers/food/snacks/deadmouse": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/kebab/rat"
+   },
+   "subcategory": "Meats"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/rawkhinkali": {
+  "vars": {
+   "name": "Raw Khinkali",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/doughslice": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/garlic": 1,
+    "/obj/item/reagent_containers/food/snacks/faggot": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/rawkhinkali"
+   },
+   "subcategory": "Meats"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/red_sc": {
+  "vars": {
+   "name": "Cherry snowcone",
+   "reqs": {
+    "/obj/item/reagent_containers/food/drinks/sillycup": 1,
+    "/datum/reagent/water": 5,
+    "/datum/reagent/consumable/ice": 15,
+    "/datum/reagent/consumable/cherryjelly": 5
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/snowcones/red"
+   },
+   "subcategory": "Frozen"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/redbeetsoup": {
+  "vars": {
+   "name": "Red beet soup",
+   "reqs": {
+    "/datum/reagent/water": 10,
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/redbeet": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/cabbage": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/beet/red"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/redburger": {
+  "vars": {
+   "name": "Red burger",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/meat/steak/plain": 1,
+    "/obj/item/toy/crayon/red": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/red"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/ricepork": {
+  "vars": {
+   "name": "Rice and pork",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/salad/boiledrice": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/cutlet": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/salad/ricepork"
+   },
+   "subcategory": "Meats"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/ricepudding": {
+  "vars": {
+   "name": "Rice pudding",
+   "reqs": {
+    "/datum/reagent/consumable/milk": 5,
+    "/datum/reagent/consumable/sugar": 5,
+    "/obj/item/reagent_containers/food/snacks/salad/boiledrice": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/salad/ricepudding"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/rofflewaffles": {
+  "vars": {
+   "name": "Roffle waffles",
+   "reqs": {
+    "/datum/reagent/drug/mushroomhallucinogen": 5,
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/rofflewaffles"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/royalcheese": {
+  "vars": {
+   "name": "Royal Cheese",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/store/cheesewheel": 1,
+    "/obj/item/clothing/head/crown": 1,
+    "/datum/reagent/medicine/strange_reagent": 5,
+    "/datum/reagent/toxin/mutagen": 5
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/royalcheese"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/sandwich": {
+  "vars": {
+   "name": "Sandwich",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/breadslice/plain": 2,
+    "/obj/item/reagent_containers/food/snacks/meat/steak": 1,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/sandwich"
+   },
+   "subcategory": "Sandwiches"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/sashimi": {
+  "vars": {
+   "name": "Sashimi",
+   "reqs": {
+    "/datum/reagent/consumable/soysauce": 5,
+    "/obj/item/reagent_containers/food/snacks/spidereggs": 1,
+    "/obj/item/reagent_containers/food/snacks/carpmeat": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/sashimi"
+   },
+   "subcategory": "Meats"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/sassysagepizza": {
+  "vars": {
+   "name": "Sassysage pizza",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pizzabread": 1,
+    "/obj/item/reagent_containers/food/snacks/faggot": 3,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/tomato": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pizza/sassysage"
+   },
+   "subcategory": "Pizzas"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/sausage": {
+  "vars": {
+   "name": "Sausage",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/faggot": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/cutlet": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/sausage"
+   },
+   "subcategory": "Meats"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/scotchegg": {
+  "vars": {
+   "name": "Scotch egg",
+   "reqs": {
+    "/datum/reagent/consumable/sodiumchloride": 1,
+    "/datum/reagent/consumable/blackpepper": 1,
+    "/obj/item/reagent_containers/food/snacks/boiledegg": 1,
+    "/obj/item/reagent_containers/food/snacks/faggot": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/scotchegg"
+   },
+   "category": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/slimeburger": {
+  "vars": {
+   "name": "Jelly burger",
+   "reqs": {
+    "/datum/reagent/toxin/slimejelly": 5,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/jelly/slime"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/slimecake": {
+  "vars": {
+   "name": "Slime cake",
+   "reqs": {
+    "/obj/item/slime_extract": 1,
+    "/obj/item/reagent_containers/food/snacks/store/cake/plain": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/store/cake/slimecake"
+   },
+   "subcategory": "Cakes"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/slimejellydonut": {
+  "vars": {
+   "name": "Slime jelly donut",
+   "reqs": {
+    "/datum/reagent/toxin/slimejelly": 5,
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/donut/jelly/slimejelly"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/slimesandwich": {
+  "vars": {
+   "name": "Jelly sandwich",
+   "reqs": {
+    "$raw": "list( /datum/reagent/toxin/slimejelly = 5, /obj/item/reagent_containers/food/snacks/breadslice/plain = 2, )"
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/jellysandwich/slime"
+   },
+   "subcategory": "Sandwiches"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/slimesoup": {
+  "vars": {
+   "name": "Slime soup",
+   "reqs": {
+    "/datum/reagent/water": 10,
+    "/datum/reagent/toxin/slimejelly": 5,
+    "/obj/item/reagent_containers/glass/bowl": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/slime"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/slimetoast": {
+  "vars": {
+   "name": "Slime toast",
+   "reqs": {
+    "/datum/reagent/toxin/slimejelly": 5,
+    "/obj/item/reagent_containers/food/snacks/breadslice/plain": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/jelliedtoast/slime"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/soda_sc": {
+  "vars": {
+   "name": "Soda water snowcone",
+   "reqs": {
+    "/obj/item/reagent_containers/food/drinks/sillycup": 1,
+    "/datum/reagent/water": 5,
+    "/datum/reagent/consumable/ice": 15,
+    "/datum/reagent/consumable/sodawater": 15
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/snowcones/soda"
+   },
+   "subcategory": "Frozen"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/soylentgreen": {
+  "vars": {
+   "name": "Soylent green",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 2,
+    "/obj/item/reagent_containers/food/snacks/meat/slab/human": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soylentgreen"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/soylenviridians": {
+  "vars": {
+   "name": "Soylent viridians",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 2,
+    "/obj/item/reagent_containers/food/snacks/grown/soybeans": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soylenviridians"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/spacefreezy": {
+  "vars": {
+   "name": "Space freezy",
+   "reqs": {
+    "/datum/reagent/consumable/bluecherryjelly": 5,
+    "/datum/reagent/consumable/spacemountainwind": 15,
+    "/obj/item/reagent_containers/food/snacks/icecream": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/spacefreezy"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/spacylibertyduff": {
+  "vars": {
+   "name": "Spacy liberty duff",
+   "reqs": {
+    "/datum/reagent/consumable/ethanol/vodka": 5,
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/mushroom/libertycap": 3
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/spacylibertyduff"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/spaghettimeatball": {
+  "vars": {
+   "name": "Spaghetti meatball",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/spaghetti/boiledspaghetti": 1,
+    "/obj/item/reagent_containers/food/snacks/faggot": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/spaghetti/meatballspaghetti"
+   },
+   "subcategory": "Spaghettis"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/spellburger": {
+  "vars": {
+   "name": "Spell burger",
+   "reqs": {
+    "$raw": "list( /obj/item/clothing/head/wizard/fake = 1, )"
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/spell"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/spellburger2": {
+  "vars": {
+   "name": "Spell burger",
+   "reqs": {
+    "/obj/item/clothing/head/wizard": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/spell"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/spesslaw": {
+  "vars": {
+   "name": "Spesslaw",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/spaghetti/boiledspaghetti": 1,
+    "/obj/item/reagent_containers/food/snacks/faggot": 4
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/spaghetti/spesslaw"
+   },
+   "subcategory": "Spaghettis"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/spidereggsham": {
+  "vars": {
+   "name": "Spider eggs ham",
+   "reqs": {
+    "/datum/reagent/consumable/sodiumchloride": 1,
+    "/obj/item/reagent_containers/food/snacks/spidereggs": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/cutlet/spider": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/spidereggsham"
+   },
+   "subcategory": "Meats"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/spiderlollipop": {
+  "vars": {
+   "name": "Spider Lollipop",
+   "reqs": {
+    "/obj/item/stack/rods": 1,
+    "/datum/reagent/consumable/sugar": 5,
+    "/datum/reagent/water": 5,
+    "/obj/item/reagent_containers/food/snacks/spiderling": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/spiderlollipop"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/spidermeatbread": {
+  "vars": {
+   "name": "Spidermeat bread",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/store/bread/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/cutlet/spider": 3,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 3
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/store/bread/spidermeat"
+   },
+   "subcategory": "Breads"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/stew": {
+  "vars": {
+   "name": "Stew",
+   "reqs": {
+    "/datum/reagent/water": 10,
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/tomato": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/cutlet": 3,
+    "/obj/item/reagent_containers/food/snacks/grown/potato": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/carrot": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/eggplant": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/mushroom": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/stew"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/stewedsoymeat": {
+  "vars": {
+   "name": "Stewed soymeat",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/soydope": 2,
+    "/obj/item/reagent_containers/food/snacks/grown/carrot": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/tomato": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/stewedsoymeat"
+   },
+   "subcategory": "Meats"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/stuffedlegion": {
+  "vars": {
+   "name": "Stuffed legion",
+   "time": 40,
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/meat/steak/goliath": 1,
+    "/obj/item/organ/regenerative_core/legion": 1,
+    "/datum/reagent/consumable/ketchup": 2,
+    "/datum/reagent/consumable/capsaicin": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/stuffedlegion"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/sugarcookie": {
+  "vars": {
+   "time": 15,
+   "name": "Sugar cookie",
+   "reqs": {
+    "/datum/reagent/consumable/sugar": 5,
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/sugarcookie"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/sundae": {
+  "vars": {
+   "name": "Sundae",
+   "reqs": {
+    "/datum/reagent/consumable/cream": 5,
+    "/obj/item/reagent_containers/food/snacks/grown/cherries": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/banana": 1,
+    "/obj/item/reagent_containers/food/snacks/icecream": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/sundae"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/superbiteburger": {
+  "vars": {
+   "name": "Super bite burger",
+   "reqs": {
+    "/datum/reagent/consumable/sodiumchloride": 5,
+    "/datum/reagent/consumable/blackpepper": 5,
+    "/obj/item/reagent_containers/food/snacks/meat/steak/plain": 5,
+    "/obj/item/reagent_containers/food/snacks/grown/tomato": 4,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 3,
+    "/obj/item/reagent_containers/food/snacks/boiledegg": 2,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/superbite"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/sweetpotatosoup": {
+  "vars": {
+   "name": "Sweet potato soup",
+   "reqs": {
+    "/datum/reagent/water": 10,
+    "/datum/reagent/consumable/sugar": 5,
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/potato/sweet": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/sweetpotato"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/taco": {
+  "vars": {
+   "name": "Classic Taco",
+   "reqs": {
+    "$raw": "list( /obj/item/reagent_containers/food/snacks/tortilla = 1, /obj/item/reagent_containers/food/snacks/cheesewedge = 1, /obj/item/reagent_containers/food/snacks/meat/cutlet = 1, /obj/item/reagent_containers/food/snacks/grown/cabbage = 1, )"
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/taco"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/tacoplain": {
+  "vars": {
+   "name": "Plain Taco",
+   "reqs": {
+    "$raw": "list( /obj/item/reagent_containers/food/snacks/tortilla = 1, /obj/item/reagent_containers/food/snacks/cheesewedge = 1, /obj/item/reagent_containers/food/snacks/meat/cutlet = 1, )"
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/taco/plain"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/tailkebab": {
+  "vars": {
+   "name": "Lizard tail kebab",
+   "reqs": {
+    "/obj/item/stack/rods": 1,
+    "/obj/item/organ/tail/lizard": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/kebab/tail"
+   },
+   "subcategory": "Meats"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/tofubread": {
+  "vars": {
+   "name": "Tofu bread",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/store/bread/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/tofu": 3,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 3
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/store/bread/tofu"
+   },
+   "subcategory": "Breads"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/tofuburger": {
+  "vars": {
+   "name": "Tofu burger",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/tofu": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/tofu"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/tofukebab": {
+  "vars": {
+   "name": "Tofu kebab",
+   "reqs": {
+    "/obj/item/stack/rods": 1,
+    "/obj/item/reagent_containers/food/snacks/tofu": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/kebab/tofu"
+   },
+   "subcategory": "Meats"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/tofupie": {
+  "vars": {
+   "name": "Tofu pie",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pie/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/tofu": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pie/tofupie"
+   },
+   "subcategory": "Pies"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/tomatopasta": {
+  "vars": {
+   "name": "Tomato pasta",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/spaghetti/boiledspaghetti": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/tomato": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/spaghetti/pastatomato"
+   },
+   "subcategory": "Spaghettis"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/tomatosoup": {
+  "vars": {
+   "name": "Tomato soup",
+   "reqs": {
+    "/datum/reagent/water": 10,
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/tomato": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/tomato"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/twobread": {
+  "vars": {
+   "name": "Two bread",
+   "reqs": {
+    "/datum/reagent/consumable/ethanol/wine": 5,
+    "/obj/item/reagent_containers/food/snacks/breadslice/plain": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/twobread"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/validsalad": {
+  "vars": {
+   "name": "Valid salad",
+   "reqs": {
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/ambrosia/vulgaris": 3,
+    "/obj/item/reagent_containers/food/snacks/grown/potato": 1,
+    "/obj/item/reagent_containers/food/snacks/faggot": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/salad/validsalad"
+   },
+   "subcategory": "Salads"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/vegetablepizza": {
+  "vars": {
+   "name": "Vegetable pizza",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pizzabread": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/eggplant": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/carrot": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/corn": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/tomato": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pizza/vegetable"
+   },
+   "subcategory": "Pizzas"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/vegetablesoup": {
+  "vars": {
+   "name": "Vegetable soup",
+   "reqs": {
+    "/datum/reagent/water": 10,
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/carrot": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/corn": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/eggplant": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/potato": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/vegetable"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/waffles": {
+  "vars": {
+   "time": 15,
+   "name": "Waffles",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pastrybase": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/waffles"
+   },
+   "subcategory": "Pastries"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/whiteburger": {
+  "vars": {
+   "name": "White burger",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/meat/steak/plain": 1,
+    "/obj/item/toy/crayon/white": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/white"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/wingfangchu": {
+  "vars": {
+   "name": "Wingfangchu",
+   "reqs": {
+    "/obj/item/reagent_containers/glass/bowl": 1,
+    "/datum/reagent/consumable/soysauce": 5,
+    "/obj/item/reagent_containers/food/snacks/meat/cutlet/xeno": 2
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/wingfangchu"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/wishsoup": {
+  "vars": {
+   "name": "Wish soup",
+   "reqs": {
+    "/datum/reagent/water": 20,
+    "/obj/item/reagent_containers/glass/bowl": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soup/wish"
+   },
+   "subcategory": "Soups"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/wrap": {
+  "vars": {
+   "name": "Wrap",
+   "reqs": {
+    "$raw": "list(/datum/reagent/consumable/soysauce = 10, /obj/item/reagent_containers/food/snacks/friedegg = 1, /obj/item/reagent_containers/food/snacks/grown/cabbage = 1, )"
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/eggwrap"
+   },
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/xenoburger": {
+  "vars": {
+   "name": "Xeno burger",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/meat/steak/xeno": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/xeno"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/xenomeatbread": {
+  "vars": {
+   "name": "Xenomeat bread",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/store/bread/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/cutlet/xeno": 3,
+    "/obj/item/reagent_containers/food/snacks/cheesewedge": 3
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/store/bread/xenomeat"
+   },
+   "subcategory": "Breads"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/xenopie": {
+  "vars": {
+   "name": "Xeno pie",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/pie/plain": 1,
+    "/obj/item/reagent_containers/food/snacks/meat/cutlet/xeno": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/pie/xemeatpie"
+   },
+   "subcategory": "Pies"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/food/yellowburger": {
+  "vars": {
+   "name": "Yellow burger",
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/meat/steak/plain": 1,
+    "/obj/item/toy/crayon/yellow": 1,
+    "/obj/item/reagent_containers/food/snacks/bun": 1
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/snacks/burger/yellow"
+   },
+   "subcategory": "Burgers"
+  },
+  "parent": "/datum/crafting_recipe/food"
+ },
+ "/datum/crafting_recipe/frag12": {
+  "vars": {
+   "name": "FRAG-12 Shell",
+   "result": {
+    "$type": "/obj/item/ammo_casing/shotgun/frag12"
+   },
+   "reqs": {
+    "/obj/item/ammo_casing/shotgun/techshell": 1,
+    "/datum/reagent/glycerol": 5,
+    "/datum/reagent/toxin/acid": 5,
+    "/datum/reagent/toxin/acid/fluacid": 5
+   },
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 5,
+   "category": "Weaponry",
+   "subcategory": "Ammunition"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/ghettojetpack": {
+  "vars": {
+   "name": "Improvised Jetpack",
+   "result": {
+    "$type": "/obj/item/tank/jetpack/improvised"
+   },
+   "time": 30,
+   "reqs": {
+    "/obj/item/tank/internals/oxygen": 2,
+    "/obj/item/extinguisher": 1,
+    "/obj/item/pipe": 3,
+    "/obj/item/stack/cable_coil": 30
+   },
+   "category": "Misc",
+   "tools": [
+    "wrench",
+    "welder",
+    "wirecutter"
+   ]
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/ghostsheet": {
+  "vars": {
+   "name": "Ghost Sheet",
+   "result": {
+    "$type": "/obj/item/clothing/suit/ghost_sheet"
+   },
+   "time": 5,
+   "tools": [
+    "wirecutter"
+   ],
+   "reqs": {
+    "/obj/item/bedsheet": 1
+   },
+   "category": "Clothing"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/gold_horn": {
+  "vars": {
+   "name": "Golden Bike Horn",
+   "result": {
+    "$type": "/obj/item/bikehorn/golden"
+   },
+   "time": 20,
+   "reqs": {
+    "/obj/item/stack/sheet/mineral/bananium": 5,
+    "/obj/item/bikehorn": 1
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/goliathcloak": {
+  "vars": {
+   "name": "Goliath Cloak",
+   "result": {
+    "$type": "/obj/item/clothing/suit/hooded/cloak/goliath"
+   },
+   "time": 50,
+   "reqs": {
+    "/obj/item/stack/sheet/leather": 2,
+    "/obj/item/stack/sheet/sinew": 2,
+    "/obj/item/stack/sheet/animalhide/goliath_hide": 2
+   },
+   "category": "Tribal"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/gonbola": {
+  "vars": {
+   "name": "Gonbola",
+   "result": {
+    "$type": "/obj/item/restraints/legcuffs/bola/gonbola"
+   },
+   "reqs": {
+    "/obj/item/restraints/handcuffs/cable": 1,
+    "/obj/item/stack/sheet/metal": 6,
+    "/obj/item/stack/sheet/animalhide/gondola": 1
+   },
+   "time": 40,
+   "category": "Weaponry",
+   "subcategory": "Weapons"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/guillotine": {
+  "vars": {
+   "name": "Guillotine",
+   "result": {
+    "$type": "/obj/structure/guillotine"
+   },
+   "time": 150,
+   "reqs": {
+    "/obj/item/stack/sheet/plasteel": 3,
+    "/obj/item/stack/sheet/mineral/wood": 20,
+    "/obj/item/stack/cable_coil": 10
+   },
+   "tools": [
+    "screwdriver",
+    "wrench",
+    "welder"
+   ],
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/headpike": {
+  "vars": {
+   "name": "Spike Head (Glass Spear)",
+   "time": 65,
+   "reqs": {
+    "/obj/item/twohanded/spear": 1,
+    "/obj/item/bodypart/head": 1
+   },
+   "parts": {
+    "/obj/item/bodypart/head": 1,
+    "/obj/item/twohanded/spear": 1
+   },
+   "result": {
+    "$type": "/obj/structure/headpike"
+   },
+   "category": "Tribal"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/headpikebone": {
+  "vars": {
+   "name": "Spike Head (Bone Spear)",
+   "time": 65,
+   "reqs": {
+    "/obj/item/twohanded/bonespear": 1,
+    "/obj/item/bodypart/head": 1
+   },
+   "parts": {
+    "/obj/item/bodypart/head": 1,
+    "/obj/item/twohanded/bonespear": 1
+   },
+   "result": {
+    "$type": "/obj/structure/headpike/bone"
+   },
+   "category": "Tribal"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/honkbot": {
+  "vars": {
+   "name": "Honkbot",
+   "result": {
+    "$type": "/mob/living/simple_animal/bot/honkbot"
+   },
+   "reqs": {
+    "/obj/item/storage/box/clown": 1,
+    "/obj/item/bodypart/r_arm/robot": 1,
+    "/obj/item/assembly/prox_sensor": 1,
+    "/obj/item/bikehorn/": 1
+   },
+   "time": 40,
+   "category": "Robots"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/hudsundiag": {
+  "vars": {
+   "name": "Diagnostic HUDsunglasses",
+   "result": {
+    "$type": "/obj/item/clothing/glasses/hud/diagnostic/sunglasses"
+   },
+   "time": 20,
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "reqs": {
+    "/obj/item/clothing/glasses/hud/diagnostic": 1,
+    "/obj/item/clothing/glasses/sunglasses": 1,
+    "/obj/item/stack/cable_coil": 5
+   },
+   "category": "Clothing"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/hudsundiagremoval": {
+  "vars": {
+   "name": "Diagnostic HUD removal",
+   "result": {
+    "$type": "/obj/item/clothing/glasses/sunglasses"
+   },
+   "time": 20,
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "reqs": {
+    "/obj/item/clothing/glasses/hud/diagnostic/sunglasses": 1
+   },
+   "category": "Clothing"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/hudsunmed": {
+  "vars": {
+   "name": "Medical HUDsunglasses",
+   "result": {
+    "$type": "/obj/item/clothing/glasses/hud/health/sunglasses"
+   },
+   "time": 20,
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "reqs": {
+    "/obj/item/clothing/glasses/hud/health": 1,
+    "/obj/item/clothing/glasses/sunglasses": 1,
+    "/obj/item/stack/cable_coil": 5
+   },
+   "category": "Clothing"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/hudsunmedremoval": {
+  "vars": {
+   "name": "Medical HUD removal",
+   "result": {
+    "$type": "/obj/item/clothing/glasses/sunglasses"
+   },
+   "time": 20,
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "reqs": {
+    "/obj/item/clothing/glasses/hud/health/sunglasses": 1
+   },
+   "category": "Clothing"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/hudsunsec": {
+  "vars": {
+   "name": "Security HUDsunglasses",
+   "result": {
+    "$type": "/obj/item/clothing/glasses/hud/security/sunglasses"
+   },
+   "time": 20,
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "reqs": {
+    "/obj/item/clothing/glasses/hud/security": 1,
+    "/obj/item/clothing/glasses/sunglasses": 1,
+    "/obj/item/stack/cable_coil": 5
+   },
+   "category": "Clothing"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/hudsunsecremoval": {
+  "vars": {
+   "name": "Security HUD removal",
+   "result": {
+    "$type": "/obj/item/clothing/glasses/sunglasses"
+   },
+   "time": 20,
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "reqs": {
+    "/obj/item/clothing/glasses/hud/security/sunglasses": 1
+   },
+   "category": "Clothing"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/improvised_pneumatic_cannon": {
+  "vars": {
+   "name": "Pneumatic Cannon",
+   "result": {
+    "$type": "/obj/item/pneumatic_cannon/ghetto"
+   },
+   "tools": [
+    "welder",
+    "wrench"
+   ],
+   "reqs": {
+    "/obj/item/stack/sheet/metal": 4,
+    "/obj/item/stack/packageWrap": 8,
+    "/obj/item/pipe": 2
+   },
+   "time": 50,
+   "category": "Weaponry",
+   "subcategory": "Weapons"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/improvisedslug": {
+  "vars": {
+   "name": "Improvised Shotgun Shell",
+   "result": {
+    "$type": "/obj/item/ammo_casing/shotgun/improvised"
+   },
+   "reqs": {
+    "/obj/item/grenade/chem_grenade": 1,
+    "/obj/item/stack/sheet/metal": 1,
+    "/obj/item/stack/cable_coil": 1,
+    "/datum/reagent/fuel": 10
+   },
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 5,
+   "category": "Weaponry",
+   "subcategory": "Ammunition"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/ionslug": {
+  "vars": {
+   "name": "Ion Scatter Shell",
+   "result": {
+    "$type": "/obj/item/ammo_casing/shotgun/ion"
+   },
+   "reqs": {
+    "/obj/item/ammo_casing/shotgun/techshell": 1,
+    "/obj/item/stock_parts/micro_laser/ultra": 1,
+    "/obj/item/stock_parts/subspace/crystal": 1
+   },
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 5,
+   "category": "Weaponry",
+   "subcategory": "Ammunition"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/ishotgun": {
+  "vars": {
+   "name": "Improvised Shotgun",
+   "result": {
+    "$type": "/obj/item/gun/ballistic/shotgun/doublebarrel/improvised"
+   },
+   "reqs": {
+    "/obj/item/weaponcrafting/receiver": 1,
+    "/obj/item/pipe": 1,
+    "/obj/item/weaponcrafting/stock": 1,
+    "/obj/item/stack/packageWrap": 5
+   },
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 100,
+   "category": "Weaponry",
+   "subcategory": "Weapons"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/ishotpistol": {
+  "vars": {
+   "name": "Improvised Shotgun Pistol",
+   "result": {
+    "$type": "/obj/item/gun/ballistic/doublebarrel/improvisedshotpistol"
+   },
+   "reqs": {
+    "/obj/item/assembly/igniter": 1,
+    "/obj/item/grenade/chem_grenade": 1,
+    "/obj/item/stack/cable_coil": 1,
+    "/obj/item/stack/sheet/metal": 1,
+    "/obj/item/ammo_casing/shotgun/improvised": 1
+   },
+   "tools": [
+    "welder",
+    "screwdriver",
+    "wirecutter"
+   ],
+   "time": 100,
+   "category": "Weaponry",
+   "subcategory": "Weapons"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/kittyears": {
+  "vars": {
+   "name": "Kitty Ears",
+   "result": {
+    "$type": "/obj/item/clothing/head/kitty/genuine"
+   },
+   "time": 10,
+   "reqs": {
+    "/obj/item/organ/tail/cat": 1,
+    "/obj/item/organ/ears/cat": 1
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/lance": {
+  "vars": {
+   "name": "Explosive Lance (Grenade)",
+   "result": {
+    "$type": "/obj/item/twohanded/spear"
+   },
+   "reqs": {
+    "/obj/item/twohanded/spear": 1,
+    "/obj/item/grenade": 1
+   },
+   "blacklist": [
+    {
+     "$type": "/obj/item/twohanded/spear/explosive"
+    }
+   ],
+   "parts": {
+    "/obj/item/twohanded/spear": 1,
+    "/obj/item/grenade": 1
+   },
+   "time": 15,
+   "category": "Weaponry",
+   "subcategory": "Weapons"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/laserslug": {
+  "vars": {
+   "name": "Scatter Laser Shell",
+   "result": {
+    "$type": "/obj/item/ammo_casing/shotgun/laserslug"
+   },
+   "reqs": {
+    "/obj/item/ammo_casing/shotgun/techshell": 1,
+    "/obj/item/stock_parts/capacitor/adv": 1,
+    "/obj/item/stock_parts/micro_laser/high": 1
+   },
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 5,
+   "category": "Weaponry",
+   "subcategory": "Ammunition"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/lizardboots": {
+  "vars": {
+   "name": "Lizard Skin Boots",
+   "result": {
+    "$type": "/obj/effect/spawner/lootdrop/lizardboots"
+   },
+   "reqs": {
+    "/obj/item/stack/sheet/animalhide/lizard": 1,
+    "/obj/item/stack/sheet/leather": 1
+   },
+   "time": 60,
+   "category": "Clothing"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/lizardhat": {
+  "vars": {
+   "name": "Lizard Cloche Hat",
+   "result": {
+    "$type": "/obj/item/clothing/head/lizard"
+   },
+   "time": 10,
+   "reqs": {
+    "/obj/item/organ/tail/lizard": 1
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/lizardhat_alternate": {
+  "vars": {
+   "name": "Lizard Cloche Hat",
+   "result": {
+    "$type": "/obj/item/clothing/head/lizard"
+   },
+   "time": 10,
+   "reqs": {
+    "/obj/item/stack/sheet/animalhide/lizard": 1
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/lizardwine": {
+  "vars": {
+   "name": "Lizard wine",
+   "time": 40,
+   "reqs": {
+    "/obj/item/organ/tail/lizard": 1,
+    "/datum/reagent/consumable/ethanol": 100
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/drinks/bottle/lizardwine"
+   },
+   "category": "Foods",
+   "subcategory": "Misc. Food"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/medbot": {
+  "vars": {
+   "name": "Medbot",
+   "result": {
+    "$type": "/mob/living/simple_animal/bot/medbot"
+   },
+   "reqs": {
+    "/obj/item/healthanalyzer": 1,
+    "/obj/item/storage/firstaid": 1,
+    "/obj/item/assembly/prox_sensor": 1,
+    "/obj/item/bodypart/r_arm/robot": 1
+   },
+   "time": 40,
+   "category": "Robots"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/medical_banner": {
+  "vars": {
+   "name": "Meditopia Banner",
+   "result": {
+    "$type": "/obj/item/banner/medical/mundane"
+   },
+   "time": 40,
+   "reqs": {
+    "/obj/item/stack/rods": 2,
+    "/obj/item/clothing/under/rank/medical": 1
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/meteorslug": {
+  "vars": {
+   "name": "Meteorslug Shell",
+   "result": {
+    "$type": "/obj/item/ammo_casing/shotgun/meteorslug"
+   },
+   "reqs": {
+    "/obj/item/ammo_casing/shotgun/techshell": 1,
+    "/obj/item/rcd_ammo": 1,
+    "/obj/item/stock_parts/manipulator": 2
+   },
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 5,
+   "category": "Weaponry",
+   "subcategory": "Ammunition"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/molotov": {
+  "vars": {
+   "name": "Molotov",
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/drinks/bottle/molotov"
+   },
+   "reqs": {
+    "/obj/item/reagent_containers/glass/rag": 1,
+    "/obj/item/reagent_containers/food/drinks/bottle": 1
+   },
+   "parts": {
+    "/obj/item/reagent_containers/food/drinks/bottle": 1
+   },
+   "time": 40,
+   "category": "Weaponry",
+   "subcategory": "Weapons"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/mousetrap": {
+  "vars": {
+   "name": "Mouse Trap",
+   "result": {
+    "$type": "/obj/item/assembly/mousetrap"
+   },
+   "time": 10,
+   "reqs": {
+    "/obj/item/stack/sheet/cardboard": 1,
+    "/obj/item/stack/rods": 1
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/mummy": {
+  "vars": {
+   "name": "Mummification Bandages (Mask)",
+   "result": {
+    "$type": "/obj/item/clothing/mask/mummy"
+   },
+   "time": 10,
+   "tools": [
+    {
+     "$type": "/obj/item/nullrod/egyptian"
+    }
+   ],
+   "reqs": {
+    "/obj/item/stack/sheet/cloth": 2
+   },
+   "category": "Clothing"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/mummy/body": {
+  "vars": {
+   "name": "Mummification Bandages (Body)",
+   "result": {
+    "$type": "/obj/item/clothing/under/costume/mummy"
+   },
+   "reqs": {
+    "/obj/item/stack/sheet/cloth": 5
+   }
+  },
+  "parent": "/datum/crafting_recipe/mummy"
+ },
+ "/datum/crafting_recipe/mushroom_bowl": {
+  "vars": {
+   "name": "Mushroom Bowl",
+   "result": {
+    "$type": "/obj/item/reagent_containers/glass/bowl/mushroom_bowl"
+   },
+   "reqs": {
+    "/obj/item/reagent_containers/food/snacks/grown/ash_flora/shavings": 5
+   },
+   "time": 30,
+   "category": "Tribal"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/naturalpaper": {
+  "vars": {
+   "name": "Hand-Pressed Paper",
+   "time": 30,
+   "reqs": {
+    "/datum/reagent/water": 50,
+    "/obj/item/stack/sheet/mineral/wood": 1
+   },
+   "tools": [
+    {
+     "$type": "/obj/item/hatchet"
+    }
+   ],
+   "result": {
+    "$type": "/obj/item/paper_bin/bundlenatural"
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/oar": {
+  "vars": {
+   "name": "Goliath Bone Oar",
+   "result": {
+    "$type": "/obj/item/oar"
+   },
+   "reqs": {
+    "/obj/item/stack/sheet/bone": 2
+   },
+   "time": 15,
+   "category": "Tribal"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/paperframes": {
+  "vars": {
+   "name": "Paper Frames",
+   "result": {
+    "$type": "/obj/item/stack/sheet/paperframes/five"
+   },
+   "time": 10,
+   "reqs": {
+    "/obj/item/stack/sheet/mineral/wood": 5,
+    "/obj/item/paper": 20
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/papersack": {
+  "vars": {
+   "name": "Paper Sack",
+   "result": {
+    "$type": "/obj/item/storage/box/papersack"
+   },
+   "time": 10,
+   "reqs": {
+    "/obj/item/paper": 5
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/picket_sign": {
+  "vars": {
+   "name": "Picket Sign",
+   "result": {
+    "$type": "/obj/item/picket_sign"
+   },
+   "reqs": {
+    "/obj/item/stack/rods": 1,
+    "/obj/item/stack/sheet/cardboard": 2
+   },
+   "time": 80,
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/pin_removal": {
+  "vars": {
+   "name": "Pin Removal",
+   "result": {
+    "$type": "/obj/item/gun"
+   },
+   "reqs": {
+    "/obj/item/gun": 1
+   },
+   "parts": {
+    "/obj/item/gun": 1
+   },
+   "tools": [
+    "welder",
+    "screwdriver",
+    "wirecutter"
+   ],
+   "time": 50,
+   "category": "Weaponry",
+   "subcategory": "Weapons"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/pressureplate": {
+  "vars": {
+   "name": "Pressure Plate",
+   "result": {
+    "$type": "/obj/item/pressure_plate"
+   },
+   "time": 5,
+   "reqs": {
+    "/obj/item/stack/sheet/metal": 1,
+    "/obj/item/stack/tile/plasteel": 1,
+    "/obj/item/stack/cable_coil": 2,
+    "/obj/item/assembly/igniter": 1
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/pulseslug": {
+  "vars": {
+   "name": "Pulse Slug Shell",
+   "result": {
+    "$type": "/obj/item/ammo_casing/shotgun/pulseslug"
+   },
+   "reqs": {
+    "/obj/item/ammo_casing/shotgun/techshell": 1,
+    "/obj/item/stock_parts/capacitor/adv": 2,
+    "/obj/item/stock_parts/micro_laser/ultra": 1
+   },
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 5,
+   "category": "Weaponry",
+   "subcategory": "Ammunition"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/rake": {
+  "vars": {
+   "name": "Rake",
+   "time": 30,
+   "reqs": {
+    "/obj/item/stack/sheet/mineral/wood": 5
+   },
+   "result": {
+    "$type": "/obj/item/cultivator/rake"
+   },
+   "category": "Tribal"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/rcl": {
+  "vars": {
+   "name": "Makeshift Rapid Pipe Cleaner Layer",
+   "result": {
+    "$type": "/obj/item/twohanded/rcl/ghetto"
+   },
+   "time": 40,
+   "tools": [
+    "welder",
+    "screwdriver",
+    "wrench"
+   ],
+   "reqs": {
+    "/obj/item/stack/sheet/metal": 15
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/science_banner": {
+  "vars": {
+   "name": "Sciencia Banner",
+   "result": {
+    "$type": "/obj/item/banner/science/mundane"
+   },
+   "time": 40,
+   "reqs": {
+    "/obj/item/stack/rods": 2,
+    "/obj/item/clothing/under/rank/rnd/scientist": 1
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/scooter": {
+  "vars": {
+   "name": "Scooter",
+   "result": {
+    "$type": "/obj/vehicle/ridden/scooter"
+   },
+   "time": 65,
+   "reqs": {
+    "/obj/item/stack/sheet/metal": 5,
+    "/obj/item/stack/rods": 12
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/secbot": {
+  "vars": {
+   "name": "Secbot",
+   "result": {
+    "$type": "/mob/living/simple_animal/bot/secbot"
+   },
+   "reqs": {
+    "/obj/item/assembly/signaler": 1,
+    "/obj/item/clothing/head/helmet/sec": 1,
+    "/obj/item/melee/baton": 1,
+    "/obj/item/assembly/prox_sensor": 1,
+    "/obj/item/bodypart/r_arm/robot": 1
+   },
+   "tools": [
+    "welder"
+   ],
+   "time": 60,
+   "category": "Robots"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/security_banner": {
+  "vars": {
+   "name": "Securistan Banner",
+   "result": {
+    "$type": "/obj/item/banner/security/mundane"
+   },
+   "time": 40,
+   "reqs": {
+    "/obj/item/stack/rods": 2,
+    "/obj/item/clothing/under/rank/security/officer": 1
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/showercurtain": {
+  "vars": {
+   "name": "Shower Curtains",
+   "reqs": {
+    "/obj/item/stack/sheet/cloth": 2,
+    "/obj/item/stack/sheet/plastic": 2,
+    "/obj/item/stack/rods": 1
+   },
+   "result": {
+    "$type": "/obj/structure/curtain"
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/skateboard": {
+  "vars": {
+   "name": "Skateboard",
+   "result": {
+    "$type": "/obj/vehicle/ridden/scooter/skateboard"
+   },
+   "time": 60,
+   "reqs": {
+    "/obj/item/stack/sheet/metal": 5,
+    "/obj/item/stack/rods": 10
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/skullhelm": {
+  "vars": {
+   "name": "Skull Helmet",
+   "result": {
+    "$type": "/obj/item/clothing/head/helmet/skull"
+   },
+   "time": 30,
+   "reqs": {
+    "/obj/item/stack/sheet/bone": 4
+   },
+   "category": "Tribal"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/smallcarton": {
+  "vars": {
+   "name": "Small Carton",
+   "result": {
+    "$type": "/obj/item/reagent_containers/food/drinks/sillycup/smallcarton"
+   },
+   "time": 10,
+   "reqs": {
+    "/obj/item/stack/sheet/cardboard": 1
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/spear": {
+  "vars": {
+   "name": "Spear",
+   "result": {
+    "$type": "/obj/item/twohanded/spear"
+   },
+   "reqs": {
+    "/obj/item/restraints/handcuffs/cable": 1,
+    "/obj/item/shard": 1,
+    "/obj/item/stack/rods": 1
+   },
+   "parts": {
+    "/obj/item/shard": 1
+   },
+   "time": 40,
+   "category": "Weaponry",
+   "subcategory": "Weapons"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/spooky_camera": {
+  "vars": {
+   "name": "Camera Obscura",
+   "result": {
+    "$type": "/obj/item/camera/spooky"
+   },
+   "time": 15,
+   "reqs": {
+    "/obj/item/camera": 1,
+    "/datum/reagent/water/holywater": 10
+   },
+   "parts": {
+    "/obj/item/camera": 1
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/strobeshield": {
+  "vars": {
+   "name": "Strobe Shield",
+   "result": {
+    "$type": "/obj/item/shield/riot/flash"
+   },
+   "reqs": {
+    "/obj/item/wallframe/flasher": 1,
+    "/obj/item/assembly/flash/handheld": 1,
+    "/obj/item/shield/riot": 1
+   },
+   "time": 40,
+   "category": "Weaponry",
+   "subcategory": "Weapons"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/stunprod": {
+  "vars": {
+   "name": "Stunprod",
+   "result": {
+    "$type": "/obj/item/melee/baton/cattleprod"
+   },
+   "reqs": {
+    "/obj/item/restraints/handcuffs/cable": 1,
+    "/obj/item/stack/rods": 1,
+    "/obj/item/assembly/igniter": 1
+   },
+   "time": 40,
+   "category": "Weaponry",
+   "subcategory": "Weapons"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/tailclub": {
+  "vars": {
+   "name": "Tail Club",
+   "result": {
+    "$type": "/obj/item/tailclub"
+   },
+   "reqs": {
+    "/obj/item/organ/tail/lizard": 1,
+    "/obj/item/stack/sheet/metal": 1
+   },
+   "time": 40,
+   "category": "Weaponry",
+   "subcategory": "Weapons"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/tailwhip": {
+  "vars": {
+   "name": "Liz O' Nine Tails",
+   "result": {
+    "$type": "/obj/item/melee/chainofcommand/tailwhip"
+   },
+   "reqs": {
+    "/obj/item/organ/tail/lizard": 1,
+    "/obj/item/stack/cable_coil": 1
+   },
+   "time": 40,
+   "category": "Weaponry",
+   "subcategory": "Weapons"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/teleprod": {
+  "vars": {
+   "name": "Teleprod",
+   "result": {
+    "$type": "/obj/item/melee/baton/cattleprod/teleprod"
+   },
+   "reqs": {
+    "/obj/item/restraints/handcuffs/cable": 1,
+    "/obj/item/stack/rods": 1,
+    "/obj/item/assembly/igniter": 1,
+    "/obj/item/stack/ore/bluespace_crystal": 1
+   },
+   "time": 40,
+   "category": "Weaponry",
+   "subcategory": "Weapons"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/toysword": {
+  "vars": {
+   "name": "Toy Sword",
+   "reqs": {
+    "/obj/item/light/bulb": 1,
+    "/obj/item/stack/cable_coil": 1,
+    "/obj/item/stack/sheet/plastic": 4
+   },
+   "result": {
+    "$type": "/obj/item/toy/sword"
+   },
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/wheelchair": {
+  "vars": {
+   "name": "Wheelchair",
+   "result": {
+    "$type": "/obj/vehicle/ridden/wheelchair"
+   },
+   "reqs": {
+    "/obj/item/stack/sheet/metal": 4,
+    "/obj/item/stack/rods": 6
+   },
+   "time": 100,
+   "category": "Misc"
+  },
+  "parent": "/datum/crafting_recipe"
+ },
+ "/datum/crafting_recipe/woodbucket": {
+  "vars": {
+   "name": "Wooden Bucket",
+   "time": 30,
+   "reqs": {
+    "/obj/item/stack/sheet/mineral/wood": 3
+   },
+   "result": {
+    "$type": "/obj/item/reagent_containers/glass/bucket/wooden"
+   },
+   "category": "Tribal"
+  },
+  "parent": "/datum/crafting_recipe"
+ }
+}

@@ -1,0 +1,3140 @@
+{
+ "/datum/action": {
+  "vars": {
+   "name": "Generic Action",
+   "desc": null,
+   "target": null,
+   "checkFlags": 0,
+   "processing": false,
+   "button": null,
+   "buttontooltipstyle": "",
+   "transparentWhenUnavailable": true,
+   "buttonIcon": "icons/mob/actions/backgrounds.dmi",
+   "backgroundIconState": "default",
+   "iconIcon": "icons/mob/actions.dmi",
+   "buttonIconState": "default"
+  },
+  "parent": "/datum"
+ },
+ "/datum/action/boss": {
+  "vars": {
+   "checkFlags": 8,
+   "bossCost": 100,
+   "usageProbability": 100,
+   "bossType": {
+    "$type": "/mob/living/simple_animal/hostile/boss"
+   },
+   "needsTarget": true,
+   "sayWhenTriggered": ""
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/boss/wizard_mimic": {
+  "vars": {
+   "name": "Craft Mimicry",
+   "iconIcon": "icons/mob/actions/actions_minor_antag.dmi",
+   "buttonIconState": "mimic_summon",
+   "usageProbability": 30,
+   "bossCost": 40,
+   "bossType": {
+    "$type": "/mob/living/simple_animal/hostile/boss/paper_wizard"
+   },
+   "sayWhenTriggered": ""
+  },
+  "parent": "/datum/action/boss"
+ },
+ "/datum/action/boss/wizard_summon_minions": {
+  "vars": {
+   "name": "Summon Minions",
+   "iconIcon": "icons/mob/actions/actions_minor_antag.dmi",
+   "buttonIconState": "art_summon",
+   "usageProbability": 40,
+   "bossCost": 30,
+   "bossType": {
+    "$type": "/mob/living/simple_animal/hostile/boss/paper_wizard"
+   },
+   "needsTarget": false,
+   "sayWhenTriggered": "Rise, my creations! Jump off your pages and into this realm!"
+  },
+  "parent": "/datum/action/boss"
+ },
+ "/datum/action/chameleon_outfit": {
+  "vars": {
+   "name": "Select Chameleon Outfit",
+   "buttonIconState": "chameleon_outfit"
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/changeling": {
+  "vars": {
+   "name": "Prototype Sting - Debug button, ahelp this",
+   "backgroundIconState": "bg_changeling",
+   "iconIcon": "icons/mob/actions/actions_changeling.dmi",
+   "needsButton": true,
+   "helptext": "",
+   "chemicalCost": 0,
+   "dnaCost": -1,
+   "reqDna": 0,
+   "reqHuman": 0,
+   "reqAbsorbs": 0,
+   "reqStat": 0,
+   "ignoresFakedeath": false,
+   "active": false
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/changeling/absorbDNA": {
+  "vars": {
+   "name": "Absorb DNA",
+   "desc": "Absorb the DNA of our victim. Requires us to strangle them.",
+   "buttonIconState": "absorb_dna",
+   "chemicalCost": 0,
+   "dnaCost": 0,
+   "reqHuman": 1
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/adrenaline": {
+  "vars": {
+   "name": "Adrenaline Sacs",
+   "desc": "We evolve additional sacs of adrenaline throughout our body. Costs 30 chemicals.",
+   "helptext": "Removes all stuns instantly and adds a short-term reduction in further stuns. Can be used while unconscious. Continued use poisons the body.",
+   "buttonIconState": "adrenaline",
+   "chemicalCost": 30,
+   "dnaCost": 2,
+   "reqHuman": 1,
+   "reqStat": 2
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/augmented_eyesight": {
+  "vars": {
+   "name": "Augmented Eyesight",
+   "desc": "Creates more light sensing rods in our eyes, allowing our vision to penetrate most blocking objects. Protects our vision from flashes while inactive.",
+   "helptext": "Grants us x-ray vision or flash protection. We will become a lot more vulnerable to flash-based devices while x-ray vision is active.",
+   "buttonIconState": "augmented_eyesight",
+   "chemicalCost": 0,
+   "dnaCost": 2,
+   "active": false
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/biodegrade": {
+  "vars": {
+   "name": "Biodegrade",
+   "desc": "Dissolves restraints or other objects preventing free movement. Costs 30 chemicals.",
+   "helptext": "This is obvious to nearby people, and can destroy standard restraints and closets.",
+   "buttonIconState": "biodegrade",
+   "chemicalCost": 30,
+   "dnaCost": 2,
+   "reqHuman": 1
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/chameleon_skin": {
+  "vars": {
+   "name": "Chameleon Skin",
+   "desc": "Our skin pigmentation rapidly changes to suit our current environment. Costs 25 chemicals.",
+   "helptext": "Allows us to become invisible after a few seconds of standing still. Can be toggled on and off.",
+   "buttonIconState": "chameleon_skin",
+   "dnaCost": 2,
+   "chemicalCost": 25,
+   "reqHuman": 1
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/digitalcamo": {
+  "vars": {
+   "name": "Digital Camouflage",
+   "desc": "By evolving the ability to distort our form and proportions, we defeat common algorithms used to detect lifeforms on cameras.",
+   "helptext": "We cannot be tracked by camera or seen by AI units while using this skill. However, humans looking at us will find us... uncanny.",
+   "buttonIconState": "digital_camo",
+   "dnaCost": 1
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/dissonant_shriek": {
+  "vars": {
+   "name": "Dissonant Shriek",
+   "desc": "We shift our vocal cords to release a high-frequency sound that overloads nearby electronics. Costs 20 chemicals.",
+   "buttonIconState": "dissonant_shriek",
+   "chemicalCost": 20,
+   "dnaCost": 1
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/fakedeath": {
+  "vars": {
+   "name": "Reviving Stasis",
+   "desc": "We fall into a stasis, allowing us to regenerate and trick our enemies. Costs 15 chemicals.",
+   "buttonIconState": "fake_death",
+   "chemicalCost": 15,
+   "dnaCost": 0,
+   "reqDna": 1,
+   "reqStat": 3,
+   "ignoresFakedeath": true,
+   "reviveReady": false
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/fleshmend": {
+  "vars": {
+   "name": "Fleshmend",
+   "desc": "Our flesh rapidly regenerates, healing our burns, bruises, and shortness of breath. Costs 20 chemicals.",
+   "helptext": "If we are on fire, the healing effect will not function. Does not regrow limbs or restore lost blood. Functions while unconscious.",
+   "buttonIconState": "fleshmend",
+   "chemicalCost": 20,
+   "dnaCost": 2,
+   "reqStat": 2
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/headcrab": {
+  "vars": {
+   "name": "Last Resort",
+   "desc": "We sacrifice our current body in a moment of need, placing us in control of a vessel that can plant our likeness in a new host. Costs 20 chemicals.",
+   "helptext": "We will be placed in control of a small, fragile creature. We may attack a corpse like this to plant an egg which will slowly mature into a new form for us.",
+   "buttonIconState": "last_resort",
+   "chemicalCost": 20,
+   "dnaCost": 1,
+   "reqHuman": 1
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/hivemind_comms": {
+  "vars": {
+   "name": "Hivemind Communication",
+   "desc": "We tune our senses to the airwaves to allow us to discreetly communicate and exchange DNA with other changelings.",
+   "helptext": "We will be able to talk with other changelings with :g. Exchanged DNA do not count towards absorb objectives.",
+   "needsButton": false,
+   "dnaCost": 0,
+   "chemicalCost": -1
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/hivemind_download": {
+  "vars": {
+   "name": "Hive Absorb DNA",
+   "desc": "Allows us to absorb DNA that has been channeled to the airwaves. Does not count towards absorb objectives. Costs 10 chemicals.",
+   "buttonIconState": "hive_absorb",
+   "chemicalCost": 10,
+   "dnaCost": -1
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/hivemind_upload": {
+  "vars": {
+   "name": "Hive Channel DNA",
+   "desc": "Allows us to channel DNA in the airwaves to allow other changelings to absorb it. Costs 10 chemicals.",
+   "buttonIconState": "hivemind_channel",
+   "chemicalCost": 10,
+   "dnaCost": -1
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/humanform": {
+  "vars": {
+   "name": "Human Form",
+   "desc": "We change into a human. Costs 5 chemicals.",
+   "buttonIconState": "human_form",
+   "chemicalCost": 5,
+   "reqDna": 1
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/lesserform": {
+  "vars": {
+   "name": "Lesser Form",
+   "desc": "We debase ourselves and become lesser. We become a monkey. Costs 5 chemicals.",
+   "helptext": "The transformation greatly reduces our size, allowing us to slip out of cuffs and climb through vents.",
+   "buttonIconState": "lesser_form",
+   "chemicalCost": 5,
+   "dnaCost": 1,
+   "reqHuman": 1
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/linglink": {
+  "vars": {
+   "name": "Hivemind Link",
+   "desc": "We link our victim's mind into the hivemind for personal interrogation.",
+   "helptext": "If we find a human mad enough to support our cause, this can be a helpful tool to stay in touch.",
+   "buttonIconState": "hivemind_link",
+   "chemicalCost": 0,
+   "dnaCost": 0,
+   "reqHuman": 1
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/mimicvoice": {
+  "vars": {
+   "name": "Mimic Voice",
+   "desc": "We shape our vocal glands to sound like a desired voice. Maintaining this power slows chemical production.",
+   "buttonIconState": "mimic_voice",
+   "helptext": "Will turn your voice into the name that you enter. We must constantly expend chemicals to maintain our form like this.",
+   "chemicalCost": 0,
+   "dnaCost": 1,
+   "reqHuman": 1
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/panacea": {
+  "vars": {
+   "name": "Anatomic Panacea",
+   "desc": "Expels impurifications from our form; curing diseases, removing parasites, sobering us, purging toxins and radiation, and resetting our genetic code completely. Costs 20 chemicals.",
+   "helptext": "Can be used while unconscious.",
+   "buttonIconState": "panacea",
+   "chemicalCost": 20,
+   "dnaCost": 1,
+   "reqStat": 2
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/pheromone_receptors": {
+  "vars": {
+   "name": "Pheromone Receptors",
+   "desc": "We attune our senses to track other changelings by scent.  The closer they are, the easier we can find them.",
+   "helptext": "We will know the general direction of nearby changelings, with closer scents being stronger.  Our chemical generation is slowed while this is active.",
+   "chemicalCost": 0,
+   "dnaCost": 2,
+   "receptorsActive": false
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/regenerate": {
+  "vars": {
+   "name": "Regenerate",
+   "desc": "Allows us to regrow and restore missing external limbs and vital internal organs, as well as removing shrapnel and restoring blood volume. Costs 10 chemicals.",
+   "helptext": "Will alert nearby crew if any external limbs are regenerated. Can be used while unconscious.",
+   "buttonIconState": "regenerate",
+   "chemicalCost": 10,
+   "dnaCost": 0,
+   "reqStat": 2
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/resonant_shriek": {
+  "vars": {
+   "name": "Resonant Shriek",
+   "desc": "Our lungs and vocal cords shift, allowing us to briefly emit a noise that deafens and confuses the weak-minded. Costs 20 chemicals.",
+   "helptext": "Emits a high-frequency sound that confuses and deafens humans, blows out nearby lights and overloads cyborg sensors.",
+   "buttonIconState": "resonant_shriek",
+   "chemicalCost": 20,
+   "dnaCost": 1,
+   "reqHuman": 1
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/spiders": {
+  "vars": {
+   "name": "Spread Infestation",
+   "desc": "Our form divides, creating arachnids which will grow into deadly beasts.",
+   "helptext": "The spiders are thoughtless creatures, and may attack their creators when fully grown. Requires at least 3 DNA absorptions.",
+   "buttonIconState": "spread_infestation",
+   "chemicalCost": 45,
+   "dnaCost": 1,
+   "reqAbsorbs": 3
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/sting": {
+  "vars": {
+   "name": "Tiny Prick",
+   "desc": "Stabby stabby"
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/sting/LSD": {
+  "vars": {
+   "name": "Hallucination Sting",
+   "desc": "We cause mass terror to our victim.",
+   "helptext": "We evolve the ability to sting a target with a powerful hallucinogenic chemical. The target does not notice they have been stung, and the effect occurs after 30 to 60 seconds.",
+   "buttonIconState": "sting_lsd",
+   "chemicalCost": 10,
+   "dnaCost": 1
+  },
+  "parent": "/datum/action/changeling/sting"
+ },
+ "/datum/action/changeling/sting/blind": {
+  "vars": {
+   "name": "Blind Sting",
+   "desc": "We temporarily blind our victim. Costs 25 chemicals.",
+   "helptext": "This sting completely blinds a target for a short time, and leaves them with blurred vision for a long time.",
+   "buttonIconState": "sting_blind",
+   "chemicalCost": 25,
+   "dnaCost": 1
+  },
+  "parent": "/datum/action/changeling/sting"
+ },
+ "/datum/action/changeling/sting/cryo": {
+  "vars": {
+   "name": "Cryogenic Sting",
+   "desc": "We silently sting our victim with a cocktail of chemicals that freezes them from the inside. Costs 15 chemicals.",
+   "helptext": "Does not provide a warning to the victim, though they will likely realize they are suddenly freezing.",
+   "buttonIconState": "sting_cryo",
+   "chemicalCost": 15,
+   "dnaCost": 2
+  },
+  "parent": "/datum/action/changeling/sting"
+ },
+ "/datum/action/changeling/sting/extract_dna": {
+  "vars": {
+   "name": "Extract DNA Sting",
+   "desc": "We stealthily sting a target and extract their DNA. Costs 25 chemicals.",
+   "helptext": "Will give you the DNA of your target, allowing you to transform into them.",
+   "buttonIconState": "sting_extract",
+   "chemicalCost": 25,
+   "dnaCost": 0
+  },
+  "parent": "/datum/action/changeling/sting"
+ },
+ "/datum/action/changeling/sting/false_armblade": {
+  "vars": {
+   "name": "False Armblade Sting",
+   "desc": "We silently sting a human, injecting a retrovirus that mutates their arm to temporarily appear as an armblade. Costs 20 chemicals.",
+   "helptext": "The victim will form an armblade much like a changeling would, except the armblade is dull and useless.",
+   "buttonIconState": "sting_armblade",
+   "chemicalCost": 20,
+   "dnaCost": 1
+  },
+  "parent": "/datum/action/changeling/sting"
+ },
+ "/datum/action/changeling/sting/mute": {
+  "vars": {
+   "name": "Mute Sting",
+   "desc": "We silently sting a human, completely silencing them for a short time. Costs 20 chemicals.",
+   "helptext": "Does not provide a warning to the victim that they have been stung, until they try to speak and cannot.",
+   "buttonIconState": "sting_mute",
+   "chemicalCost": 20,
+   "dnaCost": 2
+  },
+  "parent": "/datum/action/changeling/sting"
+ },
+ "/datum/action/changeling/sting/transformation": {
+  "vars": {
+   "name": "Transformation Sting",
+   "desc": "We silently sting a human, injecting a retrovirus that forces them to transform. Costs 50 chemicals.",
+   "helptext": "The victim will transform much like a changeling would. Does not provide a warning to others. Mutations will not be transferred, and monkeys will become human.",
+   "buttonIconState": "sting_transform",
+   "chemicalCost": 50,
+   "dnaCost": 3,
+   "selectedDna": null
+  },
+  "parent": "/datum/action/changeling/sting"
+ },
+ "/datum/action/changeling/strained_muscles": {
+  "vars": {
+   "name": "Strained Muscles",
+   "desc": "We evolve the ability to reduce the acid buildup in our muscles, allowing us to move much faster.",
+   "helptext": "The strain will make us tired, and we will rapidly become fatigued. Standard weight restrictions, like hardsuits, still apply. Cannot be used in lesser form.",
+   "buttonIconState": "strained_muscles",
+   "chemicalCost": 0,
+   "dnaCost": 1,
+   "reqHuman": 1,
+   "stacks": 0,
+   "active": false
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/suit": {
+  "vars": {
+   "name": "Organic Suit",
+   "desc": "Go tell a coder if you see this",
+   "helptext": "Yell at Miauw and/or Perakp",
+   "chemicalCost": 1000,
+   "dnaCost": -1,
+   "helmetType": {
+    "$type": "/obj/item"
+   },
+   "suitType": {
+    "$type": "/obj/item"
+   },
+   "suitNameSimple": "    ",
+   "helmetNameSimple": "     ",
+   "rechargeSlowdown": 0,
+   "bloodOnCastoff": 0
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/suit/armor": {
+  "vars": {
+   "name": "Chitinous Armor",
+   "desc": "We turn our skin into tough chitin to protect us from damage. Costs 20 chemicals.",
+   "helptext": "Upkeep of the armor requires a low expenditure of chemicals. The armor is strong against brute force, but does not provide much protection from lasers. Cannot be used in lesser form.",
+   "buttonIconState": "chitinous_armor",
+   "chemicalCost": 20,
+   "dnaCost": 1,
+   "reqHuman": 1,
+   "rechargeSlowdown": 0.25,
+   "suitType": {
+    "$type": "/obj/item/clothing/suit/armor/changeling"
+   },
+   "helmetType": {
+    "$type": "/obj/item/clothing/head/helmet/changeling"
+   },
+   "suitNameSimple": "armor",
+   "helmetNameSimple": "helmet"
+  },
+  "parent": "/datum/action/changeling/suit"
+ },
+ "/datum/action/changeling/suit/organic_space_suit": {
+  "vars": {
+   "name": "Organic Space Suit",
+   "desc": "We grow an organic suit to protect ourselves from space exposure. Costs 20 chemicals.",
+   "helptext": "We must constantly repair our form to make it space-proof, reducing chemical production while we are protected. Cannot be used in lesser form.",
+   "buttonIconState": "organic_suit",
+   "chemicalCost": 20,
+   "dnaCost": 2,
+   "reqHuman": 1,
+   "suitType": {
+    "$type": "/obj/item/clothing/suit/space/changeling"
+   },
+   "helmetType": {
+    "$type": "/obj/item/clothing/head/helmet/space/changeling"
+   },
+   "suitNameSimple": "flesh shell",
+   "helmetNameSimple": "space helmet",
+   "rechargeSlowdown": 0.5,
+   "bloodOnCastoff": 1
+  },
+  "parent": "/datum/action/changeling/suit"
+ },
+ "/datum/action/changeling/transform": {
+  "vars": {
+   "name": "Transform",
+   "desc": "We take on the appearance and voice of one we have absorbed. Costs 5 chemicals.",
+   "buttonIconState": "transform",
+   "chemicalCost": 5,
+   "dnaCost": 0,
+   "reqDna": 1,
+   "reqHuman": 1
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/weapon": {
+  "vars": {
+   "name": "Organic Weapon",
+   "desc": "Go tell a coder if you see this",
+   "helptext": "Yell at Miauw and/or Perakp",
+   "chemicalCost": 1000,
+   "dnaCost": -1,
+   "silent": false
+  },
+  "parent": "/datum/action/changeling"
+ },
+ "/datum/action/changeling/weapon/arm_blade": {
+  "vars": {
+   "name": "Arm Blade",
+   "desc": "We reform one of our arms into a deadly blade. Costs 20 chemicals.",
+   "helptext": "We may retract our armblade in the same manner as we form it. Cannot be used while in lesser form.",
+   "buttonIconState": "armblade",
+   "chemicalCost": 20,
+   "dnaCost": 2,
+   "reqHuman": 1,
+   "weaponType": {
+    "$type": "/obj/item/melee/arm_blade"
+   },
+   "weaponNameSimple": "blade"
+  },
+  "parent": "/datum/action/changeling/weapon"
+ },
+ "/datum/action/changeling/weapon/shield": {
+  "vars": {
+   "name": "Organic Shield",
+   "desc": "We reform one of our arms into a hard shield. Costs 20 chemicals.",
+   "helptext": "Organic tissue cannot resist damage forever; the shield will break after it is hit too much. The more genomes we absorb, the stronger it is. Cannot be used while in lesser form.",
+   "buttonIconState": "organic_shield",
+   "chemicalCost": 20,
+   "dnaCost": 1,
+   "reqHuman": 1,
+   "weaponType": {
+    "$type": "/obj/item/shield/changeling"
+   },
+   "weaponNameSimple": "shield"
+  },
+  "parent": "/datum/action/changeling/weapon"
+ },
+ "/datum/action/changeling/weapon/tentacle": {
+  "vars": {
+   "name": "Tentacle",
+   "desc": "We ready a tentacle to grab items or victims with. Costs 10 chemicals.",
+   "helptext": {
+    "$raw": "\"We can use it once to retrieve a distant item. If used on living creatures, the effect depends on the intent:"
+   },
+   "buttonIconState": "tentacle",
+   "chemicalCost": 10,
+   "dnaCost": 2,
+   "reqHuman": 1,
+   "weaponType": {
+    "$type": "/obj/item/gun/magic/tentacle"
+   },
+   "weaponNameSimple": "tentacle",
+   "silent": true
+  },
+  "parent": "/datum/action/changeling/weapon"
+ },
+ "/datum/action/cooldown": {
+  "vars": {
+   "checkFlags": 0,
+   "transparentWhenUnavailable": false,
+   "cooldownTime": 0,
+   "nextUseTime": 0
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/cooldown/coffer": {
+  "vars": {
+   "name": "Fill Coffers",
+   "desc": "Your newly granted regality and poise let you scavenge for lost junk, but more importantly, cheese.",
+   "iconIcon": "icons/mob/actions/actions_animal.dmi",
+   "backgroundIconState": "bg_clock",
+   "buttonIconState": "coffer",
+   "cooldownTime": 50
+  },
+  "parent": "/datum/action/cooldown"
+ },
+ "/datum/action/cooldown/disease_cough": {
+  "vars": {
+   "name": "Cough",
+   "iconIcon": "icons/mob/actions/actions_minor_antag.dmi",
+   "buttonIconState": "cough",
+   "desc": "Force the host you are following to cough with extra force, spreading your infection to those within two meters of your host even if your transmissibility is low.<br>Cooldown: 10 seconds",
+   "cooldownTime": 100
+  },
+  "parent": "/datum/action/cooldown"
+ },
+ "/datum/action/cooldown/disease_infect": {
+  "vars": {
+   "name": "Secrete Infection",
+   "iconIcon": "icons/mob/actions/actions_minor_antag.dmi",
+   "buttonIconState": "infect",
+   "desc": "Cause the host you are following to excrete an infective substance from their pores, causing all objects touching their skin to transmit your infection to anyone who touches them for the next 30 seconds.<br>Cooldown: 40 seconds",
+   "cooldownTime": 400
+  },
+  "parent": "/datum/action/cooldown"
+ },
+ "/datum/action/cooldown/disease_sneeze": {
+  "vars": {
+   "name": "Sneeze",
+   "iconIcon": "icons/mob/actions/actions_minor_antag.dmi",
+   "buttonIconState": "sneeze",
+   "desc": "Force the host you are following to sneeze with extra force, spreading your infection to any victims in a 4 meter cone in front of your host even if your transmissibility is low.<br>Cooldown: 20 seconds",
+   "cooldownTime": 200
+  },
+  "parent": "/datum/action/cooldown"
+ },
+ "/datum/action/cooldown/riot": {
+  "vars": {
+   "name": "Raise Army",
+   "desc": "Raise an army out of the hordes of mice and pests crawling around the maintenance shafts.",
+   "iconIcon": "icons/mob/actions/actions_animal.dmi",
+   "buttonIconState": "riot",
+   "backgroundIconState": "bg_clock",
+   "cooldownTime": 80
+  },
+  "parent": "/datum/action/cooldown"
+ },
+ "/datum/action/cooldown/vomit": {
+  "vars": {
+   "name": "Vomit",
+   "checkFlags": 8,
+   "buttonIconState": "vomit",
+   "iconIcon": "icons/mob/animal.dmi",
+   "cooldownTime": 250
+  },
+  "parent": "/datum/action/cooldown"
+ },
+ "/datum/action/drop": {
+  "vars": {
+   "name": "Drop - Smash down onto an opponent.",
+   "buttonIconState": "wrassle_drop"
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/innate": {
+  "vars": {
+   "checkFlags": 0,
+   "active": 0
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/innate/ai": {
+  "vars": {
+   "name": "AI Action",
+   "desc": "You aren't entirely sure what this does, but it's very beepy and boopy.",
+   "backgroundIconState": "bg_tech_blue",
+   "iconIcon": "icons/mob/actions/actions_AI.dmi",
+   "autoUseUses": true
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/ai/blackout": {
+  "vars": {
+   "name": "Blackout",
+   "desc": "Overloads random lights across the station.",
+   "buttonIconState": "blackout",
+   "uses": 3,
+   "autoUseUses": false
+  },
+  "parent": "/datum/action/innate/ai"
+ },
+ "/datum/action/innate/ai/break_air_alarms": {
+  "vars": {
+   "name": "Override Air Alarm Safeties",
+   "desc": "Enables the Flood setting on all air alarms.",
+   "buttonIconState": "break_air_alarms",
+   "uses": 1
+  },
+  "parent": "/datum/action/innate/ai"
+ },
+ "/datum/action/innate/ai/break_fire_alarms": {
+  "vars": {
+   "name": "Override Thermal Sensors",
+   "desc": "Disables the automatic temperature sensing on all fire alarms, making them effectively useless.",
+   "buttonIconState": "break_fire_alarms",
+   "uses": 1
+  },
+  "parent": "/datum/action/innate/ai"
+ },
+ "/datum/action/innate/ai/destroy_rcds": {
+  "vars": {
+   "name": "Destroy RCDs",
+   "desc": "Detonate all non-cyborg RCDs on the station.",
+   "buttonIconState": "detonate_rcds",
+   "uses": 1,
+   "cooldownPeriod": 100
+  },
+  "parent": "/datum/action/innate/ai"
+ },
+ "/datum/action/innate/ai/emergency_lights": {
+  "vars": {
+   "name": "Disable Emergency Lights",
+   "desc": "Disables all emergency lighting. Note that emergency lights can be restored through reboot at an APC.",
+   "buttonIconState": "emergency_lights",
+   "uses": 1
+  },
+  "parent": "/datum/action/innate/ai"
+ },
+ "/datum/action/innate/ai/lockdown": {
+  "vars": {
+   "name": "Lockdown",
+   "desc": "Closes, bolts, and depowers every airlock, firelock, and blast door on the station. After 90 seconds, they will reset themselves.",
+   "buttonIconState": "lockdown",
+   "uses": 1
+  },
+  "parent": "/datum/action/innate/ai"
+ },
+ "/datum/action/innate/ai/nuke_station": {
+  "vars": {
+   "name": "Doomsday Device",
+   "desc": "Activates the doomsday device. This is not reversible.",
+   "buttonIconState": "doomsday_device",
+   "autoUseUses": false
+  },
+  "parent": "/datum/action/innate/ai"
+ },
+ "/datum/action/innate/ai/place_transformer": {
+  "vars": {
+   "name": "Place Robotics Factory",
+   "desc": "Places a machine that converts humans into cyborgs. Conveyor belts included!",
+   "buttonIconState": "robotic_factory",
+   "uses": 1,
+   "autoUseUses": false
+  },
+  "parent": "/datum/action/innate/ai"
+ },
+ "/datum/action/innate/ai/ranged": {
+  "vars": {
+   "name": "Ranged AI Action",
+   "autoUseUses": false
+  },
+  "parent": "/datum/action/innate/ai"
+ },
+ "/datum/action/innate/ai/ranged/overload_machine": {
+  "vars": {
+   "name": "Overload Machine",
+   "desc": "Overheats a machine, causing a small explosion after a short time.",
+   "buttonIconState": "overload_machine",
+   "uses": 2,
+   "linkedAbilityType": {
+    "$type": "/obj/effect/proc_holder/ranged_ai/overload_machine"
+   }
+  },
+  "parent": "/datum/action/innate/ai/ranged"
+ },
+ "/datum/action/innate/ai/ranged/override_machine": {
+  "vars": {
+   "name": "Override Machine",
+   "desc": "Animates a targeted machine, causing it to attack anyone nearby.",
+   "buttonIconState": "override_machine",
+   "uses": 4,
+   "linkedAbilityType": {
+    "$type": "/obj/effect/proc_holder/ranged_ai/override_machine"
+   }
+  },
+  "parent": "/datum/action/innate/ai/ranged"
+ },
+ "/datum/action/innate/ai/reactivate_cameras": {
+  "vars": {
+   "name": "Reactivate Cameras",
+   "desc": "Reactivates disabled cameras across the station; remaining uses can be used later.",
+   "buttonIconState": "reactivate_cameras",
+   "uses": 30,
+   "autoUseUses": false,
+   "cooldownPeriod": 30
+  },
+  "parent": "/datum/action/innate/ai"
+ },
+ "/datum/action/innate/augury": {
+  "vars": {
+   "name": "Auto Follow Debris",
+   "iconIcon": "icons/obj/meteor.dmi",
+   "buttonIconState": "flaming",
+   "backgroundIconState": "default"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/aux_base": {
+  "vars": {
+   "iconIcon": "icons/mob/actions/actions_construction.dmi"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/aux_base/airlock_type": {
+  "vars": {
+   "name": "Select Airlock Type",
+   "buttonIconState": "airlock_select"
+  },
+  "parent": "/datum/action/innate/aux_base"
+ },
+ "/datum/action/innate/aux_base/build": {
+  "vars": {
+   "name": "Build",
+   "buttonIconState": "build"
+  },
+  "parent": "/datum/action/innate/aux_base"
+ },
+ "/datum/action/innate/aux_base/install_turret": {
+  "vars": {
+   "name": "Install Plasma Anti-Wildlife Turret",
+   "buttonIconState": "build_turret"
+  },
+  "parent": "/datum/action/innate/aux_base"
+ },
+ "/datum/action/innate/aux_base/place_fan": {
+  "vars": {
+   "name": "Place Tiny Fan",
+   "buttonIconState": "build_fan"
+  },
+  "parent": "/datum/action/innate/aux_base"
+ },
+ "/datum/action/innate/aux_base/switch_mode": {
+  "vars": {
+   "name": "Switch Mode",
+   "buttonIconState": "builder_mode"
+  },
+  "parent": "/datum/action/innate/aux_base"
+ },
+ "/datum/action/innate/aux_base/window_type": {
+  "vars": {
+   "name": "Select Window Type",
+   "buttonIconState": "window_select"
+  },
+  "parent": "/datum/action/innate/aux_base"
+ },
+ "/datum/action/innate/blobpop": {
+  "vars": {
+   "name": "Pop",
+   "desc": "Unleash the blob",
+   "iconIcon": "icons/mob/blob.dmi",
+   "buttonIconState": "blob"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/bonechill": {
+  "vars": {
+   "name": "Bone Chill",
+   "desc": "Rattle your bones and strike fear into your enemies!",
+   "checkFlags": 8,
+   "iconIcon": "icons/mob/actions/actions_spells.dmi",
+   "buttonIconState": "bonechill",
+   "cooldown": 600,
+   "snasChance": 3
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/call_weapon": {
+  "vars": {
+   "name": "Call Weapon",
+   "desc": "This definitely shouldn't exist.",
+   "iconIcon": "icons/mob/actions/actions_clockcult.dmi",
+   "buttonIconState": "ratvarian_spear",
+   "backgroundIconState": "bg_clock",
+   "checkFlags": 11,
+   "buttontooltipstyle": "clockcult",
+   "cooldown": 0
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/call_weapon/ratvarian_spear": {
+  "vars": {
+   "name": "Call Spear",
+   "desc": "Calls a Ratvarian spear into your hands to fight your enemies.",
+   "weaponType": {
+    "$type": "/obj/item/clockwork/weapon/ratvarian_spear"
+   }
+  },
+  "parent": "/datum/action/innate/call_weapon"
+ },
+ "/datum/action/innate/camera_jump": {
+  "vars": {
+   "name": "Jump To Camera",
+   "iconIcon": "icons/mob/actions/actions_silicon.dmi",
+   "buttonIconState": "camera_jump"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/camera_jump/shuttle_docker": {
+  "vars": {
+   "name": "Jump to Location",
+   "buttonIconState": "camera_jump"
+  },
+  "parent": "/datum/action/innate/camera_jump"
+ },
+ "/datum/action/innate/camera_off": {
+  "vars": {
+   "name": "End Camera View",
+   "iconIcon": "icons/mob/actions/actions_silicon.dmi",
+   "buttonIconState": "camera_off"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/camera_off/base_construction": {
+  "vars": {
+   "name": "Log out"
+  },
+  "parent": "/datum/action/innate/camera_off"
+ },
+ "/datum/action/innate/cellular_emporium": {
+  "vars": {
+   "name": "Cellular Emporium",
+   "iconIcon": "icons/obj/drinks.dmi",
+   "buttonIconState": "changelingsting",
+   "backgroundIconState": "bg_changeling"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/chrono_teleport": {
+  "vars": {
+   "name": "Teleport Now",
+   "iconIcon": "icons/mob/actions/actions_minor_antag.dmi",
+   "buttonIconState": "chrono_phase",
+   "checkFlags": 8,
+   "chronosuit": null
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/clockwork_armaments": {
+  "vars": {
+   "name": "Clockwork Armaments",
+   "desc": "Outfits you in a full set of Ratvarian armor.",
+   "iconIcon": "icons/mob/actions/actions_clockcult.dmi",
+   "buttonIconState": "clockwork_armor",
+   "backgroundIconState": "bg_clock",
+   "checkFlags": 11,
+   "buttontooltipstyle": "clockcult",
+   "cooldown": 0
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/cult": {
+  "vars": {
+   "iconIcon": "icons/mob/actions/actions_cult.dmi",
+   "backgroundIconState": "bg_demon",
+   "buttontooltipstyle": "cult",
+   "checkFlags": 11
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/cult/blood_magic": {
+  "vars": {
+   "name": "Prepare Blood Magic",
+   "buttonIconState": "carve",
+   "desc": "Prepare blood magic by carving runes into your flesh. This is easier with an <b>empowering rune</b>.",
+   "spells": [],
+   "channeling": false
+  },
+  "parent": "/datum/action/innate/cult"
+ },
+ "/datum/action/innate/cult/blood_spell": {
+  "vars": {
+   "name": "Blood Magic",
+   "buttonIconState": "telerune",
+   "desc": "Fear the Old Blood.",
+   "charges": 1,
+   "magicPath": null,
+   "healthCost": 0
+  },
+  "parent": "/datum/action/innate/cult"
+ },
+ "/datum/action/innate/cult/blood_spell/construction": {
+  "vars": {
+   "name": "Twisted Construction",
+   "desc": "Empowers your hand to corrupt certain metalic objects.<br><u>Converts:</u><br>Plasteel into runed metal<br>50 metal into a construct shell<br>Living cyborgs into constructs after a delay<br>Cyborg shells into construct shells<br>Airlocks into brittle runed airlocks after a delay (harm intent)",
+   "buttonIconState": "transmute",
+   "magicPath": "/obj/item/melee/blood_magic/construction",
+   "healthCost": 12
+  },
+  "parent": "/datum/action/innate/cult/blood_spell"
+ },
+ "/datum/action/innate/cult/blood_spell/emp": {
+  "vars": {
+   "name": "Electromagnetic Pulse",
+   "desc": "Emits a large electromagnetic pulse.",
+   "buttonIconState": "emp",
+   "healthCost": 10,
+   "invocation": "Ta'gh fara'qha fel d'amar det!"
+  },
+  "parent": "/datum/action/innate/cult/blood_spell"
+ },
+ "/datum/action/innate/cult/blood_spell/equipment": {
+  "vars": {
+   "name": "Summon Equipment",
+   "desc": "Allows you to summon a ritual dagger, or empowers your hand to summon combat gear onto a cultist you touch, including cult armor, a cult bola, and a cult sword.",
+   "buttonIconState": "equip",
+   "magicPath": "/obj/item/melee/blood_magic/armor"
+  },
+  "parent": "/datum/action/innate/cult/blood_spell"
+ },
+ "/datum/action/innate/cult/blood_spell/horror": {
+  "vars": {
+   "name": "Hallucinations",
+   "desc": "Gives hallucinations to a target at range. A silent and invisible spell.",
+   "buttonIconState": "horror",
+   "charges": 4
+  },
+  "parent": "/datum/action/innate/cult/blood_spell"
+ },
+ "/datum/action/innate/cult/blood_spell/manipulation": {
+  "vars": {
+   "name": "Blood Rites",
+   "desc": "Empowers your hand to absorb blood to be used for advanced rites, or heal a cultist on contact. Use the spell in-hand to cast advanced rites.",
+   "invocation": "Fel'th Dol Ab'orod!",
+   "buttonIconState": "manip",
+   "charges": 5,
+   "magicPath": "/obj/item/melee/blood_magic/manipulator"
+  },
+  "parent": "/datum/action/innate/cult/blood_spell"
+ },
+ "/datum/action/innate/cult/blood_spell/shackles": {
+  "vars": {
+   "name": "Shadow Shackles",
+   "desc": "Empowers your hand to start handcuffing victim on contact, and mute them if successful.",
+   "buttonIconState": "cuff",
+   "charges": 4,
+   "magicPath": "/obj/item/melee/blood_magic/shackles"
+  },
+  "parent": "/datum/action/innate/cult/blood_spell"
+ },
+ "/datum/action/innate/cult/blood_spell/stun": {
+  "vars": {
+   "name": "Stun",
+   "desc": "Empowers your hand to stun and mute a victim on contact.",
+   "buttonIconState": "hand",
+   "magicPath": "/obj/item/melee/blood_magic/stun",
+   "healthCost": 10
+  },
+  "parent": "/datum/action/innate/cult/blood_spell"
+ },
+ "/datum/action/innate/cult/blood_spell/teleport": {
+  "vars": {
+   "name": "Teleport",
+   "desc": "Empowers your hand to teleport yourself or another cultist to a teleport rune on contact.",
+   "buttonIconState": "tele",
+   "magicPath": "/obj/item/melee/blood_magic/teleport",
+   "healthCost": 7
+  },
+  "parent": "/datum/action/innate/cult/blood_spell"
+ },
+ "/datum/action/innate/cult/blood_spell/veiling": {
+  "vars": {
+   "name": "Conceal Presence",
+   "desc": "Alternates between hiding and revealing nearby cult structures and runes.",
+   "invocation": "Kla'atu barada nikt'o!",
+   "buttonIconState": "gone",
+   "charges": 10,
+   "revealing": false
+  },
+  "parent": "/datum/action/innate/cult/blood_spell"
+ },
+ "/datum/action/innate/cult/comm": {
+  "vars": {
+   "name": "Communion",
+   "desc": "Whispered words that all cultists can hear.<br><b>Warning:</b>Nearby non-cultists can still hear you.",
+   "buttonIconState": "cult_comms"
+  },
+  "parent": "/datum/action/innate/cult"
+ },
+ "/datum/action/innate/cult/comm/spirit": {
+  "vars": {
+   "name": "Spiritual Communion",
+   "desc": "Conveys a message from the spirit realm that all cultists can hear."
+  },
+  "parent": "/datum/action/innate/cult/comm"
+ },
+ "/datum/action/innate/cult/create_rune": {
+  "vars": {
+   "name": "Summon Rune",
+   "desc": "Summons a rune",
+   "backgroundIconState": "bg_demon",
+   "cooldown": 0,
+   "baseCooldown": 1800,
+   "scribeTime": 60,
+   "damageInterrupt": true,
+   "actionInterrupt": true
+  },
+  "parent": "/datum/action/innate/cult"
+ },
+ "/datum/action/innate/cult/create_rune/revive": {
+  "vars": {
+   "name": "Summon Revive Rune",
+   "desc": "Summons a revive rune to your location, as though it has been there all along...",
+   "buttonIconState": "revive",
+   "runeType": {
+    "$type": "/obj/effect/rune/raise_dead"
+   },
+   "runeWordType": {
+    "$type": "/obj/effect/temp_visual/cult/rune_spawn/rune1"
+   },
+   "runeInnerringType": {
+    "$type": "/obj/effect/temp_visual/cult/rune_spawn/rune1/inner"
+   },
+   "runeCenterType": {
+    "$type": "/obj/effect/temp_visual/cult/rune_spawn/rune1/center"
+   },
+   "runeColor": "#C80000"
+  },
+  "parent": "/datum/action/innate/cult/create_rune"
+ },
+ "/datum/action/innate/cult/create_rune/tele": {
+  "vars": {
+   "name": "Summon Teleport Rune",
+   "desc": "Summons a teleport rune to your location, as though it has been there all along...",
+   "buttonIconState": "telerune",
+   "runeType": {
+    "$type": "/obj/effect/rune/teleport"
+   },
+   "runeWordType": {
+    "$type": "/obj/effect/temp_visual/cult/rune_spawn/rune2"
+   },
+   "runeInnerringType": {
+    "$type": "/obj/effect/temp_visual/cult/rune_spawn/rune2/inner"
+   },
+   "runeCenterType": {
+    "$type": "/obj/effect/temp_visual/cult/rune_spawn/rune2/center"
+   },
+   "runeColor": "#551A8B"
+  },
+  "parent": "/datum/action/innate/cult/create_rune"
+ },
+ "/datum/action/innate/cult/create_rune/wall": {
+  "vars": {
+   "name": "Summon Barrier Rune",
+   "desc": "Summons an active barrier rune to your location, as though it has been there all along...",
+   "buttonIconState": "barrier",
+   "runeType": {
+    "$type": "/obj/effect/rune/wall"
+   },
+   "runeWordType": {
+    "$type": "/obj/effect/temp_visual/cult/rune_spawn/rune4"
+   },
+   "runeInnerringType": {
+    "$type": "/obj/effect/temp_visual/cult/rune_spawn/rune4/inner"
+   },
+   "runeCenterType": {
+    "$type": "/obj/effect/temp_visual/cult/rune_spawn/rune4/center"
+   },
+   "runeColor": "#7D1717"
+  },
+  "parent": "/datum/action/innate/cult/create_rune"
+ },
+ "/datum/action/innate/cult/ghostmark": {
+  "vars": {
+   "name": "Blood Mark your Target",
+   "desc": "Marks whatever you are orbitting - for the entire cult to track.",
+   "buttonIconState": "cult_mark",
+   "tracking": false,
+   "cooldown": 0,
+   "baseCooldown": 600
+  },
+  "parent": "/datum/action/innate/cult"
+ },
+ "/datum/action/innate/cult/master": {
+  "vars": {},
+  "parent": "/datum/action/innate/cult"
+ },
+ "/datum/action/innate/cult/master/cultmark": {
+  "vars": {
+   "name": "Mark Target",
+   "desc": "Marks a target for the cult.",
+   "buttonIconState": "cult_mark",
+   "cooldown": 0,
+   "baseCooldown": 1200
+  },
+  "parent": "/datum/action/innate/cult/master"
+ },
+ "/datum/action/innate/cult/master/cultmark/ghost": {
+  "vars": {
+   "name": "Mark a Blood Target for the Cult",
+   "desc": "Marks a target for the entire cult to track."
+  },
+  "parent": "/datum/action/innate/cult/master/cultmark"
+ },
+ "/datum/action/innate/cult/master/finalreck": {
+  "vars": {
+   "name": "Final Reckoning",
+   "desc": "A single-use spell that brings the entire cult to the master's location.",
+   "buttonIconState": "sintouch"
+  },
+  "parent": "/datum/action/innate/cult/master"
+ },
+ "/datum/action/innate/cult/master/pulse": {
+  "vars": {
+   "name": "Eldritch Pulse",
+   "desc": "Seize upon a fellow cultist or cult structure and teleport it to a nearby location.",
+   "iconIcon": "icons/mob/actions/actions_spells.dmi",
+   "buttonIconState": "arcane_barrage",
+   "cooldown": 0,
+   "baseCooldown": 150,
+   "throwing": false
+  },
+  "parent": "/datum/action/innate/cult/master"
+ },
+ "/datum/action/innate/cult/mastervote": {
+  "vars": {
+   "name": "Assert Leadership",
+   "buttonIconState": "cultvote"
+  },
+  "parent": "/datum/action/innate/cult"
+ },
+ "/datum/action/innate/cult/spear": {
+  "vars": {
+   "name": "Bloody Bond",
+   "desc": "Call the blood spear back to your hand!",
+   "backgroundIconState": "bg_demon",
+   "buttonIconState": "bloodspear",
+   "cooldown": 0
+  },
+  "parent": "/datum/action/innate/cult"
+ },
+ "/datum/action/innate/cult/spin2win": {
+  "vars": {
+   "name": "Geometer's Fury",
+   "desc": "You draw on the power of the sword's ancient runes, spinning it wildly around you as you become immune to most attacks.",
+   "backgroundIconState": "bg_demon",
+   "buttonIconState": "sintouch",
+   "cooldown": 0
+  },
+  "parent": "/datum/action/innate/cult"
+ },
+ "/datum/action/innate/dash": {
+  "vars": {
+   "name": "Dash",
+   "desc": "Teleport to the targeted location.",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "jetboot",
+   "currentCharges": 1,
+   "maxCharges": 1,
+   "chargeRate": 250,
+   "dashSound": "sound/magic/blink.ogg",
+   "rechargeSound": "sound/magic/charge.ogg",
+   "beamEffect": "blur",
+   "phasein": {
+    "$type": "/obj/effect/temp_visual/dir_setting/ninja/phase"
+   },
+   "phaseout": {
+    "$type": "/obj/effect/temp_visual/dir_setting/ninja/phase/out"
+   }
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/dash/cult": {
+  "vars": {
+   "name": "Rend the Veil",
+   "desc": "Use the sword to shear open the flimsy fabric of this reality and teleport to your target.",
+   "iconIcon": "icons/mob/actions/actions_cult.dmi",
+   "buttonIconState": "phaseshift",
+   "dashSound": "sound/magic/enter_blood.ogg",
+   "rechargeSound": "sound/magic/exit_blood.ogg",
+   "beamEffect": "sendbeam",
+   "phasein": {
+    "$type": "/obj/effect/temp_visual/dir_setting/cult/phase"
+   },
+   "phaseout": {
+    "$type": "/obj/effect/temp_visual/dir_setting/cult/phase/out"
+   }
+  },
+  "parent": "/datum/action/innate/dash"
+ },
+ "/datum/action/innate/dash/ninja": {
+  "vars": {
+   "currentCharges": 3,
+   "maxCharges": 3,
+   "chargeRate": 30,
+   "rechargeSound": null
+  },
+  "parent": "/datum/action/innate/dash"
+ },
+ "/datum/action/innate/deploy_last_shell": {
+  "vars": {
+   "name": "Reconnect to shell",
+   "desc": "Reconnect to the most recently used AI shell.",
+   "iconIcon": "icons/mob/actions/actions_AI.dmi",
+   "buttonIconState": "ai_last_shell"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/deploy_shell": {
+  "vars": {
+   "name": "Deploy to AI Shell",
+   "desc": "Wirelessly control a specialized cyborg shell.",
+   "iconIcon": "icons/mob/actions/actions_AI.dmi",
+   "buttonIconState": "ai_shell"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/disease_adapt": {
+  "vars": {
+   "name": "Adaptation Menu",
+   "iconIcon": "icons/mob/actions/actions_minor_antag.dmi",
+   "buttonIconState": "disease_menu"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/eminence": {
+  "vars": {
+   "name": "Eminence Action",
+   "desc": "You shouldn't see this. File a bug report!",
+   "iconIcon": "icons/mob/actions/actions_clockcult.dmi",
+   "backgroundIconState": "bg_clock",
+   "buttontooltipstyle": "clockcult"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/eminence/ark_jump": {
+  "vars": {
+   "name": "Return to Ark",
+   "desc": "Warps you to the Ark.",
+   "buttonIconState": "Abscond"
+  },
+  "parent": "/datum/action/innate/eminence"
+ },
+ "/datum/action/innate/eminence/mass_recall": {
+  "vars": {
+   "name": "Mass Recall",
+   "desc": "Initiates a mass recall, warping all servants to the Ark after a short delay. This can only be used once.",
+   "buttonIconState": "Spatial Gateway"
+  },
+  "parent": "/datum/action/innate/eminence"
+ },
+ "/datum/action/innate/eminence/power_list": {
+  "vars": {
+   "name": "Eminence Powers",
+   "desc": "Forgot what you can do? This refreshes you on your powers as Eminence.",
+   "buttonIconState": "eminence_rally"
+  },
+  "parent": "/datum/action/innate/eminence"
+ },
+ "/datum/action/innate/eminence/station_jump": {
+  "vars": {
+   "name": "Warp to Station",
+   "desc": "Warps to Space Station 13. You cannot hear anything while there!</span>",
+   "buttonIconState": "warp_down"
+  },
+  "parent": "/datum/action/innate/eminence"
+ },
+ "/datum/action/innate/end_holocall": {
+  "vars": {
+   "name": "End Holocall",
+   "iconIcon": "icons/mob/actions/actions_silicon.dmi",
+   "buttonIconState": "camera_off"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/feed_potion": {
+  "vars": {
+   "name": "Apply Potion",
+   "iconIcon": "icons/mob/actions/actions_silicon.dmi",
+   "buttonIconState": "slime_potion"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/feed_slime": {
+  "vars": {
+   "name": "Feed Slimes",
+   "iconIcon": "icons/mob/actions/actions_silicon.dmi",
+   "buttonIconState": "monkey_down"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/flight": {
+  "vars": {
+   "name": "Toggle Flight",
+   "checkFlags": 10,
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "flight"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/fugu": {
+  "vars": {
+   "iconIcon": "icons/mob/actions/actions_animal.dmi"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/fugu/expand": {
+  "vars": {
+   "name": "Inflate",
+   "desc": "Temporarily increases your size, and makes you significantly more dangerous and tough! Do not bully the fugu!",
+   "buttonIconState": "expand"
+  },
+  "parent": "/datum/action/innate/fugu"
+ },
+ "/datum/action/innate/hierophant": {
+  "vars": {
+   "name": "Hierophant Network",
+   "desc": "Allows you to communicate with other Servants.",
+   "iconIcon": "icons/mob/actions/actions_clockcult.dmi",
+   "buttonIconState": "hierophant",
+   "backgroundIconState": "bg_clock",
+   "checkFlags": 11,
+   "buttontooltipstyle": "clockcult",
+   "title": "Servant",
+   "spanForName": "heavy_brass",
+   "spanForMessage": "brass"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/hotkey_help": {
+  "vars": {
+   "name": "Hotkey Help",
+   "iconIcon": "icons/mob/actions/actions_silicon.dmi",
+   "buttonIconState": "hotkey_help"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/ignite": {
+  "vars": {
+   "name": "Ignite",
+   "desc": "Set yourself aflame, bringing yourself closer to exploding!",
+   "checkFlags": 8,
+   "buttonIconState": "sacredflame"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/imaginary_hide": {
+  "vars": {
+   "name": "Hide",
+   "desc": "Hide yourself from your owner's sight.",
+   "iconIcon": "icons/mob/actions/actions_minor_antag.dmi",
+   "backgroundIconState": "bg_revenant",
+   "buttonIconState": "hide"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/imaginary_join": {
+  "vars": {
+   "name": "Join",
+   "desc": "Join your owner, following them from inside their mind.",
+   "iconIcon": "icons/mob/actions/actions_minor_antag.dmi",
+   "backgroundIconState": "bg_revenant",
+   "buttonIconState": "join"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/integrate_extract": {
+  "vars": {
+   "name": "Integrate Extract",
+   "desc": "Eat a slime extract to use its properties.",
+   "checkFlags": 8,
+   "buttonIconState": "slimeconsume",
+   "iconIcon": "icons/mob/actions/actions_slime.dmi",
+   "backgroundIconState": "bg_alien"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/link_minds": {
+  "vars": {
+   "name": "Link Minds",
+   "desc": "Link someone's mind to your Slime Link, allowing them to communicate telepathically with other linked minds.",
+   "buttonIconState": "mindlink",
+   "iconIcon": "icons/mob/actions/actions_slime.dmi",
+   "backgroundIconState": "bg_alien"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/linked_speech": {
+  "vars": {
+   "name": "Slimelink",
+   "desc": "Send a psychic message to everyone connected to your slime link.",
+   "buttonIconState": "link_speech",
+   "iconIcon": "icons/mob/actions/actions_slime.dmi",
+   "backgroundIconState": "bg_alien"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/mecha": {
+  "vars": {
+   "checkFlags": 11,
+   "iconIcon": "icons/mob/actions/actions_mecha.dmi"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/mecha/mech_cycle_equip": {
+  "vars": {
+   "name": "Cycle Equipment",
+   "buttonIconState": "mech_cycle_equip_off"
+  },
+  "parent": "/datum/action/innate/mecha"
+ },
+ "/datum/action/innate/mecha/mech_defense_mode": {
+  "vars": {
+   "name": "Toggle an energy shield that blocks all attacks from the faced direction at a heavy power cost.",
+   "buttonIconState": "mech_defense_mode_off"
+  },
+  "parent": "/datum/action/innate/mecha"
+ },
+ "/datum/action/innate/mecha/mech_eject": {
+  "vars": {
+   "name": "Eject From Mech",
+   "buttonIconState": "mech_eject"
+  },
+  "parent": "/datum/action/innate/mecha"
+ },
+ "/datum/action/innate/mecha/mech_overload_mode": {
+  "vars": {
+   "name": "Toggle leg actuators overload",
+   "buttonIconState": "mech_overload_off"
+  },
+  "parent": "/datum/action/innate/mecha"
+ },
+ "/datum/action/innate/mecha/mech_smoke": {
+  "vars": {
+   "name": "Smoke",
+   "buttonIconState": "mech_smoke"
+  },
+  "parent": "/datum/action/innate/mecha"
+ },
+ "/datum/action/innate/mecha/mech_switch_damtype": {
+  "vars": {
+   "name": "Reconfigure arm microtool arrays",
+   "buttonIconState": "mech_damtype_brute"
+  },
+  "parent": "/datum/action/innate/mecha"
+ },
+ "/datum/action/innate/mecha/mech_toggle_internals": {
+  "vars": {
+   "name": "Toggle Internal Airtank Usage",
+   "buttonIconState": "mech_internals_off"
+  },
+  "parent": "/datum/action/innate/mecha"
+ },
+ "/datum/action/innate/mecha/mech_toggle_lights": {
+  "vars": {
+   "name": "Toggle Lights",
+   "buttonIconState": "mech_lights_off"
+  },
+  "parent": "/datum/action/innate/mecha"
+ },
+ "/datum/action/innate/mecha/mech_toggle_phasing": {
+  "vars": {
+   "name": "Toggle Phasing",
+   "buttonIconState": "mech_phasing_off"
+  },
+  "parent": "/datum/action/innate/mecha"
+ },
+ "/datum/action/innate/mecha/mech_toggle_thrusters": {
+  "vars": {
+   "name": "Toggle Thrusters",
+   "buttonIconState": "mech_thrusters_off"
+  },
+  "parent": "/datum/action/innate/mecha"
+ },
+ "/datum/action/innate/mecha/mech_view_stats": {
+  "vars": {
+   "name": "View Stats",
+   "buttonIconState": "mech_view_stats"
+  },
+  "parent": "/datum/action/innate/mecha"
+ },
+ "/datum/action/innate/mecha/mech_zoom": {
+  "vars": {
+   "name": "Zoom",
+   "buttonIconState": "mech_zoom_off"
+  },
+  "parent": "/datum/action/innate/mecha"
+ },
+ "/datum/action/innate/mecha/strafe": {
+  "vars": {
+   "name": "Toggle Strafing. Disabled when Alt is held.",
+   "buttonIconState": "strafe"
+  },
+  "parent": "/datum/action/innate/mecha"
+ },
+ "/datum/action/innate/megafauna_attack": {
+  "vars": {
+   "name": "Megafauna Attack",
+   "iconIcon": "icons/mob/actions/actions_animal.dmi",
+   "buttonIconState": "",
+   "chosenAttackNum": 0
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/megafauna_attack/alternating_cardinals": {
+  "vars": {
+   "name": "Alternating Shots",
+   "iconIcon": "icons/obj/guns/projectile.dmi",
+   "buttonIconState": "pistol",
+   "chosenMessage": "<span class='colossus'>You are now firing in alternating cardinal directions.</span>",
+   "chosenAttackNum": 4
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/megafauna_attack/aoe_attack": {
+  "vars": {
+   "name": "All Directions",
+   "iconIcon": "icons/effects/effects.dmi",
+   "buttonIconState": "at_shield2",
+   "chosenMessage": "<span class='colossus'>You are now firing in all directions.</span>",
+   "chosenAttackNum": 2
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/megafauna_attack/blink": {
+  "vars": {
+   "name": "Blink To Target",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "sniper_zoom",
+   "chosenMessage": "<span class='colossus'>You are now blinking to your target.</span>",
+   "chosenAttackNum": 1
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/megafauna_attack/blink_spam": {
+  "vars": {
+   "name": "Blink Chase",
+   "iconIcon": "icons/obj/lavaland/artefacts.dmi",
+   "buttonIconState": "hierophant_club_ready_beacon",
+   "chosenMessage": "<span class='colossus'>You are now repeatedly blinking at your target.</span>",
+   "chosenAttackNum": 4
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/megafauna_attack/blood_warp": {
+  "vars": {
+   "name": "Blood Warp",
+   "iconIcon": "icons/effects/blood.dmi",
+   "buttonIconState": "floor1",
+   "chosenMessage": "<span class='colossus'>You are now warping to blood around your clicked position.</span>",
+   "chosenAttackNum": 4
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/megafauna_attack/charge_target": {
+  "vars": {
+   "name": "Charge Target",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "sniper_zoom",
+   "chosenMessage": "<span class='colossus'>You are now charging at your target.</span>",
+   "chosenAttackNum": 2
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/megafauna_attack/chaser_swarm": {
+  "vars": {
+   "name": "Chaser Swarm",
+   "iconIcon": "icons/effects/effects.dmi",
+   "buttonIconState": "hierophant_squares_indefinite",
+   "chosenMessage": "<span class='colossus'>You are firing a chaser swarm at your target.</span>",
+   "chosenAttackNum": 2
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/megafauna_attack/create_skull": {
+  "vars": {
+   "name": "Create Legion Skull",
+   "iconIcon": "icons/mob/lavaland/lavaland_monsters.dmi",
+   "buttonIconState": "legion_head",
+   "chosenMessage": "<span class='colossus'>You are now creating legion skulls.</span>",
+   "chosenAttackNum": 1
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/megafauna_attack/create_turrets": {
+  "vars": {
+   "name": "Create Sentinels",
+   "iconIcon": "icons/mob/lavaland/lavaland_monsters.dmi",
+   "buttonIconState": "legion_turret",
+   "chosenMessage": "<span class='colossus'>You are now creating legion sentinels.</span>",
+   "chosenAttackNum": 3
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/megafauna_attack/cross_blasts": {
+  "vars": {
+   "name": "Cross Blasts",
+   "iconIcon": "icons/effects/effects.dmi",
+   "buttonIconState": "hierophant_blast_indefinite",
+   "chosenMessage": "<span class='colossus'>You are now firing cross blasts at your target.</span>",
+   "chosenAttackNum": 3
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/megafauna_attack/dash": {
+  "vars": {
+   "name": "Dash To Target",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "sniper_zoom",
+   "chosenMessage": "<span class='colossus'>You are now dashing to your target.</span>",
+   "chosenAttackNum": 1
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/megafauna_attack/fire_cone": {
+  "vars": {
+   "name": "Fire Cone",
+   "iconIcon": "icons/obj/wizard.dmi",
+   "buttonIconState": "fireball",
+   "chosenMessage": "<span class='colossus'>You are now shooting fire at your target.</span>",
+   "chosenAttackNum": 1
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/megafauna_attack/fire_cone_meteors": {
+  "vars": {
+   "name": "Fire Cone With Meteors",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "sniper_zoom",
+   "chosenMessage": "<span class='colossus'>You are now shooting fire at your target and raining fire around you.</span>",
+   "chosenAttackNum": 2
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/megafauna_attack/hallucination_charge": {
+  "vars": {
+   "name": "Hallucination Charge",
+   "iconIcon": "icons/effects/bubblegum.dmi",
+   "buttonIconState": "smack ya one",
+   "chosenMessage": "<span class='colossus'>You are now charging with hallucinations at the target you click on.</span>",
+   "chosenAttackNum": 2
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/megafauna_attack/hallucination_surround": {
+  "vars": {
+   "name": "Surround Target",
+   "iconIcon": "icons/turf/walls/wall.dmi",
+   "buttonIconState": "wall",
+   "chosenMessage": "<span class='colossus'>You are now surrounding the target you click on with hallucinations.</span>",
+   "chosenAttackNum": 3
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/megafauna_attack/kinetic_accelerator": {
+  "vars": {
+   "name": "Fire Kinetic Accelerator",
+   "iconIcon": "icons/obj/guns/energy.dmi",
+   "buttonIconState": "kineticgun",
+   "chosenMessage": "<span class='colossus'>You are now shooting your kinetic accelerator.</span>",
+   "chosenAttackNum": 2
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/megafauna_attack/lava_swoop": {
+  "vars": {
+   "name": "Lava Swoop",
+   "iconIcon": "icons/effects/effects.dmi",
+   "buttonIconState": "lavastaff_warn",
+   "chosenMessage": "<span class='colossus'>You are now swooping and raining lava at your target.</span>",
+   "chosenAttackNum": 4
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/megafauna_attack/mass_fire": {
+  "vars": {
+   "name": "Mass Fire Attack",
+   "iconIcon": "icons/effects/fire.dmi",
+   "buttonIconState": "1",
+   "chosenMessage": "<span class='colossus'>You are now shooting mass fire at your target.</span>",
+   "chosenAttackNum": 3
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/megafauna_attack/shotgun": {
+  "vars": {
+   "name": "Shotgun Fire",
+   "iconIcon": "icons/obj/guns/projectile.dmi",
+   "buttonIconState": "shotgun",
+   "chosenMessage": "<span class='colossus'>You are now firing shotgun shots where you aim.</span>",
+   "chosenAttackNum": 3
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/megafauna_attack/spiral_attack": {
+  "vars": {
+   "name": "Spiral Shots",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "sniper_zoom",
+   "chosenMessage": "<span class='colossus'>You are now firing in a spiral.</span>",
+   "chosenAttackNum": 1
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/megafauna_attack/transform_weapon": {
+  "vars": {
+   "name": "Transform Weapon",
+   "iconIcon": "icons/obj/lavaland/artefacts.dmi",
+   "buttonIconState": "cleaving_saw",
+   "chosenMessage": "<span class='colossus'>You are now transforming your weapon.</span>",
+   "chosenAttackNum": 3
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/megafauna_attack/triple_charge": {
+  "vars": {
+   "name": "Triple Charge",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "sniper_zoom",
+   "chosenMessage": "<span class='colossus'>You are now triple charging at the target you click on.</span>",
+   "chosenAttackNum": 1
+  },
+  "parent": "/datum/action/innate/megafauna_attack"
+ },
+ "/datum/action/innate/minedrone": {
+  "vars": {
+   "checkFlags": 8,
+   "iconIcon": "icons/mob/actions/actions_mecha.dmi",
+   "backgroundIconState": "bg_default"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/minedrone/dump_ore": {
+  "vars": {
+   "name": "Dump Ore",
+   "buttonIconState": "mech_eject"
+  },
+  "parent": "/datum/action/innate/minedrone"
+ },
+ "/datum/action/innate/minedrone/toggle_light": {
+  "vars": {
+   "name": "Toggle Light",
+   "buttonIconState": "mech_lights_off"
+  },
+  "parent": "/datum/action/innate/minedrone"
+ },
+ "/datum/action/innate/minedrone/toggle_meson_vision": {
+  "vars": {
+   "name": "Toggle Meson Vision",
+   "buttonIconState": "meson"
+  },
+  "parent": "/datum/action/innate/minedrone"
+ },
+ "/datum/action/innate/minedrone/toggle_mode": {
+  "vars": {
+   "name": "Toggle Mode",
+   "buttonIconState": "mech_cycle_equip_off"
+  },
+  "parent": "/datum/action/innate/minedrone"
+ },
+ "/datum/action/innate/monkey_recycle": {
+  "vars": {
+   "name": "Recycle Monkeys",
+   "iconIcon": "icons/mob/actions/actions_silicon.dmi",
+   "buttonIconState": "monkey_up"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/origami": {
+  "vars": {
+   "name": "Origami Folding",
+   "desc": "Toggles your ability to fold and catch robust paper airplanes.",
+   "buttonIconState": "origami_off",
+   "checkFlags": 0
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/pai": {
+  "vars": {
+   "name": "PAI Action",
+   "iconIcon": "icons/mob/actions/actions_silicon.dmi"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/pai/chassis": {
+  "vars": {
+   "name": "Holochassis Appearance Composite",
+   "buttonIconState": "pai_chassis",
+   "backgroundIconState": "bg_tech"
+  },
+  "parent": "/datum/action/innate/pai"
+ },
+ "/datum/action/innate/pai/light": {
+  "vars": {
+   "name": "Toggle Integrated Lights",
+   "iconIcon": "icons/mob/actions/actions_spells.dmi",
+   "buttonIconState": "emp",
+   "backgroundIconState": "bg_tech"
+  },
+  "parent": "/datum/action/innate/pai"
+ },
+ "/datum/action/innate/pai/rest": {
+  "vars": {
+   "name": "Rest",
+   "buttonIconState": "pai_rest",
+   "backgroundIconState": "bg_tech"
+  },
+  "parent": "/datum/action/innate/pai"
+ },
+ "/datum/action/innate/pai/shell": {
+  "vars": {
+   "name": "Toggle Holoform",
+   "buttonIconState": "pai_holoform",
+   "backgroundIconState": "bg_tech"
+  },
+  "parent": "/datum/action/innate/pai"
+ },
+ "/datum/action/innate/pai/software": {
+  "vars": {
+   "name": "Software Interface",
+   "buttonIconState": "pai",
+   "backgroundIconState": "bg_tech"
+  },
+  "parent": "/datum/action/innate/pai"
+ },
+ "/datum/action/innate/project_thought": {
+  "vars": {
+   "name": "Send Thought",
+   "desc": "Send a private psychic message to someone you can see.",
+   "buttonIconState": "send_mind",
+   "iconIcon": "icons/mob/actions/actions_slime.dmi",
+   "backgroundIconState": "bg_alien"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/protoemitter": {
+  "vars": {
+   "checkFlags": 11
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/protoemitter/firing": {
+  "vars": {
+   "name": "Switch to Manual Firing",
+   "desc": "The emitter will only fire on your command and at your designated target",
+   "buttonIconState": "mech_zoom_on"
+  },
+  "parent": "/datum/action/innate/protoemitter"
+ },
+ "/datum/action/innate/regenerate_limbs": {
+  "vars": {
+   "name": "Regenerate Limbs",
+   "checkFlags": 8,
+   "buttonIconState": "slimeheal",
+   "iconIcon": "icons/mob/actions/actions_slime.dmi",
+   "backgroundIconState": "bg_alien"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/seek_master": {
+  "vars": {
+   "name": "Seek your Master",
+   "desc": "You and your master share a soul-link that informs you of their location",
+   "backgroundIconState": "bg_demon",
+   "buttontooltipstyle": "cult",
+   "buttonIconState": "cult_mark",
+   "tracking": false
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/seek_prey": {
+  "vars": {
+   "name": "Seek the Harvest",
+   "desc": "None can hide from Nar'Sie, activate to track a survivor attempting to flee the red harvest!",
+   "iconIcon": "icons/mob/actions/actions_cult.dmi",
+   "backgroundIconState": "bg_demon",
+   "buttontooltipstyle": "cult",
+   "buttonIconState": "cult_mark"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/servant_warp": {
+  "vars": {
+   "name": "Warp",
+   "desc": "Warps to the tile you're viewing. You can use the Abscond scripture to return. Clicking this button again cancels the warp.",
+   "iconIcon": "icons/mob/actions/actions_clockcult.dmi",
+   "buttonIconState": "warp_down",
+   "backgroundIconState": "bg_clock",
+   "buttontooltipstyle": "clockcult",
+   "cancel": false
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/set_droppoint": {
+  "vars": {
+   "name": "Set Experiment Release Point",
+   "iconIcon": "icons/mob/actions/actions_minor_antag.dmi",
+   "buttonIconState": "set_drop"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/shuttledocker_place": {
+  "vars": {
+   "name": "Place",
+   "iconIcon": "icons/mob/actions/actions_mecha.dmi",
+   "buttonIconState": "mech_zoom_off"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/shuttledocker_rotate": {
+  "vars": {
+   "name": "Rotate",
+   "iconIcon": "icons/mob/actions/actions_mecha.dmi",
+   "buttonIconState": "mech_cycle_equip_off"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/slime": {
+  "vars": {
+   "checkFlags": 8,
+   "iconIcon": "icons/mob/actions/actions_slime.dmi",
+   "backgroundIconState": "bg_alien",
+   "needsGrowth": 0
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/slime/evolve": {
+  "vars": {
+   "name": "Evolve",
+   "buttonIconState": "slimegrow",
+   "needsGrowth": 1
+  },
+  "parent": "/datum/action/innate/slime"
+ },
+ "/datum/action/innate/slime/feed": {
+  "vars": {
+   "name": "Feed",
+   "buttonIconState": "slimeeat"
+  },
+  "parent": "/datum/action/innate/slime"
+ },
+ "/datum/action/innate/slime/reproduce": {
+  "vars": {
+   "name": "Reproduce",
+   "buttonIconState": "slimesplit",
+   "needsGrowth": 1
+  },
+  "parent": "/datum/action/innate/slime"
+ },
+ "/datum/action/innate/slime_pick_up": {
+  "vars": {
+   "name": "Pick up Slime",
+   "iconIcon": "icons/mob/actions/actions_silicon.dmi",
+   "buttonIconState": "slime_up"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/slime_place": {
+  "vars": {
+   "name": "Place Slimes",
+   "iconIcon": "icons/mob/actions/actions_silicon.dmi",
+   "buttonIconState": "slime_down"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/slime_scan": {
+  "vars": {
+   "name": "Scan Slime",
+   "iconIcon": "icons/mob/actions/actions_silicon.dmi",
+   "buttonIconState": "slime_scan"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/spider": {
+  "vars": {
+   "iconIcon": "icons/mob/actions/actions_animal.dmi",
+   "backgroundIconState": "bg_alien"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/spider/comm": {
+  "vars": {
+   "name": "Command",
+   "desc": "Send a command to all living spiders.",
+   "buttonIconState": "command"
+  },
+  "parent": "/datum/action/innate/spider"
+ },
+ "/datum/action/innate/spider/lay_eggs": {
+  "vars": {
+   "name": "Lay Eggs",
+   "desc": "Lay a cluster of eggs, which will soon grow into more spiders. You must wrap a living being to do this.",
+   "checkFlags": 8,
+   "buttonIconState": "lay_eggs"
+  },
+  "parent": "/datum/action/innate/spider"
+ },
+ "/datum/action/innate/spider/lay_web": {
+  "vars": {
+   "name": "Spin Web",
+   "desc": "Spin a web to slow down potential prey.",
+   "checkFlags": 8,
+   "buttonIconState": "lay_web"
+  },
+  "parent": "/datum/action/innate/spider"
+ },
+ "/datum/action/innate/spider/set_directive": {
+  "vars": {
+   "name": "Set Directive",
+   "desc": "Set a directive for your children to follow.",
+   "checkFlags": 8,
+   "buttonIconState": "directive"
+  },
+  "parent": "/datum/action/innate/spider"
+ },
+ "/datum/action/innate/split_body": {
+  "vars": {
+   "name": "Split Body",
+   "checkFlags": 8,
+   "buttonIconState": "slimesplit",
+   "iconIcon": "icons/mob/actions/actions_slime.dmi",
+   "backgroundIconState": "bg_alien"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/swap_body": {
+  "vars": {
+   "name": "Swap Body",
+   "checkFlags": 0,
+   "buttonIconState": "slimeswap",
+   "iconIcon": "icons/mob/actions/actions_slime.dmi",
+   "backgroundIconState": "bg_alien"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/teleport_in": {
+  "vars": {
+   "name": "Send To",
+   "iconIcon": "icons/mob/actions/actions_minor_antag.dmi",
+   "buttonIconState": "beam_down"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/teleport_out": {
+  "vars": {
+   "name": "Retrieve",
+   "iconIcon": "icons/mob/actions/actions_minor_antag.dmi",
+   "buttonIconState": "beam_up"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/teleport_self": {
+  "vars": {
+   "name": "Send Self",
+   "iconIcon": "icons/mob/actions/actions_minor_antag.dmi",
+   "buttonIconState": "beam_down"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/undeployment": {
+  "vars": {
+   "name": "Disconnect from shell",
+   "desc": "Stop controlling your shell and resume normal core operations.",
+   "iconIcon": "icons/mob/actions/actions_AI.dmi",
+   "buttonIconState": "ai_core"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/unstable_teleport": {
+  "vars": {
+   "name": "Unstable Teleport",
+   "checkFlags": 8,
+   "buttonIconState": "jaunt",
+   "iconIcon": "icons/mob/actions/actions_spells.dmi",
+   "cooldown": 150,
+   "lastTeleport": 0
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/use_extract": {
+  "vars": {
+   "name": "Extract Minor Activation",
+   "desc": "Pulse the slime extract with energized jelly to activate it.",
+   "checkFlags": 8,
+   "buttonIconState": "slimeuse1",
+   "iconIcon": "icons/mob/actions/actions_slime.dmi",
+   "backgroundIconState": "bg_alien",
+   "activationType": 1
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/use_extract/major": {
+  "vars": {
+   "name": "Extract Major Activation",
+   "desc": "Pulse the slime extract with plasma jelly to activate it.",
+   "buttonIconState": "slimeuse2",
+   "activationType": 2
+  },
+  "parent": "/datum/action/innate/use_extract"
+ },
+ "/datum/action/innate/vest_disguise_swap": {
+  "vars": {
+   "name": "Switch Vest Disguise",
+   "iconIcon": "icons/mob/actions/actions_minor_antag.dmi",
+   "buttonIconState": "vest_disguise"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/innate/vest_mode_swap": {
+  "vars": {
+   "name": "Switch Vest Mode",
+   "iconIcon": "icons/mob/actions/actions_minor_antag.dmi",
+   "buttonIconState": "vest_mode"
+  },
+  "parent": "/datum/action/innate"
+ },
+ "/datum/action/item_action": {
+  "vars": {
+   "checkFlags": 15,
+   "buttonIconState": null
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/item_action/activate_injector": {
+  "vars": {
+   "name": "Activate Injector"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/adjust": {
+  "vars": {},
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/agent_box": {
+  "vars": {
+   "name": "Deploy Box",
+   "desc": "Find inner peace, here, in the box.",
+   "checkFlags": 11,
+   "backgroundIconState": "bg_agent",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "deploy_box",
+   "cooldown": 0,
+   "boxtype": {
+    "$type": "/obj/structure/closet/cardboard/agent"
+   }
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/bhop": {
+  "vars": {
+   "name": "Activate Jump Boots",
+   "desc": "Activates the jump boot's internal propulsion system, allowing the user to dash over 4-wide gaps.",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "jetboot"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/chameleon": {
+  "vars": {},
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/chameleon/change": {
+  "vars": {
+   "name": "Chameleon Change",
+   "chameleonBlacklist": [],
+   "chameleonList": [],
+   "chameleonType": null,
+   "chameleonName": "Item"
+  },
+  "parent": "/datum/action/item_action/chameleon"
+ },
+ "/datum/action/item_action/chameleon/drone": {
+  "vars": {},
+  "parent": "/datum/action/item_action/chameleon"
+ },
+ "/datum/action/item_action/chameleon/drone/randomise": {
+  "vars": {
+   "name": "Randomise Headgear",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "random"
+  },
+  "parent": "/datum/action/item_action/chameleon/drone"
+ },
+ "/datum/action/item_action/chameleon/drone/togglehatmask": {
+  "vars": {
+   "name": "Toggle Headgear Mode",
+   "iconIcon": "icons/mob/actions/actions_silicon.dmi"
+  },
+  "parent": "/datum/action/item_action/chameleon/drone"
+ },
+ "/datum/action/item_action/change": {
+  "vars": {
+   "name": "Change"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/change_prism_colour": {
+  "vars": {
+   "name": "Adjust Prismatic Lens",
+   "iconIcon": "icons/obj/slimecrossing.dmi",
+   "buttonIconState": "prismcolor"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/clock": {
+  "vars": {
+   "iconIcon": "icons/mob/actions/actions_clockcult.dmi",
+   "backgroundIconState": "bg_clock",
+   "buttontooltipstyle": "clockcult"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/clock/hierophant": {
+  "vars": {
+   "name": "Hierophant Network",
+   "desc": "Lets you discreetly talk with all other servants. Nearby listeners can hear you whispering, so make sure to do this privately.",
+   "buttonIconState": "hierophant_slab"
+  },
+  "parent": "/datum/action/item_action/clock"
+ },
+ "/datum/action/item_action/clock/quickbind": {
+  "vars": {
+   "name": "Quickbind",
+   "desc": "If you're seeing this, file a bug report.",
+   "scriptureIndex": 0
+  },
+  "parent": "/datum/action/item_action/clock"
+ },
+ "/datum/action/item_action/clock/toggle_visor": {
+  "vars": {
+   "name": "Create Judicial Marker",
+   "desc": "Allows you to create a stunning Judicial Marker at any location in view. Click again to disable."
+  },
+  "parent": "/datum/action/item_action/clock"
+ },
+ "/datum/action/item_action/cult_dagger": {
+  "vars": {
+   "name": "Draw Blood Rune",
+   "desc": "Use the ritual dagger to create a powerful blood rune",
+   "iconIcon": "icons/mob/actions/actions_cult.dmi",
+   "buttonIconState": "draw",
+   "buttontooltipstyle": "cult",
+   "backgroundIconState": "bg_demon"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/displayDetectiveScanResults": {
+  "vars": {
+   "name": "Display Forensic Scanner Results"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/equip_unequip_TED_Gun": {
+  "vars": {
+   "name": "Equip/Unequip TED Gun"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/explosive_implant": {
+  "vars": {
+   "checkFlags": 0,
+   "name": "Activate Explosive Implant"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/flightpack": {
+  "vars": {
+   "iconIcon": "icons/mob/actions/actions_flightsuit.dmi"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/flightpack/change_power": {
+  "vars": {
+   "name": "Flight Power Setting",
+   "buttonIconState": "flightpack_power",
+   "backgroundIconState": "bg_tech_blue"
+  },
+  "parent": "/datum/action/item_action/flightpack"
+ },
+ "/datum/action/item_action/flightpack/engage_boosters": {
+  "vars": {
+   "name": "Toggle Boosters",
+   "buttonIconState": "flightpack_boost",
+   "backgroundIconState": "bg_tech_blue"
+  },
+  "parent": "/datum/action/item_action/flightpack"
+ },
+ "/datum/action/item_action/flightpack/toggle_airbrake": {
+  "vars": {
+   "name": "Toggle Airbrake",
+   "buttonIconState": "flightpack_airbrake",
+   "backgroundIconState": "bg_tech_blue"
+  },
+  "parent": "/datum/action/item_action/flightpack"
+ },
+ "/datum/action/item_action/flightpack/toggle_flight": {
+  "vars": {
+   "name": "Toggle Flight",
+   "buttonIconState": "flightpack_fly",
+   "backgroundIconState": "bg_tech_blue"
+  },
+  "parent": "/datum/action/item_action/flightpack"
+ },
+ "/datum/action/item_action/flightpack/toggle_stabilizers": {
+  "vars": {
+   "name": "Toggle Stabilizers",
+   "buttonIconState": "flightpack_stabilizer",
+   "backgroundIconState": "bg_tech_blue"
+  },
+  "parent": "/datum/action/item_action/flightpack"
+ },
+ "/datum/action/item_action/flightpack/zoom": {
+  "vars": {
+   "name": "Helmet Smart Zoom",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "backgroundIconState": "bg_tech_blue",
+   "buttonIconState": "sniper_zoom"
+  },
+  "parent": "/datum/action/item_action/flightpack"
+ },
+ "/datum/action/item_action/flightsuit": {
+  "vars": {
+   "iconIcon": "icons/mob/actions/actions_flightsuit.dmi"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/flightsuit/lock_suit": {
+  "vars": {
+   "name": "Lock Suit",
+   "buttonIconState": "flightsuit_lock",
+   "backgroundIconState": "bg_tech"
+  },
+  "parent": "/datum/action/item_action/flightsuit"
+ },
+ "/datum/action/item_action/flightsuit/toggle_boots": {
+  "vars": {
+   "name": "Toggle Boots",
+   "buttonIconState": "flightsuit_shoes",
+   "backgroundIconState": "bg_tech"
+  },
+  "parent": "/datum/action/item_action/flightsuit"
+ },
+ "/datum/action/item_action/flightsuit/toggle_flightpack": {
+  "vars": {
+   "name": "Toggle Flightpack",
+   "buttonIconState": "flightsuit_pack",
+   "backgroundIconState": "bg_tech"
+  },
+  "parent": "/datum/action/item_action/flightsuit"
+ },
+ "/datum/action/item_action/flightsuit/toggle_helmet": {
+  "vars": {
+   "name": "Toggle Helmet",
+   "buttonIconState": "flightsuit_helmet",
+   "backgroundIconState": "bg_tech"
+  },
+  "parent": "/datum/action/item_action/flightsuit"
+ },
+ "/datum/action/item_action/halt": {
+  "vars": {
+   "name": "HALT!"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/hands_free": {
+  "vars": {
+   "checkFlags": 8
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/hands_free/activate": {
+  "vars": {
+   "name": "Activate"
+  },
+  "parent": "/datum/action/item_action/hands_free"
+ },
+ "/datum/action/item_action/hands_free/activate_pill": {
+  "vars": {
+   "name": "Activate Pill"
+  },
+  "parent": "/datum/action/item_action/hands_free"
+ },
+ "/datum/action/item_action/hands_free/memento_mori": {
+  "vars": {
+   "checkFlags": 0,
+   "name": "Memento Mori",
+   "desc": "Bind your life to the pendant."
+  },
+  "parent": "/datum/action/item_action/hands_free"
+ },
+ "/datum/action/item_action/hands_free/shift_nerves": {
+  "vars": {
+   "name": "Shift Nerves"
+  },
+  "parent": "/datum/action/item_action/hands_free"
+ },
+ "/datum/action/item_action/immortality": {
+  "vars": {
+   "name": "Immortality"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/initialize_ninja_suit": {
+  "vars": {
+   "name": "Toggle ninja suit"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/instrument": {
+  "vars": {
+   "name": "Use Instrument",
+   "desc": "Use the instrument specified"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/jetpack_stabilization": {
+  "vars": {
+   "name": "Toggle Jetpack Stabilization"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/kindleKicks": {
+  "vars": {
+   "name": "Activate Kindle Kicks",
+   "desc": "Kick you feet together, activating the lights in your Kindle Kicks.",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "kindleKicks"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/nano_picket_sign": {
+  "vars": {
+   "name": "Retext Nano Picket Sign"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/ninja_stealth": {
+  "vars": {
+   "name": "Toggle Stealth",
+   "desc": "Toggles stealth mode on and off.",
+   "buttonIconState": "ninja_cloak",
+   "iconIcon": "icons/mob/actions/actions_minor_antag.dmi"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/ninja_sword_recall": {
+  "vars": {
+   "name": "Recall Energy Katana (Variable Cost)",
+   "desc": "Teleports the Energy Katana linked to this suit to its wearer, cost based on distance.",
+   "buttonIconState": "energy_katana",
+   "iconIcon": "icons/obj/items_and_weapons.dmi"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/ninjaboost": {
+  "vars": {
+   "checkFlags": 0,
+   "name": "Adrenaline Boost",
+   "desc": "Inject a secret chemical that will counteract all movement-impairing effect.",
+   "buttonIconState": "repulse",
+   "iconIcon": "icons/mob/actions/actions_spells.dmi"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/ninjanet": {
+  "vars": {
+   "name": "Energy Net (20E)",
+   "desc": "Captures a fallen opponent in a net of energy. Will teleport them to a holding facility after 30 seconds.",
+   "buttonIconState": "energynet",
+   "iconIcon": "icons/effects/effects.dmi"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/ninjapulse": {
+  "vars": {
+   "name": "EM Burst (25E)",
+   "desc": "Disable any nearby technology with an electro-magnetic pulse.",
+   "buttonIconState": "emp",
+   "iconIcon": "icons/mob/actions/actions_spells.dmi"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/ninjasmoke": {
+  "vars": {
+   "name": "Smoke Bomb",
+   "desc": "Blind your enemies momentarily with a well-placed smoke bomb.",
+   "buttonIconState": "smoke",
+   "iconIcon": "icons/mob/actions/actions_spells.dmi"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/ninjastar": {
+  "vars": {
+   "name": "Create Throwing Stars (1E)",
+   "desc": "Creates some throwing stars",
+   "buttonIconState": "throwingstar",
+   "iconIcon": "icons/obj/items_and_weapons.dmi"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/organ_action": {
+  "vars": {
+   "checkFlags": 8
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/organ_action/colossus": {
+  "vars": {
+   "name": "Voice of God",
+   "cords": null
+  },
+  "parent": "/datum/action/item_action/organ_action"
+ },
+ "/datum/action/item_action/organ_action/cursed_heart": {
+  "vars": {
+   "name": "Pump your blood"
+  },
+  "parent": "/datum/action/item_action/organ_action"
+ },
+ "/datum/action/item_action/organ_action/dullahan": {
+  "vars": {
+   "name": "Toggle Perspective",
+   "desc": "Switch between seeing normally from your head, or blindly from your body."
+  },
+  "parent": "/datum/action/item_action/organ_action"
+ },
+ "/datum/action/item_action/organ_action/vampire": {
+  "vars": {
+   "name": "Drain Victim",
+   "desc": "Leech blood from any carbon victim you are passively grabbing."
+  },
+  "parent": "/datum/action/item_action/organ_action"
+ },
+ "/datum/action/item_action/organ_action/vampire_heart": {
+  "vars": {
+   "name": "Check Blood Level",
+   "desc": "Check how much blood you have remaining."
+  },
+  "parent": "/datum/action/item_action/organ_action"
+ },
+ "/datum/action/item_action/pick_color": {
+  "vars": {
+   "name": "Choose A Color"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/place_light_prism": {
+  "vars": {
+   "name": "Fabricate Light Prism",
+   "iconIcon": "icons/obj/slimecrossing.dmi",
+   "buttonIconState": "lightprism"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/rcl_col": {
+  "vars": {
+   "name": "Change Cable Color",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "rcl_rainbow"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/rcl_gui": {
+  "vars": {
+   "name": "Toggle Fast Wiring Gui",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "rcl_gui"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/set_internals": {
+  "vars": {
+   "name": "Set Internals"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/startchainsaw": {
+  "vars": {
+   "name": "Pull The Starting Cord"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/stickmen": {
+  "vars": {
+   "name": "Summon Stick Minions",
+   "desc": "Allows you to summon faithful stickmen allies to aide you in battle.",
+   "iconIcon": "icons/mob/actions/actions_minor_antag.dmi",
+   "buttonIconState": "art_summon"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/storage_gather_mode": {
+  "vars": {
+   "name": "Switch gathering mode",
+   "desc": "Switches the gathering mode of a storage object.",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "storage_gather_switch"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/switch_hud": {
+  "vars": {
+   "name": "Switch HUD"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/synthswitch": {
+  "vars": {
+   "name": "Change Synthesizer Instrument",
+   "desc": "Change the type of instrument your synthesizer is playing as."
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle": {
+  "vars": {},
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_barrier_spread": {
+  "vars": {
+   "name": "Toggle Barrier Spread"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_firemode": {
+  "vars": {
+   "name": "Toggle Firemode"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_glove": {
+  "vars": {
+   "name": "Toggle interaction",
+   "desc": "Switch between normal interaction and drain mode.",
+   "buttonIconState": "s-ninjan",
+   "iconIcon": "icons/obj/clothing/gloves.dmi"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_gunlight": {
+  "vars": {
+   "name": "Toggle Gunlight"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_headphones": {
+  "vars": {
+   "name": "Toggle Headphones",
+   "desc": "UNTZ UNTZ UNTZ"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_helmet": {
+  "vars": {
+   "name": "Toggle Helmet"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_helmet_flashlight": {
+  "vars": {
+   "name": "Toggle Helmet Flashlight"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_helmet_light": {
+  "vars": {
+   "name": "Toggle Helmet Light"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_helmet_mode": {
+  "vars": {
+   "name": "Toggle Helmet Mode"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_hood": {
+  "vars": {
+   "name": "Toggle Hood"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_human_head": {
+  "vars": {
+   "name": "Toggle Human Head"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_jetpack": {
+  "vars": {
+   "name": "Toggle Jetpack"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_light": {
+  "vars": {
+   "name": "Toggle Light"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_mister": {
+  "vars": {
+   "name": "Toggle Mister"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_mode": {
+  "vars": {
+   "name": "Toggle Mode"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_multitool": {
+  "vars": {
+   "name": "Toggle AI detector HUD",
+   "checkFlags": 0
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_paddles": {
+  "vars": {
+   "name": "Toggle Paddles"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_research_scanner": {
+  "vars": {
+   "name": "Toggle Research Scanner",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "scan_mode",
+   "active": false
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_unfriendly_fire": {
+  "vars": {
+   "name": "Toggle Friendly Fire \\[ON\\]",
+   "desc": "Toggles if the club's blasts cause friendly fire.",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "vortex_ff_on"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_voice_box": {
+  "vars": {
+   "name": "Toggle Voice Box"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_welding_screen": {
+  "vars": {
+   "name": "Toggle Welding Screen"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/toggle_wings": {
+  "vars": {
+   "name": "Toggle Wings"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/vortex_recall": {
+  "vars": {
+   "name": "Vortex Recall",
+   "desc": "Recall yourself, and anyone nearby, to an attuned hierophant beacon at any time.<br>If the beacon is still attached, will detach it.",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "vortex_recall"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/wheelys": {
+  "vars": {
+   "name": "Toggle Wheely-Heel's Wheels",
+   "desc": "Pops out or in your wheely-heel's wheels.",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "wheelys"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/zoom_lock_action": {
+  "vars": {
+   "name": "Switch Zoom Mode",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "zoom_mode",
+   "backgroundIconState": "bg_tech"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/item_action/zoom_speed_action": {
+  "vars": {
+   "name": "Toggle Zooming Speed",
+   "iconIcon": "icons/mob/actions/actions_spells.dmi",
+   "buttonIconState": "projectile",
+   "backgroundIconState": "bg_tech"
+  },
+  "parent": "/datum/action/item_action"
+ },
+ "/datum/action/kick": {
+  "vars": {
+   "name": "Kick - A powerful kick, sends people flying away from you. Also useful for escaping from bad situations.",
+   "buttonIconState": "wrassle_kick"
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/language_menu": {
+  "vars": {
+   "name": "Language Menu",
+   "desc": "Open the language menu to review your languages, their keys, and select your default language.",
+   "buttonIconState": "language_menu",
+   "checkFlags": 0
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/leg_sweep": {
+  "vars": {
+   "name": "Leg Sweep - Trips the victim, knocking them down for a brief moment.",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "legsweep"
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/lung_punch": {
+  "vars": {
+   "name": "Lung Punch - Delivers a strong punch just above the victim's abdomen, constraining the lungs. The victim will be unable to breathe for a short time.",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "lungpunch"
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/neck_chop": {
+  "vars": {
+   "name": "Neck Chop - Injures the neck, stopping the victim from speaking for a while.",
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "neckchop"
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/peepholeCancel": {
+  "vars": {
+   "name": "Cancel View",
+   "desc": "Stop looking through the bluespace peephole.",
+   "buttonIconState": "cancel_peephole"
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/report": {
+  "vars": {
+   "name": "Show roundend report",
+   "buttonIconState": "round_end"
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/slam": {
+  "vars": {
+   "name": "Slam (Cinch) - Slam a grappled opponent into the floor.",
+   "buttonIconState": "wrassle_slam"
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/small_sprite": {
+  "vars": {
+   "name": "Toggle Giant Sprite",
+   "desc": "Others will always see you as giant",
+   "iconIcon": "icons/mob/actions/actions_xeno.dmi",
+   "buttonIconState": "smallqueen",
+   "backgroundIconState": "bg_alien",
+   "small": false
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/small_sprite/megafauna": {
+  "vars": {
+   "iconIcon": "icons/mob/actions/actions_xeno.dmi",
+   "buttonIconState": "smallqueen",
+   "backgroundIconState": "bg_alien",
+   "smallIcon": "icons/mob/lavaland/lavaland_monsters.dmi"
+  },
+  "parent": "/datum/action/small_sprite"
+ },
+ "/datum/action/small_sprite/megafauna/bubblegum": {
+  "vars": {
+   "smallIconState": "goliath2"
+  },
+  "parent": "/datum/action/small_sprite/megafauna"
+ },
+ "/datum/action/small_sprite/megafauna/colossus": {
+  "vars": {
+   "smallIconState": "Basilisk"
+  },
+  "parent": "/datum/action/small_sprite/megafauna"
+ },
+ "/datum/action/small_sprite/megafauna/drake": {
+  "vars": {
+   "smallIconState": "ash_whelp"
+  },
+  "parent": "/datum/action/small_sprite/megafauna"
+ },
+ "/datum/action/small_sprite/megafauna/legion": {
+  "vars": {
+   "smallIconState": "mega_legion"
+  },
+  "parent": "/datum/action/small_sprite/megafauna"
+ },
+ "/datum/action/small_sprite/megafauna/spacedragon": {
+  "vars": {
+   "smallIcon": "icons/mob/carp.dmi",
+   "smallIconState": "carp"
+  },
+  "parent": "/datum/action/small_sprite/megafauna"
+ },
+ "/datum/action/small_sprite/queen": {
+  "vars": {
+   "smallIcon": "icons/mob/alien.dmi",
+   "smallIconState": "alienq"
+  },
+  "parent": "/datum/action/small_sprite"
+ },
+ "/datum/action/spell_action": {
+  "vars": {
+   "checkFlags": 0,
+   "backgroundIconState": "bg_spell"
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/spell_action/alien": {
+  "vars": {},
+  "parent": "/datum/action/spell_action"
+ },
+ "/datum/action/spell_action/spell": {
+  "vars": {},
+  "parent": "/datum/action/spell_action"
+ },
+ "/datum/action/strike": {
+  "vars": {
+   "name": "Strike - Hit a neaby opponent with a quick attack.",
+   "buttonIconState": "wrassle_strike"
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/throw_wrassle": {
+  "vars": {
+   "name": "Throw (Cinch) - Spin a cinched opponent around and throw them.",
+   "buttonIconState": "wrassle_throw"
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/toggle_scope_zoom": {
+  "vars": {
+   "name": "Toggle Scope",
+   "checkFlags": 15,
+   "iconIcon": "icons/mob/actions/actions_items.dmi",
+   "buttonIconState": "sniper_zoom",
+   "gun": null
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/turret_quit": {
+  "vars": {
+   "name": "Release Control",
+   "iconIcon": "icons/mob/actions/actions_mecha.dmi",
+   "buttonIconState": "mech_eject"
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/turret_toggle": {
+  "vars": {
+   "name": "Toggle Mode",
+   "iconIcon": "icons/mob/actions/actions_mecha.dmi",
+   "buttonIconState": "mech_cycle_equip_off"
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/vehicle": {
+  "vars": {
+   "checkFlags": 11,
+   "iconIcon": "icons/mob/actions/actions_vehicle.dmi",
+   "buttonIconState": "vehicle_eject"
+  },
+  "parent": "/datum/action"
+ },
+ "/datum/action/vehicle/ridden": {
+  "vars": {},
+  "parent": "/datum/action/vehicle"
+ },
+ "/datum/action/vehicle/sealed": {
+  "vars": {},
+  "parent": "/datum/action/vehicle"
+ },
+ "/datum/action/vehicle/sealed/Cannon": {
+  "vars": {
+   "name": "Toggle Siege Mode",
+   "desc": "Destroy them with their own fodder!",
+   "buttonIconState": "car_cannon"
+  },
+  "parent": "/datum/action/vehicle/sealed"
+ },
+ "/datum/action/vehicle/sealed/DumpKidnappedMobs": {
+  "vars": {
+   "name": "Dump Kidnapped Mobs",
+   "desc": "Dump all objects and people in your car on the floor.",
+   "buttonIconState": "car_dump"
+  },
+  "parent": "/datum/action/vehicle/sealed"
+ },
+ "/datum/action/vehicle/sealed/RollTheDice": {
+  "vars": {
+   "name": "Press Colorful Button",
+   "desc": "Press one of those colorful buttons on your display panel!",
+   "buttonIconState": "car_rtd"
+  },
+  "parent": "/datum/action/vehicle/sealed"
+ },
+ "/datum/action/vehicle/sealed/Thank": {
+  "vars": {
+   "name": "Thank the Clown Car Driver",
+   "desc": "They're just doing their job.",
+   "buttonIconState": "car_thanktheclown"
+  },
+  "parent": "/datum/action/vehicle/sealed"
+ },
+ "/datum/action/vehicle/sealed/climb_out": {
+  "vars": {
+   "name": "Climb Out",
+   "desc": "Climb out of your vehicle!",
+   "buttonIconState": "car_eject"
+  },
+  "parent": "/datum/action/vehicle/sealed"
+ },
+ "/datum/action/vehicle/sealed/horn": {
+  "vars": {
+   "name": "Honk Horn",
+   "desc": "Honk your classy horn.",
+   "buttonIconState": "car_horn",
+   "hornsound": "sound/items/carhorn.ogg"
+  },
+  "parent": "/datum/action/vehicle/sealed"
+ },
+ "/datum/action/vehicle/sealed/remove_key": {
+  "vars": {
+   "name": "Remove key",
+   "desc": "Take your key out of the vehicle's ignition.",
+   "buttonIconState": "car_removekey"
+  },
+  "parent": "/datum/action/vehicle/sealed"
+ },
+ "/datum/action/vote": {
+  "vars": {
+   "name": "Vote!",
+   "buttonIconState": "vote"
+  },
+  "parent": "/datum/action"
+ }
+}

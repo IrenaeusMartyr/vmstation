@@ -1,0 +1,43 @@
+{
+ "/obj/effect/ebeam": {
+  "vars": {
+   "mouseOpacity": 0,
+   "anchored": true
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/ebeam/blood": {
+  "vars": {
+   "name": "blood beam"
+  },
+  "parent": "/obj/effect/ebeam"
+ },
+ "/obj/effect/ebeam/chain": {
+  "vars": {
+   "name": "lightning chain",
+   "layer": 3.8
+  },
+  "parent": "/obj/effect/ebeam"
+ },
+ "/obj/effect/ebeam/curse_arm": {
+  "vars": {
+   "name": "curse arm",
+   "layer": 4.4
+  },
+  "parent": "/obj/effect/ebeam"
+ },
+ "/obj/effect/ebeam/medical": {
+  "vars": {
+   "name": "medical beam"
+  },
+  "parent": "/obj/effect/ebeam"
+ },
+ "/obj/effect/ebeam/vine": {
+  "vars": {
+   "name": "thick vine",
+   "mouseOpacity": 1,
+   "desc": "A thick vine, painful to the touch."
+  },
+  "parent": "/obj/effect/ebeam"
+ }
+}

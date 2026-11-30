@@ -1,0 +1,16 @@
+{
+ "/obj/effect/list_container": {
+  "vars": {
+   "name": "list container"
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/list_container/mobl": {
+  "vars": {
+   "name": "mobl",
+   "master": null,
+   "container": []
+  },
+  "parent": "/obj/effect/list_container"
+ }
+}

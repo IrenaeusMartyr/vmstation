@@ -1,0 +1,23 @@
+{
+ "/datum/physiology": {
+  "vars": {
+   "bruteMod": 1,
+   "burnMod": 1,
+   "toxMod": 1,
+   "oxyMod": 1,
+   "cloneMod": 1,
+   "staminaMod": 1,
+   "brainMod": 1,
+   "pressureMod": 1,
+   "heatMod": 1,
+   "coldMod": 1,
+   "damageResistance": 0,
+   "siemensCoeff": 1,
+   "stunMod": 1,
+   "bleedMod": 1,
+   "hungerMod": 1,
+   "doAfterSpeed": 1
+  },
+  "parent": "/datum"
+ }
+}

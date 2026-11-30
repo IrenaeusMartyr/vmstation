@@ -1,0 +1,91 @@
+{
+ "/obj/effect/forcefield": {
+  "vars": {
+   "desc": "A space wizard's magic wall.",
+   "name": "FORCEWALL",
+   "iconState": "m_shield",
+   "anchored": true,
+   "opacity": 0,
+   "density": true,
+   "CanAtmosPass": -2,
+   "timeleft": 300
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/forcefield/arena_shuttle": {
+  "vars": {
+   "name": "portal",
+   "timeleft": 0
+  },
+  "parent": "/obj/effect/forcefield"
+ },
+ "/obj/effect/forcefield/arena_shuttle_entrance": {
+  "vars": {
+   "name": "portal",
+   "timeleft": 0,
+   "warpPoints": []
+  },
+  "parent": "/obj/effect/forcefield"
+ },
+ "/obj/effect/forcefield/cult": {
+  "vars": {
+   "desc": "An unholy shield that blocks all attacks.",
+   "name": "glowing wall",
+   "icon": "icons/effects/cult_effects.dmi",
+   "iconState": "cultshield",
+   "CanAtmosPass": 0,
+   "timeleft": 200
+  },
+  "parent": "/obj/effect/forcefield"
+ },
+ "/obj/effect/forcefield/luxury_shuttle": {
+  "vars": {
+   "name": "luxury shuttle ticket booth",
+   "desc": "A forceful money collector.",
+   "timeleft": 0,
+   "threshold": 500,
+   "payees": []
+  },
+  "parent": "/obj/effect/forcefield"
+ },
+ "/obj/effect/forcefield/mime": {
+  "vars": {
+   "iconState": "nothing",
+   "name": "invisible wall",
+   "desc": "You have a bad feeling about this."
+  },
+  "parent": "/obj/effect/forcefield"
+ },
+ "/obj/effect/forcefield/mime/advanced": {
+  "vars": {
+   "name": "invisible blockade",
+   "desc": "You're gonna be here awhile.",
+   "timeleft": 600
+  },
+  "parent": "/obj/effect/forcefield/mime"
+ },
+ "/obj/effect/forcefield/slimewall": {
+  "vars": {
+   "name": "solidified gel",
+   "desc": "A mass of solidified slime gel - completely impenetrable, but it's melting away!",
+   "icon": "icons/obj/slimecrossing.dmi",
+   "iconState": "slimebarrier_thick",
+   "CanAtmosPass": 0,
+   "opacity": true,
+   "timeleft": 100
+  },
+  "parent": "/obj/effect/forcefield"
+ },
+ "/obj/effect/forcefield/slimewall/rainbow": {
+  "vars": {
+   "name": "rainbow barrier",
+   "desc": "Despite others' urgings, you probably shouldn't taste this.",
+   "iconState": "rainbowbarrier"
+  },
+  "parent": "/obj/effect/forcefield/slimewall"
+ },
+ "/obj/effect/forcefield/wizard": {
+  "vars": {},
+  "parent": "/obj/effect/forcefield"
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "/obj/item/jacobs_ladder": {
+  "vars": {
+   "name": "jacob's ladder",
+   "desc": "A celestial ladder that violates the laws of physics.",
+   "icon": "icons/obj/structures.dmi",
+   "iconState": "ladder00"
+  },
+  "parent": "/obj/item"
+ }
+}

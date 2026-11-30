@@ -1,0 +1,1019 @@
+{
+ "/datum/nanite_program": {
+  "vars": {
+   "name": "Generic Nanite Program",
+   "desc": "Warn a coder if you can read this.",
+   "useRate": 0,
+   "unique": true,
+   "canTrigger": false,
+   "triggerCost": 0,
+   "triggerCooldown": 50,
+   "nextTrigger": 0,
+   "timerCounter": 0,
+   "programFlags": 0,
+   "passiveEnabled": false,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/glitch"
+    }
+   ],
+   "activated": true,
+   "activationDelay": 0,
+   "timer": 0,
+   "timerType": 1,
+   "activationCode": 0,
+   "deactivationCode": 0,
+   "killCode": 0,
+   "triggerCode": 0,
+   "extraSettings": []
+  },
+  "parent": "/datum"
+ },
+ "/datum/nanite_program/aggressive_replication": {
+  "vars": {
+   "name": "Aggressive Replication",
+   "desc": "Nanites will consume organic matter to improve their replication rate, damaging the host. The efficiency increases with the volume of nanites, requiring 200 to break even.",
+   "useRate": 1,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/necrotic"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/blinding": {
+  "vars": {
+   "name": "Blindness",
+   "desc": "The nanites suppress the host's ocular nerves, blinding them while they're active.",
+   "useRate": 1.5,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/nerve_decay"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/blood_restoring": {
+  "vars": {
+   "name": "Blood Regeneration",
+   "desc": "The nanites stimulate and boost blood cell production in the host.",
+   "useRate": 1,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/suffocating"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/brain_decay": {
+  "vars": {
+   "name": "Neuro-Necrosis",
+   "desc": "The nanites seek and attack brain cells, causing extensive neural damage to the host.",
+   "useRate": 0.75,
+   "unique": false,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/necrotic"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/brain_heal": {
+  "vars": {
+   "name": "Neural Regeneration",
+   "desc": "The nanites fix neural connections in the host's brain, reversing brain damage and minor traumas.",
+   "useRate": 1.5,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/brain_decay"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/brain_heal_advanced": {
+  "vars": {
+   "name": "Neural Reimaging",
+   "desc": "The nanites are able to backup and restore the host's neural connections, potentially replacing entire chunks of missing or damaged brain matter.",
+   "useRate": 3,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/brain_decay"
+    },
+    {
+     "$type": "/datum/nanite_program/brain_misfire"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/brain_misfire": {
+  "vars": {
+   "name": "Brain Misfire",
+   "desc": "The nanites interfere with neural pathways, causing minor psychological disturbances.",
+   "useRate": 0.5,
+   "unique": false,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/brain_decay"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/coagulating": {
+  "vars": {
+   "name": "Rapid Coagulation",
+   "desc": "The nanites induce rapid coagulation when the host is wounded, dramatically reducing bleeding rate.",
+   "useRate": 0.1,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/suffocating"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/conductive": {
+  "vars": {
+   "name": "Electric Conduction",
+   "desc": "The nanites act as a grounding rod for electric shocks, protecting the host. Shocks can still damage the nanites themselves.",
+   "useRate": 0.2,
+   "programFlags": 1,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/nerve_decay"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/cryo": {
+  "vars": {
+   "name": "Cryogenic Treatment",
+   "desc": "The nanites rapidly sink heat through the host's skin, lowering their temperature.",
+   "useRate": 1,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/skin_decay"
+    },
+    {
+     "$type": "/datum/nanite_program/pyro"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/fake_death": {
+  "vars": {
+   "name": "Death Simulation",
+   "desc": "The nanites induce a death-like coma into the host, able to fool most medical scans.",
+   "useRate": 3.5,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/nerve_decay"
+    },
+    {
+     "$type": "/datum/nanite_program/necrotic"
+    },
+    {
+     "$type": "/datum/nanite_program/brain_decay"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/flesh_eating": {
+  "vars": {
+   "name": "Cellular Breakdown",
+   "desc": "The nanites destroy cellular structures in the host's body, causing brute damage.",
+   "useRate": 1.5,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/necrotic"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/glitch": {
+  "vars": {
+   "name": "Glitch",
+   "desc": "A heavy software corruption that causes nanites to gradually break down.",
+   "useRate": 1.5,
+   "unique": false,
+   "rogueTypes": []
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/hardening": {
+  "vars": {
+   "name": "Dermal Hardening",
+   "desc": "The nanites form a mesh under the host's skin, protecting them from melee and bullet impacts.",
+   "useRate": 0.5,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/skin_decay"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/meltdown": {
+  "vars": {
+   "name": "Meltdown",
+   "desc": {
+    "$raw": "\"Causes an internal meltdown inside the nanites, causing internal burns inside the host as well as rapidly destroying the nanite population."
+   },
+   "useRate": 10,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/glitch"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/memory_leak": {
+  "vars": {
+   "name": "Memory Leak",
+   "desc": "This program invades the memory space used by other programs, causing frequent corruptions and errors.",
+   "useRate": 0,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/toxic"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/metabolic_synthesis": {
+  "vars": {
+   "name": "Metabolic Synthesis",
+   "desc": "The nanites use the metabolic cycle of the host to speed up their replication rate, using their extra nutrition as fuel.",
+   "useRate": -0.5,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/toxic"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/mind_control": {
+  "vars": {
+   "name": "Mind Control",
+   "desc": "The nanites imprint an absolute directive onto the host's brain while they're active.",
+   "useRate": 3,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/brain_decay"
+    },
+    {
+     "$type": "/datum/nanite_program/brain_misfire"
+    }
+   ],
+   "extraSettings": [
+    "Directive"
+   ],
+   "cooldown": 0,
+   "directive": "..."
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/mindshield": {
+  "vars": {
+   "name": "Mental Barrier",
+   "desc": "The nanites form a protective membrane around the host's brain, shielding them from abnormal influences while they're active.",
+   "useRate": 0.4,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/brain_decay"
+    },
+    {
+     "$type": "/datum/nanite_program/brain_misfire"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/mitosis": {
+  "vars": {
+   "name": "Mitosis",
+   "desc": {
+    "$raw": "\"The nanites gain the ability to self-replicate, using bluespace to power the process, instead of drawing from a template. This rapidly speeds up the replication rate,"
+   },
+   "useRate": 0,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/toxic"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/monitoring": {
+  "vars": {
+   "name": "Monitoring",
+   "desc": "The nanites monitor the host's vitals and location, sending them to the suit sensor network.",
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/toxic"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/mute": {
+  "vars": {
+   "name": "Mute",
+   "desc": "The nanites suppress the host's speech, making them mute while they're active.",
+   "useRate": 0.75,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/brain_decay"
+    },
+    {
+     "$type": "/datum/nanite_program/brain_misfire"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/necrotic": {
+  "vars": {
+   "name": "Necrosis",
+   "desc": "The nanites attack internal tissues indiscriminately, causing widespread damage.",
+   "useRate": 0.75,
+   "unique": false,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/glitch"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/nerve_decay": {
+  "vars": {
+   "name": "Nerve Decay",
+   "desc": "The nanites attack the host's nerves, causing lack of coordination and short bursts of paralysis.",
+   "useRate": 1,
+   "unique": false,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/necrotic"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/nervous": {
+  "vars": {
+   "name": "Nerve Support",
+   "desc": "The nanites act as a secondary nervous system, reducing the amount of time the host is stunned.",
+   "useRate": 1.5,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/nerve_decay"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/pacifying": {
+  "vars": {
+   "name": "Pacification",
+   "desc": "The nanites suppress the aggression center of the brain, preventing the host from causing direct harm to others.",
+   "useRate": 1,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/brain_misfire"
+    },
+    {
+     "$type": "/datum/nanite_program/brain_decay"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/paralyzing": {
+  "vars": {
+   "name": "Paralysis",
+   "desc": "The nanites force muscle contraction, effectively paralyzing the host.",
+   "useRate": 3,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/nerve_decay"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/poison": {
+  "vars": {
+   "name": "Poisoning",
+   "desc": "The nanites deliver poisonous chemicals to the host's internal organs, causing toxin damage and vomiting.",
+   "useRate": 1.5,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/toxic"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/purging": {
+  "vars": {
+   "name": "Blood Purification",
+   "desc": "The nanites purge toxins and chemicals from the host's bloodstream.",
+   "useRate": 1,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/suffocating"
+    },
+    {
+     "$type": "/datum/nanite_program/necrotic"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/purging_advanced": {
+  "vars": {
+   "name": "Selective Blood Purification",
+   "desc": {
+    "$raw": "\"The nanites purge toxins and dangerous chemicals from the host's bloodstream, while ignoring beneficial chemicals."
+   },
+   "useRate": 2,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/suffocating"
+    },
+    {
+     "$type": "/datum/nanite_program/necrotic"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/pyro": {
+  "vars": {
+   "name": "Sub-Dermal Combustion",
+   "desc": "The nanites cause buildup of flammable fluids under the host's skin, then ignites them.",
+   "useRate": 4,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/skin_decay"
+    },
+    {
+     "$type": "/datum/nanite_program/cryo"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/refractive": {
+  "vars": {
+   "name": "Dermal Refractive Surface",
+   "desc": "The nanites form a membrane above the host's skin, reducing the effect of laser and energy impacts.",
+   "useRate": 0.5,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/skin_decay"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/regenerative": {
+  "vars": {
+   "name": "Accelerated Regeneration",
+   "desc": "The nanites boost the host's natural regeneration, increasing their healing speed. Does not consume nanites if the host is unharmed.",
+   "useRate": 2.5,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/necrotic"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/regenerative_advanced": {
+  "vars": {
+   "name": "Bio-Reconstruction",
+   "desc": {
+    "$raw": "\"The nanites manually repair and replace organic cells, acting much faster than normal regeneration."
+   },
+   "useRate": 5.5,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/suffocating"
+    },
+    {
+     "$type": "/datum/nanite_program/necrotic"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/relay": {
+  "vars": {
+   "name": "Relay",
+   "desc": "The nanites receive and relay long-range nanite signals.",
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/toxic"
+    }
+   ],
+   "extraSettings": [
+    "Relay Channel"
+   ],
+   "relayChannel": 1
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/repairing": {
+  "vars": {
+   "name": "Mechanical Repair",
+   "desc": "The nanites fix damage in the host's mechanical limbs.",
+   "useRate": 0.5,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/necrotic"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/sensor": {
+  "vars": {
+   "name": "Sensor Nanites",
+   "desc": "These nanites send a signal code when a certain condition is met.",
+   "unique": false,
+   "extraSettings": [
+    "Sent Code"
+   ],
+   "sentCode": 0
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/sensor/crit": {
+  "vars": {
+   "name": "Critical Health Sensor",
+   "desc": "The nanites receive a signal when the host first reaches critical health.",
+   "spent": false
+  },
+  "parent": "/datum/nanite_program/sensor"
+ },
+ "/datum/nanite_program/sensor/damage": {
+  "vars": {
+   "name": "Damage Sensor",
+   "desc": "The nanites receive a signal when a host's specific damage type is above/below a target value.",
+   "extraSettings": [
+    "Sent Code",
+    "Damage Type",
+    "Damage",
+    "Direction"
+   ],
+   "spent": false,
+   "damageType": "Brute",
+   "damage": 50,
+   "direction": "Above"
+  },
+  "parent": "/datum/nanite_program/sensor"
+ },
+ "/datum/nanite_program/sensor/death": {
+  "vars": {
+   "name": "Death Sensor",
+   "desc": "The nanites receive a signal when they detect the host is dead.",
+   "spent": false
+  },
+  "parent": "/datum/nanite_program/sensor"
+ },
+ "/datum/nanite_program/sensor/health": {
+  "vars": {
+   "name": "Health Sensor",
+   "desc": "The nanites receive a signal when the host's health is above/below a target percentage.",
+   "extraSettings": [
+    "Sent Code",
+    "Health Percent",
+    "Direction"
+   ],
+   "spent": false,
+   "percent": 50,
+   "direction": "Above"
+  },
+  "parent": "/datum/nanite_program/sensor"
+ },
+ "/datum/nanite_program/sensor/nanite_volume": {
+  "vars": {
+   "name": "Nanite Volume Sensor",
+   "desc": "The nanites receive a signal when the nanite supply is above/below a certain percentage.",
+   "extraSettings": [
+    "Sent Code",
+    "Nanite Percent",
+    "Direction"
+   ],
+   "spent": false,
+   "percent": 50,
+   "direction": "Above"
+  },
+  "parent": "/datum/nanite_program/sensor"
+ },
+ "/datum/nanite_program/sensor/relay_repeat": {
+  "vars": {
+   "name": "Relay Signal Repeater",
+   "desc": "When triggered, sends another signal to a relay channel, optionally with a delay.",
+   "canTrigger": true,
+   "triggerCost": 0,
+   "triggerCooldown": 10,
+   "extraSettings": [
+    "Sent Code",
+    "Relay Channel",
+    "Delay"
+   ],
+   "spent": false,
+   "delay": 0,
+   "relayChannel": 0
+  },
+  "parent": "/datum/nanite_program/sensor"
+ },
+ "/datum/nanite_program/sensor/repeat": {
+  "vars": {
+   "name": "Signal Repeater",
+   "desc": "When triggered, sends another signal to the nanites, optionally with a delay.",
+   "canTrigger": true,
+   "triggerCost": 0,
+   "triggerCooldown": 10,
+   "extraSettings": [
+    "Sent Code",
+    "Delay"
+   ],
+   "spent": false,
+   "delay": 0
+  },
+  "parent": "/datum/nanite_program/sensor"
+ },
+ "/datum/nanite_program/sensor/voice": {
+  "vars": {
+   "name": "Voice Sensor",
+   "desc": "Sends a signal when the nanites hear a determined word or sentence.",
+   "extraSettings": [
+    "Sent Code",
+    "Sentence",
+    "Inclusive Mode"
+   ],
+   "spent": false,
+   "sentence": "",
+   "inclusive": true
+  },
+  "parent": "/datum/nanite_program/sensor"
+ },
+ "/datum/nanite_program/skin_decay": {
+  "vars": {
+   "name": "Dermalysis",
+   "desc": "The nanites attack skin cells, causing irritation, rashes, and minor damage.",
+   "useRate": 0.25,
+   "unique": false,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/necrotic"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/spreading": {
+  "vars": {
+   "name": "Infective Exo-Locomotion",
+   "desc": {
+    "$raw": "\"The nanites gain the ability to survive for brief periods outside of the human body, as well as the ability to start new colonies without an integration process;"
+   },
+   "useRate": 1.5,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/aggressive_replication"
+    },
+    {
+     "$type": "/datum/nanite_program/necrotic"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/stealth": {
+  "vars": {
+   "name": "Stealth",
+   "desc": "The nanites hide their activity and programming from superficial scans.",
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/toxic"
+    }
+   ],
+   "useRate": 0.2
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/suffocating": {
+  "vars": {
+   "name": "Hypoxemia",
+   "desc": "The nanites prevent the host's blood from absorbing oxygen efficiently.",
+   "useRate": 0.75,
+   "unique": false,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/glitch"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/temperature": {
+  "vars": {
+   "name": "Temperature Adjustment",
+   "desc": "The nanites adjust the host's internal temperature to an ideal level.",
+   "useRate": 3.5,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/skin_decay"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/toxic": {
+  "vars": {
+   "name": "Toxin Buildup",
+   "desc": "The nanites cause a slow but constant toxin buildup inside the host.",
+   "useRate": 0.25,
+   "unique": false,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/glitch"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/triggered": {
+  "vars": {
+   "useRate": 0,
+   "triggerCost": 5,
+   "triggerCooldown": 50,
+   "canTrigger": true
+  },
+  "parent": "/datum/nanite_program"
+ },
+ "/datum/nanite_program/triggered/access": {
+  "vars": {
+   "name": "Subdermal ID",
+   "desc": "The nanites store the host's ID access rights in a subdermal magnetic strip. Updates when triggered, copying the host's current access.",
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/skin_decay"
+    }
+   ],
+   "access": []
+  },
+  "parent": "/datum/nanite_program/triggered"
+ },
+ "/datum/nanite_program/triggered/adrenaline": {
+  "vars": {
+   "name": "Adrenaline Burst",
+   "desc": "The nanites cause a burst of adrenaline when triggered, waking the host from stuns and temporarily increasing their speed.",
+   "triggerCost": 25,
+   "triggerCooldown": 1200,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/toxic"
+    },
+    {
+     "$type": "/datum/nanite_program/nerve_decay"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program/triggered"
+ },
+ "/datum/nanite_program/triggered/comm": {
+  "vars": {
+   "commCode": 0,
+   "commMessage": ""
+  },
+  "parent": "/datum/nanite_program/triggered"
+ },
+ "/datum/nanite_program/triggered/comm/hallucination": {
+  "vars": {
+   "name": "Hallucination",
+   "desc": "The nanites make the host hallucinate something when triggered.",
+   "triggerCost": 4,
+   "triggerCooldown": 80,
+   "unique": false,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/brain_misfire"
+    }
+   ],
+   "extraSettings": [
+    "Hallucination Type",
+    "Comm Code"
+   ]
+  },
+  "parent": "/datum/nanite_program/triggered/comm"
+ },
+ "/datum/nanite_program/triggered/comm/speech": {
+  "vars": {
+   "name": "Forced Speech",
+   "desc": "The nanites force the host to say a pre-programmed sentence when triggered.",
+   "unique": false,
+   "triggerCost": 3,
+   "triggerCooldown": 20,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/brain_misfire"
+    },
+    {
+     "$type": "/datum/nanite_program/brain_decay"
+    }
+   ],
+   "extraSettings": [
+    "Sentence",
+    "Comm Code"
+   ],
+   "sentence": ""
+  },
+  "parent": "/datum/nanite_program/triggered/comm"
+ },
+ "/datum/nanite_program/triggered/comm/voice": {
+  "vars": {
+   "name": "Skull Echo",
+   "desc": "The nanites echo a synthesized message inside the host's skull.",
+   "unique": false,
+   "triggerCost": 1,
+   "triggerCooldown": 20,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/brain_misfire"
+    },
+    {
+     "$type": "/datum/nanite_program/brain_decay"
+    }
+   ],
+   "extraSettings": [
+    "Message",
+    "Comm Code"
+   ],
+   "message": ""
+  },
+  "parent": "/datum/nanite_program/triggered/comm"
+ },
+ "/datum/nanite_program/triggered/defib": {
+  "vars": {
+   "name": "Defibrillation",
+   "desc": "The nanites shock the host's heart when triggered, bringing them back to life if the body can sustain it.",
+   "triggerCost": 25,
+   "triggerCooldown": 120,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/triggered/shocking"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program/triggered"
+ },
+ "/datum/nanite_program/triggered/emp": {
+  "vars": {
+   "name": "Electromagnetic Resonance",
+   "desc": "The nanites cause an elctromagnetic pulse around the host when triggered. Will corrupt other nanite programs!",
+   "triggerCost": 10,
+   "programFlags": 2,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/toxic"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program/triggered"
+ },
+ "/datum/nanite_program/triggered/explosive": {
+  "vars": {
+   "name": "Chain Detonation",
+   "desc": "Detonates all the nanites inside the host in a chain reaction when triggered.",
+   "triggerCost": 25,
+   "triggerCooldown": 100,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/toxic"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program/triggered"
+ },
+ "/datum/nanite_program/triggered/heart_stop": {
+  "vars": {
+   "name": "Heart-Stopper",
+   "desc": "Stops the host's heart when triggered; restarts it if triggered again.",
+   "triggerCost": 12,
+   "triggerCooldown": 10,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/nerve_decay"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program/triggered"
+ },
+ "/datum/nanite_program/triggered/self_scan": {
+  "vars": {
+   "name": "Host Scan",
+   "desc": "The nanites display a detailed readout of a body scan to the host.",
+   "unique": false,
+   "triggerCost": 3,
+   "triggerCooldown": 50,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/toxic"
+    }
+   ],
+   "extraSettings": [
+    "Scan Type"
+   ],
+   "scanType": "Medical"
+  },
+  "parent": "/datum/nanite_program/triggered"
+ },
+ "/datum/nanite_program/triggered/shocking": {
+  "vars": {
+   "name": "Electric Shock",
+   "desc": "The nanites shock the host when triggered. Destroys a large amount of nanites!",
+   "triggerCost": 10,
+   "triggerCooldown": 300,
+   "programFlags": 1,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/toxic"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program/triggered"
+ },
+ "/datum/nanite_program/triggered/sleepy": {
+  "vars": {
+   "name": "Sleep Induction",
+   "desc": "The nanites cause rapid narcolepsy when triggered.",
+   "triggerCost": 15,
+   "triggerCooldown": 1200,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/brain_misfire"
+    },
+    {
+     "$type": "/datum/nanite_program/brain_decay"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program/triggered"
+ },
+ "/datum/nanite_program/triggered/stun": {
+  "vars": {
+   "name": "Neural Shock",
+   "desc": "The nanites pulse the host's nerves when triggered, inapacitating them for a short period.",
+   "triggerCost": 4,
+   "triggerCooldown": 300,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/triggered/shocking"
+    },
+    {
+     "$type": "/datum/nanite_program/nerve_decay"
+    }
+   ]
+  },
+  "parent": "/datum/nanite_program/triggered"
+ },
+ "/datum/nanite_program/viral": {
+  "vars": {
+   "name": "Viral Replica",
+   "desc": "The nanites constantly send encrypted signals attempting to forcefully copy their own programming into other nanite clusters.",
+   "useRate": 0.5,
+   "rogueTypes": [
+    {
+     "$type": "/datum/nanite_program/toxic"
+    }
+   ],
+   "extraSettings": [
+    "Program Overwrite",
+    "Cloud Overwrite"
+   ],
+   "syncPrograms": true,
+   "syncOverwrite": false,
+   "overwriteCloud": false,
+   "setCloud": 0
+  },
+  "parent": "/datum/nanite_program"
+ }
+}

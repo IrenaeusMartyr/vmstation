@@ -1,0 +1,73 @@
+{
+ "/obj/item/gps": {
+  "vars": {
+   "name": "global positioning system",
+   "desc": "Helping lost spacemen find their way through the planets since 2016.",
+   "icon": "icons/obj/telescience.dmi",
+   "iconState": "gps-c",
+   "wClass": 2,
+   "slotFlags": 512,
+   "objFlags": 64
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/gps/computer": {
+  "vars": {
+   "name": "pod computer",
+   "iconState": "pod_computer",
+   "icon": "icons/obj/lavaland/pod_computer.dmi",
+   "anchored": true,
+   "density": true,
+   "pixelY": -32
+  },
+  "parent": "/obj/item/gps"
+ },
+ "/obj/item/gps/cyborg": {
+  "vars": {
+   "iconState": "gps-b",
+   "gpstag": "BORG0",
+   "desc": "A mining cyborg internal positioning system. Used as a recovery beacon for damaged cyborg assets, or a collaboration tool for mining teams."
+  },
+  "parent": "/obj/item/gps"
+ },
+ "/obj/item/gps/engineering": {
+  "vars": {
+   "iconState": "gps-e",
+   "gpstag": "ENG0"
+  },
+  "parent": "/obj/item/gps"
+ },
+ "/obj/item/gps/mining": {
+  "vars": {
+   "iconState": "gps-m",
+   "gpstag": "MINE0",
+   "desc": "A positioning system helpful for rescuing trapped or injured miners, keeping one on you at all times while mining might just save your life."
+  },
+  "parent": "/obj/item/gps"
+ },
+ "/obj/item/gps/mining/internal": {
+  "vars": {
+   "iconState": "gps-m",
+   "gpstag": "MINER",
+   "desc": "A positioning system helpful for rescuing trapped or injured miners, keeping one on you at all times while mining might just save your life."
+  },
+  "parent": "/obj/item/gps/mining"
+ },
+ "/obj/item/gps/science": {
+  "vars": {
+   "iconState": "gps-s",
+   "gpstag": "SCI0"
+  },
+  "parent": "/obj/item/gps"
+ },
+ "/obj/item/gps/visible_debug": {
+  "vars": {
+   "name": "visible GPS",
+   "gpstag": "ADMIN",
+   "desc": {
+    "$raw": "\"This admin-spawn GPS unit leaves the coordinates visible"
+   }
+  },
+  "parent": "/obj/item/gps"
+ }
+}

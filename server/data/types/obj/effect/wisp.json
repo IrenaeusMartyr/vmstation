@@ -1,0 +1,15 @@
+{
+ "/obj/effect/wisp": {
+  "vars": {
+   "name": "friendly wisp",
+   "desc": "Happy to light your way.",
+   "icon": "icons/obj/lighting.dmi",
+   "iconState": "orb",
+   "lightRange": 7,
+   "layer": 4.5,
+   "sightFlags": 4,
+   "lightingAlpha": 192
+  },
+  "parent": "/obj/effect"
+ }
+}

@@ -1,0 +1,205 @@
+{
+ "/obj/docking_port": {
+  "vars": {
+   "invisibility": 101,
+   "icon": "icons/obj/device.dmi",
+   "iconState": "pinonfar",
+   "resistanceFlags": 115,
+   "anchored": true,
+   "dir": 1,
+   "width": 0,
+   "height": 0,
+   "dwidth": 0,
+   "dheight": 0,
+   "hidden": false,
+   "deleteAfter": false
+  },
+  "parent": "/obj"
+ },
+ "/obj/docking_port/mobile": {
+  "vars": {
+   "name": "shuttle",
+   "iconState": "pinonclose",
+   "areaType": {
+    "$type": "/area/shuttle"
+   },
+   "mode": "idle",
+   "callTime": 100,
+   "ignitionTime": 55,
+   "rechargeTime": 0,
+   "prearrivalTime": 0,
+   "preferredDirection": 1,
+   "portDirection": 1,
+   "launchStatus": -1,
+   "movementForce": {
+    "KNOCKDOWN": 3,
+    "THROW": 0
+   },
+   "ripples": [],
+   "engineCoeff": 1,
+   "currentEngines": 0,
+   "initialEngines": 0,
+   "engineList": [],
+   "canMoveDockingPorts": false,
+   "hiddenTurfs": []
+  },
+  "parent": "/obj/docking_port"
+ },
+ "/obj/docking_port/mobile/arrivals": {
+  "vars": {
+   "name": "arrivals shuttle",
+   "id": "arrivals",
+   "dwidth": 3,
+   "width": 7,
+   "height": 15,
+   "dir": 8,
+   "portDirection": 2,
+   "callTime": 1e+31,
+   "ignitionTime": 50,
+   "movementForce": {
+    "KNOCKDOWN": 3,
+    "THROW": 0
+   },
+   "forceDepart": false,
+   "permaDocked": false
+  },
+  "parent": "/obj/docking_port/mobile"
+ },
+ "/obj/docking_port/mobile/assault_pod": {
+  "vars": {
+   "name": "assault pod",
+   "id": "steel_rain",
+   "dwidth": 3,
+   "width": 7,
+   "height": 7
+  },
+  "parent": "/obj/docking_port/mobile"
+ },
+ "/obj/docking_port/mobile/auxillary_base": {
+  "vars": {
+   "name": "auxillary base",
+   "id": "colony_drop",
+   "dheight": 4,
+   "dwidth": 4,
+   "width": 9,
+   "height": 9
+  },
+  "parent": "/obj/docking_port/mobile"
+ },
+ "/obj/docking_port/mobile/elevator": {
+  "vars": {
+   "name": "elevator",
+   "id": "elevator",
+   "dwidth": 3,
+   "width": 7,
+   "height": 7,
+   "movementForce": {
+    "KNOCKDOWN": 0,
+    "THROW": 0
+   }
+  },
+  "parent": "/obj/docking_port/mobile"
+ },
+ "/obj/docking_port/mobile/emergency": {
+  "vars": {
+   "name": "emergency shuttle",
+   "id": "emergency",
+   "dwidth": 9,
+   "width": 22,
+   "height": 11,
+   "dir": 4,
+   "portDirection": 8,
+   "soundPlayed": 0
+  },
+  "parent": "/obj/docking_port/mobile"
+ },
+ "/obj/docking_port/mobile/emergency/backup": {
+  "vars": {
+   "name": "backup shuttle",
+   "id": "backup",
+   "dwidth": 2,
+   "width": 8,
+   "height": 8,
+   "dir": 4
+  },
+  "parent": "/obj/docking_port/mobile/emergency"
+ },
+ "/obj/docking_port/mobile/pirate": {
+  "vars": {
+   "name": "pirate shuttle",
+   "id": "pirateship",
+   "rechargeTime": {
+    "$raw": "3 MINUTES"
+   }
+  },
+  "parent": "/obj/docking_port/mobile"
+ },
+ "/obj/docking_port/mobile/pod": {
+  "vars": {
+   "name": "escape pod",
+   "id": "pod",
+   "dwidth": 1,
+   "width": 3,
+   "height": 4,
+   "launchStatus": 0
+  },
+  "parent": "/obj/docking_port/mobile"
+ },
+ "/obj/docking_port/mobile/supply": {
+  "vars": {
+   "name": "supply shuttle",
+   "id": "supply",
+   "callTime": 600,
+   "dir": 8,
+   "portDirection": 4,
+   "width": 12,
+   "dwidth": 5,
+   "height": 7,
+   "movementForce": {
+    "KNOCKDOWN": 0,
+    "THROW": 0
+   },
+   "exportCategories": 1
+  },
+  "parent": "/obj/docking_port/mobile"
+ },
+ "/obj/docking_port/stationary": {
+  "vars": {
+   "name": "dock"
+  },
+  "parent": "/obj/docking_port"
+ },
+ "/obj/docking_port/stationary/public_mining_dock": {
+  "vars": {
+   "name": "public mining base dock",
+   "id": "disabled",
+   "dwidth": 3,
+   "width": 7,
+   "height": 5,
+   "areaType": {
+    "$type": "/area/construction/mining/aux_base"
+   }
+  },
+  "parent": "/obj/docking_port/stationary"
+ },
+ "/obj/docking_port/stationary/random": {
+  "vars": {
+   "name": "escape pod",
+   "id": "pod",
+   "dwidth": 1,
+   "width": 3,
+   "height": 4,
+   "targetArea": {
+    "$type": "/area/lavaland/surface/outdoors"
+   },
+   "edgeDistance": 16
+  },
+  "parent": "/obj/docking_port/stationary"
+ },
+ "/obj/docking_port/stationary/transit": {
+  "vars": {
+   "name": "In Transit"
+  },
+  "parent": "/obj/docking_port/stationary"
+ }
+}

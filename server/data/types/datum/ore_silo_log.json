@@ -1,0 +1,6 @@
+{
+ "/datum/ore_silo_log": {
+  "vars": {},
+  "parent": "/datum"
+ }
+}

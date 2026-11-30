@@ -1,0 +1,20 @@
+{
+ "/obj/effect/sound_emitter": {
+  "vars": {
+   "name": "sound emitter",
+   "desc": "Emits sounds, presumably.",
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "shield2",
+   "invisibility": 60,
+   "anchored": true,
+   "density": false,
+   "opacity": false,
+   "alpha": 175,
+   "soundVolume": 50,
+   "playRadius": 3,
+   "motusOperandi": "local",
+   "emitterRange": "zlevel"
+  },
+  "parent": "/obj/effect"
+ }
+}

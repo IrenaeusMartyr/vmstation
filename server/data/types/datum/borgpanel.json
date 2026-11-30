@@ -1,0 +1,6 @@
+{
+ "/datum/borgpanel": {
+  "vars": {},
+  "parent": "/datum"
+ }
+}

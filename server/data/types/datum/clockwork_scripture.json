@@ -1,0 +1,631 @@
+{
+ "/datum/clockwork_scripture": {
+  "vars": {
+   "descname": "useless",
+   "name": "scripture",
+   "desc": "Ancient Ratvarian lore. This piece seems particularly mundane.",
+   "invocations": [],
+   "chanting": false,
+   "channelTime": 10,
+   "powerCost": 5,
+   "whispered": false,
+   "usageTip": "This piece seems to serve no purpose and is a waste of components.",
+   "invokersRequired": 1,
+   "multipleInvokersUsed": false,
+   "multipleInvokersOptional": false,
+   "tier": "Peripheral",
+   "quickbind": false,
+   "quickbindDesc": "This shouldn't be quickbindable. File a bug report!",
+   "important": false,
+   "sortPriority": 1
+  },
+  "parent": "/datum"
+ },
+ "/datum/clockwork_scripture/abscond": {
+  "vars": {
+   "descname": "Return to Reebe",
+   "name": "Abscond",
+   "desc": "Yanks you through space, returning you to home base.",
+   "invocations": [
+    "As we bid farewell, and return to the stars...",
+    "...we shall find our way home."
+   ],
+   "whispered": true,
+   "channelTime": 50,
+   "powerCost": 5,
+   "specialPowerText": "POWERCOST to bring pulled creature",
+   "specialPowerCost": 95,
+   "usageTip": "This can't be used while on Reebe, for obvious reasons.",
+   "tier": "Driver",
+   "primaryComponent": "geis_capacitor",
+   "sortPriority": 8,
+   "important": true,
+   "quickbind": true,
+   "quickbindDesc": "Returns you to Reebe."
+  },
+  "parent": "/datum/clockwork_scripture"
+ },
+ "/datum/clockwork_scripture/channeled": {
+  "vars": {
+   "chantInvocations": [
+    "AYY LMAO"
+   ],
+   "chantAmount": 5,
+   "chantInterval": 10
+  },
+  "parent": "/datum/clockwork_scripture"
+ },
+ "/datum/clockwork_scripture/clockwork_armaments": {
+  "vars": {
+   "descname": "Summonable Armor and Weapons",
+   "name": "Clockwork Armaments",
+   "desc": "Allows the invoker to summon clockwork armor and a Ratvarian spear at will. The spear's attacks will generate Vitality, used for healing.",
+   "invocations": [
+    "Grant me armaments...",
+    "...from the forge of Armorer!"
+   ],
+   "channelTime": 20,
+   "powerCost": 250,
+   "whispered": true,
+   "usageTip": "Throwing the spear at a mob will do massive damage and knock them down, but break the spear. You will need to wait for 30 seconds before resummoning it.",
+   "tier": "Script",
+   "primaryComponent": "vanguard_cogwheel",
+   "sortPriority": 5,
+   "important": true,
+   "quickbind": true,
+   "quickbindDesc": "Permanently binds clockwork armor and a Ratvarian spear to you."
+  },
+  "parent": "/datum/clockwork_scripture"
+ },
+ "/datum/clockwork_scripture/create_object": {
+  "vars": {
+   "objectPath": {
+    "$type": "/obj/item/clockwork"
+   },
+   "putObjectInHands": true,
+   "creatorMessage": "<span class='brass'>You create a meme.</span>",
+   "onePerTile": false,
+   "spaceAllowed": false
+  },
+  "parent": "/datum/clockwork_scripture"
+ },
+ "/datum/clockwork_scripture/create_object/clockwork_obelisk": {
+  "vars": {
+   "descname": "Powered Structure, Teleportation Hub",
+   "name": "Clockwork Obelisk",
+   "desc": "Creates a clockwork obelisk that can broadcast messages over the Hierophant Network or open a Spatial Gateway to any living Servant or clockwork obelisk.",
+   "invocations": [
+    "May this obelisk...",
+    "...take us to all places!"
+   ],
+   "channelTime": 80,
+   "powerCost": 300,
+   "objectPath": {
+    "$type": "/obj/structure/destructible/clockwork/powered/clockwork_obelisk"
+   },
+   "creatorMessage": "<span class='brass'>You form a clockwork obelisk which can broadcast messages or produce Spatial Gateways.</span>",
+   "observerMessage": "<span class='warning'>A brass obelisk appears hanging in midair!</span>",
+   "invokersRequired": 2,
+   "multipleInvokersUsed": true,
+   "usageTip": "Producing a gateway has a high power cost. Gateways to or between clockwork obelisks receive double duration and uses.",
+   "tier": "Application",
+   "onePerTile": true,
+   "primaryComponent": "hierophant_ansible",
+   "sortPriority": 3,
+   "quickbind": true,
+   "quickbindDesc": "Creates a Clockwork Obelisk, which can send messages or open Spatial Gateways with power."
+  },
+  "parent": "/datum/clockwork_scripture/create_object"
+ },
+ "/datum/clockwork_scripture/create_object/construct": {
+  "vars": {
+   "putObjectInHands": false
+  },
+  "parent": "/datum/clockwork_scripture/create_object"
+ },
+ "/datum/clockwork_scripture/create_object/construct/clockwork_marauder": {
+  "vars": {
+   "descname": "Well-Rounded Combat Construct",
+   "name": "Clockwork Marauder",
+   "desc": "Creates a shell for a clockwork marauder, a balanced frontline construct that can deflect projectiles with its shield.",
+   "invocations": [
+    "Arise, avatar of Arbiter!",
+    "Defend the Ark with vengeful zeal."
+   ],
+   "channelTime": 80,
+   "powerCost": 8000,
+   "creatorMessage": "<span class='brass'>Your slab disgorges several chunks of replicant alloy that form into a suit of thrumming armor.</span>",
+   "usageTip": "Reciting this scripture multiple times in a short period will cause it to take longer!",
+   "tier": "Application",
+   "onePerTile": true,
+   "primaryComponent": "belligerent_eye",
+   "sortPriority": 4,
+   "quickbind": true,
+   "quickbindDesc": "Creates a clockwork marauder, used for frontline combat.",
+   "objectPath": {
+    "$type": "/obj/item/clockwork/construct_chassis/clockwork_marauder"
+   },
+   "constructType": {
+    "$type": "/mob/living/simple_animal/hostile/clockwork/marauder"
+   },
+   "combatConstruct": true
+  },
+  "parent": "/datum/clockwork_scripture/create_object/construct"
+ },
+ "/datum/clockwork_scripture/create_object/integration_cog": {
+  "vars": {
+   "descname": "Power Generation",
+   "name": "Integration Cog",
+   "desc": "Fabricates an integration cog, which can be used on an open APC to replace its innards and passively siphon its power.",
+   "invocations": [
+    "Take that which sustains them!"
+   ],
+   "channelTime": 10,
+   "powerCost": 10,
+   "whispered": true,
+   "objectPath": {
+    "$type": "/obj/item/clockwork/integration_cog"
+   },
+   "creatorMessage": "<span class='brass'>You form an integration cog, which can be inserted into an open APC to passively siphon power.</span>",
+   "usageTip": "Tampering isn't visible unless the APC is opened. You can use the cog on a locked APC to unlock it.",
+   "tier": "Driver",
+   "spaceAllowed": true,
+   "primaryComponent": "hierophant_ansible",
+   "sortPriority": 1,
+   "important": true,
+   "quickbind": true,
+   "quickbindDesc": "Creates an integration cog, which can be used to siphon power from an open APC."
+  },
+  "parent": "/datum/clockwork_scripture/create_object"
+ },
+ "/datum/clockwork_scripture/create_object/judicial_visor": {
+  "vars": {
+   "descname": "Delayed Area Knockdown Glasses",
+   "name": "Judicial Visor",
+   "desc": "Creates a visor that can smite an area, applying Belligerent and briefly stunning. The smote area will explode after 3 seconds.",
+   "invocations": [
+    "Grant me the flames of Engine!"
+   ],
+   "channelTime": 10,
+   "powerCost": 400,
+   "whispered": true,
+   "objectPath": {
+    "$type": "/obj/item/clothing/glasses/judicial_visor"
+   },
+   "creatorMessage": "<span class='brass'>You form a judicial visor, which is capable of smiting a small area.</span>",
+   "usageTip": "The visor has a thirty-second cooldown once used.",
+   "tier": "Script",
+   "spaceAllowed": true,
+   "primaryComponent": "belligerent_eye",
+   "sortPriority": 4,
+   "quickbind": true,
+   "quickbindDesc": "Creates a Judicial Visor, which can smite an area, applying Belligerent and briefly stunning."
+  },
+  "parent": "/datum/clockwork_scripture/create_object"
+ },
+ "/datum/clockwork_scripture/create_object/mania_motor": {
+  "vars": {
+   "descname": "Powered Structure, Area Denial",
+   "name": "Mania Motor",
+   "desc": "Creates a mania motor which causes minor damage and a variety of negative mental effects in nearby non-Servant humans, potentially up to and including conversion.",
+   "invocations": [
+    "May this transmitter...",
+    "...break the will of all who oppose us!"
+   ],
+   "channelTime": 80,
+   "powerCost": 750,
+   "objectPath": {
+    "$type": "/obj/structure/destructible/clockwork/powered/mania_motor"
+   },
+   "creatorMessage": "<span class='brass'>You form a mania motor, which causes minor damage and negative mental effects in non-Servants.</span>",
+   "observerMessage": "<span class='warning'>A two-pronged machine rises from the ground!</span>",
+   "invokersRequired": 2,
+   "multipleInvokersUsed": true,
+   "usageTip": "It will also cure hallucinations and brain damage in nearby Servants.",
+   "tier": "Application",
+   "onePerTile": true,
+   "primaryComponent": "hierophant_ansible",
+   "sortPriority": 2,
+   "quickbind": true,
+   "quickbindDesc": "Creates a Mania Motor, which causes minor damage and negative mental effects in non-Servants."
+  },
+  "parent": "/datum/clockwork_scripture/create_object"
+ },
+ "/datum/clockwork_scripture/create_object/ocular_warden": {
+  "vars": {
+   "descname": "Structure, Turret",
+   "name": "Ocular Warden",
+   "desc": "Forms an automatic short-range turret which will automatically attack nearby unrestrained non-Servants that can see it.",
+   "invocations": [
+    "Guardians of Engine...",
+    "...judge those who would harm us!"
+   ],
+   "channelTime": 100,
+   "powerCost": 250,
+   "objectPath": {
+    "$type": "/obj/structure/destructible/clockwork/ocular_warden"
+   },
+   "creatorMessage": "<span class='brass'>You form an ocular warden, which will automatically attack nearby unrestrained non-Servants that can see it.</span>",
+   "observerMessage": "<span class='warning'>A brass eye takes shape and slowly rises into the air, its red iris glaring!</span>",
+   "usageTip": "Although powerful, the warden is very fragile and should optimally be placed behind barricades.",
+   "tier": "Script",
+   "onePerTile": true,
+   "spaceAllowed": true,
+   "primaryComponent": "hierophant_ansible",
+   "sortPriority": 2,
+   "quickbind": true,
+   "quickbindDesc": "Creates an Ocular Warden, which will automatically attack nearby unrestrained non-Servants that can see it."
+  },
+  "parent": "/datum/clockwork_scripture/create_object"
+ },
+ "/datum/clockwork_scripture/create_object/replica_fabricator": {
+  "vars": {
+   "descname": "Creates Brass and Converts Objects",
+   "name": "Replica Fabricator",
+   "desc": "Forms a device that, when used on certain objects, replaces them with their Ratvarian equivalents. It requires power to function.",
+   "invocations": [
+    "With this device...",
+    "...his presence shall be made known."
+   ],
+   "channelTime": 20,
+   "powerCost": 250,
+   "whispered": true,
+   "objectPath": {
+    "$type": "/obj/item/clockwork/replica_fabricator"
+   },
+   "creatorMessage": "<span class='brass'>You form a replica fabricator.</span>",
+   "usageTip": "Clockwork Walls cause nearby Tinkerer's Caches to generate components passively, making this a vital tool. Clockwork Floors heal toxin damage in Servants standing on them.",
+   "tier": "Script",
+   "spaceAllowed": true,
+   "primaryComponent": "hierophant_ansible",
+   "sortPriority": 1,
+   "important": true,
+   "quickbind": true,
+   "quickbindDesc": "Creates a Replica Fabricator, which can convert various objects to Ratvarian variants."
+  },
+  "parent": "/datum/clockwork_scripture/create_object"
+ },
+ "/datum/clockwork_scripture/create_object/replicant": {
+  "vars": {
+   "descname": "New Clockwork Slab",
+   "name": "Replicant",
+   "desc": "Creates a new clockwork slab.",
+   "invocations": [
+    "Metal, become greater!"
+   ],
+   "channelTime": 10,
+   "powerCost": 25,
+   "whispered": true,
+   "objectPath": {
+    "$type": "/obj/item/clockwork/slab"
+   },
+   "creatorMessage": "<span class='brass'>You copy a piece of replicant alloy and command it into a new slab.</span>",
+   "usageTip": "This is inefficient as a way to produce components, as the slab produced must be held by someone with no other slabs to produce components.",
+   "tier": "Driver",
+   "spaceAllowed": true,
+   "primaryComponent": "geis_capacitor",
+   "sortPriority": 9,
+   "important": true,
+   "quickbind": true,
+   "quickbindDesc": "Creates a new Clockwork Slab."
+  },
+  "parent": "/datum/clockwork_scripture/create_object"
+ },
+ "/datum/clockwork_scripture/create_object/sigil_of_submission": {
+  "vars": {
+   "descname": "Trap, Conversion",
+   "name": "Sigil of Submission",
+   "desc": "Places a luminous sigil that will convert any non-Servants that remain on it for 8 seconds.",
+   "invocations": [
+    "Divinity, enlighten...",
+    "...those who trespass here!"
+   ],
+   "channelTime": 60,
+   "powerCost": 125,
+   "whispered": true,
+   "objectPath": {
+    "$type": "/obj/effect/clockwork/sigil/submission"
+   },
+   "creatorMessage": "<span class='brass'>A luminous sigil appears below you. Any non-Servants to cross it will be converted after 8 seconds if they do not move.</span>",
+   "usageTip": "This is the primary conversion method, though it will not penetrate mindshield implants.",
+   "tier": "Driver",
+   "onePerTile": true,
+   "primaryComponent": "hierophant_ansible",
+   "sortPriority": 3,
+   "quickbind": true,
+   "quickbindDesc": "Creates a Sigil of Submission, which will convert non-Servants that remain on it."
+  },
+  "parent": "/datum/clockwork_scripture/create_object"
+ },
+ "/datum/clockwork_scripture/create_object/sigil_of_transgression": {
+  "vars": {
+   "descname": "Trap, Stunning",
+   "name": "Sigil of Transgression",
+   "desc": "Wards a tile with a sigil, which will briefly stun the next non-Servant to cross it and apply Belligerent to them.",
+   "invocations": [
+    "Divinity, smite...",
+    "...those who trespass here!"
+   ],
+   "channelTime": 50,
+   "powerCost": 50,
+   "whispered": true,
+   "objectPath": {
+    "$type": "/obj/effect/clockwork/sigil/transgression"
+   },
+   "creatorMessage": "<span class='brass'>A sigil silently appears below you. The next non-Servant to cross it will be smitten.</span>",
+   "usageTip": "The sigil does not silence its victim, and is generally used to soften potential converts or would-be invaders.",
+   "tier": "Driver",
+   "onePerTile": true,
+   "primaryComponent": "hierophant_ansible",
+   "sortPriority": 2,
+   "quickbind": true,
+   "quickbindDesc": "Creates a Sigil of Transgression, which will briefly stun and slow the next non-Servant to cross it."
+  },
+  "parent": "/datum/clockwork_scripture/create_object"
+ },
+ "/datum/clockwork_scripture/create_object/sigil_of_transmission": {
+  "vars": {
+   "descname": "Powers Nearby Structures",
+   "name": "Sigil of Transmission",
+   "desc": "Places a sigil that can drain and will store energy to power clockwork structures.",
+   "invocations": [
+    "Divinity...",
+    "...power our creations!"
+   ],
+   "channelTime": 70,
+   "powerCost": 200,
+   "whispered": true,
+   "objectPath": {
+    "$type": "/obj/effect/clockwork/sigil/transmission"
+   },
+   "creatorMessage": "<span class='brass'>A sigil silently appears below you. It will automatically power clockwork structures near it and will drain power when activated.</span>",
+   "usageTip": "Cyborgs can charge from this sigil by remaining over it for 5 seconds.",
+   "tier": "Application",
+   "onePerTile": true,
+   "primaryComponent": "hierophant_ansible",
+   "sortPriority": 1,
+   "important": true,
+   "quickbind": true,
+   "quickbindDesc": "Creates a Sigil of Transmission, which can drain and will store power for clockwork structures."
+  },
+  "parent": "/datum/clockwork_scripture/create_object"
+ },
+ "/datum/clockwork_scripture/create_object/vitality_matrix": {
+  "vars": {
+   "descname": "Trap, Damage to Healing",
+   "name": "Vitality Matrix",
+   "desc": {
+    "$raw": "\"Places a sigil that drains life from any living non-Servants that cross it, producing Vitality. Servants that cross it, however, will be healed using existing Vitality."
+   },
+   "invocations": [
+    "Divinity, siphon their essence...",
+    "...for this shell to consume."
+   ],
+   "channelTime": 60,
+   "powerCost": 1000,
+   "whispered": true,
+   "objectPath": {
+    "$type": "/obj/effect/clockwork/sigil/vitality"
+   },
+   "creatorMessage": "<span class='brass'>A vitality matrix appears below you. It will drain life from non-Servants and heal Servants that cross it.</span>",
+   "usageTip": "The sigil will be consumed upon reviving a Servant.",
+   "tier": "Script",
+   "onePerTile": true,
+   "primaryComponent": "hierophant_ansible",
+   "sortPriority": 3,
+   "quickbind": true,
+   "quickbindDesc": "Creates a Vitality Matrix, which drains non-Servants on it to heal Servants that cross it."
+  },
+  "parent": "/datum/clockwork_scripture/create_object"
+ },
+ "/datum/clockwork_scripture/create_object/wraith_spectacles": {
+  "vars": {
+   "descname": "Limited Xray Vision Glasses",
+   "name": "Wraith Spectacles",
+   "desc": "Fabricates a pair of glasses which grant true sight but cause gradual vision loss.",
+   "invocations": [
+    "Show the truth of this world to me!"
+   ],
+   "channelTime": 10,
+   "powerCost": 50,
+   "whispered": true,
+   "objectPath": {
+    "$type": "/obj/item/clothing/glasses/wraith_spectacles"
+   },
+   "creatorMessage": "<span class='brass'>You form a pair of wraith spectacles, which grant true sight but cause gradual vision loss.</span>",
+   "usageTip": "\"True sight\" means that you are able to see through walls and in darkness.",
+   "tier": "Driver",
+   "spaceAllowed": true,
+   "primaryComponent": "geis_capacitor",
+   "sortPriority": 10,
+   "quickbind": true,
+   "quickbindDesc": "Creates a pair of Wraith Spectacles, which grant true sight but cause gradual vision loss."
+  },
+  "parent": "/datum/clockwork_scripture/create_object"
+ },
+ "/datum/clockwork_scripture/ranged_ability": {
+  "vars": {
+   "rangedType": {
+    "$type": "/obj/effect/proc_holder/slab"
+   },
+   "rangedMessage": "This is a huge goddamn bug, how'd you cast this?",
+   "timeoutTime": 0,
+   "allowMobility": true
+  },
+  "parent": "/datum/clockwork_scripture"
+ },
+ "/datum/clockwork_scripture/ranged_ability/hateful_manacles": {
+  "vars": {
+   "descname": "Handcuffs",
+   "name": "Hateful Manacles",
+   "desc": "Forms replicant manacles around a target's wrists that function like handcuffs.",
+   "invocations": [
+    "Shackle the heretic!",
+    "Break them in body and spirit!"
+   ],
+   "channelTime": 15,
+   "powerCost": 25,
+   "whispered": true,
+   "usageTip": "The manacles are about as strong as zipties, and break when removed.",
+   "tier": "Driver",
+   "primaryComponent": "belligerent_eye",
+   "sortPriority": 5,
+   "rangedType": {
+    "$type": "/obj/effect/proc_holder/slab/hateful_manacles"
+   },
+   "slabOverlay": "hateful_manacles",
+   "rangedMessage": {
+    "$raw": "\"<span class='neovgre_small'><i>You charge the clockwork slab with divine energy.</i>\\n"
+   },
+   "timeoutTime": 200,
+   "important": true,
+   "quickbind": true,
+   "quickbindDesc": "Applies handcuffs to a struck target."
+  },
+  "parent": "/datum/clockwork_scripture/ranged_ability"
+ },
+ "/datum/clockwork_scripture/ranged_ability/judicial_marker": {
+  "vars": {
+   "name": "Judicial Marker",
+   "invocations": [
+    "May heathens...",
+    "...kneel under our force!"
+   ],
+   "channelTime": 30,
+   "primaryComponent": "belligerent_eye",
+   "quickbindDesc": "Allows you to smite an area, applying Belligerent and briefly stunning.<br><b>Click your slab to disable.</b>",
+   "slabOverlay": "judicial",
+   "rangedType": {
+    "$type": "/obj/effect/proc_holder/slab/judicial"
+   },
+   "rangedMessage": {
+    "$raw": "\"<span class='neovgre_small'><i>You charge the clockwork slab with judicial force.</i>\\n"
+   },
+   "timeoutTime": 50
+  },
+  "parent": "/datum/clockwork_scripture/ranged_ability"
+ },
+ "/datum/clockwork_scripture/ranged_ability/kindle": {
+  "vars": {
+   "descname": "Short-Range Single-Target Stun",
+   "name": "Kindle",
+   "desc": "Charges your slab with divine energy, allowing you to overwhelm a target with Ratvar's light.",
+   "invocations": [
+    "Divinity, show them your light!"
+   ],
+   "whispered": true,
+   "channelTime": 30,
+   "powerCost": 125,
+   "usageTip": "The light can be used from up to two tiles away. Damage taken will GREATLY REDUCE the stun's duration.",
+   "tier": "Driver",
+   "primaryComponent": "belligerent_eye",
+   "sortPriority": 4,
+   "slabOverlay": "volt",
+   "rangedType": {
+    "$type": "/obj/effect/proc_holder/slab/kindle"
+   },
+   "rangedMessage": {
+    "$raw": "\"<span class='brass'><i>You charge the clockwork slab with divine energy.</i>\\n"
+   },
+   "timeoutTime": 150,
+   "important": true,
+   "quickbind": true,
+   "quickbindDesc": "Stuns and mutes a target from a short range."
+  },
+  "parent": "/datum/clockwork_scripture/ranged_ability"
+ },
+ "/datum/clockwork_scripture/ranged_ability/linked_vanguard": {
+  "vars": {
+   "name": "Linked Vanguard",
+   "invocations": [
+    "Shield us...",
+    "...from darkness!"
+   ],
+   "channelTime": 30,
+   "primaryComponent": "vanguard_cogwheel",
+   "quickbindDesc": "Allows you to grant a Servant and yourself stun immunity, as the Vanguard scripture.<br><b>Click your slab to disable.</b>",
+   "slabOverlay": "vanguard",
+   "rangedType": {
+    "$type": "/obj/effect/proc_holder/slab/vanguard"
+   },
+   "rangedMessage": {
+    "$raw": "\"<span class='inathneq_small'><i>You charge the clockwork slab with defensive strength.</i>\\n"
+   },
+   "timeoutTime": 50
+  },
+  "parent": "/datum/clockwork_scripture/ranged_ability"
+ },
+ "/datum/clockwork_scripture/ranged_ability/sentinels_compromise": {
+  "vars": {
+   "descname": "Convert Brute/Burn/Oxygen to Half Toxin",
+   "name": "Sentinel's Compromise",
+   "desc": "Charges your slab with healing power, allowing you to convert all of a target Servant's brute, burn, and oxygen damage to half as much toxin damage.",
+   "invocations": [
+    "Mend the wounds of...",
+    "...my inferior flesh."
+   ],
+   "channelTime": 30,
+   "powerCost": 100,
+   "usageTip": "The Compromise is very fast to invoke, and will remove holy water from the target Servant.",
+   "tier": "Driver",
+   "primaryComponent": "vanguard_cogwheel",
+   "sortPriority": 7,
+   "quickbind": true,
+   "quickbindDesc": "Allows you to convert a Servant's brute, burn, and oxygen damage to half toxin damage.<br><b>Click your slab to disable.</b>",
+   "slabOverlay": "compromise",
+   "rangedType": {
+    "$type": "/obj/effect/proc_holder/slab/compromise"
+   },
+   "rangedMessage": {
+    "$raw": "\"<span class='inathneq_small'><i>You charge the clockwork slab with healing power.</i>\\n"
+   }
+  },
+  "parent": "/datum/clockwork_scripture/ranged_ability"
+ },
+ "/datum/clockwork_scripture/spatial_gateway": {
+  "vars": {
+   "descname": "Teleport Gate",
+   "name": "Spatial Gateway",
+   "desc": {
+    "$raw": "\"Tears open a miniaturized gateway in spacetime to any conscious servant that can transport objects or creatures to its destination."
+   },
+   "invocations": [
+    "Spatial Gateway...",
+    "...activate!"
+   ],
+   "channelTime": 80,
+   "powerCost": 400,
+   "multipleInvokersUsed": true,
+   "multipleInvokersOptional": true,
+   "usageTip": "This gateway is strictly one-way and will only allow things through the invoker's portal.",
+   "tier": "Script",
+   "primaryComponent": "geis_capacitor",
+   "sortPriority": 6,
+   "quickbind": true,
+   "quickbindDesc": "Allows you to create a one-way Spatial Gateway to a living Servant or Clockwork Obelisk."
+  },
+  "parent": "/datum/clockwork_scripture"
+ },
+ "/datum/clockwork_scripture/vanguard": {
+  "vars": {
+   "descname": "Self Stun Immunity",
+   "name": "Vanguard",
+   "desc": {
+    "$raw": "\"Provides twenty seconds of stun immunity. At the end of the twenty seconds, the invoker is knocked down for the equivalent of 25% of all stuns they absorbed."
+   },
+   "invocations": [
+    "Shield me...",
+    "...from darkness!"
+   ],
+   "channelTime": 30,
+   "powerCost": 25,
+   "usageTip": "You cannot reactivate Vanguard while still shielded by it.",
+   "tier": "Driver",
+   "primaryComponent": "vanguard_cogwheel",
+   "sortPriority": 6,
+   "quickbind": true,
+   "quickbindDesc": "Allows you to temporarily absorb stuns. All stuns absorbed will affect you when disabled."
+  },
+  "parent": "/datum/clockwork_scripture"
+ }
+}

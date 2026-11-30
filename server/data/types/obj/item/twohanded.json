@@ -1,0 +1,846 @@
+{
+ "/obj/item/twohanded": {
+  "vars": {
+   "wielded": 0,
+   "forceUnwielded": 0,
+   "forceWielded": 0,
+   "wieldsound": null,
+   "unwieldsound": null
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/twohanded/binoculars": {
+  "vars": {
+   "name": "binoculars",
+   "desc": "Used for long-distance surveillance.",
+   "itemState": "binoculars",
+   "iconState": "binoculars",
+   "lefthandFile": "icons/mob/inhands/items_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/items_righthand.dmi",
+   "slotFlags": 512,
+   "wClass": 2,
+   "zoomOutAmt": 6,
+   "zoomAmt": 10
+  },
+  "parent": "/obj/item/twohanded"
+ },
+ "/obj/item/twohanded/bonespear": {
+  "vars": {
+   "iconState": "bone_spear0",
+   "lefthandFile": "icons/mob/inhands/weapons/polearms_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/polearms_righthand.dmi",
+   "name": "bone spear",
+   "desc": "A haphazardly-constructed yet still deadly weapon. The pinnacle of modern technology.",
+   "force": 11,
+   "wClass": 4,
+   "slotFlags": 1024,
+   "forceUnwielded": 11,
+   "forceWielded": 20,
+   "throwforce": 22,
+   "throwSpeed": 4,
+   "embedding": {
+    "embedded_impact_pain_multiplier": 3
+   },
+   "armourPenetration": 15,
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "attackVerb": [
+    "attacked",
+    "poked",
+    "jabbed",
+    "torn",
+    "gored"
+   ],
+   "sharpness": 1
+  },
+  "parent": "/obj/item/twohanded"
+ },
+ "/obj/item/twohanded/bostaff": {
+  "vars": {
+   "name": "bo staff",
+   "desc": "A long, tall staff made of polished wood. Traditionally used in ancient old-Earth martial arts. Can be wielded to both kill and incapacitate.",
+   "force": 10,
+   "wClass": 4,
+   "slotFlags": 1024,
+   "forceUnwielded": 10,
+   "forceWielded": 24,
+   "throwforce": 20,
+   "throwSpeed": 2,
+   "attackVerb": [
+    "smashed",
+    "slammed",
+    "whacked",
+    "thwacked"
+   ],
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "bostaff0",
+   "lefthandFile": "icons/mob/inhands/weapons/staves_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/staves_righthand.dmi",
+   "blockChance": 50
+  },
+  "parent": "/obj/item/twohanded"
+ },
+ "/obj/item/twohanded/ctf": {
+  "vars": {
+   "name": "banner",
+   "icon": "icons/obj/banner.dmi",
+   "iconState": "banner",
+   "itemState": "banner",
+   "lefthandFile": "icons/mob/inhands/equipment/banners_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/banners_righthand.dmi",
+   "desc": "A banner with Nanotrasen's logo on it.",
+   "slowdown": 2,
+   "throwSpeed": 0,
+   "throwRange": 1,
+   "force": 200,
+   "armourPenetration": 1000,
+   "resistanceFlags": 64,
+   "anchored": true,
+   "itemFlags": 16,
+   "team": "White",
+   "resetCooldown": 0,
+   "anyonecanpickup": true,
+   "resetPath": {
+    "$type": "/obj/effect/ctf/flag_reset"
+   }
+  },
+  "parent": "/obj/item/twohanded"
+ },
+ "/obj/item/twohanded/ctf/blue": {
+  "vars": {
+   "name": "blue flag",
+   "iconState": "banner-blue",
+   "itemState": "banner-blue",
+   "desc": "A blue banner used to play capture the flag.",
+   "team": "Blue",
+   "resetPath": {
+    "$type": "/obj/effect/ctf/flag_reset/blue"
+   }
+  },
+  "parent": "/obj/item/twohanded/ctf"
+ },
+ "/obj/item/twohanded/ctf/red": {
+  "vars": {
+   "name": "red flag",
+   "iconState": "banner-red",
+   "itemState": "banner-red",
+   "desc": "A red banner used to play capture the flag.",
+   "team": "Red",
+   "resetPath": {
+    "$type": "/obj/effect/ctf/flag_reset/red"
+   }
+  },
+  "parent": "/obj/item/twohanded/ctf"
+ },
+ "/obj/item/twohanded/cult_spear": {
+  "vars": {
+   "name": "blood halberd",
+   "desc": "A sickening spear composed entirely of crystallized blood.",
+   "iconState": "bloodspear0",
+   "lefthandFile": "icons/mob/inhands/weapons/polearms_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/polearms_righthand.dmi",
+   "slotFlags": 0,
+   "force": 17,
+   "forceWielded": 24,
+   "throwforce": 40,
+   "throwSpeed": 2,
+   "armourPenetration": 30,
+   "blockChance": 30,
+   "attackVerb": [
+    "attacked",
+    "impaled",
+    "stabbed",
+    "torn",
+    "gored"
+   ],
+   "sharpness": 1,
+   "hitsound": "sound/weapons/bladeslice.ogg"
+  },
+  "parent": "/obj/item/twohanded"
+ },
+ "/obj/item/twohanded/dualsaber": {
+  "vars": {
+   "icon": "icons/obj/transforming_energy.dmi",
+   "iconState": "dualsaber0",
+   "lefthandFile": "icons/mob/inhands/weapons/swords_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/swords_righthand.dmi",
+   "name": "double-bladed energy sword",
+   "desc": "Handle with care.",
+   "force": 3,
+   "throwforce": 5,
+   "throwSpeed": 3,
+   "throwRange": 5,
+   "wClass": 2,
+   "wClassOn": 4,
+   "forceUnwielded": 3,
+   "forceWielded": 34,
+   "wieldsound": "sound/weapons/saberon.ogg",
+   "unwieldsound": "sound/weapons/saberoff.ogg",
+   "hitsound": "swing_hit",
+   "armourPenetration": 35,
+   "itemColor": "green",
+   "lightColor": "#00ff00",
+   "attackVerb": [
+    "attacked",
+    "slashed",
+    "stabbed",
+    "sliced",
+    "torn",
+    "ripped",
+    "diced",
+    "cut"
+   ],
+   "blockChance": 75,
+   "maxIntegrity": 200,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 70
+   },
+   "resistanceFlags": 2,
+   "hacked": false,
+   "brightnessOn": 6,
+   "possibleColors": [
+    "red",
+    "blue",
+    "green",
+    "purple"
+   ]
+  },
+  "parent": "/obj/item/twohanded"
+ },
+ "/obj/item/twohanded/dualsaber/blue": {
+  "vars": {
+   "possibleColors": [
+    "blue"
+   ]
+  },
+  "parent": "/obj/item/twohanded/dualsaber"
+ },
+ "/obj/item/twohanded/dualsaber/green": {
+  "vars": {
+   "possibleColors": [
+    "green"
+   ]
+  },
+  "parent": "/obj/item/twohanded/dualsaber"
+ },
+ "/obj/item/twohanded/dualsaber/purple": {
+  "vars": {
+   "possibleColors": [
+    "purple"
+   ]
+  },
+  "parent": "/obj/item/twohanded/dualsaber"
+ },
+ "/obj/item/twohanded/dualsaber/red": {
+  "vars": {
+   "possibleColors": [
+    "red"
+   ]
+  },
+  "parent": "/obj/item/twohanded/dualsaber"
+ },
+ "/obj/item/twohanded/dualsaber/toy": {
+  "vars": {
+   "name": "double-bladed toy sword",
+   "desc": "A cheap, plastic replica of TWO energy swords.  Double the fun!",
+   "force": 0,
+   "throwforce": 0,
+   "throwSpeed": 3,
+   "throwRange": 5,
+   "forceUnwielded": 0,
+   "forceWielded": 0,
+   "attackVerb": [
+    "attacked",
+    "struck",
+    "hit"
+   ]
+  },
+  "parent": "/obj/item/twohanded/dualsaber"
+ },
+ "/obj/item/twohanded/fireaxe": {
+  "vars": {
+   "iconState": "fireaxe0",
+   "lefthandFile": "icons/mob/inhands/weapons/axes_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/axes_righthand.dmi",
+   "name": "fire axe",
+   "desc": "Truly, the weapon of a madman. Who would think to fight fire with an axe?",
+   "force": 5,
+   "throwforce": 15,
+   "wClass": 4,
+   "slotFlags": 1024,
+   "forceUnwielded": 5,
+   "forceWielded": 24,
+   "attackVerb": [
+    "attacked",
+    "chopped",
+    "cleaved",
+    "torn",
+    "cut"
+   ],
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "sharpness": 1,
+   "maxIntegrity": 200,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 30
+   },
+   "resistanceFlags": 2
+  },
+  "parent": "/obj/item/twohanded"
+ },
+ "/obj/item/twohanded/fireaxe/boneaxe": {
+  "vars": {
+   "iconState": "bone_axe0",
+   "name": "bone axe",
+   "desc": "A large, vicious axe crafted out of several sharpened bone plates and crudely tied together. Made of monsters, by killing monsters, for killing monsters.",
+   "forceWielded": 23
+  },
+  "parent": "/obj/item/twohanded/fireaxe"
+ },
+ "/obj/item/twohanded/kinetic_crusher": {
+  "vars": {
+   "icon": "icons/obj/mining.dmi",
+   "iconState": "crusher",
+   "itemState": "crusher0",
+   "lefthandFile": "icons/mob/inhands/weapons/hammers_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/hammers_righthand.dmi",
+   "name": "proto-kinetic crusher",
+   "desc": {
+    "$raw": "\"An early design of the proto-kinetic accelerator, it is little more than a combination of various mining tools cobbled together, forming a high-tech club."
+   },
+   "force": 0,
+   "wClass": 4,
+   "slotFlags": 1024,
+   "forceUnwielded": 0,
+   "forceWielded": 20,
+   "throwforce": 5,
+   "throwSpeed": 4,
+   "armourPenetration": 10,
+   "materials": {
+    "/datum/material/iron": 1150,
+    "/datum/material/glass": 2075
+   },
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "attackVerb": [
+    "smashed",
+    "crushed",
+    "cleaved",
+    "chopped",
+    "pulped"
+   ],
+   "sharpness": 1,
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/toggle_light"
+    }
+   ],
+   "trophies": [],
+   "charged": true,
+   "chargeTime": 15,
+   "detonationDamage": 50,
+   "backstabBonus": 30,
+   "lightOn": false,
+   "brightnessOn": 5
+  },
+  "parent": "/obj/item/twohanded"
+ },
+ "/obj/item/twohanded/mjollnir": {
+  "vars": {
+   "name": "Mjolnir",
+   "desc": "A weapon worthy of a god, able to strike with the force of a lightning bolt. It crackles with barely contained energy.",
+   "iconState": "mjollnir0",
+   "lefthandFile": "icons/mob/inhands/weapons/hammers_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/hammers_righthand.dmi",
+   "flags1": 32,
+   "slotFlags": 1024,
+   "force": 5,
+   "forceUnwielded": 5,
+   "forceWielded": 25,
+   "throwforce": 30,
+   "throwRange": 7,
+   "wClass": 5
+  },
+  "parent": "/obj/item/twohanded"
+ },
+ "/obj/item/twohanded/offhand": {
+  "vars": {
+   "name": "offhand",
+   "iconState": "offhand",
+   "wClass": 5,
+   "itemFlags": 512,
+   "resistanceFlags": 115
+  },
+  "parent": "/obj/item/twohanded"
+ },
+ "/obj/item/twohanded/pitchfork": {
+  "vars": {
+   "iconState": "pitchfork0",
+   "lefthandFile": "icons/mob/inhands/weapons/polearms_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/polearms_righthand.dmi",
+   "name": "pitchfork",
+   "desc": "A simple tool used for moving hay.",
+   "force": 7,
+   "throwforce": 15,
+   "wClass": 4,
+   "forceUnwielded": 7,
+   "forceWielded": 15,
+   "attackVerb": [
+    "attacked",
+    "impaled",
+    "pierced"
+   ],
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "sharpness": 1,
+   "maxIntegrity": 200,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 30
+   },
+   "resistanceFlags": 2
+  },
+  "parent": "/obj/item/twohanded"
+ },
+ "/obj/item/twohanded/pitchfork/demonic": {
+  "vars": {
+   "name": "demonic pitchfork",
+   "desc": "A red pitchfork, it looks like the work of the devil.",
+   "force": 19,
+   "throwforce": 24,
+   "forceUnwielded": 19,
+   "forceWielded": 25
+  },
+  "parent": "/obj/item/twohanded/pitchfork"
+ },
+ "/obj/item/twohanded/pitchfork/demonic/ascended": {
+  "vars": {
+   "force": 100,
+   "throwforce": 100,
+   "forceUnwielded": 100,
+   "forceWielded": 500000
+  },
+  "parent": "/obj/item/twohanded/pitchfork/demonic"
+ },
+ "/obj/item/twohanded/pitchfork/demonic/greater": {
+  "vars": {
+   "force": 24,
+   "throwforce": 50,
+   "forceUnwielded": 24,
+   "forceWielded": 34
+  },
+  "parent": "/obj/item/twohanded/pitchfork/demonic"
+ },
+ "/obj/item/twohanded/rcl": {
+  "vars": {
+   "name": "rapid pipe cleaner layer",
+   "desc": "A device used to rapidly deploy pipe cleaners. It has screws on the side which can be removed to slide off the pipe cleaners. Do not use without insulation!",
+   "icon": "icons/obj/tools.dmi",
+   "iconState": "rcl-0",
+   "itemState": "rcl-0",
+   "opacity": false,
+   "force": 5,
+   "throwforce": 5,
+   "throwSpeed": 1,
+   "throwRange": 7,
+   "wClass": 3,
+   "maxAmount": 90,
+   "active": false,
+   "actionsTypes": {
+    "$raw": "list(/datum/action/item_action/rcl_col,/datum/action/item_action/rcl_gui,)"
+   },
+   "colors": [
+    "red",
+    "yellow",
+    "green",
+    "blue",
+    "pink",
+    "orange",
+    "cyan",
+    "white"
+   ],
+   "currentColorIndex": 1,
+   "ghetto": false,
+   "lefthandFile": "icons/mob/inhands/equipment/tools_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tools_righthand.dmi"
+  },
+  "parent": "/obj/item/twohanded"
+ },
+ "/obj/item/twohanded/rcl/ghetto": {
+  "vars": {
+   "actionsTypes": [],
+   "maxAmount": 30,
+   "name": "makeshift rapid pipe cleaner layer",
+   "ghetto": true
+  },
+  "parent": "/obj/item/twohanded/rcl"
+ },
+ "/obj/item/twohanded/required": {
+  "vars": {
+   "wClass": 5
+  },
+  "parent": "/obj/item/twohanded"
+ },
+ "/obj/item/twohanded/required/adamantineshield": {
+  "vars": {
+   "name": "adamantine shield",
+   "desc": "A gigantic shield made of solid adamantium.",
+   "icon": "icons/obj/slimecrossing.dmi",
+   "iconState": "adamshield",
+   "itemState": "adamshield",
+   "wClass": 5,
+   "armor": {
+    "melee": 50,
+    "bullet": 50,
+    "laser": 50,
+    "energy": 0,
+    "bomb": 30,
+    "bio": 0,
+    "rad": 0,
+    "fire": 80,
+    "acid": 70
+   },
+   "slotFlags": 1024,
+   "blockChance": 75,
+   "throwRange": 1,
+   "throwSpeed": 2,
+   "force": 15,
+   "attackVerb": [
+    "bashed",
+    "pounded",
+    "slammed"
+   ],
+   "itemFlags": 16
+  },
+  "parent": "/obj/item/twohanded/required"
+ },
+ "/obj/item/twohanded/required/chainsaw": {
+  "vars": {
+   "name": "chainsaw",
+   "desc": "A versatile power tool. Useful for limbing trees and delimbing humans.",
+   "iconState": "chainsaw_off",
+   "lefthandFile": "icons/mob/inhands/weapons/chainsaw_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/chainsaw_righthand.dmi",
+   "flags1": 32,
+   "force": 13,
+   "forceOn": 24,
+   "wClass": 5,
+   "throwforce": 13,
+   "throwSpeed": 2,
+   "throwRange": 4,
+   "materials": {
+    "/datum/material/iron": 13000
+   },
+   "attackVerb": [
+    "sawed",
+    "torn",
+    "cut",
+    "chopped",
+    "diced"
+   ],
+   "hitsound": "swing_hit",
+   "sharpness": 1,
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/startchainsaw"
+    }
+   ],
+   "on": false
+  },
+  "parent": "/obj/item/twohanded/required"
+ },
+ "/obj/item/twohanded/required/chainsaw/doomslayer": {
+  "vars": {
+   "name": "THE GREAT COMMUNICATOR",
+   "desc": "<span class='warning'>VRRRRRRR!!!</span>",
+   "armourPenetration": 100,
+   "forceOn": 30
+  },
+  "parent": "/obj/item/twohanded/required/chainsaw"
+ },
+ "/obj/item/twohanded/required/cult_bastard": {
+  "vars": {
+   "name": "bloody bastard sword",
+   "desc": "An enormous sword used by Nar'Sien cultists to rapidly harvest the souls of non-believers.",
+   "wClass": 5,
+   "blockChance": 50,
+   "throwforce": 20,
+   "force": 35,
+   "armourPenetration": 45,
+   "throwSpeed": 1,
+   "throwRange": 3,
+   "sharpness": 1,
+   "lightColor": "#ff0000",
+   "attackVerb": [
+    "cleaved",
+    "slashed",
+    "torn",
+    "hacked",
+    "ripped",
+    "diced",
+    "carved"
+   ],
+   "iconState": "cultbastard",
+   "itemState": "cultbastard",
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "lefthandFile": "icons/mob/inhands/64x64_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/64x64_righthand.dmi",
+   "inhandXDimension": 64,
+   "inhandYDimension": 64,
+   "actionsTypes": [],
+   "itemFlags": 16,
+   "spinning": false,
+   "spinCooldown": 250,
+   "dashToggled": true
+  },
+  "parent": "/obj/item/twohanded/required"
+ },
+ "/obj/item/twohanded/required/gibtonite": {
+  "vars": {
+   "name": "gibtonite ore",
+   "desc": "Extremely explosive if struck with mining equipment, Gibtonite is often used by miners to speed up their work by using it as a mining charge. This material is illegal to possess by unauthorized personnel under space law.",
+   "icon": "icons/obj/mining.dmi",
+   "iconState": "Gibtonite ore",
+   "itemState": "Gibtonite ore",
+   "wClass": 4,
+   "throwRange": 0,
+   "primed": false,
+   "detTime": 100,
+   "quality": 1,
+   "attacher": "UNKNOWN"
+  },
+  "parent": "/obj/item/twohanded/required"
+ },
+ "/obj/item/twohanded/required/kirbyplants": {
+  "vars": {
+   "name": "potted plant",
+   "icon": "icons/obj/flora/plants.dmi",
+   "iconState": "plant-01",
+   "desc": "A little bit of nature contained in a pot.",
+   "layer": 4.1,
+   "wClass": 5,
+   "force": 10,
+   "forceWielded": 10,
+   "throwforce": 13,
+   "throwSpeed": 2,
+   "throwRange": 4
+  },
+  "parent": "/obj/item/twohanded/required"
+ },
+ "/obj/item/twohanded/required/kirbyplants/dead": {
+  "vars": {
+   "name": "RD's potted plant",
+   "desc": "A gift from the botanical staff, presented after the RD's reassignment. There's a tag on it that says \"Y'all come back now, y'hear?\"\nIt doesn't look very healthy...",
+   "iconState": "plant-25"
+  },
+  "parent": "/obj/item/twohanded/required/kirbyplants"
+ },
+ "/obj/item/twohanded/required/kirbyplants/photosynthetic": {
+  "vars": {
+   "name": "photosynthetic potted plant",
+   "desc": "A bioluminescent plant.",
+   "iconState": "plant-09",
+   "lightColor": "#2cb2e8",
+   "lightRange": 3
+  },
+  "parent": "/obj/item/twohanded/required/kirbyplants"
+ },
+ "/obj/item/twohanded/required/kirbyplants/random": {
+  "vars": {
+   "icon": "icons/obj/flora/_flora.dmi",
+   "iconState": "random_plant"
+  },
+  "parent": "/obj/item/twohanded/required/kirbyplants"
+ },
+ "/obj/item/twohanded/shockpaddles": {
+  "vars": {
+   "name": "defibrillator paddles",
+   "desc": "A pair of plastic-gripped paddles with flat metal surfaces that are used to deliver powerful electric shocks.",
+   "icon": "icons/obj/defib.dmi",
+   "iconState": "defibpaddles0",
+   "itemState": "defibpaddles0",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "force": 0,
+   "throwforce": 6,
+   "wClass": 4,
+   "resistanceFlags": 64,
+   "revivecost": 1000,
+   "cooldown": false,
+   "busy": false,
+   "reqDefib": true,
+   "combat": false,
+   "grabGhost": false,
+   "tlimit": 9000
+  },
+  "parent": "/obj/item/twohanded"
+ },
+ "/obj/item/twohanded/shockpaddles/cyborg": {
+  "vars": {
+   "name": "cyborg defibrillator paddles",
+   "icon": "icons/obj/defib.dmi",
+   "iconState": "defibpaddles0",
+   "itemState": "defibpaddles0",
+   "reqDefib": false
+  },
+  "parent": "/obj/item/twohanded/shockpaddles"
+ },
+ "/obj/item/twohanded/shockpaddles/syndicate": {
+  "vars": {
+   "name": "syndicate defibrillator paddles",
+   "desc": "A pair of paddles used to revive deceased operatives. It possesses both the ability to penetrate armor and to deliver powerful shocks offensively.",
+   "combat": true,
+   "icon": "icons/obj/defib.dmi",
+   "iconState": "defibpaddles0",
+   "itemState": "defibpaddles0",
+   "reqDefib": false
+  },
+  "parent": "/obj/item/twohanded/shockpaddles"
+ },
+ "/obj/item/twohanded/singularityhammer": {
+  "vars": {
+   "name": "singularity hammer",
+   "desc": "The pinnacle of close combat technology, the hammer harnesses the power of a miniaturized singularity to deal crushing blows.",
+   "iconState": "mjollnir0",
+   "lefthandFile": "icons/mob/inhands/weapons/hammers_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/hammers_righthand.dmi",
+   "flags1": 32,
+   "slotFlags": 1024,
+   "force": 5,
+   "forceUnwielded": 5,
+   "forceWielded": 20,
+   "throwforce": 15,
+   "throwRange": 1,
+   "wClass": 5,
+   "charged": 5,
+   "armor": {
+    "melee": 50,
+    "bullet": 50,
+    "laser": 50,
+    "energy": 0,
+    "bomb": 50,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 100
+   },
+   "resistanceFlags": 34,
+   "forceString": "LORD SINGULOTH HIMSELF"
+  },
+  "parent": "/obj/item/twohanded"
+ },
+ "/obj/item/twohanded/spear": {
+  "vars": {
+   "iconState": "spearglass0",
+   "lefthandFile": "icons/mob/inhands/weapons/polearms_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/polearms_righthand.dmi",
+   "name": "spear",
+   "desc": "A haphazardly-constructed yet still deadly weapon of ancient design.",
+   "force": 10,
+   "wClass": 4,
+   "slotFlags": 1024,
+   "forceUnwielded": 10,
+   "forceWielded": 18,
+   "throwforce": 20,
+   "throwSpeed": 4,
+   "embedding": {
+    "embedded_impact_pain_multiplier": 3
+   },
+   "armourPenetration": 10,
+   "materials": {
+    "/datum/material/iron": 1150,
+    "/datum/material/glass": 2075
+   },
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "attackVerb": [
+    "attacked",
+    "poked",
+    "jabbed",
+    "torn",
+    "gored"
+   ],
+   "sharpness": 1,
+   "maxIntegrity": 200,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 50,
+    "acid": 30
+   },
+   "warCry": "AAAAARGH!!!",
+   "iconPrefix": "spearglass"
+  },
+  "parent": "/obj/item/twohanded"
+ },
+ "/obj/item/twohanded/spear/explosive": {
+  "vars": {
+   "name": "explosive lance",
+   "explosive": null
+  },
+  "parent": "/obj/item/twohanded/spear"
+ },
+ "/obj/item/twohanded/spear/grey_tide": {
+  "vars": {
+   "iconState": "spearglass0",
+   "name": " Grey Tide",
+   "desc": "Recovered from the aftermath of a revolt aboard Defense Outpost Theta Aegis, in which a seemingly endless tide of Assistants caused heavy casualities among Nanotrasen military forces.",
+   "forceUnwielded": 15,
+   "forceWielded": 25,
+   "throwforce": 20,
+   "throwSpeed": 4,
+   "attackVerb": [
+    "gored"
+   ]
+  },
+  "parent": "/obj/item/twohanded/spear"
+ },
+ "/obj/item/twohanded/vibro_weapon": {
+  "vars": {
+   "iconState": "hfrequency0",
+   "lefthandFile": "icons/mob/inhands/weapons/swords_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/swords_righthand.dmi",
+   "name": "vibro sword",
+   "desc": "A potent weapon capable of cutting through nearly anything. Wielding it in two hands will allow you to deflect gunfire.",
+   "forceUnwielded": 20,
+   "forceWielded": 40,
+   "armourPenetration": 100,
+   "blockChance": 40,
+   "throwforce": 20,
+   "throwSpeed": 4,
+   "sharpness": 1,
+   "attackVerb": [
+    "cut",
+    "sliced",
+    "diced"
+   ],
+   "wClass": 4,
+   "slotFlags": 1024,
+   "hitsound": "sound/weapons/bladeslice.ogg"
+  },
+  "parent": "/obj/item/twohanded"
+ }
+}

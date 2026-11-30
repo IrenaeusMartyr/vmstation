@@ -1,0 +1,22 @@
+{
+ "/obj/machinery/monkey_recycler": {
+  "vars": {
+   "name": "monkey recycler",
+   "desc": "A machine used for recycling dead monkeys into monkey cubes.",
+   "icon": "icons/obj/kitchen.dmi",
+   "iconState": "grinder",
+   "layer": 2.9,
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 5,
+   "activePowerUsage": 50,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/monkey_recycler"
+   },
+   "storedMatter": 0,
+   "cubeProduction": 0.2,
+   "connected": []
+  },
+  "parent": "/obj/machinery"
+ }
+}

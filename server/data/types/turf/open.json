@@ -1,0 +1,2437 @@
+{
+ "/turf/open": {
+  "vars": {
+   "plane": -2,
+   "slowdown": 0,
+   "postdigIconChange": false,
+   "footstep": null,
+   "barefootstep": null,
+   "clawfootstep": null,
+   "heavyfootstep": null,
+   "CanAtmosPass": -1,
+   "CanAtmosPassVertical": -1,
+   "pressureDifference": 0,
+   "pressureDirection": 0,
+   "excited": false,
+   "atmosCooldown": 0,
+   "planetaryAtmos": false
+  },
+  "parent": "/turf"
+ },
+ "/turf/open/ai_visible": {
+  "vars": {
+   "name": "",
+   "icon": "icons/misc/pic_in_pic.dmi",
+   "iconState": "room_background",
+   "flags1": 1
+  },
+  "parent": "/turf/open"
+ },
+ "/turf/open/chasm": {
+  "vars": {
+   "name": "chasm",
+   "desc": "Watch your step.",
+   "baseturfs": {
+    "$type": "/turf/open/chasm"
+   },
+   "smooth": 11,
+   "icon": "icons/turf/floors/chasms.dmi",
+   "iconState": "smooth",
+   "canSmoothWith": [
+    {
+     "$type": "/turf/open/floor/fakepit"
+    },
+    {
+     "$type": "/turf/open/chasm"
+    }
+   ],
+   "density": true,
+   "bulletBounceSound": null
+  },
+  "parent": "/turf/open"
+ },
+ "/turf/open/chasm/jungle": {
+  "vars": {
+   "icon": "icons/turf/floors/junglechasm.dmi",
+   "initialGasMix": "LAVALAND_ATMOS",
+   "planetaryAtmos": true,
+   "baseturfs": {
+    "$type": "/turf/open/chasm/jungle"
+   }
+  },
+  "parent": "/turf/open/chasm"
+ },
+ "/turf/open/chasm/lavaland": {
+  "vars": {
+   "initialGasMix": "LAVALAND_ATMOS",
+   "planetaryAtmos": true,
+   "baseturfs": {
+    "$type": "/turf/open/chasm/lavaland"
+   },
+   "lightRange": 1.9,
+   "lightPower": 0.65,
+   "lightColor": "#C48A18"
+  },
+  "parent": "/turf/open/chasm"
+ },
+ "/turf/open/floor": {
+  "vars": {
+   "name": "floor",
+   "icon": "icons/turf/floors.dmi",
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating"
+   },
+   "footstep": "floor",
+   "barefootstep": "hardbarefoot",
+   "clawfootstep": "hardclaw",
+   "heavyfootstep": "heavy",
+   "iconRegularFloor": "floor",
+   "iconPlating": "plating",
+   "thermalConductivity": 0.04,
+   "heatCapacity": 10000,
+   "intact": 1,
+   "broken": 0,
+   "burnt": 0,
+   "floorTile": null,
+   "tiledDirt": true
+  },
+  "parent": "/turf/open"
+ },
+ "/turf/open/floor/black": {
+  "vars": {
+   "name": "black floor",
+   "iconState": "black"
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/bluespace": {
+  "vars": {
+   "slowdown": -1,
+   "iconState": "bluespace",
+   "desc": "Through a series of micro-teleports these tiles let people move at incredible speeds.",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/bluespace"
+   }
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/bronze": {
+  "vars": {
+   "name": "bronze floor",
+   "desc": "Some heavy bronze tiles.",
+   "icon": "icons/obj/clockwork_objects.dmi",
+   "iconState": "clockwork_floor",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/bronze"
+   }
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/carpet": {
+  "vars": {
+   "name": "carpet",
+   "desc": "Soft velvet carpeting. Feels good between your toes.",
+   "icon": "icons/turf/floors/carpet.dmi",
+   "iconState": "carpet",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/carpet"
+   },
+   "brokenStates": [
+    "damaged"
+   ],
+   "smooth": 1,
+   "canSmoothWith": [
+    {
+     "$type": "/turf/open/floor/carpet"
+    }
+   ],
+   "flags1": 0,
+   "bulletBounceSound": null,
+   "footstep": "carpet",
+   "barefootstep": "carpetbarefoot",
+   "clawfootstep": "carpetbarefoot",
+   "heavyfootstep": "heavy",
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/carpet/black": {
+  "vars": {
+   "icon": "icons/turf/floors/carpet_black.dmi",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/carpet/black"
+   },
+   "canSmoothWith": [
+    {
+     "$type": "/turf/open/floor/carpet/black"
+    }
+   ]
+  },
+  "parent": "/turf/open/floor/carpet"
+ },
+ "/turf/open/floor/circuit": {
+  "vars": {
+   "icon": "icons/turf/floors.dmi",
+   "iconState": "bcircuit",
+   "iconNormal": "bcircuit",
+   "lightColor": "#7DE1E1",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/circuit"
+   },
+   "on": true
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/circuit/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/circuit"
+ },
+ "/turf/open/floor/circuit/green": {
+  "vars": {
+   "iconState": "gcircuit",
+   "iconNormal": "gcircuit",
+   "lightColor": "#64C864",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/circuit/green"
+   }
+  },
+  "parent": "/turf/open/floor/circuit"
+ },
+ "/turf/open/floor/circuit/green/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/circuit/green"
+ },
+ "/turf/open/floor/circuit/green/anim": {
+  "vars": {
+   "iconState": "gcircuitanim",
+   "iconNormal": "gcircuitanim",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/circuit/green/anim"
+   }
+  },
+  "parent": "/turf/open/floor/circuit/green"
+ },
+ "/turf/open/floor/circuit/green/off": {
+  "vars": {
+   "iconState": "gcircuitoff",
+   "on": false
+  },
+  "parent": "/turf/open/floor/circuit/green"
+ },
+ "/turf/open/floor/circuit/green/telecomms": {
+  "vars": {
+   "initialGasMix": "n2=100;TEMP=80"
+  },
+  "parent": "/turf/open/floor/circuit/green"
+ },
+ "/turf/open/floor/circuit/green/telecomms/mainframe": {
+  "vars": {
+   "name": "mainframe base"
+  },
+  "parent": "/turf/open/floor/circuit/green/telecomms"
+ },
+ "/turf/open/floor/circuit/off": {
+  "vars": {
+   "iconState": "bcircuitoff",
+   "on": false
+  },
+  "parent": "/turf/open/floor/circuit"
+ },
+ "/turf/open/floor/circuit/red": {
+  "vars": {
+   "iconState": "rcircuit",
+   "iconNormal": "rcircuit",
+   "lightColor": "#FA644B",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/circuit/red"
+   }
+  },
+  "parent": "/turf/open/floor/circuit"
+ },
+ "/turf/open/floor/circuit/red/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/circuit/red"
+ },
+ "/turf/open/floor/circuit/red/anim": {
+  "vars": {
+   "iconState": "rcircuitanim",
+   "iconNormal": "rcircuitanim",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/circuit/red/anim"
+   }
+  },
+  "parent": "/turf/open/floor/circuit/red"
+ },
+ "/turf/open/floor/circuit/red/off": {
+  "vars": {
+   "iconState": "rcircuitoff",
+   "on": false
+  },
+  "parent": "/turf/open/floor/circuit/red"
+ },
+ "/turf/open/floor/circuit/red/telecomms": {
+  "vars": {
+   "initialGasMix": "n2=100;TEMP=80"
+  },
+  "parent": "/turf/open/floor/circuit/red"
+ },
+ "/turf/open/floor/circuit/telecomms": {
+  "vars": {
+   "initialGasMix": "n2=100;TEMP=80"
+  },
+  "parent": "/turf/open/floor/circuit"
+ },
+ "/turf/open/floor/circuit/telecomms/mainframe": {
+  "vars": {
+   "name": "mainframe base"
+  },
+  "parent": "/turf/open/floor/circuit/telecomms"
+ },
+ "/turf/open/floor/circuit/telecomms/server": {
+  "vars": {
+   "name": "server base"
+  },
+  "parent": "/turf/open/floor/circuit/telecomms"
+ },
+ "/turf/open/floor/clockwork": {
+  "vars": {
+   "name": "clockwork floor",
+   "desc": "Tightly-pressed brass tiles. They emit minute vibration.",
+   "iconState": "plating",
+   "baseturfs": {
+    "$type": "/turf/open/floor/clockwork"
+   },
+   "footstep": "plating",
+   "barefootstep": "hardbarefoot",
+   "clawfootstep": "hardclaw",
+   "heavyfootstep": "heavy",
+   "usesOverlay": true
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/clockwork/reebe": {
+  "vars": {
+   "name": "cogplate",
+   "desc": "Warm brass plating. You can feel it gently vibrating, as if machinery is on the other side.",
+   "iconState": "reebe",
+   "baseturfs": {
+    "$type": "/turf/open/floor/clockwork/reebe"
+   },
+   "usesOverlay": false,
+   "planetaryAtmos": true
+  },
+  "parent": "/turf/open/floor/clockwork"
+ },
+ "/turf/open/floor/engine": {
+  "vars": {
+   "name": "reinforced floor",
+   "desc": "Extremely sturdy.",
+   "iconState": "engine",
+   "thermalConductivity": 0.025,
+   "heatCapacity": 1e+31,
+   "floorTile": {
+    "$type": "/obj/item/stack/rods"
+   },
+   "footstep": "plating",
+   "barefootstep": "hardbarefoot",
+   "clawfootstep": "hardclaw",
+   "heavyfootstep": "heavy",
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/engine/air": {
+  "vars": {
+   "name": "air floor",
+   "initialGasMix": "o2=2644;n2=10580;TEMP=293.15"
+  },
+  "parent": "/turf/open/floor/engine"
+ },
+ "/turf/open/floor/engine/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/engine"
+ },
+ "/turf/open/floor/engine/co2": {
+  "vars": {
+   "name": " CO2 floor",
+   "initialGasMix": "co2=50000;TEMP=293.15"
+  },
+  "parent": "/turf/open/floor/engine"
+ },
+ "/turf/open/floor/engine/cult": {
+  "vars": {
+   "name": "engraved floor",
+   "desc": "The air smells strange over this sinister flooring.",
+   "iconState": "plating",
+   "floorTile": null
+  },
+  "parent": "/turf/open/floor/engine"
+ },
+ "/turf/open/floor/engine/cult/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/engine/cult"
+ },
+ "/turf/open/floor/engine/n2": {
+  "vars": {
+   "article": "an",
+   "name": " N2 floor",
+   "initialGasMix": "n2=100000;TEMP=293.15"
+  },
+  "parent": "/turf/open/floor/engine"
+ },
+ "/turf/open/floor/engine/n2o": {
+  "vars": {
+   "article": "an",
+   "name": " N2O floor",
+   "initialGasMix": "n2o=6000;TEMP=293.15"
+  },
+  "parent": "/turf/open/floor/engine"
+ },
+ "/turf/open/floor/engine/o2": {
+  "vars": {
+   "name": " O2 floor",
+   "initialGasMix": "o2=100000;TEMP=293.15"
+  },
+  "parent": "/turf/open/floor/engine"
+ },
+ "/turf/open/floor/engine/plasma": {
+  "vars": {
+   "name": "plasma floor",
+   "initialGasMix": "plasma=70000;TEMP=293.15"
+  },
+  "parent": "/turf/open/floor/engine"
+ },
+ "/turf/open/floor/engine/vacuum": {
+  "vars": {
+   "name": "vacuum floor",
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/engine"
+ },
+ "/turf/open/floor/fakepit": {
+  "vars": {
+   "desc": "A clever illusion designed to look like a bottomless pit.",
+   "smooth": 11,
+   "canSmoothWith": [
+    {
+     "$type": "/turf/open/floor/fakepit"
+    }
+   ],
+   "icon": "icons/turf/floors/Chasms.dmi",
+   "iconState": "smooth",
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/fakespace": {
+  "vars": {
+   "icon": "icons/turf/space.dmi",
+   "iconState": "0",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/fakespace"
+   },
+   "brokenStates": [
+    "damaged"
+   ],
+   "plane": -95,
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/goonplaque": {
+  "vars": {
+   "name": "commemorative plaque",
+   "iconState": "plaque",
+   "desc": "\"This is a plaque in honour of our comrades on the G4407 Stations. Hopefully TG4407 model can live up to your fame and fortune.\" Scratched in beneath that is a crude image of a meteor and a spaceman. The spaceman is laughing. The meteor is exploding.",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/plasteel"
+   },
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/grass": {
+  "vars": {
+   "name": "grass patch",
+   "desc": "You can't tell if this is real grass or just cheap plastic imitation.",
+   "iconState": "grass",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/grass"
+   },
+   "brokenStates": [
+    "sand"
+   ],
+   "flags1": 0,
+   "bulletBounceSound": null,
+   "footstep": "grass",
+   "barefootstep": "grass",
+   "clawfootstep": "grass",
+   "heavyfootstep": "heavy",
+   "oreType": {
+    "$type": "/obj/item/stack/ore/glass"
+   },
+   "turfverb": "uproot",
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/grass/fakebasalt": {
+  "vars": {
+   "name": "aesthetic volcanic flooring",
+   "desc": "Safely recreated turf for your hellplanet-scaping.",
+   "icon": "icons/turf/floors.dmi",
+   "iconState": "basalt",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/basalt"
+   },
+   "oreType": {
+    "$type": "/obj/item/stack/ore/glass/basalt"
+   },
+   "turfverb": "dig up",
+   "slowdown": 0,
+   "footstep": "sand",
+   "barefootstep": "sand",
+   "clawfootstep": "sand",
+   "heavyfootstep": "heavy"
+  },
+  "parent": "/turf/open/floor/grass"
+ },
+ "/turf/open/floor/grass/snow": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "snow",
+   "icon": "icons/turf/snow.dmi",
+   "desc": "Looks cold.",
+   "iconState": "snow",
+   "oreType": {
+    "$type": "/obj/item/stack/sheet/mineral/snow"
+   },
+   "planetaryAtmos": true,
+   "floorTile": null,
+   "initialGasMix": "o2=22;n2=82;TEMP=180",
+   "slowdown": 2,
+   "bulletSizzle": true,
+   "footstep": "sand",
+   "barefootstep": "sand",
+   "clawfootstep": "sand",
+   "heavyfootstep": "heavy"
+  },
+  "parent": "/turf/open/floor/grass"
+ },
+ "/turf/open/floor/grass/snow/basalt": {
+  "vars": {
+   "gender": {
+    "$raw": "NEUTER"
+   },
+   "name": "volcanic floor",
+   "icon": "icons/turf/floors.dmi",
+   "iconState": "basalt",
+   "oreType": {
+    "$type": "/obj/item/stack/ore/glass/basalt"
+   },
+   "initialGasMix": "LAVALAND_ATMOS",
+   "slowdown": 0
+  },
+  "parent": "/turf/open/floor/grass/snow"
+ },
+ "/turf/open/floor/grass/snow/safe": {
+  "vars": {
+   "slowdown": 1.5,
+   "planetaryAtmos": false
+  },
+  "parent": "/turf/open/floor/grass/snow"
+ },
+ "/turf/open/floor/holofloor": {
+  "vars": {
+   "iconState": "floor",
+   "thermalConductivity": 0,
+   "flags1": 0
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/holofloor/asteroid": {
+  "vars": {
+   "name": "asteroid sand",
+   "iconState": "asteroid",
+   "tiledDirt": false,
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "icon": "icons/turf/floors.dmi"
+  },
+  "parent": "/turf/open/floor/holofloor"
+ },
+ "/turf/open/floor/holofloor/basalt": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "basalt",
+   "iconState": "basalt0",
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor/holofloor"
+ },
+ "/turf/open/floor/holofloor/beach": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "sand",
+   "icon": "icons/misc/beach.dmi",
+   "iconState": "sand",
+   "bulletBounceSound": null,
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor/holofloor"
+ },
+ "/turf/open/floor/holofloor/beach/coast_b": {
+  "vars": {
+   "gender": {
+    "$raw": "NEUTER"
+   },
+   "name": "coastline",
+   "iconState": "sandwater_b"
+  },
+  "parent": "/turf/open/floor/holofloor/beach"
+ },
+ "/turf/open/floor/holofloor/beach/coast_t": {
+  "vars": {
+   "gender": {
+    "$raw": "NEUTER"
+   },
+   "name": "coastline",
+   "iconState": "sandwater_t"
+  },
+  "parent": "/turf/open/floor/holofloor/beach"
+ },
+ "/turf/open/floor/holofloor/beach/water": {
+  "vars": {
+   "name": "water",
+   "iconState": "water",
+   "bulletSizzle": true
+  },
+  "parent": "/turf/open/floor/holofloor/beach"
+ },
+ "/turf/open/floor/holofloor/carpet": {
+  "vars": {
+   "name": "carpet",
+   "desc": "Electrically inviting.",
+   "icon": "icons/turf/floors/carpet.dmi",
+   "iconState": "carpet",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/carpet"
+   },
+   "smooth": 1,
+   "canSmoothWith": null,
+   "bulletBounceSound": null,
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor/holofloor"
+ },
+ "/turf/open/floor/holofloor/grass": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "lush grass",
+   "iconState": "grass",
+   "bulletBounceSound": null,
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor/holofloor"
+ },
+ "/turf/open/floor/holofloor/hyperspace": {
+  "vars": {
+   "name": " hyperspace",
+   "icon": "icons/turf/space.dmi",
+   "iconState": "speedspace_ns_1",
+   "bulletBounceSound": null,
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor/holofloor"
+ },
+ "/turf/open/floor/holofloor/plating": {
+  "vars": {
+   "name": "holodeck projector floor",
+   "iconState": "engine"
+  },
+  "parent": "/turf/open/floor/holofloor"
+ },
+ "/turf/open/floor/holofloor/plating/burnmix": {
+  "vars": {
+   "name": "burn-mix floor",
+   "initialGasMix": "o2=2500;plasma=5000;TEMP=370"
+  },
+  "parent": "/turf/open/floor/holofloor/plating"
+ },
+ "/turf/open/floor/holofloor/snow": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "snow",
+   "desc": "Looks cold.",
+   "icon": "icons/turf/snow.dmi",
+   "iconState": "snow",
+   "slowdown": 2,
+   "bulletSizzle": true,
+   "bulletBounceSound": null,
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor/holofloor"
+ },
+ "/turf/open/floor/holofloor/snow/cold": {
+  "vars": {
+   "initialGasMix": "nob=7500;TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/holofloor/snow"
+ },
+ "/turf/open/floor/holofloor/space": {
+  "vars": {
+   "name": " space",
+   "icon": "icons/turf/space.dmi",
+   "iconState": "0"
+  },
+  "parent": "/turf/open/floor/holofloor"
+ },
+ "/turf/open/floor/holofloor/wood": {
+  "vars": {
+   "iconState": "wood",
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor/holofloor"
+ },
+ "/turf/open/floor/light": {
+  "vars": {
+   "name": "light floor",
+   "desc": "A wired glass tile embedded into the floor.",
+   "lightRange": 5,
+   "iconState": "light_on",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/light"
+   },
+   "brokenStates": [
+    "light_broken"
+   ],
+   "on": true,
+   "state": 0,
+   "coloredlights": [
+    "g",
+    "r",
+    "y",
+    "b",
+    "p",
+    "w",
+    "s",
+    "o",
+    "g"
+   ],
+   "currentcolor": 1,
+   "canModifyColour": true,
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/light/colour_cycle": {
+  "vars": {
+   "coloredlights": [
+    "cycle_all"
+   ],
+   "canModifyColour": false
+  },
+  "parent": "/turf/open/floor/light"
+ },
+ "/turf/open/floor/light/colour_cycle/dancefloor_a": {
+  "vars": {
+   "name": "dancefloor",
+   "desc": "Funky floor.",
+   "coloredlights": [
+    "dancefloor_A"
+   ]
+  },
+  "parent": "/turf/open/floor/light/colour_cycle"
+ },
+ "/turf/open/floor/light/colour_cycle/dancefloor_b": {
+  "vars": {
+   "name": "dancefloor",
+   "desc": "Funky floor.",
+   "coloredlights": [
+    "dancefloor_B"
+   ]
+  },
+  "parent": "/turf/open/floor/light/colour_cycle"
+ },
+ "/turf/open/floor/mech_bay_recharge_floor": {
+  "vars": {
+   "name": "mech bay recharge station",
+   "desc": "Parking a mech on this station will recharge its internal power cell.",
+   "icon": "icons/turf/floors.dmi",
+   "iconState": "recharge_floor"
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/mech_bay_recharge_floor/airless": {
+  "vars": {
+   "iconState": "recharge_floor_asteroid",
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/mech_bay_recharge_floor"
+ },
+ "/turf/open/floor/mineral": {
+  "vars": {
+   "name": "mineral floor",
+   "iconState": "",
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/mineral/abductor": {
+  "vars": {
+   "name": "alien floor",
+   "iconState": "alienpod1",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/mineral/abductor"
+   },
+   "icons": [
+    "alienpod1",
+    "alienpod2",
+    "alienpod3",
+    "alienpod4",
+    "alienpod5",
+    "alienpod6",
+    "alienpod7",
+    "alienpod8",
+    "alienpod9"
+   ],
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/abductor2"
+   }
+  },
+  "parent": "/turf/open/floor/mineral"
+ },
+ "/turf/open/floor/mineral/bananium": {
+  "vars": {
+   "name": "bananium floor",
+   "iconState": "bananium",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/mineral/bananium"
+   },
+   "icons": [
+    "bananium",
+    "bananium_dam"
+   ],
+   "spamFlag": 0
+  },
+  "parent": "/turf/open/floor/mineral"
+ },
+ "/turf/open/floor/mineral/bananium/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/mineral/bananium"
+ },
+ "/turf/open/floor/mineral/diamond": {
+  "vars": {
+   "name": "diamond floor",
+   "iconState": "diamond",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/mineral/diamond"
+   },
+   "icons": [
+    "diamond",
+    "diamond_dam"
+   ]
+  },
+  "parent": "/turf/open/floor/mineral"
+ },
+ "/turf/open/floor/mineral/gold": {
+  "vars": {
+   "name": "gold floor",
+   "iconState": "gold",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/mineral/gold"
+   },
+   "icons": [
+    "gold",
+    "gold_dam"
+   ]
+  },
+  "parent": "/turf/open/floor/mineral"
+ },
+ "/turf/open/floor/mineral/plasma": {
+  "vars": {
+   "name": "plasma floor",
+   "iconState": "plasma",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/mineral/plasma"
+   },
+   "icons": [
+    "plasma",
+    "plasma_dam"
+   ]
+  },
+  "parent": "/turf/open/floor/mineral"
+ },
+ "/turf/open/floor/mineral/plastitanium": {
+  "vars": {
+   "name": "shuttle floor",
+   "iconState": "plastitanium",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/mineral/plastitanium"
+   },
+   "brokenStates": [
+    "plastitanium_dam1",
+    "plastitanium_dam2",
+    "plastitanium_dam3",
+    "plastitanium_dam4",
+    "plastitanium_dam5"
+   ]
+  },
+  "parent": "/turf/open/floor/mineral"
+ },
+ "/turf/open/floor/mineral/plastitanium/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/mineral/plastitanium"
+ },
+ "/turf/open/floor/mineral/plastitanium/red": {
+  "vars": {
+   "iconState": "plastitanium_red"
+  },
+  "parent": "/turf/open/floor/mineral/plastitanium"
+ },
+ "/turf/open/floor/mineral/plastitanium/red/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/mineral/plastitanium/red"
+ },
+ "/turf/open/floor/mineral/plastitanium/red/brig": {
+  "vars": {
+   "name": "brig floor"
+  },
+  "parent": "/turf/open/floor/mineral/plastitanium/red"
+ },
+ "/turf/open/floor/mineral/silver": {
+  "vars": {
+   "name": "silver floor",
+   "iconState": "silver",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/mineral/silver"
+   },
+   "icons": [
+    "silver",
+    "silver_dam"
+   ]
+  },
+  "parent": "/turf/open/floor/mineral"
+ },
+ "/turf/open/floor/mineral/titanium": {
+  "vars": {
+   "name": "shuttle floor",
+   "iconState": "titanium",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/mineral/titanium"
+   },
+   "brokenStates": [
+    "titanium_dam1",
+    "titanium_dam2",
+    "titanium_dam3",
+    "titanium_dam4",
+    "titanium_dam5"
+   ]
+  },
+  "parent": "/turf/open/floor/mineral"
+ },
+ "/turf/open/floor/mineral/titanium/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/mineral/titanium"
+ },
+ "/turf/open/floor/mineral/titanium/blue": {
+  "vars": {
+   "iconState": "titanium_blue"
+  },
+  "parent": "/turf/open/floor/mineral/titanium"
+ },
+ "/turf/open/floor/mineral/titanium/blue/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/mineral/titanium/blue"
+ },
+ "/turf/open/floor/mineral/titanium/purple": {
+  "vars": {
+   "iconState": "titanium_purple"
+  },
+  "parent": "/turf/open/floor/mineral/titanium"
+ },
+ "/turf/open/floor/mineral/titanium/purple/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/mineral/titanium/purple"
+ },
+ "/turf/open/floor/mineral/titanium/white": {
+  "vars": {
+   "iconState": "titanium_white"
+  },
+  "parent": "/turf/open/floor/mineral/titanium"
+ },
+ "/turf/open/floor/mineral/titanium/white/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/mineral/titanium/white"
+ },
+ "/turf/open/floor/mineral/titanium/yellow": {
+  "vars": {
+   "iconState": "titanium_yellow"
+  },
+  "parent": "/turf/open/floor/mineral/titanium"
+ },
+ "/turf/open/floor/mineral/titanium/yellow/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/mineral/titanium/yellow"
+ },
+ "/turf/open/floor/mineral/uranium": {
+  "vars": {
+   "article": "a",
+   "name": "uranium floor",
+   "iconState": "uranium",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/mineral/uranium"
+   },
+   "icons": [
+    "uranium",
+    "uranium_dam"
+   ],
+   "lastEvent": 0,
+   "active": null
+  },
+  "parent": "/turf/open/floor/mineral"
+ },
+ "/turf/open/floor/noslip": {
+  "vars": {
+   "name": "high-traction floor",
+   "iconState": "noslip",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/noslip"
+   },
+   "brokenStates": [
+    "noslip-damaged1",
+    "noslip-damaged2",
+    "noslip-damaged3"
+   ],
+   "burntStates": [
+    "noslip-scorched1",
+    "noslip-scorched2"
+   ],
+   "slowdown": -0.3
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/oldshuttle": {
+  "vars": {
+   "icon": "icons/turf/shuttleold.dmi",
+   "iconState": "floor",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/plasteel"
+   }
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/plasteel": {
+  "vars": {
+   "iconState": "floor",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/plasteel"
+   },
+   "brokenStates": [
+    "damaged1",
+    "damaged2",
+    "damaged3",
+    "damaged4",
+    "damaged5"
+   ],
+   "burntStates": [
+    "floorscorched1",
+    "floorscorched2"
+   ]
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/plasteel/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/airless/cafeteria": {
+  "vars": {
+   "iconState": "cafeteria"
+  },
+  "parent": "/turf/open/floor/plasteel/airless"
+ },
+ "/turf/open/floor/plasteel/airless/dark": {
+  "vars": {
+   "iconState": "darkfull"
+  },
+  "parent": "/turf/open/floor/plasteel/airless"
+ },
+ "/turf/open/floor/plasteel/airless/showroomfloor": {
+  "vars": {
+   "iconState": "showroomfloor"
+  },
+  "parent": "/turf/open/floor/plasteel/airless"
+ },
+ "/turf/open/floor/plasteel/airless/solarpanel": {
+  "vars": {
+   "iconState": "solarpanel"
+  },
+  "parent": "/turf/open/floor/plasteel/airless"
+ },
+ "/turf/open/floor/plasteel/airless/white": {
+  "vars": {
+   "iconState": "white"
+  },
+  "parent": "/turf/open/floor/plasteel/airless"
+ },
+ "/turf/open/floor/plasteel/airless/white/corner": {
+  "vars": {
+   "iconState": "whitecorner"
+  },
+  "parent": "/turf/open/floor/plasteel/airless/white"
+ },
+ "/turf/open/floor/plasteel/airless/white/side": {
+  "vars": {
+   "iconState": "whitehall"
+  },
+  "parent": "/turf/open/floor/plasteel/airless/white"
+ },
+ "/turf/open/floor/plasteel/bluespace": {
+  "vars": {
+   "iconState": "bluespace"
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/cafeteria": {
+  "vars": {
+   "iconState": "cafeteria"
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/chapel": {
+  "vars": {
+   "iconState": "chapel"
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/checker": {
+  "vars": {
+   "iconState": "checker"
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/cult": {
+  "vars": {
+   "iconState": "cult",
+   "name": "engraved floor"
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/cult/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/plasteel/cult"
+ },
+ "/turf/open/floor/plasteel/dark": {
+  "vars": {
+   "iconState": "darkfull"
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/dark/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/plasteel/dark"
+ },
+ "/turf/open/floor/plasteel/dark/corner": {
+  "vars": {
+   "iconState": "darkcorner"
+  },
+  "parent": "/turf/open/floor/plasteel/dark"
+ },
+ "/turf/open/floor/plasteel/dark/side": {
+  "vars": {
+   "iconState": "dark"
+  },
+  "parent": "/turf/open/floor/plasteel/dark"
+ },
+ "/turf/open/floor/plasteel/dark/snowdin": {
+  "vars": {
+   "initialGasMix": "o2=22;n2=82;TEMP=180",
+   "planetaryAtmos": 1,
+   "temperature": 180
+  },
+  "parent": "/turf/open/floor/plasteel/dark"
+ },
+ "/turf/open/floor/plasteel/dark/telecomms": {
+  "vars": {
+   "initialGasMix": "n2=100;TEMP=80"
+  },
+  "parent": "/turf/open/floor/plasteel/dark"
+ },
+ "/turf/open/floor/plasteel/elevatorshaft": {
+  "vars": {
+   "iconState": "elevatorshaft"
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/freezer": {
+  "vars": {
+   "iconState": "freezerfloor"
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/freezer/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/plasteel/freezer"
+ },
+ "/turf/open/floor/plasteel/goonplaque": {
+  "vars": {
+   "iconState": "plaque",
+   "name": "commemorative plaque",
+   "desc": "\"This is a plaque in honour of our comrades on the G4407 Stations. Hopefully TG4407 model can live up to your fame and fortune.\" Scratched in beneath that is a crude image of a meteor and a spaceman. The spaceman is laughing. The meteor is exploding.",
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/grimy": {
+  "vars": {
+   "iconState": "grimy",
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/kitchen_coldroom": {
+  "vars": {
+   "name": "cold room floor",
+   "initialGasMix": "o2=33;n2=124;TEMP=193.15"
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/kitchen_coldroom/freezerfloor": {
+  "vars": {
+   "iconState": "freezerfloor"
+  },
+  "parent": "/turf/open/floor/plasteel/kitchen_coldroom"
+ },
+ "/turf/open/floor/plasteel/recharge_floor": {
+  "vars": {
+   "iconState": "recharge_floor"
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/recharge_floor/asteroid": {
+  "vars": {
+   "iconState": "recharge_floor_asteroid"
+  },
+  "parent": "/turf/open/floor/plasteel/recharge_floor"
+ },
+ "/turf/open/floor/plasteel/rockvault": {
+  "vars": {
+   "iconState": "rockvault"
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/rockvault/alien": {
+  "vars": {
+   "iconState": "alienvault"
+  },
+  "parent": "/turf/open/floor/plasteel/rockvault"
+ },
+ "/turf/open/floor/plasteel/rockvault/sandstone": {
+  "vars": {
+   "iconState": "sandstonevault"
+  },
+  "parent": "/turf/open/floor/plasteel/rockvault"
+ },
+ "/turf/open/floor/plasteel/sepia": {
+  "vars": {
+   "iconState": "sepia"
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/showroomfloor": {
+  "vars": {
+   "iconState": "showroomfloor"
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/shuttle": {
+  "vars": {},
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/shuttle/red": {
+  "vars": {},
+  "parent": "/turf/open/floor/plasteel/shuttle"
+ },
+ "/turf/open/floor/plasteel/shuttle/red/syndicate": {
+  "vars": {
+   "name": "floor"
+  },
+  "parent": "/turf/open/floor/plasteel/shuttle/red"
+ },
+ "/turf/open/floor/plasteel/solarpanel": {
+  "vars": {
+   "iconState": "solarpanel"
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/stairs": {
+  "vars": {
+   "iconState": "stairs",
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/stairs/left": {
+  "vars": {
+   "iconState": "stairs-l"
+  },
+  "parent": "/turf/open/floor/plasteel/stairs"
+ },
+ "/turf/open/floor/plasteel/stairs/medium": {
+  "vars": {
+   "iconState": "stairs-m"
+  },
+  "parent": "/turf/open/floor/plasteel/stairs"
+ },
+ "/turf/open/floor/plasteel/stairs/old": {
+  "vars": {
+   "iconState": "stairs-old"
+  },
+  "parent": "/turf/open/floor/plasteel/stairs"
+ },
+ "/turf/open/floor/plasteel/stairs/right": {
+  "vars": {
+   "iconState": "stairs-r"
+  },
+  "parent": "/turf/open/floor/plasteel/stairs"
+ },
+ "/turf/open/floor/plasteel/telecomms": {
+  "vars": {
+   "initialGasMix": "n2=100;TEMP=80"
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/vaporwave": {
+  "vars": {
+   "iconState": "pinkblack"
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/white": {
+  "vars": {
+   "iconState": "white"
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/white/corner": {
+  "vars": {
+   "iconState": "whitecorner"
+  },
+  "parent": "/turf/open/floor/plasteel/white"
+ },
+ "/turf/open/floor/plasteel/white/side": {
+  "vars": {
+   "iconState": "whitehall"
+  },
+  "parent": "/turf/open/floor/plasteel/white"
+ },
+ "/turf/open/floor/plasteel/white/telecomms": {
+  "vars": {
+   "initialGasMix": "n2=100;TEMP=80"
+  },
+  "parent": "/turf/open/floor/plasteel/white"
+ },
+ "/turf/open/floor/plasteel/yellowsiding": {
+  "vars": {
+   "iconState": "yellowsiding"
+  },
+  "parent": "/turf/open/floor/plasteel"
+ },
+ "/turf/open/floor/plasteel/yellowsiding/corner": {
+  "vars": {
+   "iconState": "yellowcornersiding"
+  },
+  "parent": "/turf/open/floor/plasteel/yellowsiding"
+ },
+ "/turf/open/floor/plating": {
+  "vars": {
+   "name": "plating",
+   "iconState": "plating",
+   "intact": false,
+   "baseturfs": {
+    "$type": "/turf/baseturf_bottom"
+   },
+   "footstep": "plating",
+   "barefootstep": "hardbarefoot",
+   "clawfootstep": "hardclaw",
+   "heavyfootstep": "heavy",
+   "attachmentHoles": true
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/plating/abductor": {
+  "vars": {
+   "name": "alien floor",
+   "iconState": "alienpod1",
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor/plating"
+ },
+ "/turf/open/floor/plating/abductor2": {
+  "vars": {
+   "name": "alien plating",
+   "iconState": "alienplating",
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor/plating"
+ },
+ "/turf/open/floor/plating/airless": {
+  "vars": {
+   "iconState": "plating",
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/plating"
+ },
+ "/turf/open/floor/plating/airless/astplate": {
+  "vars": {
+   "iconState": "asteroidplating"
+  },
+  "parent": "/turf/open/floor/plating/airless"
+ },
+ "/turf/open/floor/plating/ashplanet": {
+  "vars": {
+   "icon": "icons/turf/mining.dmi",
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "ash",
+   "iconState": "ash",
+   "smooth": 10,
+   "smoothIcon": "icons/turf/floors/ash.dmi",
+   "desc": "The ground is covered in volcanic ash.",
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/ashplanet/wateryrock"
+   },
+   "initialGasMix": "LAVALAND_ATMOS",
+   "planetaryAtmos": true,
+   "attachmentHoles": false,
+   "footstep": "sand",
+   "barefootstep": "sand",
+   "clawfootstep": "sand",
+   "heavyfootstep": "heavy",
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor/plating"
+ },
+ "/turf/open/floor/plating/ashplanet/ash": {
+  "vars": {
+   "canSmoothWith": [
+    {
+     "$type": "/turf/open/floor/plating/ashplanet/ash"
+    },
+    {
+     "$type": "/turf/closed"
+    }
+   ],
+   "layer": 2.03,
+   "slowdown": 1
+  },
+  "parent": "/turf/open/floor/plating/ashplanet"
+ },
+ "/turf/open/floor/plating/ashplanet/rocky": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "rocky ground",
+   "iconState": "rockyash",
+   "smoothIcon": "icons/turf/floors/rocky_ash.dmi",
+   "layer": 2.02,
+   "canSmoothWith": [
+    {
+     "$type": "/turf/open/floor/plating/ashplanet/rocky"
+    },
+    {
+     "$type": "/turf/closed"
+    }
+   ],
+   "footstep": "floor",
+   "barefootstep": "hardbarefoot",
+   "clawfootstep": "hardclaw",
+   "heavyfootstep": "heavy"
+  },
+  "parent": "/turf/open/floor/plating/ashplanet"
+ },
+ "/turf/open/floor/plating/ashplanet/wateryrock": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "wet rocky ground",
+   "smooth": null,
+   "iconState": "wateryrock",
+   "slowdown": 2,
+   "footstep": "floor",
+   "barefootstep": "hardbarefoot",
+   "clawfootstep": "hardclaw",
+   "heavyfootstep": "heavy"
+  },
+  "parent": "/turf/open/floor/plating/ashplanet"
+ },
+ "/turf/open/floor/plating/asteroid": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "asteroid sand",
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid"
+   },
+   "icon": "icons/turf/floors.dmi",
+   "iconState": "asteroid",
+   "iconPlating": "asteroid",
+   "postdigIconChange": true,
+   "footstep": "sand",
+   "barefootstep": "sand",
+   "clawfootstep": "sand",
+   "heavyfootstep": "heavy",
+   "environmentType": "asteroid",
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid"
+   },
+   "floorVariance": 20,
+   "attachmentHoles": false,
+   "digResult": {
+    "$type": "/obj/item/stack/ore/glass/basalt"
+   }
+  },
+  "parent": "/turf/open/floor/plating"
+ },
+ "/turf/open/floor/plating/asteroid/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7",
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/airless"
+   },
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/airless"
+   }
+  },
+  "parent": "/turf/open/floor/plating/asteroid"
+ },
+ "/turf/open/floor/plating/asteroid/airless/cave": {
+  "vars": {
+   "length": 100,
+   "sanity": 1,
+   "forwardCaveDir": 1,
+   "backwardCaveDir": 2,
+   "goingBackwards": true,
+   "hasData": false,
+   "dataHavingType": {
+    "$type": "/turf/open/floor/plating/asteroid/airless/cave/has_data"
+   },
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/airless"
+   }
+  },
+  "parent": "/turf/open/floor/plating/asteroid/airless"
+ },
+ "/turf/open/floor/plating/asteroid/airless/cave/has_data": {
+  "vars": {
+   "hasData": true
+  },
+  "parent": "/turf/open/floor/plating/asteroid/airless/cave"
+ },
+ "/turf/open/floor/plating/asteroid/airless/cave/volcanic": {
+  "vars": {
+   "mobSpawnList": {
+    "$raw": "list(/mob/living/simple_animal/hostile/asteroid/goliath/beast/random = 50, /obj/structure/spawner/lavaland/goliath = 3,  /mob/living/simple_animal/hostile/asteroid/basilisk/watcher/random = 40, /obj/structure/spawner/lavaland = 2, /mob/living/simple_animal/hostile/asteroid/hivelord/legion/random = 3"
+   },
+   "dataHavingType": {
+    "$type": "/turf/open/floor/plating/asteroid/airless/cave/volcanic/has_data"
+   },
+   "turfType": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   },
+   "initialGasMix": "LAVALAND_ATMOS"
+  },
+  "parent": "/turf/open/floor/plating/asteroid/airless/cave"
+ },
+ "/turf/open/floor/plating/asteroid/airless/cave/volcanic/has_data": {
+  "vars": {
+   "hasData": true
+  },
+  "parent": "/turf/open/floor/plating/asteroid/airless/cave/volcanic"
+ },
+ "/turf/open/floor/plating/asteroid/basalt": {
+  "vars": {
+   "name": "volcanic floor",
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt"
+   },
+   "icon": "icons/turf/floors.dmi",
+   "iconState": "basalt",
+   "iconPlating": "basalt",
+   "environmentType": "basalt",
+   "floorVariance": 15,
+   "digResult": {
+    "$type": "/obj/item/stack/ore/glass/basalt"
+   }
+  },
+  "parent": "/turf/open/floor/plating/asteroid"
+ },
+ "/turf/open/floor/plating/asteroid/basalt/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/plating/asteroid/basalt"
+ },
+ "/turf/open/floor/plating/asteroid/basalt/lava": {
+  "vars": {
+   "baseturfs": {
+    "$type": "/turf/open/lava/smooth"
+   }
+  },
+  "parent": "/turf/open/floor/plating/asteroid/basalt"
+ },
+ "/turf/open/floor/plating/asteroid/basalt/lava_land_surface": {
+  "vars": {
+   "initialGasMix": "LAVALAND_ATMOS",
+   "planetaryAtmos": true,
+   "baseturfs": {
+    "$type": "/turf/open/lava/smooth/lava_land_surface"
+   }
+  },
+  "parent": "/turf/open/floor/plating/asteroid/basalt"
+ },
+ "/turf/open/floor/plating/asteroid/snow": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "snow",
+   "desc": "Looks cold.",
+   "icon": "icons/turf/snow.dmi",
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/snow"
+   },
+   "iconState": "snow",
+   "iconPlating": "snow",
+   "initialGasMix": "o2=22;n2=82;TEMP=180",
+   "slowdown": 2,
+   "environmentType": "snow",
+   "flags1": 0,
+   "planetaryAtmos": true,
+   "burntStates": [
+    "snow_dug"
+   ],
+   "bulletSizzle": true,
+   "bulletBounceSound": null,
+   "digResult": {
+    "$type": "/obj/item/stack/sheet/mineral/snow"
+   }
+  },
+  "parent": "/turf/open/floor/plating/asteroid"
+ },
+ "/turf/open/floor/plating/asteroid/snow/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/plating/asteroid/snow"
+ },
+ "/turf/open/floor/plating/asteroid/snow/atmosphere": {
+  "vars": {
+   "initialGasMix": "o2=22;n2=82;TEMP=180",
+   "planetaryAtmos": false
+  },
+  "parent": "/turf/open/floor/plating/asteroid/snow"
+ },
+ "/turf/open/floor/plating/asteroid/snow/ice": {
+  "vars": {
+   "name": "icy snow",
+   "desc": "Looks colder.",
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/snow/ice"
+   },
+   "initialGasMix": "o2=0;n2=82;plasma=24;TEMP=120",
+   "floorVariance": 0,
+   "iconState": "snow-ice",
+   "iconPlating": "snow-ice",
+   "environmentType": "snow_cavern",
+   "footstep": "floor",
+   "barefootstep": "hardbarefoot",
+   "clawfootstep": "hardclaw",
+   "heavyfootstep": "heavy"
+  },
+  "parent": "/turf/open/floor/plating/asteroid/snow"
+ },
+ "/turf/open/floor/plating/asteroid/snow/temperatre": {
+  "vars": {
+   "initialGasMix": "o2=22;n2=82;TEMP=255.37"
+  },
+  "parent": "/turf/open/floor/plating/asteroid/snow"
+ },
+ "/turf/open/floor/plating/astplate": {
+  "vars": {
+   "iconState": "asteroidplating"
+  },
+  "parent": "/turf/open/floor/plating"
+ },
+ "/turf/open/floor/plating/beach": {
+  "vars": {
+   "name": "beach",
+   "icon": "icons/misc/beach.dmi",
+   "flags1": 0,
+   "attachmentHoles": false,
+   "bulletBounceSound": null,
+   "footstep": "sand",
+   "barefootstep": "sand",
+   "clawfootstep": "sand",
+   "heavyfootstep": "heavy"
+  },
+  "parent": "/turf/open/floor/plating"
+ },
+ "/turf/open/floor/plating/beach/coastline_b": {
+  "vars": {
+   "name": "coastline",
+   "iconState": "sandwater_b",
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/beach/coastline_b"
+   },
+   "footstep": "lava",
+   "barefootstep": "lava",
+   "clawfootstep": "lava",
+   "heavyfootstep": "lava"
+  },
+  "parent": "/turf/open/floor/plating/beach"
+ },
+ "/turf/open/floor/plating/beach/coastline_t": {
+  "vars": {
+   "name": "coastline",
+   "desc": "Tide's high tonight. Charge your batons.",
+   "iconState": "sandwater_t",
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/beach/coastline_t"
+   }
+  },
+  "parent": "/turf/open/floor/plating/beach"
+ },
+ "/turf/open/floor/plating/beach/coastline_t/sandwater_inner": {
+  "vars": {
+   "iconState": "sandwater_inner",
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/beach/coastline_t/sandwater_inner"
+   }
+  },
+  "parent": "/turf/open/floor/plating/beach/coastline_t"
+ },
+ "/turf/open/floor/plating/beach/sand": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "sand",
+   "desc": "Surf's up.",
+   "iconState": "sand",
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/beach/sand"
+   }
+  },
+  "parent": "/turf/open/floor/plating/beach"
+ },
+ "/turf/open/floor/plating/beach/water": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "water",
+   "desc": "You get the feeling that nobody's bothered to actually make this water functional...",
+   "iconState": "water",
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/beach/water"
+   },
+   "footstep": "lava",
+   "barefootstep": "lava",
+   "clawfootstep": "lava",
+   "heavyfootstep": "lava"
+  },
+  "parent": "/turf/open/floor/plating/beach"
+ },
+ "/turf/open/floor/plating/dirt": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "dirt",
+   "desc": "Upon closer examination, it's still dirt.",
+   "icon": "icons/turf/floors.dmi",
+   "iconState": "dirt",
+   "baseturfs": {
+    "$type": "/turf/open/chasm/jungle"
+   },
+   "initialGasMix": "LAVALAND_ATMOS",
+   "planetaryAtmos": true,
+   "attachmentHoles": false,
+   "footstep": "sand",
+   "barefootstep": "sand",
+   "clawfootstep": "sand",
+   "heavyfootstep": "heavy",
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor/plating"
+ },
+ "/turf/open/floor/plating/dirt/dark": {
+  "vars": {
+   "iconState": "greenerdirt"
+  },
+  "parent": "/turf/open/floor/plating/dirt"
+ },
+ "/turf/open/floor/plating/foam": {
+  "vars": {
+   "name": "metal foam plating",
+   "desc": "Thin, fragile flooring created with metal foam.",
+   "iconState": "foam_plating"
+  },
+  "parent": "/turf/open/floor/plating"
+ },
+ "/turf/open/floor/plating/grass": {
+  "vars": {
+   "name": "grass",
+   "desc": "A patch of grass.",
+   "iconState": "grass",
+   "brokenStates": [
+    "sand"
+   ],
+   "bulletBounceSound": null,
+   "footstep": "grass",
+   "barefootstep": "grass",
+   "clawfootstep": "grass",
+   "heavyfootstep": "heavy"
+  },
+  "parent": "/turf/open/floor/plating"
+ },
+ "/turf/open/floor/plating/ice": {
+  "vars": {
+   "name": "ice sheet",
+   "desc": "A sheet of solid ice. Looks slippery.",
+   "icon": "icons/turf/floors/ice_turf.dmi",
+   "iconState": "unsmooth",
+   "initialGasMix": "o2=22;n2=82;TEMP=180",
+   "temperature": 180,
+   "planetaryAtmos": true,
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/ice"
+   },
+   "slowdown": 1,
+   "attachmentHoles": false,
+   "bulletSizzle": true,
+   "footstep": "floor",
+   "barefootstep": "hardbarefoot",
+   "clawfootstep": "hardclaw",
+   "heavyfootstep": "heavy"
+  },
+  "parent": "/turf/open/floor/plating"
+ },
+ "/turf/open/floor/plating/ice/colder": {
+  "vars": {
+   "temperature": 140
+  },
+  "parent": "/turf/open/floor/plating/ice"
+ },
+ "/turf/open/floor/plating/ice/smooth": {
+  "vars": {
+   "iconState": "smooth",
+   "smooth": 10,
+   "canSmoothWith": [
+    {
+     "$type": "/turf/open/floor/plating/ice/smooth"
+    },
+    {
+     "$type": "/turf/open/floor/plating/ice"
+    },
+    {
+     "$type": "/turf/open/floor/plating/ice/colder"
+    }
+   ]
+  },
+  "parent": "/turf/open/floor/plating/ice"
+ },
+ "/turf/open/floor/plating/ice/temperate": {
+  "vars": {
+   "temperature": 255.37
+  },
+  "parent": "/turf/open/floor/plating/ice"
+ },
+ "/turf/open/floor/plating/ironsand": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "iron sand",
+   "desc": "Like sand, but more <i>metal</i>.",
+   "footstep": "sand",
+   "barefootstep": "sand",
+   "clawfootstep": "sand",
+   "heavyfootstep": "heavy"
+  },
+  "parent": "/turf/open/floor/plating"
+ },
+ "/turf/open/floor/plating/lavaland_baseturf": {
+  "vars": {
+   "baseturfs": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+   }
+  },
+  "parent": "/turf/open/floor/plating"
+ },
+ "/turf/open/floor/plating/snowed": {
+  "vars": {
+   "name": "snowed-over plating",
+   "desc": "A section of heated plating, helps keep the snow from stacking up too high.",
+   "icon": "icons/turf/snow.dmi",
+   "iconState": "snowplating",
+   "initialGasMix": "o2=22;n2=82;TEMP=180",
+   "temperature": 180,
+   "attachmentHoles": false,
+   "planetaryAtmos": true,
+   "footstep": "sand",
+   "barefootstep": "sand",
+   "clawfootstep": "sand",
+   "heavyfootstep": "heavy"
+  },
+  "parent": "/turf/open/floor/plating"
+ },
+ "/turf/open/floor/plating/snowed/cavern": {
+  "vars": {
+   "initialGasMix": "o2=0;n2=82;plasma=24;TEMP=120"
+  },
+  "parent": "/turf/open/floor/plating/snowed"
+ },
+ "/turf/open/floor/plating/snowed/colder": {
+  "vars": {
+   "temperature": 140
+  },
+  "parent": "/turf/open/floor/plating/snowed"
+ },
+ "/turf/open/floor/plating/snowed/smoothed": {
+  "vars": {
+   "smooth": 10,
+   "canSmoothWith": [
+    {
+     "$type": "/turf/open/floor/plating/snowed/smoothed"
+    },
+    {
+     "$type": "/turf/open/floor/plating/snowed"
+    }
+   ],
+   "planetaryAtmos": true,
+   "icon": "icons/turf/floors/snow_turf.dmi",
+   "iconState": "smooth"
+  },
+  "parent": "/turf/open/floor/plating/snowed"
+ },
+ "/turf/open/floor/plating/snowed/temperatre": {
+  "vars": {
+   "temperature": 255.37
+  },
+  "parent": "/turf/open/floor/plating/snowed"
+ },
+ "/turf/open/floor/pod": {
+  "vars": {
+   "name": "pod floor",
+   "iconState": "podfloor",
+   "iconRegularFloor": "podfloor",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/pod"
+   }
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/pod/dark": {
+  "vars": {
+   "iconState": "podfloor_dark",
+   "iconRegularFloor": "podfloor_dark",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/pod/dark"
+   }
+  },
+  "parent": "/turf/open/floor/pod"
+ },
+ "/turf/open/floor/pod/light": {
+  "vars": {
+   "iconState": "podfloor_light",
+   "iconRegularFloor": "podfloor_light",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/pod/light"
+   }
+  },
+  "parent": "/turf/open/floor/pod"
+ },
+ "/turf/open/floor/sepia": {
+  "vars": {
+   "slowdown": 2,
+   "iconState": "sepia",
+   "desc": "Time seems to flow very slowly around these tiles.",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/sepia"
+   }
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/vault": {
+  "vars": {
+   "iconState": "rockvault",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/plasteel"
+   }
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/white": {
+  "vars": {
+   "name": "white floor",
+   "desc": "A tile in a pure white color.",
+   "iconState": "pure_white"
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/wood": {
+  "vars": {
+   "desc": "Stylish dark wood.",
+   "iconState": "wood",
+   "floorTile": {
+    "$type": "/obj/item/stack/tile/wood"
+   },
+   "brokenStates": [
+    "wood-broken",
+    "wood-broken2",
+    "wood-broken3",
+    "wood-broken4",
+    "wood-broken5",
+    "wood-broken6",
+    "wood-broken7"
+   ],
+   "footstep": "wood",
+   "barefootstep": "woodbarefoot",
+   "clawfootstep": "woodclaw",
+   "heavyfootstep": "heavy",
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/floor"
+ },
+ "/turf/open/floor/wood/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/floor/wood"
+ },
+ "/turf/open/floor/wood/cold": {
+  "vars": {
+   "temperature": 255.37
+  },
+  "parent": "/turf/open/floor/wood"
+ },
+ "/turf/open/indestructible": {
+  "vars": {
+   "name": "floor",
+   "icon": "icons/turf/floors.dmi",
+   "iconState": "floor",
+   "footstep": "floor",
+   "barefootstep": "hardbarefoot",
+   "clawfootstep": "hardclaw",
+   "heavyfootstep": "heavy",
+   "tiledDirt": true
+  },
+  "parent": "/turf/open"
+ },
+ "/turf/open/indestructible/airblock": {
+  "vars": {
+   "iconState": "bluespace",
+   "blocksAir": true,
+   "baseturfs": {
+    "$type": "/turf/open/indestructible/airblock"
+   }
+  },
+  "parent": "/turf/open/indestructible"
+ },
+ "/turf/open/indestructible/binary": {
+  "vars": {
+   "name": "tear in the fabric of reality",
+   "CanAtmosPass": 0,
+   "baseturfs": {
+    "$type": "/turf/open/indestructible/binary"
+   },
+   "iconState": "binary",
+   "footstep": null,
+   "barefootstep": null,
+   "clawfootstep": null,
+   "heavyfootstep": null
+  },
+  "parent": "/turf/open/indestructible"
+ },
+ "/turf/open/indestructible/boss": {
+  "vars": {
+   "name": "necropolis floor",
+   "icon": "icons/turf/boss_floors.dmi",
+   "iconState": "boss",
+   "baseturfs": {
+    "$type": "/turf/open/indestructible/boss"
+   },
+   "initialGasMix": "LAVALAND_ATMOS"
+  },
+  "parent": "/turf/open/indestructible"
+ },
+ "/turf/open/indestructible/boss/air": {
+  "vars": {
+   "initialGasMix": "o2=22;n2=82;TEMP=293.15"
+  },
+  "parent": "/turf/open/indestructible/boss"
+ },
+ "/turf/open/indestructible/clock_spawn_room": {
+  "vars": {
+   "name": "cogmetal floor",
+   "desc": "Brass plating that gently radiates heat. For some reason, it reminds you of blood.",
+   "iconState": "reebe",
+   "baseturfs": {
+    "$type": "/turf/open/indestructible/clock_spawn_room"
+   },
+   "footstep": "plating",
+   "barefootstep": "hardbarefoot",
+   "clawfootstep": "hardclaw",
+   "heavyfootstep": "heavy"
+  },
+  "parent": "/turf/open/indestructible"
+ },
+ "/turf/open/indestructible/hierophant": {
+  "vars": {
+   "icon": "icons/turf/floors/hierophant_floor.dmi",
+   "initialGasMix": "LAVALAND_ATMOS",
+   "baseturfs": {
+    "$type": "/turf/open/indestructible/hierophant"
+   },
+   "smooth": 1,
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/indestructible"
+ },
+ "/turf/open/indestructible/hierophant/two": {
+  "vars": {},
+  "parent": "/turf/open/indestructible/hierophant"
+ },
+ "/turf/open/indestructible/hoteltile": {
+  "vars": {
+   "desc": "Smooth tile with extra reinforcement. Secured firmly to the floor to prevent tampering.",
+   "iconState": "showroomfloor",
+   "footstep": "floor",
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/indestructible"
+ },
+ "/turf/open/indestructible/hotelwood": {
+  "vars": {
+   "desc": "Stylish dark wood with extra reinforcement. Secured firmly to the floor to prevent tampering.",
+   "iconState": "wood",
+   "footstep": "wood",
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/indestructible"
+ },
+ "/turf/open/indestructible/necropolis": {
+  "vars": {
+   "name": "necropolis floor",
+   "desc": "It's regarding you suspiciously.",
+   "icon": "icons/turf/floors.dmi",
+   "iconState": "necro1",
+   "baseturfs": {
+    "$type": "/turf/open/indestructible/necropolis"
+   },
+   "initialGasMix": "LAVALAND_ATMOS",
+   "footstep": "lava",
+   "barefootstep": "lava",
+   "clawfootstep": "lava",
+   "heavyfootstep": "lava",
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/indestructible"
+ },
+ "/turf/open/indestructible/necropolis/air": {
+  "vars": {
+   "initialGasMix": "o2=22;n2=82;TEMP=293.15"
+  },
+  "parent": "/turf/open/indestructible/necropolis"
+ },
+ "/turf/open/indestructible/paper": {
+  "vars": {
+   "name": "notebook floor",
+   "desc": "A floor made of invulnerable notebook paper.",
+   "iconState": "paperfloor",
+   "footstep": null,
+   "barefootstep": null,
+   "clawfootstep": null,
+   "heavyfootstep": null,
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/indestructible"
+ },
+ "/turf/open/indestructible/reebe_void": {
+  "vars": {
+   "name": "void",
+   "iconState": "reebemap",
+   "layer": 1.8,
+   "baseturfs": {
+    "$type": "/turf/open/indestructible/reebe_void"
+   },
+   "planetaryAtmos": true,
+   "bulletBounceSound": null,
+   "tiledDirt": false
+  },
+  "parent": "/turf/open/indestructible"
+ },
+ "/turf/open/indestructible/reebe_void/spawning": {
+  "vars": {
+   "iconState": "reebespawn"
+  },
+  "parent": "/turf/open/indestructible/reebe_void"
+ },
+ "/turf/open/indestructible/reebe_void/spawning/lattices": {
+  "vars": {
+   "iconState": "reebelattice"
+  },
+  "parent": "/turf/open/indestructible/reebe_void/spawning"
+ },
+ "/turf/open/indestructible/sound": {
+  "vars": {
+   "name": "squeaky floor",
+   "footstep": null,
+   "barefootstep": null,
+   "clawfootstep": null,
+   "heavyfootstep": null
+  },
+  "parent": "/turf/open/indestructible"
+ },
+ "/turf/open/lava": {
+  "vars": {
+   "name": "lava",
+   "iconState": "lava",
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "baseturfs": {
+    "$type": "/turf/open/lava"
+   },
+   "slowdown": 2,
+   "lightRange": 2,
+   "lightPower": 0.75,
+   "lightColor": "#C48A18",
+   "bulletBounceSound": "sound/items/welder2.ogg",
+   "footstep": "lava",
+   "barefootstep": "lava",
+   "clawfootstep": "lava",
+   "heavyfootstep": "lava"
+  },
+  "parent": "/turf/open"
+ },
+ "/turf/open/lava/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/lava"
+ },
+ "/turf/open/lava/plasma": {
+  "vars": {
+   "name": "liquid plasma",
+   "desc": "A flowing stream of chilled liquid plasma. You probably shouldn't get in.",
+   "iconState": "liquidplasma",
+   "initialGasMix": "o2=0;n2=82;plasma=24;TEMP=120",
+   "baseturfs": {
+    "$type": "/turf/open/lava/plasma"
+   },
+   "slowdown": 2,
+   "lightRange": 3,
+   "lightPower": 0.75,
+   "lightColor": "#952CF4"
+  },
+  "parent": "/turf/open/lava"
+ },
+ "/turf/open/lava/smooth": {
+  "vars": {
+   "name": "lava",
+   "baseturfs": {
+    "$type": "/turf/open/lava/smooth"
+   },
+   "icon": "icons/turf/floors/lava.dmi",
+   "iconState": "unsmooth",
+   "smooth": 10,
+   "canSmoothWith": [
+    {
+     "$type": "/turf/open/lava/smooth"
+    }
+   ]
+  },
+  "parent": "/turf/open/lava"
+ },
+ "/turf/open/lava/smooth/airless": {
+  "vars": {
+   "initialGasMix": "TEMP=2.7"
+  },
+  "parent": "/turf/open/lava/smooth"
+ },
+ "/turf/open/lava/smooth/lava_land_surface": {
+  "vars": {
+   "initialGasMix": "LAVALAND_ATMOS",
+   "planetaryAtmos": true,
+   "baseturfs": {
+    "$type": "/turf/open/lava/smooth/lava_land_surface"
+   }
+  },
+  "parent": "/turf/open/lava/smooth"
+ },
+ "/turf/open/openspace": {
+  "vars": {
+   "name": "open space",
+   "desc": "Watch your step!",
+   "iconState": "grey",
+   "baseturfs": {
+    "$type": "/turf/open/openspace"
+   },
+   "CanAtmosPassVertical": 1,
+   "plane": 17,
+   "layer": 17,
+   "canCoverUp": true,
+   "canBuildOn": true
+  },
+  "parent": "/turf/open"
+ },
+ "/turf/open/space": {
+  "vars": {
+   "icon": "icons/turf/space.dmi",
+   "iconState": "0",
+   "name": " space",
+   "intact": 0,
+   "temperature": 2.7,
+   "thermalConductivity": 0.4,
+   "heatCapacity": 700000,
+   "plane": -95,
+   "layer": 1.8,
+   "lightPower": 0.25,
+   "dynamicLighting": 0,
+   "bulletBounceSound": null
+  },
+  "parent": "/turf/open"
+ },
+ "/turf/open/space/bluespace": {
+  "vars": {
+   "name": " bluespace hyperzone",
+   "iconState": "bluespace",
+   "baseturfs": {
+    "$type": "/turf/open/space/bluespace"
+   },
+   "flags1": 1,
+   "explosionBlock": 1e+31
+  },
+  "parent": "/turf/open/space"
+ },
+ "/turf/open/space/transit": {
+  "vars": {
+   "name": " hyperspace",
+   "iconState": "black",
+   "dir": 2,
+   "baseturfs": {
+    "$type": "/turf/open/space/transit"
+   },
+   "flags1": 1,
+   "explosionBlock": 1e+31
+  },
+  "parent": "/turf/open/space"
+ },
+ "/turf/open/space/transit/east": {
+  "vars": {
+   "dir": 4
+  },
+  "parent": "/turf/open/space/transit"
+ },
+ "/turf/open/space/transit/horizontal": {
+  "vars": {
+   "dir": 8
+  },
+  "parent": "/turf/open/space/transit"
+ },
+ "/turf/open/space/transit/north": {
+  "vars": {
+   "dir": 1
+  },
+  "parent": "/turf/open/space/transit"
+ },
+ "/turf/open/space/transit/south": {
+  "vars": {
+   "dir": 2
+  },
+  "parent": "/turf/open/space/transit"
+ },
+ "/turf/open/space/transit/west": {
+  "vars": {
+   "dir": 8
+  },
+  "parent": "/turf/open/space/transit"
+ },
+ "/turf/open/water": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "water",
+   "desc": "Shallow water.",
+   "icon": "icons/turf/floors.dmi",
+   "iconState": "riverwater_motion",
+   "baseturfs": {
+    "$type": "/turf/open/chasm/lavaland"
+   },
+   "initialGasMix": "LAVALAND_ATMOS",
+   "planetaryAtmos": true,
+   "slowdown": 1,
+   "bulletSizzle": true,
+   "bulletBounceSound": null,
+   "footstep": "water",
+   "barefootstep": "water",
+   "clawfootstep": "water",
+   "heavyfootstep": "water"
+  },
+  "parent": "/turf/open"
+ }
+}

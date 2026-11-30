@@ -1,0 +1,22 @@
+{
+ "/obj/machinery/sparker": {
+  "vars": {
+   "name": "mounted igniter",
+   "desc": "A wall-mounted ignition device.",
+   "icon": "icons/obj/stationobjs.dmi",
+   "iconState": "migniter",
+   "resistanceFlags": 2,
+   "id": null,
+   "disable": 0,
+   "lastSpark": 0,
+   "baseState": "migniter"
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/sparker/toxmix": {
+  "vars": {
+   "id": "toxmix_igniter"
+  },
+  "parent": "/obj/machinery/sparker"
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "/area/library": {
+  "vars": {
+   "name": "Library",
+   "iconState": "library",
+   "flags1": 0
+  },
+  "parent": "/area"
+ },
+ "/area/library/abandoned": {
+  "vars": {
+   "name": "Abandoned Library",
+   "iconState": "library",
+   "flags1": 0
+  },
+  "parent": "/area/library"
+ },
+ "/area/library/lounge": {
+  "vars": {
+   "name": "Library Lounge",
+   "iconState": "library"
+  },
+  "parent": "/area/library"
+ }
+}

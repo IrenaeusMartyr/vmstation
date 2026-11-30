@@ -1,0 +1,206 @@
+{
+ "/datum/plant_gene": {
+  "vars": {},
+  "parent": "/datum"
+ },
+ "/datum/plant_gene/core": {
+  "vars": {},
+  "parent": "/datum/plant_gene"
+ },
+ "/datum/plant_gene/core/endurance": {
+  "vars": {
+   "name": "Endurance",
+   "value": 15
+  },
+  "parent": "/datum/plant_gene/core"
+ },
+ "/datum/plant_gene/core/lifespan": {
+  "vars": {
+   "name": "Lifespan",
+   "value": 25
+  },
+  "parent": "/datum/plant_gene/core"
+ },
+ "/datum/plant_gene/core/potency": {
+  "vars": {
+   "name": "Potency",
+   "value": 10
+  },
+  "parent": "/datum/plant_gene/core"
+ },
+ "/datum/plant_gene/core/production": {
+  "vars": {
+   "name": "Production Speed",
+   "value": 6
+  },
+  "parent": "/datum/plant_gene/core"
+ },
+ "/datum/plant_gene/core/weed_chance": {
+  "vars": {
+   "name": "Weed Vulnerability",
+   "value": 5
+  },
+  "parent": "/datum/plant_gene/core"
+ },
+ "/datum/plant_gene/core/weed_rate": {
+  "vars": {
+   "name": "Weed Growth Rate",
+   "value": 1
+  },
+  "parent": "/datum/plant_gene/core"
+ },
+ "/datum/plant_gene/core/yield": {
+  "vars": {
+   "name": "Yield",
+   "value": 3
+  },
+  "parent": "/datum/plant_gene/core"
+ },
+ "/datum/plant_gene/reagent": {
+  "vars": {
+   "name": "Nutriment",
+   "reagentId": {
+    "$type": "/datum/reagent/consumable/nutriment"
+   },
+   "rate": 0.04
+  },
+  "parent": "/datum/plant_gene"
+ },
+ "/datum/plant_gene/trait": {
+  "vars": {
+   "rate": 0.05,
+   "examineLine": ""
+  },
+  "parent": "/datum/plant_gene"
+ },
+ "/datum/plant_gene/trait/battery": {
+  "vars": {
+   "name": "Capacitive Cell Production"
+  },
+  "parent": "/datum/plant_gene/trait"
+ },
+ "/datum/plant_gene/trait/cell_charge": {
+  "vars": {
+   "name": "Electrical Activity",
+   "rate": 0.2
+  },
+  "parent": "/datum/plant_gene/trait"
+ },
+ "/datum/plant_gene/trait/fire_resistance": {
+  "vars": {
+   "name": "Fire Resistance"
+  },
+  "parent": "/datum/plant_gene/trait"
+ },
+ "/datum/plant_gene/trait/glow": {
+  "vars": {
+   "name": "Bioluminescence",
+   "rate": 0.03,
+   "examineLine": "<span class='info'>It emits a soft glow.</span>",
+   "traitId": "glow",
+   "glowColor": "#C3E381"
+  },
+  "parent": "/datum/plant_gene/trait"
+ },
+ "/datum/plant_gene/trait/glow/berry": {
+  "vars": {
+   "name": "Strong Bioluminescence",
+   "rate": 0.05,
+   "glowColor": null
+  },
+  "parent": "/datum/plant_gene/trait/glow"
+ },
+ "/datum/plant_gene/trait/glow/red": {
+  "vars": {
+   "name": "Red Electrical Glow",
+   "glowColor": "#FA8282"
+  },
+  "parent": "/datum/plant_gene/trait/glow"
+ },
+ "/datum/plant_gene/trait/glow/shadow": {
+  "vars": {
+   "name": "Shadow Emission",
+   "rate": 0.04,
+   "glowColor": "#AAD84B"
+  },
+  "parent": "/datum/plant_gene/trait/glow"
+ },
+ "/datum/plant_gene/trait/maxchem": {
+  "vars": {
+   "name": "Densified Chemicals",
+   "rate": 2
+  },
+  "parent": "/datum/plant_gene/trait"
+ },
+ "/datum/plant_gene/trait/noreact": {
+  "vars": {
+   "name": "Separated Chemicals"
+  },
+  "parent": "/datum/plant_gene/trait"
+ },
+ "/datum/plant_gene/trait/plant_type": {
+  "vars": {
+   "name": "you shouldn't see this",
+   "traitId": "plant_type"
+  },
+  "parent": "/datum/plant_gene/trait"
+ },
+ "/datum/plant_gene/trait/plant_type/alien_properties": {
+  "vars": {
+   "name": "?????"
+  },
+  "parent": "/datum/plant_gene/trait/plant_type"
+ },
+ "/datum/plant_gene/trait/plant_type/fungal_metabolism": {
+  "vars": {
+   "name": "Fungal Vitality"
+  },
+  "parent": "/datum/plant_gene/trait/plant_type"
+ },
+ "/datum/plant_gene/trait/plant_type/weed_hardy": {
+  "vars": {
+   "name": "Weed Adaptation"
+  },
+  "parent": "/datum/plant_gene/trait/plant_type"
+ },
+ "/datum/plant_gene/trait/repeated_harvest": {
+  "vars": {
+   "name": "Perennial Growth"
+  },
+  "parent": "/datum/plant_gene/trait"
+ },
+ "/datum/plant_gene/trait/slip": {
+  "vars": {
+   "name": "Slippery Skin",
+   "rate": 1.6,
+   "examineLine": "<span class='info'>It has a very slippery skin.</span>"
+  },
+  "parent": "/datum/plant_gene/trait"
+ },
+ "/datum/plant_gene/trait/smoke": {
+  "vars": {
+   "name": "gaseous decomposition"
+  },
+  "parent": "/datum/plant_gene/trait"
+ },
+ "/datum/plant_gene/trait/squash": {
+  "vars": {
+   "name": "Liquid Contents",
+   "examineLine": "<span class='info'>It has a lot of liquid contents inside.</span>"
+  },
+  "parent": "/datum/plant_gene/trait"
+ },
+ "/datum/plant_gene/trait/stinging": {
+  "vars": {
+   "name": "Hypodermic Prickles"
+  },
+  "parent": "/datum/plant_gene/trait"
+ },
+ "/datum/plant_gene/trait/teleport": {
+  "vars": {
+   "name": "Bluespace Activity",
+   "rate": 0.1
+  },
+  "parent": "/datum/plant_gene/trait"
+ }
+}

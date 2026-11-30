@@ -1,0 +1,37 @@
+{
+ "/obj/item/rsf": {
+  "vars": {
+   "name": " Rapid-Service-Fabricator",
+   "desc": "A device used to rapidly deploy service items.",
+   "icon": "icons/obj/tools.dmi",
+   "iconState": "rcd",
+   "lefthandFile": "icons/mob/inhands/equipment/tools_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tools_righthand.dmi",
+   "opacity": 0,
+   "density": false,
+   "anchored": false,
+   "itemFlags": 128,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 0,
+    "acid": 0
+   },
+   "matter": 0,
+   "mode": 1,
+   "wClass": 3
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/rsf/cyborg": {
+  "vars": {
+   "matter": 30
+  },
+  "parent": "/obj/item/rsf"
+ }
+}

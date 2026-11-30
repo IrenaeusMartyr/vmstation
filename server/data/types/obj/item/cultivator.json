@@ -1,0 +1,46 @@
+{
+ "/obj/item/cultivator": {
+  "vars": {
+   "name": "cultivator",
+   "desc": "It's used for removing weeds or scratching your back.",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "cultivator",
+   "itemState": "cultivator",
+   "lefthandFile": "icons/mob/inhands/equipment/hydroponics_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/hydroponics_righthand.dmi",
+   "flags1": 32,
+   "force": 5,
+   "throwforce": 7,
+   "wClass": 2,
+   "materials": {
+    "/datum/material/iron": 50
+   },
+   "attackVerb": [
+    "slashed",
+    "sliced",
+    "cut",
+    "clawed"
+   ],
+   "hitsound": "sound/weapons/bladeslice.ogg"
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/cultivator/rake": {
+  "vars": {
+   "name": "rake",
+   "iconState": "rake",
+   "wClass": 3,
+   "attackVerb": [
+    "slashed",
+    "sliced",
+    "bashed",
+    "clawed"
+   ],
+   "hitsound": null,
+   "materials": null,
+   "flags1": 0,
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item/cultivator"
+ }
+}

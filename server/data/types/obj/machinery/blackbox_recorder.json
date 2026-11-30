@@ -1,0 +1,25 @@
+{
+ "/obj/machinery/blackbox_recorder": {
+  "vars": {
+   "icon": "icons/obj/stationobjs.dmi",
+   "iconState": "blackbox",
+   "name": "Blackbox Recorder",
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 10,
+   "activePowerUsage": 100,
+   "armor": {
+    "melee": 25,
+    "bullet": 10,
+    "laser": 10,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 50,
+    "acid": 70
+   }
+  },
+  "parent": "/obj/machinery"
+ }
+}

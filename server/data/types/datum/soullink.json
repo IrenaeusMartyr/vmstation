@@ -1,0 +1,14 @@
+{
+ "/datum/soullink": {
+  "vars": {},
+  "parent": "/datum"
+ },
+ "/datum/soullink/multisharer": {
+  "vars": {},
+  "parent": "/datum/soullink"
+ },
+ "/datum/soullink/shapeshift": {
+  "vars": {},
+  "parent": "/datum/soullink"
+ }
+}

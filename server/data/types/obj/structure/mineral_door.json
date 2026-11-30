@@ -1,0 +1,150 @@
+{
+ "/obj/structure/mineral_door": {
+  "vars": {
+   "name": "metal door",
+   "density": true,
+   "anchored": true,
+   "opacity": true,
+   "layer": 3.1,
+   "icon": "icons/obj/doors/mineral_doors.dmi",
+   "iconState": "metal",
+   "maxIntegrity": 200,
+   "armor": {
+    "melee": 10,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 100,
+    "bomb": 10,
+    "bio": 100,
+    "rad": 100,
+    "fire": 50,
+    "acid": 50
+   },
+   "CanAtmosPass": -2,
+   "radFlags": 3,
+   "radInsulation": 0.7,
+   "doorOpened": false,
+   "isSwitchingStates": false,
+   "closeDelay": -1,
+   "openSound": "sound/effects/stonedoor_openclose.ogg",
+   "closeSound": "sound/effects/stonedoor_openclose.ogg",
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/metal"
+   },
+   "sheetAmount": 7
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/mineral_door/gold": {
+  "vars": {
+   "name": "gold door",
+   "iconState": "gold",
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/gold"
+   },
+   "radInsulation": 0.6
+  },
+  "parent": "/obj/structure/mineral_door"
+ },
+ "/obj/structure/mineral_door/iron": {
+  "vars": {
+   "name": "iron door",
+   "maxIntegrity": 300
+  },
+  "parent": "/obj/structure/mineral_door"
+ },
+ "/obj/structure/mineral_door/paperframe": {
+  "vars": {
+   "name": "paper frame door",
+   "iconState": "paperframe",
+   "openSound": "sound/effects/doorcreaky.ogg",
+   "closeSound": "sound/effects/doorcreaky.ogg",
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/paperframes"
+   },
+   "sheetAmount": 3,
+   "resistanceFlags": 4,
+   "maxIntegrity": 20
+  },
+  "parent": "/obj/structure/mineral_door"
+ },
+ "/obj/structure/mineral_door/sandstone": {
+  "vars": {
+   "name": "sandstone door",
+   "iconState": "sandstone",
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/sandstone"
+   },
+   "maxIntegrity": 100
+  },
+  "parent": "/obj/structure/mineral_door"
+ },
+ "/obj/structure/mineral_door/silver": {
+  "vars": {
+   "name": "silver door",
+   "iconState": "silver",
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/silver"
+   },
+   "maxIntegrity": 300,
+   "radInsulation": 0.6
+  },
+  "parent": "/obj/structure/mineral_door"
+ },
+ "/obj/structure/mineral_door/transparent": {
+  "vars": {
+   "opacity": false,
+   "radInsulation": 0.9
+  },
+  "parent": "/obj/structure/mineral_door"
+ },
+ "/obj/structure/mineral_door/transparent/diamond": {
+  "vars": {
+   "name": "diamond door",
+   "iconState": "diamond",
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/diamond"
+   },
+   "maxIntegrity": 1000,
+   "radInsulation": 0.5
+  },
+  "parent": "/obj/structure/mineral_door/transparent"
+ },
+ "/obj/structure/mineral_door/transparent/plasma": {
+  "vars": {
+   "name": "plasma door",
+   "iconState": "plasma",
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/plasma"
+   }
+  },
+  "parent": "/obj/structure/mineral_door/transparent"
+ },
+ "/obj/structure/mineral_door/uranium": {
+  "vars": {
+   "name": "uranium door",
+   "iconState": "uranium",
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/uranium"
+   },
+   "maxIntegrity": 300,
+   "lightRange": 2
+  },
+  "parent": "/obj/structure/mineral_door"
+ },
+ "/obj/structure/mineral_door/wood": {
+  "vars": {
+   "name": "wood door",
+   "iconState": "wood",
+   "openSound": "sound/effects/doorcreaky.ogg",
+   "closeSound": "sound/effects/doorcreaky.ogg",
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/wood"
+   },
+   "resistanceFlags": 4,
+   "maxIntegrity": 200,
+   "radInsulation": 0.9
+  },
+  "parent": "/obj/structure/mineral_door"
+ }
+}

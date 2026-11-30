@@ -1,0 +1,25 @@
+{
+ "/obj/machinery/ntnet_relay": {
+  "vars": {
+   "name": "NTNet Quantum Relay",
+   "desc": "A very complex router and transmitter capable of connecting electronic devices together. Looks fragile.",
+   "usePower": 2,
+   "activePowerUsage": 10000,
+   "idlePowerUsage": 100,
+   "icon": "icons/obj/machines/telecomms.dmi",
+   "iconState": "bus",
+   "density": true,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/ntnet_relay"
+   },
+   "NTNet": null,
+   "enabled": 1,
+   "dosFailure": 0,
+   "dosSources": [],
+   "dosOverload": 0,
+   "dosCapacity": 500,
+   "dosDissipate": 1
+  },
+  "parent": "/obj/machinery"
+ }
+}

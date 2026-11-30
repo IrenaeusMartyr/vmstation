@@ -1,0 +1,17 @@
+{
+ "/obj/item/ticket_machine_ticket": {
+  "vars": {
+   "name": "Ticket",
+   "desc": "A ticket which shows your place in the line, you can put it back into the ticket machine when youre done with it.",
+   "icon": "icons/obj/bureaucracy.dmi",
+   "iconState": "ticket",
+   "maptextX": 7,
+   "maptextY": 10,
+   "wClass": 1,
+   "resistanceFlags": 4,
+   "maxIntegrity": 50,
+   "savedMaptext": null
+  },
+  "parent": "/obj/item"
+ }
+}

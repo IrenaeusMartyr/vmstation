@@ -1,0 +1,45 @@
+{
+ "/obj/item/uplink": {
+  "vars": {
+   "name": "station bounced radio",
+   "icon": "icons/obj/radio.dmi",
+   "iconState": "radio",
+   "itemState": "walkietalkie",
+   "desc": "A basic handheld radio that communicates with local telecommunication networks.",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "dogFashion": {
+    "$type": "/datum/dog_fashion/back"
+   },
+   "flags1": 32,
+   "slotFlags": 512,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "wClass": 2
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/uplink/debug": {
+  "vars": {
+   "name": "debug uplink"
+  },
+  "parent": "/obj/item/uplink"
+ },
+ "/obj/item/uplink/nuclear": {
+  "vars": {},
+  "parent": "/obj/item/uplink"
+ },
+ "/obj/item/uplink/nuclear/debug": {
+  "vars": {
+   "name": "debug nuclear uplink"
+  },
+  "parent": "/obj/item/uplink/nuclear"
+ },
+ "/obj/item/uplink/old": {
+  "vars": {
+   "name": "dusty radio",
+   "desc": "A dusty looking radio."
+  },
+  "parent": "/obj/item/uplink"
+ }
+}

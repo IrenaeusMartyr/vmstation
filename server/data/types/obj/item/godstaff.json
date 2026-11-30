@@ -1,0 +1,29 @@
+{
+ "/obj/item/godstaff": {
+  "vars": {
+   "name": "godstaff",
+   "desc": "It's a stick..?",
+   "iconState": "godstaff-red",
+   "lefthandFile": "icons/mob/inhands/weapons/staves_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/staves_righthand.dmi",
+   "conversionColor": "#ffffff",
+   "staffcooldown": 0,
+   "staffwait": 30
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/godstaff/blue": {
+  "vars": {
+   "iconState": "godstaff-blue",
+   "conversionColor": "#0000ff"
+  },
+  "parent": "/obj/item/godstaff"
+ },
+ "/obj/item/godstaff/red": {
+  "vars": {
+   "iconState": "godstaff-red",
+   "conversionColor": "#ff0000"
+  },
+  "parent": "/obj/item/godstaff"
+ }
+}

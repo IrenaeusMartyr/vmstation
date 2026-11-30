@@ -33,14 +33,16 @@ DIR_INDEX = {2: 0, 1: 1, 4: 2, 8: 3, 6: 4, 10: 5, 5: 6, 9: 7}
 
 # ---------------------------------------------------------------- data ----
 class TypeTree:
-    """the typetree json the server uses. we only need atoms, so datum.json stays on disk"""
+    """the typetree json the server uses. only atoms are needed, so the datum/ folder is skipped"""
 
     def __init__(self):
         self.types = {}
-        for fn in sorted(os.listdir(TYPES_DIR)):
-            if fn.endswith(".json") and not fn.startswith("_") and fn != "datum.json":
-                with open(os.path.join(TYPES_DIR, fn)) as f:
-                    self.types.update(json.load(f))
+        for root, dirs, files in os.walk(TYPES_DIR):
+            dirs[:] = sorted(d for d in dirs if not (root == TYPES_DIR and d == "datum"))
+            for fn in sorted(files):
+                if fn.endswith(".json") and not fn.startswith("_"):
+                    with open(os.path.join(root, fn)) as f:
+                        self.types.update(json.load(f))
         self._resolved = {}
 
     def exists(self, path):

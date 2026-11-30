@@ -1,0 +1,16 @@
+{
+ "/obj/effect/murderdome": {
+  "vars": {},
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/murderdome/dead_barricade": {
+  "vars": {
+   "name": "dead barrier",
+   "desc": "It provided cover in fire fights. And now it's gone.",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "barrier0",
+   "alpha": 100
+  },
+  "parent": "/obj/effect/murderdome"
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "/obj/machinery/gulag_item_reclaimer": {
+  "vars": {
+   "name": "equipment reclaimer station",
+   "desc": "Used to reclaim your items after you finish your sentence at the labor camp.",
+   "icon": "icons/obj/terminals.dmi",
+   "iconState": "dorm_taken",
+   "reqAccess": [
+    1
+   ],
+   "density": false,
+   "usePower": 1,
+   "idlePowerUsage": 100,
+   "activePowerUsage": 2500,
+   "storedItems": [],
+   "linkedTeleporter": null
+  },
+  "parent": "/obj/machinery"
+ }
+}

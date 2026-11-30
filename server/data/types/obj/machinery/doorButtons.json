@@ -1,0 +1,30 @@
+{
+ "/obj/machinery/doorButtons": {
+  "vars": {
+   "powerChannel": 3,
+   "usePower": 1,
+   "idlePowerUsage": 2,
+   "activePowerUsage": 4,
+   "resistanceFlags": 115
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/doorButtons/access_button": {
+  "vars": {
+   "icon": "icons/obj/airlock_machines.dmi",
+   "iconState": "access_button_standby",
+   "name": "access button",
+   "desc": "A button used for the explicit purpose of opening an airlock."
+  },
+  "parent": "/obj/machinery/doorButtons"
+ },
+ "/obj/machinery/doorButtons/airlock_controller": {
+  "vars": {
+   "icon": "icons/obj/airlock_machines.dmi",
+   "iconState": "access_control_standby",
+   "name": "access console",
+   "desc": "A small console that can cycle opening between two airlocks."
+  },
+  "parent": "/obj/machinery/doorButtons"
+ }
+}

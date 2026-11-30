@@ -1,0 +1,18 @@
+{
+ "/obj/machinery/ore_silo": {
+  "vars": {
+   "name": "ore silo",
+   "desc": "An all-in-one bluespace storage and transmission system for the station's mineral distribution needs.",
+   "icon": "icons/obj/mining.dmi",
+   "iconState": "silo",
+   "density": true,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/ore_silo"
+   },
+   "holds": [],
+   "connected": [],
+   "logPage": 1
+  },
+  "parent": "/obj/machinery"
+ }
+}

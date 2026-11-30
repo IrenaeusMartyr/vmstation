@@ -1,0 +1,12 @@
+{
+ "/obj/effect/station_crash": {
+  "vars": {
+   "name": "station crash",
+   "desc": "With no survivors!",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "syndballoon",
+   "anchored": true
+  },
+  "parent": "/obj/effect"
+ }
+}

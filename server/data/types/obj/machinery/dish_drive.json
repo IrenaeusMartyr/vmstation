@@ -1,0 +1,23 @@
+{
+ "/obj/machinery/dish_drive": {
+  "vars": {
+   "name": "dish drive",
+   "desc": {
+    "$raw": "\"A culinary marvel that uses matter-to-energy conversion to store dishes and shards. Convenient!"
+   },
+   "icon": "goon/icons/obj/kitchen.dmi",
+   "iconState": "synthesizer",
+   "idlePowerUsage": 8,
+   "activePowerUsage": 13,
+   "density": false,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/dish_drive"
+   },
+   "passFlags": 1,
+   "timeSinceDishes": 0,
+   "suctionEnabled": true,
+   "transmitEnabled": true
+  },
+  "parent": "/obj/machinery"
+ }
+}

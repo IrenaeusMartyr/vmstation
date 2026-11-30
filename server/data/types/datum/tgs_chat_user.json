@@ -1,0 +1,6 @@
+{
+ "/datum/tgs_chat_user": {
+  "vars": {},
+  "parent": "/datum"
+ }
+}

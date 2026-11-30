@@ -1,0 +1,22 @@
+{
+ "/obj/item/robot_suit": {
+  "vars": {
+   "name": "cyborg endoskeleton",
+   "desc": "A complex metal backbone with standard limb sockets and pseudomuscle anchors.",
+   "icon": "icons/mob/augmentation/augments.dmi",
+   "iconState": "robo_suit",
+   "lArm": null,
+   "rArm": null,
+   "lLeg": null,
+   "rLeg": null,
+   "chest": null,
+   "head": null,
+   "createdName": "",
+   "locomotion": 1,
+   "lawsync": 1,
+   "aisync": 1,
+   "panelLocked": true
+  },
+  "parent": "/obj/item"
+ }
+}

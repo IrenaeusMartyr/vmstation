@@ -1,0 +1,30 @@
+{
+ "/obj/structure/signpost": {
+  "vars": {
+   "icon": "icons/obj/stationobjs.dmi",
+   "iconState": "signpost",
+   "anchored": true,
+   "density": true,
+   "question": "Travel back?"
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/signpost/exit": {
+  "vars": {
+   "name": "exit",
+   "desc": {
+    "$raw": "\"Make sure to bring all your belongings with you when you"
+   },
+   "question": "Leave? You might never come back."
+  },
+  "parent": "/obj/structure/signpost"
+ },
+ "/obj/structure/signpost/salvation": {
+  "vars": {
+   "name": " salvation",
+   "desc": "In the darkest times, we will find our way home.",
+   "resistanceFlags": 64
+  },
+  "parent": "/obj/structure/signpost"
+ }
+}

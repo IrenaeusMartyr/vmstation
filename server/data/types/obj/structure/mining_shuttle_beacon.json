@@ -1,0 +1,17 @@
+{
+ "/obj/structure/mining_shuttle_beacon": {
+  "vars": {
+   "name": "mining shuttle beacon",
+   "desc": "A bluespace beacon calibrated to mark a landing spot for the mining shuttle when deployed near the auxillary mining base.",
+   "anchored": false,
+   "density": false,
+   "shuttleID": "landing_zone_dock",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "miningbeacon",
+   "pressureResistance": 200,
+   "antiSpamCd": 0,
+   "consoleRange": 15
+  },
+  "parent": "/obj/structure"
+ }
+}

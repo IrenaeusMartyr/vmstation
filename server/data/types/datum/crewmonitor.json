@@ -1,0 +1,10 @@
+{
+ "/datum/crewmonitor": {
+  "vars": {
+   "uiSources": [],
+   "dataByZ": [],
+   "lastUpdate": []
+  },
+  "parent": "/datum"
+ }
+}

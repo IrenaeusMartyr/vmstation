@@ -1,0 +1,63 @@
+{
+ "/obj/item/cautery": {
+  "vars": {
+   "name": "cautery",
+   "desc": "This stops bleeding.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "cautery",
+   "materials": {
+    "/datum/material/iron": 2500,
+    "/datum/material/glass": 750
+   },
+   "flags1": 32,
+   "itemFlags": 4096,
+   "wClass": 1,
+   "attackVerb": [
+    "burnt"
+   ]
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/cautery/advanced": {
+  "vars": {
+   "name": "searing tool",
+   "desc": "It projects a high power laser used for medical application. It's set to mending mode.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "cautery_a",
+   "hitsound": "sound/items/welder2.ogg",
+   "force": 15,
+   "toolspeed": 0.7,
+   "lightColor": "#FA8282"
+  },
+  "parent": "/obj/item/cautery"
+ },
+ "/obj/item/cautery/alien": {
+  "vars": {
+   "name": "alien cautery",
+   "desc": {
+    "$raw": "\"Why would bloodless aliens have a tool to stop bleeding?"
+   },
+   "icon": "icons/obj/abductor.dmi",
+   "toolspeed": 0.25
+  },
+  "parent": "/obj/item/cautery"
+ },
+ "/obj/item/cautery/augment": {
+  "vars": {
+   "name": "cautery",
+   "desc": "A heated element that cauterizes wounds.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "cautery",
+   "materials": {
+    "/datum/material/iron": 2500,
+    "/datum/material/glass": 750
+   },
+   "wClass": 1,
+   "toolspeed": 0.5,
+   "attackVerb": [
+    "burnt"
+   ]
+  },
+  "parent": "/obj/item/cautery"
+ }
+}

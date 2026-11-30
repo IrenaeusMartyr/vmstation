@@ -1,0 +1,75 @@
+{
+ "/obj/item/chair": {
+  "vars": {
+   "name": "chair",
+   "desc": "Bar brawl essential.",
+   "icon": "icons/obj/chairs.dmi",
+   "iconState": "chair_toppled",
+   "itemState": "chair",
+   "lefthandFile": "icons/mob/inhands/misc/chairs_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/chairs_righthand.dmi",
+   "wClass": 5,
+   "force": 8,
+   "throwforce": 10,
+   "throwRange": 3,
+   "hitsound": "sound/items/trayhit1.ogg",
+   "hitReactionChance": 50,
+   "materials": {
+    "/datum/material/iron": 2000
+   },
+   "breakChance": 5,
+   "originType": {
+    "$type": "/obj/structure/chair"
+   }
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/chair/stool": {
+  "vars": {
+   "name": "stool",
+   "iconState": "stool_toppled",
+   "itemState": "stool",
+   "originType": {
+    "$type": "/obj/structure/chair/stool"
+   },
+   "breakChance": 0
+  },
+  "parent": "/obj/item/chair"
+ },
+ "/obj/item/chair/stool/bar": {
+  "vars": {
+   "name": "bar stool",
+   "iconState": "bar_toppled",
+   "itemState": "stool_bar",
+   "originType": {
+    "$type": "/obj/structure/chair/stool/bar"
+   }
+  },
+  "parent": "/obj/item/chair/stool"
+ },
+ "/obj/item/chair/wood": {
+  "vars": {
+   "name": "wooden chair",
+   "iconState": "wooden_chair_toppled",
+   "itemState": "woodenchair",
+   "resistanceFlags": 4,
+   "maxIntegrity": 70,
+   "hitsound": "sound/weapons/genhit1.ogg",
+   "originType": {
+    "$type": "/obj/structure/chair/wood"
+   },
+   "materials": null,
+   "breakChance": 50
+  },
+  "parent": "/obj/item/chair"
+ },
+ "/obj/item/chair/wood/wings": {
+  "vars": {
+   "iconState": "wooden_chair_wings_toppled",
+   "originType": {
+    "$type": "/obj/structure/chair/wood/wings"
+   }
+  },
+  "parent": "/obj/item/chair/wood"
+ }
+}

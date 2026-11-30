@@ -1,0 +1,2126 @@
+{
+ "/obj/item/slimecross": {
+  "vars": {
+   "name": "crossbred slime extract",
+   "desc": "An extremely potent slime extract, formed through crossbreeding.",
+   "icon": "icons/obj/slimecrossing.dmi",
+   "iconState": "base",
+   "colour": "null",
+   "effect": "null",
+   "effectDesc": "null",
+   "force": 0,
+   "wClass": 1,
+   "throwforce": 0,
+   "throwSpeed": 3,
+   "throwRange": 6
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/slimecross/burning": {
+  "vars": {
+   "name": "burning extract",
+   "desc": "It's boiling over with barely-contained energy.",
+   "effect": "burning",
+   "iconState": "burning"
+  },
+  "parent": "/obj/item/slimecross"
+ },
+ "/obj/item/slimecross/burning/adamantine": {
+  "vars": {
+   "colour": "adamantine",
+   "effectDesc": "Creates a mighty adamantine shield."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/burning/black": {
+  "vars": {
+   "colour": "black",
+   "effectDesc": "Transforms the user into a slime. They can transform back at will and do not lose any items."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/burning/blue": {
+  "vars": {
+   "colour": "blue",
+   "effectDesc": "Freezes the floor around you and chills nearby people."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/burning/bluespace": {
+  "vars": {
+   "colour": "bluespace",
+   "effectDesc": "Teleports anyone directly next to you."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/burning/cerulean": {
+  "vars": {
+   "colour": "cerulean",
+   "effectDesc": "Produces an extract cloning potion, which copies an extract, as well as its extra uses."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/burning/darkblue": {
+  "vars": {
+   "colour": "dark blue",
+   "effectDesc": "Expels a burst of chilling smoke while also filling you with cryoxadone."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/burning/darkpurple": {
+  "vars": {
+   "colour": "dark purple",
+   "effectDesc": "Creates a cloud of plasma."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/burning/gold": {
+  "vars": {
+   "colour": "gold",
+   "effectDesc": "Creates a gank squad of monsters that are friendly to the user."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/burning/green": {
+  "vars": {
+   "colour": "green",
+   "effectDesc": "The user gets a dull arm blade in the hand it is used in."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/burning/grey": {
+  "vars": {
+   "colour": "grey",
+   "effectDesc": "Creates a hungry and speedy slime that will love you forever."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/burning/lightpink": {
+  "vars": {
+   "colour": "light pink",
+   "effectDesc": "Paxes everyone in sight."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/burning/metal": {
+  "vars": {
+   "colour": "metal",
+   "effectDesc": "Instantly destroys walls around you."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/burning/oil": {
+  "vars": {
+   "colour": "oil",
+   "effectDesc": "Creates an explosion after a few seconds."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/burning/orange": {
+  "vars": {
+   "colour": "orange",
+   "effectDesc": "Expels pepperspray in a radius when activated."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/burning/pink": {
+  "vars": {
+   "colour": "pink",
+   "effectDesc": "Creates a beaker of synthpax."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/burning/purple": {
+  "vars": {
+   "colour": "purple",
+   "effectDesc": "Creates a clump of invigorating gel, it has healing properties and makes you feel good."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/burning/pyrite": {
+  "vars": {
+   "colour": "pyrite",
+   "effectDesc": "Shatters all lights in the current room."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/burning/rainbow": {
+  "vars": {
+   "colour": "rainbow",
+   "effectDesc": "Creates the Rainbow Knife, a kitchen knife that deals random types of damage."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/burning/red": {
+  "vars": {
+   "colour": "red",
+   "effectDesc": "Makes nearby slimes rabid, and they'll also attack their friends."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/burning/sepia": {
+  "vars": {
+   "colour": "sepia",
+   "effectDesc": "Turns into a special camera that rewinds time when used."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/burning/silver": {
+  "vars": {
+   "colour": "silver",
+   "effectDesc": "Creates a few pieces of slime jelly laced food."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/burning/yellow": {
+  "vars": {
+   "colour": "yellow",
+   "effectDesc": "Electrocutes people near you."
+  },
+  "parent": "/obj/item/slimecross/burning"
+ },
+ "/obj/item/slimecross/charged": {
+  "vars": {
+   "name": "charged extract",
+   "desc": "It sparks with electric power.",
+   "effect": "charged",
+   "iconState": "charged"
+  },
+  "parent": "/obj/item/slimecross"
+ },
+ "/obj/item/slimecross/charged/adamantine": {
+  "vars": {
+   "colour": "adamantine",
+   "effectDesc": "Creates a completed golem shell."
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/charged/black": {
+  "vars": {
+   "colour": "black",
+   "effectDesc": "Randomizes the user's species."
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/charged/blue": {
+  "vars": {
+   "colour": "blue",
+   "effectDesc": "Creates a potion that neuters the mutation chance of a slime, which passes on to new generations."
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/charged/bluespace": {
+  "vars": {
+   "colour": "bluespace",
+   "effectDesc": "Makes a bluespace polycrystal."
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/charged/cerulean": {
+  "vars": {
+   "colour": "cerulean",
+   "effectDesc": "Creates an extract enhancer, giving whatever it's used on five more uses."
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/charged/darkblue": {
+  "vars": {
+   "colour": "dark blue",
+   "effectDesc": "Produces a pressure proofing potion."
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/charged/darkpurple": {
+  "vars": {
+   "colour": "dark purple",
+   "effectDesc": "Creates several sheets of plasma."
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/charged/gold": {
+  "vars": {
+   "colour": "gold",
+   "effectDesc": "Slowly spawns 10 hostile monsters.",
+   "maxSpawn": 10,
+   "spawned": 0
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/charged/green": {
+  "vars": {
+   "colour": "green",
+   "effectDesc": "Lets you choose what slime species you want to be."
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/charged/grey": {
+  "vars": {
+   "colour": "grey",
+   "effectDesc": "Produces a slime reviver potion, which revives dead slimes."
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/charged/lightpink": {
+  "vars": {
+   "colour": "light pink",
+   "effectDesc": "Produces a pacification potion, which works on monsters and humanoids."
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/charged/metal": {
+  "vars": {
+   "colour": "metal",
+   "effectDesc": "Produces a bunch of metal and plasteel."
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/charged/oil": {
+  "vars": {
+   "colour": "oil",
+   "effectDesc": "Creates an explosion after a few seconds."
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/charged/orange": {
+  "vars": {
+   "colour": "orange",
+   "effectDesc": "Instantly makes a large burst of flame for a moment."
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/charged/pink": {
+  "vars": {
+   "colour": "pink",
+   "effectDesc": "Produces a... lovepotion... no ERP."
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/charged/purple": {
+  "vars": {
+   "colour": "purple",
+   "effectDesc": "Creates a packet of omnizine."
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/charged/pyrite": {
+  "vars": {
+   "colour": "pyrite",
+   "effectDesc": "Creates bananium. Oh no."
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/charged/rainbow": {
+  "vars": {
+   "colour": "rainbow",
+   "effectDesc": "Produces three living slimes of random colors."
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/charged/red": {
+  "vars": {
+   "colour": "red",
+   "effectDesc": "Produces a lavaproofing potion"
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/charged/sepia": {
+  "vars": {
+   "colour": "sepia",
+   "effectDesc": "Creates a camera obscura."
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/charged/silver": {
+  "vars": {
+   "colour": "silver",
+   "effectDesc": "Creates a slime cake and some drinks."
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/charged/yellow": {
+  "vars": {
+   "colour": "yellow",
+   "effectDesc": "Creates a hypercharged slime cell battery, which has high capacity and recharges constantly at a very fast rate."
+  },
+  "parent": "/obj/item/slimecross/charged"
+ },
+ "/obj/item/slimecross/chilling": {
+  "vars": {
+   "name": "chilling extract",
+   "desc": "It's cold to the touch, as if frozen solid.",
+   "effect": "chilling",
+   "iconState": "chilling"
+  },
+  "parent": "/obj/item/slimecross"
+ },
+ "/obj/item/slimecross/chilling/adamantine": {
+  "vars": {
+   "colour": "adamantine",
+   "effectDesc": "Solidifies into a set of adamantine armor."
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/chilling/black": {
+  "vars": {
+   "colour": "black",
+   "effectDesc": "Transforsms the user into a random type of golem."
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/chilling/blue": {
+  "vars": {
+   "colour": "blue",
+   "effectDesc": "Creates a rebreather, a tankless mask."
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/chilling/bluespace": {
+  "vars": {
+   "colour": "bluespace",
+   "effectDesc": "Touching people with this extract adds them to a list, when it is activated it teleports everyone on that list to the user.",
+   "allies": [],
+   "active": false
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/chilling/cerulean": {
+  "vars": {
+   "colour": "cerulean",
+   "effectDesc": "Creates a flimsy copy of the user, that they control."
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/chilling/darkblue": {
+  "vars": {
+   "colour": "dark blue",
+   "effectDesc": "Seals the user in a protective block of ice."
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/chilling/darkpurple": {
+  "vars": {
+   "colour": "dark purple",
+   "effectDesc": "Removes all plasma gas in the area."
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/chilling/gold": {
+  "vars": {
+   "colour": "gold",
+   "effectDesc": "Produces a golden capture device"
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/chilling/green": {
+  "vars": {
+   "colour": "green",
+   "effectDesc": "Creates a bone gun in the hand it is used in, which uses blood as ammo."
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/chilling/grey": {
+  "vars": {
+   "colour": "grey",
+   "effectDesc": "Creates some slime barrier cubes. When used they create slimy barricades."
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/chilling/lightpink": {
+  "vars": {
+   "colour": "light pink",
+   "effectDesc": "Creates a Heroine Bud, a special flower that pacifies whoever wears it on their head. They will not be able to take it off without help."
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/chilling/metal": {
+  "vars": {
+   "colour": "metal",
+   "effectDesc": "Temporarily surrounds the user with unbreakable walls."
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/chilling/oil": {
+  "vars": {
+   "colour": "oil",
+   "effectDesc": "It creates a weak, but wide-ranged explosion."
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/chilling/orange": {
+  "vars": {
+   "colour": "orange",
+   "effectDesc": "Creates a ring of fire one tile away from the user."
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/chilling/pink": {
+  "vars": {
+   "colour": "pink",
+   "effectDesc": "Creates a slime corgi puppy."
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/chilling/purple": {
+  "vars": {
+   "colour": "purple",
+   "effectDesc": "Injects everyone in the area with some regenerative jelly."
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/chilling/pyrite": {
+  "vars": {
+   "colour": "pyrite",
+   "effectDesc": "Creates a pair of Prism Glasses, which allow the wearer to place colored light crystals."
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/chilling/rainbow": {
+  "vars": {
+   "colour": "rainbow",
+   "effectDesc": "Makes an unpassable wall in every door in the area."
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/chilling/red": {
+  "vars": {
+   "colour": "red",
+   "effectDesc": "Pacifies every slime in your vacinity."
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/chilling/sepia": {
+  "vars": {
+   "colour": "sepia",
+   "effectDesc": "Touching someone with it adds/removes them from a list. Activating the extract stops time for 30 seconds, and everyone on the list is immune, except the user.",
+   "allies": []
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/chilling/silver": {
+  "vars": {
+   "colour": "silver",
+   "effectDesc": "Creates several ration packs."
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/chilling/yellow": {
+  "vars": {
+   "colour": "yellow",
+   "effectDesc": "Recharges the room's APC by 50%."
+  },
+  "parent": "/obj/item/slimecross/chilling"
+ },
+ "/obj/item/slimecross/consuming": {
+  "vars": {
+   "name": "consuming extract",
+   "desc": "It hungers... for <i>more</i>.",
+   "iconState": "consuming",
+   "effect": "consuming",
+   "nutrimentEaten": 0,
+   "nutrimentRequired": 10,
+   "cooldown": 600,
+   "lastProduced": 0,
+   "cookies": 5,
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie"
+   }
+  },
+  "parent": "/obj/item/slimecross"
+ },
+ "/obj/item/slimecross/consuming/adamantine": {
+  "vars": {
+   "colour": "adamantine",
+   "effectDesc": "Creates a slime cookie that increases the target's resistance to burn damage.",
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie/adamantine"
+   }
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/consuming/black": {
+  "vars": {
+   "colour": "black",
+   "effectDesc": "Creates a slime cookie that makes the target look like a spooky skeleton for a little bit.",
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie/black"
+   }
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/consuming/blue": {
+  "vars": {
+   "colour": "blue",
+   "effectDesc": "Creates a slime cookie that wets the floor around you and makes you immune to water based slipping for a short time.",
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie/blue"
+   }
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/consuming/bluespace": {
+  "vars": {
+   "colour": "bluespace",
+   "effectDesc": "Creates a slime cookie that teleports the target to a random place in the area.",
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie/bluespace"
+   }
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/consuming/cerulean": {
+  "vars": {
+   "colour": "cerulean",
+   "effectDesc": "Creates a slime cookie that has a chance to make another once you eat it.",
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie/cerulean"
+   },
+   "cookies": 3
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/consuming/darkblue": {
+  "vars": {
+   "colour": "dark blue",
+   "effectDesc": "Creates a slime cookie that chills the target and extinguishes them.",
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie/darkblue"
+   }
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/consuming/darkpurple": {
+  "vars": {
+   "colour": "dark purple",
+   "effectDesc": "Creates a slime cookie that reverses how the target's body treats toxins.",
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie/darkpurple"
+   }
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/consuming/gold": {
+  "vars": {
+   "colour": "gold",
+   "effectDesc": "Creates a slime cookie that has a gold coin inside.",
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie/gold"
+   }
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/consuming/green": {
+  "vars": {
+   "colour": "green",
+   "effectDesc": "Creates a slime cookie that is absolutely disgusting, makes the target vomit, however all reagent in their body are also removed.",
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie/green"
+   }
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/consuming/grey": {
+  "vars": {
+   "colour": "grey",
+   "effectDesc": "Creates a slime cookie.",
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie/grey"
+   }
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/consuming/lightpink": {
+  "vars": {
+   "colour": "light pink",
+   "effectDesc": "Creates a slime cookie that makes the target, and anyone next to the target, pacifistic for a small amount of time.",
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie/lightpink"
+   }
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/consuming/metal": {
+  "vars": {
+   "colour": "metal",
+   "effectDesc": "Creates a slime cookie that increases the target's resistance to brute damage.",
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie/metal"
+   }
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/consuming/oil": {
+  "vars": {
+   "colour": "oil",
+   "effectDesc": "Creates a slime cookie that slows anyone next to the user.",
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie/oil"
+   }
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/consuming/orange": {
+  "vars": {
+   "colour": "orange",
+   "effectDesc": "Creates a slime cookie that heats the target up and grants cold immunity for a short time.",
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie/orange"
+   }
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/consuming/pink": {
+  "vars": {
+   "colour": "pink",
+   "effectDesc": "Creates a slime cookie that makes the target want to spread the love.",
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie/pink"
+   }
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/consuming/purple": {
+  "vars": {
+   "colour": "purple",
+   "effectDesc": "Creates a slime cookie that heals the target from every type of damage.",
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie/purple"
+   }
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/consuming/pyrite": {
+  "vars": {
+   "colour": "pyrite",
+   "effectDesc": "Creates a slime cookie that randomly colors the target.",
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie/pyrite"
+   }
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/consuming/rainbow": {
+  "vars": {
+   "colour": "rainbow",
+   "effectDesc": "Creates a slime cookie that has the effect of a random cookie."
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/consuming/red": {
+  "vars": {
+   "colour": "red",
+   "effectDesc": "Creates a slime cookie that creates a spatter of blood on the floor, while also restoring some of the target's blood.",
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie/red"
+   }
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/consuming/sepia": {
+  "vars": {
+   "colour": "sepia",
+   "effectDesc": "Creates a slime cookie that makes the target do things slightly faster.",
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie/sepia"
+   }
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/consuming/silver": {
+  "vars": {
+   "colour": "silver",
+   "effectDesc": "Creates a slime cookie that never gets the target fat.",
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie/silver"
+   }
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/consuming/yellow": {
+  "vars": {
+   "colour": "yellow",
+   "effectDesc": "Creates a slime cookie that makes the target immune to electricity for a short time.",
+   "cookietype": {
+    "$type": "/obj/item/slime_cookie/yellow"
+   }
+  },
+  "parent": "/obj/item/slimecross/consuming"
+ },
+ "/obj/item/slimecross/industrial": {
+  "vars": {
+   "name": "industrial extract",
+   "desc": "A gel-like, sturdy extract, fond of plasma and industry.",
+   "effect": "industrial",
+   "iconState": "industrial_still",
+   "plasmarequired": 2,
+   "itempath": {
+    "$type": "/obj/item"
+   },
+   "plasmaabsorbed": 0,
+   "itemamount": 1
+  },
+  "parent": "/obj/item/slimecross"
+ },
+ "/obj/item/slimecross/industrial/adamantine": {
+  "vars": {
+   "colour": "adamantine",
+   "effectDesc": "Produces sheets of adamantine.",
+   "plasmarequired": 10,
+   "itempath": {
+    "$type": "/obj/item/stack/sheet/mineral/adamantine"
+   }
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/industrial/black": {
+  "vars": {
+   "colour": "black",
+   "effectDesc": "Produces slime brand regenerative cigarettes.",
+   "plasmarequired": 6,
+   "itempath": {
+    "$type": "/obj/item/storage/fancy/cigarettes/cigpack_xeno"
+   }
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/industrial/blue": {
+  "vars": {
+   "colour": "blue",
+   "effectDesc": "Produces full fire extinguishers.",
+   "plasmarequired": 10,
+   "itempath": {
+    "$type": "/obj/item/extinguisher"
+   }
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/industrial/bluespace": {
+  "vars": {
+   "colour": "bluespace",
+   "effectDesc": "Produces synthetic bluespace crystals.",
+   "plasmarequired": 7,
+   "itempath": {
+    "$type": "/obj/item/stack/ore/bluespace_crystal/artificial"
+   }
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/industrial/cerulean": {
+  "vars": {
+   "colour": "cerulean",
+   "effectDesc": "Produces normal slime extract enhancers.",
+   "plasmarequired": 5,
+   "itempath": {
+    "$type": "/obj/item/slimepotion/enhancer"
+   }
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/industrial/darkblue": {
+  "vars": {
+   "colour": "dark blue",
+   "effectDesc": "Produces one-use fireproofing potions.",
+   "plasmarequired": 6,
+   "itempath": {
+    "$type": "/obj/item/slimepotion/fireproof"
+   }
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/industrial/darkpurple": {
+  "vars": {
+   "colour": "dark purple",
+   "effectDesc": "Produces plasma... for plasma.",
+   "plasmarequired": 10,
+   "itempath": {
+    "$type": "/obj/item/stack/sheet/mineral/plasma"
+   }
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/industrial/gold": {
+  "vars": {
+   "colour": "gold",
+   "effectDesc": "Produces random coins.",
+   "plasmarequired": 10
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/industrial/green": {
+  "vars": {
+   "colour": "green",
+   "effectDesc": "Produces self-use-only slime jelly autoinjectors.",
+   "plasmarequired": 7,
+   "itempath": {
+    "$type": "/obj/item/slimecrossbeaker/autoinjector/slimejelly"
+   }
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/industrial/grey": {
+  "vars": {
+   "colour": "grey",
+   "effectDesc": "Produces monkey cubes.",
+   "itempath": {
+    "$type": "/obj/item/reagent_containers/food/snacks/monkeycube"
+   },
+   "itemamount": 5
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/industrial/lightpink": {
+  "vars": {
+   "colour": "light pink",
+   "effectDesc": "Produces heart shaped boxes that have candies in them.",
+   "plasmarequired": 3,
+   "itempath": {
+    "$type": "/obj/item/storage/fancy/heart_box"
+   }
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/industrial/metal": {
+  "vars": {
+   "colour": "metal",
+   "effectDesc": "Produces metal sheets.",
+   "plasmarequired": 3,
+   "itempath": {
+    "$type": "/obj/item/stack/sheet/metal/ten"
+   }
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/industrial/oil": {
+  "vars": {
+   "colour": "oil",
+   "effectDesc": "Produces IEDs.",
+   "plasmarequired": 4,
+   "itempath": {
+    "$type": "/obj/item/grenade/iedcasing"
+   }
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/industrial/orange": {
+  "vars": {
+   "colour": "orange",
+   "effectDesc": "Produces slime zippo lighters.",
+   "plasmarequired": 6,
+   "itempath": {
+    "$type": "/obj/item/lighter/slime"
+   }
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/industrial/pink": {
+  "vars": {
+   "colour": "pink",
+   "effectDesc": "Produces synthpax and space drug autoinjectors.",
+   "plasmarequired": 6,
+   "itempath": {
+    "$type": "/obj/item/slimecrossbeaker/autoinjector/peaceandlove"
+   }
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/industrial/purple": {
+  "vars": {
+   "colour": "purple",
+   "effectDesc": "Produces autoinjectors with regen jelly inside.",
+   "plasmarequired": 5,
+   "itempath": {
+    "$type": "/obj/item/slimecrossbeaker/autoinjector/regenpack"
+   }
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/industrial/pyrite": {
+  "vars": {
+   "colour": "pyrite",
+   "effectDesc": "Produces cans of spraypaint.",
+   "plasmarequired": 2,
+   "itempath": {
+    "$type": "/obj/item/toy/crayon/spraycan"
+   }
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/industrial/rainbow": {
+  "vars": {
+   "colour": "rainbow",
+   "effectDesc": "Produces random slime extracts.",
+   "plasmarequired": 5
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/industrial/red": {
+  "vars": {
+   "colour": "red",
+   "effectDesc": "Produces blood orbs.",
+   "plasmarequired": 5,
+   "itempath": {
+    "$type": "/obj/item/slimecrossbeaker/bloodpack"
+   }
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/industrial/sepia": {
+  "vars": {
+   "colour": "sepia",
+   "effectDesc": "Produces cameras.",
+   "plasmarequired": 2,
+   "itempath": {
+    "$type": "/obj/item/camera"
+   }
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/industrial/silver": {
+  "vars": {
+   "colour": "silver",
+   "effectDesc": "Produces random food and drink items.",
+   "plasmarequired": 1
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/industrial/yellow": {
+  "vars": {
+   "colour": "yellow",
+   "effectDesc": "Produces high capacity power cells, which are not fully charged on creation.",
+   "plasmarequired": 5,
+   "itempath": {
+    "$type": "/obj/item/stock_parts/cell/high"
+   }
+  },
+  "parent": "/obj/item/slimecross/industrial"
+ },
+ "/obj/item/slimecross/prismatic": {
+  "vars": {
+   "name": "prismatic extract",
+   "desc": "It's constantly wet with a semi-transparent, colored goo.",
+   "effect": "prismatic",
+   "effectDesc": "When used it paints whatever it hits.",
+   "iconState": "prismatic",
+   "paintcolor": "#FFFFFF"
+  },
+  "parent": "/obj/item/slimecross"
+ },
+ "/obj/item/slimecross/prismatic/adamantine": {
+  "vars": {
+   "paintcolor": "#008B8B",
+   "colour": "adamantine"
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/prismatic/black": {
+  "vars": {
+   "paintcolor": "#000000",
+   "colour": "black"
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/prismatic/blue": {
+  "vars": {
+   "paintcolor": "#ADD8E6",
+   "colour": "blue"
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/prismatic/bluespace": {
+  "vars": {
+   "paintcolor": "#32CD32",
+   "colour": "bluespace"
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/prismatic/cerulean": {
+  "vars": {
+   "paintcolor": "#2956B2",
+   "colour": "cerulean"
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/prismatic/darkblue": {
+  "vars": {
+   "paintcolor": "#0000FF",
+   "colour": "dark blue"
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/prismatic/darkpurple": {
+  "vars": {
+   "paintcolor": "#551A8B",
+   "colour": "dark purple"
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/prismatic/gold": {
+  "vars": {
+   "paintcolor": "#FFD700",
+   "colour": "gold"
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/prismatic/green": {
+  "vars": {
+   "paintcolor": "#00FF00",
+   "colour": "green"
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/prismatic/grey": {
+  "vars": {
+   "colour": "grey",
+   "desc": "It's constantly wet with a pungent-smelling, clear chemical."
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/prismatic/lightpink": {
+  "vars": {
+   "paintcolor": "#FFB6C1",
+   "colour": "light pink"
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/prismatic/metal": {
+  "vars": {
+   "paintcolor": "#7E7E7E",
+   "colour": "metal"
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/prismatic/oil": {
+  "vars": {
+   "paintcolor": "#505050",
+   "colour": "oil"
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/prismatic/orange": {
+  "vars": {
+   "paintcolor": "#FFA500",
+   "colour": "orange"
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/prismatic/pink": {
+  "vars": {
+   "paintcolor": "#FF69B4",
+   "colour": "pink"
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/prismatic/purple": {
+  "vars": {
+   "paintcolor": "#B19CD9",
+   "colour": "purple"
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/prismatic/pyrite": {
+  "vars": {
+   "paintcolor": "#FAFAD2",
+   "colour": "pyrite"
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/prismatic/rainbow": {
+  "vars": {
+   "paintcolor": "#FFFFFF",
+   "colour": "rainbow"
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/prismatic/red": {
+  "vars": {
+   "paintcolor": "#FF0000",
+   "colour": "red"
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/prismatic/sepia": {
+  "vars": {
+   "paintcolor": "#704214",
+   "colour": "sepia"
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/prismatic/silver": {
+  "vars": {
+   "paintcolor": "#D3D3D3",
+   "colour": "silver"
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/prismatic/yellow": {
+  "vars": {
+   "paintcolor": "#FFFF00",
+   "colour": "yellow"
+  },
+  "parent": "/obj/item/slimecross/prismatic"
+ },
+ "/obj/item/slimecross/recurring": {
+  "vars": {
+   "name": "recurring extract",
+   "desc": "A tiny, glowing core, wrapped in several layers of goo.",
+   "effect": "recurring",
+   "iconState": "recurring",
+   "cooldown": 0,
+   "maxCooldown": 5
+  },
+  "parent": "/obj/item/slimecross"
+ },
+ "/obj/item/slimecross/recurring/adamantine": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/adamantine"
+   },
+   "colour": "adamantine",
+   "maxCooldown": 10
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/recurring/black": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/black"
+   },
+   "colour": "black"
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/recurring/blue": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/blue"
+   },
+   "colour": "blue"
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/recurring/bluespace": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/bluespace"
+   },
+   "colour": "bluespace"
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/recurring/cerulean": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/cerulean"
+   },
+   "colour": "cerulean"
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/recurring/darkblue": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/darkblue"
+   },
+   "colour": "dark blue"
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/recurring/darkpurple": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/darkpurple"
+   },
+   "colour": "dark purple",
+   "maxCooldown": 10
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/recurring/gold": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/gold"
+   },
+   "colour": "gold",
+   "maxCooldown": 15
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/recurring/green": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/green"
+   },
+   "colour": "green"
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/recurring/grey": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/grey"
+   },
+   "colour": "grey"
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/recurring/lightpink": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/lightpink"
+   },
+   "colour": "light pink"
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/recurring/metal": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/metal"
+   },
+   "colour": "metal",
+   "maxCooldown": 10
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/recurring/oil": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/oil"
+   },
+   "colour": "oil"
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/recurring/orange": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/orange"
+   },
+   "colour": "orange"
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/recurring/pink": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/pink"
+   },
+   "colour": "pink"
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/recurring/purple": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/purple"
+   },
+   "colour": "purple"
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/recurring/pyrite": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/pyrite"
+   },
+   "colour": "pyrite"
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/recurring/rainbow": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/rainbow"
+   },
+   "colour": "rainbow",
+   "maxCooldown": 20
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/recurring/red": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/red"
+   },
+   "colour": "red"
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/recurring/sepia": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/sepia"
+   },
+   "colour": "sepia",
+   "maxCooldown": 18
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/recurring/silver": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/silver"
+   },
+   "colour": "silver"
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/recurring/yellow": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/yellow"
+   },
+   "colour": "yellow",
+   "maxCooldown": 10
+  },
+  "parent": "/obj/item/slimecross/recurring"
+ },
+ "/obj/item/slimecross/regenerative": {
+  "vars": {
+   "name": "regenerative extract",
+   "desc": "It's filled with a milky substance, and pulses like a heartbeat.",
+   "effect": "regenerative",
+   "iconState": "regenerative"
+  },
+  "parent": "/obj/item/slimecross"
+ },
+ "/obj/item/slimecross/regenerative/adamantine": {
+  "vars": {
+   "colour": "adamantine",
+   "effectDesc": "Fully heals the target and boosts their armor."
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/regenerative/black": {
+  "vars": {
+   "colour": "black",
+   "effectDesc": "Fully heals the target and creates a duplicate of them, that drops dead soon after."
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/regenerative/blue": {
+  "vars": {
+   "colour": "blue",
+   "effectDesc": "Fully heals the target and makes the floor wet."
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/regenerative/bluespace": {
+  "vars": {
+   "colour": "bluespace",
+   "effectDesc": "Fully heals the target and teleports them to where this core was created."
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/regenerative/cerulean": {
+  "vars": {
+   "colour": "cerulean",
+   "effectDesc": "Fully heals the target and makes a second regenerative core with no special effects."
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/regenerative/darkblue": {
+  "vars": {
+   "colour": "dark blue",
+   "effectDesc": "Fully heals the target and fireproofs their clothes."
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/regenerative/darkpurple": {
+  "vars": {
+   "colour": "dark purple",
+   "effectDesc": "Fully heals the target and gives them purple clothing if they are naked."
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/regenerative/gold": {
+  "vars": {
+   "colour": "gold",
+   "effectDesc": "Fully heals the target and produces a random coin."
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/regenerative/green": {
+  "vars": {
+   "colour": "green",
+   "effectDesc": "Fully heals the target and changes the spieces or color of a slime or jellyperson."
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/regenerative/grey": {
+  "vars": {
+   "colour": "grey",
+   "effectDesc": "Fully heals the target and does nothing else."
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/regenerative/lightpink": {
+  "vars": {
+   "colour": "light pink",
+   "effectDesc": "Fully heals the target and also heals the user."
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/regenerative/metal": {
+  "vars": {
+   "colour": "metal",
+   "effectDesc": "Fully heals the target and encases the target in a locker."
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/regenerative/oil": {
+  "vars": {
+   "colour": "oil",
+   "effectDesc": "Fully heals the target and flashes everyone in sight."
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/regenerative/orange": {
+  "vars": {
+   "colour": "orange"
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/regenerative/pink": {
+  "vars": {
+   "colour": "pink",
+   "effectDesc": "Fully heals the target and injects them with some krokodil."
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/regenerative/purple": {
+  "vars": {
+   "colour": "purple",
+   "effectDesc": "Fully heals the target and injects them with some regen jelly."
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/regenerative/pyrite": {
+  "vars": {
+   "colour": "pyrite",
+   "effectDesc": "Fully heals and randomly colors the target."
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/regenerative/rainbow": {
+  "vars": {
+   "colour": "rainbow",
+   "effectDesc": "Fully heals the target and temporarily makes them immortal, but pacifistic."
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/regenerative/red": {
+  "vars": {
+   "colour": "red",
+   "effectDesc": "Fully heals the target and injects them with some ephedrine."
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/regenerative/sepia": {
+  "vars": {
+   "colour": "sepia",
+   "effectDesc": "Fully heals the target and stops time."
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/regenerative/silver": {
+  "vars": {
+   "colour": "silver",
+   "effectDesc": "Fully heals the target and makes their belly feel round and full."
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/regenerative/yellow": {
+  "vars": {
+   "colour": "yellow",
+   "effectDesc": "Fully heals the target and fully recharges a single item on the target."
+  },
+  "parent": "/obj/item/slimecross/regenerative"
+ },
+ "/obj/item/slimecross/reproductive": {
+  "vars": {
+   "name": "reproductive extract",
+   "desc": "It pulses with a strange hunger.",
+   "iconState": "reproductive",
+   "effect": "reproductive",
+   "effectDesc": "When fed monkey cubes it produces more extracts. Bio bag compatible as well.",
+   "extractType": {
+    "$type": "/obj/item/slime_extract/"
+   },
+   "cubesEaten": 0,
+   "lastProduce": 0,
+   "cooldown": 30
+  },
+  "parent": "/obj/item/slimecross"
+ },
+ "/obj/item/slimecross/reproductive/adamantine": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/adamantine"
+   },
+   "colour": "adamantine"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/reproductive/black": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/black"
+   },
+   "colour": "black"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/reproductive/blue": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/blue"
+   },
+   "colour": "blue"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/reproductive/bluespace": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/bluespace"
+   },
+   "colour": "bluespace"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/reproductive/cerulean": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/cerulean"
+   },
+   "colour": "cerulean"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/reproductive/darkblue": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/darkblue"
+   },
+   "colour": "dark blue"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/reproductive/darkpurple": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/darkpurple"
+   },
+   "colour": "dark purple"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/reproductive/gold": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/gold"
+   },
+   "colour": "gold"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/reproductive/green": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/green"
+   },
+   "colour": "green"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/reproductive/grey": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/grey"
+   },
+   "colour": "grey"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/reproductive/lightpink": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/lightpink"
+   },
+   "colour": "light pink"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/reproductive/metal": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/metal"
+   },
+   "colour": "metal"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/reproductive/oil": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/oil"
+   },
+   "colour": "oil"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/reproductive/orange": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/orange"
+   },
+   "colour": "orange"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/reproductive/pink": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/pink"
+   },
+   "colour": "pink"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/reproductive/purple": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/purple"
+   },
+   "colour": "purple"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/reproductive/pyrite": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/pyrite"
+   },
+   "colour": "pyrite"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/reproductive/rainbow": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/rainbow"
+   },
+   "colour": "rainbow"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/reproductive/red": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/red"
+   },
+   "colour": "red"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/reproductive/sepia": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/sepia"
+   },
+   "colour": "sepia"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/reproductive/silver": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/silver"
+   },
+   "colour": "silver"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/reproductive/yellow": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/yellow"
+   },
+   "colour": "yellow"
+  },
+  "parent": "/obj/item/slimecross/reproductive"
+ },
+ "/obj/item/slimecross/selfsustaining": {
+  "vars": {
+   "name": "self-sustaining extract",
+   "effect": "self-sustaining",
+   "iconState": "selfsustaining",
+   "extractType": {
+    "$type": "/obj/item/slime_extract"
+   }
+  },
+  "parent": "/obj/item/slimecross"
+ },
+ "/obj/item/slimecross/selfsustaining/adamantine": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/adamantine"
+   },
+   "colour": "adamantine"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/selfsustaining/black": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/black"
+   },
+   "colour": "black"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/selfsustaining/blue": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/blue"
+   },
+   "colour": "blue"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/selfsustaining/bluespace": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/bluespace"
+   },
+   "colour": "bluespace"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/selfsustaining/cerulean": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/cerulean"
+   },
+   "colour": "cerulean"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/selfsustaining/darkblue": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/darkblue"
+   },
+   "colour": "dark blue"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/selfsustaining/darkpurple": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/darkpurple"
+   },
+   "colour": "dark purple"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/selfsustaining/gold": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/gold"
+   },
+   "colour": "gold"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/selfsustaining/green": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/green"
+   },
+   "colour": "green"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/selfsustaining/grey": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/grey"
+   },
+   "colour": "grey"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/selfsustaining/lightpink": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/lightpink"
+   },
+   "colour": "light pink"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/selfsustaining/metal": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/metal"
+   },
+   "colour": "metal"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/selfsustaining/oil": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/oil"
+   },
+   "colour": "oil"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/selfsustaining/orange": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/orange"
+   },
+   "colour": "orange"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/selfsustaining/pink": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/pink"
+   },
+   "colour": "pink"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/selfsustaining/purple": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/purple"
+   },
+   "colour": "purple"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/selfsustaining/pyrite": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/pyrite"
+   },
+   "colour": "pyrite"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/selfsustaining/rainbow": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/rainbow"
+   },
+   "colour": "rainbow"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/selfsustaining/red": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/red"
+   },
+   "colour": "red"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/selfsustaining/sepia": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/sepia"
+   },
+   "colour": "sepia"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/selfsustaining/silver": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/silver"
+   },
+   "colour": "silver"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/selfsustaining/yellow": {
+  "vars": {
+   "extractType": {
+    "$type": "/obj/item/slime_extract/yellow"
+   },
+   "colour": "yellow"
+  },
+  "parent": "/obj/item/slimecross/selfsustaining"
+ },
+ "/obj/item/slimecross/stabilized": {
+  "vars": {
+   "name": "stabilized extract",
+   "desc": "It seems inert, but anything it touches glows softly...",
+   "effect": "stabilized",
+   "iconState": "stabilized"
+  },
+  "parent": "/obj/item/slimecross"
+ },
+ "/obj/item/slimecross/stabilized/adamantine": {
+  "vars": {
+   "colour": "adamantine",
+   "effectDesc": "Owner gains a slight boost in damage resistance to all types."
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ },
+ "/obj/item/slimecross/stabilized/black": {
+  "vars": {
+   "colour": "black",
+   "effectDesc": "While strangling someone, the owner's hands melt around their neck, draining their life in exchange for food and healing."
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ },
+ "/obj/item/slimecross/stabilized/blue": {
+  "vars": {
+   "colour": "blue",
+   "effectDesc": "Makes the owner immune to slipping on water, soap or foam. Space lube and ice are still too slippery."
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ },
+ "/obj/item/slimecross/stabilized/bluespace": {
+  "vars": {
+   "colour": "bluespace",
+   "effectDesc": "On a two minute cooldown, when the owner has taken enough damage, they are teleported to a safe place."
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ },
+ "/obj/item/slimecross/stabilized/cerulean": {
+  "vars": {
+   "colour": "cerulean",
+   "effectDesc": "Creates a duplicate of the owner. If the owner dies they will take control of the duplicate, unless the death was from beheading or gibbing."
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ },
+ "/obj/item/slimecross/stabilized/darkblue": {
+  "vars": {
+   "colour": "dark blue",
+   "effectDesc": "Slowly extinguishes the owner if they are on fire, also wets items like monkey cubes, creating a monkey."
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ },
+ "/obj/item/slimecross/stabilized/darkpurple": {
+  "vars": {
+   "colour": "dark purple",
+   "effectDesc": "Gives you burning fingertips, automatically cooking any microwavable food you hold."
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ },
+ "/obj/item/slimecross/stabilized/gold": {
+  "vars": {
+   "colour": "gold",
+   "effectDesc": "Creates a pet when held.",
+   "mobName": "Familiar"
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ },
+ "/obj/item/slimecross/stabilized/green": {
+  "vars": {
+   "colour": "green",
+   "effectDesc": "Changes the owner's name and appearance while holding this extract."
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ },
+ "/obj/item/slimecross/stabilized/grey": {
+  "vars": {
+   "colour": "grey",
+   "effectDesc": "Makes slimes friendly to the owner"
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ },
+ "/obj/item/slimecross/stabilized/lightpink": {
+  "vars": {
+   "colour": "light pink",
+   "effectDesc": "The owner moves at high speeds while holding this extract, also stabilizes anyone in critical condition around you using Epinephrine."
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ },
+ "/obj/item/slimecross/stabilized/metal": {
+  "vars": {
+   "colour": "metal",
+   "effectDesc": "Every 30 seconds, adds a sheet of material to a random stack in the owner's backpack."
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ },
+ "/obj/item/slimecross/stabilized/oil": {
+  "vars": {
+   "colour": "oil",
+   "effectDesc": "The owner will violently explode when they die while holding this extract."
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ },
+ "/obj/item/slimecross/stabilized/orange": {
+  "vars": {
+   "colour": "orange",
+   "effectDesc": "Passively tries to increase or decrease the owner's body temperature to normal"
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ },
+ "/obj/item/slimecross/stabilized/pink": {
+  "vars": {
+   "colour": "pink",
+   "effectDesc": "As long as no creatures are harmed in the owner's presense, they will not attack you. If the peace is broken it takes two minutes to restore."
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ },
+ "/obj/item/slimecross/stabilized/purple": {
+  "vars": {
+   "colour": "purple",
+   "effectDesc": "Provides a regeneration effect"
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ },
+ "/obj/item/slimecross/stabilized/pyrite": {
+  "vars": {
+   "colour": "pyrite",
+   "effectDesc": "Randomly colors the owner every few seconds."
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ },
+ "/obj/item/slimecross/stabilized/rainbow": {
+  "vars": {
+   "colour": "rainbow",
+   "effectDesc": "Accepts a regenerative extract and automatically uses it if the owner enters a critical condition."
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ },
+ "/obj/item/slimecross/stabilized/red": {
+  "vars": {
+   "colour": "red",
+   "effectDesc": "Nullifies all equipment based slowdowns."
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ },
+ "/obj/item/slimecross/stabilized/sepia": {
+  "vars": {
+   "colour": "sepia",
+   "effectDesc": "Randomly adjusts the owner's speed."
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ },
+ "/obj/item/slimecross/stabilized/silver": {
+  "vars": {
+   "colour": "silver",
+   "effectDesc": "Slows the rate at which the owner loses nutrition"
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ },
+ "/obj/item/slimecross/stabilized/yellow": {
+  "vars": {
+   "colour": "yellow",
+   "effectDesc": "Every ten seconds it recharges a device on the owner by 10%."
+  },
+  "parent": "/obj/item/slimecross/stabilized"
+ }
+}

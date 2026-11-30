@@ -1,0 +1,24 @@
+{
+ "/obj/machinery/reagentgrinder": {
+  "vars": {
+   "name": " All-In-One Grinder",
+   "desc": "From BlenderTech. Will It Blend? Let's test it out!",
+   "icon": "icons/obj/kitchen.dmi",
+   "iconState": "juicer1",
+   "layer": 2.9,
+   "usePower": 1,
+   "idlePowerUsage": 5,
+   "activePowerUsage": 100,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/reagentgrinder"
+   },
+   "passFlags": 1,
+   "resistanceFlags": 32,
+   "operating": false,
+   "beaker": null,
+   "limit": 10,
+   "speed": 1
+  },
+  "parent": "/obj/machinery"
+ }
+}

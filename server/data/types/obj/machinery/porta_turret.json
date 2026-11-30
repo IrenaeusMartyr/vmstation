@@ -1,0 +1,294 @@
+{
+ "/obj/machinery/porta_turret": {
+  "vars": {
+   "name": "turret",
+   "icon": "icons/obj/turrets.dmi",
+   "iconState": "turretCover",
+   "layer": 3,
+   "invisibility": 60,
+   "density": true,
+   "desc": "A covered turret that shoots at its enemies.",
+   "usePower": 1,
+   "idlePowerUsage": 50,
+   "activePowerUsage": 300,
+   "reqAccess": [
+    63
+   ],
+   "powerChannel": 1,
+   "baseIconState": "standard",
+   "scanRange": 7,
+   "base": null,
+   "raised": 0,
+   "raising": 0,
+   "maxIntegrity": 160,
+   "integrityFailure": 80,
+   "armor": {
+    "melee": 50,
+    "bullet": 30,
+    "laser": 30,
+    "energy": 30,
+    "bomb": 30,
+    "bio": 0,
+    "rad": 0,
+    "fire": 90,
+    "acid": 90
+   },
+   "locked": true,
+   "controllock": false,
+   "installation": {
+    "$type": "/obj/item/gun/energy/e_gun/turret"
+   },
+   "storedGun": null,
+   "gunCharge": 0,
+   "mode": 0,
+   "stunProjectile": null,
+   "lethalProjectile": null,
+   "reqpower": 500,
+   "alwaysUp": 0,
+   "hasCover": 1,
+   "cover": null,
+   "lastFired": 0,
+   "shotDelay": 15,
+   "checkRecords": 1,
+   "criminals": 1,
+   "authWeapons": 0,
+   "stunAll": 0,
+   "checkAnomalies": 1,
+   "shootUnloyal": 0,
+   "attacked": 0,
+   "on": true,
+   "faction": [
+    "turret"
+   ],
+   "cp": null,
+   "manualControl": false
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/porta_turret/ai": {
+  "vars": {
+   "faction": [
+    "silicon"
+   ]
+  },
+  "parent": "/obj/machinery/porta_turret"
+ },
+ "/obj/machinery/porta_turret/aux_base": {
+  "vars": {
+   "name": "perimeter defense turret",
+   "desc": "A plasma beam turret calibrated to defend outposts against non-humanoid fauna. It is more effective when exposed to the environment.",
+   "installation": null,
+   "lethalProjectile": {
+    "$type": "/obj/item/projectile/plasma/turret"
+   },
+   "lethalProjectileSound": "sound/weapons/plasma_cutter.ogg",
+   "mode": 1,
+   "faction": [
+    "neutral",
+    "silicon",
+    "turret"
+   ]
+  },
+  "parent": "/obj/machinery/porta_turret"
+ },
+ "/obj/machinery/porta_turret/centcom_shuttle": {
+  "vars": {
+   "installation": null,
+   "maxIntegrity": 260,
+   "alwaysUp": 1,
+   "usePower": 0,
+   "hasCover": 0,
+   "scanRange": 9,
+   "stunProjectile": {
+    "$type": "/obj/item/projectile/beam/laser"
+   },
+   "lethalProjectile": {
+    "$type": "/obj/item/projectile/beam/laser"
+   },
+   "lethalProjectileSound": "sound/weapons/plasma_cutter.ogg",
+   "stunProjectileSound": "sound/weapons/plasma_cutter.ogg",
+   "iconState": "syndie_off",
+   "baseIconState": "syndie",
+   "faction": [
+    "neutral",
+    "silicon",
+    "turret"
+   ],
+   "mode": 1
+  },
+  "parent": "/obj/machinery/porta_turret"
+ },
+ "/obj/machinery/porta_turret/centcom_shuttle/weak": {
+  "vars": {
+   "maxIntegrity": 120,
+   "integrityFailure": 60,
+   "name": "Old Laser Turret",
+   "desc": "A turret built with substandard parts and run down further with age. Still capable of delivering lethal lasers to the odd space carp, but not much else.",
+   "stunProjectile": {
+    "$type": "/obj/item/projectile/beam/weak/penetrator"
+   },
+   "lethalProjectile": {
+    "$type": "/obj/item/projectile/beam/weak/penetrator"
+   },
+   "faction": [
+    "neutral",
+    "silicon",
+    "turret"
+   ]
+  },
+  "parent": "/obj/machinery/porta_turret/centcom_shuttle"
+ },
+ "/obj/machinery/porta_turret/lasertag": {
+  "vars": {
+   "reqAccess": [
+    12,
+    46
+   ],
+   "checkRecords": 0,
+   "criminals": 0,
+   "authWeapons": 1,
+   "stunAll": 0,
+   "checkAnomalies": 0
+  },
+  "parent": "/obj/machinery/porta_turret"
+ },
+ "/obj/machinery/porta_turret/lasertag/blue": {
+  "vars": {
+   "installation": {
+    "$type": "/obj/item/gun/energy/laser/bluetag"
+   },
+   "teamColor": "blue"
+  },
+  "parent": "/obj/machinery/porta_turret/lasertag"
+ },
+ "/obj/machinery/porta_turret/lasertag/red": {
+  "vars": {
+   "installation": {
+    "$type": "/obj/item/gun/energy/laser/redtag"
+   },
+   "teamColor": "red"
+  },
+  "parent": "/obj/machinery/porta_turret/lasertag"
+ },
+ "/obj/machinery/porta_turret/syndicate": {
+  "vars": {
+   "installation": null,
+   "alwaysUp": 1,
+   "usePower": 0,
+   "hasCover": 0,
+   "scanRange": 9,
+   "reqAccess": [
+    150
+   ],
+   "mode": 1,
+   "stunProjectile": {
+    "$type": "/obj/item/projectile/bullet"
+   },
+   "lethalProjectile": {
+    "$type": "/obj/item/projectile/bullet"
+   },
+   "lethalProjectileSound": "sound/weapons/gunshot.ogg",
+   "stunProjectileSound": "sound/weapons/gunshot.ogg",
+   "iconState": "syndie_off",
+   "baseIconState": "syndie",
+   "faction": [
+    "Syndicate"
+   ],
+   "desc": "A ballistic machine gun auto-turret."
+  },
+  "parent": "/obj/machinery/porta_turret"
+ },
+ "/obj/machinery/porta_turret/syndicate/energy": {
+  "vars": {
+   "iconState": "standard_lethal",
+   "baseIconState": "standard",
+   "stunProjectile": {
+    "$type": "/obj/item/projectile/energy/electrode"
+   },
+   "stunProjectileSound": "sound/weapons/taser.ogg",
+   "lethalProjectile": {
+    "$type": "/obj/item/projectile/beam/laser"
+   },
+   "lethalProjectileSound": "sound/weapons/laser.ogg",
+   "desc": "An energy blaster auto-turret."
+  },
+  "parent": "/obj/machinery/porta_turret/syndicate"
+ },
+ "/obj/machinery/porta_turret/syndicate/energy/heavy": {
+  "vars": {
+   "iconState": "standard_lethal",
+   "baseIconState": "standard",
+   "stunProjectile": {
+    "$type": "/obj/item/projectile/energy/electrode"
+   },
+   "stunProjectileSound": "sound/weapons/taser.ogg",
+   "lethalProjectile": {
+    "$type": "/obj/item/projectile/beam/laser/heavylaser"
+   },
+   "lethalProjectileSound": "sound/weapons/lasercannonfire.ogg",
+   "desc": "An energy blaster auto-turret."
+  },
+  "parent": "/obj/machinery/porta_turret/syndicate/energy"
+ },
+ "/obj/machinery/porta_turret/syndicate/energy/raven": {
+  "vars": {
+   "stunProjectile": {
+    "$type": "/obj/item/projectile/beam/laser"
+   },
+   "stunProjectileSound": "sound/weapons/laser.ogg",
+   "faction": [
+    "neutral",
+    "silicon",
+    "turret"
+   ]
+  },
+  "parent": "/obj/machinery/porta_turret/syndicate/energy"
+ },
+ "/obj/machinery/porta_turret/syndicate/pod": {
+  "vars": {
+   "integrityFailure": 20,
+   "maxIntegrity": 40,
+   "stunProjectile": {
+    "$type": "/obj/item/projectile/bullet/syndicate_turret"
+   },
+   "lethalProjectile": {
+    "$type": "/obj/item/projectile/bullet/syndicate_turret"
+   }
+  },
+  "parent": "/obj/machinery/porta_turret/syndicate"
+ },
+ "/obj/machinery/porta_turret/syndicate/shuttle": {
+  "vars": {
+   "scanRange": 9,
+   "shotDelay": 3,
+   "stunProjectile": {
+    "$type": "/obj/item/projectile/bullet/p50/penetrator/shuttle"
+   },
+   "lethalProjectile": {
+    "$type": "/obj/item/projectile/bullet/p50/penetrator/shuttle"
+   },
+   "lethalProjectileSound": "sound/weapons/gunshot_smg.ogg",
+   "stunProjectileSound": "sound/weapons/gunshot_smg.ogg",
+   "armor": {
+    "melee": 50,
+    "bullet": 30,
+    "laser": 30,
+    "energy": 30,
+    "bomb": 80,
+    "bio": 0,
+    "rad": 0,
+    "fire": 90,
+    "acid": 90
+   }
+  },
+  "parent": "/obj/machinery/porta_turret/syndicate"
+ },
+ "/obj/machinery/porta_turret/syndicate/vehicle_turret": {
+  "vars": {
+   "name": "mounted turret",
+   "scanRange": 7,
+   "density": false
+  },
+  "parent": "/obj/machinery/porta_turret/syndicate"
+ }
+}

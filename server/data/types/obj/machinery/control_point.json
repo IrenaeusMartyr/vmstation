@@ -1,0 +1,14 @@
+{
+ "/obj/machinery/control_point": {
+  "vars": {
+   "name": "control point",
+   "desc": "You should capture this.",
+   "icon": "icons/obj/machines/dominator.dmi",
+   "iconState": "dominator",
+   "resistanceFlags": 64,
+   "team": "none",
+   "pointRate": 1
+  },
+  "parent": "/obj/machinery"
+ }
+}

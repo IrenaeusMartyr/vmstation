@@ -1,0 +1,603 @@
+{
+ "/obj/effect/turf_decal": {
+  "vars": {
+   "icon": "icons/turf/decals.dmi",
+   "iconState": "warningline",
+   "layer": 2.039
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/turf_decal/arrows": {
+  "vars": {
+   "iconState": "arrows"
+  },
+  "parent": "/obj/effect/turf_decal"
+ },
+ "/obj/effect/turf_decal/arrows/red": {
+  "vars": {
+   "iconState": "arrows_red"
+  },
+  "parent": "/obj/effect/turf_decal/arrows"
+ },
+ "/obj/effect/turf_decal/arrows/white": {
+  "vars": {
+   "iconState": "arrows_white"
+  },
+  "parent": "/obj/effect/turf_decal/arrows"
+ },
+ "/obj/effect/turf_decal/bot": {
+  "vars": {
+   "iconState": "bot"
+  },
+  "parent": "/obj/effect/turf_decal"
+ },
+ "/obj/effect/turf_decal/bot/left": {
+  "vars": {
+   "iconState": "bot_left"
+  },
+  "parent": "/obj/effect/turf_decal/bot"
+ },
+ "/obj/effect/turf_decal/bot/right": {
+  "vars": {
+   "iconState": "bot_right"
+  },
+  "parent": "/obj/effect/turf_decal/bot"
+ },
+ "/obj/effect/turf_decal/bot_red": {
+  "vars": {
+   "iconState": "bot_red"
+  },
+  "parent": "/obj/effect/turf_decal"
+ },
+ "/obj/effect/turf_decal/bot_red/left": {
+  "vars": {
+   "iconState": "bot_left_red"
+  },
+  "parent": "/obj/effect/turf_decal/bot_red"
+ },
+ "/obj/effect/turf_decal/bot_red/right": {
+  "vars": {
+   "iconState": "bot_right_red"
+  },
+  "parent": "/obj/effect/turf_decal/bot_red"
+ },
+ "/obj/effect/turf_decal/bot_white": {
+  "vars": {
+   "iconState": "bot_white"
+  },
+  "parent": "/obj/effect/turf_decal"
+ },
+ "/obj/effect/turf_decal/bot_white/left": {
+  "vars": {
+   "iconState": "bot_left_white"
+  },
+  "parent": "/obj/effect/turf_decal/bot_white"
+ },
+ "/obj/effect/turf_decal/bot_white/right": {
+  "vars": {
+   "iconState": "bot_right_white"
+  },
+  "parent": "/obj/effect/turf_decal/bot_white"
+ },
+ "/obj/effect/turf_decal/box": {
+  "vars": {
+   "iconState": "box"
+  },
+  "parent": "/obj/effect/turf_decal"
+ },
+ "/obj/effect/turf_decal/box/corners": {
+  "vars": {
+   "iconState": "box_corners"
+  },
+  "parent": "/obj/effect/turf_decal/box"
+ },
+ "/obj/effect/turf_decal/box/red": {
+  "vars": {
+   "iconState": "box_red"
+  },
+  "parent": "/obj/effect/turf_decal/box"
+ },
+ "/obj/effect/turf_decal/box/red/corners": {
+  "vars": {
+   "iconState": "box_corners_red"
+  },
+  "parent": "/obj/effect/turf_decal/box/red"
+ },
+ "/obj/effect/turf_decal/box/white": {
+  "vars": {
+   "iconState": "box_white"
+  },
+  "parent": "/obj/effect/turf_decal/box"
+ },
+ "/obj/effect/turf_decal/box/white/corners": {
+  "vars": {
+   "iconState": "box_corners_white"
+  },
+  "parent": "/obj/effect/turf_decal/box/white"
+ },
+ "/obj/effect/turf_decal/caution": {
+  "vars": {
+   "iconState": "caution"
+  },
+  "parent": "/obj/effect/turf_decal"
+ },
+ "/obj/effect/turf_decal/caution/red": {
+  "vars": {
+   "iconState": "caution_red"
+  },
+  "parent": "/obj/effect/turf_decal/caution"
+ },
+ "/obj/effect/turf_decal/caution/stand_clear": {
+  "vars": {
+   "iconState": "stand_clear"
+  },
+  "parent": "/obj/effect/turf_decal/caution"
+ },
+ "/obj/effect/turf_decal/caution/stand_clear/red": {
+  "vars": {
+   "iconState": "stand_clear_red"
+  },
+  "parent": "/obj/effect/turf_decal/caution/stand_clear"
+ },
+ "/obj/effect/turf_decal/caution/stand_clear/white": {
+  "vars": {
+   "iconState": "stand_clear_white"
+  },
+  "parent": "/obj/effect/turf_decal/caution/stand_clear"
+ },
+ "/obj/effect/turf_decal/caution/white": {
+  "vars": {
+   "iconState": "caution_white"
+  },
+  "parent": "/obj/effect/turf_decal/caution"
+ },
+ "/obj/effect/turf_decal/delivery": {
+  "vars": {
+   "iconState": "delivery"
+  },
+  "parent": "/obj/effect/turf_decal"
+ },
+ "/obj/effect/turf_decal/delivery/red": {
+  "vars": {
+   "iconState": "delivery_red"
+  },
+  "parent": "/obj/effect/turf_decal/delivery"
+ },
+ "/obj/effect/turf_decal/delivery/white": {
+  "vars": {
+   "iconState": "delivery_white"
+  },
+  "parent": "/obj/effect/turf_decal/delivery"
+ },
+ "/obj/effect/turf_decal/loading_area": {
+  "vars": {
+   "iconState": "loadingarea"
+  },
+  "parent": "/obj/effect/turf_decal"
+ },
+ "/obj/effect/turf_decal/loading_area/red": {
+  "vars": {
+   "iconState": "loadingarea_red"
+  },
+  "parent": "/obj/effect/turf_decal/loading_area"
+ },
+ "/obj/effect/turf_decal/loading_area/white": {
+  "vars": {
+   "iconState": "loadingarea_white"
+  },
+  "parent": "/obj/effect/turf_decal/loading_area"
+ },
+ "/obj/effect/turf_decal/plaque": {
+  "vars": {
+   "iconState": "plaque"
+  },
+  "parent": "/obj/effect/turf_decal"
+ },
+ "/obj/effect/turf_decal/raven": {
+  "vars": {},
+  "parent": "/obj/effect/turf_decal"
+ },
+ "/obj/effect/turf_decal/raven/eight": {
+  "vars": {
+   "iconState": "RAVEN8"
+  },
+  "parent": "/obj/effect/turf_decal/raven"
+ },
+ "/obj/effect/turf_decal/raven/five": {
+  "vars": {
+   "iconState": "RAVEN5"
+  },
+  "parent": "/obj/effect/turf_decal/raven"
+ },
+ "/obj/effect/turf_decal/raven/four": {
+  "vars": {
+   "iconState": "RAVEN4"
+  },
+  "parent": "/obj/effect/turf_decal/raven"
+ },
+ "/obj/effect/turf_decal/raven/nine": {
+  "vars": {
+   "iconState": "RAVEN9"
+  },
+  "parent": "/obj/effect/turf_decal/raven"
+ },
+ "/obj/effect/turf_decal/raven/one": {
+  "vars": {
+   "iconState": "RAVEN1"
+  },
+  "parent": "/obj/effect/turf_decal/raven"
+ },
+ "/obj/effect/turf_decal/raven/seven": {
+  "vars": {
+   "iconState": "RAVEN7"
+  },
+  "parent": "/obj/effect/turf_decal/raven"
+ },
+ "/obj/effect/turf_decal/raven/six": {
+  "vars": {
+   "iconState": "RAVEN6"
+  },
+  "parent": "/obj/effect/turf_decal/raven"
+ },
+ "/obj/effect/turf_decal/raven/three": {
+  "vars": {
+   "iconState": "RAVEN3"
+  },
+  "parent": "/obj/effect/turf_decal/raven"
+ },
+ "/obj/effect/turf_decal/raven/two": {
+  "vars": {
+   "iconState": "RAVEN2"
+  },
+  "parent": "/obj/effect/turf_decal/raven"
+ },
+ "/obj/effect/turf_decal/raven_ship_sign": {
+  "vars": {
+   "iconState": "RAVEN2"
+  },
+  "parent": "/obj/effect/turf_decal"
+ },
+ "/obj/effect/turf_decal/sand": {
+  "vars": {
+   "iconState": "sandyfloor"
+  },
+  "parent": "/obj/effect/turf_decal"
+ },
+ "/obj/effect/turf_decal/sand/plating": {
+  "vars": {
+   "iconState": "sandyplating"
+  },
+  "parent": "/obj/effect/turf_decal/sand"
+ },
+ "/obj/effect/turf_decal/snowdin_station_sign": {
+  "vars": {
+   "iconState": "AOP1"
+  },
+  "parent": "/obj/effect/turf_decal"
+ },
+ "/obj/effect/turf_decal/snowdin_station_sign/five": {
+  "vars": {
+   "iconState": "AOP5"
+  },
+  "parent": "/obj/effect/turf_decal/snowdin_station_sign"
+ },
+ "/obj/effect/turf_decal/snowdin_station_sign/four": {
+  "vars": {
+   "iconState": "AOP4"
+  },
+  "parent": "/obj/effect/turf_decal/snowdin_station_sign"
+ },
+ "/obj/effect/turf_decal/snowdin_station_sign/seven": {
+  "vars": {
+   "iconState": "AOP7"
+  },
+  "parent": "/obj/effect/turf_decal/snowdin_station_sign"
+ },
+ "/obj/effect/turf_decal/snowdin_station_sign/six": {
+  "vars": {
+   "iconState": "AOP6"
+  },
+  "parent": "/obj/effect/turf_decal/snowdin_station_sign"
+ },
+ "/obj/effect/turf_decal/snowdin_station_sign/three": {
+  "vars": {
+   "iconState": "AOP3"
+  },
+  "parent": "/obj/effect/turf_decal/snowdin_station_sign"
+ },
+ "/obj/effect/turf_decal/snowdin_station_sign/two": {
+  "vars": {
+   "iconState": "AOP2"
+  },
+  "parent": "/obj/effect/turf_decal/snowdin_station_sign"
+ },
+ "/obj/effect/turf_decal/snowdin_station_sign/up": {
+  "vars": {
+   "iconState": "AOPU1"
+  },
+  "parent": "/obj/effect/turf_decal/snowdin_station_sign"
+ },
+ "/obj/effect/turf_decal/snowdin_station_sign/up/five": {
+  "vars": {
+   "iconState": "AOPU5"
+  },
+  "parent": "/obj/effect/turf_decal/snowdin_station_sign/up"
+ },
+ "/obj/effect/turf_decal/snowdin_station_sign/up/four": {
+  "vars": {
+   "iconState": "AOPU4"
+  },
+  "parent": "/obj/effect/turf_decal/snowdin_station_sign/up"
+ },
+ "/obj/effect/turf_decal/snowdin_station_sign/up/seven": {
+  "vars": {
+   "iconState": "AOPU7"
+  },
+  "parent": "/obj/effect/turf_decal/snowdin_station_sign/up"
+ },
+ "/obj/effect/turf_decal/snowdin_station_sign/up/six": {
+  "vars": {
+   "iconState": "AOPU6"
+  },
+  "parent": "/obj/effect/turf_decal/snowdin_station_sign/up"
+ },
+ "/obj/effect/turf_decal/snowdin_station_sign/up/three": {
+  "vars": {
+   "iconState": "AOPU3"
+  },
+  "parent": "/obj/effect/turf_decal/snowdin_station_sign/up"
+ },
+ "/obj/effect/turf_decal/snowdin_station_sign/up/two": {
+  "vars": {
+   "iconState": "AOPU2"
+  },
+  "parent": "/obj/effect/turf_decal/snowdin_station_sign/up"
+ },
+ "/obj/effect/turf_decal/stripes": {
+  "vars": {},
+  "parent": "/obj/effect/turf_decal"
+ },
+ "/obj/effect/turf_decal/stripes/asteroid": {
+  "vars": {},
+  "parent": "/obj/effect/turf_decal/stripes"
+ },
+ "/obj/effect/turf_decal/stripes/asteroid/box": {
+  "vars": {
+   "iconState": "ast_warn_box"
+  },
+  "parent": "/obj/effect/turf_decal/stripes/asteroid"
+ },
+ "/obj/effect/turf_decal/stripes/asteroid/corner": {
+  "vars": {
+   "iconState": "ast_warn_corner"
+  },
+  "parent": "/obj/effect/turf_decal/stripes/asteroid"
+ },
+ "/obj/effect/turf_decal/stripes/asteroid/end": {
+  "vars": {
+   "iconState": "ast_warn_end"
+  },
+  "parent": "/obj/effect/turf_decal/stripes/asteroid"
+ },
+ "/obj/effect/turf_decal/stripes/asteroid/full": {
+  "vars": {
+   "iconState": "ast_warn_full"
+  },
+  "parent": "/obj/effect/turf_decal/stripes/asteroid"
+ },
+ "/obj/effect/turf_decal/stripes/asteroid/line": {
+  "vars": {
+   "iconState": "ast_warn"
+  },
+  "parent": "/obj/effect/turf_decal/stripes/asteroid"
+ },
+ "/obj/effect/turf_decal/stripes/box": {
+  "vars": {
+   "iconState": "warn_box"
+  },
+  "parent": "/obj/effect/turf_decal/stripes"
+ },
+ "/obj/effect/turf_decal/stripes/corner": {
+  "vars": {
+   "iconState": "warninglinecorner"
+  },
+  "parent": "/obj/effect/turf_decal/stripes"
+ },
+ "/obj/effect/turf_decal/stripes/end": {
+  "vars": {
+   "iconState": "warn_end"
+  },
+  "parent": "/obj/effect/turf_decal/stripes"
+ },
+ "/obj/effect/turf_decal/stripes/full": {
+  "vars": {
+   "iconState": "warn_full"
+  },
+  "parent": "/obj/effect/turf_decal/stripes"
+ },
+ "/obj/effect/turf_decal/stripes/line": {
+  "vars": {
+   "iconState": "warningline"
+  },
+  "parent": "/obj/effect/turf_decal/stripes"
+ },
+ "/obj/effect/turf_decal/stripes/red": {
+  "vars": {},
+  "parent": "/obj/effect/turf_decal/stripes"
+ },
+ "/obj/effect/turf_decal/stripes/red/box": {
+  "vars": {
+   "iconState": "warn_box_red"
+  },
+  "parent": "/obj/effect/turf_decal/stripes/red"
+ },
+ "/obj/effect/turf_decal/stripes/red/corner": {
+  "vars": {
+   "iconState": "warninglinecorner_red"
+  },
+  "parent": "/obj/effect/turf_decal/stripes/red"
+ },
+ "/obj/effect/turf_decal/stripes/red/end": {
+  "vars": {
+   "iconState": "warn_end_red"
+  },
+  "parent": "/obj/effect/turf_decal/stripes/red"
+ },
+ "/obj/effect/turf_decal/stripes/red/full": {
+  "vars": {
+   "iconState": "warn_full_red"
+  },
+  "parent": "/obj/effect/turf_decal/stripes/red"
+ },
+ "/obj/effect/turf_decal/stripes/red/line": {
+  "vars": {
+   "iconState": "warningline_red"
+  },
+  "parent": "/obj/effect/turf_decal/stripes/red"
+ },
+ "/obj/effect/turf_decal/stripes/white": {
+  "vars": {},
+  "parent": "/obj/effect/turf_decal/stripes"
+ },
+ "/obj/effect/turf_decal/stripes/white/box": {
+  "vars": {
+   "iconState": "warn_box_white"
+  },
+  "parent": "/obj/effect/turf_decal/stripes/white"
+ },
+ "/obj/effect/turf_decal/stripes/white/corner": {
+  "vars": {
+   "iconState": "warninglinecorner_white"
+  },
+  "parent": "/obj/effect/turf_decal/stripes/white"
+ },
+ "/obj/effect/turf_decal/stripes/white/end": {
+  "vars": {
+   "iconState": "warn_end_white"
+  },
+  "parent": "/obj/effect/turf_decal/stripes/white"
+ },
+ "/obj/effect/turf_decal/stripes/white/full": {
+  "vars": {
+   "iconState": "warn_full_white"
+  },
+  "parent": "/obj/effect/turf_decal/stripes/white"
+ },
+ "/obj/effect/turf_decal/stripes/white/line": {
+  "vars": {
+   "iconState": "warningline_white"
+  },
+  "parent": "/obj/effect/turf_decal/stripes/white"
+ },
+ "/obj/effect/turf_decal/tile": {
+  "vars": {
+   "name": "tile decal",
+   "iconState": "tile_corner",
+   "layer": 2.031,
+   "alpha": 110
+  },
+  "parent": "/obj/effect/turf_decal"
+ },
+ "/obj/effect/turf_decal/tile/bar": {
+  "vars": {
+   "name": "bar corner",
+   "color": "#791500",
+   "alpha": 130
+  },
+  "parent": "/obj/effect/turf_decal/tile"
+ },
+ "/obj/effect/turf_decal/tile/blue": {
+  "vars": {
+   "name": "blue corner",
+   "color": "#52B4E9"
+  },
+  "parent": "/obj/effect/turf_decal/tile"
+ },
+ "/obj/effect/turf_decal/tile/brown": {
+  "vars": {
+   "name": "brown corner",
+   "color": "#A46106"
+  },
+  "parent": "/obj/effect/turf_decal/tile"
+ },
+ "/obj/effect/turf_decal/tile/green": {
+  "vars": {
+   "name": "green corner",
+   "color": "#9FED58"
+  },
+  "parent": "/obj/effect/turf_decal/tile"
+ },
+ "/obj/effect/turf_decal/tile/neutral": {
+  "vars": {
+   "name": "neutral corner",
+   "color": "#D4D4D4",
+   "alpha": 50
+  },
+  "parent": "/obj/effect/turf_decal/tile"
+ },
+ "/obj/effect/turf_decal/tile/purple": {
+  "vars": {
+   "name": "purple corner",
+   "color": "#D381C9"
+  },
+  "parent": "/obj/effect/turf_decal/tile"
+ },
+ "/obj/effect/turf_decal/tile/red": {
+  "vars": {
+   "name": "red corner",
+   "color": "#DE3A3A"
+  },
+  "parent": "/obj/effect/turf_decal/tile"
+ },
+ "/obj/effect/turf_decal/tile/yellow": {
+  "vars": {
+   "name": "yellow corner",
+   "color": "#EFB341"
+  },
+  "parent": "/obj/effect/turf_decal/tile"
+ },
+ "/obj/effect/turf_decal/weather": {
+  "vars": {
+   "name": "sandy floor",
+   "iconState": "sandyfloor"
+  },
+  "parent": "/obj/effect/turf_decal"
+ },
+ "/obj/effect/turf_decal/weather/dirt": {
+  "vars": {
+   "name": "dirt siding",
+   "icon": "icons/turf/decals.dmi",
+   "iconState": "dirt_side"
+  },
+  "parent": "/obj/effect/turf_decal/weather"
+ },
+ "/obj/effect/turf_decal/weather/sand": {
+  "vars": {
+   "name": "sand siding",
+   "icon": "icons/misc/beach.dmi",
+   "iconState": "sand_side"
+  },
+  "parent": "/obj/effect/turf_decal/weather"
+ },
+ "/obj/effect/turf_decal/weather/sand/light": {
+  "vars": {
+   "iconState": "lightsand_side"
+  },
+  "parent": "/obj/effect/turf_decal/weather/sand"
+ },
+ "/obj/effect/turf_decal/weather/snow": {
+  "vars": {
+   "name": "snowy floor",
+   "iconState": "snowyfloor"
+  },
+  "parent": "/obj/effect/turf_decal/weather"
+ },
+ "/obj/effect/turf_decal/weather/snow/corner": {
+  "vars": {
+   "name": "snow corner piece",
+   "icon": "icons/turf/snow.dmi",
+   "iconState": "snow_corner"
+  },
+  "parent": "/obj/effect/turf_decal/weather/snow"
+ }
+}

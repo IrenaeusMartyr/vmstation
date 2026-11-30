@@ -1,0 +1,25 @@
+{
+ "/obj/item/rcd_upgrade": {
+  "vars": {
+   "name": "RCD advanced design disk",
+   "desc": "It seems to be empty.",
+   "icon": "icons/obj/module.dmi",
+   "iconState": "datadisk3"
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/rcd_upgrade/frames": {
+  "vars": {
+   "desc": "It contains the design for machine frames and computer frames.",
+   "upgrade": 1
+  },
+  "parent": "/obj/item/rcd_upgrade"
+ },
+ "/obj/item/rcd_upgrade/simple_circuits": {
+  "vars": {
+   "desc": "It contains the design for firelock, air alarm, fire alarm, apc circuits and crap power cells.",
+   "upgrade": 2
+  },
+  "parent": "/obj/item/rcd_upgrade"
+ }
+}

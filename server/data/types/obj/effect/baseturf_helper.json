@@ -1,0 +1,100 @@
+{
+ "/obj/effect/baseturf_helper": {
+  "vars": {
+   "name": "baseturf editor",
+   "icon": "icons/effects/mapping_helpers.dmi",
+   "iconState": "",
+   "layer": 12
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/baseturf_helper/asteroid": {
+  "vars": {
+   "name": "asteroid baseturf editor",
+   "baseturf": {
+    "$type": "/turf/open/floor/plating/asteroid"
+   }
+  },
+  "parent": "/obj/effect/baseturf_helper"
+ },
+ "/obj/effect/baseturf_helper/asteroid/airless": {
+  "vars": {
+   "name": "asteroid airless baseturf editor",
+   "baseturf": {
+    "$type": "/turf/open/floor/plating/asteroid/airless"
+   }
+  },
+  "parent": "/obj/effect/baseturf_helper/asteroid"
+ },
+ "/obj/effect/baseturf_helper/asteroid/basalt": {
+  "vars": {
+   "name": "asteroid basalt baseturf editor",
+   "baseturf": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt"
+   }
+  },
+  "parent": "/obj/effect/baseturf_helper/asteroid"
+ },
+ "/obj/effect/baseturf_helper/asteroid/snow": {
+  "vars": {
+   "name": "asteroid snow baseturf editor",
+   "baseturf": {
+    "$type": "/turf/open/floor/plating/asteroid/snow"
+   }
+  },
+  "parent": "/obj/effect/baseturf_helper/asteroid"
+ },
+ "/obj/effect/baseturf_helper/beach": {
+  "vars": {},
+  "parent": "/obj/effect/baseturf_helper"
+ },
+ "/obj/effect/baseturf_helper/beach/sand": {
+  "vars": {
+   "name": "beach sand baseturf editor",
+   "baseturf": {
+    "$type": "/turf/open/floor/plating/beach/sand"
+   }
+  },
+  "parent": "/obj/effect/baseturf_helper/beach"
+ },
+ "/obj/effect/baseturf_helper/beach/water": {
+  "vars": {
+   "name": "water baseturf editor",
+   "baseturf": {
+    "$type": "/turf/open/floor/plating/beach/water"
+   }
+  },
+  "parent": "/obj/effect/baseturf_helper/beach"
+ },
+ "/obj/effect/baseturf_helper/lava": {
+  "vars": {
+   "name": "lava baseturf editor",
+   "baseturf": {
+    "$type": "/turf/open/lava/smooth"
+   }
+  },
+  "parent": "/obj/effect/baseturf_helper"
+ },
+ "/obj/effect/baseturf_helper/lava_land": {
+  "vars": {},
+  "parent": "/obj/effect/baseturf_helper"
+ },
+ "/obj/effect/baseturf_helper/lava_land/surface": {
+  "vars": {
+   "name": "lavaland baseturf editor",
+   "baseturf": {
+    "$type": "/turf/open/lava/smooth/lava_land_surface"
+   }
+  },
+  "parent": "/obj/effect/baseturf_helper/lava_land"
+ },
+ "/obj/effect/baseturf_helper/space": {
+  "vars": {
+   "name": "space baseturf editor",
+   "baseturf": {
+    "$type": "/turf/open/space"
+   }
+  },
+  "parent": "/obj/effect/baseturf_helper"
+ }
+}

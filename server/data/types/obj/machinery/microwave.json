@@ -1,0 +1,30 @@
+{
+ "/obj/machinery/microwave": {
+  "vars": {
+   "name": "microwave oven",
+   "desc": "Cooks and boils stuff.",
+   "icon": "icons/obj/kitchen.dmi",
+   "iconState": "mw",
+   "layer": 2.9,
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 5,
+   "activePowerUsage": 100,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/microwave"
+   },
+   "passFlags": 1,
+   "lightColor": "#E1E17D",
+   "lightPower": 3,
+   "wireDisabled": false,
+   "operating": false,
+   "dirty": 0,
+   "dirtyAnimPlaying": false,
+   "broken": 0,
+   "maxNOfItems": 10,
+   "efficiency": 0,
+   "ingredients": []
+  },
+  "parent": "/obj/machinery"
+ }
+}

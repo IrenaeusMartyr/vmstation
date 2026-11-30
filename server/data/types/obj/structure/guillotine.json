@@ -1,0 +1,22 @@
+{
+ "/obj/structure/guillotine": {
+  "vars": {
+   "name": "guillotine",
+   "desc": "A large structure used to remove the heads of traitors and treasonists.",
+   "icon": "icons/obj/guillotine.dmi",
+   "iconState": "guillotine_raised",
+   "canBuckle": true,
+   "anchored": true,
+   "density": true,
+   "maxBuckledMobs": 1,
+   "buckleLying": false,
+   "bucklePreventsPull": true,
+   "layer": 4.1,
+   "bladeStatus": 1,
+   "bladeSharpness": 10,
+   "killCount": 0,
+   "currentAction": 0
+  },
+  "parent": "/obj/structure"
+ }
+}

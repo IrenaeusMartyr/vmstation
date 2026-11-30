@@ -1,0 +1,6 @@
+{
+ "/datum/chatmessage": {
+  "vars": {},
+  "parent": "/datum"
+ }
+}

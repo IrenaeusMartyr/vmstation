@@ -1,0 +1,16 @@
+{
+ "/obj/machinery/paystand": {
+  "vars": {
+   "name": "unregistered pay stand",
+   "desc": "See title.",
+   "icon": "icons/obj/economy.dmi",
+   "iconState": "card_scanner",
+   "density": true,
+   "anchored": true,
+   "locked": false,
+   "signalerThreshold": 0,
+   "amountDeposited": 0
+  },
+  "parent": "/obj/machinery"
+ }
+}

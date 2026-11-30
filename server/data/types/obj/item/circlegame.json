@@ -1,0 +1,16 @@
+{
+ "/obj/item/circlegame": {
+  "vars": {
+   "name": "circled hand",
+   "desc": "If somebody looks at this while it's below your waist, you get to bop them.",
+   "iconState": "madeyoulook",
+   "force": 0,
+   "throwforce": 0,
+   "itemFlags": 576,
+   "attackVerb": [
+    "bopped"
+   ]
+  },
+  "parent": "/obj/item"
+ }
+}

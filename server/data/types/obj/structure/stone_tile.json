@@ -1,0 +1,161 @@
+{
+ "/obj/structure/stone_tile": {
+  "vars": {
+   "name": "stone tile",
+   "icon": "icons/turf/boss_floors.dmi",
+   "iconState": "pristine_tile1",
+   "layer": 2.04,
+   "anchored": true,
+   "resistanceFlags": 115,
+   "tileKey": "pristine_tile",
+   "tileRandomSpriteMax": 24,
+   "fallOnCross": 0,
+   "fallen": false,
+   "falling": false
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/stone_tile/block": {
+  "vars": {
+   "name": "stone block",
+   "iconState": "pristine_block1",
+   "tileKey": "pristine_block",
+   "tileRandomSpriteMax": 4
+  },
+  "parent": "/obj/structure/stone_tile"
+ },
+ "/obj/structure/stone_tile/block/burnt": {
+  "vars": {
+   "name": "burnt stone block",
+   "iconState": "burnt_block1",
+   "tileKey": "burnt_block"
+  },
+  "parent": "/obj/structure/stone_tile/block"
+ },
+ "/obj/structure/stone_tile/block/cracked": {
+  "vars": {
+   "name": "cracked stone block",
+   "iconState": "cracked_block1",
+   "tileKey": "cracked_block"
+  },
+  "parent": "/obj/structure/stone_tile/block"
+ },
+ "/obj/structure/stone_tile/burnt": {
+  "vars": {
+   "name": "burnt stone tile",
+   "iconState": "burnt_tile1",
+   "tileKey": "burnt_tile"
+  },
+  "parent": "/obj/structure/stone_tile"
+ },
+ "/obj/structure/stone_tile/center": {
+  "vars": {
+   "name": "stone center tile",
+   "iconState": "pristine_center1",
+   "tileKey": "pristine_center",
+   "tileRandomSpriteMax": 4
+  },
+  "parent": "/obj/structure/stone_tile"
+ },
+ "/obj/structure/stone_tile/center/burnt": {
+  "vars": {
+   "name": "burnt stone center tile",
+   "iconState": "burnt_center1",
+   "tileKey": "burnt_center"
+  },
+  "parent": "/obj/structure/stone_tile/center"
+ },
+ "/obj/structure/stone_tile/center/cracked": {
+  "vars": {
+   "name": "cracked stone center tile",
+   "iconState": "cracked_center1",
+   "tileKey": "cracked_center"
+  },
+  "parent": "/obj/structure/stone_tile/center"
+ },
+ "/obj/structure/stone_tile/cracked": {
+  "vars": {
+   "name": "cracked stone tile",
+   "iconState": "cracked_tile1",
+   "tileKey": "cracked_tile"
+  },
+  "parent": "/obj/structure/stone_tile"
+ },
+ "/obj/structure/stone_tile/slab": {
+  "vars": {
+   "name": "stone slab",
+   "iconState": "pristine_slab1",
+   "tileKey": "pristine_slab",
+   "tileRandomSpriteMax": 4
+  },
+  "parent": "/obj/structure/stone_tile"
+ },
+ "/obj/structure/stone_tile/slab/burnt": {
+  "vars": {
+   "name": "burnt stone slab",
+   "iconState": "burnt_slab1",
+   "tileKey": "burnt_slab"
+  },
+  "parent": "/obj/structure/stone_tile/slab"
+ },
+ "/obj/structure/stone_tile/slab/cracked": {
+  "vars": {
+   "name": "cracked stone slab",
+   "iconState": "cracked_slab1",
+   "tileKey": "cracked_slab",
+   "tileRandomSpriteMax": 1
+  },
+  "parent": "/obj/structure/stone_tile/slab"
+ },
+ "/obj/structure/stone_tile/surrounding": {
+  "vars": {
+   "name": "stone surrounding slab",
+   "iconState": "pristine_surrounding1",
+   "tileKey": "pristine_surrounding",
+   "tileRandomSpriteMax": 2
+  },
+  "parent": "/obj/structure/stone_tile"
+ },
+ "/obj/structure/stone_tile/surrounding/burnt": {
+  "vars": {
+   "name": "burnt stone surrounding slab",
+   "iconState": "burnt_surrounding1",
+   "tileKey": "burnt_surrounding"
+  },
+  "parent": "/obj/structure/stone_tile/surrounding"
+ },
+ "/obj/structure/stone_tile/surrounding/cracked": {
+  "vars": {
+   "name": "cracked stone surrounding slab",
+   "iconState": "cracked_surrounding1",
+   "tileKey": "cracked_surrounding",
+   "tileRandomSpriteMax": 1
+  },
+  "parent": "/obj/structure/stone_tile/surrounding"
+ },
+ "/obj/structure/stone_tile/surrounding_tile": {
+  "vars": {
+   "name": "stone surrounding tile",
+   "iconState": "pristine_surrounding_tile1",
+   "tileKey": "pristine_surrounding_tile",
+   "tileRandomSpriteMax": 2
+  },
+  "parent": "/obj/structure/stone_tile"
+ },
+ "/obj/structure/stone_tile/surrounding_tile/burnt": {
+  "vars": {
+   "name": "burnt stone surrounding tile",
+   "iconState": "burnt_surrounding_tile1",
+   "tileKey": "burnt_surrounding_tile"
+  },
+  "parent": "/obj/structure/stone_tile/surrounding_tile"
+ },
+ "/obj/structure/stone_tile/surrounding_tile/cracked": {
+  "vars": {
+   "name": "cracked stone surrounding tile",
+   "iconState": "cracked_surrounding_tile1",
+   "tileKey": "cracked_surrounding_tile"
+  },
+  "parent": "/obj/structure/stone_tile/surrounding_tile"
+ }
+}

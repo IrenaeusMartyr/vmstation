@@ -1,0 +1,18 @@
+{
+ "/obj/item/implantpad": {
+  "vars": {
+   "name": "implant pad",
+   "desc": "Used to modify implants.",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "implantpad-0",
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "throwSpeed": 3,
+   "throwRange": 5,
+   "wClass": 2,
+   "case": null
+  },
+  "parent": "/obj/item"
+ }
+}

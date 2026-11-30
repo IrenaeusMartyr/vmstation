@@ -1,0 +1,469 @@
+{
+ "/obj/structure/flora": {
+  "vars": {
+   "resistanceFlags": 4,
+   "maxIntegrity": 150,
+   "anchored": true
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/flora/ash": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "layer": 2.75,
+   "icon": "icons/obj/lavaland/ash_flora.dmi",
+   "iconState": "l_mushroom",
+   "name": "large mushrooms",
+   "desc": "A number of large mushrooms, covered in a faint layer of ash and what can only be spores.",
+   "harvestedName": "shortened mushrooms",
+   "harvestedDesc": "Some quickly regrowing mushrooms, formerly known to be quite large.",
+   "needsSharpHarvest": true,
+   "harvest": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/shavings"
+   },
+   "harvestAmountLow": 1,
+   "harvestAmountHigh": 3,
+   "harvestTime": 60,
+   "harvestMessageLow": "You pick a mushroom, but fail to collect many shavings from its cap.",
+   "harvestMessageMed": "You pick a mushroom, carefully collecting the shavings from its cap.",
+   "harvestMessageHigh": "You harvest and collect shavings from several mushroom caps.",
+   "harvested": false,
+   "regrowthTimeLow": {
+    "$raw": "8 MINUTES"
+   },
+   "regrowthTimeHigh": {
+    "$raw": "16 MINUTES"
+   }
+  },
+  "parent": "/obj/structure/flora"
+ },
+ "/obj/structure/flora/ash/cacti": {
+  "vars": {
+   "iconState": "cactus",
+   "name": "fruiting cacti",
+   "desc": "Several prickly cacti, brimming with ripe fruit and covered in a thin layer of ash.",
+   "harvestedName": "cacti",
+   "harvestedDesc": "A bunch of prickly cacti. You can see fruits slowly growing beneath the covering of ash.",
+   "harvest": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/cactus_fruit"
+   },
+   "needsSharpHarvest": false,
+   "harvestAmountHigh": 2,
+   "harvestTime": 10,
+   "harvestMessageLow": "You pick a cactus fruit.",
+   "harvestMessageMed": "You pick several cactus fruit.",
+   "harvestMessageHigh": "You pick a pair of cactus fruit.",
+   "regrowthTimeLow": 4800,
+   "regrowthTimeHigh": 7200
+  },
+  "parent": "/obj/structure/flora/ash"
+ },
+ "/obj/structure/flora/ash/cap_shroom": {
+  "vars": {
+   "iconState": "r_mushroom",
+   "name": "tall mushrooms",
+   "desc": "Several mushrooms, the larger of which have a ring of conks at the midpoint of their stems.",
+   "harvestedName": "small mushrooms",
+   "harvestedDesc": "Several small mushrooms near the stumps of what likely were larger mushrooms.",
+   "harvest": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_cap"
+   },
+   "harvestAmountHigh": 4,
+   "harvestTime": 50,
+   "harvestMessageLow": "You slice the cap off a mushroom.",
+   "harvestMessageMed": "You slice off a few conks from the larger mushrooms.",
+   "harvestMessageHigh": "You slice off a number of caps and conks from these mushrooms.",
+   "regrowthTimeLow": 3000,
+   "regrowthTimeHigh": 5400
+  },
+  "parent": "/obj/structure/flora/ash"
+ },
+ "/obj/structure/flora/ash/leaf_shroom": {
+  "vars": {
+   "iconState": "s_mushroom",
+   "name": "leafy mushrooms",
+   "desc": "A number of mushrooms, each of which surrounds a greenish sporangium with a number of leaf-like structures.",
+   "harvestedName": "leafless mushrooms",
+   "harvestedDesc": "A bunch of formerly-leafed mushrooms, with their sporangiums exposed. Scandalous?",
+   "harvest": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_leaf"
+   },
+   "needsSharpHarvest": false,
+   "harvestAmountHigh": 4,
+   "harvestTime": 20,
+   "harvestMessageLow": "You pluck a single, suitable leaf.",
+   "harvestMessageMed": "You pluck a number of leaves, leaving a few unsuitable ones.",
+   "harvestMessageHigh": "You pluck quite a lot of suitable leaves.",
+   "regrowthTimeLow": 2400,
+   "regrowthTimeHigh": 6000
+  },
+  "parent": "/obj/structure/flora/ash"
+ },
+ "/obj/structure/flora/ash/stem_shroom": {
+  "vars": {
+   "iconState": "t_mushroom",
+   "name": "numerous mushrooms",
+   "desc": "A large number of mushrooms, some of which have long, fleshy stems. They're radiating light!",
+   "lightRange": 1.5,
+   "lightPower": 2.1,
+   "harvestedName": "tiny mushrooms",
+   "harvestedDesc": "A few tiny mushrooms around larger stumps. You can already see them growing back.",
+   "harvest": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_stem"
+   },
+   "harvestAmountHigh": 4,
+   "harvestTime": 40,
+   "harvestMessageLow": "You pick and slice the cap off a mushroom, leaving the stem.",
+   "harvestMessageMed": "You pick and decapitate several mushrooms for their stems.",
+   "harvestMessageHigh": "You acquire a number of stems from these mushrooms.",
+   "regrowthTimeLow": 3000,
+   "regrowthTimeHigh": 6000
+  },
+  "parent": "/obj/structure/flora/ash"
+ },
+ "/obj/structure/flora/ash/tall_shroom": {
+  "vars": {
+   "regrowthTimeLow": 4200
+  },
+  "parent": "/obj/structure/flora/ash"
+ },
+ "/obj/structure/flora/ausbushes": {
+  "vars": {
+   "name": "bush",
+   "desc": "Some kind of plant.",
+   "icon": "icons/obj/flora/ausflora.dmi",
+   "iconState": "firstbush_1"
+  },
+  "parent": "/obj/structure/flora"
+ },
+ "/obj/structure/flora/ausbushes/brflowers": {
+  "vars": {
+   "iconState": "brflowers_1"
+  },
+  "parent": "/obj/structure/flora/ausbushes"
+ },
+ "/obj/structure/flora/ausbushes/fernybush": {
+  "vars": {
+   "iconState": "fernybush_1"
+  },
+  "parent": "/obj/structure/flora/ausbushes"
+ },
+ "/obj/structure/flora/ausbushes/fullgrass": {
+  "vars": {
+   "iconState": "fullgrass_1"
+  },
+  "parent": "/obj/structure/flora/ausbushes"
+ },
+ "/obj/structure/flora/ausbushes/genericbush": {
+  "vars": {
+   "iconState": "genericbush_1"
+  },
+  "parent": "/obj/structure/flora/ausbushes"
+ },
+ "/obj/structure/flora/ausbushes/grassybush": {
+  "vars": {
+   "iconState": "grassybush_1"
+  },
+  "parent": "/obj/structure/flora/ausbushes"
+ },
+ "/obj/structure/flora/ausbushes/lavendergrass": {
+  "vars": {
+   "iconState": "lavendergrass_1"
+  },
+  "parent": "/obj/structure/flora/ausbushes"
+ },
+ "/obj/structure/flora/ausbushes/leafybush": {
+  "vars": {
+   "iconState": "leafybush_1"
+  },
+  "parent": "/obj/structure/flora/ausbushes"
+ },
+ "/obj/structure/flora/ausbushes/palebush": {
+  "vars": {
+   "iconState": "palebush_1"
+  },
+  "parent": "/obj/structure/flora/ausbushes"
+ },
+ "/obj/structure/flora/ausbushes/pointybush": {
+  "vars": {
+   "iconState": "pointybush_1"
+  },
+  "parent": "/obj/structure/flora/ausbushes"
+ },
+ "/obj/structure/flora/ausbushes/ppflowers": {
+  "vars": {
+   "iconState": "ppflowers_1"
+  },
+  "parent": "/obj/structure/flora/ausbushes"
+ },
+ "/obj/structure/flora/ausbushes/reedbush": {
+  "vars": {
+   "iconState": "reedbush_1"
+  },
+  "parent": "/obj/structure/flora/ausbushes"
+ },
+ "/obj/structure/flora/ausbushes/sparsegrass": {
+  "vars": {
+   "iconState": "sparsegrass_1"
+  },
+  "parent": "/obj/structure/flora/ausbushes"
+ },
+ "/obj/structure/flora/ausbushes/stalkybush": {
+  "vars": {
+   "iconState": "stalkybush_1"
+  },
+  "parent": "/obj/structure/flora/ausbushes"
+ },
+ "/obj/structure/flora/ausbushes/sunnybush": {
+  "vars": {
+   "iconState": "sunnybush_1"
+  },
+  "parent": "/obj/structure/flora/ausbushes"
+ },
+ "/obj/structure/flora/ausbushes/ywflowers": {
+  "vars": {
+   "iconState": "ywflowers_1"
+  },
+  "parent": "/obj/structure/flora/ausbushes"
+ },
+ "/obj/structure/flora/bush": {
+  "vars": {
+   "name": "bush",
+   "desc": "Some type of shrub.",
+   "icon": "icons/obj/flora/snowflora.dmi",
+   "iconState": "snowbush1",
+   "anchored": true
+  },
+  "parent": "/obj/structure/flora"
+ },
+ "/obj/structure/flora/grass": {
+  "vars": {
+   "name": "grass",
+   "desc": "A patch of overgrown grass.",
+   "icon": "icons/obj/flora/snowflora.dmi",
+   "gender": {
+    "$raw": "PLURAL"
+   }
+  },
+  "parent": "/obj/structure/flora"
+ },
+ "/obj/structure/flora/grass/both": {
+  "vars": {
+   "iconState": "snowgrassall1"
+  },
+  "parent": "/obj/structure/flora/grass"
+ },
+ "/obj/structure/flora/grass/brown": {
+  "vars": {
+   "iconState": "snowgrass1bb"
+  },
+  "parent": "/obj/structure/flora/grass"
+ },
+ "/obj/structure/flora/grass/green": {
+  "vars": {
+   "iconState": "snowgrass1gb"
+  },
+  "parent": "/obj/structure/flora/grass"
+ },
+ "/obj/structure/flora/grass/jungle": {
+  "vars": {
+   "name": "jungle grass",
+   "desc": "Thick alien flora.",
+   "icon": "icons/obj/flora/jungleflora.dmi",
+   "iconState": "grassa"
+  },
+  "parent": "/obj/structure/flora/grass"
+ },
+ "/obj/structure/flora/grass/jungle/b": {
+  "vars": {
+   "iconState": "grassb"
+  },
+  "parent": "/obj/structure/flora/grass/jungle"
+ },
+ "/obj/structure/flora/junglebush": {
+  "vars": {
+   "name": "bush",
+   "desc": "A wild plant that is found in jungles.",
+   "icon": "icons/obj/flora/jungleflora.dmi",
+   "iconState": "busha"
+  },
+  "parent": "/obj/structure/flora"
+ },
+ "/obj/structure/flora/junglebush/b": {
+  "vars": {
+   "iconState": "bushb"
+  },
+  "parent": "/obj/structure/flora/junglebush"
+ },
+ "/obj/structure/flora/junglebush/c": {
+  "vars": {
+   "iconState": "bushc"
+  },
+  "parent": "/obj/structure/flora/junglebush"
+ },
+ "/obj/structure/flora/junglebush/large": {
+  "vars": {
+   "iconState": "bush",
+   "icon": "icons/obj/flora/largejungleflora.dmi",
+   "pixelX": -16,
+   "pixelY": -12,
+   "layer": 4.5
+  },
+  "parent": "/obj/structure/flora/junglebush"
+ },
+ "/obj/structure/flora/rock": {
+  "vars": {
+   "iconState": "basalt",
+   "desc": "A volcanic rock. Pioneers used to ride these babies for miles.",
+   "icon": "icons/obj/flora/rocks.dmi",
+   "resistanceFlags": 2,
+   "density": true
+  },
+  "parent": "/obj/structure/flora"
+ },
+ "/obj/structure/flora/rock/icy": {
+  "vars": {
+   "name": "icy rock",
+   "color": {
+    "$raw": "rgb(204,233,235)"
+   }
+  },
+  "parent": "/obj/structure/flora/rock"
+ },
+ "/obj/structure/flora/rock/jungle": {
+  "vars": {
+   "iconState": "rock",
+   "desc": "A pile of rocks.",
+   "icon": "icons/obj/flora/jungleflora.dmi",
+   "density": false
+  },
+  "parent": "/obj/structure/flora/rock"
+ },
+ "/obj/structure/flora/rock/pile": {
+  "vars": {
+   "iconState": "lavarocks",
+   "desc": "A pile of rocks."
+  },
+  "parent": "/obj/structure/flora/rock"
+ },
+ "/obj/structure/flora/rock/pile/icy": {
+  "vars": {
+   "name": "icey rocks",
+   "color": {
+    "$raw": "rgb(204,233,235)"
+   }
+  },
+  "parent": "/obj/structure/flora/rock/pile"
+ },
+ "/obj/structure/flora/rock/pile/largejungle": {
+  "vars": {
+   "name": "rocks",
+   "iconState": "rocks",
+   "icon": "icons/obj/flora/largejungleflora.dmi",
+   "density": false,
+   "pixelX": -16,
+   "pixelY": -16
+  },
+  "parent": "/obj/structure/flora/rock/pile"
+ },
+ "/obj/structure/flora/stump": {
+  "vars": {
+   "name": "stump",
+   "desc": "This represents our promise to the crew, and the station itself, to cut down as many trees as possible.",
+   "icon": "icons/obj/flora/pinetrees.dmi",
+   "iconState": "tree_stump",
+   "density": false,
+   "pixelX": -16
+  },
+  "parent": "/obj/structure/flora"
+ },
+ "/obj/structure/flora/tree": {
+  "vars": {
+   "name": "tree",
+   "desc": "A large tree.",
+   "density": true,
+   "pixelX": -16,
+   "layer": 5,
+   "logAmount": 10
+  },
+  "parent": "/obj/structure/flora"
+ },
+ "/obj/structure/flora/tree/dead": {
+  "vars": {
+   "icon": "icons/obj/flora/deadtrees.dmi",
+   "desc": "A dead tree. How it died, you know not.",
+   "iconState": "tree_1"
+  },
+  "parent": "/obj/structure/flora/tree"
+ },
+ "/obj/structure/flora/tree/jungle": {
+  "vars": {
+   "name": "tree",
+   "iconState": "tree",
+   "desc": "It's seriously hampering your view of the jungle.",
+   "icon": "icons/obj/flora/jungletrees.dmi",
+   "pixelX": -48,
+   "pixelY": -20
+  },
+  "parent": "/obj/structure/flora/tree"
+ },
+ "/obj/structure/flora/tree/jungle/small": {
+  "vars": {
+   "pixelY": 0,
+   "pixelX": -32,
+   "icon": "icons/obj/flora/jungletreesmall.dmi"
+  },
+  "parent": "/obj/structure/flora/tree/jungle"
+ },
+ "/obj/structure/flora/tree/palm": {
+  "vars": {
+   "icon": "icons/misc/beach2.dmi",
+   "desc": "A tree straight from the tropics.",
+   "iconState": "palm1"
+  },
+  "parent": "/obj/structure/flora/tree"
+ },
+ "/obj/structure/flora/tree/pine": {
+  "vars": {
+   "name": "pine tree",
+   "desc": "A coniferous pine tree.",
+   "icon": "icons/obj/flora/pinetrees.dmi",
+   "iconState": "pine_1",
+   "iconStates": [
+    "pine_1",
+    "pine_2",
+    "pine_3"
+   ]
+  },
+  "parent": "/obj/structure/flora/tree"
+ },
+ "/obj/structure/flora/tree/pine/xmas": {
+  "vars": {
+   "name": "xmas tree",
+   "desc": "A wondrous decorated Christmas tree.",
+   "iconState": "pine_c",
+   "iconStates": null
+  },
+  "parent": "/obj/structure/flora/tree/pine"
+ },
+ "/obj/structure/flora/tree/pine/xmas/presents": {
+  "vars": {
+   "iconState": "pinepresents",
+   "desc": "A wondrous decorated Christmas tree. It has presents!",
+   "giftType": {
+    "$type": "/obj/item/a_gift/anything"
+   },
+   "unlimited": false
+  },
+  "parent": "/obj/structure/flora/tree/pine/xmas"
+ },
+ "/obj/structure/flora/tree/pine/xmas/presents/unlimited": {
+  "vars": {
+   "desc": "A wonderous decorated Christmas tree. It has a seemly endless supply of presents!",
+   "unlimited": true
+  },
+  "parent": "/obj/structure/flora/tree/pine/xmas/presents"
+ }
+}

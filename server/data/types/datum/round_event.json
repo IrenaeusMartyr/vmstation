@@ -1,0 +1,697 @@
+{
+ "/datum/round_event": {
+  "vars": {
+   "processing": true,
+   "startWhen": 0,
+   "announceWhen": 0,
+   "endWhen": 0,
+   "activeFor": 0,
+   "currentPlayers": 0,
+   "fakeable": true
+  },
+  "parent": "/datum"
+ },
+ "/datum/round_event/anomaly": {
+  "vars": {
+   "anomalyPath": {
+    "$type": "/obj/effect/anomaly/flux"
+   },
+   "announceWhen": 1
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/anomaly/anomaly_bluespace": {
+  "vars": {
+   "startWhen": 3,
+   "announceWhen": 10,
+   "anomalyPath": {
+    "$type": "/obj/effect/anomaly/bluespace"
+   }
+  },
+  "parent": "/datum/round_event/anomaly"
+ },
+ "/datum/round_event/anomaly/anomaly_flux": {
+  "vars": {
+   "startWhen": 10,
+   "announceWhen": 3,
+   "anomalyPath": {
+    "$type": "/obj/effect/anomaly/flux"
+   }
+  },
+  "parent": "/datum/round_event/anomaly"
+ },
+ "/datum/round_event/anomaly/anomaly_grav": {
+  "vars": {
+   "startWhen": 3,
+   "announceWhen": 20,
+   "anomalyPath": {
+    "$type": "/obj/effect/anomaly/grav"
+   }
+  },
+  "parent": "/datum/round_event/anomaly"
+ },
+ "/datum/round_event/anomaly/anomaly_pyro": {
+  "vars": {
+   "startWhen": 3,
+   "announceWhen": 10,
+   "anomalyPath": {
+    "$type": "/obj/effect/anomaly/pyro"
+   }
+  },
+  "parent": "/datum/round_event/anomaly"
+ },
+ "/datum/round_event/anomaly/anomaly_vortex": {
+  "vars": {
+   "startWhen": 10,
+   "announceWhen": 3,
+   "anomalyPath": {
+    "$type": "/obj/effect/anomaly/bhole"
+   }
+  },
+  "parent": "/datum/round_event/anomaly"
+ },
+ "/datum/round_event/aurora_caelus": {
+  "vars": {
+   "announceWhen": 1,
+   "startWhen": 9,
+   "endWhen": 50,
+   "auroraColors": [
+    "#A2FF80",
+    "#A2FF8B",
+    "#A2FF96",
+    "#A2FFA5",
+    "#A2FFB6",
+    "#A2FFC7",
+    "#A2FFDE",
+    "#A2FFEE"
+   ],
+   "auroraProgress": 0
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/brain_trauma": {
+  "vars": {
+   "fakeable": false
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/brand_intelligence": {
+  "vars": {
+   "announceWhen": 21,
+   "endWhen": 1000,
+   "vendingMachines": [],
+   "infectedMachines": [],
+   "rampantSpeeches": [
+    "Try our aggressive new marketing strategies!",
+    "You should buy products to feed your lifestyle obsession!",
+    "Consume!",
+    "Your money can buy happiness!",
+    "Engage direct marketing!",
+    "Advertising is legalized lying! But don't let that put you off our great deals!",
+    "You don't want to buy anything? Yeah, well, I didn't want to buy your mom either."
+   ]
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/bureaucratic_error": {
+  "vars": {
+   "announceWhen": 1
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/camera_failure": {
+  "vars": {
+   "fakeable": false
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/carp_migration": {
+  "vars": {
+   "announceWhen": 3,
+   "startWhen": 50,
+   "hasAnnounced": false
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/communications_blackout": {
+  "vars": {
+   "announceWhen": 1
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/disease_outbreak": {
+  "vars": {
+   "announceWhen": 15,
+   "maxSeverity": 3
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/electrical_storm": {
+  "vars": {
+   "lightsoutAmount": 1,
+   "lightsoutRange": 25,
+   "announceWhen": 1
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/falsealarm": {
+  "vars": {
+   "announceWhen": 0,
+   "endWhen": 1,
+   "fakeable": false
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/ghost_role": {
+  "vars": {
+   "priorityCandidates": [],
+   "minimumRequired": 1,
+   "roleName": "debug rat with cancer",
+   "spawnedMobs": [],
+   "fakeable": false
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/ghost_role/abductor": {
+  "vars": {
+   "minimumRequired": 2,
+   "roleName": "abductor team",
+   "fakeable": false
+  },
+  "parent": "/datum/round_event/ghost_role"
+ },
+ "/datum/round_event/ghost_role/alien_infestation": {
+  "vars": {
+   "announceWhen": 400,
+   "minimumRequired": 1,
+   "roleName": "alien larva",
+   "spawncount": 1,
+   "fakeable": true
+  },
+  "parent": "/datum/round_event/ghost_role"
+ },
+ "/datum/round_event/ghost_role/blob": {
+  "vars": {
+   "announceWhen": -1,
+   "roleName": "blob overmind",
+   "fakeable": true
+  },
+  "parent": "/datum/round_event/ghost_role"
+ },
+ "/datum/round_event/ghost_role/devil": {
+  "vars": {
+   "successSpawn": 0,
+   "roleName": "devil",
+   "fakeable": false
+  },
+  "parent": "/datum/round_event/ghost_role"
+ },
+ "/datum/round_event/ghost_role/fugitives": {
+  "vars": {
+   "minimumRequired": 1,
+   "roleName": "fugitive",
+   "fakeable": false
+  },
+  "parent": "/datum/round_event/ghost_role"
+ },
+ "/datum/round_event/ghost_role/morph": {
+  "vars": {
+   "minimumRequired": 1,
+   "roleName": "morphling"
+  },
+  "parent": "/datum/round_event/ghost_role"
+ },
+ "/datum/round_event/ghost_role/nightmare": {
+  "vars": {
+   "minimumRequired": 1,
+   "roleName": "nightmare",
+   "fakeable": false
+  },
+  "parent": "/datum/round_event/ghost_role"
+ },
+ "/datum/round_event/ghost_role/ninja": {
+  "vars": {
+   "successSpawn": 0,
+   "roleName": "space ninja",
+   "minimumRequired": 1,
+   "giveObjectives": true
+  },
+  "parent": "/datum/round_event/ghost_role"
+ },
+ "/datum/round_event/ghost_role/operative": {
+  "vars": {
+   "minimumRequired": 1,
+   "roleName": "lone operative",
+   "fakeable": false
+  },
+  "parent": "/datum/round_event/ghost_role"
+ },
+ "/datum/round_event/ghost_role/revenant": {
+  "vars": {
+   "ignoreMobcheck": false,
+   "roleName": "revenant"
+  },
+  "parent": "/datum/round_event/ghost_role"
+ },
+ "/datum/round_event/ghost_role/sentience": {
+  "vars": {
+   "minimumRequired": 1,
+   "roleName": "random animal",
+   "animals": 1,
+   "one": "one",
+   "fakeable": true
+  },
+  "parent": "/datum/round_event/ghost_role"
+ },
+ "/datum/round_event/ghost_role/sentience/all": {
+  "vars": {
+   "one": "all",
+   "animals": 1e+31
+  },
+  "parent": "/datum/round_event/ghost_role/sentience"
+ },
+ "/datum/round_event/ghost_role/sentient_disease": {
+  "vars": {
+   "roleName": "sentient disease"
+  },
+  "parent": "/datum/round_event/ghost_role"
+ },
+ "/datum/round_event/ghost_role/slaughter": {
+  "vars": {
+   "minimumRequired": 1,
+   "roleName": "slaughter demon"
+  },
+  "parent": "/datum/round_event/ghost_role"
+ },
+ "/datum/round_event/ghost_role/space_dragon": {
+  "vars": {
+   "minimumRequired": 1,
+   "roleName": "Space Dragon",
+   "announceWhen": 10
+  },
+  "parent": "/datum/round_event/ghost_role"
+ },
+ "/datum/round_event/grey_tide": {
+  "vars": {
+   "announceWhen": 50,
+   "endWhen": 20,
+   "areasToOpen": [],
+   "potentialAreas": [
+    {
+     "$type": "/area/bridge"
+    },
+    {
+     "$type": "/area/engine"
+    },
+    {
+     "$type": "/area/medical"
+    },
+    {
+     "$type": "/area/security"
+    },
+    {
+     "$type": "/area/quartermaster"
+    },
+    {
+     "$type": "/area/science"
+    }
+   ],
+   "severity": 1
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/grid_check": {
+  "vars": {
+   "announceWhen": 1,
+   "startWhen": 1
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/immovable_rod": {
+  "vars": {
+   "announceWhen": 5
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/ion_storm": {
+  "vars": {
+   "replaceLawsetChance": 25,
+   "removeRandomLawChance": 10,
+   "removeDontImproveChance": 10,
+   "shuffleLawsChance": 10,
+   "botEmagChance": 10,
+   "announceEvent": 0,
+   "ionMessage": null,
+   "ionAnnounceChance": 33,
+   "announceWhen": 1
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/ion_storm/add_law_only": {
+  "vars": {
+   "replaceLawsetChance": 0,
+   "removeRandomLawChance": 0,
+   "removeDontImproveChance": 0,
+   "shuffleLawsChance": 0,
+   "botEmagChance": 0
+  },
+  "parent": "/datum/round_event/ion_storm"
+ },
+ "/datum/round_event/mass_hallucination": {
+  "vars": {
+   "fakeable": false
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/meteor_wave": {
+  "vars": {
+   "startWhen": 6,
+   "endWhen": 66,
+   "announceWhen": 1,
+   "waveName": "normal"
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/meteor_wave/catastrophic": {
+  "vars": {
+   "waveName": "catastrophic"
+  },
+  "parent": "/datum/round_event/meteor_wave"
+ },
+ "/datum/round_event/meteor_wave/major_dust": {
+  "vars": {
+   "waveName": "space dust"
+  },
+  "parent": "/datum/round_event/meteor_wave"
+ },
+ "/datum/round_event/meteor_wave/meaty": {
+  "vars": {
+   "waveName": "meaty"
+  },
+  "parent": "/datum/round_event/meteor_wave"
+ },
+ "/datum/round_event/meteor_wave/threatening": {
+  "vars": {
+   "waveName": "threatening"
+  },
+  "parent": "/datum/round_event/meteor_wave"
+ },
+ "/datum/round_event/mice_migration": {
+  "vars": {
+   "minimumMice": 5,
+   "maximumMice": 15
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/obsessed": {
+  "vars": {
+   "fakeable": false
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/pirates": {
+  "vars": {
+   "startWhen": 60,
+   "payoff": 0,
+   "payoffMin": 20000,
+   "paidOff": false,
+   "shipName": "Space Privateers Association",
+   "shuttleSpawned": false
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/portal_storm": {
+  "vars": {
+   "startWhen": 7,
+   "endWhen": 999,
+   "announceWhen": 1,
+   "bossSpawn": [],
+   "bossTypes": [],
+   "hostilesSpawn": [],
+   "hostileTypes": []
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/portal_storm/portal_storm_narsie": {
+  "vars": {
+   "bossTypes": {
+    "/mob/living/simple_animal/hostile/construct/builder": 6
+   },
+   "hostileTypes": {
+    "/mob/living/simple_animal/hostile/construct/armored/hostile": 8,
+    "/mob/living/simple_animal/hostile/construct/wraith/hostile": 6
+   }
+  },
+  "parent": "/datum/round_event/portal_storm"
+ },
+ "/datum/round_event/portal_storm/syndicate_shocktroop": {
+  "vars": {
+   "bossTypes": {
+    "/mob/living/simple_animal/hostile/syndicate/melee/space/stormtrooper": 2
+   },
+   "hostileTypes": {
+    "/mob/living/simple_animal/hostile/syndicate/melee/space": 8,
+    "/mob/living/simple_animal/hostile/syndicate/ranged/space": 2
+   }
+  },
+  "parent": "/datum/round_event/portal_storm"
+ },
+ "/datum/round_event/processor_overload": {
+  "vars": {
+   "announceWhen": 1
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/radiation_storm": {
+  "vars": {},
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/sandstorm": {
+  "vars": {
+   "startWhen": 1,
+   "endWhen": 150,
+   "announceWhen": 0,
+   "fakeable": false
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/santa": {
+  "vars": {},
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/shuttle_loan": {
+  "vars": {
+   "announceWhen": 1,
+   "endWhen": 500,
+   "dispatched": 0,
+   "dispatchType": 0,
+   "bonusPoints": 10000,
+   "thanksMsg": "The cargo shuttle should return in five minutes. Have some supply points for your trouble."
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/space_dust": {
+  "vars": {
+   "startWhen": 1,
+   "endWhen": 2,
+   "fakeable": false
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/spacevine": {
+  "vars": {
+   "fakeable": false
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/spawn_swarmer": {
+  "vars": {},
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/spider_infestation": {
+  "vars": {
+   "announceWhen": 400,
+   "spawncount": 1
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/spontaneous_appendicitis": {
+  "vars": {
+   "fakeable": false
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/vent_clog": {
+  "vars": {
+   "announceWhen": 1,
+   "startWhen": 5,
+   "endWhen": 35,
+   "interval": 2,
+   "vents": [],
+   "randomProbability": 1,
+   "reagentsAmount": 100,
+   "saferChems": [
+    {
+     "$type": "/datum/reagent/water"
+    },
+    {
+     "$type": "/datum/reagent/carbon"
+    },
+    {
+     "$type": "/datum/reagent/consumable/flour"
+    },
+    {
+     "$type": "/datum/reagent/space_cleaner"
+    },
+    {
+     "$type": "/datum/reagent/consumable/nutriment"
+    },
+    {
+     "$type": "/datum/reagent/consumable/condensedcapsaicin"
+    },
+    {
+     "$type": "/datum/reagent/drug/mushroomhallucinogen"
+    },
+    {
+     "$type": "/datum/reagent/lube"
+    },
+    {
+     "$type": "/datum/reagent/glitter/pink"
+    },
+    {
+     "$type": "/datum/reagent/cryptobiolin"
+    },
+    {
+     "$type": "/datum/reagent/toxin/plantbgone"
+    },
+    {
+     "$type": "/datum/reagent/blood"
+    },
+    {
+     "$type": "/datum/reagent/medicine/charcoal"
+    },
+    {
+     "$type": "/datum/reagent/drug/space_drugs"
+    },
+    {
+     "$type": "/datum/reagent/medicine/morphine"
+    },
+    {
+     "$type": "/datum/reagent/water/holywater"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol"
+    },
+    {
+     "$type": "/datum/reagent/consumable/hot_coco"
+    },
+    {
+     "$type": "/datum/reagent/toxin/acid"
+    },
+    {
+     "$type": "/datum/reagent/toxin/mindbreaker"
+    },
+    {
+     "$type": "/datum/reagent/toxin/rotatium"
+    },
+    {
+     "$type": "/datum/reagent/bluespace"
+    },
+    {
+     "$type": "/datum/reagent/pax"
+    },
+    {
+     "$type": "/datum/reagent/consumable/laughter"
+    },
+    {
+     "$type": "/datum/reagent/concentrated_barbers_aid"
+    },
+    {
+     "$type": "/datum/reagent/colorful_reagent"
+    },
+    {
+     "$type": "/datum/reagent/peaceborg/confuse"
+    },
+    {
+     "$type": "/datum/reagent/peaceborg/tire"
+    },
+    {
+     "$type": "/datum/reagent/consumable/sodiumchloride"
+    },
+    {
+     "$type": "/datum/reagent/consumable/ethanol/beer"
+    },
+    {
+     "$type": "/datum/reagent/hair_dye"
+    },
+    {
+     "$type": "/datum/reagent/consumable/sugar"
+    },
+    {
+     "$type": "/datum/reagent/glitter/white"
+    },
+    {
+     "$type": "/datum/reagent/growthserum"
+    }
+   ]
+  },
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/vent_clog/beer": {
+  "vars": {
+   "reagentsAmount": 100
+  },
+  "parent": "/datum/round_event/vent_clog"
+ },
+ "/datum/round_event/vent_clog/catastrophic": {
+  "vars": {
+   "randomProbability": 30,
+   "reagentsAmount": 250
+  },
+  "parent": "/datum/round_event/vent_clog"
+ },
+ "/datum/round_event/vent_clog/threatening": {
+  "vars": {
+   "randomProbability": 10,
+   "reagentsAmount": 200
+  },
+  "parent": "/datum/round_event/vent_clog"
+ },
+ "/datum/round_event/wizard": {
+  "vars": {},
+  "parent": "/datum/round_event"
+ },
+ "/datum/round_event/wizard/lava": {
+  "vars": {
+   "endWhen": 0,
+   "started": false
+  },
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wizard/magicarp": {
+  "vars": {
+   "announceWhen": 3,
+   "startWhen": 50
+  },
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wizard/petsplosion": {
+  "vars": {
+   "endWhen": 61,
+   "countdown": 0,
+   "mobsDuped": 0
+  },
+  "parent": "/datum/round_event/wizard"
+ },
+ "/datum/round_event/wormholes": {
+  "vars": {
+   "announceWhen": 10,
+   "endWhen": 60,
+   "pickTurfs": [],
+   "wormholes": [],
+   "shiftFrequency": 3,
+   "numberOfWormholes": 400
+  },
+  "parent": "/datum/round_event"
+ }
+}

@@ -1,0 +1,282 @@
+{
+ "/obj/effect/clockwork": {
+  "vars": {
+   "name": "meme machine",
+   "desc": "Still don't know what it is.",
+   "clockworkDesc": "A fabled artifact from beyond the stars. Contains concentrated meme essence.",
+   "icon": "icons/effects/clockwork_effects.dmi",
+   "iconState": "ratvars_flame",
+   "anchored": true,
+   "density": false,
+   "opacity": 0,
+   "resistanceFlags": 243
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/clockwork/city_of_cogs_rift": {
+  "vars": {
+   "name": "celestial rift",
+   "desc": "A stable bluespace rip. You're not sure it where leads.",
+   "clockworkDesc": "A one-way rift to the City of Cogs. Because it's linked to the Ark, it can't be closed.",
+   "iconState": "city_of_cogs_rift",
+   "resistanceFlags": 64,
+   "density": true,
+   "lightRange": 2,
+   "lightPower": 3,
+   "lightColor": "#6A4D2F"
+  },
+  "parent": "/obj/effect/clockwork"
+ },
+ "/obj/effect/clockwork/general_marker": {
+  "vars": {
+   "name": "general marker",
+   "desc": "Some big guy. For you.",
+   "clockworkDesc": "One of Ratvar's generals.",
+   "alpha": 200,
+   "layer": 11
+  },
+  "parent": "/obj/effect/clockwork"
+ },
+ "/obj/effect/clockwork/general_marker/inathneq": {
+  "vars": {
+   "name": "Inath-neq, the Resonant Cogwheel",
+   "desc": "A humanoid form blazing with blue fire. It radiates an aura of kindness and caring.",
+   "clockworkDesc": {
+    "$raw": "\"One of Ratvar's four generals. Before her current form, Inath-neq was a powerful warrior priestess commanding the Resonant Cogs, a sect of Ratvarian warriors renowned for"
+   },
+   "icon": "icons/effects/119x268.dmi",
+   "iconState": "inath-neq",
+   "pixelX": -59,
+   "pixelY": -134
+  },
+  "parent": "/obj/effect/clockwork/general_marker"
+ },
+ "/obj/effect/clockwork/general_marker/nezbere": {
+  "vars": {
+   "name": "Nezbere, the Brass Eidolon",
+   "desc": "A towering colossus clad in nigh-impenetrable brass armor. Its gaze is stern yet benevolent, even upon you.",
+   "clockworkDesc": {
+    "$raw": "\"One of Ratvar's four generals. Nezbere is responsible for the design, testing, and creation of everything in Ratvar's domain, and his loyalty to Ratvar knows no bounds."
+   },
+   "icon": "icons/effects/237x321.dmi",
+   "iconState": "nezbere",
+   "pixelX": -118,
+   "pixelY": -160
+  },
+  "parent": "/obj/effect/clockwork/general_marker"
+ },
+ "/obj/effect/clockwork/general_marker/nzcrentr": {
+  "vars": {
+   "name": "Nzcrentr, the Eternal Thunderbolt",
+   "desc": "A terrifying spiked construct crackling with perpetual lightning.",
+   "clockworkDesc": {
+    "$raw": "\"One of Ratvar's four generals. Before becoming one of Ratvar's generals, Nzcrentr sook out any and all sentient life to slaughter it for sport."
+   },
+   "icon": "icons/effects/274x385.dmi",
+   "iconState": "nzcrentr",
+   "pixelX": -137,
+   "pixelY": -145
+  },
+  "parent": "/obj/effect/clockwork/general_marker"
+ },
+ "/obj/effect/clockwork/general_marker/sevtug": {
+  "vars": {
+   "name": "Sevtug, the Formless Pariah",
+   "desc": "A sinister cloud of purple energy. Looking at it gives you a headache.",
+   "clockworkDesc": {
+    "$raw": "\"One of Ratvar's four generals. Sevtug taught him how to manipulate minds and is one of his oldest allies. Sevtug serves Ratvar loyally out of a hope that one day, he will"
+   },
+   "icon": "icons/effects/166x195.dmi",
+   "iconState": "sevtug",
+   "pixelX": -83,
+   "pixelY": -97
+  },
+  "parent": "/obj/effect/clockwork/general_marker"
+ },
+ "/obj/effect/clockwork/judicial_marker": {
+  "vars": {
+   "name": "judicial marker",
+   "desc": "You get the feeling that you shouldn't be standing here.",
+   "clockworkDesc": "A sigil that will soon erupt and smite any unenlightened nearby.",
+   "icon": "icons/effects/96x96.dmi",
+   "iconState": "",
+   "pixelX": -32,
+   "pixelY": -32,
+   "layer": 3.7
+  },
+  "parent": "/obj/effect/clockwork"
+ },
+ "/obj/effect/clockwork/overlay": {
+  "vars": {
+   "mouseOpacity": 0
+  },
+  "parent": "/obj/effect/clockwork"
+ },
+ "/obj/effect/clockwork/overlay/floor": {
+  "vars": {
+   "icon": "icons/turf/floors.dmi",
+   "iconState": "clockwork_floor",
+   "layer": 2,
+   "plane": -2
+  },
+  "parent": "/obj/effect/clockwork/overlay"
+ },
+ "/obj/effect/clockwork/overlay/floor/bloodcult": {
+  "vars": {
+   "iconState": "cult"
+  },
+  "parent": "/obj/effect/clockwork/overlay/floor"
+ },
+ "/obj/effect/clockwork/overlay/gateway_glow": {
+  "vars": {
+   "icon": "icons/effects/96x96.dmi",
+   "iconState": "clockwork_gateway_components",
+   "pixelX": -32,
+   "pixelY": -32,
+   "layer": 2.6,
+   "lightRange": 2,
+   "lightPower": 4,
+   "lightColor": "#6A4D2F"
+  },
+  "parent": "/obj/effect/clockwork/overlay"
+ },
+ "/obj/effect/clockwork/overlay/wall": {
+  "vars": {
+   "name": "clockwork wall",
+   "icon": "icons/turf/walls/clockwork_wall.dmi",
+   "iconState": "clockwork_wall",
+   "canSmoothWith": [
+    {
+     "$type": "/obj/effect/clockwork/overlay/wall"
+    },
+    {
+     "$type": "/obj/structure/falsewall/brass"
+    }
+   ],
+   "smooth": 1,
+   "layer": 2.05
+  },
+  "parent": "/obj/effect/clockwork/overlay"
+ },
+ "/obj/effect/clockwork/servant_blocker": {
+  "vars": {
+   "name": "glowing arrow",
+   "desc": "A faintly glowing image of an arrow on the ground. Convenient!",
+   "iconState": "servant_blocker",
+   "mouseOpacity": 0,
+   "anchored": true,
+   "density": true,
+   "CanAtmosPass": 0
+  },
+  "parent": "/obj/effect/clockwork"
+ },
+ "/obj/effect/clockwork/sigil": {
+  "vars": {
+   "name": "sigil",
+   "desc": "A strange set of markings drawn on the ground.",
+   "clockworkDesc": "A sigil of some purpose.",
+   "iconState": "sigil",
+   "layer": 2.5,
+   "alpha": 50,
+   "resistanceFlags": 0,
+   "affectsServants": false,
+   "statAffected": 0,
+   "sigilName": "Sigil",
+   "resistString": "glows blinding white",
+   "checkAntimagic": true,
+   "checkHoly": false
+  },
+  "parent": "/obj/effect/clockwork"
+ },
+ "/obj/effect/clockwork/sigil/submission": {
+  "vars": {
+   "name": "ominous sigil",
+   "desc": "A luminous golden sigil. Something about it really bothers you.",
+   "clockworkDesc": "A sigil that will enslave any non-Servant that remains on it for 8 seconds. Cannot penetrate mindshield implants.",
+   "iconState": "sigilsubmission",
+   "layer": 2.52,
+   "alpha": 125,
+   "color": "#FAE48C",
+   "lightRange": 2,
+   "lightPower": 0.9,
+   "lightColor": "#FAE48C",
+   "statAffected": 2,
+   "resistString": "glows faintly yellow",
+   "convertTime": 80,
+   "deleteOnFinish": true,
+   "sigilName": "Sigil of Submission",
+   "glowType": {
+    "$type": "/obj/effect/temp_visual/ratvar/sigil/submission"
+   }
+  },
+  "parent": "/obj/effect/clockwork/sigil"
+ },
+ "/obj/effect/clockwork/sigil/transgression": {
+  "vars": {
+   "name": "dull sigil",
+   "desc": "A dull, barely-visible golden sigil. It's as though light was carved into the ground.",
+   "icon": "icons/effects/clockwork_effects.dmi",
+   "clockworkDesc": "A sigil that will stun the next non-Servant to cross it.",
+   "iconState": "sigildull",
+   "layer": 2.56,
+   "alpha": 75,
+   "color": "#FAE48C",
+   "lightRange": 1.4,
+   "lightPower": 1,
+   "lightColor": "#FAE48C",
+   "sigilName": "Sigil of Transgression"
+  },
+  "parent": "/obj/effect/clockwork/sigil"
+ },
+ "/obj/effect/clockwork/sigil/transmission": {
+  "vars": {
+   "name": "suspicious sigil",
+   "desc": "A glowing orange sigil. The air around it feels staticky.",
+   "clockworkDesc": "A sigil that serves as power generation and a battery for clockwork structures, linked to all other sigils of its type.",
+   "iconState": "sigiltransmission",
+   "alpha": 50,
+   "color": "#EC8A2D",
+   "lightColor": "#EC8A2D",
+   "resistString": "glows faintly",
+   "sigilName": "Sigil of Transmission",
+   "affectsServants": true
+  },
+  "parent": "/obj/effect/clockwork/sigil"
+ },
+ "/obj/effect/clockwork/sigil/vitality": {
+  "vars": {
+   "name": "comforting sigil",
+   "desc": "A faint blue sigil. Looking at it makes you feel protected.",
+   "clockworkDesc": "A sigil that will drain non-Servants that remain on it. Servants that remain on it will be healed if it has any vitality drained.",
+   "iconState": "sigilvitality",
+   "layer": 2.54,
+   "alpha": 75,
+   "color": "#123456",
+   "affectsServants": true,
+   "statAffected": 3,
+   "resistString": "glows shimmering yellow",
+   "sigilName": "Vitality Matrix",
+   "reviveCost": 150,
+   "sigilActive": false,
+   "animationNumber": 3
+  },
+  "parent": "/obj/effect/clockwork/sigil"
+ },
+ "/obj/effect/clockwork/spatial_gateway": {
+  "vars": {
+   "name": "spatial gateway",
+   "desc": "A gently thrumming tear in reality.",
+   "clockworkDesc": "A gateway in reality.",
+   "iconState": "spatial_gateway",
+   "density": true,
+   "lightRange": 2,
+   "lightPower": 3,
+   "lightColor": "#6A4D2F",
+   "sender": true,
+   "bothWays": false,
+   "lifetime": 25,
+   "uses": 1
+  },
+  "parent": "/obj/effect/clockwork"
+ }
+}

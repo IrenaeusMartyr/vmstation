@@ -1,0 +1,17 @@
+{
+ "/obj/structure/fermenting_barrel": {
+  "vars": {
+   "name": "wooden barrel",
+   "desc": "A large wooden barrel. You can ferment fruits and such inside it, or just use it to hold liquid.",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "barrel",
+   "density": true,
+   "anchored": false,
+   "pressureResistance": 202.65,
+   "maxIntegrity": 300,
+   "open": false,
+   "speedMultiplier": 1
+  },
+  "parent": "/obj/structure"
+ }
+}

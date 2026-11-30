@@ -1,0 +1,11 @@
+{
+ "/datum/hSB": {
+  "vars": {
+   "owner": null,
+   "admin": 0,
+   "canisterinfo": null,
+   "hsbinfo": null
+  },
+  "parent": "/datum"
+ }
+}

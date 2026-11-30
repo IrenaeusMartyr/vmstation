@@ -1,0 +1,863 @@
+{
+ "/datum/antagonist": {
+  "vars": {
+   "name": "Antagonist",
+   "roundendCategory": "other antagonists",
+   "showInRoundend": true,
+   "preventRoundtypeConversion": true,
+   "silent": false,
+   "canCoexistWithOthers": true,
+   "typecacheDatumBlacklist": [],
+   "replaceBanned": true,
+   "objectives": [],
+   "antagMemory": "",
+   "canHijack": 0,
+   "showInAntagpanel": true,
+   "antagpanelCategory": "Uncategorized",
+   "showNameInCheckAntagonists": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/antagonist/abductee": {
+  "vars": {
+   "name": "Abductee",
+   "roundendCategory": "abductees",
+   "antagpanelCategory": "Abductee"
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/abductor": {
+  "vars": {
+   "name": "Abductor",
+   "roundendCategory": "abductors",
+   "antagpanelCategory": "Abductor",
+   "jobRank": "Abductor",
+   "showInAntagpanel": false
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/abductor/agent": {
+  "vars": {
+   "name": "Abductor Agent",
+   "subRole": "Agent",
+   "outfit": {
+    "$type": "/datum/outfit/abductor/agent"
+   },
+   "landmarkType": {
+    "$type": "/obj/effect/landmark/abductor/agent"
+   },
+   "greetText": "Use your stealth technology and equipment to incapacitate humans for your scientist to retrieve.",
+   "showInAntagpanel": true
+  },
+  "parent": "/datum/antagonist/abductor"
+ },
+ "/datum/antagonist/abductor/scientist": {
+  "vars": {
+   "name": "Abductor Scientist",
+   "subRole": "Scientist",
+   "outfit": {
+    "$type": "/datum/outfit/abductor/scientist"
+   },
+   "landmarkType": {
+    "$type": "/obj/effect/landmark/abductor/scientist"
+   },
+   "greetText": "Use your stealth technology and equipment to incapacitate humans for your scientist to retrieve.",
+   "showInAntagpanel": true
+  },
+  "parent": "/datum/antagonist/abductor"
+ },
+ "/datum/antagonist/ashwalker": {
+  "vars": {
+   "name": "Ash Walker",
+   "jobRank": "Lavaland",
+   "showInAntagpanel": false,
+   "preventRoundtypeConversion": false,
+   "antagpanelCategory": "Ash Walkers"
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/blob": {
+  "vars": {
+   "name": "Blob",
+   "roundendCategory": "blobs",
+   "antagpanelCategory": "Blob",
+   "jobRank": "Blob",
+   "startingPointsHumanBlob": 60,
+   "pointRateHumanBlob": 2
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/blood_contract": {
+  "vars": {
+   "name": "Blood Contract Target",
+   "showInRoundend": false,
+   "showInAntagpanel": false,
+   "showNameInCheckAntagonists": true,
+   "duration": {
+    "$raw": "2 MINUTES"
+   }
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/brainwashed": {
+  "vars": {
+   "name": "Brainwashed Victim",
+   "jobRank": "Brainwashed Victim",
+   "roundendCategory": "brainwashed victims",
+   "showInAntagpanel": true,
+   "antagpanelCategory": "Other",
+   "showNameInCheckAntagonists": true
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/brother": {
+  "vars": {
+   "name": "Brother",
+   "antagpanelCategory": "Brother",
+   "jobRank": "Blood Brother",
+   "specialRole": "Blood Brother",
+   "antagMoodlet": {
+    "$type": "/datum/mood_event/focused"
+   },
+   "canHijack": 1
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/changeling": {
+  "vars": {
+   "name": "Changeling",
+   "roundendCategory": "changelings",
+   "antagpanelCategory": "Changeling",
+   "jobRank": "Changeling",
+   "antagMoodlet": {
+    "$type": "/datum/mood_event/focused"
+   },
+   "youAreGreet": true,
+   "giveObjectives": true,
+   "teamMode": false,
+   "competitiveObjectives": false,
+   "storedProfiles": [],
+   "firstProf": null,
+   "dnaMax": 6,
+   "absorbedcount": 0,
+   "trueabsorbs": 0,
+   "chemCharges": 20,
+   "chemStorage": 75,
+   "chemRechargeRate": 1,
+   "chemRechargeSlowdown": 0,
+   "stingRange": 2,
+   "changelingID": "Changeling",
+   "geneticdamage": 0,
+   "wasAbsorbed": false,
+   "isabsorbing": 0,
+   "islinking": 0,
+   "geneticpoints": 10,
+   "purchasedpowers": [],
+   "mimicing": "",
+   "canrespec": false,
+   "changelingSpeak": 0
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/changeling/xenobio": {
+  "vars": {
+   "name": "Xenobio Changeling",
+   "giveObjectives": false,
+   "showInRoundend": false,
+   "youAreGreet": false
+  },
+  "parent": "/datum/antagonist/changeling"
+ },
+ "/datum/antagonist/clockcult": {
+  "vars": {
+   "name": "Clock Cultist",
+   "roundendCategory": "clock cultists",
+   "antagpanelCategory": "Clockcult",
+   "jobRank": "Servant of Ratvar",
+   "antagMoodlet": {
+    "$type": "/datum/mood_event/cult"
+   },
+   "hierophantNetwork": {
+    "$raw": "new()"
+   },
+   "makeTeam": true
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/clockcult/silent": {
+  "vars": {
+   "silent": true,
+   "showInAntagpanel": false
+  },
+  "parent": "/datum/antagonist/clockcult"
+ },
+ "/datum/antagonist/cult": {
+  "vars": {
+   "name": "Cultist",
+   "roundendCategory": "cultists",
+   "antagpanelCategory": "Cult",
+   "antagMoodlet": {
+    "$type": "/datum/mood_event/cult"
+   },
+   "communion": {
+    "$raw": "new"
+   },
+   "vote": {
+    "$raw": "new"
+   },
+   "magic": {
+    "$raw": "new"
+   },
+   "jobRank": "Cultist",
+   "ignoreImplant": false,
+   "giveEquipment": false
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/cult/master": {
+  "vars": {
+   "ignoreImplant": true,
+   "showInAntagpanel": false,
+   "reckoning": {
+    "$raw": "new"
+   },
+   "bloodmark": {
+    "$raw": "new"
+   },
+   "throwing": {
+    "$raw": "new"
+   }
+  },
+  "parent": "/datum/antagonist/cult"
+ },
+ "/datum/antagonist/custom": {
+  "vars": {
+   "antagpanelCategory": "Custom",
+   "showNameInCheckAntagonists": true
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/devil": {
+  "vars": {
+   "name": "Devil",
+   "roundendCategory": "devils",
+   "antagpanelCategory": "Devil",
+   "jobRank": "Devil",
+   "soulsOwned": {
+    "$raw": "new"
+   },
+   "reviveNumber": 0,
+   "form": 0,
+   "ascendable": false
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/disease": {
+  "vars": {
+   "name": "Sentient Disease",
+   "roundendCategory": "diseases",
+   "antagpanelCategory": "Disease",
+   "diseaseName": ""
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/ert": {
+  "vars": {
+   "name": "Emergency Response Officer",
+   "leader": false,
+   "outfit": {
+    "$type": "/datum/outfit/ert/security"
+   },
+   "role": "Security Officer",
+   "showInAntagpanel": false,
+   "antagMoodlet": {
+    "$type": "/datum/mood_event/focused"
+   },
+   "canHijack": 2
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/ert/chaplain": {
+  "vars": {
+   "role": "Chaplain",
+   "outfit": {
+    "$type": "/datum/outfit/ert/chaplain"
+   }
+  },
+  "parent": "/datum/antagonist/ert"
+ },
+ "/datum/antagonist/ert/chaplain/inquisitor": {
+  "vars": {
+   "outfit": {
+    "$type": "/datum/outfit/ert/chaplain/inquisitor"
+   }
+  },
+  "parent": "/datum/antagonist/ert/chaplain"
+ },
+ "/datum/antagonist/ert/commander": {
+  "vars": {
+   "role": "Commander",
+   "outfit": {
+    "$type": "/datum/outfit/ert/commander"
+   }
+  },
+  "parent": "/datum/antagonist/ert"
+ },
+ "/datum/antagonist/ert/commander/inquisitor": {
+  "vars": {
+   "outfit": {
+    "$type": "/datum/outfit/ert/commander/inquisitor"
+   }
+  },
+  "parent": "/datum/antagonist/ert/commander"
+ },
+ "/datum/antagonist/ert/commander/red": {
+  "vars": {
+   "outfit": {
+    "$type": "/datum/outfit/ert/commander/alert"
+   }
+  },
+  "parent": "/datum/antagonist/ert/commander"
+ },
+ "/datum/antagonist/ert/deathsquad": {
+  "vars": {
+   "name": "Deathsquad Trooper",
+   "outfit": {
+    "$type": "/datum/outfit/death_commando"
+   },
+   "role": "Trooper"
+  },
+  "parent": "/datum/antagonist/ert"
+ },
+ "/datum/antagonist/ert/deathsquad/leader": {
+  "vars": {
+   "name": "Deathsquad Officer",
+   "outfit": {
+    "$type": "/datum/outfit/death_commando"
+   },
+   "role": "Officer"
+  },
+  "parent": "/datum/antagonist/ert/deathsquad"
+ },
+ "/datum/antagonist/ert/engineer": {
+  "vars": {
+   "role": "Engineer",
+   "outfit": {
+    "$type": "/datum/outfit/ert/engineer"
+   }
+  },
+  "parent": "/datum/antagonist/ert"
+ },
+ "/datum/antagonist/ert/engineer/red": {
+  "vars": {
+   "outfit": {
+    "$type": "/datum/outfit/ert/engineer/alert"
+   }
+  },
+  "parent": "/datum/antagonist/ert/engineer"
+ },
+ "/datum/antagonist/ert/janitor": {
+  "vars": {
+   "role": "Janitor",
+   "outfit": {
+    "$type": "/datum/outfit/ert/janitor"
+   }
+  },
+  "parent": "/datum/antagonist/ert"
+ },
+ "/datum/antagonist/ert/janitor/heavy": {
+  "vars": {
+   "role": "Heavy Duty Janitor",
+   "outfit": {
+    "$type": "/datum/outfit/ert/janitor/heavy"
+   }
+  },
+  "parent": "/datum/antagonist/ert/janitor"
+ },
+ "/datum/antagonist/ert/medic": {
+  "vars": {
+   "role": "Medical Officer",
+   "outfit": {
+    "$type": "/datum/outfit/ert/medic"
+   }
+  },
+  "parent": "/datum/antagonist/ert"
+ },
+ "/datum/antagonist/ert/medic/inquisitor": {
+  "vars": {
+   "outfit": {
+    "$type": "/datum/outfit/ert/medic/inquisitor"
+   }
+  },
+  "parent": "/datum/antagonist/ert/medic"
+ },
+ "/datum/antagonist/ert/medic/red": {
+  "vars": {
+   "outfit": {
+    "$type": "/datum/outfit/ert/medic/alert"
+   }
+  },
+  "parent": "/datum/antagonist/ert/medic"
+ },
+ "/datum/antagonist/ert/security": {
+  "vars": {},
+  "parent": "/datum/antagonist/ert"
+ },
+ "/datum/antagonist/ert/security/inquisitor": {
+  "vars": {
+   "outfit": {
+    "$type": "/datum/outfit/ert/security/inquisitor"
+   }
+  },
+  "parent": "/datum/antagonist/ert/security"
+ },
+ "/datum/antagonist/ert/security/red": {
+  "vars": {
+   "outfit": {
+    "$type": "/datum/outfit/ert/security/alert"
+   }
+  },
+  "parent": "/datum/antagonist/ert/security"
+ },
+ "/datum/antagonist/fugitive": {
+  "vars": {
+   "name": "Fugitive",
+   "roundendCategory": "Fugitive",
+   "silent": true,
+   "showInAntagpanel": false,
+   "preventRoundtypeConversion": false,
+   "isCaptured": false,
+   "backstory": "error"
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/fugitive_hunter": {
+  "vars": {
+   "name": "Fugitive Hunter",
+   "roundendCategory": "Fugitive",
+   "silent": true,
+   "showInAntagpanel": false,
+   "preventRoundtypeConversion": false,
+   "backstory": "error"
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/greentext": {
+  "vars": {
+   "name": "winner",
+   "showInAntagpanel": false,
+   "showNameInCheckAntagonists": true
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/heartbreaker": {
+  "vars": {
+   "name": "heartbreaker",
+   "roundendCategory": "valentines",
+   "showInAntagpanel": false,
+   "showNameInCheckAntagonists": true
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/highlander": {
+  "vars": {
+   "name": "highlander",
+   "showInAntagpanel": false,
+   "showNameInCheckAntagonists": true,
+   "canHijack": 1
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/imp": {
+  "vars": {
+   "name": "Imp",
+   "antagpanelCategory": "Devil",
+   "showInRoundend": false
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/magic_servant": {
+  "vars": {
+   "name": "Magic Servant",
+   "showInRoundend": false,
+   "showInAntagpanel": false,
+   "showNameInCheckAntagonists": true
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/monkey": {
+  "vars": {
+   "name": "Monkey",
+   "jobRank": "Monkey",
+   "roundendCategory": "monkeys",
+   "antagpanelCategory": "Monkey",
+   "monkeyOnly": true
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/monkey/leader": {
+  "vars": {
+   "name": "Monkey Leader",
+   "monkeyOnly": false
+  },
+  "parent": "/datum/antagonist/monkey"
+ },
+ "/datum/antagonist/morph": {
+  "vars": {
+   "name": "Morph",
+   "showNameInCheckAntagonists": true,
+   "showInAntagpanel": false
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/nightmare": {
+  "vars": {
+   "name": "Nightmare",
+   "showInAntagpanel": false,
+   "showNameInCheckAntagonists": true
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/ninja": {
+  "vars": {
+   "name": "Ninja",
+   "antagpanelCategory": "Ninja",
+   "jobRank": "Space Ninja",
+   "showNameInCheckAntagonists": true,
+   "antagMoodlet": {
+    "$type": "/datum/mood_event/focused"
+   },
+   "helpingStation": false,
+   "giveObjectives": true,
+   "giveEquipment": true
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/nukeop": {
+  "vars": {
+   "name": "Nuclear Operative",
+   "roundendCategory": "syndicate operatives",
+   "antagpanelCategory": "NukeOp",
+   "jobRank": "Operative",
+   "antagMoodlet": {
+    "$type": "/datum/mood_event/focused"
+   },
+   "alwaysNewTeam": false,
+   "sendToSpawnpoint": true,
+   "nukeopOutfit": {
+    "$type": "/datum/outfit/syndicate"
+   },
+   "canHijack": 1
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/nukeop/clownop": {
+  "vars": {
+   "name": "Clown Operative",
+   "roundendCategory": "clown operatives",
+   "antagpanelCategory": "ClownOp",
+   "nukeopOutfit": {
+    "$type": "/datum/outfit/syndicate/clownop"
+   }
+  },
+  "parent": "/datum/antagonist/nukeop"
+ },
+ "/datum/antagonist/nukeop/leader": {
+  "vars": {
+   "name": "Nuclear Operative Leader",
+   "nukeopOutfit": {
+    "$type": "/datum/outfit/syndicate/leader"
+   },
+   "alwaysNewTeam": true
+  },
+  "parent": "/datum/antagonist/nukeop"
+ },
+ "/datum/antagonist/nukeop/leader/clownop": {
+  "vars": {
+   "name": "Clown Operative Leader",
+   "roundendCategory": "clown operatives",
+   "antagpanelCategory": "ClownOp",
+   "nukeopOutfit": {
+    "$type": "/datum/outfit/syndicate/clownop/leader"
+   }
+  },
+  "parent": "/datum/antagonist/nukeop/leader"
+ },
+ "/datum/antagonist/nukeop/lone": {
+  "vars": {
+   "name": "Lone Operative",
+   "alwaysNewTeam": true,
+   "sendToSpawnpoint": false,
+   "nukeopOutfit": {
+    "$type": "/datum/outfit/syndicate/full"
+   }
+  },
+  "parent": "/datum/antagonist/nukeop"
+ },
+ "/datum/antagonist/nukeop/reinforcement": {
+  "vars": {
+   "sendToSpawnpoint": false,
+   "nukeopOutfit": {
+    "$type": "/datum/outfit/syndicate/no_crystals"
+   }
+  },
+  "parent": "/datum/antagonist/nukeop"
+ },
+ "/datum/antagonist/obsessed": {
+  "vars": {
+   "name": "Obsessed",
+   "showInAntagpanel": true,
+   "antagpanelCategory": "Other",
+   "jobRank": "Obsessed",
+   "showNameInCheckAntagonists": true,
+   "roundendCategory": "obsessed",
+   "silent": true
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/official": {
+  "vars": {
+   "name": "CentCom Official",
+   "showNameInCheckAntagonists": true,
+   "showInAntagpanel": false,
+   "canHijack": 2
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/pirate": {
+  "vars": {
+   "name": "Space Pirate",
+   "jobRank": "Traitor",
+   "roundendCategory": "space pirates",
+   "antagpanelCategory": "Pirate"
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/rev": {
+  "vars": {
+   "name": "Revolutionary",
+   "roundendCategory": "revolutionaries",
+   "antagpanelCategory": "Revolution",
+   "jobRank": "Revolutionary",
+   "antagMoodlet": {
+    "$type": "/datum/mood_event/revolution"
+   },
+   "hudType": "rev"
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/rev/head": {
+  "vars": {
+   "name": "Head Revolutionary",
+   "hudType": "rev_head",
+   "removeClumsy": false,
+   "giveFlash": false,
+   "giveHud": true
+  },
+  "parent": "/datum/antagonist/rev"
+ },
+ "/datum/antagonist/revenant": {
+  "vars": {
+   "name": "Revenant",
+   "showInAntagpanel": false,
+   "showNameInCheckAntagonists": true
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/santa": {
+  "vars": {
+   "name": "Santa",
+   "showInAntagpanel": false,
+   "showNameInCheckAntagonists": true
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/separatist": {
+  "vars": {
+   "name": "Separatists",
+   "showInAntagpanel": false,
+   "showNameInCheckAntagonists": true
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/sintouched": {
+  "vars": {
+   "name": "sintouched",
+   "roundendCategory": "sintouched",
+   "antagpanelCategory": "Devil"
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/slaughter": {
+  "vars": {
+   "name": "Slaughter demon",
+   "showNameInCheckAntagonists": true,
+   "objectiveVerb": "Kill",
+   "jobRank": "Xenomorph",
+   "showInAntagpanel": false
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/slaughter/laughter": {
+  "vars": {
+   "name": "Laughter demon",
+   "objectiveVerb": "Hug and Tickle"
+  },
+  "parent": "/datum/antagonist/slaughter"
+ },
+ "/datum/antagonist/space_dragon": {
+  "vars": {
+   "name": "Space Dragon",
+   "showInAntagpanel": false,
+   "showNameInCheckAntagonists": true
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/survivalist": {
+  "vars": {
+   "name": "Survivalist",
+   "showInAntagpanel": false,
+   "showNameInCheckAntagonists": true,
+   "greetMessage": ""
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/survivalist/guns": {
+  "vars": {
+   "greetMessage": "Your own safety matters above all else, and the only way to ensure your safety is to stockpile weapons! Grab as many guns as possible, by any means necessary. Kill anyone who gets in your way."
+  },
+  "parent": "/datum/antagonist/survivalist"
+ },
+ "/datum/antagonist/survivalist/magic": {
+  "vars": {
+   "name": "Amateur Magician",
+   "greetMessage": "Grow your newfound talent! Grab as many magical artefacts as possible, by any means necessary. Kill anyone who gets in your way."
+  },
+  "parent": "/datum/antagonist/survivalist"
+ },
+ "/datum/antagonist/traitor": {
+  "vars": {
+   "name": "Traitor",
+   "roundendCategory": "traitors",
+   "antagpanelCategory": "Traitor",
+   "jobRank": "Traitor",
+   "antagMoodlet": {
+    "$type": "/datum/mood_event/focused"
+   },
+   "specialRole": "Traitor",
+   "employer": "The Syndicate",
+   "giveObjectives": true,
+   "shouldGiveCodewords": true,
+   "shouldEquip": true,
+   "traitorKind": "human",
+   "assignedContracts": [],
+   "assignedTargets": [],
+   "contractTCPayedOut": 0,
+   "contractTCToRedeem": 0,
+   "canHijack": 1
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/traitor/contractor_support": {
+  "vars": {
+   "name": "Contractor Support Unit",
+   "antagMoodlet": {
+    "$type": "/datum/mood_event/focused"
+   },
+   "showInRoundend": false,
+   "giveObjectives": true,
+   "showInAntagpanel": false,
+   "shouldEquip": false
+  },
+  "parent": "/datum/antagonist/traitor"
+ },
+ "/datum/antagonist/traitor/internal_affairs": {
+  "vars": {
+   "name": "Internal Affairs Agent",
+   "employer": "Nanotrasen",
+   "specialRole": "internal affairs agent",
+   "antagpanelCategory": "IAA",
+   "syndicate": false,
+   "lastManStanding": false
+  },
+  "parent": "/datum/antagonist/traitor"
+ },
+ "/datum/antagonist/valentine": {
+  "vars": {
+   "name": "valentine",
+   "roundendCategory": "valentines",
+   "showInAntagpanel": false,
+   "preventRoundtypeConversion": false
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/wishgranter": {
+  "vars": {
+   "name": "Wishgranter Avatar",
+   "showInAntagpanel": false,
+   "showNameInCheckAntagonists": true,
+   "canHijack": 1
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/wizard": {
+  "vars": {
+   "name": "Space Wizard",
+   "roundendCategory": "wizards/witches",
+   "antagpanelCategory": "Wizard",
+   "jobRank": "Wizard",
+   "antagMoodlet": {
+    "$type": "/datum/mood_event/focused"
+   },
+   "giveObjectives": true,
+   "strip": true,
+   "allowRename": true,
+   "hudVersion": "wizard",
+   "moveToLair": true,
+   "outfitType": {
+    "$type": "/datum/outfit/wizard"
+   },
+   "wizAge": 30,
+   "canHijack": 1
+  },
+  "parent": "/datum/antagonist"
+ },
+ "/datum/antagonist/wizard/academy": {
+  "vars": {
+   "name": "Academy Teacher",
+   "outfitType": {
+    "$type": "/datum/outfit/wizard/academy"
+   }
+  },
+  "parent": "/datum/antagonist/wizard"
+ },
+ "/datum/antagonist/wizard/apprentice": {
+  "vars": {
+   "name": "Wizard Apprentice",
+   "hudVersion": "apprentice",
+   "school": "destruction",
+   "outfitType": {
+    "$type": "/datum/outfit/wizard/apprentice"
+   },
+   "wizAge": 29
+  },
+  "parent": "/datum/antagonist/wizard"
+ },
+ "/datum/antagonist/wizard/apprentice/imposter": {
+  "vars": {
+   "name": "Wizard Imposter",
+   "allowRename": false,
+   "moveToLair": false
+  },
+  "parent": "/datum/antagonist/wizard/apprentice"
+ },
+ "/datum/antagonist/xeno": {
+  "vars": {
+   "name": "Xenomorph",
+   "jobRank": "Xenomorph",
+   "showInAntagpanel": false,
+   "preventRoundtypeConversion": false
+  },
+  "parent": "/datum/antagonist"
+ }
+}

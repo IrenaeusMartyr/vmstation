@@ -1,0 +1,25 @@
+{
+ "/obj/item/wirerod": {
+  "vars": {
+   "name": "wired rod",
+   "desc": "A rod with some wire wrapped around the top. It'd be easy to attach something to the top bit.",
+   "iconState": "wiredrod",
+   "itemState": "rods",
+   "flags1": 32,
+   "force": 9,
+   "throwforce": 10,
+   "wClass": 3,
+   "materials": {
+    "/datum/material/iron": 1150,
+    "/datum/material/glass": 75
+   },
+   "attackVerb": [
+    "hit",
+    "bludgeoned",
+    "whacked",
+    "bonked"
+   ]
+  },
+  "parent": "/obj/item"
+ }
+}

@@ -1,0 +1,169 @@
+{
+ "/obj/structure/blob": {
+  "vars": {
+   "name": "blob",
+   "icon": "icons/mob/blob.dmi",
+   "lightRange": 2,
+   "desc": "A thick wall of writhing tendrils.",
+   "density": false,
+   "opacity": 0,
+   "anchored": true,
+   "layer": 3.7,
+   "CanAtmosPass": -1,
+   "pointReturn": 0,
+   "maxIntegrity": 30,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 80,
+    "acid": 70
+   },
+   "healthRegen": 2,
+   "pulseTimestamp": 0,
+   "healTimestamp": 0,
+   "bruteResist": 0.5,
+   "fireResist": 1,
+   "atmosblock": false
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/blob/core": {
+  "vars": {
+   "name": "blob core",
+   "icon": "icons/mob/blob.dmi",
+   "iconState": "blank_blob",
+   "desc": "A huge, pulsating yellow mass.",
+   "maxIntegrity": 400,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 75,
+    "acid": 90
+   },
+   "explosionBlock": 6,
+   "pointReturn": -1,
+   "healthRegen": 0
+  },
+  "parent": "/obj/structure/blob"
+ },
+ "/obj/structure/blob/factory": {
+  "vars": {
+   "name": "factory blob",
+   "icon": "icons/mob/blob.dmi",
+   "iconState": "blob_factory",
+   "desc": "A thick spire of tendrils.",
+   "maxIntegrity": 200,
+   "healthRegen": 1,
+   "pointReturn": 25,
+   "spores": [],
+   "naut": null,
+   "maxSpores": 3,
+   "sporeDelay": 0,
+   "sporeCooldown": 80
+  },
+  "parent": "/obj/structure/blob"
+ },
+ "/obj/structure/blob/node": {
+  "vars": {
+   "name": "blob node",
+   "icon": "icons/mob/blob.dmi",
+   "iconState": "blank_blob",
+   "desc": "A large, pulsating yellow mass.",
+   "maxIntegrity": 200,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 65,
+    "acid": 90
+   },
+   "healthRegen": 3,
+   "pointReturn": 25
+  },
+  "parent": "/obj/structure/blob"
+ },
+ "/obj/structure/blob/normal": {
+  "vars": {
+   "name": "normal blob",
+   "iconState": "blob",
+   "lightRange": 0,
+   "objIntegrity": 21,
+   "maxIntegrity": 25,
+   "healthRegen": 1,
+   "bruteResist": 0.25
+  },
+  "parent": "/obj/structure/blob"
+ },
+ "/obj/structure/blob/resource": {
+  "vars": {
+   "name": "resource blob",
+   "icon": "icons/mob/blob.dmi",
+   "iconState": "blob_resource",
+   "desc": "A thin spire of slightly swaying tendrils.",
+   "maxIntegrity": 60,
+   "pointReturn": 15,
+   "resourceDelay": 0
+  },
+  "parent": "/obj/structure/blob"
+ },
+ "/obj/structure/blob/shield": {
+  "vars": {
+   "name": "strong blob",
+   "icon": "icons/mob/blob.dmi",
+   "iconState": "blob_shield",
+   "desc": "A solid wall of slightly twitching tendrils.",
+   "damagedDesc": "A wall of twitching tendrils.",
+   "maxIntegrity": 150,
+   "bruteResist": 0.25,
+   "explosionBlock": 3,
+   "pointReturn": 4,
+   "atmosblock": true,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 90,
+    "acid": 90
+   }
+  },
+  "parent": "/obj/structure/blob"
+ },
+ "/obj/structure/blob/shield/core": {
+  "vars": {
+   "pointReturn": 0
+  },
+  "parent": "/obj/structure/blob/shield"
+ },
+ "/obj/structure/blob/shield/reflective": {
+  "vars": {
+   "name": "reflective blob",
+   "desc": "A solid wall of slightly twitching tendrils with a reflective glow.",
+   "damagedDesc": "A wall of twitching tendrils with a reflective glow.",
+   "iconState": "blob_glow",
+   "flags1": 16,
+   "pointReturn": 8,
+   "maxIntegrity": 100,
+   "bruteResist": 0.5,
+   "explosionBlock": 2
+  },
+  "parent": "/obj/structure/blob/shield"
+ }
+}

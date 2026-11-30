@@ -1,0 +1,841 @@
+{
+ "/datum/symptom": {
+  "vars": {
+   "name": "",
+   "desc": "If you see this something went very wrong.",
+   "thresholdDesc": "",
+   "stealth": 0,
+   "resistance": 0,
+   "stageSpeed": 0,
+   "transmittable": 0,
+   "level": 0,
+   "severity": 0,
+   "id": "",
+   "baseMessageChance": 10,
+   "suppressWarning": false,
+   "nextActivation": 0,
+   "symptomDelayMin": 1,
+   "symptomDelayMax": 1,
+   "power": 1,
+   "neutered": false,
+   "naturallyOccuring": true
+  },
+  "parent": "/datum"
+ },
+ "/datum/symptom/alkali": {
+  "vars": {
+   "name": "Alkali perspiration",
+   "desc": "The virus attaches to sudoriparous glands, synthesizing a chemical that bursts into flames when reacting with water, leading to self-immolation.",
+   "stealth": 2,
+   "resistance": -2,
+   "stageSpeed": -2,
+   "transmittable": -2,
+   "level": 7,
+   "severity": 6,
+   "baseMessageChance": 100,
+   "symptomDelayMin": 30,
+   "symptomDelayMax": 90,
+   "chems": false,
+   "explosionPower": 1,
+   "thresholdDesc": {
+    "$raw": "\"<b>Resistance 9:</b> Doubles the intensity of the effect, but reduces its frequency.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/asphyxiation": {
+  "vars": {
+   "name": "Acute respiratory distress syndrome",
+   "desc": "The virus causes shrinking of the host's lungs, causing severe asphyxiation. May also lead to heart attacks.",
+   "stealth": -2,
+   "resistance": 0,
+   "stageSpeed": -1,
+   "transmittable": -2,
+   "level": 7,
+   "severity": 6,
+   "baseMessageChance": 15,
+   "symptomDelayMin": 14,
+   "symptomDelayMax": 30,
+   "paralysis": false,
+   "thresholdDesc": {
+    "$raw": "\"<b>Stage Speed 8:</b> Additionally synthesizes pancuronium and sodium thiopental inside the host.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/beard": {
+  "vars": {
+   "name": "Facial Hypertrichosis",
+   "desc": "The virus increases hair production significantly, causing rapid beard growth.",
+   "stealth": 0,
+   "resistance": 3,
+   "stageSpeed": 2,
+   "transmittable": 1,
+   "level": 4,
+   "severity": 1,
+   "symptomDelayMin": 18,
+   "symptomDelayMax": 36,
+   "beardOrder": [
+    "Beard (Jensen)",
+    "Beard (Full)",
+    "Beard (Dwarf)",
+    "Beard (Very Long)"
+   ]
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/choking": {
+  "vars": {
+   "name": "Choking",
+   "desc": "The virus causes inflammation of the host's air conduits, leading to intermittent choking.",
+   "stealth": -3,
+   "resistance": -2,
+   "stageSpeed": -2,
+   "transmittable": -2,
+   "level": 3,
+   "severity": 3,
+   "baseMessageChance": 15,
+   "symptomDelayMin": 10,
+   "symptomDelayMax": 30,
+   "thresholdDesc": {
+    "$raw": "\"<b>Stage Speed 8:</b> Causes choking more frequently.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/confusion": {
+  "vars": {
+   "name": "Confusion",
+   "desc": "The virus interferes with the proper function of the neural system, leading to bouts of confusion and erratic movement.",
+   "stealth": 1,
+   "resistance": -1,
+   "stageSpeed": -3,
+   "transmittable": 0,
+   "level": 4,
+   "severity": 2,
+   "baseMessageChance": 25,
+   "symptomDelayMin": 10,
+   "symptomDelayMax": 30,
+   "brainDamage": false,
+   "thresholdDesc": {
+    "$raw": "\"<b>Resistance 6:</b> Causes brain damage over time.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/cough": {
+  "vars": {
+   "name": "Cough",
+   "desc": "The virus irritates the throat of the host, causing occasional coughing.",
+   "stealth": -1,
+   "resistance": 3,
+   "stageSpeed": 1,
+   "transmittable": 2,
+   "level": 1,
+   "severity": 1,
+   "baseMessageChance": 15,
+   "symptomDelayMin": 2,
+   "symptomDelayMax": 15,
+   "infective": false,
+   "thresholdDesc": {
+    "$raw": "\"<b>Resistance 3:</b> Host will drop small items when coughing.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/deafness": {
+  "vars": {
+   "name": "Deafness",
+   "desc": "The virus causes inflammation of the eardrums, causing intermittent deafness.",
+   "stealth": -1,
+   "resistance": -2,
+   "stageSpeed": -1,
+   "transmittable": -3,
+   "level": 4,
+   "severity": 4,
+   "baseMessageChance": 100,
+   "symptomDelayMin": 25,
+   "symptomDelayMax": 80,
+   "thresholdDesc": {
+    "$raw": "\"<b>Resistance 9:</b> Causes permanent deafness, instead of intermittent.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/disfiguration": {
+  "vars": {
+   "name": "Disfiguration",
+   "desc": "The virus liquefies facial muscles, disfiguring the host.",
+   "stealth": 2,
+   "resistance": 0,
+   "stageSpeed": 3,
+   "transmittable": 1,
+   "level": 5,
+   "severity": 1,
+   "symptomDelayMin": 25,
+   "symptomDelayMax": 75
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/dizzy": {
+  "vars": {
+   "name": "Dizziness",
+   "desc": "The virus causes inflammation of the vestibular system, leading to bouts of dizziness.",
+   "resistance": -2,
+   "stageSpeed": -3,
+   "transmittable": -1,
+   "level": 4,
+   "severity": 2,
+   "baseMessageChance": 50,
+   "symptomDelayMin": 15,
+   "symptomDelayMax": 40,
+   "thresholdDesc": {
+    "$raw": "\"<b>Transmission 6:</b> Also causes druggy vision.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/fever": {
+  "vars": {
+   "name": "Fever",
+   "desc": "The virus causes a febrile response from the host, raising its body temperature.",
+   "stealth": 0,
+   "resistance": 3,
+   "stageSpeed": 3,
+   "transmittable": 2,
+   "level": 2,
+   "severity": 2,
+   "baseMessageChance": 20,
+   "symptomDelayMin": 10,
+   "symptomDelayMax": 30,
+   "unsafe": false,
+   "thresholdDesc": {
+    "$raw": "\"<b>Resistance 5:</b> Increases fever intensity, fever can overheat and harm the host.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/fire": {
+  "vars": {
+   "name": "Spontaneous Combustion",
+   "desc": "The virus turns fat into an extremely flammable compound, and raises the body's temperature, making the host burst into flames spontaneously.",
+   "stealth": -1,
+   "resistance": -4,
+   "stageSpeed": -3,
+   "transmittable": -4,
+   "level": 6,
+   "severity": 5,
+   "baseMessageChance": 20,
+   "symptomDelayMin": 20,
+   "symptomDelayMax": 75,
+   "infective": false,
+   "thresholdDesc": {
+    "$raw": "\"<b>Stage Speed 4:</b> Increases the intensity of the flames.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/flesh_death": {
+  "vars": {
+   "name": "Autophagocytosis Necrosis",
+   "desc": "The virus rapidly consumes infected cells, leading to heavy and widespread damage.",
+   "stealth": -2,
+   "resistance": -2,
+   "stageSpeed": 1,
+   "transmittable": -2,
+   "level": 7,
+   "severity": 6,
+   "baseMessageChance": 50,
+   "symptomDelayMin": 3,
+   "symptomDelayMax": 6,
+   "chems": false,
+   "zombie": false,
+   "thresholdDesc": {
+    "$raw": "\"<b>Stage Speed 7:</b> Synthesizes Heparin and Lipolicide inside the host, causing increased bleeding and hunger.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/flesh_eating": {
+  "vars": {
+   "name": "Necrotizing Fasciitis",
+   "desc": "The virus aggressively attacks body cells, necrotizing tissues and organs.",
+   "stealth": -3,
+   "resistance": -4,
+   "stageSpeed": 0,
+   "transmittable": -3,
+   "level": 6,
+   "severity": 5,
+   "baseMessageChance": 50,
+   "symptomDelayMin": 15,
+   "symptomDelayMax": 60,
+   "bleed": false,
+   "pain": false,
+   "thresholdDesc": {
+    "$raw": "\"<b>Resistance 7:</b> Host will bleed profusely during necrosis.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/genetic_mutation": {
+  "vars": {
+   "name": "Deoxyribonucleic Acid Saboteur",
+   "desc": "The virus bonds with the DNA of the host, causing damaging mutations until removed.",
+   "stealth": -2,
+   "resistance": -3,
+   "stageSpeed": 0,
+   "transmittable": -3,
+   "level": 6,
+   "severity": 4,
+   "archivedDna": null,
+   "baseMessageChance": 50,
+   "symptomDelayMin": 60,
+   "symptomDelayMax": 120,
+   "noReset": false,
+   "thresholdDesc": {
+    "$raw": "\"<b>Resistance 8:</b> Causes two harmful mutations at once.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/hallucigen": {
+  "vars": {
+   "name": "Hallucigen",
+   "desc": "The virus stimulates the brain, causing occasional hallucinations.",
+   "stealth": -1,
+   "resistance": -3,
+   "stageSpeed": -3,
+   "transmittable": -1,
+   "level": 5,
+   "severity": 2,
+   "baseMessageChance": 25,
+   "symptomDelayMin": 25,
+   "symptomDelayMax": 90,
+   "fakeHealthy": false,
+   "thresholdDesc": {
+    "$raw": "\"<b>Stage Speed 7:</b> Increases the amount of hallucinations.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/headache": {
+  "vars": {
+   "name": "Headache",
+   "desc": "The virus causes inflammation inside the brain, causing constant headaches.",
+   "stealth": -1,
+   "resistance": 4,
+   "stageSpeed": 2,
+   "transmittable": 0,
+   "level": 1,
+   "severity": 1,
+   "baseMessageChance": 100,
+   "symptomDelayMin": 15,
+   "symptomDelayMax": 30,
+   "thresholdDesc": {
+    "$raw": "\"<b>Stage Speed 6:</b> Headaches will cause severe pain, that weakens the host.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/heal": {
+  "vars": {
+   "name": "Basic Healing (does nothing)",
+   "desc": "You should not be seeing this.",
+   "stealth": 0,
+   "resistance": 0,
+   "stageSpeed": 0,
+   "transmittable": 0,
+   "level": 0,
+   "baseMessageChance": 20,
+   "symptomDelayMin": 1,
+   "symptomDelayMax": 1,
+   "passiveMessage": "",
+   "thresholdDesc": {
+    "$raw": "\"<b>Stage Speed 6:</b> Doubles healing speed.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/heal/chem": {
+  "vars": {
+   "name": "Toxolysis",
+   "stealth": 0,
+   "resistance": -2,
+   "stageSpeed": 2,
+   "transmittable": -2,
+   "level": 7,
+   "foodConversion": false,
+   "desc": "The virus rapidly breaks down any foreign chemicals in the bloodstream.",
+   "thresholdDesc": {
+    "$raw": "\"<b>Resistance 7:</b> Increases chem removal speed.<br>"
+   }
+  },
+  "parent": "/datum/symptom/heal"
+ },
+ "/datum/symptom/heal/coma": {
+  "vars": {
+   "name": "Regenerative Coma",
+   "desc": "The virus causes the host to fall into a death-like coma when severely damaged, then rapidly fixes the damage.",
+   "stealth": 0,
+   "resistance": 2,
+   "stageSpeed": -3,
+   "transmittable": -2,
+   "level": 8,
+   "passiveMessage": "<span class='notice'>The pain from your wounds makes you feel oddly sleepy...</span>",
+   "deathgasp": false,
+   "activeComa": false,
+   "thresholdDesc": {
+    "$raw": "\"<b>Stealth 2:</b> Host appears to die when falling into a coma.<br>"
+   }
+  },
+  "parent": "/datum/symptom/heal"
+ },
+ "/datum/symptom/heal/darkness": {
+  "vars": {
+   "name": "Nocturnal Regeneration",
+   "desc": "The virus is able to mend the host's flesh when in conditions of low light, repairing physical damage. More effective against brute damage.",
+   "stealth": 2,
+   "resistance": -1,
+   "stageSpeed": -2,
+   "transmittable": -1,
+   "level": 6,
+   "passiveMessage": "<span class='notice'>You feel tingling on your skin as light passes over it.</span>",
+   "thresholdDesc": "<b>Stage Speed 8:</b> Doubles healing speed."
+  },
+  "parent": "/datum/symptom/heal"
+ },
+ "/datum/symptom/heal/metabolism": {
+  "vars": {
+   "name": "Metabolic Boost",
+   "stealth": -1,
+   "resistance": -2,
+   "stageSpeed": 2,
+   "transmittable": 1,
+   "level": 7,
+   "tripleMetabolism": false,
+   "reducedHunger": false,
+   "desc": {
+    "$raw": "\"The virus causes the host's metabolism to accelerate rapidly, making them process chemicals twice as fast,"
+   },
+   "thresholdDesc": {
+    "$raw": "\"<b>Stealth 3:</b> Reduces hunger rate.<br>"
+   }
+  },
+  "parent": "/datum/symptom/heal"
+ },
+ "/datum/symptom/heal/plasma": {
+  "vars": {
+   "name": "Plasma Fixation",
+   "desc": "The virus draws plasma from the atmosphere and from inside the body to heal and stabilize body temperature.",
+   "stealth": 0,
+   "resistance": 3,
+   "stageSpeed": -2,
+   "transmittable": -2,
+   "level": 8,
+   "passiveMessage": "<span class='notice'>You feel an odd attraction to plasma.</span>",
+   "tempRate": 1,
+   "thresholdDesc": {
+    "$raw": "\"<b>Transmission 6:</b> Increases temperature adjustment rate.<br>"
+   }
+  },
+  "parent": "/datum/symptom/heal"
+ },
+ "/datum/symptom/heal/radiation": {
+  "vars": {
+   "name": "Radioactive Resonance",
+   "desc": "The virus uses radiation to fix damage through dna mutations.",
+   "stealth": -1,
+   "resistance": -2,
+   "stageSpeed": 2,
+   "transmittable": -3,
+   "level": 6,
+   "symptomDelayMin": 1,
+   "symptomDelayMax": 1,
+   "passiveMessage": "<span class='notice'>Your skin glows faintly for a moment.</span>",
+   "cellularDamage": false,
+   "thresholdDesc": {
+    "$raw": "\"<b>Transmission 6:</b> Additionally heals cellular damage.<br>"
+   }
+  },
+  "parent": "/datum/symptom/heal"
+ },
+ "/datum/symptom/heal/starlight": {
+  "vars": {
+   "name": "Starlight Condensation",
+   "desc": "The virus reacts to direct starlight, producing regenerative chemicals. Works best against toxin-based damage.",
+   "stealth": -1,
+   "resistance": -2,
+   "stageSpeed": 0,
+   "transmittable": 1,
+   "level": 6,
+   "passiveMessage": "<span class='notice'>You miss the feeling of starlight on your skin.</span>",
+   "nearspacePenalty": 0.3,
+   "thresholdDesc": {
+    "$raw": "\"<b>Stage Speed 6:</b> Increases healing speed.<br>"
+   }
+  },
+  "parent": "/datum/symptom/heal"
+ },
+ "/datum/symptom/heal/water": {
+  "vars": {
+   "name": "Tissue Hydration",
+   "desc": "The virus uses excess water inside and outside the body to repair damaged tissue cells. More effective when using holy water and against burns.",
+   "stealth": 0,
+   "resistance": -1,
+   "stageSpeed": 0,
+   "transmittable": 1,
+   "level": 6,
+   "passiveMessage": "<span class='notice'>Your skin feels oddly dry...</span>",
+   "absorptionCoeff": 1,
+   "thresholdDesc": {
+    "$raw": "\"<b>Resistance 5:</b> Water is consumed at a much slower rate.<br>"
+   }
+  },
+  "parent": "/datum/symptom/heal"
+ },
+ "/datum/symptom/inorganic_adaptation": {
+  "vars": {
+   "name": "Inorganic Biology",
+   "desc": "The virus can survive and replicate even in an inorganic environment, increasing its resistance and infection rate.",
+   "stealth": -1,
+   "resistance": 4,
+   "stageSpeed": -2,
+   "transmittable": 3,
+   "level": 5,
+   "severity": 0
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/itching": {
+  "vars": {
+   "name": "Itching",
+   "desc": "The virus irritates the skin, causing itching.",
+   "stealth": 0,
+   "resistance": 3,
+   "stageSpeed": 3,
+   "transmittable": 1,
+   "level": 1,
+   "severity": 1,
+   "symptomDelayMin": 5,
+   "symptomDelayMax": 25,
+   "scratch": false,
+   "thresholdDesc": {
+    "$raw": "\"<b>Transmission 6:</b> Increases frequency of itching.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/mind_restoration": {
+  "vars": {
+   "name": "Mind Restoration",
+   "desc": "The virus strengthens the bonds between neurons, reducing the duration of any ailments of the mind.",
+   "stealth": -1,
+   "resistance": -2,
+   "stageSpeed": 1,
+   "transmittable": -3,
+   "level": 5,
+   "symptomDelayMin": 5,
+   "symptomDelayMax": 10,
+   "purgeAlcohol": false,
+   "traumaHealMild": false,
+   "traumaHealSevere": false,
+   "thresholdDesc": {
+    "$raw": "\"<b>Resistance 6:</b> Heals minor brain traumas.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/nano_boost": {
+  "vars": {
+   "name": "Nano-symbiosis",
+   "desc": "The virus reacts to nanites in the host's bloodstream by enhancing their replication cycle.",
+   "stealth": 0,
+   "resistance": 2,
+   "stageSpeed": 2,
+   "transmittable": -1,
+   "level": 7,
+   "severity": 0,
+   "symptomDelayMin": 1,
+   "symptomDelayMax": 1,
+   "reverseBoost": false,
+   "thresholdDesc": {
+    "$raw": "\"<b>Transmission 5:</b> Increases the virus' growth rate while nanites are present.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/nano_destroy": {
+  "vars": {
+   "name": "Silicolysis",
+   "desc": "The virus reacts to nanites in the host's bloodstream by attacking and consuming them.",
+   "stealth": 0,
+   "resistance": 4,
+   "stageSpeed": -1,
+   "transmittable": 1,
+   "level": 7,
+   "severity": 0,
+   "symptomDelayMin": 1,
+   "symptomDelayMax": 1,
+   "reverseBoost": false,
+   "thresholdDesc": {
+    "$raw": "\"<b>Stage Speed 5:</b> Increases the virus' growth rate while nanites are present.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/narcolepsy": {
+  "vars": {
+   "name": "Narcolepsy",
+   "desc": "The virus causes a hormone imbalance, making the host sleepy and narcoleptic.",
+   "stealth": -1,
+   "resistance": -2,
+   "stageSpeed": -3,
+   "transmittable": -4,
+   "level": 6,
+   "symptomDelayMin": 15,
+   "symptomDelayMax": 80,
+   "severity": 4,
+   "sleepLevel": 0,
+   "sleepyTicks": 0,
+   "stamina": false,
+   "thresholdDesc": {
+    "$raw": "\"<b>Transmission 7:</b> Also relaxes the muscles, weakening and slowing the host.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/oxygen": {
+  "vars": {
+   "name": "Self-Respiration",
+   "desc": "The virus rapidly synthesizes oxygen, effectively removing the need for breathing.",
+   "stealth": 1,
+   "resistance": -3,
+   "stageSpeed": -3,
+   "transmittable": -4,
+   "level": 6,
+   "baseMessageChance": 5,
+   "symptomDelayMin": 1,
+   "symptomDelayMax": 1,
+   "regenerateBlood": false,
+   "thresholdDesc": "<b>Resistance 8:</b>Additionally regenerates lost blood.<br>"
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/polyvitiligo": {
+  "vars": {
+   "name": "Polyvitiligo",
+   "desc": "The virus replaces the melanin in the skin with reactive pigment.",
+   "stealth": -1,
+   "resistance": 3,
+   "stageSpeed": 1,
+   "transmittable": 2,
+   "level": 5,
+   "severity": 1,
+   "symptomDelayMin": 7,
+   "symptomDelayMax": 14
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/sensory_restoration": {
+  "vars": {
+   "name": "Sensory Restoration",
+   "desc": "The virus stimulates the production and replacement of sensory tissues, causing the host to regenerate eyes and ears when damaged.",
+   "stealth": 0,
+   "resistance": 1,
+   "stageSpeed": -2,
+   "transmittable": 2,
+   "level": 4,
+   "baseMessageChance": 7,
+   "symptomDelayMin": 1,
+   "symptomDelayMax": 1
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/shedding": {
+  "vars": {
+   "name": "Alopecia",
+   "desc": "The virus causes rapid shedding of head and body hair.",
+   "stealth": 0,
+   "resistance": 1,
+   "stageSpeed": 2,
+   "transmittable": 2,
+   "level": 4,
+   "severity": 1,
+   "baseMessageChance": 50,
+   "symptomDelayMin": 45,
+   "symptomDelayMax": 90
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/shivering": {
+  "vars": {
+   "name": "Shivering",
+   "desc": "The virus inhibits the body's thermoregulation, cooling the body down.",
+   "stealth": 0,
+   "resistance": 2,
+   "stageSpeed": 3,
+   "transmittable": 2,
+   "level": 2,
+   "severity": 2,
+   "symptomDelayMin": 10,
+   "symptomDelayMax": 30,
+   "unsafe": false,
+   "thresholdDesc": {
+    "$raw": "\"<b>Stage Speed 5:</b> Increases cooling speed; the host can fall below safe temperature levels.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/sneeze": {
+  "vars": {
+   "name": "Sneezing",
+   "desc": "The virus causes irritation of the nasal cavity, making the host sneeze occasionally.",
+   "stealth": -2,
+   "resistance": 3,
+   "stageSpeed": 0,
+   "transmittable": 4,
+   "level": 1,
+   "severity": 1,
+   "symptomDelayMin": 5,
+   "symptomDelayMax": 35,
+   "thresholdDesc": {
+    "$raw": "\"<b>Transmission 9:</b> Increases sneezing range, spreading the virus over a larger area.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/undead_adaptation": {
+  "vars": {
+   "name": "Necrotic Metabolism",
+   "desc": "The virus is able to thrive and act even within dead hosts.",
+   "stealth": 2,
+   "resistance": -2,
+   "stageSpeed": 1,
+   "transmittable": 0,
+   "level": 5,
+   "severity": 0
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/viraladaptation": {
+  "vars": {
+   "name": "Viral self-adaptation",
+   "desc": "The virus mimics the function of normal body cells, becoming harder to spot and to eradicate, but reducing its speed.",
+   "stealth": 3,
+   "resistance": 5,
+   "stageSpeed": -3,
+   "transmittable": 0,
+   "level": 3
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/viralevolution": {
+  "vars": {
+   "name": "Viral evolutionary acceleration",
+   "desc": {
+    "$raw": "\"The virus quickly adapts to spread as fast as possible both outside and inside a host."
+   },
+   "stealth": -2,
+   "resistance": -3,
+   "stageSpeed": 5,
+   "transmittable": 3,
+   "level": 3
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/visionloss": {
+  "vars": {
+   "name": "Hyphema",
+   "desc": "The virus causes inflammation of the retina, leading to eye damage and eventually blindness.",
+   "stealth": -1,
+   "resistance": -4,
+   "stageSpeed": -4,
+   "transmittable": -3,
+   "level": 5,
+   "severity": 5,
+   "baseMessageChance": 50,
+   "symptomDelayMin": 25,
+   "symptomDelayMax": 80,
+   "removeEyes": false,
+   "thresholdDesc": {
+    "$raw": "\"<b>Resistance 12:</b> Weakens extraocular muscles, eventually leading to complete detachment of the eyes.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/voice_change": {
+  "vars": {
+   "name": "Voice Change",
+   "desc": "The virus alters the pitch and tone of the host's vocal cords, changing how their voice sounds.",
+   "stealth": -1,
+   "resistance": -2,
+   "stageSpeed": -2,
+   "transmittable": 2,
+   "level": 6,
+   "severity": 2,
+   "baseMessageChance": 100,
+   "symptomDelayMin": 60,
+   "symptomDelayMax": 120,
+   "scrambleLanguage": false,
+   "thresholdDesc": {
+    "$raw": "\"<b>Transmission 14:</b> The host's language center of the brain is damaged, leading to complete inability to speak or understand any language.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/vomit": {
+  "vars": {
+   "name": "Vomiting",
+   "desc": "The virus causes nausea and irritates the stomach, causing occasional vomit.",
+   "stealth": -2,
+   "resistance": -1,
+   "stageSpeed": -1,
+   "transmittable": 2,
+   "level": 3,
+   "severity": 3,
+   "baseMessageChance": 100,
+   "symptomDelayMin": 25,
+   "symptomDelayMax": 80,
+   "vomitBlood": false,
+   "projVomit": 0,
+   "thresholdDesc": {
+    "$raw": "\"<b>Resistance 7:</b> Host will vomit blood, causing internal damage.<br>"
+   }
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/weight_loss": {
+  "vars": {
+   "name": "Weight Loss",
+   "desc": "The virus mutates the host's metabolism, making it almost unable to gain nutrition from food.",
+   "stealth": -2,
+   "resistance": 2,
+   "stageSpeed": -2,
+   "transmittable": -2,
+   "level": 3,
+   "severity": 3,
+   "baseMessageChance": 100,
+   "symptomDelayMin": 15,
+   "symptomDelayMax": 45,
+   "thresholdDesc": "<b>Stealth 4:</b> The symptom is less noticeable."
+  },
+  "parent": "/datum/symptom"
+ },
+ "/datum/symptom/youth": {
+  "vars": {
+   "name": "Eternal Youth",
+   "desc": {
+    "$raw": "\"The virus becomes symbiotically connected to the cells in the host's body, preventing and reversing aging."
+   },
+   "stealth": 3,
+   "resistance": 4,
+   "stageSpeed": 4,
+   "transmittable": -4,
+   "level": 5,
+   "baseMessageChance": 100,
+   "symptomDelayMin": 25,
+   "symptomDelayMax": 50
+  },
+  "parent": "/datum/symptom"
+ }
+}

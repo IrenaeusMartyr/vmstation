@@ -1,0 +1,35 @@
+{
+ "/obj/machinery/duct": {
+  "vars": {
+   "name": "fluid duct",
+   "icon": "icons/obj/plumbing/fluid_ducts.dmi",
+   "iconState": "nduct",
+   "level": 1,
+   "dumb": false,
+   "lockConnects": false,
+   "capacity": 10,
+   "ductColor": null,
+   "ignoreColors": false,
+   "ductLayer": 4,
+   "lockLayers": false,
+   "colorToColorSupport": true,
+   "active": true,
+   "neighbours": []
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/duct/multilayered": {
+  "vars": {
+   "name": "duct layer-manifold",
+   "icon": "icons/obj/2x2.dmi",
+   "iconState": "multiduct",
+   "colorToColorSupport": false,
+   "ductLayer": 31,
+   "lockConnects": true,
+   "lockLayers": true,
+   "ignoreColors": true,
+   "dumb": true
+  },
+  "parent": "/obj/machinery/duct"
+ }
+}

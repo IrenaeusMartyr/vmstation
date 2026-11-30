@@ -1,0 +1,46 @@
+{
+ "/obj/machinery/newscaster": {
+  "vars": {
+   "name": "newscaster",
+   "desc": "A standard Nanotrasen-licensed newsfeed handler for use in commercial space stations. All the news you absolutely have no use for, in one place!",
+   "icon": "icons/obj/terminals.dmi",
+   "iconState": "newscaster_normal",
+   "verbSay": "beeps",
+   "verbAsk": "beeps",
+   "verbExclaim": "beeps",
+   "armor": {
+    "melee": 50,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 50,
+    "acid": 30
+   },
+   "maxIntegrity": 200,
+   "integrityFailure": 50,
+   "screen": 0,
+   "paperRemaining": 15,
+   "securityCaster": 0,
+   "unitNo": 0,
+   "alertDelay": 500,
+   "alert": false,
+   "scannedUser": "Unknown",
+   "msg": "",
+   "channelName": "",
+   "cLocked": 0,
+   "viewingChannel": null,
+   "allowComments": 1
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/newscaster/security_unit": {
+  "vars": {
+   "name": "security newscaster",
+   "securityCaster": 1
+  },
+  "parent": "/obj/machinery/newscaster"
+ }
+}

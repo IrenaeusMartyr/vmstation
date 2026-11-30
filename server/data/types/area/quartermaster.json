@@ -1,0 +1,58 @@
+{
+ "/area/quartermaster": {
+  "vars": {
+   "name": "Quartermasters",
+   "iconState": "quart"
+  },
+  "parent": "/area"
+ },
+ "/area/quartermaster/miningdock": {
+  "vars": {
+   "name": "Mining Dock",
+   "iconState": "mining"
+  },
+  "parent": "/area/quartermaster"
+ },
+ "/area/quartermaster/miningoffice": {
+  "vars": {
+   "name": "Mining Office",
+   "iconState": "mining"
+  },
+  "parent": "/area/quartermaster"
+ },
+ "/area/quartermaster/office": {
+  "vars": {
+   "name": "Cargo Office",
+   "iconState": "quartoffice"
+  },
+  "parent": "/area/quartermaster"
+ },
+ "/area/quartermaster/qm": {
+  "vars": {
+   "name": "Quartermaster's Office",
+   "iconState": "quart"
+  },
+  "parent": "/area/quartermaster"
+ },
+ "/area/quartermaster/sorting": {
+  "vars": {
+   "name": "Delivery Office",
+   "iconState": "cargo_delivery"
+  },
+  "parent": "/area/quartermaster"
+ },
+ "/area/quartermaster/storage": {
+  "vars": {
+   "name": "Cargo Bay",
+   "iconState": "cargo_bay"
+  },
+  "parent": "/area/quartermaster"
+ },
+ "/area/quartermaster/warehouse": {
+  "vars": {
+   "name": "Warehouse",
+   "iconState": "cargo_warehouse"
+  },
+  "parent": "/area/quartermaster"
+ }
+}

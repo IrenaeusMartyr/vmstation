@@ -1,0 +1,11 @@
+{
+ "/datum/ntnet_conversation": {
+  "vars": {
+   "id": null,
+   "title": "Untitled Conversation",
+   "messages": [],
+   "clients": []
+  },
+  "parent": "/datum"
+ }
+}

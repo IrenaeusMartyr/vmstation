@@ -1,0 +1,13 @@
+{
+ "/obj/structure/firepit": {
+  "vars": {
+   "name": "firepit",
+   "desc": "Warm and toasty.",
+   "icon": "icons/obj/fireplace.dmi",
+   "iconState": "firepit-active",
+   "density": false,
+   "active": 1
+  },
+  "parent": "/obj/structure"
+ }
+}

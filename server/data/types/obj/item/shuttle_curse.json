@@ -1,0 +1,11 @@
+{
+ "/obj/item/shuttle_curse": {
+  "vars": {
+   "name": "cursed orb",
+   "desc": "You peer within this smokey orb and glimpse terrible fates befalling the escape shuttle.",
+   "icon": "icons/obj/cult.dmi",
+   "iconState": "shuttlecurse"
+  },
+  "parent": "/obj/item"
+ }
+}

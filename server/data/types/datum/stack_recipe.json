@@ -1,0 +1,16 @@
+{
+ "/datum/stack_recipe": {
+  "vars": {
+   "title": "ERROR",
+   "reqAmount": 1,
+   "resAmount": 1,
+   "maxResAmount": 1,
+   "time": 0,
+   "onePerTurf": false,
+   "onFloor": false,
+   "windowChecks": false,
+   "placementChecks": false
+  },
+  "parent": "/datum"
+ }
+}
