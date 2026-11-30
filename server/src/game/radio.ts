@@ -1,6 +1,6 @@
 // radios! headsets, intercoms, station bounced radios. ported from modules/telecomms + game/objects/items/devices/radio.
-// the og routed everything thru a whole telecomms machine chain. here: if the station's telecomms
-// machines are up and powered, radio works. smash tcomms and the station goes quiet. same outcome
+// headsets and intercoms route thru the real telecomms chain (machinery/telecomms.ts): smash tcomms and the
+// station goes quiet, skip the processors and it all comes out garbled
 import { Item } from "../engine/item";
 import type { Mob } from "../engine/mob";
 import type { Atom } from "../engine/atom";
@@ -17,6 +17,7 @@ import { LANGUAGES, scramble } from "./languages";
 import { prob } from "./util";
 import { openUI } from "./ui";
 import { ChatType } from "@vmstation/shared";
+import { transmit, hasTelecomms, gibberish } from "./machinery/telecomms";
 
 export const FREQS: Record<string, number> = {
   Common: 1459, Science: 1351, Command: 1353, Medical: 1355, Engineering: 1357, Security: 1359,
@@ -196,24 +197,10 @@ export class Intercom extends Radio {
 
 const SSradioList = new Set<Radio>();
 
-/** is telecomms up? any working tcomms machine on the station z (or no tcomms on the map at all) */
+/** is telecomms up for common on this z? (events and other callers that just want a yes/no) */
 export function telecommsOnline(z: number): boolean {
-  let any = false;
-  for (const a of world.atoms.values()) {
-    if (!a.isType("/obj/machinery/telecomms")) continue;
-    if (a.z !== world.stationZ) continue;
-    any = true;
-    const m = a as Machinery;
-    if (!(m.stat & (BROKEN | NOPOWER)) && !(a as any).emped) return true;
-  }
-  // centcom and maps without tcomms always work
-  return !any || z !== world.stationZ;
-}
-
-let tcommsCache = { time: 0, ok: true };
-function tcommsCached(z: number) {
-  if (Date.now() - tcommsCache.time > 5000) tcommsCache = { time: Date.now(), ok: telecommsOnline(world.stationZ) };
-  return z === world.stationZ ? tcommsCache.ok : true;
+  if (z !== world.stationZ || !hasTelecomms()) return true;
+  return transmit(z, FREQS.Common, { name: "", job: "", message: "" }).delivered;
 }
 
 /** send a message out over a frequency from a radio */
@@ -221,11 +208,22 @@ export function broadcast(source: Radio, speaker: Atom, text: string, language: 
   const z = source.z;
   const channel = FREQ_NAMES[freq] ?? `${(freq / 10).toFixed(1)}`;
   const subspace = source.subspaceTransmission || source.isType("/obj/item/radio/headset") || source.isType("/obj/item/radio/intercom");
-  if (subspace && !tcommsCached(z) && freq !== FREQS.CentCom && freq !== FREQS.Syndicate) {
-    // tcomms is down. ur headset just hisses at u
-    if ((speaker as Mob).toChat) (speaker as Mob).toChat("<span class='warning'>Your radio crackles with static.</span>");
-    return;
+  // headsets and intercoms go thru the telecomms network (machinery/telecomms.ts). centcom and the syndies have their own
+  let levels: Set<number> | null = null;
+  let compression = 0;
+  if (subspace && freq !== FREQS.CentCom && freq !== FREQS.Syndicate && hasTelecomms()) {
+    const job = speaker instanceof Human ? speaker.getIdCard()?.assignment ?? "Unknown" : "Unknown";
+    const r = transmit(z, freq, { name: speaker instanceof Human ? speaker.realName : speaker.name, job, message: text });
+    if (!r.delivered) {
+      // tcomms is down. ur headset just hisses at u
+      if ((speaker as Mob).toChat) (speaker as Mob).toChat("<span class='warning'>Your radio crackles with static.</span>");
+      return;
+    }
+    levels = r.levels;
+    compression = r.compression;
   }
+  // no processors: the message comes out mangled, like the og compression
+  if (compression > 0) text = gibberish(text, compression + 40);
   log(LogCategory.Radio, `[${channel}] ${(speaker as Mob).ckey ?? "?"}/${speaker.name}: ${text}`);
   const cls = CHANNEL_CLASS[channel] ?? "radio";
   const voice = speaker instanceof Human ? speaker.realName : speaker.name;
@@ -233,8 +231,10 @@ export function broadcast(source: Radio, speaker: Atom, text: string, language: 
   for (const r of SSradioList) {
     if (r.destroyed || !r.on || !r.listening || !r.hasFrequency(freq)) continue;
     if (freq === FREQS.Syndicate && !r.syndie) continue;
-    // radios only reach the same z (centcom can hear the station tho, its the "bluespace relay")
-    if (r.z !== z && !(r.z === 1 && z === world.stationZ) && !(freq === FREQS.CentCom)) continue;
+    // subspace: only where the broadcasters/relays reach. otherwise the same z (centcom hears the station, its the "bluespace relay")
+    if (levels) {
+      if (!levels.has(r.z) && !(r.z === 1 && levels.has(world.stationZ))) continue;
+    } else if (r.z !== z && !(r.z === 1 && z === world.stationZ) && !(freq === FREQS.CentCom)) continue;
     for (const m of r.listeners()) {
       if (heard.has(m)) continue;
       heard.add(m);

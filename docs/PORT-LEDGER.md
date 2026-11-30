@@ -85,7 +85,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | mob/living, carbon, human | 🟡 | zero-g movement (push off + drift, jetpacks; game/mobs/spacemove.ts), damage, crit, death, stuns, intents, punching, disarm, grabs, cpr, equipment slots, examine, breathing (internals, o2/co2/plasma/n2o/miasma), pressure + temperature damage, explosions (fixed: mobs used to ignore them), organs, limbs and surgery (see medical) |
 | species | 🟡 | human, lizard, plasmaman, pod, fly, skeleton, zombie, ashwalker, lava dwarf (data + basic hooks) |
 | mob/dead/observer (ghosts) | ✅ | orbit, teleport, reenter, deadchat |
-| speech, languages, radio prefixes | 🟡 | say/whisper/languages work, radio works thru the simplified telecomms check. sol common added for humans |
+| speech, languages, radio prefixes | ✅ | say/whisper/languages, radio routed thru the real telecomms chain (machinery/telecomms.ts: autolinks, freq filters, processors/compression, server logs, relays, monitor + log consoles, multitool menus). sol common added for humans |
 | emotes | ✅ | from the og emote datums |
 | jobs + outfits + access | ✅ | job slots, prefs, outfits from typetree, id access |
 | ticker / round lifecycle | ✅ | |

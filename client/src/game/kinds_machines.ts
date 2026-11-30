@@ -654,3 +654,29 @@ registerWindow("botcontrol", (c) => {
   if (d.silicon) s.append(h("div", { class: "row" }, h("button", { onclick: () => c.act("hack") }, d.hacked ? "Reset programming" : "Hack bot")));
   c.body.append(s);
 });
+
+// telecomms: a machine's multitool menu, the network monitor and the server log browser
+registerWindow("tcommsmachine", (c) => {
+  const d = c.data;
+  const f = h("input", { type: "number", step: "0.2", min: "120.1", max: "159.9", style: "width:70px", "data-key": "nf" }) as HTMLInputElement;
+  c.body.append(h("div", { class: "section" },
+    h("div", { class: "row" }, "Power: ", h("button", { class: d.toggled ? "selected" : "", onclick: () => c.act("toggle") }, d.toggled ? "On" : "Off"), d.toggled && !d.on ? h("span", { class: "bad" }, " (no power / damaged)") : ""),
+    h("div", null, `Network: ${d.network} | Traffic: ${d.traffic}`),
+    h("div", null, `Linked: ${d.links.join(", ") || "nothing"}`)),
+    h("div", { class: "section" }, h("h3", null, "Filtering frequencies"),
+      d.freqs.length ? h("div", null, ...d.freqs.map((x: string) => h("span", null, `${x} `, h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.act("delfreq", { value: x }); } }, "[x]"), " "))) : h("div", { class: "dim" }, "None (listening to everything)"),
+      h("div", { class: "row" }, f, h("button", { onclick: () => c.act("addfreq", { value: Number(f.value) }) }, "Add"))));
+});
+registerWindow("tcommsmonitor", (c) => {
+  const d = c.data;
+  const net = h("input", { "data-key": "net", value: d.network, style: "width:120px" }) as HTMLInputElement;
+  c.body.append(h("div", { class: "row" }, "Network: ", net, h("button", { onclick: () => c.act("network", { value: net.value }) }, "Probe")));
+  if (!d.machines.length) c.body.append(h("div", { class: "dim" }, "No machines found on that network."));
+  for (const m of d.machines) c.body.append(h("div", { class: "section" }, h("b", { class: m.on ? "good" : "bad" }, `${m.name} `), h("span", { class: "dim" }, `[${m.kind}] ${m.on ? "online" : "OFFLINE"}`), h("div", { class: "dim" }, `Frequencies: ${m.freqs} | Traffic: ${m.traffic}`), h("div", { class: "dim" }, `Links: ${m.links.join(", ")}`)));
+});
+registerWindow("tcommslogs", (c) => {
+  const d = c.data;
+  c.body.append(h("div", { class: "row" }, ...d.servers.map((s: any) => h("button", { class: d.selected?.name === s.name ? "selected" : "", onclick: () => c.act("select", { id: s.id }) }, `${s.name} (${s.traffic})`))));
+  if (!d.selected) return void c.body.append(h("div", { class: "dim" }, "Select a server."));
+  for (const e of d.selected.logs) c.body.append(h("div", { class: "section" }, h("span", { class: "dim" }, `[${e.time}] ${(e.freq / 10).toFixed(1)} `), e.corrupt ? h("span", { class: "bad" }, "Corrupt File: ") : "", h("b", null, `${e.name} (${e.job}): `), e.message));
+});
