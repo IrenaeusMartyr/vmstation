@@ -11,6 +11,7 @@ import { HostileAnimal } from "../simple";
 import { Living } from "../living";
 import { Carbon } from "../human";
 import { Light } from "../../machinery/lights";
+import { Structure } from "../../objects/structures";
 import { pick, prob } from "../../util";
 
 const e = escapeHtml;
@@ -296,6 +297,74 @@ world.events.on("preClick", (m: Mob, target: Atom, pre: { handled: boolean }) =>
   }
 });
 
+// ---- the venus human trap (venus_human_trap.dm): entangles up to four victims and reels them in ----
+export class VenusHumanTrap extends HostileAnimal {
+  override type = "/mob/living/simple_animal/hostile/venus_human_trap";
+  grasping = new Set<Living>();
+  maxGrasps = 4;
+  graspChance = 20;
+  graspPullChance = 85;
+  graspRange = 4;
+  clearLine(to: Atom) {
+    const a = this.getTurf(), b = to.getTurf();
+    return !!a && !!b && world.lineOfSight(a, b) && !b.density;
+  }
+  override findTarget() {
+    const t = super.findTarget();
+    return t && this.grasping.has(t) ? null : t;
+  }
+  override aiTick() {
+    super.aiTick();
+    if (this.client || this.stat !== Stat.Conscious) return;
+    for (const l of [...this.grasping]) {
+      if (l.destroyed || l.stat === Stat.Dead || Math.max(Math.abs(l.x - this.x), Math.abs(l.y - this.y)) > this.graspRange + 1) {
+        this.grasping.delete(l);
+        continue;
+      }
+      if (this.adjacent(l)) this.attackTarget(l);
+      else if (prob(this.graspPullChance)) {
+        this.faceAtom(l);
+        l.step(dirBetweenAtoms(l, this)); // reel them in
+        l.paralyze(60); // you can't get away now
+      }
+    }
+    if (this.grasping.size >= this.maxGrasps) return;
+    for (const l of world.mobsInView(this, this.graspRange)) {
+      if (!(l instanceof Living) || l === this || this.grasping.has(l) || l === this.target || l.stat === Stat.Dead) continue;
+      if (l instanceof HostileAnimal && l.faction.some((f) => this.faction.includes(f))) continue;
+      if (!this.clearLine(l) || !prob(this.graspChance)) continue;
+      l.toChat(`<span class='userdanger'>${e(this.name)} has you entangled!</span>`);
+      this.grasping.add(l);
+      break; // one new victim per cycle
+    }
+  }
+  /** A lash of vines at range */
+  override openFire(t: Atom) {
+    if (!this.clearLine(t) || !(t instanceof Living)) return;
+    this.rangedCooldown = world.time + this.rangedCooldownTime;
+    t.attackedUnarmed(this, this.meleeDamageLower, this.attacktext, "sound/weapons/bladeslice.ogg");
+  }
+}
+function dirBetweenAtoms(a: Atom, b: Atom) {
+  const dx = Math.sign(b.x - a.x), dy = Math.sign(b.y - a.y);
+  return (dy > 0 ? 1 : dy < 0 ? 2 : 0) | (dx > 0 ? 4 : dx < 0 ? 8 : 0) || 1;
+}
+/** The flower bud: two minutes after it appears, it bears fruit */
+export class FlowerBud extends Structure {
+  override type = "/obj/structure/alien/resin/flower_bud_enemy";
+  override initialize() {
+    super.initialize();
+    this.addTimer(() => {
+      if (this.destroyed) return;
+      this.visibleMessage("<span class='danger'>the plant has borne fruit!</span>");
+      world.spawn("/mob/living/simple_animal/hostile/venus_human_trap", this.getTurf());
+      this.qdel();
+    }, 1200);
+  }
+}
+
+registerType("/mob/living/simple_animal/hostile/venus_human_trap", VenusHumanTrap);
+registerType("/obj/structure/alien/resin/flower_bud_enemy", FlowerBud);
 registerType("/mob/living/simple_animal/hostile/regalrat", RegalRat);
 registerType("/mob/living/simple_animal/hostile/rat", Rat);
 registerType("/mob/living/simple_animal/hostile/carp", Carp);

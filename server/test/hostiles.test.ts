@@ -36,6 +36,8 @@ test("mimics and the statue", async () => {
   assert.equal(statue.canBeSeen(), null, "a blinded watcher doesn't count");
   assert.ok(statue.step(8), "moves when nobody is looking");
   human.client = null;
+  statue.qdel();
+  human.qdel();
 });
 
 test("space carp", async () => {
@@ -73,4 +75,28 @@ test("the regal rat", async () => {
   assert.equal(king.bruteLoss, 20, "cheese heals the king");
   king.qdel();
   rat.qdel();
+});
+
+test("venus human trap", async () => {
+  const { world } = await import("../src/engine/world");
+  let floor: any = null;
+  for (const t of world.level(world.stationZ)!.turfs) {
+    if (!t || !t.isType("/turf/open/floor") || t.density) continue;
+    let ok = true;
+    for (let i = 0; i <= 3 && ok; i++) { const n = world.turfAt(t.x + i, t.y, t.z) as any; if (!n || n.density || n.contents.some((c: any) => c.density || c.isMob?.())) ok = false; }
+    if (ok) { floor = t; break; }
+  }
+  const trap = world.spawn<any>("/mob/living/simple_animal/hostile/venus_human_trap", world.turfAt(floor.x + 3, floor.y, floor.z));
+  const victim = world.spawn<any>("/mob/living/carbon/human", floor);
+  const realRandom = Math.random;
+  Math.random = () => 0.1; // passes the 20% grasp and 85% pull rolls (0 would spin some while(prob()) loops forever)
+  trap.target = null;
+  trap.findTarget = () => null; // keep it from simply attacking, to see the grasping
+  trap.aiTick();
+  assert.ok(trap.grasping.has(victim), "entangled");
+  trap.aiTick();
+  Math.random = realRandom;
+  assert.equal(victim.getTurf().x, floor.x + 1, "reeled in a step");
+  assert.ok(victim.incapacitated(), "can't get away");
+  trap.qdel();
 });

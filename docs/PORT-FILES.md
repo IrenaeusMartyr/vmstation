@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 580 ported, 1789 typetree only, 559 not ported, 2928 files.
+Totals: 581 ported, 1788 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -3731,7 +3731,7 @@ Totals: 580 ported, 1789 typetree only, 559 not ported, 2928 files.
 | stickman.dm | typetree only | 3 | - |
 | syndicate.dm | typetree only | 23 | - |
 | tree.dm | typetree only | 2 | - |
-| venus_human_trap.dm | typetree only | 3 | - |
+| venus_human_trap.dm | ported | 3 | [src/game/mobs/animals/hostiles.ts](../server/src/game/mobs/animals/hostiles.ts) |
 | wizard.dm | typetree only | 1 | - |
 | wumborian_fugu.dm | typetree only | 4 | - |
 | zombie.dm | typetree only | 1 | - |
