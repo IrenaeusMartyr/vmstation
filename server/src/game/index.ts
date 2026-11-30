@@ -45,6 +45,8 @@ import "./economy";
 import "./machinery/vending";
 import "./combat/weapons";
 import "./medical/medical";
+import "./antag/antag";
+import "./antag/traitor";
 import "./reagents/holder";
 import "./reagents/effects";
 import "./reagents/containers";

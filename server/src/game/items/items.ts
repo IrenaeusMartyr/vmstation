@@ -157,9 +157,15 @@ export class Pda extends Item implements UIHost {
       case "silent":
         this.silent = !this.silent;
         return true;
-      case "ringtone":
-        this.ttone = String(params.text ?? "beep").slice(0, 20);
+      case "ringtone": {
+        const text = String(params.text ?? "beep").slice(0, 20);
+        // traitor uplinks unlock when u type the code in here (see antag/traitor.ts)
+        const result = { handled: false };
+        world.events.emit("pdaRingtone", this, user, text, result);
+        if (result.handled) return true;
+        this.ttone = text;
         return true;
+      }
       case "send": {
         const target = world.get<Pda>(Number(params.ref));
         const text = String(params.text ?? "").trim().slice(0, 280);

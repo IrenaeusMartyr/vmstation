@@ -52,7 +52,8 @@ registerMode("extended", () => ({
   name: "extended",
   publicName: "extended",
   minPlayers: 0,
-  probability: 3,
+  // the og config had extended at 0 in secret. it only happens if forced or nothing else fits
+  probability: 0,
   announce() {
     world.broadcast("<b>The current game mode is - Extended Role-Playing!</b><br><b>Just have fun and role-play!</b>");
   },

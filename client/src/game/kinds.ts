@@ -168,3 +168,17 @@ registerWindow("prefs", (c) => {
 });
 
 void clear;
+
+// ---- syndicate uplink ----
+registerWindow("uplink", (c) => {
+  const d = c.data;
+  const cats = [...new Set((d.items as any[]).map((i) => i.category))];
+  const cur = (c.state.cat ??= cats[0]);
+  c.body.append(
+    h("div", { class: "row" }, h("b", { class: "bad" }, `Telecrystals: ${d.tc}`)),
+    h("div", { class: "row" }, ...cats.map((k) => h("button", { class: k === cur ? "selected" : "", onclick: () => { c.state.cat = k; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, k))),
+    ...(d.items as any[]).filter((i) => i.category === cur).map((i) => h("div", { class: "section" },
+      h("div", { class: "row" }, h("b", null, i.name), h("button", { disabled: i.cost > d.tc, onclick: () => c.act("buy", { path: i.path }) }, `${i.cost} TC`)),
+      h("div", { class: "dim" }, i.desc))),
+  );
+});

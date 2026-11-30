@@ -1,0 +1,176 @@
+// traitors and the syndicate uplink. ported from modules/antagonists/traitor + modules/uplink.
+// the uplink catalogue is the og /datum/uplink_item list from the typetree
+import { world } from "../../engine/world";
+import { escapeHtml } from "../../engine/atom";
+import type { Mob } from "../../engine/mob";
+import type { Item } from "../../engine/item";
+import { subtypesOf, resolvedVars, typeExists } from "../../engine/typetree";
+import { Human } from "../mobs/human";
+import { Pda } from "../items/items";
+import { AntagDatum, pickCandidates } from "./antag";
+import { registerMode, type GameMode } from "../gamemodes/modes";
+import { registerUI } from "../ui";
+import { log } from "../../log";
+import { pick, rand } from "../util";
+import { stringsFile } from "../strings";
+import type { Player } from "../../net/player";
+
+export interface UplinkItem {
+  path: string;
+  name: string;
+  desc: string;
+  category: string;
+  cost: number;
+  item: string;
+  nukeOnly: boolean;
+}
+let catalogue: UplinkItem[] | null = null;
+export function uplinkCatalogue(): UplinkItem[] {
+  if (catalogue) return catalogue;
+  catalogue = [];
+  for (const p of subtypesOf("/datum/uplink_item")) {
+    const v = resolvedVars(p);
+    const item = (v.item as any)?.$type ?? v.item;
+    if (typeof item !== "string" || !typeExists(item) || !Number(v.cost)) continue;
+    const include = Array.isArray(v.includeModes) ? (v.includeModes as any[]).map((x) => x?.$type ?? x) : [];
+    const desc = typeof v.desc === "string" ? v.desc : String(resolvedVars(item).desc ?? "");
+    catalogue.push({
+      path: p,
+      name: String(v.name ?? item),
+      desc,
+      category: String(v.category ?? "Misc"),
+      cost: Number(v.cost),
+      item,
+      nukeOnly: include.some((m) => String(m).includes("nuclear")),
+    });
+  }
+  return catalogue;
+}
+
+/** an uplink hidden in an item (pda, headset, pen). TC lives here */
+export interface Uplink {
+  telecrystals: number;
+  owner: string | null;
+  code: string;
+  nukeops: boolean;
+  purchases: string[];
+}
+const uplinks = new WeakMap<Item, Uplink>();
+
+export function giveUplink(item: Item, owner: Human, tc = 20, nukeops = false): Uplink {
+  const code = `${rand(100, 999)} ${pick(["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel", "India", "Juliet", "Kilo", "Lima", "Mike", "November", "Oscar", "Papa", "Quebec", "Romeo", "Sierra", "Tango", "Uniform", "Victor", "Whiskey", "X-ray", "Yankee", "Zulu"])}`;
+  const u: Uplink = { telecrystals: tc, owner: owner.ckey, code, nukeops, purchases: [] };
+  uplinks.set(item, u);
+  return u;
+}
+export function uplinkOf(item: Item) {
+  return uplinks.get(item);
+}
+
+export function openUplink(user: Mob, item: Item) {
+  const u = uplinks.get(item);
+  if (!u || !user.client) return;
+  (user.client as any).openUplinkItem = item;
+  user.client.openWindow({ id: "uplink", kind: "uplink", title: "Syndicate Uplink", width: 560, height: 600, data: uplinkData(u) });
+}
+
+function uplinkData(u: Uplink) {
+  return {
+    tc: u.telecrystals,
+    items: uplinkCatalogue().filter((i) => u.nukeops || !i.nukeOnly).map((i) => ({ path: i.path, name: i.name, desc: i.desc, category: i.category, cost: i.cost })),
+  };
+}
+
+registerUI("uplink", (p, action, params) => {
+  const item = (p as any).openUplinkItem as Item | undefined;
+  const u = item ? uplinks.get(item) : undefined;
+  const mob = p.mob;
+  if (!item || !u || !mob || !mob.holds(item)) return;
+  if (action === "buy") {
+    const entry = uplinkCatalogue().find((i) => i.path === params.path);
+    if (!entry || entry.cost > u.telecrystals || (entry.nukeOnly && !u.nukeops)) return;
+    u.telecrystals -= entry.cost;
+    u.purchases.push(entry.name);
+    const thing = world.spawn<Item>(entry.item, mob.getTurf());
+    mob.putInHands(thing);
+    log("GAME", `${mob.ckey} bought ${entry.name} for ${entry.cost}TC`);
+    p.toChat(`<span class='notice'>${escapeHtml(entry.name)} materializes in your hand.</span>`);
+  }
+  p.updateWindow("uplink", uplinkData(u));
+});
+
+/** PDA ringtone = uplink code opens the uplink. the pda tells us whenever someone sets a ringtone */
+world.events.on("pdaRingtone", (pda: Pda, user: Mob, text: string, result: { handled: boolean }) => {
+  const u = uplinks.get(pda);
+  if (u && text.trim().toLowerCase() === u.code.toLowerCase()) {
+    openUplink(user, pda);
+    result.handled = true;
+  }
+});
+
+export class Traitor extends AntagDatum {
+  override id = "traitor";
+  override name = "Traitor";
+  uplink: Uplink | null = null;
+
+  override onGain() {
+    super.onGain();
+    this.rollObjectives(2);
+    const h = this.body!;
+    const pda = [h.slots.belt, h.slots.wear_id, ...h.held, h.slots.l_store, h.slots.r_store].find((i) => i instanceof Pda) as Item | undefined;
+    if (pda) {
+      this.uplink = giveUplink(pda, h, 20);
+    }
+  }
+
+  override greet() {
+    super.greet();
+    const h = this.body!;
+    if (this.uplink) {
+      h.toChat(`<span class='notice'>The Syndicate have cunningly disguised a Syndicate Uplink as your PDA. Simply enter the code <b>"${escapeHtml(this.uplink.code)}"</b> into the ringtone select to unlock its hidden features.</span>`);
+      (h as any).memory = `Uplink passcode: ${this.uplink.code}`;
+    } else h.toChat("<span class='warning'>Unfortunately, the Syndicate wasn't able to get you an uplink.</span>");
+    h.toChat(`<b>The Syndicate have provided you with the following code words to identify fellow agents:</b><br><b>Code Phrase:</b> <span class='warning'>${escapeHtml(codewords.phrase)}</span><br><b>Code Response:</b> <span class='warning'>${escapeHtml(codewords.response)}</span>`);
+  }
+
+  override report() {
+    return super.report() + (this.uplink?.purchases.length ? `<br>Bought: ${this.uplink.purchases.map(escapeHtml).join(", ")}` : "");
+  }
+}
+
+export const codewords = { phrase: "", response: "" };
+function rollCodewords() {
+  const words = [...stringsFile("1000_most_common.txt")];
+  const drinks = ["vodka", "whiskey", "beer", "coffee", "tea", "milk", "wine", "rum"];
+  const gen = () => Array.from({ length: 3 }, () => (Math.random() < 0.3 ? pick(drinks) : pick(words.length ? words : drinks))).join(", ");
+  codewords.phrase = gen();
+  codewords.response = gen();
+}
+
+export function makeTraitor(h: Human) {
+  const t = new Traitor(h);
+  t.onGain();
+  t.greet();
+  return t;
+}
+
+function traitorMode(id: string, name: string, extra?: (crew: Player[]) => void): GameMode {
+  return {
+    name: id,
+    publicName: "secret",
+    minPlayers: 0,
+    probability: id === "traitor" ? 5 : 4,
+    postSetup(crew: Player[]) {
+      rollCodewords();
+      // TRAITOR_SCALING_COEFF 6 in the og config: one traitor per 6 crew, at least one
+      const n = Math.max(1, Math.floor(crew.length / 6));
+      for (const h of pickCandidates(crew, "traitor", n)) makeTraitor(h);
+      extra?.(crew);
+    },
+    announce() {
+      world.broadcast(`<b>The current game mode is - ${escapeHtml(name)}!</b><br><b>There are Syndicate agents on the station. Do not let them succeed!</b>`);
+    },
+  };
+}
+
+registerMode("traitor", () => traitorMode("traitor", "Traitor"));

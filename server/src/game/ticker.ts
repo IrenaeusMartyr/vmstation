@@ -14,6 +14,7 @@ import { pick, timeText } from "./util";
 import { stringsFile } from "./strings";
 import { modes, type GameMode, pickMode } from "./gamemodes/modes";
 import { db } from "../database/db";
+import { antagReport } from "./antag/antag";
 
 export type Phase = "lobby" | "setup" | "playing" | "ending";
 
@@ -197,6 +198,7 @@ class TickerSubsystem extends Subsystem {
     for (const m of world.mobs) if (m instanceof Human && m.ckey) m.stat === 3 ? dead++ : alive++;
     lines.push(`<p>Survivors: ${alive}, Casualties: ${dead}</p>`);
     if (this.mode) lines.push(this.mode.report?.() ?? "");
+    lines.push(antagReport());
     lines.push("</div>");
     return lines.join("");
   }
