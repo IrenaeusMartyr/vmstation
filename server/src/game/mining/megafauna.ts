@@ -347,3 +347,218 @@ export class Colossus extends Megafauna {
 }
 
 registerType("/mob/living/simple_animal/hostile/megafauna/colossus", Colossus);
+
+// ---- Bubblegum: charges, blood pools, and the hands that come out of them ----
+const BLOOD = "/obj/effect/decal/cleanable/blood";
+export class Bubblegum extends Megafauna {
+  override type = "/mob/living/simple_animal/hostile/megafauna/bubblegum";
+  charging = false;
+  enrageTill = 0;
+  enrageTime = 70;
+  baseMoveDelay = 10;
+  override initialize() {
+    super.initialize();
+    this.baseMoveDelay = this.moveToDelay;
+  }
+  get smash() {
+    return this.health <= this.maxHealth * 0.5;
+  }
+  isHallucination() {
+    return this.isType("/mob/living/simple_animal/hostile/megafauna/bubblegum/hallucination");
+  }
+  override openFire(t: Atom) {
+    if (this.charging) return;
+    this.angerModifier = Math.max(0, Math.min(20, (this.maxHealth - this.health) / 60));
+    this.enrageTime = 70 * Math.max(0.5, Math.min(1, this.angerModifier / 20));
+    this.rangedCooldown = world.time + 50;
+    if (!this.tryBloodAttack() || prob(25 + this.angerModifier)) this.bloodWarp();
+    if (!this.smash) this.tripleCharge();
+    else if (prob(50 + this.angerModifier)) this.hallucinationCharge();
+    else this.surroundWithHallucinations();
+  }
+  /** Bubblegum bleeds wherever it goes, and its footsteps shake the ground */
+  override afterMove(oldLoc: Atom | null, dir: number) {
+    super.afterMove(oldLoc, dir);
+    if (this.isHallucination()) return;
+    if (dir && this.loc?.isTurf()) world.spawn(`${BLOOD}/bubblegum`, this.loc);
+    this.playSound("sound/effects/meteorimpact.ogg", 200, true);
+  }
+  tripleCharge() {
+    this.charge(this.target, 6);
+    this.later(13, () => this.charge(this.target, 4));
+    this.later(24, () => this.charge(this.target, 2));
+    this.setRecoveryTime(15);
+  }
+  /** Rev up, then barrel past the target, trampling whatever it hits */
+  charge(at: Atom | null, delay = 3, chargepast = 2) {
+    const tt = at?.getTurf();
+    if (!tt || this.charging) return;
+    const dir = dirBetween(this, tt);
+    let end: Turf = tt;
+    for (let i = 0; i < chargepast; i++) end = end.getStep(dir) ?? end;
+    const mark = world.spawn<Atom>("/obj/effect/temp_visual/dragon_swoop/bubblegum", end);
+    mark.addTimer?.(() => mark.qdel(), 10);
+    this.charging = true;
+    this.dir = dir;
+    this.later(delay, () => {
+      const steps = Math.max(Math.abs(end.x - this.x), Math.abs(end.y - this.y));
+      const hit = new Set<Living>();
+      for (let i = 0; i < steps; i++) {
+        this.later(i, () => {
+          const next = this.getTurf()?.getStep(dirBetween(this, end));
+          if (!next) return;
+          const victim = next.contents.find((c): c is Living => c instanceof Living && c !== this && !hit.has(c) && !(c instanceof Bubblegum));
+          if (victim) {
+            hit.add(victim);
+            victim.visibleMessage(`<span class='danger'>${e(this.name)} slams into ${e(victim.name)}!</span>`, `<span class='userdanger'>${e(this.name)} tramples you into the ground!</span>`);
+            this.forceMove(next);
+            victim.adjustBruteLoss(this.isHallucination() ? 15 : 30);
+            this.playSound("sound/effects/meteorimpact.ogg", 100, true);
+          } else if (next.density || next.contents.some((c) => c.density && !(c instanceof Living))) {
+            for (const c of next.contents) if (c.density) (c as Atom & { exAct?(s: number): void }).exAct?.(2);
+          } else this.step(dirBetween(this, end));
+        });
+      }
+      this.later(steps + 1, () => {
+        this.tryBloodAttack();
+        this.charging = false;
+        if (this.isHallucination()) this.qdel();
+      });
+    });
+  }
+  pools(at: Atom, range: number) {
+    return [...world.inRange(at, range)].filter((a) => a.isType(BLOOD) && world.inView(at, a, range));
+  }
+  mobsOnBlood(): Living[] {
+    return world.mobsInView(this, this.visionRange).filter((m): m is Living => m instanceof Living && m !== this && !(m instanceof Bubblegum) && this.pools(m, 0).length > 0);
+  }
+  tryBloodAttack() {
+    if (this.isHallucination()) return false;
+    const targets = this.mobsOnBlood();
+    if (!targets.length) return false;
+    for (const t of targets.slice(0, 2)) {
+      const turf = t.getTurf();
+      if (!turf) continue;
+      if (t.stat !== Stat.Conscious || prob(10)) this.bloodGrab(turf);
+      else this.bloodSmack(turf);
+    }
+    return true;
+  }
+  /** A hand claws up out of the blood */
+  bloodSmack(t: Turf) {
+    const hand = world.spawn<Atom>(`/obj/effect/temp_visual/bubblegum_hands/${pick(["rightsmack", "leftsmack"])}`, t);
+    hand.addTimer?.(() => hand.qdel(), 7);
+    this.later(4, () => {
+      for (const c of t.contents) {
+        if (!(c instanceof Living) || c instanceof Bubblegum) continue;
+        c.toChat(`<span class='userdanger'>${e(this.name)} rends you!</span>`);
+        this.playSound(this.attackSound ?? "sound/magic/demon_attack1.ogg", 100, true);
+        c.applyDamage(10, "brute", pick(["head", "chest", "r_arm", "l_arm", "r_leg", "l_leg"]), c.getArmor("chest", "melee"));
+      }
+    });
+  }
+  /** The helpless get dragged through the blood to it, and eaten */
+  bloodGrab(t: Turf) {
+    const hand = world.spawn<Atom>(`/obj/effect/temp_visual/bubblegum_hands/${pick(["rightpaw", "leftpaw"])}`, t);
+    hand.addTimer?.(() => hand.qdel(), 7);
+    this.later(6, () => {
+      for (const c of t.contents) {
+        if (!(c instanceof Living) || c instanceof Bubblegum || c.stat === Stat.Conscious) continue;
+        c.toChat(`<span class='userdanger'>${e(this.name)} drags you through the blood!</span>`);
+        t.playSound("sound/magic/enter_blood.ogg", 100, true);
+        const dest = this.getTurf()?.getStep(this.dir) ?? this.getTurf();
+        c.forceMove(dest);
+        this.playSound("sound/magic/exit_blood.ogg", 100, true);
+        this.later(2, () => this.devour(c));
+      }
+    });
+  }
+  devour(l: Living) {
+    if (l.destroyed) return;
+    this.visibleMessage(`<span class='danger'>${e(this.name)} devours ${e(l.name)}!</span>`, `<span class='userdanger'>You feast on ${e(l.name)}, restoring your health!</span>`);
+    // Out on the station, NPC bosses don't heal from it
+    if (this.z !== world.stationZ || this.client) this.adjustBruteLoss(-l.maxHealth / 2);
+    l.gib();
+  }
+  /** Sink into a pool of blood, spring out of one near the target, and get angry */
+  bloodWarp() {
+    const t = this.target;
+    if (!t || this.adjacent(t) || !this.pools(this, 1).length) return false;
+    const near = this.pools(t, 5);
+    const tooClose = new Set(this.pools(t, 4));
+    const options = near.filter((p) => !tooClose.has(p));
+    if (!options.length) return false;
+    const pool = pick(options);
+    this.visibleMessage(`<span class='danger'>${e(this.name)} sinks into the blood...</span>`);
+    this.playSound("sound/magic/enter_blood.ogg", 100, true);
+    this.forceMove(pool.getTurf());
+    this.playSound("sound/magic/exit_blood.ogg", 100, true);
+    this.visibleMessage("<span class='danger'>And springs back out!</span>");
+    this.bloodEnrage();
+    return true;
+  }
+  bloodEnrage() {
+    if (this.enrageTill + this.enrageTime * 2 > world.time) return;
+    this.enrageTill = world.time + this.enrageTime;
+    this.moveToDelay = 3.75;
+    this.color = "#950A0A";
+    this.addTimer(() => {
+      this.moveToDelay = this.baseMoveDelay;
+      this.color = null;
+    }, this.enrageTime);
+  }
+  /** Copies of Bubblegum appear in a ring around the target and charge in */
+  chargeAround(times = 4, delay = 6, chargepast = 0, useOriginal = true, radius = times) {
+    const t = this.target?.getTurf();
+    if (!t) return;
+    const start = rand(1, 360);
+    let placed = false;
+    for (let i = 1; i <= times; i++) {
+      const ang = ((start + (360 / times) * i) * Math.PI) / 180;
+      const place = world.turfAt(Math.round(t.x + Math.cos(ang) * radius), Math.round(t.y + Math.sin(ang) * radius), t.z);
+      if (!place) continue;
+      if (!placed && useOriginal) {
+        this.forceMove(place);
+        placed = true;
+        continue;
+      }
+      const ghost = world.spawn<Bubblegum>("/mob/living/simple_animal/hostile/megafauna/bubblegum/hallucination", place);
+      ghost.charge(t, delay, chargepast);
+    }
+    if (useOriginal) this.charge(t, delay, chargepast);
+  }
+  hallucinationCharge() {
+    if (!this.smash || prob(33)) {
+      this.chargeAround(6, 8);
+      this.setRecoveryTime(10);
+    } else {
+      this.chargeAround(4, 9);
+      this.later(12, () => this.chargeAround(4, 8));
+      this.later(24, () => this.chargeAround(4, 7));
+      this.later(36, () => this.tripleCharge());
+      this.setRecoveryTime(20);
+    }
+  }
+  surroundWithHallucinations() {
+    for (let i = 0; i < 5; i++) {
+      this.later(i * 7, () => {
+        this.chargeAround(2, 8, 2, false, 4);
+        if (this.target) this.charge(this.target, 6);
+      });
+    }
+    this.setRecoveryTime(20);
+  }
+}
+/** A hallucinated Bubblegum: it charges once, does half damage, and is gone */
+export class BubblegumHallucination extends Bubblegum {
+  override type = "/mob/living/simple_animal/hostile/megafauna/bubblegum/hallucination";
+  override initialize() {
+    super.initialize();
+    this.traits.add("godmode" as never);
+    this.addTimer(() => this.qdel(), 100);
+  }
+  override aiTick() {}
+}
+
+registerType("/mob/living/simple_animal/hostile/megafauna/bubblegum", Bubblegum);
+registerType("/mob/living/simple_animal/hostile/megafauna/bubblegum/hallucination", BubblegumHallucination);

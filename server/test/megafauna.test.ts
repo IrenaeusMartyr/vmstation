@@ -56,3 +56,32 @@ test("colossus", async () => {
   assert.ok(miner.health < hp, `hit by the blast (${hp} -> ${miner.health})`);
   col.qdel();
 });
+
+test("bubblegum", async () => {
+  const { world } = await import("../src/engine/world");
+  let floor: any = null;
+  for (const t of world.level(world.stationZ)!.turfs) {
+    if (!t || !t.isType("/turf/open/floor") || t.density) continue;
+    let ok = true;
+    for (let i = 0; i <= 7 && ok; i++) { const n = world.turfAt(t.x + i, t.y, t.z) as any; if (!n || n.density || n.contents.some((c: any) => c.density || c.isMob?.())) ok = false; }
+    if (ok) { floor = t; break; }
+  }
+  const miner = world.spawn<any>("/mob/living/carbon/human", floor);
+  const bg = world.spawn<any>("/mob/living/simple_animal/hostile/megafauna/bubblegum", world.turfAt(floor.x + 5, floor.y, floor.z));
+  bg.target = miner;
+  // It bleeds as it moves
+  bg.step(8);
+  assert.ok(world.turfAt(floor.x + 4, floor.y, floor.z)!.contents.some((c: any) => c.isType("/obj/effect/decal/cleanable/blood")), "a trail of blood");
+  // A charge tramples the miner
+  const brute = miner.bruteLoss;
+  bg.charge(miner, 1, 2);
+  await new Promise((r) => setTimeout(r, 1500));
+  assert.ok(miner.bruteLoss >= brute + 30, `trampled (${miner.bruteLoss})`);
+  // Standing in blood: a hand rends you
+  world.spawn("/obj/effect/decal/cleanable/blood", miner.getTurf());
+  const before = miner.bruteLoss;
+  bg.bloodSmack(miner.getTurf());
+  await new Promise((r) => setTimeout(r, 700));
+  assert.ok(miner.bruteLoss > before, "rent by the hand");
+  bg.qdel();
+});
