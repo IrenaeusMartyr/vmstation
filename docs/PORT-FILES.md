@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 620 ported, 1749 typetree only, 559 not ported, 2928 files.
+Totals: 621 ported, 1748 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -3287,7 +3287,7 @@ Totals: 620 ported, 1749 typetree only, 559 not ported, 2928 files.
 |---|---|---|---|
 | explorer_gear.dm | typetree only | 5 | - |
 | goliath_hide.dm | ported | 1 | [src/game/mining/gear.ts](../server/src/game/mining/gear.ts) |
-| kinetic_crusher.dm | typetree only | 14 | - |
+| kinetic_crusher.dm | ported | 14 | [src/game/mining/crusher.ts](../server/src/game/mining/crusher.ts) |
 | lazarus_injector.dm | ported | 1 | [src/game/mining/gear.ts](../server/src/game/mining/gear.ts) |
 | marker_beacons.dm | ported | 4 | [src/game/mining/marker_beacons.ts](../server/src/game/mining/marker_beacons.ts) |
 | mineral_scanner.dm | ported | 5 | [src/game/items/scanners.ts](../server/src/game/items/scanners.ts) |

@@ -93,7 +93,9 @@ world.events.on("mobDeath", (m: Atom) => {
   if (!(m instanceof Living) || !m.isType("/mob/living/simple_animal")) return;
   // Mobs that pick their own loot at death (the legion megafauna) drop it themselves
   if ((m as Living & { customLoot?: boolean }).customLoot) return;
-  const loot = initial<unknown>(m.type, "loot");
+  // Megafauna a kinetic crusher did most of the work on drop their crusher loot (a trophy with the chest) instead
+  const crusherKill = m.isType("/mob/living/simple_animal/hostile/megafauna") && ((m as Living & { crusherDamageTotal?: number }).crusherDamageTotal ?? 0) >= m.maxHealth * 0.6 && ((initial<unknown[]>(m.type, "crusherLoot") ?? []).length ?? 0) > 0;
+  const loot = initial<unknown>(m.type, crusherKill ? "crusherLoot" : "loot");
   const t = m.getTurf();
   if (!loot || !t) return;
   const entries: [string, number][] = Array.isArray(loot) ? loot.map((x) => [(x as { $type?: string })?.$type ?? String(x), 1]) : Object.entries(loot as Record<string, number>);
