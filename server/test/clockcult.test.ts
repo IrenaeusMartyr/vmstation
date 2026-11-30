@@ -109,8 +109,8 @@ test("clockwork cult", async () => {
   hold();
   const cuffee = human(1, "cuffee");
   const recital = slab.recite("hateful_manacles", s);
-  await tick(5);
-  await new Promise((r) => setTimeout(r, 30));
+  // Wait for the recital to charge the slab (slow under a loaded test run)
+  for (let i = 0; i < 400 && slab.overlayState !== "hateful_manacles"; i++) await tick(1);
   const pre = { handled: false };
   world.events.emit("preClick", s, cuffee, pre);
   assert.ok(pre.handled, "the click was taken");
