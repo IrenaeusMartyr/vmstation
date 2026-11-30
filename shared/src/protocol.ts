@@ -64,6 +64,8 @@ export interface AtomMove {
 
 /** sent every tick that something changed in ur view */
 export interface FramePacket {
+  /** per-viewer hud icons (med/sec huds) drawn on top of an atom. an empty list clears it */
+  huds?: Record<number, Overlay[]>;
   add?: AtomSnapshot[];
   update?: (Partial<Appearance> & { id: number })[];
   move?: AtomMove[];

@@ -75,6 +75,7 @@ import "./items/powersuit";
 import "./medical/surgery";
 import "./medical/cryo";
 import "./kitchen/machines";
+import "./huds";
 import { placeLostRadio } from "./machinery/jukebox";
 import "./gamemodes/meteor";
 import "./reagents/holder";

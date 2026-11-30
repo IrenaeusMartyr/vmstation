@@ -1,7 +1,7 @@
 // a Player is one connected person. what byond called a /client.
 // it owns the "what has this person seen" bookkeeping so we only send them what changed.
 import type { Client as ColyseusClient } from "@colyseus/core";
-import { S2C, type AtomSnapshot, type AtomMove, type ChatMessage, type FramePacket, type FxPacket, type HudPacket, type SoundPacket, type UIWindowPacket, type StatTab, ChatType } from "@vmstation/shared";
+import { S2C, type AtomSnapshot, type AtomMove, type ChatMessage, type FramePacket, type FxPacket, type HudPacket, type SoundPacket, type UIWindowPacket, type StatTab, type Overlay, ChatType } from "@vmstation/shared";
 import { world } from "../engine/world";
 import type { Mob } from "../engine/mob";
 import type { Atom } from "../engine/atom";
@@ -120,6 +120,8 @@ export class Player {
   ip = "";
 
   private known = new Map<number, Known>();
+  /** last hud icons sent per atom (json), so we only resend when they change */
+  private knownHuds = new Map<number, string>();
   private lastEye = "";
   private chatQueue: ChatMessage[] = [];
   private hudDirty = true;
@@ -198,6 +200,7 @@ export class Player {
   /** forget everything we've sent, used after a reconnect */
   resetView() {
     this.known.clear();
+    this.knownHuds.clear();
     this.lastEye = "";
     this.lastMaskKey = "";
     this.hudDirty = true;
@@ -237,6 +240,7 @@ export class Player {
     const remove: number[] = [];
     const seen = new Set<number>();
     const mob = this.mob;
+    const huds: Record<number, Overlay[]> = {};
 
     if (eye && mob) {
       const xray = (mob.sight & 16) !== 0 || (mob.sight & 4) !== 0; // SEE_TURFS / SEE_MOBS, close enough for ghosts
@@ -248,6 +252,16 @@ export class Player {
       const consider = (a: Atom) => {
         if (a.invisibility > seeInvis) return;
         seen.add(a.id);
+        // med/sec hud icons, only sent when they change
+        if ((a as Partial<Mob>).isMob?.()) {
+          const ov = game.hudOverlays(mob, a);
+          const key = ov?.length ? JSON.stringify(ov) : "";
+          if ((this.knownHuds.get(a.id) ?? "") !== key) {
+            huds[a.id] = ov ?? [];
+            if (key) this.knownHuds.set(a.id, key);
+            else this.knownHuds.delete(a.id);
+          }
+        }
         const k = this.known.get(a.id);
         if (!k) {
           const snap = a.appearance() as AtomSnapshot;
@@ -304,8 +318,10 @@ export class Player {
       if (!seen.has(id)) {
         remove.push(id);
         this.known.delete(id);
+        this.knownHuds.delete(id);
       }
     }
+    if (Object.keys(huds).length) frame.huds = huds;
     if (add.length) frame.add = add;
     if (update.length) frame.update = update;
     if (move.length) frame.move = move;

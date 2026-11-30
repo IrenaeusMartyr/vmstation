@@ -56,6 +56,8 @@ export class MapScene extends Phaser.Scene {
   viewH = 15;
   eye = { x: 0, y: 0, z: 0, follow: undefined as number | undefined };
   visible: FramePacket["visible"] | null = null;
+  /** hud icons per atom (only this player's huds see them) */
+  private huds = new Map<number, Overlay[]>();
   private mask!: Phaser.GameObjects.Graphics;
   private light!: Phaser.GameObjects.RenderTexture;
   private lightBrush!: Phaser.GameObjects.Image;
@@ -137,6 +139,13 @@ export class MapScene extends Phaser.Scene {
     if (f.remove) for (const id of f.remove) this.removeAtom(id);
     if (f.add) for (const a of f.add) this.addAtom(a);
     if (f.update) for (const u of f.update) this.updateAtom(u);
+    // med/sec hud icons for this viewer
+    if (f.huds) for (const [id, ov] of Object.entries(f.huds)) {
+      if (ov.length) this.huds.set(Number(id), ov);
+      else this.huds.delete(Number(id));
+      const v = this.atoms.get(Number(id));
+      if (v) this.rebuild(v);
+    }
     if (f.move) for (const m of f.move) this.moveAtom(m.id, m.x, m.y, m.glide, m.dir);
     if (f.visible) {
       this.visible = f.visible;
@@ -206,6 +215,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   removeAtom(id: number) {
+    this.huds.delete(id);
     const v = this.atoms.get(id);
     if (!v) return;
     this.indexAtom(v, false);
@@ -246,6 +256,7 @@ export class MapScene extends Phaser.Scene {
     const layers: (Overlay & { main?: boolean })[] = [];
     if (s.icon && s.state !== undefined) layers.push({ icon: s.icon, state: s.state, color: s.color, layer: 0, px: 0, py: 0, main: true });
     for (const o of s.overlays ?? []) layers.push(o);
+    for (const o of this.huds.get(s.id) ?? []) layers.push(o);
     layers.sort((a, b) => (a.layer ?? 0) - (b.layer ?? 0));
     for (const l of layers) {
       const info = this.makeSprite(v, l, !!l.main);

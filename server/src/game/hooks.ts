@@ -26,6 +26,10 @@ export const game = {
   async loadPlayer(p: Player): Promise<void> {},
   playerConnected(p: Player): void {},
   playerDisconnected(p: Player): void {},
+  /** hud overlays (med/sec huds) the viewer sees on top of this mob. null = none */
+  hudOverlays(viewer: import("../engine/mob").Mob, target: import("../engine/atom").Atom): import("@vmstation/shared").Overlay[] | null {
+    return null;
+  },
   /** stat panel tabs for a player */
   statTabs(p: Player): import("@vmstation/shared").StatTab[] {
     return p.mob?.statTabs() ?? [];

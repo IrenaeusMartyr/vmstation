@@ -1,0 +1,58 @@
+// medical and security huds. wear the glasses and u see health bars / job icons / wanted status over
+// peoples heads, like the og data huds. only the wearer gets the icons (sent per player, see Player.buildFrame)
+import type { Overlay } from "@vmstation/shared";
+import type { Atom } from "../engine/atom";
+import type { Mob } from "../engine/mob";
+import { Stat } from "../engine/mob";
+import { Trait } from "../engine/traits";
+import { game } from "./hooks";
+import { initial } from "../engine/typetree";
+import { Human } from "./mobs/human";
+import { Living } from "./mobs/living";
+import { datacore } from "./machinery/consoles";
+import { diseasesOf } from "./disease/disease";
+
+/** the og hud_type values */
+enum HudType {
+  Security = 2,
+  Medical = 4,
+}
+
+const ICON = "icons/mob/hud";
+const HEALTH_STEPS = [100, 93.75, 87.5, 81.25, 75, 68.75, 62.5, 56.25, 50, 43.75, 37.5, 31.25, 25, 18.75, 12.5, 6.25, 0];
+const CRIMINAL: Record<string, string> = { "*Arrest*": "hudwanted", Incarcerated: "hudincarcerated", Paroled: "hudparolled", Discharged: "huddischarged" };
+
+function hudOf(viewer: Mob): HudType | null {
+  if (!(viewer instanceof Human)) return null;
+  const g = viewer.slots.glasses;
+  const t = g ? initial<number>(g.type, "hudType") : undefined;
+  return t === HudType.Medical || t === HudType.Security ? t : null;
+}
+
+function healthState(m: Living) {
+  if (m.stat === Stat.Dead) return "hudhealth-100";
+  const pct = (m.health / m.maxHealth) * 100;
+  if (pct <= -50) return "hudhealth-85";
+  if (pct < 0) return "hudhealth-50";
+  return `hudhealth${HEALTH_STEPS.find((s) => pct >= s) ?? 0}`;
+}
+
+game.hudOverlays = (viewer: Mob, target: Atom): Overlay[] | null => {
+  const type = hudOf(viewer);
+  if (type === null || !(target instanceof Living) || target === viewer) return null;
+  const out: Overlay[] = [];
+  if (type === HudType.Medical) {
+    out.push({ icon: ICON, state: healthState(target), layer: 40 });
+    const sick = diseasesOf(target).length > 0;
+    out.push({ icon: ICON, state: target.stat === Stat.Dead ? "huddead" : sick ? "hudill3" : "hudhealthy", layer: 40.1 });
+  }
+  if (type === HudType.Security && target instanceof Human) {
+    const card = target.getIdCard();
+    const job = card?.assignment ? `hud${card.assignment.toLowerCase().replace(/[^a-z]/g, "")}` : card ? "hudunknown" : "hudno_id";
+    out.push({ icon: ICON, state: job, layer: 40 });
+    if (target.hasTrait(Trait.Mindshield)) out.push({ icon: ICON, state: "hud_imp_loyal", layer: 40.1 });
+    const rec = datacore.find((r) => r.name === target.name);
+    if (rec && CRIMINAL[rec.criminal]) out.push({ icon: ICON, state: CRIMINAL[rec.criminal], layer: 40.2 });
+  }
+  return out;
+};
