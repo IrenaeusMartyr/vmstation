@@ -7,7 +7,7 @@ import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
-import { HostileAnimal } from "../mobs/simple";
+import { HostileAnimal, combatHooks } from "../mobs/simple";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { martialArtOf } from "../combat/martial";
@@ -237,6 +237,8 @@ export class AshDrake extends Megafauna {
     });
   }
 }
+
+const combatShoot = (type: string, from: Turf, at: Atom, firer: null) => combatHooks.fireProjectile?.(type, from, at, firer);
 
 function dirBetween(a: Atom, b: Atom) {
   const dx = Math.sign(b.x - a.x), dy = Math.sign(b.y - a.y);
@@ -562,3 +564,127 @@ export class BubblegumHallucination extends Bubblegum {
 
 registerType("/mob/living/simple_animal/hostile/megafauna/bubblegum", Bubblegum);
 registerType("/mob/living/simple_animal/hostile/megafauna/bubblegum/hallucination", BubblegumHallucination);
+
+// ---- Legion: a swarm of skulls that splits in three when "killed" ----
+export class LegionBoss extends Megafauna {
+  override type = "/mob/living/simple_animal/hostile/megafauna/legion";
+  size = 3;
+  charging = false;
+  customLoot = true;
+  override openFire(t: Atom) {
+    if (this.charging) return;
+    this.rangedCooldown = world.time + this.rangedCooldownTime;
+    const roll = rand(0, 4); // larger skulls use more attacks
+    if (roll <= 2) this.createSkull(t);
+    else if (roll === 3) this.chargeTarget(t);
+    else this.createTurrets();
+  }
+  createSkull(t: Atom) {
+    const skull = world.spawn<HostileAnimal>("/mob/living/simple_animal/hostile/asteroid/hivelordbrood/legion", this.getTurf());
+    skull.faction = [...this.faction];
+    if (t instanceof Living) skull.target = t;
+  }
+  /** Spins up, then hurls itself at the target */
+  chargeTarget(t: Atom) {
+    this.visibleMessage(`<span class='warning'><b>${e(this.name)} charges!</b></span>`);
+    this.ranged = 0;
+    this.retreatDistance = 0;
+    this.minimumDistance = 0;
+    this.charging = true;
+    this.later(60, () => {
+      this.ranged = 1;
+      this.retreatDistance = 5;
+      this.minimumDistance = 5;
+      this.charging = false;
+    });
+    if (!(t instanceof Living) || t.stat !== Stat.Dead) {
+      this.later(20, () => {
+        const dest = t.getTurf();
+        if (!dest) return;
+        this.playSound("sound/weapons/sonic_jackhammer.ogg", 50, true);
+        this.throwAt(dest, 7, 1, this);
+      });
+    }
+  }
+  /** throw_impact(): extra damage, scaled by size, and a shove */
+  throwImpact(hit: Atom) {
+    if (!(hit instanceof Living)) return;
+    this.playSound(this.attackSound ?? "sound/weapons/bite.ogg", 100, true);
+    hit.adjustBruteLoss((22 * this.size) / 2);
+    const dest = hit.getTurf()?.getStep(dirBetween(this, hit))?.getStep(dirBetween(this, hit));
+    if (dest) hit.throwAt(dest, 2, 1, this);
+  }
+  /** A few skull turrets nearby that aim a tracer, then fire a beam down it */
+  createTurrets(minimum = 2, maximum = this.size * 2) {
+    this.playSound("sound/magic/RATTLEMEBONES.ogg", 100, true);
+    const spots = [...world.turfsInRange(this, 4)].filter((t) => t !== this.getTurf() && !t.density && !t.contents.some((c) => c.density) && world.inView(this, t, 4));
+    for (let n = rand(minimum, Math.max(minimum, maximum)); n > 0 && spots.length; n--) {
+      const spot = spots.splice(rand(0, spots.length - 1), 1)[0];
+      const turret = world.spawn<Atom>("/obj/structure/legionturret", spot);
+      turret.addTimer?.(() => {
+        const prey = world.mobsInView(turret, 9).find((m) => m instanceof Living && m.stat === Stat.Conscious && !(m instanceof Megafauna) && !(m as HostileAnimal).faction?.includes?.("mining"));
+        const aim = prey?.getTurf() ?? turret.getTurf()?.getStep(pick([1, 2, 4, 8]));
+        if (!aim) return;
+        turret.playSound("sound/machines/airlockopen.ogg", 100, true);
+        turret.addTimer?.(() => {
+          const from = turret.getTurf();
+          if (from) combatShoot("/obj/item/projectile/beam/legion", from, aim, null);
+          turret.playSound("sound/effects/bin_close.ogg", 100, true);
+          turret.addTimer?.(() => turret.qdel(), 5);
+        }, 8);
+      }, 18);
+    }
+  }
+  override attackTarget(t: Living) {
+    super.attackTarget(t);
+    // An unconscious victim becomes a small legion
+    if (t instanceof Human && t.stat === Stat.Unconscious) {
+      const skull = world.spawn<Atom & { infest(h: Human): void }>("/mob/living/simple_animal/hostile/asteroid/hivelordbrood/legion", this.getTurf());
+      skull.infest(t);
+    }
+  }
+  override death(gibbed = false) {
+    if (this.health > 0 || this.stat === Stat.Dead) return;
+    if (this.split()) return;
+    const t = this.getTurf();
+    const others = [...world.mobs].some((m) => m instanceof LegionBoss && m !== this && m.stat !== Stat.Dead);
+    if (t) {
+      if (!others) world.spawn("/obj/item/staff/storm", t);
+      else if (prob(20)) world.spawn("/obj/structure/closet/crate/necropolis/tendril", t);
+    }
+    super.death(gibbed);
+  }
+  /** Three of them now, each a size smaller */
+  split() {
+    this.size--;
+    if (this.size < 1) return false;
+    const max = this.size >= 3 ? this.maxHealth : this.size === 2 ? 350 : 200;
+    this.maxHealth = max;
+    this.adjustBruteLoss(-this.bruteLoss);
+    this.adjustFireLoss(-this.fireLoss);
+    if (this.size === 1) {
+      this.icon = "icons/mob/lavaland/lavaland_monsters.dmi";
+      this.pixelX = this.pixelY = 0;
+    } else if (this.size === 2) {
+      this.icon = "icons/mob/lavaland/64x64megafauna.dmi";
+      this.pixelX = -16;
+      this.pixelY = -8;
+    }
+    this.visibleMessage("<span class='boldannounce'>This is getting out of hands. Now there are three of them!</span>");
+    for (let i = 0; i < 2; i++) {
+      const l = world.spawn<LegionBoss>("/mob/living/simple_animal/hostile/megafauna/legion", this.getTurf());
+      l.maxHealth = this.maxHealth;
+      l.size = this.size;
+      l.icon = this.icon;
+      l.pixelX = this.pixelX;
+      l.pixelY = this.pixelY;
+      l.faction = [...this.faction];
+      l.target = this.target;
+      l.updateHealth();
+    }
+    this.updateHealth();
+    return true;
+  }
+}
+
+registerType("/mob/living/simple_animal/hostile/megafauna/legion", LegionBoss);

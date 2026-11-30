@@ -85,3 +85,16 @@ test("bubblegum", async () => {
   assert.ok(miner.bruteLoss > before, "rent by the hand");
   bg.qdel();
 });
+
+test("legion splits", async () => {
+  const { world } = await import("../src/engine/world");
+  let floor: any = null;
+  for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density || c.isMob?.())) { floor = t; break; }
+  const legion = world.spawn<any>("/mob/living/simple_animal/hostile/megafauna/legion", floor);
+  const count = () => [...world.mobs].filter((m: any) => m.type === "/mob/living/simple_animal/hostile/megafauna/legion" && !m.destroyed && m.stat !== 2).length;
+  legion.adjustBruteLoss(legion.maxHealth + 10);
+  assert.equal(count(), 3, "now there are three of them");
+  assert.equal(legion.size, 2);
+  assert.equal(legion.maxHealth, 350);
+  for (const l of [...world.mobs].filter((m: any) => m.type === "/mob/living/simple_animal/hostile/megafauna/legion")) (l as any).qdel();
+});

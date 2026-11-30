@@ -91,6 +91,8 @@ export const SSnecropolis = Master.add(new NecropolisSubsystem());
 // Mobs drop their original loot list when they die (megafauna chests, goliath plates...)
 world.events.on("mobDeath", (m: Atom) => {
   if (!(m instanceof Living) || !m.isType("/mob/living/simple_animal")) return;
+  // Mobs that pick their own loot at death (the legion megafauna) drop it themselves
+  if ((m as Living & { customLoot?: boolean }).customLoot) return;
   const loot = initial<unknown>(m.type, "loot");
   const t = m.getTurf();
   if (!loot || !t) return;
