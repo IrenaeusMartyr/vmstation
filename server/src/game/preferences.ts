@@ -123,7 +123,7 @@ export function prefsWindowData(p: Player) {
     quirks: ["Light Drinker", "Nearsighted", "Night Vision", "Prosthetic Limb", "Social Anxiety", "Alcohol Tolerance", "Freerunning", "Skittish", "Voracious", "Nyctophobia", "Heavy Sleeper", "Pacifist", "Blind", "Deaf", "Mute"],
     ghostForms: GHOST_FORMS,
     lizard: Object.fromEntries(Object.keys(LIZARD_PARTS).map((k) => [k, lizardOptions(k).map((o) => o.name)])),
-    antagRoles: ["traitor", "changeling", "wizard", "cultist", "revolutionary", "operative", "gangster", "blob", "abductor", "alien", "monkey"],
+    antagRoles: ["traitor", "brother", "changeling", "wizard", "cultist", "revolutionary", "operative", "gangster", "blob", "abductor", "alien", "monkey"],
   };
 }
 
