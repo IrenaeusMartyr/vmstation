@@ -95,4 +95,15 @@ test("more wizard events", async () => {
   d.walkLink(walker);
   assert.equal(walker.getTurf(), d.linked.getTurf(), "out the other side");
   assert.ok(spellById("spellcards")?.noRobes, "spell cards need no robe");
+
+  // The bolt of bounty: kill the marked and the hunter is rewarded
+  const hunter = human(0);
+  hunter.ckey = "hunter";
+  hunter.adjustBruteLoss(30);
+  const mark = human(1);
+  const bolt = world.spawn<any>("/obj/item/projectile/magic/bounty", at(1));
+  bolt.firer = hunter;
+  bolt.onHit(mark);
+  mark.death();
+  assert.equal(hunter.getBruteLoss(), 5, "a surge of mana");
 });

@@ -432,7 +432,7 @@ Totals: 700 ported, 1674 typetree only, 554 not ported, 2928 files.
 | brain_trauma.dm | typetree only | 1 | - |
 | creepy_trauma.dm | ported | 1 | [src/game/medical/traumas_special.ts](../server/src/game/medical/traumas_special.ts) |
 | hypnosis.dm | ported | 1 | [src/game/medical/traumas.ts](../server/src/game/medical/traumas.ts) |
-| imaginary_friend.dm | ported | 6 | [src/game/medical/traumas_special.ts](../server/src/game/medical/traumas_special.ts) |
+| imaginary_friend.dm | ported | 6 | [src/game/combat/magic_bolts_extra.ts](../server/src/game/combat/magic_bolts_extra.ts), [src/game/medical/traumas_special.ts](../server/src/game/medical/traumas_special.ts) |
 | magic.dm | ported | 6 | [src/game/medical/traumas_magic.ts](../server/src/game/medical/traumas_magic.ts) |
 | mild.dm | ported | 12 | [src/game/medical/traumas.ts](../server/src/game/medical/traumas.ts) |
 | phobia.dm | ported | 19 | [src/game/medical/traumas.ts](../server/src/game/medical/traumas.ts) |
@@ -711,7 +711,7 @@ Totals: 700 ported, 1674 typetree only, 554 not ported, 2928 files.
 | buffs.dm | ported | 26 | [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
 | debuffs.dm | ported | 37 | [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
 | gas.dm | ported | 3 | [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
-| neutral.dm | ported | 8 | [src/game/mining/kinetic.ts](../server/src/game/mining/kinetic.ts), [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
+| neutral.dm | ported | 8 | [src/game/combat/magic_bolts_extra.ts](../server/src/game/combat/magic_bolts_extra.ts), [src/game/mining/kinetic.ts](../server/src/game/mining/kinetic.ts), [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
 | status_effect.dm | ported | 3 | [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
 
 ## code/datums/traits
@@ -4232,7 +4232,7 @@ Totals: 700 ported, 1674 typetree only, 554 not ported, 2928 files.
 |---|---|---|---|
 | beams.dm | typetree only | 21 | - |
 | bullets.dm | typetree only | 1 | - |
-| magic.dm | ported | 24 | [src/game/combat/magic.ts](../server/src/game/combat/magic.ts) |
+| magic.dm | ported | 24 | [src/game/combat/magic.ts](../server/src/game/combat/magic.ts), [src/game/combat/magic_bolts_extra.ts](../server/src/game/combat/magic_bolts_extra.ts) |
 
 ## code/modules/projectiles/projectile/bullets
 
