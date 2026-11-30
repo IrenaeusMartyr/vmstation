@@ -13,7 +13,7 @@ import type { Area } from "./area";
 import type { Movable } from "./movable";
 import type { Mob } from "./mob";
 import type { Player } from "../net/player";
-import { typeExists, isSubtype } from "./typetree";
+import { typeExists, isSubtype, defineType } from "./typetree";
 import { ChatType } from "@vmstation/shared";
 
 export interface Level {
@@ -218,6 +218,22 @@ class World {
     return out;
   }
 
+  /** map types the converter never saw (the og only gave them procs, like /obj/item/defibrillator/loaded)
+   * become copies of their closest ancestor. only for map loading, so typos elsewhere still fail */
+  private mapType(path: string): boolean {
+    if (typeExists(path)) return true;
+    let cur = path;
+    for (let up = 0; up < 2; up++) {
+      cur = cur.slice(0, cur.lastIndexOf("/"));
+      if (cur.split("/").length < 3) return false;
+      if (typeExists(cur)) {
+        defineType(path, cur, {});
+        return true;
+      }
+    }
+    return false;
+  }
+
   /** any cell nobody put a turf in becomes space */
   private fillEmpty(lvl: Level) {
     for (let y = 1; y <= lvl.height; y++) for (let x = 1; x <= lvl.width; x++) if (!lvl.turfs[(y - 1) * lvl.width + (x - 1)]) this.spawnTurfRaw("/turf/open/space", x, y, lvl.z);
@@ -270,7 +286,7 @@ class World {
         atoms++;
         for (const a of cell) {
           if (a.type.startsWith("/turf") || a.type.startsWith("/area")) continue;
-          if (!typeExists(a.type)) continue; // stuff that was deleted from the codebase but left in maps. classic
+          if (!this.mapType(a.type)) continue; // stuff that was deleted from the codebase but left in maps. classic
           this.spawn(a.type, turf, a.vars);
           atoms++;
         }

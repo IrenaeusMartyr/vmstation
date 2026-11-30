@@ -35,6 +35,7 @@ import "./speech";
 import "./atmos/air";
 import "./atmos/breathing";
 import "./atmos/machines";
+import "./atmos/pipes";
 import "./power/power";
 import "./radio";
 import "./shuttle/shuttle";

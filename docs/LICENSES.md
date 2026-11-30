@@ -16,6 +16,9 @@ someone else's work.
 | Phaser | MIT | Photon Storm |
 | Colyseus | MIT | Endel Dreyer |
 | The favicon / Sol Common earth icon | CC BY-SA 3.0 | drawn for this port |
+| Wiki pages imported from the 2019 /tg/station wiki (`wiki/tg2019/`) and their images | CC BY-SA 3.0 | tgstation13.org wiki contributors, via the Internet Archive. each page says where it came from |
+| Our own wiki pages (`wiki/pages/`) | CC BY-SA 3.0 | written for /vm/station, share-alike with the pages they extend |
+| Wiki skin (`wiki/wiki.css`) | AGPL v3 | hand written to look like 2019 MediaWiki Vector, no MediaWiki code copied |
 
 Share-alike means: if you modify the icons or sounds and distribute them, your modified versions
 have to be CC BY-SA too, with credit. If you run a modified version of the server for people over a

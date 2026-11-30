@@ -20,10 +20,12 @@ www.vmstation.net/wiki     the wiki
 | `server/data/` | converted maps (json), the typetree (every DM type + var defaults), strings |
 | `shared/` | the network protocol + constants both sides use |
 | `config/` | `appsettings.json` (+ `.testing.json`, `.local.json` overrides) |
-| `build/` | shell scripts: install, build, run, dev, test, setup-db, port-assets |
+| `build/` | shell scripts: install, build, run, dev, test, setup-db, port-assets, mapedit |
 | `tools/scripts/port-scripts/` | the scripts that converted the DM codebase (dmi/dmm/dm -> png/json) |
+| `tools/map-editor/` | python/tkinter map editor for the json maps (`build/mapedit.sh <map.json>`) |
+| `tools/scripts/wiki/` | the importer that pulled the 2019 /tg/station wiki pages from the Internet Archive |
 | `docs/` | PORT-LEDGER.md (what got ported) and CHANGELOG.md (shown to players) |
-| `wiki/` | the wiki (served at /wiki) |
+| `wiki/` | the wiki (served at /wiki). `tg2019/` = imported 2019 /tg/ pages (CC BY-SA), `pages/` = our pages and our additions on top of the 2019 ones, `build.sh` builds it into `wiki/dist` |
 
 ## Running it
 
@@ -55,6 +57,20 @@ The local file is gitignored, put your secrets there (copy `appsettings.local.ex
   then set `database.enabled` to true. With the database off the game still runs (bans, playtime and
   polls go to `server/data/runtime/memory-db.json`, prefs to json files).
 * **Links:** wiki, rules, source code and the bug report url are all in `links`.
+* **Game:** bomb cap, poll playtime minimum, random events, the away mission list and how long the
+  gateway takes to warm up are in `game`.
+* **Jukeboxes:** song urls (direct audio or youtube) in `jukebox.songs`, and the Lost Radio's in
+  `jukebox.lostRadio`. We can't ship copyrighted music, so bring your own.
+
+## The wiki
+
+The wiki looks like the 2019 /tg/station wiki because most of it *is* the 2019 /tg/station wiki:
+`tools/scripts/wiki/import_tgwiki.py` pulled the pages from the Internet Archive into `wiki/tg2019/`.
+Our own changes are markdown files in `wiki/pages/`. A page with the same name as a 2019 page gets added
+to it (in a blue "/vm/station" box), `<!-- mode: prepend -->` puts the box on top and
+`<!-- mode: replace -->` replaces the 2019 page. Tables of chems, supply packs and research nodes are
+generated from the game data (`{{generated|reactions|medicine}}` etc). Images that weren't downloaded
+yet load from the archive; `import_tgwiki.py --images` downloads them.
 
 ## License
 

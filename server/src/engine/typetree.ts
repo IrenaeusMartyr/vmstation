@@ -32,12 +32,31 @@ export function defineType(p: string, parent: string, vars: Record<string, unkno
   childrenCache.clear();
 }
 
+/** types the og made with macros (pipe colours, layer variants...) never made it into the json.
+ * fallbacks get asked about unknown paths and can make them up on the spot */
+const fallbacks: ((p: string) => TypeDef | null)[] = [];
+export function addTypeFallback(fn: (p: string) => TypeDef | null) {
+  fallbacks.push(fn);
+}
+function tryFallback(p: string): boolean {
+  for (const fn of fallbacks) {
+    const def = fn(p);
+    if (def) {
+      types.set(p, def);
+      resolvedCache.delete(p);
+      childrenCache.clear();
+      return true;
+    }
+  }
+  return false;
+}
+
 export function typeExists(p: string) {
-  return types.has(p);
+  return types.has(p) || tryFallback(p);
 }
 
 export function typeDef(p: string): TypeDef | undefined {
-  return types.get(p);
+  return types.get(p) ?? (tryFallback(p) ? types.get(p) : undefined);
 }
 
 export function parentOf(p: string): string | null {
