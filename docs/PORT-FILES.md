@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 508 ported, 1858 typetree only, 562 not ported, 2928 files.
+Totals: 522 ported, 1844 typetree only, 562 not ported, 2928 files.
 
 ## code
 
@@ -4642,29 +4642,29 @@ Totals: 508 ported, 1858 typetree only, 562 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| amputation.dm | typetree only | 2 | - |
+| amputation.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | brain_surgery.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
-| cavity_implant.dm | typetree only | 2 | - |
-| core_removal.dm | typetree only | 2 | - |
+| cavity_implant.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
+| core_removal.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | coronary_bypass.dm | typetree only | 3 | - |
-| dental_implant.dm | typetree only | 3 | - |
+| dental_implant.dm | ported | 3 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | experimental_dissection.dm | typetree only | 5 | - |
-| eye_surgery.dm | typetree only | 2 | - |
-| gender_reassignment.dm | typetree only | 2 | - |
+| eye_surgery.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
+| gender_reassignment.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | healing.dm | typetree only | 22 | - |
 | helpers.dm | not ported | 0 | - |
-| implant_removal.dm | typetree only | 3 | - |
+| implant_removal.dm | ported | 3 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | limb_augmentation.dm | typetree only | 3 | - |
-| lipoplasty.dm | typetree only | 3 | - |
+| lipoplasty.dm | ported | 3 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | lobectomy.dm | typetree only | 2 | - |
 | mechanic_steps.dm | typetree only | 6 | - |
-| organ_manipulation.dm | typetree only | 6 | - |
-| organic_steps.dm | typetree only | 7 | - |
-| plastic_surgery.dm | typetree only | 2 | - |
+| organ_manipulation.dm | ported | 6 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
+| organic_steps.dm | ported | 7 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
+| plastic_surgery.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | prosthetic_replacement.dm | typetree only | 2 | - |
 | remove_embedded_object.dm | typetree only | 2 | - |
-| surgery.dm | typetree only | 4 | - |
-| surgery_step.dm | typetree only | 1 | - |
+| surgery.dm | ported | 4 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
+| surgery_step.dm | ported | 1 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | tools.dm | typetree only | 21 | - |
 
 ## code/modules/surgery/advanced
@@ -4672,7 +4672,7 @@ Totals: 508 ported, 1858 typetree only, 562 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | brainwashing.dm | typetree only | 3 | - |
-| lobotomy.dm | typetree only | 2 | - |
+| lobotomy.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | necrotic_revival.dm | typetree only | 2 | - |
 | pacification.dm | typetree only | 2 | - |
 | revival.dm | typetree only | 2 | - |

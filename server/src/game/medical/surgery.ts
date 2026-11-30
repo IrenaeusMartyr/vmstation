@@ -1,6 +1,7 @@
 // Surgery! Ported (simplified) from modules/surgery. Use surgical drapes on someone lying down to pick a
 // procedure for the body part you're aiming at, then follow the steps with the right tools.
-// Operating tables are best, normal tables are ok, the floor is a bad idea, and awake patients squirm
+// Operating tables are best, normal tables are ok, the floor is a bad idea, and awake patients squirm.
+// The step framework follows surgery.dm, surgery_step.dm and organic_steps.dm
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -14,6 +15,8 @@ import { prob, pick } from "../util";
 import { namesFile } from "../strings";
 import { organMenu } from "./organs";
 import { researchedDesignIds } from "../research/research";
+import { Slime } from "../mobs/slime";
+import { dismember } from "../mobs/limbs";
 import { Bodypart, attachLimb } from "../mobs/limbs";
 
 interface Step {
@@ -23,7 +26,10 @@ interface Step {
   /** Deciseconds */
   time: number;
   begin: string;
-  success(target: Human, user: Mob, zone: string): string | void;
+  /** return false to stay on this step (a repeatable step, like extracting slime cores one by one) */
+  success(target: Human, user: Mob, zone: string, tool: Item, choice?: string): string | void | false;
+  /** extra tool restriction beyond the implements list (tool_check) */
+  toolCheck?(tool: Item): boolean;
   fail?: string;
   /** a failure with its own consequences, instead of the default slip */
   failure?(target: Human, user: Mob): void;
@@ -34,6 +40,10 @@ interface Procedure {
   name: string;
   /** /datum/surgery/advanced: only offered once the station has researched this design id */
   design?: string;
+  /** who it's for: humans lying down (default), or dead slimes (core removal) */
+  targets?: "slime";
+  /** the surgeon picks one of these when starting (gender reassignment's input prompt) */
+  choices?: string[];
   zones: string[];
   steps: Step[];
 }
@@ -56,7 +66,152 @@ function lobotomySideEffect(t: Human, roll: number) {
   if (base) world.events.emit("gainTraumaType", t, base, 4);
 }
 
+const LIMB_ZONES = ["r_arm", "l_arm", "l_leg", "r_leg", "head"];
+const ZONE_NAME: Record<string, string> = { r_arm: "right arm", l_arm: "left arm", l_leg: "left leg", r_leg: "right leg", head: "head", chest: "chest", groin: "groin", eyes: "eyes", mouth: "mouth" };
+
 const PROCEDURES: Procedure[] = [
+  // amputation.dm
+  {
+    id: "amputation",
+    name: "Amputation",
+    zones: LIMB_ZONES,
+    steps: [incise, clamp, retract, saw, clamp, {
+      name: "sever limb",
+      tools: { "/obj/item/scalpel": 100, "/obj/item/circular_saw": 100, "/obj/item/melee/arm_blade": 80, "/obj/item/twohanded/fireaxe": 50, "/obj/item/hatchet": 40, "/obj/item/kitchen/knife/butcher": 25 },
+      time: 64,
+      begin: "begins to sever",
+      success: (t, _u, zone) => {
+        dismember(t, zone, "surgically removed");
+        return `severs ${t.name}'s ${ZONE_NAME[zone] ?? zone}`;
+      },
+    }],
+  },
+  // cavity_implant.dm: anything small enough goes in (or comes back out of) the chest cavity
+  {
+    id: "cavity_implant",
+    name: "Cavity implant",
+    zones: ["chest"],
+    steps: [incise, clamp, retract, incise, {
+      name: "implant item",
+      tools: { "/obj/item": 100 },
+      toolCheck: (tool) => !tool.isType("/obj/item/cautery") && !tool.isType("/obj/item/gun/energy/laser") && !(tool.heat > 0),
+      time: 32,
+      begin: "begins to work on the cavity in",
+      success: (t, user, _zone, tool) => {
+        const h = t as Human & { cavityItem?: Item | null };
+        if (h.cavityItem || tool.wClass > 3 || tool.isType("/obj/item/organ")) {
+          user.toChat(`<span class='warning'>You can't seem to fit ${escapeHtml(tool.name)} in ${escapeHtml(t.name)}'s chest!</span>`);
+          return false;
+        }
+        user.unequip(tool, true);
+        tool.forceMove(t);
+        h.cavityItem = tool;
+        return `stuffs ${tool.wClass > 2 ? escapeHtml(tool.name) : "something"} into ${escapeHtml(t.name)}'s chest`;
+      },
+    }, close],
+  },
+  // core_removal.dm: dead slimes give up their cores one at a time
+  {
+    id: "core_removal",
+    name: "Core removal",
+    targets: "slime",
+    zones: ["chest", "head", "l_arm", "r_arm", "l_leg", "r_leg", "groin"],
+    steps: [incise, {
+      name: "extract core",
+      tools: { "/obj/item/hemostat": 100, "/obj/item/crowbar": 100 },
+      time: 16,
+      begin: "begins to extract a core from",
+      success: (t, user) => {
+        const s = t as unknown as Slime;
+        if (s.cores <= 0) {
+          user.toChat(`<span class='warning'>There aren't any cores left in ${escapeHtml(s.name)}!</span>`);
+          return "it has no cores left";
+        }
+        s.cores--;
+        world.spawn(s.coretype, s.getTurf());
+        user.toChat(`<span class='notice'>You successfully extract a core from ${escapeHtml(s.name)}. ${s.cores} core${s.cores === 1 ? "" : "s"} remaining.</span>`);
+        if (s.cores > 0) return false;
+        s.iconState = `${s.colour} baby slime dead-nocore`;
+        return "the last core is out";
+      },
+    }],
+  },
+  // dental_implant.dm: a pill wedged in a tooth, burst it with an action button
+  {
+    id: "dental_implant",
+    name: "Dental implant",
+    zones: ["mouth"],
+    steps: [{ name: "drill", tools: { "/obj/item/surgicaldrill": 100, "/obj/item/screwdriver": 45, "/obj/item/pen": 25 }, time: 30, begin: "begins to drill into", success: () => {} }, {
+      name: "insert pill",
+      tools: { "/obj/item/reagent_containers/pill": 100 },
+      time: 16,
+      begin: "begins to wedge a pill in",
+      success: (t, user, _zone, tool) => {
+        user.unequip(tool, true);
+        tool.forceMove(t);
+        const id = `pill_${tool.id}`;
+        t.actions.push({ id, name: `Activate ${tool.name}`, icon: tool.icon, state: tool.iconState, use: (m) => {
+          m.toChat(`<span class='caution'>You grit your teeth and burst the implanted ${escapeHtml(tool.name)}!</span>`);
+          log(LogCategory.Attack, `${m.ckey}/${m.name} swallowed an implanted pill`);
+          const r = (tool as Item & { reagents?: { transferTo(dest: unknown, amount: number, mult?: number, method?: number): void; total: number } }).reagents;
+          if (r && (m as Human).reagents) r.transferTo((m as Human).reagents, r.total, 1, 1);
+          tool.qdel();
+          m.actions = m.actions.filter((a) => a.id !== id);
+          m.updateHud();
+        } });
+        t.updateHud();
+        return `wedges ${escapeHtml(tool.name)} into ${escapeHtml(t.name)}'s mouth`;
+      },
+    }],
+  },
+  // eye_surgery.dm
+  {
+    id: "eye_surgery",
+    name: "Eye surgery",
+    zones: ["eyes"],
+    steps: [incise, retract, clamp, {
+      name: "fix eyes",
+      tools: { "/obj/item/hemostat": 100, "/obj/item/screwdriver": 45, "/obj/item/pen": 25 },
+      time: 64,
+      begin: "begins to fix the eyes of",
+      success: (t) => {
+        // cure_blind(EYE_DAMAGE), cure_nearsighted(EYE_DAMAGE), and a blur that fades
+        t.eyeBlind = 0;
+        t.eyeBlurry = Math.max(t.eyeBlurry, 35);
+        world.events.emit("eyesFixed", t);
+        return "the eyes are fixed";
+      },
+      failure: (t, user) => {
+        user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} accidentally stabs ${escapeHtml(t.name)} right in the brain!</span>`);
+        t.adjustBrainLoss(70);
+      },
+    }, close],
+  },
+  // gender_reassignment.dm
+  {
+    id: "gender_reassignment",
+    name: "Gender reassignment",
+    zones: ["groin"],
+    choices: ["Male", "Female", "None"],
+    steps: [incise, clamp, {
+      name: "reshape genitals",
+      tools: { "/obj/item/scalpel": 100, "/obj/item/hatchet": 50, "/obj/item/wirecutters": 35 },
+      time: 64,
+      begin: "begins to reshape the genitals of",
+      success: (t, _user, _zone, _tool, choice) => {
+        const g = choice === "Male" ? "male" : choice === "Female" ? "female" : "plural";
+        t.gender = g as Human["gender"];
+        t.updateIcon();
+        return g === "male" ? `has made a man of ${escapeHtml(t.name)}` : g === "female" ? `has made a woman of ${escapeHtml(t.name)}` : `has removed ${escapeHtml(t.name)}'s genitals`;
+      },
+      failure: (t, user) => {
+        user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} accidentally mutilates ${escapeHtml(t.name)}'s genitals beyond the point of recognition!</span>`);
+        t.gender = "plural";
+        t.updateIcon();
+      },
+    }, close],
+  },
+  // surgery/advanced/lobotomy.dm
   {
     id: "lobotomy",
     name: "Lobotomy",
@@ -80,6 +235,7 @@ const PROCEDURES: Procedure[] = [
       },
     }, close],
   },
+  // healing.dm
   {
     id: "tend_brute",
     name: "Tend Wounds (Brute)",
@@ -92,6 +248,7 @@ const PROCEDURES: Procedure[] = [
     zones: ["chest"],
     steps: [incise, retract, { name: "treat burns", tools: HEMOSTAT, time: 25, begin: "begins to treat the burns on", success: (t) => void t.adjustFireLoss(-25) }, close],
   },
+  // brain_surgery.dm
   {
     id: "brain",
     name: "Brain Surgery",
@@ -115,6 +272,7 @@ const PROCEDURES: Procedure[] = [
       fail: "accidentally pokes the brain",
     }, close],
   },
+  // implant_removal.dm
   {
     id: "implant_removal",
     name: "Implant Removal",
@@ -133,6 +291,7 @@ const PROCEDURES: Procedure[] = [
       },
     }, close],
   },
+  // organ_manipulation.dm
   {
     id: "organs",
     name: "Organ Manipulation",
@@ -161,6 +320,7 @@ const PROCEDURES: Procedure[] = [
       },
     }, close],
   })),
+  // lipoplasty.dm
   {
     id: "lipoplasty",
     name: "Lipoplasty",
@@ -177,6 +337,7 @@ const PROCEDURES: Procedure[] = [
       },
     }, close],
   },
+  // plastic_surgery.dm
   {
     id: "plastic",
     name: "Plastic Surgery",
@@ -200,6 +361,7 @@ interface Operation {
   zone: string;
   step: number;
   busy: boolean;
+  choice?: string;
 }
 
 const operations = new WeakMap<Human, Map<string, Operation>>();
@@ -215,10 +377,13 @@ function surfaceModifier(t: Human) {
 }
 
 function canOperateOn(t: Atom | undefined): t is Human {
+  if (t instanceof Slime) return t.stat === Stat.Dead; // core removal: lying_required = FALSE
   return t instanceof Human && t.lying;
 }
+const procedureFits = (p: Procedure, t: Atom) => (p.targets === "slime") === (t instanceof Slime);
 
 function toolChance(item: Item, step: Step): number {
+  if (step.toolCheck && !step.toolCheck(item)) return 0;
   for (const [path, chance] of Object.entries(step.tools)) if (item.isType(path)) return chance;
   return 0;
 }
@@ -245,7 +410,8 @@ async function doStep(user: Mob, target: Human, op: Operation, item: Item) {
     if (awake) target.emote("scream", false);
     return true;
   }
-  const note = step.success(target, user, op.zone);
+  const note = step.success(target, user, op.zone, item, op.choice);
+  if (note === false) return true;
   user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} succeeds: ${step.name}${note ? `, ${note}` : ""}.</span>`);
   op.step++;
   if (op.step >= op.proc.steps.length) {
@@ -261,7 +427,9 @@ world.events.on("preClick", (user: Mob, target: Atom, pre: { handled: boolean })
   if (!canOperateOn(target) || user.intent !== Intent.Help || !user.adjacent(target)) return;
   const item = user.getActiveHeld();
   if (!item) return;
-  const zone = user.zoneSelected === "eyes" || user.zoneSelected === "mouth" ? "head" : user.zoneSelected;
+  // precise zones (eyes, mouth) have their own procedures; anything else on them counts as the head
+  const precise = user.zoneSelected;
+  const zone = (precise === "eyes" || precise === "mouth") && !PROCEDURES.some((p) => p.zones.includes(precise)) ? "head" : precise;
   const ops = operations.get(target);
   const op = ops?.get(zone);
   if (item.isType("/obj/item/surgical_drapes")) {
@@ -275,8 +443,8 @@ world.events.on("preClick", (user: Mob, target: Atom, pre: { handled: boolean })
       return;
     }
     const known = researchedDesignIds();
-    const options = PROCEDURES.filter((p) => p.zones.includes(zone) && (!p.design || known.has(p.design))).map((p) => ({ id: p.id, name: p.name }));
-    if (!options.length) return user.toChat(`<span class='warning'>There are no procedures for the ${zone}. Aim at the head or chest.</span>`);
+    const options = PROCEDURES.filter((p) => procedureFits(p, target) && p.zones.includes(zone) && (!p.design || known.has(p.design))).flatMap((p) => (p.choices ? p.choices.map((c) => ({ id: `${p.id}:${c}`, name: `${p.name} (${c})` })) : [{ id: p.id, name: p.name }]));
+    if (!options.length) return user.toChat(`<span class='warning'>There are no procedures for the ${zone}.</span>`);
     user.client?.openWindow({ id: "picker:surgery", kind: "picker", title: `Surgery: ${target.name} (${zone})`, width: 300, height: 260, data: { ui: "surgery", action: "start", arg: "proc", extra: { target: target.id, zone }, options } });
     return;
   }
@@ -289,13 +457,16 @@ world.events.on("preClick", (user: Mob, target: Atom, pre: { handled: boolean })
 registerUI("surgery", (p, action, params) => {
   const user = p.mob;
   const target = world.get(Number(params.target));
-  const proc = PROCEDURES.find((x) => x.id === params.proc);
+  const [procId, choice] = String(params.proc ?? "").split(":");
+  const proc = PROCEDURES.find((x) => x.id === procId);
   const zone = String(params.zone ?? "");
-  if (action !== "start" || !user || !proc || !canOperateOn(target) || !user.adjacent(target) || !proc.zones.includes(zone)) return;
+  if (action !== "start" || !user || !proc || !canOperateOn(target) || !user.adjacent(target) || !proc.zones.includes(zone) || !procedureFits(proc, target)) return;
+  if (proc.choices && !proc.choices.includes(choice)) return;
+  if (proc.design && !researchedDesignIds().has(proc.design)) return;
   let ops = operations.get(target);
   if (!ops) operations.set(target, (ops = new Map()));
   if (ops.has(zone)) return;
-  ops.set(zone, { proc, zone, step: 0, busy: false });
+  ops.set(zone, { proc, zone, step: 0, busy: false, choice });
   user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} drapes ${escapeHtml(target.name)}'s ${zone}, preparing for ${escapeHtml(proc.name)}.</span>`);
   user.toChat(`<span class='notice'>First step: ${proc.steps[0].name}.</span>`);
 });
