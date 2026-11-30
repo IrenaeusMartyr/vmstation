@@ -130,6 +130,7 @@ import "./machinery/medtech";
 import "./cargo/bounties";
 import "./items/hand_tele";
 import "./atmos/construction";
+import "./objects/wallframes";
 import "./items/office";
 import "./genetics/mutations";
 import "./genetics/console";
