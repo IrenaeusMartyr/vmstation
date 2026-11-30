@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 590 ported, 1779 typetree only, 559 not ported, 2928 files.
+Totals: 592 ported, 1777 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -1360,7 +1360,7 @@ Totals: 590 ported, 1779 typetree only, 559 not ported, 2928 files.
 | forcefieldprojector.dm | typetree only | 2 | - |
 | geiger_counter.dm | typetree only | 2 | - |
 | gps.dm | ported | 7 | [src/game/items/gear.ts](../server/src/game/items/gear.ts) |
-| instruments.dm | typetree only | 18 | - |
+| instruments.dm | ported | 18 | [src/game/items/instruments.ts](../server/src/game/items/instruments.ts) |
 | laserpointer.dm | typetree only | 5 | - |
 | lightreplacer.dm | typetree only | 1 | - |
 | megaphone.dm | typetree only | 5 | - |
@@ -1568,7 +1568,7 @@ Totals: 590 ported, 1779 typetree only, 559 not ported, 2928 files.
 | mirror.dm | ported | 2 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | mop_bucket.dm | typetree only | 1 | - |
 | morgue.dm | ported | 8 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
-| musician.dm | typetree only | 4 | - |
+| musician.dm | ported | 4 | [src/game/items/instruments.ts](../server/src/game/items/instruments.ts) |
 | noticeboard.dm | ported | 9 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | petrified_statue.dm | typetree only | 1 | - |
 | plasticflaps.dm | ported | 2 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |

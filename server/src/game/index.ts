@@ -136,6 +136,7 @@ import "./medical/traumas_special";
 import "./mobs/animals/hostiles";
 import "./mime";
 import "./machinery/syndicatebomb";
+import "./items/instruments";
 import "./machinery/newscaster";
 import "./effects/mapping_helpers";
 import "./machinery/idconsole";
