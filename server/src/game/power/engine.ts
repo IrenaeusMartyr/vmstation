@@ -90,8 +90,13 @@ export class Supermatter extends PowerMachine {
     this.lightColor = this.damage > WARNING_POINT ? "#ff6040" : "#ffe080";
     // radiation feeds the collectors
     for (const c of world.inRange(this, 6)) if (c instanceof RadCollector) c.receive(this.power);
-    // people nearby get hallucinations and rads. here: some toxins and a creepy message
-    if (this.power > 1000) for (const m of world.mobsInView(this, 5)) if (m instanceof Living && prob(10)) m.adjustToxLoss(1);
+    // og radiation_pulse: everyone in sight soaks up rads, falling off with distance. rad suits help a lot
+    if (this.power > 0) for (const m of world.mobsInView(this, 8)) if (m instanceof Living) {
+      const d = Math.max(1, Math.max(Math.abs(m.x - this.x), Math.abs(m.y - this.y)));
+      const suit = (m as Living & { slots?: Record<string, { isType(p: string): boolean } | null> }).slots?.wear_suit;
+      const shield = suit?.isType("/obj/item/clothing/suit/radiation") || suit?.isType("/obj/item/clothing/suit/space/hardsuit/engine") ? 0.1 : 1;
+      m.radiation += ((this.power * 0.2) / (d * d)) * shield;
+    }
     this.warn();
     if (this.damage >= EXPLOSION_POINT) this.delaminate();
     return undefined;
