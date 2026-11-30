@@ -40,6 +40,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | power (powernets, apcs, smes) | ✅ | smart cables -> powernets, apc cells/channels/auto shutoff, terminals, smes in/out, electrocution |
 | shuttles | 🟡 | template loading + rotation, docking ports, transit (hyperspace) level, emergency shuttle timeline (call/recall/dock/escape/round end, auto call), arrivals latejoin, crush at landing. cargo shuttle flights not wired yet |
 | z-levels beyond centcom + station (lavaland, space ruins) | ❌ | |
+| explosions | ✅ | dev/heavy/light/flash, bomb cap from settings (raised), sounds + screen shake |
 
 ## web / infra
 
@@ -96,8 +97,8 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | items: clothing, id cards, pda, stacks, welder, flashlight, shards, storage | 🟡 | |
 | lights + light switches | ✅ | |
 | admin: panel, player panel, VV, logs, bans, notes, tickets/ahelp, spawn, smite | 🟡 | revamped single panel |
-| reagents / chemistry | ❌ | |
-| food & drinks | ❌ | |
+| reagents / chemistry | 🟡 | all 502 reagents + 372 reactions from the typetree, holders, transfers, temperature, metabolism, overdoses, touch effects. ~60 reagents with hand ported effects + generic food/booze/toxin rules. chem dispenser, chemmaster, tanks. no foam/smoke/explosive reactions yet |
+| food & drinks | 🟡 | eating (bites, trash, disgust), drinking (gulps), drinking glasses take the drink's look, soda/booze dispensers. prison tofu un-grossed (issue list), nuka cola nerfed (issue list). no kitchen machines yet |
 | hydroponics | ❌ | |
 | atmospherics machines | 🟡 | tanks (internals), canisters (valve/release/tank), vents + scrubbers (act as if distro/waste are always fed), air alarms, fire alarms, firelocks auto-close, gas analyzer. pipes are visual only |
 | power machines (apc, smes, generators, engine) | 🟡 | apc (ui, id lock, cover, cell swap, emag), smes (ui), solars, pacman, cable coils/cutting. no supermatter/emitters/rad collectors yet |

@@ -14,6 +14,7 @@ import { skinToneHex, hairState, facialHairState, underwearState } from "./appea
 import { getSpecies, type Species } from "./species";
 import { namesFile } from "../strings";
 import { talkIntoRadio } from "../radio";
+import { Reagents } from "../reagents/holder";
 
 export type SlotName =
   | "back" | "wear_mask" | "neck" | "handcuffed" | "belt" | "wear_id" | "ears" | "glasses" | "gloves"
@@ -51,6 +52,21 @@ export class Carbon extends Living {
   losebreath = 0;
   /** the internals tank we're breathing from */
   internal: Item | null = null;
+  /** whats in ur bloodstream (and stomach, the og didnt bother separating them in 2019 either) */
+  reagents = new Reagents(1000, this);
+  /** gets added to by gross food. too much = puke */
+  disgust = 0;
+
+  override life(seconds: number) {
+    super.life(seconds);
+    if (this.stat === DEAD || this.destroyed) return;
+    world.events.emit("metabolize", this, seconds);
+    if (this.disgust > 0) {
+      this.disgust = Math.max(0, this.disgust - 0.5 * seconds);
+      if (this.disgust >= 60 && prob(5)) this.vomit(20);
+      else if (this.disgust >= 25 && prob(5)) this.toChat("<span class='warning'>You feel nauseous...</span>");
+    }
+  }
 
   override hasHands() {
     return true;

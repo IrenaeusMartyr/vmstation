@@ -40,6 +40,12 @@ import "./shuttle/shuttle";
 import "./shuttle/emergency";
 import "./machinery/computer";
 import "./machinery/comms";
+import "./explosion";
+import "./reagents/holder";
+import "./reagents/effects";
+import "./reagents/containers";
+import "./reagents/machines";
+import { loadReagents } from "./reagents/holder";
 import "./content";
 import { SSticker } from "./ticker";
 import { statTabsFor } from "./verbs";
@@ -72,6 +78,8 @@ export async function bootGame() {
   loadLanguages();
   info(`emotes: ${loadEmotes()}`);
   info(`jobs: ${loadJobs()}`);
+  const chem = loadReagents();
+  info(`reagents: ${chem.reagents}, reactions: ${chem.reactions}`);
   await db.init();
   world.ghostizeHook = ghostize;
 

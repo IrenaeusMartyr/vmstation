@@ -102,3 +102,36 @@ registerWindow("comms", (c) => {
     h("div", { class: "section" }, h("h3", null, d.emagged ? "Syndicate Uplink" : "Central Command"), cc, h("button", { disabled: !d.centcomReady, onclick: () => c.act("centcom", { text: cc.value }) }, "Send")),
   );
 });
+
+registerWindow("chemdispenser", (c) => {
+  const d = c.data;
+  const amounts = [1, 5, 10, 15, 20, 25, 30, 40, 50, 100];
+  c.body.append(
+    h("div", { class: "section" }, h("div", { class: "row" }, `Energy: ${d.energy}/${d.maxEnergy}`), bar((d.energy / d.maxEnergy) * 100)),
+    h("div", { class: "row" }, "Dispense: ", ...amounts.map((a) => h("button", { class: a === d.amount ? "selected" : "", onclick: () => c.act("amount", { amount: a }) }, String(a)))),
+    h("div", { class: "section" }, h("h3", null, "Dispense"), h("div", { class: "stat-verbs" }, ...d.reagents.map((r: any) => h("a", { onclick: () => c.act("dispense", { reagent: r.id }) }, r.name)))),
+    h("div", { class: "section" }, h("h3", null, "Beaker"),
+      d.beaker ? h("div", null,
+        h("div", { class: "row" }, `${d.beaker.name}: ${Math.round(d.beaker.volume)}/${d.beaker.max} units `, h("button", { onclick: () => c.act("eject") }, "Eject")),
+        ...d.beaker.contents.map((r: any) => h("div", null, `${r.volume}u ${r.name}`)),
+        h("div", { class: "row" }, "Remove: ", ...[1, 5, 10, 30].map((a) => h("button", { onclick: () => c.act("remove", { amount: a }) }, String(a)))),
+      ) : h("div", { class: "dim" }, "No beaker loaded."),
+    ),
+  );
+});
+
+registerWindow("chemmaster", (c) => {
+  const d = c.data;
+  const row = (r: any, from: string) => h("div", { class: "row" }, `${r.volume}u ${r.name} `,
+    ...[1, 5, 10].map((a) => h("button", { onclick: () => c.act(from, { id: r.id, amount: a }) }, String(a))),
+    h("button", { onclick: () => c.act(from, { id: r.id }) }, "All"),
+    h("button", { onclick: () => c.act("analyze", { id: r.id }) }, "?"));
+  const name = h("input", { "data-key": "name", placeholder: "label", style: "width:120px" }) as HTMLInputElement;
+  const count = h("input", { "data-key": "count", type: "number", min: "1", max: "20", value: "1", style: "width:50px" }) as HTMLInputElement;
+  c.body.append(
+    h("div", { class: "section" }, h("h3", null, "Beaker"), d.beaker ? h("div", null, h("button", { onclick: () => c.act("eject") }, "Eject"), ...d.beaker.contents.map((r: any) => row(r, "toBuffer"))) : h("div", { class: "dim" }, "No beaker loaded.")),
+    h("div", { class: "section" }, h("h3", null, `Buffer (${Math.round(d.bufferTotal)}/100) `, h("button", { onclick: () => c.act("mode") }, d.mode ? "Transfer to beaker" : "Destroy")), ...d.buffer.map((r: any) => row(r, "fromBuffer"))),
+    h("div", { class: "section" }, h("h3", null, "Package"), h("div", { class: "row" }, name, count,
+      ...["pill", "patch", "bottle"].map((k) => h("button", { onclick: () => c.act("create", { kind: k, name: name.value, count: Number(count.value) }) }, `Make ${k}s`)))),
+  );
+});

@@ -1,0 +1,61 @@
+// explosions. ported from datums/explosion.dm. devastation / heavy / light / flash ranges like the og.
+// the bomb cap lives in appsettings (game.bombCap). vm/station raised it so a maxcap actually
+// takes out a chunk of the station (the issue list said the old one was for losers)
+import { world } from "../engine/world";
+import type { Turf } from "../engine/turf";
+import type { Atom } from "../engine/atom";
+import { settings } from "../config";
+import { log } from "../log";
+import { Living } from "./mobs/living";
+import { escapeHtml } from "../engine/atom";
+
+export function explosion(epicenter: Atom | null, devastation: number, heavy: number, light: number, flash = 0, adminLog = true) {
+  const center = epicenter?.getTurf();
+  if (!center) return;
+  const cap = settings.game.bombCap;
+  devastation = Math.min(devastation, cap.devastation);
+  heavy = Math.min(heavy, cap.heavy);
+  light = Math.min(light, cap.light);
+  flash = Math.min(flash, cap.flash);
+  const max = Math.max(devastation, heavy, light, flash);
+  if (max <= 0) return;
+  if (adminLog) {
+    log("GAME", `explosion (${devastation}, ${heavy}, ${light}, ${flash}) at ${center.area.name} ${center.x},${center.y},${center.z}`);
+    for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>Explosion with size (${devastation}, ${heavy}, ${light}) in ${escapeHtml(center.area.name)}</span>`, "admin");
+  }
+  // sounds: close = boom, far = distant rumble
+  for (const p of world.players) {
+    const t = p.eyeTurf();
+    if (!t || t.z !== center.z) continue;
+    const d = Math.hypot(t.x - center.x, t.y - center.y);
+    if (d <= max + 7) p.sendSound({ file: "sound/effects/explosion1", volume: 100, x: center.x, y: center.y, vary: true });
+    else if (d <= max * 3 + 20) p.sendSound({ file: "sound/effects/explosionfar", volume: 60, vary: true });
+    if (d <= max + 10) p.sendFx({ kind: "shake", duration: Math.min(1000, 200 + max * 50) });
+  }
+  const turfs: [Turf, number][] = [];
+  for (let x = center.x - max; x <= center.x + max; x++) {
+    for (let y = center.y - max; y <= center.y + max; y++) {
+      const t = world.turfAt(x, y, center.z);
+      if (!t) continue;
+      const d = Math.hypot(x - center.x, y - center.y);
+      if (d > max) continue;
+      turfs.push([t, d]);
+    }
+  }
+  // flash first, everything else after
+  for (const [t, d] of turfs) {
+    if (d > flash) continue;
+    for (const c of t.contents) if (c instanceof Living && world.lineOfSight(t, center)) (c as any).flash?.(1, 60);
+  }
+  for (const [t, d] of turfs) {
+    let sev = 0;
+    if (d < devastation) sev = 1;
+    else if (d < heavy) sev = 2;
+    else if (d < light) sev = 3;
+    if (!sev) continue;
+    for (const c of [...t.contents]) if (!c.destroyed) c.exAct(sev, epicenter ?? undefined);
+    if (!t.destroyed) t.exAct(sev);
+  }
+}
+
+(world as any).explosion = explosion;
