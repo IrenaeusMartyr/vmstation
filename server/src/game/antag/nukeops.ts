@@ -2,8 +2,8 @@
 // ops spawn at the syndicate base with the infiltrator shuttle, the station has the disk. You know the drill
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
-import type { Mob } from "../../engine/mob";
-import type { Item } from "../../engine/item";
+import { Mob } from "../../engine/mob";
+import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Machinery } from "../machinery/machinery";
 import { Human } from "../mobs/human";
@@ -19,9 +19,12 @@ import type { UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { rand, shuffle, pick } from "../util";
 import type { Player } from "../../net/player";
+import { pollGhosts } from "../ghost_poll";
+import { applyPrefsToHuman } from "../preferences";
+import { doSparks } from "../effects/effects";
 import { namesFile } from "../strings";
 
-export const nukeState = { code: "", detonated: false, onStation: false };
+export const nukeState = { code: "", detonated: false, onStation: false, syndicateName: "" };
 
 class NukeObjective extends Objective {
   explanation = "Destroy the station with a nuclear device.";
@@ -190,6 +193,7 @@ registerMode("nuclear", () => ({
     const leaderMark = landmarks("/obj/effect/landmark/start/nukeop_leader")[0];
     const opMarks = landmarks("/obj/effect/landmark/start/nukeop");
     const opName = pick(namesFile("last"));
+    nukeState.syndicateName = opName;
     pool.slice(0, n).forEach((p, i) => {
       const old = p.mob;
       const spot = (i === 0 ? leaderMark : opMarks[0] ?? leaderMark)?.getTurf();
@@ -215,3 +219,84 @@ registerMode("nuclear", () => ({
     world.broadcast("<b>The current game mode is - Nuclear Emergency!</b><br><b>A Syndicate strike force is approaching the station! Protect the nuclear authentication disk!</b>");
   },
 }));
+
+// ---- reinforcements (antag_spawner.dm): single-use teleporters, bought from the uplink, that only work at base ----
+export class OperativeTeleporter extends Item {
+  override type = "/obj/item/antag_spawner/nuke_ops";
+  used = false;
+  polling = false;
+  /** Assault, Medical or Saboteur for the cyborg teleporters */
+  borgToSpawn: string | null = null;
+  clown = false;
+  checkUsability(user: Mob) {
+    if (this.used) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} is out of power!</span>`), false;
+    if (!(user instanceof Human) || !user.antags.has("nukeop")) return user.toChat("<span class='danger'>AUTHENTICATION FAILURE. ACCESS DENIED.</span>"), false;
+    const area = user.getTurf()?.area;
+    if (!area || !(area.isType("/area/syndicate_mothership") || area.isType("/area/shuttle/syndicate"))) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} is out of range! It can only be used at your base!</span>`), false;
+    return true;
+  }
+  override async attackSelf(user: Mob) {
+    if (this.polling || !this.checkUsability(user)) return;
+    user.toChat(`<span class='notice'>You activate ${escapeHtml(this.name)} and wait for confirmation.</span>`);
+    this.polling = true;
+    const what = this.borgToSpawn ? `${this.borgToSpawn.toLowerCase()} cyborg` : this.clown ? "clown operative" : "operative";
+    const candidates = await pollGhosts(`Do you want to play as a syndicate ${what}?`, 15);
+    this.polling = false;
+    if (this.destroyed || !this.checkUsability(user)) return;
+    const p = candidates.length ? pick(candidates) : null;
+    if (!p) return user.toChat("<span class='warning'>Unable to connect to Syndicate command. Please wait and try again later or use the teleporter on your uplink to get your points refunded.</span>");
+    this.used = true;
+    this.spawnReinforcement(p, this.getTurf()!, user);
+    doSparks(4, this);
+    this.qdel();
+  }
+  spawnReinforcement(p: Player, t: import("../../engine/turf").Turf, user: Mob) {
+    const old = p.mob;
+    if (this.borgToSpawn) {
+      const path = this.borgToSpawn === "Medical" ? "/mob/living/silicon/robot/modules/syndicate/medical" : this.borgToSpawn === "Saboteur" ? "/mob/living/silicon/robot/modules/syndicate/saboteur" : "/mob/living/silicon/robot/modules/syndicate";
+      const borg = world.spawn<Mob>(path, t);
+      const brain = `${pick([...namesFile("first_male"), ...namesFile("first_female")])} ${nukeState.syndicateName || pick(namesFile("last"))}`;
+      (borg as Mob & { brainName?: string }).brainName = brain;
+      p.setMob(borg);
+      if (old && old !== borg && old.isType("/mob/dead")) old.qdel();
+      borg.toChat(`<span class='big bold' style='color:#ff0000'>You are a Syndicate Cyborg!</span><br>Help the operatives destroy the station with the nuclear device. The authorization code is <b>${escapeHtml(nukeState.code)}</b>.`);
+      log(LogCategory.Game, `${user.ckey} called in ${borg.ckey} as a syndicate ${this.borgToSpawn} cyborg`);
+      return;
+    }
+    const h = world.spawn<Human>("/mob/living/carbon/human", t);
+    applyPrefsToHuman(h, p);
+    if (nukeState.syndicateName) h.realName = h.name = `${nukeState.syndicateName} Operative #${rand(10, 99)}`;
+    p.setMob(h);
+    if (old && old !== h && old.isType("/mob/dead")) old.qdel();
+    equipOutfit(h, this.clown ? "/datum/outfit/syndicate/clownop/no_crystals" : "/datum/outfit/syndicate/no_crystals");
+    const op = new NukeOp(h);
+    op.onGain();
+    op.greet();
+    log(LogCategory.Game, `${user.ckey} called in ${h.ckey} as a nuclear operative reinforcement`);
+  }
+}
+export class ClownOperativeTeleporter extends OperativeTeleporter {
+  override type = "/obj/item/antag_spawner/nuke_ops/clown";
+  override clown = true;
+}
+export class CyborgTeleporter extends OperativeTeleporter {
+  override type = "/obj/item/antag_spawner/nuke_ops/borg_tele";
+  override borgToSpawn: string | null = "Assault";
+}
+export class AssaultCyborgTeleporter extends CyborgTeleporter {
+  override type = "/obj/item/antag_spawner/nuke_ops/borg_tele/assault";
+}
+export class MedicalCyborgTeleporter extends CyborgTeleporter {
+  override type = "/obj/item/antag_spawner/nuke_ops/borg_tele/medical";
+  override borgToSpawn: string | null = "Medical";
+}
+export class SaboteurCyborgTeleporter extends CyborgTeleporter {
+  override type = "/obj/item/antag_spawner/nuke_ops/borg_tele/saboteur";
+  override borgToSpawn: string | null = "Saboteur";
+}
+registerType("/obj/item/antag_spawner/nuke_ops", OperativeTeleporter);
+registerType("/obj/item/antag_spawner/nuke_ops/clown", ClownOperativeTeleporter);
+registerType("/obj/item/antag_spawner/nuke_ops/borg_tele", CyborgTeleporter);
+registerType("/obj/item/antag_spawner/nuke_ops/borg_tele/assault", AssaultCyborgTeleporter);
+registerType("/obj/item/antag_spawner/nuke_ops/borg_tele/medical", MedicalCyborgTeleporter);
+registerType("/obj/item/antag_spawner/nuke_ops/borg_tele/saboteur", SaboteurCyborgTeleporter);

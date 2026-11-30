@@ -85,4 +85,16 @@ test("wizard summons", async () => {
   laugh.death();
   assert.notEqual(friend.stat, Stat.Dead, "released and healed");
   assert.ok(friend.loc?.isTurf(), "back in the world");
+
+  // Nuclear operative reinforcements only answer operatives at their base
+  const tele = world.spawn<any>("/obj/item/antag_spawner/nuke_ops/borg_tele/medical", at(0));
+  assert.equal(tele.checkUsability(master), false, "not an operative");
+  const { NukeOp } = await import("../src/game/antag/nukeops");
+  const op = new NukeOp(master);
+  op.onGain();
+  assert.equal(tele.checkUsability(master), false, "not at base");
+  const fake: any = { mob: null, setMob(m: any) { this.mob = m; }, toChat() {} };
+  tele.spawnReinforcement(fake, at(0), master);
+  assert.ok(fake.mob?.isType("/mob/living/silicon/robot/modules/syndicate/medical"), "a syndicate medical cyborg");
+
 });

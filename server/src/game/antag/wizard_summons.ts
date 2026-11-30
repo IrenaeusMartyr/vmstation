@@ -22,6 +22,8 @@ import { getOrgan, Organ } from "../medical/organs";
 import { AntagDatum, Objective } from "./antag";
 import { Wizard, grantSpell } from "./wizard";
 import { log, LogCategory } from "../../log";
+import { registerEvent } from "../events/events";
+import { messageAdmins } from "../announce";
 import { pick } from "../util";
 
 const e = escapeHtml;
@@ -393,6 +395,25 @@ registerUI("wizsummons", async (p, action, params) => {
     if (c instanceof ApprenticeContract && (u.holds(c) || u.adjacent(c))) await c.summon(u, String(params.school));
   }
 });
+
+// The Spawn Slaughter Demon event (slaughterevent.dm): very rare, and never early
+registerEvent({ id: "slaughter", name: "Spawn Slaughter Demon", path: "/datum/round_event_control/slaughter", fallbackWeight: 1, maxOccurrences: 1, earliest: 60, minPlayers: 20, run: () => void (async () => {
+  const candidates = await pollGhosts("Do you want to play as a slaughter demon?", 15);
+  const p = candidates.length ? pick(candidates) : null;
+  const spots = [...world.atoms.values()].filter((a) => a.isType("/obj/effect/landmark/carpspawn") && a.loc?.isTurf());
+  if (!p) return;
+  if (!spots.length) return messageAdmins("No valid spawn locations found, aborting...");
+  const bottle = world.spawn<DemonBottle>("/obj/item/antag_spawner/slaughter_demon", null);
+  const demon = bottle.spawnDemon(pick(spots).getTurf()!, null);
+  bottle.qdel();
+  const old = p.mob;
+  p.setMob(demon);
+  if (old && old !== demon && old.isType("/mob/dead")) old.qdel();
+  demon.greetDemon(null);
+  demon.client?.sendSound({ file: "sound/magic/demon_dies.ogg", volume: 100 });
+  messageAdmins(`${demon.ckey} has been made into a slaughter demon by an event.`);
+  log(LogCategory.Game, `${demon.ckey} was spawned as a slaughter demon by an event`);
+})() });
 
 registerType("/obj/item/antag_spawner/contract", ApprenticeContract);
 registerType("/obj/item/antag_spawner/slaughter_demon", DemonBottle);

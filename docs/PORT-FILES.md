@@ -1865,7 +1865,7 @@ Totals: 678 ported, 1695 typetree only, 555 not ported, 2928 files.
 | antag_datum.dm | ported | 2 | [src/game/antag/antag.ts](../server/src/game/antag/antag.ts) |
 | antag_helpers.dm | ported | 0 | [src/game/antag/antag.ts](../server/src/game/antag/antag.ts) |
 | antag_hud.dm | ported | 3 | [src/game/antag/antag.ts](../server/src/game/antag/antag.ts) |
-| antag_spawner.dm | ported | 10 | [src/game/antag/antag.ts](../server/src/game/antag/antag.ts), [src/game/antag/wizard_summons.ts](../server/src/game/antag/wizard_summons.ts) |
+| antag_spawner.dm | ported | 10 | [src/game/antag/antag.ts](../server/src/game/antag/antag.ts), [src/game/antag/nukeops.ts](../server/src/game/antag/nukeops.ts), [src/game/antag/wizard_summons.ts](../server/src/game/antag/wizard_summons.ts) |
 | antag_team.dm | ported | 1 | [src/game/antag/antag.ts](../server/src/game/antag/antag.ts) |
 
 ## code/modules/antagonists/abductor
