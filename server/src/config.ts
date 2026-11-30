@@ -18,7 +18,9 @@ export interface AppSettings {
   admins: { users: Record<string, AdminRank> };
   database: { enabled: boolean; host: string; port: number; user: string; password: string; database: string; prefix: string };
   links: Record<string, string>;
-  game: { bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean };
+  game: { bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean;
+    /** away mission maps (paths under server/data/maps), one gets picked each boot. empty = no gateway trips */
+    awayMissions: string[]; gatewayDelayMinutes: number };
   /** songs are urls (direct .ogg/.mp3 or youtube). we cant ship copyrighted music, so bring ur own */
   jukebox: { songs: JukeboxSong[]; lostRadio: JukeboxSong[] };
 }

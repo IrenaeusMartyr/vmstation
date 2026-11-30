@@ -83,6 +83,7 @@ import "./silicon/upload";
 import "./antag/malf";
 import "./antag/brothers";
 import "./antag/xeno";
+import "./machinery/gateway";
 import { placeLostRadio } from "./machinery/jukebox";
 import "./gamemodes/meteor";
 import "./reagents/holder";
@@ -139,6 +140,16 @@ export async function bootGame() {
   // deep space: an empty z crosslinked with the station through the map edges, with the russian DJ station
   world.loadSpaceLevel("Deep Space", "space", 128, 128, [["RandomRuins/SpaceRuins/DJstation.json", 55, 52]]);
   placeLostRadio();
+  // away mission for the gateway, one random pick per boot like the og awaymissionconfig
+  const away = settings.game.awayMissions ?? [];
+  if (away.length && process.env.VMSTATION_NO_AWAY !== "1") {
+    const pick = away[Math.floor(Math.random() * away.length)];
+    try {
+      world.loadMap(pick, "away");
+    } catch (e) {
+      warn(`away mission ${pick} failed to load: ${(e as Error).message}`);
+    }
+  }
   info(`game booted in ${Date.now() - t0}ms`);
   Master.initAll();
 }
