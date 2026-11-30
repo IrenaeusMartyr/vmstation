@@ -58,7 +58,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | reconnect screen | ✅ | |
 | MariaDB schema + db layer | ✅ | falls back to memory+json when off |
 | playtime tracking | ✅ | actually saved to the db this time |
-| bans (server, role w/ expiry, cluwne) | 🟡 | cluwne transformation itself not done yet |
+| bans (server, role w/ expiry, cluwne) | ✅ | cluwne bans transform u on the spot and on every spawn (arrivals) |
 | polls (5h playtime minimum, votable from OOC tab) | ✅ | |
 | browser tab notifications (ahelp, pm) | ✅ | |
 
@@ -76,7 +76,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | keybinds (rebindable, alt+arrows to face) | ✅ | |
 | runechat | ✅ | shorter linger than the og |
 | lobby (title screen, ready, latejoin, observe) | ✅ | |
-| character setup | 🟡 | no preview doll yet |
+| character setup | ✅ | incl. preview doll (4 dirs, dressed for ur top job) |
 
 ## game systems (code/modules)
 
@@ -85,11 +85,11 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | mob/living, carbon, human | 🟡 | damage, crit, death, stuns, intents, punching, disarm, grabs, cpr, equipment slots, examine, breathing (internals, o2/co2/plasma/n2o/miasma), pressure + temperature damage. no organs/bodyparts/surgery yet |
 | species | 🟡 | human, lizard, plasmaman, pod, fly, skeleton, zombie, ashwalker, lava dwarf (data + basic hooks) |
 | mob/dead/observer (ghosts) | ✅ | orbit, teleport, reenter, deadchat |
-| speech, languages, radio prefixes | 🟡 | say/whisper/languages work, radio needs the telecomms port. sol common added for humans |
+| speech, languages, radio prefixes | 🟡 | say/whisper/languages work, radio works thru the simplified telecomms check. sol common added for humans |
 | emotes | ✅ | from the og emote datums |
 | jobs + outfits + access | ✅ | job slots, prefs, outfits from typetree, id access |
 | ticker / round lifecycle | ✅ | |
-| game modes | 🟡 | extended only so far |
+| game modes | 🟡 | extended, traitor, traitor+ling, changeling, revolution, cult, nuclear, wizard, blob, gang war, meteor. no secret-extended variants/dynamic |
 | communications console + security levels + announcements | ✅ | call/recall, captain announcements, alert level, centcom/syndicate messages |
 | computers (base) | ✅ | screen/keyboard overlays, disassembly |
 | doors (airlock, firedoor, windoor, poddoor) | 🟡 | access, bolts, wires hacking, emag, crowbar, welding. no door assemblies yet |
@@ -116,7 +116,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | events | 🟡 | weighted random events from og weights: dust, meteors, carp, comms blackout, electrical storm, grid check, ion storm, brand intelligence, false alarm, heart attack, immovable rod, mass hallucination, shuttle loan (log shipment), market boom/crash. admin trigger |
 | mining / lavaland | 🟡 | lavaland z-level (planetary atmos), random ore veins, ores, ORM (sheets + points), mining vendor, PKA, mining shuttle. no megafauna loot/ruins/necropolis chests yet |
 | vending machines | ✅ | all vendors from typetree product lists, prices paid from id accounts, contraband/premium, emag, slogans, restock |
-| economy | 🟡 | id bank accounts, paychecks every 5 min, vending charges. no cargo budget yet |
+| economy | ✅ | id bank accounts, paychecks every 5 min, vending charges, department budgets (cargo), market events |
 | paperwork / library | ✅ | REFACTORED (feature list): paper is markdown with fonts/sizes/bold/italic/headers/signatures, stamps placed where u click. books, binding, bookcases, library computer with the db archive (search/print/upload) |
 | telecomms / radio | 🟡 | headsets, intercoms, channels, radio goes down when telecomms loses power. no telecomms machine chain/scripting |
 | simple animals | 🟡 | shared brain: wander, chatter, hostile targeting/melee/smashing, pets, butchering. carp/mice/ian etc all from typetree |

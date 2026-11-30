@@ -137,3 +137,4 @@ body:not(.theme-light) .sciradio { color: #c65bd6; }
 body:not(.theme-light) .secradio { color: #ff4040; }
 .bar { height: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; }
 .bar > div { height: 100%; background: var(--good); }
+.preview-doll { display: flex; align-items: center; gap: 6px; } .preview-doll img { background: #20242e; border: 1px solid #333; }

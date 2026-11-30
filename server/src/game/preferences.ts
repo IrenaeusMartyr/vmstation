@@ -6,7 +6,8 @@ import { randomName } from "./mobs/human";
 import { SKIN_TONES, accessories } from "./mobs/appearance_data";
 import { allSpecies, LIZARD_PARTS, lizardOptions } from "./mobs/species";
 import { GHOST_FORMS } from "./mobs/observer";
-import { jobList } from "./jobs";
+import { jobList, JOBS, equipOutfit } from "./jobs";
+import { world } from "../engine/world";
 import { db } from "../database/db";
 import { S2C } from "@vmstation/shared";
 
@@ -86,10 +87,30 @@ export async function loadPrefs(p: Player) {
   p.prefs = { ...defaultPreferences(p.key), ...(saved ?? {}) } as Preferences;
 }
 
+/** the preview doll: a throwaway human wearing ur prefs and the outfit of ur top job. never touches the map */
+function previewDoll(p: Player) {
+  const h = world.spawn<Human>("/mob/living/carbon/human", null);
+  try {
+    applyPrefsToHuman(h, p);
+    const order = { high: 0, medium: 1, low: 2, never: 9 } as const;
+    const top = Object.entries(p.prefs.jobPrefs ?? {}).sort((a, b) => order[a[1]] - order[b[1]])[0]?.[0];
+    const job = JOBS.get(top ?? "Assistant") ?? JOBS.get("Assistant");
+    if (job?.outfit) equipOutfit(h, job.outfit, { backpack: p.prefs.backpack, jobTitle: job.title });
+    const layers = h.buildOverlays().sort((a, b) => (a.layer ?? 0) - (b.layer ?? 0));
+    return { job: job?.title ?? "Assistant", icon: h.icon, state: h.iconState, overlays: layers.map((o) => ({ icon: o.icon, state: o.state, color: o.color })) };
+  } catch {
+    return null;
+  } finally {
+    for (const i of h.allItems()) i.qdel();
+    h.qdel();
+  }
+}
+
 /** everything the character setup window needs */
 export function prefsWindowData(p: Player) {
   return {
     prefs: p.prefs,
+    preview: previewDoll(p),
     species: allSpecies().filter((s) => s.roundstart).map((s) => ({ id: s.id, name: s.name, blurb: s.blurb })),
     skinTones: Object.keys(SKIN_TONES),
     hair: ["Bald", ...accessories("hair").map((a) => a.name)],

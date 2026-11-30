@@ -102,6 +102,14 @@ registerWindow("prefs", (c) => {
   };
   const color = (key: string, value: string) => h("input", { type: "color", value, onchange: (e: Event) => send({ [key]: (e.target as HTMLInputElement).value }) });
   if (tab === "character") {
+    // the preview doll, all four directions, dressed for ur top job
+    if (d.preview) {
+      const pv = d.preview as { job: string; icon: string; state: string; overlays: { icon: string; state: string; color?: string }[] };
+      c.body.append(h("div", { class: "section preview-doll" },
+        ...[2, 1, 4, 8].map((dir) => iconImg(pv.icon, pv.state, { dir, size: 64, overlays: pv.overlays })),
+        h("div", { class: "dim" }, `as ${pv.job}`),
+      ));
+    }
     const name = h("input", { "data-key": "name", value: p.realName, maxlength: "42" }) as HTMLInputElement;
     c.body.append(h("div", { class: "section" },
       h("h3", null, "Identity"),
