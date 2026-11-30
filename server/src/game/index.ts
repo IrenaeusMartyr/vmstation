@@ -16,7 +16,7 @@ import { game } from "./hooks";
 import { db } from "../database/db";
 import { Subsystem, Master } from "../controllers/master";
 import type { Player } from "../net/player";
-import { S2C } from "@vmstation/shared";
+import { S2C, ChatType } from "@vmstation/shared";
 import { escapeHtml } from "../engine/atom";
 
 // content. each of these registers its classes when imported
@@ -174,13 +174,13 @@ game.playerConnected = (p: Player) => {
     p.toChat(`<span class='notice'>Tip of the round: ${escapeHtml(SSticker.tip)}</span>`);
   }
   // admins get told
-  for (const a of world.players) if (a.isAdmin() && a !== p) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} has connected.</span>`, "admin");
+  for (const a of world.players) if (a.isAdmin() && a !== p) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} has connected.</span>`, ChatType.Admin);
   // cluwne bans apply the second u log in, even mid round
   if (p.cluwneUntil > Date.now() && p.mob instanceof Human) cluwnify(p.mob, p);
 };
 
 game.playerDisconnected = (p: Player) => {
-  for (const a of world.players) if (a.isAdmin() && a !== p) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} has disconnected.</span>`, "admin");
+  for (const a of world.players) if (a.isAdmin() && a !== p) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} has disconnected.</span>`, ChatType.Admin);
 };
 
 game.statTabs = (p: Player) => statTabsFor(p);
@@ -228,7 +228,7 @@ world.events.on("mobDeath", (m: Mob) => {
     brute: Math.round(m.bruteLoss), brain: Math.round(m.brainLoss), fire: Math.round(m.fireLoss), oxy: Math.round(m.oxyLoss), tox: Math.round(m.toxLoss),
     clone: Math.round(m.cloneLoss), stamina: Math.round(m.staminaLoss), suicide: m.suiciding,
   });
-  for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(m.realName)} (${escapeHtml(m.ckey)}) has died at ${escapeHtml(t?.area.name ?? "?")}.</span>`, "admin");
+  for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(m.realName)} (${escapeHtml(m.ckey)}) has died at ${escapeHtml(t?.area.name ?? "?")}.</span>`, ChatType.Admin);
   log(LogCategory.Game, `${m.ckey}/${m.realName} died`);
 });
 

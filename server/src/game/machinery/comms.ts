@@ -11,6 +11,7 @@ import { SSshuttle } from "../shuttle/emergency";
 import { priorityAnnounce, security, setSecurityLevel, SEC_LEVELS, type SecLevel } from "../announce";
 import { log, LogCategory } from "../../log";
 import { ACCESS } from "../access";
+import { ChatType } from "@vmstation/shared";
 
 const COOLDOWN_ANNOUNCE = 60_000;
 const COOLDOWN_CENTCOM = 600_000;
@@ -100,7 +101,7 @@ export class CommsConsole extends Computer implements UIHost {
         user.toChat("<span class='notice'>Message transmitted.</span>");
         log(LogCategory.Admin, `${to} message from ${user.ckey}/${user.name}: ${text}`);
         for (const a of world.players) if (a.isAdmin()) {
-          a.toChat(`<span class='adminnotice'><b>${to} MESSAGE: <a href='#' data-action='admin:reply' data-ckey='${escapeHtml(user.ckey ?? "")}'>${escapeHtml(user.name)}</a>:</b> ${escapeHtml(text)}</span>`, "admin");
+          a.toChat(`<span class='adminnotice'><b>${to} MESSAGE: <a href='#' data-action='admin:reply' data-ckey='${escapeHtml(user.ckey ?? "")}'>${escapeHtml(user.name)}</a>:</b> ${escapeHtml(text)}</span>`, ChatType.Admin);
           a.notify(`${to} message`, text.slice(0, 80));
         }
         return true;
@@ -110,7 +111,7 @@ export class CommsConsole extends Computer implements UIHost {
   }
 
   private notifyAdmins(user: Mob, what: string) {
-    for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(user.ckey ?? "?")}/${escapeHtml(user.name)} ${escapeHtml(what)}</span>`, "admin");
+    for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(user.ckey ?? "?")}/${escapeHtml(user.name)} ${escapeHtml(what)}</span>`, ChatType.Admin);
   }
 
   override attackBy(item: Item, user: Mob) {

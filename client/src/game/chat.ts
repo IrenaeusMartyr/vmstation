@@ -1,16 +1,16 @@
 // the chat panel. tabs to filter, a gear for settings (text size, dark/light), and the input bar.
 // server sends pre-escaped html so we can just drop it in
 import type { ChatMessage } from "@vmstation/shared";
-import { C2S } from "@vmstation/shared";
+import { C2S, ChatType } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
 import { net } from "./net";
 
 const TABS: Record<string, string[] | null> = {
   All: null,
-  IC: ["say", "whisper", "emote", "radio", "info", "examine", "pda", "roundend", "announce"],
-  Radio: ["radio"],
-  OOC: ["ooc", "looc", "deadchat", "adminpm", "adminhelp"],
-  Admin: ["admin", "adminchat", "adminhelp", "adminpm"],
+  IC: [ChatType.Say, ChatType.Whisper, ChatType.Emote, ChatType.Radio, ChatType.Info, ChatType.Examine, ChatType.Pda, ChatType.RoundEnd, ChatType.Announce, ChatType.Warning],
+  Radio: [ChatType.Radio],
+  OOC: [ChatType.Ooc, ChatType.Looc, ChatType.Deadchat, ChatType.AdminPm, ChatType.AdminHelp],
+  Admin: [ChatType.Admin, ChatType.AdminChat, ChatType.AdminHelp, ChatType.AdminPm],
 };
 
 export type SayMode = "say" | "me" | "ooc" | "looc" | "whisper" | "adminhelp" | "asay" | "msay" | "dsay";
@@ -22,7 +22,7 @@ class Chat {
   tab = "All";
   private tabButtons = new Map<string, HTMLButtonElement>();
   private settingsEl: HTMLElement | null = null;
-  onBubble: (speaker: number, text: string, type: string) => void = () => {};
+  onBubble: (speaker: number, text: string, type: ChatType) => void = () => {};
   max = 1500;
 
   mount(root: HTMLElement) {
@@ -96,7 +96,7 @@ class Chat {
   }
 
   system(html: string) {
-    this.add([{ html, type: "info" }]);
+    this.add([{ html, type: ChatType.Info }]);
   }
 
   private scrollDown(force: boolean) {

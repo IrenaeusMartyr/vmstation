@@ -16,6 +16,7 @@ import { log, LogCategory } from "../../log";
 import { prob } from "../util";
 import { Stat, Intent } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
+import { ChatType } from "@vmstation/shared";
 
 // ---- clothing ----
 export class Clothing extends Item {
@@ -187,10 +188,10 @@ export class Pda extends Item implements UIHost {
     log(LogCategory.Pda, `${user.ckey}/${this.owner} -> ${target.owner}: ${text}`);
     const holder = target.holder;
     if (!target.silent) target.audibleMessage(`<span class='notice'>${escapeHtml(target.name)} goes "${escapeHtml(target.ttone)}".</span>`, 2);
-    holder?.toChat(`<span class='notice'><b>Message from ${escapeHtml(this.owner ?? "?")} (${escapeHtml(this.ownjob ?? "?")}), </b>"${escapeHtml(text)}"</span>`, "pda");
+    holder?.toChat(`<span class='notice'><b>Message from ${escapeHtml(this.owner ?? "?")} (${escapeHtml(this.ownjob ?? "?")}), </b>"${escapeHtml(text)}"</span>`, ChatType.Pda);
     updateUIs(target);
     // the og let ghosts read pdas. still a thing
-    for (const p of world.players) if (p.mob?.isType("/mob/dead") ) p.toChat(`<span class='deadsay'>PDA: ${escapeHtml(this.owner ?? "?")} -> ${escapeHtml(target.owner ?? "?")}: ${escapeHtml(text)}</span>`, "deadchat");
+    for (const p of world.players) if (p.mob?.isType("/mob/dead") ) p.toChat(`<span class='deadsay'>PDA: ${escapeHtml(this.owner ?? "?")} -> ${escapeHtml(target.owner ?? "?")}: ${escapeHtml(text)}</span>`, ChatType.Deadchat);
   }
   override attackBy(item: Item, user: Mob) {
     if (item instanceof IdCard && !this.idCard) {

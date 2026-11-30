@@ -1,7 +1,7 @@
 // silicons: the AI and cyborgs. ported from modules/mob/living/silicon.
 // they have laws, all access, binary chat (:b), and they open machines from a distance
 import type { HudPacket } from "@vmstation/shared";
-import { dirOffset } from "@vmstation/shared";
+import { dirOffset, ChatType } from "@vmstation/shared";
 import { Living } from "./living";
 import { Mob, Stat } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
@@ -112,7 +112,7 @@ export class Silicon extends Living {
   /** :b binary chat between silicons */
   binarySay(text: string) {
     for (const p of world.players) {
-      if (p.mob instanceof Silicon || p.mob?.isType("/mob/dead")) p.toChat(`<span class='binarysay'><b>Robotic Talk, ${escapeHtml(this.name)}</b> states, "${escapeHtml(text)}"</span>`, "radio");
+      if (p.mob instanceof Silicon || p.mob?.isType("/mob/dead")) p.toChat(`<span class='binarysay'><b>Robotic Talk, ${escapeHtml(this.name)}</b> states, "${escapeHtml(text)}"</span>`, ChatType.Radio);
     }
     log(LogCategory.Say, `BINARY ${this.ckey}/${this.name}: ${text}`);
   }
@@ -227,7 +227,7 @@ export class AI extends Silicon {
     log(LogCategory.Game, `AI ${this.ckey} announced: ${text}`);
     for (const p of world.players) {
       if (p.inLobby || p.mob?.z !== this.z) continue;
-      p.toChat(`<span class='announce'><b>A.I. Announcement:</b> ${escapeHtml(text)}</span>`, "announce", undefined, undefined, text);
+      p.toChat(`<span class='announce'><b>A.I. Announcement:</b> ${escapeHtml(text)}</span>`, ChatType.Announce, undefined, undefined, text);
     }
   }
 

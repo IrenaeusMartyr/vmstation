@@ -23,6 +23,7 @@ import type { UIHost } from "../ui";
 import { openUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { prob } from "../util";
+import { ChatType } from "@vmstation/shared";
 
 const GAS_PATHS: Record<string, string> = {
   "/datum/gas/oxygen": "o2", "/datum/gas/nitrogen": "n2", "/datum/gas/carbon_dioxide": "co2", "/datum/gas/plasma": "plasma",
@@ -203,7 +204,7 @@ export class Canister extends Machinery implements UIHost {
       case "valve":
         this.valveOpen = !this.valveOpen;
         log(LogCategory.Game, `${user.ckey} ${this.valveOpen ? "opened" : "closed"} ${this.name} valve at ${this.x},${this.y} (${Object.keys(this.air.gases).join(",")})`);
-        if (this.valveOpen && !this.holding && this.air.get("plasma") > 1) for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(user.ckey ?? "?")} opened a plasma canister at ${escapeHtml(this.getTurf()?.area.name ?? "?")}</span>`, "admin");
+        if (this.valveOpen && !this.holding && this.air.get("plasma") > 1) for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(user.ckey ?? "?")} opened a plasma canister at ${escapeHtml(this.getTurf()?.area.name ?? "?")}</span>`, ChatType.Admin);
         this.updateIcon();
         return true;
       case "pressure":

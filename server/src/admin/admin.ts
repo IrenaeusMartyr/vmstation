@@ -24,6 +24,7 @@ import { settings } from "../config";
 import { equipOutfit } from "../game/jobs";
 import { SKIN_TONES, accessories } from "../game/mobs/appearance_data";
 import { allSpecies, LIZARD_PARTS, lizardOptions } from "../game/mobs/species";
+import { ChatType } from "@vmstation/shared";
 
 /** the character customization editor (feature list): change anyone's looks without var editing 12 things */
 const APPEARANCE_KEYS = ["realName", "gender", "age", "speciesId", "skinTone", "hairStyle", "hairColor", "facialHairStyle", "facialHairColor", "eyeColor", "mutantColor"] as const;
@@ -82,7 +83,7 @@ void import("../game/events/events").then((m) => (evCache = m.eventList()));
 function adminLog(p: Player, op: string, target: string, text: string) {
   log(LogCategory.Admin, `${p.ckey} ${op} ${target}: ${text}`);
   void db.adminLog(p.ckey, op, target, text, SSticker.roundId);
-  for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} ${escapeHtml(text)}</span>`, "admin");
+  for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} ${escapeHtml(text)}</span>`, ChatType.Admin);
 }
 
 /** turns an atom into the view-variables list. only plain data, functions skipped */
@@ -297,7 +298,7 @@ registerUI("admin", async (p, action, params) => {
       return;
     case "announce":
       if (typeof params.text === "string") {
-        world.broadcast(`<span class='announce'><b>${escapeHtml(params.title as string || "Priority Announcement")}</b><br>${escapeHtml(params.text)}</span>`, "announce");
+        world.broadcast(`<span class='announce'><b>${escapeHtml(params.title as string || "Priority Announcement")}</b><br>${escapeHtml(params.text)}</span>`, ChatType.Announce);
         for (const x of world.players) x.sendSound({ file: "sound/ai/attention", volume: 50 });
         adminLog(p, "announce", "station", `made an announcement: ${params.text}`);
       }
@@ -437,8 +438,8 @@ function smite(p: Player, target: Living, kind: string) {
 
 // ---- verbs in the Admin tab ----
 addVerb({ name: "admin_panel", label: "Admin Panel", category: "Admin", rank: "moderator", run: (p) => openAdminPanel(p) });
-addVerb({ name: "admin_logs", label: "View Logs", category: "Admin", rank: "moderator", run: (p) => { void import("../game/ui").then((m) => m.handleUIAction(p, "admin", "logs", {})); } });
-addVerb({ name: "admin_aghost", label: "Aghost", category: "Admin", rank: "moderator", run: (p) => { void import("../game/ui").then((m) => m.handleUIAction(p, "admin", "aghost", {})); } });
+addVerb({ name: "admin_logs", label: "View Logs", category: "Admin", rank: "moderator", run: (p) => { void import("../game/ui").then((m) => m.handleUIAction(p, ChatType.Admin, "logs", {})); } });
+addVerb({ name: "admin_aghost", label: "Aghost", category: "Admin", rank: "moderator", run: (p) => { void import("../game/ui").then((m) => m.handleUIAction(p, ChatType.Admin, "aghost", {})); } });
 addVerb({ name: "admin_spawn", label: "Spawn", category: "Admin", rank: "admin", run: (p) => p.openWindow({ id: "admin:spawn", kind: "spawn", title: "Spawn Atom", width: 480, height: 520, data: { results: [], q: "" } }) });
 addVerb({ name: "admin_dsay", label: "Dsay", category: "Admin", rank: "moderator", run: (p) => p.send("open:say", { mode: "dsay" }) });
 addVerb({ name: "admin_asay", label: "Asay", category: "Admin", rank: "moderator", run: (p) => p.send("open:say", { mode: "asay" }) });
@@ -447,7 +448,7 @@ addVerb({ name: "admin_readmin", label: "Re-admin", category: "OOC", available: 
 
 // context menu actions route here
 for (const [name, action] of [["admin_vv", "vv"], ["admin_pp", "pp"], ["admin_heal", "heal"], ["admin_jumpto", "jumpto"]] as const) {
-  addVerb({ name, label: name, category: "hidden", rank: "moderator", run: (p, a) => { void import("../game/ui").then((m) => m.handleUIAction(p, "admin", action, a)); } });
+  addVerb({ name, label: name, category: "hidden", rank: "moderator", run: (p, a) => { void import("../game/ui").then((m) => m.handleUIAction(p, ChatType.Admin, action, a)); } });
 }
 addVerb({ name: "admin_delete", label: "Delete", category: "hidden", rank: "admin", run: (p, a) => {
   const t = world.get(Number(a.id));
@@ -474,7 +475,7 @@ addConsoleCommand({ name: "ban", help: "ban <ckey> <minutes|0> <reason...>", run
 } });
 addConsoleCommand({ name: "unban", help: "unban <ban id>", run: async (a) => { await db.unban(Number(a[0]), "CONSOLE"); return "unbanned"; } });
 addConsoleCommand({ name: "bans", help: "bans [ckey] - list active bans", run: async (a) => (await db.allBans(a[0])).map((b) => `  #${b.id} ${b.ckey} ${b.kind}${b.role ? `(${b.role})` : ""} ${b.expires ? new Date(b.expires).toISOString() : "perm"}: ${b.reason}`).join("\n") || "  no bans" });
-addConsoleCommand({ name: "announce", help: "announce <text> - priority announcement", run: (a) => { world.broadcast(`<span class='announce'><b>Priority Announcement</b><br>${escapeHtml(a.join(" "))}</span>`, "announce"); } });
+addConsoleCommand({ name: "announce", help: "announce <text> - priority announcement", run: (a) => { world.broadcast(`<span class='announce'><b>Priority Announcement</b><br>${escapeHtml(a.join(" "))}</span>`, ChatType.Announce); } });
 addConsoleCommand({ name: "poll", help: "poll <hours> <question>|<option1>|<option2>... - make a player poll", run: async (a) => {
   const hours = Number(a[0]) || 24;
   const parts = a.slice(1).join(" ").split("|").map((x) => x.trim()).filter(Boolean);

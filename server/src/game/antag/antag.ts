@@ -11,6 +11,7 @@ import { log, LogCategory } from "../../log";
 import { pick, shuffle, prob } from "../util";
 import type { Player } from "../../net/player";
 import { Stat } from "../../engine/mob";
+import { ChatType } from "@vmstation/shared";
 
 export abstract class Objective {
   abstract explanation: string;
@@ -146,7 +147,7 @@ export class AntagDatum {
   greet() {
     const lines = [`<span class='big bold' style='color:${this.roleColor}'>You are the ${escapeHtml(this.name)}!</span>`];
     this.objectives.forEach((o, i) => lines.push(`<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanation)}`));
-    this.body?.toChat(lines.join("<br>"), "info");
+    this.body?.toChat(lines.join("<br>"), ChatType.Info);
     this.body?.client?.sendSound({ file: "sound/ambience/antag/tatoralert", volume: 70 });
     this.body?.client?.notify("You are an antagonist!", this.name);
     this.greeted = true;

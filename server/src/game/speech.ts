@@ -12,6 +12,7 @@ import { pick, prob } from "./util";
 import { LANGUAGES, scramble } from "./languages";
 import { runEmote } from "./emotes";
 import { adminHelp } from "../admin/ahelp";
+import { ChatType } from "@vmstation/shared";
 
 /** radio channel prefixes, same keys as the og (:e engineering, :s security...) */
 export const RADIO_KEYS: Record<string, string> = {
@@ -62,7 +63,7 @@ export function handleSay(p: Player, raw: string, mode: string) {
 
 function isMuted(p: Player, flag: number) {
   if (p.muted & flag) {
-    p.toChat("<span class='danger'>You are muted.</span>", "warning");
+    p.toChat("<span class='danger'>You are muted.</span>", ChatType.Warning);
     return true;
   }
   return false;
@@ -71,7 +72,7 @@ function isMuted(p: Player, flag: number) {
 export function ooc(p: Player, text: string) {
   if (isMuted(p, MUTE_OOC)) return;
   if (!chatState.oocEnabled && !p.isAdmin()) {
-    p.toChat("<span class='danger'>OOC is globally muted.</span>", "warning");
+    p.toChat("<span class='danger'>OOC is globally muted.</span>", ChatType.Warning);
     return;
   }
   if (Date.now() - p.lastOOC < 500 && !p.isAdmin()) return;
@@ -81,7 +82,7 @@ export function ooc(p: Player, text: string) {
   const color = p.isAdmin() ? "#c43b23" : p.prefs.ooccolor || "#002eb8";
   const tag = p.rank ? `<span class='prefix'>[${escapeHtml(rankTag(p.rank))}]</span> ` : "";
   const html = `<span class='ooc'><span class='prefix'>OOC:</span> ${tag}<span class='name' style='color:${p.isAdmin() ? color : "inherit"}'>${escapeHtml(p.key)}</span>: <span class='message linkify'>${escapeHtml(text)}</span></span>`;
-  world.broadcast(html, "ooc");
+  world.broadcast(html, ChatType.Ooc);
 }
 
 function rankTag(rank: string) {
@@ -100,24 +101,24 @@ export function looc(p: Player, text: string) {
   for (const m of world.mobsInView(mob, 7)) {
     if (m.client && !sent.has(m.client)) {
       sent.add(m.client);
-      m.client.toChat(html, "looc");
+      m.client.toChat(html, ChatType.Looc);
     }
   }
-  for (const a of world.players) if (a.isAdmin() && !sent.has(a)) a.toChat(html.replace("LOOC:", `LOOC (${escapeHtml(p.ckey)}):`), "looc");
+  for (const a of world.players) if (a.isAdmin() && !sent.has(a)) a.toChat(html.replace("LOOC:", `LOOC (${escapeHtml(p.ckey)}):`), ChatType.Looc);
 }
 
 export function asay(p: Player, text: string) {
   if (!p.isAdmin()) return;
   log(LogCategory.AdminPrivate, `ASAY ${p.ckey}: ${text}`);
   const html = `<span class='admin_channel'>ADMIN: <span class='name'>${escapeHtml(p.key)}</span>: <span class='message linkify'>${escapeHtml(text)}</span></span>`;
-  for (const a of world.players) if (a.isAdmin()) a.toChat(html, "adminchat");
+  for (const a of world.players) if (a.isAdmin()) a.toChat(html, ChatType.AdminChat);
 }
 
 export function msay(p: Player, text: string) {
   if (!p.isAdmin("mentor")) return;
   log(LogCategory.Mentor, `MSAY ${p.ckey}: ${text}`);
   const html = `<span class='mentor_channel'>MENTOR: <span class='name'>${escapeHtml(p.key)}</span>: <span class='message'>${escapeHtml(text)}</span></span>`;
-  for (const a of world.players) if (a.isAdmin("mentor")) a.toChat(html, "adminchat");
+  for (const a of world.players) if (a.isAdmin("mentor")) a.toChat(html, ChatType.AdminChat);
 }
 
 /** deadchat. ghosts and the dead can always hear it. admins too */
@@ -128,7 +129,7 @@ export function deadchatFrom(name: string, text: string, rankLabel: string | nul
   const html = `<span class='game deadsay'><span class='prefix'>Stat.Dead:</span> <span class='name'>${escapeHtml(name)}</span>${rankLabel ? ` (${rankLabel})` : ""} <span class='message'>says, "${escapeHtml(text)}"</span></span>`;
   for (const pl of world.players) {
     const m = pl.mob;
-    if (pl.isAdmin() || (m && (m.stat === Stat.Dead || m instanceof Observer))) pl.toChat(html, "deadchat");
+    if (pl.isAdmin() || (m && (m.stat === Stat.Dead || m instanceof Observer))) pl.toChat(html, ChatType.Deadchat);
   }
 }
 
@@ -221,7 +222,7 @@ export function hearSay(speaker: Atom, text: string, language: string, mode: "sa
     const html = `<span class='game say'><span class='name'>${escapeHtml(speaker.name)}</span> ${langIcon}<span class='message'>${verb}, "${escapeHtml(heard)}"</span></span>`;
     // silicons get read out with the robot voice (feature list: AI TTS)
     const robot = speaker.isType("/mob/living/silicon") ? heard : undefined;
-    m.hearMessage(html, mode === "whisper" ? "whisper" : "say", speaker, heard, robot);
+    m.hearMessage(html, mode === "whisper" ? ChatType.Whisper : ChatType.Say, speaker, heard, robot);
     (m as any).heardSpeech?.(speaker, text, language);
   }
   // things like voice analyzers, parrots and pAIs listen too

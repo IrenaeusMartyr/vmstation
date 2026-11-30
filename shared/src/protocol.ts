@@ -71,11 +71,31 @@ export interface FramePacket {
   eye?: { x: number; y: number; z: number; follow?: number };
 }
 
+/** which kind of chat line this is. the client's chat tabs filter on these, and they double as css classes */
+export enum ChatType {
+  Info = "info",
+  Say = "say",
+  Whisper = "whisper",
+  Emote = "emote",
+  Radio = "radio",
+  Examine = "examine",
+  Pda = "pda",
+  RoundEnd = "roundend",
+  Announce = "announce",
+  Warning = "warning",
+  Ooc = "ooc",
+  Looc = "looc",
+  Deadchat = "deadchat",
+  AdminPm = "adminpm",
+  AdminHelp = "adminhelp",
+  Admin = "admin",
+  AdminChat = "adminchat",
+}
+
 export interface ChatMessage {
   /** pre-escaped html from the server. server is responsible for escaping player text!! */
   html: string;
-  /** css class for filtering: "say", "radio", "ooc", "warning", "notice", "admin" etc */
-  type: string;
+  type: ChatType;
   /** speaker atom id for runechat bubbles */
   speaker?: number;
   /** plain text for the bubble */

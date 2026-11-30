@@ -8,6 +8,7 @@ import { settings } from "../config";
 import { log, LogCategory } from "../log";
 import { Living } from "./mobs/living";
 import { escapeHtml } from "../engine/atom";
+import { ChatType } from "@vmstation/shared";
 
 export function explosion(epicenter: Atom | null, devastation: number, heavy: number, light: number, flash = 0, adminLog = true) {
   const center = epicenter?.getTurf();
@@ -21,7 +22,7 @@ export function explosion(epicenter: Atom | null, devastation: number, heavy: nu
   if (max <= 0) return;
   if (adminLog) {
     log(LogCategory.Game, `explosion (${devastation}, ${heavy}, ${light}, ${flash}) at ${center.area.name} ${center.x},${center.y},${center.z}`);
-    for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>Explosion with size (${devastation}, ${heavy}, ${light}) in ${escapeHtml(center.area.name)}</span>`, "admin");
+    for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>Explosion with size (${devastation}, ${heavy}, ${light}) in ${escapeHtml(center.area.name)}</span>`, ChatType.Admin);
   }
   // sounds: close = boom, far = distant rumble
   for (const p of world.players) {

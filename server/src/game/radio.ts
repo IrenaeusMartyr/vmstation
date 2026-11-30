@@ -16,6 +16,7 @@ import type { UIHost } from "./ui";
 import { LANGUAGES, scramble } from "./languages";
 import { prob } from "./util";
 import { openUI } from "./ui";
+import { ChatType } from "@vmstation/shared";
 
 export const FREQS: Record<string, number> = {
   Common: 1459, Science: 1351, Command: 1353, Medical: 1355, Engineering: 1357, Security: 1359,
@@ -241,13 +242,13 @@ export function broadcast(source: Radio, speaker: Atom, text: string, language: 
       if (!m.understands(language) && !m.languages.includes("*")) t = scramble(text, language);
       const langIcon = language !== "galactic_common" && LANGUAGES[language] ? `[${escapeHtml(LANGUAGES[language].icon)}] ` : "";
       const loud = source.useCommand ? " style='font-size:1.25em; font-weight:bold'" : "";
-      m.hearMessage(`<span class='${cls}'${loud}><span class='name'>[${escapeHtml(channel)}] ${escapeHtml(voice)}</span> ${langIcon}<span class='message'>says, "${escapeHtml(t)}"</span></span>`, "radio", null);
+      m.hearMessage(`<span class='${cls}'${loud}><span class='name'>[${escapeHtml(channel)}] ${escapeHtml(voice)}</span> ${langIcon}<span class='message'>says, "${escapeHtml(t)}"</span></span>`, ChatType.Radio, null);
     }
   }
   // ghosts hear all radio, its one of the best parts of being dead
   for (const p of world.players) {
     const m = p.mob;
-    if (m instanceof Observer && !heard.has(m)) m.hearMessage(`<span class='${cls}'><span class='name'>[${escapeHtml(channel)}] ${escapeHtml(voice)}</span> <span class='message'>says, "${escapeHtml(text)}"</span></span>`, "radio", null);
+    if (m instanceof Observer && !heard.has(m)) m.hearMessage(`<span class='${cls}'><span class='name'>[${escapeHtml(channel)}] ${escapeHtml(voice)}</span> <span class='message'>says, "${escapeHtml(text)}"</span></span>`, ChatType.Radio, null);
   }
 }
 

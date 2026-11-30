@@ -18,6 +18,7 @@ import { log, LogCategory } from "../../log";
 import { pick, prob } from "../util";
 import type { Player } from "../../net/player";
 import { Stat } from "../../engine/mob";
+import { ChatType } from "@vmstation/shared";
 
 interface Dna {
   name: string;
@@ -404,8 +405,8 @@ world.events.on("hivemindSay", (m: Mob, text: string, result: { handled: boolean
 export function hivemindSay(h: Human, text: string) {
   const c = lingOf(h);
   if (!c) return false;
-  for (const l of lings) l.body?.toChat(`<span class='changeling'><b>${escapeHtml(c.hiveName)}:</b> ${escapeHtml(text)}</span>`, "say");
-  for (const p of world.players) if (p.mob?.isType("/mob/dead")) p.toChat(`<span class='changeling'><b>${escapeHtml(c.hiveName)} (${escapeHtml(h.realName)}):</b> ${escapeHtml(text)}</span>`, "deadchat");
+  for (const l of lings) l.body?.toChat(`<span class='changeling'><b>${escapeHtml(c.hiveName)}:</b> ${escapeHtml(text)}</span>`, ChatType.Say);
+  for (const p of world.players) if (p.mob?.isType("/mob/dead")) p.toChat(`<span class='changeling'><b>${escapeHtml(c.hiveName)} (${escapeHtml(h.realName)}):</b> ${escapeHtml(text)}</span>`, ChatType.Deadchat);
   log(LogCategory.Say, `HIVEMIND ${h.ckey}/${c.hiveName}: ${text}`);
   return true;
 }

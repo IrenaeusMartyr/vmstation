@@ -18,6 +18,7 @@ import { priorityAnnounce } from "../announce";
 import { log, LogCategory } from "../../log";
 import { shuffle, prob, pick } from "../util";
 import type { Player } from "../../net/player";
+import { ChatType } from "@vmstation/shared";
 
 const WIN_TILES = 400;
 
@@ -94,7 +95,7 @@ export class Overmind extends Mob {
     return true;
   }
   override say(message: string) {
-    for (const p of world.players) if (p.mob instanceof Overmind || p.mob?.isType("/mob/dead")) p.toChat(`<span class='blob'><b>[Blob Telepathy] ${escapeHtml(this.name)}:</b> ${escapeHtml(message)}</span>`, "say");
+    for (const p of world.players) if (p.mob instanceof Overmind || p.mob?.isType("/mob/dead")) p.toChat(`<span class='blob'><b>[Blob Telepathy] ${escapeHtml(this.name)}:</b> ${escapeHtml(message)}</span>`, ChatType.Say);
   }
   override hudData(): HudPacket {
     return { kind: "ghost", actions: [

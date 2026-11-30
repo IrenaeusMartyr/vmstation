@@ -4,6 +4,7 @@ import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import type { Player } from "../net/player";
 import { log, LogCategory } from "../log";
+import { ChatType } from "@vmstation/shared";
 
 export interface Ticket {
   id: number;
@@ -33,11 +34,11 @@ export function adminHelp(p: Player, text: string) {
   const admins = [...world.players].filter((a) => a.isAdmin());
   const html = `<span class='adminhelp'>HELP #${t.id}: <a href='#' data-action='admin:ticket' data-id='${t.id}'>${escapeHtml(p.key)}</a> (${escapeHtml(p.mob?.name ?? "lobby")}): ${escapeHtml(text)}</span>`;
   for (const a of admins) {
-    a.toChat(html, "adminhelp");
+    a.toChat(html, ChatType.AdminHelp);
     a.notify("Adminhelp", `${p.key}: ${text.slice(0, 80)}`);
     a.sendSound({ file: "sound/effects/adminhelp", volume: 60, channel: "admin" });
   }
-  p.toChat(`<span class='adminnotice'>PM to-<b>Admins</b>: ${escapeHtml(text)}</span>`, "adminpm");
+  p.toChat(`<span class='adminnotice'>PM to-<b>Admins</b>: ${escapeHtml(text)}</span>`, ChatType.AdminPm);
   if (!admins.length) p.toChat("<span class='notice'>No admins are online right now. Your ticket was logged and will be looked at later.</span>");
 }
 
@@ -51,15 +52,15 @@ export function adminPM(from: Player, to: Player, text: string) {
   }
   log(LogCategory.Admin, `PM ${from.ckey}->${to.ckey}: ${text}`);
   if (from.isAdmin()) {
-    to.toChat(`<span class='adminsay' style='font-size:1.3em'>-- Administrator private message --</span><br><span class='adminsay'>Admin PM from-<b><a href='#' data-action='admin:reply' data-ckey='${escapeHtml(from.ckey)}'>${escapeHtml(from.key)}</a></b>: ${escapeHtml(text)}</span><br><i>Click on the administrator's name to reply.</i>`, "adminpm");
+    to.toChat(`<span class='adminsay' style='font-size:1.3em'>-- Administrator private message --</span><br><span class='adminsay'>Admin PM from-<b><a href='#' data-action='admin:reply' data-ckey='${escapeHtml(from.ckey)}'>${escapeHtml(from.key)}</a></b>: ${escapeHtml(text)}</span><br><i>Click on the administrator's name to reply.</i>`, ChatType.AdminPm);
     to.sendSound({ file: "sound/effects/adminhelp", volume: 60, channel: "admin" });
     to.notify("Admin PM", text.slice(0, 80));
   } else {
-    to.toChat(`<span class='adminnotice'>Reply PM from-<b>${escapeHtml(from.key)}</b>: ${escapeHtml(text)}</span>`, "adminpm");
+    to.toChat(`<span class='adminnotice'>Reply PM from-<b>${escapeHtml(from.key)}</b>: ${escapeHtml(text)}</span>`, ChatType.AdminPm);
   }
-  from.toChat(`<span class='adminnotice'>PM to-<b>${escapeHtml(to.key)}</b>: ${escapeHtml(text)}</span>`, "adminpm");
+  from.toChat(`<span class='adminnotice'>PM to-<b>${escapeHtml(to.key)}</b>: ${escapeHtml(text)}</span>`, ChatType.AdminPm);
   for (const a of world.players) {
-    if (a !== from && a !== to && a.isAdmin()) a.toChat(`<span class='adminnotice'>PM: ${escapeHtml(from.key)}-&gt;${escapeHtml(to.key)}: ${escapeHtml(text)}</span>`, "adminpm");
+    if (a !== from && a !== to && a.isAdmin()) a.toChat(`<span class='adminnotice'>PM: ${escapeHtml(from.key)}-&gt;${escapeHtml(to.key)}: ${escapeHtml(text)}</span>`, ChatType.AdminPm);
   }
 }
 

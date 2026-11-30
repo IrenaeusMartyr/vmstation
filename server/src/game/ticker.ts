@@ -1,5 +1,5 @@
 // SSticker. the round lifecycle: lobby countdown -> setup -> playing -> round end -> reboot
-import { S2C, type LobbyPacket } from "@vmstation/shared";
+import { S2C, type LobbyPacket, ChatType } from "@vmstation/shared";
 import { cluwnify } from "./cluwne";
 import { Subsystem, Master } from "../controllers/master";
 import { world } from "../engine/world";
@@ -193,7 +193,7 @@ class TickerSubsystem extends Subsystem {
     log(LogCategory.Game, `round ${this.roundId} ended: ${reason}`);
     world.events.emit("roundEnd");
     const report = this.roundEndReport(reason);
-    world.broadcast(report, "roundend");
+    world.broadcast(report, ChatType.RoundEnd);
     for (const p of world.players) p.openWindow({ id: "roundend", kind: "html", title: "Round End Report", width: 600, height: 600, data: { html: report } });
     world.broadcast(`<span class='boldannounce'>Rebooting World in 60 seconds. Thanks for playing!</span>`);
     db.endRound(this.roundId).catch(() => {});

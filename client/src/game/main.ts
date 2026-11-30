@@ -2,7 +2,7 @@
 import "../styles/base.css";
 import "../styles/game.css";
 import Phaser from "phaser";
-import { S2C, type FramePacket, type ChatMessage, type HudPacket, type StatTab, type LobbyPacket, type UIWindowPacket, type SoundPacket, type FxPacket, type HelloPacket } from "@vmstation/shared";
+import { S2C, ChatType, type FramePacket, type ChatMessage, type HudPacket, type StatTab, type LobbyPacket, type UIWindowPacket, type SoundPacket, type FxPacket, type HelloPacket } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
 import { net } from "./net";
 import { MapScene, mapHooks } from "./map";
@@ -136,7 +136,7 @@ mapHooks.ready = (s) => {
   scene.events.on("contextmenu", (pos: { x: number; y: number }) => (contextPos = pos));
   if (hello) scene.setViewSize(hello.viewWidth, hello.viewHeight);
   for (const f of pendingFrames.splice(0)) scene.applyFrame(f);
-  chat.onBubble = (id, text, type) => scene?.speechBubble(id, text, type === "radio" ? "#7fff7f" : type === "whisper" ? "#aaaaaa" : "#ffffff");
+  chat.onBubble = (id, text, type) => scene?.speechBubble(id, text, type === ChatType.Radio ? "#7fff7f" : type === ChatType.Whisper ? "#aaaaaa" : "#ffffff");
 };
 
 // ---- network handlers ----
@@ -164,7 +164,7 @@ net.on(S2C.frame, (f: FramePacket) => {
 });
 net.on(S2C.chat, (msgs: ChatMessage[]) => {
   chat.add(msgs);
-  if (document.hidden && msgs.some((m) => m.type === "adminpm" || m.type === "adminhelp")) flashTab("(!) message");
+  if (document.hidden && msgs.some((m) => m.type === ChatType.AdminPm || m.type === ChatType.AdminHelp)) flashTab("(!) message");
 });
 net.on(S2C.hud, (d: HudPacket) => scene?.hud.set(d));
 net.on(S2C.stat, (tabs: StatTab[]) => stat.set(tabs));

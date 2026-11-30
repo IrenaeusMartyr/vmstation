@@ -7,6 +7,7 @@ import { Master } from "../controllers/master";
 import { reloadSettings, settings } from "../config";
 import { playersByCkey } from "../net/room";
 import { escapeHtml } from "../engine/atom";
+import { ChatType } from "@vmstation/shared";
 
 export interface ConsoleCommand {
   name: string;
@@ -42,7 +43,7 @@ addConsoleCommand({
   name: "say",
   help: "say <message> - broadcast as the server",
   run: (a) => {
-    world.broadcast(`<span class='boldannounce'>[SERVER] ${escapeHtml(a.join(" "))}</span>`, "admin");
+    world.broadcast(`<span class='boldannounce'>[SERVER] ${escapeHtml(a.join(" "))}</span>`, ChatType.Admin);
   },
 });
 addConsoleCommand({

@@ -14,6 +14,7 @@ import type { Movable } from "./movable";
 import type { Mob } from "./mob";
 import type { Player } from "../net/player";
 import { typeExists, isSubtype } from "./typetree";
+import { ChatType } from "@vmstation/shared";
 
 export interface Level {
   z: number;
@@ -456,10 +457,10 @@ class World {
   visibleMessage(source: Atom, msg: string, selfMsg?: string, blindMsg?: string, self?: Mob | null, range = 7) {
     for (const m of this.mobsInView(source, range)) {
       if (!m.client) continue;
-      if (self && m === self && selfMsg) m.toChat(selfMsg, "emote");
+      if (self && m === self && selfMsg) m.toChat(selfMsg, ChatType.Emote);
       else if (m.isBlind()) {
-        if (blindMsg) m.toChat(blindMsg, "emote");
-      } else m.toChat(msg, "emote");
+        if (blindMsg) m.toChat(blindMsg, ChatType.Emote);
+      } else m.toChat(msg, ChatType.Emote);
     }
   }
 
@@ -470,7 +471,7 @@ class World {
     for (const m of this.mobs) {
       if (!m.client) continue;
       const t = m.getTurf();
-      if (t && t.z === c.z && Math.abs(t.x - c.x) <= range && Math.abs(t.y - c.y) <= range) m.toChat(msg, "emote");
+      if (t && t.z === c.z && Math.abs(t.x - c.x) <= range && Math.abs(t.y - c.y) <= range) m.toChat(msg, ChatType.Emote);
     }
   }
 
@@ -517,7 +518,7 @@ class World {
   }
 
   /** message to every connected player */
-  broadcast(html: string, type = "info") {
+  broadcast(html: string, type: ChatType = ChatType.Info) {
     for (const p of this.players) p.toChat(html, type);
   }
 

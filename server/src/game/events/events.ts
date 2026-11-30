@@ -20,6 +20,7 @@ import { jsonStrings } from "../strings";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand, shuffle } from "../util";
 import { Stat } from "../../engine/mob";
+import { ChatType } from "@vmstation/shared";
 
 interface RoundEvent {
   id: string;
@@ -197,7 +198,7 @@ class EventSubsystem extends Subsystem {
     if (!e) return false;
     this.counts.set(e.id, (this.counts.get(e.id) ?? 0) + 1);
     log(LogCategory.Game, `random event: ${e.name}`);
-    for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='adminnotice'>Random event: ${escapeHtml(e.name)}</span>`, "admin");
+    for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='adminnotice'>Random event: ${escapeHtml(e.name)}</span>`, ChatType.Admin);
     try {
       e.run();
     } catch (err) {

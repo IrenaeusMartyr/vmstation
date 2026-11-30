@@ -1,7 +1,7 @@
 // a Player is one connected person. what byond called a /client.
 // it owns the "what has this person seen" bookkeeping so we only send them what changed.
 import type { Client as ColyseusClient } from "@colyseus/core";
-import { S2C, type AtomSnapshot, type AtomMove, type ChatMessage, type FramePacket, type FxPacket, type HudPacket, type SoundPacket, type UIWindowPacket, type StatTab } from "@vmstation/shared";
+import { S2C, type AtomSnapshot, type AtomMove, type ChatMessage, type FramePacket, type FxPacket, type HudPacket, type SoundPacket, type UIWindowPacket, type StatTab, ChatType } from "@vmstation/shared";
 import { world } from "../engine/world";
 import type { Mob } from "../engine/mob";
 import type { Atom } from "../engine/atom";
@@ -149,7 +149,7 @@ export class Player {
   }
 
   // ---- chat ----
-  toChat(html: string, type = "info", speaker?: number, bubble?: string, tts?: string) {
+  toChat(html: string, type: ChatType = ChatType.Info, speaker?: number, bubble?: string, tts?: string) {
     this.chatQueue.push({ html, type, speaker, bubble, tts });
     if (this.chatQueue.length > 500) this.chatQueue.shift();
   }

@@ -7,6 +7,7 @@ import { Human } from "./mobs/human";
 import { JOBS } from "./jobs";
 import { log, LogCategory } from "../log";
 import { Stat } from "../engine/mob";
+import { ChatType } from "@vmstation/shared";
 
 export interface Account {
   id: number;
@@ -54,7 +55,7 @@ class EconomySubsystem extends Subsystem {
       const pay = JOBS.get(m.job)?.paycheck ?? 5;
       acc.balance += pay;
       const pda = [m.slots.belt, m.slots.wear_id].find((i) => i?.isType("/obj/item/pda"));
-      if (pda) m.toChat(`<span class='notice'>Your PDA beeps: Payday! ${pay} credits have been deposited into your account. Balance: ${acc.balance}cr.</span>`, "pda");
+      if (pda) m.toChat(`<span class='notice'>Your PDA beeps: Payday! ${pay} credits have been deposited into your account. Balance: ${acc.balance}cr.</span>`, ChatType.Pda);
     }
   }
 }

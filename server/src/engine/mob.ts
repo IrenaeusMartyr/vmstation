@@ -1,6 +1,6 @@
 // /mob - things that can be controlled by a player. humans, ghosts, borgs, ian.
 // this is the base, the meat (literally) is in game/mobs/
-import { dirTo } from "@vmstation/shared";
+import { dirTo, ChatType } from "@vmstation/shared";
 import type { HudPacket } from "@vmstation/shared";
 import { Movable, distance } from "./movable";
 import type { Atom } from "./atom";
@@ -77,12 +77,12 @@ export class Mob extends Movable {
 
   // ---- talking to the player ----
   /** to_chat(). html must already be safe!! escape player text with escapeHtml */
-  toChat(html: string, type = "info") {
+  toChat(html: string, type: ChatType = ChatType.Info) {
     this.client?.toChat(html, type);
   }
 
   /** sends a chat message from someone, with a runechat bubble */
-  hearMessage(html: string, type: string, speaker: Atom | null, bubble?: string, tts?: string) {
+  hearMessage(html: string, type: ChatType, speaker: Atom | null, bubble?: string, tts?: string) {
     this.client?.toChat(html, type, speaker?.id, bubble, tts);
   }
 
@@ -112,7 +112,7 @@ export class Mob extends Movable {
 
   /** we heard someone talk. Living overrides to deal with deafness, languages etc */
   hear(speaker: Atom, html: string, raw: string, language: string | null, radio: string | null) {
-    this.hearMessage(html, radio ? "radio" : "say", radio ? null : speaker, radio ? undefined : raw);
+    this.hearMessage(html, radio ? ChatType.Radio : ChatType.Say, radio ? null : speaker, radio ? undefined : raw);
   }
 
   /** do we understand this language */
@@ -211,7 +211,7 @@ export class Mob extends Movable {
     }
     const lines = target.examine(this);
     world.events.emit("examinate", this, target, lines);
-    this.toChat(`<div class='examine'>${lines.join("<br>")}</div>`, "examine");
+    this.toChat(`<div class='examine'>${lines.join("<br>")}</div>`, ChatType.Examine);
   }
 
   isBlind() {

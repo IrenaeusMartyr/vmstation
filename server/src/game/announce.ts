@@ -2,6 +2,7 @@
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import { log, LogCategory } from "../log";
+import { ChatType } from "@vmstation/shared";
 
 /** big red announcement to everyone (or one z-level). sound is optional */
 export function priorityAnnounce(text: string, title = "Priority Announcement", sound: string | null = "sound/misc/notice2", sender = "") {
@@ -9,14 +10,14 @@ export function priorityAnnounce(text: string, title = "Priority Announcement", 
   log(LogCategory.Game, `announcement "${title}": ${text}`);
   for (const p of world.players) {
     if (p.inLobby) continue;
-    p.toChat(html, "announce");
+    p.toChat(html, ChatType.Announce);
     if (sound) p.sendSound({ file: sound.replace(/\.ogg$/, ""), volume: 60, channel: "announce" });
   }
 }
 
 /** minor announcements (like the ai's) */
 export function minorAnnounce(text: string, title = "Attention:") {
-  for (const p of world.players) if (!p.inLobby) p.toChat(`<span class='announce'><b>${escapeHtml(title)}</b> ${escapeHtml(text)}</span>`, "announce");
+  for (const p of world.players) if (!p.inLobby) p.toChat(`<span class='announce'><b>${escapeHtml(title)}</b> ${escapeHtml(text)}</span>`, ChatType.Announce);
 }
 
 export const SEC_LEVELS = ["green", "blue", "red", "delta"] as const;
