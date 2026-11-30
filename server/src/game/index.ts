@@ -65,6 +65,7 @@ import "./antag/blob";
 import "./mobs/silicon";
 import "./cargo/cargo";
 import "./items/paperwork";
+import "./items/library";
 import "./mobs/simple";
 import "./events/events";
 import "./kitchen/kitchen";

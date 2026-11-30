@@ -3220,8 +3220,8 @@ Totals: 1421 ported, 1051 typetree only, 456 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | lib_codex_gigas.dm | typetree only | 1 | - |
-| lib_items.dm | ported | 6 | [src/game/items/paperwork.ts](../server/src/game/items/paperwork.ts) |
-| lib_machines.dm | ported | 6 | [src/game/items/paperwork.ts](../server/src/game/items/paperwork.ts) |
+| lib_items.dm | ported | 6 | [src/game/items/library.ts](../server/src/game/items/library.ts), [src/game/items/paperwork.ts](../server/src/game/items/paperwork.ts) |
+| lib_machines.dm | ported | 6 | [src/game/items/library.ts](../server/src/game/items/library.ts) |
 | random_books.dm | typetree only | 9 | - |
 | soapstone.dm | typetree only | 4 | - |
 

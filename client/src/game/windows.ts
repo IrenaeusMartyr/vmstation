@@ -177,6 +177,32 @@ registerWindow("html", (c) => {
   c.body.append(h("div", { html: String(c.data?.html ?? "") }));
 });
 
+// A BYOND browse() page from a machine (library consoles and friends). The server builds the original
+// HTML and escapes everything in it; links carry data-act (the action), data-p (params as JSON),
+// data-prompt (ask for text first, sent as params.value) and data-confirm (ask yes/no first)
+registerWindow("browse", (c) => {
+  const page = h("div", { html: String(c.data?.html ?? "") });
+  page.addEventListener("click", (ev) => {
+    const a = (ev.target as HTMLElement).closest("a[data-act]") as HTMLElement | null;
+    if (!a) return;
+    ev.preventDefault();
+    let params: Record<string, unknown> = {};
+    try {
+      params = JSON.parse(a.dataset.p ?? "{}");
+    } catch {
+      params = {};
+    }
+    if (a.dataset.confirm && !window.confirm(a.dataset.confirm)) return;
+    if (a.dataset.prompt) {
+      const v = window.prompt(a.dataset.prompt, "");
+      if (v === null) return;
+      params.value = v;
+    }
+    c.act(a.dataset.act!, params);
+  });
+  c.body.append(page);
+});
+
 // A page from our own site (the wiki manuals). Same origin only, no random websites in here
 registerWindow("iframe", (c) => {
   const url = String(c.data?.url ?? "");

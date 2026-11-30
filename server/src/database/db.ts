@@ -305,6 +305,18 @@ class Database {
     if (!this.pool) return this.memBooks.filter((b) => !b.deleted && (b.title.toLowerCase().includes(term.toLowerCase()) || b.author.toLowerCase().includes(term.toLowerCase()))).slice(0, 50);
     return this.query(`SELECT id, author, title, category FROM ${this.t("library")} WHERE deleted IS NULL AND (title LIKE ? OR author LIKE ?) LIMIT 50`, [`%${term}%`, `%${term}%`]);
   }
+  /** the library console search: author/title substrings and a category ("Any" for all), paged */
+  async listBooks(author: string, title: string, category: string, skip: number, take: number): Promise<{ rows: any[]; count: number }> {
+    if (!this.pool) {
+      const all = this.memBooks.filter((b) => !b.deleted && b.author.toLowerCase().includes(author.toLowerCase()) && b.title.toLowerCase().includes(title.toLowerCase()) && (category === "Any" || b.category === category));
+      return { rows: all.slice(skip, skip + take), count: all.length };
+    }
+    const where = `deleted IS NULL AND author LIKE ? AND title LIKE ? AND (? = 'Any' OR category = ?)`;
+    const args = [`%${author}%`, `%${title}%`, category, category];
+    const count = Number((await this.query(`SELECT COUNT(id) AS n FROM ${this.t("library")} WHERE ${where}`, args))[0]?.n ?? 0);
+    const rows = await this.query(`SELECT id, author, title, category FROM ${this.t("library")} WHERE ${where} LIMIT ?, ?`, [...args, skip, take]);
+    return { rows, count };
+  }
   async getBook(id: number): Promise<any | null> {
     if (!this.pool) return this.memBooks.find((b) => b.id === id && !b.deleted) ?? null;
     return (await this.query(`SELECT * FROM ${this.t("library")} WHERE id = ? AND deleted IS NULL`, [id]))[0] ?? null;

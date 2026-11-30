@@ -86,13 +86,3 @@ registerWindow("bookmeta", (c) => {
   c.body.append(h("div", { class: "row" }, "Title ", t), h("div", { class: "row" }, "Author ", a), h("button", { onclick: () => { c.act("save", { id: c.data.id, title: t.value, author: a.value }); c.close(); } }, "Save"));
 });
 
-registerWindow("library", (c) => {
-  const q = h("input", { "data-key": "q", placeholder: "search title or author", value: c.state.q ?? "" }) as HTMLInputElement;
-  q.addEventListener("keydown", (e) => { if (e.key === "Enter") { c.state.q = q.value; c.act("search", { q: q.value }); } });
-  const cat = h("select", null, ...["Any", "Fiction", "Non-Fiction", "Reference", "Religion", "Adult"].map((x) => h("option", { value: x }, x))) as HTMLSelectElement;
-  c.body.append(
-    h("div", { class: "row" }, q, h("button", { onclick: () => c.act("search", { q: q.value }) }, "Search")),
-    h("div", { class: "row" }, "Upload held book as ", cat, h("button", { onclick: () => c.act("upload", { category: cat.value }) }, "Upload")),
-    ...c.data.results.map((r: any) => h("div", { class: "row" }, h("span", { style: "flex:1" }, `${r.title} - ${r.author} (${r.category})`), h("button", { onclick: () => c.act("print", { id: r.id }) }, "Print"))),
-  );
-});

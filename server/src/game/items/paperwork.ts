@@ -156,14 +156,10 @@ export class Book extends Item implements UIHost {
     openUI(user, this);
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} opens a book titled "${escapeHtml(this.title || this.name)}" and begins reading intently.</span>`);
   }
-  /** Binding paper into a book: use paper on a blank book (the original used a binder machine, this is it too) */
   override attackBy(item: Item, user: Mob) {
-    if (item instanceof Paper && !this.content) {
-      this.content = item.info;
-      this.author = user instanceof Human ? user.realName : user.name;
-      user.unequip(item);
-      item.qdel();
-      user.toChat("<span class='notice'>You bind the paper into the book.</span>");
+    // the library's barcode scanner (game/items/library.ts)
+    if (item.isType("/obj/item/barcodescanner")) {
+      world.events.emit("bookScanned", this, item, user);
       return true;
     }
     if (item.isType("/obj/item/pen")) {
@@ -209,46 +205,6 @@ registerUI("bookcase", (p, action, params) => {
 });
 
 /** The library computer: search the archive (database), print books, upload a held book */
-export class LibraryComputer extends Computer implements UIHost {
-  override type = "/obj/machinery/computer/libraryconsole";
-  results: { id: number; title: string; author: string; category: string }[] = [];
-  uiKind = "library";
-  uiSize: [number, number] = [520, 520];
-  uiData() {
-    return { results: this.results };
-  }
-  async uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    if (action === "search") {
-      this.results = (await db.searchBooks(String(params.q ?? "").slice(0, 60))).map((b: any) => ({ id: b.id, title: b.title, author: b.author, category: b.category }));
-      updateUIs(this);
-      return true;
-    }
-    if (action === "print") {
-      const row = await db.getBook(Number(params.id));
-      if (!row) return false;
-      const b = world.spawn<Book>("/obj/item/book", this.getTurf());
-      b.title = row.title;
-      b.author = row.author;
-      b.content = row.content;
-      b.name = row.title;
-      this.say("Printing complete.");
-      return true;
-    }
-    if (action === "upload") {
-      const held = user.getActiveHeld();
-      if (!(held instanceof Book) || !held.content) {
-        user.toChat("<span class='warning'>Hold a written book in your hand to upload it.</span>");
-        return false;
-      }
-      await db.addBook(held.author || "Anonymous", held.title || "Untitled", held.content, String(params.category ?? "Any"), user.ckey ?? "", SSticker.roundId);
-      this.say("Upload complete. Your book has been added to the archive.");
-      log(LogCategory.Game, `${user.ckey} uploaded book "${held.title}"`);
-      return true;
-    }
-    return false;
-  }
-}
-
 /** The station manuals. The original opened the tg wiki in a browser popup, we open our own /wiki in an in-game window */
 export class WikiManual extends Book {
   override type = "/obj/item/book/manual/wiki";
@@ -266,5 +222,4 @@ registerType("/obj/item/book/manual/wiki", WikiManual);
 registerType("/obj/item/stamp", RubberStamp);
 registerType("/obj/item/book", Book);
 registerType("/obj/structure/bookcase", Bookcase);
-registerType("/obj/machinery/computer/libraryconsole", LibraryComputer);
 void ({} as Atom);
