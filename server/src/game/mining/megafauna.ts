@@ -688,3 +688,85 @@ export class LegionBoss extends Megafauna {
 }
 
 registerType("/mob/living/simple_animal/hostile/megafauna/legion", LegionBoss);
+
+// ---- the blood-drunk miner: dashes about, shoots a kinetic accelerator, and butchers the dead to heal ----
+const MINER_DASH_RANGE = 4;
+export class BloodDrunkMiner extends Megafauna {
+  override type = "/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner";
+  dashing = false;
+  dashCooldown = 0;
+  guidance = false;
+  override initialize() {
+    super.initialize();
+    this.guidance = this.isType("/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner/guidance");
+    if (!this.projectiletype) this.projectiletype = "/obj/item/projectile/kinetic/miner";
+  }
+  dist(a: Atom) {
+    return Math.max(Math.abs(a.x - this.x), Math.abs(a.y - this.y));
+  }
+  override openFire(t: Atom) {
+    if (this.dist(t) > MINER_DASH_RANGE && this.dashCooldown <= world.time) {
+      this.dash(t);
+      this.shootKa(t);
+    } else this.shootKa(t);
+  }
+  shootKa(t: Atom) {
+    if (this.rangedCooldown > world.time || this.dist(t) > MINER_DASH_RANGE || this.adjacent(t)) return;
+    this.rangedCooldown = world.time + this.rangedCooldownTime;
+    this.visibleMessage(`<span class='danger'>${e(this.name)} fires the proto-kinetic accelerator!</span>`);
+    this.faceAtom(t);
+    this.shoot(t);
+  }
+  /** A quick dash to an open tile at least four away that's no further from the target, never into lava or a chasm */
+  dash(t: Atom | null) {
+    if (world.time < this.dashCooldown) return false;
+    const own = this.getTurf();
+    if (!own) return false;
+    const selfDist = t ? Math.max(Math.abs(t.x - own.x), Math.abs(t.y - own.y)) : 0;
+    const spots = [...world.turfsInRange(this, MINER_DASH_RANGE)].filter((o) => {
+      if (o.density || o.isType("/turf/open/lava") || o.isType("/turf/open/chasm") || o.contents.some((c) => c.density)) return false;
+      if (Math.max(Math.abs(o.x - own.x), Math.abs(o.y - own.y)) < MINER_DASH_RANGE) return false;
+      if (t && Math.max(Math.abs(t.x - o.x), Math.abs(t.y - o.y)) > selfDist) return false;
+      return world.lineOfSight(own, o);
+    });
+    if (!spots.length) return false;
+    const dest = pick(spots);
+    this.dashCooldown = world.time + 15;
+    this.dashing = true;
+    this.alpha = 0;
+    this.playSound("sound/weapons/punchmiss.ogg", 40, true);
+    this.later(2, () => {
+      this.forceMove(dest);
+      this.alpha = 255;
+      this.dashing = false;
+    });
+    return true;
+  }
+  override exAct(severity: number) {
+    if (this.dash(this.target)) return;
+    super.exAct(severity);
+  }
+  /** Butcher the dead to heal; otherwise a cleaving saw swing */
+  override attackTarget(t: Living) {
+    if (this.recoveryTime >= world.time || t.destroyed) return;
+    this.faceAtom(t);
+    if (t.stat === Stat.Dead) {
+      this.visibleMessage(`<span class='danger'>${e(this.name)} butchers ${e(t.name)}!</span>`, `<span class='userdanger'>You butcher ${e(t.name)}, restoring your health!</span>`);
+      if (this.z !== world.stationZ || this.client) this.adjustBruteLoss(-(this.guidance ? t.maxHealth : t.maxHealth * 0.5));
+      t.gib();
+      return;
+    }
+    super.attackTarget(t);
+    if (this.guidance) this.adjustBruteLoss(-2);
+  }
+  override death(gibbed = false) {
+    if (this.stat !== Stat.Dead && this.health <= 0) {
+      const fx = world.spawn<Atom>("/obj/effect/temp_visual/dir_setting/miner_death", this.getTurf());
+      fx.dir = this.dir;
+      fx.addTimer?.(() => fx.qdel(), 20);
+    }
+    super.death(gibbed);
+  }
+}
+
+registerType("/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner", BloodDrunkMiner);

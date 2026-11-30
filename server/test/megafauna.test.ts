@@ -98,3 +98,21 @@ test("legion splits", async () => {
   assert.equal(legion.maxHealth, 350);
   for (const l of [...world.mobs].filter((m: any) => m.type === "/mob/living/simple_animal/hostile/megafauna/legion")) (l as any).qdel();
 });
+
+test("blood-drunk miner", async () => {
+  const { world } = await import("../src/engine/world");
+  const { Stat } = await import("../src/engine/mob");
+  let floor: any = null;
+  for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density || c.isMob?.())) { floor = t; break; }
+  const miner = world.spawn<any>("/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner", floor);
+  const victim = world.spawn<any>("/mob/living/carbon/human", world.turfAt(floor.x + 1, floor.y, floor.z) ?? floor);
+  miner.adjustBruteLoss(300);
+  victim.death();
+  assert.equal(victim.stat, Stat.Dead);
+  const hurt = miner.bruteLoss;
+  miner.attackTarget(victim);
+  assert.ok(victim.destroyed, "butchered");
+  // NPC bosses only heal off the station (on lavaland)
+  assert.equal(miner.bruteLoss, hurt, "no healing on the station");
+  miner.qdel();
+});
