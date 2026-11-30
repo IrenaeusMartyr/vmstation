@@ -11,6 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readJson } from "../server/src/util/json.ts";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PAGES = path.join(ROOT, "pages");
@@ -247,7 +248,7 @@ function render(md, known) {
 
 // ---------------------------------------------------------------- the skin ----
 // mediawiki vector, 2019 style, same sidebar as the /tg/station wiki had (pointing at our pages)
-const LINKS = JSON.parse(fs.readFileSync(path.join(ROOT, "..", "config", "appsettings.json"), "utf8")).links ?? {};
+const LINKS = readJson(path.join(ROOT, "..", "config", "appsettings.json")).links ?? {};
 const SIDEBAR = [
   ["/vm/station 13", [["Wiki home page", "/wiki/Main_Page"], ["Play!", "/game"], ["Tutorial", "/wiki/New_Players"], ["Jobs", "/wiki/Jobs"], ["Guides", "/wiki/Guides"], ["Objects", "/wiki/Objects"], ["Locations", "/wiki/Locations"], ["Maps", "/wiki/Maps"], ["Game modes", "/wiki/Game_Mode"], ["Rules", "/wiki/Rules"], ["Changelog", "/wiki/Changelog"]]],
   ["Contribution", [["Code (github)", LINKS.sourceCode || "#"], ["Report a bug", LINKS.bugReport || "#"], ["Contributing to the wiki", "/wiki/Guide_to_contributing_to_the_wiki"], ["Map editor", "/wiki/Guide_to_mapping"]]],

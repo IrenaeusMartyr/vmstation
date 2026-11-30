@@ -37,8 +37,18 @@ export class Mob extends Movable {
   realName = "";
   stat: Stat = Stat.Conscious;
   intent: Intent = Intent.Help;
-  /** which body part you target. "chest", "head", "eyes", "mouth", "l_arm" ... */
-  zoneSelected = "chest";
+  /**
+   * Which body part you target: "chest", "head", "eyes", "mouth", "l_arm" and so on. The typetree
+   * declares the mob var as null, but the original zone selector starts on the chest and copies
+   * that onto the mob, so a null here always reads back as the chest.
+   */
+  private _zone: string = "chest";
+  get zoneSelected(): string {
+    return this._zone;
+  }
+  set zoneSelected(z: string | null) {
+    this._zone = z || "chest";
+  }
   moveIntent: "run" | "walk" = "run";
   /** t-ray scanner: until this ms timestamp we see underfloor pipes + cables within trayRange tiles */
   trayUntil = 0;

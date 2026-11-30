@@ -245,6 +245,8 @@ export function equipOutfit(h: Human, outfitPath: string, opts: { backpack?: str
 /** gives a fresh human their job: outfit, id card with access, pda name */
 export function equipForJob(h: Human, job: Job, p: Player | null) {
   h.job = job.title;
+  // ENFORCE_HUMAN_AUTHORITY: heads of staff must be human (or a species that qualifies, like squidpeople)
+  if (settings.game.enforceHumanAuthority && job.isHead && !h.species.qualifiesForCommand) h.setSpecies("human");
   if (job.outfit) equipOutfit(h, job.outfit, { backpack: p?.prefs.backpack, jobTitle: job.title });
   const card = h.getIdCard();
   if (card) {

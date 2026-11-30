@@ -17,6 +17,10 @@ shown to you when you join if there's something new. newest stuff on top. the po
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix your hair in the mirror.
 - **rscadd** space is space again: no walking through the void. push off a wall or lattice and drift until you hit something, or strap on a jetpack and turn it on to fly around.
+- **bugfix** the target doll starts on the chest again instead of selecting nothing.
+- **tweak** heads of staff are human again (squidpeople also qualify), like the original's ENFORCE_HUMAN_AUTHORITY. Server owners can turn it off with game.enforceHumanAuthority.
+- **tweak** species descriptions are gone from character setup.
+- **server** config files take // and /* */ comments and trailing commas, so the "_comment" keys are gone.
 - **soundadd** footsteps! shoes, bare feet, claws and heavy stomps sound different on floor, plating, carpet, wood, sand, grass, water and lava, and walking is quieter. the lobby plays the title music again, the station hums, and areas play their ambience when you walk in (toggles for both in the chat settings).
 - **rscadd** admin ranks use the original rights flags again (ADMIN, BAN, FUN, SERVER, DEBUG...). superadmins and gamemasters get a Server tab in the admin panel with the server console in game, developers get a Debug tab (pause subsystems, rebuild powernets, air status, delete-all-of-type), and Toggle Admin in the Admin tab switches your rank off and on.
 - **bugfix** fulltile and shuttle windows hold air again. MiniStation (arrivals, medical, the bridge...) slowly vented into space through every window.

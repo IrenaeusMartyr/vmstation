@@ -9,6 +9,7 @@ import { DATA } from "../../config";
 import { initial, parentOf, typeExists } from "../../engine/typetree";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
+import { readJson } from "../../util/json";
 
 type Op =
   | { op: "parent" }
@@ -27,7 +28,7 @@ let table: Record<string, Op[]> | null = null;
 function programs() {
   if (table) return table;
   try {
-    table = JSON.parse(fs.readFileSync(path.join(DATA, "vm/populate.json"), "utf8")) as Record<string, Op[]>;
+    table = readJson(path.join(DATA, "vm/populate.json")) as Record<string, Op[]>;
   } catch (e) {
     log(LogCategory.Game, `no populate.json (${e}); lockers will be empty`);
     table = {};

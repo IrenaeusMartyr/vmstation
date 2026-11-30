@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { settings, DATA } from "../config";
 import { info, warn } from "../log";
+import { readJson } from "../util/json";
 
 type Row = Record<string, any>;
 
@@ -97,7 +98,7 @@ class Database {
   }
   private loadMemory() {
     try {
-      const d = JSON.parse(fs.readFileSync(this.memFile(), "utf8"));
+      const d = readJson(this.memFile());
       this.memBans = d.bans ?? [];
       this.nextBanId = d.nextBanId ?? 1;
       this.memRound = d.round ?? 0;
@@ -167,7 +168,7 @@ class Database {
       return null;
     }
     try {
-      return JSON.parse(fs.readFileSync(path.join(RUNTIME, "prefs", `${ckey}.json`), "utf8"));
+      return readJson(path.join(RUNTIME, "prefs", `${ckey}.json`));
     } catch {
       return null;
     }

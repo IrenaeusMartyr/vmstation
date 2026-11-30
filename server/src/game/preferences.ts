@@ -111,7 +111,7 @@ export function prefsWindowData(p: Player) {
   return {
     prefs: p.prefs,
     preview: previewDoll(p),
-    species: allSpecies().filter((s) => s.roundstart).map((s) => ({ id: s.id, name: s.name, blurb: s.blurb })),
+    species: allSpecies().filter((s) => s.roundstart).map((s) => ({ id: s.id, name: s.name })),
     skinTones: Object.keys(SKIN_TONES),
     hair: ["Bald", ...accessories("hair").map((a) => a.name)],
     facialHair: ["Shaved", ...accessories("facial_hair").map((a) => a.name)],

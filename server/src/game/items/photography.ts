@@ -18,6 +18,7 @@ import { AI, Cyborg, Silicon } from "../mobs/silicon";
 import { addVerb } from "../verbs";
 import { log, LogCategory } from "../../log";
 import { rand } from "../util";
+import { readJson } from "../../util/json";
 
 // ---- persistence (og SSpersistence photo albums/frames) ----
 const SAVE = path.join(DATA, "runtime/photo_persistence.json");
@@ -26,7 +27,7 @@ let saved: Saved | null = null;
 function load(): Saved {
   if (saved) return saved;
   try {
-    saved = JSON.parse(fs.readFileSync(SAVE, "utf8")) as Saved;
+    saved = readJson(SAVE) as Saved;
   } catch {
     saved = { albums: {}, frames: {} };
   }

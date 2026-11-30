@@ -139,7 +139,6 @@ registerWindow("prefs", (c) => {
       h("div", { class: "row" }, "Name: ", name, h("button", { onclick: () => send({ realName: name.value }) }, "Set"), h("label", null, h("input", { type: "checkbox", checked: p.randomName, onchange: (e: Event) => send({ randomName: (e.target as HTMLInputElement).checked }) }), " always random")),
       h("div", { class: "row" }, "Gender: ", select("gender", ["male", "female", "plural"], p.gender), " Age: ", h("input", { type: "number", min: "17", max: "85", value: p.age, style: "width:60px", onchange: (e: Event) => send({ age: Number((e.target as HTMLInputElement).value) }) })),
       h("div", { class: "row" }, "Species: ", h("select", { onchange: (e: Event) => send({ species: (e.target as HTMLSelectElement).value }) }, ...d.species.map((s: any) => h("option", { value: s.id, selected: s.id === p.species }, s.name)))),
-      h("div", { class: "dim" }, d.species.find((s: any) => s.id === p.species)?.blurb ?? ""),
     ), h("div", { class: "section" },
       h("h3", null, "Body"),
       h("div", { class: "row" }, "Skin tone: ", select("skinTone", d.skinTones, p.skinTone)),

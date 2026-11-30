@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readJson as readJsonc } from "./util/json";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 export const DATA = path.join(ROOT, "server/data");
@@ -18,7 +19,7 @@ export interface AppSettings {
   admins: { users: Record<string, AdminRank>; ranks?: Partial<Record<AdminRank, string>> };
   database: { enabled: boolean; host: string; port: number; user: string; password: string; database: string; prefix: string };
   links: Record<string, string>;
-  game: { jobPlaytimeRequirements: boolean; bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean;
+  game: { jobPlaytimeRequirements: boolean; enforceHumanAuthority: boolean; bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean;
     /** away mission maps (paths under server/data/maps), one gets picked each boot. empty = no gateway trips */
     awayMissions: string[]; gatewayDelayMinutes: number };
   /** songs are urls (direct .ogg/.mp3 or youtube). we can't ship copyrighted music, so bring your own */
@@ -30,7 +31,6 @@ function deepMerge(base: any, over: any): any {
   if (typeof base !== "object" || base === null || Array.isArray(base) || typeof over !== "object" || over === null || Array.isArray(over)) return over;
   const out: any = { ...base };
   for (const [k, v] of Object.entries(over)) {
-    if (k.startsWith("_comment")) continue;
     out[k] = deepMerge(base[k], v);
   }
   return out;
@@ -39,9 +39,9 @@ function deepMerge(base: any, over: any): any {
 function readJson(file: string): any {
   if (!fs.existsSync(file)) return undefined;
   try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
+    return readJsonc(file);
   } catch (e) {
-    throw new Error(`your config file ${file} is busted json: ${(e as Error).message}`);
+    throw new Error(`The config file ${file} is not valid JSON: ${(e as Error).message}`);
   }
 }
 

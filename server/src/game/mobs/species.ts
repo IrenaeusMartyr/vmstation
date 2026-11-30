@@ -45,9 +45,10 @@ export interface Species {
   /** vertical sprite scale. dwarves are short */
   scaleY?: number;
   /** text shown in the char setup */
-  blurb: string;
   /** og special_step_sounds: footsteps that replace the floor's */
   stepSounds?: string[];
+  /** may be a head of staff when enforceHumanAuthority is on (species/qualifies_for_rank) */
+  qualifiesForCommand?: boolean;
   /** og random_name: species with their own naming scheme */
   randomName?(gender: string): string;
 }
@@ -75,7 +76,6 @@ function base(over: Partial<Species> & { id: string; name: string }): Species {
     burnMod: 1,
     traits: [],
     canWear: () => true,
-    blurb: "",
     ...over,
   };
 }
@@ -87,12 +87,12 @@ function add(s: Species) {
 
 add(base({
   id: "human",
+  qualifiesForCommand: true,
   name: "Human",
   useSkinTone: true,
   hasHair: true,
   // humans get sol common, the language of earth. nobody else gets it, very exclusive club
   languages: ["galactic_common", "sol_common"],
-  blurb: "Humans. They're everywhere. Some of them even do their jobs.",
 }));
 
 add(base({
@@ -107,7 +107,6 @@ add(base({
   attackSounds: ["sound/weapons/slash.ogg"],
   missSound: "sound/weapons/slashmiss.ogg",
   traits: [],
-  blurb: "Scaly, cold blooded and absolutely not just here for the warm floor tiles.",
   // lizard parts from the char setup (issue #25: the og char creator mangled these)
   extraOverlays: (h) => lizardParts(h),
   life: (h) => {
@@ -118,6 +117,7 @@ add(base({
 
 add(base({
   id: "squid",
+  qualifiesForCommand: true,
   name: "Squidperson",
   fixedColor: "#b8dfda",
   useMutantColor: true,
@@ -130,7 +130,6 @@ add(base({
     const n = gender === "female" ? namesFile("squid_female") : namesFile("squid_male");
     return `${pick(n)}-${pick(n)}`.replace(/^./, (c) => c.toUpperCase());
   },
-  blurb: "Squishy, cheerful and very much at home on a wet floor. They can't wear shoes, but they never slip in a puddle.",
 }));
 
 add(base({
@@ -154,7 +153,6 @@ add(base({
       }
     }
   },
-  blurb: "Walking skeletons full of plasma. Please keep away from oxygen. And fire. And especially both.",
 }));
 
 add(base({
@@ -165,7 +163,6 @@ add(base({
   hasHair: false,
   roundstart: false,
   languages: ["galactic_common", "buzzwords"],
-  blurb: "Bzzz. A teleporter accident waiting to happen.",
 }));
 
 add(base({
@@ -174,7 +171,6 @@ add(base({
   fixedColor: "#59ce00",
   hasHair: true,
   languages: ["galactic_common", "sylvan"],
-  blurb: "Plant people. They photosynthesize and they're very weak to weed killer.",
   life: (h, seconds) => {
     // photosynthesis! heal a bit in the light. lighting is client side so we use the area lights
     const t = h.getTurf();
@@ -199,7 +195,6 @@ add(base({
   roundstart: false,
   traits: [Trait.NoBreath, Trait.NoHunger, Trait.RadImmune, Trait.PiercImmune],
   languages: ["galactic_common", "calcic"],
-  blurb: "Spooky scary.",
 }));
 
 add(base({
@@ -213,7 +208,6 @@ add(base({
   speedMod: 1.6,
   punchDamageLow: 4,
   punchDamageHigh: 12,
-  blurb: "BRAAAAINS.",
 }));
 
 add(base({
@@ -230,7 +224,6 @@ add(base({
   // for lavaland natives. they're now a bit tougher to burns and slightly faster on foot
   burnMod: 0.9,
   speedMod: -0.1,
-  blurb: "Lavaland natives who worship the Necropolis tendril. Do not make them angry.",
 }));
 
 add(base({
@@ -250,7 +243,6 @@ add(base({
   punchDamageHigh: 11,
   burnMod: 0.8,
   speedMod: 0.1,
-  blurb: "Stout folk from the lava planet. Lava doesn't bother them, they love their beards, and they need a steady supply of booze to function.",
   onGain: (h) => {
     if (h.facialHairStyle === "Shaved") h.facialHairStyle = "Beard (Dwarf)";
   },
@@ -287,7 +279,6 @@ add(base({
   // they don't talk, they think at each other (antag/abductor.ts)
   languages: [],
   traits: [Trait.NoHunger, Trait.NoBreath],
-  blurb: "Grey, quiet, curious. Very curious. Uncomfortably curious.",
 }));
 
 /** lizard tail/snout/horns/frills/spines from the sprite_accessory datums (mutant_bodyparts.dmi) */

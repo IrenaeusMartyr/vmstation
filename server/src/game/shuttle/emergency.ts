@@ -15,6 +15,7 @@ import path from "node:path";
 import { DATA } from "../../config";
 import { SSticker } from "../ticker";
 import { Stat } from "../../engine/mob";
+import { readJson } from "../../util/json";
 
 export type EmergencyMode = "idle" | "called" | "recalled" | "docked" | "escape" | "endgame";
 
@@ -68,7 +69,7 @@ class ShuttleSubsystem extends Subsystem {
     const files: Record<string, string> = { BoxStation: "boxstation", MetaStation: "metastation", DeltaStation2: "deltastation", PubbyStation: "pubbystation", ministation: "ministation", Donutstation: "donutstation" };
     const f = path.join(DATA, "maps", `${files[name] ?? name.toLowerCase()}.json`);
     try {
-      return JSON.parse(fs.readFileSync(f, "utf8")).shuttles ?? {};
+      return readJson(f).shuttles ?? {};
     } catch {
       return {};
     }

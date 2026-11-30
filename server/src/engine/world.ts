@@ -15,6 +15,7 @@ import type { Mob } from "./mob";
 import type { Player } from "../net/player";
 import { typeExists, isSubtype, defineType } from "./typetree";
 import { ChatType } from "@vmstation/shared";
+import { readJson } from "../util/json";
 
 export interface Level {
   z: number;
@@ -201,7 +202,7 @@ class World {
   /** loads a converted map json as a new z-level (or levels, if the map has more than one) */
   loadMap(file: string, trait: string): Level[] {
     const full = path.isAbsolute(file) ? file : path.join(DATA, "maps", file);
-    const map = JSON.parse(fs.readFileSync(full, "utf8")) as MapJson;
+    const map = readJson(full) as MapJson;
     const [w, h] = map.size;
     const out: Level[] = [];
     const started = Date.now();
@@ -310,7 +311,7 @@ class World {
   placeTemplate(file: string, x0: number, y0: number, z: number): { w: number; h: number } | null {
     const full = path.isAbsolute(file) ? file : path.join(DATA, "maps", file);
     if (!fs.existsSync(full)) return null;
-    const map = JSON.parse(fs.readFileSync(full, "utf8")) as MapJson;
+    const map = readJson(full) as MapJson;
     this.loading = true;
     for (const rows of map.levels) this.stampRows(map, rows, x0, y0, z, true);
     this.finishLoading();
@@ -322,7 +323,7 @@ class World {
     const lvl = this.addLevel(name, trait, width, height);
     this.loading = true;
     for (const [file, x0, y0] of ruins) {
-      const map = JSON.parse(fs.readFileSync(path.join(DATA, "maps", file), "utf8")) as MapJson;
+      const map = readJson(path.join(DATA, "maps", file)) as MapJson;
       for (const rows of map.levels) this.stampRows(map, rows, x0, y0, lvl.z);
     }
     this.fillEmpty(lvl);
@@ -524,7 +525,7 @@ class World {
     if (file.includes("/")) return file;
     if (!this.sfx) {
       try {
-        this.sfx = JSON.parse(fs.readFileSync(path.join(DATA, "sfx.json"), "utf8"));
+        this.sfx = readJson(path.join(DATA, "sfx.json"));
       } catch {
         this.sfx = {};
       }

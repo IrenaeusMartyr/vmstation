@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DATA } from "../config";
+import { readJson } from "../util/json";
 
 export interface TypeDef {
   parent: string | null;
@@ -28,7 +29,7 @@ function typeFiles(dir: string): string[] {
 
 export function loadTypetree() {
   for (const file of typeFiles(path.join(DATA, "types"))) {
-    const entries = JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, TypeDef>;
+    const entries = readJson(file) as Record<string, TypeDef>;
     for (const [p, def] of Object.entries(entries)) {
       // the extractor drops "\improper " but leaves its trailing space behind (" MULEbot")
       const n = def.vars?.name;
@@ -127,6 +128,6 @@ export function initial<T = unknown>(p: string, varName: string): T | undefined 
 let defines: Record<string, unknown> | null = null;
 /** #defines from the og code, handy for magic numbers */
 export function define<T = unknown>(name: string): T {
-  if (!defines) defines = JSON.parse(fs.readFileSync(path.join(DATA, "types/_defines.json"), "utf8"));
+  if (!defines) defines = readJson(path.join(DATA, "types/_defines.json"));
   return defines![name] as T;
 }

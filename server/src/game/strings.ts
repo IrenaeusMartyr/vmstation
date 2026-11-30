@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DATA } from "../config";
+import { readJson } from "../util/json";
 
 const cache = new Map<string, string[]>();
 
@@ -29,5 +30,5 @@ export function namesFile(name: string): string[] {
 }
 
 export function jsonStrings<T = any>(file: string): T {
-  return JSON.parse(fs.readFileSync(path.join(DATA, "strings", file), "utf8")) as T;
+  return readJson(path.join(DATA, "strings", file)) as T;
 }

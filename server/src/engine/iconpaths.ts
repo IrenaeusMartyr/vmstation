@@ -3,13 +3,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ROOT } from "../config";
+import { readJson } from "../util/json";
 
 let index: Map<string, string> | null = null;
 
 function load() {
   index = new Map();
   try {
-    const list = JSON.parse(fs.readFileSync(path.join(ROOT, "client/public/assets/icons/_index.json"), "utf8")) as string[];
+    const list = readJson(path.join(ROOT, "client/public/assets/icons/_index.json")) as string[];
     for (const p of list) index.set(p.toLowerCase(), p);
   } catch {
     // no index (assets not ported yet?) - paths pass through untouched

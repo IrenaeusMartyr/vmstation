@@ -18,6 +18,7 @@ import { Living } from "../mobs/living";
 import { SSair, airOf } from "../atmos/air";
 import type { GasMixture } from "../atmos/gas";
 import { OpenTurf } from "../turfs/turfs";
+import { readJson } from "../../util/json";
 
 const ANGLE: Record<number, number> = { [NORTH]: 0, [EAST]: 90, [SOUTH]: 180, [WEST]: 270 };
 const DIR_AT: Record<number, number> = { 0: NORTH, 90: EAST, 180: SOUTH, 270: WEST };
@@ -187,7 +188,7 @@ export class Shuttle {
       warn(`shuttle template ${file} is missing`);
       return null;
     }
-    const map = JSON.parse(fs.readFileSync(full, "utf8")) as { size: [number, number, number]; keys: Record<string, { type: string; vars?: Record<string, unknown> }[]>; levels: string[][] };
+    const map = readJson(full) as { size: [number, number, number]; keys: Record<string, { type: string; vars?: Record<string, unknown> }[]>; levels: string[][] };
     const [w, h] = map.size;
     const rows = map.levels[0];
     // find the mobile port. its position is our pivot
