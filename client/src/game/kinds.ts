@@ -194,3 +194,11 @@ registerWindow("spellbook", (c) => {
   c.body.append(h("div", { class: "row" }, h("b", null, `Spell points: ${d.points}`)),
     ...d.spells.map((s: any) => h("div", { class: "section" }, h("div", { class: "row" }, h("b", null, s.name), h("span", { class: "dim" }, `cooldown ${s.cooldown}s`), s.owned ? h("span", { class: "good" }, "Learned") : h("button", { disabled: s.cost > d.points, onclick: () => c.act("learn", { id: s.id }) }, `Learn (${s.cost})`)), h("div", { class: "dim" }, s.desc))));
 });
+
+registerWindow("gangtool", (c) => {
+  const d = c.data;
+  c.body.append(
+    h("div", { class: "section" }, h("h3", null, `${d.gang} Gang`), h("div", null, `Influence: ${d.influence}`), h("div", null, `Members: ${d.members}`), h("div", { class: "dim" }, `Territories: ${d.territories.join(", ") || "none"}`)),
+    ...d.shop.map((s: any) => h("div", { class: "row" }, h("button", { disabled: s.cost > d.influence, onclick: () => c.act("buy", { id: s.id }) }, `${s.name} (${s.cost})`))),
+  );
+});
