@@ -34,11 +34,9 @@ class Net {
   }
 
   constructor() {
-    // in vite dev the page is on :5173 but the game server is on :3000
-    const dev = (import.meta as any).env?.DEV;
+    // the game server serves the page too (in dev it runs vite inside itself), so the websocket is on the same host
     const proto = location.protocol === "https:" ? "wss" : "ws";
-    const host = dev ? `${location.hostname}:3000` : location.host;
-    this.client = new Client(`${proto}://${host}`);
+    this.client = new Client(`${proto}://${location.host}`);
   }
 
   on(type: string, fn: Handler) {

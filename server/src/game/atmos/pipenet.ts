@@ -152,6 +152,22 @@ export function buildPipenets() {
   log(LogCategory.Game, `pipenets built: ${pipenet.pipelines.length} pipelines, ${pipenet.nodes.size} components`);
 }
 
+/** pipes got added or removed (wrench, RPD, explosion...): rebuild everything but keep the gas where it was.
+ * each pipe takes its slice of its old line, and each component pair keeps its little shared line */
+export function rebuildPipenets() {
+  const pipeShare = new Map<Pipe, GasMixture>();
+  for (const line of pipenet.pipelines) {
+    if (!line.pipes.length || line.air.totalMoles() <= 0) continue;
+    const per = 1 / line.pipes.length;
+    for (const p of line.pipes) if (!p.destroyed) pipeShare.set(p, line.air.copy().removeRatio(per));
+  }
+  buildPipenets();
+  for (const line of pipenet.pipelines) for (const p of line.pipes) {
+    const g = pipeShare.get(p);
+    if (g) line.air.merge(g);
+  }
+}
+
 export function nodesOf(d: Device): (Pipeline | null)[] {
   return pipenet.nodes.get(d) ?? [];
 }

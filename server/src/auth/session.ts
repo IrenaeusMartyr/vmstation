@@ -20,9 +20,11 @@ export function toCkey(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]/g, "") || "nameless";
 }
 
-/** what rank does this person have? appsettings admins.users can be keyed by discord username or discord id */
+/** what rank does this person have? appsettings admins.users can be keyed by discord username or discord id.
+ *  on a testing server every dev login gets auth.devLoginRank */
 export function rankFor(s: { discordId: string; username?: string; ckey: string }, users: Record<string, string>): string | null {
-  return users[s.discordId] ?? (s.username ? users[s.username] ?? users[s.username.toLowerCase()] : undefined) ?? users[s.ckey] ?? null;
+  return users[s.discordId] ?? (s.username ? users[s.username] ?? users[s.username.toLowerCase()] : undefined) ?? users[s.ckey]
+    ?? (settings.auth.devLogin && s.discordId.startsWith("dev:") ? settings.auth.devLoginRank : null) ?? null;
 }
 
 export function signSession(s: Session): string {

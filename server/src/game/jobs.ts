@@ -1,5 +1,6 @@
 // jobs and outfits. the job list, slots, access and outfits come from the og /datum/job and
 // /datum/outfit vars in the typetree. the "who gets what job" logic is ported from SSjob
+import { settings } from "../config";
 import { subtypesOf, resolvedVars, typeExists } from "../engine/typetree";
 import { world } from "../engine/world";
 import type { Turf } from "../engine/turf";
@@ -111,7 +112,7 @@ function hasOpenSlot(job: Job, roundstart: boolean) {
 export function jobAvailableTo(job: Job, p: Player): string | null {
   const ban = p.roleBans.get(job.title) ?? p.roleBans.get(job.department);
   if (ban && (ban.until === 0 || ban.until > Date.now())) return ban.until ? `BANNED (${Math.ceil((ban.until - Date.now()) / 3600000)}h left)` : "BANNED";
-  if (job.expRequirements && p.livingMinutes < job.expRequirements && !p.isAdmin()) return `${job.expRequirements - p.livingMinutes} more minutes`;
+  if (settings.game.jobPlaytimeRequirements && job.expRequirements && p.livingMinutes < job.expRequirements && !p.isAdmin()) return `${job.expRequirements - p.livingMinutes} more minutes`;
   return null;
 }
 

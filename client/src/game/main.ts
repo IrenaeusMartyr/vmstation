@@ -71,7 +71,7 @@ hbar.addEventListener("mousedown", (e) => {
 const FLAVOUR = [
   "Spawning space carp...", "Charging the SMES...", "Hiding the nuke disk...", "Teaching the clown to read...",
   "Polishing the supermatter (don't)...", "Filling the canisters with plasma...", "Losing the captain's spare ID...",
-  "Feeding Runtime...", "Bolting the armory...", "Breaking the curse of BYOND...",
+  "Feeding Runtime...", "Bolting the armory...", "Spacing the clown...",
 ];
 const overlay = h("div", { class: "overlay" });
 document.body.append(overlay);

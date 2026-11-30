@@ -16,6 +16,8 @@ import { Master } from "./controllers/master";
 import { startConsole } from "./console/console";
 import { installApiRoutes } from "./net/api";
 
+const DEV_CLIENT = process.env.VMSTATION_DEV_CLIENT === "1";
+
 process.on("uncaughtException", (e) => warn(`uncaught exception (we keep going): ${e.stack}`));
 process.on("unhandledRejection", (e) => warn(`unhandled rejection (we keep going): ${(e as Error)?.stack ?? e}`));
 
@@ -30,16 +32,35 @@ async function main() {
   installAuthRoutes(app);
   installApiRoutes(app);
 
-  const dist = path.join(ROOT, "client/dist");
+  const server = http.createServer(app);
+  const client = path.join(ROOT, "client");
+  const dist = path.join(client, "dist");
   const wiki = path.join(ROOT, "wiki/dist");
-  const page = (file: string) => (_req: express.Request, res: express.Response) => res.sendFile(path.join(dist, file));
+  // build/dev.sh sets this: the client is served live from source through vite (hot reload), on this same port.
+  // otherwise it's the prebuilt client/dist from build/build.sh
+  const vite = DEV_CLIENT
+    ? await (await import("vite")).createServer({
+        configFile: path.join(client, "vite.config.ts"),
+        server: { middlewareMode: true },
+        appType: "custom",
+      })
+    : null;
+  const page = (file: string) => async (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (!vite) return res.sendFile(path.join(dist, file));
+    try {
+      const html = await vite.transformIndexHtml(req.originalUrl, fs.readFileSync(path.join(client, file), "utf8"));
+      res.type("html").send(html);
+    } catch (e) {
+      next(e);
+    }
+  };
   app.get("/", (req, res) => res.redirect(sessionFrom(req) ? "/game" : "/signin"));
   app.get("/signin", page("signin.html"));
-  app.get("/game", (req, res) => (sessionFrom(req) ? res.sendFile(path.join(dist, "game.html")) : res.redirect("/signin")));
+  app.get("/game", (req, res, next) => (sessionFrom(req) ? page("game.html")(req, res, next) : res.redirect("/signin")));
   if (fs.existsSync(wiki)) app.use("/wiki", express.static(wiki, { extensions: ["html"] }));
-  app.use(express.static(dist, { index: false, maxAge: "1h" }));
+  if (vite) app.use(vite.middlewares);
+  else app.use(express.static(dist, { index: false, maxAge: "1h" }));
 
-  const server = http.createServer(app);
   const gameServer = new Server({ transport: new WebSocketTransport({ server }) });
   gameServer.define("station", StationRoom);
   await gameServer.listen(settings.server.port);
@@ -48,7 +69,7 @@ async function main() {
   await matchMaker.createRoom("station", {});
   Master.start();
   info(`listening on ${settings.server.publicUrl} (port ${settings.server.port})`);
-  if (!fs.existsSync(dist)) warn("client/dist is missing, run build/build.sh first or the website will 404");
+  if (!vite && !fs.existsSync(dist)) warn("client/dist is missing, run build/build.sh first or the website will 404");
   startConsole();
 }
 

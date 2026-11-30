@@ -91,7 +91,8 @@ ss13.live UI (see website)
 -   Bug report button that opens up git issues; url is in settings. same with every other configurable thing like the wiki etc...
 - Server limits in settings (default 80, /tg/station sybils old limit) admin accounts can bypass and join anyways 
 - browser favicon should be the ss13 logo (blue circle) tab name changable in settings, better browser integration. for instance, ahelp alerts admins on the browser and shows a tab notification, similarly with defib and cloning and other game alerts
-
+- remove magic strings and replace with enums across the codebase where applicable
+)
 
 requires significant map change (DO NOT DO ANY OF THESE):
 add singulariy/tesla area to each map

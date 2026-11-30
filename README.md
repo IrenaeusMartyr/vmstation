@@ -39,8 +39,8 @@ The server runs like a minecraft server: logs scroll by and you type admin comma
 (`who`, `start`, `ban`, `op <ckey> <rank>`, `announce`, `reboot`, `stop`...). When a round ends the
 server exits with code 77 and `run.sh` boots it straight back up for the next round.
 
-`build/dev.sh` runs everything with hot reload on http://localhost:5173 using the testing config
-(dev login enabled, short lobby).
+`build/dev.sh` runs everything on http://localhost:3100 using the testing config: client changes hot reload, server changes restart the server
+(dev login enabled, 60 second lobby; set VMSTATION_LOBBY_SECONDS to change it).
 
 ## Settings
 

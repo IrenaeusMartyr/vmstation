@@ -14,11 +14,11 @@ export interface AppSettings {
     name: string; port: number; publicUrl: string; tabTitle: string; maxPlayers: number;
     tickRate: number; map: string; mapRotation: string[]; lobbyCountdownSeconds: number; motd: string;
   };
-  auth: { discord: { clientId: string; clientSecret: string; redirectPath: string }; sessionSecret: string; devLogin: boolean };
+  auth: { discord: { clientId: string; clientSecret: string; redirectPath: string }; sessionSecret: string; devLogin: boolean; devLoginRank: AdminRank | null };
   admins: { users: Record<string, AdminRank> };
   database: { enabled: boolean; host: string; port: number; user: string; password: string; database: string; prefix: string };
   links: Record<string, string>;
-  game: { bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean;
+  game: { jobPlaytimeRequirements: boolean; bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean;
     /** away mission maps (paths under server/data/maps), one gets picked each boot. empty = no gateway trips */
     awayMissions: string[]; gatewayDelayMinutes: number };
   /** songs are urls (direct .ogg/.mp3 or youtube). we cant ship copyrighted music, so bring ur own */
@@ -54,7 +54,11 @@ export function loadSettings(): AppSettings {
   let cfg = readJson(path.join(dir, "appsettings.json"));
   cfg = deepMerge(cfg, readJson(path.join(dir, `appsettings.${ENVIRONMENT}.json`)));
   cfg = deepMerge(cfg, readJson(path.join(dir, "appsettings.local.json")));
-  if (process.env.VMSTATION_PORT) cfg.server.port = Number(process.env.VMSTATION_PORT);
+  if (process.env.VMSTATION_PORT) {
+    cfg.server.port = Number(process.env.VMSTATION_PORT);
+    cfg.server.publicUrl = cfg.server.publicUrl.replace(/:\d+(?=\/?$)/, `:${cfg.server.port}`);
+  }
+  if (process.env.VMSTATION_LOBBY_SECONDS) cfg.server.lobbyCountdownSeconds = Number(process.env.VMSTATION_LOBBY_SECONDS);
   // NO dev login in prod. not even if u ask nicely. not even if ur config says so
   if (IS_PRODUCTION && cfg.auth.devLogin) {
     console.warn("[config] devLogin is on but we're in production. turning it off, nice try");
