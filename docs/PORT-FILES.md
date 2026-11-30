@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 678 ported, 1695 typetree only, 555 not ported, 2928 files.
+Totals: 692 ported, 1681 typetree only, 555 not ported, 2928 files.
 
 ## code
 
@@ -240,7 +240,7 @@ Totals: 678 ported, 1695 typetree only, 555 not ported, 2928 files.
 | fullscreen.dm | typetree only | 20 | - |
 | generic_dextrous.dm | not ported | 0 | - |
 | ghost.dm | typetree only | 6 | - |
-| guardian.dm | typetree only | 8 | - |
+| guardian.dm | ported | 8 | [src/game/mobs/guardian.ts](../server/src/game/mobs/guardian.ts) |
 | hud.dm | ported | 2 | [src/engine/mob.ts](../server/src/engine/mob.ts), [src/game/index.ts](../server/src/game/index.ts) |
 | human.dm | typetree only | 8 | - |
 | monkey.dm | not ported | 0 | - |
@@ -3681,24 +3681,24 @@ Totals: 678 ported, 1695 typetree only, 555 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| guardian.dm | typetree only | 14 | - |
-| guardiannaming.dm | typetree only | 32 | - |
+| guardian.dm | ported | 14 | [src/game/mobs/guardian.ts](../server/src/game/mobs/guardian.ts) |
+| guardiannaming.dm | ported | 32 | [src/game/mobs/guardian.ts](../server/src/game/mobs/guardian.ts) |
 
 ## code/modules/mob/living/simple_animal/guardian/types
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| assassin.dm | typetree only | 1 | - |
-| charger.dm | typetree only | 1 | - |
-| dextrous.dm | typetree only | 1 | - |
-| explosive.dm | typetree only | 1 | - |
-| fire.dm | typetree only | 1 | - |
-| gravitokinetic.dm | typetree only | 1 | - |
-| lightning.dm | typetree only | 2 | - |
-| protector.dm | typetree only | 1 | - |
-| ranged.dm | typetree only | 3 | - |
-| standard.dm | typetree only | 1 | - |
-| support.dm | typetree only | 2 | - |
+| assassin.dm | ported | 1 | [src/game/mobs/guardian.ts](../server/src/game/mobs/guardian.ts) |
+| charger.dm | ported | 1 | [src/game/mobs/guardian.ts](../server/src/game/mobs/guardian.ts) |
+| dextrous.dm | ported | 1 | [src/game/mobs/guardian.ts](../server/src/game/mobs/guardian.ts) |
+| explosive.dm | ported | 1 | [src/game/mobs/guardian.ts](../server/src/game/mobs/guardian.ts) |
+| fire.dm | ported | 1 | [src/game/mobs/guardian.ts](../server/src/game/mobs/guardian.ts) |
+| gravitokinetic.dm | ported | 1 | [src/game/mobs/guardian.ts](../server/src/game/mobs/guardian.ts) |
+| lightning.dm | ported | 2 | [src/game/mobs/guardian.ts](../server/src/game/mobs/guardian.ts) |
+| protector.dm | ported | 1 | [src/game/mobs/guardian.ts](../server/src/game/mobs/guardian.ts) |
+| ranged.dm | ported | 3 | [src/game/mobs/guardian.ts](../server/src/game/mobs/guardian.ts) |
+| standard.dm | ported | 1 | [src/game/mobs/guardian.ts](../server/src/game/mobs/guardian.ts) |
+| support.dm | ported | 2 | [src/game/mobs/guardian.ts](../server/src/game/mobs/guardian.ts) |
 
 ## code/modules/mob/living/simple_animal/hostile
 

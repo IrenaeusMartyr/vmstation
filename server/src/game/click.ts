@@ -187,6 +187,8 @@ function ctrlClick(mob: Mob, target: Atom) {
 }
 
 function altClick(mob: Mob, target: Atom) {
+  // AltClickOn(): some mobs have their own alt click (guardians' bombs and beacons)
+  if ((mob as Mob & { altClickOn?(t: Atom): boolean }).altClickOn?.(target)) return;
   if ((target as any).altClick?.(mob)) return;
   // Default: show the stuff on that tile, like the old "turf contents" stat tab
   const t = target.getTurf();
