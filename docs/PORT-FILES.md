@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 600 ported, 1769 typetree only, 559 not ported, 2928 files.
+Totals: 604 ported, 1765 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -3267,18 +3267,18 @@ Totals: 600 ported, 1769 typetree only, 559 not ported, 2928 files.
 | aux_base.dm | typetree only | 7 | - |
 | aux_base_camera.dm | typetree only | 8 | - |
 | fulton.dm | typetree only | 4 | - |
-| machine_processing.dm | typetree only | 1 | - |
+| machine_processing.dm | ported | 1 | [src/game/mining/processing.ts](../server/src/game/mining/processing.ts) |
 | machine_redemption.dm | ported | 1 | [src/game/mining/mining.ts](../server/src/game/mining/mining.ts) |
 | machine_silo.dm | typetree only | 2 | - |
-| machine_stacking.dm | typetree only | 2 | - |
-| machine_unloading.dm | typetree only | 1 | - |
+| machine_stacking.dm | ported | 2 | [src/game/mining/processing.ts](../server/src/game/mining/processing.ts) |
+| machine_unloading.dm | ported | 1 | [src/game/mining/processing.ts](../server/src/game/mining/processing.ts) |
 | machine_vending.dm | ported | 6 | [src/game/mining/mining.ts](../server/src/game/mining/mining.ts) |
 | mine_items.dm | typetree only | 7 | - |
 | minebot.dm | typetree only | 9 | - |
 | mint.dm | typetree only | 1 | - |
 | money_bag.dm | typetree only | 1 | - |
 | ores_coins.dm | ported | 25 | [src/game/items/office.ts](../server/src/game/items/office.ts), [src/game/mining/mining.ts](../server/src/game/mining/mining.ts) |
-| satchel_ore_boxdm.dm | typetree only | 1 | - |
+| satchel_ore_boxdm.dm | ported | 1 | [src/game/mining/processing.ts](../server/src/game/mining/processing.ts) |
 | shelters.dm | typetree only | 3 | - |
 
 ## code/modules/mining/equipment
