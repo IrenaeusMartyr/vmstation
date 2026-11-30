@@ -198,7 +198,13 @@ function carrying(h: Human, item: Item): boolean {
   return false;
 }
 
+const MEAT = 1, PINEAPPLE = 4096;
 const B: Record<string, Behaviour> = {
+  // ---- food preferences (applied again whenever the species' food likes reset) ----
+  "Vegetarian": { add: (h) => { h.likedFood &= ~MEAT; h.dislikedFood |= MEAT; } },
+  "Ananas Affinity": { add: (h) => { h.likedFood |= PINEAPPLE; } },
+  "Ananas Aversion": { add: (h) => { h.dislikedFood |= PINEAPPLE; } },
+  "Deviant Tastes": { add: (h) => { const l = h.likedFood; h.likedFood = h.dislikedFood; h.dislikedFood = l; } },
   // ---- mood quirks ----
   "Bad Back": {
     onProcess: (h) => {
@@ -397,6 +403,7 @@ export function removeQuirk(h: Human, name: string) {
   if (name === "Illegal Immigrant") { h.grantLanguage("galactic_common"); h.removeLanguage("galactic_uncommon"); }
   if (name === "Monochromacy") { h.clientColours.delete("monochrome"); h.updateHud(); }
   if (name === "Blind") h.traits.delete(Trait.Blind);
+  if (["Vegetarian", "Ananas Affinity", "Ananas Aversion", "Deviant Tastes"].includes(name)) h.resetFoodPrefs();
   if (name === "Apathetic") { const m = moodOf(h); if (m) m.moodModifier += 0.2; }
   if (name === "Hypersensitive") { const m = moodOf(h); if (m) m.moodModifier -= 0.5; }
   if (q.def.loseText) h.toChat(q.def.loseText);
@@ -416,4 +423,9 @@ world.events.on("lifeEnvironment", (m: Mob, seconds: number) => {
 // spawned as crew (roundstart or latejoin): AssignQuirks with spawn effects
 world.events.on("jobEquipped", (h: Mob) => {
   if (h instanceof Human && h.client) assignQuirks(h, h.client, true);
+});
+
+// a species change resets food likes; the food quirks apply on top again
+world.events.on("foodPrefsReset", (h: Human) => {
+  for (const q of HELD.get(h) ?? []) if (["Vegetarian", "Ananas Affinity", "Ananas Aversion", "Deviant Tastes"].includes(q.def.name)) B[q.def.name].add!(h, q);
 });

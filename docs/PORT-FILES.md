@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1420 ported, 1051 typetree only, 457 not ported, 2928 files.
+Totals: 1421 ported, 1051 typetree only, 456 not ported, 2928 files.
 
 ## code
 
@@ -51,7 +51,7 @@ Totals: 1420 ported, 1051 typetree only, 457 not ported, 2928 files.
 | exports.dm | not ported | 0 | - |
 | fantasy_affixes.dm | not ported | 0 | - |
 | flags.dm | not ported | 0 | - |
-| food.dm | not ported | 0 | - |
+| food.dm | ported | 0 | [src/game/reagents/containers.ts](../server/src/game/reagents/containers.ts) |
 | footsteps.dm | ported | 0 | [src/game/footsteps.ts](../server/src/game/footsteps.ts) |
 | forensics.dm | not ported | 0 | - |
 | hud.dm | not ported | 0 | - |

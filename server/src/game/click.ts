@@ -39,7 +39,11 @@ export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
     world.events.emit("middleClick", mob, target);
     return;
   }
-  if (params.shift && params.ctrl) return; // Reserved (tg used it for an obscure thing nobody knew about)
+  if (params.shift && params.ctrl) {
+    // CtrlShiftClick: the Skittish quirk's closet dive (Closet listens)
+    world.events.emit("ctrlShiftClick", mob, target);
+    return;
+  }
   if (params.shift) {
     mob.examinate(target);
     return;

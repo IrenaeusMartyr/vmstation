@@ -291,7 +291,9 @@ export class Gun extends Item {
       const projType = (casing.projectileType as any)?.$type ?? casing.projectileType;
       const pellets = Number(casing.pellets ?? 1);
       for (let p = 0; p < pellets; p++) {
-        if (typeof projType === "string") fireProjectile(projType, from, target, user, this.spread + (pellets > 1 ? 1 : 0) + Number(casing.variance ?? 0) / 25);
+        // TRAIT_POOR_AIM adds 25 degrees of bonus spread in the original, about two tiles at range here
+        const poorAim = user instanceof Living && user.hasTrait("poor_aim" as never) ? 2 : 0;
+        if (typeof projType === "string") fireProjectile(projType, from, target, user, this.spread + (pellets > 1 ? 1 : 0) + Number(casing.variance ?? 0) / 25 + poorAim);
       }
       const snd = (casing.fireSound as string) || this.fireSound;
       this.playSound(this.suppressed ? "sound/weapons/gunshot_silenced.ogg" : snd, this.suppressed ? 10 : this.fireSoundVolume, true);

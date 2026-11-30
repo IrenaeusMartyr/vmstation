@@ -492,11 +492,13 @@ export class Shard extends Item {
   }
   override crossed(thing: import("../../engine/movable").Movable) {
     // Stepping on glass barefoot. Ow
+    // TRAIT_LIGHT_STEP: quieter crunch and 75% of the caltrop damage
+    const light = thing instanceof Human && thing.hasTrait("light_step" as Trait);
+    if (thing instanceof Human) this.playSound("sound/effects/glass_step.ogg", light ? 30 : 50, true);
     if (thing instanceof Human && !thing.slots.shoes && !thing.lying && !thing.hasTrait(Trait.PiercImmune)) {
-      thing.adjustBruteLoss(5);
+      thing.adjustBruteLoss(light ? 3.75 : 5);
       thing.knockdown(30);
       thing.toChat("<span class='userdanger'>You step on the glass shard!</span>");
-      this.playSound("sound/effects/glass_step.ogg", 50, true);
     }
   }
 }

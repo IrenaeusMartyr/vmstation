@@ -98,7 +98,7 @@ export class Camera extends Item {
     setTimeout(() => {
       this.on = true;
       this.iconState = String(this.iconState).replace(/_off$/, "");
-    }, this.cooldownMs);
+    }, (user as { traits?: Set<string> }).traits?.has("photographer") ? this.cooldownMs * 0.5 : this.cooldownMs);
     if (this.flashEnabled) {
       // The flash! a quick burst of light where you aimed
       const prev = t.lightRange;

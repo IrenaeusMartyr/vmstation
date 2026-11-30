@@ -278,6 +278,8 @@ export class Living extends Mob {
   }
   unconscious(ds: number) {
     if (this.hasTrait(Trait.SleepImmune)) return;
+    // TRAIT_HEAVY_SLEEPER: 25-30% longer
+    if (this.hasTrait("heavy_sleeper" as Trait)) ds *= 1.25 + Math.random() * 0.05;
     this.unconsciousUntil = Math.max(this.unconsciousUntil, Date.now() + ds * 100);
     this.updateStat();
     this.addTimer(() => this.updateStat(), ds + 1);
@@ -581,7 +583,11 @@ export class Living extends Mob {
     this.changeNextMove(20);
     if (this.pulledBy) {
       const puller = this.pulledBy as Living;
-      if (puller.grabState === GRAB_PASSIVE || prob(30 / Math.max(1, puller.grabState))) {
+      // resist_grab(): resting or TRAIT_GRABWEAKNESS counts as one grab state higher
+      const weak = this.resting || this.hasTrait("grab_weakness" as Trait);
+      const state = puller.grabState + (weak && puller.grabState < GRAB_KILL ? 1 : 0);
+      const chance = state ? Math.max(30 / state - Math.sqrt(Math.max(0, (this.staminaLoss + this.bruteLoss / 2) * (3 - state))), 0) : 100;
+      if (prob(chance)) {
         this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} has broken free of ${escapeHtml(puller.name)}'s grip!</span>`);
         puller.stopPulling();
       } else {

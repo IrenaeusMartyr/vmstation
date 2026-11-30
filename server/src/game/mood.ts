@@ -29,6 +29,7 @@ function timeoutMs(v: unknown): number {
 }
 
 export function loadMoodEvents() {
+  Human.sanityOf = (h) => moodOf(h)?.sanity;
   // the mood + sanity HUD icons (set here rather than at import time, Human may not exist yet)
   Human.moodHud = (h) => {
     const m = moodOf(h);

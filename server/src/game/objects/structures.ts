@@ -51,7 +51,8 @@ export class Structure extends Obj {
   async mouseDrop(dropped: Atom, user: Mob) {
     if (dropped === user && this.climbable && user instanceof Living && user.adjacent(this)) {
       user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} starts climbing onto ${escapeHtml(this.name)}.</span>`);
-      if (await user.doAfter(40, this, { needHands: false })) {
+      // TRAIT_FREERUNNING: "do you have any idea how fast I am???" climbs in 80% of the time
+      if (await user.doAfter(user.hasTrait("freerunning" as never) ? 32 : 40, this, { needHands: false })) {
         const t = this.getTurf();
         if (t) user.forceMove(t);
         user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} climbs onto ${escapeHtml(this.name)}.</span>`);
@@ -648,6 +649,30 @@ export class Closet extends Structure {
     return false;
   }
 
+  /** closet/dive_into(): open it, hop in, pull the door shut and lock it behind you (Skittish) */
+  diveInto(user: Living) {
+    const from = user.getTurf();
+    const here = this.getTurf();
+    if (!from || !here) return;
+    if (!this.opened) {
+      if (this.locked && this.allowed(user)) this.locked = false;
+      if (!this.open(user)) {
+        user.toChat("<span class='warning'>It won't budge!</span>");
+        return;
+      }
+    }
+    user.forceMove(here);
+    user.resting = true; // so people can jump in without slamming the lid on their head
+    const shut = this.close(user);
+    user.resting = false;
+    if (!shut) {
+      user.toChat("<span class='warning'>You can't get the closet shut!</span>");
+      return;
+    }
+    if (this.secure && this.allowed(user)) this.locked = true;
+    user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} dives into ${escapeHtml(this.name)}!</span>`);
+  }
+
   toggleLock(user: Mob) {
     if (this.opened || this.broken) return;
     if (!this.allowed(user)) {
@@ -806,3 +831,9 @@ registerType("/obj/structure/closet", Closet);
 registerType("/obj/structure/sign", Sign);
 registerType("/obj/structure/falsewall", FalseWall);
 void Movable;
+
+world.events.on("ctrlShiftClick", (user: Mob, target: Atom) => {
+  if (!(target instanceof Closet) || !(user instanceof Living) || !user.hasTrait("skittish" as never)) return;
+  if (!user.loc?.isTurf() || !user.adjacent(target) || user.incapacitated()) return;
+  target.diveInto(user);
+});

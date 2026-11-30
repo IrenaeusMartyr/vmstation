@@ -9,6 +9,7 @@ import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { dmiPath } from "../../engine/iconpaths";
 import { world } from "../../engine/world";
+import { subtypesOf, resolvedVars } from "../../engine/typetree";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { skinToneHex, hairState, facialHairState, underwearState } from "./appearance_data";
@@ -184,6 +185,12 @@ export class Human extends Carbon {
   fingerprint = "";
   /** quirk names this mob has (roundstart_quirks), see game/quirks.ts */
   quirks: string[] = [];
+  /** species liked_food / disliked_food / toxic_food foodtype flags (quirks change these) */
+  likedFood = 0;
+  dislikedFood = 1024;
+  toxicFood = 2048;
+  /** set by game/mood.ts: someone's sanity, for the Empath quirk */
+  static sanityOf: ((h: Human) => number | undefined) | null = null;
   /** set by game/mood.ts: the mood + sanity HUD icons */
   static moodHud: ((h: Human) => { state: string; color?: string; sanity: string } | null) | null = null;
   /** add_client_colour(): full screen colour filters, e.g. "monochrome" */
@@ -200,6 +207,7 @@ export class Human extends Carbon {
     if (!this.dnaUE) this.dnaUE = randomHex(32);
     if (!this.fingerprint) this.fingerprint = randomHex(32);
     for (const id of this.species.languages) this.grantLanguage(id);
+    this.resetFoodPrefs();
     // Organs and anything else that wants to set up a fresh body (medical/organs.ts)
     world.events.emit("humanCreated", this);
     this.updateIcon();
@@ -213,8 +221,20 @@ export class Human extends Carbon {
     this.species.onGain?.(this);
     for (const l of this.species.languages) this.grantLanguage(l);
     if (this.species.defaultLanguage) this.selectedLanguage = this.species.defaultLanguage;
+    this.resetFoodPrefs();
     this.scaleY = this.species.scaleY ?? 1;
     this.updateIcon();
+  }
+
+  /** the species' food likes from its /datum/species type (liked_food etc.) */
+  resetFoodPrefs() {
+    const path = speciesPath(this.speciesId);
+    const v = path ? resolvedVars(path) : resolvedVars("/datum/species");
+    const num = (x: unknown, d: number) => (typeof x === "number" ? x : x === null ? 0 : d);
+    this.likedFood = num(v.likedFood, 0);
+    this.dislikedFood = num(v.dislikedFood, 1024);
+    this.toxicFood = num(v.toxicFood, 2048);
+    world.events.emit("foodPrefsReset", this);
   }
 
   /** pAI glasses with the universal translator understand everything */
@@ -559,8 +579,12 @@ export class Human extends Carbon {
     const b = describe(this.bruteLoss, "bruised");
     const f = describe(this.fireLoss, "burned");
     if (!b && !f) lines.push("<span class='notice'>You feel fine.</span>");
-    if (b) lines.push(`Your body is ${b}.`);
-    if (f) lines.push(`Your body is ${f}.`);
+    // TRAIT_SELF_AWARE: you know exactly how hurt you are
+    const exact = this.hasTrait("self_aware" as Trait);
+    if (b) lines.push(`Your body is ${b}${exact ? ` (${Math.round(this.bruteLoss)} brute)` : ""}.`);
+    if (f) lines.push(`Your body is ${f}${exact ? ` (${Math.round(this.fireLoss)} burn)` : ""}.`);
+    if (exact && this.toxLoss > 0) lines.push(`<span class='warning'>You feel sick (${Math.round(this.toxLoss)} toxin).</span>`);
+    if (exact && this.oxyLoss > 0) lines.push(`<span class='warning'>You feel faint (${Math.round(this.oxyLoss)} suffocation).</span>`);
     if (this.bloodVolume < 500) lines.push("<span class='warning'>You feel lightheaded.</span>");
     this.toChat(lines.join("<br>"));
   }
@@ -694,7 +718,9 @@ export class Human extends Carbon {
     const is = plural ? "are" : "is";
     const has = plural ? "have" : "has";
     const their = this.gender === "female" ? "her" : this.gender === "male" ? "his" : "their";
-    const lines: string[] = [`This is <b>${escapeHtml(this.visibleName())}</b>!`];
+    // TRAIT_PROSOPAGNOSIA: every face is a stranger's
+    const obscure = user instanceof Living && user.hasTrait("prosopagnosia" as Trait);
+    const lines: string[] = [`This is <b>${escapeHtml(obscure ? "Unknown" : this.visibleName())}</b>!`];
     const worn: [SlotName, string][] = [
       ["w_uniform", `${he} ${is} wearing`], ["head", `${he} ${is} wearing`], ["wear_suit", `${he} ${is} wearing`],
       ["back", `${he} ${has} on ${their} back`], ["gloves", `${he} ${has} on ${their} hands`], ["belt", `${he} ${has} on ${their} belt`],
@@ -718,6 +744,19 @@ export class Human extends Carbon {
       if (this.onFire) lines.push(`<span class='warning'>${he} ${is} on fire!</span>`);
       if (this.stat === Stat.Unconscious || this.stat === Stat.SoftCrit) lines.push(`${he} ${is}n't responding to anything around ${plural ? "them" : this.gender === "female" ? "her" : "him"} and seems to be asleep.`);
       if (!this.client && this.ckey) lines.push(`${he} ${has} a blank, absent-minded stare and appears completely unresponsive to anything. ${he} may snap out of it soon.`);
+    }
+    // TRAIT_EMPATH reads people
+    if (this !== user && user instanceof Living && user.hasTrait("empath" as Trait)) {
+      const seem = plural ? "seem" : "seems";
+      if (this.intent !== Intent.Help) lines.push(`${he} ${seem} to be on guard.`);
+      if (this.oxyLoss >= 10) lines.push(`${he} ${seem} winded.`);
+      if (this.toxLoss >= 10) lines.push(`${he} ${seem} sickly.`);
+      if (Human.sanityOf?.(this) !== undefined && Human.sanityOf!(this)! <= 75) {
+        lines.push(`${he} ${seem} distressed.`);
+        world.events.emit("moodEvent", user, "empath", "sad_empath", this);
+      }
+      if (this.hasTrait(Trait.Blind)) lines.push(`${he} ${plural ? "appear" : "appears"} to be staring off into space.`);
+      if (this.hasTrait("deaf" as Trait)) lines.push(`${he} ${plural ? "appear" : "appears"} to not be responding to noises.`);
     }
     if (this.quirks.length && (user as any).hasMedHud?.()) lines.push(`<span class='notice'>Medical record: ${escapeHtml(this.quirks.join(", "))}</span>`);
     return lines;
@@ -844,3 +883,13 @@ export function randomHex(n: number) {
 
 registerType("/mob/living/carbon", Carbon);
 registerType("/mob/living/carbon/human", Human);
+
+/** our species id -> the original /datum/species type with that id */
+const SPECIES_PATHS = new Map<string, string | null>();
+function speciesPath(id: string): string | null {
+  if (!SPECIES_PATHS.has(id)) {
+    const want = id === "ashwalker" ? "ashlizard" : id;
+    SPECIES_PATHS.set(id, subtypesOf("/datum/species").find((p) => resolvedVars(p).id === want) ?? null);
+  }
+  return SPECIES_PATHS.get(id)!;
+}

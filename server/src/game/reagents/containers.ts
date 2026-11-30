@@ -16,7 +16,12 @@ import { Intent } from "../../engine/mob";
 
 const GROSS = 1024; // foodtype flags from the original
 const TOXIC = 2048;
-const JUNKFOOD = 512;
+const JUNKFOOD = 8; // code/__DEFINES/food.dm
+const BREAKFAST = 8192;
+/** STOP_SERVING_BREAKFAST: breakfast only counts in the first 15 minutes of the round */
+const STOP_SERVING_BREAKFAST = 15 * 60_000;
+let roundStartedAt = Date.now();
+world.events.on("roundStart", () => (roundStartedAt = Date.now()));
 
 function logChem(user: Mob, target: Atom, what: string, r: Reagents) {
   log(LogCategory.Attack, `${user.ckey}/${user.name} ${what} ${(target as Mob).ckey ?? ""}/${target.name}: ${r.list.map((e) => `${reagentName(e.path)} ${e.volume.toFixed(1)}u`).join(", ")}`);
@@ -370,7 +375,7 @@ export class Snack extends Food {
       this.qdel();
       return;
     }
-    if (target instanceof Human && target.nutrition >= 550 && target === user) {
+    if (target instanceof Human && target.nutrition >= 550 && target === user && !(user as { traits?: Set<string> }).traits?.has("voracious")) {
       user.toChat(`<span class='warning'>You don't feel like eating any more junk food at the moment!</span>`);
       return;
     }
@@ -383,17 +388,48 @@ export class Snack extends Food {
       user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${fullness < 50 ? "hungrily takes a bite out of" : fullness > 500 ? "unwillingly chews a bit of" : "takes a bite of"} ${escapeHtml(this.name)}.</span>`);
     }
     this.bite(target, user);
+    // TRAIT_VORACIOUS: nom nom nom, half the click delay between bites
+    if (target.hasTrait("voracious" as never)) user.changeNextMove(4);
   }
+
+  /** food/checkLiked(): species (and quirk) food likes, with disgust and a mood */
+  checkLiked(fraction: number, eater: Carbon) {
+    if (!(eater instanceof Human) || this.lastCheck + 5000 > Date.now()) return;
+    this.lastCheck = Date.now();
+    const ft = this.foodtype;
+    if (!eater.hasTrait("ageusia" as never)) {
+      if (ft & eater.toxicFood) {
+        eater.toChat("<span class='warning'>What the hell was that thing?!</span>");
+        eater.disgust = Math.max(0, eater.disgust + 25 + 30 * fraction);
+        world.events.emit("moodEvent", eater, "toxic_food", "disgusting_food");
+      } else if (ft & eater.dislikedFood) {
+        eater.toChat("<span class='notice'>That didn't taste very good...</span>");
+        eater.disgust = Math.max(0, eater.disgust + 11 + 15 * fraction);
+        world.events.emit("moodEvent", eater, "gross_food", "gross_food");
+      } else if (ft & eater.likedFood) {
+        eater.toChat("<span class='notice'>I love this taste!</span>");
+        eater.disgust = Math.max(0, eater.disgust - 5 - 2.5 * fraction);
+        world.events.emit("moodEvent", eater, "fav_food", "favorite_food");
+      }
+    } else if (ft & eater.toxicFood) {
+      eater.toChat("<span class='warning'>You don't feel so good...</span>");
+      eater.disgust = Math.max(0, eater.disgust + 25 + 30 * fraction);
+    }
+    if (ft & BREAKFAST && Date.now() - roundStartedAt < STOP_SERVING_BREAKFAST) world.events.emit("moodEvent", eater, "breakfast", "breakfast");
+  }
+
+  /** last_check_time: likes and dislikes are noticed at most every 5 seconds per food */
+  lastCheck = 0;
 
   bite(eater: Carbon, user: Mob) {
     this.playSound("sound/items/eatfood.ogg", 30, true);
-    const taste = this.tastes ? Object.keys(this.tastes).slice(0, 3).join(", ") : this.reagents.tasteText();
-    eater.toChat(`<span class='notice'>You can taste ${escapeHtml(taste)}.</span>`);
-    if (this.foodtype & (GROSS | TOXIC)) {
-      // Eating gross stuff. The original had a whole likes/dislikes system per species, this is the short version
-      eater.toChat("<span class='warning'>That didn't taste very good...</span>");
-      if (eater instanceof Human) eater.disgust += 15;
-    } else if (this.foodtype & JUNKFOOD && eater instanceof Human && eater.nutrition > 450) eater.disgust += 5;
+    // carbon/taste(): Ageusia means no taste message
+    if (!eater.hasTrait("ageusia" as never)) {
+      const taste = this.tastes ? Object.keys(this.tastes).slice(0, 3).join(", ") : this.reagents.tasteText();
+      eater.toChat(`<span class='notice'>You can taste ${escapeHtml(taste)}.</span>`);
+    }
+    this.checkLiked(Math.min(1, this.bitesize / Math.max(this.reagents.total, 0.01)), eater);
+    if (this.foodtype & JUNKFOOD && eater instanceof Human && eater.nutrition > 450) eater.disgust += 5;
     const bite = this.reagents.copy();
     bite.removeAll(Math.max(0, bite.total - this.bitesize));
     bite.reaction(eater, INGEST);
