@@ -4,6 +4,7 @@ import { Obj } from "./obj";
 import { dmiPath } from "./iconpaths";
 import type { Mob } from "./mob";
 import type { Atom } from "./atom";
+import { world } from "./world";
 
 // Weight classes. Bigger = can't fit in your pocket
 export const WEIGHT_CLASS_TINY = 1;
@@ -141,6 +142,7 @@ export class Item extends Obj {
 
   /** EMPs hit whatever's inside too (cells in guns, stuff in bags) */
   override empAct(severity: number) {
+    world.events.emit("empAct", this, severity);
     for (const c of this.contents) c.empAct(severity);
   }
 

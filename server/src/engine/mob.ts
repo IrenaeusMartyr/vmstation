@@ -376,6 +376,7 @@ export class Mob extends Movable {
     item.layer = 20;
     item.pickup(this);
     item.equipped(this, this.handSlotName(hand));
+    world.events.emit("itemEquipped", item, this, this.handSlotName(hand));
     this.updateInhands();
     this.updateHud();
     return true;
@@ -411,6 +412,7 @@ export class Mob extends Movable {
     if (hi >= 0) {
       this.held[hi] = null;
       if (!silent) item.dropped(this);
+      world.events.emit("itemUnequipped", item, this);
       this.updateInhands();
       this.updateHud();
       return this.handSlotName(hi);
@@ -431,6 +433,7 @@ export class Mob extends Movable {
     else item.qdel();
     item.layer = 3;
     item.dropped(this);
+    world.events.emit("itemUnequipped", item, this);
     return true;
   }
 

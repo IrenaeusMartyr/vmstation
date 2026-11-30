@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 592 ported, 1777 typetree only, 559 not ported, 2928 files.
+Totals: 593 ported, 1776 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -2645,7 +2645,7 @@ Totals: 592 ported, 1777 typetree only, 559 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| chameleon.dm | typetree only | 20 | - |
+| chameleon.dm | ported | 20 | [src/game/items/chameleon.ts](../server/src/game/items/chameleon.ts) |
 | clothing.dm | ported | 2 | [src/game/items/items.ts](../server/src/game/items/items.ts) |
 
 ## code/modules/clothing/ears
