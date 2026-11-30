@@ -56,6 +56,8 @@ export class Mob extends Movable {
   mobBiotypes: string[] = ["organic"];
   /** a list of the do_after() progress bars running on us */
   doAfters: DoAfter[] = [];
+  /** action buttons along the top of the hud (changeling powers, spells, flashlight toggles) */
+  actions: MobAction[] = [];
   /** ui windows we have open, by id */
   openWindows = new Map<string, Atom | null>();
 
@@ -347,6 +349,19 @@ export class Mob extends Movable {
     if (!this.doAfters.length) world.doAfters.delete(this);
   }
 
+  addAction(a: MobAction) {
+    this.actions = [...this.actions.filter((x) => x.id !== a.id), a];
+    this.updateHud();
+  }
+  removeAction(id: string) {
+    this.actions = this.actions.filter((x) => x.id !== id);
+    this.updateHud();
+  }
+  useAction(id: string) {
+    const a = this.actions.find((x) => x.id === id);
+    if (a && this.canClick()) a.use(this);
+  }
+
   // ---- life ----
   /** runs every 2 seconds like tg's Life() */
   life(seconds: number) {}
@@ -405,6 +420,17 @@ export class Mob extends Movable {
     if (this.client) this.ghostize(false);
     super.destroy();
   }
+}
+
+/** an action button. use() runs when clicked */
+export interface MobAction {
+  id: string;
+  name: string;
+  icon: string;
+  state: string;
+  /** optional background (bg_changeling, bg_spell...) */
+  bg?: string;
+  use(m: Mob): void;
 }
 
 export interface DoAfter {

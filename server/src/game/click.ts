@@ -33,8 +33,8 @@ export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
   if (params.button === "middle") {
     if (params.shift) return pointAt(mob, target);
     if (params.alt) return;
-    // same as the og: humans do nothing unless they're a changeling with a sting ready
-    (mob as any).middleClickOn?.(target);
+    // same as the og: humans do nothing unless they're a changeling with a sting ready (antag/changeling.ts listens)
+    world.events.emit("middleClick", mob, target);
     return;
   }
   if (params.shift && params.ctrl) return; // reserved (tg used it for an obscure thing nobody knew about)

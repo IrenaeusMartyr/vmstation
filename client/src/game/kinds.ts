@@ -182,3 +182,9 @@ registerWindow("uplink", (c) => {
       h("div", { class: "dim" }, i.desc))),
   );
 });
+
+registerWindow("lingevo", (c) => {
+  const d = c.data;
+  c.body.append(h("div", { class: "row" }, h("b", null, `Genetic points: ${d.points}`)),
+    ...d.powers.map((p: any) => h("div", { class: "section" }, h("div", { class: "row" }, h("b", null, p.name), p.owned ? h("span", { class: "good" }, "Evolved") : h("button", { disabled: p.cost > d.points, onclick: () => c.act("buy", { id: p.id }) }, `Evolve (${p.cost})`)), h("div", { class: "dim" }, p.desc))));
+});

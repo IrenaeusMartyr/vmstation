@@ -80,6 +80,9 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
     }
     case "slot":
       return slotClick(p, String(payload.slot), payload);
+    case "action":
+      mob.useAction(String(payload.id));
+      return;
     case "craft":
       (mob as any).openCrafting?.();
       return;

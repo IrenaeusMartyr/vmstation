@@ -47,6 +47,7 @@ import "./combat/weapons";
 import "./medical/medical";
 import "./antag/antag";
 import "./antag/traitor";
+import "./antag/changeling";
 import "./reagents/holder";
 import "./reagents/effects";
 import "./reagents/containers";

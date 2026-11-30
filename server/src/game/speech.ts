@@ -192,6 +192,12 @@ export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say"
   if (!/[.!?~]$/.test(text)) text += ".";
   log(mode === "whisper" ? "WHISPER" : "SAY", `${mob.ckey ?? "npc"}/${mob.name}: ${radio ? `[${radio}] ` : ""}${text}`);
 
+  if (radio === "changeling") {
+    const result = { handled: false };
+    world.events.emit("hivemindSay", mob, text, result);
+    if (result.handled) return;
+    radio = null;
+  }
   if (radio) {
     const sent = (mob as any).talkIntoRadio?.(text, radio, language);
     if (sent) mode = "whisper"; // people next to u still hear u mumble into ur headset

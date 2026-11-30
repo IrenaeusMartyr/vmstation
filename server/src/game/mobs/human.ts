@@ -661,6 +661,7 @@ export class Human extends Carbon {
       internals: !!this.internal,
       alerts: this.alerts(),
       screens: this.screens(),
+      actions: this.actions.map((a) => ({ id: a.id, name: a.name, icon: a.icon, state: a.state })),
     };
   }
 
@@ -690,7 +691,8 @@ export class Human extends Carbon {
     status.push(["Intent", this.intent.toUpperCase()]);
     status.push(["Move Mode", this.moveIntent.toUpperCase()]);
     if (this.internal) status.push(["Internal Atmosphere Info", this.internal.name]);
-    for (const [k, v] of (world as any).statusLines?.(this) ?? []) status.push([k, v]);
+    // antag status lines (changeling chems etc)
+    for (const [k, v] of ((this as any).extraStatus ?? []) as [string, string][]) status.push([k, v]);
     tabs.unshift({ name: "Status", lines: status });
     return tabs;
   }

@@ -186,6 +186,12 @@ export class Hud {
         this.draw(el, a.icon, a.state);
       });
     }
+    // action buttons along the top, left to right (changeling powers, spells...)
+    (d.actions ?? []).forEach((a, i) => {
+      const el = this.addEl({ key: `action-${a.id}`, tx: 1 + i, ox: 0, ty: this.viewH(), oy: 0, bg: null, action: `act:${a.id}` });
+      this.draw(el, "icons/mob/actions/backgrounds", "bg_default");
+      this.draw(el, a.icon, a.state, { depth: 2 });
+    });
     // full screen stuff: blind, crit, blurry
     const screens = d.screens ?? [];
     const full = this.viewW() * TILE;
@@ -242,6 +248,7 @@ export class Hud {
         return;
       default:
         if (hit.action.startsWith("alert:")) net.hud("alert", { id: hit.action.slice(6) });
+        else if (hit.action.startsWith("act:")) net.hud("action", { id: hit.action.slice(4) });
         else net.hud(hit.action);
     }
   }
