@@ -17,7 +17,7 @@ import { ChatType } from "@vmstation/shared";
 /** radio channel prefixes, same keys as the og (:e engineering, :s security...) */
 export const RADIO_KEYS: Record<string, string> = {
   h: "department", r: "right ear", l: "left ear", i: "intercom", c: "Command", s: "Security", e: "Engineering",
-  m: "Medical", n: "Science", u: "Supply", v: "Service", y: "CentCom", t: "Syndicate", b: "binary", g: "changeling",
+  m: "Medical", n: "Science", u: "Supply", v: "Service", y: "CentCom", t: "Syndicate", b: "binary", g: "changeling", a: "alien",
   o: "AI Private",
 };
 
@@ -193,7 +193,8 @@ export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say"
   if (!/[.!?~]$/.test(text)) text += ".";
   log(mode === "whisper" ? LogCategory.Whisper : LogCategory.Say, `${mob.ckey ?? "npc"}/${mob.name}: ${radio ? `[${radio}] ` : ""}${text}`);
 
-  if (radio === "changeling") {
+  // hiveminds (:g changelings, :a xenos) dont make a sound
+  if (radio === "changeling" || radio === "alien") {
     const result = { handled: false };
     world.events.emit("hivemindSay", mob, text, result);
     if (result.handled) return;

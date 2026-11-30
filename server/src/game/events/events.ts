@@ -22,7 +22,7 @@ import { pick, prob, rand, shuffle } from "../util";
 import { Stat } from "../../engine/mob";
 import { ChatType } from "@vmstation/shared";
 
-interface RoundEvent {
+export interface RoundEvent {
   id: string;
   name: string;
   /** og typepath for weight/min players */
@@ -41,6 +41,11 @@ function stationTurfs() {
 function randomStationArea() {
   const areas = [...world.areas.values()].filter((a) => a.turfs.length > 8 && a.turfs[0].z === world.stationZ && a.requiresPower);
   return pick(areas);
+}
+
+/** other modules add their own events (alien infestation etc) */
+export function registerEvent(e: RoundEvent) {
+  EVENTS.push(e);
 }
 
 const EVENTS: RoundEvent[] = [
