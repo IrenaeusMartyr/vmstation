@@ -417,3 +417,48 @@ registerWindow("newscaster", (c) => {
     c.body.append(h("div", { class: "row" }, crim), body, h("div", { class: "row" }, h("button", { onclick: () => c.act("wanted", { criminal: crim.value, body: body.value }) }, d.wanted.active ? "Edit Wanted Issue" : "Publish Wanted Issue"), d.wanted.active ? h("button", { onclick: () => c.act("clearWanted") }, "Take Down Wanted Issue") : ""));
   }
 });
+
+// identification console: two card slots, login, job assignment, access by region, job slots, manifest
+registerWindow("idconsole", (c) => {
+  const d = c.data;
+  const redraw = () => window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id }));
+  c.state.tab ??= "access";
+  c.body.append(h("div", { class: "section" },
+    h("div", { class: "row" }, "Authorized: ", h("button", { onclick: () => c.act("ejectScan") }, d.scan ?? "--------"), d.authenticated ? h("button", { onclick: () => c.act("logout") }, "Log Out") : h("button", { disabled: !d.scan && !d.silicon, onclick: () => c.act("login") }, "Log In")),
+    h("div", { class: "row" }, "Target: ", h("button", { onclick: () => c.act("ejectModify") }, d.modify?.name ?? "--------")),
+  ));
+  c.body.append(h("div", { class: "row" }, ...[["access", "Access Modification"], ["manifest", "Crew Manifest"], ...(d.authenticated === 2 && !d.minor ? [["slots", "Job Management"]] : [])].map(([t, n]) =>
+    h("button", { class: c.state.tab === t ? "selected" : "", onclick: () => { c.state.tab = t; redraw(); } }, n))));
+  if (c.state.tab === "manifest") {
+    c.body.append(h("div", { class: "section" }, ...d.manifest.map((e: any) => h("div", null, `${e.name} - ${e.job}`)), h("button", { onclick: () => c.act("print") }, "Print")));
+    return;
+  }
+  if (c.state.tab === "slots") {
+    const t = h("table");
+    for (const s of d.slots) t.append(h("tr", null, h("td", null, s.title), h("td", null, `${s.current}/${s.total}`),
+      h("td", null, h("button", { disabled: s.open !== "ok", title: s.open, onclick: () => c.act("openSlot", { job: s.title }) }, "Open Position")),
+      h("td", null, h("button", { disabled: s.close !== "ok", title: s.close, onclick: () => c.act("closeSlot", { job: s.title }) }, "Close Position"))));
+    c.body.append(t);
+    return;
+  }
+  if (!d.authenticated) return void c.body.append(h("div", { class: "dim" }, "Insert your ID in the authorization slot and log in."));
+  if (!d.modify) return void c.body.append(h("div", { class: "dim" }, "Insert the ID to modify in the target slot."));
+  const name = h("input", { "data-key": "rn", value: c.state.rn ?? d.modify.owner }) as HTMLInputElement;
+  name.addEventListener("input", () => (c.state.rn = name.value));
+  c.body.append(h("div", { class: "row" }, "Registered name: ", name, h("button", { onclick: () => c.act("rename", { name: name.value }) }, "Rename")));
+  c.body.append(h("div", { class: "row" }, `Assignment: ${d.modify.rank} `, d.canDemote ? h("button", { onclick: () => c.act("demote") }, "Demote") : ""));
+  if (d.authenticated === 2) {
+    const custom = h("input", { "data-key": "custom", placeholder: "custom assignment", value: c.state.custom ?? "" }) as HTMLInputElement;
+    custom.addEventListener("input", () => (c.state.custom = custom.value));
+    c.body.append(h("div", { class: "section" }, h("h3", null, "Assign a job"),
+      h("div", null, ...d.jobs.map((j: string) => h("button", { class: j === d.modify.rank ? "selected" : "", onclick: () => c.act("assign", { job: j, custom: custom.value }) }, j))), custom));
+  }
+  const grid = h("div", { style: "display:flex; flex-wrap:wrap; gap:6px" });
+  d.regions.forEach((r: any, i: number) => {
+    if (!r.editable) return;
+    grid.append(h("div", { class: "section", style: "min-width:140px" },
+      h("div", null, h("b", null, r.name), " ", h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.act("region", { region: i, on: true }); } }, "all"), " / ", h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.act("region", { region: i, on: false }); } }, "none")),
+      ...r.access.map((a: any) => h("div", null, h("a", { href: "#", class: a.on ? "good" : "dim", onclick: (e: Event) => { e.preventDefault(); if (a.canEdit) c.act("access", { access: a.id, on: !a.on }); } }, a.name)))));
+  });
+  c.body.append(grid);
+});

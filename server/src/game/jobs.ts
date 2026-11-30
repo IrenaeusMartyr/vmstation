@@ -33,6 +33,8 @@ export interface Job {
   paycheck: number;
   isHead: boolean;
   silicon: boolean;
+  /** og department_head: who's ur boss (titles). the ID console uses it for demotions */
+  departmentHead: string[];
 }
 
 export const JOBS = new Map<string, Job>();
@@ -80,6 +82,7 @@ export function loadJobs() {
       paycheck: Number(v.paycheck ?? 5),
       isHead: DEPARTMENTS.Command.includes(title),
       silicon: title === "AI" || title === "Cyborg",
+      departmentHead: (Array.isArray(v.departmentHead) ? v.departmentHead : []).map(String),
     };
     // the captain's access was a proc call (get_all_accesses) so the typetree couldnt see it
     if (title === "Captain") job.access = job.minimalAccess = allStationAccess();

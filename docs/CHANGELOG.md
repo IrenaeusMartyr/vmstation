@@ -17,6 +17,7 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix ur hair in the mirror.
 - **rscadd** space is space again: no walking thru the void. push off a wall or lattice and drift until u hit something, or strap on a jetpack and turn it on to fly around.
+- **rscadd** the identification console works: log in with ur ID, assign jobs (or a custom title), toggle access by department, rename and demote, open and close job slots, print the manifest. heads get their own department consoles.
 - **bugfix** mapped airlock helpers work: cycling airlocks (opening one shuts the other), bolted doors, one-way maintenance doors, and abandoned maint doors that rolled badly at roundstart.
 - **rscadd** requests consoles work: message other departments (verify with ur ID or stamp it), call security/engineering/medical to ur location, and heads can make announcements.
 - **rscadd** newscasters are back: read the news, post stories, make ur own channel, leave comments, print a copy of the Griffon. security can put out wanted issues and slap D-Notices on channels.

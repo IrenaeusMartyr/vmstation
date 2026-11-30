@@ -110,6 +110,7 @@ import "./items/scanners";
 import "./machinery/requests";
 import "./machinery/newscaster";
 import "./effects/mapping_helpers";
+import "./machinery/idconsole";
 import "./objects/furniture";
 import "./mobs/spacemove";
 import "./objects/ladders";
