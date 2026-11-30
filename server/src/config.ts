@@ -19,7 +19,10 @@ export interface AppSettings {
   database: { enabled: boolean; host: string; port: number; user: string; password: string; database: string; prefix: string };
   links: Record<string, string>;
   game: { bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean };
+  /** songs are urls (direct .ogg/.mp3 or youtube). we cant ship copyrighted music, so bring ur own */
+  jukebox: { songs: JukeboxSong[]; lostRadio: JukeboxSong[] };
 }
+export interface JukeboxSong { title: string; url: string; lengthSeconds?: number }
 
 function deepMerge(base: any, over: any): any {
   if (over === undefined) return base;

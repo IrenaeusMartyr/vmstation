@@ -204,38 +204,21 @@ class World {
     for (const rows of map.levels) {
       const lvl = this.addLevel(map.name, trait, w, h);
       out.push(lvl);
-      const z = lvl.z;
-      for (let r = 0; r < rows.length; r++) {
-        const y = h - r; // first row is the top of the map
-        const keys = rows[r].split(" ");
-        for (let xi = 0; xi < keys.length; xi++) {
-          const x = xi + 1;
-          const cell = map.keys[keys[xi]];
-          if (!cell) continue;
-          let turfDef: MapAtom | undefined;
-          let areaDef: MapAtom | undefined;
-          for (const a of cell) {
-            if (a.type.startsWith("/turf")) turfDef = a;
-            else if (a.type.startsWith("/area")) areaDef = a;
-          }
-          const area = this.getArea(areaDef?.type ?? "/area/space", areaDef?.vars);
-          const turf = create<Turf>(turfDef?.type ?? "/turf/open/space", turfDef?.vars);
-          turf.setCoords(x, y, z);
-          turf.area = area;
-          area.turfs.push(turf);
-          this.register(turf);
-          lvl.turfs[(y - 1) * w + (x - 1)] = turf;
-          this.pendingInit.push(turf);
-          atoms++;
-          for (const a of cell) {
-            if (a.type.startsWith("/turf") || a.type.startsWith("/area")) continue;
-            if (!typeExists(a.type)) continue; // stuff that was deleted from the codebase but left in maps. classic
-            this.spawn(a.type, turf, a.vars);
-            atoms++;
-          }
-        }
-      }
+      atoms += this.stampRows(map, rows, 1, 1, lvl.z);
+      this.fillEmpty(lvl);
     }
+    this.finishLoading();
+    info(`loaded map ${map.name} (${w}x${h}x${map.levels.length}, ${atoms} atoms) in ${Date.now() - started}ms`);
+    return out;
+  }
+
+  /** any cell nobody put a turf in becomes space */
+  private fillEmpty(lvl: Level) {
+    for (let y = 1; y <= lvl.height; y++) for (let x = 1; x <= lvl.width; x++) if (!lvl.turfs[(y - 1) * lvl.width + (x - 1)]) this.spawnTurfRaw("/turf/open/space", x, y, lvl.z);
+  }
+
+  /** initialize everything spawned while loading */
+  private finishLoading() {
     this.loading = false;
     const pending = this.pendingInit;
     this.pendingInit = [];
@@ -248,8 +231,60 @@ class World {
     }
     // a second pass for things that need all their neighbours to exist (smoothing, cables, pipes)
     for (const a of pending) (a as any).lateInitialize?.();
-    info(`loaded map ${map.name} (${w}x${h}x${map.levels.length}, ${atoms} atoms) in ${Date.now() - started}ms`);
-    return out;
+  }
+
+  /** writes map rows into a level with the bottom-left corner at (x0, y0). only fills empty cells, and
+   * template_noop turfs stay empty so whatever fills the level later shows through */
+  private stampRows(map: MapJson, rows: string[], x0: number, y0: number, z: number): number {
+    const lvl = this.level(z)!;
+    let atoms = 0;
+    for (let r = 0; r < rows.length; r++) {
+      const y = y0 + rows.length - 1 - r; // first row is the top of the map
+      const keys = rows[r].split(" ");
+      for (let xi = 0; xi < keys.length; xi++) {
+        const x = x0 + xi;
+        const cell = map.keys[keys[xi]];
+        if (!cell || x > lvl.width || y > lvl.height || lvl.turfs[(y - 1) * lvl.width + (x - 1)]) continue;
+        let turfDef: MapAtom | undefined;
+        let areaDef: MapAtom | undefined;
+        for (const a of cell) {
+          if (a.type.startsWith("/turf")) turfDef = a;
+          else if (a.type.startsWith("/area")) areaDef = a;
+        }
+        if (turfDef?.type.startsWith("/turf/template_noop")) continue;
+        const areaType = !areaDef || areaDef.type.startsWith("/area/template_noop") ? "/area/space" : areaDef.type;
+        const area = this.getArea(areaType, areaDef?.vars);
+        const turf = create<Turf>(turfDef?.type ?? "/turf/open/space", turfDef?.vars);
+        turf.setCoords(x, y, z);
+        turf.area = area;
+        area.turfs.push(turf);
+        this.register(turf);
+        lvl.turfs[(y - 1) * lvl.width + (x - 1)] = turf;
+        this.pendingInit.push(turf);
+        atoms++;
+        for (const a of cell) {
+          if (a.type.startsWith("/turf") || a.type.startsWith("/area")) continue;
+          if (!typeExists(a.type)) continue; // stuff that was deleted from the codebase but left in maps. classic
+          this.spawn(a.type, turf, a.vars);
+          atoms++;
+        }
+      }
+    }
+    return atoms;
+  }
+
+  /** an empty space level with ruin templates stamped into it. ruins = [file, x, y] (bottom-left corner) */
+  loadSpaceLevel(name: string, trait: string, width: number, height: number, ruins: [string, number, number][]): Level {
+    const lvl = this.addLevel(name, trait, width, height);
+    this.loading = true;
+    for (const [file, x0, y0] of ruins) {
+      const map = JSON.parse(fs.readFileSync(path.join(DATA, "maps", file), "utf8")) as MapJson;
+      for (const rows of map.levels) this.stampRows(map, rows, x0, y0, lvl.z);
+    }
+    this.fillEmpty(lvl);
+    this.finishLoading();
+    info(`made space level ${name} (z${lvl.z}) with ${ruins.length} ruins`);
+    return lvl;
   }
 
   // ---- vision ----

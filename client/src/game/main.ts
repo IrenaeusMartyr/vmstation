@@ -124,7 +124,10 @@ net.on(S2C.frame, (f: FramePacket) => {
     return;
   }
   scene.applyFrame(f);
-  if (f.eye) sound.listener = { x: f.eye.x, y: f.eye.y };
+  if (f.eye) {
+    sound.listener = { x: f.eye.x, y: f.eye.y };
+    sound.updateJukebox();
+  }
   if (f.eye || f.add) lobby.show(false);
 });
 net.on(S2C.chat, (msgs: ChatMessage[]) => {
@@ -286,7 +289,10 @@ window.addEventListener("settings-changed", (e) => {
   const s = (e as CustomEvent).detail;
   sound.volume = s.volume / 100;
   sound.musicOn = s.music;
-  if (!s.music) sound.stopMusic();
+  if (!s.music) {
+    sound.stopMusic();
+    sound.stopJukebox();
+  }
 });
 chat.applySettings();
 

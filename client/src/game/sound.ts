@@ -31,6 +31,7 @@ class Sound {
   }
 
   async play(s: SoundPacket) {
+    if (s.channel === "jukebox") return this.playJukebox(s);
     if (s.channel === "admin" || s.channel === "lobby" || s.url) return this.playMusic(s);
     if (!s.file) return;
     const buf = await this.load(s.file);
@@ -82,6 +83,43 @@ class Sound {
     a.loop = !!s.loop;
     void a.play().catch(() => {});
     this.music = a;
+  }
+
+  // ---- jukebox: its own channel, gets quieter as u walk away from the box ----
+  private jukebox: { audio: HTMLAudioElement | null; yt: HTMLIFrameElement | null; x: number; y: number; volume: number } | null = null;
+  private playJukebox(s: SoundPacket) {
+    this.stopJukebox();
+    if (s.stop || !s.url || !this.musicOn) return;
+    const yt = s.url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/);
+    const jb = { audio: null as HTMLAudioElement | null, yt: null as HTMLIFrameElement | null, x: s.x ?? 0, y: s.y ?? 0, volume: s.volume / 100 };
+    if (yt) {
+      // youtube cant be faded from out here, so it just plays while ur in range
+      const f = document.createElement("iframe");
+      f.src = `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&controls=0${s.loop ? `&loop=1&playlist=${yt[1]}` : ""}`;
+      f.allow = "autoplay";
+      f.style.cssText = "position:fixed; width:1px; height:1px; left:-10px; bottom:0; border:0";
+      document.body.append(f);
+      jb.yt = f;
+    } else {
+      const a = new Audio(s.url);
+      a.loop = !!s.loop;
+      void a.play().catch(() => {});
+      jb.audio = a;
+    }
+    this.jukebox = jb;
+    this.updateJukebox();
+  }
+  /** call when the listener moves */
+  updateJukebox() {
+    const jb = this.jukebox;
+    if (!jb?.audio) return;
+    const dist = Math.hypot(jb.x - this.listener.x, jb.y - this.listener.y);
+    jb.audio.volume = Math.max(0, Math.min(1, jb.volume * this.volume * (1 - Math.max(0, dist - 2) / 10)));
+  }
+  stopJukebox() {
+    this.jukebox?.audio?.pause();
+    this.jukebox?.yt?.remove();
+    this.jukebox = null;
   }
 
   stopMusic() {

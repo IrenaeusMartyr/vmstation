@@ -72,6 +72,7 @@ import "./religion/religion";
 import "./disease/disease";
 import "./mobs/pai";
 import "./items/powersuit";
+import { placeLostRadio } from "./machinery/jukebox";
 import "./gamemodes/meteor";
 import "./reagents/holder";
 import "./reagents/effects";
@@ -124,6 +125,10 @@ export async function bootGame() {
   world.loadMap(file, "station");
   // lavaland, for the miners (and the ashwalkers, and the lava dwarfs)
   if (process.env.VMSTATION_NO_LAVALAND !== "1") world.loadMap("map_files/Mining/Lavaland.json", "mining");
+  // deep space: an empty z crosslinked with the station through the map edges, with the russian DJ station
+  // floating in it (and the lost radio inside). drift off the edge of the station to get there
+  world.loadSpaceLevel("Deep Space", "space", 128, 128, [["RandomRuins/SpaceRuins/DJstation.json", 55, 52]]);
+  placeLostRadio();
   info(`game booted in ${Date.now() - t0}ms`);
   Master.initAll();
 }

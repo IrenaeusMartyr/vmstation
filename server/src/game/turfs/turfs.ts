@@ -96,6 +96,9 @@ export class OpenTurf extends Turf {
 }
 
 /** space. cold, dark, and full of carp */
+/** level traits that are crosslinked through space */
+export const SPACE_LINKED = ["station", "space"];
+
 export class Space extends OpenTurf {
   override type = "/turf/open/space";
   override footstep = null;
@@ -109,6 +112,23 @@ export class Space extends OpenTurf {
     this.icon = "icons/turf/space";
     this.plane = -95;
     this.layer = 1.8;
+  }
+
+  /** drifting off the edge of space takes u to another space level, like the og's crosslinked z-levels */
+  override entered(thing: Movable, oldLoc: import("../../engine/atom").Atom | null) {
+    super.entered(thing, oldLoc);
+    if (thing.anchored || thing.isType("/obj/effect") || thing.isType("/mob/dead") || world.loading) return;
+    const lvl = world.level(this.z);
+    if (!lvl || !SPACE_LINKED.includes(lvl.trait)) return;
+    const edge = this.x <= 1 || this.y <= 1 || this.x >= lvl.width || this.y >= lvl.height;
+    if (!edge) return;
+    const others = world.levels.filter((l) => SPACE_LINKED.includes(l.trait) && l.z !== this.z);
+    if (!others.length) return;
+    const to = pick(others);
+    // come out the opposite side, a few tiles in so u dont bounce straight back
+    const fx = (v: number, max: number, toMax: number) => (v <= 1 ? toMax - 3 : v >= max ? 4 : Math.round((v / max) * toMax));
+    const dest = world.turfAt(fx(this.x, lvl.width, to.width), fx(this.y, lvl.height, to.height), to.z);
+    if (dest && !dest.density) thing.forceMove(dest);
   }
 
   override attackBy(item: Item, user: Mob): boolean {

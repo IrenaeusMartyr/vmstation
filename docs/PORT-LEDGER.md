@@ -121,5 +121,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | diseases / virology | 🟡 | stages, symptoms, airborne/contact/blood spread, cure reagents, health analyzer readout, culture bottles (cold, flu, random), ancient coronavirus (feature list). no advanced disease symptom mixing / pandemic machine yet |
 | chaplain / religion | 🟡 | REFACTORED to newer tg sects (feature list): Puritanism, Technophile, Ever-Burning Candle, Greedy God, favor, offerings, altar rites. bibles heal/bonk |
 | powersuits (vm/station original, issue #67) | ✅ | control unit + 4 modules, research node + protolathe designs, deploy/seal/retract, arm cannon on suit cell, power drain |
+| space levels / ruins | 🟡 | edge crosslinking between the station z and a Deep Space z, ruin templates stamped into space levels (DJ station + Lost Radio from the feature list). no random ruin placement yet |
+| jukeboxes | ✅ | url playlists from appsettings (we cant ship copyrighted music), range based listening with distance fade, Lost Radio |
 | vehicles, mechs | ❌ | |
 | holodeck, VR, away missions | ❌ | |
