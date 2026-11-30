@@ -72,7 +72,7 @@ test("more wizard spells", async () => {
   assert.equal(W.casterOf(wiz).spells.get("fireball"), 0, "cooldowns reset");
   // Lesser summon guns
   spell("infinite_guns").cast(wiz, null);
-  assert.ok(wiz.held.some((h: any) => h?.isType("/obj/item/gun/ballistic/shotgun/boltaction/enchanted")), "a magic rifle in hand");
+  assert.ok(wiz.held.some((h: any) => h?.isType("/obj/item/gun/ballistic/rifle/boltaction/enchanted")), "a magic rifle in hand");
   // Bind soul
   for (const h of [...wiz.held]) if (h) { wiz.unequip(h, true); h.qdel(); }
   const pen = world.spawn<any>("/obj/item/pen", floor);

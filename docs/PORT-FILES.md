@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 700 ported, 1674 typetree only, 554 not ported, 2928 files.
+Totals: 702 ported, 1672 typetree only, 554 not ported, 2928 files.
 
 ## code
 
@@ -1358,7 +1358,7 @@ Totals: 700 ported, 1674 typetree only, 554 not ported, 2928 files.
 | electroadaptive_pseudocircuit.dm | typetree only | 1 | - |
 | flashlight.dm | ported | 26 | [src/game/items/items.ts](../server/src/game/items/items.ts) |
 | forcefieldprojector.dm | typetree only | 2 | - |
-| geiger_counter.dm | typetree only | 2 | - |
+| geiger_counter.dm | ported | 2 | [src/game/items/geiger.ts](../server/src/game/items/geiger.ts) |
 | gps.dm | ported | 7 | [src/game/items/gear.ts](../server/src/game/items/gear.ts) |
 | instruments.dm | ported | 18 | [src/game/items/instruments.ts](../server/src/game/items/instruments.ts) |
 | laserpointer.dm | typetree only | 5 | - |
@@ -1531,7 +1531,7 @@ Totals: 700 ported, 1674 typetree only, 554 not ported, 2928 files.
 | ai_core.dm | ported | 4 | [src/game/silicon/aicore.ts](../server/src/game/silicon/aicore.ts) |
 | aliens.dm | ported | 10 | [src/game/antag/xeno.ts](../server/src/game/antag/xeno.ts) |
 | artstuff.dm | ported | 5 | [src/game/objects/artstuff.ts](../server/src/game/objects/artstuff.ts) |
-| barsigns.dm | typetree only | 33 | - |
+| barsigns.dm | ported | 33 | [src/game/objects/barsign.ts](../server/src/game/objects/barsign.ts) |
 | bedsheet_bin.dm | ported | 34 | [src/game/items/office.ts](../server/src/game/items/office.ts) |
 | destructible_structures.dm | typetree only | 1 | - |
 | displaycase.dm | ported | 7 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
