@@ -2,6 +2,9 @@
 // cursed green clown, airhorns welded to both hands, can only HONK, walks slow, can't take anything off.
 // the og codebase didn't have cluwne items in 2019 so they're built out of clown gear here
 import type { Player } from "../net/player";
+import type { Mob } from "../engine/mob";
+import { Living } from "./mobs/living";
+import { getDNA, hasDNA } from "./genetics/dna";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import type { Item } from "../engine/item";
@@ -52,4 +55,25 @@ export function cluwnify(h: Human, p: Player | null) {
 /** cluwnes can't unequip their cursed gear */
 world.events.on("tryUnequip", (h: Human, item: Item, result: { blocked: boolean }) => {
   if (h.hasTrait(Trait.Cluwne) && item.itemFlags & NODROP) result.blocked = true;
+});
+
+// ---- cluwne ban rules ----
+/** is this player (or the player behind this mob) cluwne banned right now */
+export function cluwneBanned(who: Player | Mob | null | undefined): boolean {
+  const p = who && "cluwneUntil" in who ? (who as Player) : ((who as Mob | null)?.client ?? null);
+  return !!p && p.cluwneUntil > Date.now();
+}
+/** cluwne banned players may only talk in the world: no ooc, looc, deadchat, radio, pda, adminhelp... */
+export function cluwneDenied(who: Player | Mob | null | undefined, what = "that"): boolean {
+  if (!cluwneBanned(who)) return false;
+  const p = who && "cluwneUntil" in who ? (who as Player) : (who as Mob).client;
+  p?.toChat(`<span class='warning'>You are cluwne banned and cannot use ${escapeHtml(what)}. HONK.</span>`);
+  return true;
+}
+// the curse sticks: no curing the clumsiness, no removing the mutation
+world.events.on("lifeEnvironment", (m: Living) => {
+  if (!(m instanceof Human) || !cluwneBanned(m)) return;
+  m.traits.add(Trait.Cluwne);
+  m.traits.add(Trait.Clumsy);
+  if (hasDNA(m) && !getDNA(m).get("clumsy")) getDNA(m).add("clumsy");
 });

@@ -198,6 +198,8 @@ export class DNA {
   remove(id: string) {
     const m = this.get(id);
     if (!m) return false;
+    // cluwne banned players keep their genes, whatever the geneticist does (game/cluwne.ts)
+    if ((this.holder.client?.cluwneUntil ?? 0) > Date.now()) return false;
     this.mutations = this.mutations.filter((x) => x !== m);
     if (m.cls === MutClass.Normal && this.index.get(id) === trueSequence(id)) this.index.set(id, createSequence(id, false));
     const def = DEFS.get(id);

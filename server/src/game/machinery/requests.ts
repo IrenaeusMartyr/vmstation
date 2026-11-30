@@ -1,5 +1,6 @@
 // requests consoles. message other departments, request help or supplies, verify with your ID or stamp it,
 // shout for security, and (heads only) make a station announcement. ported from machinery/requests_console.dm
+import { cluwneDenied } from "../cluwne";
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
@@ -149,6 +150,7 @@ export class RequestsConsole extends Machinery implements UIHost {
         this.announceAuth = false;
         return true;
       case "send": {
+        if (cluwneDenied(user, "the requests console")) return false;
         const to = String(params.to ?? "");
         const text = String(params.text ?? "").trim().slice(0, 1024);
         const priority = Math.max(ReqPriority.Normal, Math.min(ReqPriority.Extreme, Number(params.priority) || ReqPriority.Normal)) as ReqPriority;
@@ -162,6 +164,7 @@ export class RequestsConsole extends Machinery implements UIHost {
         return true;
       }
       case "announce": {
+        if (cluwneDenied(user, "the requests console")) return false;
         if (!this.announcementConsole || !this.announceAuth) return false;
         const text = String(params.text ?? "").trim().slice(0, 1024);
         if (!text) return false;

@@ -1,5 +1,6 @@
 // the basic items: clothes, id cards, pdas, stacks, tools, bags. the typetree gives them
 // names and sprites, these classes give them brains (small ones)
+import { cluwneDenied } from "../cluwne";
 import type { Overlay } from "@vmstation/shared";
 import { Item, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_BULKY } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
@@ -198,6 +199,7 @@ export class Pda extends Item implements UIHost {
         return true;
       }
       case "send": {
+        if (cluwneDenied(user, "PDA messages")) return false;
         const target = world.get<Pda>(Number(params.ref));
         const text = String(params.text ?? "").trim().slice(0, 280);
         if (!target || !(target instanceof Pda) || !text) return false;

@@ -1,6 +1,7 @@
 // newscasters + the station news network. read the channels, post stories, make your own channel, comment,
 // put out a wanted issue (security), censor stuff (security casters), and print a newspaper to swat people with.
 // ported from machinery/newscaster.dm. the Griffon: all the news that's fit to print (and some that isn't)
+import { cluwneDenied } from "../cluwne";
 import { world } from "../../engine/world";
 import { Photo, type Picture } from "../items/camera";
 import { escapeHtml } from "../../engine/atom";
@@ -200,6 +201,7 @@ export class Newscaster extends Machinery implements UIHost {
     };
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (["submit", "comment", "wanted", "createChannel"].includes(action) && cluwneDenied(user, "the newscaster")) return false;
     const me = scanUser(user);
     const text = (k: string, max = 2048) => String(params[k] ?? "").trim().slice(0, max);
     const channel = () => newsNetwork.channels.find((c) => c.name === String(params.channel));

@@ -12,6 +12,7 @@ import { pick, prob } from "./util";
 import { LANGUAGES, scramble } from "./languages";
 import { runEmote } from "./emotes";
 import { adminHelp } from "../admin/ahelp";
+import { cluwneBanned, cluwneDenied } from "./cluwne";
 import { ChatType } from "@vmstation/shared";
 
 /** radio channel prefixes, same keys as the og (:e engineering, :s security...) */
@@ -31,9 +32,16 @@ export const chatState = { oocEnabled: true, loocEnabled: true, deadchatEnabled:
 
 /** entry point from the network */
 export function handleSay(p: Player, raw: string, mode: string) {
-  const text = raw.replace(/[\r\n\t]+/g, " ").trim();
+  let text = raw.replace(/[\r\n\t]+/g, " ").trim();
   if (!text) return;
   const mob = p.mob;
+  // cluwne banned: in-world speech only (game/cluwne.ts)
+  if (cluwneBanned(p)) {
+    if (!["say", "whisper", "me", ""].includes(mode) || !mob || mob.isType("/mob/dead") || mob.stat === Stat.Dead) return void cluwneDenied(p, mode && !["say", ""].includes(mode) ? mode : "deadchat");
+    // radio and channel prefixes just come out of your mouth
+    text = text.replace(/^(;|[:.#]\S\s*)/, "").trim();
+    if (!text) return;
+  }
   switch (mode) {
     case "ooc":
       return ooc(p, text);
