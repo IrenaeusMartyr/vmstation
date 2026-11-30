@@ -12,6 +12,9 @@ import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { SimpleAnimal } from "../mobs/simple";
 import { jsonStrings, stringsFile } from "../strings";
+import { readJson } from "../../util/json";
+import { DATA } from "../../config";
+import path from "node:path";
 import { CARDINALS } from "@vmstation/shared";
 import { pick, prob, rand } from "../util";
 
@@ -395,3 +398,204 @@ world.events.on("cureTraumas", (m: Mob, resilience: number) => {
 });
 
 void SimpleAnimal;
+
+// ---- phobias (phobia.dm, trigger tables from controllers/subsystem/traumas.dm in data/vm/phobias.json) ----
+interface Phobias { types: string[]; words: Record<string, string[]>; mobs: Record<string, string[]>; objs: Record<string, string[]>; turfs: Record<string, string[]>; species: Record<string, string[]> }
+let PHOBIAS: Phobias | null = null;
+function phobias(): Phobias {
+  return (PHOBIAS ??= readJson<Phobias>(path.join(DATA, "vm", "phobias.json")));
+}
+const isAny = (type: string, paths: string[] | undefined) => !!paths?.some((p) => type === p || type.startsWith(p + "/"));
+const speciesIds = (paths: string[] | undefined) => (paths ?? []).map((p) => String(resolvedVars(p).id ?? "")).map((id) => (id === "ashlizard" ? "ashwalker" : id));
+
+function freakOut(t: Trauma, reason: Atom | null, word?: string) {
+  const o = t.owner;
+  t.data.nextScare = Date.now() + 12_000;
+  if (o.stat === Stat.Dead) return;
+  const message = pick(["spooks you to the bone", "shakes you up", "terrifies you", "sends you into a panic", "sends chills down your spine"]);
+  if (reason) o.toChat(`<span class='userdanger'>Seeing ${reason.name} ${message}!</span>`);
+  else if (word) o.toChat(`<span class='userdanger'>Hearing "${word}" ${message}!</span>`);
+  else o.toChat(`<span class='userdanger'>Something ${message}!</span>`);
+  switch (rand(1, 4)) {
+    case 1: o.toChat("<span class='warning'>You are paralyzed with fear!</span>"); o.stun(70); o.jitteriness += 8; break;
+    case 2: o.emote("scream", false); o.jitteriness += 5; o.say("AAAAH!!"); if (reason) world.events.emit("pointAt", o, reason); break;
+    case 3: o.toChat("<span class='warning'>You shut your eyes in terror!</span>"); o.jitteriness += 5; o.eyeBlind = Math.max(o.eyeBlind, 10); break;
+    default: o.dizziness += 10; o.confused += 10; o.jitteriness += 10; o.stuttering += 10;
+  }
+}
+const wordRegex = (w: string) => new RegExp(`(\\b|^)${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}'?s*(\\b|$)`, "i");
+
+B["/datum/brain_trauma/mild/phobia"] = {
+  gain: (t) => {
+    const type = String(t.data.type ?? resolvedVars(t.path).phobiaType ?? pick(phobias().types));
+    t.data.type = type;
+    t.gainText = `<span class='warning'>You start finding ${type} very unnerving...</span>`;
+    t.loseText = `<span class='notice'>You no longer feel afraid of ${type}.</span>`;
+    t.scanDesc = `phobia of ${type}`;
+  },
+  life: (t) => {
+    const o = t.owner;
+    if (o.hasTrait("fearless" as Trait) || o.hasTrait(Trait.Blind) || o.eyeBlind) return;
+    const now = Date.now();
+    if (now < (t.data.nextCheck ?? 0) || now < (t.data.nextScare ?? 0)) return;
+    t.data.nextCheck = now + 5000;
+    const P = phobias();
+    const type = t.data.type as string;
+    const objs = P.objs[type], turfs = P.turfs[type], mobs = P.mobs[type], species = speciesIds(P.species[type]);
+    const me = o.getTurf();
+    if (!me) return;
+    for (const tt of world.turfsInRange(me, 7)) {
+      if (!world.lineOfSight(me, tt)) continue;
+      if (turfs && isAny(tt.type, turfs)) return freakOut(t, tt);
+      for (const a of tt.contents) {
+        if (a === o) continue;
+        if (objs && isAny(a.type, objs)) return freakOut(t, a);
+        if (a instanceof Human) {
+          if (objs) for (const i of [...a.allItems()]) if (isAny(i.type, objs)) return freakOut(t, i);
+          if (species.includes(a.speciesId)) return freakOut(t, a);
+        }
+        if (mobs && a instanceof Living && isAny(a.type, mobs)) return freakOut(t, a);
+      }
+    }
+  },
+  hear: (t, _speaker, out) => {
+    const o = t.owner;
+    if (o.earDeaf || Date.now() < (t.data.nextScare ?? 0) || o.hasTrait("fearless" as Trait)) return;
+    for (const w of phobias().words[t.data.type] ?? []) {
+      const re = wordRegex(w);
+      if (!re.test(out.text)) continue;
+      o.addTimer(() => freakOut(t, null, w), 10);
+      out.text = out.text.replace(re, (m) => `[${m}]`);
+      break;
+    }
+  },
+  speech: (t, out) => {
+    if (t.owner.hasTrait("fearless" as Trait)) return;
+    for (const w of phobias().words[t.data.type] ?? []) {
+      if (!wordRegex(w).test(out.text)) continue;
+      t.owner.toChat(`<span class='warning'>You can't bring yourself to say the word "<span class='phobia'>${w}</span>"!</span>`);
+      out.text = "";
+      return;
+    }
+  },
+};
+
+// ---- special (special.dm) ----
+const SP = "/datum/brain_trauma/special/";
+function godLine(kind: string): string {
+  let lists: Record<string, string[]> = {};
+  try {
+    lists = jsonStrings<Record<string, string[]>>("traumas.json");
+  } catch {
+    return "...";
+  }
+  const expand = (s: string, d = 0): string => s.replace(/@pick\((\w+)\)/g, (_m, k: string) => (d < 4 && lists[k]?.length ? expand(pick(lists[k]), d + 1) : ""));
+  return expand(pick(lists[`god_${kind}`] ?? lists.god_neutral ?? ["..."]));
+}
+B[SP + "godwoken"] = {
+  gain: (t) => void t.owner.traits.add("holy" as Trait),
+  lose: (t) => void t.owner.traits.delete("holy" as Trait),
+  life: (t) => {
+    const o = t.owner;
+    if (!prob(4)) return;
+    let kind = "neutral";
+    if (prob(33) && (o.stat === Stat.Unconscious || o.incapacitated())) kind = "unstun";
+    else if (prob(60) && o.health <= o.critThreshold) kind = "heal";
+    else if (prob(30) && o.intent === "harm") kind = "aggressive";
+    o.playSound("sound/magic/clockwork/invoke_general.ogg", 100, true, 5);
+    // voice_of_god(): the god speaks through you, loud enough for everyone
+    const line = godLine(kind);
+    o.visibleMessage(`<span class='colossus'><b>${o.name}</b> ${kind === "aggressive" ? "roars" : "booms"}, "${line}"</span>`);
+    if (kind === "unstun") { o.stunnedUntil = 0; o.knockdownUntil = 0; o.unconsciousUntil = 0; o.updateStat(); }
+  },
+};
+B[SP + "tenacity"] = {
+  gain: (t) => { t.owner.traits.add(Trait.NoSoftCrit); t.owner.traits.add(Trait.NoCritDamage); },
+  lose: (t) => { t.owner.traits.delete(Trait.NoSoftCrit); t.owner.traits.delete(Trait.NoCritDamage); },
+};
+B[SP + "death_whispers"] = {
+  life: (t) => {
+    if (t.data.active || !prob(2)) return;
+    t.data.active = true;
+    t.owner.traits.add("sixthsense" as Trait);
+    t.owner.addTimer(() => { t.owner.traits.delete("sixthsense" as Trait); t.data.active = false; }, rand(50, 300));
+  },
+  lose: (t) => void t.owner.traits.delete("sixthsense" as Trait),
+};
+B[SP + "psychotic_brawling"] = {
+  gain: (t) => {
+    // loaded on demand: the martial arts module pulls in the verb registry
+    void import("../combat/martial").then(({ newArt }) => {
+      const art = newArt("psychotic_brawling");
+      if (!art || !art.teach(t.owner, true)) {
+        t.owner.toChat("<span class='notice'>But your martial knowledge keeps you grounded.</span>");
+        cureTrauma(t, true);
+        return;
+      }
+      t.data.art = art;
+    });
+  },
+  lose: (t) => { (t.data.art as { remove(h: Human): void } | undefined)?.remove(t.owner); },
+};
+B[SP + "existential_crisis"] = {
+  life: (t) => {
+    const o = t.owner;
+    if (t.data.veil || Date.now() < (t.data.nextCrisis ?? 0) || !prob(3) || !o.loc?.isTurf()) return;
+    const turf = o.getTurf()!;
+    // fade out into an abstract holder for a while, then back to the same spot
+    const veil = world.spawn("/obj/effect/abstract/sync_holder/veil", turf);
+    veil.invisibility = 101;
+    t.data.veil = veil;
+    o.toChat(`<span class='warning'>${pick(["You stop thinking for a moment. Therefore you are not.", "To be or not to be...", "Why exist?", "You stop keeping it real.", "Your grip on existence slips.", "Do you even exist?", "You simply fade away."])}</span>`);
+    o.forceMove(veil);
+    t.data.nextCrisis = Date.now() + 60_000;
+    o.addTimer(() => fadeIn(t), rand(50, 450));
+  },
+  lose: (t) => fadeIn(t),
+};
+function fadeIn(t: Trauma) {
+  const veil = t.data.veil as Atom | undefined;
+  if (!veil) return;
+  t.data.veil = null;
+  if (t.owner.loc === veil) t.owner.forceMove(veil.getTurf());
+  veil.qdel();
+  t.owner.toChat("<span class='notice'>You fade back into reality.</span>");
+  t.data.nextCrisis = Date.now() + 60_000;
+}
+B[SP + "bluespace_prophet"] = {
+  life: (t) => {
+    const o = t.owner;
+    if (Date.now() < (t.data.nextPortal ?? 0)) return;
+    t.data.nextPortal = Date.now() + 10_000;
+    const me = o.getTurf();
+    if (!me) return;
+    const open = [...world.turfsInRange(me, 8)].filter((x) => !x.density && !x.contents.some((c) => c.density));
+    if (open.length < 2) return;
+    const first = pick(open);
+    const rest = open.filter((x) => Math.max(Math.abs(x.x - first.x), Math.abs(x.y - first.y)) > 3);
+    if (!rest.length) return;
+    const second = pick(rest);
+    const a = world.spawn<Atom & { linkedTo?: Atom; seer?: Human }>("/obj/effect/hallucination/simple/bluespace_stream", first);
+    const b = world.spawn<Atom & { linkedTo?: Atom; seer?: Human }>("/obj/effect/hallucination/simple/bluespace_stream", second);
+    for (const [x, y] of [[a, b], [b, a]] as const) {
+      x.linkedTo = y;
+      x.seer = o;
+      x.icon = "icons/effects/effects";
+      x.iconState = "bluestream";
+      x.layer = 4.1;
+      x.addTimer(() => x.qdel(), 300);
+    }
+  },
+};
+// clicking a bluespace stream you can see slips you through to its twin
+world.events.on("preClick", (user: Mob, target: Atom & { linkedTo?: Atom; seer?: Mob }, pre: { handled: boolean }) => {
+  if (!target.isType?.("/obj/effect/hallucination/simple/bluespace_stream") || target.seer !== user || !target.linkedTo || !user.adjacent(target)) return;
+  pre.handled = true;
+  user.toChat("<span class='notice'>You try to align with the bluespace stream...</span>");
+  void user.doAfter(20, target).then((ok) => {
+    if (!ok || !target.linkedTo || target.linkedTo.destroyed) return;
+    user.visibleMessage(`<span class='warning'>${user.name} ${pick(["slides sideways in an odd way, and disappears", "jumps into an unseen dimension", "is pulled into an invisible vortex, vanishing from sight"])}.</span>`);
+    user.forceMove(target.linkedTo.getTurf());
+    user.visibleMessage(`<span class='warning'>${user.name} ${pick(["silently fades in", "leaps out of thin air", "appears", "walks out of an invisible doorway", "slides out of a fold in spacetime"])}.</span>`, "<span class='notice'>...and find your way to the other side.</span>");
+  });
+});

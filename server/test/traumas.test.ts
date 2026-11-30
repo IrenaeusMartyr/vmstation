@@ -60,3 +60,36 @@ test("brain traumas", async () => {
   world.events.emit("cureTraumas", p, 4);
   assert.ok(p.hasTrait("paralysis_l_leg"), "absolute resilience survives even magic");
 });
+
+test("phobias and special traumas", async () => {
+  const { bootGame } = await import("../src/game/index");
+  const { world } = await import("../src/engine/world");
+  const T = await import("../src/game/medical/traumas");
+  await bootGame();
+  const t = [...world.level(world.stationZ)!.turfs].find((x: any) => x && x.isType("/turf/open/floor") && !x.isBlocked()) as any;
+  const h = world.spawn<any>("/mob/living/carbon/human", t);
+  const chat: string[] = [];
+  h.toChat = (m: string) => chat.push(m);
+  const ph = T.gainTrauma(h, "/datum/brain_trauma/mild/phobia/clowns")!;
+  assert.equal(ph.scanDesc, "phobia of clowns");
+  // saying the trigger word is impossible
+  const out = { text: "honk honk" };
+  world.events.emit("modifySpeech", h, out);
+  assert.equal(out.text, "");
+  // seeing clown shoes freaks you out
+  world.spawn("/obj/item/clothing/shoes/clown_shoes", t);
+  world.events.emit("lifeEnvironment", h, 2);
+  assert.ok(chat.some((m) => m.includes("clown shoes")), chat.join("|"));
+  // tenacity removes crit
+  T.gainTrauma(h, "/datum/brain_trauma/special/tenacity");
+  assert.ok(h.hasTrait("nosoftcrit"));
+  // death whispers: hear the dead for a while
+  const dw = T.gainTrauma(h, "/datum/brain_trauma/special/death_whispers")!;
+  const rnd = Math.random;
+  Math.random = () => 0;
+  world.events.emit("lifeEnvironment", h, 2);
+  Math.random = rnd;
+  assert.ok(h.hasTrait("sixthsense"));
+  T.cureTrauma(dw);
+  assert.ok(!h.hasTrait("sixthsense"));
+});

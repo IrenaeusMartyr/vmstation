@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 497 ported, 1868 typetree only, 563 not ported, 2928 files.
+Totals: 500 ported, 1866 typetree only, 562 not ported, 2928 files.
 
 ## code
 
@@ -342,7 +342,7 @@ Totals: 497 ported, 1868 typetree only, 563 not ported, 2928 files.
 | time_track.dm | not ported | 0 | - |
 | timer.dm | typetree only | 1 | - |
 | title.dm | not ported | 0 | - |
-| traumas.dm | not ported | 0 | - |
+| traumas.dm | ported | 0 | [src/game/medical/traumas.ts](../server/src/game/medical/traumas.ts) |
 | vis_overlays.dm | not ported | 0 | - |
 | vote.dm | typetree only | 1 | - |
 | weather.dm | not ported | 0 | - |
@@ -435,9 +435,9 @@ Totals: 497 ported, 1868 typetree only, 563 not ported, 2928 files.
 | imaginary_friend.dm | typetree only | 6 | - |
 | magic.dm | typetree only | 6 | - |
 | mild.dm | ported | 12 | [src/game/medical/traumas.ts](../server/src/game/medical/traumas.ts) |
-| phobia.dm | typetree only | 19 | - |
+| phobia.dm | ported | 19 | [src/game/medical/traumas.ts](../server/src/game/medical/traumas.ts) |
 | severe.dm | ported | 11 | [src/game/medical/traumas.ts](../server/src/game/medical/traumas.ts) |
-| special.dm | typetree only | 12 | - |
+| special.dm | ported | 12 | [src/game/medical/traumas.ts](../server/src/game/medical/traumas.ts) |
 | split_personality.dm | typetree only | 4 | - |
 
 ## code/datums/components

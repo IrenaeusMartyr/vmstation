@@ -134,7 +134,9 @@ export function deadchatBroadcast(message: string, speaker = "") {
   const html = `<span class='game deadsay'><span class='prefix'>DEAD:</span> ${speaker ? `<span class='name'>${escapeHtml(speaker)}</span>` : ""}${escapeHtml(message)}</span>`;
   for (const pl of world.players) {
     const m = pl.mob;
-    if (pl.isAdmin() || (m && (m.stat === Stat.Dead || m instanceof Observer))) pl.toChat(html, ChatType.Deadchat);
+    // TRAIT_SIXTHSENSE (the death whispers trauma) lets the living hear the dead
+    const sixth = !!(m as { traits?: Set<string> } | null)?.traits?.has("sixthsense");
+    if (pl.isAdmin() || (m && (m.stat === Stat.Dead || m instanceof Observer || sixth))) pl.toChat(html, ChatType.Deadchat);
   }
 }
 
@@ -217,6 +219,8 @@ export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say"
   }
   if (!text) return;
   text = applyAccents(mob, text.slice(0, 1024));
+  // a trauma (a phobia's trigger word) can swallow the whole message
+  if (!text.trim()) return;
   text = text.charAt(0).toUpperCase() + text.slice(1);
   if (!/[.!?~]$/.test(text)) text += ".";
   log(mode === "whisper" ? LogCategory.Whisper : LogCategory.Say, `${mob.ckey ?? "npc"}/${mob.name}: ${radio ? `[${radio}] ` : ""}${text}`);
