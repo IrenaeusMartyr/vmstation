@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 832 ported, 1551 typetree only, 545 not ported, 2928 files.
+Totals: 834 ported, 1549 typetree only, 545 not ported, 2928 files.
 
 ## code
 
@@ -919,7 +919,7 @@ Totals: 832 ported, 1551 typetree only, 545 not ported, 2928 files.
 | Sleeper.dm | ported | 5 | [src/game/antag/clock_extras.ts](../server/src/game/antag/clock_extras.ts), [src/game/medical/medical.ts](../server/src/game/medical/medical.ts) |
 | _machinery.dm | ported | 1 | [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/kitchen/kitchen.ts](../server/src/game/kitchen/kitchen.ts), [src/game/machinery/construction.ts](../server/src/game/machinery/construction.ts), [src/game/machinery/machinery.ts](../server/src/game/machinery/machinery.ts), [src/game/research/xenobiology.ts](../server/src/game/research/xenobiology.ts) |
 | ai_slipper.dm | ported | 1 | [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts) |
-| airlock_control.dm | ported | 5 | [src/game/machinery/doors.ts](../server/src/game/machinery/doors.ts) |
+| airlock_control.dm | ported | 5 | [src/game/atmos/incinerator.ts](../server/src/game/atmos/incinerator.ts), [src/game/machinery/doors.ts](../server/src/game/machinery/doors.ts) |
 | announcement_system.dm | ported | 1 | [src/game/machinery/announcer.ts](../server/src/game/machinery/announcer.ts) |
 | aug_manipulator.dm | ported | 1 | [src/game/machinery/service_machines.ts](../server/src/game/machinery/service_machines.ts) |
 | autolathe.dm | ported | 1 | [src/game/research/research.ts](../server/src/game/research/research.ts) |
@@ -1041,7 +1041,7 @@ Totals: 832 ported, 1551 typetree only, 545 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | access_controller.dm | ported | 3 | [src/game/machinery/access_controller.ts](../server/src/game/machinery/access_controller.ts) |
-| airlock_controller.dm | typetree only | 5 | - |
+| airlock_controller.dm | ported | 5 | [src/game/atmos/incinerator.ts](../server/src/game/atmos/incinerator.ts) |
 | embedded_controller_base.dm | typetree only | 3 | - |
 | simple_vent_controller.dm | typetree only | 2 | - |
 
@@ -2433,7 +2433,7 @@ Totals: 832 ported, 1551 typetree only, 545 not ported, 2928 files.
 |---|---|---|---|
 | binary_devices.dm | typetree only | 1 | - |
 | circulator.dm | typetree only | 2 | - |
-| dp_vent_pump.dm | typetree only | 15 | - |
+| dp_vent_pump.dm | ported | 15 | [src/game/atmos/incinerator.ts](../server/src/game/atmos/incinerator.ts) |
 | passive_gate.dm | ported | 3 | [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts) |
 | pump.dm | ported | 6 | [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts), [src/game/atmos/portable.ts](../server/src/game/atmos/portable.ts) |
 | valve.dm | ported | 12 | [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts) |

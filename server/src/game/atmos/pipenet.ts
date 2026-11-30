@@ -213,7 +213,7 @@ class PipenetSubsystem extends Subsystem {
 export const SSpipenet = Master.add(new PipenetSubsystem());
 
 // ---- components ----
-abstract class Component extends Machinery {
+export abstract class Component extends Machinery {
   on = false;
   pipingLayer = 2;
   override powerChange() {
