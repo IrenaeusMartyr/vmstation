@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 553 ported, 1815 typetree only, 560 not ported, 2928 files.
+Totals: 554 ported, 1814 typetree only, 560 not ported, 2928 files.
 
 ## code
 
@@ -3624,7 +3624,7 @@ Totals: 553 ported, 1815 typetree only, 560 not ported, 2928 files.
 | constructs.dm | typetree only | 16 | - |
 | corpse.dm | typetree only | 27 | - |
 | damage_procs.dm | not ported | 0 | - |
-| parrot.dm | typetree only | 4 | - |
+| parrot.dm | ported | 4 | [src/game/mobs/animals/parrot.ts](../server/src/game/mobs/animals/parrot.ts) |
 | shade.dm | typetree only | 1 | - |
 | simple_animal.dm | ported | 1 | [src/game/mobs/animals/pets.ts](../server/src/game/mobs/animals/pets.ts), [src/game/mobs/simple.ts](../server/src/game/mobs/simple.ts) |
 | status_procs.dm | not ported | 0 | - |
