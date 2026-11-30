@@ -1,5 +1,5 @@
-// jukeboxes. the og streamed .ogg files from config/jukebox_music to everyone in range. we do the same
-// with urls from appsettings (songs you host urself or youtube links), since we can't ship copyrighted tunes.
+// jukeboxes. the og streamed .ogg files from config/jukebox_music to everyone in range. we do the same with
+// song urls (direct .ogg/.mp3 links or youtube links), listed below.
 // plus the LOST RADIO (feature list): a pink jukebox at the russian DJ station that only plays lost media
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -10,10 +10,19 @@ import type { Player } from "../../net/player";
 import { S2C } from "@vmstation/shared";
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
 import { registerUI } from "../ui";
-import { settings, type JukeboxSong } from "../../config";
+import type { JukeboxSong } from "../../config";
 import { log, LogCategory } from "../../log";
 
 const RANGE = 10;
+
+/** the station jukebox playlist. songs with an empty url are hidden */
+export const SONGS: JukeboxSong[] = [];
+
+/** the Lost Radio: lost media only */
+export const LOST_RADIO: JukeboxSong[] = [
+  { title: "Ulterior Motives", url: "https://www.youtube.com/watch?v=muupHD0dUSM" },
+  { title: "Subways of Your Mind", url: "https://www.youtube.com/watch?v=tnpU0j-vo4Y" },
+];
 
 export class Jukebox extends Machinery {
   override type = "/obj/machinery/jukebox";
@@ -23,7 +32,7 @@ export class Jukebox extends Machinery {
   listeners = new Set<Player>();
 
   playlist(): JukeboxSong[] {
-    return settings.jukebox.songs.filter((s) => s.url);
+    return SONGS.filter((s) => s.url);
   }
 
   override attackHand(user: Mob) {
@@ -34,7 +43,7 @@ export class Jukebox extends Machinery {
     }
     const songs = this.playlist();
     if (!songs.length) {
-      user.toChat(`<span class='warning'>${escapeHtml(this.name)} has no songs loaded. (The server owner can add some in appsettings.json.)</span>`);
+      user.toChat(`<span class='warning'>${escapeHtml(this.name)} has no songs loaded.</span>`);
       return true;
     }
     const options = [...(this.active ? [{ id: "stop", name: "■ Stop" }] : []), ...songs.map((s, i) => ({ id: String(i), name: `${this.active && i === this.selection ? "▶ " : ""}${s.title}` }))];
@@ -100,7 +109,7 @@ export class Jukebox extends Machinery {
 export class LostRadio extends Jukebox {
   override type = "/obj/machinery/jukebox/lost_radio";
   override playlist() {
-    return settings.jukebox.lostRadio.filter((s) => s.url);
+    return LOST_RADIO.filter((s) => s.url);
   }
 }
 defineType("/obj/machinery/jukebox/lost_radio", "/obj/machinery/jukebox", {

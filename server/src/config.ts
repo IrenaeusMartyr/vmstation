@@ -22,7 +22,6 @@ export interface AppSettings {
     /** away mission maps (paths under server/data/maps), one gets picked each boot. empty = no gateway trips */
     awayMissions: string[]; gatewayDelayMinutes: number };
   /** songs are urls (direct .ogg/.mp3 or youtube). we can't ship copyrighted music, so bring your own */
-  jukebox: { songs: JukeboxSong[]; lostRadio: JukeboxSong[] };
 }
 export interface JukeboxSong { title: string; url: string; lengthSeconds?: number }
 
