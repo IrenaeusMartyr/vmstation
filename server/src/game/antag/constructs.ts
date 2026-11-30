@@ -313,6 +313,12 @@ export class Construct extends HostileAnimal {
   }
   /** Clicking a construct or shade you can mend repairs it */
   unarmedAttackSpecial(target: Atom): boolean {
+    // Artificers also mend the cult's structures
+    const structure = target as Atom & { cultRepairable?: boolean; cultRepair?(by: Living): void };
+    if (this.canRepairConstructs && structure.cultRepairable && !this.holy) {
+      structure.cultRepair?.(this);
+      return true;
+    }
     if (!this.canRepairConstructs || !(target instanceof Construct || target instanceof Shade)) return false;
     if (target === (this as Atom) && !this.canRepairSelf) return false;
     if (target instanceof Construct && target.holy !== this.holy) return false;

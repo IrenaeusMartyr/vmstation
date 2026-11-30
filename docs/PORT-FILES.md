@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 665 ported, 1706 typetree only, 557 not ported, 2928 files.
+Totals: 667 ported, 1704 typetree only, 557 not ported, 2928 files.
 
 ## code
 
@@ -1475,7 +1475,7 @@ Totals: 665 ported, 1706 typetree only, 557 not ported, 2928 files.
 | leather.dm | typetree only | 18 | - |
 | light.dm | typetree only | 1 | - |
 | mineral.dm | typetree only | 17 | - |
-| sheet_types.dm | ported | 40 | [src/game/items/items.ts](../server/src/game/items/items.ts) |
+| sheet_types.dm | ported | 40 | [src/game/antag/cult_structures.ts](../server/src/game/antag/cult_structures.ts), [src/game/items/items.ts](../server/src/game/items/items.ts) |
 | sheets.dm | typetree only | 1 | - |
 
 ## code/game/objects/items/stacks/tiles
@@ -1549,7 +1549,7 @@ Totals: 665 ported, 1706 typetree only, 557 not ported, 2928 files.
 | fluff.dm | typetree only | 35 | - |
 | fugitive_role_spawners.dm | typetree only | 7 | - |
 | ghost_role_spawners.dm | ported | 33 | [src/game/mob_spawn.ts](../server/src/game/mob_spawn.ts) |
-| girders.dm | ported | 5 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
+| girders.dm | ported | 5 | [src/game/antag/cult_structures.ts](../server/src/game/antag/cult_structures.ts), [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 | grille.dm | ported | 4 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 | guillotine.dm | typetree only | 1 | - |
 | guncase.dm | ported | 3 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
@@ -1714,7 +1714,7 @@ Totals: 665 ported, 1706 typetree only, 557 not ported, 2928 files.
 | misc_floor.dm | typetree only | 31 | - |
 | plasteel_floor.dm | typetree only | 48 | - |
 | plating.dm | ported | 2 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
-| reinf_floor.dm | typetree only | 11 | - |
+| reinf_floor.dm | ported | 11 | [src/game/antag/cult_structures.ts](../server/src/game/antag/cult_structures.ts) |
 
 ## code/game/turfs/simulated/floor/plating
 
@@ -2140,7 +2140,7 @@ Totals: 665 ported, 1706 typetree only, 557 not ported, 2928 files.
 | cult.dm | typetree only | 5 | - |
 | cult_comms.dm | typetree only | 9 | - |
 | cult_items.dm | ported | 36 | [src/game/antag/cult_items.ts](../server/src/game/antag/cult_items.ts), [src/game/antag/cult_runes.ts](../server/src/game/antag/cult_runes.ts) |
-| cult_structures.dm | typetree only | 6 | - |
+| cult_structures.dm | ported | 6 | [src/game/antag/cult_structures.ts](../server/src/game/antag/cult_structures.ts) |
 | ritual.dm | not ported | 0 | - |
 | rune_spawn_action.dm | typetree only | 4 | - |
 | runes.dm | ported | 12 | [src/game/antag/cult_runes.ts](../server/src/game/antag/cult_runes.ts) |
