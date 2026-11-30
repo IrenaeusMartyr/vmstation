@@ -525,3 +525,16 @@ registerWindow("powermonitor", (c) => {
   for (const a of d.apcs) t.append(h("tr", null, h("td", null, a.name), h("td", { class: a.charge !== null && a.charge < 20 ? "bad" : "" }, a.charge === null ? "N/C" : `${a.charge}%`), h("td", null, `${a.load} W`), h("td", null, a.equip), h("td", null, a.light), h("td", null, a.environ)));
   c.body.append(h("div", { class: "section" }, `Total power: ${d.supply} W`, h("br"), `Total load: ${d.demand} W`), t);
 });
+
+// suit storage unit
+registerWindow("ssu", (c) => {
+  const d = c.data;
+  if (d.uv) return void c.body.append(h("div", { class: "bad" }, "Decontaminating..."));
+  c.body.append(h("div", { class: "row" },
+    h("button", { disabled: d.locked, onclick: () => c.act("door") }, d.open ? "Close Door" : "Open Door"),
+    h("button", { disabled: d.open, onclick: () => c.act("lock") }, d.locked ? "Unlock" : "Lock"),
+    h("button", { disabled: d.open || d.locked, onclick: () => c.act("uv") }, "Disinfect")));
+  if (d.occupied) c.body.append(h("div", { class: "bad" }, "Biological entity detected in contents!"));
+  if (d.open) c.body.append(h("div", { class: "section" }, ...d.items.map((i: any) => h("div", { class: "row" }, `${i.slot[0].toUpperCase()}${i.slot.slice(1)}: `, i.name ? h("button", { onclick: () => c.act("dispense", { slot: i.slot }) }, i.name) : h("span", { class: "dim" }, "Empty")))));
+  else c.body.append(h("div", { class: "dim" }, "The door is closed."));
+});

@@ -118,6 +118,7 @@ import "./medical/ivdrip";
 import "./machinery/keycard_auth";
 import "./atmos/portable";
 import "./machinery/monitors";
+import "./machinery/suit_storage";
 import "./objects/furniture";
 import "./mobs/spacemove";
 import "./objects/ladders";
