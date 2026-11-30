@@ -15,7 +15,9 @@ import { DATA } from "../../config";
 import { info, warn, log } from "../../log";
 import { Space } from "../turfs/turfs";
 import { Living } from "../mobs/living";
-import { SSair } from "../atmos/air";
+import { SSair, airOf } from "../atmos/air";
+import type { GasMixture } from "../atmos/gas";
+import { OpenTurf } from "../turfs/turfs";
 
 const ANGLE: Record<number, number> = { [NORTH]: 0, [EAST]: 90, [SOUTH]: 180, [WEST]: 270 };
 const DIR_AT: Record<number, number> = { 0: NORTH, 90: EAST, 180: SOUTH, 270: WEST };
@@ -117,12 +119,12 @@ export class Shuttle {
     const angle = (ANGLE[dir] ?? 0) - (ANGLE[this.templateDir] ?? 0);
     const deltaAngle = angle - this.angle;
     // 1. collect what's on the shuttle now
-    const cargo: { tile: Tile; type: string; vars: Record<string, unknown>; area: Area; things: Movable[] }[] = [];
+    const cargo: { tile: Tile; type: string; vars: Record<string, unknown>; area: Area; things: Movable[]; air: GasMixture | null }[] = [];
     for (const tile of this.tiles) {
       const [ox, oy] = this.worldPos(tile);
       const t = world.turfAt(ox, oy, this.z);
       if (!t) continue;
-      cargo.push({ tile, type: t.type, vars: { dir: t.dir, decals: (t as any).decals }, area: t.area, things: [...t.contents] as Movable[] });
+      cargo.push({ tile, type: t.type, vars: { dir: t.dir, decals: (t as any).decals }, area: t.area, things: [...t.contents] as Movable[], air: airOf(t)?.copy() ?? null });
     }
     // 2. put the old spot back the way it was
     for (const c of cargo) {
@@ -152,6 +154,8 @@ export class Shuttle {
       }
       const fresh = t.changeTurf(c.type, { dir: rotateDir(Number(c.vars.dir) || 2, deltaAngle) });
       if (Array.isArray(c.vars.decals)) (fresh as any).decals = c.vars.decals;
+      // the air on the shuttle comes along for the ride
+      if (fresh instanceof OpenTurf && c.air) fresh.air = c.air;
       setArea(fresh, c.area);
       for (const m of c.things) {
         m.loc = fresh;
@@ -248,7 +252,11 @@ export class Shuttle {
     world.pendingInit = [];
     for (const a of pending) a.initialize();
     for (const a of pending) (a as any).lateInitialize?.();
-    for (const t of sh.turfs()) SSair.update(t);
+    // fresh templates get their proper initial air (they replaced space, which would make them vacuum)
+    for (const t of sh.turfs()) {
+      SSair.setupTurf(t);
+      SSair.update(t);
+    }
     info(`loaded shuttle ${id} (${file}) at ${dock.mapId}`);
     return sh;
   }
