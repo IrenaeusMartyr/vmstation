@@ -291,6 +291,8 @@ export class Construct extends HostileAnimal {
     this.holy = this.type.endsWith("/angelic");
     this.setupAbilities();
     for (const a of this.abilities) this.addAction({ id: `construct_${a.id}`, name: a.name, icon: a.icon, state: a.state, bg: "bg_cult", use: () => this.useAbility(a) });
+    // The rune each kind can summon (cult_runes.ts)
+    world.events.emit("constructCreated", this);
   }
   setupAbilities() {}
   useAbility(a: ConstructAbility) {

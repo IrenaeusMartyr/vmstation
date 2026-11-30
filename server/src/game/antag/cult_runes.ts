@@ -601,6 +601,26 @@ export class Rune extends Effect {
 // ---- scribing with the ritual dagger ----
 export class RitualDagger extends CultBlade {
   override type = "/obj/item/melee/cultblade/dagger";
+  override examine(user: Mob) {
+    const out = super.examine(user);
+    if (isCultist(user) || user instanceof Observer) out.push("<span class='cult'>The scriptures of the Geometer. Allows the scribing of runes and access to the knowledge archives of the cult of Nar'Sie.<br>Striking a cult structure will unanchor or reanchor it.<br>Striking another cultist with it will purge holy water from them.<br>Striking a noncultist, however, will tear their flesh.</span>");
+    return out;
+  }
+  /** A cultist struck with the dagger has the holy water purged from them (turned unholy) */
+  override attack(target: Mob, user: Mob) {
+    if (isCultist(target)) {
+      const r = (target as Living & { reagents?: { amount(p: string): number; remove(p: string, n: number): number; add(p: string, n: number): number } }).reagents;
+      const holy = r?.amount("/datum/reagent/water/holywater") ?? 0;
+      if (r && holy > 0) {
+        user.toChat(`<span class='cult'>You remove the taint from ${e(target.name)}.</span>`);
+        r.remove("/datum/reagent/water/holywater", holy);
+        r.add("/datum/reagent/fuel/unholywater", holy);
+        log(LogCategory.Attack, `${user.ckey} purged the holy water from ${target.ckey ?? target.name}`);
+      }
+      return;
+    }
+    super.attack(target, user);
+  }
   override attackSelf(user: Mob) {
     if (!isCultist(user)) return user.toChat("<span class='warning'>You can't make sense of the markings on the blade.</span>");
     user.client?.openWindow({ id: "picker:cultrune", kind: "picker", title: "Scribe Rune", width: 360, height: 420, data: { ui: "cultrune", action: "scribe", arg: "rune", options: RUNE_DEFS.map((d) => ({ id: d.id, name: `${d.name} - ${d.desc}` })) } });
@@ -642,6 +662,11 @@ registerUI("cultrune", async (p, action, params) => {
     return scribe(u, id);
   }
   if (action === "keyword" && u instanceof Human) return scribe(u, String(params.rune), String(params.text ?? "").trim().slice(0, 30));
+  if (action === "construct_keyword") {
+    const word = String(params.text ?? "").trim().slice(0, 30);
+    if (word) void constructRune(u, "teleport", word);
+    return;
+  }
   const rune = world.get(Number(params.rune));
   if (!(rune instanceof Rune) || !u.adjacent(rune)) return;
   if (action === "teleport") {
@@ -665,6 +690,50 @@ registerUI("cultrune", async (p, action, params) => {
     if (params.choice === "ghost") await rune.manifestGhost(u);
     else if (params.choice === "ascend") rune.ascend(u);
   }
+});
+
+// ---- constructs summoning runes (rune_spawn_action.dm) ----
+const CONSTRUCT_RUNES: { path: string; kind: string; name: string; state: string; word: string; color: string }[] = [
+  { path: "/mob/living/simple_animal/hostile/construct/armored", kind: "wall", name: "Summon Barrier Rune", state: "barrier", word: "rune4", color: COLORS.darkred },
+  { path: "/mob/living/simple_animal/hostile/construct/wraith", kind: "teleport", name: "Summon Teleport Rune", state: "telerune", word: "rune2", color: COLORS.teleport },
+  { path: "/mob/living/simple_animal/hostile/construct/builder", kind: "raise_dead", name: "Summon Revive Rune", state: "revive", word: "rune1", color: COLORS.mediumred },
+];
+const runeCooldowns = new WeakMap<Mob, number>();
+/** Summon Rune: after a delay, a rune appears under the construct as though it had been there all along */
+export async function constructRune(c: Living, kind: string, keyword = "") {
+  const spec = CONSTRUCT_RUNES.find((r) => r.kind === kind);
+  const t = c.getTurf();
+  if (!spec || !t || !isCultist(c) || (runeCooldowns.get(c) ?? 0) > Date.now()) return null;
+  if (t.isType("/turf/open/space")) return c.toChat("<span class='warning'>You cannot scribe runes in space!</span>"), null;
+  if (t.contents.some((x) => x instanceof Rune)) return c.toChat("<span class='cult'>There is already a rune here.</span>"), null;
+  const lvl = world.level(t.z);
+  if (t.z !== world.stationZ && lvl?.trait !== "mining" && lvl?.trait !== "lavaland") return c.toChat("<span class='warning'>The veil is not weak enough here.</span>"), null;
+  const fx = [`/obj/effect/temp_visual/cult/rune_spawn`, `/obj/effect/temp_visual/cult/rune_spawn/${spec.word}`, `/obj/effect/temp_visual/cult/rune_spawn/${spec.word}/inner`, `/obj/effect/temp_visual/cult/rune_spawn/${spec.word}/center`].map((p) => world.spawn(p, t, { color: spec.color }));
+  runeCooldowns.set(c, Date.now() + 180_000);
+  t.playSound("sound/magic/enter_blood.ogg", 100);
+  // Engraved floor halves the time
+  const ok = await c.doAfter(t.isType("/turf/open/floor/engine/cult") ? 30 : 60, c);
+  if (!ok || c.getTurf() !== t || t.contents.some((x) => x instanceof Rune)) {
+    for (const f of fx) if (!f.destroyed) f.qdel();
+    runeCooldowns.delete(c);
+    return null;
+  }
+  const rune = world.spawn<Rune>("/obj/effect/rune", t);
+  rune.setup(kind, keyword);
+  if (kind === "wall") rune.setBarrier(true);
+  return rune;
+}
+world.events.on("constructCreated", (c: Living) => {
+  const spec = CONSTRUCT_RUNES.find((r) => c.type === r.path || c.type.startsWith(`${r.path}/`));
+  if (!spec || c.type.endsWith("/hostile")) return;
+  c.addAction({ id: "construct_summon_rune", name: spec.name, icon: "icons/mob/actions/actions_cult", state: spec.state, bg: "bg_demon", use: () => {
+    if (!isCultist(c)) return;
+    if (spec.kind === "teleport") {
+      c.client?.openWindow({ id: "construnekey", kind: "textinput", title: "Words of Power", width: 300, height: 160, data: { ui: "cultrune", action: "construct_keyword", arg: "text", prompt: "Enter a keyword for the new rune.", maxLength: 30 } });
+      return;
+    }
+    void constructRune(c, spec.kind);
+  } });
 });
 
 registerType("/obj/effect/rune", Rune);

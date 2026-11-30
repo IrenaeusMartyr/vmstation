@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 670 ported, 1702 typetree only, 556 not ported, 2928 files.
+Totals: 671 ported, 1701 typetree only, 556 not ported, 2928 files.
 
 ## code
 
@@ -2142,7 +2142,7 @@ Totals: 670 ported, 1702 typetree only, 556 not ported, 2928 files.
 | cult_items.dm | ported | 36 | [src/game/antag/cult_items.ts](../server/src/game/antag/cult_items.ts), [src/game/antag/cult_runes.ts](../server/src/game/antag/cult_runes.ts) |
 | cult_structures.dm | ported | 6 | [src/game/antag/cult_structures.ts](../server/src/game/antag/cult_structures.ts) |
 | ritual.dm | not ported | 0 | - |
-| rune_spawn_action.dm | typetree only | 4 | - |
+| rune_spawn_action.dm | ported | 4 | [src/game/antag/cult_runes.ts](../server/src/game/antag/cult_runes.ts) |
 | runes.dm | ported | 12 | [src/game/antag/cult_runes.ts](../server/src/game/antag/cult_runes.ts) |
 
 ## code/modules/antagonists/devil

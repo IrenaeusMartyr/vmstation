@@ -79,5 +79,22 @@ test("blood cult runes and constructs", async () => {
   const jug = makeNewConstruct("/mob/living/simple_animal/hostile/construct/armored", shade, a, false, here);
   assert.ok(jug && isCultist(jug) && shade.destroyed, "a cult juggernaut");
   assert.ok(jug!.actions.some((x: any) => x.name === "Shield"), "with its abilities");
+  assert.ok(jug!.actions.some((x: any) => x.id === "construct_summon_rune" && x.name === "Summon Barrier Rune"), "and its rune");
+
+  // A construct summons its rune where it stands
+  const { constructRune } = await import("../src/game/antag/cult_runes");
+  (jug as any).doAfter = async () => true;
+  jug!.forceMove(at(3));
+  for (const r of at(3).contents.filter((c: any) => c.isType("/obj/effect/rune"))) r.qdel();
+  const barrier = await constructRune(jug as any, "wall");
+  assert.ok(barrier && barrier.kind === "wall" && barrier.density, "an active barrier rune");
+  assert.equal(await constructRune(jug as any, "wall"), null, "then a cooldown");
+
+  // The dagger purges holy water from a fellow cultist
+  a.reagents.add("/datum/reagent/water/holywater", 10);
+  const knife = world.spawn<any>("/obj/item/melee/cultblade/dagger", here);
+  knife.attack(a, b);
+  assert.equal(a.reagents.amount("/datum/reagent/water/holywater"), 0, "purged");
+  assert.ok(a.reagents.amount("/datum/reagent/fuel/unholywater") > 0, "and made unholy");
   for (const m of [a, b, crew]) m.client = null;
 });
