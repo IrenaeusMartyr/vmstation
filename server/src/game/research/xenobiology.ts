@@ -6,6 +6,7 @@ import { Mob, Stat } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
+import { resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
 import { Processor } from "../kitchen/kitchen";
@@ -225,6 +226,9 @@ export class SentiencePotion extends SlimePotion {
     if (this.beingUsed) return;
     if (!(target instanceof SimpleAnimal) || target.ckey) return void user.toChat(`<span class='warning'>${e(target.name)} is already too intelligent for this to work!</span>`);
     if (target.stat) return void user.toChat(`<span class='warning'>${e(target.name)} is dead!</span>`);
+    // Organic potions for animals, the minebot AI upgrade for minebots
+    const kind = (path: string) => Number((resolvedVars(path) as { sentienceType?: number }).sentienceType ?? 1);
+    if (kind(target.type) !== kind(this.type)) return void user.toChat(`<span class='warning'>${e(this.name)} won't work on ${e(target.name)}.</span>`);
     user.toChat(`<span class='notice'>You offer ${e(this.name)} to ${e(target.name)}...</span>`);
     this.beingUsed = true;
     this.target = target;

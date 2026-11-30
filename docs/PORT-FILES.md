@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 610 ported, 1759 typetree only, 559 not ported, 2928 files.
+Totals: 611 ported, 1758 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -3274,7 +3274,7 @@ Totals: 610 ported, 1759 typetree only, 559 not ported, 2928 files.
 | machine_unloading.dm | ported | 1 | [src/game/mining/processing.ts](../server/src/game/mining/processing.ts) |
 | machine_vending.dm | ported | 6 | [src/game/mining/mining.ts](../server/src/game/mining/mining.ts) |
 | mine_items.dm | typetree only | 7 | - |
-| minebot.dm | typetree only | 9 | - |
+| minebot.dm | ported | 9 | [src/game/mining/minebot.ts](../server/src/game/mining/minebot.ts) |
 | mint.dm | ported | 1 | [src/game/mining/processing.ts](../server/src/game/mining/processing.ts) |
 | money_bag.dm | typetree only | 1 | - |
 | ores_coins.dm | ported | 25 | [src/game/items/office.ts](../server/src/game/items/office.ts), [src/game/mining/mining.ts](../server/src/game/mining/mining.ts) |
