@@ -108,6 +108,7 @@ export class RobotSuit extends Item {
         borg.showLaws();
       }
       user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} slots the positronic brain into the frame. ${escapeHtml(borg.name)} whirs to life!</span>`);
+      world.events.emit("cyborgBuilt", borg, item);
       log(LogCategory.Game, `${user.ckey} built cyborg ${borg.name} for ${p.ckey}`);
       this.qdel();
       return true;

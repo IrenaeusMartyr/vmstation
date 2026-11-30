@@ -1,0 +1,65 @@
+// Soul vessels, the soothing sleeper and the ratvarian camera observer
+import { test } from "node:test";
+import assert from "node:assert";
+
+process.env.VMSTATION_ENV = "testing";
+
+test("clockwork extras", async () => {
+  const { bootGame } = await import("../src/game/index");
+  const { world } = await import("../src/engine/world");
+  const { Stat } = await import("../src/engine/mob");
+  const cc = await import("../src/game/antag/clockcult");
+  const ex = await import("../src/game/antag/clock_extras");
+  await bootGame();
+  const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
+  let here: any = null;
+  for (const t of world.level(world.stationZ)!.turfs) {
+    if (t && t.area.type.includes("hallway") && free(t) && [1, 2, 3].every((dx) => free(world.turfAt(t!.x + dx, t!.y, t!.z)))) { here = t; break; }
+  }
+  const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
+  const stub = () => new Proxy({}, { get: () => () => {} }) as any;
+  const human = (dx: number, ckey: string) => {
+    const h = world.spawn<any>("/mob/living/carbon/human", at(dx));
+    h.client = stub();
+    h.ckey = ckey;
+    h.doAfter = async () => true;
+    return h;
+  };
+  const s = human(0, "servant");
+  cc.addServant(s, true);
+
+  // A soul vessel claims the mind of a fallen heretic
+  const vessel = world.spawn<any>("/obj/item/mmi/posibrain/soul_vessel", at(0));
+  const heretic = human(1, "heretic");
+  heretic.paralyze(100);
+  heretic.unconscious(100);
+  assert.ok(vessel.attack(heretic, s));
+  assert.equal(vessel.ghostCkey, "heretic", "the mind is trapped");
+  assert.equal(heretic.stat, Stat.Dead);
+  // Non-servants can't use one
+  const crew = human(2, "crew");
+  vessel.ghostCkey = null;
+  vessel.attackSelf(crew);
+  assert.equal(vessel.searchingUntil, 0, "nothing happens");
+
+  // The soothing sleeper spends vitality to heal
+  const sleeper = world.spawn<any>("/obj/machinery/sleeper/clockwork", at(3));
+  const patient = human(3, "patient");
+  patient.adjustBruteLoss(30);
+  sleeper.occupant = patient;
+  cc.clockState.vitality = 50;
+  for (let i = 0; i < 4; i++) world.events.emit("clockProcess");
+  assert.ok(patient.getBruteLoss() < 30 && cc.clockState.vitality < 50, "healed with vitality");
+
+  // The camera observer warps a servant from Reebe to where the eye looks
+  cc.loadReebe();
+  const cam = world.spawn<any>("/obj/machinery/computer/camera_advanced/ratvar", cc.clockState.servantSpawns[0]);
+  s.forceMove(cc.clockState.servantSpawns[0]);
+  assert.ok(cam.attackHand(s) && s.eye === cam.eyeobj, "looking at the station");
+  cam.eyeobj.forceMove(at(1));
+  cc.clockState.servantsActive = true;
+  await cam.warp(s);
+  assert.equal(s.getTurf(), at(1), "warped down");
+  assert.ok(!cam.attackHand(crew) || crew.eye !== cam.eyeobj, "heretics can't use it");
+  void ex;
+});

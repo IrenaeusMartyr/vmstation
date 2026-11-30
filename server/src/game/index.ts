@@ -174,6 +174,7 @@ import "./antag/clockcult";
 import "./antag/clock_slab";
 import "./antag/clock_scripts";
 import "./antag/clock_apps";
+import "./antag/clock_extras";
 import "./mobs/guardian";
 import "./items/fantasy";
 import "./antag/revenant";

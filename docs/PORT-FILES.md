@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 775 ported, 1606 typetree only, 547 not ported, 2928 files.
+Totals: 777 ported, 1604 typetree only, 547 not ported, 2928 files.
 
 ## code
 
@@ -916,7 +916,7 @@ Totals: 775 ported, 1606 typetree only, 547 not ported, 2928 files.
 |---|---|---|---|
 | Beacon.dm | typetree only | 1 | - |
 | PDApainter.dm | typetree only | 1 | - |
-| Sleeper.dm | ported | 5 | [src/game/medical/medical.ts](../server/src/game/medical/medical.ts) |
+| Sleeper.dm | ported | 5 | [src/game/antag/clock_extras.ts](../server/src/game/antag/clock_extras.ts), [src/game/medical/medical.ts](../server/src/game/medical/medical.ts) |
 | _machinery.dm | ported | 1 | [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/kitchen/kitchen.ts](../server/src/game/kitchen/kitchen.ts), [src/game/machinery/construction.ts](../server/src/game/machinery/construction.ts), [src/game/machinery/machinery.ts](../server/src/game/machinery/machinery.ts), [src/game/research/xenobiology.ts](../server/src/game/research/xenobiology.ts) |
 | ai_slipper.dm | ported | 1 | [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts) |
 | airlock_control.dm | ported | 5 | [src/game/machinery/doors.ts](../server/src/game/machinery/doors.ts) |
@@ -994,7 +994,7 @@ Totals: 775 ported, 1606 typetree only, 547 not ported, 2928 files.
 | atmos_control.dm | ported | 20 | [src/game/atmos/atmos_control.ts](../server/src/game/atmos/atmos_control.ts) |
 | buildandrepair.dm | ported | 1 | [src/game/machinery/construction.ts](../server/src/game/machinery/construction.ts) |
 | camera.dm | ported | 22 | [src/game/machinery/consoles.ts](../server/src/game/machinery/consoles.ts) |
-| camera_advanced.dm | typetree only | 7 | - |
+| camera_advanced.dm | ported | 7 | [src/game/antag/clock_extras.ts](../server/src/game/antag/clock_extras.ts) |
 | card.dm | ported | 7 | [src/game/machinery/idconsole.ts](../server/src/game/machinery/idconsole.ts) |
 | cloning.dm | ported | 1 | [src/game/medical/medical.ts](../server/src/game/medical/medical.ts) |
 | communications.dm | ported | 2 | [src/game/machinery/comms.ts](../server/src/game/machinery/comms.ts) |
@@ -2070,7 +2070,7 @@ Totals: 775 ported, 1606 typetree only, 547 not ported, 2928 files.
 | integration_cog.dm | ported | 1 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts) |
 | judicial_visor.dm | ported | 2 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
 | replica_fabricator.dm | ported | 4 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
-| soul_vessel.dm | typetree only | 1 | - |
+| soul_vessel.dm | ported | 1 | [src/game/antag/clock_extras.ts](../server/src/game/antag/clock_extras.ts) |
 | wraith_spectacles.dm | ported | 3 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts) |
 
 ## code/modules/antagonists/clockcult/clock_items/clock_weapons
