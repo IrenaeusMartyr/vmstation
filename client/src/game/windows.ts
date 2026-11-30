@@ -164,6 +164,14 @@ registerWindow("html", (c) => {
   c.body.append(h("div", { html: String(c.data?.html ?? "") }));
 });
 
+// a page from our own site (the wiki manuals). same origin only, no random websites in here
+registerWindow("iframe", (c) => {
+  const url = String(c.data?.url ?? "");
+  if (!url.startsWith("/") || url.startsWith("//")) return;
+  c.body.style.padding = "0";
+  c.body.append(h("iframe", { src: url, style: "width:100%; height:100%; border:0; background:#fff" }));
+});
+
 // type-some-text (emagged clone pod directives, anything else the server wants words for)
 registerWindow("textinput", (c) => {
   const area = h("textarea", { "data-key": "text", maxlength: String(c.data.maxLength ?? 500), style: "width: 100%; height: 90px; box-sizing: border-box" }) as HTMLTextAreaElement;

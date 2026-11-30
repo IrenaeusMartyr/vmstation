@@ -48,6 +48,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 |---|---|---|
 | discord oauth sign in | ✅ | `/auth/discord`. dev login only in testing config |
 | sign in page with ban display + wiki/source links | ✅ | |
+| wiki (/wiki, wiki/ folder, 2019 mediawiki look, generated chem/cargo/research tables, in-game manuals open it) | ✅ | wiki/build.sh -> wiki/dist |
 | appsettings.json / .testing / .local | ✅ | |
 | admin ranks from settings | ✅ | mentor < moderator < admin < developer < superadmin < gamemaster |
 | server player limit (admins bypass) | ✅ | default 80 |

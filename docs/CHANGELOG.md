@@ -12,6 +12,7 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** Alt + arrow keys (or Alt + WASD) turns ur character on the spot.
 - **rscadd** Keybinds tab in Character Setup. rebind anything.
 - **rscadd** reconnect screen: if ur wifi dies or the server reboots between rounds, it reconnects u by itself.
+- **rscadd** THE WIKI is at /wiki. 2019 style, every feature documented, rules included, chem/cargo/research tables generated straight from the game so they're never wrong. the station manuals open their wiki page in an in-game window.
 - **rscadd** button row above the stat panel: Changelog, Rules, Wiki, Source, Report a Bug.
 - **rscadd** browser tab notifications for adminhelps, admin PMs, defibs and cloning.
 

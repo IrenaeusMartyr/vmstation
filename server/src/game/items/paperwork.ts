@@ -249,7 +249,20 @@ export class LibraryComputer extends Computer implements UIHost {
   }
 }
 
+/** the station manuals. the og opened the tg wiki in a browser popup, we open our own /wiki in an in-game window */
+export class WikiManual extends Book {
+  override type = "/obj/item/book/manual/wiki";
+  pageLink = "";
+  override attackSelf(user: Mob) {
+    if (!this.pageLink) return super.attackSelf(user);
+    const [page, hash] = this.pageLink.split("#");
+    user.client?.openWindow({ id: `wiki:${this.id}`, kind: "iframe", title: this.title || this.name, width: 820, height: 640, data: { url: `/wiki/${encodeURIComponent(page)}${hash ? `#${encodeURIComponent(hash)}` : ""}` } });
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} opens ${escapeHtml(this.name)} and begins reading intently.</span>`);
+  }
+}
+
 registerType("/obj/item/paper", Paper);
+registerType("/obj/item/book/manual/wiki", WikiManual);
 registerType("/obj/item/stamp", RubberStamp);
 registerType("/obj/item/book", Book);
 registerType("/obj/structure/bookcase", Bookcase);
