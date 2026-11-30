@@ -116,3 +116,26 @@ test("blood-drunk miner", async () => {
   assert.equal(miner.bruteLoss, hurt, "no healing on the station");
   miner.qdel();
 });
+
+test("hierophant", async () => {
+  const { world } = await import("../src/engine/world");
+  let floor: any = null;
+  for (const t of world.level(world.stationZ)!.turfs) {
+    if (!t || !t.isType("/turf/open/floor") || t.density) continue;
+    let ok = true;
+    for (let i = 0; i <= 6 && ok; i++) { const n = world.turfAt(t.x + i, t.y, t.z) as any; if (!n || n.density || n.contents.some((c: any) => c.density || c.isMob?.())) ok = false; }
+    if (ok) { floor = t; break; }
+  }
+  const miner = world.spawn<any>("/mob/living/carbon/human", floor);
+  const h = world.spawn<any>("/mob/living/simple_animal/hostile/megafauna/hierophant", world.turfAt(floor.x + 6, floor.y, floor.z));
+  const burn = miner.fireLoss;
+  h.blasts(miner, [1, 2, 4, 8]);
+  await new Promise((r) => setTimeout(r, 1200));
+  assert.ok(miner.fireLoss > burn, `seared by the cross blast (${miner.fireLoss})`);
+  const start = h.getTurf();
+  h.blink(miner);
+  await new Promise((r) => setTimeout(r, 1200));
+  assert.notEqual(h.getTurf(), start, "blinked");
+  assert.equal(h.getTurf(), miner.getTurf());
+  h.qdel();
+});

@@ -770,3 +770,149 @@ export class BloodDrunkMiner extends Megafauna {
 }
 
 registerType("/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner", BloodDrunkMiner);
+
+// ---- the Hierophant: vortex blasts that go off a moment after they appear ----
+/** temp_visual/hierophant/blast: appears, waits 0.6s, then sears whoever is standing there */
+function vortexBlast(t: Turf | null, caster: Atom | null, damage = 10) {
+  if (!t) return;
+  if (t.isType("/turf/closed/mineral")) (t as Turf & { gets_drilled?(u: unknown): void }).gets_drilled?.(null);
+  const turf = world.turfAt(t.x, t.y, t.z);
+  if (!turf || turf.density) return;
+  const fx = world.spawn<Atom>("/obj/effect/temp_visual/hierophant/blast", turf);
+  turf.playSound("sound/magic/blind.ogg", 125, true);
+  fx.addTimer?.(() => {
+    for (const c of turf.contents) {
+      if (!(c instanceof Living) || c === caster || c.stat === Stat.Dead) continue;
+      c.client?.sendFx?.({ kind: "flash", duration: 100, color: "#660099" } as never);
+      c.playSound("sound/weapons/sear.ogg", 50, true);
+      c.visibleMessage(`<span class='danger'>${e(c.name)} is struck by a vortex blast!</span>`, "<span class='userdanger'>You're struck by a vortex blast!</span>");
+      c.adjustFireLoss(damage);
+    }
+    fx.addTimer?.(() => fx.qdel(), 3);
+  }, 6);
+}
+
+export class Hierophant extends Megafauna {
+  override type = "/mob/living/simple_animal/hostile/megafauna/hierophant";
+  burstRange = 3;
+  beamRange = 5;
+  chaserSpeed = 3;
+  chaserCooldown = 0;
+  blinking = false;
+  calculateRage() {
+    this.angerModifier = Math.max(0, Math.min(50, (this.maxHealth - this.health) / 42));
+    this.burstRange = 3 + Math.round(this.angerModifier * 0.08);
+    this.beamRange = 5 + Math.round(this.angerModifier * 0.12);
+  }
+  override openFire(t: Atom) {
+    if (this.blinking) return;
+    this.calculateRage();
+    const crossCounter = 1 + Math.round(this.angerModifier * 0.12);
+    this.rangedCooldown = world.time + Math.max(5, this.rangedCooldownTime - this.angerModifier * 0.75);
+    this.chaserSpeed = Math.max(1, 3 - this.angerModifier * 0.04);
+    const dist = Math.max(Math.abs(t.x - this.x), Math.abs(t.y - this.y));
+    // Too far: blink in (the arena trap pulls it to you from eleven tiles away)
+    if (dist >= 11) return this.blink(t);
+    if (t instanceof Living && t.stat === Stat.Dead && dist > 2) return this.blink(t);
+    if (prob(this.angerModifier * 0.75)) {
+      const options: (() => void)[] = [];
+      if (crossCounter > 1) options.push(() => {
+        for (let i = 0; i < crossCounter; i++) this.later(i * 6, () => this.blasts(this.target, [...ALL_DIRS]));
+      });
+      if (dist > 2) options.push(() => this.blink(t));
+      if (this.chaserCooldown < world.time) options.push(() => this.chaserSwarm(t));
+      if (options.length) return pick(options)();
+    }
+    if (this.chaserCooldown < world.time) {
+      this.chaser(t, this.chaserSpeed);
+      this.chaserCooldown = world.time + 101;
+      if (prob(this.angerModifier) || this.adjacent(t)) this.chaser(t, this.chaserSpeed * 1.5);
+    } else if (prob(10 + this.angerModifier * 0.5) && dist > 2) this.blink(t);
+    else if (prob(70 - this.angerModifier)) {
+      if (prob(this.angerModifier * 2) && this.health < this.maxHealth * 0.5) this.blasts(t, [...ALL_DIRS]);
+      else if (prob(60)) this.blasts(t, [1, 2, 4, 8]);
+      else this.blasts(t, [5, 6, 9, 10]);
+    } else this.burst(this.getTurf());
+  }
+  /** A blast on the target, then walls of blasts running out from it */
+  blasts(victim: Atom | null, dirs: number[]) {
+    const t = victim?.getTurf();
+    if (!t) return;
+    t.playSound("sound/effects/bin_close.ogg", 200, true);
+    this.later(2, () => {
+      vortexBlast(t, this);
+      for (const d of dirs) {
+        let j: Turf | null = t;
+        for (let i = 0; i < this.beamRange && j; i++) {
+          j = j.getStep(d);
+          vortexBlast(j, this);
+        }
+      }
+    });
+  }
+  /** An expanding ring of blasts, faster as it spreads */
+  burst(origin: Turf | null, spreadSpeed = 0.5) {
+    if (!origin) return;
+    origin.playSound("sound/machines/airlockopen.ogg", 200, true);
+    let delay = 0;
+    for (let r = 0; r <= this.burstRange; r++) {
+      delay += r ? 1 + Math.min(this.burstRange - r, 12) * spreadSpeed : 0;
+      const ring = [...world.turfsInRange(origin, r)].filter((t) => Math.max(Math.abs(t.x - origin.x), Math.abs(t.y - origin.y)) === r);
+      this.later(Math.round(delay), () => ring.forEach((t) => vortexBlast(t, this)));
+    }
+  }
+  /** Fade out, blasting both ends, and fade in on the target */
+  blink(victim: Atom) {
+    const dest = victim.getTurf();
+    const src = this.getTurf();
+    if (this.blinking || !dest || !src) return;
+    this.blinking = true;
+    dest.playSound("sound/magic/wand_teleport.ogg", 200, true);
+    src.playSound("sound/machines/airlockopen.ogg", 200, true);
+    this.later(2, () => {
+      for (const t of [...world.turfsInRange(dest, 1), ...world.turfsInRange(src, 1)]) vortexBlast(t, this, 30);
+      this.alpha = 0;
+      this.visibleMessage(`<span class='hierophant_warning'>${e(this.name)} fades out!</span>`);
+      this.density = false;
+    });
+    this.later(5, () => this.forceMove(dest));
+    this.later(7, () => {
+      this.alpha = 255;
+      this.density = true;
+      this.visibleMessage(`<span class='hierophant_warning'>${e(this.name)} fades in!</span>`);
+      this.blinking = false;
+    });
+  }
+  chaserSwarm(t: Atom) {
+    this.chaserCooldown = world.time + 101;
+    for (let i = 0; i < 4; i++) this.later(i * 3, () => this.chaser(t, this.chaserSpeed));
+  }
+  /** A chaser: hunts the target in short straight runs, leaving a blast on every tile, for about ten seconds */
+  chaser(t: Atom, speed: number) {
+    const start = this.getTurf();
+    if (!start) return;
+    const fx = world.spawn<Atom & { forceMove(d: Atom | null): void }>("/obj/effect/temp_visual/hierophant/chaser", start);
+    let moving = 0;
+    let dir = 0;
+    const end = world.time + 98;
+    const stepOnce = () => {
+      if (fx.destroyed || t.destroyed || world.time > end) return fx.qdel();
+      const here = fx.getTurf();
+      const goal = t.getTurf();
+      if (!here || !goal || goal.z !== here.z) return fx.qdel();
+      if (!moving) {
+        const dx = goal.x - here.x, dy = goal.y - here.y;
+        dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 4 : 8) : dy > 0 ? 1 : dy < 0 ? 2 : pick([1, 2, 4, 8]);
+        moving = 4;
+      }
+      const next = here.getStep(dir);
+      if (next) fx.forceMove(next);
+      vortexBlast(fx.getTurf(), this);
+      moving--;
+      fx.addTimer?.(stepOnce, Math.max(1, Math.round(speed)));
+    };
+    fx.addTimer?.(stepOnce, 1);
+  }
+}
+
+registerType("/mob/living/simple_animal/hostile/megafauna/hierophant", Hierophant);
