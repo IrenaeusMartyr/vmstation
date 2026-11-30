@@ -132,6 +132,7 @@ import "./mining/megafauna";
 import "./antag/revenant";
 import "./mobs/monkey";
 import "./antag/swarmer";
+import "./medical/traumas_special";
 import "./machinery/newscaster";
 import "./effects/mapping_helpers";
 import "./machinery/idconsole";

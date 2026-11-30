@@ -14,6 +14,7 @@ import { Human } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { Light } from "../machinery/lights";
 import { registerUI } from "../ui";
+import { pollGhosts } from "../ghost_poll";
 import { registerEvent } from "../events/events";
 import { registerDisease, infect, diseasesOf } from "../disease/disease";
 import { doSparks } from "../effects/effects";
@@ -23,27 +24,6 @@ import { dirOffset } from "@vmstation/shared";
 
 const e = escapeHtml;
 const INVISIBILITY_REVENANT = 50;
-
-// ---- a ghost poll: "do you want to be X?" with a volunteer link, then pick one ----
-const polls = new Map<number, Set<import("../../net/player").Player>>();
-let nextPoll = 1;
-export function pollGhosts(question: string, seconds = 30): Promise<import("../../net/player").Player[]> {
-  const id = nextPoll++;
-  polls.set(id, new Set());
-  for (const p of world.players) if (p.mob instanceof Observer) p.toChat(`<span class='ghostalert'>${e(question)} <a href='#' data-action='ui' data-ui='ghostpoll' data-act='volunteer' data-poll='${id}'>(Volunteer)</a></span>`);
-  return new Promise((resolve) => setTimeout(() => {
-    const out = [...(polls.get(id) ?? [])].filter((p) => p.mob instanceof Observer);
-    polls.delete(id);
-    resolve(out);
-  }, seconds * 1000));
-}
-registerUI("ghostpoll", (p, action, params) => {
-  const set = polls.get(Number(params.poll));
-  if (action !== "volunteer" || !set) return p.toChat("<span class='warning'>Too late.</span>");
-  if (!(p.mob instanceof Observer)) return;
-  set.add(p);
-  p.toChat("<span class='notice'>You have volunteered.</span>");
-});
 
 // ---- the revenant ----
 export class Revenant extends SimpleAnimal {

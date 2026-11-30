@@ -46,6 +46,10 @@ type Behaviour = {
 
 /** a trauma's own behaviour, looked up by its path (the most specific match wins) */
 const B: Record<string, Behaviour> = {};
+/** Other modules (medical/traumas_special.ts) add behaviours for the traumas they handle */
+export function registerTraumaBehaviour(path: string, b: Behaviour) {
+  B[path] = b;
+}
 
 export function traumasOf(h: Human): Trauma[] {
   return ((h as Human & { traumas?: Trauma[] }).traumas ??= []);

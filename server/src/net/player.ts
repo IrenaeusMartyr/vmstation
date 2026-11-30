@@ -271,6 +271,9 @@ export class Player {
       const trayed = (a: Atom) => !!tray && a.invisibility === 101 && (a as Atom & { level?: number }).level === 1 && Math.max(Math.abs(a.x - tray.x), Math.abs(a.y - tray.y)) <= mob.trayRange;
       const ghostly = <T extends { invisible?: boolean; alpha?: number }>(snap: T): T => ({ ...snap, invisible: false, alpha: 128 });
       const consider = (a: Atom) => {
+        // Some things are only there for certain people (an imaginary friend)
+        const only = (a as Atom & { visibleTo?(m: Mob): boolean }).visibleTo;
+        if (only && !only.call(a, mob)) return;
         const tr = a.invisibility > seeInvis && trayed(a);
         if (a.invisibility > seeInvis && !tr) return;
         seen.add(a.id);
