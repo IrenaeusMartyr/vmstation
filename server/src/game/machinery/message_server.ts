@@ -15,6 +15,7 @@ import { openUI, updateUIs, type UIHost } from "../ui";
 import { Pda } from "../items/items";
 import { Paper } from "../items/paperwork";
 import { RequestsConsole } from "./requests";
+import { recordHooks } from "./consoles";
 import { AI, Cyborg } from "../mobs/silicon";
 import { malfs } from "../antag/malf";
 import { pick, rand, stationTime } from "../util";
@@ -155,6 +156,18 @@ RequestsConsole.messageRoute = (from, entry) => {
   const r = routeMessage(from);
   if (r.server && entry.sendDpt) r.server.rcMsgs.push({ id: nextLogId++, ...entry });
   return { done: r.done, delivered: !hasTelecomms() || !!r.server };
+};
+
+// Automated PDA messages (security citations): sent from the console, through the server
+recordHooks.notify = (source, name, job, owner, text) => {
+  const r = routeMessage(source);
+  if (hasTelecomms() && !r.server) return;
+  for (const a of world.atoms.values()) {
+    if (!(a instanceof Pda) || a.owner !== owner) continue;
+    r.server?.logPda(`${a.owner} (${a.ownjob})`, `${name} (${job})`, text);
+    a.receiveMessage(name, job, text);
+    log(LogCategory.Pda, `(PDA: ${job}) sent "${text}" to ${a.owner}`);
+  }
 };
 
 // ---- the message monitor console ----

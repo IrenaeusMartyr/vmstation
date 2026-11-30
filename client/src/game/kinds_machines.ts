@@ -254,6 +254,21 @@ registerWindow("rnd", (c) => {
   );
 });
 
+// security.dm: citations (fines, paid with a holochip in hand), minor crimes and major crimes
+function recordCrimes(c: any, sel: any) {
+  const del = (kind: string, cid: number) => h("button", { onclick: () => c.act("crime_delete", { id: sel.id, kind, cid }) }, "X");
+  const cites = h("div", { class: "section" },
+    h("h3", null, "Citations ", h("button", { onclick: () => { const cr = prompt("Please input citation crime:"); if (!cr) return; const fine = prompt("Please input citation fine:", "50"); if (fine !== null) c.act("citation", { id: sel.id, crime: cr, fine: Number(fine) }); } }, "Add New")),
+    ...sel.citations.map((x: any) => {
+      const owed = x.fine - x.paid;
+      return h("div", null, `${x.time} ${x.crime}: $${x.fine} (${x.author}) `, owed > 0 ? h("button", { onclick: () => c.act("pay", { id: sel.id, cid: x.dataId }) }, `Pay $${owed}`) : h("span", { class: "good" }, "All Paid Off "), del("citation", x.dataId));
+    }));
+  const crimes = (title: string, kind: string, list: any[]) => h("div", { class: "section" },
+    h("h3", null, `${title} `, h("button", { onclick: () => { const cr = prompt(`Please input ${kind} crime names:`); if (cr) c.act("crime", { id: sel.id, kind, crime: cr, details: prompt(`Please input ${kind} crime details:`) ?? "" }); } }, "Add New")),
+    ...list.map((x: any) => h("div", null, `${x.time} ${x.crime}: ${x.details} (${x.author}) `, del(kind, x.dataId))));
+  return [cites, crimes("Minor Crimes", "minor", sel.minorCrimes), crimes("Major Crimes", "major", sel.majorCrimes)];
+}
+
 registerWindow("records", (c) => {
   const d = c.data;
   if (!d.allowed) c.body.append(h("div", { class: "bad" }, "Access denied. You can read, but not edit."));
@@ -268,7 +283,7 @@ registerWindow("records", (c) => {
     h("button", { onclick: () => { c.state.sel = null; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, "< Back"),
     h("div", { class: "section" }, h("h3", null, `${sel.name} - ${sel.rank}`), ...sel.fields.map(([k, v]: [string, string]) => h("div", null, h("b", null, `${k}: `), v))),
     d.kind === "sec" ? h("div", { class: "row" }, ...["None", "*Arrest*", "Incarcerated", "Paroled", "Discharged"].map((s) => h("button", { class: s === sel.criminal ? "selected" : "", onclick: () => c.act("status", { id: sel.id, value: s }) }, s))) : "",
-    d.kind === "sec" ? h("div", { class: "section" }, h("h3", null, "Crimes"), ...sel.crimes.map((x: any) => h("div", null, `${x.time} ${x.crime}: ${x.details} (${x.author})`)), h("button", { onclick: () => { const cr = prompt("Crime"); if (cr) c.act("crime", { id: sel.id, crime: cr, details: prompt("Details") ?? "" }); } }, "Add crime")) : "",
+    ...(d.kind === "sec" ? recordCrimes(c, sel) : []),
     h("div", { class: "section" }, h("h3", null, "Notes"), notes, h("button", { onclick: () => c.act("notes", { id: sel.id, text: notes.value }) }, "Save notes")),
   );
 });

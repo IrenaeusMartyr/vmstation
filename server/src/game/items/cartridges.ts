@@ -161,7 +161,7 @@ function screen(p: Pda, user: Mob): { title: string; rows: Row[] } | null {
       if (!r) return { title: med ? "Medical Record List" : "Security Record List", rows: datacore.map((x, i) => ({ buttons: [{ label: `${x.name}`, act: "cartsel", params: { id: i } }] })) };
       const rows: Row[] = [{ text: `Name: ${e(r.name)}<br>Rank: ${e(r.rank)}<br>Fingerprint: ${e(r.fingerprint)}` }];
       if (med) rows.push({ text: `Blood Type: ${e(r.bloodType)}<br>DNA: ${e(r.dna)}<br>Physical Status: ${e(r.physStatus)}<br>Mental Status: ${e(r.mentalStatus)}<br>Disabilities: ${e(r.quirks.join(", ") || "None")}<br>Notes: ${e(r.medNotes || "None")}` });
-      else rows.push({ text: `Criminal Status: ${e(r.criminal)}<br>Crimes: ${r.crimes.length ? r.crimes.map((x) => `${e(x.crime)} (${e(x.details)}, by ${e(x.author)} at ${e(x.time)})`).join("<br>") : "None"}<br>Notes: ${e(r.secNotes || "None")}` });
+      else rows.push({ text: `Criminal Status: ${e(r.criminal)}<br>Crimes: ${r.majorCrimes.length + r.minorCrimes.length ? [...r.majorCrimes, ...r.minorCrimes].map((x) => `${e(x.crime)} (${e(x.details)}, by ${e(x.author)} at ${e(x.time)})`).join("<br>") : "None"}<br>Notes: ${e(r.secNotes || "None")}` });
       rows.push(back);
       return { title: med ? "Medical Record" : "Security Record", rows };
     }
