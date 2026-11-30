@@ -328,6 +328,10 @@ export class VentPump extends Machinery {
   on = true;
   pumpDirection = 1; // 1 = release, 0 = siphon
   externalPressureBound = ONE_ATMOSPHERE;
+  /** siphons stop filling the pipe past this (the tank output vents use 4000) */
+  internalPressureBound = 4500;
+  /** og id_tag, for the atmos tank consoles */
+  idTag = "";
   override initialize() {
     super.initialize();
     this.icon = "icons/obj/atmospherics/components/unary_devices";
@@ -357,7 +361,7 @@ export class VentPump extends Machinery {
         const want = ((this.externalPressureBound - p) * air.volume) / (R_IDEAL_GAS_EQUATION * Math.max(TCMB, line.air.temperature));
         air.merge(line.air.remove(Math.min(want, line.air.totalMoles())));
         SSair.active.add(t as any);
-      } else if (!this.pumpDirection && p > 0 && line.air.pressure() < 4500) {
+      } else if (!this.pumpDirection && p > 0 && line.air.pressure() < this.internalPressureBound) {
         line.air.merge(air.removeRatio(0.25));
         SSair.active.add(t as any);
       }

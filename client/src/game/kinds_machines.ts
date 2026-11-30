@@ -962,3 +962,22 @@ registerWindow("teleporter", (c) => {
     h("div", { class: "row" }, h("button", { onclick: () => c.act("regime") }, "Change regime"), h("button", { onclick: () => c.act("calibrate") }, "Calibrate Hub")),
     h("div", { class: "section" }, h("h3", null, "Set target"), ...(d.options.length ? d.options.map((o: any) => h("div", null, h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.act("target", { id: o.id }); } }, o.name))) : [h("div", { class: "dim" }, "Nothing to lock onto.")])));
 });
+
+// atmospherics monitoring / tank control
+registerWindow("atmoscontrol", (c) => {
+  const d = c.data;
+  if (!d.sensors.length) c.body.append(h("div", { class: "dim" }, "No sensors connected."));
+  for (const s of d.sensors) {
+    const box = h("div", { class: "section" }, h("h3", null, s.name), h("div", null, `Pressure: ${s.info.pressure} kPa | Temperature: ${s.info.temperature} K`));
+    for (const [g, pct] of Object.entries(s.info.gases)) box.append(h("div", { class: "dim" }, `${g}: ${pct}%`));
+    c.body.append(box);
+  }
+  if (!d.tank) return;
+  const num = (key: string, value: number, act: string) => {
+    const i = h("input", { type: "number", value: String(value), style: "width:80px", "data-key": key }) as HTMLInputElement;
+    i.addEventListener("change", () => c.act(act, { value: Number(i.value) }));
+    return i;
+  };
+  c.body.append(h("div", { class: "section" }, h("h3", null, "Input"), d.input ? h("div", { class: "row" }, h("button", { class: d.input.on ? "selected" : "", onclick: () => c.act("input") }, d.input.on ? "Injecting" : "Off"), " Rate (L/s): ", num("rate", d.input.rate, "rate")) : h("div", { class: "bad" }, "No input injector found.")),
+    h("div", { class: "section" }, h("h3", null, "Output"), d.output ? h("div", { class: "row" }, h("button", { class: d.output.on ? "selected" : "", onclick: () => c.act("output") }, d.output.on ? "Open" : "Closed"), " Max output pressure (kPa): ", num("pres", d.output.pressure, "pressure")) : h("div", { class: "bad" }, "No output vent found.")));
+});
