@@ -70,27 +70,35 @@ export class GhostBlade extends CultBlade {
 }
 
 /** The dash action (dash_weapon.dm): teleport to a spot you can see, then wait for the charge */
-class Dash {
+export class Dash {
   charges = 1;
   maxCharges = 1;
   chargeRate = 250;
-  constructor(readonly item: Item) {}
+  name = "Rend the Veil";
+  dashSound = "sound/magic/enter_blood.ogg";
+  rechargeSound: string | null = "sound/magic/exit_blood.ogg";
+  beamState = "sendbeam";
+  phaseIn = "/obj/effect/temp_visual/dir_setting/cult/phase";
+  phaseOut = "/obj/effect/temp_visual/dir_setting/cult/phase/out";
+  constructor(readonly item: Item, opts: Partial<Pick<Dash, "charges" | "maxCharges" | "chargeRate" | "name" | "dashSound" | "rechargeSound" | "beamState" | "phaseIn" | "phaseOut">> = {}) {
+    Object.assign(this, opts);
+  }
   teleport(user: Living, target: Atom) {
     if (this.charges <= 0) return false;
     const t = target.getTurf();
     const from = user.getTurf();
     if (!t || !from || t.density || !world.inView(user, t, 7)) return false;
-    const out = world.spawn("/obj/effect/temp_visual/dir_setting/cult/phase/out", from, { dir: user.dir });
+    const out = world.spawn(this.phaseOut, from, { dir: user.dir });
     user.forceMove(t);
-    t.playSound("sound/magic/enter_blood.ogg", 25, true);
-    const inn = world.spawn("/obj/effect/temp_visual/dir_setting/cult/phase", t, { dir: user.dir });
-    beam(out, inn, "sendbeam", "icons/effects/beam.dmi", 20);
+    t.playSound(this.dashSound, 25, true);
+    const inn = world.spawn(this.phaseIn, t, { dir: user.dir });
+    beam(out, inn, this.beamState, "icons/effects/beam.dmi", 20);
     this.charges--;
     this.item.addTimer(() => {
       this.charges = Math.min(this.maxCharges, this.charges + 1);
-      this.item.playSound("sound/magic/exit_blood.ogg", 50, true);
+      if (this.rechargeSound) this.item.playSound(this.rechargeSound, 50, true);
       const holder = this.item.loc;
-      if (holder instanceof Mob) holder.toChat(`<span class='notice'>Rend the Veil now has ${this.charges}/${this.maxCharges} charges.</span>`);
+      if (holder instanceof Mob) holder.toChat(`<span class='notice'>${escapeHtml(this.name)} now has ${this.charges}/${this.maxCharges} charges.</span>`);
     }, this.chargeRate);
     return true;
   }

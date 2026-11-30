@@ -168,6 +168,7 @@ import "./objects/barsign";
 import "./items/geiger";
 import "./holidays";
 import "./mobs/golems";
+import "./antag/ninja";
 import "./mobs/guardian";
 import "./items/fantasy";
 import "./antag/revenant";

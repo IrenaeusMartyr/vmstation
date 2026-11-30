@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 710 ported, 1664 typetree only, 554 not ported, 2928 files.
+Totals: 718 ported, 1657 typetree only, 553 not ported, 2928 files.
 
 ## code
 
@@ -2238,7 +2238,7 @@ Totals: 710 ported, 1664 typetree only, 554 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| ninja.dm | typetree only | 1 | - |
+| ninja.dm | ported | 1 | [src/game/antag/ninja.ts](../server/src/game/antag/ninja.ts) |
 
 ## code/modules/antagonists/nukeop
 
@@ -3902,21 +3902,21 @@ Totals: 710 ported, 1664 typetree only, 554 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| __ninjaDefines.dm | not ported | 0 | - |
-| energy_katana.dm | typetree only | 2 | - |
-| ninja_event.dm | typetree only | 2 | - |
-| outfit.dm | typetree only | 1 | - |
+| __ninjaDefines.dm | ported | 0 | [src/game/antag/ninja.ts](../server/src/game/antag/ninja.ts) |
+| energy_katana.dm | ported | 2 | [src/game/antag/ninja.ts](../server/src/game/antag/ninja.ts) |
+| ninja_event.dm | ported | 2 | [src/game/antag/ninja.ts](../server/src/game/antag/ninja.ts) |
+| outfit.dm | ported | 1 | [src/game/antag/ninja.ts](../server/src/game/antag/ninja.ts) |
 
 ## code/modules/ninja/suit
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| gloves.dm | typetree only | 1 | - |
+| gloves.dm | ported | 1 | [src/game/antag/ninja.ts](../server/src/game/antag/ninja.ts) |
 | head.dm | typetree only | 1 | - |
 | mask.dm | typetree only | 1 | - |
 | ninjaDrainAct.dm | not ported | 0 | - |
 | shoes.dm | typetree only | 1 | - |
-| suit.dm | typetree only | 1 | - |
+| suit.dm | ported | 1 | [src/game/antag/ninja.ts](../server/src/game/antag/ninja.ts) |
 | suit_attackby.dm | not ported | 0 | - |
 | suit_initialisation.dm | not ported | 0 | - |
 | suit_process.dm | not ported | 0 | - |
@@ -3925,7 +3925,7 @@ Totals: 710 ported, 1664 typetree only, 554 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| energy_net_nets.dm | typetree only | 1 | - |
+| energy_net_nets.dm | ported | 1 | [src/game/antag/ninja.ts](../server/src/game/antag/ninja.ts) |
 | ninja_adrenaline.dm | not ported | 0 | - |
 | ninja_cost_check.dm | not ported | 0 | - |
 | ninja_empulse.dm | not ported | 0 | - |
