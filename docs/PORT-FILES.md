@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 598 ported, 1771 typetree only, 559 not ported, 2928 files.
+Totals: 600 ported, 1769 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -1548,7 +1548,7 @@ Totals: 598 ported, 1771 typetree only, 559 not ported, 2928 files.
 | flora.dm | typetree only | 48 | - |
 | fluff.dm | typetree only | 35 | - |
 | fugitive_role_spawners.dm | typetree only | 7 | - |
-| ghost_role_spawners.dm | typetree only | 33 | - |
+| ghost_role_spawners.dm | ported | 33 | [src/game/mob_spawn.ts](../server/src/game/mob_spawn.ts) |
 | girders.dm | ported | 5 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 | grille.dm | ported | 4 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 | guillotine.dm | typetree only | 1 | - |
@@ -2505,7 +2505,7 @@ Totals: 598 ported, 1771 typetree only, 559 not ported, 2928 files.
 | away_props.dm | typetree only | 3 | - |
 | bluespaceartillery.dm | typetree only | 3 | - |
 | capture_the_flag.dm | typetree only | 39 | - |
-| corpse.dm | typetree only | 48 | - |
+| corpse.dm | ported | 48 | [src/game/mob_spawn.ts](../server/src/game/mob_spawn.ts) |
 | exile.dm | typetree only | 1 | - |
 | gateway.dm | ported | 5 | [src/game/machinery/gateway.ts](../server/src/game/machinery/gateway.ts) |
 | pamphlet.dm | typetree only | 2 | - |

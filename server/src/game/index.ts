@@ -142,6 +142,7 @@ import "./items/watertank";
 import "./machinery/launchpad";
 import "./religion/nullrod";
 import "./items/plushes";
+import "./mob_spawn";
 import "./machinery/newscaster";
 import "./effects/mapping_helpers";
 import "./machinery/idconsole";
