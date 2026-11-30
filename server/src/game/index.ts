@@ -138,6 +138,8 @@ import "./genetics/console";
 import "./mobs/bots/bot";
 import "./mobs/bots/types";
 import "./mobs/bots/construction";
+import "./mobs/bots/ed209";
+import "./mobs/bots/mulebot";
 import "./silicon/aicore";
 import "./silicon/holopad";
 import "./items/camera";

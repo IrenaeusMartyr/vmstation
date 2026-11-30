@@ -789,3 +789,22 @@ registerWindow("canvas", (c) => {
   }
   c.body.append(grid, h("div", { class: "dim", style: "text-align:center" }, d.brush ? h("span", null, "Brush: ", h("span", { style: `display:inline-block; width:10px; height:10px; background:${d.brush}; border:1px solid #888` })) : "Hold a crayon to paint, or soap to scrub."));
 });
+
+// MULEbot panel
+registerWindow("mulebot", (c) => {
+  const d = c.data;
+  const btn = (label: string, act: string, on = false, dis = false) => h("button", { class: on ? "selected" : "", disabled: dis, onclick: () => c.act(act) }, label);
+  const good = ["Ready", "Delivering", "Returning home"].includes(d.mode), bad = d.mode === "No route";
+  c.body.append(h("div", { class: "section" },
+    h("div", { class: "row" }, "Power: ", btn(d.on ? "On" : "Off", "power", d.on, d.locked)),
+    h("div", null, "Status: ", h("span", { class: good ? "good" : bad ? "bad" : "average" }, d.mode)),
+    h("div", null, `Load: ${d.load ?? "None"}`),
+    h("div", null, `Destination: ${d.destination ?? "None"}`),
+    h("div", null, `Power cell: ${d.cellPercent === null ? "No cell" : d.cellPercent + "%"}`),
+    d.silicon ? h("div", { class: "row" }, btn(d.locked ? "Locked" : "Unlocked", "lock", d.locked)) : h("div", { class: "dim" }, `Controls are ${d.locked ? "locked" : "unlocked"}`)));
+  if (d.locked && !d.silicon) return;
+  c.body.append(h("div", { class: "section" },
+    h("div", { class: "row" }, btn("Stop", "stop"), btn("Go", "go"), btn("Go Home", "home"), btn("Unload", "unload", false, !d.load)),
+    h("div", { class: "row" }, btn("Set Destination", "destination"), btn(`Set ID (${d.id})`, "setid"), btn(`Set Home${d.home ? ` (${d.home})` : ""}`, "sethome")),
+    h("div", { class: "row" }, btn("Auto Return", "autoret", d.autoReturn), btn("Auto Pickup", "autopick", d.autoPickup), btn("Delivery Report", "report", d.reportDelivery))));
+});

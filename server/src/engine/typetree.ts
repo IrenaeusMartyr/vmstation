@@ -20,7 +20,12 @@ export function loadTypetree() {
   for (const file of fs.readdirSync(dir)) {
     if (!file.endsWith(".json") || file.startsWith("_")) continue;
     const entries = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")) as Record<string, TypeDef>;
-    for (const [p, def] of Object.entries(entries)) types.set(p, def);
+    for (const [p, def] of Object.entries(entries)) {
+      // the extractor ate "\improper " but left the space behind: " MULEbot". 486 of em
+      const n = def.vars?.name;
+      if (typeof n === "string" && n !== n.trim()) def.vars.name = n.trim();
+      types.set(p, def);
+    }
   }
   return types.size;
 }

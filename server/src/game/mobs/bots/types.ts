@@ -35,7 +35,7 @@ export class Secbot extends Bot {
   /** true = detain only (stun, no cuffs) */
   arrestType = false;
   private lastStun = 0;
-  baseState() {
+  baseState(): string {
     return this.isType("/mob/living/simple_animal/bot/secbot/grievous") ? "grievous" : "secbot";
   }
   override unlockAccess() {

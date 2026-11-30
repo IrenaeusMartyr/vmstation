@@ -17,6 +17,8 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix ur hair in the mirror.
 - **rscadd** space is space again: no walking thru the void. push off a wall or lattice and drift until u hit something, or strap on a jetpack and turn it on to fly around.
+- **rscadd** MULEbots haul crates between delivery beacons again: set a destination, auto return home, auto pickup, ride one (not recommended), get run over by one (less recommended). ED-209s can be built from a robot frame and a metal sheet, and the lasertag editions are back.
+- **bugfix** fixed a stray space at the start of hundreds of object names (" MULEbot", " APC"...).
 - **rscadd** canvases no longer delete themselves on spawn. put one on an easel and paint it pixel by pixel with crayons, scrub mistakes with soap or a rag, or use it in hand to wipe the whole thing.
 - **rscadd** wall frames mount again: slap an APC, air alarm, fire alarm, camera, light or intercom frame on a wall, then electronics, cable and a screwdriver. wrench an empty frame back off if u put it on the wrong wall (again).
 - **rscadd** the RPD prints pipe fittings and disposal pipes again. wrench fittings down to join them to the network, wrench pipes off to take them apart (mind the pressure). disposal segments: wrench, then weld.

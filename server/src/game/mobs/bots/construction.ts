@@ -12,11 +12,14 @@ import { log, LogCategory } from "../../../log";
 
 const ROBOT_ARM = ["/obj/item/bodypart/l_arm/robot", "/obj/item/bodypart/r_arm/robot"];
 const isArm = (i: Item) => ROBOT_ARM.some((p) => i.isType(p));
+const isLeg = (i: Item) => i.isType("/obj/item/bodypart/l_leg/robot") || i.isType("/obj/item/bodypart/r_leg/robot");
 const isProx = (i: Item) => i.isType("/obj/item/assembly/prox_sensor");
 
 interface Step {
   /** does this item advance the build */
-  match(i: Item): boolean;
+  match(i: Item, a: BotAssembly): boolean;
+  /** runs when the step is taken (remember lasercolors and such) */
+  apply?(i: Item, a: BotAssembly): void;
   /** icon state after this step (null = done, spawn the bot) */
   icon: string | null;
   msg?: string;
@@ -38,6 +41,20 @@ const RECIPES: Record<string, Recipe> = {
     { match: (i) => i.isType("/obj/item/melee/baton"), icon: null },
   ] },
   firebot: { assembly: "/obj/item/bot_assembly/firebot", bot: "/mob/living/simple_animal/bot/firebot", name: "Firebot", steps: [{ match: (i) => i.isType("/obj/item/clothing/head/hardhat/red"), icon: "firebot_helmet" }, { match: isProx, icon: null }] },
+  // the long one. og bot_assembly/ed209/attackby
+  ed209: { assembly: "/obj/item/bot_assembly/ed209", bot: "/mob/living/simple_animal/bot/ed209", name: "ED-209 Security Robot", steps: [
+    { match: isLeg, icon: "ed209_leg", msg: "You add the robot leg." },
+    { match: isLeg, icon: "ed209_legs", msg: "You add the robot leg." },
+    { match: (i) => i.isType("/obj/item/clothing/suit/armor/vest") || i.isType("/obj/item/clothing/suit/redtag") || i.isType("/obj/item/clothing/suit/bluetag"),
+      apply: (i, a) => { a.lasercolor = i.isType("/obj/item/clothing/suit/redtag") ? "r" : i.isType("/obj/item/clothing/suit/bluetag") ? "b" : ""; a.vestType = i.type; }, icon: "@ed209_shell" },
+    { match: (i) => i.isTool("welder") && !!(i as Item & { welding?: boolean }).welding, icon: "@ed209_shell", msg: "You weld the vest to the frame." },
+    { match: (i, a) => i.isType(a.lasercolor === "b" ? "/obj/item/clothing/head/helmet/bluetaghelm" : a.lasercolor === "r" ? "/obj/item/clothing/head/helmet/redtaghelm" : "/obj/item/clothing/head/helmet"), icon: "@ed209_hat" },
+    { match: isProx, icon: "@ed209_prox" },
+    { match: (i) => i.isType("/obj/item/stack/cable_coil"), icon: "@ed209_prox", msg: "You wire the frame." },
+    { match: (i, a) => i.isType(a.lasercolor === "b" ? "/obj/item/gun/energy/laser/bluetag" : a.lasercolor === "r" ? "/obj/item/gun/energy/laser/redtag" : "/obj/item/gun/energy/e_gun/dragnet"), icon: "@ed209_taser" },
+    { match: (i) => i.isTool("screwdriver"), icon: "@ed209_taser", msg: "The gun is now securely fastened to the frame." },
+    { match: (i) => i.isType("/obj/item/stock_parts/cell"), apply: (i, a) => void (a.cellType = i.type), icon: null },
+  ] },
   honkbot: { assembly: "/obj/item/bot_assembly/honkbot", bot: "/mob/living/simple_animal/bot/honkbot", name: "Honkbot", steps: [{ match: isProx, icon: "honkbot_proxy" }, { match: (i) => i.isType("/obj/item/bikehorn"), icon: null }] },
 };
 
@@ -48,6 +65,10 @@ export class BotAssembly extends Item {
   createdName = "";
   /** medibots remember which first aid kit they were */
   skin: string | null = null;
+  /** ed-209 bits: lasertag team and what went into it */
+  lasercolor = "";
+  vestType = "/obj/item/clothing/suit/armor/vest";
+  cellType = "/obj/item/stock_parts/cell";
   override initialize() {
     super.initialize();
     const k = Object.keys(RECIPES).find((r) => this.isType(RECIPES[r].assembly));
@@ -63,17 +84,20 @@ export class BotAssembly extends Item {
     }
     const r = RECIPES[this.kind];
     const st = r?.steps[this.buildStep];
-    if (!r || !st || !st.match(item)) return super.attackBy(item, user);
-    // welders stay in ur hand, everything else goes into the bot
-    if (!item.isTool("welder")) {
+    if (!r || !st || !st.match(item, this)) return super.attackBy(item, user);
+    // tools stay in ur hand, cable gets measured out, everything else goes into the bot
+    if (item.isType("/obj/item/stack")) {
+      if (!(item as Item & { use(n: number): boolean }).use(1)) return true;
+    } else if (!item.isTool("welder") && !item.isTool("screwdriver")) {
       if (!user.isHolding(item)) return true;
       user.unequip(item, true);
       item.qdel();
     }
     user.toChat(`<span class='notice'>${st.msg ?? `You add ${escapeHtml(item.name)} to ${escapeHtml(this.name)}!`}</span>`);
+    st.apply?.(item, this);
     this.buildStep++;
     if (st.icon) {
-      this.iconState = st.icon;
+      this.iconState = st.icon.startsWith("@") ? this.lasercolor + st.icon.slice(1) : st.icon;
       return true;
     }
     const t = this.getTurf();
@@ -81,6 +105,7 @@ export class BotAssembly extends Item {
     const bot = world.spawn(r.bot, t);
     bot.name = this.createdName || r.name;
     if (this.skin) (bot as Atom & { skin?: string | null; updateIcon(): void }).skin = this.skin, bot.updateIcon();
+    if (this.kind === "ed209") Object.assign(bot, { lasercolor: this.lasercolor, vestType: this.vestType, cellType: this.cellType }), (bot as Atom & { applyLasercolor(): void }).applyLasercolor();
     user.toChat("<span class='notice'>You complete the bot! Beep boop.</span>");
     log(LogCategory.Game, `${user.ckey} built ${bot.name} (${r.bot})`);
     if (user.isHolding(this)) user.unequip(this, true);

@@ -61,6 +61,20 @@ export class RobotSuit extends Item {
   }
 
   override attackBy(item: Item, user: Mob) {
+    // a bare frame + a metal sheet = the start of an ED-209
+    if (item.isType("/obj/item/stack/sheet/metal") && !this.limbs.size && !this.cell) {
+      const st = item as Item & { use(n: number): boolean };
+      if (!st.use(1)) return user.toChat("<span class='warning'>You need one sheet of metal to start building ED-209!</span>"), true;
+      const t = this.getTurf();
+      const held = user.isHolding(this);
+      if (held) user.unequip(this, true);
+      this.qdel();
+      if (!t) return true;
+      const a = world.spawn<Item>("/obj/item/bot_assembly/ed209", t);
+      if (held) user.putInHands(a);
+      user.toChat("<span class='notice'>You arm the robot frame.</span>");
+      return true;
+    }
     const limb = this.limbOf(item);
     if (limb) {
       if (this.limbs.has(limb)) return user.toChat("<span class='warning'>That part is already attached.</span>"), true;
