@@ -103,14 +103,15 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | atmospherics machines | 🟡 | tanks (internals), canisters (valve/release/tank), vents + scrubbers (act as if distro/waste are always fed), air alarms, fire alarms, firelocks auto-close, gas analyzer. pipes are visual only |
 | power machines (apc, smes, generators, engine) | 🟡 | apc (ui, id lock, cover, cell swap, emag), smes (ui), solars, pacman, cable coils/cutting. no supermatter/emitters/rad collectors yet |
 | medical (health analyzers, sleepers, cloning, defibs, surgery) | ❌ | |
-| security (cuffs, batons, flashes, guns, projectiles) | ❌ | |
+| security (cuffs, batons, flashes, guns, projectiles) | 🟡 | projectiles (armor, stuns, stamina), energy guns (cells, fire modes, charge overlays), ballistic guns (mags, chambering, speedloaders), stun batons, handcuffs (+resisting out), flashes (burnout, protection), flashbangs, grenades. no firing pins/sec huds yet |
 | research (R&D, protolathe, techwebs) | ❌ | |
 | cargo (supply shuttle, consoles, crates) | ❌ | |
 | silicons (AI, borgs, pAI) | ❌ | |
 | antagonists (traitor, changeling, cult, revs, nukeops, wizard, blob, ...) | ❌ | |
 | events | ❌ | |
 | mining / lavaland | ❌ | |
-| vending machines | ❌ | |
+| vending machines | ✅ | all vendors from typetree product lists, prices paid from id accounts, contraband/premium, emag, slogans, restock |
+| economy | 🟡 | id bank accounts, paychecks every 5 min, vending charges. no cargo budget yet |
 | paperwork / library | ❌ | |
 | telecomms / radio | ❌ | |
 | simple animals | ❌ | |

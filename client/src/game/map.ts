@@ -409,6 +409,18 @@ export class MapScene extends Phaser.Scene {
 
   // ---- fx ----
   fx(f: FxPacket) {
+    if (f.kind === "flash") {
+      // white screen that fades out, over everything (hud camera)
+      const g = this.add.rectangle(0, 0, this.viewW * TILE, this.viewH * TILE, 0xffffff, 1).setOrigin(0, 0);
+      this.hudLayer.add(g);
+      g.setDepth(1000);
+      this.tweens.add({ targets: g, alpha: 0, duration: f.duration ?? 1000, ease: "Quad.easeIn", onComplete: () => g.destroy() });
+      return;
+    }
+    if (f.kind === "shake") {
+      this.cameras.main.shake(f.duration ?? 300, 0.01);
+      return;
+    }
     if (f.kind === "attack" && f.id !== undefined) {
       const a = this.atoms.get(f.id);
       const t = f.target !== undefined ? this.atoms.get(f.target) : undefined;

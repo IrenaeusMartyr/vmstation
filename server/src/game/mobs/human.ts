@@ -15,6 +15,7 @@ import { getSpecies, type Species } from "./species";
 import { namesFile } from "../strings";
 import { talkIntoRadio } from "../radio";
 import { Reagents } from "../reagents/holder";
+import { resistRestraints } from "../combat/weapons";
 
 export type SlotName =
   | "back" | "wear_mask" | "neck" | "handcuffed" | "belt" | "wear_id" | "ears" | "glasses" | "gloves"
@@ -356,6 +357,22 @@ export class Human extends Carbon {
   /** update the name label people see */
   updateName() {
     this.name = this.visibleName();
+  }
+
+  override flashProtection(): number {
+    let p = 0;
+    for (const i of [this.slots.glasses, this.slots.head, this.slots.wear_mask] as any[]) if (i?.flashProtect) p += i.flashProtect;
+    return p;
+  }
+
+  /** cuffed? resisting means wriggling out of them (takes a minute) */
+  override resist() {
+    if (this.handcuffed && this.canClick()) {
+      this.changeNextMove(20);
+      void resistRestraints(this);
+      return;
+    }
+    super.resist();
   }
 
   override isBlind() {

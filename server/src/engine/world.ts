@@ -439,10 +439,28 @@ class World {
     }
   }
 
+  private sfx: Record<string, string[]> | null = null;
+  /** "gunshot" -> one of the gunshot files. same sound sets as the og get_sfx() (server/data/sfx.json) */
+  resolveSound(file: string): string {
+    if (file.includes("/")) return file;
+    if (!this.sfx) {
+      try {
+        this.sfx = JSON.parse(fs.readFileSync(path.join(DATA, "sfx.json"), "utf8"));
+      } catch {
+        this.sfx = {};
+      }
+    }
+    // a couple of keys the guns use that arent in get_sfx() in this version
+    const aliases: Record<string, string[]> = { gunshot: ["sound/weapons/gunshot"] };
+    const list = this.sfx![file] ?? aliases[file];
+    return list?.length ? list[Math.floor(Math.random() * list.length)] : file;
+  }
+
   /** play a sound at a place. falls off with distance. client handles panning */
   playSound(source: Atom, file: string, volume: number, vary = false, extraRange = 0) {
     const c = source.getTurf();
     if (!c || !file) return;
+    file = this.resolveSound(file);
     const range = 17 + extraRange;
     const pkt: SoundPacket = { file: file.replace(/\.(ogg|wav|mid)$/, ""), volume, vary, x: c.x, y: c.y };
     for (const p of this.players) {

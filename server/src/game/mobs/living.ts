@@ -306,6 +306,18 @@ export class Living extends Mob {
     if (this.onFire && this.fireStacks <= 0) this.extinguish();
   }
 
+  /** how well ur eyes are covered vs flashes. 1 = sunglasses, 2 = welding */
+  flashProtection(): number {
+    return 0;
+  }
+
+  /** bright light in the face (explosions, flashes) */
+  flash(intensity: number, ds: number) {
+    if (this.flashProtection() >= intensity || this.isBlind()) return;
+    this.client?.sendFx({ kind: "flash", duration: ds * 100 });
+    this.eyeBlurry = Math.max(this.eyeBlurry, ds / 20);
+  }
+
   /** standing in fire (or a hot enough room) sets u on fire */
   override fireAct(temp: number, volume: number) {
     if (temp > 373 && !this.hasTrait("resistheat")) {

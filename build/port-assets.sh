@@ -8,3 +8,4 @@ python3 -I tools/scripts/port-scripts/dmi2sheet.py "$SRC" client/public/assets
 python3 -I tools/scripts/port-scripts/dmm2json.py --all "$SRC" server/data/maps
 python3 -I tools/scripts/port-scripts/dm2types.py "$SRC" server/data/types
 bash tools/scripts/port-scripts/copy-assets.sh "$SRC"
+python3 -I tools/scripts/port-scripts/sfx2json.py "$SRC" server/data/sfx.json

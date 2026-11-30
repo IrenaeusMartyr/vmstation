@@ -9,6 +9,7 @@ import type { Player } from "../net/player";
 import { log } from "../log";
 import { shuffle, pick } from "./util";
 import { allStationAccess, ACCESS } from "./access";
+import { openAccount } from "./economy";
 
 export interface Job {
   id: string;
@@ -236,6 +237,7 @@ export function equipForJob(h: Human, job: Job, p: Player | null) {
     card.registeredName = h.realName;
     card.assignment = job.title;
     card.updateLabel?.();
+    card.account = openAccount(h.realName, job.title).id;
   }
   const pda = h.slots.belt as any;
   if (pda?.setOwner) pda.setOwner(h.realName, job.title);

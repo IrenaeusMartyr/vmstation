@@ -1,0 +1,683 @@
+// guns, projectiles, batons, cuffs, flashes, flashbangs and power cells.
+// ported from modules/projectiles, game/objects/items/weapons/stunbaton.dm, restraints.dm, assembly/flash.dm
+import { dirTo } from "@vmstation/shared";
+import { Item } from "../../engine/item";
+import { Obj } from "../../engine/obj";
+import type { Mob } from "../../engine/mob";
+import type { Atom } from "../../engine/atom";
+import type { Turf } from "../../engine/turf";
+import type { Movable } from "../../engine/movable";
+import { escapeHtml } from "../../engine/atom";
+import { registerType, create } from "../../engine/registry";
+import { world } from "../../engine/world";
+import { resolvedVars, typeExists } from "../../engine/typetree";
+import { Subsystem, Master } from "../../controllers/master";
+import { Living, type DamageKind } from "../mobs/living";
+import { Carbon, Human } from "../mobs/human";
+import { log } from "../../log";
+import { prob, rand, pick } from "../util";
+
+// ---- power cells ----
+export class Cell extends Item {
+  override type = "/obj/item/stock_parts/cell";
+  charge = 0;
+  maxcharge = 1000;
+  override initialize() {
+    super.initialize();
+    if (!this.type.endsWith("/empty")) this.charge = this.maxcharge;
+  }
+  use(amount: number) {
+    if (this.charge < amount) return false;
+    this.charge -= amount;
+    return true;
+  }
+  give(amount: number) {
+    const got = Math.min(amount, this.maxcharge - this.charge);
+    this.charge += got;
+    return got;
+  }
+  percent() {
+    return this.maxcharge ? (this.charge / this.maxcharge) * 100 : 0;
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    l.push(`The charge meter reads ${Math.round(this.percent())}%.`);
+    return l;
+  }
+}
+
+// ---- projectiles ----
+export class Projectile extends Obj {
+  override type = "/obj/item/projectile";
+  damage = 10;
+  damageType: DamageKind = "brute";
+  /** armor flag: bullet, laser, energy, bomb */
+  flag = "bullet";
+  nodamage = false;
+  stun = 0;
+  knockdown = 0;
+  paralyze = 0;
+  stamina = 0;
+  stutter = 0;
+  jitter = 0;
+  eyeblur = 0;
+  drowsy = 0;
+  range = 50;
+  speed = 0.8;
+  hitsound: string | null = "sound/weapons/pierce.ogg";
+  firer: Mob | null = null;
+  /** step direction (unit vector, can be diagonal-ish) */
+  vx = 0;
+  vy = 0;
+  fx = 0;
+  fy = 0;
+  defZone = "chest";
+  /** how many tiles travelled */
+  travelled = 0;
+  original: Atom | null = null;
+  armourPenetration = 0;
+
+  fire(from: Turf, target: Atom, firer: Mob | null) {
+    const t = target.getTurf();
+    if (!t) return;
+    this.firer = firer;
+    this.original = target;
+    this.defZone = firer?.zoneSelected ?? "chest";
+    const dx = t.x - from.x;
+    const dy = t.y - from.y;
+    const len = Math.max(Math.abs(dx), Math.abs(dy)) || 1;
+    this.vx = dx / len;
+    this.vy = dy / len;
+    this.fx = from.x;
+    this.fy = from.y;
+    this.turn = Math.round((Math.atan2(dx, dy) * 180) / Math.PI);
+    this.forceMove(from);
+    SSprojectiles.flying.add(this);
+  }
+
+  /** one step along the line. returns false when done */
+  stepOnce(): boolean {
+    const here = this.getTurf();
+    if (!here) return false;
+    this.fx += this.vx;
+    this.fy += this.vy;
+    const nx = Math.round(this.fx), ny = Math.round(this.fy);
+    const next = world.turfAt(nx, ny, here.z);
+    this.travelled++;
+    if (!next || this.travelled > this.range) return false;
+    // what blocks us: walls, dense objects (except tables/grilles we fly over), mobs standing up
+    if (next.density) {
+      this.hit(next);
+      return false;
+    }
+    for (const c of next.contents) {
+      if (c === this || c === this.firer) continue;
+      if (c instanceof Living) {
+        // lying people only get hit if u aimed right at em, like the og
+        if (c.lying && this.original !== c) continue;
+        if (c.stat === 3 && this.original !== c) continue;
+        this.glideMs = 40;
+        this.setLoc(next, true);
+        this.hit(c);
+        return false;
+      }
+      if (c.density && !(c as any).isType?.("/obj/structure/table") && !(c as any).isType?.("/obj/structure/grille") && !c.canPass(this as any, next, here)) {
+        this.hit(c);
+        return false;
+      }
+    }
+    this.glideMs = 40;
+    this.setLoc(next, true);
+    if (this.original && next === this.original.getTurf() && this.original.isTurf()) return false;
+    return true;
+  }
+
+  hit(target: Atom) {
+    if (target instanceof Living) {
+      this.playSound(this.hitsound, 50, true);
+      if (!this.nodamage) {
+        const armor = target.getArmor(this.defZone, this.flag) - this.armourPenetration;
+        target.applyDamage(this.damage, this.damageType, this.defZone, Math.max(0, armor));
+      }
+      if (this.stun) target.stun(this.stun);
+      if (this.knockdown) target.knockdown(this.knockdown);
+      if (this.paralyze) target.paralyze(this.paralyze);
+      if (this.stamina) target.adjustStaminaLoss(this.stamina);
+      if (this.stutter) target.stuttering += this.stutter;
+      if (this.jitter) target.jitteriness += this.jitter;
+      if (this.eyeblur) target.eyeBlurry += this.eyeblur;
+      target.visibleMessage(`<span class='danger'>${escapeHtml(target.name)} is hit by ${escapeHtml(this.name)}${this.defZone ? ` in the ${this.defZone.replace("_", " ")}` : ""}!</span>`, `<span class='userdanger'>You're hit by ${escapeHtml(this.name)}!</span>`, undefined, target);
+      log("ATTACK", `${this.firer?.ckey ?? "?"}/${this.firer?.name ?? "?"} shot ${target.ckey ?? "npc"}/${target.name} with ${this.name} (${this.damage} ${this.damageType})`);
+      target.bulletAct(this);
+    } else {
+      if (target.bulletAct(this) !== false && this.damageType !== "stamina") {
+        (target as any).takeDamage?.(this.damage, this.damageType === "fire" ? "burn" : "brute", this.flag);
+      }
+      if (target.isTurf()) this.playSound(this.flag === "bullet" ? "ricochet" : "sound/weapons/effects/searwall.ogg", 30, true);
+    }
+  }
+}
+
+class ProjectileSubsystem extends Subsystem {
+  override name = "projectiles";
+  override wait = 0.5;
+  override priority = 24;
+  flying = new Set<Projectile>();
+  override fire() {
+    for (const p of [...this.flying]) {
+      // ~2 tiles per tick at speed 0.8 like the og pixel movement
+      const steps = Math.max(1, Math.round(1.6 / Math.max(0.2, p.speed)));
+      let alive = true;
+      for (let i = 0; i < steps && alive; i++) alive = p.stepOnce();
+      if (!alive || p.destroyed) {
+        this.flying.delete(p);
+        p.addTimer(() => p.qdel(), 1);
+      }
+    }
+  }
+}
+export const SSprojectiles = Master.add(new ProjectileSubsystem());
+
+/** spawn a projectile of a type and send it at something */
+export function fireProjectile(type: string, from: Turf, target: Atom, firer: Mob | null, spread = 0): Projectile | null {
+  if (!typeExists(type)) return null;
+  const p = world.spawn<Projectile>(type, null);
+  let tgt: Atom = target;
+  if (spread) {
+    const t = target.getTurf();
+    if (t) tgt = world.turfAt(t.x + rand(-spread, spread), t.y + rand(-spread, spread), t.z) ?? target;
+  }
+  p.fire(from, tgt, firer);
+  return p;
+}
+
+// ---- guns ----
+export class Gun extends Item {
+  override type = "/obj/item/gun";
+  fireSound = "gunshot";
+  fireSoundVolume = 50;
+  dryFireSound = "sound/weapons/gun_dry_fire.ogg";
+  fireDelay = 0;
+  burstSize = 1;
+  spread = 0;
+  recoil = 0;
+  suppressed: Item | null = null;
+  lastFire = 0;
+  /** true for automatic weapons, we treat em like semi with burst */
+  automatic = 0;
+
+  /** what to shoot next (null = click, empty) */
+  nextShot(): string | null {
+    return null;
+  }
+  afterShot() {}
+
+  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
+    if (proximity && !(target instanceof Living)) return; // shooting the table next to u is silly
+    if (proximity && user.intent !== "harm" && target instanceof Living) return; // point blank only on harm
+    this.shoot(target, user);
+  }
+
+  override attack(target: Mob, user: Mob) {
+    // point blank shots on harm intent, otherwise pistol whip
+    if (user.intent === "harm") {
+      this.shoot(target, user);
+      return;
+    }
+    super.attack(target, user);
+  }
+
+  shoot(target: Atom, user: Mob) {
+    const now = Date.now();
+    if (now - this.lastFire < this.fireDelay * 100 + 200) return;
+    if (user instanceof Living && user.hasTrait("pacifism") && this.harmful()) {
+      user.toChat("<span class='warning'>You don't want to risk harming anyone!</span>");
+      return;
+    }
+    const from = user.getTurf();
+    if (!from) return;
+    this.lastFire = now;
+    user.changeNextMove(4);
+    let fired = 0;
+    for (let i = 0; i < Math.max(1, this.burstSize); i++) {
+      const shot = this.nextShot();
+      if (!shot) break;
+      const casing = resolvedVars(shot);
+      const projType = (casing.projectileType as any)?.$type ?? casing.projectileType;
+      const pellets = Number(casing.pellets ?? 1);
+      for (let p = 0; p < pellets; p++) {
+        if (typeof projType === "string") fireProjectile(projType, from, target, user, this.spread + (pellets > 1 ? 1 : 0) + Number(casing.variance ?? 0) / 25);
+      }
+      const snd = (casing.fireSound as string) || this.fireSound;
+      this.playSound(this.suppressed ? "sound/weapons/gunshot_silenced.ogg" : snd, this.suppressed ? 10 : this.fireSoundVolume, true);
+      this.afterShot();
+      fired++;
+    }
+    if (!fired) {
+      this.playSound(this.dryFireSound, 30, true);
+      user.toChat("<span class='danger'>*click*</span>");
+      return;
+    }
+    if (!this.suppressed) user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} fires ${escapeHtml(this.name)}!</span>`, undefined, "<span class='danger'>You hear a gunshot!</span>", null);
+    if (this.recoil && user instanceof Living) world.fx({ kind: "shake", duration: 100 }, user);
+    this.updateIcon();
+    user.updateInhands();
+  }
+
+  harmful() {
+    return true;
+  }
+}
+
+export class EnergyGun extends Gun {
+  override type = "/obj/item/gun/energy";
+  cellType = "/obj/item/stock_parts/cell";
+  cell: Cell | null = null;
+  ammoType: string[] = ["/obj/item/ammo_casing/energy"];
+  select = 0;
+  modifystate = 0;
+  selfcharge = 0;
+  chargeSections = 4;
+  canCharge = true;
+  override fireSound = "sound/weapons/laser.ogg";
+
+  override initialize() {
+    super.initialize();
+    this.cell = create<Cell>(this.cellType);
+    world.register(this.cell);
+    this.cell.forceMove(this);
+    this.cell.initialize();
+    this.select = 0;
+    this.updateIcon();
+    if (this.selfcharge) world.events.on("selfchargeTick", () => this.cell?.give(100));
+  }
+
+  current() {
+    return this.ammoType[this.select] ?? null;
+  }
+
+  eCost() {
+    const c = this.current();
+    return c ? Number(resolvedVars(c).eCost ?? 100) : 100;
+  }
+
+  override nextShot() {
+    const c = this.current();
+    if (!c || !this.cell || !this.cell.use(this.eCost())) return null;
+    return c;
+  }
+
+  override harmful() {
+    const c = this.current();
+    return c ? resolvedVars(c).harmful !== false : true;
+  }
+
+  override attackSelf(user: Mob) {
+    if (this.ammoType.length < 2) return;
+    this.select = (this.select + 1) % this.ammoType.length;
+    const name = String(resolvedVars(this.current()!).selectName ?? "fire");
+    user.toChat(`<span class='notice'>${escapeHtml(this.name)} is now set to ${escapeHtml(name)}.</span>`);
+    this.playSound("sound/weapons/empty.ogg", 100, true);
+    this.updateIcon();
+    user.updateInhands();
+  }
+
+  override buildOverlays() {
+    const o = [];
+    if (!this.cell) return [];
+    const ratio = Math.ceil((this.cell.charge / this.cell.maxcharge) * this.chargeSections);
+    const base = this.iconState;
+    const mode = this.modifystate ? `_${String(resolvedVars(this.current() ?? "").selectName ?? "")}` : "";
+    for (let i = 1; i <= ratio; i++) o.push({ icon: this.icon, state: `${base}_charge${mode}`, px: (i - 1) * 2, layer: 0.1 * i });
+    return o;
+  }
+
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (this.cell) l.push(`It has ${Math.floor(this.cell.charge / this.eCost())} shot(s) remaining.`);
+    return l;
+  }
+}
+
+export class AmmoBox extends Item {
+  override type = "/obj/item/ammo_box";
+  ammoType = "/obj/item/ammo_casing";
+  maxAmmo = 7;
+  caliber: string | null = null;
+  rounds: string[] = [];
+  override initialize() {
+    super.initialize();
+    for (let i = 0; i < this.maxAmmo; i++) this.rounds.push(this.ammoType);
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    l.push(`There are ${this.rounds.length} round${this.rounds.length === 1 ? "" : "s"} left!`);
+    return l;
+  }
+}
+
+export class BallisticGun extends Gun {
+  override type = "/obj/item/gun/ballistic";
+  magType = "/obj/item/ammo_box/magazine/m10mm";
+  magazine: AmmoBox | null = null;
+  chambered: string | null = null;
+  spawnMag = true;
+  internalMagazine = false;
+  loadSound = "gun_insert_full_magazine";
+  ejectSound = "gun_remove_empty_magazine";
+  rackSound = "gun_slide_lock";
+
+  override initialize() {
+    super.initialize();
+    if (this.spawnMag && typeExists(this.magType)) {
+      this.magazine = create<AmmoBox>(this.magType);
+      world.register(this.magazine);
+      this.magazine.forceMove(this);
+      this.magazine.initialize();
+      this.chambered = this.magazine.rounds.pop() ?? null;
+    }
+    this.internalMagazine = this.isType("/obj/item/gun/ballistic/revolver") || this.isType("/obj/item/gun/ballistic/shotgun") || this.isType("/obj/item/gun/ballistic/rifle");
+  }
+
+  override nextShot() {
+    const c = this.chambered;
+    if (!c) return null;
+    this.chambered = this.magazine?.rounds.pop() ?? null;
+    return c;
+  }
+
+  override attackBy(item: Item, user: Mob) {
+    if (item instanceof AmmoBox) {
+      if (this.internalMagazine || item.isType("/obj/item/ammo_box/a357") || item.isType("/obj/item/ammo_box/c38") || item.isType("/obj/item/ammo_box/a762")) {
+        // speedloaders / stripper clips: move rounds in
+        const space = (this.magazine ? this.magazine.maxAmmo - this.magazine.rounds.length : 0) + (this.chambered ? 0 : 1);
+        let n = 0;
+        while (n < space && item.rounds.length) {
+          const r = item.rounds.pop()!;
+          if (!this.chambered) this.chambered = r;
+          else this.magazine?.rounds.push(r);
+          n++;
+        }
+        if (n) user.toChat(`<span class='notice'>You load ${n} shell${n === 1 ? "" : "s"} into ${escapeHtml(this.name)}.</span>`);
+        this.playSound("sound/weapons/bulletinsert.ogg", 60, true);
+        return true;
+      }
+      if (this.magazine) {
+        user.toChat("<span class='warning'>There's already a magazine in it!</span>");
+        return true;
+      }
+      if (!item.isType(this.magType) && (item as AmmoBox).caliber !== (create<AmmoBox>(this.magType) as AmmoBox).caliber) {
+        user.toChat("<span class='warning'>That magazine doesn't fit!</span>");
+        return true;
+      }
+      if (!user.transferItemTo(item, this)) return true;
+      this.magazine = item;
+      this.playSound(this.loadSound, 40, true);
+      if (!this.chambered) this.chambered = this.magazine.rounds.pop() ?? null;
+      this.updateIcon();
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+
+  override attackSelf(user: Mob) {
+    if (this.internalMagazine) {
+      // pump/rack: chamber the next round
+      if (!this.chambered && this.magazine?.rounds.length) this.chambered = this.magazine.rounds.pop()!;
+      this.playSound(this.rackSound, 60, true);
+      return;
+    }
+    if (!this.magazine) {
+      this.playSound(this.rackSound, 60, true);
+      return;
+    }
+    const mag = this.magazine;
+    this.magazine = null;
+    mag.forceMove(user.getTurf());
+    user.putInHands(mag);
+    this.playSound(this.ejectSound, 40, true);
+    user.toChat(`<span class='notice'>You pull the magazine out of ${escapeHtml(this.name)}.</span>`);
+    this.updateIcon();
+  }
+
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    l.push(`It has ${(this.magazine?.rounds.length ?? 0) + (this.chambered ? 1 : 0)} round${(this.magazine?.rounds.length ?? 0) + (this.chambered ? 1 : 0) === 1 ? "" : "s"} remaining.`);
+    return l;
+  }
+}
+
+// ---- stun baton ----
+export class StunBaton extends Item {
+  override type = "/obj/item/melee/baton";
+  stunforce = 140;
+  status = 0;
+  hitcost = 1000;
+  cell: Cell | null = null;
+  preloadCellType = "/obj/item/stock_parts/cell/high";
+  override initialize() {
+    super.initialize();
+    if (typeExists(this.preloadCellType) && !this.isType("/obj/item/melee/baton/cattleprod")) {
+      this.cell = create<Cell>(this.preloadCellType);
+      world.register(this.cell);
+      this.cell.forceMove(this);
+      this.cell.initialize();
+    }
+    this.updateIcon();
+  }
+  override updateIconState() {
+    const base = this.iconState.replace(/_(active|nocell)$/, "");
+    this.iconState = this.status ? `${base}_active` : !this.cell ? `${base}_nocell` : base;
+    this.lightRange = this.status ? 2 : 0;
+    this.lightColor = "#FFFF55";
+  }
+  override attackSelf(user: Mob) {
+    if (this.cell && this.cell.charge >= this.hitcost) {
+      this.status = this.status ? 0 : 1;
+      user.toChat(`<span class='notice'>${escapeHtml(this.name)} is now ${this.status ? "on" : "off"}.</span>`);
+      this.playSound("sparks", 75, true, -1);
+    } else {
+      this.status = 0;
+      user.toChat(`<span class='warning'>${escapeHtml(this.name)} ${this.cell ? "is out of charge" : "does not have a power source"}!</span>`);
+    }
+    this.updateIcon();
+    user.updateInhands();
+  }
+  override attack(target: Mob, user: Mob) {
+    if (!(target instanceof Living)) return super.attack(target, user);
+    if (this.status && user instanceof Living && user.hasTrait("clumsy") && prob(50)) {
+      user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} accidentally hits themself with ${escapeHtml(this.name)}!</span>`);
+      this.stun(user, user);
+      return;
+    }
+    if (user.intent === "harm") {
+      super.attack(target, user);
+      if (this.status) this.stun(target, user);
+      return;
+    }
+    if (!this.status) {
+      target.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} has prodded ${escapeHtml(target.name)} with ${escapeHtml(this.name)}. Luckily it was off.</span>`);
+      return;
+    }
+    this.stun(target, user);
+  }
+  stun(target: Living, user: Mob) {
+    if (!this.cell?.use(this.hitcost)) {
+      this.status = 0;
+      this.updateIcon();
+      return;
+    }
+    user.doAttackAnimation(target, this);
+    user.changeNextMove(8);
+    target.knockdown(this.stunforce);
+    target.adjustStaminaLoss(this.stunforce * 0.5);
+    target.stuttering += 20;
+    target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} has stunned ${escapeHtml(target.name)} with ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} has stunned you with ${escapeHtml(this.name)}!</span>`, undefined, target);
+    this.playSound("sound/weapons/egloves.ogg", 50, true, -1);
+    log("ATTACK", `${user.ckey}/${user.name} stunned ${target.ckey ?? "npc"}/${target.name} with ${this.name}`);
+    if (this.cell.charge < this.hitcost) {
+      this.status = 0;
+      this.updateIcon();
+    }
+  }
+}
+
+// ---- restraints ----
+export class Handcuffs extends Item {
+  override type = "/obj/item/restraints/handcuffs";
+  breakouttime = 600;
+  cuffSound = "sound/weapons/handcuffs.ogg";
+  /** zipties and cable break when removed */
+  trashtype: string | null = null;
+  override async attack(target: Mob, user: Mob) {
+    if (!(target instanceof Carbon) || target.handcuffed) return;
+    if (user instanceof Living && user.hasTrait("clumsy") && prob(50)) {
+      user.toChat("<span class='warning'>Uh... how do those things work?!</span>");
+      return;
+    }
+    target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} is trying to put ${escapeHtml(this.name)} on ${escapeHtml(target.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} is trying to put ${escapeHtml(this.name)} on you!</span>`, undefined, target);
+    this.playSound(this.cuffSound, 30, true, -2);
+    if (!(await user.doAfter(30, target)) || target.handcuffed || !(target instanceof Human)) return;
+    if (!user.isHolding(this)) return;
+    user.unequip(this, true);
+    target.equipToSlot(this, "handcuffed", true);
+    target.dropAllHeld();
+    target.stopPulling();
+    user.toChat(`<span class='notice'>You handcuff ${escapeHtml(target.name)}.</span>`);
+    log("ATTACK", `${user.ckey}/${user.name} handcuffed ${target.ckey ?? "npc"}/${target.name}`);
+  }
+}
+
+/** resisting out of cuffs: Living.resist() calls this */
+export async function resistRestraints(m: Human) {
+  const cuffs = m.handcuffed as Handcuffs | null;
+  if (!cuffs) return false;
+  const time = Number((cuffs as any).breakouttime) || 600;
+  m.visibleMessage(`<span class='warning'>${escapeHtml(m.name)} attempts to remove ${escapeHtml(cuffs.name)}!</span>`, `<span class='notice'>You attempt to remove ${escapeHtml(cuffs.name)}... (This will take around ${Math.round(time / 600)} minute${time >= 1200 ? "s" : ""} and you need to stand still.)</span>`, undefined, m);
+  if (!(await m.doAfter(time, null, { needHands: false }))) return true;
+  if (m.handcuffed !== cuffs) return true;
+  m.unequip(cuffs);
+  if ((cuffs as any).trashtype || cuffs.isType("/obj/item/restraints/handcuffs/cable")) cuffs.qdel();
+  else cuffs.forceMove(m.getTurf());
+  m.visibleMessage(`<span class='danger'>${escapeHtml(m.name)} manages to remove ${escapeHtml(cuffs.name)}!</span>`);
+  return true;
+}
+
+// ---- flashes ----
+export class Flash extends Item {
+  override type = "/obj/item/assembly/flash";
+  times = 0;
+  burnt = false;
+  lastUsed = 0;
+  override initialize() {
+    super.initialize();
+    if (!this.icon) this.icon = "icons/obj/assemblies/new_assemblies";
+    if (!this.iconState) this.iconState = "flash";
+  }
+  tryUse(user: Mob): boolean {
+    if (this.burnt) {
+      user.toChat(`<span class='warning'>${escapeHtml(this.name)} is burnt out!</span>`);
+      return false;
+    }
+    if (Date.now() - this.lastUsed < 1000) return false;
+    this.lastUsed = Date.now();
+    this.times++;
+    // burnout chance, the og was prob(times*2) after 5 uses-ish
+    if (this.times > 4 && prob(this.times * 2)) {
+      this.burnt = true;
+      this.iconState = "flashburnt";
+      user.toChat(`<span class='warning'>${escapeHtml(this.name)} burns out!</span>`);
+    }
+    this.addTimer(() => (this.times = Math.max(0, this.times - 1)), 100);
+    this.playSound("sound/weapons/flash.ogg", 100, true);
+    world.fx({ kind: "flick", target: this.id, state: "flash2", icon: this.icon, duration: 300 }, this);
+    return true;
+  }
+  override attack(target: Mob, user: Mob) {
+    if (!this.tryUse(user)) return;
+    user.doAttackAnimation(target, this);
+    if (target instanceof Living) flashMob(target, user, true);
+    log("ATTACK", `${user.ckey}/${user.name} flashed ${target.ckey ?? "npc"}/${target.name}`);
+  }
+  override attackSelf(user: Mob) {
+    if (!this.tryUse(user)) return;
+    // area flash: everyone around gets a weaker flash
+    for (const m of world.mobsInView(user, 3)) if (m !== user && m instanceof Living) flashMob(m, user, false);
+  }
+}
+
+/** flash protection: sunglasses/welding helmets/hardsuit helmets (Living.flashProtection) */
+export function flashProtection(m: Living): number {
+  return m.flashProtection();
+}
+
+export function flashMob(m: Living, user: Mob | null, targeted: boolean) {
+  if (m.stat === 3 || m.isBlind()) return;
+  const prot = flashProtection(m);
+  if (prot >= 1) {
+    user?.toChat(`<span class='warning'>${escapeHtml(m.name)}'s eyes are protected!</span>`);
+    return;
+  }
+  m.client?.sendFx({ kind: "flash", duration: 1500 });
+  m.eyeBlurry = Math.max(m.eyeBlurry, 3);
+  if (targeted) {
+    m.knockdown(m instanceof Human ? 50 : 30);
+    m.confused = Math.max(m.confused, 5);
+    m.visibleMessage(`<span class='danger'>${escapeHtml(user?.name ?? "Something")} blinds ${escapeHtml(m.name)} with the flash!</span>`, "<span class='userdanger'>You are blinded by the flash!</span>", undefined, m);
+  } else {
+    m.confused = Math.max(m.confused, 3);
+    m.toChat("<span class='warning'>The flash blinds you!</span>");
+  }
+  world.events.emit("flashed", m, user, targeted);
+}
+
+// ---- grenades ----
+export class Grenade extends Item {
+  override type = "/obj/item/grenade";
+  active = false;
+  detTime = 50;
+  override attackSelf(user: Mob) {
+    if (this.active) return;
+    this.active = true;
+    this.iconState = `${this.iconState}_active`;
+    user.toChat(`<span class='warning'>You prime ${escapeHtml(this.name)}! ${this.detTime / 10} seconds!</span>`);
+    this.playSound("sound/weapons/armbomb.ogg", 60, true);
+    log("GAME", `${user.ckey} primed ${this.name} at ${this.x},${this.y}`);
+    user.throwMode = true;
+    user.updateHud();
+    this.addTimer(() => this.detonate(), this.detTime);
+  }
+  detonate() {
+    if (this.isType("/obj/item/grenade/flashbang")) {
+      const t = this.getTurf();
+      if (t) {
+        this.playSound("sound/weapons/flashbang.ogg", 100, true, 8);
+        for (const m of world.mobsInView(this, 7)) {
+          if (!(m instanceof Living)) continue;
+          const d = Math.max(Math.abs(m.x - t.x), Math.abs(m.y - t.y));
+          flashMob(m, null, d <= 3);
+          // bang: deafen + knockdown if close and no earmuffs
+          const ears = (m as Human).slots?.ears as any;
+          if (!(ears?.isType?.("/obj/item/clothing/ears/earmuffs")) && d <= 4) {
+            m.earDeaf = Math.max(m.earDeaf, 15);
+            m.knockdown(d <= 1 ? 200 : 60);
+          }
+        }
+      }
+    } else (world as any).explosion?.(this, 0, 1, 2, 3);
+    this.qdel();
+  }
+}
+
+registerType("/obj/item/stock_parts/cell", Cell);
+registerType("/obj/item/projectile", Projectile);
+registerType("/obj/item/gun", Gun);
+registerType("/obj/item/gun/energy", EnergyGun);
+registerType("/obj/item/gun/ballistic", BallisticGun);
+registerType("/obj/item/ammo_box", AmmoBox);
+registerType("/obj/item/melee/baton", StunBaton);
+registerType("/obj/item/restraints/handcuffs", Handcuffs);
+registerType("/obj/item/assembly/flash", Flash);
+registerType("/obj/item/grenade", Grenade);
+void [dirTo, pick];
+void ({} as Movable);

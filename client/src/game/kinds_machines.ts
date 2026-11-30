@@ -1,6 +1,7 @@
 // windows for machines: apc, smes, canister, air alarm, radio
 import { h } from "../ui/dom";
 import { registerWindow } from "./windows";
+import { iconImg } from "./icons";
 
 function bar(pct: number, color = "") {
   return h("div", { class: "bar" }, h("div", { style: `width:${Math.max(0, Math.min(100, pct))}%;${color ? `background:${color}` : ""}` }));
@@ -134,4 +135,19 @@ registerWindow("chemmaster", (c) => {
     h("div", { class: "section" }, h("h3", null, "Package"), h("div", { class: "row" }, name, count,
       ...["pill", "patch", "bottle"].map((k) => h("button", { onclick: () => c.act("create", { kind: k, name: name.value, count: Number(count.value) }) }, `Make ${k}s`)))),
   );
+});
+
+registerWindow("vending", (c) => {
+  const d = c.data;
+  c.body.append(h("div", { class: "section" }, d.free ? h("span", { class: "good" }, "Free vending (silicon/admin)") : d.account ? `${d.account.holder}: ${d.account.balance} credits` : h("span", { class: "bad" }, "No ID card detected.")));
+  const grid = h("div");
+  for (const it of d.items) {
+    grid.append(h("div", { class: "row", style: "border-bottom:1px solid var(--border)" },
+      iconImg(it.icon, it.state, { size: 32 }),
+      h("span", { style: "flex:1", class: it.category === "contraband" ? "bad" : it.category === "premium" ? "good" : "" }, it.name),
+      h("span", { class: "dim" }, `x${it.amount}`),
+      h("button", { disabled: it.amount <= 0, onclick: () => c.act("vend", { i: it.i }) }, d.free ? "Vend" : `${it.price}cr`),
+    ));
+  }
+  c.body.append(grid);
 });

@@ -1,0 +1,231 @@
+{
+ "shatter": [
+  "sound/effects/glassbr1",
+  "sound/effects/glassbr2",
+  "sound/effects/glassbr3"
+ ],
+ "explosion": [
+  "sound/effects/explosion1",
+  "sound/effects/explosion2"
+ ],
+ "sparks": [
+  "sound/effects/sparks1",
+  "sound/effects/sparks2",
+  "sound/effects/sparks3",
+  "sound/effects/sparks4"
+ ],
+ "rustle": [
+  "sound/effects/rustle1",
+  "sound/effects/rustle2",
+  "sound/effects/rustle3",
+  "sound/effects/rustle4",
+  "sound/effects/rustle5"
+ ],
+ "bodyfall": [
+  "sound/effects/bodyfall1",
+  "sound/effects/bodyfall2",
+  "sound/effects/bodyfall3",
+  "sound/effects/bodyfall4"
+ ],
+ "punch": [
+  "sound/weapons/punch1",
+  "sound/weapons/punch2",
+  "sound/weapons/punch3",
+  "sound/weapons/punch4"
+ ],
+ "clownstep": [
+  "sound/effects/clownstep1",
+  "sound/effects/clownstep2"
+ ],
+ "suitstep": [
+  "sound/effects/suitstep1",
+  "sound/effects/suitstep2"
+ ],
+ "swing_hit": [
+  "sound/weapons/genhit1",
+  "sound/weapons/genhit2",
+  "sound/weapons/genhit3"
+ ],
+ "hiss": [
+  "sound/voice/hiss1",
+  "sound/voice/hiss2",
+  "sound/voice/hiss3",
+  "sound/voice/hiss4"
+ ],
+ "pageturn": [
+  "sound/effects/pageturn1",
+  "sound/effects/pageturn2",
+  "sound/effects/pageturn3"
+ ],
+ "ricochet": [
+  "sound/weapons/effects/ric1",
+  "sound/weapons/effects/ric2",
+  "sound/weapons/effects/ric3",
+  "sound/weapons/effects/ric4",
+  "sound/weapons/effects/ric5"
+ ],
+ "terminal_type": [
+  "sound/machines/terminal_button01",
+  "sound/machines/terminal_button02",
+  "sound/machines/terminal_button03",
+  "sound/machines/terminal_button04",
+  "sound/machines/terminal_button05",
+  "sound/machines/terminal_button06",
+  "sound/machines/terminal_button07",
+  "sound/machines/terminal_button08"
+ ],
+ "desceration": [
+  "sound/misc/desceration-01",
+  "sound/misc/desceration-02",
+  "sound/misc/desceration-03"
+ ],
+ "im_here": [
+  "sound/hallucinations/im_here1",
+  "sound/hallucinations/im_here2"
+ ],
+ "can_open": [
+  "sound/effects/can_open1",
+  "sound/effects/can_open2",
+  "sound/effects/can_open3"
+ ],
+ "bullet_miss": [
+  "sound/weapons/bulletflyby",
+  "sound/weapons/bulletflyby2",
+  "sound/weapons/bulletflyby3"
+ ],
+ "gun_insert_empty_magazine": [
+  "sound/weapons/gun_magazine_insert_empty_1",
+  "sound/weapons/gun_magazine_insert_empty_2",
+  "sound/weapons/gun_magazine_insert_empty_3",
+  "sound/weapons/gun_magazine_insert_empty_4"
+ ],
+ "gun_insert_full_magazine": [
+  "sound/weapons/gun_magazine_insert_full_1",
+  "sound/weapons/gun_magazine_insert_full_2",
+  "sound/weapons/gun_magazine_insert_full_3",
+  "sound/weapons/gun_magazine_insert_full_4",
+  "sound/weapons/gun_magazine_insert_full_5"
+ ],
+ "gun_remove_empty_magazine": [
+  "sound/weapons/gun_magazine_remove_empty_1",
+  "sound/weapons/gun_magazine_remove_empty_2",
+  "sound/weapons/gun_magazine_remove_empty_3",
+  "sound/weapons/gun_magazine_remove_empty_4"
+ ],
+ "gun_slide_lock": [
+  "sound/weapons/gun_slide_lock_1",
+  "sound/weapons/gun_slide_lock_2",
+  "sound/weapons/gun_slide_lock_3",
+  "sound/weapons/gun_slide_lock_4",
+  "sound/weapons/gun_slide_lock_5"
+ ],
+ "revolver_spin": [
+  "sound/weapons/revolverspin1",
+  "sound/weapons/revolverspin2",
+  "sound/weapons/revolverspin3"
+ ],
+ "law": [
+  "sound/voice/beepsky/god",
+  "sound/voice/beepsky/iamthelaw",
+  "sound/voice/beepsky/secureday",
+  "sound/voice/beepsky/radio",
+  "sound/voice/beepsky/insult",
+  "sound/voice/beepsky/creep"
+ ],
+ "honkbot_e": [
+  "sound/items/bikehorn",
+  "sound/items/AirHorn2",
+  "sound/misc/sadtrombone",
+  "sound/items/AirHorn",
+  "sound/effects/reee",
+  "sound/items/WEEOO1",
+  "sound/voice/beepsky/iamthelaw",
+  "sound/voice/beepsky/creep",
+  "sound/magic/Fireball",
+  "sound/effects/pray",
+  "sound/voice/hiss1",
+  "sound/machines/buzz-sigh",
+  "sound/machines/ping",
+  "sound/weapons/flashbang",
+  "sound/weapons/bladeslice"
+ ],
+ "goose": [
+  "sound/creatures/goose1",
+  "sound/creatures/goose2",
+  "sound/creatures/goose3",
+  "sound/creatures/goose4"
+ ],
+ "warpspeed": [
+  "sound/effects/hyperspace_begin"
+ ],
+ "smcalm": [
+  "sound/machines/sm/accent/normal/1",
+  "sound/machines/sm/accent/normal/2",
+  "sound/machines/sm/accent/normal/3",
+  "sound/machines/sm/accent/normal/4",
+  "sound/machines/sm/accent/normal/5",
+  "sound/machines/sm/accent/normal/6",
+  "sound/machines/sm/accent/normal/7",
+  "sound/machines/sm/accent/normal/8",
+  "sound/machines/sm/accent/normal/9",
+  "sound/machines/sm/accent/normal/10",
+  "sound/machines/sm/accent/normal/11",
+  "sound/machines/sm/accent/normal/12",
+  "sound/machines/sm/accent/normal/13",
+  "sound/machines/sm/accent/normal/14",
+  "sound/machines/sm/accent/normal/15",
+  "sound/machines/sm/accent/normal/16",
+  "sound/machines/sm/accent/normal/17",
+  "sound/machines/sm/accent/normal/18",
+  "sound/machines/sm/accent/normal/19",
+  "sound/machines/sm/accent/normal/20",
+  "sound/machines/sm/accent/normal/21",
+  "sound/machines/sm/accent/normal/22",
+  "sound/machines/sm/accent/normal/23",
+  "sound/machines/sm/accent/normal/24",
+  "sound/machines/sm/accent/normal/25",
+  "sound/machines/sm/accent/normal/26",
+  "sound/machines/sm/accent/normal/27",
+  "sound/machines/sm/accent/normal/28",
+  "sound/machines/sm/accent/normal/29",
+  "sound/machines/sm/accent/normal/30",
+  "sound/machines/sm/accent/normal/31",
+  "sound/machines/sm/accent/normal/32",
+  "sound/machines/sm/accent/normal/33"
+ ],
+ "smdelam": [
+  "sound/machines/sm/accent/delam/1",
+  "sound/machines/sm/accent/normal/2",
+  "sound/machines/sm/accent/normal/3",
+  "sound/machines/sm/accent/normal/4",
+  "sound/machines/sm/accent/normal/5",
+  "sound/machines/sm/accent/normal/6",
+  "sound/machines/sm/accent/normal/7",
+  "sound/machines/sm/accent/normal/8",
+  "sound/machines/sm/accent/normal/9",
+  "sound/machines/sm/accent/normal/10",
+  "sound/machines/sm/accent/normal/11",
+  "sound/machines/sm/accent/normal/12",
+  "sound/machines/sm/accent/normal/13",
+  "sound/machines/sm/accent/normal/14",
+  "sound/machines/sm/accent/normal/15",
+  "sound/machines/sm/accent/normal/16",
+  "sound/machines/sm/accent/normal/17",
+  "sound/machines/sm/accent/normal/18",
+  "sound/machines/sm/accent/normal/19",
+  "sound/machines/sm/accent/normal/20",
+  "sound/machines/sm/accent/normal/21",
+  "sound/machines/sm/accent/normal/22",
+  "sound/machines/sm/accent/normal/23",
+  "sound/machines/sm/accent/normal/24",
+  "sound/machines/sm/accent/normal/25",
+  "sound/machines/sm/accent/normal/26",
+  "sound/machines/sm/accent/normal/27",
+  "sound/machines/sm/accent/normal/28",
+  "sound/machines/sm/accent/normal/29",
+  "sound/machines/sm/accent/normal/30",
+  "sound/machines/sm/accent/normal/31",
+  "sound/machines/sm/accent/normal/32",
+  "sound/machines/sm/accent/normal/33"
+ ]
+}
