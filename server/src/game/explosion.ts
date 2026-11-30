@@ -14,6 +14,8 @@ export function explosion(epicenter: Atom | null, devastation: number, heavy: nu
   const center = epicenter?.getTurf();
   if (!center) return;
   const cap = settings.game.bombCap;
+  const orig = [devastation, heavy, light] as const;
+  const started = performance.now();
   devastation = Math.min(devastation, cap.devastation);
   heavy = Math.min(heavy, cap.heavy);
   light = Math.min(light, cap.light);
@@ -57,6 +59,8 @@ export function explosion(epicenter: Atom | null, devastation: number, heavy: nu
     for (const c of [...t.contents]) if (!c.destroyed) c.exAct(sev, epicenter ?? undefined);
     if (!t.destroyed) t.exAct(sev);
   }
+  // Doppler arrays listen for this (the original GLOB.doppler_arrays loop)
+  world.events.emit("explosionSensed", center, devastation, heavy, light, (performance.now() - started) / 1000, orig[0], orig[1], orig[2]);
 }
 
 (world as any).explosion = explosion;

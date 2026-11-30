@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 817 ported, 1566 typetree only, 545 not ported, 2928 files.
+Totals: 819 ported, 1564 typetree only, 545 not ported, 2928 files.
 
 ## code
 
@@ -933,7 +933,7 @@ Totals: 817 ported, 1566 typetree only, 545 not ported, 2928 files.
 | deployable.dm | ported | 7 | [src/game/items/office.ts](../server/src/game/items/office.ts) |
 | dish_drive.dm | typetree only | 1 | - |
 | dna_scanner.dm | ported | 1 | [src/game/medical/medical.ts](../server/src/game/medical/medical.ts) |
-| doppler_array.dm | typetree only | 3 | - |
+| doppler_array.dm | ported | 3 | [src/game/machinery/science_machines.ts](../server/src/game/machinery/science_machines.ts) |
 | droneDispenser.dm | typetree only | 7 | - |
 | exp_cloner.dm | typetree only | 2 | - |
 | fat_sucker.dm | typetree only | 1 | - |
@@ -4320,7 +4320,7 @@ Totals: 817 ported, 1566 typetree only, 545 not ported, 2928 files.
 | chem_synthesizer.dm | typetree only | 1 | - |
 | pandemic.dm | ported | 1 | [src/game/disease/virology.ts](../server/src/game/disease/virology.ts) |
 | reagentgrinder.dm | ported | 1 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
-| smoke_machine.dm | typetree only | 3 | - |
+| smoke_machine.dm | ported | 3 | [src/game/machinery/science_machines.ts](../server/src/game/machinery/science_machines.ts) |
 
 ## code/modules/reagents/chemistry/reagents
 
