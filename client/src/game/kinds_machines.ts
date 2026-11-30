@@ -310,6 +310,12 @@ registerWindow("assembly", (c) => {
       h("div", { class: "row" }, h("button", { class: d.scanning ? "selected" : "", onclick: () => c.act("scan") }, d.scanning ? "Armed" : "Unarmed")),
       h("div", { class: "row" }, "Detection range: ", h("button", { onclick: () => c.act("sense", { value: "down" }) }, "-"), ` ${d.sensitivity} `, h("button", { onclick: () => c.act("sense", { value: "up" }) }, "+")),
     );
+  } else if (d.kind === "infra") {
+    c.body.append(
+      h("div", { class: "row" }, "Status: ", h("button", { class: d.on ? "selected" : "", onclick: () => c.act("power") }, d.on ? "On" : "Off")),
+      h("div", { class: "row" }, "Visibility: ", h("button", { class: d.visible ? "selected" : "", onclick: () => c.act("visible") }, d.visible ? "Visible" : "Invisible")),
+      h("div", { class: "dim" }, "Alt-click to rotate the beam."),
+    );
   } else c.body.append(h("div", { class: "dim" }, "Nothing to configure."));
 });
 

@@ -29,6 +29,7 @@ export enum Trait {
   Blind = "blind",
   Mute = "mute",
   Clumsy = "clumsy",
+  Dumb = "dumb",
   Pacifism = "pacifism",
   Hulk = "hulk",
   Dwarf = "dwarf",
