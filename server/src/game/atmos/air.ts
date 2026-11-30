@@ -4,6 +4,7 @@
 import { dirTo, turnAround, CARDINALS } from "@vmstation/shared";
 import { Subsystem, Master } from "../../controllers/master";
 import { world } from "../../engine/world";
+import { initial } from "../../engine/typetree";
 import type { Turf } from "../../engine/turf";
 import type { Atom } from "../../engine/atom";
 import type { Movable } from "../../engine/movable";
@@ -21,12 +22,23 @@ export function airOf(t: Turf | null | undefined): GasMixture | null {
 
 type AirTurf = OpenTurf;
 
+/** the og CanAtmosPass var, straight from the typetree (it keeps its capital C there, so applyVars never
+ * put it on a field and fans/foamed metal/etc used to let air straight thru). cached per type */
+const atmosPassCache = new Map<string, number | undefined>();
+function typeAtmosPass(type: string): number | undefined {
+  if (!atmosPassCache.has(type)) {
+    const v = initial(type, "CanAtmosPass");
+    atmosPassCache.set(type, typeof v === "number" ? v : undefined);
+  }
+  return atmosPassCache.get(type);
+}
+
 /** does this atom stop air going from its turf in direction `dir`? */
 function blocksAir(thing: Atom, dir: number): boolean {
   const t = thing as any;
   // windows and windoors only block the edge they're on
   if (t.flagsBorder && t.density) return !t.fulltile ? t.dir === dir : true;
-  const pass = t.canAtmosPass;
+  const pass = t.canAtmosPass ?? typeAtmosPass(thing.type);
   if (pass === 0) return true;
   if (pass === -2) return !!thing.density; // ATMOS_PASS_DENSITY
   if (pass === -1) return typeof t.atmosBlocks === "function" ? t.atmosBlocks(dir) : false;

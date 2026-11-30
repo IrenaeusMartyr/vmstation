@@ -50,7 +50,7 @@ test("office gadgets and fun machines", async () => {
   arc.uiAct(h, "attack");
   await new Promise((r) => setTimeout(r, 1200));
   assert.ok(arc.gameover, "won");
-  assert.ok(arc.getTurf().contents.some((c: any) => c !== arc && c.isType("/obj/item") && !c.isType("/obj/item/clothing") && c !== lab && c !== box && c !== rec), "prize dispensed");
+  assert.ok(arc.getTurf()!.contents.some((c: any) => c !== arc && c.isType("/obj/item") && !c.isType("/obj/item/clothing") && c !== lab && c !== box && c !== rec), "prize dispensed");
   // mass driver
   const md = world.spawn<any>("/obj/machinery/mass_driver", floor);
   md.stat = 0; md.dir = 4;
