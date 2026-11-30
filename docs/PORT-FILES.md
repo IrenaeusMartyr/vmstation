@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 648 ported, 1723 typetree only, 557 not ported, 2928 files.
+Totals: 649 ported, 1722 typetree only, 557 not ported, 2928 files.
 
 ## code
 
@@ -1545,7 +1545,7 @@ Totals: 648 ported, 1723 typetree only, 557 not ported, 2928 files.
 | fence.dm | typetree only | 8 | - |
 | fireaxe.dm | ported | 1 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | fireplace.dm | typetree only | 1 | - |
-| flora.dm | typetree only | 48 | - |
+| flora.dm | ported | 48 | [src/game/objects/flora.ts](../server/src/game/objects/flora.ts) |
 | fluff.dm | typetree only | 35 | - |
 | fugitive_role_spawners.dm | typetree only | 7 | - |
 | ghost_role_spawners.dm | ported | 33 | [src/game/mob_spawn.ts](../server/src/game/mob_spawn.ts) |

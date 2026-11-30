@@ -17,6 +17,7 @@ Welcome to /vm/station!
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix your hair in the mirror.
 - **rscadd** space is space again: no walking through the void. push off a wall or lattice and drift until you hit something, or strap on a jetpack and turn it on to fly around.
+- **bugfix** random potted plants show an actual plant instead of the placeholder, bushes, grass, rocks and trees vary their sprites again, and trees can be cut down for logs.
 - **rscadd** posters work: random posters pick a real design, you can rip one off the wall or take it down carefully with wirecutters, and put rolled-up posters up on any wall that isn't too cluttered.
 - **bugfix** wirecutters work on the security hailer's restrictor.
 - **rscadd** weather is back: ash storms (and the odd harmless emberfall) sweep lavaland every five to ten minutes and burn anyone caught outside without fireproofing, the radiation storm event irradiates and mutates everyone outside maintenance, and wizards can make the floor lava. You see the weather tint your view while it's overhead.
