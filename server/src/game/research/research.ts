@@ -1,0 +1,242 @@
+// research and development. ported from modules/research. techweb nodes (111) and designs (771)
+// come straight from the typetree. the station techweb earns points over time, the R&D console spends
+// them on nodes, and the lathes print whatever's unlocked
+import { world } from "../../engine/world";
+import { escapeHtml } from "../../engine/atom";
+import type { Mob } from "../../engine/mob";
+import type { Item } from "../../engine/item";
+import { registerType } from "../../engine/registry";
+import { subtypesOf, resolvedVars, typeExists } from "../../engine/typetree";
+import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
+import { Computer } from "../machinery/computer";
+import { Stack } from "../items/items";
+import { Subsystem, Master } from "../../controllers/master";
+import type { UIHost } from "../ui";
+import { log } from "../../log";
+
+export const IMPRINTER = 1;
+export const PROTOLATHE = 2;
+export const AUTOLATHE = 4;
+
+export interface Design {
+  id: string;
+  name: string;
+  buildType: number;
+  materials: Record<string, number>;
+  buildPath: string;
+  category: string[];
+}
+export interface Node {
+  id: string;
+  name: string;
+  desc: string;
+  prereqs: string[];
+  designs: string[];
+  cost: number;
+  starting: boolean;
+  hidden: boolean;
+}
+
+const designs = new Map<string, Design>();
+const nodes = new Map<string, Node>();
+
+export function loadResearch() {
+  for (const p of subtypesOf("/datum/design")) {
+    const v = resolvedVars(p);
+    const path = (v.buildPath as any)?.$type ?? v.buildPath;
+    if (typeof v.id !== "string" || v.id === "IGNORE_THIS_DESIGN" || typeof path !== "string" || !typeExists(path)) continue;
+    designs.set(v.id, {
+      id: v.id,
+      name: String(v.name ?? v.id),
+      buildType: Number(v.buildType ?? 0),
+      materials: (v.materials && typeof v.materials === "object" && !Array.isArray(v.materials) ? v.materials : {}) as Record<string, number>,
+      buildPath: path,
+      category: Array.isArray(v.category) ? (v.category as string[]).map(String) : [],
+    });
+  }
+  for (const p of subtypesOf("/datum/techweb_node")) {
+    const v = resolvedVars(p);
+    if (typeof v.id !== "string") continue;
+    const costs = v.researchCosts && typeof v.researchCosts === "object" ? Object.values(v.researchCosts as Record<string, number>) : [];
+    nodes.set(v.id, {
+      id: v.id,
+      name: String(v.displayName ?? v.id),
+      desc: String(v.description ?? ""),
+      prereqs: (v.prereqIds as string[]) ?? [],
+      designs: (v.designIds as string[]) ?? [],
+      cost: costs.reduce((a: number, b) => a + Number(b), 0),
+      starting: !!v.startingNode,
+      hidden: !!v.hidden,
+    });
+  }
+  for (const n of nodes.values()) if (n.starting) station.researched.add(n.id);
+  return { designs: designs.size, nodes: nodes.size };
+}
+
+/** the station's techweb */
+export const station = { points: 0, researched: new Set<string>(), boosted: new Set<string>() };
+
+export function unlockedDesigns(): Design[] {
+  const out: Design[] = [];
+  for (const id of station.researched) for (const d of nodes.get(id)?.designs ?? []) {
+    const des = designs.get(d);
+    if (des) out.push(des);
+  }
+  // autolathe has its own starting list (category "initial") even with nothing researched
+  for (const d of designs.values()) if (d.category.includes("initial") && !out.includes(d)) out.push(d);
+  return out;
+}
+
+export function available(n: Node) {
+  return !station.researched.has(n.id) && n.prereqs.every((p) => station.researched.has(p));
+}
+
+/** points tick in from the r&d servers, like the og (more servers = more points) */
+class ResearchSubsystem extends Subsystem {
+  override name = "research";
+  override wait = 10;
+  override priority = 92;
+  override fire() {
+    let servers = 0;
+    for (const a of world.atoms.values()) if (a.isType("/obj/machinery/rnd/server") && !((a as Machinery).stat & (NOPOWER | BROKEN))) servers++;
+    station.points += 52.3 * Math.max(servers, 0.25) / 10; // ~52 points a second per server, the og general research rate
+  }
+}
+export const SSresearch = Master.add(new ResearchSubsystem());
+
+/** material storage shared by the lathes (each lathe has its own) */
+const MATERIAL_SHEETS: Record<string, string> = {
+  "/datum/material/iron": "/obj/item/stack/sheet/metal",
+  "/datum/material/glass": "/obj/item/stack/sheet/glass",
+  "/datum/material/silver": "/obj/item/stack/sheet/mineral/silver",
+  "/datum/material/gold": "/obj/item/stack/sheet/mineral/gold",
+  "/datum/material/diamond": "/obj/item/stack/sheet/mineral/diamond",
+  "/datum/material/uranium": "/obj/item/stack/sheet/mineral/uranium",
+  "/datum/material/plasma": "/obj/item/stack/sheet/mineral/plasma",
+  "/datum/material/titanium": "/obj/item/stack/sheet/mineral/titanium",
+  "/datum/material/bluespace": "/obj/item/stack/sheet/bluespace_crystal",
+  "/datum/material/bananium": "/obj/item/stack/sheet/mineral/bananium",
+  "/datum/material/plastic": "/obj/item/stack/sheet/plastic",
+};
+const SHEET_VALUE = 2000; // MINERAL_MATERIAL_AMOUNT
+
+export class Lathe extends Machinery implements UIHost {
+  override type = "/obj/machinery/rnd/production";
+  buildType = PROTOLATHE;
+  materials = new Map<string, number>();
+  busy = false;
+  uiKind = "lathe";
+  uiSize: [number, number] = [520, 580];
+
+  override initialize() {
+    super.initialize();
+    if (this.isType("/obj/machinery/autolathe")) this.buildType = AUTOLATHE;
+    else if (this.isType("/obj/machinery/rnd/production/circuit_imprinter")) this.buildType = IMPRINTER;
+    else this.buildType = PROTOLATHE;
+  }
+
+  override attackBy(item: Item, user: Mob) {
+    // feeding sheets in
+    for (const [mat, sheet] of Object.entries(MATERIAL_SHEETS)) {
+      if (item.isType(sheet) && item instanceof Stack) {
+        const n = item.amount;
+        this.materials.set(mat, (this.materials.get(mat) ?? 0) + n * SHEET_VALUE);
+        user.unequip(item);
+        item.qdel();
+        user.toChat(`<span class='notice'>You insert ${n} sheet${n === 1 ? "" : "s"} into ${escapeHtml(this.name)}.</span>`);
+        this.playSound("sound/machines/click.ogg", 30, true);
+        return true;
+      }
+    }
+    // the og autolathe also ate any item made of materials (recycling)
+    if (this.buildType === AUTOLATHE && item.materials && Object.keys(item.materials).length && user.intent !== "harm") {
+      for (const [m, n] of Object.entries(item.materials)) this.materials.set(m, (this.materials.get(m) ?? 0) + Number(n));
+      user.unequip(item);
+      item.qdel();
+      user.toChat(`<span class='notice'>You recycle ${escapeHtml(item.name)}.</span>`);
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+
+  uiData() {
+    const list = unlockedDesigns().filter((d) => d.buildType & this.buildType);
+    return {
+      materials: [...this.materials.entries()].map(([m, n]) => ({ id: m, name: m.split("/").pop(), sheets: Math.floor(n / SHEET_VALUE), amount: n })),
+      designs: list.map((d) => ({ id: d.id, name: d.name, category: d.category.filter((c) => c !== "initial")[0] ?? "Misc", cost: Object.entries(d.materials).map(([m, n]) => `${Math.round(Number(n))} ${m.split("/").pop()}`).join(", "), can: this.canBuild(d) })),
+      busy: this.busy,
+    };
+  }
+  canBuild(d: Design) {
+    return Object.entries(d.materials).every(([m, n]) => (this.materials.get(m) ?? 0) >= Number(n));
+  }
+  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (action === "eject") {
+      const m = String(params.id);
+      const sheet = MATERIAL_SHEETS[m];
+      const have = Math.floor((this.materials.get(m) ?? 0) / SHEET_VALUE);
+      if (!sheet || !have) return false;
+      const s = world.spawn<Stack>(sheet, this.getTurf());
+      s.amount = Math.min(50, have);
+      this.materials.set(m, (this.materials.get(m) ?? 0) - s.amount * SHEET_VALUE);
+      return true;
+    }
+    if (action !== "build" || this.busy || this.stat & (NOPOWER | BROKEN)) return false;
+    const d = designs.get(String(params.id));
+    if (!d || !(d.buildType & this.buildType) || !unlockedDesigns().includes(d) || !this.canBuild(d)) return false;
+    const count = Math.max(1, Math.min(10, Number(params.count) || 1));
+    for (let i = 0; i < count && this.canBuild(d); i++) for (const [m, n] of Object.entries(d.materials)) this.materials.set(m, (this.materials.get(m) ?? 0) - Number(n));
+    this.busy = true;
+    this.playSound("sound/machines/terminal_processing.ogg", 30, true);
+    this.addTimer(() => {
+      for (let i = 0; i < count; i++) world.spawn(d.buildPath, this.getTurf());
+      this.busy = false;
+    }, 10 + count * 5);
+    log("GAME", `${user.ckey} printed ${count}x ${d.name} at ${this.name}`);
+    return true;
+  }
+}
+
+/** the R&D console: spend points on techweb nodes */
+export class RndConsole extends Computer implements UIHost {
+  override type = "/obj/machinery/computer/rdconsole";
+  uiKind = "rnd";
+  uiSize: [number, number] = [620, 600];
+  uiData() {
+    return {
+      points: Math.floor(station.points),
+      nodes: [...nodes.values()].filter((n) => !n.hidden || station.researched.has(n.id)).map((n) => ({ id: n.id, name: n.name, desc: n.desc, cost: n.cost, researched: station.researched.has(n.id), available: available(n), designs: n.designs.map((d) => designs.get(d)?.name ?? d).slice(0, 12) })),
+    };
+  }
+  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (action !== "research") return false;
+    const n = nodes.get(String(params.id));
+    if (!n || !available(n) || station.points < n.cost) return false;
+    station.points -= n.cost;
+    station.researched.add(n.id);
+    this.say(`Researched ${n.name}.`);
+    log("GAME", `${user.ckey} researched ${n.name}`);
+    return true;
+  }
+}
+
+/** destructive analyzer: feeding it items gives a point boost based on what they're made of */
+export class DestructiveAnalyzer extends Machinery {
+  override type = "/obj/machinery/rnd/destructive_analyzer";
+  override attackBy(item: Item, user: Mob) {
+    if (user.intent === "harm") return super.attackBy(item, user);
+    const value = Object.values(item.materials ?? {}).reduce((a: number, b) => a + Number(b), 0) / 20 + 50;
+    user.unequip(item);
+    item.qdel();
+    station.points += value;
+    user.toChat(`<span class='notice'>${escapeHtml(this.name)} destroys ${escapeHtml(item.name)}, yielding ${Math.round(value)} research points.</span>`);
+    this.playSound("sound/machines/terminal_processing.ogg", 30, true);
+    return true;
+  }
+}
+
+registerType("/obj/machinery/rnd/production", Lathe);
+registerType("/obj/machinery/autolathe", Lathe);
+registerType("/obj/machinery/computer/rdconsole", RndConsole);
+registerType("/obj/machinery/rnd/destructive_analyzer", DestructiveAnalyzer);
+world.events.on("roundStart", () => (station.points = 0));

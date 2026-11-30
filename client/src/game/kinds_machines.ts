@@ -227,3 +227,29 @@ registerWindow("miningvendor", (c) => {
   c.body.append(h("div", { class: "section" }, d.hasCard ? `Mining points: ${d.points}` : h("span", { class: "bad" }, "No ID card detected.")),
     ...d.prizes.map((p: any) => h("div", { class: "row" }, h("span", { style: "flex:1" }, p.name), h("button", { disabled: p.cost > d.points, onclick: () => c.act("buy", { path: p.path }) }, `${p.cost} pts`))));
 });
+
+registerWindow("lathe", (c) => {
+  const d = c.data;
+  const cats = [...new Set((d.designs as any[]).map((x) => x.category))].sort();
+  const cur = (c.state.cat ??= cats[0]);
+  const q = h("input", { "data-key": "q", placeholder: "search", value: c.state.q ?? "" }) as HTMLInputElement;
+  q.addEventListener("input", () => { c.state.q = q.value; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); });
+  const search = (c.state.q ?? "").toLowerCase();
+  c.body.append(
+    h("div", { class: "section" }, h("h3", null, "Materials"), ...d.materials.map((m: any) => h("div", { class: "row" }, `${m.name}: ${m.sheets} sheets (${m.amount})`, h("button", { disabled: !m.sheets, onclick: () => c.act("eject", { id: m.id }) }, "Eject")))),
+    h("div", { class: "row" }, q, h("select", { onchange: (e: Event) => { c.state.cat = (e.target as HTMLSelectElement).value; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, ...cats.map((k) => h("option", { value: k, selected: k === cur }, k)))),
+    d.busy ? h("div", { class: "dim" }, "Printing...") : "",
+    ...(d.designs as any[]).filter((x) => (search ? x.name.toLowerCase().includes(search) : x.category === cur)).map((x) => h("div", { class: "row" }, h("button", { disabled: !x.can, onclick: () => c.act("build", { id: x.id }) }, "Print"), h("button", { disabled: !x.can, onclick: () => c.act("build", { id: x.id, count: 5 }) }, "x5"), h("b", null, x.name), h("span", { class: "dim" }, x.cost))),
+  );
+});
+
+registerWindow("rnd", (c) => {
+  const d = c.data;
+  const tab = (c.state.tab ??= "available");
+  c.body.append(
+    h("div", { class: "row" }, h("b", null, `Research points: ${d.points}`), ...["available", "researched", "locked"].map((t) => h("button", { class: t === tab ? "selected" : "", onclick: () => { c.state.tab = t; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, t))),
+    ...(d.nodes as any[]).filter((n) => (tab === "available" ? n.available : tab === "researched" ? n.researched : !n.available && !n.researched)).map((n) => h("div", { class: "section" },
+      h("div", { class: "row" }, h("b", null, n.name), n.researched ? h("span", { class: "good" }, "Researched") : h("button", { disabled: !n.available || n.cost > d.points, onclick: () => c.act("research", { id: n.id }) }, `Research (${n.cost})`)),
+      h("div", { class: "dim" }, n.desc), h("div", { class: "dim", style: "font-size:10px" }, n.designs.join(", ")))),
+  );
+});

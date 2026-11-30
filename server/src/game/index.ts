@@ -64,6 +64,7 @@ import "./kitchen/kitchen";
 import "./botany/botany";
 import "./mining/mining";
 import "./objects/janitorial";
+import { loadResearch } from "./research/research";
 import "./gamemodes/meteor";
 import "./reagents/holder";
 import "./reagents/effects";
@@ -104,6 +105,8 @@ export async function bootGame() {
   info(`jobs: ${loadJobs()}`);
   const chem = loadReagents();
   info(`reagents: ${chem.reagents}, reactions: ${chem.reactions}`);
+  const rnd = loadResearch();
+  info(`research: ${rnd.nodes} techweb nodes, ${rnd.designs} designs`);
   await db.init();
   world.ghostizeHook = ghostize;
 
