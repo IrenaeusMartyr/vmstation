@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 642 ported, 1728 typetree only, 558 not ported, 2928 files.
+Totals: 643 ported, 1727 typetree only, 558 not ported, 2928 files.
 
 ## code
 
@@ -2366,7 +2366,7 @@ Totals: 642 ported, 1728 typetree only, 558 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| artefact.dm | typetree only | 13 | - |
+| artefact.dm | ported | 13 | [src/game/antag/artefacts.ts](../server/src/game/antag/artefacts.ts) |
 | soulstone.dm | typetree only | 5 | - |
 | spellbook.dm | ported | 61 | [src/game/antag/wizard.ts](../server/src/game/antag/wizard.ts) |
 
@@ -4713,7 +4713,7 @@ Totals: 642 ported, 1728 typetree only, 558 not ported, 2928 files.
 | autosurgeon.dm | typetree only | 6 | - |
 | ears.dm | typetree only | 5 | - |
 | eyes.dm | ported | 15 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
-| heart.dm | ported | 7 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
+| heart.dm | ported | 7 | [src/game/antag/artefacts.ts](../server/src/game/antag/artefacts.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
 | helpers.dm | not ported | 0 | - |
 | liver.dm | ported | 6 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
 | lungs.dm | typetree only | 5 | - |
