@@ -22,6 +22,56 @@ import { adminPM, tickets, closeTicket } from "./ahelp";
 import { chatState } from "../game/speech";
 import { settings } from "../config";
 import { equipOutfit } from "../game/jobs";
+import { SKIN_TONES, accessories } from "../game/mobs/appearance_data";
+import { allSpecies, LIZARD_PARTS, lizardOptions } from "../game/mobs/species";
+
+/** the character customization editor (feature list): change anyone's looks without var editing 12 things */
+const APPEARANCE_KEYS = ["realName", "gender", "age", "speciesId", "skinTone", "hairStyle", "hairColor", "facialHairStyle", "facialHairColor", "eyeColor", "mutantColor"] as const;
+function openAppearanceEditor(admin: Player, h: Human) {
+  admin.openWindow({
+    id: `admin:appearance:${h.id}`,
+    kind: "adminappearance",
+    title: `Appearance - ${h.realName}`,
+    width: 420,
+    height: 560,
+    data: {
+      id: h.id,
+      current: { ...Object.fromEntries(APPEARANCE_KEYS.map((k) => [k, (h as any)[k]])), features: h.features },
+      species: allSpecies().map((s) => ({ id: s.id, name: s.name })),
+      skinTones: Object.keys(SKIN_TONES),
+      hair: ["Bald", ...accessories("hair").map((a) => a.name)],
+      facialHair: ["Shaved", ...accessories("facial_hair").map((a) => a.name)],
+      lizard: Object.fromEntries(Object.keys(LIZARD_PARTS).map((k) => [k, lizardOptions(k).map((o) => o.name)])),
+    },
+  });
+}
+function applyAppearance(admin: Player, h: Human, v: Record<string, unknown>) {
+  const str = (k: string, max = 64) => (typeof v[k] === "string" ? (v[k] as string).slice(0, max) : undefined);
+  const color = (k: string) => (typeof v[k] === "string" && /^#[0-9a-fA-F]{6}$/.test(v[k] as string) ? (v[k] as string) : undefined);
+  const name = str("realName", 42)?.replace(/[<>]/g, "").trim();
+  if (name) h.realName = h.name = name;
+  if (v.gender === "male" || v.gender === "female" || v.gender === "plural") h.gender = v.gender;
+  if (Number.isFinite(Number(v.age))) h.age = Math.max(17, Math.min(85, Math.round(Number(v.age))));
+  const sp = str("speciesId");
+  if (sp && sp !== h.speciesId && allSpecies().some((s) => s.id === sp)) h.setSpecies(sp);
+  const tone = str("skinTone");
+  if (tone && SKIN_TONES[tone]) h.skinTone = tone;
+  const hair = str("hairStyle");
+  if (hair && (hair === "Bald" || accessories("hair").some((a) => a.name === hair))) h.hairStyle = hair;
+  const fh = str("facialHairStyle");
+  if (fh && (fh === "Shaved" || accessories("facial_hair").some((a) => a.name === fh))) h.facialHairStyle = fh;
+  for (const k of ["hairColor", "facialHairColor", "eyeColor", "mutantColor"] as const) {
+    const c = color(k);
+    if (c) h[k] = c;
+  }
+  if (v.features && typeof v.features === "object") {
+    for (const [part, val] of Object.entries(v.features as Record<string, unknown>)) {
+      if (LIZARD_PARTS[part] && typeof val === "string" && lizardOptions(part).some((o) => o.name === val)) h.features[part] = val;
+    }
+  }
+  h.updateIcon();
+  adminLog(admin, "appearance", h.name, `edited the appearance of ${h.ckey ?? "npc"}/${h.realName}`);
+}
 
 let evCache: { id: string; name: string }[] = [];
 function eventListCached() {
@@ -270,6 +320,12 @@ registerUI("admin", async (p, action, params) => {
         const g = ghostize(p.mob, true) as Observer | null;
         if (g) g.adminGhost = true;
       }
+      return;
+    case "appearance":
+      if (target instanceof Human && p.isAdmin("admin")) openAppearanceEditor(p, target);
+      return;
+    case "setappearance":
+      if (target instanceof Human && p.isAdmin("admin") && params.values && typeof params.values === "object") applyAppearance(p, target, params.values as Record<string, unknown>);
       return;
     case "outfit":
       if (target instanceof Human && typeof params.outfit === "string" && typeExists(params.outfit)) {

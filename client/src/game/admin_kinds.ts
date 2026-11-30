@@ -120,6 +120,7 @@ registerWindow("playerpanel", (c) => {
         h("button", { onclick: () => c.act("notes", { ckey: d.ckey }) }, "Notes"),
       ),
       h("div", { class: "row" },
+        h("button", { onclick: () => c.act("appearance", { id }) }, "Edit Appearance"),
         h("button", { onclick: () => { const o = prompt2("Outfit type path", "/datum/outfit/job/assistant"); if (o) c.act("outfit", { id, outfit: o }); } }, "Select Equipment"),
         ...["lightning", "brain", "bread", "cluwne", "gib"].map((k) => h("button", { onclick: () => confirm(`Smite with ${k}?`) && c.act("smite", { id, kind: k }) }, `Smite: ${k}`)),
       ),
@@ -177,4 +178,38 @@ registerWindow("spawn", (c) => {
   const q = h("input", { placeholder: "search types (e.g. toolbox)", "data-key": "q", value: c.state.q ?? c.data.q ?? "", style: "width:100%" }) as HTMLInputElement;
   q.addEventListener("keydown", (e) => { if (e.key === "Enter") { c.state.q = q.value; c.act("searchtypes", { q: q.value }); } });
   c.body.append(q, h("div", { class: "dim" }, "Enter to search, click to spawn under you."), ...c.data.results.map((t: string) => h("div", null, h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.act("spawn", { type: t, count: 1 }); } }, t))));
+});
+
+// character customization editor. every field of a human's looks in one window
+registerWindow("adminappearance", (c) => {
+  const d = c.data;
+  const cur = d.current as Record<string, any>;
+  const vals: Record<string, any> = { ...cur, features: { ...(cur.features ?? {}) } };
+  const row = (label: string, input: HTMLElement) => h("div", { class: "row", style: "align-items:center;gap:6px;margin:3px 0" }, h("label", { style: "width:130px" }, label), input);
+  const select = (key: string, options: (string | { id: string; name: string })[], target: Record<string, any> = vals) => {
+    const sel = h("select", { onchange: (e: Event) => (target[key] = (e.target as HTMLSelectElement).value) },
+      ...options.map((o) => {
+        const id = typeof o === "string" ? o : o.id;
+        return h("option", { value: id, ...(target[key] === id ? { selected: "" } : {}) }, typeof o === "string" ? o : o.name);
+      }));
+    return sel;
+  };
+  const text = (key: string, type = "text") => h("input", { type, value: String(vals[key] ?? ""), oninput: (e: Event) => (vals[key] = (e.target as HTMLInputElement).value) });
+  c.body.append(
+    h("div", { class: "section" },
+      row("Name", text("realName")),
+      row("Gender", select("gender", ["male", "female", "plural"])),
+      row("Age", text("age", "number")),
+      row("Species", select("speciesId", d.species)),
+      row("Skin tone", select("skinTone", d.skinTones)),
+      row("Hair", select("hairStyle", d.hair)),
+      row("Hair colour", text("hairColor", "color")),
+      row("Facial hair", select("facialHairStyle", d.facialHair)),
+      row("Facial hair colour", text("facialHairColor", "color")),
+      row("Eye colour", text("eyeColor", "color")),
+      row("Mutant colour", text("mutantColor", "color")),
+      ...Object.entries(d.lizard as Record<string, string[]>).map(([part, opts]) => row(`Lizard ${part}`, select(part, opts, vals.features))),
+    ),
+    h("div", { class: "row" }, h("button", { onclick: () => c.act("setappearance", { id: d.id, values: vals }) }, "Apply")),
+  );
 });

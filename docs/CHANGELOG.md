@@ -52,6 +52,7 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** humans speak Sol Common, the language of old earth. nobody else does.
 - **rscadd** CLUWNE BANS. if u get one, u are a cluwne. HONK.
 - **rscadd** the writing system got rewritten: paper is a little document now with bold/italics/headers/fonts/sizes/signatures, and stamps go exactly where u click on the page. books can be bound and uploaded to the library.
+- **rscadd** admins: Edit Appearance button in the player panel. name, species, hair, colours, lizard bits, all in one window.
 - **rscadd** new admin panel: player list, tickets, logs, bans, notes, round controls, events, fun buttons, all in one window. right click anything for admin options.
 - **rscadd** admins can play music from a youtube link and change the lobby title screen.
 - **balance** the bomb cap is a lot bigger. a maxcap actually hurts now.
