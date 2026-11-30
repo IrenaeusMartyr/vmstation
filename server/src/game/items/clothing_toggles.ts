@@ -154,15 +154,41 @@ export class Hardsuit extends Clothing {
   override type = "/obj/item/clothing/suit/space/hardsuit";
   helmet: HardsuitHelmet | null = null;
   suittoggled = false;
+  /** A built-in jetpack (the jetpack var), fed from the tank in suit storage. Not called jetpack: the typetree owns that name */
+  suitJetpack: (Item & { on: boolean; toggle(user: Mob): void; turnOff(): void }) | null = null;
   override initialize() {
     super.initialize();
+    const jp = pathOf(resolvedVars(this.type).jetpack);
+    if (jp) this.suitJetpack = world.spawn(jp, this) as Hardsuit["suitJetpack"];
     const path = pathOf(resolvedVars(this.type).helmettype);
     if (!path) return;
     this.helmet = world.spawn<HardsuitHelmet>(path, this);
     this.helmet.suit = this;
   }
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
+    if (item.isType("/obj/item/tank/jetpack/suit")) {
+      if (this.suitJetpack) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} already has a jetpack installed.</span>`), true;
+      if (this.loc === user && user instanceof Human && user.slots.wear_suit === this) return user.toChat("<span class='warning'>You cannot install the upgrade to this while wearing it.</span>"), true;
+      if (!user.transferItemTo(item, this)) return true;
+      this.suitJetpack = item as Hardsuit["suitJetpack"];
+      user.toChat(`<span class='notice'>You successfully install the jetpack into ${escapeHtml(this.name)}.</span>`);
+      return true;
+    }
+    if (item.toolBehaviour === "screwdriver") {
+      if (!this.suitJetpack) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} has no jetpack installed.</span>`), true;
+      if (user instanceof Human && user.slots.wear_suit === this) return user.toChat(`<span class='warning'>You cannot remove the jetpack from ${escapeHtml(this.name)} while wearing it.</span>`), true;
+      this.suitJetpack.turnOff();
+      this.suitJetpack.forceMove(this.getTurf());
+      this.suitJetpack = null;
+      user.toChat(`<span class='notice'>You successfully remove the jetpack from ${escapeHtml(this.name)}.</span>`);
+      return true;
+    }
+    return super.attackBy(item, user, params);
+  }
   override equipped(user: Mob, slot: string) {
     super.equipped(user, slot);
+    const jp = this.suitJetpack;
+    if (jp && slot === "wear_suit") user.addAction({ id: `suitjet_${this.id}`, name: "Toggle Jetpack", icon: "icons/mob/actions/actions_items", state: "jetboot", use: () => jp.toggle(user) });
     if (!this.helmet) return;
     if (slot !== "wear_suit") return this.removeHelmet();
     // Powersuit chassis bring their own helmet
@@ -172,6 +198,8 @@ export class Hardsuit extends Clothing {
   override dropped(user: Mob) {
     super.dropped(user);
     user.removeAction(`helmet_${this.id}`);
+    user.removeAction(`suitjet_${this.id}`);
+    this.suitJetpack?.turnOff();
     this.removeHelmet();
   }
   removeHelmet() {

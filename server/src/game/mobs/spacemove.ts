@@ -3,6 +3,8 @@
 // that direction until you hit something or reach gravity. A jetpack (turned on) lets you fly around properly
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
+import type { Item } from "../../engine/item";
+import { escapeHtml } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { Living } from "./living";
@@ -52,11 +54,49 @@ export class Jetpack extends Tank {
 type Thruster = { on: boolean; thrust(): boolean };
 function jetpackOf(m: Mob): Thruster | null {
   if (!(m instanceof Human)) return null;
+  // A hardsuit's built-in jetpack comes first when it's switched on
+  const built = (m.slots.wear_suit as (Item & { suitJetpack?: SuitJetpack | null }) | null)?.suitJetpack;
+  if (built?.on) return built;
   const back = m.slots.back as (typeof m.slots.back & Partial<Thruster>) | null;
   if (back instanceof Jetpack) return back;
   if (back && typeof back.thrust === "function") return back as unknown as Thruster;
   const suit = m.slots.s_store;
   return suit instanceof Jetpack ? suit : null;
+}
+
+/** The hardsuit jetpack upgrade (jetpack.dm): thrusters built into the suit, fed by the tank in suit storage */
+export class SuitJetpack extends Jetpack {
+  override type = "/obj/item/tank/jetpack/suit";
+  override attackSelf() {}
+  wearer(): Human | null {
+    const suit = this.loc;
+    const h = suit?.loc;
+    return suit?.isType("/obj/item/clothing/suit/space/hardsuit") && h instanceof Human && h.slots.wear_suit === suit ? h : null;
+  }
+  toggle(user: Mob) {
+    if (this.on) return this.turnOff(user);
+    if (!this.loc?.isType("/obj/item/clothing/suit/space/hardsuit")) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} must be connected to a hardsuit!</span>`);
+    const h = this.wearer();
+    if (!h || h !== user) return;
+    if (!h.slots.s_store?.isType("/obj/item/tank/internals")) return user.toChat("<span class='warning'>You need a tank in your suit storage!</span>");
+    this.on = true;
+    user.toChat("<span class='notice'>You turn the jetpack on.</span>");
+  }
+  turnOff(user?: Mob) {
+    if (!this.on) return;
+    this.on = false;
+    user?.toChat("<span class='notice'>You turn the jetpack off.</span>");
+  }
+  override thrust(): boolean {
+    if (!this.on) return false;
+    const tank = this.wearer()?.slots.s_store as (Item & { air?: { totalMoles(): number; remove(n: number): unknown } }) | null | undefined;
+    if (!tank?.isType("/obj/item/tank/internals") || !tank.air || tank.air.totalMoles() < 0.005) {
+      this.turnOff(this.wearer() ?? undefined);
+      return false;
+    }
+    tank.air.remove(0.005);
+    return true;
+  }
 }
 
 export const drifting = new Map<Living, number>();
@@ -109,3 +149,5 @@ world.events.on("preMove", (m: Mob, _dir: number, out: { blocked: boolean }) => 
   const traits = (m as { traits?: Set<string> }).traits;
   if (traits?.has("paralysis_l_leg") && traits.has("paralysis_r_leg") && !m.buckledTo && !(m as { lying?: boolean }).lying) out.blocked = true;
 });
+
+registerType("/obj/item/tank/jetpack/suit", SuitJetpack);

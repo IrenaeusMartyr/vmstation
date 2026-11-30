@@ -110,6 +110,11 @@ export class ShieldedHardsuit extends Hardsuit {
   shieldState = "shield-old";
   shieldOn = "shield-old";
   private charging = false;
+  override initialize() {
+    super.initialize();
+    // The blood-red syndicate suit fits its jetpack in Initialize() rather than through the var
+    if (this.isType("/obj/item/clothing/suit/space/hardsuit/shielded/syndi") && !this.suitJetpack) this.suitJetpack = world.spawn("/obj/item/tank/jetpack/suit", this) as ShieldedHardsuit["suitJetpack"];
+  }
   wornHitReaction(owner: Living, _by: Atom, text: string) {
     this.rechargeAt = Date.now() + this.rechargeDelay * 100;
     if (this.currentCharges <= 0) return false;
