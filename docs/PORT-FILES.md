@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 811 ported, 1572 typetree only, 545 not ported, 2928 files.
+Totals: 817 ported, 1566 typetree only, 545 not ported, 2928 files.
 
 ## code
 
@@ -915,13 +915,13 @@ Totals: 811 ported, 1572 typetree only, 545 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | Beacon.dm | typetree only | 1 | - |
-| PDApainter.dm | typetree only | 1 | - |
+| PDApainter.dm | ported | 1 | [src/game/machinery/service_machines.ts](../server/src/game/machinery/service_machines.ts) |
 | Sleeper.dm | ported | 5 | [src/game/antag/clock_extras.ts](../server/src/game/antag/clock_extras.ts), [src/game/medical/medical.ts](../server/src/game/medical/medical.ts) |
 | _machinery.dm | ported | 1 | [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/kitchen/kitchen.ts](../server/src/game/kitchen/kitchen.ts), [src/game/machinery/construction.ts](../server/src/game/machinery/construction.ts), [src/game/machinery/machinery.ts](../server/src/game/machinery/machinery.ts), [src/game/research/xenobiology.ts](../server/src/game/research/xenobiology.ts) |
 | ai_slipper.dm | ported | 1 | [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts) |
 | airlock_control.dm | ported | 5 | [src/game/machinery/doors.ts](../server/src/game/machinery/doors.ts) |
 | announcement_system.dm | ported | 1 | [src/game/machinery/announcer.ts](../server/src/game/machinery/announcer.ts) |
-| aug_manipulator.dm | typetree only | 1 | - |
+| aug_manipulator.dm | ported | 1 | [src/game/machinery/service_machines.ts](../server/src/game/machinery/service_machines.ts) |
 | autolathe.dm | ported | 1 | [src/game/research/research.ts](../server/src/game/research/research.ts) |
 | bank_machine.dm | ported | 1 | [src/game/machinery/control_consoles.ts](../server/src/game/machinery/control_consoles.ts) |
 | buttons.dm | ported | 22 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
@@ -939,8 +939,8 @@ Totals: 811 ported, 1572 typetree only, 545 not ported, 2928 files.
 | fat_sucker.dm | typetree only | 1 | - |
 | firealarm.dm | ported | 5 | [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts) |
 | flasher.dm | ported | 3 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
-| gulag_item_reclaimer.dm | typetree only | 1 | - |
-| gulag_teleporter.dm | typetree only | 3 | - |
+| gulag_item_reclaimer.dm | ported | 1 | [src/game/machinery/gulag.ts](../server/src/game/machinery/gulag.ts) |
+| gulag_teleporter.dm | ported | 3 | [src/game/machinery/gulag.ts](../server/src/game/machinery/gulag.ts) |
 | harvester.dm | typetree only | 1 | - |
 | hologram.dm | ported | 4 | [src/game/silicon/holopad.ts](../server/src/game/silicon/holopad.ts) |
 | igniter.dm | ported | 7 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
@@ -1015,7 +1015,7 @@ Totals: 811 ported, 1572 typetree only, 545 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | _prisoner.dm | ported | 1 | [src/game/machinery/prisoner.ts](../server/src/game/machinery/prisoner.ts) |
-| gulag_teleporter.dm | typetree only | 1 | - |
+| gulag_teleporter.dm | ported | 1 | [src/game/machinery/gulag.ts](../server/src/game/machinery/gulag.ts) |
 | management.dm | typetree only | 1 | - |
 
 ## code/game/machinery/doors
@@ -3952,7 +3952,7 @@ Totals: 811 ported, 1572 typetree only, 545 not ported, 2928 files.
 | pen.dm | ported | 8 | [src/game/antag/gang.ts](../server/src/game/antag/gang.ts) |
 | photocopier.dm | ported | 2 | [src/game/machinery/conveyors.ts](../server/src/game/machinery/conveyors.ts) |
 | stamps.dm | ported | 11 | [src/game/items/paperwork.ts](../server/src/game/items/paperwork.ts) |
-| ticketmachine.dm | typetree only | 4 | - |
+| ticketmachine.dm | ported | 4 | [src/game/machinery/service_machines.ts](../server/src/game/machinery/service_machines.ts) |
 
 ## code/modules/photography
 

@@ -22,6 +22,8 @@ export class Bodypart extends Item {
   override type = "/obj/item/bodypart";
   /** Whose it was, for flavour */
   ownerName = "";
+  /** The augment style icon a robotic limb is drawn from (the augment manipulator sets it) */
+  augIcon: string | null = null;
   get limb(): string | null {
     const m = this.type.match(/^\/obj\/item\/bodypart\/(head|l_arm|r_arm|l_leg|r_leg)/);
     return m ? m[1] : null;
@@ -36,6 +38,8 @@ export function dismember(h: Human, limb: string, cause: string) {
   const t = h.getTurf();
   h.missingLimbs.add(limb);
   const wasRobotic = h.roboticLimbs.delete(limb);
+  const augIcon = h.augIcons.get(limb) ?? null;
+  h.augIcons.delete(limb);
   // Drop whatever that hand was holding
   if (limb in ARM_HAND) {
     const held = h.held[ARM_HAND[limb]];
@@ -44,6 +48,7 @@ export function dismember(h: Human, limb: string, cause: string) {
   const part = world.spawn<Bodypart>(`/obj/item/bodypart/${limb}${wasRobotic ? "/robot" : ""}`, t);
   part.name = `${h.realName}'s ${LIMB_NAME[limb]}`;
   part.ownerName = h.realName;
+  if (augIcon) part.augIcon = part.icon = augIcon;
   if (limb === "head") {
     // The brain and friends go with the head
     for (const o of organs(h)) if (ORGAN_ZONE[o.slot] === "head") o.forceMove(part);
@@ -65,6 +70,7 @@ export function attachLimb(h: Human, part: Bodypart, user: Mob | null) {
   for (const c of [...part.contents]) c.forceMove(h);
   h.missingLimbs.delete(limb);
   if (part.robotic) h.roboticLimbs.add(limb);
+  if (part.robotic && part.augIcon) h.augIcons.set(limb, part.augIcon);
   part.qdel();
   h.updateIcon();
   return true;

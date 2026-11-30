@@ -160,6 +160,8 @@ export class Human extends Carbon {
   /** Limbs that got chopped off / are prosthetics (mobs/limbs.ts) */
   missingLimbs = new Set<string>();
   roboticLimbs = new Set<string>();
+  /** Augment styles for robotic limbs that aren't the standard one */
+  augIcons = new Map<string, string>();
   /** Lizard bits (issue #25). Mutant colour tints the body + parts */
   /** player-picked body colour for mutant-coloured species; null = the species default */
   mutantColor: string | null = null;
@@ -483,7 +485,7 @@ export class Human extends Carbon {
         if (this.missingLimbs.has(limb)) continue;
         if (this.roboticLimbs.has(limb)) {
           const st = part === "chest" || part === "head" ? `${part}_${g}` : part;
-          o.push({ icon: "icons/mob/augmentation/augments", state: st, layer: 1 });
+          o.push({ icon: this.augIcons.get(limb) ?? "icons/mob/augmentation/augments", state: st, layer: 1 });
           continue;
         }
         const gendered = part === "chest" || part === "head";
