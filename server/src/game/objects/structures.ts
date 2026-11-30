@@ -140,6 +140,13 @@ export class Window extends Structure implements Smoothable {
   /** 0 intact, 1 unscrewed from frame, 2 pried out (reinforced only) */
   state = 0;
 
+  /** og window/CanAtmosPass: an unanchored or broken window lets air by, a fulltile one blocks every side,
+   * a directional one only its own edge */
+  atmosBlocks(dir: number) {
+    if (!this.anchored || !this.density) return false;
+    return this.fulltile || this.dir === dir;
+  }
+
   override initialize() {
     super.initialize();
     if (this.fulltile || this.dir === 5) {
