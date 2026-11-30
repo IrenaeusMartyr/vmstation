@@ -11,6 +11,8 @@ import { Structure } from "../objects/structures";
 import { Living } from "../mobs/living";
 import { openUI, updateUIs, registerUI, type UIHost } from "../ui";
 import { prob, rand } from "../util";
+import { defineStatus } from "../status_effects";
+import { addMoodEvent } from "../mood";
 
 const e = escapeHtml;
 const MAX_LINES = 300;
@@ -50,7 +52,10 @@ export class Song {
     // Browsers can't play the original .mid samples, so every instrument plays its .ogg set
     const file = `sound/instruments/${this.instrumentDir}/${String.fromCharCode(note + 64)}${acc}${oct}.ogg`;
     this.instrument.playSound(file, 100, false, 8);
-    void user;
+    // A trained musician's playing soothes everyone listening (STATUS_EFFECT_GOOD_MUSIC)
+    if (user instanceof Living && user.hasTrait("musician" as never)) {
+      for (const m of world.mobsInView(this.instrument, 15)) if (m instanceof Living) world.events.emit("applyStatus", m, "good_music");
+    }
   }
   shouldStop(user: Mob) {
     const i = this.instrument;
@@ -264,6 +269,21 @@ export class Instrument extends Item implements UIHost {
     return this.song.act(user, action, params);
   }
 }
+
+/** good_music: six seconds of calm, refreshed by every note */
+defineStatus({
+  id: "good_music",
+  duration: 60,
+  tickInterval: 10,
+  statusType: "refresh",
+  tick: (s) => {
+    const o = s.owner;
+    o.dizziness = Math.max(0, o.dizziness - 2);
+    o.jitteriness = Math.max(0, o.jitteriness - 2);
+    o.confused = Math.max(0, o.confused - 1);
+    addMoodEvent(o, "goodmusic", "goodmusic");
+  },
+});
 
 registerUI("instrument", (p, action, params) => {
   const host = world.get(Number(params.id)) as (Piano | Instrument) | undefined;
