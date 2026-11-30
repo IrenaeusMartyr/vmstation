@@ -1,7 +1,7 @@
 // windows for machines: apc, smes, canister, air alarm, radio
 import { h } from "../ui/dom";
 import { registerWindow } from "./windows";
-import { iconImg } from "./icons";
+import { iconImg, iconDataUrl } from "./icons";
 
 function bar(pct: number, color = "") {
   return h("div", { class: "bar" }, h("div", { style: `width:${Math.max(0, Math.min(100, pct))}%;${color ? `background:${color}` : ""}` }));
@@ -679,4 +679,29 @@ registerWindow("tcommslogs", (c) => {
   c.body.append(h("div", { class: "row" }, ...d.servers.map((s: any) => h("button", { class: d.selected?.name === s.name ? "selected" : "", onclick: () => c.act("select", { id: s.id }) }, `${s.name} (${s.traffic})`))));
   if (!d.selected) return void c.body.append(h("div", { class: "dim" }, "Select a server."));
   for (const e of d.selected.logs) c.body.append(h("div", { class: "section" }, h("span", { class: "dim" }, `[${e.time}] ${(e.freq / 10).toFixed(1)} `), e.corrupt ? h("span", { class: "bad" }, "Corrupt File: ") : "", h("b", null, `${e.name} (${e.job}): `), e.message));
+});
+
+// photos: the server sends what everything looked like, we paint it
+registerWindow("photo", (c) => {
+  const p = c.data.picture;
+  const scale = 2;
+  const canvas = h("canvas", { width: String(p.w * 32 * scale), height: String(p.h * 32 * scale), style: "image-rendering:pixelated; background:#000; display:block; margin:0 auto" }) as HTMLCanvasElement;
+  const ctx = canvas.getContext("2d")!;
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  void (async () => {
+    for (const a of p.atoms) {
+      const url = await iconDataUrl(a.icon, a.state, a.dir, a.overlays ?? [], a.color);
+      if (!url) continue;
+      const img = new Image();
+      await new Promise<void>((r) => { img.onload = () => r(); img.onerror = () => r(); img.src = url; });
+      ctx.globalAlpha = (a.alpha ?? 255) / 255;
+      const x = (a.x * 32 + (a.px ?? 0)) * scale;
+      const y = ((p.h - 1 - a.y) * 32 - (a.py ?? 0)) * scale - (img.height - 32) * scale;
+      ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
+    }
+    ctx.globalAlpha = 1;
+  })();
+  c.body.append(canvas, h("div", { class: "dim", style: "margin-top:6px" }, p.desc), p.caption ? h("div", { style: "font-style:italic" }, `"${p.caption}"`) : "");
 });

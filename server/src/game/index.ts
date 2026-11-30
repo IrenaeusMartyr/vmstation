@@ -130,6 +130,7 @@ import "./mobs/bots/types";
 import "./mobs/bots/construction";
 import "./silicon/aicore";
 import "./silicon/holopad";
+import "./items/camera";
 import "./objects/furniture";
 import "./mobs/spacemove";
 import "./objects/ladders";
