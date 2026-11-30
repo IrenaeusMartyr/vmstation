@@ -46,7 +46,7 @@ export class RandomMineral extends Mineral {
       this.mineralType = ore;
       this.mineAmount = Number(v.mineAmount ?? 3) || 3;
       const scan = typeof v.scanState === "string" ? v.scanState : null;
-      if (scan) (this as any).scanState = scan;
+      if (scan) this.scanState = scan;
       if (typeof v.name === "string") this.name = v.name;
     }
   }

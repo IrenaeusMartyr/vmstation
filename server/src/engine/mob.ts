@@ -40,6 +40,9 @@ export class Mob extends Movable {
   /** which body part u target. "chest", "head", "eyes", "mouth", "l_arm" ... */
   zoneSelected = "chest";
   moveIntent: "run" | "walk" = "run";
+  /** t-ray scanner: until this ms timestamp we see underfloor pipes + cables within trayRange tiles */
+  trayUntil = 0;
+  trayRange = 3;
   /** two hands, left then right. index 0 = left */
   held: (Item | null)[] = [null, null];
   activeHand = 1;

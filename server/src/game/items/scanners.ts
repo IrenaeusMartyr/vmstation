@@ -1,0 +1,91 @@
+// t-ray scanners (see the pipes and cables under the floor) and mining scanners (ping the rock for ore).
+// ported from devices/scanners.dm and mining/equipment/mineral_scanner.dm
+import { world } from "../../engine/world";
+import type { Mob } from "../../engine/mob";
+import type { Turf } from "../../engine/turf";
+import { Item } from "../../engine/item";
+import { registerType } from "../../engine/registry";
+import { typeExists } from "../../engine/typetree";
+import { SSobj } from "../../controllers/subsystems";
+import { PROCESS_KILL } from "../../controllers/master";
+import { Mineral } from "../turfs/turfs";
+
+/** whoever is carrying this (in hand, on belt, in pocket) */
+function carrier(i: Item): Mob | null {
+  const l = i.loc as (Mob & { isMob?: () => boolean }) | null;
+  return l && typeof l.isMob === "function" && l.isMob() ? l : null;
+}
+
+export class TRayScanner extends Item {
+  override type = "/obj/item/t_scanner";
+  on = false;
+  override attackSelf(user: Mob) {
+    void user;
+    this.toggle();
+  }
+  toggle() {
+    this.on = !this.on;
+    this.iconState = this.iconState.replace(/\d$/, "") + (this.on ? "1" : "0");
+    if (this.on) SSobj.processing.add(this);
+  }
+  process() {
+    if (!this.on) return PROCESS_KILL;
+    this.scan();
+  }
+  scan() {
+    const m = carrier(this);
+    if (!m) return;
+    // the og flicked images for 8 ds every 1s fire. we just keep the window open a bit past the next fire
+    m.trayUntil = Date.now() + 1500;
+    m.trayRange = 3;
+  }
+}
+
+/** ping every ore-bearing rock in range so it lights up for a few seconds */
+export function mineralScanPulse(t: Turf, range = 7) {
+  if (!typeExists("/obj/effect/temp_visual/mining_overlay")) return;
+  for (const n of world.turfsInRange(t, range)) {
+    if (!(n instanceof Mineral) || !n.scanState) continue;
+    for (const old of n.contents.filter((c) => c.isType("/obj/effect/temp_visual/mining_overlay"))) old.qdel();
+    const fx = world.spawn("/obj/effect/temp_visual/mining_overlay", n);
+    fx.iconState = n.scanState;
+    fx.pixelX = -224;
+    fx.pixelY = -224;
+    setTimeout(() => fx.destroyed || fx.qdel(), 3500);
+  }
+}
+
+/** the automatic ones: switch it on and it pings by itself */
+export class AdvMiningScanner extends TRayScanner {
+  override type = "/obj/item/t_scanner/adv_mining_scanner";
+  cooldown = 35;
+  range = 7;
+  private nextPing = 0;
+  override initialize() {
+    super.initialize();
+    if (this.isType("/obj/item/t_scanner/adv_mining_scanner/cyborg")) this.toggle();
+  }
+  override scan() {
+    const t = this.getTurf();
+    if (!t || Date.now() < this.nextPing) return;
+    this.nextPing = Date.now() + this.cooldown * 100;
+    mineralScanPulse(t, this.range);
+  }
+}
+
+/** the manual one: click it */
+export class MiningScanner extends Item {
+  override type = "/obj/item/mining_scanner";
+  cooldown = 35;
+  private nextPing = 0;
+  override attackSelf(user: Mob) {
+    if (!user.client || Date.now() < this.nextPing) return;
+    this.nextPing = Date.now() + this.cooldown * 100;
+    const t = user.getTurf();
+    if (t) mineralScanPulse(t, 7);
+  }
+}
+
+registerType("/obj/item/t_scanner", TRayScanner);
+registerType("/obj/item/t_scanner/adv_mining_scanner", AdvMiningScanner);
+registerType("/obj/item/mining_scanner", MiningScanner);

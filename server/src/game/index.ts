@@ -105,6 +105,8 @@ import "./machinery/conveyors";
 import "./machinery/announcer";
 import "./items/assembly";
 import "./atmos/bombs";
+import "./items/rcd";
+import "./items/scanners";
 import "./objects/furniture";
 import "./mobs/spacemove";
 import "./objects/ladders";

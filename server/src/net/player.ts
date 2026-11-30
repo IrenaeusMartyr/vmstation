@@ -249,8 +249,13 @@ export class Player {
       const x0 = eye.x - VIEW_HALF_W;
       const yTop = eye.y + VIEW_HALF_H;
       const seeInvis = mob.seeInvisible;
+      // t-ray: underfloor stuff (level 1, hidden under tiles) near us shows up see-thru
+      const tray = mob.trayUntil > Date.now() ? mob.getTurf() : null;
+      const trayed = (a: Atom) => !!tray && a.invisibility === 101 && (a as Atom & { level?: number }).level === 1 && Math.max(Math.abs(a.x - tray.x), Math.abs(a.y - tray.y)) <= mob.trayRange;
+      const ghostly = <T extends { invisible?: boolean; alpha?: number }>(snap: T): T => ({ ...snap, invisible: false, alpha: 128 });
       const consider = (a: Atom) => {
-        if (a.invisibility > seeInvis) return;
+        const tr = a.invisibility > seeInvis && trayed(a);
+        if (a.invisibility > seeInvis && !tr) return;
         seen.add(a.id);
         // med/sec hud icons, only sent when they change
         if ((a as Partial<Mob>).isMob?.()) {
@@ -264,7 +269,7 @@ export class Player {
         }
         const k = this.known.get(a.id);
         if (!k) {
-          const snap = a.appearance() as AtomSnapshot;
+          const snap = (tr ? ghostly(a.appearance()) : a.appearance()) as AtomSnapshot;
           snap.id = a.id;
           const t = a.getTurf()!;
           snap.x = t.x;
@@ -277,7 +282,7 @@ export class Player {
         }
         if (k.v !== a.appearanceVersion) {
           k.v = a.appearanceVersion;
-          update.push({ id: a.id, ...a.appearance() });
+          update.push({ id: a.id, ...(tr ? ghostly(a.appearance()) : a.appearance()) });
         }
         const mv = (a as Movable).moveVersion;
         if (mv !== undefined && mv !== k.mv) {

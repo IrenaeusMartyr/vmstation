@@ -455,6 +455,8 @@ export class Mineral extends ClosedTurf implements Smoothable {
   smoothCorners?: Overlay[];
   mineralType: string | null = null;
   mineAmount = 1;
+  /** what a mining scanner pings this rock as ("rock_Iron" etc). empty = boring rock */
+  scanState = "";
   turfType = "/turf/open/floor/plating/asteroid/airless";
   override initialize() {
     super.initialize();
