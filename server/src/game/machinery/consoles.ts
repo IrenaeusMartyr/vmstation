@@ -150,7 +150,7 @@ export class Camera extends Machinery {
     this.usePower = 0;
   }
   override powerChange() {}
-  override async wirecutterAct(user: Mob) {
+  async wirecutterAct(user: Mob) {
     this.status = !this.status;
     this.iconState = this.status ? "camera" : "camera1";
     user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} ${this.status ? "reactivates" : "deactivates"} ${escapeHtml(this.name)}!</span>`);
