@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 621 ported, 1748 typetree only, 559 not ported, 2928 files.
+Totals: 628 ported, 1741 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -2689,11 +2689,11 @@ Totals: 621 ported, 1748 typetree only, 559 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| _masks.dm | typetree only | 1 | - |
+| _masks.dm | ported | 1 | [src/game/items/clothing_toggles.ts](../server/src/game/items/clothing_toggles.ts) |
 | boxing.dm | typetree only | 5 | - |
-| breath.dm | typetree only | 2 | - |
+| breath.dm | ported | 2 | [src/game/items/clothing_toggles.ts](../server/src/game/items/clothing_toggles.ts) |
 | gasmask.dm | typetree only | 16 | - |
-| hailer.dm | typetree only | 4 | - |
+| hailer.dm | ported | 4 | [src/game/items/clothing_toggles.ts](../server/src/game/items/clothing_toggles.ts) |
 | miscellaneous.dm | typetree only | 32 | - |
 
 ## code/modules/clothing/neck
@@ -2720,7 +2720,7 @@ Totals: 621 ported, 1748 typetree only, 559 not ported, 2928 files.
 | _shoes.dm | typetree only | 1 | - |
 | bananashoes.dm | typetree only | 1 | - |
 | colour.dm | typetree only | 18 | - |
-| magboots.dm | typetree only | 3 | - |
+| magboots.dm | ported | 3 | [src/game/items/clothing_toggles.ts](../server/src/game/items/clothing_toggles.ts) |
 | miscellaneous.dm | typetree only | 36 | - |
 
 ## code/modules/clothing/spacesuits
@@ -2730,7 +2730,7 @@ Totals: 621 ported, 1748 typetree only, 559 not ported, 2928 files.
 | _spacesuits.dm | typetree only | 2 | - |
 | chronosuit.dm | typetree only | 5 | - |
 | flightsuit.dm | typetree only | 4 | - |
-| hardsuit.dm | typetree only | 46 | - |
+| hardsuit.dm | ported | 46 | [src/game/items/clothing_toggles.ts](../server/src/game/items/clothing_toggles.ts) |
 | miscellaneous.dm | typetree only | 39 | - |
 | plasmamen.dm | typetree only | 21 | - |
 | syndi.dm | typetree only | 26 | - |
@@ -2739,7 +2739,7 @@ Totals: 621 ported, 1748 typetree only, 559 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| _suits.dm | typetree only | 1 | - |
+| _suits.dm | ported | 1 | [src/game/items/clothing_toggles.ts](../server/src/game/items/clothing_toggles.ts) |
 | armor.dm | typetree only | 30 | - |
 | bio.dm | typetree only | 15 | - |
 | chaplainsuits.dm | typetree only | 12 | - |
@@ -2748,7 +2748,7 @@ Totals: 621 ported, 1748 typetree only, 559 not ported, 2928 files.
 | labcoat.dm | typetree only | 8 | - |
 | miscellaneous.dm | typetree only | 78 | - |
 | reactive_armour.dm | typetree only | 8 | - |
-| toggles.dm | typetree only | 2 | - |
+| toggles.dm | ported | 2 | [src/game/items/clothing_toggles.ts](../server/src/game/items/clothing_toggles.ts) |
 | utility.dm | typetree only | 12 | - |
 | wiz_robe.dm | typetree only | 23 | - |
 

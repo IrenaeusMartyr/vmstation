@@ -25,6 +25,9 @@ export class Clothing extends Item {
   /** The original jumpsuit worn state */
   itemColor: string | null = null;
   alternateWornIcon: string | null = null;
+  /** The original clothing_flags: MASKINTERNALS, STOPSPRESSUREDAMAGE, THICKMATERIAL... (internals and space
+   * suits read it, so it has to be declared for the typetree value to land) */
+  clothingFlags = 0;
   /** Magboots, galoshes etc */
   noslip = false;
   /** Sensor mode for jumpsuits: 0 off, 1 binary, 2 vitals, 3 tracking */
