@@ -47,7 +47,9 @@ IMPL = [
     re.compile(r'defineType\(\s*"(/[^"]+)"'),
 ]
 REAGENT = re.compile(r'\bE\(\s*"([a-z_][a-z_/0-9]*)"')
-CITE = re.compile(r"((?:code/)?(?:modules|game|datums|controllers|_onclick|__DEFINES|__HELPERS|_globalvars)/[A-Za-z0-9_/]+(?:\.dm)?)|\b([A-Za-z0-9_]+\.dm)\b")
+CITE = re.compile(r"((?:code/)?(?:modules|game|datums|controllers|_onclick|__DEFINES|__HELPERS|_globalvars)/[A-Za-z0-9_/]+(?:\{[A-Za-z0-9_,]+\}(?:\.dm)?|\.dm)?)|\b([A-Za-z0-9_]+\.dm)\b")
+# a bare folder citation ("ported from modules/library") counts for the files in it only when the folder is small
+SMALL_FOLDER = 6
 
 
 def our_files():
@@ -98,9 +100,24 @@ def main():
                     cited[f].add(path)
             elif full:
                 key = full if full.startswith("code/") else "code/" + full
+                brace = re.match(r"(.*)/\{([^}]*)\}(?:\.dm)?$", key)
+                if brace:
+                    for name in brace.group(2).split(","):
+                        f = f"{brace.group(1)}/{name}.dm"
+                        if f in types:
+                            cited[f].add(path)
+                    continue
                 key = key.rstrip("/")
-                for f in types:
-                    if f == key or f == key + ".dm" or f.startswith(key + "/"):
+                if key.endswith(".dm"):
+                    if key in types:
+                        cited[key].add(path)
+                    continue
+                if key + ".dm" in types:
+                    cited[key + ".dm"].add(path)
+                    continue
+                inside = [f for f in types if os.path.dirname(f) == key]
+                if 0 < len(inside) <= SMALL_FOLDER:
+                    for f in inside:
                         cited[f].add(path)
 
     rows = defaultdict(list)
