@@ -6,7 +6,7 @@ import type { Mob } from "../../engine/mob";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
-import { resolvedVars, typeExists } from "../../engine/typetree";
+import { resolvedVars, subtypesOf, typeExists } from "../../engine/typetree";
 import { EMAGGED } from "../../engine/obj";
 import type { UIHost } from "../ui";
 import { openUI } from "../ui";
@@ -48,6 +48,17 @@ export class Vending extends Machinery implements UIHost {
 
   override initialize() {
     super.initialize();
+    // Random Drinkies/Snackies: one of the real colour schemes takes its place
+    if (/\/(cola|snack)\/random$/.test(this.type)) {
+      const base = this.type.replace(/\/random$/, "");
+      const options = subtypesOf(base).filter((p) => p !== this.type);
+      const t = this.getTurf();
+      if (options.length && t) {
+        world.spawn(options[Math.floor(Math.random() * options.length)], t);
+        this.addTimer(() => this.qdel(), 0);
+        return;
+      }
+    }
     if (this.isType("/obj/machinery/vending/sustenance")) {
       this.freeVend = true;
       this.scanId = 0;

@@ -7,6 +7,7 @@ import type { Mob } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
+import { resolvedVars, typeExists } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { Human } from "../mobs/human";
 import { Computer } from "../machinery/computer";
@@ -179,8 +180,60 @@ registerUI("bookmeta", (p, action, params) => {
   b.name = b.title || "book";
 });
 
+/** The manual bookcases' stock (lib_items.dm) */
+const MANUAL_SHELVES: Record<string, string[]> = {
+  "/obj/structure/bookcase/manuals/medical": ["/obj/item/book/manual/wiki/medical_cloning"],
+  "/obj/structure/bookcase/manuals/engineering": ["/obj/item/book/manual/wiki/engineering_construction", "/obj/item/book/manual/wiki/engineering_hacking", "/obj/item/book/manual/wiki/engineering_guide", "/obj/item/book/manual/wiki/engineering_singulo_tesla", "/obj/item/book/manual/wiki/robotics_cyborgs"],
+  "/obj/structure/bookcase/manuals/research_and_development": ["/obj/item/book/manual/wiki/research_and_development"],
+};
+const IOU = "There once was a book from Nantucket<br>But the database failed us, so f*$! it.<br>I tried to be good to you<br>Now this is an I.O.U<br>If you're feeling entitled, well, stuff it!<br><br><font color='gray'>~</font>";
 export class Bookcase extends Structure {
   override type = "/obj/structure/bookcase";
+  override initialize() {
+    super.initialize();
+    for (const [path, books] of Object.entries(MANUAL_SHELVES)) if (this.isType(path)) for (const b of books) if (typeExists(b)) world.spawn(b, this);
+    if (this.isType("/obj/structure/bookcase/random")) void this.fillRandom();
+    this.updateIcon();
+  }
+  /** Mapped bookcases take in the books left on their tile */
+  lateInitialize() {
+    for (const b of [...(this.getTurf()?.contents ?? [])]) if (b instanceof Book) b.forceMove(this);
+    this.updateIcon();
+  }
+  /** create_random_books(): a couple of books from the library archive, or an apology */
+  async fillRandom() {
+    const v = resolvedVars(this.type) as { bookCount?: number; category?: string | null; refBookProb?: number };
+    let count = Number(v.bookCount ?? 2) + [-1, -1, 0, 1, 1][Math.floor(Math.random() * 5)];
+    // Reference shelves get the odd manual too
+    if (this.isType("/obj/structure/bookcase/random/reference")) while (count > 0 && Math.random() * 100 < Number(v.refBookProb ?? 20)) {
+      count--;
+      if (typeExists("/obj/item/book/manual/random")) world.spawn("/obj/item/book/manual/random", this);
+    }
+    if (count < 1) return this.updateIcon();
+    const res = await db.listBooks("", "", v.category ?? "Any", 0, 100_000).catch(() => null);
+    if (this.destroyed) return;
+    if (!res?.rows.length) {
+      if (Math.random() < 0.05) {
+        const p = world.spawn<Item & { info?: string }>("/obj/item/paper", this);
+        p.info = IOU;
+      }
+      return this.updateIcon();
+    }
+    for (let i = 0; i < count; i++) {
+      const row = res.rows[Math.floor(Math.random() * res.rows.length)];
+      const full = row.content ? row : await db.getBook(row.id).catch(() => null);
+      if (!full || this.destroyed) continue;
+      const b = world.spawn<Book>("/obj/item/book", this);
+      b.title = full.title;
+      b.author = full.author;
+      b.content = full.content;
+      b.name = `Book: ${full.title}`;
+    }
+    this.updateIcon();
+  }
+  override updateIconState() {
+    if (this.isType("/obj/structure/bookcase")) this.iconState = `book-${Math.min(5, this.contents.filter((c) => c instanceof Item).length)}`;
+  }
   override attackBy(item: Item, user: Mob) {
     if (item instanceof Book) {
       user.transferItemTo(item, this);
