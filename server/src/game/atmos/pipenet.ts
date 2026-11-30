@@ -14,7 +14,7 @@ import { GasMixture, R_IDEAL_GAS_EQUATION, ONE_ATMOSPHERE, T20C, TCMB, GASES, GA
 import { airOf, SSair } from "./air";
 import { Pipe } from "./pipes";
 import { Subsystem, Master } from "../../controllers/master";
-import { registerUI } from "../ui";
+import { openUI } from "../ui";
 import { log, LogCategory } from "../../log";
 
 const N = 1, S = 2, E = 4, W = 8;
@@ -223,27 +223,49 @@ export abstract class Component extends Machinery {
   nodes() {
     return nodesOf(this);
   }
-  /** The one-line menu atmos techs poke at */
-  menuOptions(): { id: string; name: string }[] {
-    return [{ id: "power", name: this.on ? "Turn off" : "Turn on" }];
+  uiKind = "tgui_page";
+  uiSize: [number, number] = [340, 160];
+  /** The rows of the device's window (the original atmos_* tgui templates) */
+  uiRows(): string[] {
+    return [row("Power", `${btn("power", "On", {}, this.on)} ${btn("power", "Off", {}, !this.on)}`)];
   }
-  menu(id: string, value: string, user: Mob) {
-    if (id === "power") {
-      this.on = !this.on;
-      log(LogCategory.Game, `${user.ckey} turned ${this.on ? "on" : "off"} ${this.name} at ${this.x},${this.y}`);
+  uiData() {
+    return { html: `<div class='statusDisplay'>${this.uiRows().join("")}<div class='clearBoth'></div></div>` };
+  }
+  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    const v = Number(params.value);
+    switch (action) {
+      case "power":
+        this.on = !this.on;
+        log(LogCategory.Game, `${user.ckey} turned ${this.on ? "on" : "off"} ${this.name} at ${this.x},${this.y}`);
+        break;
+      case "pressure":
+        if ("targetPressure" in this) (this as unknown as BinaryPump).targetPressure = params.max ? MAX_PIPE_PRESSURE : Number.isFinite(v) ? Math.max(0, Math.min(MAX_PIPE_PRESSURE, v)) : (this as unknown as BinaryPump).targetPressure;
+        break;
+      case "rate":
+        if ("transferRate" in this) (this as unknown as VolumePump).transferRate = params.max ? 200 : Number.isFinite(v) ? Math.max(0, Math.min(200, v)) : (this as unknown as VolumePump).transferRate;
+        break;
+      default:
+        return this.deviceAct(user, action, params);
     }
     this.updateIcon();
+    return true;
+  }
+  /** Device-specific controls */
+  deviceAct(_user: Mob, _action: string, _params: Record<string, unknown>): boolean {
+    return false;
   }
   override attackHand(user: Mob) {
     if (this.stat & BROKEN) return false;
-    user.client?.openWindow({ id: `picker:atmoscomp${this.id}`, kind: "picker", title: escapeHtml(this.name), width: 300, height: 260, data: { ui: "atmoscomp", action: "menu", arg: "opt", extra: { device: this.id }, options: this.menuOptions() } });
+    openUI(user, this);
     return true;
   }
-  /** Settings that need a number typed in */
-  askNumber(user: Mob, key: string, prompt: string) {
-    user.client?.openWindow({ id: `textinput:atmos${this.id}`, kind: "textinput", title: escapeHtml(this.name), width: 300, height: 180, data: { ui: "atmoscomp", action: "set", arg: "text", extra: { device: this.id, key }, prompt, maxLength: 10 } });
-  }
 }
+
+/** A tgui LabeledList row */
+const row = (label: string, value: string) => `<div class='line'><div class='statusLabel'>${label}:</div><div class='statusValue'>${value}</div></div>`;
+/** A tgui button: selected ones are green */
+const btn = (act: string, label: string, params: Record<string, unknown> = {}, selected = false, extra = "") => `<a href='#' class='${selected ? "linkOn" : ""}' data-act='${act}' data-p='${escapeHtml(JSON.stringify(params))}'${extra}>${label}</a>`;
 
 export class BinaryPump extends Component {
   override type = "/obj/machinery/atmospherics/components/binary/pump";
@@ -251,8 +273,8 @@ export class BinaryPump extends Component {
   override updateIconState() {
     this.iconState = this.on && !(this.stat & NOPOWER) ? "pump_on" : "pump_off";
   }
-  override menuOptions() {
-    return [...super.menuOptions(), { id: "target", name: `Output pressure: ${Math.round(this.targetPressure)} kPa` }];
+  override uiRows() {
+    return [...super.uiRows(), row("Output Pressure", `${btn("pressure", `${Math.round(this.targetPressure)} kPa`, {}, false, " data-prompt='Output pressure (kPa):'")} ${btn("pressure", "Max", { max: 1 }, this.targetPressure >= MAX_PIPE_PRESSURE)}`)];
   }
   override process() {
     super.process(1);
@@ -268,8 +290,8 @@ export class VolumePump extends Component {
   override updateIconState() {
     this.iconState = this.on && !(this.stat & NOPOWER) ? "volpump_on" : "volpump_off";
   }
-  override menuOptions() {
-    return [...super.menuOptions(), { id: "rate", name: `Transfer rate: ${Math.round(this.transferRate)} L/s` }];
+  override uiRows() {
+    return [...super.uiRows(), row("Transfer Rate", `${btn("rate", `${Math.round(this.transferRate)} L/s`, {}, false, " data-prompt='Transfer rate (L/s):'")} ${btn("rate", "Max", { max: 1 }, this.transferRate >= 200)}`)];
   }
   override process() {
     super.process(1);
@@ -306,8 +328,15 @@ export class Valve extends Component {
     const base = this.type.includes("digital") ? "dvalve" : "mvalve";
     this.iconState = `${base}${this.on ? 1 : 0}`;
   }
-  override menuOptions() {
-    return [{ id: "power", name: this.on ? "Close the valve" : "Open the valve" }];
+  /** Manual valves just turn by hand */
+  override attackHand(user: Mob) {
+    if (this.stat & BROKEN) return false;
+    this.on = !this.on;
+    this.playSound("sound/effects/gasp.ogg", 0, false);
+    user.visibleMessage(`${escapeHtml(user.name)} ${this.on ? "opens" : "closes"} ${escapeHtml(this.name)}.`, `<span class='notice'>You ${this.on ? "open" : "close"} ${escapeHtml(this.name)}.</span>`);
+    log(LogCategory.Game, `${user.ckey} ${this.on ? "opened" : "closed"} ${this.name} at ${this.x},${this.y}`);
+    this.updateIcon();
+    return true;
   }
   override process() {
     super.process(1);
@@ -330,8 +359,21 @@ export class GasFilter extends Component {
   override updateIconState() {
     this.iconState = `filter_${this.on && !(this.stat & NOPOWER) ? "on" : "off"}${this.flipped ? "_f" : ""}`;
   }
-  override menuOptions() {
-    return [...super.menuOptions(), { id: "gas", name: `Filtering: ${this.gasId() || "nothing"} (click to change)` }];
+  override uiRows() {
+    const g = this.gasId();
+    return [
+      ...super.uiRows(),
+      row("Transfer Rate", `${btn("rate", `${Math.round(this.transferRate)} L/s`, {}, false, " data-prompt='Transfer rate (L/s):'")} ${btn("rate", "Max", { max: 1 }, this.transferRate >= 200)}`),
+      row("Filter", [btn("gas", "Nothing", { gas: "" }, !g), ...Object.keys(GASES).map((id) => btn("gas", escapeHtml(GASES[id]?.name ?? id), { gas: id }, g === id))].join(" ")),
+    ];
+  }
+  override uiSize: [number, number] = [390, 220];
+  override deviceAct(_user: Mob, action: string, params: Record<string, unknown>) {
+    if (action !== "gas") return false;
+    const g = String(params.gas ?? "");
+    if (g && !GASES[g]) return false;
+    this.filterType = g;
+    return true;
   }
   override process() {
     super.process(1);
@@ -361,8 +403,21 @@ export class GasMixer extends Component {
   override updateIconState() {
     this.iconState = `mixer_${this.on && !(this.stat & NOPOWER) ? "on" : "off"}${this.flipped ? "_f" : ""}`;
   }
-  override menuOptions() {
-    return [...super.menuOptions(), { id: "target", name: `Output pressure: ${Math.round(this.targetPressure)} kPa` }, { id: "ratio", name: `Node 1: ${Math.round(this.node1Concentration * 100)}% (click to change)` }];
+  override uiRows() {
+    return [
+      ...super.uiRows(),
+      row("Output Pressure", `${btn("pressure", `${Math.round(this.targetPressure)} kPa`, {}, false, " data-prompt='Output pressure (kPa):'")} ${btn("pressure", "Max", { max: 1 }, this.targetPressure >= MAX_PIPE_PRESSURE)}`),
+      row("Node 1", btn("node1", `${Math.round(this.node1Concentration * 100)}%`, {}, false, " data-prompt='Node 1 percentage (0-100):'")),
+      row("Node 2", btn("node2", `${Math.round(this.node2Concentration * 100)}%`, {}, false, " data-prompt='Node 2 percentage (0-100):'")),
+    ];
+  }
+  override deviceAct(_user: Mob, action: string, params: Record<string, unknown>) {
+    const v = Number(params.value);
+    if ((action !== "node1" && action !== "node2") || !Number.isFinite(v)) return false;
+    const pct = Math.max(0, Math.min(100, v)) / 100;
+    this.node1Concentration = action === "node1" ? pct : 1 - pct;
+    this.node2Concentration = 1 - this.node1Concentration;
+    return true;
   }
   override process() {
     super.process(1);
@@ -403,8 +458,8 @@ export class OutletInjector extends Component {
 
 export class PortablesConnector extends Component {
   override type = "/obj/machinery/atmospherics/components/unary/portables_connector";
-  override menuOptions() {
-    return [];
+  override attackHand() {
+    return false;
   }
   /** a canister wrenched down on top of us shares its gas with the pipe */
   override process() {
@@ -425,8 +480,22 @@ export class Thermomachine extends Component {
     const base = this.type.includes("heater") ? "heater" : "freezer";
     this.iconState = this.on && !(this.stat & NOPOWER) ? `${base}_1` : base;
   }
-  override menuOptions() {
-    return [...super.menuOptions(), { id: "temp", name: `Target: ${Math.round(this.targetTemperature)} K` }];
+  override uiRows() {
+    const air = this.nodes()[0]?.air;
+    return [
+      row("Temperature", `${Math.round(air?.temperature ?? 0)} K`),
+      row("Pressure", `${Math.round(air?.pressure() ?? 0)} kPa`),
+      ...super.uiRows(),
+      row("Target Temperature", `${btn("target", `${Math.round(this.targetTemperature)} K`, {}, false, " data-prompt='Target temperature (K):'")} ${btn("target", "Min", { set: 73 })} ${btn("target", "Max", { set: 593 })} ${btn("target", "Reset", { set: T20C })}`),
+    ];
+  }
+  override uiSize: [number, number] = [380, 200];
+  override deviceAct(_user: Mob, action: string, params: Record<string, unknown>) {
+    if (action !== "target") return false;
+    const v = params.set !== undefined ? Number(params.set) : Number(params.value);
+    if (!Number.isFinite(v)) return false;
+    this.targetTemperature = Math.max(73, Math.min(593, v));
+    return true;
   }
   override process() {
     super.process(1);
@@ -438,38 +507,6 @@ export class Thermomachine extends Component {
     return undefined;
   }
 }
-
-registerUI("atmoscomp", (p, action, params) => {
-  const d = world.get(Number(params.device));
-  const u = p.mob;
-  if (!(d instanceof Component) || !u || !u.adjacent(d)) return;
-  if (action === "menu") {
-    const opt = String(params.opt ?? "");
-    if (opt === "target") return d.askNumber(u, "targetPressure", "Target pressure (kPa, max 4500)");
-    if (opt === "rate") return d.askNumber(u, "transferRate", "Transfer rate (L/s, max 200)");
-    if (opt === "temp") return d.askNumber(u, "targetTemperature", "Target temperature (K, 73 to 593)");
-    if (opt === "ratio") return d.askNumber(u, "node1Concentration", "Node 1 percentage (0-100)");
-    if (opt === "gas" && d instanceof GasFilter) {
-      u.client?.openWindow({ id: `picker:filtergas${d.id}`, kind: "picker", title: "Filter gas", width: 260, height: 320, data: { ui: "atmoscomp", action: "gas", arg: "gas", extra: { device: d.id }, options: [{ id: "", name: "Nothing" }, ...Object.keys(GASES).map((g) => ({ id: g, name: g }))] } });
-      return;
-    }
-    d.menu(opt, "", u);
-  }
-  if (action === "gas" && d instanceof GasFilter) d.filterType = String(params.gas ?? "");
-  if (action === "set") {
-    const v = Number(params.text);
-    if (!Number.isFinite(v)) return;
-    const key = String(params.key);
-    if (key === "targetPressure" && "targetPressure" in d) (d as BinaryPump).targetPressure = Math.max(0, Math.min(MAX_PIPE_PRESSURE, v));
-    if (key === "transferRate" && "transferRate" in d) (d as VolumePump).transferRate = Math.max(0, Math.min(200, v));
-    if (key === "targetTemperature" && "targetTemperature" in d) (d as Thermomachine).targetTemperature = Math.max(73, Math.min(593, v));
-    if (key === "node1Concentration" && d instanceof GasMixer) {
-      d.node1Concentration = Math.max(0, Math.min(100, v)) / 100;
-      d.node2Concentration = 1 - d.node1Concentration;
-    }
-  }
-  d.updateIcon();
-});
 
 registerType("/obj/machinery/atmospherics/components/binary/pump", BinaryPump);
 registerType("/obj/machinery/atmospherics/components/binary/volume_pump", VolumePump);
