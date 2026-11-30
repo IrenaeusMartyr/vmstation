@@ -1,4 +1,5 @@
 // /obj/structure - furniture and fixtures. tables, chairs, windows, grilles, lockers, signs...
+import { populate } from "./populate";
 import type { Overlay } from "@vmstation/shared";
 import { dirTo, turnDir } from "@vmstation/shared";
 import { Obj, EMAGGED } from "../../engine/obj";
@@ -547,6 +548,7 @@ export class Closet extends Structure {
 
   populateContents() {
     for (const [t, n] of Object.entries(this.startingContents ?? {})) for (let i = 0; i < (Number(n) || 1); i++) world.spawn(t, this);
+    populate(this);
   }
 
   takeContents() {

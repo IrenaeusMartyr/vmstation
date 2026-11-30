@@ -10,3 +10,4 @@ logs/
 *.tsbuildinfo
 wiki/pages/Changelog.md
 .wiki-import-cache/
+__pycache__/

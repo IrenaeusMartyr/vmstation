@@ -1,5 +1,6 @@
 // backpacks, boxes, belts, satchels... anything u can put stuff in.
 // the og used a storage component with a hud strip. we use a little in-game window instead
+import { populate } from "../objects/populate";
 import { Item, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_SMALL } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
@@ -55,6 +56,8 @@ export class Storage extends Item implements UIHost {
 
   populate() {
     for (const [t, n] of Object.entries(this.startingContents ?? {})) for (let i = 0; i < (Number(n) || 1); i++) world.spawn(t, this);
+    // the og PopulateContents (objects/populate.ts)
+    populate(this);
     ;(this as any).populateContents?.();
   }
 

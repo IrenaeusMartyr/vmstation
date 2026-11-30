@@ -1,0 +1,9375 @@
+{
+ "/obj/item/storage/backpack/duffelbag/clown/cream_pie": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/pie/cream"
+    }
+   ],
+   "count": 10,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/backpack/duffelbag/clown/syndie": [
+  {
+   "op": "new",
+   "path": "/obj/item/pda/clown"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/civilian/clown"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/clown_shoes"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/gas/clown_hat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/bikehorn"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/implanter/sad_trombone"
+  }
+ ],
+ "/obj/item/storage/backpack/duffelbag/drone": [
+  {
+   "op": "new",
+   "path": "/obj/item/screwdriver"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wrench"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/weldingtool"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/crowbar"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/stack/cable_coil"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wirecutters"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/multitool"
+  }
+ ],
+ "/obj/item/storage/backpack/duffelbag/med/surgery": [
+  {
+   "op": "new",
+   "path": "/obj/item/scalpel"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/hemostat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/retractor"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/circular_saw"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/surgicaldrill"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/cautery"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/surgical_drapes"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/surgical"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/razor"
+  }
+ ],
+ "/obj/item/storage/backpack/duffelbag/mining_conscript": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/meson"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/t_scanner/adv_mining_scanner/lesser"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/bag/ore"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/hooded/explorer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/encryptionkey/headset_mining"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/gas/explorer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/card/mining_access_card"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/gun/energy/kinetic_accelerator"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/kitchen/knife/combat/survival"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/flashlight/seclite"
+  }
+ ],
+ "/obj/item/storage/backpack/duffelbag/sec/surgery": [
+  {
+   "op": "new",
+   "path": "/obj/item/scalpel"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/hemostat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/retractor"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/circular_saw"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/surgicaldrill"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/cautery"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/surgical_drapes"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/surgical"
+  }
+ ],
+ "/obj/item/storage/backpack/duffelbag/syndie/ammo/dark_gygax": [
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_ammo/incendiary"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_ammo/incendiary"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_ammo/incendiary"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_ammo/flashbang"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_ammo/flashbang"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_ammo/flashbang"
+  }
+ ],
+ "/obj/item/storage/backpack/duffelbag/syndie/ammo/mauler": [
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_ammo/lmg"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_ammo/lmg"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_ammo/lmg"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_ammo/scattershot"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_ammo/scattershot"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_ammo/scattershot"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_ammo/missiles_he"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_ammo/missiles_he"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_ammo/missiles_he"
+  }
+ ],
+ "/obj/item/storage/backpack/duffelbag/syndie/ammo/shotgun": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/ammo_box/magazine/m12g"
+    }
+   ],
+   "count": 6,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/ammo_box/magazine/m12g/slug"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/ammo_box/magazine/m12g/slug"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/ammo_box/magazine/m12g/dragon"
+  }
+ ],
+ "/obj/item/storage/backpack/duffelbag/syndie/ammo/smg": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/ammo_box/magazine/smgm45"
+    }
+   ],
+   "count": 9,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/backpack/duffelbag/syndie/bulldogbundle": [
+  {
+   "op": "new",
+   "path": "/obj/item/gun/ballistic/shotgun/bulldog"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/ammo_box/magazine/m12g"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/ammo_box/magazine/m12g"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/thermal/syndi"
+  }
+ ],
+ "/obj/item/storage/backpack/duffelbag/syndie/c20rbundle": [
+  {
+   "op": "new",
+   "path": "/obj/item/ammo_box/magazine/smgm45"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/ammo_box/magazine/smgm45"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/gun/ballistic/automatic/c20r"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/suppressor/specialoffer"
+  }
+ ],
+ "/obj/item/storage/backpack/duffelbag/syndie/c4": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/grenade/c4"
+    }
+   ],
+   "count": 10,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/backpack/duffelbag/syndie/firestarter": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/syndicate/soviet"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/watertank/op"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/space/hardsuit/syndi/elite"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/gun/ballistic/automatic/pistol/APS"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/ammo_box/magazine/pistolm9mm"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/ammo_box/magazine/pistolm9mm"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/drinks/bottle/vodka/badminka"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/syringe/stimulants"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/grenade/syndieminibomb"
+  }
+ ],
+ "/obj/item/storage/backpack/duffelbag/syndie/hitman": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/suit/black"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/accessory/waistcoat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/toggle/lawyer/black"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/laceup"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/color/black"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/sunglasses"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/fedora"
+  }
+ ],
+ "/obj/item/storage/backpack/duffelbag/syndie/med/bioterrorbundle": [
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/spray/chemsprayer/bioterror"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/syndie_kit/chemical"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/gun/syringe/syndicate"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/gun/ballistic/automatic/c20r/toy"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/syringes"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/ammo_box/foambox/riot"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/grenade/chem_grenade/bioterrorfoam"
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 5.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/pizza/pineapple"
+    }
+   ]
+  }
+ ],
+ "/obj/item/storage/backpack/duffelbag/syndie/med/medicalbundle": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/magboots/syndie"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/firstaid/tactical"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/gun/ballistic/automatic/l6_saw/toy"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/ammo_box/foambox/riot"
+  }
+ ],
+ "/obj/item/storage/backpack/duffelbag/syndie/surgery": [
+  {
+   "op": "new",
+   "path": "/obj/item/scalpel"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/hemostat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/retractor"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/circular_saw"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/surgicaldrill"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/cautery"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/surgical_drapes"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/straight_jacket"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/muzzle"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/mmi/syndie"
+  }
+ ],
+ "/obj/item/storage/backpack/duffelbag/syndie/x4": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/grenade/c4/x4"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/backpack/magspear_quiver": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/throwing_star/magspear"
+    }
+   ],
+   "count": 20,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/backpack/satchel/flat": [
+  {
+   "body": [
+    {
+     "op": "newpick",
+     "paths": []
+    }
+   ],
+   "count": 2,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/backpack/satchel/flat/empty": [
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/item/storage/backpack/satchel/flat/with_tools": [
+  {
+   "op": "new",
+   "path": "/obj/item/stack/tile/plasteel"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/crowbar"
+  },
+  {
+   "op": "parent"
+  }
+ ],
+ "/obj/item/storage/backpack/satchel/leather/withwallet": [
+  {
+   "op": "new",
+   "path": "/obj/item/storage/wallet/random"
+  }
+ ],
+ "/obj/item/storage/bag/money/vault": [
+  {
+   "op": "new",
+   "path": "/obj/item/coin/silver"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/coin/silver"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/coin/silver"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/coin/silver"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/coin/gold"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/coin/gold"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/coin/adamantine"
+  }
+ ],
+ "/obj/item/storage/belt/fannypack/yellow/bee_terrorist": [
+  {
+   "op": "new",
+   "path": "/obj/item/grenade/c4"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/pill/cyanide"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/grenade/chem_grenade/facid"
+  }
+ ],
+ "/obj/item/storage/belt/grenade/full": [
+  {
+   "items": {
+    "/obj/item/grenade/chem_grenade/facid": 1,
+    "/obj/item/grenade/chem_grenade/incendiary": 2,
+    "/obj/item/grenade/empgrenade": 1,
+    "/obj/item/grenade/flashbang": 1,
+    "/obj/item/grenade/gluon": 4,
+    "/obj/item/grenade/smokebomb": 4,
+    "/obj/item/grenade/syndieminibomb": 2,
+    "/obj/item/grenade/syndieminibomb/concussion/frag": 10,
+    "/obj/item/multitool": 1,
+    "/obj/item/screwdriver": 1
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/item/storage/belt/holster/full": [
+  {
+   "items": {
+    "/obj/item/ammo_box/c38": 2,
+    "/obj/item/gun/ballistic/revolver/detective": 1
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/item/storage/belt/janitor/full": [
+  {
+   "op": "new",
+   "path": "/obj/item/lightreplacer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/spray/cleaner"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/soap/nanotrasen"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/holosign_creator/janibarrier"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/melee/flyswatter"
+  }
+ ],
+ "/obj/item/storage/belt/military/abductor/full": [
+  {
+   "op": "new",
+   "path": "/obj/item/screwdriver/abductor"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wrench/abductor"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/weldingtool/abductor"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/crowbar/abductor"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wirecutters/abductor"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/multitool/abductor"
+  },
+  {
+   "amount": 30,
+   "op": "new",
+   "path": "/obj/item/stack/cable_coil"
+  }
+ ],
+ "/obj/item/storage/belt/sabre": [
+  {
+   "op": "new",
+   "path": "/obj/item/melee/sabre"
+  }
+ ],
+ "/obj/item/storage/belt/security/full": [
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/spray/pepper"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/restraints/handcuffs"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/grenade/flashbang"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/assembly/flash/handheld"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/melee/baton/loaded"
+  }
+ ],
+ "/obj/item/storage/belt/soulstone/full": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/soulstone"
+    }
+   ],
+   "count": 6,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/belt/soulstone/full/chappy": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/soulstone/anybody/chaplain"
+    }
+   ],
+   "count": 6,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/belt/utility/atmostech": [
+  {
+   "op": "new",
+   "path": "/obj/item/screwdriver"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wrench"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/weldingtool"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/crowbar"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wirecutters"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/t_scanner"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/extinguisher/mini"
+  }
+ ],
+ "/obj/item/storage/belt/utility/chief/full": [
+  {
+   "op": "new",
+   "path": "/obj/item/screwdriver/power"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/crowbar/power"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/weldingtool/experimental"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/multitool"
+  },
+  {
+   "amount": 30,
+   "op": "new",
+   "path": "/obj/item/stack/cable_coil"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/extinguisher/mini"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/analyzer"
+  }
+ ],
+ "/obj/item/storage/belt/utility/full": [
+  {
+   "op": "new",
+   "path": "/obj/item/screwdriver"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wrench"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/weldingtool"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/crowbar"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wirecutters"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/multitool"
+  },
+  {
+   "amount": 30,
+   "op": "new",
+   "path": "/obj/item/stack/cable_coil"
+  }
+ ],
+ "/obj/item/storage/belt/utility/full/engi": [
+  {
+   "op": "new",
+   "path": "/obj/item/screwdriver"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wrench"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/weldingtool"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/crowbar"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wirecutters"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/multitool"
+  },
+  {
+   "amount": 30,
+   "op": "new",
+   "path": "/obj/item/stack/cable_coil"
+  }
+ ],
+ "/obj/item/storage/belt/utility/servant": [
+  {
+   "op": "new",
+   "path": "/obj/item/screwdriver/brass"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wirecutters/brass"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wrench/brass"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/crowbar/brass"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/weldingtool/experimental/brass"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/multitool"
+  },
+  {
+   "amount": 30,
+   "op": "new",
+   "path": "/obj/item/stack/cable_coil"
+  }
+ ],
+ "/obj/item/storage/belt/wands/full": [
+  {
+   "op": "new",
+   "path": "/obj/item/gun/magic/wand/death"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/gun/magic/wand/resurrection"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/gun/magic/wand/polymorph"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/gun/magic/wand/teleport"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/gun/magic/wand/door"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/gun/magic/wand/fireball"
+  }
+ ],
+ "/obj/item/storage/book/bible/booze": [
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/drinks/bottle/whiskey"
+  }
+ ],
+ "/obj/item/storage/box/PDAs": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/pda"
+    }
+   ],
+   "count": 4,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/cartridge/head"
+  },
+  {
+   "op": "newpick",
+   "paths": [
+    "/obj/item/cartridge/engineering",
+    "/obj/item/cartridge/security",
+    "/obj/item/cartridge/medical",
+    "/obj/item/cartridge/signal/toxins",
+    "/obj/item/cartridge/quartermaster"
+   ]
+  }
+ ],
+ "/obj/item/storage/box/actionfigure": [
+  {
+   "body": [
+    {
+     "op": "newpick",
+     "paths": []
+    }
+   ],
+   "count": 4,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/alienhandcuffs": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/restraints/handcuffs/alien"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/beakers": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/glass/beaker"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/beakers/bluespace": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/glass/beaker/bluespace"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/beakers/variety": [
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/glass/beaker"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/glass/beaker/large"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/glass/beaker/plastic"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/glass/beaker/meta"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/glass/beaker/noreact"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/glass/beaker/bluespace"
+  }
+ ],
+ "/obj/item/storage/box/beanbag": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/ammo_casing/shotgun/beanbag"
+    }
+   ],
+   "count": 6,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/bodybags": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/bodybag"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/chemimp": [
+  {
+   "items": {
+    "/obj/item/implantcase/chem": 5,
+    "/obj/item/implanter": 1,
+    "/obj/item/implantpad": 1
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/item/storage/box/condimentbottles": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/condiment"
+    }
+   ],
+   "count": 6,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/contractor/fulton_extraction": [
+  {
+   "op": "new",
+   "path": "/obj/item/extraction_pack"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/fulton_core"
+  }
+ ],
+ "/obj/item/storage/box/cups": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/drinks/sillycup"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/cyber_implants": [],
+ "/obj/item/storage/box/deputy": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/accessory/armband/deputy"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/dishdrive": [
+  {
+   "items": {
+    "/obj/item/circuitboard/machine/dish_drive": 1,
+    "/obj/item/screwdriver": 1,
+    "/obj/item/stack/cable_coil/five": 1,
+    "/obj/item/stack/sheet/glass": 1,
+    "/obj/item/stack/sheet/metal/five": 1,
+    "/obj/item/stock_parts/manipulator": 1,
+    "/obj/item/stock_parts/matter_bin": 2
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/item/storage/box/disks": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/disk/data"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/disks_nanite": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/disk/nanite_program"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/disks_plantgene": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/disk/plantgene"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/donkpockets": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/donkpocket"
+    }
+   ],
+   "count": 6,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/drinkingglasses": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/drinks/drinkingglass"
+    }
+   ],
+   "count": 6,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/emps": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/grenade/empgrenade"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/emptysandbags": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/emptysandbag"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/engineer": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/breath"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/hypospray/medipen"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/internals/emergency_oxygen/engi"
+  }
+ ],
+ "/obj/item/storage/box/engineer/radio": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/off"
+  }
+ ],
+ "/obj/item/storage/box/evidence": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/evidencebag"
+    }
+   ],
+   "count": 6,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/exileimp": [
+  {
+   "items": {
+    "/obj/item/implantcase/exile": 5,
+    "/obj/item/implanter": 1
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/item/storage/box/fakesyndiesuit": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/syndicatefake"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/syndicatefake"
+  }
+ ],
+ "/obj/item/storage/box/firingpins": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/firing_pin"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/flashbangs": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/grenade/flashbang"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/flashes": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/assembly/flash/handheld"
+    }
+   ],
+   "count": 6,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/fountainpens": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/pen/fountain"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/gloves": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/gloves/color/latex"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/gorillacubes": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/monkeycube/gorilla"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/handcuffs": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/restraints/handcuffs"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/hero": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/fedora/curator"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/curator"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/civilian/curator/treasure_hunter"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/workboots/mining"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/melee/curator_whip"
+  }
+ ],
+ "/obj/item/storage/box/hero/astronaut": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/space/nasavoid"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/helmet/space/nasavoid"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/internals/oxygen"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/gps"
+  }
+ ],
+ "/obj/item/storage/box/hero/scottish": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/costume/kilt"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/claymore/weak/ceremonial"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/toy/crayon/spraycan"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/sandal"
+  }
+ ],
+ "/obj/item/storage/box/holy": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/helmet/chaplain"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/armor/riot/chaplain"
+  }
+ ],
+ "/obj/item/storage/box/holy/follower": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/hooded/chaplain_hoodie/leader"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/hooded/chaplain_hoodie"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/hooded/chaplain_hoodie"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/hooded/chaplain_hoodie"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/hooded/chaplain_hoodie"
+  }
+ ],
+ "/obj/item/storage/box/holy/sentinel": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/armor/riot/chaplain/ancient"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/helmet/chaplain/ancient"
+  }
+ ],
+ "/obj/item/storage/box/holy/student": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/armor/riot/chaplain/studentuni"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/helmet/chaplain/cage"
+  }
+ ],
+ "/obj/item/storage/box/holy/witchhunter": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/armor/riot/chaplain/witchhunter"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/helmet/chaplain/witchunter_hat"
+  }
+ ],
+ "/obj/item/storage/box/holy_grenades": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/grenade/chem_grenade/holy"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/hug/medical": [
+  {
+   "op": "new",
+   "path": "/obj/item/stack/medical/bruise_pack"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/stack/medical/ointment"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/hypospray/medipen"
+  }
+ ],
+ "/obj/item/storage/box/hug/reverse_revolver": [
+  {
+   "op": "new",
+   "path": "/obj/item/gun/ballistic/revolver/reverse"
+  }
+ ],
+ "/obj/item/storage/box/hug/survival": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/breath"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/hypospray/medipen"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/internals/emergency_oxygen"
+  }
+ ],
+ "/obj/item/storage/box/ids": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/card/id"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/ingredients/american": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/grown/potato"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/grown/tomato"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/grown/corn"
+    }
+   ],
+   "count": 2,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/faggot"
+  }
+ ],
+ "/obj/item/storage/box/ingredients/carnivore": [
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/meat/slab/bear"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/meat/slab/spider"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/spidereggs"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/carpmeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/meat/slab/xeno"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/meat/slab/corgi"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/faggot"
+  }
+ ],
+ "/obj/item/storage/box/ingredients/delights": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/grown/potato/sweet"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/grown/bluecherries"
+    }
+   ],
+   "count": 2,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/grown/vanillapod"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/grown/cocoapod"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/grown/berries"
+  }
+ ],
+ "/obj/item/storage/box/ingredients/exotic": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/carpmeat"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/grown/soybeans"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/grown/cabbage"
+    }
+   ],
+   "count": 2,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/grown/chili"
+  }
+ ],
+ "/obj/item/storage/box/ingredients/fiesta": [
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/tortilla"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/grown/corn"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/grown/soybeans"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/grown/chili"
+    }
+   ],
+   "count": 2,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/ingredients/fruity": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/grown/apple"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/grown/citrus/orange"
+    }
+   ],
+   "count": 2,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/grown/citrus/lemon"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/grown/citrus/lime"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/grown/watermelon"
+  }
+ ],
+ "/obj/item/storage/box/ingredients/grains": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/grown/oat"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/grown/wheat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/grown/cocoapod"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/honeycomb"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/seeds/poppy"
+  }
+ ],
+ "/obj/item/storage/box/ingredients/italian": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/grown/tomato"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/faggot"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/drinks/bottle/wine"
+  }
+ ],
+ "/obj/item/storage/box/ingredients/sweets": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/grown/cherries"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/grown/banana"
+    }
+   ],
+   "count": 2,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/chocolatebar"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/grown/cocoapod"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/grown/apple"
+  }
+ ],
+ "/obj/item/storage/box/ingredients/vegetarian": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/grown/carrot"
+    }
+   ],
+   "count": 2,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/grown/eggplant"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/grown/potato"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/grown/apple"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/grown/corn"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/grown/tomato"
+  }
+ ],
+ "/obj/item/storage/box/ingredients/wildcard": [
+  {
+   "body": [
+    {
+     "op": "newpick",
+     "paths": [
+      "/obj/item/reagent_containers/food/snacks/grown/chili",
+      "/obj/item/reagent_containers/food/snacks/grown/tomato",
+      "/obj/item/reagent_containers/food/snacks/grown/carrot",
+      "/obj/item/reagent_containers/food/snacks/grown/potato",
+      "/obj/item/reagent_containers/food/snacks/grown/potato/sweet",
+      "/obj/item/reagent_containers/food/snacks/grown/apple",
+      "/obj/item/reagent_containers/food/snacks/chocolatebar",
+      "/obj/item/reagent_containers/food/snacks/grown/cherries",
+      "/obj/item/reagent_containers/food/snacks/grown/banana",
+      "/obj/item/reagent_containers/food/snacks/grown/cabbage",
+      "/obj/item/reagent_containers/food/snacks/grown/soybeans",
+      "/obj/item/reagent_containers/food/snacks/grown/corn",
+      "/obj/item/reagent_containers/food/snacks/grown/mushroom/plumphelmet",
+      "/obj/item/reagent_containers/food/snacks/grown/mushroom/chanterelle"
+     ]
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/injectors": [
+  {
+   "items": {
+    "/obj/item/dnainjector/h2m": 3,
+    "/obj/item/dnainjector/m2h": 3
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/item/storage/box/itemset/crusader/blue": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/armor/plate/crusader/blue"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/helmet/plate/crusader/blue"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/plate/blue"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/plate/blue"
+  }
+ ],
+ "/obj/item/storage/box/itemset/crusader/red": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/armor/plate/crusader/red"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/helmet/plate/crusader/red"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/plate/red"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/plate/red"
+  }
+ ],
+ "/obj/item/storage/box/lasertagpins": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/firing_pin/tag/red"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/firing_pin/tag/blue"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/lethalshot": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/ammo_casing/shotgun/buckshot"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/lights/bulbs": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/light/bulb"
+    }
+   ],
+   "count": 21,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/lights/mixed": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/light/tube"
+    }
+   ],
+   "count": 14,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/light/bulb"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/lights/tubes": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/light/tube"
+    }
+   ],
+   "count": 21,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/masks": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/mask/surgical"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/matches": [
+  {
+   "op": "fill",
+   "path": "/obj/item/match"
+  }
+ ],
+ "/obj/item/storage/box/mechabeacons": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_parts/mecha_tracking"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_parts/mecha_tracking"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_parts/mecha_tracking"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_parts/mecha_tracking"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_parts/mecha_tracking"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_parts/mecha_tracking"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/mecha_parts/mecha_tracking"
+  }
+ ],
+ "/obj/item/storage/box/medigels": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/medigel"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/medipens": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/hypospray/medipen"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/medipens/utility": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/hypospray/medipen/stimpack"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/metalfoam": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/grenade/chem_grenade/metalfoam"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/minertracker": [
+  {
+   "items": {
+    "/obj/item/implantcase/tracking": 3,
+    "/obj/item/implanter": 1,
+    "/obj/item/implantpad": 1,
+    "/obj/item/locator": 1
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/item/storage/box/monkeycubes": [
+  {
+   "body": [],
+   "count": 5,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/mousetraps": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/assembly/mousetrap"
+    }
+   ],
+   "count": 6,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/pillbottles": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/storage/pill_bottle"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/pinpointer_pairs": [],
+ "/obj/item/storage/box/prisoner": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/card/id/prisoner/one"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/card/id/prisoner/two"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/card/id/prisoner/three"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/card/id/prisoner/four"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/card/id/prisoner/five"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/card/id/prisoner/six"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/card/id/prisoner/seven"
+  }
+ ],
+ "/obj/item/storage/box/rndboards": [
+  {
+   "op": "new",
+   "path": "/obj/item/circuitboard/machine/protolathe"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/circuitboard/machine/destructive_analyzer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/circuitboard/machine/circuit_imprinter"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/circuitboard/computer/rdconsole"
+  }
+ ],
+ "/obj/item/storage/box/rubbershot": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/ammo_casing/shotgun/rubbershot"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/rxglasses": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/glasses/regular"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/seccarts": [
+  {
+   "op": "new",
+   "path": "/obj/item/cartridge/detective"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/cartridge/security"
+    }
+   ],
+   "count": 6,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/security": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/gas/sechailer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/hypospray/medipen"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/internals/emergency_oxygen"
+  }
+ ],
+ "/obj/item/storage/box/security/radio": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/off"
+  }
+ ],
+ "/obj/item/storage/box/silver_ids": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/card/id/silver"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/silver_sulf": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/pill/patch/silver_sulf"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/smart_metal_foam": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/grenade/chem_grenade/smart_metal_foam"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/snappops": [
+  {
+   "op": "fill",
+   "path": "/obj/item/toy/snappop"
+  }
+ ],
+ "/obj/item/storage/box/stockparts/basic": [
+  {
+   "items": {
+    "/obj/item/stock_parts/capacitor": 3,
+    "/obj/item/stock_parts/manipulator": 3,
+    "/obj/item/stock_parts/matter_bin": 3,
+    "/obj/item/stock_parts/micro_laser": 3,
+    "/obj/item/stock_parts/scanning_module": 3
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/item/storage/box/stockparts/deluxe": [
+  {
+   "items": {
+    "/obj/item/stock_parts/capacitor/quadratic": 3,
+    "/obj/item/stock_parts/manipulator/femto": 3,
+    "/obj/item/stock_parts/matter_bin/bluespace": 3,
+    "/obj/item/stock_parts/micro_laser/quadultra": 3,
+    "/obj/item/stock_parts/scanning_module/triphasic": 3
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/item/storage/box/survival": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/breath"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/hypospray/medipen"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/internals/emergency_oxygen"
+  }
+ ],
+ "/obj/item/storage/box/survival/radio": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/off"
+  }
+ ],
+ "/obj/item/storage/box/survival_mining": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/gas/explorer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/crowbar/red"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/hypospray/medipen"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/internals/emergency_oxygen"
+  }
+ ],
+ "/obj/item/storage/box/syndicate/bundle_A": [
+  {
+   "cases": [
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/glasses/thermal/xray"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/storage/briefcase/launchpad"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/twohanded/binoculars"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/encryptionkey/syndicate"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/storage/box/syndie_kit/space"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/grenade/syndieminibomb/concussion/frag"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/grenade/syndieminibomb/concussion/frag"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/flashlight/emp"
+      }
+     ],
+     "w": 2.0
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/under/chameleon"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/mask/chameleon"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/card/id/syndicate"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/shoes/chameleon/noslip"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/camera_bug"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/multitool/ai_detect"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/encryptionkey/syndicate"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/reagent_containers/syringe/mulligan"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/switchblade"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/storage/fancy/cigarettes/cigpack_syndicate"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/flashlight/emp"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/chameleon"
+      }
+     ],
+     "w": 3.0
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/gun/energy/kinetic_accelerator/crossbow"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/pen/sleepy"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/healthanalyzer/rad_laser"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/chameleon"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/soap/syndie"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/glasses/thermal/syndi"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/flashlight/emp"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/jammer"
+      }
+     ],
+     "w": 2.0
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/sbeacondrop/bomb"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/grenade/syndieminibomb"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/sbeacondrop/powersink"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/suit/space/syndicate/black/red"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/head/helmet/space/syndicate/black/red"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/encryptionkey/syndicate"
+      }
+     ],
+     "w": 2.0
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/grenade/c4"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/grenade/c4"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/doorCharge"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/doorCharge"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/camera_bug"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/sbeacondrop/powersink"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/cartridge/virus/syndicate"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/storage/toolbox/syndicate"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/pizzabox/bomb"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/storage/box/syndie_kit/emp"
+      }
+     ],
+     "w": 3.0
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/gun/ballistic/revolver"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/ammo_box/a357"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/ammo_box/a357"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/card/emag"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/grenade/c4"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/gloves/color/latex/nitrile"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/mask/gas/clown_hat"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/under/suit/black_really"
+      }
+     ],
+     "w": 2.0
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/melee/transforming/energy/sword/saber"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/glasses/thermal/syndi"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/card/emag"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/shoes/chameleon/noslip"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/encryptionkey/syndicate"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/grenade/syndieminibomb"
+      }
+     ],
+     "w": 2.0
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/implanter/freedom"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/implanter/uplink/precharged"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/implanter/emp"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/implanter/adrenalin"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/implanter/explosive"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/implanter/storage"
+      }
+     ],
+     "w": 1.0
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/aiModule/syndicate"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/card/emag"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/encryptionkey/binary"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/aiModule/toyAI"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/multitool/ai_detect"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/storage/toolbox/syndicate"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/camera_bug"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/glasses/thermal/syndi"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/card/id/syndicate"
+      }
+     ],
+     "w": 3.0
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/gun/ballistic/automatic/sniper_rifle"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/ammo_box/magazine/sniper_rounds/penetrator"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/glasses/thermal/syndi"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/gloves/color/latex/nitrile"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/mask/gas/clown_hat"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/under/suit/black_really"
+      }
+     ],
+     "w": 1.0
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/suit/space/hardsuit/syndi"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/gun/ballistic/shotgun/bulldog/unrestricted"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/implanter/explosive"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/ammo_box/magazine/m12g"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/ammo_box/magazine/m12g"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/grenade/c4"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/grenade/c4"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/card/emag"
+      }
+     ],
+     "w": 1.0
+    }
+   ],
+   "op": "pick"
+  }
+ ],
+ "/obj/item/storage/box/syndicate/bundle_B": [
+  {
+   "cases": [
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/gun/ballistic/automatic/pistol"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/suppressor"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/ammo_box/magazine/m10mm"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/ammo_box/magazine/m10mm"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/under/chameleon"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/card/id/syndicate"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/reagent_containers/syringe/stimulants"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/reagent_containers/glass/rag"
+      }
+     ],
+     "w": 2.0
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/katana"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/implanter/adrenalin"
+      },
+      {
+       "body": [
+        {
+         "op": "new",
+         "path": "/obj/item/throwing_star"
+        }
+       ],
+       "count": 6,
+       "op": "repeat"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/storage/belt/chameleon"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/card/id/syndicate"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/chameleon"
+      }
+     ],
+     "w": 1.0
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/twohanded/dualsaber"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/dnainjector/telemut/darkbundle"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/suit/hooded/chaplain_hoodie"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/card/id/syndicate"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/shoes/chameleon/noslip"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/book/granter/spell/summonitem"
+      }
+     ],
+     "w": 1.0
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/pneumatic_cannon/speargun"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/storage/backpack/magspear_quiver"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/suit/space/hardsuit/carp"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/mask/gas/carp"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/grenade/spawnergrenade/spesscarp"
+      }
+     ],
+     "w": 2.0
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/suit/toggle/labcoat/mad"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/shoes/jackboots"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/megaphone"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/grenade/clusterbuster/random"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/grenade/clusterbuster/random"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/grenade/chem_grenade/bioterrorfoam"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/assembly/signaler"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/assembly/signaler"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/assembly/signaler"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/assembly/signaler"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/storage/toolbox/syndicate"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/pen/edagger"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/gun/energy/wormhole_projector"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/gun/energy/decloner/unrestricted"
+      }
+     ],
+     "w": 2.0
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/paper/fluff/bee_objectives"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/suit/hooded/bee_costume"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/mask/rat/bee"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/storage/belt/fannypack/yellow"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/grenade/spawnergrenade/buzzkill"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/grenade/spawnergrenade/buzzkill"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/reagent_containers/glass/bottle/beesease"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/melee/beesword"
+      }
+     ],
+     "w": 1.0
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/glasses/cold"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/gloves/color/black"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/mask/chameleon"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/suit/hooded/wintercoat"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/shoes/winterboots"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/grenade/gluon"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/grenade/gluon"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/grenade/gluon"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/grenade/gluon"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/dnainjector/geladikinesis"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/dnainjector/cryokinesis"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/gun/energy/temperature/security"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/melee/transforming/energy/sword/saber/blue"
+      }
+     ],
+     "w": 2.0
+    }
+   ],
+   "op": "pick"
+  }
+ ],
+ "/obj/item/storage/box/syndicate/contract_kit": [
+  {
+   "op": "new",
+   "path": "/obj/item/modular_computer/tablet/syndicate_contract_uplink/preset/uplink"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/syndicate/contractor_loadout"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/melee/classic_baton/telescopic/contractor_baton"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/paper/contractor_guide"
+  }
+ ],
+ "/obj/item/storage/box/syndicate/contractor_loadout": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/helmet/space/syndicate/contract"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/space/syndicate/contract"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/chameleon"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/chameleon"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/card/id/syndicate"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/fancy/cigarettes/cigpack_syndicate"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/lighter"
+  }
+ ],
+ "/obj/item/storage/box/syndie": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/gas/syndicate"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/internals/emergency_oxygen/engi"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/bee_grenades": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/grenade/spawnergrenade/buzzkill"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/bioterror": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/syringe/bioterror"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/centcom_costume": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/centcom/officer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/sneakers/black"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/color/black"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset/headset_cent/empty"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/sunglasses"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/backpack/satchel"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/pda/heads"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clipboard"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/chameleon": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/chameleon"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/chameleon"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/chameleon"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/chameleon"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/chameleon"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/chameleon"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/chameleon"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/backpack/chameleon"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset/chameleon"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/stamp/chameleon"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/pda/chameleon"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/chameleon/broken": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/chameleon/broken"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/chameleon/broken"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/chameleon/broken"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/chameleon/noslip/broken"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/chameleon/broken"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/chameleon/broken"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/chameleon/broken"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/backpack/chameleon/broken"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset/chameleon/broken"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/stamp/chameleon/broken"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/pda/chameleon/broken"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/chemical": [
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/glass/bottle/polonium"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/glass/bottle/venom"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/glass/bottle/fentanyl"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/glass/bottle/formaldehyde"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/glass/bottle/spewium"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/glass/bottle/cyanide"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/glass/bottle/histamine"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/glass/bottle/initropidril"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/glass/bottle/pancuronium"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/glass/bottle/sodium_thiopental"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/glass/bottle/coniine"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/glass/bottle/curare"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/glass/bottle/amanitin"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/syringe"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/cutouts": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/cardboard_cutout/adaptive"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/toy/crayon/rainbow"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/emp": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/grenade/empgrenade"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/implanter/emp"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/ez_clean": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/grenade/chem_grenade/ez_clean"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/guardian": [
+  {
+   "op": "new",
+   "path": "/obj/item/guardiancreator/tech/choose/traitor"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/paper/guides/antag/guardian"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/imp_adrenal": [
+  {
+   "op": "new",
+   "path": "/obj/item/implanter/adrenalin"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/imp_freedom": [
+  {
+   "op": "new",
+   "path": "/obj/item/implanter/freedom"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/imp_macrobomb": [
+  {
+   "op": "new",
+   "path": "/obj/item/implanter/explosive_macro"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/imp_microbomb": [
+  {
+   "op": "new",
+   "path": "/obj/item/implanter/explosive"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/imp_radio": [
+  {
+   "op": "new",
+   "path": "/obj/item/implanter/radio/syndicate"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/imp_stealth": [
+  {
+   "op": "new",
+   "path": "/obj/item/implanter/stealth"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/imp_storage": [
+  {
+   "op": "new",
+   "path": "/obj/item/implanter/storage"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/imp_uplink": [
+  {
+   "op": "new",
+   "path": "/obj/item/implanter/uplink"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/mimery": [
+  {
+   "op": "new",
+   "path": "/obj/item/book/granter/spell/mimery_blockade"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/book/granter/spell/mimery_guns"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/nuke": [
+  {
+   "op": "new",
+   "path": "/obj/item/screwdriver/nuke"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/nuke_core_container"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/paper/guides/antag/nuke_instructions"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/origami_bundle": [
+  {
+   "op": "new",
+   "path": "/obj/item/book/granter/action/origami"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/paper"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/romerol": [
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/glass/bottle/romerol"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/syringe"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/dropper"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/space": [
+  {
+   "else": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/head/helmet/space/syndicate"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/suit/space/syndicate"
+    }
+   ],
+   "op": "prob",
+   "p": 50.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/suit/space/syndicate/black/red"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/head/helmet/space/syndicate/black/red"
+    }
+   ]
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/supermatter": [
+  {
+   "op": "new",
+   "path": "/obj/item/scalpel/supermatter"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/hemostat/supermatter"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/nuke_core_container/supermatter"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/paper/guides/antag/supermatter_sliver"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/throwing_weapons": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/throwing_star"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/paperplane/syndicate"
+    }
+   ],
+   "count": 2,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/restraints/legcuffs/bola/tactical"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/restraints/legcuffs/bola/tactical"
+  }
+ ],
+ "/obj/item/storage/box/syndie_kit/tuberculosisgrenade": [
+  {
+   "op": "new",
+   "path": "/obj/item/grenade/chem_grenade/tuberculosis"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/hypospray/medipen/tuberculosiscure"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/syringe"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/glass/bottle/tuberculosiscure"
+  }
+ ],
+ "/obj/item/storage/box/syringes": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/syringe"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/syringes/variety": [
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/syringe"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/syringe/lethal"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/syringe/noreact"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/syringe/piercing"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/syringe/bluespace"
+  }
+ ],
+ "/obj/item/storage/box/teargas": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/grenade/chem_grenade/teargas"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/box/trackimp": [
+  {
+   "items": {
+    "/obj/item/implantcase/tracking": 4,
+    "/obj/item/implanter": 1,
+    "/obj/item/implantpad": 1,
+    "/obj/item/locator": 1
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/item/storage/box/wall_flash": [
+  {
+   "op": "new",
+   "path": "/obj/item/wallframe/button"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/electronics/airlock"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/assembly/flash/handheld"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/screwdriver"
+  }
+ ],
+ "/obj/item/storage/box/zipties": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/restraints/handcuffs/cable/zipties"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/briefcase": [
+  {
+   "op": "new",
+   "path": "/obj/item/pen"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/paper"
+    }
+   ],
+   "count": 6,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/briefcase/launchpad": [
+  {
+   "op": "new",
+   "path": "/obj/item/pen"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/launchpad_remote"
+  }
+ ],
+ "/obj/item/storage/briefcase/lawyer": [
+  {
+   "op": "new",
+   "path": "/obj/item/stamp/law"
+  },
+  {
+   "op": "parent"
+  }
+ ],
+ "/obj/item/storage/briefcase/sniperbundle": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/gun/ballistic/automatic/sniper_rifle/syndicate"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/neck/tie/red"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/syndicate/sniper"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/ammo_box/magazine/sniper_rounds/soporific"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/ammo_box/magazine/sniper_rounds/soporific"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/suppressor/specialoffer"
+  }
+ ],
+ "/obj/item/storage/crayons": [
+  {
+   "op": "new",
+   "path": "/obj/item/toy/crayon/red"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/toy/crayon/orange"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/toy/crayon/yellow"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/toy/crayon/green"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/toy/crayon/blue"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/toy/crayon/purple"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/toy/crayon/black"
+  }
+ ],
+ "/obj/item/storage/fancy": [
+  {
+   "body": [],
+   "count": "slots",
+   "minus": 0,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/firstaid/advanced": [
+  {
+   "not": false,
+   "op": "ifvar",
+   "then": [
+    {
+     "op": "return"
+    }
+   ],
+   "var": "empty"
+  },
+  {
+   "items": {
+    "/obj/item/reagent_containers/hypospray/medipen/atropine": 2,
+    "/obj/item/reagent_containers/pill/patch/synthflesh": 3,
+    "/obj/item/stack/medical/gauze": 1,
+    "/obj/item/storage/pill_bottle/penacid": 1
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/item/storage/firstaid/ancient": [
+  {
+   "not": false,
+   "op": "ifvar",
+   "then": [
+    {
+     "op": "return"
+    }
+   ],
+   "var": "empty"
+  },
+  {
+   "items": {
+    "/obj/item/stack/medical/bruise_pack": 3,
+    "/obj/item/stack/medical/gauze": 1,
+    "/obj/item/stack/medical/ointment": 3
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/item/storage/firstaid/brute": [
+  {
+   "not": false,
+   "op": "ifvar",
+   "then": [
+    {
+     "op": "return"
+    }
+   ],
+   "var": "empty"
+  },
+  {
+   "items": {
+    "/obj/item/healthanalyzer": 1,
+    "/obj/item/reagent_containers/hypospray/medipen/salacid": 1,
+    "/obj/item/reagent_containers/pill/patch/styptic": 3,
+    "/obj/item/stack/medical/gauze": 1,
+    "/obj/item/storage/pill_bottle/trophazole": 1
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/item/storage/firstaid/fire": [
+  {
+   "not": false,
+   "op": "ifvar",
+   "then": [
+    {
+     "op": "return"
+    }
+   ],
+   "var": "empty"
+  },
+  {
+   "items": {
+    "/obj/item/healthanalyzer": 1,
+    "/obj/item/reagent_containers/hypospray/medipen": 1,
+    "/obj/item/reagent_containers/hypospray/medipen/oxandrolone": 1,
+    "/obj/item/reagent_containers/pill/patch/silver_sulf": 3,
+    "/obj/item/reagent_containers/spray/rhigoxane": 1
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/item/storage/firstaid/o2": [
+  {
+   "not": false,
+   "op": "ifvar",
+   "then": [
+    {
+     "op": "return"
+    }
+   ],
+   "var": "empty"
+  },
+  {
+   "items": {
+    "/obj/item/healthanalyzer": 1,
+    "/obj/item/reagent_containers/hypospray/medipen": 1,
+    "/obj/item/reagent_containers/hypospray/medipen/salbutamol": 1,
+    "/obj/item/reagent_containers/syringe/perfluorodecalin": 3,
+    "/obj/item/storage/pill_bottle/iron": 1
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/item/storage/firstaid/regular": [
+  {
+   "not": false,
+   "op": "ifvar",
+   "then": [
+    {
+     "op": "return"
+    }
+   ],
+   "var": "empty"
+  },
+  {
+   "items": {
+    "/obj/item/healthanalyzer": 1,
+    "/obj/item/reagent_containers/hypospray/medipen": 1,
+    "/obj/item/stack/medical/bruise_pack": 2,
+    "/obj/item/stack/medical/gauze": 1,
+    "/obj/item/stack/medical/ointment": 2
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/item/storage/firstaid/tactical": [
+  {
+   "not": false,
+   "op": "ifvar",
+   "then": [
+    {
+     "op": "return"
+    }
+   ],
+   "var": "empty"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/stack/medical/gauze"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/defibrillator/compact/combat/loaded"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/hypospray/combat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/pill/patch/styptic"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/pill/patch/styptic"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/pill/patch/silver_sulf"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/pill/patch/silver_sulf"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/hud/health/night"
+  }
+ ],
+ "/obj/item/storage/firstaid/toxin": [
+  {
+   "not": false,
+   "op": "ifvar",
+   "then": [
+    {
+     "op": "return"
+    }
+   ],
+   "var": "empty"
+  },
+  {
+   "items": {
+    "/obj/item/healthanalyzer": 1,
+    "/obj/item/reagent_containers/hypospray/medipen/penacid": 1,
+    "/obj/item/reagent_containers/syringe/thializid": 3,
+    "/obj/item/storage/pill_bottle/charcoal/less": 1,
+    "/obj/item/storage/pill_bottle/potassiodide": 1
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/item/storage/lockbox/clusterbang": [
+  {
+   "op": "new",
+   "path": "/obj/item/grenade/clusterbuster"
+  }
+ ],
+ "/obj/item/storage/lockbox/dueling": [
+  {
+   "op": "parent"
+  }
+ ],
+ "/obj/item/storage/lockbox/loyalty": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/implantcase/mindshield"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/implanter/mindshield"
+  }
+ ],
+ "/obj/item/storage/lockbox/medal": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/accessory/medal/gold/captain"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/accessory/medal/silver/valor"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/accessory/medal/silver/valor"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/accessory/medal/silver/security"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/accessory/medal/bronze_heart"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/accessory/medal/plasma/nobel_science"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/accessory/medal/plasma/nobel_science"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/accessory/medal/conduct"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/lockbox/medal/cargo": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/accessory/medal/ribbon/cargo"
+  }
+ ],
+ "/obj/item/storage/lockbox/medal/sci": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/accessory/medal/plasma/nobel_science"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/lockbox/medal/sec": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/accessory/medal/silver/security"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/lockbox/medal/service": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/accessory/medal/silver/excellence"
+  }
+ ],
+ "/obj/item/storage/part_replacer/bluespace/tier1": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/capacitor"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/scanning_module"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/manipulator"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/micro_laser"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/matter_bin"
+    }
+   ],
+   "count": 10,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/part_replacer/bluespace/tier2": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/capacitor/adv"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/scanning_module/adv"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/manipulator/nano"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/micro_laser/high"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/matter_bin/adv"
+    }
+   ],
+   "count": 10,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/part_replacer/bluespace/tier3": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/capacitor/super"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/scanning_module/phasic"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/manipulator/pico"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/micro_laser/ultra"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/matter_bin/super"
+    }
+   ],
+   "count": 10,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/part_replacer/bluespace/tier4": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/capacitor/quadratic"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/scanning_module/triphasic"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/manipulator/femto"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/micro_laser/quadultra"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/matter_bin/bluespace"
+    }
+   ],
+   "count": 10,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/part_replacer/cargo": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/capacitor"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/scanning_module"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/manipulator"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/micro_laser"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/stock_parts/matter_bin"
+    }
+   ],
+   "count": 10,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/pill_bottle/aranesp": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/pill/aranesp"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/pill_bottle/charcoal": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/pill/charcoal"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/pill_bottle/charcoal/less": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/pill/charcoal"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/pill_bottle/epinephrine": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/pill/epinephrine"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/pill_bottle/floorpill": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/pill/floorpill"
+    }
+   ],
+   "count": [
+    1,
+    7
+   ],
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/pill_bottle/floorpill/full": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/pill/floorpill"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/pill_bottle/happiness": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/pill/happiness"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/pill_bottle/happy": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/pill/happy"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/pill_bottle/iron": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/pill/iron"
+    }
+   ],
+   "count": 4,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/pill_bottle/lsd": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/pill/lsd"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/pill_bottle/mannitol": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/pill/mannitol"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/pill_bottle/mining": [
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/pill/patch/silver_sulf"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/pill/patch/styptic"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/pill_bottle/mutadone": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/pill/mutadone"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/pill_bottle/neurine": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/pill/neurine"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/pill_bottle/penacid": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/pill/penacid"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/pill_bottle/potassiodide": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/pill/potassiodide"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/pill_bottle/psicodine": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/pill/psicodine"
+    }
+   ],
+   "count": 7,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/pill_bottle/stimulant": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/pill/stimulant"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/pill_bottle/trophazole": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/pill/trophazole"
+    }
+   ],
+   "count": 4,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/pill_bottle/zoom": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/pill/zoom"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/pod": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/helmet/space/orange"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/helmet/space/orange"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/space/orange"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/space/orange"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/gas"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/gas"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/internals/oxygen/red"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/internals/oxygen/red"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/pickaxe/emergency"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/pickaxe/emergency"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/survivalcapsule"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/toolbox/emergency"
+  }
+ ],
+ "/obj/item/storage/proc": [],
+ "/obj/item/storage/secure/briefcase": [
+  {
+   "op": "new",
+   "path": "/obj/item/paper"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/pen"
+  }
+ ],
+ "/obj/item/storage/secure/briefcase/syndie": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/stack/spacecash/c1000"
+    }
+   ],
+   "count": "slots",
+   "minus": 2,
+   "op": "repeat"
+  }
+ ],
+ "/obj/item/storage/secure/safe": [
+  {
+   "op": "new",
+   "path": "/obj/item/paper"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/pen"
+  }
+ ],
+ "/obj/item/storage/toolbox/ammo": [
+  {
+   "op": "new",
+   "path": "/obj/item/ammo_box/a762"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/ammo_box/a762"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/ammo_box/a762"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/ammo_box/a762"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/ammo_box/a762"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/ammo_box/a762"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/ammo_box/a762"
+  }
+ ],
+ "/obj/item/storage/toolbox/artistic": [
+  {
+   "op": "new",
+   "path": "/obj/item/storage/crayons"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/crowbar"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/stack/pipe_cleaner_coil/red"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/stack/pipe_cleaner_coil/yellow"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/stack/pipe_cleaner_coil/blue"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/stack/pipe_cleaner_coil/green"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/stack/pipe_cleaner_coil/pink"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/stack/pipe_cleaner_coil/orange"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/stack/pipe_cleaner_coil/cyan"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/stack/pipe_cleaner_coil/white"
+  }
+ ],
+ "/obj/item/storage/toolbox/brass/prefilled": [
+  {
+   "op": "new",
+   "path": "/obj/item/screwdriver/brass"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wirecutters/brass"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wrench/brass"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/crowbar/brass"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/weldingtool/experimental/brass"
+  }
+ ],
+ "/obj/item/storage/toolbox/brass/prefilled/ratvar": [
+  {
+   "op": "parent"
+  }
+ ],
+ "/obj/item/storage/toolbox/drone": [
+  {
+   "op": "new",
+   "path": "/obj/item/screwdriver"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wrench"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/weldingtool"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/crowbar"
+  },
+  {
+   "amount": 30,
+   "op": "new",
+   "path": "/obj/item/stack/cable_coil"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wirecutters"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/multitool"
+  }
+ ],
+ "/obj/item/storage/toolbox/electrical": [
+  {
+   "op": "new",
+   "path": "/obj/item/screwdriver"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wirecutters"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/t_scanner"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/crowbar"
+  },
+  {
+   "amount": 30,
+   "op": "new",
+   "path": "/obj/item/stack/cable_coil"
+  },
+  {
+   "amount": 30,
+   "op": "new",
+   "path": "/obj/item/stack/cable_coil"
+  },
+  {
+   "else": [
+    {
+     "amount": 30,
+     "op": "new",
+     "path": "/obj/item/stack/cable_coil"
+    }
+   ],
+   "op": "prob",
+   "p": 5.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/gloves/color/yellow"
+    }
+   ]
+  }
+ ],
+ "/obj/item/storage/toolbox/emergency": [
+  {
+   "op": "new",
+   "path": "/obj/item/crowbar/red"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/weldingtool/mini"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/extinguisher/mini"
+  },
+  {
+   "cases": [
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/flashlight"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/flashlight/glowstick"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/flashlight/flare"
+      }
+     ],
+     "w": 1
+    }
+   ],
+   "op": "pick"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/off"
+  }
+ ],
+ "/obj/item/storage/toolbox/mechanical": [
+  {
+   "op": "new",
+   "path": "/obj/item/screwdriver"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wrench"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/weldingtool"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/crowbar"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/analyzer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wirecutters"
+  }
+ ],
+ "/obj/item/storage/toolbox/mechanical/old/clean": [
+  {
+   "op": "new",
+   "path": "/obj/item/screwdriver"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wrench"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/weldingtool"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/crowbar"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wirecutters"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/multitool"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/color/yellow"
+  }
+ ],
+ "/obj/item/storage/toolbox/mechanical/old/heirloom": [
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/item/storage/toolbox/syndicate": [
+  {
+   "op": "new",
+   "path": "/obj/item/screwdriver/nuke"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wrench"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/weldingtool/largetank"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/crowbar/red"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wirecutters"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/multitool"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/combat"
+  }
+ ],
+ "/obj/item/storage/wallet/random": [
+  {
+   "op": "new",
+   "path": "/obj/item/holochip"
+  }
+ ],
+ "/obj/structure/closet/ammunitionlocker": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/ammo_casing/shotgun/beanbag"
+    }
+   ],
+   "count": 8,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/athletic_mixed": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/shorts/purple"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/shorts/grey"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/shorts/black"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/shorts/red"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/shorts/blue"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/shorts/green"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/costume/jabroni"
+  }
+ ],
+ "/obj/structure/closet/bombcloset": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/bomb_suit"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/color/black"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/sneakers/black"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/bomb_hood"
+  }
+ ],
+ "/obj/structure/closet/bombcloset/security": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/bomb_suit/security"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/security/officer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/jackboots"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/bomb_hood/security"
+  }
+ ],
+ "/obj/structure/closet/bombcloset/white": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/bomb_suit/white"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/color/black"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/sneakers/black"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/bomb_hood/white"
+  }
+ ],
+ "/obj/structure/closet/boxinggloves": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/boxing/blue"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/boxing/green"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/boxing/yellow"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/boxing"
+  }
+ ],
+ "/obj/structure/closet/chefcloset": [
+  {
+   "op": "parent"
+  },
+  {
+   "items": {
+    "/obj/item/circuitboard/machine/dish_drive": 1,
+    "/obj/item/clothing/accessory/waistcoat": 2,
+    "/obj/item/clothing/head/chefhat": 1,
+    "/obj/item/clothing/head/soft/mime": 2,
+    "/obj/item/clothing/suit/apron/chef": 3,
+    "/obj/item/clothing/suit/toggle/chef": 1,
+    "/obj/item/clothing/under/rank/civilian/chef": 1,
+    "/obj/item/clothing/under/suit/waiter": 2,
+    "/obj/item/radio/headset/headset_srv": 2,
+    "/obj/item/reagent_containers/glass/rag": 1,
+    "/obj/item/storage/box/mousetraps": 2
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/structure/closet/crate/freezer/blood": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/blood"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/blood"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/blood/AMinus"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/blood/BMinus"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/blood/BPlus"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/blood/OMinus"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/blood/OPlus"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/blood/lizard"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/blood/ethereal"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/blood/random"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/crate/freezer/surplus_limbs": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/bodypart/l_arm/robot/surplus"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/bodypart/l_arm/robot/surplus"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/bodypart/r_arm/robot/surplus"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/bodypart/r_arm/robot/surplus"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/bodypart/l_leg/robot/surplus"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/bodypart/l_leg/robot/surplus"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/bodypart/r_leg/robot/surplus"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/bodypart/r_leg/robot/surplus"
+  }
+ ],
+ "/obj/structure/closet/crate/goldcrate": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "amount": 1,
+     "op": "new",
+     "path": "/obj/item/stack/sheet/mineral/gold"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/belt/champion"
+  }
+ ],
+ "/obj/structure/closet/crate/necropolis/bubblegum": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/space/hostile_environment"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/helmet/space/hostile_environment"
+  },
+  {
+   "cases": [
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/mayhem"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/blood_contract"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/gun/magic/staff/spellblade"
+      }
+     ],
+     "w": 1
+    }
+   ],
+   "op": "pick"
+  }
+ ],
+ "/obj/structure/closet/crate/necropolis/bubblegum/crusher": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/crusher_trophy/demon_claws"
+  }
+ ],
+ "/obj/structure/closet/crate/necropolis/colossus": [
+  {
+   "op": "newpick",
+   "paths": []
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/organ/vocal_cords/colossus"
+  }
+ ],
+ "/obj/structure/closet/crate/necropolis/colossus/crusher": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/crusher_trophy/blaster_tubes"
+  }
+ ],
+ "/obj/structure/closet/crate/necropolis/dragon": [
+  {
+   "cases": [
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/melee/ghost_sword"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/lava_staff"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/book/granter/spell/sacredflame"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/gun/magic/wand/fireball"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/dragons_blood"
+      }
+     ],
+     "w": 1
+    }
+   ],
+   "op": "pick"
+  }
+ ],
+ "/obj/structure/closet/crate/necropolis/dragon/crusher": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/crusher_trophy/tail_spike"
+  }
+ ],
+ "/obj/structure/closet/crate/necropolis/puzzle": [
+  {
+   "cases": [
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/soulstone/anybody"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/wisp_lantern"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/prisoncube"
+      }
+     ],
+     "w": 1
+    }
+   ],
+   "op": "pick"
+  }
+ ],
+ "/obj/structure/closet/crate/necropolis/tendril": [
+  {
+   "cases": [
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/shared_storage/red"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/suit/space/hardsuit/cult"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/soulstone/anybody"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/katana/cursed"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/glasses/godeye"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/reagent_containers/glass/bottle/potion/flight"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/pickaxe/diamond"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "else": [
+        {
+         "op": "new",
+         "path": "/obj/item/disk/design_disk/modkit_disc/rapid_repeater"
+        }
+       ],
+       "op": "prob",
+       "p": 50.0,
+       "then": [
+        {
+         "op": "new",
+         "path": "/obj/item/disk/design_disk/modkit_disc/resonator_blast"
+        }
+       ]
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/rod_of_asclepius"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/organ/heart/cursed/wizard"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/ship_in_a_bottle"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/suit/space/hardsuit/ert/paranormal/beserker"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/jacobs_ladder"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/nullrod/scythe/talking"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/nullrod/armblade"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/guardiancreator"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "else": [
+        {
+         "op": "new",
+         "path": "/obj/item/disk/design_disk/modkit_disc/bounty"
+        }
+       ],
+       "op": "prob",
+       "p": 50.0,
+       "then": [
+        {
+         "op": "new",
+         "path": "/obj/item/disk/design_disk/modkit_disc/mob_and_turf_aoe"
+        }
+       ]
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/warp_cube/red"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/wisp_lantern"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/immortality_talisman"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/gun/magic/hook"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/voodoo"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/grenade/clusterbuster/inferno"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/reagent_containers/food/drinks/bottle/holywater/hell"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/suit/space/hardsuit/ert/paranormal/inquisitor"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/book/granter/spell/summonitem"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/book_of_babel"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/borg/upgrade/modkit/lifesteal"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/bedsheet/cult"
+      }
+     ],
+     "w": 1
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/neck/necklace/memento_mori"
+      }
+     ],
+     "w": 1
+    }
+   ],
+   "op": "pick"
+  }
+ ],
+ "/obj/structure/closet/crate/rcd": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/rcd_ammo"
+    }
+   ],
+   "count": 4,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/construction/rcd"
+  }
+ ],
+ "/obj/structure/closet/crate/silvercrate": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/coin/silver"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/crate/solarpanel_small": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/solar_assembly"
+    }
+   ],
+   "count": 13,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/circuitboard/computer/solar_control"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/paper/guides/jobs/engi/solars"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/electronics/tracker"
+  }
+ ],
+ "/obj/structure/closet/crate/wooden/toy": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/megaphone/clown"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/drinks/soda_cans/canned_laughter"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/pneumatic_cannon/pie"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/pie/cream"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/crayons"
+  }
+ ],
+ "/obj/structure/closet/emcloset": [
+  {
+   "op": "parent"
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 40.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/storage/toolbox/emergency"
+    }
+   ]
+  },
+  {
+   "cases": [
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/tank/internals/emergency_oxygen"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/tank/internals/emergency_oxygen"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/mask/breath"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/mask/breath"
+      }
+     ],
+     "w": 40.0
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/tank/internals/emergency_oxygen"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/storage/firstaid/o2"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/mask/breath"
+      }
+     ],
+     "w": 25.0
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/tank/internals/air"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/mask/breath"
+      }
+     ],
+     "w": 20.0
+    },
+    {
+     "body": [
+      {
+       "op": "new",
+       "path": "/obj/item/tank/internals/emergency_oxygen"
+      },
+      {
+       "op": "new",
+       "path": "/obj/item/clothing/mask/breath"
+      }
+     ],
+     "w": 10.0
+    },
+    {
+     "body": [],
+     "w": 4.0
+    },
+    {
+     "body": [
+      {
+       "op": "delete"
+      }
+     ],
+     "w": 1.0
+    }
+   ],
+   "op": "pick"
+  }
+ ],
+ "/obj/structure/closet/firecloset": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/fire/firefighter"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/gas"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/internals/oxygen/red"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/extinguisher"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/hardhat/red"
+  }
+ ],
+ "/obj/structure/closet/firecloset/full": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/fire/firefighter"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/gas"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/flashlight"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/internals/oxygen/red"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/extinguisher"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/hardhat/red"
+  }
+ ],
+ "/obj/structure/closet/gimmick/russian": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/head/ushanka"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/under/costume/soviet"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/gimmick/tacticool": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/eyepatch"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/sunglasses"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/combat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/combat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/helmet/swat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/helmet/swat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/gas/sechailer/swat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/gas/sechailer/swat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/combat/swat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/combat/swat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/space/hardsuit/deathsquad"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/space/hardsuit/deathsquad"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/syndicate/tacticool"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/syndicate/tacticool"
+  }
+ ],
+ "/obj/structure/closet/gmcloset": [
+  {
+   "op": "parent"
+  },
+  {
+   "items": {
+    "/obj/item/circuitboard/machine/dish_drive": 1,
+    "/obj/item/clothing/accessory/waistcoat": 2,
+    "/obj/item/clothing/glasses/sunglasses/reagent": 1,
+    "/obj/item/clothing/head/soft/black": 2,
+    "/obj/item/clothing/head/that": 2,
+    "/obj/item/clothing/neck/petcollar": 1,
+    "/obj/item/clothing/shoes/sneakers/black": 2,
+    "/obj/item/clothing/suit/armor/vest/alt": 1,
+    "/obj/item/clothing/under/rank/civilian/bartender": 2,
+    "/obj/item/clothing/under/suit/sl": 2,
+    "/obj/item/radio/headset/headset_srv": 2,
+    "/obj/item/reagent_containers/glass/rag": 2,
+    "/obj/item/storage/belt/bandolier": 1,
+    "/obj/item/storage/box/beanbag": 1
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/structure/closet/jcloset": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/civilian/janitor"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/cartridge/janitor"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/color/black"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/soft/purple"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/paint/paint_remover"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/melee/flyswatter"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/flashlight"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/suit/caution"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/holosign_creator/janibarrier"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/lightreplacer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/soap"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/bag/trash"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/galoshes"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/watertank/janitor"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/belt/janitor"
+  }
+ ],
+ "/obj/structure/closet/l3closet": [
+  {
+   "op": "new",
+   "path": "/obj/item/storage/bag/bio"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/bio_suit/general"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/bio_hood/general"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/breath"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/internals/oxygen"
+  }
+ ],
+ "/obj/structure/closet/l3closet/janitor": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/bio_suit/janitor"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/bio_hood/janitor"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/breath"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/internals/oxygen"
+  }
+ ],
+ "/obj/structure/closet/l3closet/scientist": [
+  {
+   "op": "new",
+   "path": "/obj/item/storage/bag/bio"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/bio_suit/scientist"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/bio_hood/scientist"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/breath"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/internals/oxygen"
+  }
+ ],
+ "/obj/structure/closet/l3closet/security": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/bio_suit/security"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/bio_hood/security"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/breath"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/internals/oxygen"
+  }
+ ],
+ "/obj/structure/closet/l3closet/virology": [
+  {
+   "op": "new",
+   "path": "/obj/item/storage/bag/bio"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/bio_suit/virology"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/bio_hood/virology"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/breath"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/internals/oxygen"
+  }
+ ],
+ "/obj/structure/closet/lasertag/blue": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/gun/energy/laser/bluetag"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/suit/bluetag"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/helmet/bluetaghelm"
+  }
+ ],
+ "/obj/structure/closet/lasertag/red": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/gun/energy/laser/redtag"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/suit/redtag"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/helmet/redtaghelm"
+  }
+ ],
+ "/obj/structure/closet/lawcloset": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/civilian/lawyer/female"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/civilian/lawyer/black"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/civilian/lawyer/red"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/civilian/lawyer/bluesuit"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/toggle/lawyer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/civilian/lawyer/purpsuit"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/toggle/lawyer/purple"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/suit/black"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/toggle/lawyer/black"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/laceup"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/laceup"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/accessory/lawyers_badge"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/accessory/lawyers_badge"
+  }
+ ],
+ "/obj/structure/closet/malf/suits": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/jetpack/void"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/breath"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/helmet/space/nasavoid"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/space/nasavoid"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/crowbar"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/stock_parts/cell"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/multitool"
+  }
+ ],
+ "/obj/structure/closet/masks": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/luchador"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/luchador/rudos"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/luchador/tecnicos"
+  }
+ ],
+ "/obj/structure/closet/proc": [
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/structure/closet/radiation": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/geiger_counter"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/radiation"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/radiation"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/CMO": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/neck/cloak/cmo"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/backpack/duffelbag/med"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/bio_suit/cmo"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/bio_hood/cmo"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/toggle/labcoat/cmo"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/medical/chief_medical_officer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/sneakers/brown"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/cartridge/cmo"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset/heads/cmo"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/megaphone/command"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/defibrillator/compact/loaded"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/color/latex/nitrile"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/belt/medical"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/healthanalyzer/advanced"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/assembly/flash/handheld"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/hypospray/CMO"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/autosurgeon/cmo"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/door_remote/chief_medical_officer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/neck/petcollar"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/pet_carrier"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/wallframe/defib_mount"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/circuitboard/machine/techfab/department/medical"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/photo_album/CMO"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/card/id/departmental_budget/med"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/RD": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/neck/cloak/rd"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/bio_suit/scientist"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/bio_hood/scientist"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/toggle/labcoat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/rnd/research_director"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/rnd/research_director/alt"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/rnd/research_director/turtleneck"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/sneakers/brown"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/cartridge/rd"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/color/latex"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset/heads/rd"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/internals/air"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/gas"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/megaphone/command"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/lockbox/medal/sci"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/armor/reactive/teleport"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/assembly/flash/handheld"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/laser_pointer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/door_remote/research_director"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/circuitboard/machine/techfab/department/science"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/photo_album/RD"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/card/id/departmental_budget/sci"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/animal": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/assembly/signaler"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/electropack"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/armory1": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/armor/laserproof"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/suit/armor/riot"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/head/helmet/riot"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/shield/riot"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/armory2": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/firingpins"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/storage/box/rubbershot"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/gun/ballistic/shotgun/riot"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/armory3": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/firingpins"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/gun/energy/ionrifle"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/gun/energy/e_gun"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/gun/energy/laser"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/atmospherics": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset/headset_eng"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/pipe_dispenser"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/toolbox/mechanical"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/internals/emergency_oxygen/engi"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/analyzer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/holosign_creator/atmos"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/watertank/atmos"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/fire/atmos"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/hardhat/atmos"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/meson/engine/tray"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/extinguisher/advanced"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/bar": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/drinks/beer"
+    }
+   ],
+   "count": 10,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/etherealballdeployer"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/brig": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/prisoner"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/sneakers/orange"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/captains": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/hooded/wintercoat/captain"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/backpack/captain"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/backpack/satchel/cap"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/backpack/duffelbag/captain"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/neck/cloak/cap"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/neck/petcollar"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/pet_carrier"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/sneakers/brown"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/captain"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/armor/vest/capcarapace"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/caphat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/captain/parade"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/armor/vest/capcarapace/alt"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/caphat/parade"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/captunic"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/crown/fancy"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/cartridge/captain"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/silver_ids"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset/heads/captain/alt"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset/heads/captain"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/sunglasses/gar/supergar"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/color/captain"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/restraints/handcuffs/cable/zipties"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/belt/sabre"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/gun/energy/e_gun"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/door_remote/captain"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/photo_album/Captain"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/card/id/departmental_budget/civ"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/chemical": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/pillbottles"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/pillbottles"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/medigels"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/medigels"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/chemical/heisenberg": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/dropper"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/dropper"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/syringes/variety"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/beakers/variety"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/science"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/courtroom": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/sneakers/brown"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/paper/fluff/jobs/security/court_judgement"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/pen"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/judgerobe"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/powdered_wig"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/briefcase"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/detective": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/security/detective"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/det_suit"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/fedora/det_hat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/color/black"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/security/detective/grey"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/accessory/waistcoat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/det_suit/grey"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/det_suit/noir"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/fedora"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/laceup"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/evidence"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset/headset_sec"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/detective_scanner"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/flashlight/seclite"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/holosign_creator/security"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/spray/pepper"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/armor/vest/det_suit"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/belt/holster/full"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/pinpointer/crew"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/twohanded/binoculars"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/engineering_chief": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/neck/cloak/ce"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/engineering/chief_engineer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/hardhat/white"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/hardhat/weldhat/white"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/welding"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/color/yellow"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/sneakers/brown"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/jetpack/suit"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/cartridge/ce"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset/heads/ce"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/toolbox/mechanical"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/hazardvest"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/megaphone/command"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/areaeditor/blueprints"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/airlock_painter"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/holosign_creator/engineering"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/gas"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/multitool"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/assembly/flash/handheld"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/meson/engine"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/door_remote/chief_engineer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/pipe_dispenser"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/inducer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/circuitboard/machine/techfab/department/engineering"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/extinguisher/advanced"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/photo_album/CE"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/card/id/departmental_budget/eng"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/engineering_electrical": [
+  {
+   "op": "parent"
+  },
+  {
+   "items": {
+    "/obj/item/clothing/gloves/color/yellow": 2,
+    "/obj/item/electronics/apc": 3,
+    "/obj/item/inducer": 2,
+    "/obj/item/multitool": 3,
+    "/obj/item/storage/toolbox/electrical": 3
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/engineering_personal": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset/headset_eng"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/toolbox/mechanical"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/internals/emergency_oxygen/engi"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/holosign_creator/engineering"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/gas"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/meson/engine"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/emptysandbags"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/bag/construction"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/engineering_welding": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/head/welding"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/weldingtool"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/ertCom": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/firstaid/regular"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/handcuffs"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/aicard"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/assembly/flash/handheld"
+  },
+  {
+   "else": [
+    {
+     "op": "new",
+     "path": "/obj/item/ammo_box/a357"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/ammo_box/a357"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/gun/ballistic/revolver/mateba"
+    }
+   ],
+   "op": "prob",
+   "p": 50.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/ammo_box/magazine/m50"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/ammo_box/magazine/m50"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/gun/ballistic/automatic/pistol/deagle"
+    }
+   ]
+  }
+ ],
+ "/obj/structure/closet/secure_closet/ertEngi": [
+  {
+   "op": "parent"
+  },
+  {
+   "amount": 50,
+   "op": "new",
+   "path": "/obj/item/stack/sheet/plasteel"
+  },
+  {
+   "amount": 50,
+   "op": "new",
+   "path": "/obj/item/stack/sheet/metal"
+  },
+  {
+   "amount": 50,
+   "op": "new",
+   "path": "/obj/item/stack/sheet/glass"
+  },
+  {
+   "amount": 30,
+   "op": "new",
+   "path": "/obj/item/stack/sheet/mineral/sandbags"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/magboots"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/smart_metal_foam"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/rcd_ammo/large"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/ertMed": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/firstaid/o2"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/firstaid/toxin"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/firstaid/fire"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/firstaid/brute"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/firstaid/regular"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/defibrillator/compact/combat/loaded"
+  },
+  {
+   "op": "new",
+   "path": "/mob/living/simple_animal/bot/medbot"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/ertSec": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/flashbangs"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/teargas"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/flashes"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/handcuffs"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/shield/riot/tele"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/exile": [
+  {
+   "op": "new",
+   "path": "/obj/item/implanter/exile"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/implantcase/exile"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/freezer/cream_pie": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/snacks/pie/cream"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/freezer/fridge": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/condiment/milk"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/condiment/soymilk"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/storage/fancy/egg_box"
+    }
+   ],
+   "count": 2,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/freezer/gulag_fridge": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/drinks/beer/light"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/freezer/kitchen": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/condiment/flour"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/condiment/rice"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/reagent_containers/food/condiment/sugar"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/freezer/kitchen/maintenance": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/condiment/milk"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/condiment/soymilk"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/storage/fancy/egg_box"
+    }
+   ],
+   "count": 2,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/freezer/meat": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/food/snacks/meat/slab/monkey"
+    }
+   ],
+   "count": 4,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/freezer/money": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/stack/spacecash/c1000"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/stack/spacecash/c500"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/stack/spacecash/c200"
+    }
+   ],
+   "count": 6,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/hop": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/neck/cloak/hop"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/lockbox/medal/service"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/civilian/head_of_personnel"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/hopcap"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/cartridge/hop"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset/heads/hop"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/sneakers/brown"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/ids"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/ids"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/megaphone/command"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/armor/vest/alt"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/assembly/flash/handheld"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/sunglasses"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/restraints/handcuffs/cable/zipties"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/gun/energy/e_gun"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/neck/petcollar"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/pet_carrier"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/door_remote/civillian"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/circuitboard/machine/techfab/department/service"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/photo_album/HoP"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/card/id/departmental_budget/srv"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/hos": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/neck/cloak/hos"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/cartridge/hos"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset/heads/hos"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/security/head_of_security/parade/female"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/security/head_of_security/parade"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/armor/vest/leather"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/armor/hos"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/security/head_of_security/alt"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/HoS"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/hud/security/sunglasses/eyepatch"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/hud/security/sunglasses/gars/supergars"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/security/head_of_security/grey"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/lockbox/medal/sec"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/megaphone/sec"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/holosign_creator/security"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/lockbox/loyalty"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/gas/sechailer/swat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/flashbangs"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/shield/riot/tele"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/belt/security/full"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/gun/energy/e_gun/hos"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/flashlight/seclite"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/pinpointer/nuke"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/circuitboard/machine/techfab/department/security"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/photo_album/HoS"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/card/id/departmental_budget/sec"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/hydroponics": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/bag/plants/portaseeder"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/plant_analyzer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset/headset_srv"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/cultivator"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/hatchet"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/disks_plantgene"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/injection": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/reagent_containers/syringe/lethal/execution"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/labor_camp_security": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/armor/vest"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/helmet/sec"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/security/officer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/hud/security/sunglasses"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/flashlight/seclite"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/lethalshots": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/storage/box/lethalshot"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/medical1": [
+  {
+   "op": "parent"
+  },
+  {
+   "items": {
+    "/obj/item/reagent_containers/dropper": 2,
+    "/obj/item/reagent_containers/glass/beaker": 2,
+    "/obj/item/reagent_containers/glass/bottle/charcoal": 3,
+    "/obj/item/reagent_containers/glass/bottle/epinephrine": 3,
+    "/obj/item/reagent_containers/glass/bottle/morphine": 2,
+    "/obj/item/reagent_containers/glass/bottle/toxin": 1,
+    "/obj/item/storage/belt/medical": 1,
+    "/obj/item/storage/box/rxglasses": 1,
+    "/obj/item/storage/box/syringes": 1
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/medical2": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/tank/internals/anesthetic"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/mask/breath/medical"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/medical3": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset/headset_med"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/defibrillator/loaded"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/color/latex/nitrile"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/belt/medical"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/hud/health"
+  },
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/miner": [
+  {
+   "op": "parent"
+  },
+  {
+   "amount": 5,
+   "op": "new",
+   "path": "/obj/item/stack/sheet/mineral/sandbags"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/emptysandbags"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/shovel"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/pickaxe/mini"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset/headset_cargo/mining"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/flashlight/seclite"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/bag/plants"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/bag/ore"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/t_scanner/adv_mining_scanner/lesser"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/gun/energy/kinetic_accelerator"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/meson"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/survivalcapsule"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/assault_pod/mining"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/personal": [
+  {
+   "op": "parent"
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 50.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/storage/backpack/duffelbag"
+    }
+   ]
+  },
+  {
+   "else": [
+    {
+     "op": "new",
+     "path": "/obj/item/storage/backpack/satchel"
+    }
+   ],
+   "op": "prob",
+   "p": 50.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/storage/backpack"
+    }
+   ]
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/personal/cabinet": [
+  {
+   "op": "new",
+   "path": "/obj/item/storage/backpack/satchel/leather/withwallet"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/instrument/piano_synth"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/personal/patient": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/color/white"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/sneakers/white"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/quartermaster": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/neck/cloak/qm"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/lockbox/medal/cargo"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/cargo/qm"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/sneakers/brown"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset/headset_cargo"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/fire/firefighter"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/fingerless"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/megaphone/cargo"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/tank/internals/emergency_oxygen"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/gas"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/soft"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/export_scanner"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/door_remote/quartermaster"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/circuitboard/machine/techfab/department/cargo"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/photo_album/QM"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/circuitboard/machine/ore_silo"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/card/id/departmental_budget/car"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/security": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/armor/vest"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/helmet/sec"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset/headset_sec"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset/headset_sec/alt"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/hud/security/sunglasses"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/flashlight/seclite"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/security/cargo": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/accessory/armband/cargo"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/encryptionkey/headset_cargo"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/security/engine": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/accessory/armband/engine"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/encryptionkey/headset_eng"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/security/med": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/accessory/armband/medblue"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/encryptionkey/headset_med"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/security/science": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/accessory/armband/science"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/encryptionkey/headset_sci"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/security/sec": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/belt/security/full"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/tac": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/gun/ballistic/automatic/wt550"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/helmet/alt"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/gas/sechailer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/armor/bulletproof"
+  }
+ ],
+ "/obj/structure/closet/secure_closet/warden": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset/headset_sec"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/armor/vest/warden"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/warden"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/warden/drill"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/beret/sec/navywarden"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/armor/vest/warden/alt"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/security/warden/formal"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/hud/security/sunglasses"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/holosign_creator/security"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/gas/sechailer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/zipties"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/flashbangs"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/belt/security/full"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/flashlight/seclite"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/krav_maga/sec"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/door_remote/head_of_security"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/gun/ballistic/shotgun/automatic/combat/compact"
+  }
+ ],
+ "/obj/structure/closet/syndicate/nuclear": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/ammo_box/magazine/m10mm"
+    }
+   ],
+   "count": 5,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/flashbangs"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/box/teargas"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/backpack/duffelbag/syndie/med"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/pda/syndicate"
+  }
+ ],
+ "/obj/structure/closet/syndicate/personal": [
+  {
+   "op": "parent"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/syndicate"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/sneakers/black"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/radio/headset/syndicate"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/ammo_box/magazine/m10mm"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/belt/military"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/crowbar/red"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/glasses/night"
+  }
+ ],
+ "/obj/structure/closet/syndicate/resources": [
+  {
+   "op": "parent"
+  }
+ ],
+ "/obj/structure/closet/syndicate/resources/everything": [
+  {
+   "body": [],
+   "count": 2,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/thunderdome/tdgreen": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/suit/armor/tdome/green"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/melee/transforming/energy/sword/saber"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/gun/energy/laser"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/melee/baton/loaded"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/storage/box/flashbangs"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/head/helmet/thunderdome"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/thunderdome/tdred": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/suit/armor/tdome/red"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/melee/transforming/energy/sword/saber"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/gun/energy/laser"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/melee/baton/loaded"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/storage/box/flashbangs"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/head/helmet/thunderdome"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  }
+ ],
+ "/obj/structure/closet/toolcloset": [
+  {
+   "op": "parent"
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 40.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/suit/hazardvest"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 70.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/flashlight"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 70.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/screwdriver"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 70.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/wrench"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 70.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/weldingtool"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 70.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/crowbar"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 70.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/wirecutters"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 70.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/t_scanner"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 20.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/storage/belt/utility"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 30.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/stack/cable_coil"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 30.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/stack/cable_coil"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 30.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/stack/cable_coil"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 20.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/multitool"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 5.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/gloves/color/yellow"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 40.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/head/hardhat"
+    }
+   ]
+  }
+ ],
+ "/obj/structure/closet/wardrobe": [
+  {
+   "op": "parent"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/under/color/blue"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/shoes/sneakers/brown"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/atmospherics_yellow": [
+  {
+   "items": {
+    "/obj/item/clothing/accessory/pocketprotector": 1,
+    "/obj/item/clothing/shoes/sneakers/black": 3,
+    "/obj/item/clothing/suit/hooded/wintercoat/engineering/atmos": 3,
+    "/obj/item/clothing/under/rank/engineering/atmospheric_technician": 3,
+    "/obj/item/storage/backpack/duffelbag/engineering": 1,
+    "/obj/item/storage/backpack/industrial": 1,
+    "/obj/item/storage/backpack/satchel/eng": 1
+   },
+   "op": "items"
+  },
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/black": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/under/color/black"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 25.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/suit/jacket/leather"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 20.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/suit/jacket/leather/overcoat"
+    }
+   ]
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/shoes/sneakers/black"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/head/that"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/head/soft/black"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/bandana/black"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/bandana/black"
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 40.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/mask/bandana/skull"
+    }
+   ]
+  },
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/botanist": [
+  {
+   "items": {
+    "/obj/item/clothing/mask/bandana": 3,
+    "/obj/item/clothing/suit/apron": 2,
+    "/obj/item/clothing/suit/apron/overalls": 2,
+    "/obj/item/clothing/suit/hooded/wintercoat/hydro": 1,
+    "/obj/item/clothing/under/rank/civilian/hydroponics": 3,
+    "/obj/item/storage/backpack/botany": 2,
+    "/obj/item/storage/backpack/satchel/hyd": 2
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/cargotech": [
+  {
+   "items": {
+    "/obj/item/clothing/gloves/fingerless": 3,
+    "/obj/item/clothing/head/soft": 3,
+    "/obj/item/clothing/shoes/sneakers/black": 3,
+    "/obj/item/clothing/suit/hooded/wintercoat/cargo": 1,
+    "/obj/item/clothing/under/rank/cargo/tech": 3,
+    "/obj/item/radio/headset/headset_cargo": 1
+   },
+   "op": "items"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/chaplain_black": [
+  {
+   "op": "new",
+   "path": "/obj/item/choice_beacon/holy"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/accessory/pocketprotector/cosmetology"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/civilian/chaplain"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/sneakers/black"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/chaplainsuit/nun"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/nun_hood"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/hooded/chaplainsuit/monkfrock"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/chaplainsuit/holidaypriest"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/backpack/cultpack"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/fancy/candle_box"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/fancy/candle_box"
+  },
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/chemistry_white": [
+  {
+   "items": {
+    "/obj/item/clothing/shoes/sneakers/white": 2,
+    "/obj/item/clothing/suit/toggle/labcoat/chemist": 2,
+    "/obj/item/clothing/under/rank/medical/chemist": 2,
+    "/obj/item/storage/backpack/chemistry": 2,
+    "/obj/item/storage/backpack/satchel/chem": 2,
+    "/obj/item/storage/bag/chemistry": 2
+   },
+   "op": "items"
+  },
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/curator": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/head/fedora/curator"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/suit/curator"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/civilian/curator/treasure_hunter"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/workboots/mining"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/backpack/satchel/explorer"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/engineering_yellow": [
+  {
+   "items": {
+    "/obj/item/clothing/accessory/pocketprotector": 1,
+    "/obj/item/clothing/head/hardhat": 3,
+    "/obj/item/clothing/shoes/workboots": 3,
+    "/obj/item/clothing/suit/hazardvest": 3,
+    "/obj/item/clothing/suit/hooded/wintercoat/engineering": 1,
+    "/obj/item/clothing/under/rank/engineering/engineer": 3,
+    "/obj/item/storage/backpack/duffelbag/engineering": 1,
+    "/obj/item/storage/backpack/industrial": 1,
+    "/obj/item/storage/backpack/satchel/eng": 1
+   },
+   "op": "items"
+  },
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/genetics_white": [
+  {
+   "items": {
+    "/obj/item/clothing/shoes/sneakers/white": 2,
+    "/obj/item/clothing/suit/toggle/labcoat/genetics": 2,
+    "/obj/item/clothing/under/rank/medical/geneticist": 2,
+    "/obj/item/storage/backpack/genetics": 2,
+    "/obj/item/storage/backpack/satchel/gen": 2
+   },
+   "op": "items"
+  },
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/green": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/under/color/green"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/shoes/sneakers/black"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/bandana/green"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/bandana/green"
+  },
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/grey": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/under/color/grey"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/shoes/sneakers/black"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/head/soft/grey"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 50.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/storage/backpack/duffelbag"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 40.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/mask/bandana/black"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/mask/bandana/black"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 40.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/under/misc/assistantformal"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 40.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/under/misc/assistantformal"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 30.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/suit/hooded/wintercoat"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/shoes/winterboots"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 30.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/accessory/pocketprotector"
+    }
+   ]
+  },
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/miner": [
+  {
+   "op": "new",
+   "path": "/obj/item/storage/backpack/duffelbag"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/backpack/explorer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/storage/backpack/satchel/explorer"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/cargo/miner/lavaland"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/cargo/miner/lavaland"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/rank/cargo/miner/lavaland"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/workboots/mining"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/workboots/mining"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/workboots/mining"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/color/black"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/color/black"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/gloves/color/black"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/mixed": [
+  {
+   "else": [],
+   "op": "prob",
+   "p": 40.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/suit/jacket"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 40.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/suit/jacket"
+    }
+   ]
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/color/white"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/color/blue"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/color/yellow"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/color/green"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/color/orange"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/color/pink"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/color/red"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/color/darkblue"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/color/teal"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/color/lightpurple"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/color/green"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/bandana/red"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/bandana/red"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/bandana/blue"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/bandana/blue"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/bandana/gold"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/bandana/gold"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/sneakers/black"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/sneakers/brown"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/shoes/sneakers/white"
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 30.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/suit/hooded/wintercoat"
+    },
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/shoes/winterboots"
+    }
+   ]
+  },
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/orange": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/under/rank/prisoner"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/shoes/sneakers/orange"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/pink": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/under/color/pink"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/shoes/sneakers/brown"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/pjs": [
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/misc/pj/red"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/misc/pj/red"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/misc/pj/blue"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/under/misc/pj/blue"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/shoes/sneakers/white"
+    }
+   ],
+   "count": 4,
+   "op": "repeat"
+  },
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/red": [
+  {
+   "items": {
+    "/obj/item/clothing/head/beret/sec": 3,
+    "/obj/item/clothing/head/soft/sec": 3,
+    "/obj/item/clothing/mask/bandana/red": 2,
+    "/obj/item/clothing/shoes/jackboots": 3,
+    "/obj/item/clothing/suit/hooded/wintercoat/security": 1,
+    "/obj/item/clothing/under/rank/security/officer": 3,
+    "/obj/item/storage/backpack/duffelbag/sec": 2,
+    "/obj/item/storage/backpack/satchel/sec": 1,
+    "/obj/item/storage/backpack/security": 1
+   },
+   "op": "items"
+  },
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/robotics_black": [
+  {
+   "items": {
+    "/obj/item/clothing/glasses/hud/diagnostic": 2,
+    "/obj/item/clothing/gloves/fingerless": 2,
+    "/obj/item/clothing/head/soft/black": 2,
+    "/obj/item/clothing/shoes/sneakers/black": 2,
+    "/obj/item/clothing/suit/toggle/labcoat": 2,
+    "/obj/item/clothing/under/rank/rnd/roboticist": 2
+   },
+   "op": "items"
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 40.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/mask/bandana/skull"
+    }
+   ]
+  },
+  {
+   "else": [],
+   "op": "prob",
+   "p": 40.0,
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/mask/bandana/skull"
+    }
+   ]
+  },
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/science_white": [
+  {
+   "items": {
+    "/obj/item/clothing/accessory/pocketprotector": 1,
+    "/obj/item/clothing/mask/gas": 3,
+    "/obj/item/clothing/shoes/sneakers/white": 3,
+    "/obj/item/clothing/suit/hooded/wintercoat/science": 1,
+    "/obj/item/clothing/suit/toggle/labcoat/science": 3,
+    "/obj/item/clothing/under/rank/rnd/scientist": 3,
+    "/obj/item/radio/headset/headset_sci": 2,
+    "/obj/item/storage/backpack/satchel/tox": 2,
+    "/obj/item/storage/backpack/science": 2
+   },
+   "op": "items"
+  },
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/virology_white": [
+  {
+   "items": {
+    "/obj/item/clothing/mask/surgical": 2,
+    "/obj/item/clothing/shoes/sneakers/white": 2,
+    "/obj/item/clothing/suit/toggle/labcoat/virologist": 2,
+    "/obj/item/clothing/under/rank/medical/virologist": 2,
+    "/obj/item/storage/backpack/satchel/vir": 2,
+    "/obj/item/storage/backpack/virology": 2
+   },
+   "op": "items"
+  },
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/white": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/under/color/white"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/shoes/sneakers/white"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/head/soft/mime"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/white/medical": [
+  {
+   "items": {
+    "/obj/item/clothing/accessory/pocketprotector": 1,
+    "/obj/item/clothing/head/nursehat": 1,
+    "/obj/item/clothing/head/soft/emt": 3,
+    "/obj/item/clothing/shoes/sneakers/white": 3,
+    "/obj/item/clothing/suit/hooded/wintercoat/medical": 1,
+    "/obj/item/clothing/suit/toggle/labcoat": 3,
+    "/obj/item/clothing/suit/toggle/labcoat/emt": 3,
+    "/obj/item/clothing/under/rank/medical/doctor": 3,
+    "/obj/item/clothing/under/rank/medical/doctor/blue": 1,
+    "/obj/item/clothing/under/rank/medical/doctor/green": 1,
+    "/obj/item/clothing/under/rank/medical/doctor/nurse": 1,
+    "/obj/item/clothing/under/rank/medical/doctor/purple": 1,
+    "/obj/item/storage/backpack/duffelbag/med": 1,
+    "/obj/item/storage/backpack/medic": 1,
+    "/obj/item/storage/backpack/satchel/med": 1
+   },
+   "op": "items"
+  },
+  {
+   "op": "return"
+  }
+ ],
+ "/obj/structure/closet/wardrobe/yellow": [
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/under/color/yellow"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "body": [
+    {
+     "op": "new",
+     "path": "/obj/item/clothing/shoes/sneakers/orange"
+    }
+   ],
+   "count": 3,
+   "op": "repeat"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/bandana/gold"
+  },
+  {
+   "op": "new",
+   "path": "/obj/item/clothing/mask/bandana/gold"
+  },
+  {
+   "op": "return"
+  }
+ ]
+}
