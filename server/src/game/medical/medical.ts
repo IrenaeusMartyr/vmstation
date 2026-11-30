@@ -32,6 +32,7 @@ export function healthScan(user: Mob, m: Living, advanced = false) {
   if (m.cloneLoss) lines.push(`<span class='warning'>Subject appears to have ${m.cloneLoss > 30 ? "severe" : "minor"} cellular damage.</span>`);
   if (m.brainLoss) lines.push(`<span class='warning'>Subject has ${m.brainLoss > 100 ? "severe" : "minor"} brain damage.</span>`);
   lines.push(`Body temperature: ${(m.bodytemperature - 273.15).toFixed(1)} &deg;C`);
+  world.events.emit("healthScan", m, lines);
   if (m.stat === 3) lines.push(`<span class='danger'>Time of death: ${new Date(m.timeOfDeath).toLocaleTimeString()}</span>`);
   if (m instanceof Human) {
     const blood = Math.round((m.bloodVolume / 560) * 100);

@@ -31,13 +31,16 @@ export interface SupplyPack {
   hidden: boolean;
 }
 
+/** extra things vm/station stuffs into og crates (pack path -> item paths) */
+export const PACK_EXTRAS: Record<string, string[]> = {};
+
 let packs: SupplyPack[] | null = null;
 export function supplyPacks(): SupplyPack[] {
   if (packs) return packs;
   packs = [];
   for (const p of subtypesOf("/datum/supply_pack")) {
     const v = resolvedVars(p);
-    const contains = (Array.isArray(v.contains) ? v.contains : []).map((x: any) => x?.$type ?? x).filter((x: unknown) => typeof x === "string" && typeExists(x)) as string[];
+    const contains = [...(Array.isArray(v.contains) ? v.contains : []), ...(PACK_EXTRAS[p] ?? [])].map((x: any) => x?.$type ?? x).filter((x: unknown) => typeof x === "string" && typeExists(x)) as string[];
     if (!contains.length || v.special || v.adminSpawned || contains.some((c) => c.startsWith("/obj/item/modular_computer"))) continue;
     packs.push({
       id: p,

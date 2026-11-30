@@ -118,5 +118,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | paperwork / library | ✅ | REFACTORED (feature list): paper is markdown with fonts/sizes/bold/italic/headers/signatures, stamps placed where u click. books, binding, bookcases, library computer with the db archive (search/print/upload) |
 | telecomms / radio | ❌ | |
 | simple animals | 🟡 | shared brain: wander, chatter, hostile targeting/melee/smashing, pets, butchering. carp/mice/ian etc all from typetree |
+| diseases / virology | 🟡 | stages, symptoms, airborne/contact/blood spread, cure reagents, health analyzer readout, culture bottles (cold, flu, random), ancient coronavirus (feature list). no advanced disease symptom mixing / pandemic machine yet |
+| chaplain / religion | 🟡 | REFACTORED to newer tg sects (feature list): Puritanism, Technophile, Ever-Burning Candle, Greedy God, favor, offerings, altar rites. bibles heal/bonk |
 | vehicles, mechs | ❌ | |
 | holodeck, VR, away missions | ❌ | |

@@ -25,6 +25,13 @@ export function loadTypetree() {
   return types.size;
 }
 
+/** add a type the og never had (vm/station originals). same shape as the generated json */
+export function defineType(p: string, parent: string, vars: Record<string, unknown>) {
+  types.set(p, { parent, vars });
+  resolvedCache.delete(p);
+  childrenCache.clear();
+}
+
 export function typeExists(p: string) {
   return types.has(p);
 }

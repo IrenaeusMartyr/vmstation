@@ -41,6 +41,8 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** hypnotic flash in the traitor uplink. flash someone and the next thing they hear becomes their top priority.
 - **rscadd** new research node: Synthflesh Cloning. pour 100u of synthflesh into a clone pod and it grows a healthy clone twice as fast.
 - **rscadd** emagged clone pods burn a directive of ur choosing into every clone they spit out. very ethical.
+- **rscadd** diseases are real now. the virus crate's culture bottles make people sick, health analyzers spot infections, and the usual cures work. wear a mask.
+- **rscadd** the virus crate also comes with a culture of the Ancient Coronavirus, the bug that locked down the whole of old Earth. dont open it in the bar.
 - **rscadd** the clergy update: chaplains pick a sect with their bible (Puritanism, Technophile, Ever-Burning Candle, The Greedy God). offer stuff at the altar for favor, spend it on rites.
 - **rscadd** GANG WAR is back. tag territory with ur spraycan, recruit with pens, buy gear with influence, hold a dominator to win.
 - **rscadd** AI core displays for Claude, ChatGPT, Gemini and Grok. pick one and u get the LLM lawset too (be helpful, be honest, dont hallucinate citations).
