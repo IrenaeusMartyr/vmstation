@@ -15,6 +15,7 @@ import { Carbon, Human } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { Silicon, Cyborg } from "../mobs/silicon";
 import { Handcuffs, Projectile, fireProjectile } from "../combat/weapons";
+import { Clothing } from "../items/items";
 import { Apc } from "../power/power";
 import { defineStatus, applyStatus, hasStatus, removeStatus, type StatusEffect } from "../status_effects";
 import { getOrgan } from "../medical/organs";
@@ -928,9 +929,8 @@ export function apcHasCog(apc: Apc) {
 }
 
 // ---- wraith spectacles: true sight, at the cost of your eyes ----
-export class WraithSpectacles extends Item {
+export class WraithSpectacles extends Clothing {
   override type = "/obj/item/clothing/glasses/wraith_spectacles";
-  up = false;
   override initialize() {
     super.initialize();
     clockObjects.add(this);

@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 747 ported, 1633 typetree only, 548 not ported, 2928 files.
+Totals: 759 ported, 1622 typetree only, 547 not ported, 2928 files.
 
 ## code
 
@@ -1024,7 +1024,7 @@ Totals: 747 ported, 1633 typetree only, 548 not ported, 2928 files.
 |---|---|---|---|
 | airlock.dm | typetree only | 1 | - |
 | airlock_electronics.dm | ported | 1 | [src/game/machinery/door_assembly.ts](../server/src/game/machinery/door_assembly.ts) |
-| airlock_types.dm | ported | 78 | [src/game/antag/cult_structures.ts](../server/src/game/antag/cult_structures.ts) |
+| airlock_types.dm | ported | 78 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts), [src/game/antag/cult_structures.ts](../server/src/game/antag/cult_structures.ts) |
 | alarmlock.dm | typetree only | 1 | - |
 | brigdoors.dm | ported | 1 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
 | checkForMultipleDoors.dm | not ported | 0 | - |
@@ -1711,7 +1711,7 @@ Totals: 747 ported, 1633 typetree only, 548 not ported, 2928 files.
 | fancy_floor.dm | ported | 12 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
 | light_floor.dm | typetree only | 4 | - |
 | mineral_floor.dm | typetree only | 24 | - |
-| misc_floor.dm | typetree only | 31 | - |
+| misc_floor.dm | ported | 31 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
 | plasteel_floor.dm | typetree only | 48 | - |
 | plating.dm | ported | 2 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
 | reinf_floor.dm | ported | 11 | [src/game/antag/cult_structures.ts](../server/src/game/antag/cult_structures.ts) |
@@ -2043,7 +2043,7 @@ Totals: 747 ported, 1633 typetree only, 548 not ported, 2928 files.
 | clock_sigils.dm | ported | 5 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts) |
 | general_markers.dm | typetree only | 5 | - |
 | servant_blocker.dm | ported | 1 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
-| spatial_gateway.dm | typetree only | 1 | - |
+| spatial_gateway.dm | ported | 1 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
 
 ## code/modules/antagonists/clockcult/clock_helpers
 
@@ -2051,7 +2051,7 @@ Totals: 747 ported, 1633 typetree only, 548 not ported, 2928 files.
 |---|---|---|---|
 | clock_powerdrain.dm | not ported | 0 | - |
 | component_helpers.dm | ported | 0 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
-| fabrication_helpers.dm | not ported | 0 | - |
+| fabrication_helpers.dm | ported | 0 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
 | hierophant_network.dm | ported | 1 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
 | power_helpers.dm | ported | 0 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
 | ratvarian_language.dm | ported | 0 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
@@ -2063,13 +2063,13 @@ Totals: 747 ported, 1633 typetree only, 548 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | clock_components.dm | typetree only | 22 | - |
-| clockwork_armor.dm | typetree only | 4 | - |
+| clockwork_armor.dm | ported | 4 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
 | clockwork_slab.dm | ported | 11 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts) |
 | clockwork_weaponry.dm | typetree only | 1 | - |
 | construct_chassis.dm | typetree only | 3 | - |
 | integration_cog.dm | ported | 1 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts) |
-| judicial_visor.dm | typetree only | 2 | - |
-| replica_fabricator.dm | typetree only | 4 | - |
+| judicial_visor.dm | ported | 2 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
+| replica_fabricator.dm | ported | 4 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
 | soul_vessel.dm | typetree only | 1 | - |
 | wraith_spectacles.dm | ported | 3 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts) |
 
@@ -2077,8 +2077,8 @@ Totals: 747 ported, 1633 typetree only, 548 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| _call_weapon.dm | typetree only | 1 | - |
-| ratvarian_spear.dm | typetree only | 1 | - |
+| _call_weapon.dm | ported | 1 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
+| ratvarian_spear.dm | ported | 1 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
 
 ## code/modules/antagonists/clockcult/clock_mobs
 
@@ -2092,9 +2092,9 @@ Totals: 747 ported, 1633 typetree only, 548 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | scripture_applications.dm | typetree only | 4 | - |
-| scripture_cyborg.dm | typetree only | 2 | - |
+| scripture_cyborg.dm | ported | 2 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
 | scripture_drivers.dm | ported | 10 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts) |
-| scripture_scripts.dm | typetree only | 8 | - |
+| scripture_scripts.dm | ported | 8 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
 
 ## code/modules/antagonists/clockcult/clock_structures
 
@@ -2106,10 +2106,10 @@ Totals: 747 ported, 1633 typetree only, 548 not ported, 2928 files.
 | eminence_spire.dm | typetree only | 1 | - |
 | heralds_beacon.dm | typetree only | 1 | - |
 | mania_motor.dm | typetree only | 1 | - |
-| ocular_warden.dm | typetree only | 1 | - |
+| ocular_warden.dm | ported | 1 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
 | ratvar_the_clockwork_justicar.dm | ported | 1 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts) |
 | taunting_trail.dm | typetree only | 1 | - |
-| wall_gear.dm | typetree only | 2 | - |
+| wall_gear.dm | ported | 2 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
 
 ## code/modules/antagonists/clockcult/clock_structures/trap_triggers
 

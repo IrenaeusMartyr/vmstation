@@ -27,6 +27,7 @@ import { SSshuttle } from "../shuttle/emergency";
 import { SSticker } from "../ticker";
 import { priorityAnnounce, setSecurityLevel } from "../announce";
 import { equipOutfit, landmarks } from "../jobs";
+import { ACCESS } from "../access";
 import { doSparks } from "../effects/effects";
 import { gibberish } from "../machinery/telecomms";
 import { explosion } from "../explosion";
@@ -403,10 +404,10 @@ export function equipServant(h: Human) {
     (h as Human & { internal?: Item | null }).internal = tank;
   }
   // The ID they get is a plain assistant's card with maintenance access
-  const id = world.spawn<Item & { registeredName?: string; assignment?: string; access?: string[]; updateLabel?(): void }>("/obj/item/card/id", h.getTurf());
+  const id = world.spawn<Item & { registeredName?: string; assignment?: string; access?: number[]; updateLabel?(): void }>("/obj/item/card/id", h.getTurf());
   id.registeredName = h.realName;
   id.assignment = "Assistant";
-  id.access = [...(id.access ?? []), "maint_tunnels"];
+  id.access = [...(id.access ?? []), ACCESS.maint_tunnels];
   id.updateLabel?.();
   const pda = h.slots.wear_id as (Item & { owner?: string; ownjob?: string; insertId?(i: Item): boolean; updateLabel?(): void }) | null;
   if (pda) {
