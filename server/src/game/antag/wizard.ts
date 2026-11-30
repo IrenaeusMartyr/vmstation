@@ -28,9 +28,11 @@ import type { Player } from "../../net/player";
 import { Stat, NODROP } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 
-interface Spell {
+export interface Spell {
   /** Granted by something else (the soulstone shards' Artificer); not for sale in the book */
   hidden?: boolean;
+  /** clothes_req = FALSE: works without the robe */
+  noRobes?: boolean;
   id: string;
   name: string;
   desc: string;
@@ -332,7 +334,7 @@ export const SPELLS: Spell[] = [
     cast(u) { summonGun(u, "/obj/item/gun/ballistic/rifle/boltaction/enchanted/arcane_barrage"); } },
   { id: "infinite_guns", name: "Lesser Summon Guns", desc: "Why reload when you have infinite guns? Summons an unending stream of bolt action rifles that deal little damage, but will knock targets down.", cost: 3, cooldown: 60, icon: "bolt_action", invocation: "",
     cast(u) { summonGun(u, "/obj/item/gun/ballistic/rifle/boltaction/enchanted"); } },
-  { id: "artificer", hidden: true, name: "Artificer", desc: "This spell conjures a construct which may be controlled by Shades.", cost: 0, cooldown: 60, icon: "artificer", invocation: "",
+  { id: "artificer", hidden: true, noRobes: true, name: "Artificer", desc: "This spell conjures a construct which may be controlled by Shades.", cost: 0, cooldown: 60, icon: "artificer", invocation: "",
     cast(u) {
       const t = u.getTurf();
       if (!t) return;
@@ -398,7 +400,7 @@ function castSpell(u: Human, s: Spell) {
     return;
   }
   // No robes, no magic. The original rule
-  if (!c.robeless.has(s.id) && !(u.slots.wear_suit?.isType("/obj/item/clothing/suit/wizrobe") || u.slots.wear_suit?.isType("/obj/item/clothing/suit/space/hardsuit/wizard") || u.slots.wear_suit?.isType("/obj/item/clothing/suit/space/hardsuit/shielded/wizard")) && s.id !== "blink") {
+  if (!c.robeless.has(s.id) && !s.noRobes && !(u.slots.wear_suit?.isType("/obj/item/clothing/suit/wizrobe") || u.slots.wear_suit?.isType("/obj/item/clothing/suit/space/hardsuit/wizard") || u.slots.wear_suit?.isType("/obj/item/clothing/suit/space/hardsuit/shielded/wizard")) && s.id !== "blink") {
     u.toChat("<span class='warning'>I don't feel strong enough without my robe.</span>");
     return;
   }

@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 697 ported, 1676 typetree only, 555 not ported, 2928 files.
+Totals: 700 ported, 1674 typetree only, 554 not ported, 2928 files.
 
 ## code
 
@@ -4589,7 +4589,7 @@ Totals: 697 ported, 1676 typetree only, 555 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| aimed.dm | not ported | 0 | - |
+| aimed.dm | ported | 0 | [src/game/antag/wizard_spells_extra.ts](../server/src/game/antag/wizard_spells_extra.ts) |
 | area_teleport.dm | not ported | 0 | - |
 | barnyard.dm | not ported | 0 | - |
 | bloodcrawl.dm | ported | 0 | [src/game/antag/wizard_summons.ts](../server/src/game/antag/wizard_summons.ts) |
@@ -4619,7 +4619,7 @@ Totals: 697 ported, 1676 typetree only, 555 not ported, 2928 files.
 | shadow_walk.dm | typetree only | 1 | - |
 | shapeshift.dm | typetree only | 2 | - |
 | soultap.dm | not ported | 0 | - |
-| spacetime_distortion.dm | typetree only | 2 | - |
+| spacetime_distortion.dm | ported | 2 | [src/game/antag/wizard_spells_extra.ts](../server/src/game/antag/wizard_spells_extra.ts) |
 | summonitem.dm | not ported | 0 | - |
 | telepathy.dm | not ported | 0 | - |
 | the_traps.dm | not ported | 0 | - |
@@ -4627,7 +4627,7 @@ Totals: 697 ported, 1676 typetree only, 555 not ported, 2928 files.
 | trigger.dm | not ported | 0 | - |
 | turf_teleport.dm | not ported | 0 | - |
 | voice_of_god.dm | not ported | 0 | - |
-| wizard.dm | typetree only | 2 | - |
+| wizard.dm | ported | 2 | [src/game/antag/wizard_spells_extra.ts](../server/src/game/antag/wizard_spells_extra.ts) |
 
 ## code/modules/station_goals
 

@@ -162,6 +162,7 @@ import "./antag/cult_comms";
 import "./antag/narsie";
 import "./antag/wizard_gear";
 import "./antag/wizard_summons";
+import "./antag/wizard_spells_extra";
 import "./mobs/guardian";
 import "./items/fantasy";
 import "./antag/revenant";

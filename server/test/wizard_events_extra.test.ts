@@ -76,4 +76,23 @@ test("more wizard events", async () => {
   assert.ok(twin.slots.wear_suit?.isType("/obj/item/clothing/suit/wizrobe"), "the same robe");
   assert.ok(casterOf(twin).spells.has("jaunt"), "and a way to flee");
   assert.ok(imp.objectives[0].explanation.includes("Gandalf"), "protect the original");
+
+  // The last spells: Thrown Lightning puts a packet in your hand; Spacetime Distortion links tiles in pairs
+  const { spellById } = await import("../src/game/antag/wizard");
+  const mage = human(2);
+  for (const h of [...mage.held]) if (h) mage.dropItem(h);
+  spellById("thrownlightning")!.cast(mage, null);
+  const packet = mage.held.find((h: any) => h?.isType("/obj/item/spellpacket/lightningbolt"));
+  assert.ok(packet && mage.throwMode, "a packet, ready to throw");
+  const target = human(1);
+  packet.throwImpact(target);
+  assert.ok(target.paralyzedUntil > Date.now() && packet.destroyed, "shocked and popped");
+  spellById("spacetime")!.cast(mage, null);
+  const dists = [...world.turfsInRange(mage.getTurf(), 7)].flatMap((t: any) => t.contents).filter((c: any) => c.isType("/obj/effect/cross_action/spacetime_dist"));
+  assert.ok(dists.length > 10, "distortions everywhere");
+  const d = dists[0];
+  const walker = world.spawn<any>("/obj/item/toy/crayon/red", d.getTurf());
+  d.walkLink(walker);
+  assert.equal(walker.getTurf(), d.linked.getTurf(), "out the other side");
+  assert.ok(spellById("spellcards")?.noRobes, "spell cards need no robe");
 });
