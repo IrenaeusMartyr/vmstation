@@ -69,6 +69,7 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** emagged clone pods burn a directive of ur choosing into every clone they spit out. very ethical.
 - **rscadd** cryo cells work: patient in, beaker of cryoxadone in, turn it on. it spits them out when they're fixed.
 - **rscadd** SURGERY. surgical drapes on someone lying down, pick a procedure, then scalpel/hemostat/retractor/saw/cautery in order. tend wounds, brain surgery (also cures hypnosis and emagged-clone directives), implant removal, lipoplasty, plastic surgery. operating tables work best.
+- **rscadd** VIROLOGY. advanced diseases made of the og symptoms, mutate them with virus food/mutagen/plasma/uranium, analyse them and make cultures and vaccines at the PanD.E.M.I.C. the experimental culture bottles in the virus crate are random advanced viruses.
 - **rscadd** diseases are real now. the virus crate's culture bottles make people sick, health analyzers spot infections, and the usual cures work. wear a mask.
 - **rscadd** the virus crate also comes with a culture of the Ancient Coronavirus, the bug that locked down the whole of old Earth. dont open it in the bar.
 - **rscadd** space is bigger: drift off the edge of the station and u end up in Deep Space, where the old russian DJ station is floating around.

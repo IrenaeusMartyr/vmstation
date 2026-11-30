@@ -18,7 +18,7 @@ import { Trait } from "../../engine/traits";
 
 type Spread = "airborne" | "contact" | "blood";
 
-interface Symptom {
+export interface Symptom {
   /** chance per disease tick (every 2 seconds) */
   chance: number;
   msg?: string;
@@ -42,7 +42,21 @@ export interface DiseaseDef {
   selfCure: number;
   /** symptoms by stage (index 0 = stage 1). each stage also gets everything from the stages below */
   symptoms: Symptom[][];
+  /** stealthy advanced diseases dont show up on health analyzers */
+  hidden?: boolean;
+  /** advanced (virology) diseases: the og symptom paths it's made of */
+  symptomPaths?: string[];
 }
+
+/** virology makes new diseases at runtime (disease/virology.ts) */
+export function registerDisease(d: DiseaseDef) {
+  DEFS.set(d.id, d);
+}
+export function diseaseDef(id: string) {
+  return DEFS.get(id) ?? null;
+}
+/** the random_virus culture bottle hook: virology swaps in a random advanced disease */
+export const bottleHooks = { randomVirus: null as null | (() => string) };
 
 const DEFS = new Map<string, DiseaseDef>();
 
@@ -203,6 +217,9 @@ class DiseaseSubsystem extends Subsystem {
     }
     for (const [m, list] of [...infected]) {
       if (m.destroyed || m.stat === Stat.Dead) continue;
+      // vaccines and anything else that wants a look first (disease/virology.ts)
+      world.events.emit("diseaseTick", m);
+      if (!infected.has(m)) continue;
       for (const inf of [...list]) {
         const d = inf.def;
         // the cure: any cure reagent in the bloodstream knocks it down
@@ -244,6 +261,7 @@ export const SSdisease = Master.add(new DiseaseSubsystem());
 
 world.events.on("healthScan", (m: Living, lines: string[]) => {
   for (const inf of diseasesOf(m)) {
+    if (inf.def.hidden) continue;
     lines.push(`<span class='danger'><b>Warning: ${escapeHtml(inf.def.name)} detected</b><br>Stage: ${inf.stage}/${inf.def.maxStages}. Spread: ${inf.def.spread}. Possible cure: ${escapeHtml(inf.def.cureText)}.</span>`);
   }
 });
@@ -260,7 +278,7 @@ export class VirusBottle extends GlassContainer {
     super.initialize();
     const sd = this.spawnedDisease;
     if (!sd) return;
-    const id = sd.startsWith("/datum/disease/advance/") ? ADVANCE_TO_SIMPLE[sd] ?? pick(RANDOM_POOL) : sd.replace("/datum/disease/", "");
+    const id = sd.startsWith("/datum/disease/advance/") ? ADVANCE_TO_SIMPLE[sd] ?? bottleHooks.randomVirus?.() ?? pick(RANDOM_POOL) : sd.replace("/datum/disease/", "");
     if (DEFS.has(id)) this.reagents.add("/datum/reagent/blood", 20, { viruses: [id], bloodType: "O-" });
   }
 }

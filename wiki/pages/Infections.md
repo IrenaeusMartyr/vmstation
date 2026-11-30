@@ -1,6 +1,6 @@
 <!-- mode: prepend -->
 ## Virology on /vm/station
-{{note|The advanced virology described below (symptom mixing, the PanD.E.M.I.C) isn't in /vm/station yet. Diseases here are the simpler kind, listed in this box.}}
+Advanced virology (below) works on /vm/station: symptom viruses, mutating with virus food, the PanD.E.M.I.C for cultures and vaccines. There are also some simple diseases:
 
 * Diseases have **stages**, spread **airborne**, by **contact** or by **blood**, and are cured by their cure reagent.
 * Masks and internals block most airborne spread.

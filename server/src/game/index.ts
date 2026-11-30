@@ -72,6 +72,7 @@ import "./machinery/consoles";
 import "./power/engine";
 import "./religion/religion";
 import "./disease/disease";
+import "./disease/virology";
 import "./mobs/pai";
 import "./items/powersuit";
 import "./medical/surgery";
