@@ -135,6 +135,7 @@ import "./mining/fulton";
 import "./mining/shelters";
 import "./mining/minebot";
 import "./mining/labor";
+import "./mining/marker_beacons";
 import "./antag/revenant";
 import "./mobs/monkey";
 import "./antag/swarmer";
