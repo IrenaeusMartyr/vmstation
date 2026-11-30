@@ -12,6 +12,7 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** Alt + arrow keys (or Alt + WASD) turns ur character on the spot.
 - **rscadd** Keybinds tab in Character Setup. rebind anything.
 - **tweak** lights don't shine through walls anymore.
+- **rscadd** ATMOS PIPES ACTUALLY WORK. the distro carries real gas from the atmos chambers through the pumps and mixers to every vent, scrubbers dump into the waste loop, and atmos techs can set pumps, filters, mixers and freezers. max those pumps at roundstart like the old days.
 - **bugfix** atmos pipes show up again (they were missing from every map), and a bunch of mapped items that only existed as code in the og (loaded defibs, filled belts, fire closets...) spawn properly now.
 - **rscadd** ORGANS. everyone has a brain, heart, lungs, liver and friends. organ manipulation surgery takes them out or puts them in. a brain in an MMI goes into a cyborg.
 - **rscadd** robotics can build cyborgs: robot suit, six robot limbs, a cell and a positronic brain (ghosts volunteer to be the brain).

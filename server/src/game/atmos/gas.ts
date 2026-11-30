@@ -261,3 +261,10 @@ export function standardAir(volume = CELL_VOLUME) {
   g.gases = { o2: MOLES_O2STANDARD * (volume / CELL_VOLUME), n2: MOLES_N2STANDARD * (volume / CELL_VOLUME) };
   return g;
 }
+
+/** og gas datum path -> our gas id */
+export const GAS_PATHS: Record<string, string> = {
+  "/datum/gas/oxygen": "o2", "/datum/gas/nitrogen": "n2", "/datum/gas/carbon_dioxide": "co2", "/datum/gas/plasma": "plasma",
+  "/datum/gas/nitrous_oxide": "n2o", "/datum/gas/water_vapor": "water_vapor", "/datum/gas/bz": "bz", "/datum/gas/tritium": "tritium",
+  "/datum/gas/hypernoblium": "nob", "/datum/gas/nitryl": "no2", "/datum/gas/stimulum": "stim", "/datum/gas/pluoxium": "pluox", "/datum/gas/miasma": "miasma",
+};

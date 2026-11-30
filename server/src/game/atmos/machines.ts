@@ -11,12 +11,13 @@ import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
+import { nodesOf } from "./pipenet";
 import { world } from "../../engine/world";
 import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
 import { Effect } from "../effects/effects";
 import { Firedoor } from "../machinery/doors";
 import { Living } from "../mobs/living";
-import { GasMixture, standardAir, ONE_ATMOSPHERE, R_IDEAL_GAS_EQUATION, T20C, T0C, MOLES_CELLSTANDARD, HAZARD_LOW_PRESSURE } from "./gas";
+import { GasMixture, standardAir, ONE_ATMOSPHERE, R_IDEAL_GAS_EQUATION, T20C, T0C, TCMB, MOLES_CELLSTANDARD, HAZARD_LOW_PRESSURE, GAS_PATHS } from "./gas";
 import { SSair, airOf } from "./air";
 import { SSobj } from "../../controllers/subsystems";
 import type { UIHost } from "../ui";
@@ -25,11 +26,6 @@ import { log, LogCategory } from "../../log";
 import { prob } from "../util";
 import { ChatType } from "@vmstation/shared";
 
-const GAS_PATHS: Record<string, string> = {
-  "/datum/gas/oxygen": "o2", "/datum/gas/nitrogen": "n2", "/datum/gas/carbon_dioxide": "co2", "/datum/gas/plasma": "plasma",
-  "/datum/gas/nitrous_oxide": "n2o", "/datum/gas/water_vapor": "water_vapor", "/datum/gas/bz": "bz", "/datum/gas/tritium": "tritium",
-  "/datum/gas/hypernoblium": "nob", "/datum/gas/nitryl": "no2", "/datum/gas/stimulum": "stim", "/datum/gas/pluoxium": "pluox", "/datum/gas/miasma": "miasma",
-};
 
 function molesFor(pressure: number, volume: number, temp = T20C) {
   return (pressure * volume) / (R_IDEAL_GAS_EQUATION * temp);
@@ -258,8 +254,22 @@ export class VentPump extends Machinery {
     const air = airOf(t);
     if (!air) return undefined;
     const p = air.pressure();
+    // hooked up to a pipe: real distro gas (atmos/pipenet.ts). release fills the room from the pipe,
+    // siphon pulls the room into the pipe (the atmos gas chambers)
+    const line = nodesOf(this)[0];
+    if (line) {
+      if (this.pumpDirection && p < this.externalPressureBound - 0.5 && line.air.totalMoles() > 0) {
+        const want = ((this.externalPressureBound - p) * air.volume) / (R_IDEAL_GAS_EQUATION * Math.max(TCMB, line.air.temperature));
+        air.merge(line.air.remove(Math.min(want, line.air.totalMoles())));
+        SSair.active.add(t as any);
+      } else if (!this.pumpDirection && p > 0 && line.air.pressure() < 4500) {
+        line.air.merge(air.removeRatio(0.25));
+        SSair.active.add(t as any);
+      }
+      return undefined;
+    }
     if (this.pumpDirection && p < this.externalPressureBound - 1) {
-      // the distro loop pushing fresh air. up to ~a third of a tile of air per cycle
+      // not on any pipe: the old "distro is always running" fallback. up to ~a third of a tile of air per cycle
       const want = ((this.externalPressureBound - p) * air.volume) / (R_IDEAL_GAS_EQUATION * T20C);
       const add = standardAir();
       const scale = Math.min(want, MOLES_CELLSTANDARD * 0.35) / add.totalMoles();
@@ -312,9 +322,24 @@ export class Scrubber extends Machinery {
     if (!air) return undefined;
     // scrub the bad gases (and anything an admin added to the filter list) out to the waste loop
     const filters = new Set([...(this.filterTypes ?? []).map((p) => GAS_PATHS[p] ?? p), "co2", "plasma", "n2o", "miasma", "bz", "tritium"].filter(Boolean));
+    // hooked to the waste loop: the scrubbed gas goes in the pipe. otherwise it just vanishes like before
+    const line = nodesOf(this)[0];
     if (this.scrubbing) {
-      for (const g of filters) if (air.get(g) > 0) air.set(g, air.get(g) * 0.5);
-    } else air.removeRatio(0.1);
+      for (const g of filters) {
+        const n = air.get(g);
+        if (n <= 0) continue;
+        air.set(g, n * 0.5);
+        if (line && line.air.pressure() < 4500) {
+          const out = new GasMixture(air.volume);
+          out.temperature = air.temperature;
+          out.set(g, n * 0.5);
+          line.air.merge(out);
+        }
+      }
+    } else {
+      const sucked = air.removeRatio(0.1);
+      if (line && line.air.pressure() < 4500) line.air.merge(sucked);
+    }
     SSair.active.add(t as any);
     return undefined;
   }

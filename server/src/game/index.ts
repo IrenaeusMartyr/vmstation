@@ -36,6 +36,7 @@ import "./atmos/air";
 import "./atmos/breathing";
 import "./atmos/machines";
 import "./atmos/pipes";
+import { buildPipenets } from "./atmos/pipenet";
 import "./power/power";
 import "./radio";
 import "./shuttle/shuttle";
@@ -162,6 +163,8 @@ export async function bootGame() {
       warn(`away mission ${pick} failed to load: ${(e as Error).message}`);
     }
   }
+  // all the maps are in, now the pipes can find each other
+  buildPipenets();
   info(`game booted in ${Date.now() - t0}ms`);
   Master.initAll();
 }
