@@ -80,3 +80,28 @@ test("mining mobs", async () => {
   assert.ok(victim.loc?.isTurf?.(), "the body drops out when the legion dies");
   Math.random = realRandom;
 });
+
+test("goldgrubs and gutlunches", async () => {
+  const { world } = await import("../src/engine/world");
+  let floor: any = null;
+  for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density || c.isMob?.())) { floor = t; break; }
+  // A goldgrub swallows ore and spits it all up when it dies
+  const grub = world.spawn<any>("/mob/living/simple_animal/hostile/asteroid/goldgrub", floor);
+  const swallowedBefore = grub.swallowed.length;
+  const ore = world.spawn<any>("/obj/item/stack/ore/gold", floor);
+  grub.eatOre(ore);
+  assert.ok(grub.swallowed.length > swallowedBefore, "swallowed");
+  const n = grub.swallowed.length;
+  grub.death();
+  assert.ok(floor.contents.filter((c: any) => c.isType("/obj/item/stack/ore")).length >= 1, `spat up ${n} ores`);
+  // A gutlunch slurps gibs and fills up with cream and salglu
+  const gut = world.spawn<any>("/mob/living/simple_animal/hostile/asteroid/gutlunch", floor);
+  assert.equal(gut.udder.reagents.total, 0, "starts empty");
+  world.spawn("/obj/effect/decal/cleanable/blood/gibs", floor);
+  const realRandom = Math.random;
+  Math.random = () => 0;
+  gut.aiTick();
+  Math.random = realRandom;
+  assert.ok(gut.udder.reagents.total > 0, "fed");
+  assert.ok(!floor.contents.some((c: any) => c.isType("/obj/effect/decal/cleanable/blood/gibs")), "gibs slurped");
+});

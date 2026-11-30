@@ -18,6 +18,8 @@ import { Mineral } from "../turfs/turfs";
 import type { Projectile } from "../combat/weapons";
 import { CARDINALS } from "@vmstation/shared";
 import { prob, rand } from "../util";
+import { Udder } from "../mobs/animals/farm";
+import { makeBabies } from "../mobs/animals/pets";
 
 const e = escapeHtml;
 
@@ -262,3 +264,178 @@ registerType("/obj/effect/temp_visual/goliath_tentacle", GoliathTentacle);
 registerType("/mob/living/simple_animal/hostile/asteroid/basilisk", Basilisk);
 registerType("/mob/living/simple_animal/hostile/asteroid/hivelord", Hivelord);
 registerType("/mob/living/simple_animal/hostile/asteroid/hivelordbrood", HivelordBrood);
+
+// ---- goldgrubs: eat ore, run from people, burrow away if you don't catch them in time ----
+const GRUB_ORES = ["/obj/item/stack/ore/diamond", "/obj/item/stack/ore/gold", "/obj/item/stack/ore/silver", "/obj/item/stack/ore/uranium"];
+export class Goldgrub extends AsteroidMob {
+  override type = "/mob/living/simple_animal/hostile/asteroid/goldgrub";
+  swallowed: string[] = [];
+  chaseTime = 100;
+  willBurrow = true;
+  fleeing = false;
+  oreTarget: Item | null = null;
+  override initialize() {
+    super.initialize();
+    for (let i = rand(1, 3); i > 0; i--) this.swallowed.push(GRUB_ORES[rand(0, GRUB_ORES.length - 1)]);
+  }
+  override findTarget() {
+    return world.mobsInView(this, this.visionRange).find((m): m is Living => m instanceof Living && m !== this && m.stat !== Stat.Dead && !(m instanceof AsteroidMob)) ?? null;
+  }
+  override aiTick() {
+    if (this.client || this.stat !== Stat.Conscious || this.incapacitated()) return;
+    const threat = this.findTarget();
+    if (threat && !this.fleeing) {
+      // GiveTarget(): a living thing means run, and burrow away after a while
+      this.fleeing = true;
+      this.aggro();
+      this.visibleMessage(`<span class='danger'>The ${e(this.name)} tries to flee from ${e(threat.name)}!</span>`);
+      this.retreatDistance = this.minimumDistance = 10;
+      if (this.willBurrow) {
+        this.addTimer(() => {
+          if (this.stat !== Stat.Conscious) return;
+          this.visibleMessage(`<span class='danger'>The ${e(this.name)} buries into the ground, vanishing from sight!</span>`);
+          this.qdel();
+        }, this.chaseTime);
+      }
+    }
+    if (this.fleeing) return super.aiTick();
+    // Otherwise, go eat the shiny ore lying around
+    const ore = this.oreTarget && !this.oreTarget.destroyed && this.oreTarget.loc?.isTurf() ? this.oreTarget : ([...world.inRange(this, this.visionRange)].find((a) => a instanceof Item && GRUB_ORES.some((p) => a.isType(p)) && a.loc?.isTurf()) as Item | undefined) ?? null;
+    if (ore !== this.oreTarget && ore && this.swallowed.length < 10) this.visibleMessage(`<span class='notice'>The ${e(this.name)} looks at ${e(ore.name)} with hungry eyes.</span>`);
+    this.oreTarget = ore;
+    if (!ore || this.swallowed.length >= 10) return super.aiTick();
+    if (this.adjacent(ore) || ore.getTurf() === this.getTurf()) return this.eatOre(ore);
+    const dx = Math.sign(ore.x - this.x), dy = Math.sign(ore.y - this.y);
+    this.step((dy > 0 ? 1 : dy < 0 ? 2 : 0) | (dx > 0 ? 4 : dx < 0 ? 8 : 0));
+  }
+  eatOre(ore: Item) {
+    for (const o of [...(ore.getTurf()?.contents ?? [])]) {
+      if (!(o instanceof Item) || !o.isType("/obj/item/stack/ore") || this.swallowed.length >= 10) continue;
+      const stack = o as Item & { amount?: number; use?(n: number): boolean };
+      const using = Math.min(10 - this.swallowed.length, stack.amount ?? 1);
+      for (let i = 0; i < using; i++) this.swallowed.push(o.type);
+      if (stack.use) stack.use(using);
+      else o.qdel();
+    }
+    this.oreTarget = null;
+    this.visibleMessage("<span class='notice'>The ore was swallowed whole!</span>");
+  }
+  override death(gibbed = false) {
+    if (this.stat === Stat.Dead) return;
+    const t = this.getTurf();
+    if (t) for (const p of this.swallowed) if (typeExists(p)) world.spawn(p, t);
+    this.swallowed = [];
+    super.death(gibbed);
+  }
+  override adjustBruteLoss(amount: number, update = true) {
+    this.visionRange = 9;
+    return super.adjustBruteLoss(amount, update);
+  }
+}
+// Bullets are repelled by its girth
+world.events.on("mobProjectileHit", (m: Living, p: Projectile) => {
+  if (!(m instanceof Goldgrub)) return;
+  m.visibleMessage(`<span class='danger'>The ${e(p.name)} was repelled by ${e(m.name)}'s girth!</span>`);
+  p.nodamage = true;
+  p.damage = 0;
+  p.stun = p.knockdown = p.paralyze = p.stamina = 0;
+});
+
+// ---- gutlunches: lavaland's scavengers, milked by ashwalkers ----
+const GUTLUNCH_FOOD = ["/obj/effect/decal/cleanable/xenoblood/xgibs", "/obj/effect/decal/cleanable/blood/gibs", "/obj/item/organ"];
+class NutrientSac extends Udder {
+  constructor() {
+    super();
+    this.reagents.clear(); // starts empty, unlike a cow's udder
+  }
+  override generateMilk() {
+    if (prob(60)) this.reagents.add("/datum/reagent/consumable/cream", rand(2, 5));
+    if (prob(45)) this.reagents.add("/datum/reagent/medicine/salglu_solution", rand(2, 5));
+  }
+}
+export class Gutlunch extends AsteroidMob {
+  override type = "/mob/living/simple_animal/hostile/asteroid/gutlunch";
+  udder = new NutrientSac();
+  wantedObjects = GUTLUNCH_FOOD;
+  nextScanTime = 0;
+  childtype: unknown = null;
+  animalSpecies: unknown = null;
+  /** Only the food it wants, or something lying unconscious that isn't one of its own (stat_attack = UNCONSCIOUS) */
+  pickFood(): Atom | null {
+    let best: Atom | null = null;
+    let bestD = Infinity;
+    for (const a of world.inRange(this, this.visionRange)) {
+      const wanted = a instanceof Living
+        ? a !== this && a.stat === Stat.Unconscious && !(a instanceof AsteroidMob && a.faction.some((f) => this.faction.includes(f)))
+        : this.wantedObjects.some((p) => a.isType(p));
+      if (!wanted || !world.inView(this, a, this.visionRange)) continue;
+      const d = Math.max(Math.abs(a.x - this.x), Math.abs(a.y - this.y));
+      if (d < bestD) {
+        bestD = d;
+        best = a;
+      }
+    }
+    return best;
+  }
+  override aiTick() {
+    if (this.client || this.stat !== Stat.Conscious || this.incapacitated()) return;
+    const food = this.pickFood();
+    if (!food) return SimpleAnimal.prototype.aiTick.call(this);
+    if (this.adjacent(food) || food.getTurf() === this.getTurf()) {
+      if (food instanceof Living) return this.attackTarget(food);
+      this.udder.generateMilk();
+      this.visibleMessage(`<span class='notice'>${e(this.name)} slurps up ${e(food.name)}.</span>`);
+      food.qdel();
+      this.updateIcon();
+      return;
+    }
+    const dx = Math.sign(food.x - this.x), dy = Math.sign(food.y - this.y);
+    this.step((dy > 0 ? 1 : dy < 0 ? 2 : 0) | (dx > 0 ? 4 : dx < 0 ? 8 : 0));
+  }
+  override attackBy(item: Item, user: import("../../engine/mob").Mob) {
+    if (this.stat === Stat.Conscious && item.isType("/obj/item/reagent_containers/glass")) {
+      this.udder.milk(item, user, this);
+      this.updateIcon();
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+  override buildOverlays() {
+    const out = super.buildOverlays();
+    if (this.udder.reagents.total >= this.udder.reagents.maxVolume) out.push({ icon: this.icon, state: "gl_full" });
+    return out;
+  }
+  override life(seconds: number) {
+    super.life(seconds);
+    if (this.stat !== Stat.Conscious) return;
+    // Guthens breed when their sac is full
+    if (this.isType("/mob/living/simple_animal/hostile/asteroid/gutlunch/guthen") && this.udder.reagents.total >= this.udder.reagents.maxVolume) {
+      if (makeBabies(this as never)) this.udder.reagents.clear();
+    }
+    // Grublunches grow up into a gubbuck or a guthen
+    if (this.isType("/mob/living/simple_animal/hostile/asteroid/gutlunch/grublunch") && ++this.growth > 50) {
+      const adult = world.spawn<Gutlunch>(prob(45) ? "/mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck" : "/mob/living/simple_animal/hostile/asteroid/gutlunch/guthen", this.getTurf());
+      adult.faction = [...this.faction];
+      adult.dir = this.dir;
+      adult.stun(20);
+      const player = [...world.players].find((p) => p.mob === (this as unknown));
+      player?.setMob(adult);
+      this.visibleMessage(`<span class='notice'>${e(this.name)} grows up into ${e(adult.name)}.</span>`);
+      this.qdel();
+    }
+  }
+  growth = 0;
+  override initialize() {
+    super.initialize();
+    // The typetree's wanted_objects arrives as a list of {$type} entries
+    this.wantedObjects = (this.wantedObjects as unknown[]).map((p) => (typeof p === "string" ? p : String((p as { $type?: string })?.$type ?? "")).replace(/\/$/, "")).filter(Boolean);
+    if (this.isType("/mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck")) this.color = ["#E39FBB", "#D97D64", "#CF8C4A"][rand(0, 2)];
+    if (this.isType("/mob/living/simple_animal/hostile/asteroid/gutlunch/grublunch")) {
+      this.color = "#9E9E9E";
+      this.wantedObjects = []; // they don't eat
+    }
+  }
+}
+
+registerType("/mob/living/simple_animal/hostile/asteroid/goldgrub", Goldgrub);
+registerType("/mob/living/simple_animal/hostile/asteroid/gutlunch", Gutlunch);

@@ -20,7 +20,7 @@ const MAX_CHICKENS = 50;
 const EGG_LAYING_MESSAGES = ["lays an egg.", "squats down and croons.", "begins making a huge racket.", "begins clucking raucously."];
 
 /** /obj/item/udder: 50u, starts with 20 milk, slowly refills */
-class Udder {
+export class Udder {
   reagents = new Reagents(50);
   constructor() {
     this.reagents.add(MILK, 20);

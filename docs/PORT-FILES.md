@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 554 ported, 1814 typetree only, 560 not ported, 2928 files.
+Totals: 556 ported, 1812 typetree only, 560 not ported, 2928 files.
 
 ## code
 
@@ -3780,9 +3780,9 @@ Totals: 554 ported, 1814 typetree only, 560 not ported, 2928 files.
 |---|---|---|---|
 | basilisk.dm | ported | 8 | [src/game/mining/mobs.ts](../server/src/game/mining/mobs.ts) |
 | curse_blob.dm | typetree only | 1 | - |
-| goldgrub.dm | typetree only | 1 | - |
+| goldgrub.dm | ported | 1 | [src/game/mining/mobs.ts](../server/src/game/mining/mobs.ts) |
 | goliath.dm | ported | 5 | [src/game/mining/mobs.ts](../server/src/game/mining/mobs.ts) |
-| gutlunch.dm | typetree only | 5 | - |
+| gutlunch.dm | ported | 5 | [src/game/mining/mobs.ts](../server/src/game/mining/mobs.ts) |
 | hivelord.dm | ported | 10 | [src/game/mining/mobs.ts](../server/src/game/mining/mobs.ts) |
 | mining_mobs.dm | ported | 1 | [src/game/mining/mobs.ts](../server/src/game/mining/mobs.ts) |
 
