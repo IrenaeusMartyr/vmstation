@@ -13,7 +13,7 @@ import type { Mob } from "../engine/mob";
 import { Item } from "../engine/item";
 import { Movable } from "../engine/movable";
 import { world } from "../engine/world";
-import { Living } from "./mobs/living";
+import { Living, GRAB_AGGRESSIVE } from "./mobs/living";
 import { Observer } from "./mobs/observer";
 import { AI } from "./mobs/silicon";
 import { log, LogCategory } from "../log";
@@ -188,12 +188,21 @@ export function pointAt(mob: Mob, target: Atom) {
 function throwItem(mob: Mob, target: Atom) {
   mob.throwMode = false;
   mob.updateHud();
-  const item = mob.getActiveHeld();
-  if (!item) return;
   const t = target.getTurf();
   const from = mob.getTurf();
   if (!t || !from) return;
-  // throwing someone ur aggressively grabbing is also a thing. later
+  // throwing someone ur aggressively grabbing (or worse). yeet
+  const grabbed = mob instanceof Living && mob.pulling instanceof Living && mob.grabState >= GRAB_AGGRESSIVE ? mob.pulling : null;
+  if (grabbed && !mob.getActiveHeld()) {
+    mob.stopPulling();
+    mob.changeNextMove(8);
+    grabbed.throwAt(t, 4, 1, mob);
+    mob.visibleMessage(`<span class='danger'>${escapeHtml(mob.name)} throws ${escapeHtml(grabbed.name)}!</span>`);
+    log(LogCategory.Attack, `${mob.ckey}/${mob.name} threw ${grabbed.ckey ?? "npc"}/${grabbed.name}`);
+    return;
+  }
+  const item = mob.getActiveHeld();
+  if (!item) return;
   if (!mob.dropItem(item)) return;
   mob.changeNextMove(8);
   item.throwAt(t, item.throwRange, item.throwSpeed, mob);

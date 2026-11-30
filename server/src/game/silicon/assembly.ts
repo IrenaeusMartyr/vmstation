@@ -1,6 +1,6 @@
 // building cyborgs. ported (simplified) from modules/mob/living/silicon/robot/robot_parts.dm + posibrain.dm.
-// robot suit + the six robot limbs + a power cell + an occupied positronic brain = a new cyborg.
-// (MMIs with real brains need the organ system, which isnt ported yet, so posibrains it is)
+// robot suit + the six robot limbs + a power cell + an occupied positronic brain (or an MMI with a real
+// brain in it, see medical/organs.ts) = a new cyborg.
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
