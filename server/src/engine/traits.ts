@@ -40,4 +40,6 @@ export enum Trait {
   Mindshield = "mindshield",
   Jaunting = "jaunting",
   Cluwne = "cluwne",
+  /** Original TRAIT_ANTIMAGIC: spells and magic projectiles don't take */
+  AntiMagic = "anti_magic",
 }

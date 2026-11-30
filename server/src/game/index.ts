@@ -142,6 +142,7 @@ import "./mining/crusher";
 import "./items/clothing_toggles";
 import "./items/crayons";
 import "./items/flightsuit";
+import "./medical/traumas_magic";
 import "./antag/revenant";
 import "./mobs/monkey";
 import "./antag/swarmer";

@@ -133,7 +133,7 @@ function stash(h: Human, item: Item, slots = SLOTS_POCKETS_BAG): string {
 const spawnAt = (h: Human, type: string) => world.spawn<Item>(type, h.getTurf());
 
 /** a rough get_lumcount(): any light source reaching this turf */
-function lit(t: Turf): boolean {
+export function lit(t: Turf): boolean {
   for (let dx = -6; dx <= 6; dx++) for (let dy = -6; dy <= 6; dy++) {
     const o = world.turfAt(t.x + dx, t.y + dy, t.z);
     if (!o) continue;

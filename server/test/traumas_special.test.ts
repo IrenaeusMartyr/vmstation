@@ -55,4 +55,39 @@ test("obsession", async () => {
   const antag = creep.antags.get("obsessed");
   assert.ok(antag.objectives.length >= 2, "has objectives");
   assert.match(antag.objectives[antag.objectives.length - 1].explanation, /Murder/);
+
+  // ---- magic traumas and the Criminal (magic.dm, special.dm beepsky) ----
+  {
+    const { gainTrauma: gain } = await import("../src/game/medical/traumas");
+    // Earlier checks leave stub clients behind; drop them so messages don't trip over them
+    for (const m of world.mobs as Set<any>) if (m.client && typeof m.client.toChat !== "function") m.client = null;
+    const tick = (m: any) => world.events.emit("lifeEnvironment", m, 2);
+    const mk = () => world.spawn<any>("/mob/living/carbon/human", world.level(world.stationZ)!.turfs.find((t: any) => t && t.isType("/turf/open/floor") && !t.density));
+    // Athaumasia: magic bolts fizzle
+    const blank = mk();
+    gain(blank, "/datum/brain_trauma/magic/antimagic");
+    assert.ok(blank.traits.has("anti_magic"));
+    const out: any = { deflect: false, blocked: false };
+    const bolt = world.spawn<any>("/obj/item/projectile/magic", null);
+    world.events.emit("mobProjectileHit", blank, bolt, out);
+    assert.ok(out.blocked, "magic soaked up");
+    bolt.qdel();
+    // The stalker: only its victim sees it, and it closes in
+    const prey = mk();
+    const st = gain(prey, "/datum/brain_trauma/magic/stalker")!;
+    const phantom = st.data.stalker;
+    assert.ok(phantom?.visibleTo(prey) && !phantom.visibleTo(blank), "private phantom");
+    phantom.forceMove(world.turfAt(prey.x + 1, prey.y, prey.z) ?? prey.getTurf());
+    const hp = prey.health;
+    tick(prey);
+    assert.ok(prey.health < hp, "torn by ghostly claws");
+    // The Criminal: the LAW arrives
+    const crook = mk();
+    const ct = gain(crook, "/datum/brain_trauma/special/beepsky")!;
+    const bot = ct.data.beepsky;
+    assert.ok(bot && ["officer Beepsky", "officer Johnson", "officer Pingsky"].includes(bot.name));
+    bot.forceMove(crook.getTurf());
+    tick(crook);
+    assert.ok(crook.staminaLoss > 0 && bot.destroyed, "the fist of the LAW");
+  }
 });
