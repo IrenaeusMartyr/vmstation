@@ -132,6 +132,7 @@ import "./mining/megafauna";
 import "./mining/processing";
 import "./mining/silo";
 import "./mining/fulton";
+import "./mining/shelters";
 import "./antag/revenant";
 import "./mobs/monkey";
 import "./antag/swarmer";

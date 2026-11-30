@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 608 ported, 1761 typetree only, 559 not ported, 2928 files.
+Totals: 610 ported, 1759 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -3279,7 +3279,7 @@ Totals: 608 ported, 1761 typetree only, 559 not ported, 2928 files.
 | money_bag.dm | typetree only | 1 | - |
 | ores_coins.dm | ported | 25 | [src/game/items/office.ts](../server/src/game/items/office.ts), [src/game/mining/mining.ts](../server/src/game/mining/mining.ts) |
 | satchel_ore_boxdm.dm | ported | 1 | [src/game/mining/processing.ts](../server/src/game/mining/processing.ts) |
-| shelters.dm | typetree only | 3 | - |
+| shelters.dm | ported | 3 | [src/game/mining/shelters.ts](../server/src/game/mining/shelters.ts) |
 
 ## code/modules/mining/equipment
 
@@ -3294,7 +3294,7 @@ Totals: 608 ported, 1761 typetree only, 559 not ported, 2928 files.
 | mining_tools.dm | typetree only | 11 | - |
 | regenerative_core.dm | ported | 3 | [src/game/mining/regenerative_core.ts](../server/src/game/mining/regenerative_core.ts) |
 | resonator.dm | typetree only | 4 | - |
-| survival_pod.dm | typetree only | 26 | - |
+| survival_pod.dm | ported | 26 | [src/game/mining/shelters.ts](../server/src/game/mining/shelters.ts) |
 | vendor_items.dm | typetree only | 1 | - |
 | wormhole_jaunter.dm | typetree only | 2 | - |
 
