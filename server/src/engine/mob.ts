@@ -408,6 +408,8 @@ export class Mob extends Movable {
 
   /** Take an item off us (hands or worn). Doesn't move it anywhere. Returns slot it was in */
   unequip(item: Item, silent = false): string | null {
+    // An empty hand isn't holding anything to take off
+    if (!item) return null;
     const hi = this.held.indexOf(item);
     if (hi >= 0) {
       this.held[hi] = null;

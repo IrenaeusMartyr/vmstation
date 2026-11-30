@@ -1,7 +1,7 @@
 // The ore processing line. Ported from modules/mining/{machine_processing,machine_stacking,machine_unloading,
-// satchel_ore_boxdm}.dm: ore boxes to fill and drag around, the unloading machine that empties boxes onto a
+// satchel_ore_boxdm,mint}.dm: ore boxes to fill and drag around, the unloading machine that empties boxes onto a
 // conveyor, the furnace that smelts ore into sheets of whichever material its console picks (or plasteel), and the
-// stacking machine that gathers sheets into stacks of fifty. Mineral machines take input from one side and put
+// stacking machine that gathers sheets into stacks of fifty. The coin press turns sheets into coins. Mineral machines take input from one side and put
 // their output out of the other
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -14,6 +14,7 @@ import { Machinery } from "../machinery/machinery";
 import { Structure } from "../objects/structures";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { Ore } from "./mining";
+import { MATERIAL_SHEETS, SHEET_VALUE } from "../research/research";
 
 const e = escapeHtml;
 const DIRS: Record<string, number> = { NORTH: 1, SOUTH: 2, EAST: 4, WEST: 8 };
@@ -287,6 +288,113 @@ export class ProcessingConsole extends MineralMachine implements UIHost {
   }
 }
 
+const COIN_TYPES: Record<string, string> = {
+  "/datum/material/iron": "/obj/item/coin/iron",
+  "/datum/material/plasma": "/obj/item/coin/plasma",
+  "/datum/material/silver": "/obj/item/coin/silver",
+  "/datum/material/gold": "/obj/item/coin/gold",
+  "/datum/material/uranium": "/obj/item/coin/uranium",
+  "/datum/material/diamond": "/obj/item/coin/diamond",
+  "/datum/material/bananium": "/obj/item/coin/bananium",
+};
+/** The coin press: sheets in, a money bag of coins out. A coin takes a fifth of a sheet */
+export class Mint extends MineralMachine implements UIHost {
+  override type = "/obj/machinery/mineral/mint";
+  uiKind = "browse";
+  uiSize: [number, number] = [400, 400];
+  stored = new Map<string, number>();
+  chosen = "/datum/material/iron";
+  coinsToProduce = 10;
+  newCoins = 0;
+  processing = false;
+  override initialize() {
+    super.initialize();
+    this.chosen = "/datum/material/iron";
+  }
+  override process() {
+    const t = this.inputTurf();
+    if (!t) return;
+    for (const s of [...t.contents]) {
+      const mat = Object.keys(COIN_TYPES).find((m) => s.isType(MATERIAL_SHEETS[m]));
+      if (!mat) continue;
+      // Fifty sheets of each material at most
+      const have = this.stored.get(mat) ?? 0;
+      const amount = (s as Item & { amount?: number }).amount ?? 1;
+      const take = Math.min(amount, Math.max(0, 50 * SHEET_VALUE - have) / SHEET_VALUE);
+      if (take <= 0) continue;
+      this.stored.set(mat, have + take * SHEET_VALUE);
+      if (take >= amount) s.qdel();
+      else (s as Item & { amount: number }).amount -= take;
+    }
+  }
+  override attackHand(user: Mob) {
+    openUI(user, this);
+    return true;
+  }
+  uiTitle() {
+    return "Coin Press";
+  }
+  uiCanUse(user: Mob) {
+    return user.adjacent(this);
+  }
+  uiData() {
+    const name = (m: string) => m.split("/").pop()!;
+    let dat = "<b>Coin Press</b><br>";
+    for (const m of Object.keys(COIN_TYPES)) {
+      const amount = this.stored.get(m) ?? 0;
+      if (!amount && this.chosen !== m) continue;
+      dat += `<br><b>${name(m)} amount:</b> ${amount} cm<sup>3</sup> ${this.chosen === m ? "<b>Chosen</b>" : link("Choose", "choose", { m })}`;
+    }
+    dat += `<br><br>Will produce ${this.coinsToProduce} ${name(this.chosen)} coins if enough materials are available.<br>`;
+    dat += [-10, -5, -1, 1, 5, 10].map((n) => link(n > 0 ? `+${n}` : String(n), "amount", { n })).join(" ");
+    dat += `<br><br>In total this machine produced <font color='green'><b>${this.newCoins}</b></font> coins.<br>${link("Make coins", "make")}`;
+    return { html: dat };
+  }
+  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (this.processing) return user.toChat("<span class='notice'>The machine is processing.</span>"), false;
+    if (action === "choose" && COIN_TYPES[String(params.m)]) this.chosen = String(params.m);
+    else if (action === "amount") this.coinsToProduce = Math.max(0, Math.min(1000, this.coinsToProduce + (Number(params.n) || 0)));
+    else if (action === "make") this.makeCoins();
+    else return false;
+    return true;
+  }
+  makeCoins() {
+    const cost = SHEET_VALUE * 0.2;
+    const coin = COIN_TYPES[this.chosen];
+    if (!coin) return;
+    this.processing = true;
+    this.iconState = "coinpress1";
+    let left = this.coinsToProduce;
+    const step = () => {
+      const have = this.stored.get(this.chosen) ?? 0;
+      if (this.destroyed || left <= 0 || have < cost) {
+        this.processing = false;
+        this.iconState = "coinpress0";
+        updateUIs(this);
+        return;
+      }
+      this.stored.set(this.chosen, have - cost);
+      this.createCoin(coin);
+      left--;
+      this.newCoins++;
+      updateUIs(this);
+      this.addTimer(step, 5);
+    };
+    step();
+  }
+  /** Coins go into a money bag on the output tile, a fresh one if there isn't one */
+  createCoin(path: string) {
+    const out = this.getTurf()?.getStep(this.outputDir);
+    if (!out) return;
+    let bag = out.contents.find((c) => c.isType("/obj/item/storage/bag/money")) as Item | undefined;
+    if (!bag) {
+      bag = world.spawn<Item>("/obj/item/storage/bag/money", null);
+      this.unloadMineral(bag);
+    }
+    world.spawn(path, bag);
+  }
+}
+
 registerType("/obj/machinery/mineral", MineralMachine);
 registerType("/obj/structure/ore_box", OreBox);
 registerType("/obj/machinery/mineral/unloading_machine", UnloadingMachine);
@@ -294,3 +402,4 @@ registerType("/obj/machinery/mineral/stacking_machine", StackingMachine);
 registerType("/obj/machinery/mineral/stacking_unit_console", StackingConsole);
 registerType("/obj/machinery/mineral/processing_unit", ProcessingUnit);
 registerType("/obj/machinery/mineral/processing_unit_console", ProcessingConsole);
+registerType("/obj/machinery/mineral/mint", Mint);

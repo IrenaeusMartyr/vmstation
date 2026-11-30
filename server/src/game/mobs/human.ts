@@ -355,6 +355,7 @@ export class Human extends Carbon {
   }
 
   override unequip(item: Item, silent = false): string | null {
+    if (!item) return null;
     const res = { blocked: false };
     world.events.emit("tryUnequip", this, item, res);
     if (res.blocked && !this.destroyed) return null;

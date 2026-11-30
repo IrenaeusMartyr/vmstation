@@ -130,6 +130,7 @@ import "./mobs/animals/parrot";
 import "./mining/mobs";
 import "./mining/megafauna";
 import "./mining/processing";
+import "./mining/silo";
 import "./antag/revenant";
 import "./mobs/monkey";
 import "./antag/swarmer";

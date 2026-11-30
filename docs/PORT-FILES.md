@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 604 ported, 1765 typetree only, 559 not ported, 2928 files.
+Totals: 607 ported, 1762 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -484,7 +484,7 @@ Totals: 604 ported, 1765 typetree only, 559 not ported, 2928 files.
 | punchcooldown.dm | typetree only | 1 | - |
 | rad_insulation.dm | typetree only | 1 | - |
 | radioactive.dm | typetree only | 1 | - |
-| remote_materials.dm | typetree only | 1 | - |
+| remote_materials.dm | ported | 1 | [src/game/mining/silo.ts](../server/src/game/mining/silo.ts) |
 | riding.dm | typetree only | 4 | - |
 | rot.dm | typetree only | 3 | - |
 | rotation.dm | typetree only | 1 | - |
@@ -3269,13 +3269,13 @@ Totals: 604 ported, 1765 typetree only, 559 not ported, 2928 files.
 | fulton.dm | typetree only | 4 | - |
 | machine_processing.dm | ported | 1 | [src/game/mining/processing.ts](../server/src/game/mining/processing.ts) |
 | machine_redemption.dm | ported | 1 | [src/game/mining/mining.ts](../server/src/game/mining/mining.ts) |
-| machine_silo.dm | typetree only | 2 | - |
+| machine_silo.dm | ported | 2 | [src/game/mining/silo.ts](../server/src/game/mining/silo.ts) |
 | machine_stacking.dm | ported | 2 | [src/game/mining/processing.ts](../server/src/game/mining/processing.ts) |
 | machine_unloading.dm | ported | 1 | [src/game/mining/processing.ts](../server/src/game/mining/processing.ts) |
 | machine_vending.dm | ported | 6 | [src/game/mining/mining.ts](../server/src/game/mining/mining.ts) |
 | mine_items.dm | typetree only | 7 | - |
 | minebot.dm | typetree only | 9 | - |
-| mint.dm | typetree only | 1 | - |
+| mint.dm | ported | 1 | [src/game/mining/processing.ts](../server/src/game/mining/processing.ts) |
 | money_bag.dm | typetree only | 1 | - |
 | ores_coins.dm | ported | 25 | [src/game/items/office.ts](../server/src/game/items/office.ts), [src/game/mining/mining.ts](../server/src/game/mining/mining.ts) |
 | satchel_ore_boxdm.dm | ported | 1 | [src/game/mining/processing.ts](../server/src/game/mining/processing.ts) |

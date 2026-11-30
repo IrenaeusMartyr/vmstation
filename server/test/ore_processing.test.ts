@@ -1,5 +1,5 @@
 // The ore processing line (machine_processing/stacking/unloading.dm): ore boxes, the unloading machine, the
-// furnace and its console, and the stacking machine and its console
+// furnace and its console, the stacking machine and its console, the coin press (mint.dm) and the ore silo
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -72,4 +72,50 @@ test("ore processing line", async () => {
   assert.equal(stacker.stacks.get("/obj/item/stack/sheet/glass"), 10);
   sconsole.uiAct(user, "release", { type: "/obj/item/stack/sheet/glass" });
   assert.equal(out().reduce((n: number, s: any) => n + s.amount, 0), 60, "the remainder released");
+  stacker.qdel();
+  sconsole.qdel();
+  for (const s of out()) s.qdel();
+
+  // Coin press: input north (the base machine's), coins into a money bag south
+  const mint = world.spawn<any>("/obj/machinery/mineral/mint", mid);
+  const gold = world.spawn<any>("/obj/item/stack/sheet/mineral/gold", at(0, 1));
+  gold.amount = 2;
+  mint.process();
+  assert.ok(gold.destroyed, "sheets taken in");
+  mint.uiAct(user, "choose", { m: "/datum/material/gold" });
+  mint.makeCoins();
+  const { Master } = await import("../src/controllers/master");
+  for (let i = 0; i < 2000 && mint.processing; i++) {
+    Master.tick();
+    await new Promise((r) => setTimeout(r, 5));
+  }
+  const bag = at(0, -1).contents.find((c: any) => c.isType("/obj/item/storage/bag/money"));
+  assert.ok(bag, "money bag out");
+  assert.equal(mint.processing, false, "finished");
+  assert.equal(bag.contents.filter((c: any) => c.isType("/obj/item/coin/gold")).length, 10, "two sheets make ten coins");
+  assert.equal(mint.newCoins, 10);
+  bag.qdel();
+  mint.qdel();
+
+  // Ore silo: station protolathes share its store, and it logs what they do
+  const { oreSiloDefault } = await import("../src/game/mining/silo");
+  const silo: any = oreSiloDefault ?? world.spawn<any>("/obj/machinery/ore_silo", mid);
+  const lathe = world.spawn<any>("/obj/machinery/rnd/production/protolathe", at(1, 0));
+  await new Promise((r) => setTimeout(r, 60));
+  for (let i = 0; i < 50 && lathe.storedMaterials !== silo.stored; i++) Master.tick();
+  assert.equal(lathe.storedMaterials, silo.stored, "the lathe draws on the silo");
+  const glass = world.spawn<any>("/obj/item/stack/sheet/glass", at(0, 1));
+  glass.amount = 30;
+  user.putInHands(glass);
+  const before = silo.stored.get("/datum/material/glass") ?? 0;
+  lathe.attackBy(glass, user);
+  assert.equal(silo.stored.get("/datum/material/glass"), before + 30 * 2000, "deposit through the lathe lands in the silo");
+  assert.ok(silo.accessLogs[0].action === "deposited" && silo.accessLogs[0].machine === lathe.name, "logged");
+  silo.uiAct(user, "hold", { id: lathe.id, hold: true });
+  assert.notEqual(lathe.storedMaterials, silo.stored, "held lathes are cut off");
+  silo.uiAct(user, "hold", { id: lathe.id, hold: false });
+  assert.equal(lathe.storedMaterials, silo.stored);
+  silo.uiAct(user, "eject", { m: "/datum/material/glass", n: 20 });
+  assert.equal(silo.stored.get("/datum/material/glass"), before + 10 * 2000, "twenty ejected");
+  assert.ok(silo.uiData().html.includes("ejected 20x sheets"));
 });

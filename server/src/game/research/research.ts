@@ -149,7 +149,7 @@ class ResearchSubsystem extends Subsystem {
 export const SSresearch = Master.add(new ResearchSubsystem());
 
 /** material storage shared by the lathes (each lathe has its own) */
-const MATERIAL_SHEETS: Record<string, string> = {
+export const MATERIAL_SHEETS: Record<string, string> = {
   "/datum/material/iron": "/obj/item/stack/sheet/metal",
   "/datum/material/glass": "/obj/item/stack/sheet/glass",
   "/datum/material/silver": "/obj/item/stack/sheet/mineral/silver",
@@ -162,7 +162,7 @@ const MATERIAL_SHEETS: Record<string, string> = {
   "/datum/material/bananium": "/obj/item/stack/sheet/mineral/bananium",
   "/datum/material/plastic": "/obj/item/stack/sheet/plastic",
 };
-const SHEET_VALUE = 2000; // MINERAL_MATERIAL_AMOUNT
+export const SHEET_VALUE = 2000; // MINERAL_MATERIAL_AMOUNT
 
 export class Lathe extends Machinery implements UIHost {
   override type = "/obj/machinery/rnd/production";
@@ -178,6 +178,8 @@ export class Lathe extends Machinery implements UIHost {
     if (this.isType("/obj/machinery/autolathe")) this.buildType = AUTOLATHE;
     else if (this.isType("/obj/machinery/rnd/production/circuit_imprinter")) this.buildType = IMPRINTER;
     else this.buildType = PROTOLATHE;
+    // Protolathes and imprinters draw on the station's ore silo when there is one (remote_materials)
+    if (this.buildType !== AUTOLATHE) world.events.emit("remoteMaterials", this);
   }
 
   override attackBy(item: Item, user: Mob) {
@@ -189,6 +191,7 @@ export class Lathe extends Machinery implements UIHost {
         user.unequip(item);
         item.qdel();
         user.toChat(`<span class='notice'>You insert ${n} sheet${n === 1 ? "" : "s"} into ${escapeHtml(this.name)}.</span>`);
+        world.events.emit("latheMaterials", this, "deposited", n, "sheets", { [mat]: SHEET_VALUE });
         this.playSound("sound/machines/click.ogg", 30, true);
         return true;
       }
@@ -224,13 +227,16 @@ export class Lathe extends Machinery implements UIHost {
       const s = world.spawn<Stack>(sheet, this.getTurf());
       s.amount = Math.min(50, have);
       this.storedMaterials.set(m, (this.storedMaterials.get(m) ?? 0) - s.amount * SHEET_VALUE);
+      world.events.emit("latheMaterials", this, "ejected", -s.amount, "sheets", { [m]: SHEET_VALUE });
       return true;
     }
     if (action !== "build" || this.busy || this.stat & (NOPOWER | BROKEN)) return false;
     const d = designs.get(String(params.id));
     if (!d || !(d.buildType & this.buildType) || !unlockedDesigns().includes(d) || !this.canBuild(d)) return false;
-    const count = Math.max(1, Math.min(10, Number(params.count) || 1));
-    for (let i = 0; i < count && this.canBuild(d); i++) for (const [m, n] of Object.entries(d.materials)) this.storedMaterials.set(m, (this.storedMaterials.get(m) ?? 0) - Number(n));
+    // Only as many as the materials stretch to
+    let count = 0;
+    for (const want = Math.max(1, Math.min(10, Number(params.count) || 1)); count < want && this.canBuild(d); count++) for (const [m, n] of Object.entries(d.materials)) this.storedMaterials.set(m, (this.storedMaterials.get(m) ?? 0) - Number(n));
+    world.events.emit("latheMaterials", this, "built", -count, d.name, d.materials);
     this.busy = true;
     this.playSound("sound/machines/terminal_processing.ogg", 30, true);
     this.addTimer(() => {
