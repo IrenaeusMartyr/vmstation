@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 702 ported, 1672 typetree only, 554 not ported, 2928 files.
+Totals: 708 ported, 1666 typetree only, 554 not ported, 2928 files.
 
 ## code
 
@@ -1297,7 +1297,7 @@ Totals: 702 ported, 1672 typetree only, 554 not ported, 2928 files.
 | etherealdiscoball.dm | typetree only | 2 | - |
 | extinguisher.dm | ported | 3 | [src/game/items/gear.ts](../server/src/game/items/gear.ts) |
 | flamethrower.dm | typetree only | 3 | - |
-| gift.dm | typetree only | 2 | - |
+| gift.dm | ported | 2 | [src/game/holidays.ts](../server/src/game/holidays.ts) |
 | granters.dm | ported | 22 | [src/game/combat/martial.ts](../server/src/game/combat/martial.ts) |
 | handcuffs.dm | ported | 24 | [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts), [src/game/items/office.ts](../server/src/game/items/office.ts) |
 | his_grace.dm | typetree only | 1 | - |
@@ -1490,7 +1490,7 @@ Totals: 702 ported, 1672 typetree only, 554 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| backpack.dm | typetree only | 58 | - |
+| backpack.dm | ported | 58 | [src/game/holidays.ts](../server/src/game/holidays.ts) |
 | bags.dm | typetree only | 17 | - |
 | belt.dm | typetree only | 34 | - |
 | book.dm | ported | 4 | [src/game/religion/religion.ts](../server/src/game/religion/religion.ts) |
@@ -2896,9 +2896,9 @@ Totals: 702 ported, 1672 typetree only, 554 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| halloween.dm | typetree only | 5 | - |
-| vday.dm | typetree only | 3 | - |
-| xmas.dm | typetree only | 6 | - |
+| halloween.dm | ported | 5 | [src/game/holidays.ts](../server/src/game/holidays.ts) |
+| vday.dm | ported | 3 | [src/game/holidays.ts](../server/src/game/holidays.ts) |
+| xmas.dm | ported | 6 | [src/game/holidays.ts](../server/src/game/holidays.ts) |
 
 ## code/modules/events/wizard
 
@@ -3048,7 +3048,7 @@ Totals: 702 ported, 1672 typetree only, 554 not ported, 2928 files.
 |---|---|---|---|
 | easter.dm | typetree only | 20 | - |
 | halloween.dm | ported | 7 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
-| holidays.dm | typetree only | 55 | - |
+| holidays.dm | ported | 55 | [src/game/holidays.ts](../server/src/game/holidays.ts) |
 
 ## code/modules/holodeck
 

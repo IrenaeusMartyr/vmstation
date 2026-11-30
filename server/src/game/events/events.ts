@@ -35,7 +35,11 @@ export interface RoundEvent {
   maxOccurrences?: number;
   /** /datum/round_event_control/wizard: only runs once Summon Events has replaced the normal pool */
   wizard?: boolean;
+  /** holidayID: only happens on that holiday (game/holidays.ts) */
+  holiday?: string;
 }
+/** game/holidays.ts tells us what's being celebrated */
+export const eventHooks = { holidayActive: (_name: string) => false };
 
 function stationTurfs() {
   return world.level(world.stationZ)!.turfs.filter(Boolean);
@@ -199,6 +203,7 @@ class EventSubsystem extends Subsystem {
     const minutes = (Date.now() - SSticker.roundStartedAt) / 60000;
     const pool = EVENTS.filter((e) => {
       if (!!e.wizard !== this.wizardMode) return false;
+      if (e.holiday && !eventHooks.holidayActive(e.holiday)) return false;
       const v = resolvedVars(e.path);
       const min = Number(v.minPlayers ?? e.minPlayers ?? 0);
       const max = Number(v.maxOccurrences ?? e.maxOccurrences ?? 20);

@@ -1,0 +1,443 @@
+// Holidays. Ported from modules/holiday/holidays.dm, SSevents.getHoliday() and the holiday events in
+// modules/events/holiday (Halloween, Valentine's Day, Christmas): real-world dates are celebrated with a round
+// start greeting, Christmas trees where the map asks for them, and events that only happen on the day.
+import { world } from "../engine/world";
+import { escapeHtml } from "../engine/atom";
+import { Stat, type Mob } from "../engine/mob";
+import { Item } from "../engine/item";
+import { registerType } from "../engine/registry";
+import { subtypesOf, resolvedVars, initial } from "../engine/typetree";
+import { settings } from "../config";
+import { Effect } from "./effects/effects";
+import { Human } from "./mobs/human";
+import { Living } from "./mobs/living";
+import { AntagDatum, Objective, MartyrObjective } from "./antag/antag";
+import { registerEvent, eventHooks, SSevents } from "./events/events";
+import { equipOutfit, landmarks } from "./jobs";
+import { pollGhosts } from "./ghost_poll";
+import { registerUI } from "./ui";
+import { Storage } from "./items/storage";
+import { Snack } from "./reagents/containers";
+import { grantSpell } from "./antag/wizard";
+import { priorityAnnounce } from "./announce";
+import { jsonStrings } from "./strings";
+import { log, LogCategory } from "../log";
+import { pick, rand, shuffle } from "./util";
+
+const e = escapeHtml;
+export const HALLOWEEN = "Halloween";
+export const CHRISTMAS = "Christmas";
+export const FESTIVE_SEASON = "Festive Season";
+export const VALENTINES = "Valentine's Day";
+export const APRIL_FOOLS = "April Fool's Day";
+
+// ---- which days are holidays ----
+interface HolidayDef { path: string; name: string; beginDay: number; beginMonth: number; endDay: number; endMonth: number; beginWeek: number; beginWeekday: string; always: boolean }
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+/** Holidays whose dates aren't a simple day range */
+const SPECIAL: Record<string, (dd: number, mm: number, yy: number, ww: number, ddd: string, now: Date) => boolean> = {
+  "/datum/holiday/beer": (_dd, mm, _yy, ww, ddd) => mm === 8 && ddd === "Fri" && ww === 1,
+  // The 256th day of the year
+  "/datum/holiday/programmers": (dd, mm, yy) => mm === 9 && dd === (yy % 4 === 0 ? 12 : 13),
+  // The last full week of July
+  "/datum/holiday/moth": (_dd, mm, _yy, ww, ddd) => mm === 7 && (ww === 4 || (ww === 5 && ddd === "Sun")),
+  // Calibrated against the start and end of Ramadan in 2000, like the original
+  "/datum/holiday/ramadan": (_a, _b, _c, _d, _e, now) => Math.round(((realtime(now) - 285984000) / 864000) % 354.373435326843) === 0,
+  "/datum/holiday/ramadan/end": (_a, _b, _c, _d, _e, now) => Math.round(((realtime(now) - 312768000) / 864000) % 354.373435326843) === 0,
+};
+/** BYOND world.realtime: deciseconds since 2000-01-01 */
+const realtime = (d: Date) => (d.getTime() - Date.UTC(2000, 0, 1)) / 100;
+function holidayDefs(): HolidayDef[] {
+  return subtypesOf("/datum/holiday").map((path) => {
+    const v = resolvedVars(path) as Record<string, unknown>;
+    return {
+      path,
+      name: String(v.name ?? path),
+      beginDay: Number(v.beginDay) || 1,
+      beginMonth: Number(v.beginMonth) || 0,
+      endDay: Number(v.endDay) || 0,
+      endMonth: Number(v.endMonth) || 0,
+      beginWeek: Number(v.beginWeek) || 0,
+      beginWeekday: typeof v.beginWeekday === "string" ? v.beginWeekday : "",
+      always: !!v.alwaysCelebrate,
+    };
+  });
+}
+/** shouldCelebrate() */
+export function celebrates(h: HolidayDef, now: Date): boolean {
+  const dd = now.getDate();
+  const mm = now.getMonth() + 1;
+  const yy = now.getFullYear() % 100;
+  const ddd = DAYS[now.getDay()];
+  const ww = Math.ceil(dd / 7); // weekdayofthemonth(): the first Monday, the second, ...
+  if (h.always) return true;
+  const special = SPECIAL[h.path];
+  if (special) return special(dd, mm, yy, ww, ddd, now);
+  if (!h.beginMonth) return false;
+  const endDay = h.endDay || h.beginDay;
+  const endMonth = h.endMonth || h.beginMonth;
+  if (h.beginWeek && h.beginWeekday) return h.beginWeek === ww && h.beginWeekday === ddd && h.beginMonth === mm;
+  if (endMonth > h.beginMonth) {
+    if (mm === endMonth) return dd <= endDay;
+    if (mm === h.beginMonth) return dd >= h.beginDay;
+    return mm > h.beginMonth && mm < endMonth;
+  }
+  if (endMonth === h.beginMonth) return mm === h.beginMonth && dd >= h.beginDay && dd <= endDay;
+  // Starts in one year and ends in the next
+  return (mm >= h.beginMonth && dd >= h.beginDay) || (mm <= endMonth && dd <= endDay);
+}
+
+let active: Map<string, HolidayDef> | null = null;
+/** SSevents.holidays: today's holidays (none if ALLOW_HOLIDAYS is off) */
+export function holidays(now = new Date()): Map<string, HolidayDef> {
+  if (active) return active;
+  active = new Map();
+  if (settings.game.allowHolidays === false) return active;
+  for (const h of shuffle(holidayDefs())) if (celebrates(h, now)) active.set(h.name, h);
+  return active;
+}
+export const isHoliday = (name: string) => holidays().has(name);
+/** For tests and admins: celebrate something regardless of the date */
+export function forceHoliday(name: string) {
+  const h = holidayDefs().find((x) => x.name === name);
+  if (h) holidays().set(name, h);
+}
+eventHooks.holidayActive = isHoliday;
+
+const GREETINGS: Record<string, () => string> = {
+  "Birthday of Space Station 13": () => {
+    const age = (new Date().getFullYear() % 100) - 3;
+    const facts: Record<number, string> = { 16: " SS13 is now old enough to drive!", 18: " SS13 is now legal!", 21: " SS13 can now drink!", 26: " SS13 can now rent a car!", 30: " SS13 can now go home and be a family man!", 35: " SS13 can now run for President of the United States!", 40: " SS13 can now suffer a midlife crisis!", 50: " Happy golden anniversary!", 65: " SS13 can now start thinking about retirement!" };
+    return `Say 'Happy Birthday' to Space Station 13, first publicly playable on February 16th, 2003!${facts[age] ?? ` SS13 is now ${age} years old!`}`;
+  },
+  "Random Acts of Kindness Day": () => "Go do some random acts of kindness for a stranger!",
+  "St. Patrick's Day": () => "Happy National Inebriation Day!",
+  "Cosmonautics Day": () => "On this day over 600 years ago, Comrade Yuri Gagarin first ventured into space!",
+  "Bastille Day": () => "Do you hear the people sing?",
+  "Friendship Day": () => "Have a magical Friendship Day!",
+  "Talk-Like-a-Pirate Day": () => "Ye be talkin' like a pirate today or else ye'r walkin' tha plank, matey!",
+  "Stupid-Questions Day": () => "Are you having a happy Stupid-Questions Day?",
+  [HALLOWEEN]: () => "Have a spooky Halloween!",
+  "Saying-'Hello' Day": () => `${pick(["Aloha", "Bonjour", "Hello", "Hi", "Greetings", "Salutations", "Bienvenidos", "Hola", "Howdy", "Ni hao", "Guten Tag", "Konnichiwa", "G'day"])}! Have a happy Saying-'Hello' Day!`,
+  "Mother's Day": () => "Happy Mother's Day in most of the Americas, Asia, and Oceania!",
+  [CHRISTMAS]: () => "Have a merry Christmas!",
+};
+export const greetingFor = (name: string) => GREETINGS[name]?.() ?? `Have a happy ${name}!`;
+
+// The round start greeting, and the festive touches
+world.events.on("roundStart", () => {
+  const today = holidays();
+  if (!today.size) return;
+  world.broadcast("<span class='notice'>and...</span>");
+  for (const name of today.keys()) world.broadcast(`<h4>${e(greetingFor(name))}</h4>`);
+  if (today.has(CHRISTMAS)) {
+    // Ian dresses for the occasion
+    for (const m of world.mobs) if (m.isType("/mob/living/simple_animal/pet/dog/corgi/Ian")) (m as Mob & { placeOnHead?(i: Item, u: Mob | null): boolean }).placeOnHead?.(world.spawn<Item>("/obj/item/clothing/head/helmet/space/santahat", m.getTurf()), null);
+  }
+  // Holiday events with no weight (the original's weight = -1) are forced at round start
+  if (today.has(HALLOWEEN)) setTimeout(() => SSevents.trigger("holiday_spooky"), 1000);
+  if (today.has(VALENTINES)) setTimeout(() => SSevents.trigger("holiday_valentines"), 1000);
+});
+
+// ---- Christmas trees where the map wants one ----
+export class XmasTreeSpawner extends Effect {
+  override type = "/obj/effect/spawner/xmastree";
+  festiveTree: string | null = "/obj/structure/flora/tree/pine/xmas";
+  christmasTree: string | null = "/obj/structure/flora/tree/pine/xmas/presents";
+  override initialize() {
+    super.initialize();
+    const t = this.getTurf();
+    if (t && isHoliday(CHRISTMAS) && this.christmasTree) world.spawn(this.christmasTree, t);
+    else if (t && isHoliday(FESTIVE_SEASON) && this.festiveTree) world.spawn(this.festiveTree, t);
+    this.qdel();
+  }
+}
+export class FestivusPoleSpawner extends XmasTreeSpawner {
+  override type = "/obj/effect/spawner/xmastree/rdrod";
+  override festiveTree: string | null = "/obj/structure/festivus";
+  override christmasTree: string | null = null;
+}
+
+// ---- presents (gift.dm) ----
+let anyGift: string[] | null = null;
+const GIFTS = ["/obj/item/sord", "/obj/item/storage/wallet", "/obj/item/storage/photo_album", "/obj/item/storage/box/snappops", "/obj/item/storage/crayons", "/obj/item/storage/backpack/holding", "/obj/item/storage/belt/champion", "/obj/item/soap/deluxe", "/obj/item/pickaxe/diamond", "/obj/item/pen/invisible", "/obj/item/lipstick/random", "/obj/item/grenade/smokebomb", "/obj/item/grown/corncob", "/obj/item/poster/random_contraband", "/obj/item/poster/random_official", "/obj/item/book/manual/wiki/barman_recipes", "/obj/item/book/manual/chef_recipes", "/obj/item/bikehorn", "/obj/item/toy/beach_ball", "/obj/item/toy/beach_ball/holoball", "/obj/item/banhammer", "/obj/item/reagent_containers/food/snacks/grown/ambrosia/deus", "/obj/item/reagent_containers/food/snacks/grown/ambrosia/vulgaris", "/obj/item/paicard", "/obj/item/instrument/violin", "/obj/item/instrument/guitar", "/obj/item/storage/belt/utility/full", "/obj/item/clothing/neck/tie/horrible", "/obj/item/clothing/suit/jacket/leather", "/obj/item/clothing/suit/jacket/leather/overcoat", "/obj/item/clothing/suit/poncho", "/obj/item/clothing/suit/poncho/green", "/obj/item/clothing/suit/poncho/red", "/obj/item/clothing/suit/snowman", "/obj/item/clothing/head/snowman", "/obj/item/trash/coal"];
+/** Santa and his helpers can't open presents, but can see inside them */
+const santas = new WeakSet<Mob>();
+export class Gift extends Item {
+  override type = "/obj/item/a_gift";
+  containsType = "";
+  override initialize() {
+    super.initialize();
+    this.pixelX = rand(-10, 10);
+    this.pixelY = rand(-10, 10);
+    this.iconState = `giftdeliverypackage${rand(1, 5)}`;
+    this.containsType = this.giftType();
+  }
+  giftType() {
+    const toys = subtypesOf("/obj/item/toy").filter((t) => !t.startsWith("/obj/item/toy/cards/") && t !== "/obj/item/toy/figure" && t !== "/obj/item/toy/ammo");
+    return pick([...GIFTS, ...subtypesOf("/obj/item/clothing/head/collectable"), ...toys]);
+  }
+  override examine(user: Mob) {
+    const out = super.examine(user);
+    if (santas.has(user) || user.isType("/mob/dead")) out.push(`<span class='notice'>It contains a ${e(String(initial(this.containsType, "name") ?? "something"))}.</span>`);
+    return out;
+  }
+  override attackSelf(user: Mob) {
+    if (santas.has(user)) return user.toChat("<span class='warning'>You're supposed to be spreading gifts, not opening them yourself!</span>");
+    const t = user.getTurf();
+    user.unequip(this, true);
+    this.qdel();
+    if (!t) return;
+    const it = world.spawn<Item>(this.containsType || "/obj/item/trash/coal", t);
+    user.visibleMessage(`<span class='notice'>${e(user.name)} unwraps ${e(this.name)}, finding a ${e(it.name)} inside!</span>`);
+    log(LogCategory.Game, `${user.ckey} found ${it.type} in a present`);
+    user.putInHands(it);
+  }
+}
+export class AnythingGift extends Gift {
+  override type = "/obj/item/a_gift/anything";
+  override giftType() {
+    anyGift ??= subtypesOf("/obj/item").filter((t) => initial(t, "iconState") && initial(t, "itemState"));
+    return pick(anyGift);
+  }
+}
+/** Santa's bag makes presents while Santa carries it */
+export class SantaBag extends Storage {
+  override type = "/obj/item/storage/backpack/santabag";
+  override initialize() {
+    super.initialize();
+    this.regenerate();
+  }
+  regenerate() {
+    if (this.destroyed) return;
+    this.addTimer(() => this.regenerate(), rand(300, 600));
+    let m = this.loc;
+    while (m && !(m instanceof Living)) m = m.loc;
+    if (!(m instanceof Living) || !santas.has(m)) return;
+    const gift = world.spawn<Item>("/obj/item/a_gift/anything", this.getTurf());
+    if (!this.storageInsert(gift, null, true)) gift.qdel();
+  }
+}
+
+// ---- Christmas crackers (xmas.dm) ----
+const JOKES = [
+  "What did one snowman say to the other?\n\n<i>'Is it me or can you smell carrots?'</i>",
+  "Why couldn't the snowman get laid?\n\n<i>He was frigid!</i>",
+  "Where are santa's helpers educated?\n\n<i>Nowhere, they're ELF-taught.</i>",
+  "What happened to the man who stole advent calanders?\n\n<i>He got 25 days.</i>",
+  "What does Santa get when he gets stuck in a chimney?\n\n<i>Claus-trophobia.</i>",
+  "Where do you find chili beans?\n\n<i>The north pole.</i>",
+  "What do you get from eating tree decorations?\n\n<i>Tinsilitis!</i>",
+  "What do snowmen wear on their heads?\n\n<i>Ice caps!</i>",
+  "Why is Christmas just like life on ss13?\n\n<i>You do all the work and the fat guy gets all the credit.</i>",
+  "Why doesn't Santa have any children?\n\n<i>Because he only comes down the chimney.</i>",
+];
+export class XmasCracker extends Item {
+  override type = "/obj/item/toy/xmas_cracker";
+  cracked = false;
+  override attack(target: Mob, user: Mob) {
+    if (this.cracked || !(target instanceof Human) || target.stat !== Stat.Conscious || target.getActiveHeld()) return super.attack(target, user);
+    target.visibleMessage(`${e(user.name)} and ${e(target.name)} pop a ${e(this.name)}! *pop*`, `<span class='notice'>You pull a ${e(this.name)} with ${e(target.name)}! *pop*</span>`, "<span class='italics'>You hear a pop.</span>", target);
+    const t = user.getTurf()!;
+    const joke = world.spawn<Item & { info?: string; text?: string }>("/obj/item/paper", t);
+    joke.name = `${pick(["awful", "terrible", "unfunny"])} joke`;
+    const text = pick(JOKES).replace(/<\/?i>/g, "*");
+    if ("text" in joke) joke.text = text;
+    else joke.info = text;
+    world.spawn("/obj/item/clothing/head/festive", target.getTurf()!);
+    this.cracked = true;
+    this.iconState = "cracker1";
+    const other = world.spawn<XmasCracker>("/obj/item/toy/xmas_cracker", target.getTurf()!);
+    other.cracked = true;
+    other.iconState = "cracker2";
+    target.putInHands(other);
+    user.playSound("sound/effects/snap.ogg", 50, true);
+  }
+}
+
+// ---- Valentine's Day (vday.dm, antagonists/valentines) ----
+const valentineStrings = () => jsonStrings<{ valentines?: string[]; candyhearts?: string[] }>("valentines.json");
+export class Valentine extends Item {
+  override type = "/obj/item/valentine";
+  message = "A generic message of love or whatever.";
+  override initialize() {
+    super.initialize();
+    this.message = pick(valentineStrings().valentines ?? [this.message]);
+  }
+  override attackBy(item: Item, user: Mob) {
+    if (!item.isType("/obj/item/pen") && !item.isType("/obj/item/toy/crayon")) return super.attackBy(item, user);
+    user.client?.openWindow({ id: `valentine${this.id}`, kind: "textinput", title: "To:", width: 300, height: 160, data: { ui: "valentine", action: "to", arg: "text", extra: { v: this.id }, prompt: "Who is receiving this valentine? (To / From, separated by a slash)", maxLength: 41 } });
+    return true;
+  }
+  override examine(user: Mob) {
+    const out = super.examine(user);
+    if (!user.adjacent(this) && !user.isType("/mob/dead")) return [...out, "<span class='notice'>It is too far away.</span>"];
+    out.push(`<span class='notice'>${e(this.message)}</span>`);
+    return out;
+  }
+  override attackSelf(user: Mob) {
+    user.toChat(`<span class='notice'>${e(this.message)}</span>`);
+  }
+}
+export class CandyHeart extends Snack {
+  override type = "/obj/item/reagent_containers/food/snacks/candyheart";
+  override initialize() {
+    super.initialize();
+    this.desc = pick(valentineStrings().candyhearts ?? ["A heart-shaped candy that reads: LOVE"]);
+    this.iconState = pick(["candyheart", "candyheart2", "candyheart3", "candyheart4"]);
+  }
+}
+class ProtectDateObjective extends Objective {
+  explanation: string;
+  constructor(owner: AntagDatum, readonly date: Living) {
+    super(owner);
+    this.explanation = `Protect ${date.name}, your date.`;
+  }
+  check() {
+    return !this.date.destroyed && this.date.stat !== Stat.Dead;
+  }
+}
+export class ValentineDatum extends AntagDatum {
+  override id = "valentine";
+  override name = "valentine";
+  override roleColor = "#ff69b4";
+  constructor(body: Human, readonly date: Living) {
+    super(body);
+  }
+  override onGain() {
+    super.onGain();
+    this.objectives.push(new ProtectDateObjective(this, this.date));
+  }
+  override greet() {
+    this.body?.toChat(`<span class='warning'><b>You're on a date with ${e(this.date.name)}! Protect them at all costs. This takes priority over all other loyalties.</b></span>`);
+  }
+}
+export class Heartbreaker extends AntagDatum {
+  override id = "heartbreaker";
+  override name = "heartbreaker";
+  override onGain() {
+    super.onGain();
+    this.objectives.push(new MartyrObjective(this));
+  }
+  override greet() {
+    this.body?.toChat("<span class='warning'><b>You didn't get a date! They're all having fun without you! you'll show them though...</b></span>");
+    this.objectives.forEach((o, i) => this.body?.toChat(`<b>Objective #${i + 1}</b>: ${o.explanation}`));
+  }
+}
+function forgeValentine(lover: Human, date: Human) {
+  const v = new ValentineDatum(lover, date);
+  v.onGain();
+  v.greet();
+}
+registerEvent({ id: "holiday_valentines", name: "Valentines!", path: "/datum/round_event_control/valentines", fallbackWeight: 0, maxOccurrences: 1, holiday: VALENTINES, run: () => {
+  if (!isHoliday(VALENTINES)) return;
+  priorityAnnounce("It's Valentine's Day! Give a valentine to that special someone!");
+  const people = [...world.mobs].filter((m): m is Human => m instanceof Human && m.stat === Stat.Conscious && !!m.ckey);
+  for (const h of people) {
+    h.putInHands(world.spawn<Item>("/obj/item/valentine", h.getTurf()));
+    const bag = h.slots.back as (Item & { storageInsert?(i: Item, u: null, silent: boolean): boolean }) | null;
+    for (const p of ["/obj/item/reagent_containers/food/snacks/candyheart", "/obj/item/storage/fancy/heart_box"]) {
+      const it = world.spawn<Item>(p, h.getTurf());
+      if (!bag?.storageInsert?.(it, null, true)) h.putInHands(it);
+    }
+  }
+  const pool = shuffle(people);
+  while (pool.length) {
+    const lover = pool.pop()!;
+    if (!pool.length) {
+      const hb = new Heartbreaker(lover);
+      hb.onGain();
+      hb.greet();
+      break;
+    }
+    const date = pool.pop()!;
+    forgeValentine(lover, date);
+    forgeValentine(date, lover);
+    // Sometimes there's a third wheel
+    if (pool.length && Math.random() < 0.04) forgeValentine(pool.pop()!, date);
+  }
+} });
+
+// ---- Halloween (holiday/halloween.dm) ----
+export class TreatBag extends Storage {
+  override type = "/obj/item/storage/spooky";
+  override initialize() {
+    super.initialize();
+    for (let i = 0; i < 6; i++) world.spawn(pick(["/obj/item/reagent_containers/food/snacks/sugarcookie/spookyskull", "/obj/item/reagent_containers/food/snacks/sugarcookie/spookycoffin", "/obj/item/reagent_containers/food/snacks/candy_corn", "/obj/item/reagent_containers/food/snacks/candy", "/obj/item/reagent_containers/food/snacks/candiedapple", "/obj/item/reagent_containers/food/snacks/chocolatebar", "/obj/item/organ/brain"]), this); // OH GOD THIS ISN'T CANDY!
+  }
+}
+registerEvent({ id: "holiday_spooky", name: "2 SPOOKY! (Halloween)", path: "/datum/round_event_control/spooky", fallbackWeight: 0, maxOccurrences: 1, holiday: HALLOWEEN, run: () => {
+  if (!isHoliday(HALLOWEEN)) return;
+  for (const m of [...world.mobs]) {
+    if (m instanceof Human) {
+      const bag = m.slots.back as (Item & { storageInsert?(i: Item, u: null, silent: boolean): boolean }) | null;
+      if (bag?.isType("/obj/item/storage/backpack")) {
+        const treats = world.spawn<Item>("/obj/item/storage/spooky", m.getTurf());
+        if (!bag.storageInsert?.(treats, null, true)) treats.qdel();
+      }
+    }
+    if (m.isType("/mob/living/simple_animal/pet/dog/corgi/Ian")) (m as Mob & { placeOnHead?(i: Item, u: Mob | null): boolean }).placeOnHead?.(world.spawn<Item>("/obj/item/bedsheet", m.getTurf()), null);
+    if (m.isType("/mob/living/simple_animal/parrot/Poly") && !m.isType("/mob/living/simple_animal/parrot/Poly/ghost")) {
+      world.spawn("/mob/living/simple_animal/parrot/Poly/ghost", m.getTurf());
+      m.qdel();
+    }
+  }
+  priorityAnnounce(pick(["RATTLE ME BONES!", "THE RIDE NEVER ENDS!", "A SKELETON POPS OUT!", "SPOOKY SCARY SKELETONS!", "CREWMEMBERS BEWARE, YOU'RE IN FOR A SCARE!"]), "THE CALL IS COMING FROM INSIDE THE HOUSE");
+} });
+
+// ---- a visit by Santa (xmas.dm, antagonists/santa) ----
+export class SantaDatum extends AntagDatum {
+  override id = "santa";
+  override name = "Santa";
+  override roleColor = "#cc0000";
+  override onGain() {
+    super.onGain();
+    const h = this.body!;
+    equipOutfit(h, "/datum/outfit/santa");
+    santas.add(h);
+    grantSpell(h, "teleport", true);
+    const o = new (class extends Objective {
+      explanation = "Bring joy and presents to the station!";
+      check() {
+        return true; // Let's cut our santas some slack
+      }
+    })(this);
+    this.objectives.push(o);
+  }
+  override greet() {
+    super.greet();
+    this.body?.toChat("<span class='boldannounce'>You are Santa! Your objective is to bring joy to the people on this station. You have a magical bag, which generates presents as long as you have it! You can examine the presents to take a peek inside, to make sure that you give the right gift to the right person.</span>");
+  }
+}
+registerEvent({ id: "holiday_santa", name: "Visit by Santa", path: "/datum/round_event_control/santa", fallbackWeight: 20, maxOccurrences: 1, earliest: 30, holiday: CHRISTMAS, run: () => void (async () => {
+  priorityAnnounce("Santa is coming to town!", "Unknown Transmission");
+  const candidates = await pollGhosts("Santa is coming to town! Do you want to be Santa?", 15);
+  const p = candidates.length ? pick(candidates) : null;
+  const spot = pick(landmarks("/obj/effect/landmark/blobstart"))?.getTurf();
+  if (!p || !spot) return;
+  const santa = world.spawn<Human>("/mob/living/carbon/human", spot);
+  santa.realName = santa.name = "Santa Claus";
+  const old = p.mob;
+  p.setMob(santa);
+  if (old && old !== santa && old.isType("/mob/dead")) old.qdel();
+  const d = new SantaDatum(santa);
+  d.onGain();
+  d.greet();
+})() });
+
+registerUI("valentine", (p, action, params) => {
+  const v = world.get(Number(params.v));
+  if (action !== "to" || !(v instanceof Valentine) || !p.mob?.adjacent(v)) return;
+  const [to, from] = String(params.text ?? "").split("/").map((x) => x.trim().slice(0, 20));
+  if (to && from) v.name = `valentine - To: ${to} From: ${from}`;
+});
+
+registerType("/obj/effect/spawner/xmastree", XmasTreeSpawner);
+registerType("/obj/effect/spawner/xmastree/rdrod", FestivusPoleSpawner);
+registerType("/obj/item/a_gift", Gift);
+registerType("/obj/item/a_gift/anything", AnythingGift);
+registerType("/obj/item/storage/backpack/santabag", SantaBag);
+registerType("/obj/item/toy/xmas_cracker", XmasCracker);
+registerType("/obj/item/valentine", Valentine);
+registerType("/obj/item/reagent_containers/food/snacks/candyheart", CandyHeart);
+registerType("/obj/item/storage/spooky", TreatBag);

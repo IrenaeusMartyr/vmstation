@@ -166,6 +166,7 @@ import "./antag/wizard_spells_extra";
 import "./combat/magic_bolts_extra";
 import "./objects/barsign";
 import "./items/geiger";
+import "./holidays";
 import "./mobs/guardian";
 import "./items/fantasy";
 import "./antag/revenant";

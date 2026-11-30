@@ -20,6 +20,8 @@ export interface AppSettings {
   database: { enabled: boolean; host: string; port: number; user: string; password: string; database: string; prefix: string };
   links: Record<string, string>;
   game: { jobPlaytimeRequirements: boolean; enforceHumanAuthority: boolean; bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean;
+    /** ALLOW_HOLIDAYS: celebrate real-world holidays (greetings, Christmas trees, holiday events) */
+    allowHolidays?: boolean;
     /** Away mission maps (paths under server/data/maps), one gets picked each boot. Empty = no gateway trips */
     awayMissions: string[]; gatewayDelayMinutes: number };
   /** Songs are urls (direct .ogg/.mp3 or youtube). We can't ship copyrighted music, so bring your own */
