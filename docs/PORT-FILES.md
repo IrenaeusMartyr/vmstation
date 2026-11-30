@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 628 ported, 1741 typetree only, 559 not ported, 2928 files.
+Totals: 629 ported, 1740 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -1193,7 +1193,7 @@ Totals: 628 ported, 1741 typetree only, 559 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | cleanable.dm | ported | 1 | [src/game/effects/effects.ts](../server/src/game/effects/effects.ts) |
-| crayon.dm | typetree only | 1 | - |
+| crayon.dm | ported | 1 | [src/game/items/crayons.ts](../server/src/game/items/crayons.ts) |
 | decal.dm | ported | 2 | [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/effects/effects.ts](../server/src/game/effects/effects.ts) |
 | misc.dm | typetree only | 3 | - |
 | remains.dm | typetree only | 7 | - |
@@ -1286,7 +1286,7 @@ Totals: 628 ported, 1741 typetree only, 559 not ported, 2928 files.
 | cosmetics.dm | ported | 6 | [src/game/items/office.ts](../server/src/game/items/office.ts) |
 | courtroom.dm | typetree only | 2 | - |
 | crab17.dm | typetree only | 4 | - |
-| crayons.dm | ported | 17 | [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/items/gear.ts](../server/src/game/items/gear.ts) |
+| crayons.dm | ported | 17 | [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/items/crayons.ts](../server/src/game/items/crayons.ts) |
 | credit_holochip.dm | ported | 1 | [src/game/machinery/slots.ts](../server/src/game/machinery/slots.ts) |
 | defib.dm | ported | 6 | [src/game/medical/medical.ts](../server/src/game/medical/medical.ts) |
 | dehy_carp.dm | typetree only | 1 | - |

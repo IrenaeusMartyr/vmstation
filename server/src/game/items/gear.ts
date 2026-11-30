@@ -313,20 +313,6 @@ export class Stethoscope extends Item {
   }
 }
 
-// ---- crayons ----
-export class Crayon extends Item {
-  override type = "/obj/item/toy/crayon";
-  charges = 30;
-  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if (!proximity || !target.isTurf() || target.density || this.isType("/obj/item/toy/crayon/spraycan")) return;
-    if (this.charges <= 0) return user.toChat("<span class='warning'>The crayon is used up!</span>");
-    this.charges--;
-    const art = world.spawn<Item>(typeExists("/obj/effect/decal/cleanable/crayon") ? "/obj/effect/decal/cleanable/crayon" : "/obj/effect/decal/cleanable/dirt", target);
-    art.iconState = pick(["rune1", "rune2", "rune3", "rune4", "rune5", "rune6", "smallbrush", "up", "down", "left", "right", "heart", "smile", "star"]);
-    art.color = this.color ?? (initial<string>(this.type, "paintColor") ?? "#ff0000");
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} draws on ${escapeHtml(target.name)}.</span>`);
-  }
-}
 
 // ---- monkey cubes: just add water ----
 export class MonkeyCube extends Snack {
@@ -365,5 +351,4 @@ registerType("/obj/item/bikehorn", BikeHorn);
 registerType("/obj/item/pinpointer", Pinpointer);
 registerType("/obj/item/gps", GPS);
 registerType("/obj/item/clothing/neck/stethoscope", Stethoscope);
-registerType("/obj/item/toy/crayon", Crayon);
 registerType("/obj/item/reagent_containers/food/snacks/monkeycube", MonkeyCube);

@@ -140,6 +140,7 @@ import "./mining/kinetic";
 import "./mining/gear";
 import "./mining/crusher";
 import "./items/clothing_toggles";
+import "./items/crayons";
 import "./antag/revenant";
 import "./mobs/monkey";
 import "./antag/swarmer";
