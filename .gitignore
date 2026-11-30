@@ -9,3 +9,4 @@ logs/
 .DS_Store
 *.tsbuildinfo
 wiki/pages/Changelog.md
+.wiki-import-cache/

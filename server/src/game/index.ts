@@ -73,6 +73,7 @@ import "./disease/disease";
 import "./mobs/pai";
 import "./items/powersuit";
 import "./medical/surgery";
+import "./medical/cryo";
 import { placeLostRadio } from "./machinery/jukebox";
 import "./gamemodes/meteor";
 import "./reagents/holder";
