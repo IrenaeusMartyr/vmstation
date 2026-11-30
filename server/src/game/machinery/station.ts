@@ -5,6 +5,8 @@ import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
+import { Movable } from "../../engine/movable";
+import { doSparks } from "../effects/effects";
 import { Stat, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
@@ -29,6 +31,7 @@ const machinesWithId = <T extends Machinery>(from: Machinery, cls: abstract new 
 // ---- buttons: blast doors (shutters), airlocks, flashers ----
 export class Button extends Machinery {
   override type = "/obj/machinery/button";
+  cooldownUntil = 0;
   override attackHand(user: Mob) {
     if (this.stat & (NOPOWER | BROKEN)) return false;
     if (!this.allowed(user)) return user.toChat("<span class='warning'>Access denied.</span>"), true;
@@ -39,6 +42,32 @@ export class Button extends Machinery {
       for (const f of machinesWithId(this, Flasher)) f.flash();
       return true;
     }
+    if (Date.now() < this.cooldownUntil) return true;
+    if (this.isType("/obj/machinery/button/massdriver")) {
+      // og control/massdriver: open the blast doors, fire, wait, close
+      this.cooldownUntil = Date.now() + 8000;
+      for (const p of machinesWithId(this, PodDoor)) p.open(true);
+      this.addTimer(() => {
+        for (const d of machinesWithId(this, MassDriver)) d.drive();
+        this.addTimer(() => {
+          for (const p of machinesWithId(this, PodDoor)) p.close(true);
+        }, 60);
+      }, 10);
+      log(LogCategory.Game, `${user.ckey} fired the mass driver (${this.mapId})`);
+      return true;
+    }
+    if (this.isType("/obj/machinery/button/ignition")) {
+      this.cooldownUntil = Date.now() + 3000;
+      for (const sp of machinesWithId(this, Sparker)) sp.ignite();
+      for (const ig of machinesWithId(this, Igniter)) ig.toggle();
+      log(LogCategory.Game, `${user.ckey} pressed the ignition button (${this.mapId}) at ${this.x},${this.y},${this.z}`);
+      return true;
+    }
+    if (this.isType("/obj/machinery/button/crematorium")) {
+      this.cooldownUntil = Date.now() + 5000;
+      for (const a of world.atoms.values()) if (a instanceof BodyContainer && a.mapId !== null && String(a.mapId) === String(this.mapId) && a.z === this.z) a.cremate(user);
+      return true;
+    }
     // shutters / blast doors with our id flip together. airlocks with our id open or close
     const pods = machinesWithId(this, PodDoor);
     const closing = pods.some((p) => !p.density);
@@ -46,6 +75,90 @@ export class Button extends Machinery {
     for (const d of machinesWithId(this, Airlock)) d.density ? d.open(true) : d.close(true);
     log(LogCategory.Game, `${user.ckey} pressed ${this.name} (${this.mapId})`);
     return true;
+  }
+}
+
+// ---- mass drivers: the piston that yeets stuff into space (og mass_driver.dm) ----
+export class MassDriver extends Machinery {
+  override type = "/obj/machinery/mass_driver";
+  power = 1;
+  driveRange = 50;
+  drive() {
+    if (this.stat & (NOPOWER | BROKEN)) return;
+    this.usePowerOnce(500);
+    const t = this.getTurf();
+    if (!t) return;
+    // og get_edge_target_turf: straight out to the edge of the map
+    let target: Turf = t;
+    for (let i = 0; i < 255; i++) target = target.getStep(this.dir) ?? target;
+    let n = 0;
+    for (const c of [...t.contents]) {
+      if (!(c instanceof Movable) || c === this || c.anchored) continue;
+      if (c.isType("/mob/dead")) continue;
+      if (++n >= 20) {
+        this.audibleMessage(`<span class='notice'>${escapeHtml(this.name)} lets out a screech, it doesn't seem to be able to handle the load.</span>`);
+        break;
+      }
+      this.usePowerOnce(500);
+      c.throwAt(target, this.driveRange * this.power, this.power, null);
+    }
+    world.fx({ kind: "flick", id: this.id, state: "mass_driver1", duration: 500 }, this);
+  }
+  override empAct(severity: number) {
+    super.empAct(severity);
+    if (!(this.stat & (NOPOWER | BROKEN))) this.drive();
+  }
+}
+
+// ---- igniters (floor, toggled) and sparkers (wall, one shot). the toxins/incinerator burn chambers (og igniter.dm) ----
+export class Igniter extends Machinery {
+  override type = "/obj/machinery/igniter";
+  on = false;
+  override initialize() {
+    super.initialize();
+    this.updateIcon();
+  }
+  override updateIconState() {
+    this.iconState = `igniter${this.on && !(this.stat & NOPOWER) ? 1 : 0}`;
+  }
+  toggle() {
+    this.usePowerOnce(50);
+    this.on = !this.on;
+    this.updateIcon();
+  }
+  override attackHand(user: Mob) {
+    if (!this.allowed(user)) return user.toChat("<span class='warning'>Access denied.</span>"), true;
+    this.toggle();
+    return true;
+  }
+  override process(seconds: number) {
+    super.process(seconds);
+    if (this.on && !(this.stat & NOPOWER)) {
+      const t = this.getTurf();
+      if (t) world.events.emit("heatSource", t, 1000);
+    }
+    return undefined;
+  }
+  override powerChange() {
+    super.powerChange();
+    this.updateIcon();
+  }
+}
+export class Sparker extends Machinery {
+  override type = "/obj/machinery/sparker";
+  lastSpark = 0;
+  ignite() {
+    if (this.stat & NOPOWER || Date.now() - this.lastSpark < 5000) return;
+    this.lastSpark = Date.now();
+    world.fx({ kind: "flick", id: this.id, state: "migniter-spark", duration: 500 }, this);
+    doSparks(2, this);
+    this.usePowerOnce(1000);
+    const t = this.getTurf();
+    if (t) world.events.emit("heatSource", t, 1000);
+  }
+  override empAct(severity: number) {
+    super.empAct(severity);
+    this.ignite();
   }
 }
 
@@ -449,6 +562,8 @@ registerUI("smartfridge", (p, action, params) => {
 export class BodyContainer extends Structure {
   override type = "/obj/structure/bodycontainer";
   isOpen = false;
+  /** crematorium id, matches its wall button */
+  mapId: string | number | null = null;
   tray(): Turf | null {
     return this.getTurf()?.getStep(this.dir || 2) ?? null;
   }
@@ -548,6 +663,9 @@ registerType("/obj/machinery/button", Button);
 registerType("/obj/machinery/flasher", Flasher);
 registerType("/obj/machinery/door_timer", DoorTimer);
 registerType("/obj/machinery/porta_turret", Turret);
+registerType("/obj/machinery/mass_driver", MassDriver);
+registerType("/obj/machinery/igniter", Igniter);
+registerType("/obj/machinery/sparker", Sparker);
 registerType("/obj/machinery/turretid", TurretControl);
 registerType("/obj/machinery/recharger", Recharger);
 registerType("/obj/machinery/cell_charger", Recharger);

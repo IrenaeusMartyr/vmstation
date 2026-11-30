@@ -17,6 +17,8 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix ur hair in the mirror.
 - **rscadd** space is space again: no walking thru the void. push off a wall or lattice and drift until u hit something, or strap on a jetpack and turn it on to fly around.
+- **rscadd** mass drivers fire again (the chapel and toxins launch buttons open the doors, launch, then close up), ignition buttons work the burn chamber igniters and sparkers, and the crematorium wall button cremates.
+- **rscadd** hand labelers, tape recorders (record, play back, print a transcript), washing machines (dye ur jumpsuit with a crayon) and Space Villain 2000 arcade machines with prizes. emag the arcade if u dare.
 - **rscadd** suit storage units work: grab the EVA suit, helmet, mask and tank, load ur own gear, lock it, and run the UV cycle (with or without someone inside).
 - **rscadd** station alert and atmospheric alert consoles list every fire, atmos and power alarm, and the power monitoring console shows every APC on the grid.
 - **rscadd** turret control panels work: unlock with an ID, switch the turrets in their area on/off or stun/lethal. the AI can use them from anywhere.

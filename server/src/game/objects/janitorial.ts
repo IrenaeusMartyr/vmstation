@@ -57,6 +57,8 @@ export class Soap extends Item {
     if (!(await user.doAfter(this.cleanspeed / 10, target))) return;
     cleanTurf(t);
     if (target.isType("/obj/effect/decal/cleanable")) target.qdel();
+    // the washing machine after the corgi incident, and anything else with its own mess to clean
+    (target as Atom & { cleanUp?: () => void }).cleanUp?.();
     user.toChat(`<span class='notice'>You scrub ${escapeHtml(target.name)} clean.</span>`);
   }
   override crossed(thing: import("../../engine/movable").Movable) {

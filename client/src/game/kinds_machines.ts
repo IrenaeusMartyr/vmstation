@@ -538,3 +538,14 @@ registerWindow("ssu", (c) => {
   if (d.open) c.body.append(h("div", { class: "section" }, ...d.items.map((i: any) => h("div", { class: "row" }, `${i.slot[0].toUpperCase()}${i.slot.slice(1)}: `, i.name ? h("button", { onclick: () => c.act("dispense", { slot: i.slot }) }, i.name) : h("span", { class: "dim" }, "Empty")))));
   else c.body.append(h("div", { class: "dim" }, "The door is closed."));
 });
+
+// Space Villain 2000
+registerWindow("arcade", (c) => {
+  const d = c.data;
+  c.body.append(
+    h("div", { style: "text-align:center" }, h("h3", null, d.enemy), h("div", { style: "font-size:1.2em; margin:8px 0" }, d.temp),
+      h("div", null, `Health: ${d.playerHp} | Magic: ${d.playerMp} | Enemy Health: ${d.enemyHp}`),
+      d.gameover ? h("button", { onclick: () => c.act("newgame") }, "New Game") : h("div", { class: "row", style: "justify-content:center" },
+        h("button", { disabled: d.blocked, onclick: () => c.act("attack") }, "Attack"), h("button", { disabled: d.blocked, onclick: () => c.act("heal") }, "Heal"), h("button", { disabled: d.blocked, onclick: () => c.act("charge") }, "Recharge Power"))),
+  );
+});
