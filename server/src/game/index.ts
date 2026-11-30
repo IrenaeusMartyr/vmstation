@@ -95,6 +95,7 @@ import "./items/powersuit";
 import "./medical/surgery";
 import "./medical/cryo";
 import "./kitchen/machines";
+import "./kitchen/carts";
 import "./huds";
 import "./machinery/holodeck";
 import "./mecha/mecha";

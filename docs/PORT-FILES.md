@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 819 ported, 1564 typetree only, 545 not ported, 2928 files.
+Totals: 821 ported, 1562 typetree only, 545 not ported, 2928 files.
 
 ## code
 
@@ -1567,7 +1567,7 @@ Totals: 819 ported, 1564 typetree only, 545 not ported, 2928 files.
 | mineral_doors.dm | ported | 11 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | mirror.dm | ported | 2 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | mop_bucket.dm | typetree only | 1 | - |
-| morgue.dm | ported | 8 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
+| morgue.dm | ported | 8 | [src/game/kitchen/carts.ts](../server/src/game/kitchen/carts.ts), [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
 | musician.dm | ported | 4 | [src/game/items/instruments.ts](../server/src/game/items/instruments.ts) |
 | noticeboard.dm | ported | 9 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | petrified_statue.dm | typetree only | 1 | - |
@@ -2995,9 +2995,9 @@ Totals: 819 ported, 1564 typetree only, 545 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | deep_fryer.dm | ported | 1 | [src/game/kitchen/machines.ts](../server/src/game/kitchen/machines.ts) |
-| food_cart.dm | typetree only | 1 | - |
+| food_cart.dm | ported | 1 | [src/game/kitchen/carts.ts](../server/src/game/kitchen/carts.ts) |
 | gibber.dm | ported | 2 | [src/game/kitchen/machines.ts](../server/src/game/kitchen/machines.ts) |
-| icecream_vat.dm | typetree only | 2 | - |
+| icecream_vat.dm | ported | 2 | [src/game/kitchen/carts.ts](../server/src/game/kitchen/carts.ts) |
 | microwave.dm | ported | 1 | [src/game/kitchen/kitchen.ts](../server/src/game/kitchen/kitchen.ts) |
 | monkeyrecycler.dm | ported | 1 | [src/game/research/xenobiology.ts](../server/src/game/research/xenobiology.ts) |
 | processor.dm | ported | 0 | [src/game/research/xenobiology.ts](../server/src/game/research/xenobiology.ts) |
