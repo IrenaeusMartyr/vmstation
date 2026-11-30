@@ -575,7 +575,7 @@ export class BurningExtract extends ActivatedExtract {
       case "black":
         if (!(user instanceof Living)) return "keep";
         user.visibleMessage(`<span class='danger'>${n} absorbs ${e(user.name)}, transforming them into a slime!</span>`);
-        if (user instanceof Human) shapeshiftInto(user, "/mob/living/simple_animal/slime/random");
+        if (user instanceof Human) shapeshiftInto(user, "/mob/living/simple_animal/slime/transformedslime");
         return;
       case "lightpink":
         user.visibleMessage(`<span class='danger'>${n} lets off a hypnotizing pink glow!</span>`);
