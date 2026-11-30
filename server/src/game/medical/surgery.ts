@@ -70,6 +70,8 @@ const PROCEDURES: Procedure[] = [
       // Also clears hypnosis and emagged clone pod directives, like curing a brain trauma in the original
       success: (t) => {
         t.adjustBrainLoss(-60);
+        // brain_surgery.dm: cure_all_traumas(TRAUMA_RESILIENCE_SURGERY)
+        world.events.emit("cureTraumas", t, 2);
         const tt = t as Human & { hypnosis?: string; cloneDirective?: string; hypnoTrance?: number };
         if (tt.hypnosis || tt.cloneDirective) t.toChat("<span class='notice'>The words burned into your mind fade away. You are free.</span>");
         tt.hypnosis = undefined;

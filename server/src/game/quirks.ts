@@ -16,6 +16,7 @@ import { addAddiction, addictionsOf } from "./reagents/addiction";
 import { REAGENTS } from "./reagents/holder";
 import { prob, pick, rand } from "./util";
 import { addMoodEvent, clearMoodEvent, moodOf } from "./mood";
+import { gainTrauma } from "./medical/traumas";
 
 /** MAX_QUIRKS: the most positive quirks one character can have */
 export const MAX_QUIRKS = 6;
@@ -246,9 +247,8 @@ const B: Record<string, Behaviour> = {
     },
   },
   "Paraplegic": {
-    add: (h) => void h.traits.add("paraplegic" as Trait),
-    // legs that don't work can't hold you up: out of the wheelchair you're on the floor
-    onProcess: (h) => { if (!h.buckledTo && !h.lying) h.setResting(true, true); },
+    // gain_trauma(/datum/brain_trauma/severe/paralysis/paraplegic, TRAUMA_RESILIENCE_ABSOLUTE)
+    add: (h) => void gainTrauma(h, "/datum/brain_trauma/severe/paralysis/paraplegic", 5),
     onSpawn: (h) => {
       if (h.buckledTo) { const b = h.buckledTo as { buckledMobs: unknown[] }; b.buckledMobs.splice(b.buckledMobs.indexOf(h), 1); h.buckledTo = null; }
       const t = h.getTurf();

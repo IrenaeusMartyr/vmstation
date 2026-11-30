@@ -1,0 +1,62 @@
+// brain traumas: gaining from brain damage, limits, behaviours, cures, the analyzer, paraplegic quirk
+import { test } from "node:test";
+import assert from "node:assert";
+
+process.env.VMSTATION_ENV = "testing";
+
+test("brain traumas", async () => {
+  const { bootGame } = await import("../src/game/index");
+  const { world } = await import("../src/engine/world");
+  const T = await import("../src/game/medical/traumas");
+  const Q = await import("../src/game/quirks");
+  await bootGame();
+  const t = [...world.level(world.stationZ)!.turfs].find((x: any) => x && x.isType("/turf/open/floor") && !x.isBlocked()) as any;
+  const h = world.spawn<any>("/mob/living/carbon/human", t);
+  h.toChat = () => {};
+  // heavy brain damage rolls traumas
+  const rnd = Math.random;
+  Math.random = () => 0;
+  h.adjustBrainLoss(150);
+  Math.random = rnd;
+  assert.ok(T.traumasOf(h).length >= 1, "brain damage caused traumas");
+  assert.ok(T.traumasOf(h).length >= 2, "a mild one and a severe or special one");
+  // brain surgery cures severe ones and below
+  world.events.emit("cureTraumas", h, 2);
+  assert.ok(T.traumasOf(h).every((x: any) => x.resilience > 2));
+
+  // aphasia swaps your languages for gibbering, curing gives them back
+  const a = T.gainTrauma(h, "/datum/brain_trauma/severe/aphasia")!;
+  assert.deepEqual(h.languages, ["aphasia"]);
+  T.cureTrauma(a);
+  assert.ok(h.languages.includes("galactic_common") && !h.languages.includes("aphasia"));
+  // tier limits: only 2 surgery-tier traumas at once
+  T.gainTrauma(h, "/datum/brain_trauma/severe/mute");
+  T.gainTrauma(h, "/datum/brain_trauma/severe/pacifism");
+  assert.equal(T.gainTrauma(h, "/datum/brain_trauma/severe/narcolepsy"), null);
+  assert.ok(h.hasTrait("mute") && h.hasTrait("pacifism"));
+  // expressive aphasia mangles long uncommon words
+  const ea = T.gainTrauma(h, "/datum/brain_trauma/mild/expressive_aphasia")!;
+  const out = { text: "the antidisestablishmentarianism" };
+  world.events.emit("modifySpeech", h, out);
+  assert.notEqual(out.text, "the antidisestablishmentarianism");
+  // neurine cures basic (mild) traumas
+  Math.random = () => 0;
+  world.events.emit("cureTraumaType", h, 1);
+  Math.random = rnd;
+  assert.ok(!T.traumasOf(h).includes(ea));
+  // the analyzer lists them
+  const lines: string[] = [];
+  world.events.emit("healthScan", h, lines);
+  assert.ok(lines.some((l) => l.includes("Cerebral traumas detected")));
+
+  // paraplegic quirk: permanent leg paralysis, can't walk
+  const p = world.spawn<any>("/mob/living/carbon/human", t);
+  p.toChat = () => {};
+  Q.addQuirk(p, "Paraplegic", false);
+  assert.ok(p.hasTrait("paralysis_l_leg") && p.hasTrait("paralysis_r_leg"));
+  const pre = { blocked: false };
+  world.events.emit("preMove", p, 1, pre);
+  assert.ok(pre.blocked);
+  world.events.emit("cureTraumas", p, 4);
+  assert.ok(p.hasTrait("paralysis_l_leg"), "absolute resilience survives even magic");
+});

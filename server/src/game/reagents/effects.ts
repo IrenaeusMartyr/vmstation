@@ -85,7 +85,7 @@ E("medicine/atropine", { life: (m) => { if (m.health < 0) { m.adjustToxLoss(-2 *
 E("medicine/ephedrine", { life: (m) => { m.adjustStaminaLoss(-1); m.stunnedUntil = Math.max(Date.now(), m.stunnedUntil - 1000); }, overdose: (m) => { if (prob(33)) { m.adjustToxLoss(1); m.losebreath++; } } });
 E("medicine/diphenhydramine", { life: (m) => { if (prob(10)) m.confused += 2; m.jitteriness = Math.max(0, m.jitteriness - 1); } });
 E("medicine/haloperidol", { life: (m) => { m.jitteriness = 0; m.dizziness = 0; m.adjustStaminaLoss(1); } });
-E("medicine/neurine", { life: (m) => { if (prob(15)) m.adjustBrainLoss(-2); } });
+E("medicine/neurine", { life: (m) => { if (prob(15)) world.events.emit("cureTraumaType", m, 1); } }); // neurine: cure_trauma_type(TRAUMA_RESILIENCE_BASIC)
 E("medicine/pen_acid", { life: (m, r, h) => { m.radiation -= Math.max(m.radiation - 500, 0) / 50; m.adjustToxLoss(-2 * REM); for (const o of [...h.list]) if (o.path !== r.path) h.remove(o.path, 2); } });
 E("medicine/insulin", { life: (m, r, h) => { h.remove("/datum/reagent/consumable/sugar", 3); } });
 E("medicine/strange_reagent", {

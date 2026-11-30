@@ -246,6 +246,12 @@ export function hearSay(speaker: Atom, text: string, language: string, mode: "sa
     let heard = text;
     if (mode === "whisper" && dist > 1) heard = heard.replace(/\S/g, (c) => (prob(60) ? "." : c));
     if (!m.understands(language)) heard = scramble(heard, language);
+    // COMSIG_MOVABLE_HEAR: brain traumas (mind echo) can change what a listener hears
+    if (m !== speaker) {
+      const hear = { text: heard };
+      world.events.emit("modifyHeard", m, speaker, hear);
+      heard = hear.text;
+    }
     const langIcon = languageIcon(language, m);
     const html = `<span class='game say'><span class='name'>${escapeHtml(speaker.name)}</span> ${langIcon}<span class='message'>${verb}, "${escapeHtml(heard)}"</span></span>`;
     // Silicons get read out with the robot voice (feature list: AI TTS)

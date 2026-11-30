@@ -100,7 +100,9 @@ Master.add(SSdrift);
 
 registerType("/obj/item/tank/jetpack", Jetpack);
 
-// the Paraplegic quirk's paralysis trauma: legs don't work. a wheelchair (handled before this hook) still moves you
+// paralysed legs (brain trauma paralysis, the Paraplegic quirk): no walking. you can still crawl, and a
+// wheelchair (handled before this hook) still moves you
 world.events.on("preMove", (m: Mob, _dir: number, out: { blocked: boolean }) => {
-  if ((m as { traits?: Set<string> }).traits?.has("paraplegic") && !m.buckledTo && !(m as { lying?: boolean }).lying) out.blocked = true;
+  const traits = (m as { traits?: Set<string> }).traits;
+  if (traits?.has("paralysis_l_leg") && traits.has("paralysis_r_leg") && !m.buckledTo && !(m as { lying?: boolean }).lying) out.blocked = true;
 });

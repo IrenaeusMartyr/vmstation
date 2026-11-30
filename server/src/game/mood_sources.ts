@@ -63,3 +63,4 @@ world.events.on("lifeEnvironment", (m: Mob) => {
 
 /** a generic COMSIG_ADD_MOOD_EVENT for code that can't import mood directly (food, items) */
 world.events.on("moodEvent", (m: Mob, category: string, type: string, param?: unknown) => addMoodEvent(m, category, type, param));
+world.events.on("clearMoodEvent", (m: Mob, category: string) => clearMoodEvent(m, category));

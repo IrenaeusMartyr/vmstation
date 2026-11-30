@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 493 ported, 1872 typetree only, 563 not ported, 2928 files.
+Totals: 497 ported, 1868 typetree only, 563 not ported, 2928 files.
 
 ## code
 
@@ -429,14 +429,14 @@ Totals: 493 ported, 1872 typetree only, 563 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| brain_trauma.dm | typetree only | 1 | - |
+| brain_trauma.dm | ported | 1 | [src/game/medical/traumas.ts](../server/src/game/medical/traumas.ts) |
 | creepy_trauma.dm | typetree only | 1 | - |
 | hypnosis.dm | typetree only | 1 | - |
 | imaginary_friend.dm | typetree only | 6 | - |
 | magic.dm | typetree only | 6 | - |
-| mild.dm | typetree only | 12 | - |
+| mild.dm | ported | 12 | [src/game/medical/traumas.ts](../server/src/game/medical/traumas.ts) |
 | phobia.dm | typetree only | 19 | - |
-| severe.dm | typetree only | 11 | - |
+| severe.dm | ported | 11 | [src/game/medical/traumas.ts](../server/src/game/medical/traumas.ts) |
 | special.dm | typetree only | 12 | - |
 | split_personality.dm | typetree only | 4 | - |
 
@@ -3400,7 +3400,7 @@ Totals: 493 ported, 1872 typetree only, 563 not ported, 2928 files.
 |---|---|---|---|
 | MMI.dm | ported | 2 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
 | brain.dm | typetree only | 1 | - |
-| brain_item.dm | ported | 2 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
+| brain_item.dm | ported | 2 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts), [src/game/medical/traumas.ts](../server/src/game/medical/traumas.ts) |
 | death.dm | not ported | 0 | - |
 | emote.dm | typetree only | 6 | - |
 | life.dm | not ported | 0 | - |
@@ -4643,7 +4643,7 @@ Totals: 493 ported, 1872 typetree only, 563 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | amputation.dm | typetree only | 2 | - |
-| brain_surgery.dm | typetree only | 2 | - |
+| brain_surgery.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | cavity_implant.dm | typetree only | 2 | - |
 | core_removal.dm | typetree only | 2 | - |
 | coronary_bypass.dm | typetree only | 3 | - |

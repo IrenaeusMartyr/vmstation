@@ -106,6 +106,7 @@ import "./botany/bees";
 import "./silicon/assembly";
 import "./botany/genes";
 import "./medical/organs";
+import "./medical/traumas";
 import "./combat/pins";
 import "./mobs/limbs";
 import "./reagents/special";

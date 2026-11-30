@@ -145,7 +145,10 @@ export class Living extends Mob {
     return amount;
   }
   adjustBrainLoss(amount: number) {
+    const prev = this.brainLoss;
     this.brainLoss = Math.max(0, Math.min(200, this.brainLoss + amount));
+    // the brain organ rolls for traumas on new damage (game/medical/traumas.ts)
+    if (this.brainLoss > prev) world.events.emit("brainDamaged", this, prev, this.brainLoss);
   }
 
   /** The generic "hurt this mob" function. zone is used by humans */
@@ -622,7 +625,10 @@ export class Living extends Mob {
     };
   }
 
+  /** set_screwyhud(): "healthy" (anosognosia) always shows full health */
+  screwyHud: "" | "healthy" = "";
   healthHud(): { state: string; value: number } {
+    if (this.screwyHud === "healthy" && this.stat !== Stat.Dead) return { state: "health0", value: 100 };
     if (this.stat === Stat.Dead) return { state: "health7", value: 0 };
     const pct = (this.health / this.maxHealth) * 100;
     const n = pct >= 100 ? 0 : pct > 80 ? 1 : pct > 60 ? 2 : pct > 40 ? 3 : pct > 20 ? 4 : pct > 0 ? 5 : 6;
