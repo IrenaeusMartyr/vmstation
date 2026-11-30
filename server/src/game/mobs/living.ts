@@ -76,7 +76,6 @@ export class Living extends Mob {
   bloodColor = "#a10808";
   /** Whether this mob can be pulled by a grab, or is too big */
   mobSize = 2;
-  /** "Ian has died." messages and the like */
   deathMessage = "seizes up and falls limp, their eyes dead and lifeless...";
   timeOfDeath = 0;
   /** Suicide flag, for the cloner to refuse */
