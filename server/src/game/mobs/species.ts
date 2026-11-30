@@ -236,6 +236,8 @@ add(base({
 add(base({
   id: "dwarf",
   name: "Lava Dwarf",
+  // og dwarves are humans with dwarfism: human limbs, squished (scaleY). there are no dwarf_* body sprites
+  limbsId: "human",
   useSkinTone: true,
   hasHair: true,
   roundstart: true,
