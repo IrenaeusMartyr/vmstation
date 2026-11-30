@@ -45,6 +45,7 @@ shown to u when u join if theres something new. newest stuff on top. the port it
 - **rscadd** hypnotic flash in the traitor uplink. flash someone and the next thing they hear becomes their top priority.
 - **rscadd** new research node: Synthflesh Cloning. pour 100u of synthflesh into a clone pod and it grows a healthy clone twice as fast.
 - **rscadd** emagged clone pods burn a directive of ur choosing into every clone they spit out. very ethical.
+- **rscadd** SURGERY. surgical drapes on someone lying down, pick a procedure, then scalpel/hemostat/retractor/saw/cautery in order. tend wounds, brain surgery (also cures hypnosis and emagged-clone directives), implant removal, lipoplasty, plastic surgery. operating tables work best.
 - **rscadd** diseases are real now. the virus crate's culture bottles make people sick, health analyzers spot infections, and the usual cures work. wear a mask.
 - **rscadd** the virus crate also comes with a culture of the Ancient Coronavirus, the bug that locked down the whole of old Earth. dont open it in the bar.
 - **rscadd** space is bigger: drift off the edge of the station and u end up in Deep Space, where the old russian DJ station is floating around.

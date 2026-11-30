@@ -39,7 +39,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | atmospherics (LINDA) | 🟡 | gas mixtures (all 13 gases), active-turf sharing, space venting, spacewind, plasma fires + hotspots, visible gas overlays. no excited groups / superconduction / pipe networks yet |
 | power (powernets, apcs, smes) | ✅ | smart cables -> powernets, apc cells/channels/auto shutoff, terminals, smes in/out, electrocution |
 | shuttles | 🟡 | template loading + rotation, docking ports, transit (hyperspace) level, emergency shuttle timeline (call/recall/dock/escape/round end, auto call), arrivals latejoin, crush at landing. cargo shuttle flights not wired yet |
-| z-levels beyond centcom + station (lavaland, space ruins) | ❌ | |
+| z-levels beyond centcom + station (lavaland, space ruins) | 🟡 | lavaland + Deep Space (DJ station). no random ruin placement |
 | explosions | ✅ | dev/heavy/light/flash, bomb cap from settings (raised), sounds + screen shake |
 
 ## web / infra
@@ -106,7 +106,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | hydroponics | 🟡 | trays (water/nutrients/weeds/toxicity, growth stages, harvest scaled by potency, repeat harvest, mutagen mutations), seed extractor, plant analyzer. no bees/biogenerator/genes yet |
 | atmospherics machines | 🟡 | tanks (internals), canisters (valve/release/tank), vents + scrubbers (act as if distro/waste are always fed), air alarms, fire alarms, firelocks auto-close, gas analyzer. pipes are visual only |
 | power machines (apc, smes, generators, engine) | 🟡 | apc (ui, id lock, cover, cell swap, emag), smes (ui), solars, pacman, cable coils/cutting. supermatter (simplified power/heat/damage/delamination + engineering radio warnings), emitters (anchor, id lock, beams), radiation collectors with plasma tanks |
-| medical (health analyzers, sleepers, cloning, defibs, surgery) | 🟡 | health analyzer, defibrillator (real cell, no infinite charge exploit from the issue list, emag harm-zap, ghost alert), sleepers, dna scanner + cloning console + cloning pod. no surgery/cryo/med huds yet |
+| medical (health analyzers, sleepers, cloning, defibs, surgery) | 🟡 | health analyzer, defibrillator (real cell, no infinite charge exploit from the issue list, emag harm-zap, ghost alert), sleepers, dna scanner + cloning console + cloning pod. surgery (drapes + steps, tend wounds, brain surgery, implant removal, lipoplasty, plastic surgery; surface/awake modifiers). no organs/limbs/cryo/med huds yet |
 | station consoles | ✅ | crew monitor (suit sensors), camera consoles (view jumps to cameras), security + medical records (criminal status, crimes, notes, quirks in med records from the issue list) |
 | security (cuffs, batons, flashes, guns, projectiles) | 🟡 | projectiles (armor, stuns, stamina), energy guns (cells, fire modes, charge overlays), ballistic guns (mags, chambering, speedloaders), stun batons, handcuffs (+resisting out), flashes (burnout, protection), flashbangs, grenades. no firing pins/sec huds yet |
 | research (R&D, protolathe, techwebs) | 🟡 | 111 techweb nodes + 771 designs from the typetree, research points from servers, R&D console, protolathe/circuit imprinter/autolathe (materials, recycling), destructive analyzer. no departmental lathes restrictions/boosts/experiments yet |
@@ -118,7 +118,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | vending machines | ✅ | all vendors from typetree product lists, prices paid from id accounts, contraband/premium, emag, slogans, restock |
 | economy | 🟡 | id bank accounts, paychecks every 5 min, vending charges. no cargo budget yet |
 | paperwork / library | ✅ | REFACTORED (feature list): paper is markdown with fonts/sizes/bold/italic/headers/signatures, stamps placed where u click. books, binding, bookcases, library computer with the db archive (search/print/upload) |
-| telecomms / radio | ❌ | |
+| telecomms / radio | 🟡 | headsets, intercoms, channels, radio goes down when telecomms loses power. no telecomms machine chain/scripting |
 | simple animals | 🟡 | shared brain: wander, chatter, hostile targeting/melee/smashing, pets, butchering. carp/mice/ian etc all from typetree |
 | diseases / virology | 🟡 | stages, symptoms, airborne/contact/blood spread, cure reagents, health analyzer readout, culture bottles (cold, flu, random), ancient coronavirus (feature list). no advanced disease symptom mixing / pandemic machine yet |
 | chaplain / religion | 🟡 | REFACTORED to newer tg sects (feature list): Puritanism, Technophile, Ever-Burning Candle, Greedy God, favor, offerings, altar rites. bibles heal/bonk |

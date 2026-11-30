@@ -3,4 +3,4 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export VMSTATION_ENV=testing
-cd server && npx tsx --test test/*.test.ts
+cd server && npx tsx --test --test-force-exit test/*.test.ts
