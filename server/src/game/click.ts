@@ -124,9 +124,12 @@ function toolAct(item: Item, user: Mob, target: Atom): boolean {
   const handler = (target as any)[fn];
   if (typeof handler === "function") {
     const r = handler.call(target, user, item);
-    return r === true || r instanceof Promise;
+    if (r === true || r instanceof Promise) return true;
   }
-  return false;
+  // generic fallbacks (machine deconstruction etc) for anything that didn't handle the tool itself
+  const out = { handled: false };
+  if (item.toolBehaviour === "crowbar") world.events.emit("machineCrowbar", target, user, out);
+  return out.handled;
 }
 
 /** clicking something next to u with an empty hand */

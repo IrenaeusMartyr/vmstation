@@ -1,0 +1,488 @@
+// building and unbuilding machines. ported from machinery/constructable_frame.dm, computer/buildandrepair.dm,
+// items/circuitboards/circuitboard.dm and the default_deconstruction_* procs in machinery/_machinery.dm.
+// metal -> frame -> cable -> board -> parts -> screwdriver -> a brand new machine. and back again with a crowbar
+import { world } from "../../engine/world";
+import { escapeHtml, type Atom } from "../../engine/atom";
+import type { Mob } from "../../engine/mob";
+import { Item } from "../../engine/item";
+import { registerType } from "../../engine/registry";
+import { initial, typeExists } from "../../engine/typetree";
+import { Structure } from "../objects/structures";
+import { Machinery, BROKEN } from "./machinery";
+import { Stack } from "../items/items";
+import { Storage } from "../items/storage";
+import { log, LogCategory } from "../../log";
+
+const pathOf = (v: unknown): string | null => (typeof v === "string" ? v : ((v as { $type?: string } | null)?.$type ?? null));
+type Counts = Record<string, number>;
+function reqOf(board: string): Counts {
+  const r = initial<Record<string, number>>(board, "reqComponents");
+  return r && typeof r === "object" ? { ...r } : {};
+}
+
+// ---- circuit boards ----
+export class Circuitboard extends Item {
+  override type = "/obj/item/circuitboard";
+  buildPath: unknown = null;
+  get build() {
+    return pathOf(this.buildPath);
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    const req = reqOf(this.type);
+    const nice = Object.entries(req).filter(([, n]) => n).map(([p, n]) => `${n} ${initial<string>(p, "name") ?? p}`);
+    if (nice.length) l.push(`<span class='notice'>Required components: ${escapeHtml(nice.join(", "))}.</span>`);
+    return l;
+  }
+}
+
+// ---- component parts: what's inside a machine. generated lazily from the board's defaults ----
+const parts = new WeakMap<Machinery, Item[]>();
+export function componentParts(m: Machinery): Item[] {
+  let p = parts.get(m);
+  if (p) return p;
+  p = [];
+  const board = m.circuit;
+  if (board && board.startsWith("/obj/item/circuitboard/machine")) {
+    const def = (initial<Record<string, unknown>>(board, "defComponents") ?? {}) as Record<string, unknown>;
+    for (const [path, n] of Object.entries(reqOf(board))) {
+      if (!n) continue;
+      const use = pathOf(def[path]) ?? path;
+      if (!typeExists(use)) continue;
+      if (use.startsWith("/obj/item/stack")) {
+        const s = world.spawn<Stack>(use, null);
+        s.amount = n;
+        p.push(s);
+      } else for (let i = 0; i < n; i++) p.push(world.spawn<Item>(use, null));
+    }
+  }
+  parts.set(m, p);
+  return p;
+}
+/** og get_part_rating, summed over parts of a kind (for RefreshParts) */
+export function partRating(m: Machinery, base: string): number {
+  return componentParts(m).filter((i) => i.isType(base)).reduce((a, i) => a + (Number(initial(i.type, "rating")) || 1), 0);
+}
+
+/** crowbar a machine with its panel open: frame + board + parts on the floor */
+export function deconstructMachine(m: Machinery, user: Mob | null) {
+  const t = m.getTurf();
+  if (!t || m.destroyed) return;
+  const inside = componentParts(m);
+  (m as Machinery & { onDeconstruction?(): void }).onDeconstruction?.();
+  const frame = world.spawn<MachineFrame>("/obj/structure/frame/machine", t);
+  frame.anchored = m.anchored;
+  frame.frameState = 2;
+  frame.updateIcon();
+  if (m.circuit && typeExists(m.circuit)) world.spawn(m.circuit, t);
+  for (const i of inside) i.forceMove(t);
+  parts.delete(m);
+  // anything else in the machine (occupants, beakers) falls out too
+  for (const c of [...m.contents]) (c as Atom & { forceMove(x: Atom): void }).forceMove(t);
+  log(LogCategory.Game, `${user?.ckey ?? "?"} deconstructed ${m.name} (${m.type}) at ${t.x},${t.y},${t.z}`);
+  m.qdel();
+}
+
+// ---- machine frame ----
+export class MachineFrame extends Structure {
+  override type = "/obj/structure/frame/machine";
+  frameState = 1;
+  circuit: Circuitboard | null = null;
+  req: Counts = {};
+  components: Item[] = [];
+  override updateIconState() {
+    this.iconState = ["box_0", "box_0", "box_1", "box_2"][this.frameState] ?? "box_0";
+  }
+  needed() {
+    return Object.values(this.req).reduce((a, n) => a + n, 0);
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (this.circuit) l.push(`It has ${escapeHtml(this.circuit.name)} installed.`);
+    if (this.frameState === 3) {
+      const need = Object.entries(this.req).filter(([, n]) => n > 0).map(([p, n]) => `${n} ${initial<string>(p, "singularName") ?? initial<string>(p, "name") ?? p}${n === 1 ? "" : "s"}`);
+      l.push(need.length ? `It requires ${escapeHtml(need.join(", "))}.` : "It does not require any more components.");
+    }
+    return l;
+  }
+  override async attackBy(item: Item, user: Mob) {
+    const say = (m: string) => user.toChat(`<span class='notice'>${m}</span>`);
+    switch (this.frameState) {
+      case 1:
+        if (item instanceof Circuitboard) return user.toChat("<span class='warning'>The frame needs wiring first!</span>"), true;
+        if (item.isType("/obj/item/stack/cable_coil")) {
+          const c = item as Stack;
+          if (c.amount < 5) return user.toChat("<span class='warning'>You need five lengths of cable to wire the frame!</span>"), true;
+          say("You start to add cables to the frame...");
+          if (!(await user.doAfter(20, this)) || this.frameState !== 1 || !c.use(5)) return true;
+          say("You add cables to the frame.");
+          this.frameState = 2;
+          this.updateIcon();
+          return true;
+        }
+        if (item.isTool("screwdriver") && !this.anchored) {
+          user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} disassembles the frame.</span>`, "<span class='notice'>You start to disassemble the frame...</span>");
+          if (!(await item.useTool(this, user, 40, 50)) || this.frameState !== 1) return true;
+          say("You disassemble the frame.");
+          spawnStack("/obj/item/stack/sheet/metal", this.getTurf(), 5);
+          this.qdel();
+          return true;
+        }
+        if (item.isTool("wrench")) return this.wrench(item, user), true;
+        break;
+      case 2:
+        if (item.isTool("wrench")) return this.wrench(item, user), true;
+        if (item instanceof Circuitboard) {
+          if (!item.isType("/obj/item/circuitboard/machine")) return user.toChat("<span class='warning'>This frame does not accept circuit boards of this type!</span>"), true;
+          if (!this.anchored && initial(item.type, "needsAnchored") !== false && initial(item.type, "needsAnchored") !== 0) return user.toChat("<span class='warning'>The frame needs to be secured first!</span>"), true;
+          if (!user.transferItemTo(item, this)) return true;
+          this.playSound("sound/items/deconstruct.ogg", 50, true);
+          say("You add the circuit board to the frame.");
+          this.circuit = item;
+          this.req = reqOf(item.type);
+          this.components = [];
+          this.frameState = 3;
+          this.updateIcon();
+          return true;
+        }
+        if (item.isTool("wirecutter")) {
+          item.playSound("sound/items/wirecutter.ogg", 50, true);
+          say("You remove the cables.");
+          this.frameState = 1;
+          this.updateIcon();
+          spawnStack("/obj/item/stack/cable_coil", this.getTurf(), 5);
+          return true;
+        }
+        break;
+      case 3:
+        if (item.isTool("crowbar")) {
+          item.playSound("sound/items/crowbar.ogg", 50, true);
+          const t = this.getTurf();
+          this.circuit?.forceMove(t);
+          for (const c of this.components) c.forceMove(t);
+          say(this.components.length ? "You remove the circuit board and other components." : "You remove the circuit board.");
+          this.circuit = null;
+          this.components = [];
+          this.req = {};
+          this.frameState = 2;
+          this.updateIcon();
+          return true;
+        }
+        if (item.isTool("wrench") && this.circuit && initial(this.circuit.type, "needsAnchored") === false) return this.wrench(item, user), true;
+        if (item.isTool("screwdriver")) {
+          if (this.needed() > 0) return say("The frame is missing components."), true;
+          item.playSound("sound/items/screwdriver.ogg", 50, true);
+          this.finish(user);
+          return true;
+        }
+        if (item instanceof PartReplacer) return this.rped(item, user), true;
+        if (this.needed() > 0) {
+          for (const path of Object.keys(this.req)) {
+            if (this.req[path] <= 0 || !item.isType(path)) continue;
+            if (item instanceof Stack) {
+              const n = Math.min(item.amount, this.req[path]);
+              if (!n || !item.use(n)) return true;
+              const have = this.components.find((c): c is Stack => c instanceof Stack && c.stackType === item.stackType);
+              if (have) have.add(n);
+              else this.components.push(spawnStack(item.stackType, this, n));
+              this.req[path] -= n;
+            } else {
+              if (!user.transferItemTo(item, this)) return true;
+              this.components.push(item);
+              this.req[path]--;
+            }
+            say(`You add ${escapeHtml(item.name)} to the frame.`);
+            return true;
+          }
+          if (user.intent !== "harm") return user.toChat("<span class='warning'>You cannot add that to the machine!</span>"), true;
+        }
+        break;
+    }
+    return super.attackBy(item, user);
+  }
+  async wrench(item: Item, user: Mob) {
+    user.toChat(`<span class='notice'>You start ${this.anchored ? "un" : ""}securing ${escapeHtml(this.name)}...</span>`);
+    if (!(await item.useTool(this, user, 40, 75))) return;
+    this.anchored = !this.anchored;
+    user.toChat(`<span class='notice'>You ${this.anchored ? "" : "un"}secure ${escapeHtml(this.name)}.</span>`);
+  }
+  /** og: the RPED dumps whatever fits, best parts first */
+  rped(r: PartReplacer, user: Mob) {
+    const pool = [...r.contents].filter((c): c is Item => c instanceof Item).sort((a, b) => (Number(initial(b.type, "rating")) || 0) - (Number(initial(a.type, "rating")) || 0));
+    let any = false;
+    for (const path of Object.keys(this.req)) {
+      while (this.req[path] > 0) {
+        const part = pool.find((p) => p.isType(path) && !p.destroyed && p.loc === r);
+        if (!part) break;
+        if (part instanceof Stack) {
+          const n = Math.min(part.amount, this.req[path]);
+          part.use(n);
+          this.components.push(spawnStack(part.stackType, this, n));
+          this.req[path] -= n;
+        } else {
+          part.forceMove(this);
+          this.components.push(part);
+          this.req[path]--;
+        }
+        user.toChat(`<span class='notice'>${escapeHtml(part.name)} applied.</span>`);
+        any = true;
+      }
+    }
+    if (any) r.playSound("sound/items/rped.ogg", 40, true);
+  }
+  finish(user: Mob) {
+    const t = this.getTurf();
+    const build = this.circuit?.build;
+    if (!t || !build || !typeExists(build)) return;
+    const m = world.spawn<Machinery>(build, t, { anchored: this.anchored });
+    m.anchored = this.anchored;
+    m.circuit = this.circuit!.type;
+    for (const c of this.components) c.forceMove(null);
+    parts.set(m, this.components);
+    this.circuit!.qdel();
+    (m as Machinery & { onConstruction?(): void }).onConstruction?.();
+    (m as Machinery & { refreshParts?(): void }).refreshParts?.();
+    log(LogCategory.Game, `${user.ckey} built ${m.name} (${build}) at ${t.x},${t.y},${t.z}`);
+    this.circuit = null;
+    this.components = [];
+    this.qdel();
+  }
+  override deconstruct() {
+    const t = this.getTurf();
+    if (t) {
+      spawnStack("/obj/item/stack/sheet/metal", t, 5);
+      if (this.frameState >= 2) spawnStack("/obj/item/stack/cable_coil", t, 5);
+      this.circuit?.forceMove(t);
+      for (const c of this.components) c.forceMove(t);
+    }
+    this.qdel();
+  }
+}
+
+function spawnStack(path: string, loc: Atom | null, n: number): Stack {
+  const s = world.spawn<Stack>(path, loc);
+  s.amount = n;
+  s.updateIcon();
+  return s;
+}
+
+// ---- computer frame ----
+export class ComputerFrame extends Structure {
+  override type = "/obj/structure/frame/computer";
+  frameState = 0;
+  circuit: Circuitboard | null = null;
+  override updateIconState() {
+    this.iconState = String(this.frameState === 1 && !this.circuit ? 0 : this.frameState);
+  }
+  override async attackBy(item: Item, user: Mob) {
+    const say = (m: string) => user.toChat(`<span class='notice'>${m}</span>`);
+    const set = (s: number) => ((this.frameState = s), this.updateIcon());
+    switch (this.frameState) {
+      case 0:
+        if (item.isTool("wrench")) {
+          say("You start wrenching the frame into place...");
+          if (!(await item.useTool(this, user, 20, 50)) || this.frameState !== 0) return true;
+          say("You wrench the frame into place.");
+          this.anchored = true;
+          set(1);
+          return true;
+        }
+        if (item.isTool("welder")) {
+          say("You start deconstructing the frame...");
+          if (!(await item.useTool(this, user, 20, 50)) || this.frameState !== 0) return true;
+          say("You deconstruct the frame.");
+          spawnStack("/obj/item/stack/sheet/metal", this.getTurf(), 5);
+          this.qdel();
+          return true;
+        }
+        break;
+      case 1:
+        if (item.isTool("wrench") && !this.circuit) {
+          say("You start to unfasten the frame...");
+          if (!(await item.useTool(this, user, 20, 50))) return true;
+          say("You unfasten the frame.");
+          this.anchored = false;
+          set(0);
+          return true;
+        }
+        if (item instanceof Circuitboard && !this.circuit) {
+          if (!item.isType("/obj/item/circuitboard/computer")) return user.toChat("<span class='warning'>This frame does not accept circuit boards of this type!</span>"), true;
+          if (!user.transferItemTo(item, this)) return true;
+          this.playSound("sound/items/deconstruct.ogg", 50, true);
+          say(`You place ${escapeHtml(item.name)} inside the frame.`);
+          this.circuit = item;
+          set(1);
+          return true;
+        }
+        if (item.isTool("screwdriver") && this.circuit) {
+          say(`You screw ${escapeHtml(this.circuit.name)} into place.`);
+          set(2);
+          return true;
+        }
+        if (item.isTool("crowbar") && this.circuit) {
+          say(`You remove ${escapeHtml(this.circuit.name)}.`);
+          this.circuit.forceMove(this.getTurf());
+          this.circuit = null;
+          set(1);
+          return true;
+        }
+        break;
+      case 2:
+        if (item.isTool("screwdriver")) {
+          say("You unfasten the circuit board.");
+          set(1);
+          return true;
+        }
+        if (item.isType("/obj/item/stack/cable_coil")) {
+          const c = item as Stack;
+          if (c.amount < 5) return user.toChat("<span class='warning'>You need five lengths of cable to wire the frame!</span>"), true;
+          say("You start adding cables to the frame...");
+          if (!(await user.doAfter(20, this)) || this.frameState !== 2 || !c.use(5)) return true;
+          say("You add cables to the frame.");
+          set(3);
+          return true;
+        }
+        break;
+      case 3:
+        if (item.isTool("wirecutter")) {
+          say("You remove the cables.");
+          spawnStack("/obj/item/stack/cable_coil", this.getTurf(), 5);
+          set(2);
+          return true;
+        }
+        if (item.isType("/obj/item/stack/sheet/glass")) {
+          const g = item as Stack;
+          if (g.amount < 2) return user.toChat("<span class='warning'>You need two sheets of glass for this!</span>"), true;
+          this.playSound("sound/items/deconstruct.ogg", 50, true);
+          say("You start to put in the glass panel...");
+          if (!(await user.doAfter(20, this)) || this.frameState !== 3 || !g.use(2)) return true;
+          say("You put in the glass panel.");
+          set(4);
+          return true;
+        }
+        break;
+      case 4:
+        if (item.isTool("crowbar")) {
+          say("You remove the glass panel.");
+          spawnStack("/obj/item/stack/sheet/glass", this.getTurf(), 2);
+          set(3);
+          return true;
+        }
+        if (item.isTool("screwdriver")) {
+          say("You connect the monitor.");
+          this.finish(user);
+          return true;
+        }
+        break;
+    }
+    return super.attackBy(item, user);
+  }
+  altClick(user: Mob) {
+    if (this.anchored) return user.toChat("<span class='warning'>You must unwrench the frame before rotating it!</span>"), true;
+    this.dir = ({ 1: 4, 4: 2, 2: 8, 8: 1 } as Record<number, number>)[this.dir] ?? 2;
+    return true;
+  }
+  finish(user: Mob) {
+    const t = this.getTurf();
+    const build = this.circuit?.build;
+    if (!t || !build || !typeExists(build)) return;
+    const c = world.spawn<Machinery>(build, t);
+    c.dir = this.dir;
+    c.circuit = this.circuit!.type;
+    c.updateIcon();
+    this.circuit!.qdel();
+    log(LogCategory.Game, `${user.ckey} built ${c.name} (${build}) at ${t.x},${t.y},${t.z}`);
+    this.qdel();
+  }
+  override deconstruct() {
+    const t = this.getTurf();
+    if (t) {
+      spawnStack("/obj/item/stack/sheet/metal", t, 5);
+      if (this.frameState === 4) for (let i = 0; i < 2; i++) world.spawn("/obj/item/shard", t);
+      if (this.frameState >= 3) spawnStack("/obj/item/stack/cable_coil", t, 5);
+      this.circuit?.forceMove(t);
+    }
+    this.qdel();
+  }
+}
+
+/** og computer/deconstruct: the frame keeps the board, and the glass unless the screen was smashed */
+export function deconstructComputer(m: Machinery, user: Mob | null) {
+  const t = m.getTurf();
+  if (!t) return;
+  const f = world.spawn<ComputerFrame>("/obj/structure/frame/computer", t);
+  f.dir = m.dir;
+  f.anchored = true;
+  if (m.circuit && typeExists(m.circuit)) f.circuit = world.spawn<Circuitboard>(m.circuit, f);
+  if (m.stat & BROKEN) {
+    user?.toChat("<span class='notice'>The broken glass falls out.</span>");
+    world.spawn("/obj/item/shard", t);
+    world.spawn("/obj/item/shard", t);
+    f.frameState = 3;
+  } else {
+    user?.toChat("<span class='notice'>You disconnect the monitor.</span>");
+    f.frameState = 4;
+  }
+  f.updateIcon();
+  for (const c of [...m.contents]) (c as Atom & { forceMove(x: Atom): void }).forceMove(t);
+  log(LogCategory.Game, `${user?.ckey ?? "?"} deconstructed ${m.name} (${m.type}) at ${t.x},${t.y},${t.z}`);
+  m.qdel();
+}
+
+// ---- the RPED ----
+export class PartReplacer extends Storage {
+  override type = "/obj/item/storage/part_replacer";
+  override applyStorageDefaults() {
+    this.canHold = ["/obj/item/stock_parts"];
+    this.storageSlots = this.isType("/obj/item/storage/part_replacer/bluespace") ? 400 : 50;
+    this.maxCombinedWClass = this.storageSlots * 2;
+  }
+  get fromDistance() {
+    return this.isType("/obj/item/storage/part_replacer/bluespace");
+  }
+  /** og exchange_parts: swap in anything better than what the machine has */
+  exchange(m: Machinery, user: Mob) {
+    if (!m.circuit?.startsWith("/obj/item/circuitboard/machine")) return false;
+    const inside = componentParts(m);
+    if (!m.panelOpen && !this.fromDistance) {
+      user.toChat(`<span class='notice'>It contains the following parts: ${escapeHtml(inside.map((i) => i.name).join(", ") || "nothing")}.</span>`);
+      return true;
+    }
+    let swapped = false;
+    const req = Object.keys(reqOf(m.circuit));
+    for (const [idx, a] of inside.entries()) {
+      const base = req.find((p) => a.isType(p));
+      if (!base || a instanceof Stack) continue;
+      const rating = (i: Item) => Number(initial(i.type, "rating")) || 0;
+      const better = [...this.contents].filter((b): b is Item => b instanceof Item && b.isType(base) && rating(b) > rating(a)).sort((x, y) => rating(y) - rating(x))[0];
+      if (!better) continue;
+      better.forceMove(null);
+      inside[idx] = better;
+      a.forceMove(this);
+      user.toChat(`<span class='notice'>${escapeHtml(a.name)} replaced with ${escapeHtml(better.name)}.</span>`);
+      swapped = true;
+    }
+    (m as Machinery & { refreshParts?(): void }).refreshParts?.();
+    if (swapped) this.playSound("sound/items/rped.ogg", 40, true);
+    return true;
+  }
+  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
+    if ((proximity || this.fromDistance) && target instanceof Machinery) this.exchange(target, user);
+  }
+}
+
+// machines get the crowbar + RPED handling through these hooks (machinery.ts emits them)
+world.events.on("machineCrowbar", (m: Atom, user: Mob, out: { handled: boolean }) => {
+  if (!(m instanceof Machinery) || !m.panelOpen || !m.circuit?.startsWith("/obj/item/circuitboard/machine")) return;
+  out.handled = true;
+  m.playSound("sound/items/crowbar.ogg", 50, true);
+  deconstructMachine(m, user);
+});
+world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
+  if (item instanceof PartReplacer && target instanceof Machinery && user.adjacent(target) && item.exchange(target, user)) out.handled = true;
+});
+
+registerType("/obj/item/circuitboard", Circuitboard);
+registerType("/obj/structure/frame/machine", MachineFrame);
+registerType("/obj/structure/frame/computer", ComputerFrame);
+registerType("/obj/item/storage/part_replacer", PartReplacer);

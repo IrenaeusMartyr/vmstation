@@ -1,6 +1,7 @@
 // /obj/machinery/computer - the consoles. frame + keyboard + glowy screen overlays like the og
 import type { Overlay } from "@vmstation/shared";
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
+import { deconstructComputer } from "./construction";
 import { registerType } from "../../engine/registry";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
@@ -36,13 +37,8 @@ export class Computer extends Machinery {
     if (!this.circuit) return false;
     user.toChat(`<span class='notice'>You start to disconnect the monitor...</span>`);
     if (!(await tool.useTool(this, user, 20, 50)) || this.destroyed) return true;
-    const t = this.getTurf();
-    if (t) {
-      world.spawn("/obj/structure/frame/computer", t);
-      world.spawn(this.circuit, t);
-    }
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} disassembles ${escapeHtml(this.name)}.</span>`);
-    this.qdel();
+    deconstructComputer(this, user);
     return true;
   }
 }
