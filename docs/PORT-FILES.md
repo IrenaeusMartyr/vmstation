@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 825 ported, 1558 typetree only, 545 not ported, 2928 files.
+Totals: 828 ported, 1555 typetree only, 545 not ported, 2928 files.
 
 ## code
 
@@ -1544,7 +1544,7 @@ Totals: 825 ported, 1558 typetree only, 545 not ported, 2928 files.
 | false_walls.dm | ported | 15 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 | fence.dm | typetree only | 8 | - |
 | fireaxe.dm | ported | 1 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
-| fireplace.dm | typetree only | 1 | - |
+| fireplace.dm | ported | 1 | [src/game/objects/hearths.ts](../server/src/game/objects/hearths.ts) |
 | flora.dm | ported | 48 | [src/game/objects/flora.ts](../server/src/game/objects/flora.ts) |
 | fluff.dm | typetree only | 35 | - |
 | fugitive_role_spawners.dm | typetree only | 7 | - |
@@ -1574,7 +1574,7 @@ Totals: 825 ported, 1558 typetree only, 545 not ported, 2928 files.
 | plasticflaps.dm | ported | 2 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | reflector.dm | ported | 10 | [src/game/objects/shields.ts](../server/src/game/objects/shields.ts) |
 | safe.dm | ported | 2 | [src/game/objects/safes_and_gym.ts](../server/src/game/objects/safes_and_gym.ts) |
-| showcase.dm | typetree only | 15 | - |
+| showcase.dm | ported | 15 | [src/game/objects/hearths.ts](../server/src/game/objects/hearths.ts) |
 | shower.dm | ported | 2 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
 | spawner.dm | typetree only | 10 | - |
 | spirit_board.dm | typetree only | 1 | - |
@@ -3057,7 +3057,7 @@ Totals: 825 ported, 1558 typetree only, 545 not ported, 2928 files.
 | area_copy.dm | ported | 0 | [src/game/machinery/holodeck.ts](../server/src/game/machinery/holodeck.ts) |
 | computer.dm | ported | 1 | [src/game/machinery/holodeck.ts](../server/src/game/machinery/holodeck.ts) |
 | holo_effect.dm | ported | 8 | [src/game/machinery/holodeck.ts](../server/src/game/machinery/holodeck.ts) |
-| items.dm | ported | 9 | [src/game/machinery/holodeck.ts](../server/src/game/machinery/holodeck.ts) |
+| items.dm | ported | 9 | [src/game/machinery/holodeck.ts](../server/src/game/machinery/holodeck.ts), [src/game/objects/hearths.ts](../server/src/game/objects/hearths.ts) |
 | mobs.dm | ported | 1 | [src/game/machinery/holodeck.ts](../server/src/game/machinery/holodeck.ts) |
 | turfs.dm | ported | 16 | [src/game/machinery/holodeck.ts](../server/src/game/machinery/holodeck.ts) |
 
@@ -3122,7 +3122,7 @@ Totals: 825 ported, 1558 typetree only, 545 not ported, 2928 files.
 | tea_coffee.dm | typetree only | 8 | - |
 | tobacco.dm | typetree only | 4 | - |
 | tomato.dm | typetree only | 10 | - |
-| towercap.dm | typetree only | 10 | - |
+| towercap.dm | ported | 10 | [src/game/objects/hearths.ts](../server/src/game/objects/hearths.ts) |
 
 ## code/modules/jobs
 
