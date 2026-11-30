@@ -44,9 +44,9 @@ test("space ninja", async () => {
   // Stealth costs power and makes you hard to see
   suit.toggleStealth();
   assert.ok(suit.stealth && h.alpha === 50, "cloaked");
-  const charge = suit.cell.charge;
+  const charge = suit.cell!.charge;
   suit.tick();
-  assert.ok(suit.cell.charge < charge, "costs energy");
+  assert.ok(suit.cell!.charge < charge, "costs energy");
   suit.cancelStealth();
   assert.equal(h.alpha, 255);
 
@@ -58,17 +58,17 @@ test("space ninja", async () => {
   // Draining an APC with the gloves
   const apc = [...world.atoms.values()].find((a: any) => a.isType("/obj/machinery/power/apc") && a.hasCell && a.cellCharge > 500) as any;
   assert.ok(apc, "an apc to drain");
-  suit.gloves.canDrain = true;
-  suit.cell.charge = 0;
+  suit.gloves!.canDrain = true;
+  suit.cell!.charge = 0;
   const before = apc.cellCharge;
-  await suit.gloves.touch(apc, h, suit);
-  assert.ok(apc.cellCharge < before && suit.cell.charge > 0, "power stolen");
+  await suit.gloves!.touch(apc, h, suit);
+  assert.ok(apc.cellCharge < before && suit.cell!.charge > 0, "power stolen");
   assert.ok(apc.emagged && !apc.locked, "and the APC hacked open");
 
   // The energy net carries a victim off to the holding facility
   const victim = world.spawn<any>("/mob/living/carbon/human", at(2));
   victim.client = stub();
-  suit.cell.charge = 9000;
+  suit.cell!.charge = 9000;
   suit.cooldown = 0;
   suit.net(victim);
   const net = at(2).contents.find((c: any) => c instanceof ninja.EnergyNet);
