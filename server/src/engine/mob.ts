@@ -241,6 +241,13 @@ export class Mob extends Movable {
   /** The player pressed a direction. Walk, or wiggle in whatever we're stuck in */
   relayMove(dir: number) {
     const now = Date.now();
+    // camera_advanced remote control: the keys move the remote eye instead of us
+    const remote = this.eye as (Atom & { remoteMove?(user: Mob, dir: number): void }) | null;
+    if (remote?.remoteMove) {
+      remote.remoteMove(this, dir);
+      this.nextStep = now + 50;
+      return;
+    }
     // Watching a camera? Walking snaps your view back to yourself
     if (this.eye && this.eye.isType("/obj/machinery/camera")) {
       this.eye = null;

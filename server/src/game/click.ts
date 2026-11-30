@@ -31,6 +31,12 @@ export interface ClickParams {
 export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
   // Clicking stuff we can't even see is how wallhacks work. No
   if (!canSeeForClick(mob, target)) return;
+  // remote consoles (the xenobiology camera console) get every click first, modifiers included
+  if ((mob.eye as { remoteMove?: unknown } | null)?.remoteMove) {
+    const pre = { handled: false };
+    world.events.emit("remoteClick", mob, target, params, pre);
+    if (pre.handled) return;
+  }
 
   if (params.button === "middle") {
     if (params.shift) return pointAt(mob, target);

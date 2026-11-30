@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 492 ported, 1873 typetree only, 563 not ported, 2928 files.
+Totals: 493 ported, 1872 typetree only, 563 not ported, 2928 files.
 
 ## code
 
@@ -4476,7 +4476,7 @@ Totals: 492 ported, 1873 typetree only, 563 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| xenobio_camera.dm | typetree only | 9 | - |
+| xenobio_camera.dm | ported | 9 | [src/game/research/xenobio_console.ts](../server/src/game/research/xenobio_console.ts) |
 | xenobiology.dm | ported | 40 | [src/game/research/xenobiology.ts](../server/src/game/research/xenobiology.ts) |
 
 ## code/modules/research/xenobiology/crossbreeding
