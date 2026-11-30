@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 594 ported, 1775 typetree only, 559 not ported, 2928 files.
+Totals: 596 ported, 1773 typetree only, 559 not ported, 2928 files.
 
 ## code
 
@@ -945,7 +945,7 @@ Totals: 594 ported, 1775 typetree only, 559 not ported, 2928 files.
 | hologram.dm | ported | 4 | [src/game/silicon/holopad.ts](../server/src/game/silicon/holopad.ts) |
 | igniter.dm | ported | 7 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
 | iv_drip.dm | ported | 2 | [src/game/medical/ivdrip.ts](../server/src/game/medical/ivdrip.ts) |
-| launch_pad.dm | typetree only | 4 | - |
+| launch_pad.dm | ported | 4 | [src/game/machinery/launchpad.ts](../server/src/game/machinery/launchpad.ts) |
 | lightswitch.dm | ported | 1 | [src/game/machinery/lights.ts](../server/src/game/machinery/lights.ts) |
 | limbgrower.dm | typetree only | 1 | - |
 | magnet.dm | typetree only | 2 | - |
@@ -1000,7 +1000,7 @@ Totals: 594 ported, 1775 typetree only, 559 not ported, 2928 files.
 | communications.dm | ported | 2 | [src/game/machinery/comms.ts](../server/src/game/machinery/comms.ts) |
 | crew.dm | ported | 3 | [src/game/machinery/consoles.ts](../server/src/game/machinery/consoles.ts) |
 | dna_console.dm | ported | 1 | [src/game/genetics/console.ts](../server/src/game/genetics/console.ts) |
-| launchpad_control.dm | typetree only | 1 | - |
+| launchpad_control.dm | ported | 1 | [src/game/machinery/launchpad.ts](../server/src/game/machinery/launchpad.ts) |
 | law.dm | ported | 3 | [src/game/silicon/upload.ts](../server/src/game/silicon/upload.ts) |
 | medical.dm | ported | 3 | [src/game/machinery/consoles.ts](../server/src/game/machinery/consoles.ts) |
 | pod.dm | typetree only | 4 | - |

@@ -139,6 +139,7 @@ import "./machinery/syndicatebomb";
 import "./items/instruments";
 import "./items/chameleon";
 import "./items/watertank";
+import "./machinery/launchpad";
 import "./machinery/newscaster";
 import "./effects/mapping_helpers";
 import "./machinery/idconsole";
