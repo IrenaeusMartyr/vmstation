@@ -779,3 +779,13 @@ registerWindow("bounties", (c) => {
   c.body.append(h("div", { class: "row" }, `Cargo budget: ${d.budget} credits `, h("button", { onclick: () => c.act("print") }, "Print bounty list")));
   for (const b of d.bounties) c.body.append(h("div", { class: "section" }, h("b", { class: b.claimed ? "good" : "" }, `${b.name} - ${b.reward} cr`), h("span", { class: "dim" }, b.claimed ? " (completed)" : ` (${b.shipped}/${b.required})`), h("div", { class: "dim" }, b.description)));
 });
+
+// canvases: click a square with a crayon in hand to paint it, soap or a rag to scrub it
+registerWindow("canvas", (c) => {
+  const d = c.data;
+  const grid = h("div", { style: `display:grid; grid-template-columns:repeat(${d.w}, 14px); gap:0; justify-content:center; margin:6px auto; border:2px solid #6b4a2b; width:max-content` });
+  for (let y = d.h - 1; y >= 0; y--) for (let x = 0; x < d.w; x++) {
+    grid.append(h("div", { style: `width:14px; height:14px; background:${d.pixels[y * d.w + x]}; cursor:${d.brush ? "crosshair" : "default"}`, onclick: () => d.brush && c.act("paint", { x, y }) }));
+  }
+  c.body.append(grid, h("div", { class: "dim", style: "text-align:center" }, d.brush ? h("span", null, "Brush: ", h("span", { style: `display:inline-block; width:10px; height:10px; background:${d.brush}; border:1px solid #888` })) : "Hold a crayon to paint, or soap to scrub."));
+});
