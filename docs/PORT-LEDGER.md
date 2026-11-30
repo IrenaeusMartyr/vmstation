@@ -38,7 +38,7 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | sound (positional) | ✅ | |
 | atmospherics (LINDA) | 🟡 | gas mixtures (all 13 gases), active-turf sharing, space venting, spacewind, plasma fires + hotspots, visible gas overlays. no excited groups / superconduction / pipe networks yet |
 | power (powernets, apcs, smes) | ✅ | smart cables -> powernets, apc cells/channels/auto shutoff, terminals, smes in/out, electrocution |
-| shuttles | ❌ | arrivals/emergency/cargo |
+| shuttles | 🟡 | template loading + rotation, docking ports, transit (hyperspace) level, emergency shuttle timeline (call/recall/dock/escape/round end, auto call), arrivals latejoin, crush at landing. cargo shuttle flights not wired yet |
 | z-levels beyond centcom + station (lavaland, space ruins) | ❌ | |
 
 ## web / infra
@@ -87,6 +87,8 @@ legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | jobs + outfits + access | ✅ | job slots, prefs, outfits from typetree, id access |
 | ticker / round lifecycle | ✅ | |
 | game modes | 🟡 | extended only so far |
+| communications console + security levels + announcements | ✅ | call/recall, captain announcements, alert level, centcom/syndicate messages |
+| computers (base) | ✅ | screen/keyboard overlays, disassembly |
 | doors (airlock, firedoor, windoor, poddoor) | 🟡 | access, bolts, wires hacking, emag, crowbar, welding. no door assemblies yet |
 | structures (tables, chairs, beds, windows, grilles, girders, lattice, racks, closets, signs, false walls) | 🟡 | |
 | closets/lockers | ✅ | incl. emag lockers (issue list) |

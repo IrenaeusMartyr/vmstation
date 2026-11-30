@@ -1,0 +1,195 @@
+// SSshuttle: loads the roundstart shuttles and runs the emergency shuttle timeline.
+// IDLE (at centcom) -> CALLED (10 min) -> DOCKED at the station (3 min) -> ESCAPE (2 min in hyperspace) -> round over
+import { Subsystem, Master } from "../../controllers/master";
+import { world } from "../../engine/world";
+import { escapeHtml } from "../../engine/atom";
+import { NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
+import { Shuttle, DockingPort, docks } from "./shuttle";
+import { priorityAnnounce, security } from "../announce";
+import { info, log } from "../../log";
+import { Living } from "../mobs/living";
+import { Human } from "../mobs/human";
+import { timeText } from "../util";
+import fs from "node:fs";
+import path from "node:path";
+import { DATA } from "../../config";
+import { SSticker } from "../ticker";
+
+export type EmergencyMode = "idle" | "called" | "recalled" | "docked" | "escape" | "endgame";
+
+const CALL_TIME = 6000; // deciseconds. 10 minutes like the og
+const DOCK_TIME = 1800; // 3 minutes at the station
+const ESCAPE_TIME = 1200; // 2 minutes in hyperspace
+
+class ShuttleSubsystem extends Subsystem {
+  override name = "shuttle";
+  override wait = 10;
+  override priority = 15;
+  shuttles = new Map<string, Shuttle>();
+  emergency: Shuttle | null = null;
+  mode: EmergencyMode = "idle";
+  /** world.time (deciseconds) when the current phase ends */
+  timerEnd = 0;
+  callReason = "";
+  canRecall = true;
+  emergencyNoEscape = false;
+  /** the station map's json says which shuttle templates to use (cargo_box etc) */
+  mapShuttles: Record<string, string> = {};
+  transitZ = 0;
+  autoCallAfterDs = 2.5 * 60 * 60 * 10;
+
+  override init() {
+    const station = world.levelsWithTrait("station")[0];
+    this.mapShuttles = this.readMapJson(station?.name ?? "");
+    // the hyperspace level. one empty z of transit turfs
+    const lvl = world.addLevel("Transit", "transit", 64, 64);
+    this.transitZ = lvl.z;
+    for (let y = 1; y <= 64; y++) for (let x = 1; x <= 64; x++) world.spawnTurfRaw("/turf/open/space/transit", x, y, lvl.z, "/area/space");
+    // roundstart templates
+    const emergencyTemplate = this.mapShuttles.emergency ?? "emergency_box";
+    const away = docks.get("emergency_away");
+    if (away) this.emergency = this.load("emergency", emergencyTemplate, away);
+    const cargo = docks.get("supply_away");
+    if (cargo) this.load("supply", this.mapShuttles.cargo ?? "cargo_box", cargo);
+    for (const dock of [...docks.values()]) {
+      if (!dock.roundstartTemplate) continue;
+      const tpl = templateFile(dock.roundstartTemplate);
+      if (tpl) this.load(String(dock.mapId ?? tpl), tpl, dock);
+    }
+    info(`shuttles: ${[...this.shuttles.keys()].join(", ")}`);
+  }
+
+  readMapJson(name: string): Record<string, string> {
+    // _maps/<map>.json from the og (boxstation.json -> shuttles: { emergency: "emergency_box" ... })
+    const files: Record<string, string> = { BoxStation: "boxstation", MetaStation: "metastation", DeltaStation2: "deltastation", PubbyStation: "pubbystation", ministation: "ministation", Donutstation: "donutstation" };
+    const f = path.join(DATA, "maps", `${files[name] ?? name.toLowerCase()}.json`);
+    try {
+      return JSON.parse(fs.readFileSync(f, "utf8")).shuttles ?? {};
+    } catch {
+      return {};
+    }
+  }
+
+  load(id: string, template: string, dock: DockingPort) {
+    const sh = Shuttle.fromTemplate(id, template, dock);
+    if (sh) this.shuttles.set(id, sh);
+    return sh;
+  }
+
+  moveToDock(sh: Shuttle, dockId: string) {
+    const d = docks.get(dockId);
+    if (!d) return false;
+    sh.moveTo(d.x, d.y, d.z, d.dir, dockId);
+    return true;
+  }
+
+  moveToTransit(sh: Shuttle) {
+    // park it in the middle of hyperspace, pointing the way it was going
+    sh.moveTo(32, 32, this.transitZ, sh.templateDir === NORTH || sh.templateDir === SOUTH ? sh.templateDir : sh.templateDir, null);
+  }
+
+  timeLeft() {
+    return Math.max(0, Math.round((this.timerEnd - world.time) / 10));
+  }
+
+  // ---- the emergency shuttle ----
+  call(reason: string, by: string) {
+    if (!this.emergency || (this.mode !== "idle" && this.mode !== "recalled")) return false;
+    const red = security.level === "red" || security.level === "delta";
+    const time = red ? CALL_TIME / 2 : CALL_TIME;
+    this.mode = "called";
+    this.timerEnd = world.time + time;
+    this.callReason = reason;
+    log("GAME", `${by} called the emergency shuttle: ${reason}`);
+    priorityAnnounce(`The emergency shuttle has been called. ${red ? "Red Alert state confirmed: Dispatching priority shuttle. " : ""}It will arrive in ${timeText(time * 100)}.${reason ? `\n\nNature of emergency:\n\n${reason}` : ""}`, "Priority Announcement", "sound/ai/shuttlecalled");
+    return true;
+  }
+
+  recall(by: string) {
+    if (this.mode !== "called" || !this.canRecall) return false;
+    this.mode = "recalled";
+    // it comes back home taking however long it had already flown
+    const flown = CALL_TIME - (this.timerEnd - world.time);
+    this.timerEnd = world.time + flown;
+    log("GAME", `${by} recalled the emergency shuttle`);
+    priorityAnnounce("The emergency shuttle has been recalled.", "Priority Announcement", "sound/ai/shuttlerecalled");
+    return true;
+  }
+
+  override fire() {
+    if (!this.emergency) return;
+    const ticker = SSticker;
+    switch (this.mode) {
+      case "idle": {
+        // nobody alive on the station? send it anyway. and auto call after a long round
+        const roundTime = ticker.phase === "playing" ? (Date.now() - ticker.roundStartedAt) / 100 : 0;
+        if (ticker.phase === "playing" && roundTime > this.autoCallAfterDs) this.call("Automatic shuttle call: the shift has gone on long enough.", "AUTO");
+        else if (ticker.phase === "playing" && roundTime > 3000 && this.livingCrew() === 0 && this.anyoneEverJoined()) this.call("Automatic shuttle call: no signs of life aboard the station.", "AUTO");
+        break;
+      }
+      case "recalled":
+        if (world.time >= this.timerEnd) this.mode = "idle";
+        break;
+      case "called":
+        if (world.time >= this.timerEnd) {
+          if (!this.moveToDock(this.emergency, "emergency_home")) return;
+          this.mode = "docked";
+          this.timerEnd = world.time + DOCK_TIME;
+          priorityAnnounce(`The emergency shuttle has docked with the station. You have ${timeText(DOCK_TIME * 100)} to board the emergency shuttle.`, "Priority Announcement", "sound/ai/shuttledock");
+        }
+        break;
+      case "docked":
+        if (world.time >= this.timerEnd) {
+          this.moveToTransit(this.emergency);
+          this.mode = "escape";
+          this.timerEnd = world.time + ESCAPE_TIME;
+          priorityAnnounce(`The emergency shuttle has left the station. Estimate ${timeText(ESCAPE_TIME * 100)} until the shuttle docks at Central Command.`, "Priority Announcement", null);
+          world.events.emit("shuttleDeparted");
+        }
+        break;
+      case "escape":
+        if (world.time >= this.timerEnd) {
+          this.moveToDock(this.emergency, "emergency_away");
+          this.mode = "endgame";
+          world.events.emit("shuttleArrived", this.emergency);
+          ticker.endRound("The emergency shuttle has docked at Central Command.");
+        }
+        break;
+    }
+  }
+
+  livingCrew() {
+    let n = 0;
+    for (const m of world.mobs) if (m instanceof Human && m.ckey && m.stat !== 3 && m.z === world.stationZ) n++;
+    return n;
+  }
+  private everJoined = false;
+  anyoneEverJoined() {
+    if (!this.everJoined) for (const m of world.mobs) if (m instanceof Living && m.ckey) this.everJoined = true;
+    return this.everJoined;
+  }
+
+  /** did this mob make it out on the shuttle (for objectives and the round end report) */
+  escaped(m: Living): boolean {
+    if (this.mode !== "endgame" || !this.emergency) return false;
+    return this.emergency.turfs().includes(m.getTurf()!) && m.stat !== 3;
+  }
+
+  statLines(): [string, string][] {
+    const out: [string, string][] = [];
+    if (this.mode === "called") out.push(["ETA", `${Math.floor(this.timeLeft() / 60)}:${String(this.timeLeft() % 60).padStart(2, "0")}`]);
+    if (this.mode === "recalled") out.push(["RCL", `${Math.floor(this.timeLeft() / 60)}:${String(this.timeLeft() % 60).padStart(2, "0")}`]);
+    if (this.mode === "docked") out.push(["ETD", `${Math.floor(this.timeLeft() / 60)}:${String(this.timeLeft() % 60).padStart(2, "0")}`]);
+    if (this.mode === "escape") out.push(["ESC", `${Math.floor(this.timeLeft() / 60)}:${String(this.timeLeft() % 60).padStart(2, "0")}`]);
+    return out;
+  }
+}
+
+/** "/datum/map_template/shuttle/arrival/box" -> "arrival_box" */
+function templateFile(t: string) {
+  const m = t.match(/\/datum\/map_template\/shuttle\/(\w+)\/(\w+)$/);
+  return m ? `${m[1]}_${m[2]}` : null;
+}
+
+export const SSshuttle = Master.add(new ShuttleSubsystem());
+void [EAST, WEST, escapeHtml];

@@ -18,3 +18,5 @@ mkdir -p "$HERE/client/public/assets/goon"
 cp "$SRC/goon/LICENSE.md" "$HERE/client/public/assets/goon/LICENSE.md"
 rsync -a "$SRC/goon/sound/" "$HERE/client/public/assets/goon/sound/" 2>/dev/null || true
 cp "$SRC/tgui/LICENSE.md" "$HERE/docs/tgui-LICENSE.md" 2>/dev/null || true
+# the per-map json (which shuttles each station uses)
+cp "$SRC"/_maps/*.json "$HERE/server/data/maps/"

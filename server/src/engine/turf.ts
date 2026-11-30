@@ -71,8 +71,8 @@ export class Turf extends Atom {
   }
 
   /** replace this turf with a different type. contents stay put. returns the new turf */
-  changeTurf(newType: string): Turf {
-    return world.changeTurf(this, newType);
+  changeTurf(newType: string, vars?: Record<string, unknown>): Turf {
+    return world.changeTurf(this, newType, vars);
   }
 
   /** turn this turf into its base turf (wall -> plating, plating -> space) */

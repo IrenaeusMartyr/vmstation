@@ -11,6 +11,7 @@ import { settings } from "../config";
 import { prefsWindowData } from "./preferences";
 import { openPolls } from "./polls";
 import { SSticker } from "./ticker";
+import { SSshuttle } from "./shuttle/emergency";
 import { pointAt } from "./click";
 import { emoteList } from "./emotes";
 import type { AdminRank } from "../config";
@@ -44,7 +45,7 @@ export function runVerb(p: Player, name: string, args: Record<string, unknown>) 
 /** stat panel tabs: whatever the mob wants plus a tab per verb category */
 export function statTabsFor(p: Player): StatTab[] {
   const tabs: StatTab[] = [];
-  const status: StatTab = { name: "Status", lines: [...SSticker.statLines()] };
+  const status: StatTab = { name: "Status", lines: [...SSticker.statLines(), ...SSshuttle.statLines()] };
   const mobTabs = p.mob?.statTabs() ?? [];
   const mobStatus = mobTabs.find((t) => t.name === "Status");
   if (mobStatus) status.lines.push(...mobStatus.lines);

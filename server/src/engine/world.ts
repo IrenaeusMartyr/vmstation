@@ -176,6 +176,21 @@ class World {
     return out;
   }
 
+  /** puts a brand new turf on an empty spot (building fresh z-levels like transit). no neighbour updates */
+  spawnTurfRaw(type: string, x: number, y: number, z: number, areaType = "/area/space"): Turf {
+    const lvl = this.level(z)!;
+    const area = this.getArea(areaType);
+    const turf = create<Turf>(type);
+    turf.setCoords(x, y, z);
+    turf.area = area;
+    area.turfs.push(turf);
+    this.register(turf);
+    lvl.turfs[(y - 1) * lvl.width + (x - 1)] = turf;
+    if (this.loading) this.pendingInit.push(turf);
+    else turf.initialize();
+    return turf;
+  }
+
   // ---- map loading ----
   /** loads a converted map json as a new z-level (or levels, if the map has more than one) */
   loadMap(file: string, trait: string): Level[] {
