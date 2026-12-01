@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1093 ported, 1318 typetree only, 517 not ported, 2928 files.
+Totals: 1096 ported, 1315 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -1564,7 +1564,7 @@ Totals: 1093 ported, 1318 typetree only, 517 not ported, 2928 files.
 | loom.dm | ported | 1 | [src/game/objects/small_structures.ts](../server/src/game/objects/small_structures.ts) |
 | manned_turret.dm | typetree only | 3 | - |
 | memorial.dm | typetree only | 1 | - |
-| mineral_doors.dm | ported | 11 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
+| mineral_doors.dm | ported | 11 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts), [src/game/objects/structure_odds.ts](../server/src/game/objects/structure_odds.ts) |
 | mirror.dm | ported | 2 | [src/game/mining/lavaland_ruins.ts](../server/src/game/mining/lavaland_ruins.ts), [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | mop_bucket.dm | ported | 1 | [src/game/objects/safes_and_gym.ts](../server/src/game/objects/safes_and_gym.ts) |
 | morgue.dm | ported | 8 | [src/game/kitchen/carts.ts](../server/src/game/kitchen/carts.ts), [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
@@ -1585,9 +1585,9 @@ Totals: 1093 ported, 1318 typetree only, 517 not ported, 2928 files.
 | tank_dispenser.dm | ported | 3 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | target_stake.dm | ported | 1 | [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts) |
 | traps.dm | ported | 8 | [src/game/antag/wizard.ts](../server/src/game/antag/wizard.ts) |
-| watercloset.dm | ported | 10 | [src/game/items/office.ts](../server/src/game/items/office.ts), [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
+| watercloset.dm | ported | 10 | [src/game/items/office.ts](../server/src/game/items/office.ts), [src/game/machinery/station.ts](../server/src/game/machinery/station.ts), [src/game/objects/structure_odds.ts](../server/src/game/objects/structure_odds.ts) |
 | windoor_assembly.dm | ported | 1 | [src/game/machinery/windoor_assembly.ts](../server/src/game/machinery/windoor_assembly.ts) |
-| window.dm | ported | 42 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
+| window.dm | ported | 42 | [src/game/objects/structure_odds.ts](../server/src/game/objects/structure_odds.ts), [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 
 ## code/game/objects/structures/beds_chairs
 
@@ -1642,7 +1642,7 @@ Totals: 1093 ported, 1318 typetree only, 517 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| bins.dm | typetree only | 1 | - |
+| bins.dm | ported | 1 | [src/game/objects/structure_odds.ts](../server/src/game/objects/structure_odds.ts) |
 | critter.dm | typetree only | 1 | - |
 | large.dm | typetree only | 1 | - |
 | secure.dm | typetree only | 8 | - |
@@ -1652,7 +1652,7 @@ Totals: 1093 ported, 1318 typetree only, 517 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| geyser.dm | typetree only | 4 | - |
+| geyser.dm | ported | 4 | [src/game/objects/structure_odds.ts](../server/src/game/objects/structure_odds.ts) |
 | necropolis_tendril.dm | ported | 5 | [src/game/mining/necropolis.ts](../server/src/game/mining/necropolis.ts) |
 
 ## code/game/objects/structures/signs
@@ -4574,7 +4574,7 @@ Totals: 1093 ported, 1318 typetree only, 517 not ported, 2928 files.
 | shuttle.dm | ported | 5 | [src/game/shuttle/shuttle.ts](../server/src/game/shuttle/shuttle.ts) |
 | shuttle_rotate.dm | not ported | 0 | - |
 | spaceship_navigation_beacon.dm | typetree only | 2 | - |
-| special.dm | typetree only | 10 | - |
+| special.dm | ported | 10 | [src/game/objects/structure_odds.ts](../server/src/game/objects/structure_odds.ts) |
 | supply.dm | typetree only | 1 | - |
 | syndicate.dm | typetree only | 4 | - |
 | white_ship.dm | typetree only | 6 | - |
