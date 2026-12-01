@@ -334,7 +334,8 @@ export class Player {
         if (a.invisibility > seeInvis && !tr) return;
         seen.add(a.id);
         // med/sec hud icons, only sent when they change
-        if ((a as Partial<Mob>).isMob?.()) {
+        // (the diagnostic hud also tags mechs and electrified airlocks)
+        if ((a as Partial<Mob>).isMob?.() || a.type.startsWith("/obj/mecha") || a.type.startsWith("/obj/machinery/door/airlock")) {
           const ov = game.hudOverlays(mob, a);
           const key = ov?.length ? JSON.stringify(ov) : "";
           if ((this.knownHuds.get(a.id) ?? "") !== key) {

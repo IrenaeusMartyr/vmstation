@@ -12,29 +12,51 @@ import { Living } from "./mobs/living";
 import { Observer } from "./mobs/observer";
 import { datacore } from "./machinery/consoles";
 import { diseasesOf } from "./disease/disease";
+import { Silicon, Cyborg } from "./mobs/silicon";
+import { Bot, BotMode } from "./mobs/bots/bot";
+import { Mecha } from "./mecha/mecha";
 
 /** The original hud_type values */
 export enum HudType {
   Security = 2,
   Medical = 4,
+  DiagnosticBasic = 5,
+  Diagnostic = 6,
 }
+const KNOWN_HUDS = [HudType.Security, HudType.Medical, HudType.DiagnosticBasic, HudType.Diagnostic];
 
 const ICON = "icons/mob/hud";
 const HEALTH_STEPS = [100, 93.75, 87.5, 81.25, 75, 68.75, 62.5, 56.25, 50, 43.75, 37.5, 31.25, 25, 18.75, 12.5, 6.25, 0];
 const CRIMINAL: Record<string, string> = { "*Arrest*": "hudwanted", Incarcerated: "hudincarcerated", Paroled: "hudparolled", Discharged: "huddischarged" };
 
+/** sensors_on: silicons with their sensor overlay switched on */
+export const sensorsOn = new WeakSet<Mob>();
+/** toggle_sensors() */
+export function toggleSensors(m: Mob) {
+  if (m.incapacitated()) return;
+  if (sensorsOn.has(m)) {
+    sensorsOn.delete(m);
+    m.toChat("Sensor overlay deactivated.");
+  } else {
+    sensorsOn.add(m);
+    m.toChat("Sensor overlay activated.");
+  }
+}
+
 function hudsOf(viewer: Mob): HudType[] {
   // Ghosts see the advanced data huds until they toggle them off (show_data_huds)
-  if (viewer instanceof Observer) return viewer.dataHudsOn ? [HudType.Security, HudType.Medical] : [];
+  if (viewer instanceof Observer) return viewer.dataHudsOn ? [HudType.Security, HudType.Medical, HudType.Diagnostic] : [];
+  // Silicons have all three built into their sensors, switched on with Sensor Augmentation
+  if (viewer instanceof Silicon) return sensorsOn.has(viewer) ? [HudType.Security, HudType.Medical, HudType.DiagnosticBasic] : [];
   if (!(viewer instanceof Human)) return [];
   const out: HudType[] = [];
   const g = viewer.slots.glasses;
   const t = g ? initial<number>(g.type, "hudType") : undefined;
-  if (t === HudType.Medical || t === HudType.Security) out.push(t);
+  if (t !== undefined && KNOWN_HUDS.includes(t)) out.push(t);
   // HUD implants
   for (const o of viewer.contents) {
     const t2 = (o as { implantHudType?(): number }).implantHudType?.();
-    if ((t2 === HudType.Medical || t2 === HudType.Security) && !out.includes(t2)) out.push(t2);
+    if (t2 !== undefined && KNOWN_HUDS.includes(t2) && !out.includes(t2)) out.push(t2);
   }
   // Helmets with a built-in data HUD (the flight helmet) add theirs
   for (const h of (viewer.slots.head as { datahuds?: HudType[] } | null)?.datahuds ?? []) if (!out.includes(h)) out.push(h);
@@ -49,10 +71,58 @@ function healthState(m: Living) {
   return `hudhealth${HEALTH_STEPS.find((s) => pct >= s) ?? 0}`;
 }
 
+/** RoundDiagBar() */
+export function roundDiagBar(v: number) {
+  const p = v * 100;
+  if (p >= 95) return "max";
+  if (p >= 80) return "good";
+  if (p >= 60) return "high";
+  if (p >= 40) return "med";
+  if (p >= 20) return "low";
+  if (p >= 1) return "crit";
+  return "dead";
+}
+const battState = (cell: { charge: number; maxcharge: number } | null | undefined) => (cell ? `hudbatt${roundDiagBar(cell.charge / Math.max(1, cell.maxcharge))}` : "hudnobatt");
+/** What the bot is up to: diag_hud_set_botmode() */
+function botModeState(b: Bot) {
+  if (b.client) return "hudsentient";
+  switch (b.mode) {
+    case BotMode.Summon: case BotMode.Responding: return "hudcalled";
+    case BotMode.Cleaning: case BotMode.Repairing: case BotMode.Healing: return "hudworking";
+    case BotMode.Patrol: case BotMode.StartPatrol: return "hudpatrol";
+    case BotMode.PrepArrest: case BotMode.Arrest: case BotMode.Hunt: return "hudalert";
+    case BotMode.MoveToWork: return "hudmove";
+    default: return "";
+  }
+}
+/** The diagnostic hud: silicons, bots, mechs and electrified airlocks */
+function diagOverlays(target: Atom): Overlay[] {
+  const out: Overlay[] = [];
+  const add = (state: string, layer: number) => state && out.push({ icon: ICON, state, layer });
+  if (target instanceof Silicon) {
+    add(target.stat === Stat.Dead ? "huddiagdead" : `huddiag${roundDiagBar(target.health / target.maxHealth)}`, 40);
+    add(target.stat === Stat.Conscious ? "hudstat" : target.stat === Stat.Unconscious ? "hudoffline" : "huddead2", 40.1);
+    if (target instanceof Cyborg) add(battState(target.cell), 40.2);
+  } else if (target instanceof Bot) {
+    add(`huddiag${roundDiagBar(target.health / target.maxHealth)}`, 40);
+    add(target.on ? "hudstat" : target.stat ? "hudoffline" : "huddead2", 40.1);
+    add(botModeState(target), 40.2);
+  } else if (target instanceof Mecha) {
+    add(`huddiag${roundDiagBar(target.objIntegrity / target.maxIntegrity)}`, 40);
+    add(battState(target.cell), 40.1);
+    if ((target as Mecha & { internalDamage?: number }).internalDamage) add("hudwarn", 40.2);
+  } else if (target.isType("/obj/machinery/door/airlock") && (target as Atom & { secondsElectrified?: number }).secondsElectrified) {
+    add("electrified", 40);
+  }
+  return out;
+}
+
 game.hudOverlays = (viewer: Mob, target: Atom): Overlay[] | null => {
   const types = hudsOf(viewer);
-  if (!types.length || !(target instanceof Living) || target === viewer) return null;
-  const out: Overlay[] = [];
+  if (!types.length || target === viewer) return null;
+  const diag = types.includes(HudType.Diagnostic) || types.includes(HudType.DiagnosticBasic);
+  if (!(target instanceof Living)) return diag ? diagOverlays(target) : null;
+  const out: Overlay[] = diag ? diagOverlays(target) : [];
   if (types.includes(HudType.Medical)) {
     out.push({ icon: ICON, state: healthState(target), layer: 40 });
     const sick = diseasesOf(target).length > 0;

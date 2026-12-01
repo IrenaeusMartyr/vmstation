@@ -1,4 +1,5 @@
 // verbs! The clickable commands in the stat panel tabs (OOC, IC, Ghost, Admin...) and the right click menu
+import { toggleSensors } from "./huds";
 import type { Player } from "../net/player";
 import type { StatTab } from "@vmstation/shared";
 import { world } from "../engine/world";
@@ -188,6 +189,9 @@ const HIDDEN: Verb[] = [
 ];
 for (const v of HIDDEN) addVerb(v);
 
+addVerb({ name: "toggle_sensors", label: "Sensor Augmentation", category: "Silicon Commands", available: (p) => p.mob?.isType("/mob/living/silicon") ?? false, run: (p) => {
+  if (p.mob) toggleSensors(p.mob);
+} });
 addVerb({ name: "ai_announce", label: "AI Announcement", category: "hidden", available: (p) => p.mob?.isType("/mob/living/silicon/ai") ?? false, run: (p, a) => {
   if (typeof a.text === "string") (p.mob as any).announce(a.text);
 } });
