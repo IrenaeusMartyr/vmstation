@@ -103,6 +103,8 @@ import "./power/solar";
 import "./power/shieldwall";
 import "./items/lightreplacer";
 import "./items/flashlights";
+import "./items/engineering_tools";
+import "./items/engine_goggles";
 import "./machinery/pod_control";
 import "./religion/religion";
 import "./disease/disease";

@@ -140,7 +140,10 @@ export class Eyes extends Organ {
     return `eyes_${this.id}`;
   }
   alphaFor(owner: Human) {
-    return this.lightingAlpha ?? (owner.hasTrait("night_vision" as Trait) ? LIGHTING_PLANE_ALPHA_NV_TRAIT : 255);
+    const eyes = this.lightingAlpha ?? (owner.hasTrait("night_vision" as Trait) ? LIGHTING_PLANE_ALPHA_NV_TRAIT : 255);
+    // update_sight(): glasses can let more of the dark through (lighting_alpha = min(...))
+    const g = owner.slots.glasses as (Item & { lightingAlpha?: number | null }) | null;
+    return g?.lightingAlpha != null ? Math.min(eyes, g.lightingAlpha) : eyes;
   }
   /** update_sight() for the parts the eyes own */
   applyTo(owner: Human) {

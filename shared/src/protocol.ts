@@ -299,7 +299,10 @@ export const C2S = {
 /** Visual effects that don't need an atom: flashes, emotes over heads, damage numbers, item attack anims */
 export interface FxPacket {
   /** splash: the title screen over the view, fading out (obj/screen/splash, for latejoiners arriving) */
-  kind: "attack" | "flick" | "shake" | "flash" | "beam" | "speech" | "splash";
+  kind: "attack" | "flick" | "shake" | "flash" | "beam" | "speech" | "splash" | "maptext";
+  /** maptext: text floating over a tile for a moment (the radiation scanner's readings) */
+  text?: string;
+  color?: string;
   id?: number;
   target?: number;
   icon?: string;

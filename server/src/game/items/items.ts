@@ -53,6 +53,9 @@ export class Clothing extends Item {
   speciesClothingWhitelist: string[] | null = null;
   /** Visor toggles on welding helmets etc */
   up = false;
+  /** Glasses: vision_flags (SEE_TURFS, SEE_MOBS...) and lighting_alpha (how much of the dark they see through) */
+  visionFlags = 0;
+  lightingAlpha: number | null = null;
   override initialize() {
     super.initialize();
     if (this.isType("/obj/item/clothing/under")) this.sensorMode = this.hasSensor ? 3 : 0;

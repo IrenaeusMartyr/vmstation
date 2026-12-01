@@ -634,6 +634,15 @@ export class MapScene extends Phaser.Scene {
 
   // ---- fx ----
   fx(f: FxPacket) {
+    if (f.kind === "maptext" && f.text && f.x !== undefined && f.y !== undefined) {
+      // flick_overlay() of an image with maptext: shown for a moment, to this viewer only
+      const c = tileCenter(f.x, f.y);
+      const t = this.add.text(c.x, c.y, f.text, { fontFamily: "monospace", fontSize: "8px", color: f.color ?? "#ffffff", resolution: 3 }).setOrigin(0.5, 0.5).setAlpha(180 / 255);
+      this.worldLayer.add(t);
+      t.setDepth(20000);
+      this.time.delayedCall(f.duration ?? 800, () => t.destroy());
+      return;
+    }
     if (f.kind === "splash") {
       // obj/screen/splash: the title screen over the view, fading away as you arrive
       const host = this.game.canvas.parentElement;

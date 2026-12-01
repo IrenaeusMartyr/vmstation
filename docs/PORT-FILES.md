@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 917 ported, 1480 typetree only, 531 not ported, 2928 files.
+Totals: 920 ported, 1477 typetree only, 531 not ported, 2928 files.
 
 ## code
 
@@ -1269,7 +1269,7 @@ Totals: 917 ported, 1480 typetree only, 531 not ported, 2928 files.
 | RCL.dm | typetree only | 2 | - |
 | RPD.dm | ported | 6 | [src/game/atmos/construction.ts](../server/src/game/atmos/construction.ts) |
 | RSF.dm | typetree only | 3 | - |
-| airlock_painter.dm | typetree only | 1 | - |
+| airlock_painter.dm | ported | 1 | [src/game/items/engineering_tools.ts](../server/src/game/items/engineering_tools.ts) |
 | apc_frame.dm | ported | 3 | [src/game/objects/wallframes.ts](../server/src/game/objects/wallframes.ts) |
 | blueprints.dm | typetree only | 3 | - |
 | body_egg.dm | typetree only | 1 | - |
@@ -1305,7 +1305,7 @@ Totals: 917 ported, 1480 typetree only, 531 not ported, 2928 files.
 | holy_weapons.dm | ported | 51 | [src/game/religion/nullrod.ts](../server/src/game/religion/nullrod.ts) |
 | hot_potato.dm | typetree only | 4 | - |
 | hourglass.dm | typetree only | 2 | - |
-| inducer.dm | typetree only | 2 | - |
+| inducer.dm | ported | 2 | [src/game/items/engineering_tools.ts](../server/src/game/items/engineering_tools.ts) |
 | kitchen.dm | typetree only | 11 | - |
 | latexballoon.dm | typetree only | 1 | - |
 | manuals.dm | ported | 27 | [src/game/items/paperwork.ts](../server/src/game/items/paperwork.ts) |
@@ -2659,7 +2659,7 @@ Totals: 917 ported, 1480 typetree only, 531 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | _glasses.dm | typetree only | 35 | - |
-| engine_goggles.dm | typetree only | 3 | - |
+| engine_goggles.dm | ported | 3 | [src/game/items/engine_goggles.ts](../server/src/game/items/engine_goggles.ts) |
 | hud.dm | typetree only | 16 | - |
 
 ## code/modules/clothing/gloves
@@ -3950,7 +3950,7 @@ Totals: 917 ported, 1480 typetree only, 531 not ported, 2928 files.
 | paperbin.dm | ported | 3 | [src/game/items/gear.ts](../server/src/game/items/gear.ts) |
 | paperplane.dm | typetree only | 2 | - |
 | pen.dm | ported | 8 | [src/game/antag/gang.ts](../server/src/game/antag/gang.ts) |
-| photocopier.dm | ported | 2 | [src/game/machinery/conveyors.ts](../server/src/game/machinery/conveyors.ts) |
+| photocopier.dm | ported | 2 | [src/game/items/engineering_tools.ts](../server/src/game/items/engineering_tools.ts), [src/game/machinery/conveyors.ts](../server/src/game/machinery/conveyors.ts) |
 | stamps.dm | ported | 11 | [src/game/items/paperwork.ts](../server/src/game/items/paperwork.ts) |
 | ticketmachine.dm | ported | 4 | [src/game/machinery/service_machines.ts](../server/src/game/machinery/service_machines.ts) |
 
