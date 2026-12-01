@@ -130,6 +130,7 @@ import "./medical/surgery";
 import "./medical/cryo";
 import "./kitchen/machines";
 import "./kitchen/carts";
+import "./kitchen/condiments";
 import "./huds";
 import "./hallucination";
 import "./machinery/holodeck";

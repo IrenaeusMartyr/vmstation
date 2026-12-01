@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 952 ported, 1446 typetree only, 530 not ported, 2928 files.
+Totals: 954 ported, 1444 typetree only, 530 not ported, 2928 files.
 
 ## code
 
@@ -1501,7 +1501,7 @@ Totals: 952 ported, 1446 typetree only, 530 not ported, 2928 files.
 | lockbox.dm | ported | 8 | [src/game/items/secure_storage.ts](../server/src/game/items/secure_storage.ts) |
 | secure.dm | ported | 5 | [src/game/items/secure_storage.ts](../server/src/game/items/secure_storage.ts) |
 | storage.dm | ported | 1 | [src/game/items/storage.ts](../server/src/game/items/storage.ts) |
-| toolbox.dm | typetree only | 16 | - |
+| toolbox.dm | ported | 16 | [src/game/items/fancy.ts](../server/src/game/items/fancy.ts) |
 | uplink_kits.dm | typetree only | 23 | - |
 | wallets.dm | ported | 2 | [src/game/machinery/slots.ts](../server/src/game/machinery/slots.ts) |
 
@@ -2963,7 +2963,7 @@ Totals: 952 ported, 1446 typetree only, 530 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| condiment.dm | typetree only | 15 | - |
+| condiment.dm | ported | 15 | [src/game/kitchen/condiments.ts](../server/src/game/kitchen/condiments.ts) |
 | customizables.dm | typetree only | 12 | - |
 | snacks.dm | ported | 3 | [src/game/reagents/containers.ts](../server/src/game/reagents/containers.ts) |
 | snacks_bread.dm | typetree only | 24 | - |

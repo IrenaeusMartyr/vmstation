@@ -221,6 +221,26 @@ export class PinpointerPairBox extends Box {
   }
 }
 
+/** Toolboxes: one latch, sometimes two, very rarely three */
+export class Toolbox extends Storage {
+  override type = "/obj/item/storage/toolbox";
+  latches = "single_latch";
+  hasLatches = true;
+  override initialize() {
+    super.initialize();
+    const v = resolvedVars(this.type);
+    this.hasLatches = v.hasLatches !== false && v.hasLatches !== 0;
+    if (this.hasLatches && Math.random() < 0.1) this.latches = Math.random() < 0.01 ? "triple_latch" : "double_latch";
+    this.updateIcon();
+  }
+  override buildOverlays(): Overlay[] {
+    const o = super.buildOverlays();
+    if (this.hasLatches) o.push({ icon: this.icon, state: this.latches, layer: 0.1 });
+    return o;
+  }
+}
+
+registerType("/obj/item/storage/toolbox", Toolbox);
 registerType("/obj/item/storage/box", Box);
 registerType("/obj/item/storage/box/monkeycubes", MonkeyCubeBox);
 registerType("/obj/item/storage/box/cyber_implants", CyberImplantBox);
