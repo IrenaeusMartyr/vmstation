@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1065 ported, 1346 typetree only, 517 not ported, 2928 files.
+Totals: 1066 ported, 1345 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -4564,7 +4564,7 @@ Totals: 1065 ported, 1346 typetree only, 517 not ported, 2928 files.
 | computer.dm | ported | 1 | [src/game/shuttle/console.ts](../server/src/game/shuttle/console.ts) |
 | docking.dm | not ported | 0 | - |
 | elevator.dm | typetree only | 1 | - |
-| emergency.dm | typetree only | 10 | - |
+| emergency.dm | ported | 10 | [src/game/shuttle/emergency_console.ts](../server/src/game/shuttle/emergency_console.ts) |
 | ferry.dm | typetree only | 2 | - |
 | manipulator.dm | typetree only | 1 | - |
 | monastery.dm | typetree only | 1 | - |

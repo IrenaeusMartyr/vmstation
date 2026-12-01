@@ -30,6 +30,8 @@ class ShuttleSubsystem extends Subsystem {
   shuttles = new Map<string, Shuttle>();
   emergency: Shuttle | null = null;
   mode: EmergencyMode = "idle";
+  /** The emergency console was emagged: a launch that throws everyone around */
+  violentLaunch = false;
   /** world.time (deciseconds) when the current phase ends */
   timerEnd = 0;
   callReason = "";
@@ -162,6 +164,11 @@ class ShuttleSubsystem extends Subsystem {
         if (world.time >= this.timerEnd) {
           hyperspaceSound(this.emergency, "progress");
           this.moveToTransit(this.emergency);
+          // an emagged console's launch: movement_force KNOCKDOWN 60, THROW 20, seatbelts or not
+          if (this.violentLaunch) for (const m of this.emergency.mobsOnBoard()) {
+            (m as { knockdown?(ds: number): void }).knockdown?.(60);
+            m.toChat("<span class='userdanger'>The shuttle lurches violently!</span>");
+          }
           this.mode = "escape";
           this.timerEnd = world.time + ESCAPE_TIME;
           priorityAnnounce(`The emergency shuttle has left the station. Estimate ${timeText(ESCAPE_TIME * 100)} until the shuttle docks at Central Command.`, "Priority Announcement", null);

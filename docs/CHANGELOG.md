@@ -17,6 +17,7 @@ Welcome to /vm/station!
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix your hair in the mirror.
 - **rscadd** space is space again: no walking through the void. push off a wall or lattice and drift until you hit something, or strap on a jetpack and turn it on to fly around.
+- The emergency shuttle console works again: three heads of staff can swipe in to launch the shuttle early, and an emag launches it in ten seconds, seatbelts be damned.
 - Plasma doors, false walls and statues go up in flames when something hot touches them, uranium ones are radioactive, and bananium statues honk. Admiring a statue or a framed photo gives you a little mood boost (or a bad one, for bad art), and smashing a petrified person's statue kills them.
 - Body bags, chain link fences you can cut through, personal lockers that belong to whoever swipes first, abandoned crates with their deca-code lock (and anti-tamper bomb), water cooler paper cups and the cabin firepit all work again.
 - Minebots have their supply radio and a miner's access again, and internal radio implants come with their proper channel (mining implants hear supply, slime radios science).

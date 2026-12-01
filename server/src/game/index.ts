@@ -261,6 +261,7 @@ import "./objects/mineral_objects";
 import "./ctf";
 import "./wishgranter";
 import "./vr";
+import "./shuttle/emergency_console";
 import "./mobs/embedding";
 import "./mobs/zombies";
 import "./antag/ninja";
