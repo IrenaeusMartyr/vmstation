@@ -24,6 +24,8 @@ interface Known {
 }
 
 export interface Preferences {
+  /** prefs.lastchangelog: the changelog this player last read (its hash). Empty until they've seen one */
+  lastChangelog?: string;
   realName: string;
   gender: "male" | "female" | "plural";
   age: number;

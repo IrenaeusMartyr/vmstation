@@ -262,16 +262,31 @@ function notify(title: string, body: string) {
 async function showChangelog() {
   const md = await fetch("/api/changelog").then((r) => r.text());
   windows.open({ id: "changelog", kind: "markdown", title: "Changelog", width: 560, height: 520, data: { md } });
-  localStorage.setItem("vm-changelog-seen", String(hashString(md)));
+  // Read: remember it for this player on the server, and un-bold the button
+  if (hello?.changelogHash && hello.lastChangelog !== hello.changelogHash) {
+    hello.lastChangelog = hello.changelogHash;
+    net.verb("changelog_seen", { hash: hello.changelogHash });
+  }
+  changelogButton()?.classList.remove("new");
 }
-async function maybeShowChangelog() {
-  const md = await fetch("/api/changelog").then((r) => r.text());
-  if (localStorage.getItem("vm-changelog-seen") !== String(hashString(md))) void showChangelog();
+/**
+ * A player's very first visit opens the changelog once. After that it never pops up by itself: like the original
+ * (client/New), the Changelog button goes bold when there's something they haven't read
+ */
+function maybeShowChangelog() {
+  if (!hello?.changelogHash) return;
+  if (!hello.lastChangelog) {
+    // Already read one on this browser before the server kept track: count that as their once
+    if (localStorage.getItem("vm-changelog-seen")) {
+      localStorage.removeItem("vm-changelog-seen");
+      net.verb("changelog_seen", { hash: "read-before" });
+      hello.lastChangelog = "read-before";
+    } else return void showChangelog();
+  }
+  if (hello.lastChangelog !== hello.changelogHash) changelogButton()?.classList.add("new");
 }
-function hashString(s: string) {
-  let x = 0;
-  for (let i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) | 0;
-  return x;
+function changelogButton() {
+  return [...linkBar.querySelectorAll("button")].find((b) => b.textContent === "Changelog") ?? null;
 }
 
 /** Tiny markdown renderer for the changelog and books (headers, lists, bold, italics, links) */
@@ -353,6 +368,17 @@ window.addEventListener("mousedown", () => sound.ctx?.resume(), { once: true });
 (window as any).vm = { scene: () => scene, net, windows, chat };
 
 input.install();
+// Alt-click is a game action (list a tile's contents, open bags): stop the browser turning alt+mousedown into a
+// text selection or a native drag of whatever's under the pointer, and stop native drags of images and the canvas
+window.addEventListener("mousedown", (e) => {
+  const t = e.target as HTMLElement | null;
+  if (e.altKey && !(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable))) e.preventDefault();
+}, true);
+window.addEventListener("dragstart", (e) => {
+  const t = e.target as HTMLElement | null;
+  if (t && (t.tagName === "IMG" || t.tagName === "CANVAS" || (e.altKey && !t.draggable))) e.preventDefault();
+}, true);
+
 // Sound unlocks on the first click or key press (browsers block it until then)
 sound.unlockOnGesture();
 net.connect();

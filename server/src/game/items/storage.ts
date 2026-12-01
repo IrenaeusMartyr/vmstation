@@ -9,6 +9,21 @@ import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { openUI, updateUIs, type UIHost } from "../ui";
+import path from "node:path";
+import { DATA } from "../../config";
+import { readJson } from "../../util/json";
+
+let componentsCache: Record<string, Record<string, unknown>> | null = null;
+function storageComponents() {
+  if (!componentsCache) {
+    try {
+      componentsCache = readJson(path.join(DATA, "storage_components.json")) as Record<string, Record<string, unknown>>;
+    } catch {
+      componentsCache = {};
+    }
+  }
+  return componentsCache;
+}
 
 export class Storage extends Item implements UIHost {
   override type = "/obj/item/storage";
@@ -24,6 +39,8 @@ export class Storage extends Item implements UIHost {
   /** Stuff to put in us on spawn (PopulateContents in the original) */
   startingContents: Record<string, number> | null = null;
   rustleSound = true;
+  /** STR.silent: no "you put X into Y" messages or rustling (syndicate duffel bags) */
+  silentStorage = false;
   uiKind = "storage";
   uiSize: [number, number] = [300, 180];
 
@@ -33,28 +50,24 @@ export class Storage extends Item implements UIHost {
     this.populate();
   }
 
-  /** The original set storage limits in ComponentInitialize, so the typetree can't see them. We hand-port the common ones */
+  /**
+   * The original set storage limits on the storage component in ComponentInitialize(), where the typetree can't
+   * see them. data/storage_components.json has every one of those blocks, extracted from the original; each
+   * type's settings apply on top of its parents' (they call ..() first)
+   */
   applyStorageDefaults() {
-    if (this.isType("/obj/item/storage/backpack")) {
-      this.maxWClass = WEIGHT_CLASS_NORMAL;
-      this.maxCombinedWClass = 21;
-      this.storageSlots = 21;
-    } else if (this.isType("/obj/item/storage/belt/soulstone")) {
-      this.canHold = ["/obj/item/soulstone"];
-      this.storageSlots = 6;
-    } else if (this.isType("/obj/item/storage/belt")) {
-      this.maxWClass = WEIGHT_CLASS_NORMAL;
-      this.storageSlots = 7;
-    } else if (this.isType("/obj/item/storage/toolbox")) {
-      this.maxWClass = WEIGHT_CLASS_NORMAL;
-      this.maxCombinedWClass = 14;
-      this.storageSlots = 7;
-    } else if (this.isType("/obj/item/storage/box")) {
-      this.maxWClass = WEIGHT_CLASS_SMALL;
-      this.storageSlots = 7;
-    } else if (this.isType("/obj/item/storage/pill_bottle")) {
-      this.canHold = ["/obj/item/reagent_containers/pill", "/obj/item/dice"];
-      this.storageSlots = 7;
+    const chain: string[] = [];
+    for (let t = this.type; t.startsWith("/obj/item/storage"); t = t.slice(0, t.lastIndexOf("/"))) chain.unshift(t);
+    for (const t of chain) {
+      const c = storageComponents()[t];
+      if (!c) continue;
+      if (c.max_items !== undefined) this.storageSlots = Number(c.max_items);
+      if (c.max_w_class !== undefined) this.maxWClass = Number(c.max_w_class);
+      if (c.max_combined_w_class !== undefined) this.maxCombinedWClass = Number(c.max_combined_w_class);
+      if (c.can_hold) this.canHold = c.can_hold as string[];
+      if (c.cant_hold) this.cantHold = c.cant_hold as string[];
+      if (c.rustle_sound !== undefined) this.rustleSound = !!c.rustle_sound;
+      if (c.silent !== undefined) this.silentStorage = !!c.silent;
     }
   }
 
@@ -103,7 +116,7 @@ export class Storage extends Item implements UIHost {
     if (user && !user.transferItemTo(item, this)) return false;
     if (!user) item.forceMove(this);
     item.layer = 20;
-    if (this.rustleSound && !silent) this.playSound("sound/effects/rustle1.ogg", 50, true, -5);
+    if (!silent && !this.silentStorage) this.rustle();
     updateUIs(this);
     return true;
   }
@@ -122,10 +135,32 @@ export class Storage extends Item implements UIHost {
   /** Empty hand click while its in your hand or worn opens it, on the floor picks it up */
   override attackHand(user: Mob) {
     if (user.holds(this)) {
+      // Clicking it again while looking inside closes it
+      if (user.viewingStorage === this) {
+        this.closeStorage(user);
+        return true;
+      }
+      this.rustle();
       this.openStorage(user);
       return true;
     }
     return super.attackHand(user);
+  }
+
+  /** playsound(parent, "rustle", 50, 1, -5) */
+  rustle() {
+    if (this.rustleSound) this.playSound("rustle", 50, true, -5);
+  }
+  /** on_alt_click(): open it wherever it is, as long as you can reach it */
+  altClick(user: Mob) {
+    if (!user.isType("/mob/living") || (!user.adjacent(this) && !user.holds(this)) || user.incapacitated()) return false;
+    if ((this as Storage & { locked?: boolean }).locked) {
+      user.toChat(`<span class='warning'>${escapeHtml(this.name)} seems to be locked!</span>`);
+      return true;
+    }
+    this.openStorage(user);
+    this.playSound("rustle", 50, true, -5);
+    return true;
   }
 
   /** Mobs looking into us. Original storage is drawn on the hud, not in a window */
@@ -207,6 +242,7 @@ export class Storage extends Item implements UIHost {
   mouseDragTo(to: Atom, user: Mob) {
     if (!user.adjacent(this) && !user.holds(this)) return false;
     if (to === user) {
+      this.rustle();
       this.openStorage(user);
       return true;
     }
@@ -218,6 +254,7 @@ export class Storage extends Item implements UIHost {
   }
   async dumpInto(dest: Atom, user: Mob) {
     if (!this.contents.length) return;
+    this.playSound("rustle", 50, true, -5);
     if (dest instanceof Storage) {
       // Bag to bag takes a moment, and only what fits goes across
       user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} dumps the contents of ${escapeHtml(this.name)} into ${escapeHtml(dest.name)}.</span>`, `<span class='notice'>You start dumping the contents of ${escapeHtml(this.name)} into ${escapeHtml(dest.name)}...</span>`);

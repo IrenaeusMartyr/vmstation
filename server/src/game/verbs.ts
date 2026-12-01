@@ -9,7 +9,7 @@ import { Living } from "./mobs/living";
 import { Item } from "../engine/item";
 import { Observer, ghostize } from "./mobs/observer";
 import { settings } from "../config";
-import { prefsWindowData } from "./preferences";
+import { prefsWindowData, saveAll } from "./preferences";
 import { openPolls } from "./polls";
 import { SSticker } from "./ticker";
 import { SSshuttle } from "./shuttle/emergency";
@@ -141,6 +141,12 @@ addVerb({ name: "adminwho", label: "Adminwho", category: "OOC", run: (p) => {
 addVerb({ name: "setup", label: "Character Setup", category: "OOC", run: (p) => p.openWindow({ id: "prefs", kind: "prefs", title: "Character Setup", width: 760, height: 620, data: prefsWindowData(p) }) });
 addVerb({ name: "polls", label: "Show Polls", category: "OOC", run: (p) => openPolls(p) });
 addVerb({ name: "changelog", label: "Changelog", category: "OOC", run: (p) => p.send("open:changelog", {}) });
+// Reading the changelog marks it read for this player (prefs.lastchangelog), wherever they log in from
+addVerb({ name: "changelog_seen", label: "Changelog seen", category: "hidden", run: (p, a) => {
+  if (typeof a.hash !== "string" || a.hash.length > 64) return;
+  p.prefs.lastChangelog = a.hash;
+  saveAll(p);
+} });
 addVerb({ name: "rules", label: "Rules", category: "OOC", run: (p) => p.send("open:link", { url: settings.links.rules, confirm: true }) });
 addVerb({ name: "wiki", label: "Wiki", category: "OOC", run: (p) => p.send("open:link", { url: settings.links.wiki, confirm: true }) });
 addVerb({ name: "github", label: "Source Code", category: "OOC", run: (p) => p.send("open:link", { url: settings.links.sourceCode, confirm: true }) });

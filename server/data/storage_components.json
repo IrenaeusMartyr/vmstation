@@ -1,0 +1,582 @@
+{
+ "/obj/item/storage/backpack": {
+  "max_combined_w_class": 21,
+  "max_w_class": 3,
+  "max_items": 21
+ },
+ "/obj/item/storage/backpack/duffelbag": {
+  "max_combined_w_class": 30
+ },
+ "/obj/item/storage/backpack/duffelbag/clown/syndie": {
+  "silent": true
+ },
+ "/obj/item/storage/backpack/duffelbag/syndie": {
+  "silent": true
+ },
+ "/obj/item/storage/backpack/holding": {
+  "allow_big_nesting": true,
+  "max_w_class": 6,
+  "max_combined_w_class": 35
+ },
+ "/obj/item/storage/backpack/magspear_quiver": {
+  "max_items": 20,
+  "max_combined_w_class": 40,
+  "display_numerical_stacking": true,
+  "can_hold": [
+   "/obj/item/throwing_star/magspear"
+  ]
+ },
+ "/obj/item/storage/backpack/old": {
+  "max_combined_w_class": 12
+ },
+ "/obj/item/storage/backpack/santabag": {
+  "max_w_class": 3,
+  "max_combined_w_class": 60
+ },
+ "/obj/item/storage/backpack/satchel/flat": {
+  "max_combined_w_class": 15,
+  "cant_hold": [
+   "/obj/item/storage/backpack/satchel/flat"
+  ]
+ },
+ "/obj/item/storage/bag": {
+  "allow_quick_gather": true,
+  "allow_quick_empty": true,
+  "display_numerical_stacking": true,
+  "click_gather": true
+ },
+ "/obj/item/storage/bag/bio": {
+  "max_combined_w_class": 200,
+  "max_items": 25,
+  "insert_preposition": "in",
+  "can_hold": [
+   "/obj/item/slime_extract",
+   "/obj/item/reagent_containers/syringe",
+   "/obj/item/reagent_containers/dropper",
+   "/obj/item/reagent_containers/glass/beaker",
+   "/obj/item/reagent_containers/glass/bottle",
+   "/obj/item/reagent_containers/blood",
+   "/obj/item/reagent_containers/hypospray/medipen",
+   "/obj/item/reagent_containers/food/snacks/deadmouse",
+   "/obj/item/reagent_containers/food/snacks/monkeycube"
+  ]
+ },
+ "/obj/item/storage/bag/books": {
+  "max_w_class": 3,
+  "max_combined_w_class": 21,
+  "max_items": 7,
+  "display_numerical_stacking": false,
+  "can_hold": [
+   "/obj/item/book",
+   "/obj/item/storage/book",
+   "/obj/item/spellbook"
+  ]
+ },
+ "/obj/item/storage/bag/chemistry": {
+  "max_combined_w_class": 200,
+  "max_items": 50,
+  "insert_preposition": "in",
+  "can_hold": [
+   "/obj/item/reagent_containers/pill",
+   "/obj/item/reagent_containers/glass/beaker",
+   "/obj/item/reagent_containers/glass/bottle",
+   "/obj/item/reagent_containers/medigel",
+   "/obj/item/reagent_containers/syringe",
+   "/obj/item/reagent_containers/dropper",
+   "/obj/item/reagent_containers/chem_pack"
+  ]
+ },
+ "/obj/item/storage/bag/construction": {
+  "max_combined_w_class": 100,
+  "max_items": 50,
+  "max_w_class": 2,
+  "insert_preposition": "in",
+  "can_hold": [
+   "/obj/item/stack/ore/bluespace_crystal",
+   "/obj/item/assembly",
+   "/obj/item/stock_parts",
+   "/obj/item/reagent_containers/glass/beaker",
+   "/obj/item/stack/cable_coil",
+   "/obj/item/circuitboard",
+   "/obj/item/electronics"
+  ]
+ },
+ "/obj/item/storage/bag/ore": {
+  "allow_quick_empty": true,
+  "max_w_class": 5,
+  "max_combined_stack_amount": 50,
+  "can_hold": [
+   "/obj/item/stack/ore"
+  ]
+ },
+ "/obj/item/storage/bag/ore/holding": {
+  "max_items": 1000000000,
+  "max_combined_w_class": 1000000000,
+  "max_combined_stack_amount": 1000000000
+ },
+ "/obj/item/storage/bag/plants": {
+  "max_w_class": 3,
+  "max_combined_w_class": 100,
+  "max_items": 100,
+  "can_hold": [
+   "/obj/item/reagent_containers/food/snacks/grown",
+   "/obj/item/seeds",
+   "/obj/item/grown",
+   "/obj/item/reagent_containers/honeycomb"
+  ]
+ },
+ "/obj/item/storage/bag/sheetsnatcher": {
+  "allow_quick_empty": true,
+  "max_combined_stack_amount": 300,
+  "can_hold": [
+   "/obj/item/stack/sheet"
+  ],
+  "cant_hold": [
+   "/obj/item/stack/sheet/mineral/sandstone",
+   "/obj/item/stack/sheet/mineral/wood"
+  ]
+ },
+ "/obj/item/storage/bag/sheetsnatcher/borg": {
+  "max_combined_stack_amount": 500
+ },
+ "/obj/item/storage/bag/trash": {
+  "max_w_class": 2,
+  "max_combined_w_class": 30,
+  "max_items": 30,
+  "cant_hold": [
+   "/obj/item/disk/nuclear"
+  ]
+ },
+ "/obj/item/storage/bag/trash/bluespace": {
+  "max_combined_w_class": 60,
+  "max_items": 60
+ },
+ "/obj/item/storage/bag/tray": {
+  "insert_preposition": "on"
+ },
+ "/obj/item/storage/belt/bandolier": {
+  "max_items": 18,
+  "display_numerical_stacking": true,
+  "can_hold": [
+   "/obj/item/ammo_casing/shotgun"
+  ]
+ },
+ "/obj/item/storage/belt/chameleon": {
+  "silent": true
+ },
+ "/obj/item/storage/belt/champion": {
+  "max_items": 1,
+  "can_hold": [
+   "/obj/item/clothing/mask/luchador"
+  ]
+ },
+ "/obj/item/storage/belt/fannypack": {
+  "max_items": 3,
+  "max_w_class": 2
+ },
+ "/obj/item/storage/belt/grenade": {
+  "max_items": 30,
+  "display_numerical_stacking": true,
+  "max_combined_w_class": 60,
+  "max_w_class": 4,
+  "can_hold": [
+   "/obj/item/grenade",
+   "/obj/item/screwdriver",
+   "/obj/item/lighter",
+   "/obj/item/multitool",
+   "/obj/item/reagent_containers/food/drinks/bottle/molotov",
+   "/obj/item/grenade/c4"
+  ]
+ },
+ "/obj/item/storage/belt/holster": {
+  "max_items": 3,
+  "max_w_class": 3,
+  "can_hold": [
+   "/obj/item/gun/ballistic/automatic/pistol",
+   "/obj/item/gun/ballistic/revolver",
+   "/obj/item/ammo_box",
+   "/obj/item/gun/energy/e_gun/mini"
+  ]
+ },
+ "/obj/item/storage/belt/janitor": {
+  "max_items": 6,
+  "max_w_class": 4,
+  "can_hold": [
+   "/obj/item/grenade/chem_grenade",
+   "/obj/item/lightreplacer",
+   "/obj/item/flashlight",
+   "/obj/item/reagent_containers/spray",
+   "/obj/item/soap",
+   "/obj/item/holosign_creator/janibarrier",
+   "/obj/item/forcefield_projector",
+   "/obj/item/key/janitor",
+   "/obj/item/clothing/gloves",
+   "/obj/item/melee/flyswatter",
+   "/obj/item/assembly/mousetrap"
+  ]
+ },
+ "/obj/item/storage/belt/medical": {
+  "max_w_class": 4,
+  "can_hold": [
+   "/obj/item/healthanalyzer",
+   "/obj/item/dnainjector",
+   "/obj/item/reagent_containers/dropper",
+   "/obj/item/reagent_containers/glass/beaker",
+   "/obj/item/reagent_containers/glass/bottle",
+   "/obj/item/reagent_containers/pill",
+   "/obj/item/reagent_containers/syringe",
+   "/obj/item/reagent_containers/medigel",
+   "/obj/item/lighter",
+   "/obj/item/storage/fancy/cigarettes",
+   "/obj/item/storage/pill_bottle",
+   "/obj/item/stack/medical",
+   "/obj/item/flashlight/pen",
+   "/obj/item/extinguisher/mini",
+   "/obj/item/reagent_containers/hypospray",
+   "/obj/item/sensor_device",
+   "/obj/item/radio",
+   "/obj/item/clothing/gloves/",
+   "/obj/item/lazarus_injector",
+   "/obj/item/bikehorn/rubberducky",
+   "/obj/item/clothing/mask/surgical",
+   "/obj/item/clothing/mask/breath",
+   "/obj/item/clothing/mask/breath/medical",
+   "/obj/item/surgical_drapes",
+   "/obj/item/scalpel",
+   "/obj/item/circular_saw",
+   "/obj/item/surgicaldrill",
+   "/obj/item/retractor",
+   "/obj/item/cautery",
+   "/obj/item/hemostat",
+   "/obj/item/geiger_counter",
+   "/obj/item/clothing/neck/stethoscope",
+   "/obj/item/stamp",
+   "/obj/item/clothing/glasses",
+   "/obj/item/wrench/medical",
+   "/obj/item/clothing/mask/muzzle",
+   "/obj/item/storage/bag/chemistry",
+   "/obj/item/storage/bag/bio",
+   "/obj/item/reagent_containers/blood",
+   "/obj/item/tank/internals/emergency_oxygen",
+   "/obj/item/gun/syringe/syndicate",
+   "/obj/item/implantcase",
+   "/obj/item/implant",
+   "/obj/item/implanter",
+   "/obj/item/pinpointer/crew",
+   "/obj/item/holosign_creator/medical"
+  ]
+ },
+ "/obj/item/storage/belt/military": {
+  "max_w_class": 2
+ },
+ "/obj/item/storage/belt/military/assault": {
+  "max_items": 6
+ },
+ "/obj/item/storage/belt/military/snack": {
+  "max_items": 6,
+  "max_w_class": 2,
+  "can_hold": [
+   "/obj/item/reagent_containers/food/snacks",
+   "/obj/item/reagent_containers/food/drinks"
+  ]
+ },
+ "/obj/item/storage/belt/mining": {
+  "max_items": 6,
+  "max_w_class": 4,
+  "max_combined_w_class": 20,
+  "can_hold": [
+   "/obj/item/crowbar",
+   "/obj/item/screwdriver",
+   "/obj/item/weldingtool",
+   "/obj/item/wirecutters",
+   "/obj/item/wrench",
+   "/obj/item/multitool",
+   "/obj/item/flashlight",
+   "/obj/item/stack/cable_coil",
+   "/obj/item/analyzer",
+   "/obj/item/extinguisher/mini",
+   "/obj/item/radio",
+   "/obj/item/clothing/gloves",
+   "/obj/item/resonator",
+   "/obj/item/mining_scanner",
+   "/obj/item/pickaxe",
+   "/obj/item/shovel",
+   "/obj/item/stack/sheet/animalhide",
+   "/obj/item/stack/sheet/sinew",
+   "/obj/item/stack/sheet/bone",
+   "/obj/item/lighter",
+   "/obj/item/storage/fancy/cigarettes",
+   "/obj/item/reagent_containers/food/drinks/bottle",
+   "/obj/item/stack/medical",
+   "/obj/item/kitchen/knife",
+   "/obj/item/reagent_containers/hypospray",
+   "/obj/item/gps",
+   "/obj/item/storage/bag/ore",
+   "/obj/item/survivalcapsule",
+   "/obj/item/t_scanner/adv_mining_scanner",
+   "/obj/item/reagent_containers/pill",
+   "/obj/item/storage/pill_bottle",
+   "/obj/item/stack/ore",
+   "/obj/item/reagent_containers/food/drinks",
+   "/obj/item/organ/regenerative_core",
+   "/obj/item/wormhole_jaunter",
+   "/obj/item/storage/bag/plants",
+   "/obj/item/stack/marker_beacon"
+  ]
+ },
+ "/obj/item/storage/belt/mining/primitive": {
+  "max_items": 5
+ },
+ "/obj/item/storage/belt/sabre": {
+  "max_items": 1,
+  "rustle_sound": false,
+  "max_w_class": 4,
+  "can_hold": [
+   "/obj/item/melee/sabre"
+  ]
+ },
+ "/obj/item/storage/belt/security": {
+  "max_items": 5,
+  "max_w_class": 3,
+  "can_hold": [
+   "/obj/item/melee/baton",
+   "/obj/item/melee/classic_baton",
+   "/obj/item/grenade",
+   "/obj/item/reagent_containers/spray/pepper",
+   "/obj/item/restraints/handcuffs",
+   "/obj/item/assembly/flash/handheld",
+   "/obj/item/clothing/glasses",
+   "/obj/item/ammo_casing/shotgun",
+   "/obj/item/ammo_box",
+   "/obj/item/reagent_containers/food/snacks/donut",
+   "/obj/item/kitchen/knife/combat",
+   "/obj/item/flashlight/seclite",
+   "/obj/item/melee/classic_baton/telescopic",
+   "/obj/item/radio",
+   "/obj/item/clothing/gloves",
+   "/obj/item/restraints/legcuffs/bola",
+   "/obj/item/holosign_creator/security"
+  ]
+ },
+ "/obj/item/storage/belt/security/webbing": {
+  "max_items": 6
+ },
+ "/obj/item/storage/belt/soulstone": {
+  "max_items": 6,
+  "can_hold": [
+   "/obj/item/soulstone"
+  ]
+ },
+ "/obj/item/storage/belt/utility": {
+  "can_hold": [
+   "/obj/item/crowbar",
+   "/obj/item/screwdriver",
+   "/obj/item/weldingtool",
+   "/obj/item/wirecutters",
+   "/obj/item/wrench",
+   "/obj/item/multitool",
+   "/obj/item/flashlight",
+   "/obj/item/stack/cable_coil",
+   "/obj/item/t_scanner",
+   "/obj/item/analyzer",
+   "/obj/item/geiger_counter",
+   "/obj/item/extinguisher/mini",
+   "/obj/item/radio",
+   "/obj/item/clothing/gloves",
+   "/obj/item/holosign_creator/atmos",
+   "/obj/item/holosign_creator/engineering",
+   "/obj/item/forcefield_projector",
+   "/obj/item/assembly/signaler",
+   "/obj/item/lightreplacer"
+  ]
+ },
+ "/obj/item/storage/belt/wands": {
+  "max_items": 6,
+  "can_hold": [
+   "/obj/item/gun/magic/wand"
+  ]
+ },
+ "/obj/item/storage/book": {
+  "max_items": 1
+ },
+ "/obj/item/storage/box/donkpockets": {
+  "can_hold": [
+   "/obj/item/reagent_containers/food/snacks/donkpocket"
+  ]
+ },
+ "/obj/item/storage/box/gorillacubes": {
+  "max_items": 3,
+  "can_hold": [
+   "/obj/item/reagent_containers/food/snacks/monkeycube"
+  ]
+ },
+ "/obj/item/storage/box/lights": {
+  "max_items": 21,
+  "max_combined_w_class": 21,
+  "click_gather": false,
+  "can_hold": [
+   "/obj/item/light/tube",
+   "/obj/item/light/bulb"
+  ]
+ },
+ "/obj/item/storage/box/matches": {
+  "max_items": 10,
+  "can_hold": [
+   "/obj/item/match"
+  ]
+ },
+ "/obj/item/storage/box/monkeycubes": {
+  "max_items": 7,
+  "can_hold": [
+   "/obj/item/reagent_containers/food/snacks/monkeycube"
+  ]
+ },
+ "/obj/item/storage/box/snappops": {
+  "max_items": 8,
+  "can_hold": [
+   "/obj/item/toy/snappop"
+  ]
+ },
+ "/obj/item/storage/box/syndie_kit/chemical": {
+  "max_items": 14
+ },
+ "/obj/item/storage/box/syndie_kit/space": {
+  "max_w_class": 3,
+  "can_hold": [
+   "/obj/item/clothing/suit/space/syndicate",
+   "/obj/item/clothing/head/helmet/space/syndicate"
+  ]
+ },
+ "/obj/item/storage/briefcase": {
+  "max_w_class": 3,
+  "max_combined_w_class": 21
+ },
+ "/obj/item/storage/fancy/candle_box": {
+  "max_items": 5
+ },
+ "/obj/item/storage/fancy/cigarettes": {
+  "max_items": 6,
+  "can_hold": [
+   "/obj/item/clothing/mask/cigarette",
+   "/obj/item/lighter"
+  ]
+ },
+ "/obj/item/storage/fancy/cigarettes/cigars": {
+  "max_items": 5,
+  "can_hold": [
+   "/obj/item/clothing/mask/cigarette/cigar"
+  ]
+ },
+ "/obj/item/storage/fancy/donut_box": {
+  "max_items": 6,
+  "can_hold": [
+   "/obj/item/reagent_containers/food/snacks/donut"
+  ]
+ },
+ "/obj/item/storage/fancy/egg_box": {
+  "max_items": 12,
+  "can_hold": [
+   "/obj/item/reagent_containers/food/snacks/egg"
+  ]
+ },
+ "/obj/item/storage/fancy/heart_box": {
+  "max_items": 8,
+  "can_hold": [
+   "/obj/item/reagent_containers/food/snacks/tinychocolate"
+  ]
+ },
+ "/obj/item/storage/fancy/rollingpapers": {
+  "max_items": 10,
+  "can_hold": [
+   "/obj/item/rollingpaper"
+  ]
+ },
+ "/obj/item/storage/firstaid/tactical": {
+  "max_w_class": 3
+ },
+ "/obj/item/storage/lockbox": {
+  "max_w_class": 3,
+  "max_combined_w_class": 14,
+  "max_items": 4,
+  "locked": true
+ },
+ "/obj/item/storage/lockbox/dueling": {
+  "max_w_class": 2,
+  "max_items": 2,
+  "can_hold": [
+   "/obj/item/gun/energy/dueling"
+  ]
+ },
+ "/obj/item/storage/lockbox/medal": {
+  "max_w_class": 2,
+  "max_items": 10,
+  "max_combined_w_class": 20,
+  "can_hold": [
+   "/obj/item/clothing/accessory/medal"
+  ]
+ },
+ "/obj/item/storage/pill_bottle": {
+  "allow_quick_gather": true,
+  "click_gather": true,
+  "can_hold": [
+   "/obj/item/reagent_containers/pill",
+   "/obj/item/dice"
+  ]
+ },
+ "/obj/item/storage/secure": {
+  "max_w_class": 2,
+  "max_combined_w_class": 14
+ },
+ "/obj/item/storage/secure/briefcase": {
+  "max_combined_w_class": 21,
+  "max_w_class": 3
+ },
+ "/obj/item/storage/secure/safe": {
+  "max_w_class": 8,
+  "cant_hold": [
+   "/obj/item/storage/secure/briefcase"
+  ]
+ },
+ "/obj/item/storage/toolbox/artistic": {
+  "max_combined_w_class": 20,
+  "max_items": 10
+ },
+ "/obj/item/storage/toolbox/brass": {
+  "max_w_class": 3,
+  "max_combined_w_class": 28,
+  "max_items": 28
+ },
+ "/obj/item/storage/toolbox/syndicate": {
+  "silent": true
+ },
+ "/obj/item/storage/wallet": {
+  "max_items": 4,
+  "can_hold": [
+   "/obj/item/stack/spacecash",
+   "/obj/item/holochip",
+   "/obj/item/card",
+   "/obj/item/clothing/mask/cigarette",
+   "/obj/item/flashlight/pen",
+   "/obj/item/seeds",
+   "/obj/item/stack/medical",
+   "/obj/item/toy/crayon",
+   "/obj/item/coin",
+   "/obj/item/dice",
+   "/obj/item/disk",
+   "/obj/item/implanter",
+   "/obj/item/lighter",
+   "/obj/item/lipstick",
+   "/obj/item/match",
+   "/obj/item/paper",
+   "/obj/item/pen",
+   "/obj/item/photo",
+   "/obj/item/reagent_containers/dropper",
+   "/obj/item/reagent_containers/syringe",
+   "/obj/item/screwdriver",
+   "/obj/item/stamp"
+  ],
+  "cant_hold": [
+   "/obj/item/screwdriver/power"
+  ]
+ }
+}

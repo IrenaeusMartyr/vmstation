@@ -11,6 +11,8 @@
 .link-bar { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-bottom: 1px solid #333; flex: 0 0 auto; }
 .link-bar button { flex: 1 1 auto; font-size: 11px; padding: 2px 6px; background: #40628a; color: #fff; border: 1px solid #2a4560; cursor: pointer; }
 .link-bar button:hover { background: #4f78a8; }
+/* Something in the changelog this player hasn't read */
+.link-bar button.new { font-weight: bold; background: #5a7fb0; }
 .link-bar button.bug { background: #8a4040; border-color: #602a2a; }
 .stat-pane { height: 38%; min-height: 60px; display: flex; flex-direction: column; overflow: hidden; }
 .chat-pane { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 100px; overflow: hidden; }
@@ -153,3 +155,7 @@ body:not(.theme-light) .secradio { color: #ff4040; }
 .stat-atoms { display: flex; flex-direction: column; }
 .stat-atom { display: flex; align-items: center; gap: 6px; padding: 1px 4px; cursor: pointer; }
 .stat-atom:hover { background: var(--accent); color: #fff; }
+
+/* The map, HUD and stat panel are game surfaces: no selecting or dragging them like page content */
+canvas, .stat-atoms, .stat-atom, .stat-tabs, .link-bar { user-select: none; -webkit-user-select: none; -webkit-user-drag: none; }
+.stat-atom img { -webkit-user-drag: none; pointer-events: none; }

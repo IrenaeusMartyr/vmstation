@@ -224,6 +224,10 @@ export interface HelloPacket {
   /** SSparallax: where this round's planet hangs (its layer moves with the view from here), and the station's z
    *  (the planet only shows over station levels) */
   parallax?: { planetX: number; planetY: number; stationZ: number };
+  /** The changelog's hash now, and the one this player last read ("" if never): shown once, then the Changelog
+   *  button just goes bold when there's something new (client/New: lastchangelog != changelog_hash) */
+  changelogHash?: string;
+  lastChangelog?: string;
 }
 
 // ---- client -> server ----

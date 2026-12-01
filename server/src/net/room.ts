@@ -3,13 +3,25 @@
 // (we don't use colyseus Schema state because SS13 needs per-player vision. You can't see through walls!)
 import { Room, type Client, type AuthContext } from "@colyseus/core";
 import { S2C, CloseCode, type HelloPacket } from "@vmstation/shared";
-import { settings, type AdminRank } from "../config";
+import { settings, ROOT, type AdminRank } from "../config";
+import fs from "node:fs";
+import path from "node:path";
+import { createHash } from "node:crypto";
 import { verifySession, rankFor, type Session } from "../auth/session";
 import { world } from "../engine/world";
 import { Player, VIEW_HALF_W, VIEW_HALF_H } from "./player";
 import { handleInput } from "./input";
 import { log, info, LogCategory } from "../log";
 import { Master } from "../controllers/master";
+
+/** GLOB.changelog_hash: changes whenever docs/CHANGELOG.md does */
+function changelogHash() {
+  try {
+    return createHash("md5").update(fs.readFileSync(path.join(ROOT, "docs/CHANGELOG.md"))).digest("hex");
+  } catch {
+    return "";
+  }
+}
 
 /** SSparallax/Initialize(): planet_x_offset and planet_y_offset, rand(100, 160) for the round */
 const PLANET = { planetX: 100 + Math.floor(Math.random() * 61), planetY: 100 + Math.floor(Math.random() * 61) };
@@ -87,6 +99,8 @@ export class StationRoom extends Room {
       changelogUrl: "/changelog",
       motd: settings.server.motd,
       parallax: { ...PLANET, stationZ: world.stationZ },
+      changelogHash: changelogHash(),
+      lastChangelog: player.prefs.lastChangelog ?? "",
     };
     client.send(S2C.hello, hello);
     log(LogCategory.Access, `${player.ckey} connected (${player.ip})`);
