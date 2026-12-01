@@ -12,11 +12,13 @@ import { Human } from "../mobs/human";
 import { GlassContainer } from "../reagents/containers";
 import { PACK_EXTRAS } from "../cargo/cargo";
 import { log, LogCategory } from "../../log";
-import { prob, pick } from "../util";
+import { prob, pick, rand } from "../util";
+import { Movable } from "../../engine/movable";
+import { dirTo } from "@vmstation/shared";
 import { Stat } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 
-type Spread = "airborne" | "contact" | "blood";
+type Spread = "airborne" | "contact" | "blood" | "none";
 
 export interface Symptom {
   /** chance per disease tick (every 2 seconds) */
@@ -156,6 +158,94 @@ def({
   ],
 });
 
+/** appendicitis.dm: a condition, not a virus. Cut the appendix out to cure it */
+def({
+  id: "appendicitis",
+  name: "Appendicitis",
+  agent: "Shitty Appendix",
+  desc: "If left untreated the subject will become very weak, and may vomit often.",
+  severity: "Medium",
+  cureText: "Surgery",
+  cures: [],
+  maxStages: 3,
+  spread: "none",
+  hidden: false,
+  symptoms: [
+    [{ chance: 5, emote: "cough" }],
+    [{ chance: 100, effect: (m) => appendixInflame(m) }, { chance: 3, msg: "You feel a stabbing pain in your abdomen!", effect: (m) => {
+      if (m instanceof Human) adjustOrganLoss(m, "appendix", 5);
+      m.stun(rand(40, 60));
+      m.adjustToxLoss(1);
+    } }],
+    [{ chance: 1, effect: (m) => {
+      if (!(m instanceof Human)) return;
+      m.vomit(95);
+      adjustOrganLoss(m, "appendix", 15);
+    } }],
+  ],
+});
+function appendixInflame(m: Living) {
+  const a = m instanceof Human ? (getOrgan(m, "appendix") as (Atom & { inflamed?: boolean; updateIcon(): void }) | null) : null;
+  if (!a || a.inflamed) return;
+  a.inflamed = true;
+  a.name = "inflamed appendix";
+  a.iconState = "appendixinflamed";
+  a.updateIcon();
+}
+/** brainrot.dm */
+def({
+  id: "brainrot",
+  spread: "contact",
+  symptoms: [
+    [],
+    [{ chance: 2, emote: "blink" }, { chance: 2, emote: "yawn" }, { chance: 2, msg: "<span class='danger'>You don't feel like yourself.</span>" }, { chance: 5, effect: (m) => m instanceof Human && adjustOrganLoss(m, "brain", 1, 170) }],
+    [{ chance: 2, emote: "stare" }, { chance: 2, emote: "drool" }, { chance: 10, effect: (m) => {
+      if (m instanceof Human) adjustOrganLoss(m, "brain", 2, 170);
+      if (prob(2)) m.toChat("<span class='danger'>Your try to remember something important...but can't.</span>");
+    } }],
+    [{ chance: 2, emote: "stare" }, { chance: 2, emote: "drool" }, { chance: 15, effect: (m) => {
+      if (m instanceof Human) adjustOrganLoss(m, "brain", 3, 170);
+      if (prob(2)) m.toChat("<span class='danger'>Strange buzzing fills your head, removing all thoughts.</span>");
+    } }, { chance: 3, effect: (m) => {
+      m.toChat("<span class='danger'>You lose consciousness...</span>");
+      m.visibleMessage(`<span class='warning'>${escapeHtml(m.name)} suddenly collapses!</span>`, "<span class='userdanger'>You suddenly collapse!</span>");
+      m.unconscious(rand(100, 200));
+      if (prob(1)) m.emote("snore", false);
+    } }, { chance: 15, effect: (m) => (m.stuttering += 3) }],
+  ],
+});
+/** The organ helpers live in medical/organs.ts, which imports the mob classes; reach them lazily so this module
+ * doesn't need them while the mob classes are still loading */
+let organsMod: typeof import("../medical/organs") | null = null;
+void import("../medical/organs").then((m) => (organsMod = m));
+const adjustOrganLoss = (h: Human, slot: string, amount: number, max?: number) => organsMod?.adjustOrganLoss(h, slot, amount, max);
+const getOrgan = (h: Human, slot: string) => organsMod?.getOrgan(h, slot) ?? null;
+function stepTowards(m: Movable, target: Atom) {
+  const a = m.getTurf(), b = target.getTurf();
+  if (!a || !b || a === b) return false;
+  return m.step(dirTo(a.x, a.y, b.x, b.y));
+}
+/** magnitis.dm: loose metal and cyborgs get pulled towards you */
+function magnetPull(m: Living, range: number, maxSteps: number) {
+  for (const a of world.inRange(m, range)) {
+    if (a === m || !(a instanceof Movable) || a.anchored) continue;
+    const conducts = (a as Movable & { conducts?: boolean }).conducts ?? (a.isType("/obj/item") && /metal|steel|wrench|crowbar|toolbox|welder|screwdriver|wirecutter|multitool|knife|pipe|rod|sheet/.test(a.type));
+    const borg = a.isType("/mob/living/silicon") && !a.isType("/mob/living/silicon/ai");
+    if (!conducts && !borg) continue;
+    for (let i = 0, n = rand(1, maxSteps); i < n; i++) stepTowards(a, m);
+  }
+}
+def({
+  id: "magnitis",
+  spread: "airborne",
+  symptoms: [
+    [],
+    [{ chance: 2, msg: "<span class='danger'>You feel a slight shock course through your body.</span>" }, { chance: 2, effect: (m) => magnetPull(m, 2, 1) }],
+    [{ chance: 2, msg: "<span class='danger'>You feel a strong shock course through your body.</span>" }, { chance: 2, msg: "<span class='danger'>You feel like clowning around.</span>" }, { chance: 4, effect: (m) => magnetPull(m, 4, 2) }],
+    [{ chance: 2, msg: "<span class='danger'>You feel a powerful shock course through your body.</span>" }, { chance: 2, msg: "<span class='danger'>You query upon the nature of miracles.</span>" }, { chance: 8, effect: (m) => magnetPull(m, 6, 3) }],
+  ],
+});
+
 /** Which disease a culture bottle's spawned_disease maps to */
 const ADVANCE_TO_SIMPLE: Record<string, string> = {
   "/datum/disease/advance/flu": "flu",
@@ -176,9 +266,10 @@ export function diseasesOf(m: Living): Infection[] {
   return infected.get(m) ?? [];
 }
 
-export function infect(m: Living, id: string): boolean {
+/** ForceContractDisease(): `bypassImmunity` for conditions that aren't viruses (appendicitis) */
+export function infect(m: Living, id: string, bypassImmunity = false): boolean {
   const d = DEFS.get(id);
-  if (!d || m.stat === Stat.Dead || !(m instanceof Human) || m.hasTrait(Trait.VirusImmune)) return false;
+  if (!d || m.stat === Stat.Dead || !(m instanceof Human) || (m.hasTrait(Trait.VirusImmune) && !bypassImmunity)) return false;
   const list = infected.get(m) ?? [];
   if (list.some((i) => i.def === d)) return false;
   list.push({ def: d, stage: 1 });
@@ -250,7 +341,7 @@ class DiseaseSubsystem extends Subsystem {
           }
         }
         // spreading. Airborne goes to anyone breathing nearby, contact only to the tile next to you
-        if (d.spread !== "blood" && prob(inf.stage * 3)) {
+        if (d.spread !== "blood" && d.spread !== "none" && prob(inf.stage * 3)) {
           const range = d.spread === "airborne" ? 2 : 1;
           for (const o of world.mobsInView(m, range)) {
             if (o === m || !(o instanceof Living) || (d.spread === "airborne" && protectedFromAir(o))) continue;

@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 992 ported, 1408 typetree only, 528 not ported, 2928 files.
+Totals: 996 ported, 1404 typetree only, 528 not ported, 2928 files.
 
 ## code
 
@@ -555,9 +555,9 @@ Totals: 992 ported, 1408 typetree only, 528 not ported, 2928 files.
 | _MobProcs.dm | not ported | 0 | - |
 | _disease.dm | typetree only | 1 | - |
 | anxiety.dm | typetree only | 1 | - |
-| appendicitis.dm | typetree only | 1 | - |
+| appendicitis.dm | ported | 1 | [src/game/disease/disease.ts](../server/src/game/disease/disease.ts) |
 | beesease.dm | typetree only | 1 | - |
-| brainrot.dm | typetree only | 1 | - |
+| brainrot.dm | ported | 1 | [src/game/disease/disease.ts](../server/src/game/disease/disease.ts) |
 | cold.dm | typetree only | 1 | - |
 | cold9.dm | typetree only | 1 | - |
 | decloning.dm | typetree only | 1 | - |
@@ -568,7 +568,7 @@ Totals: 992 ported, 1408 typetree only, 528 not ported, 2928 files.
 | gastrolisis.dm | typetree only | 1 | - |
 | gbs.dm | typetree only | 1 | - |
 | heart_failure.dm | typetree only | 1 | - |
-| magnitis.dm | typetree only | 1 | - |
+| magnitis.dm | ported | 1 | [src/game/disease/disease.ts](../server/src/game/disease/disease.ts) |
 | parrotpossession.dm | typetree only | 1 | - |
 | pierrot_throat.dm | typetree only | 1 | - |
 | retrovirus.dm | typetree only | 1 | - |
@@ -2890,7 +2890,7 @@ Totals: 992 ported, 1408 typetree only, 528 not ported, 2928 files.
 | spider_infestation.dm | ported | 2 | [src/game/mobs/animals/spiders.ts](../server/src/game/mobs/animals/spiders.ts) |
 | spontaneous_appendicitis.dm | typetree only | 2 | - |
 | vent_clog.dm | typetree only | 9 | - |
-| wormholes.dm | typetree only | 3 | - |
+| wormholes.dm | ported | 3 | [src/game/events/station_events.ts](../server/src/game/events/station_events.ts) |
 
 ## code/modules/events/holiday
 
