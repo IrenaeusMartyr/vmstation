@@ -1,236 +1,1005 @@
-// The engine. Supermatter crystal + emitters + radiation collectors. Ported (simplified) from
-// modules/power/supermatter, singularity/emitter.dm, singularity/collector.dm.
-// Emitters pump energy into the crystal, the crystal glows and radiates, collectors with plasma
-// tanks turn that into power. No cooling = it heats the room, takes damage, and delaminates. Classic
+// The engine: the supermatter crystal (power/supermatter/supermatter.dm), emitters (singularity/emitter.dm) and
+// radiation collectors (singularity/collector.dm). Emitter beams charge the crystal; it heats and reacts with the
+// gas around it (plasma and oxygen feed it, nitrogen cools it, CO2 stops its power decaying, N2O helps it take the
+// heat), pulses radiation the collectors turn into power, and starts zapping, pulling and spawning anomalies when it
+// runs too hot. Damaged past its limit, it counts down and collapses into a singularity.
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
+import { Intent } from "../../engine/mob";
 import type { Item } from "../../engine/item";
+import type { Movable } from "../../engine/movable";
+import type { Turf } from "../../engine/turf";
+import { Obj, EMAGGED } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
+import { initial } from "../../engine/typetree";
+import { Trait } from "../../engine/traits";
 import { PowerMachine } from "./power";
+import { BROKEN, NOPOWER } from "../machinery/machinery";
 import { Projectile, fireProjectile } from "../combat/weapons";
 import { Tank } from "../atmos/machines";
-import { airOf, SSair } from "../atmos/air";
+import { airOf, airUpdate, SSair } from "../atmos/air";
+import { GasMixture, T0C } from "../atmos/gas";
 import { Living } from "../mobs/living";
+import { Human } from "../mobs/human";
+import { SimpleAnimal } from "../mobs/simple";
 import { broadcast, FREQS, Radio } from "../radio";
-import { explosion } from "../explosion";
+import { radiationPulse } from "../radiation";
+import { beam } from "../effects/beam";
+import { doSparks, Effect } from "../effects/effects";
+import { startCountdown, type Countdown } from "../effects/countdown";
+import { spawnAnomaly, stepTowards, type FluxAnomaly } from "../effects/anomalies";
+import { partRating } from "../machinery/construction";
+import { addMoodEvent } from "../mood";
+import { messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
-import { prob } from "../util";
+import { pick, prob, rand } from "../util";
 
-const EXPLOSION_POINT = 900;
-const WARNING_POINT = 50;
-const EMERGENCY_POINT = 700;
+const e = escapeHtml;
+
+const PLASMA_HEAT_PENALTY = 15;
+const OXYGEN_HEAT_PENALTY = 1;
+const CO2_HEAT_PENALTY = 0.1;
+const NITROGEN_HEAT_MODIFIER = -1.5;
+const OXYGEN_TRANSMIT_MODIFIER = 1.5;
+const PLASMA_TRANSMIT_MODIFIER = 4;
+const N2O_HEAT_RESISTANCE = 6;
+const POWERLOSS_INHIBITION_GAS_THRESHOLD = 0.2;
+const POWERLOSS_INHIBITION_MOLE_THRESHOLD = 20;
+const POWERLOSS_INHIBITION_MOLE_BOOST_THRESHOLD = 500;
+const MOLE_PENALTY_THRESHOLD = 1800;
+const MOLE_HEAT_PENALTY = 350;
+const POWER_PENALTY_THRESHOLD = 5000;
+const SEVERE_POWER_PENALTY_THRESHOLD = 7000;
+const CRITICAL_POWER_PENALTY_THRESHOLD = 9000;
+const HEAT_PENALTY_THRESHOLD = 40;
+const DAMAGE_HARDCAP = 0.004;
+const DAMAGE_INCREASE_MULTIPLIER = 0.25;
+const THERMAL_RELEASE_MODIFIER = 5;
+const PLASMA_RELEASE_MODIFIER = 750;
+const OXYGEN_RELEASE_MODIFIER = 325;
+const REACTION_POWER_MODIFIER = 0.55;
+const MATTER_POWER_CONVERSION = 10;
+const DETONATION_RADS = 200;
+const DETONATION_HALLUCINATION = 600;
+const WARNING_DELAY = 60;
+const CRITICAL_TEMPERATURE = 10000;
+const SUPERMATTER_COUNTDOWN_TIME = 300;
+const SUPERMATTER_ACCENT_SOUND_MIN_COOLDOWN = 20;
+const hallucinationRange = (p: number) => Math.min(7, Math.round(p ** 0.25));
+
+export const SUPERMATTER_ERROR = -1, SUPERMATTER_INACTIVE = 0, SUPERMATTER_NORMAL = 1, SUPERMATTER_NOTIFY = 2, SUPERMATTER_WARNING = 3, SUPERMATTER_DANGER = 4, SUPERMATTER_EMERGENCY = 5, SUPERMATTER_DELAMINATING = 6;
+
+const dist = (a: Atom, b: Atom) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+/** oview(): what the atom can see, not counting itself */
+function oview(center: Atom, range: number): Atom[] {
+  const c = center.getTurf();
+  if (!c) return [];
+  const out: Atom[] = [];
+  for (const t of world.turfsInRange(center, range)) {
+    if (!world.lineOfSight(c, t)) continue;
+    for (const a of t.contents) if (a !== center) out.push(a);
+  }
+  return out;
+}
+
+/** GLOB.main_supermatter_engine */
+export let mainSupermatterEngine: Supermatter | null = null;
 
 export class Supermatter extends PowerMachine {
   override type = "/obj/machinery/power/supermatter_crystal";
-  power = 0;
+  gasefficency = 0.15;
+  baseIconState = "darkmatter";
+  finalCountdown = false;
   damage = 0;
-  lastWarning = 0;
+  damageArchived = 0;
+  safeAlert = "Crystalline hyperstructure returning to safe operating parameters.";
+  warningPoint = 50;
+  warningAlert = "Danger! Crystal hyperstructure integrity faltering!";
+  damagePenaltyPoint = 550;
+  emergencyPoint = 700;
+  emergencyAlert = "CRYSTAL DELAMINATION IMMINENT.";
+  explosionPoint = 900;
+  explosionPower = 35;
+  /** REALTIMEOFDAY of the last radio warning, in deciseconds */
+  lastwarning = 0;
+  power = 0;
+  n2comp = 0;
+  plasmacomp = 0;
+  o2comp = 0;
+  co2comp = 0;
+  n2ocomp = 0;
+  combinedGas = 0;
+  gasmixPowerRatio = 0;
+  dynamicHeatModifier = 1;
+  dynamicHeatResistance = 1;
+  powerlossInhibitor = 1;
+  powerlossDynamicScaling = 0;
+  powerTransmissionBonus = 0;
+  moleHeatPenalty = 0;
+  matterPower = 0;
+  configBulletEnergy = 2;
+  configHallucinationPower = 0.1;
   radio: Radio | null = null;
+  hasBeenPowered = false;
+  hasReachedEmergency = false;
+  takesDamage = true;
+  producesGas = true;
+  countdown: Countdown | null = null;
+  isMainEngine = false;
+  moveable = false;
+  lastAccentSound = 0;
+  causalityField = false;
+
   override initialize() {
     super.initialize();
     this.usePower = 0;
+    this.lightRange = 4;
+    if (this.isType("/obj/machinery/power/supermatter_crystal/shard")) {
+      Object.assign(this, { baseIconState: "darkmatter_shard", gasefficency: 0.125, explosionPower: 12, moveable: true });
+      if (this.isType("/obj/machinery/power/supermatter_crystal/shard/engine")) Object.assign(this, { isMainEngine: true, moveable: false });
+      if (this.isType("/obj/machinery/power/supermatter_crystal/shard/hugbox")) Object.assign(this, { takesDamage: false, producesGas: false, moveable: false });
+      if (this.isType("/obj/machinery/power/supermatter_crystal/shard/hugbox/fakecrystal")) this.baseIconState = "darkmatter";
+    }
+    if (this.isType("/obj/machinery/power/supermatter_crystal/engine")) this.isMainEngine = true;
+    this.iconState = this.baseIconState;
+    SSair.atmosMachinery.add(this);
+    this.addTimer(() => (this.countdown = startCountdown(this, (a) => `${Math.round((a as Supermatter).getIntegrity())}%`, { color: "#00ff80", size: 1 })), 0);
     this.radio = world.spawn<Radio>("/obj/item/radio", null);
     this.radio.forceMove(this);
     this.radio.channels.Engineering = true;
+    if (this.isMainEngine) mainSupermatterEngine = this;
+  }
+  override destroy() {
+    SSair.atmosMachinery.delete(this);
+    this.radio?.qdel();
+    this.countdown?.qdel();
+    if (mainSupermatterEngine === this) mainSupermatterEngine = null;
+    super.destroy();
   }
   override powerChange() {}
+  override connectsToCable() {
+    return false;
+  }
+
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    const glasses = (user as Human).slots?.glasses;
+    if (user instanceof Human && !glasses?.isType("/obj/item/clothing/glasses/meson") && dist(user, this) < hallucinationRange(this.power)) l.push("<span class='danger'>You get headaches just from looking at it.</span>");
+    return l;
+  }
+
+  getStatus() {
+    const air = airOf(this.getTurf());
+    if (!air) return SUPERMATTER_ERROR;
+    const integrity = this.getIntegrity();
+    if (integrity < 5) return SUPERMATTER_DELAMINATING;
+    if (integrity < 25) return SUPERMATTER_EMERGENCY;
+    if (integrity < 50) return SUPERMATTER_DANGER;
+    if (integrity < 100 || air.temperature > CRITICAL_TEMPERATURE) return SUPERMATTER_WARNING;
+    if (air.temperature > CRITICAL_TEMPERATURE * 0.8) return SUPERMATTER_NOTIFY;
+    if (this.power > 5) return SUPERMATTER_NORMAL;
+    return SUPERMATTER_INACTIVE;
+  }
+  alarm() {
+    const s = this.getStatus();
+    if (s === SUPERMATTER_DELAMINATING) this.playSound("sound/misc/bloblarm.ogg", 100);
+    else if (s === SUPERMATTER_EMERGENCY) this.playSound("sound/machines/engine_alert1.ogg", 100);
+    else if (s === SUPERMATTER_DANGER) this.playSound("sound/machines/engine_alert2.ogg", 100);
+    else if (s === SUPERMATTER_WARNING) this.playSound("sound/machines/terminal_alert.ogg", 75);
+  }
+  getIntegrity() {
+    const i = Math.round((100 - (this.damage / this.explosionPoint) * 100) * 100) / 100;
+    return i < 0 ? 0 : i;
+  }
+  /** Old name, kept for the monitor */
   integrity() {
-    return Math.max(0, Math.round(100 - (this.damage / EXPLOSION_POINT) * 100));
+    return Math.round(this.getIntegrity());
   }
-  /** Emitter beams (and bullets) feed it */
-  override bulletAct(p: any) {
-    if (p instanceof Projectile) {
-      if (p.flag === "energy" || p.flag === "laser" || p.type.includes("emitter")) this.power += p.damage * 2;
-      else this.damage += p.damage;
+  /** radio.talk_into(): null channel is common */
+  smSay(msg: string, engineering: boolean) {
+    if (this.radio) broadcast(this.radio, this, msg, "galactic_common", engineering ? FREQS.Engineering : FREQS.Common);
+  }
+
+  override buildOverlays() {
+    const o = super.buildOverlays();
+    if (this.causalityField) o.push({ icon: this.icon, state: "causality_field", layer: 0.1 });
+    return o;
+  }
+
+  /** The final countdown: 30 seconds to bring the damage back under the explosion point */
+  async countdownToCollapse() {
+    if (this.finalCountdown) return;
+    this.finalCountdown = true;
+    this.causalityField = true;
+    this.updateIcon();
+    this.smSay(`${this.emergencyAlert} The supermatter has reached critical integrity failure. Emergency causality destabilization field has been activated.`, false);
+    const sleep = () => new Promise((r) => setTimeout(r, 1000));
+    for (let i = SUPERMATTER_COUNTDOWN_TIME; i >= 0; i -= 10) {
+      if (this.destroyed) return;
+      if (this.damage < this.explosionPoint) {
+        this.smSay(`${this.safeAlert} Failsafe has been disengaged.`, false);
+        this.causalityField = false;
+        this.updateIcon();
+        this.finalCountdown = false;
+        return;
+      }
+      if (i % 50 !== 0 && i > 50) {
+        await sleep();
+        continue;
+      }
+      this.smSay(i > 50 ? `${i / 10} seconds remain before causality stabilization.` : `${i / 10}...`, false);
+      await sleep();
     }
-    return true;
+    if (!this.destroyed) this.explode();
   }
-  override attackHand(user: Mob) {
-    // Touching the supermatter. Please don't
-    if (user instanceof Living) {
-      user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} reaches out and touches ${escapeHtml(this.name)}, inducing a resonance... ${escapeHtml(user.name)}'s body starts to glow and burst into flames before flashing into dust!</span>`);
-      log(LogCategory.Attack, `${user.ckey}/${user.name} touched the supermatter and was dusted`);
-      this.playSound("sound/effects/supermatter.ogg", 50, true);
-      user.dust();
-      this.power += 200;
+
+  /** explode(): rads and hallucinations for everyone on the level, then the singularity (and maybe an energy ball) */
+  explode() {
+    const z = this.z;
+    for (const m of [...world.mobs]) {
+      if (!(m instanceof Living) || m.z !== z || m.stat === 2) continue;
+      const d = dist(m, this);
+      if (m instanceof Human) (m as Human & { hallucination?: number }).hallucination = ((m as Human & { hallucination?: number }).hallucination ?? 0) + Math.max(50, Math.min(300, DETONATION_HALLUCINATION * Math.sqrt(1 / (d + 1))));
+      m.radAct(DETONATION_RADS * Math.sqrt(1 / (d + 1)));
     }
-    return true;
-  }
-  override attackBy(item: Item, user: Mob) {
-    user.toChat(`<span class='danger'>As you touch ${escapeHtml(item.name)} to ${escapeHtml(this.name)}, it flashes into dust!</span>`);
-    user.unequip(item);
-    item.qdel();
-    this.power += 50;
-    return true;
-  }
-  override bumpedBy(thing: any) {
-    if (thing instanceof Living) this.attackHand(thing);
-  }
-  override process(seconds: number) {
+    for (const p of world.players) {
+      if (p.mob?.z !== z) continue;
+      p.sendSound({ file: "sound/magic/charge", volume: 100 });
+      p.mob.toChat("<span class='boldannounce'>You feel reality distort for a moment...</span>");
+      addMoodEvent(p.mob, "delam", "/datum/mood_event/delam");
+    }
     const t = this.getTurf();
-    if (!t) return undefined;
-    const air = airOf(t);
-    // power decays on its own, faster the hotter it runs
-    this.power = Math.max(0, this.power - Math.pow(this.power / 500, 3) - 1);
-    if (air) {
-      // heat output into the room, cooled by whatever gas is around (n2 is the good stuff)
-      const heat = this.power * 0.5;
-      const cap = Math.max(1, air.heatCapacity());
-      air.temperature += heat / cap * 100;
-      const n2 = air.get("n2");
-      if (n2 > 10) air.temperature = Math.max(293, air.temperature - n2 * 0.05);
-      SSair.active.add(t as any);
-      // damage: too hot or too much power
-      if (air.temperature > 1500) this.damage += (air.temperature - 1500) / 150;
-      else if (this.damage > 0) this.damage = Math.max(0, this.damage - 1);
-    } else if (this.power > 300) this.damage += 2; // Vacuum: no way to shed heat
-    if (this.power > 5000) this.damage += (this.power - 5000) / 500;
-    this.lightRange = Math.min(8, 2 + this.power / 300);
-    this.lightColor = this.damage > WARNING_POINT ? "#ff6040" : "#ffe080";
-    // radiation feeds the collectors
-    for (const c of world.inRange(this, 6)) if (c instanceof RadCollector) c.receive(this.power);
-    // Original radiation_pulse: everyone in sight soaks up rads, falling off with distance. Rad suits help a lot
-    if (this.power > 0) for (const m of world.mobsInView(this, 8)) if (m instanceof Living) {
-      const d = Math.max(1, Math.max(Math.abs(m.x - this.x), Math.abs(m.y - this.y)));
-      const suit = (m as Living & { slots?: Record<string, { isType(p: string): boolean } | null> }).slots?.wear_suit;
-      const shield = suit?.isType("/obj/item/clothing/suit/radiation") || suit?.isType("/obj/item/clothing/suit/space/hardsuit/engine") ? 0.1 : 1;
-      m.radiation += ((this.power * 0.2) / (d * d)) * shield;
+    log(LogCategory.Game, `supermatter at ${t?.x},${t?.y},${t?.z} has collapsed into a singularity`);
+    const power = this.power;
+    if (t) {
+      const s = world.spawn<Obj & { energy: number; consume(a: Atom): void }>("/obj/singularity", t);
+      s.energy = 800;
+      s.consume(this);
     }
-    this.warn();
-    if (this.damage >= EXPLOSION_POINT) this.delaminate();
+    if (!this.destroyed) this.qdel();
+    if (t && power > POWER_PENALTY_THRESHOLD) {
+      const ball = world.spawn<Obj & { energy: number }>("/obj/singularity/energy_ball", t);
+      ball.energy = power;
+    }
+  }
+
+  /** process_atmos(): twice a second, with SSair */
+  processAtmos() {
+    const t = this.loc;
+    if (!t) return "PROCESS_KILL";
+    if (!t.isTurf()) return undefined; // in a crate or something; wait until it's back on a turf
+    const turf = t as Turf;
+    if (turf.density) {
+      // T.Melt()
+      if (!turf.isType("/turf/closed/indestructible")) {
+        world.changeTurf(turf, "/turf/open/floor/plating");
+        this.visibleMessage(`<span class='warning'>${e(this.name)} melts through ${e(turf.name)}!</span>`);
+      }
+      return undefined;
+    }
+    if (this.lastAccentSound < world.time && prob(20)) {
+      const aggression = Math.min((this.damage / 800) * (this.power / 2500), 1) * 100;
+      this.playSound(this.damage >= 300 ? "smdelam" : "smcalm", Math.max(50, aggression), false);
+      this.lastAccentSound = world.time + Math.max(SUPERMATTER_ACCENT_SOUND_MIN_COOLDOWN, Math.round((100 - aggression) * 5));
+    }
+    const env = airOf(turf);
+    let removed: GasMixture | null = null;
+    if (env) removed = this.producesGas ? env.remove(this.gasefficency * env.totalMoles()) : new GasMixture();
+    this.damageArchived = this.damage;
+    if (!removed || !removed.totalMoles() || turf.isType("/turf/open/space")) {
+      if (this.takesDamage) this.damage += Math.max((this.power / 1000) * DAMAGE_INCREASE_MULTIPLIER, 0.1); // always does at least some damage
+    } else {
+      if (this.takesDamage) {
+        // causing damage
+        this.damage = Math.max(this.damage + (Math.max(Math.min(Math.max(removed.totalMoles() / 200, 0.5), 1) * removed.temperature - (T0C + HEAT_PENALTY_THRESHOLD) * this.dynamicHeatResistance, 0) * this.moleHeatPenalty / 150) * DAMAGE_INCREASE_MULTIPLIER, 0);
+        this.damage = Math.max(this.damage + (Math.max(this.power - POWER_PENALTY_THRESHOLD, 0) / 500) * DAMAGE_INCREASE_MULTIPLIER, 0);
+        this.damage = Math.max(this.damage + (Math.max(this.combinedGas - MOLE_PENALTY_THRESHOLD, 0) / 80) * DAMAGE_INCREASE_MULTIPLIER, 0);
+        // healing damage
+        if (this.combinedGas < MOLE_PENALTY_THRESHOLD) this.damage = Math.max(this.damage + Math.min(removed.temperature - (T0C + HEAT_PENALTY_THRESHOLD), 0) / 150, 0);
+        // capping damage
+        this.damage = Math.min(this.damageArchived + DAMAGE_HARDCAP * this.explosionPoint, this.damage);
+      }
+      this.combinedGas = Math.max(removed.totalMoles(), 0);
+      const comp = (g: string) => Math.max(removed!.get(g) / this.combinedGas, 0);
+      this.plasmacomp = comp("plasma");
+      this.o2comp = comp("o2");
+      this.co2comp = comp("co2");
+      this.n2ocomp = comp("n2o");
+      this.n2comp = comp("n2");
+      this.gasmixPowerRatio = Math.min(Math.max(this.plasmacomp + this.o2comp + this.co2comp - this.n2comp, 0), 1);
+      this.dynamicHeatModifier = Math.max(this.plasmacomp * PLASMA_HEAT_PENALTY + this.o2comp * OXYGEN_HEAT_PENALTY + this.co2comp * CO2_HEAT_PENALTY + this.n2comp * NITROGEN_HEAT_MODIFIER, 0.5);
+      this.dynamicHeatResistance = Math.max(this.n2ocomp * N2O_HEAT_RESISTANCE, 1);
+      this.powerTransmissionBonus = Math.max(this.plasmacomp * PLASMA_TRANSMIT_MODIFIER + this.o2comp * OXYGEN_TRANSMIT_MODIFIER, 0);
+      this.moleHeatPenalty = Math.max(this.combinedGas / MOLE_HEAT_PENALTY, 0.25);
+      if (this.combinedGas > POWERLOSS_INHIBITION_MOLE_THRESHOLD && this.co2comp > POWERLOSS_INHIBITION_GAS_THRESHOLD) this.powerlossDynamicScaling = clamp(this.powerlossDynamicScaling + clamp(this.co2comp - this.powerlossDynamicScaling, -0.02, 0.02), 0, 1);
+      else this.powerlossDynamicScaling = clamp(this.powerlossDynamicScaling - 0.05, 0, 1);
+      this.powerlossInhibitor = clamp(1 - this.powerlossDynamicScaling * clamp(this.combinedGas / POWERLOSS_INHIBITION_MOLE_BOOST_THRESHOLD, 1, 1.5), 0, 1);
+      if (this.matterPower) {
+        const removedMatter = Math.max(this.matterPower / MATTER_POWER_CONVERSION, 40);
+        this.power = Math.max(this.power + removedMatter, 0);
+        this.matterPower = Math.max(this.matterPower - removedMatter, 0);
+      }
+      let tempFactor = 50;
+      if (this.gasmixPowerRatio > 0.8) this.iconState = `${this.baseIconState}_glow`;
+      else {
+        tempFactor = 30;
+        this.iconState = this.baseIconState;
+      }
+      this.power = Math.max((removed.temperature * tempFactor / T0C) * this.gasmixPowerRatio + this.power, 0);
+      if (prob(50)) radiationPulse(this, this.power * (1 + this.powerTransmissionBonus / 10));
+      const deviceEnergy = this.power * REACTION_POWER_MODIFIER;
+      removed.temperature += (deviceEnergy * this.dynamicHeatModifier) / THERMAL_RELEASE_MODIFIER;
+      removed.temperature = Math.max(0, Math.min(removed.temperature, 2500 * this.dynamicHeatModifier));
+      // Plasma and oxygen out of the reaction
+      removed.set("plasma", removed.get("plasma") + Math.max((deviceEnergy * this.dynamicHeatModifier) / PLASMA_RELEASE_MODIFIER, 0));
+      removed.set("o2", removed.get("o2") + Math.max((deviceEnergy + removed.temperature * this.dynamicHeatModifier - T0C) / OXYGEN_RELEASE_MODIFIER, 0));
+      if (this.producesGas && env) {
+        env.merge(removed);
+        airUpdate(turf);
+      }
+    }
+    this.lightRange = 4 + Math.min(4, Math.floor(this.power / 1000));
+    // Looking at it without mesons
+    for (const m of world.mobsInView(this, hallucinationRange(this.power))) {
+      if (!(m instanceof Human) || (m.slots.glasses as Item | null)?.isType("/obj/item/clothing/glasses/meson")) continue;
+      const h = m as Human & { hallucination?: number };
+      h.hallucination = clamp((h.hallucination ?? 0) + this.power * this.configHallucinationPower * Math.sqrt(1 / Math.max(1, dist(m, this))), 0, 200);
+    }
+    // Standing next to it at all
+    const radRange = Math.round((this.power / 100) ** 0.25);
+    for (const a of world.inRange(this, radRange)) if (a instanceof Living) a.radAct((this.power / 10) * Math.sqrt(1 / Math.max(dist(a, this), 1)));
+    this.power -= (this.power / 500) ** 3 * this.powerlossInhibitor;
+
+    if (this.power > POWER_PENALTY_THRESHOLD || this.damage > this.damagePenaltyPoint) {
+      if (this.power > POWER_PENALTY_THRESHOLD) {
+        this.playSound("sound/weapons/emitter2.ogg", 100, true);
+        const zaps = this.power > CRITICAL_POWER_PENALTY_THRESHOLD ? 4 : this.power > SEVERE_POWER_PENALTY_THRESHOLD ? 3 : 2;
+        for (let i = 0; i < zaps; i++) this.zap(this, 5, Math.min(this.power * 2, 20000));
+      } else if (this.damage > this.damagePenaltyPoint && prob(20)) {
+        this.playSound("sound/weapons/emitter2.ogg", 100, true);
+        this.zap(this, 5, clamp(this.power * 2, 4000, 20000));
+      }
+      if (prob(15) && this.power > POWER_PENALTY_THRESHOLD) this.pull(turf, this.power / 750);
+      if (prob(5)) this.anomaly("flux", rand(5, 10));
+      if ((this.power > SEVERE_POWER_PENALTY_THRESHOLD && prob(5)) || prob(1)) this.anomaly("grav", rand(5, 10));
+      if ((this.power > SEVERE_POWER_PENALTY_THRESHOLD && prob(2)) || (prob(0.3) && this.power > POWER_PENALTY_THRESHOLD)) this.anomaly("pyro", rand(5, 10));
+    }
+
+    if (this.damage > this.warningPoint) {
+      const now = Date.now() / 100;
+      if ((now - this.lastwarning) / 10 >= WARNING_DELAY) {
+        this.alarm();
+        if (this.damage > this.emergencyPoint) {
+          this.smSay(`${this.emergencyAlert} Integrity: ${this.getIntegrity()}%`, false);
+          this.lastwarning = now;
+          if (!this.hasReachedEmergency) {
+            log(LogCategory.Game, `supermatter at ${turf.x},${turf.y},${turf.z} has reached the emergency point for the first time`);
+            messageAdmins(`${this.name} has reached the emergency point.`);
+            this.hasReachedEmergency = true;
+          }
+        } else if (this.damage >= this.damageArchived) {
+          this.smSay(`${this.warningAlert} Integrity: ${this.getIntegrity()}%`, true);
+          this.lastwarning = now - WARNING_DELAY * 5;
+        } else {
+          this.smSay(`${this.safeAlert} Integrity: ${this.getIntegrity()}%`, true);
+          this.lastwarning = now;
+        }
+        if (this.power > POWER_PENALTY_THRESHOLD) {
+          this.smSay("Warning: Hyperstructure has reached dangerous power level.", true);
+          if (this.powerlossInhibitor < 0.5) this.smSay("DANGER: CHARGE INERTIA CHAIN REACTION IN PROGRESS.", true);
+        }
+        if (this.combinedGas > MOLE_PENALTY_THRESHOLD) this.smSay("Warning: Critical coolant mass reached.", true);
+      }
+      if (this.damage > this.explosionPoint) void this.countdownToCollapse();
+    }
     return undefined;
   }
-  warn() {
-    if (this.damage < WARNING_POINT || Date.now() - this.lastWarning < 15_000 || !this.radio) return;
-    this.lastWarning = Date.now();
-    const crit = this.damage >= EMERGENCY_POINT;
-    const msg = crit ? `CRYSTAL DELAMINATION IMMINENT. Integrity: ${this.integrity()}%` : `Danger! Crystal hyperstructure integrity faltering! Integrity: ${this.integrity()}%`;
-    broadcast(this.radio, this, msg, "galactic_common", crit ? FREQS.Common : FREQS.Engineering);
+
+  override bulletAct(p: Atom) {
+    if (!this.loc?.isTurf() || !(p instanceof Projectile)) return true;
+    if (p.flag !== "bullet") {
+      this.power += p.damage * this.configBulletEnergy;
+      if (!this.hasBeenPowered) {
+        log(LogCategory.Game, `supermatter at ${this.x},${this.y},${this.z} has been powered for the first time`);
+        messageAdmins(`${this.name} has been powered for the first time.`);
+        this.hasBeenPowered = true;
+      }
+    } else if (this.takesDamage) this.damage += p.damage * this.configBulletEnergy;
+    return true;
   }
-  delaminate() {
-    log(LogCategory.Game, `SUPERMATTER DELAMINATED at ${this.getTurf()?.area.name}`);
-    const t = this.getTurf();
+
+  /** singularity_act(): eaten by the singularity */
+  singularityAct() {
+    for (const p of world.players) if (p.mob?.z === this.z) {
+      p.sendSound({ file: "sound/effects/supermatter", volume: 100 });
+      p.mob.toChat("<span class='boldannounce'>A horrible screeching fills your ears, and a wave of dread washes over you...</span>");
+    }
     this.qdel();
-    if (t) explosion(t, 8, 16, 24, 30);
+    return 100;
+  }
+
+  override attackHand(user: Mob) {
+    if (!(user instanceof Living)) return false;
+    if (user.isType("/mob/living/silicon/ai")) return false;
+    if (user instanceof SimpleAnimal) {
+      const murder = !user.meleeDamageUpper && !user.meleeDamageLower ? user.friendlyVerb : user.attacktext;
+      this.dustMob(user, `<span class='danger'>${e(user.name)} unwisely ${e(murder)} ${e(this.name)}, and their body burns brilliantly before flashing into ash!</span>`, `<span class='userdanger'>You unwisely touch ${e(this.name)}, and your vision glows brightly as your body crumbles to dust. Oops.</span>`, "simple animal attack");
+      return true;
+    }
+    this.dustMob(user, null, null, user.isType("/mob/living/silicon/robot") ? "cyborg attack" : user.isType("/mob/living/carbon/monkey") ? "monkey attack" : "hand");
+    return true;
+  }
+  dustMob(nom: Living, visMsg: string | null, mobMsg: string | null, cause: string) {
+    if (nom.hasTrait(Trait.Godmode)) return;
+    visMsg ??= `<span class='danger'>${e(nom.name)} reaches out and touches ${e(this.name)}, inducing a resonance... their body starts to glow and burst into flames before flashing into dust!</span>`;
+    mobMsg ??= `<span class='userdanger'>You reach out and touch ${e(this.name)}. Everything starts burning and all you can hear is ringing. Your last thought is "That was not a wise decision."</span>`;
+    nom.visibleMessage(visMsg, mobMsg, "<span class='italics'>You hear an unearthly noise as a wave of heat washes over you.</span>");
+    log(LogCategory.Attack, `supermatter has been attacked (${cause}) by ${nom.ckey ?? nom.name}`);
+    this.playSound("sound/effects/supermatter.ogg", 50, true);
+    this.consume(nom);
+  }
+
+  override async attackBy(w: Item, user: Mob) {
+    if (!(user instanceof Living)) return false;
+    if (w.isType("/obj/item/melee/roastingstick")) return false;
+    if (w.isType("/obj/item/clothing/mask/cigarette")) {
+      const cig = w as Item & { lit?: boolean; light?(): void };
+      if (user.hasTrait(Trait.Clumsy) && user instanceof Human) {
+        const arm = user.activeHand % 2 ? "r_arm" : "l_arm";
+        user.visibleMessage(`<span class='danger'>The ${e(w.name)} flashes out of existence on contact with ${e(this.name)}, resonating with a horrible sound...</span>`, `<span class='danger'>Oops! The ${e(w.name)} flashes out of existence on contact with ${e(this.name)}, taking your arm with it! That was clumsy of you!</span>`);
+        this.playSound("sound/effects/supermatter.ogg", 150, true);
+        const { dismember } = await import("../mobs/limbs");
+        dismember(user, arm, "dusted");
+        user.unequip(w, true);
+        w.qdel();
+        return true;
+      }
+      if (cig.lit || user.intent !== Intent.Help) {
+        user.visibleMessage(`<span class='danger'>A hideous sound echoes as ${e(w.name)} is ashed out on contact with ${e(this.name)}. That didn't seem like a good idea...</span>`);
+        this.playSound("sound/effects/supermatter.ogg", 150, true);
+        user.unequip(w, true);
+        this.consume(w);
+        radiationPulse(this, 150, 4);
+        return true;
+      }
+      cig.light?.();
+      user.visibleMessage(`<span class='danger'>As ${e(user.name)} lights their ${e(w.name)} on ${e(this.name)}, silence fills the room...</span>`, `<span class='danger'>Time seems to slow to a crawl as you touch ${e(this.name)} with ${e(w.name)}.</span><br><span class='notice'>${e(w.name)} flashes alight with an eerie energy as you nonchalantly lift your hand away from ${e(this.name)}. Damn.</span>`);
+      this.playSound("sound/effects/supermatter.ogg", 50, true);
+      radiationPulse(this, 50, 3);
+      return true;
+    }
+    if (w.isType("/obj/item/scalpel/supermatter")) {
+      const scalpel = w as Item & { usesLeft?: number };
+      user.toChat(`<span class='notice'>You carefully begin to scrape ${e(this.name)} with ${e(w.name)}...</span>`);
+      if (await w.useTool(this, user, 60, 100)) {
+        if (scalpel.usesLeft) {
+          user.toChat(`<span class='danger'>You extract a sliver from ${e(this.name)}. ${e(this.name)} begins to react violently!</span>`);
+          world.spawn("/obj/item/nuke_core/supermatter_sliver", user.getTurf()!);
+          this.matterPower += 800;
+          scalpel.usesLeft--;
+          if (!scalpel.usesLeft) user.toChat(`<span class='notice'>A tiny piece of ${e(w.name)} falls off, rendering it useless!</span>`);
+        } else user.toChat(`<span class='warning'>You fail to extract a sliver from ${e(this.name)}! ${e(w.name)} isn't sharp enough anymore.</span>`);
+      }
+      return true;
+    }
+    if (w.isTool("wrench") && this.moveable) {
+      if (!(await w.useTool(this, user, 20))) return true;
+      this.anchored = !this.anchored;
+      user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)}.</span>`);
+      return true;
+    }
+    if (user.unequip(w, true)) {
+      user.visibleMessage(`<span class='danger'>As ${e(user.name)} touches ${e(this.name)} with ${e(w.name)}, silence fills the room...</span>`, `<span class='userdanger'>You touch ${e(this.name)} with ${e(w.name)}, and everything suddenly goes silent.</span><br><span class='notice'>${e(w.name)} flashes into dust as you flinch away from ${e(this.name)}.</span>`, "<span class='italics'>Everything suddenly goes silent.</span>");
+      log(LogCategory.Attack, `supermatter has been attacked (${w.name}) by ${user.ckey ?? user.name}`);
+      this.consume(w);
+      this.playSound("sound/effects/supermatter.ogg", 50, true);
+      radiationPulse(this, 150, 4);
+    }
+    return true;
+  }
+
+  override bumpedBy(am: Movable) {
+    if (am instanceof Living) am.visibleMessage(`<span class='danger'>${e(am.name)} slams into ${e(this.name)} inducing a resonance... their body starts to glow and burst into flames before flashing into dust!</span>`, `<span class='userdanger'>You slam into ${e(this.name)} as your ears are filled with unearthly ringing. Your last thought is "Oh, fuck."</span>`, "<span class='italics'>You hear an unearthly noise as a wave of heat washes over you.</span>");
+    else if (am instanceof Obj && !(am instanceof Effect)) am.visibleMessage(`<span class='danger'>${e(am.name)} smacks into ${e(this.name)} and rapidly flashes to ash.</span>`, undefined, "<span class='italics'>You hear a loud crack as you are washed with a wave of heat.</span>");
+    else return;
+    this.playSound("sound/effects/supermatter.ogg", 50, true);
+    this.consume(am);
+  }
+
+  /** Consume(): dust it, gain matter, and irradiate everyone in ten tiles */
+  consume(am: Movable) {
+    if (am instanceof Living) {
+      if (am.hasTrait(Trait.Godmode)) return;
+      messageAdmins(`${this.name} has consumed ${am.ckey ?? am.name}.`);
+      log(LogCategory.Attack, `supermatter has consumed ${am.ckey ?? am.name}`);
+      am.dust();
+      this.matterPower += 200;
+    } else if (am.isType("/obj/singularity")) return;
+    else if (am instanceof Obj) {
+      if (!(am instanceof Effect)) {
+        const last = (am as Obj & { fingerprintslast?: string }).fingerprintslast;
+        if (last) messageAdmins(`${this.name} has consumed ${am.name}, last touched by ${last}.`);
+        log(LogCategory.Game, `supermatter has consumed ${am.name}${last ? ` - last touched by ${last}` : ""}`);
+      }
+      am.qdel();
+    }
+    if (!(am instanceof Effect)) this.matterPower += 200;
+    radiationPulse(this, 3000, 2, true);
+    const seen = new Set(world.mobsInView(this, 10));
+    for (const a of world.inRange(this, 10)) {
+      if (!(a instanceof Living)) continue;
+      if (seen.has(a)) a.toChat(`<span class='danger'>As ${e(this.name)} slowly stops resonating, you find your skin covered in new radiation burns.</span>`);
+      else a.toChat("<span class='italics'>You hear an unearthly ringing and notice your skin is covered in fresh radiation burns.</span>");
+    }
+  }
+
+  /** supermatter_pull(): knock down the people nearby and drag everything loose towards it */
+  pull(center: Turf, pullRange = 10) {
+    this.playSound("sound/weapons/marauder.ogg", 100, true);
+    for (const p of world.inRange(center, Math.round(pullRange))) {
+      if (p === this || p.isTurf() || !(p as Movable).step) continue;
+      const m = p as Movable;
+      if (m.anchored) return; // the original stops at the first anchored thing
+      if (m instanceof Human) {
+        if (m.stat || m.lying || m.incapacitated()) return;
+        m.visibleMessage(`<span class='danger'>${e(m.name)} is suddenly knocked down, as if their legs have been pulled out from underneath them!</span>`, "<span class='userdanger'>A sudden gravitational pulse knocks you down!</span>", "<span class='italics'>You hear a thud.</span>");
+        m.paralyze(40);
+      } else for (let i = 0; i < 4; i++) stepTowards(m, center);
+    }
+  }
+
+  /** supermatter_anomaly_gen() */
+  anomaly(kind: "flux" | "grav" | "pyro", range: number) {
+    const turfs = [...world.turfsInRange(this, range)].filter((t) => t !== this.getTurf());
+    if (!turfs.length) return;
+    const t = pick(turfs);
+    if (kind === "flux") spawnAnomaly<FluxAnomaly>("/obj/effect/anomaly/flux", t, 300).explosive = false;
+    else if (kind === "grav") spawnAnomaly("/obj/effect/anomaly/grav", t, 250);
+    else spawnAnomaly("/obj/effect/anomaly/pyro", t, 200);
+  }
+
+  /** supermatter_zap(): an arc to someone nearby (one time in five), else a machine, else a structure, and on */
+  zap(zapstart: Atom, range: number, power: number): number {
+    if (power < 1000) return zapstart.dir;
+    let target: Atom | null = null;
+    const seen = oview(zapstart, range + 2);
+    if (prob(20)) {
+      const mobs = seen.filter((a) => a instanceof Living);
+      if (mobs.length) target = pick(mobs);
+    }
+    let kind: "mob" | "machine" | "structure" | null = target ? "mob" : null;
+    if (!target) {
+      const machines = seen.filter((a) => a.isType("/obj/machinery"));
+      if (machines.length) [target, kind] = [pick(machines), "machine"];
+      else {
+        const structures = seen.filter((a) => a.isType("/obj/structure"));
+        if (structures.length) [target, kind] = [pick(structures), "structure"];
+      }
+    }
+    if (!target) return zapstart.dir;
+    beam(zapstart, target, "nzcrentrs_power", "icons/effects/beam.dmi", 5);
+    if (kind === "mob") (target as Living).electrocuteAct(rand(5, 10), "Supermatter Discharge Bolt", 1, false, false, false, false, false);
+    if (prob(15)) {
+      this.zap(target, 5, power / 2);
+      this.zap(target, 5, power / 2);
+    } else this.zap(target, 5, power / 1.5);
+    return target.dir;
+  }
+
+  override exAct() {}
+}
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+
+const EMITTER_UNWRENCHED = 0;
+const EMITTER_WRENCHED = 1;
+const EMITTER_WELDED = 2;
+
+/** emitter.dm */
+export class Emitter extends PowerMachine {
+  override type = "/obj/machinery/power/emitter";
+  iconStateOn = "emitter_+a";
+  iconStateUnderpowered = "emitter_+u";
+  active = false;
+  /** the original var/powered: had enough power for the last shot */
+  beamPowered = false;
+  fireDelay = 100;
+  maximumFireDelay = 100;
+  minimumFireDelay = 20;
+  lastShot = -Infinity;
+  shotNumber = 0;
+  state = EMITTER_UNWRENCHED;
+  locked = false;
+  allowSwitchInteract = true;
+  projectileType = "/obj/item/projectile/beam/emitter";
+  projectileSound = "sound/weapons/emitter.ogg";
+  override activePowerUsage = 300;
+  gun: Item | null = null;
+  mode = 0;
+  manual = false;
+  charge = 0;
+
+  override initialize() {
+    super.initialize();
+    this.usePower = 0;
+    // Mapped anchored emitters: wrenched, still to be welded. (The original left their state unwrenched, so the
+    // welder refused them until they were unwrenched and wrenched again; later tg fixed it the same way)
+    if (this.anchored) this.state = EMITTER_WRENCHED;
+    if (this.isType("/obj/machinery/power/emitter/ctf")) Object.assign(this, { active: true, activePowerUsage: 0, locked: true, state: EMITTER_WELDED });
+    this.refreshParts();
+    this.updateIcon();
+  }
+  refreshParts() {
+    const lasers = partRating(this, "/obj/item/stock_parts/micro_laser") || 1;
+    const manips = partRating(this, "/obj/item/stock_parts/manipulator") || 1;
+    this.maximumFireDelay = 120 - 20 * lasers;
+    this.minimumFireDelay = 24 - 4 * lasers;
+    this.fireDelay = 120 - 20 * lasers;
+    if (!this.isType("/obj/machinery/power/emitter/ctf")) this.activePowerUsage = 350 - 50 * manips;
+  }
+  /** should_have_node(): only once it's welded down */
+  override connectsToCable() {
+    return this.state === EMITTER_WELDED;
   }
   override examine(user: Mob) {
     const l = super.examine(user);
-    l.push(`<span class='notice'>Integrity: ${this.integrity()}%.</span>`);
+    if (dist(user, this) <= 1 || user.isType("/mob/dead")) l.push(`<span class='notice'>The status display reads: Emitting one beam each <b>${this.fireDelay * 0.1}</b> seconds.<br>Power consumption at <b>${this.activePowerUsage}W</b>.</span>`);
     return l;
   }
-}
-
-export class Emitter extends PowerMachine {
-  override type = "/obj/machinery/power/emitter";
-  active = false;
-  locked = false;
-  lastShot = 0;
-  fireDelay = 40; // Deciseconds, the original maximum_fire_delay ~ 4s
+  override updateIconState() {
+    if (this.active && this.powernet) this.iconState = this.powernet.avail >= this.activePowerUsage ? this.iconStateOn : this.iconStateUnderpowered;
+    else this.iconState = "emitter";
+  }
+  override powerChange() {
+    this.updateIcon();
+  }
   override attackHand(user: Mob) {
-    if (!this.anchored) {
-      user.toChat(`<span class='warning'>${escapeHtml(this.name)} needs to be secured to the floor first!</span>`);
+    if (this.state !== EMITTER_WELDED) {
+      user.toChat(`<span class='warning'>${e(this.name)} needs to be firmly secured to the floor first!</span>`);
       return true;
     }
-    if (this.locked) {
+    if (!this.powernet) {
+      user.toChat(`<span class='warning'>${e(this.name)} isn't connected to a wire!</span>`);
+      return true;
+    }
+    if (this.locked || !this.allowSwitchInteract) {
       user.toChat("<span class='warning'>The controls are locked!</span>");
       return true;
     }
     this.active = !this.active;
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} turns ${this.active ? "on" : "off"} ${escapeHtml(this.name)}.</span>`);
-    log(LogCategory.Game, `${user.ckey} turned ${this.active ? "on" : "off"} an emitter at ${this.x},${this.y}`);
+    user.toChat(`<span class='notice'>You turn ${this.active ? "on" : "off"} ${e(this.name)}.</span>`);
+    if (this.active) {
+      this.shotNumber = 0;
+      this.fireDelay = this.maximumFireDelay;
+    }
+    messageAdmins(`Emitter turned ${this.active ? "ON" : "OFF"} by ${user.ckey ?? user.name} at ${this.x},${this.y},${this.z}`);
+    log(LogCategory.Game, `Emitter turned ${this.active ? "ON" : "OFF"} by ${user.ckey ?? user.name} at ${this.x},${this.y},${this.z}`);
     this.updateIcon();
     return true;
   }
-  override attackBy(item: Item, user: Mob) {
-    if (item.isTool("wrench") && !this.active) {
-      this.anchored = !this.anchored;
-      item.playSound("sound/items/ratchet.ogg", 50, true);
-      user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${escapeHtml(this.name)}.</span>`);
+  /** Megafauna rip it free; anything shoving an unanchored one moves it */
+  override process() {
+    if (this.stat & BROKEN) return undefined;
+    if (this.state !== EMITTER_WELDED || (!this.powernet && this.activePowerUsage)) {
+      if (this.active) {
+        this.active = false;
+        this.updateIcon();
+      }
+      return undefined;
+    }
+    if (!this.active) return undefined;
+    if (!this.activePowerUsage || this.surplus() >= this.activePowerUsage) {
+      this.addLoad(this.activePowerUsage);
+      if (!this.beamPowered) {
+        this.beamPowered = true;
+        this.updateIcon();
+      }
+    } else {
+      if (this.beamPowered) {
+        this.beamPowered = false;
+        this.updateIcon();
+        log(LogCategory.Game, `Emitter lost power at ${this.x},${this.y},${this.z}`);
+      }
+      return undefined;
+    }
+    if (this.charge <= 80) this.charge += 5;
+    if (!this.checkDelay() || this.manual) return undefined;
+    this.fireBeam();
+    return undefined;
+  }
+  checkDelay() {
+    return this.lastShot + this.fireDelay <= world.time;
+  }
+  fireBeam(user: Mob | null = null) {
+    const t = this.getTurf();
+    if (!t) return null;
+    // Fire along our facing, out to the edge of view
+    let target: Turf = t;
+    for (let i = 0; i < 12; i++) target = target.getStep(this.dir) ?? target;
+    this.playSound(this.projectileSound, 50, true);
+    if (prob(35)) doSparks(5, this);
+    const p = fireProjectile(this.projectileType, t, target, user);
+    if (p) (p as Projectile & { firedFrom?: Atom }).firedFrom = this;
+    if (!this.manual) {
+      this.lastShot = world.time;
+      if (this.shotNumber < 3) {
+        this.fireDelay = 20;
+        this.shotNumber++;
+      } else {
+        this.fireDelay = rand(this.minimumFireDelay, this.maximumFireDelay);
+        this.shotNumber = 0;
+      }
+    }
+    return p;
+  }
+
+  async wrenchAct(user: Mob, tool: Item) {
+    if (this.active) return user.toChat(`<span class='warning'>Turn ${e(this.name)} off first!</span>`), true;
+    if (this.state === EMITTER_WELDED) return user.toChat(`<span class='warning'>${e(this.name)} is welded to the floor!</span>`), true;
+    tool.playSound("sound/items/ratchet.ogg", 50, true);
+    if (!(await tool.useTool(this, user, 20))) return true;
+    this.anchored = !this.anchored;
+    this.state = this.anchored ? EMITTER_WRENCHED : EMITTER_UNWRENCHED;
+    user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)} ${this.anchored ? "to" : "from"} the floor.</span>`);
+    return true;
+  }
+  async welderAct(user: Mob, tool: Item) {
+    if (this.active) return user.toChat(`Turn ${e(this.name)} off first.`), true;
+    if (this.state === EMITTER_UNWRENCHED) return user.toChat(`<span class='warning'>The ${e(this.name)} needs to be wrenched to the floor!</span>`), true;
+    if (!(tool as Item & { isOn?: () => boolean }).isOn?.()) return false;
+    const welding = this.state === EMITTER_WRENCHED;
+    user.visibleMessage(`${e(user.name)} starts to ${welding ? "weld" : "cut"} the ${e(this.name)} ${welding ? "to" : "free from"} the floor.`, `<span class='notice'>You start to ${welding ? "weld" : "cut"} ${e(this.name)} ${welding ? "to" : "free from"} the floor...</span>`, "<span class='italics'>You hear welding.</span>");
+    const from = this.state;
+    if (!(await tool.useTool(this, user, 20, 50)) || this.state !== from) return true;
+    this.state = welding ? EMITTER_WELDED : EMITTER_WRENCHED;
+    user.toChat(`<span class='notice'>You ${welding ? "weld" : "cut"} ${e(this.name)} ${welding ? "to" : "free from"} the floor.</span>`);
+    const { SSpower } = await import("./power");
+    SSpower.dirty = true;
+    return true;
+  }
+  override async attackBy(item: Item, user: Mob) {
+    if ((item as Item & { getId?(): unknown }).getId?.()) {
+      if (this.objFlags & EMAGGED) return user.toChat("<span class='warning'>The lock seems to be broken!</span>"), true;
+      if (this.allowed(user)) {
+        if (this.active) {
+          this.locked = !this.locked;
+          user.toChat(`<span class='notice'>You ${this.locked ? "lock" : "unlock"} the controls.</span>`);
+        } else user.toChat(`<span class='warning'>The controls can only be locked when ${e(this.name)} is online!</span>`);
+      } else user.toChat("<span class='danger'>Access denied.</span>");
       return true;
     }
-    if ((item as any).getId?.()) {
-      if (this.allowed(user)) {
-        this.locked = !this.locked;
-        user.toChat(`<span class='notice'>You ${this.locked ? "lock" : "unlock"} the controls.</span>`);
-      } else user.toChat("<span class='warning'>Access denied.</span>");
+    if (this.panelOpen && !this.gun && item.isType("/obj/item/gun/energy")) {
+      if (!user.transferItemTo(item, this)) return true;
+      this.gun = item;
+      this.setProjectile();
+      return true;
+    }
+    if (item.isTool("crowbar") && this.panelOpen && this.gun) {
+      user.putInHands(this.gun);
+      this.gun = null;
+      this.playSound("sound/items/deconstruct.ogg", 50, true);
+      this.setProjectile();
       return true;
     }
     return super.attackBy(item, user);
   }
-  override updateIconState() {
-    this.iconState = this.active ? "emitter_+a" : "emitter";
+  /** An energy gun in the panel: the emitter fires its stun (or, in the other mode, lethal) shots */
+  setProjectile() {
+    const g = this.gun as (Item & { ammoType?: string[]; fireSound?: string }) | null;
+    // get_turret_properties(): the first fire mode is the stun one, the second the lethal one
+    const shots = (g?.ammoType ?? []).map((a) => {
+      const v = initial(a, "projectileType") as { $type?: string } | string | null;
+      return typeof v === "string" ? v : v?.$type ?? "";
+    }).filter(Boolean);
+    if (g && shots.length) {
+      this.projectileType = this.mode || shots.length < 2 ? shots[0] : shots[1];
+      this.projectileSound = g.fireSound ?? "sound/weapons/laser.ogg";
+      return;
+    }
+    this.projectileType = "/obj/item/projectile/beam/emitter";
+    this.projectileSound = "sound/weapons/emitter.ogg";
   }
-  override process(seconds: number) {
-    if (!this.active || !this.anchored) return undefined;
-    // Emitters need a powered cable under them
-    if (!this.powernet || this.powernet.draw(300) < 300) return undefined;
-    if (Date.now() - this.lastShot < this.fireDelay * 100) return undefined;
-    this.lastShot = Date.now();
-    const t = this.getTurf()!;
-    const target = t.getStep(this.dir)?.getStep(this.dir)?.getStep(this.dir) ?? t.getStep(this.dir);
-    if (target) fireProjectile("/obj/item/projectile/beam/emitter", t, target, null);
-    this.playSound("sound/weapons/emitter.ogg", 25, true);
-    return undefined;
+  override emagAct(user: Mob | null) {
+    if (this.objFlags & EMAGGED) return false;
+    this.locked = false;
+    this.objFlags |= EMAGGED;
+    user?.visibleMessage(`${e(user.name)} emags ${e(this.name)}.`, "<span class='notice'>You short out the lock.</span>");
+    return true;
+  }
+  altClick(user: Mob) {
+    if (!user.adjacent(this)) return false;
+    if (this.anchored) return user.toChat("<span class='warning'>It is fastened to the floor!</span>"), true;
+    this.dir = { 1: 4, 4: 2, 2: 8, 8: 1 }[this.dir] ?? 1;
+    return true;
+  }
+  override destroy() {
+    log(LogCategory.Game, `Emitter deleted at ${this.x},${this.y},${this.z}`);
+    super.destroy();
   }
 }
 
+const RAD_COLLECTOR_EFFICIENCY = 80;
+const RAD_COLLECTOR_COEFFICIENT = 100;
+const RAD_COLLECTOR_STORED_OUT = 0.04;
+const RAD_COLLECTOR_MINING_CONVERSION_RATE = 0.00001;
+
+/** collector.dm: radiation and plasma in, power (or, with a multitool, research points from tritium) out */
 export class RadCollector extends PowerMachine {
   override type = "/obj/machinery/power/rad_collector";
   loadedTank: Tank | null = null;
-  active = false;
   storedEnergy = 0;
-  receive(power: number) {
-    if (!this.active || !this.loadedTank) return;
-    const plasma = this.loadedTank.air.get("plasma");
-    if (plasma <= 0) {
-      this.active = false;
-      this.updateIcon();
-      return;
-    }
-    // The original burned a tiny bit of plasma per pulse and produced power from the radiation
-    this.loadedTank.air.set("plasma", plasma - 0.001 * power / 100);
-    this.storedEnergy += power * 4;
+  active = false;
+  locked = false;
+  drainratio = 1;
+  powerproductionDrain = 0.001;
+  bitcoinproductionDrain = 0.15;
+  bitcoinmining = false;
+  generatesPower = true;
+
+  override initialize() {
+    super.initialize();
+    this.usePower = 0;
+    this.radInsulation = 0.5; // RAD_EXTREME_INSULATION
+    this.updateIcon();
   }
-  override process(seconds: number) {
-    if (this.storedEnergy > 0 && this.powernet) {
-      this.addAvail(this.storedEnergy);
-      this.storedEnergy = 0;
+  output() {
+    return Math.min(this.storedEnergy, this.storedEnergy * RAD_COLLECTOR_STORED_OUT + 1000);
+  }
+  override connectsToCable() {
+    return this.anchored;
+  }
+  override process() {
+    if (!this.loadedTank) return undefined;
+    const air = this.loadedTank.air;
+    if (!this.bitcoinmining) {
+      if (!air.get("plasma")) {
+        this.playSound("sound/machines/ding.ogg", 50, true);
+        this.eject();
+        return undefined;
+      }
+      const drained = Math.min(this.powerproductionDrain * this.drainratio, air.get("plasma"));
+      air.set("plasma", air.get("plasma") - drained);
+      air.set("tritium", air.get("tritium") + drained);
+      const produced = this.output();
+      this.addAvail(produced);
+      this.storedEnergy -= produced;
+    } else if (this.z === world.stationZ) {
+      if (!air.get("tritium") || !air.get("o2")) {
+        this.playSound("sound/machines/ding.ogg", 50, true);
+        this.eject();
+        return undefined;
+      }
+      const drained = this.bitcoinproductionDrain * this.drainratio;
+      air.set("tritium", Math.max(0, air.get("tritium") - drained));
+      air.set("o2", Math.max(0, air.get("o2") - drained));
+      air.set("co2", air.get("co2") + drained * 2);
+      const mined = this.output();
+      world.events.emit("radCollectorMined", mined * RAD_COLLECTOR_MINING_CONVERSION_RATE);
+      this.storedEnergy -= mined;
     }
     return undefined;
   }
-  override attackBy(item: Item, user: Mob) {
-    if (item instanceof Tank && item.isType("/obj/item/tank/internals/plasma") && !this.loadedTank) {
-      if (!user.transferItemTo(item, this)) return true;
-      this.loadedTank = item;
+  override attackHand(user: Mob) {
+    if (!this.anchored) return false;
+    if (this.locked) {
+      user.toChat("<span class='warning'>The controls are locked!</span>");
+      return true;
+    }
+    this.togglePower();
+    user.visibleMessage(`${e(user.name)} turns the ${e(this.name)} ${this.active ? "on" : "off"}.`, `<span class='notice'>You turn the ${e(this.name)} ${this.active ? "on" : "off"}.</span>`);
+    const fuel = this.loadedTank?.air.get("plasma") ?? 0;
+    log(LogCategory.Game, `rad collector at ${this.x},${this.y},${this.z} turned ${this.active ? "on" : "off"} by ${user.ckey}. ${this.loadedTank ? `Fuel: ${Math.round(fuel / 0.29)}%` : "It is empty"}`);
+    return true;
+  }
+  override async attackBy(w: Item, user: Mob) {
+    if (w.isType("/obj/item/tank/internals/plasma")) {
+      if (!this.anchored) return user.toChat(`<span class='warning'>${e(this.name)} needs to be secured to the floor first!</span>`), true;
+      if (this.loadedTank) return user.toChat("<span class='warning'>There's already a plasma tank loaded!</span>"), true;
+      if (this.panelOpen) return user.toChat("<span class='warning'>Close the maintenance panel first!</span>"), true;
+      if (!user.transferItemTo(w, this)) return true;
+      this.loadedTank = w as Tank;
       this.updateIcon();
       return true;
     }
-    if (item.isTool("wrench")) {
-      this.anchored = !this.anchored;
-      item.playSound("sound/items/ratchet.ogg", 50, true);
+    if ((w as Item & { getId?(): unknown }).getId?.()) {
+      if (this.allowed(user)) {
+        if (this.active) {
+          this.locked = !this.locked;
+          user.toChat(`<span class='notice'>You ${this.locked ? "lock" : "unlock"} the controls.</span>`);
+        } else user.toChat(`<span class='warning'>The controls can only be locked when ${e(this.name)} is active!</span>`);
+      } else user.toChat("<span class='danger'>Access denied.</span>");
       return true;
     }
-    return super.attackBy(item, user);
+    return super.attackBy(w, user);
   }
-  override attackHand(user: Mob) {
-    if (!this.anchored) return false;
-    this.active = !this.active;
-    user.toChat(`<span class='notice'>You turn ${this.active ? "on" : "off"} ${escapeHtml(this.name)}.</span>`);
-    this.updateIcon();
+  async wrenchAct(user: Mob, tool: Item) {
+    if (this.loadedTank) return user.toChat("<span class='warning'>Remove the plasma tank first!</span>"), true;
+    tool.playSound("sound/items/ratchet.ogg", 50, true);
+    if (!(await tool.useTool(this, user, 20))) return true;
+    this.anchored = !this.anchored;
+    user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)}.</span>`);
+    const { SSpower } = await import("./power");
+    SSpower.dirty = true;
     return true;
+  }
+  override screwdriverAct(user: Mob, tool: Item) {
+    if (this.loadedTank) {
+      user.toChat("<span class='warning'>Remove the plasma tank first!</span>");
+      return true;
+    }
+    return super.screwdriverAct(user, tool);
+  }
+  crowbarAct(user: Mob) {
+    if (this.loadedTank) {
+      if (this.locked) return user.toChat("<span class='warning'>The controls are locked!</span>"), true;
+      this.eject();
+      return true;
+    }
+    if (this.panelOpen) return false; // default_deconstruction_crowbar
+    user.toChat("<span class='warning'>There isn't a tank loaded!</span>");
+    return true;
+  }
+  multitoolAct(user: Mob) {
+    if (this.z !== world.stationZ) return user.toChat(`<span class='warning'>${e(this.name)} isn't linked to a research system!</span>`), true;
+    if (this.locked) return user.toChat(`<span class='warning'>${e(this.name)} is locked!</span>`), true;
+    if (this.active) return user.toChat(`<span class='warning'>${e(this.name)} is currently active, producing ${this.bitcoinmining ? "research points" : "power"}.</span>`), true;
+    this.bitcoinmining = !this.bitcoinmining;
+    user.toChat(`<span class='warning'>You ${this.bitcoinmining ? "enable" : "disable"} the research point production feature of ${e(this.name)}.</span>`);
+    return true;
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (this.active) {
+      if (!this.bitcoinmining) l.push(`<span class='notice'>${e(this.name)}'s display states that it has stored <b>${displayJoules(this.storedEnergy * 2)}</b>, and is processing <b>${displayPower(this.output())}</b>.</span>`);
+      else l.push(`<span class='notice'>${e(this.name)}'s display states that it has stored a total of <b>${this.storedEnergy * RAD_COLLECTOR_MINING_CONVERSION_RATE}</b>, and is producing ${this.output() * RAD_COLLECTOR_MINING_CONVERSION_RATE} research points per minute.</span>`);
+    } else if (!this.bitcoinmining) l.push(`<span class='notice'><b>${e(this.name)}'s display displays the words:</b> "Power production mode. Please insert <b>Plasma</b>. Use a multitool to change production modes."</span>`);
+    else l.push(`<span class='notice'><b>${e(this.name)}'s display displays the words:</b> "Research point production mode. Please insert <b>Tritium</b> and <b>Oxygen</b>. Use a multitool to change production modes."</span>`);
+    return l;
+  }
+  override objBreak() {
+    if (this.stat & BROKEN) return;
+    this.eject();
+    this.stat |= BROKEN;
+  }
+  eject() {
+    this.locked = false;
+    const z = this.loadedTank;
+    if (!z) return;
+    const t = this.getTurf();
+    if (t) z.forceMove(t);
+    this.loadedTank = null;
+    if (this.active) this.togglePower();
+    else this.updateIcon();
+  }
+  override radAct(pulse: number) {
+    if (this.loadedTank && this.active && pulse > RAD_COLLECTOR_EFFICIENCY) this.storedEnergy += (pulse - RAD_COLLECTOR_EFFICIENCY) * RAD_COLLECTOR_COEFFICIENT;
   }
   override updateIconState() {
     this.iconState = this.active ? "ca_on" : "ca";
   }
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    l.push(this.loadedTank ? `It has a plasma tank with ${this.loadedTank.air.get("plasma").toFixed(1)} moles of plasma.` : "It has no plasma tank loaded.");
-    return l;
+  override buildOverlays() {
+    const o = super.buildOverlays();
+    if (this.loadedTank) o.push({ icon: this.icon, state: "ptank", layer: 0.05 });
+    if (!(this.stat & (NOPOWER | BROKEN)) && this.active) o.push({ icon: this.icon, state: "on", layer: 0.06 });
+    return o;
+  }
+  togglePower() {
+    this.active = !this.active;
+    this.updateIcon();
   }
   /** this is a power generator, SSpower should tick it */
-  generatesPower = true;
   powerTick() {}
+}
+
+function displayPower(w: number) {
+  if (w < 1000) return `${Math.round(w)} W`;
+  if (w < 1e6) return `${(w / 1000).toFixed(1)} kW`;
+  return `${(w / 1e6).toFixed(1)} MW`;
+}
+function displayJoules(j: number) {
+  if (j < 1000) return `${Math.round(j)} J`;
+  if (j < 1e6) return `${(j / 1000).toFixed(1)} kJ`;
+  return `${(j / 1e6).toFixed(1)} MJ`;
 }
 
 registerType("/obj/machinery/power/supermatter_crystal", Supermatter);

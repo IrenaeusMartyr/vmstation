@@ -34,16 +34,15 @@ test("bar signs and geiger counters", async () => {
   sign.attackBy(cable, bartender);
   assert.equal(sign.broken, false, "rewired");
 
-  // The geiger counter reads what its holder soaks up
+  // The geiger counter reads the radiation reaching it in its holder's hands
+  const { radiationPulse } = await import("../src/game/radiation");
   const geiger = world.spawn<any>("/obj/item/geiger_counter", here);
   bartender.putInHands(geiger);
   geiger.attackSelf(bartender);
   assert.ok(geiger.scanning && geiger.iconState === "geiger_on_1", "on and quiet");
-  geiger.lastHolderRads = bartender.radiation;
-  bartender.radiation += 200;
   for (let i = 0; i < 6; i++) {
+    radiationPulse(bartender, 1000, 1, false, false);
     geiger.tick();
-    bartender.radiation += 200;
   }
   assert.ok(geiger.radiationCount > 100, `ticking (${geiger.radiationCount})`);
   assert.ok(geiger.level() >= 3);

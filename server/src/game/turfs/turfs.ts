@@ -25,6 +25,17 @@ export class OpenTurf extends Turf {
   /** footstep sound category */
   override footstep: string | null = "floor";
   initialGasMix = "o2=22;n2=82;TEMP=293.15";
+  /** turf/open/rad_act: radiation turns CO2 and oxygen into pluoxium, conserving matter */
+  override radAct(pulse: number) {
+    const air = (this as unknown as { air?: GasMixture }).air;
+    if (!air) return;
+    const co2 = air.get("co2"), o2 = air.get("o2");
+    if (!co2 || !o2) return;
+    pulse = Math.min(pulse, co2 * 1000, o2 * 2000);
+    air.set("co2", Math.max(co2 - pulse / 1000, 0));
+    air.set("o2", Math.max(o2 - pulse / 2000, 0));
+    air.set("pluox", air.get("pluox") + pulse / 4000);
+  }
   /** burnt/broken floors */
   broken = false;
   burnt = false;

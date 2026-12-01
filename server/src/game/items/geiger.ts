@@ -23,7 +23,6 @@ export class GeigerCounter extends Item {
   currentTickAmount = 0;
   lastTickAmount = 0;
   grace = RAD_GRACE_PERIOD;
-  private lastHolderRads = 0;
   override initialize() {
     super.initialize();
     this.tick();
@@ -32,13 +31,6 @@ export class GeigerCounter extends Item {
   tick() {
     if (this.destroyed) return;
     this.addTimer(() => this.tick(), 20);
-    // What our holder took in since last time reached us too (rad_act passes into contents)
-    const holder = this.loc instanceof Living ? this.loc : null;
-    if (holder) {
-      const gained = holder.radiation - this.lastHolderRads;
-      if (gained > 0) this.radAct(gained * 10);
-      this.lastHolderRads = holder.radiation;
-    } else this.lastHolderRads = 0;
     if (!this.scanning) {
       this.currentTickAmount = 0;
       this.updateIcon();
@@ -55,7 +47,7 @@ export class GeigerCounter extends Item {
     // The clicking: faster and louder the higher the count
     if (this.radiationCount > RAD_LEVEL_NORMAL) this.playSound(`sound/items/geiger/${this.level() >= 4 ? "high" : this.level() >= 3 ? "med" : "low"}${1 + Math.floor(Math.random() * 4)}.ogg`, 25);
   }
-  radAct(amount: number) {
+  override radAct(amount: number) {
     if (amount <= 1 || !this.scanning) return;
     this.currentTickAmount += amount;
   }

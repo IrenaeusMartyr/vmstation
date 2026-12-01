@@ -533,6 +533,33 @@ export class Living extends Mob {
     return 0;
   }
 
+  /** electrocute_act(): returns the damage dealt, or false if it didn't take */
+  electrocuteAct(shockDamage: number, source: { name: string } | string, siemensCoeff = 1, safety = false, override = false, teslaShock = false, illusion = false, stun = true): number | false {
+    void safety, stun;
+    shockDamage *= siemensCoeff;
+    if (teslaShock && (this as Living & { teslaIgnore?: boolean }).teslaIgnore) return false;
+    if (this.hasTrait(Trait.ShockImmune)) return false;
+    if (shockDamage < 1 && !override) return false;
+    if (!illusion) this.adjustFireLoss(shockDamage);
+    else this.adjustStaminaLoss(shockDamage);
+    const what = typeof source === "string" ? source : source.name;
+    this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} was shocked by the ${escapeHtml(what)}!</span>`, "<span class='userdanger'>You feel a powerful shock coursing through your body!</span>", "<span class='italics'>You hear a heavy electrical crack.</span>");
+    return shockDamage;
+  }
+
+  /** mob/living/rad_act: past skin protection, rads soak in (less with rad armor) and burn past the threshold */
+  override radAct(amount: number) {
+    // RAD_MOB_SKIN_PROTECTION, RAD_BACKGROUND_RADIATION, RAD_BURN_THRESHOLD, RAD_MOB_COEFFICIENT, RAD_OVERDOSE_REDUCTION (game/radiation.ts)
+    if (!amount || amount < 14 || this.hasTrait(Trait.RadImmune)) return;
+    amount -= 9;
+    const blocked = this.getArmor("chest", "rad");
+    if (amount > 1000) this.applyDamage((amount - 1000) / 1000, "burn", null, blocked);
+    // apply_effect(EFFECT_IRRADIATE)
+    const hit = (100 - blocked) / 100;
+    if (hit <= 0) return;
+    this.radiation += Math.max(((amount * 0.2) / Math.max(1, this.radiation ** 2 * 0.000001)) * hit, 0);
+  }
+
   /** punched/clawed/bit by something with no item */
   attackedUnarmed(user: Living, damage: number, verb: string, sound: string, kind: DamageKind = "brute") {
     user.doAttackAnimation(this);

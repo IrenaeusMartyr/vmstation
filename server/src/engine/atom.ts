@@ -202,6 +202,12 @@ export class Atom extends Datum {
   }
   /** Fire touching you */
   fireAct(temp: number, volume: number): void {}
+  /** rad_act(): a radiation wave passed through us */
+  radAct(strength: number): void {}
+  /** rad_insulation: how much of a passing wave gets through (1 = all of it) */
+  radInsulation = 1;
+  /** rad_flags: RAD_PROTECT_CONTENTS, RAD_NO_CONTAMINATE */
+  radFlags = 0;
   /** temperature_expose: a gas reaction on your tile got hot enough to burn */
   temperatureExpose(air: unknown, temperature: number, volume: number): void {}
   /** EMP pulse. severity 1 = heavy, 2 = light */

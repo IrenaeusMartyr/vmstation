@@ -56,6 +56,23 @@ export const ALL_SLOTS: SlotName[] = ["w_uniform", "wear_suit", "shoes", "gloves
 // ---- carbon ----
 export class Carbon extends Living {
   override type = "/mob/living/carbon";
+
+  /** carbon/electrocute_act: shocks pass along grabs, stun, jitter, then a second stun */
+  override electrocuteAct(shockDamage: number, source: { name: string } | string, siemensCoeff = 1, safety = false, override = false, teslaShock = false, illusion = false, stun = true): number | false {
+    const dealt = super.electrocuteAct(shockDamage, source, siemensCoeff, safety, override, teslaShock, illusion, stun);
+    if (!dealt) return dealt;
+    if (this.pulling instanceof Carbon && !illusion && source !== this.pulling) this.pulling.electrocuteAct(shockDamage * 0.75, this, 1, false, override, false, illusion, stun);
+    if (this.pulledBy instanceof Carbon && !illusion && source !== this.pulledBy) this.pulledBy.electrocuteAct(shockDamage * 0.75, this, 1, false, override, false, illusion, stun);
+    const shouldStun = (!teslaShock || siemensCoeff > 0.5) && stun;
+    if (shouldStun) this.paralyze(40);
+    this.jitteriness += 1000;
+    this.stuttering += 2;
+    this.addTimer(() => {
+      this.jitteriness = Math.max(this.jitteriness - 990, 10);
+      if (shouldStun) this.paralyze(60);
+    }, 20);
+    return dealt;
+  }
   override dextrous = true;
   handcuffed: Item | null = null;
   legcuffed: Item | null = null;
@@ -143,6 +160,22 @@ export class Carbon extends Living {
 // ---- human ----
 export class Human extends Carbon {
   override type = "/mob/living/carbon/human";
+
+  /** human/electrocute_act: the gloves (and for tesla bolts, the suit) decide the siemens coefficient */
+  override electrocuteAct(shockDamage: number, source: { name: string } | string, siemensCoeff = 1, safety = false, override = false, teslaShock = false, illusion = false, stun = true): number | false {
+    const gloves = this.slots.gloves as (Item & { siemensCoefficient: number }) | null | undefined;
+    const suit = this.slots.wear_suit as (Item & { siemensCoefficient: number }) | null | undefined;
+    if (teslaShock) {
+      if (gloves && gloves.siemensCoefficient <= 0) siemensCoeff -= 0.5;
+      if (suit) {
+        if (suit.siemensCoefficient === -1) siemensCoeff -= 1;
+        else if (suit.siemensCoefficient <= 0) siemensCoeff -= 0.95;
+      }
+      siemensCoeff = Math.max(siemensCoeff, 0);
+    } else if (!safety && gloves) siemensCoeff *= gloves.siemensCoefficient;
+    siemensCoeff *= (this.species as { siemensCoeff?: number }).siemensCoeff ?? 1;
+    return super.electrocuteAct(shockDamage, source, siemensCoeff, safety, override, teslaShock, illusion, stun);
+  }
 
   gender: "male" | "female" | "plural" = "male";
   age = 30;

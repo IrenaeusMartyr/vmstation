@@ -13,6 +13,7 @@ import { GasMixture, MINIMUM_MOLES_DELTA_TO_MOVE, FIRE_MINIMUM_TEMPERATURE_TO_EX
 import { Living } from "../mobs/living";
 import { prob } from "../util";
 import { Trait } from "../../engine/traits";
+import { warn } from "../../log";
 
 /** turfs that have air: open turfs that aren't space */
 export function airOf(t: Turf | null | undefined): GasMixture | null {
@@ -64,6 +65,8 @@ class AirSubsystem extends Subsystem {
   cycle = 0;
   /** turfs that need their adjacency rebuilt */
   dirty = new Set<Turf>();
+  /** SSair.atmos_machinery: process_atmos() every air tick (the supermatter) */
+  atmosMachinery = new Set<{ processAtmos(): unknown; destroyed: boolean }>();
 
   override init() {
     // Give every open turf its air from the original initial_gas_mix
@@ -121,6 +124,18 @@ class AirSubsystem extends Subsystem {
 
   override fire() {
     this.cycle++;
+    for (const m of [...this.atmosMachinery]) {
+      if (m.destroyed) {
+        this.atmosMachinery.delete(m);
+        continue;
+      }
+      try {
+        if (m.processAtmos() === "PROCESS_KILL") this.atmosMachinery.delete(m);
+      } catch (err) {
+        this.atmosMachinery.delete(m);
+        warn(`process_atmos() threw on ${String(m)}: ${(err as Error).message}`);
+      }
+    }
     for (const t of this.dirty) {
       const at = t as AirTurf;
       at.atmosAdj = undefined;

@@ -15,7 +15,8 @@ import { SSmachines } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { Machinery, NOPOWER, BROKEN, IDLE_POWER_USE, ACTIVE_POWER_USE, NO_POWER_USE } from "../machinery/machinery";
 import { PowerMachine, SSpower } from "./power";
-import { RadCollector, Supermatter } from "./engine";
+import { Supermatter } from "./engine";
+import { radiationPulse, RAD_DISTANCE_COEFFICIENT } from "../radiation";
 import { Structure } from "../objects/structures";
 import { Effect, doSparks } from "../effects/effects";
 import { Projectile } from "../combat/weapons";
@@ -401,15 +402,9 @@ export class Singularity extends Obj {
     this.checkEnergy();
     return undefined;
   }
-  /** Feeds the rad collectors (and cooks anyone standing around without a rad suit) */
+  /** radiation_pulse(src, intensity, RAD_DISTANCE_COEFFICIENT*0.5): feeds the collectors, cooks the unsuited */
   radiationPulse(intensity: number) {
-    for (const c of world.inRange(this, 10)) if (c instanceof RadCollector) c.receive(intensity / 5);
-    for (const m of world.mobsInView(this, 10)) if (m instanceof Living) {
-      const d = Math.max(1, dist(this, m));
-      const suit = (m as Living & { slots?: Record<string, Atom | null> }).slots?.wear_suit;
-      const shield = suit?.isType("/obj/item/clothing/suit/radiation") || suit?.isType("/obj/item/clothing/suit/space/hardsuit/engine") ? 0.1 : 1;
-      m.radiation += ((intensity * 0.02) / (d * d)) * shield;
-    }
+    radiationPulse(this, intensity, RAD_DISTANCE_COEFFICIENT * 0.5);
   }
   doDissipate() {
     if (!this.dissipate) return;
@@ -952,8 +947,9 @@ export class AcceleratedParticle extends Effect {
     else if (a instanceof Singularity) a.energy += this.energy;
     else if (a.isType("/obj/structure/blob")) this.movementRange = 0;
   }
+  /** toxmob(): rad_act(energy*6) */
   irradiate(m: Living) {
-    m.radiation += this.energy * 6;
+    m.radAct(this.energy * 6);
   }
   override exAct() {
     this.qdel();

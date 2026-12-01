@@ -15,7 +15,7 @@ export class Effect extends Obj {
   override takeDamage() {
     return 0;
   }
-  override exAct() {}
+  override exAct(_severity?: number) {}
 }
 
 /** Floor decals. They paint themselves onto the turf and then vanish, like the original element did */
