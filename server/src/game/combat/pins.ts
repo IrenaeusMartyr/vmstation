@@ -22,6 +22,12 @@ function pinOf(gun: Item): string | null {
   return path;
 }
 
+/** gun/unlock(): a plain firing pin in place of whatever it had (summon guns, admins) */
+export function unlockGun(gun: Item) {
+  pins.set(gun, "/obj/item/firing_pin");
+  dnaLocks.delete(gun);
+}
+
 world.events.on("gunTrigger", (gun: Item, user: Mob, result: { blocked: boolean }) => {
   const pin = pinOf(gun);
   const no = (msg: string) => {

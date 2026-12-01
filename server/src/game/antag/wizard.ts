@@ -10,7 +10,9 @@ import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { AntagDatum } from "./antag";
+import { AntagDatum, Objective } from "./antag";
+import { messageAdmins } from "../announce";
+import { unlockGun } from "../combat/pins";
 import { registerMode } from "../gamemodes/modes";
 import { equipOutfit, landmarks } from "../jobs";
 import { explosion } from "../explosion";
@@ -529,22 +531,99 @@ const RITUALS: Ritual[] = [
     return false; // Paid for when the whisper is chosen
   } },
 ];
-const SUMMONED_GUNS = ["/obj/item/gun/energy/disabler", "/obj/item/gun/energy/e_gun", "/obj/item/gun/energy/e_gun/advtaser", "/obj/item/gun/energy/laser", "/obj/item/gun/ballistic/revolver", "/obj/item/gun/ballistic/revolver/detective", "/obj/item/gun/ballistic/automatic/pistol/deagle/camo", "/obj/item/gun/ballistic/automatic/gyropistol", "/obj/item/gun/energy/pulse", "/obj/item/gun/ballistic/automatic/pistol/suppressed", "/obj/item/gun/ballistic/shotgun/doublebarrel", "/obj/item/gun/ballistic/shotgun", "/obj/item/gun/ballistic/shotgun/automatic/combat", "/obj/item/gun/ballistic/automatic/ar", "/obj/item/gun/ballistic/revolver/mateba", "/obj/item/gun/ballistic/rifle/boltaction", "/obj/item/gun/ballistic/automatic/mini_uzi", "/obj/item/gun/energy/lasercannon", "/obj/item/gun/energy/e_gun/nuclear", "/obj/item/gun/ballistic/automatic/proto", "/obj/item/gun/ballistic/automatic/c20r", "/obj/item/gun/ballistic/automatic/l6_saw", "/obj/item/gun/ballistic/automatic/m90", "/obj/item/gun/energy/alien", "/obj/item/gun/energy/e_gun/dragnet", "/obj/item/gun/energy/pulse/carbine", "/obj/item/gun/energy/decloner", "/obj/item/gun/energy/kinetic_accelerator", "/obj/item/gun/energy/plasmacutter/adv", "/obj/item/gun/ballistic/automatic/wt550", "/obj/item/gun/ballistic/shotgun/bulldog", "/obj/item/gun/ballistic/revolver/grenadelauncher", "/obj/item/gun/ballistic/revolver/golden", "/obj/item/gun/ballistic/automatic/sniper_rifle", "/obj/item/gun/ballistic/rocketlauncher", "/obj/item/gun/energy/laser/scatter"];
-const SUMMONED_MAGIC = ["/obj/item/gun/magic/wand", "/obj/item/gun/magic/wand/death", "/obj/item/gun/magic/wand/resurrection", "/obj/item/gun/magic/wand/polymorph", "/obj/item/gun/magic/wand/teleport", "/obj/item/gun/magic/wand/door", "/obj/item/gun/magic/wand/fireball", "/obj/item/gun/magic/staff/healing", "/obj/item/gun/magic/staff/door", "/obj/item/scrying", "/obj/item/voodoo", "/obj/item/warpwhistle"];
-const SUMMONED_SPECIAL_MAGIC = ["/obj/item/gun/magic/staff/change", "/obj/item/gun/magic/staff/animate", "/obj/item/gun/magic/staff/chaos", "/obj/item/necromantic_stone"];
-/** rightandwrong(): a gun or a bit of magic for everyone alive on the station (wizards excepted) */
-export function rightAndWrong(kind: "guns" | "magic", user: Mob | null) {
-  log(LogCategory.Game, `${user?.ckey ?? "?"} cast summon ${kind}`);
+// GLOB.summoned_guns, summoned_magic, summoned_special_magic and summoned_magic_objectives (rightandwrong.dm)
+const SUMMONED_GUNS = ["/obj/item/gun/energy/disabler", "/obj/item/gun/energy/e_gun", "/obj/item/gun/energy/e_gun/advtaser", "/obj/item/gun/energy/laser", "/obj/item/gun/ballistic/revolver", "/obj/item/gun/ballistic/revolver/detective", "/obj/item/gun/ballistic/automatic/pistol/deagle/camo", "/obj/item/gun/ballistic/automatic/gyropistol", "/obj/item/gun/energy/pulse", "/obj/item/gun/ballistic/automatic/pistol/suppressed", "/obj/item/gun/ballistic/shotgun/doublebarrel", "/obj/item/gun/ballistic/shotgun", "/obj/item/gun/ballistic/shotgun/automatic/combat", "/obj/item/gun/ballistic/automatic/ar", "/obj/item/gun/ballistic/revolver/mateba", "/obj/item/gun/ballistic/rifle/boltaction", "/obj/item/pneumatic_cannon/speargun", "/obj/item/gun/ballistic/automatic/mini_uzi", "/obj/item/gun/energy/lasercannon", "/obj/item/gun/energy/kinetic_accelerator/crossbow/large", "/obj/item/gun/energy/e_gun/nuclear", "/obj/item/gun/ballistic/automatic/proto", "/obj/item/gun/ballistic/automatic/c20r", "/obj/item/gun/ballistic/automatic/l6_saw", "/obj/item/gun/ballistic/automatic/m90", "/obj/item/gun/energy/alien", "/obj/item/gun/energy/e_gun/dragnet", "/obj/item/gun/energy/e_gun/turret", "/obj/item/gun/energy/pulse/carbine", "/obj/item/gun/energy/decloner", "/obj/item/gun/energy/mindflayer", "/obj/item/gun/energy/kinetic_accelerator", "/obj/item/gun/energy/plasmacutter/adv", "/obj/item/gun/energy/wormhole_projector", "/obj/item/gun/ballistic/automatic/wt550", "/obj/item/gun/ballistic/shotgun/bulldog", "/obj/item/gun/ballistic/revolver/grenadelauncher", "/obj/item/gun/ballistic/revolver/golden", "/obj/item/gun/ballistic/automatic/sniper_rifle", "/obj/item/gun/ballistic/rocketlauncher", "/obj/item/gun/medbeam", "/obj/item/gun/energy/laser/scatter", "/obj/item/gun/energy/gravity_gun"];
+const SUMMONED_MAGIC = ["/obj/item/book/granter/spell/fireball", "/obj/item/book/granter/spell/smoke", "/obj/item/book/granter/spell/blind", "/obj/item/book/granter/spell/mindswap", "/obj/item/book/granter/spell/forcewall", "/obj/item/book/granter/spell/knock", "/obj/item/book/granter/spell/barnyard", "/obj/item/book/granter/spell/charge", "/obj/item/book/granter/spell/summonitem", "/obj/item/gun/magic/wand", "/obj/item/gun/magic/wand/death", "/obj/item/gun/magic/wand/resurrection", "/obj/item/gun/magic/wand/polymorph", "/obj/item/gun/magic/wand/teleport", "/obj/item/gun/magic/wand/door", "/obj/item/gun/magic/wand/fireball", "/obj/item/gun/magic/staff/healing", "/obj/item/gun/magic/staff/door", "/obj/item/scrying", "/obj/item/voodoo", "/obj/item/warpwhistle", "/obj/item/clothing/suit/space/hardsuit/shielded/wizard", "/obj/item/immortality_talisman", "/obj/item/melee/ghost_sword"];
+const SUMMONED_SPECIAL_MAGIC = ["/obj/item/gun/magic/staff/change", "/obj/item/gun/magic/staff/animate", "/obj/item/storage/belt/wands/full", "/obj/item/antag_spawner/contract", "/obj/item/gun/magic/staff/chaos", "/obj/item/necromantic_stone", "/obj/item/blood_contract"];
+export const SUMMONED_MAGIC_OBJECTIVES = ["/obj/item/antag_spawner/contract", "/obj/item/blood_contract", "/obj/item/clothing/suit/space/hardsuit/shielded/wizard", "/obj/item/gun/magic", "/obj/item/immortality_talisman", "/obj/item/melee/ghost_sword", "/obj/item/necromantic_stone", "/obj/item/scrying", "/obj/item/spellbook", "/obj/item/storage/belt/wands/full", "/obj/item/voodoo", "/obj/item/warpwhistle"];
+/** SPECIALIST_MAGIC_PROB */
+const SPECIALIST_MAGIC_PROB = 2;
+/** GLOB.summon_guns_triggered / summon_magic_triggered: the chance each recipient turns survivalist */
+const survivorChance = { guns: 0, magic: 0 };
+
+/** steal_five_of_type: hold five guns (or five magical artefacts, unused spellbooks counting) */
+class StealFiveObjective extends Objective {
+  explanation: string;
+  constructor(owner: AntagDatum, private kind: "guns" | "magic") {
+    super(owner);
+    this.explanation = kind === "guns" ? "Steal at least five guns!" : "Steal at least five magical artefacts!";
+  }
+  check() {
+    const b = this.owner.body;
+    if (!b || b.stat === Stat.Dead) return false;
+    let n = 0;
+    for (const i of b.allItems()) {
+      if (this.kind === "guns") {
+        if (i.isType("/obj/item/gun")) n++;
+      } else if (i.isType("/obj/item/book/granter/spell")) {
+        const g = i as Item & { used?: boolean; oneuse?: boolean };
+        if (!g.used || !g.oneuse) n++;
+      } else if (SUMMONED_MAGIC_OBJECTIVES.some((t) => i.isType(t))) n++;
+    }
+    return n >= 5;
+  }
+}
+class SurvivalistSurvive extends Objective {
+  explanation = "Stay alive until the end.";
+  check() {
+    return !!this.owner.body && this.owner.body.stat !== Stat.Dead;
+  }
+}
+/** /datum/antagonist/survivalist/guns and /magic (the Amateur Magician) */
+export class Survivalist extends AntagDatum {
+  override id = "survivalist";
+  override name = "Survivalist";
+  constructor(body: Human, public kind: "guns" | "magic") {
+    super(body);
+    if (kind === "magic") this.name = "Amateur Magician";
+  }
+  override onGain() {
+    this.objectives.push(new StealFiveObjective(this, this.kind), new SurvivalistSurvive(this));
+    super.onGain();
+  }
+  override greet() {
+    const b = this.body;
+    if (!b) return;
+    b.toChat(`<B>You are the survivalist!${this.kind === "guns" ? "Your own safety matters above all else, and the only way to ensure your safety is to stockpile weapons! Grab as many guns as possible, by any means necessary. Kill anyone who gets in your way." : "Grow your newfound talent! Grab as many magical artefacts as possible, by any means necessary. Kill anyone who gets in your way."}</B>`);
+    this.objectives.forEach((o, i) => b.toChat(`<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanation)}`));
+    if (this.kind === "magic") b.toChat("<span class='notice'>As a wonderful magician, you should remember that spellbooks don't mean anything if they are used up.</span>");
+    this.greeted = true;
+  }
+}
+
+/** rightandwrong(): a gun or a bit of magic for every player on the station or nearby (wizards excepted); some of
+ * them decide the only way to be safe is to collect more */
+export function rightAndWrong(kind: "guns" | "magic", user: Mob | null, survivorProbability = 10) {
+  if (user) {
+    user.toChat(`<span class='warning'>You summoned ${kind}!</span>`);
+    messageAdmins(`${escapeHtml(user.ckey ?? user.name)} summoned ${kind}!`);
+  }
+  log(LogCategory.Game, `${user?.ckey ?? "?"} summoned ${kind}`);
+  survivorChance[kind] = survivorProbability;
   for (const p of world.players) {
     const h = p.mob;
-    if (!(h instanceof Human) || h.stat === Stat.Dead || h.antags.has("wizard")) continue;
+    if (!(h instanceof Human) || h.stat === Stat.Dead || !h.client) continue;
+    if (world.levelsWithTrait("away").some((l) => l.z === h.z)) continue;
+    if (h.antags.has("wizard") || (h.antags.get("survivalist") as Survivalist | undefined)?.kind === kind) continue;
+    if (prob(survivorChance[kind]) && !h.antags.size) {
+      const s = new Survivalist(h, kind);
+      s.onGain();
+      s.greet();
+      log(LogCategory.Attack, `${h.ckey} was made into a survivalist, and trusts no one!`);
+    }
     let path = kind === "guns" ? pick(SUMMONED_GUNS) : pick(SUMMONED_MAGIC);
-    if (kind === "magic" && prob(2)) path = pick(SUMMONED_SPECIAL_MAGIC);
+    let lucky = false;
+    if (kind === "magic" && prob(SPECIALIST_MAGIC_PROB)) {
+      path = pick(SUMMONED_SPECIAL_MAGIC);
+      lucky = true;
+    }
     if (!typeExists(path)) continue;
     const it = world.spawn<Item>(path, h.getTurf());
+    if (kind === "guns" && it.isType("/obj/item/gun")) unlockGun(it);
     h.playSound(kind === "guns" ? "sound/magic/summon_guns.ogg" : "sound/magic/summon_magic.ogg", 50, true);
     const inHand = h.putInHands(it);
     h.toChat(`<span class='warning'>A ${escapeHtml(it.name)} appears ${inHand ? "in your hand" : "at your feet"}!</span>`);
+    if (lucky) h.toChat("<span class='notice'>You feel incredibly lucky.</span>");
   }
 }
 /** curse_of_madness(): everyone on the station hears the secret, and their minds shatter */

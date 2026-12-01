@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1021 ported, 1382 typetree only, 525 not ported, 2928 files.
+Totals: 1022 ported, 1382 typetree only, 524 not ported, 2928 files.
 
 ## code
 
@@ -4613,7 +4613,7 @@ Totals: 1021 ported, 1382 typetree only, 525 not ported, 2928 files.
 | mime.dm | ported | 2 | [src/game/mime.ts](../server/src/game/mime.ts) |
 | mind_transfer.dm | not ported | 0 | - |
 | projectile.dm | typetree only | 1 | - |
-| rightandwrong.dm | not ported | 0 | - |
+| rightandwrong.dm | ported | 0 | [src/game/antag/wizard.ts](../server/src/game/antag/wizard.ts) |
 | rod_form.dm | typetree only | 1 | - |
 | santa.dm | not ported | 0 | - |
 | shadow_walk.dm | ported | 1 | [src/game/antag/nightmare.ts](../server/src/game/antag/nightmare.ts) |
