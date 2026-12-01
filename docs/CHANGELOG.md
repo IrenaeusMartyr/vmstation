@@ -17,6 +17,7 @@ Welcome to /vm/station!
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix your hair in the mirror.
 - **rscadd** space is space again: no walking through the void. push off a wall or lattice and drift until you hit something, or strap on a jetpack and turn it on to fly around.
+- Smart fridges only take what they're meant for again (and the medbay ones come stocked), the drying rack dries food and leather, and you can ferment fruit into wine in a wooden barrel.
 - Supply drop pods are back with the express supply console: cargo can buy a crate and have it slammed into the cargo bay (or onto a beacon) from orbit in seconds. An emag sends eight of them raining down somewhere on the station.
 - The emergency shuttle console works again: three heads of staff can swipe in to launch the shuttle early, and an emag launches it in ten seconds, seatbelts be damned.
 - Plasma doors, false walls and statues go up in flames when something hot touches them, uranium ones are radioactive, and bananium statues honk. Admiring a statue or a framed photo gives you a little mood boost (or a bad one, for bad art), and smashing a petrified person's statue kills them.

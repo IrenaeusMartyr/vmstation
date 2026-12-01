@@ -7,10 +7,11 @@ import type { Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
-import { subtypesOf } from "../../engine/typetree";
+import { subtypesOf, resolvedVars as resolvedVarsFn } from "../../engine/typetree";
 import { Closet, Structure } from "./structures";
 import { Crate } from "../cargo/cargo";
 import { Human } from "../mobs/human";
+import { Reagents } from "../reagents/holder";
 import { registerUI } from "../ui";
 import { isLitFlame } from "../items/gear";
 import { explosion } from "../explosion";
@@ -440,3 +441,86 @@ export class Firepit extends Structure {
   }
 }
 registerType("/obj/structure/firepit", Firepit);
+
+// ---- the fermenting barrel (hydroponics/fermenting_barrel.dm): fruit in, wine out ----
+export class FermentingBarrel extends Structure {
+  override type = "/obj/structure/fermenting_barrel";
+  override density = true;
+  override anchored = false;
+  open = false;
+  speedMultiplier = 1;
+  /** bluespace beaker sized, drained from the tap while closed */
+  reagents: Reagents | null = null;
+  override initialize() {
+    super.initialize();
+    this.reagents = new Reagents(300, this);
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    l.push(`<span class='notice'>It is currently ${this.open ? "open, letting you pour liquids in." : "closed, letting you draw liquids from the tap."}</span>`);
+    if (this.reagents?.total) l.push(`It contains ${Math.round(this.reagents.total)} units of liquid.`);
+    return l;
+  }
+  /** makeWine() */
+  makeWine(fruit: Item) {
+    if (fruit.destroyed || !this.reagents) return;
+    const fr = (fruit as Item & { reagents?: Reagents }).reagents;
+    if (fr) fr.transferTo(this.reagents, fr.total);
+    const seed = (fruit as Item & { seed?: { potency?: number } }).seed;
+    const amount = Number(seed?.potency ?? resolvedVarsOf(fruit, "potency") ?? 10) / 4;
+    const distill = resolvedVarsOf(fruit, "distillReagent");
+    const distillPath = typeof distill === "string" ? distill : (distill as { $type?: string } | null)?.$type;
+    if (distillPath) this.reagents.add(distillPath, amount);
+    else {
+      const tastes = resolvedVarsOf(fruit, "tastes") as Record<string, number> | undefined;
+      this.reagents.add("/datum/reagent/consumable/ethanol/fruit_wine", amount, {
+        names: { [String(resolvedVarsOf(fruit, "name") ?? fruit.name)]: 1 },
+        color: resolvedVarsOf(fruit, "fillingColor"),
+        boozepwr: resolvedVarsOf(fruit, "winePower") ?? 10,
+        tastes: resolvedVarsOf(fruit, "wineFlavor") ? { [String(resolvedVarsOf(fruit, "wineFlavor"))]: 1 } : tastes ? { [Object.keys(tastes)[0]]: 1 } : {},
+      });
+    }
+    fruit.qdel();
+    this.playSound("sound/effects/bubbles.ogg", 50, true);
+  }
+  override attackBy(item: Item, user: Mob) {
+    if (item.isType("/obj/item/reagent_containers/food/snacks/grown")) {
+      if (resolvedVarsOf(item, "canDistill") === false || resolvedVarsOf(item, "canDistill") === 0) {
+        user.toChat("<span class='warning'>You can't distill this into anything...</span>");
+        return true;
+      }
+      if (!user.transferItemTo(item, this)) {
+        user.toChat(`<span class='warning'>${e(item.name)} is stuck to your hand!</span>`);
+        return true;
+      }
+      user.toChat(`<span class='notice'>You place ${e(item.name)} into ${e(this.name)} to start the fermentation process.</span>`);
+      this.addTimer(() => this.makeWine(item), rand(80, 120) * this.speedMultiplier);
+      return true;
+    }
+    // pouring in while open, drawing from the tap while closed
+    const c = item as Item & { reagents?: Reagents; amountPerTransfer?: number };
+    if (c.reagents && this.reagents) {
+      const amt = c.amountPerTransfer ?? 10;
+      if (this.open) {
+        const moved = c.reagents.transferTo(this.reagents, amt);
+        user.toChat(moved ? `<span class='notice'>You pour ${Math.round(moved)} units into ${e(this.name)}.</span>` : `<span class='warning'>${e(item.name)} is empty.</span>`);
+      } else {
+        const moved = this.reagents.transferTo(c.reagents, amt);
+        user.toChat(moved ? `<span class='notice'>You fill ${e(item.name)} with ${Math.round(moved)} units from the tap.</span>` : `<span class='warning'>${e(this.name)} is empty.</span>`);
+      }
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+  override attackHand(user: Mob) {
+    this.open = !this.open;
+    user.toChat(this.open ? `<span class='notice'>You open ${e(this.name)}, letting you fill it.</span>` : `<span class='notice'>You close ${e(this.name)}, letting you draw from its tap.</span>`);
+    this.iconState = this.open ? "barrel_open" : "barrel";
+    this.updateIcon();
+    return true;
+  }
+}
+registerType("/obj/structure/fermenting_barrel", FermentingBarrel);
+function resolvedVarsOf(a: Atom, key: string): unknown {
+  return (a as unknown as Record<string, unknown>)[key] ?? resolvedVarsFn(a.type)[key];
+}
