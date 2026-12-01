@@ -154,6 +154,8 @@ export class Hud {
     }
     if (d.kind === "human" || d.kind === "simple") {
       const R = W;
+      // The original's screen_locs (_onclick/hud/_defines.dm). CENTER is the middle tile of the view (8 of 15)
+      const C = Math.ceil(this.viewH() / 2);
       // Original act_intent never sets an icon, so it's the screen_gen four-square selector in every ui style
       const intent = this.addEl({ key: "intent", tx: R - 3, ox: 24, ty: 1, oy: 5, bg: d.intent ?? "help", action: "intent" });
       this.draw(intent, "icons/mob/screen_gen", d.intent ?? "help");
@@ -162,30 +164,37 @@ export class Hud {
       const zone = this.addEl({ key: "zone", tx: R - 1, ox: 28, ty: 1, oy: 5, bg: "zone_sel", action: "zone" });
       this.draw(zone, UI, "zone_sel");
       if (d.zone) this.draw(zone, "icons/mob/screen_gen", d.zone, { depth: 2 });
-      const resist = this.addEl({ key: "resist", tx: R - 2, ox: 26, ty: 2, oy: 7, bg: "act_resist", action: "resist" });
-      this.draw(resist, UI, "act_resist");
-      const pull = this.addEl({ key: "pull", tx: R - 3, ox: 24, ty: 2, oy: 7, bg: "pull", action: "pull" });
+      // ui_above_intent: resist and pull are half-tile buttons sharing one square
+      // The sprites fill their own half of the square; only the click areas are split (top half pull, bottom resist)
+      const resist = this.addEl({ key: "resist", tx: R - 3, ox: 24, ty: 2, oy: 7 - TILE / 2, h: TILE / 2, bg: "act_resist", action: "resist" });
+      this.draw(resist, UI, "act_resist", { py: TILE / 2 });
+      const pull = this.addEl({ key: "pull", tx: R - 3, ox: 24, ty: 2, oy: 7, h: TILE / 2, bg: "pull", action: "pull" });
       if (d.pulling) this.draw(pull, UI, "pull");
       if (d.kind === "human") {
-        const drop = this.addEl({ key: "drop", tx: R - 1, ox: 28, ty: 2, oy: 7, bg: "act_drop", action: "drop" });
-        this.draw(drop, UI, "act_drop");
-        const thr = this.addEl({ key: "throw", tx: R - 1, ox: 28, ty: 3, oy: 9, bg: "act_throw_off", action: "throw" });
+        // ui_drop_throw: drop is the bottom half of the square, throw the top half
+        const drop = this.addEl({ key: "drop", tx: R - 1, ox: 28, ty: 2, oy: 7 - TILE / 2, h: TILE / 2, bg: "act_drop", action: "drop" });
+        this.draw(drop, UI, "act_drop", { py: TILE / 2 });
+        const thr = this.addEl({ key: "throw", tx: R - 1, ox: 28, ty: 2, oy: 7, h: TILE / 2, bg: "act_throw_off", action: "throw" });
         this.draw(thr, UI, d.throwMode ? "act_throw_on" : "act_throw_off");
-        const rest = this.addEl({ key: "rest", tx: R - 2, ox: 26, ty: 3, oy: 9, bg: "act_rest", action: "rest" });
+        // ui_above_movement
+        const rest = this.addEl({ key: "rest", tx: R - 2, ox: 26, ty: 2, oy: 7, bg: "act_rest", action: "rest" });
         this.draw(rest, UI, d.resting ? "act_rest" : "act_rest0");
-        const craft = this.addEl({ key: "craft", tx: R - 3, ox: 24, ty: 3, oy: 9, bg: "craft", action: "craft" });
+        // ui_crafting: EAST-4:22,SOUTH:5
+        const craft = this.addEl({ key: "craft", tx: R - 4, ox: 22, ty: 1, oy: 5, bg: "craft", action: "craft" });
         this.draw(craft, UI, "craft");
-        const internals = this.addEl({ key: "internals", tx: R, ox: -2, ty: 9, oy: 0, bg: null, action: "internals" });
+        // ui_internal: EAST-1:28,CENTER:17
+        const internals = this.addEl({ key: "internals", tx: R - 1, ox: 28, ty: C, oy: 17, bg: null, action: "internals" });
         this.draw(internals, "icons/mob/screen_gen", d.internals ? "internal1" : "internal0");
       }
       // ui_mood: EAST-1:28,CENTER-3:10, two rows under the health doll. Click to see your mood
       if (d.mood) {
-        const mood = this.addEl({ key: "mood", tx: R, ox: -2, ty: 6, oy: 10, bg: null, action: "mood" });
+        const mood = this.addEl({ key: "mood", tx: R - 1, ox: 28, ty: C - 3, oy: 10, bg: null, action: "mood" });
         this.draw(mood, "icons/mob/screen_gen", d.mood.state, { color: d.mood.color });
         this.draw(mood, "icons/mob/screen_gen", d.mood.sanity, { depth: 1.5 });
       }
       if (d.health) {
-        const hp = this.addEl({ key: "health", tx: R, ox: -2, ty: 8, oy: 15, bg: null });
+        // ui_health: EAST-1:28,CENTER-1:15
+        const hp = this.addEl({ key: "health", tx: R - 1, ox: 28, ty: C - 1, oy: 15, bg: null });
         this.draw(hp, "icons/mob/screen_gen", d.health.state);
       }
     }
@@ -202,8 +211,9 @@ export class Hud {
       this.draw(lang, UI, "talk_wheel");
     }
     // alerts down the right edge from the top (ui_alert1 and down), for everyone: ghosts get their notifications here
+    // ui_alert1..5: EAST-1:28,CENTER+5:27 and down, two pixels closer each
     (d.alerts ?? []).forEach((a, i) => {
-      const el = this.addEl({ key: `alert-${a.id}`, tx: W, ox: -2, ty: this.viewH() - i, oy: -4, bg: null, action: `alert:${a.id}` });
+      const el = this.addEl({ key: `alert-${a.id}`, tx: W - 1, ox: 28, ty: Math.ceil(this.viewH() / 2) + 5 - i, oy: 27 - 2 * i, bg: null, action: `alert:${a.id}` });
       this.draw(el, a.icon, a.state);
       if (a.overlay) this.draw(el, a.overlay.icon, a.overlay.state, { depth: 2 });
     });
