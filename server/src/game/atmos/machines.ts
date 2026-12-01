@@ -337,20 +337,39 @@ export function hideUnderfloor(o: Obj) {
   o.invisibility = t && t.intact && t.isType("/turf/open/floor") && !t.isType("/turf/open/floor/plating") ? 101 : 0;
 }
 
+// ---- vents and scrubbers (unary_devices/vent_pump.dm, vent_scrubber.dm) ----
+export const EXT_BOUND = 1, INT_BOUND = 2;
+export const FREQ_ATMOS_CONTROL = 1439;
+/** The area's numbering of its vents and scrubbers: "Bar vent pump #2" (area/air_vent_names) */
+function areaDeviceName(dev: Machinery & { idTag: string }, kind: "vent pump" | "air scrubber", existing: Set<string>) {
+  const area = dev.getTurf()?.area;
+  if (!area) return;
+  if (!dev.idTag) dev.idTag = `${kind.replace(" ", "_")}_${dev.id}`;
+  const list = (area as unknown as Record<string, string[]>)[kind === "vent pump" ? "airVentNames" : "airScrubNames"] ??= [];
+  if (!list.includes(dev.idTag)) {
+    list.push(dev.idTag);
+    if (!existing.has(dev.name) || dev.name === "air vent" || dev.name === "air scrubber") dev.name = `${area.name} ${kind} #${list.length}`;
+  }
+}
+
 export class VentPump extends Machinery {
   override type = "/obj/machinery/atmospherics/components/unary/vent_pump";
   welded = false;
   on = true;
-  pumpDirection = 1; // 1 = release, 0 = siphon
+  /** 1 = releasing (pipe to room), 0 = siphoning (room to pipe) */
+  pumpDirection = 1;
+  /** EXT_BOUND: don't fill the room past externalPressureBound. INT_BOUND: don't take the pipe below (or above) internalPressureBound */
+  pressureChecks = EXT_BOUND;
   externalPressureBound = ONE_ATMOSPHERE;
-  /** Siphons stop filling the pipe past this (the tank output vents use 4000) */
-  internalPressureBound = 4500;
-  /** Original id_tag, for the atmos tank consoles */
+  internalPressureBound = 0;
+  /** Original id_tag, for the atmos tank consoles and the air alarm */
   idTag = "";
+  frequency = FREQ_ATMOS_CONTROL;
   override initialize() {
     super.initialize();
     this.icon = "icons/obj/atmospherics/components/unary_devices";
     this.updateIcon();
+    this.addTimer(() => this.frequency === FREQ_ATMOS_CONTROL && areaDeviceName(this, "vent pump", new Set()), 1);
   }
   override updateIconState() {
     if (this.welded) this.iconState = "vent_welded";
@@ -361,63 +380,98 @@ export class VentPump extends Machinery {
     super.powerChange();
     this.updateIcon();
   }
+  /** process_atmos() */
   override process() {
     super.process(2);
-    if (this.welded || !this.on || this.stat & (NOPOWER | BROKEN)) return undefined;
-    const t = this.getTurf();
-    const air = airOf(t);
-    if (!air) return undefined;
-    const p = air.pressure();
-    // Hooked up to a pipe: real distro gas (atmos/pipenet.ts). release fills the room from the pipe,
-    // siphon pulls the room into the pipe (the atmos gas chambers)
+    if (this.stat & (NOPOWER | BROKEN)) return undefined;
     const line = nodesOf(this)[0];
-    if (line) {
-      if (this.pumpDirection && p < this.externalPressureBound - 0.5 && line.air.totalMoles() > 0) {
-        const want = ((this.externalPressureBound - p) * air.volume) / (R_IDEAL_GAS_EQUATION * Math.max(TCMB, line.air.temperature));
-        air.merge(line.air.remove(Math.min(want, line.air.totalMoles())));
-        SSair.active.add(t as any);
-      } else if (!this.pumpDirection && p > 0 && line.air.pressure() < this.internalPressureBound) {
-        line.air.merge(air.removeRatio(0.25));
-        SSair.active.add(t as any);
+    // No pipe, no vent
+    if (!line) this.on = false;
+    if (!this.on || this.welded || !line) return undefined;
+    const t = this.getTurf();
+    const env = airOf(t);
+    if (!t || !env) return undefined;
+    const envP = env.pressure();
+    const pipe = line.air;
+    if (this.pumpDirection) {
+      let delta = 10000;
+      if (this.pressureChecks & EXT_BOUND) delta = Math.min(delta, this.externalPressureBound - envP);
+      if (this.pressureChecks & INT_BOUND) delta = Math.min(delta, pipe.pressure() - this.internalPressureBound);
+      if (delta > 0 && pipe.temperature > 0) {
+        const moles = (delta * env.volume) / (pipe.temperature * R_IDEAL_GAS_EQUATION);
+        env.merge(pipe.remove(moles));
+        SSair.active.add(t as never);
       }
-      return undefined;
-    }
-    if (this.pumpDirection && p < this.externalPressureBound - 1) {
-      // Not on any pipe: the old "distro is always running" fallback. Up to ~a third of a tile of air per cycle
-      const want = ((this.externalPressureBound - p) * air.volume) / (R_IDEAL_GAS_EQUATION * T20C);
-      const add = standardAir();
-      const scale = Math.min(want, MOLES_CELLSTANDARD * 0.35) / add.totalMoles();
-      for (const k in add.gases) add.gases[k] *= scale;
-      air.merge(add);
-      SSair.active.add(t as any);
-    } else if (!this.pumpDirection && p > 0) {
-      air.removeRatio(0.1);
-      SSair.active.add(t as any);
+    } else {
+      let delta = 10000;
+      if (this.pressureChecks & EXT_BOUND) delta = Math.min(delta, envP - this.externalPressureBound);
+      if (this.pressureChecks & INT_BOUND) delta = Math.min(delta, this.internalPressureBound - pipe.pressure());
+      if (delta > 0 && env.temperature > 0) {
+        const moles = (delta * pipe.volume) / (env.temperature * R_IDEAL_GAS_EQUATION);
+        pipe.merge(env.remove(moles));
+        SSair.active.add(t as never);
+      }
     }
     return undefined;
+  }
+  /** receive_signal(): what an air alarm (or anything on the frequency) tells it */
+  command(data: Record<string, unknown>) {
+    if (this.stat & (NOPOWER | BROKEN)) return;
+    const num = (v: unknown) => Number(v) || 0;
+    const clampP = (v: number) => Math.max(0, Math.min(ONE_ATMOSPHERE * 50, v));
+    if ("purge" in data) {
+      this.pressureChecks &= ~EXT_BOUND;
+      this.pumpDirection = 0;
+    }
+    if ("stabilize" in data) {
+      this.pressureChecks |= EXT_BOUND;
+      this.pumpDirection = 1;
+    }
+    if ("power" in data) this.on = !!num(data.power);
+    if ("power_toggle" in data) this.on = !this.on;
+    if ("checks" in data) this.pressureChecks = num(data.checks);
+    if ("checks_toggle" in data) this.pressureChecks = this.pressureChecks ? 0 : 3;
+    if ("direction" in data) this.pumpDirection = num(data.direction);
+    if ("set_internal_pressure" in data) this.internalPressureBound = clampP(num(data.set_internal_pressure));
+    if ("set_external_pressure" in data) this.externalPressureBound = clampP(num(data.set_external_pressure));
+    if ("reset_external_pressure" in data) this.externalPressureBound = ONE_ATMOSPHERE;
+    if ("reset_internal_pressure" in data) this.internalPressureBound = 0;
+    if ("adjust_internal_pressure" in data) this.internalPressureBound = clampP(this.internalPressureBound + num(data.adjust_internal_pressure));
+    if ("adjust_external_pressure" in data) this.externalPressureBound = clampP(this.externalPressureBound + num(data.adjust_external_pressure));
+    this.updateIcon();
   }
   async welderAct(user: Mob, tool: Item) {
     if (!(tool as any).isOn?.()) return false;
     user.toChat("<span class='notice'>You begin welding the vent...</span>");
     if (!(await tool.useTool(this, user, 20, 50))) return true;
     this.welded = !this.welded;
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.welded ? "welds" : "unwelds"} the vent.</span>`);
+    user.visibleMessage(this.welded ? `${escapeHtml(user.name)} welds the vent shut.` : `${escapeHtml(user.name)} unwelded the vent.`, this.welded ? "<span class='notice'>You weld the vent shut.</span>" : "<span class='notice'>You unweld the vent.</span>");
     this.updateIcon();
     return true;
   }
 }
 
+/** gas_id2path: the scrubber's filter list holds gas ids ("co2") */
+const toGasId = (g: string) => GAS_PATHS[g] ?? g;
+
 export class Scrubber extends Machinery {
   override type = "/obj/machinery/atmospherics/components/unary/vent_scrubber";
   welded = false;
   on = true;
+  /** SCRUBBING 1, or 0 to siphon everything */
   scrubbing = 1;
-  filterTypes: string[] = ["/datum/gas/carbon_dioxide"];
+  filterTypes: string[] = ["co2"];
+  volumeRate = 200;
+  /** Acts on the tiles around it too */
   widenet = 0;
+  idTag = "";
+  frequency = FREQ_ATMOS_CONTROL;
   override initialize() {
     super.initialize();
+    this.filterTypes = (this.filterTypes ?? []).map((g) => toGasId(String((g as unknown as { $type?: string })?.$type ?? g)));
     this.icon = "icons/obj/atmospherics/components/unary_devices";
     this.updateIcon();
+    this.addTimer(() => this.frequency === FREQ_ATMOS_CONTROL && areaDeviceName(this, "air scrubber", new Set()), 1);
   }
   override updateIconState() {
     if (this.welded) this.iconState = "scrub_welded";
@@ -428,46 +482,64 @@ export class Scrubber extends Machinery {
     super.powerChange();
     this.updateIcon();
   }
+  /** process_atmos(): scrub its own tile, and the tiles around it with widenet */
   override process() {
     super.process(2);
     if (this.welded || !this.on || this.stat & (NOPOWER | BROKEN)) return undefined;
     const t = this.getTurf();
-    const air = airOf(t);
-    if (!air) return undefined;
-    // Scrub the bad gases (and anything an admin added to the filter list) out to the waste loop
-    const filters = new Set([...(this.filterTypes ?? []).map((p) => GAS_PATHS[p] ?? p), "co2", "plasma", "n2o", "miasma", "bz", "tritium"].filter(Boolean));
-    // Hooked to the waste loop: the scrubbed gas goes in the pipe. Otherwise it just vanishes like before
     const line = nodesOf(this)[0];
-    if (this.scrubbing) {
-      for (const g of filters) {
-        const n = air.get(g);
-        if (n <= 0) continue;
-        air.set(g, n * 0.5);
-        if (line && line.air.pressure() < 4500) {
-          const out = new GasMixture(air.volume);
-          out.temperature = air.temperature;
-          out.set(g, n * 0.5);
-          line.air.merge(out);
-        }
-      }
-    } else {
-      const sucked = air.removeRatio(0.1);
-      if (line && line.air.pressure() < 4500) line.air.merge(sucked);
-    }
-    SSair.active.add(t as any);
+    if (!t || !line) return undefined;
+    this.scrub(t, line.air);
+    if (this.widenet) for (const n of world.neighbours(t, true)) if (!n.density) this.scrub(n, line.air);
     return undefined;
+  }
+  scrub(tile: Turf, pipe: GasMixture) {
+    const env = airOf(tile);
+    if (!env || pipe.pressure() >= 50 * ONE_ATMOSPHERE) return;
+    if (this.scrubbing) {
+      if (!this.filterTypes.some((g) => env.get(g) > 0)) return;
+      const removed = env.remove(Math.min(1, this.volumeRate / env.volume) * env.totalMoles());
+      const out = new GasMixture(removed.volume);
+      out.temperature = removed.temperature;
+      for (const g of this.filterTypes) {
+        const n = removed.get(g);
+        if (n <= 0) continue;
+        out.set(g, n);
+        removed.set(g, 0);
+      }
+      pipe.merge(out);
+      env.merge(removed);
+    } else pipe.merge(env.remove(env.totalMoles() * (this.volumeRate / env.volume)));
+    SSair.active.add(tile as never);
+  }
+  command(data: Record<string, unknown>) {
+    if (this.stat & (NOPOWER | BROKEN)) return;
+    const num = (v: unknown) => Number(v) || 0;
+    if ("power" in data) this.on = !!num(data.power);
+    if ("power_toggle" in data) this.on = !this.on;
+    if ("widenet" in data) this.widenet = num(data.widenet);
+    if ("toggle_widenet" in data) this.widenet = this.widenet ? 0 : 1;
+    if ("scrubbing" in data) this.scrubbing = num(data.scrubbing);
+    if ("toggle_scrubbing" in data) this.scrubbing = this.scrubbing ? 0 : 1;
+    if ("toggle_filter" in data) {
+      const g = toGasId(String(data.toggle_filter));
+      this.filterTypes = this.filterTypes.includes(g) ? this.filterTypes.filter((x) => x !== g) : [...this.filterTypes, g];
+    }
+    if (Array.isArray(data.set_filters)) this.filterTypes = data.set_filters.map((g) => toGasId(String(g)));
+    this.updateIcon();
   }
   async welderAct(user: Mob, tool: Item) {
     if (!(tool as any).isOn?.()) return false;
+    user.toChat("<span class='notice'>Now welding the scrubber.</span>");
     if (!(await tool.useTool(this, user, 20, 50))) return true;
     this.welded = !this.welded;
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.welded ? "welds" : "unwelds"} the scrubber.</span>`);
+    user.visibleMessage(`${escapeHtml(user.name)} ${this.welded ? "welds the scrubber shut" : "unwelds the scrubber"}.`);
     this.updateIcon();
     return true;
   }
 }
 
-/** Pipes and the rest of the atmos machinery: they exist and look right, they just don't pump yet */
+/** Pipes and the rest of the atmos machinery (the ones without their own class) */
 export class AtmosMachinery extends Machinery {
   override type = "/obj/machinery/atmospherics";
   level = 2;
@@ -480,69 +552,7 @@ export class AtmosMachinery extends Machinery {
   override powerChange() {}
 }
 
-// ---- alarms ----
-export class AirAlarm extends Machinery implements UIHost {
-  override type = "/obj/machinery/airalarm";
-  dangerLevel = 0;
-  locked = true;
-  uiKind = "airalarm";
-  uiSize: [number, number] = [380, 380];
-
-  override process() {
-    super.process(2);
-    if (this.stat & (NOPOWER | BROKEN)) return undefined;
-    const air = airOf(this.getTurf());
-    let danger = 0;
-    if (air) {
-      const p = air.pressure();
-      const t = air.temperature;
-      if (p < 40 || p > 450 || t < T0C - 10 || t > T0C + 60 || air.partialPressure("plasma") > 0.5 || air.partialPressure("o2") < 15) danger = 2;
-      else if (p < 80 || p > 280 || t < T0C || t > T0C + 40 || air.partialPressure("co2") > 5) danger = 1;
-    } else danger = 2;
-    if (danger !== this.dangerLevel) {
-      this.dangerLevel = danger;
-      const area = this.getTurf()?.area;
-      if (area) {
-        area.atmosAlarm = danger >= 2;
-        // Atmos danger closes the firelocks in the area. Same as the original
-        if (danger >= 2) for (const tt of area.turfs) for (const c of tt.contents) if (c instanceof Firedoor) c.emergencyClose();
-      }
-      this.updateIcon();
-    }
-    return undefined;
-  }
-  override updateIconState() {
-    this.iconState = this.stat & NOPOWER ? "alarmp" : `alarm${this.dangerLevel}`;
-  }
-  override powerChange() {
-    super.powerChange();
-    this.updateIcon();
-  }
-  uiData(user: Mob) {
-    const air = airOf(this.getTurf());
-    return { danger: this.dangerLevel, locked: this.locked && !user.hasUnlimitedAccess(), lines: air ? air.describe() : ["Vacuum"], area: this.getTurf()?.area.name };
-  }
-  uiAct(user: Mob, action: string) {
-    if (action === "reset") {
-      const area = this.getTurf()?.area;
-      if (area) area.atmosAlarm = false;
-      return true;
-    }
-    return false;
-  }
-  override attackBy(item: Item, user: Mob) {
-    if ((item as any).getId?.()) {
-      if (!this.allowed(user)) user.toChat("<span class='warning'>Access denied.</span>");
-      else {
-        this.locked = !this.locked;
-        user.toChat(`<span class='notice'>You ${this.locked ? "lock" : "unlock"} the air alarm interface.</span>`);
-      }
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-}
-
+// ---- alarms (the air alarm is in atmos/airalarm.ts) ----
 export class FireAlarm extends Machinery {
   override type = "/obj/machinery/firealarm";
   detecting = true;
@@ -613,7 +623,6 @@ registerType("/obj/machinery/portable_atmospherics/canister", Canister);
 registerType("/obj/machinery/atmospherics", AtmosMachinery);
 registerType("/obj/machinery/atmospherics/components/unary/vent_pump", VentPump);
 registerType("/obj/machinery/atmospherics/components/unary/vent_scrubber", Scrubber);
-registerType("/obj/machinery/airalarm", AirAlarm);
 registerType("/obj/machinery/firealarm", FireAlarm);
 registerType("/obj/effect/hotspot", Hotspot);
 void SSobj;

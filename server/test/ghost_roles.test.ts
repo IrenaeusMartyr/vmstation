@@ -83,6 +83,7 @@ test("ghost role spawners", async () => {
   // Hotel staff get their objectives, the old crew leave an old pod behind
   const hotel = become("/obj/effect/mob_spawn/human/hotel_staff");
   assert.ok(String(hotel.m.memory).includes("Cater to visiting guests"), "objectives");
+  assert.ok(hotel.m.slots.wear_id?.isType("/obj/item/card/id/away/hotel"), "the hotel ID is worn");
   const old = become("/obj/effect/mob_spawn/human/oldsec");
   assert.ok(old.t.contents.some((c: any) => c.isType("/obj/structure/showcase/machinery/oldpod/used")), "the old pod");
 

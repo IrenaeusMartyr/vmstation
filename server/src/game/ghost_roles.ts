@@ -242,7 +242,9 @@ export class HotelStaffSpawn extends MobSpawn {
   }
 }
 
-// vmstation issue #48: hotel staff get the IDs for their own hotel's doors
+// vmstation issue #48: hotel staff get the IDs for their own hotel's doors. The original outfits have no id slot,
+// and the outfit data comes from the generated typetree, so the cards are added here; equip() puts them in the
+// staff's ID slot like any other outfit item.
 patchType("/datum/outfit/hotelstaff", { id: { $type: "/obj/item/card/id/away/hotel" } });
 patchType("/datum/outfit/hotelstaff/security", { id: { $type: "/obj/item/card/id/away/hotel/securty" } });
 

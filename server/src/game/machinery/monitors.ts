@@ -8,7 +8,7 @@ import { registerType } from "../../engine/registry";
 import { Computer } from "./computer";
 import { openUI, type UIHost } from "../ui";
 import { Apc, Cable, type Powernet } from "../power/power";
-import { AirAlarm } from "../atmos/machines";
+import { AirAlarm } from "../atmos/airalarm";
 
 /** areas on our z with an apc that's dead or nearly flat: the original "Power" alarm */
 export function powerAlarms(z: number): Area[] {

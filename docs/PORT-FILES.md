@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 901 ported, 1491 typetree only, 536 not ported, 2928 files.
+Totals: 902 ported, 1491 typetree only, 535 not ported, 2928 files.
 
 ## code
 
@@ -225,7 +225,7 @@ Totals: 901 ported, 1491 typetree only, 536 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| _defines.dm | not ported | 0 | - |
+| _defines.dm | ported | 0 | [client/src/game/hud.ts](../client/src/game/hud.ts) |
 | action_button.dm | typetree only | 2 | - |
 | ai.dm | typetree only | 19 | - |
 | alert.dm | typetree only | 54 | - |
@@ -2417,7 +2417,7 @@ Totals: 901 ported, 1491 typetree only, 536 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| airalarm.dm | ported | 19 | [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts), [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts) |
+| airalarm.dm | ported | 19 | [src/game/atmos/airalarm.ts](../server/src/game/atmos/airalarm.ts), [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts) |
 | atmosmachinery.dm | ported | 1 | [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts), [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts) |
 | datum_pipeline.dm | ported | 1 | [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts) |
 

@@ -624,23 +624,7 @@ export class Firedoor extends Door {
     if (!this.density) this.close(true);
   }
 
-  /** Firelocks also slam shut on their own if one side is a lot different from the other */
-  override process(seconds: number) {
-    super.process(seconds);
-    if (this.density || this.operating) return undefined;
-    const t = this.getTurf();
-    const here = airOf(t);
-    if (!t || !here) return undefined;
-    for (const n of world.neighbours(t)) {
-      const a = airOf(n);
-      const p = a ? a.pressure() : 0;
-      if (Math.abs(p - here.pressure()) > 30 || (a && a.temperature > 373) || here.pressure() < 40) {
-        this.emergencyClose();
-        break;
-      }
-    }
-    return undefined;
-  }
+  // No closing on their own: like the original, firelocks only shut when their area's fire or air alarm goes off
 }
 
 /** Windoors: directional glass doors, the bane of every assistant */
