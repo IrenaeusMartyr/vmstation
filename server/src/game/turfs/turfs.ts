@@ -373,6 +373,35 @@ export class EngineFloor extends Floor {
   }
 }
 
+/** Holodeck floors (holodeck/turfs.dm): a hologram can't be pried, broken or burnt */
+export class HoloFloor extends Floor {
+  override type = "/turf/open/floor/holofloor";
+  override initialize() {
+    super.initialize();
+    if (this.isType("/turf/open/floor/holofloor/asteroid")) this.iconState = `asteroid${Math.floor(Math.random() * 13)}`;
+    else if (this.isType("/turf/open/floor/holofloor/basalt") && prob(15)) this.iconState = `basalt${Math.floor(Math.random() * 13)}`;
+    else if (this.isType("/turf/open/floor/holofloor/hyperspace")) this.iconState = `speedspace_ns_${((this.x + 5 * this.y + ((this.y % 2) + 1) * 7) % 15) + 1}`;
+    else if (this.isType("/turf/open/floor/holofloor/space")) this.iconState = String(Math.abs((this.x + this.y) ^ (~(this.x * this.y) + this.z)) % 25);
+  }
+  override attackBy() {
+    return true;
+  }
+  override crowbarAct() {
+    return true;
+  }
+  wrenchAct() {
+    return true;
+  }
+  screwdriverAct() {
+    return true;
+  }
+  welderAct() {
+    return true;
+  }
+  override breakTile() {}
+  override burnTile() {}
+}
+
 /** Floors that are just a different texture with the same behaviour, the typetree gives them their icon */
 export class CarpetFloor extends Floor implements Smoothable {
   override type = "/turf/open/floor/carpet";
@@ -660,6 +689,7 @@ registerType("/turf/open/floor/plating", Plating);
 registerType("/turf/open/floor/carpet", CarpetFloor);
 registerType("/turf/open/floor/plating/asteroid", AsteroidFloor);
 registerType("/turf/open/floor/engine", EngineFloor);
+registerType("/turf/open/floor/holofloor", HoloFloor);
 registerType("/turf/closed", ClosedTurf);
 registerType("/turf/closed/wall", Wall);
 registerType("/turf/closed/wall/r_wall", RWall);

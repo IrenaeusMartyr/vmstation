@@ -92,6 +92,9 @@ export class Light extends Machinery {
     if (!t) return null;
     const b = world.spawn<Item>(this.lightType, t);
     (b as any).status = this.status;
+    (b as any).rigged = this.rigged;
+    (b as any).update?.();
+    this.rigged = false;
     this.status = LIGHT_EMPTY;
     this.updateLight();
     return b;
@@ -125,6 +128,8 @@ export class Light extends Machinery {
         return true;
       }
       const st = (item as any).status ?? LIGHT_OK;
+      // A bulb with plasma injected goes into the fixture rigged
+      if ((item as any).rigged) this.rigged = true;
       user.unequip(item);
       item.qdel();
       this.status = st;

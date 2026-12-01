@@ -3059,7 +3059,7 @@ Totals: 952 ported, 1446 typetree only, 530 not ported, 2928 files.
 | holo_effect.dm | ported | 8 | [src/game/machinery/holodeck.ts](../server/src/game/machinery/holodeck.ts) |
 | items.dm | ported | 9 | [src/game/machinery/holodeck.ts](../server/src/game/machinery/holodeck.ts), [src/game/objects/hearths.ts](../server/src/game/objects/hearths.ts) |
 | mobs.dm | ported | 1 | [src/game/machinery/holodeck.ts](../server/src/game/machinery/holodeck.ts) |
-| turfs.dm | ported | 16 | [src/game/machinery/holodeck.ts](../server/src/game/machinery/holodeck.ts) |
+| turfs.dm | ported | 16 | [src/game/machinery/holodeck.ts](../server/src/game/machinery/holodeck.ts), [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
 
 ## code/modules/hydroponics
 
@@ -4003,7 +4003,7 @@ Totals: 952 ported, 1446 typetree only, 530 not ported, 2928 files.
 | floodlight.dm | ported | 2 | [src/game/objects/frames.ts](../server/src/game/objects/frames.ts) |
 | generator.dm | ported | 1 | [src/game/power/teg.ts](../server/src/game/power/teg.ts) |
 | gravitygenerator.dm | ported | 5 | [src/game/power/gravity.ts](../server/src/game/power/gravity.ts) |
-| lighting.dm | ported | 16 | [src/game/machinery/lights.ts](../server/src/game/machinery/lights.ts), [src/game/objects/wallframes.ts](../server/src/game/objects/wallframes.ts) |
+| lighting.dm | ported | 16 | [src/game/items/light_bulbs.ts](../server/src/game/items/light_bulbs.ts), [src/game/machinery/lights.ts](../server/src/game/machinery/lights.ts), [src/game/objects/wallframes.ts](../server/src/game/objects/wallframes.ts) |
 | monitor.dm | ported | 2 | [src/game/machinery/monitors.ts](../server/src/game/machinery/monitors.ts) |
 | pipecleaners.dm | typetree only | 30 | - |
 | port_gen.dm | ported | 4 | [src/game/power/power.ts](../server/src/game/power/power.ts) |

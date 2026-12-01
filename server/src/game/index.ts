@@ -119,6 +119,7 @@ import "./items/vape";
 import "./items/uniforms";
 import "./items/fancy";
 import "./items/matches";
+import "./items/light_bulbs";
 import "./machinery/pod_control";
 import "./religion/religion";
 import "./disease/disease";

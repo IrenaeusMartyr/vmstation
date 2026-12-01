@@ -17,6 +17,7 @@ Welcome to /vm/station!
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix your hair in the mirror.
 - **rscadd** space is space again: no walking through the void. push off a wall or lattice and drift until you hit something, or strap on a jetpack and turn it on to fly around.
+- Holodeck floors can no longer be pried up, broken or burnt. Light tubes and bulbs shatter when thrown, swung or stepped on, and injecting 5u of plasma rigs one to blow when it's switched on in a fixture.
 - Command headsets toggle high-volume mode with alt-click.
 - Chemical grenades can be built like the original: wire a casing, add up to two beakers, screwdriver to lock (and again to switch between a 3 and 5 second fuse), and wire in a timer, signaler or proximity sensor to set it off remotely. The mix is heated, reacts, and splashes over everything in reach. Large, cryo, pyro and advanced release casings work, premade grenades come with their original beakers, and the tear-stache grenade moustaches everyone in sight.
 - Hard hats switch their light on and off in hand, welding hard hats flip their visor with alt-click, and comfy chairs wrap their armrests around whoever sits in them.
