@@ -332,6 +332,7 @@ import "./mobs/spacemove";
 import "./objects/ladders";
 import { placeLostRadio } from "./machinery/jukebox";
 import "./gamemodes/meteor";
+import "./gamemodes/sandbox";
 import "./reagents/holder";
 import "./reagents/effects";
 import "./reagents/containers";
