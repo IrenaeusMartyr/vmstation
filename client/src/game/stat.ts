@@ -9,6 +9,7 @@ class StatPanel {
   body!: HTMLElement;
   tabs: StatTab[] = [];
   current = "Status";
+  private lastFocus: number | undefined;
 
   mount(root: HTMLElement) {
     this.tabsEl = h("div", { class: "stat-tabs" });
@@ -17,9 +18,12 @@ class StatPanel {
   }
 
   set(tabs: StatTab[]) {
-    // A tab that asks for focus gets it when it first shows up (the alt-clicked turf)
-    const fresh = tabs.find((t) => t.focus && !this.tabs.some((o) => o.name === t.name));
-    if (fresh) this.current = fresh.name;
+    // A tab that asks for focus gets it every time its focus number changes (each alt click on a turf)
+    const fresh = tabs.find((t) => t.focus !== undefined && t.focus !== this.lastFocus);
+    if (fresh) {
+      this.current = fresh.name;
+      this.lastFocus = fresh.focus;
+    }
     this.tabs = tabs;
     if (!tabs.some((t) => t.name === this.current)) this.current = tabs[0]?.name ?? "Status";
     this.render();

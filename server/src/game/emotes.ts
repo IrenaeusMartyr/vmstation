@@ -111,5 +111,6 @@ export function runEmote(mob: Mob, act: string, intentional = true) {
   }
   // The client does a lil spin animation for flips
   if (key === "flip") world.fx({ kind: "flick", id: mob.id, state: "flip", duration: 400 }, mob);
-  if (sound) mob.playSound(sound, 50, true);
+  // Ghosts make no sound
+  if (sound && !mob.isType("/mob/dead")) mob.playSound(sound, 50, true);
 }

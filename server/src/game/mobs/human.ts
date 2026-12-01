@@ -919,7 +919,17 @@ export class Human extends Carbon {
   }
 
   override death(gibbed = false) {
+    if (this.stat === Stat.Dead) return;
+    // human/death(): the heart stops, and with it the heartbeat in your ears
+    this.client?.sendSound({ file: "sound/health/slowbeat", volume: 0, channel: "heartbeat", stop: true });
+    this.losebreath = 0;
+    // The species' death sound with the gasp (deathsound: lizards), unless you can't make a sound
+    const deathsound = this.species.deathsound;
+    if (!gibbed && deathsound && this.canSpeak() && this.oxyLoss < 50) this.playSound(deathsound, 200, true, 1);
     super.death(gibbed);
+    // ismecha(loc): the pilot's body comes out
+    const mech = this.loc as (typeof this.loc & { pilot?: unknown; eject?(): void }) | null;
+    if (mech && mech.pilot === this) mech.eject?.();
     world.events.emit("humanDeath", this);
   }
 

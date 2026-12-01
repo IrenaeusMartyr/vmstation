@@ -48,6 +48,8 @@ export interface Species {
   onLose?(h: Human): void;
   /** spec_death(): return true if the body is gone (sand, glass) */
   onDeath?(h: Human): boolean | void;
+  /** deathsound: played with the death gasp */
+  deathsound?: string;
   /** The species' own armour, on every zone (golems) */
   armor?: number;
   life?(h: Human, seconds: number): void;
@@ -132,6 +134,7 @@ add(base({
 add(base({
   id: "lizard",
   name: "Lizardperson",
+  deathsound: "sound/voice/lizard/deathsound.ogg",
   fixedColor: "#66cc66",
   useMutantColor: true,
   sexes: true,

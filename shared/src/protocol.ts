@@ -137,6 +137,8 @@ export interface UIWindowPacket {
   width?: number;
   height?: number;
   data: unknown;
+  /** A ghost looking at a machine's window: it shows, but the controls don't work */
+  readOnly?: boolean;
 }
 
 export interface HudSlot {
@@ -179,8 +181,8 @@ export interface StatTab {
   verbs?: { name: string; label: string }[];
   /** Things listed with their icons; clicking one clicks it in the world (the alt-click turf listing) */
   atoms?: { id: number; name: string; icon: string; state: string }[];
-  /** Switch to this tab when it first appears */
-  focus?: boolean;
+  /** Switch the panel to this tab whenever this number changes (client.statpanel = T.name on each alt click) */
+  focus?: number;
 }
 
 export interface LobbyPacket {

@@ -1,10 +1,10 @@
 # Ghost
 
-When you die, or observe from the lobby, you become a ghost: an invisible spirit that floats through walls, sees in the dark and hears everything. Ghosts can't affect the living, but they can watch, chat with other ghosts in deadchat, and come back as a ghost role.
+When you die you stay in your body at first. Your eyes close, leaving a faint patch of the world around you, but you can see through walls and see the ghosts. Ghost out (OOC tab) to leave it. Whether you died or chose to observe from the lobby, you then become a ghost: an invisible spirit that floats through walls, sees in the dark and hears everything. Ghosts can't affect the living, but they can watch, chat with other ghosts in deadchat, and come back as a ghost role.
 
 ## Getting around
 * **Move** anywhere, through walls and over space.
-* **Click** something to examine it (turn this off with Inquisitive Ghost in Game Preferences). **Double click** something to orbit it, or a floor to jump there. Double click your own body (or whatever it's in) to go back in.
+* **Click** a machine (an air alarm, a console, anything with a window) to watch its window. You can read it but not press anything. **Click** anything else to examine it (turn this off with Inquisitive Ghost in Game Preferences). **Double click** something to orbit it, or a floor to jump there. Double click your own body (or whatever it's in) to go back in.
 * The buttons at the bottom of the screen: **Jump to Mob**, **Orbit**, **Re-enter Corpse**, **Teleport** (to any area) and **pAI Candidate**. Hide them with Ghost HUD in Game Preferences.
 * Every message you hear has an **(F)** link in front of it: click it to orbit whoever said it.
 * **Observe** (OOC tab) looks through someone else's eyes, with their HUD. Move to stop.

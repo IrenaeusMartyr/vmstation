@@ -78,6 +78,10 @@
 .win-title button { padding: 0 6px; font-size: 11px; background: transparent; border: 0; color: #fff; }
 .win-title button:hover { background: #c33; }
 .win-body { flex: 1; overflow: auto; padding: 8px; font-size: 12px; }
+/* A ghost looking at a machine: everything shows, nothing can be pressed */
+.win.readonly .win-body :is(button, input, select, textarea, a, [onclick]) { pointer-events: none; }
+.win.readonly .win-body :is(input, select, textarea) { opacity: 0.7; }
+.win.readonly .win-title .t::after { content: " (observing)"; opacity: 0.7; }
 .win-resize { position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize; background: linear-gradient(135deg, transparent 50%, #777 50%); }
 .win .section { border: 1px solid var(--border); border-radius: 3px; padding: 6px; margin-bottom: 8px; }
 .win .section h3 { margin: 0 0 6px; font-size: 12px; color: var(--accent); }

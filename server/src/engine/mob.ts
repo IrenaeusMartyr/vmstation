@@ -71,6 +71,14 @@ export class Mob extends Movable {
   sight = 0;
   /** Lets ghosts see invisible stuff */
   seeInvisible = 0;
+  /** update_sight() for a corpse: the dead see through walls (SEE_TURFS|SEE_MOBS|SEE_OBJS) and see ghosts
+   *  (SEE_INVISIBLE_OBSERVER), from wherever their body lies */
+  viewSeeInvisible() {
+    return this.stat === Stat.Dead && !this.isType("/mob/dead") ? Math.max(this.seeInvisible, 60) : this.seeInvisible;
+  }
+  viewSight() {
+    return this.stat === Stat.Dead && !this.isType("/mob/dead") ? this.sight | 4 | 8 | 16 : this.sight;
+  }
   // ---- languages (the original /datum/language_holder, kept on the mob) ----
   /** languages this mob knows */
   languages: string[] = ["galactic_common"];
@@ -567,6 +575,8 @@ export class Mob extends Movable {
   /** stat panel tabs. Living adds health, ghosts add the orbit list etc */
   /** The alt-clicked turf whose contents show in the stat panel */
   listedTurf: import("./turf").Turf | null = null;
+  /** bumped on every alt click, so the stat panel switches to the listed turf each time */
+  listedTurfSeq = 0;
   statTabs(): { name: string; lines: [string, string][] }[] {
     return [];
   }

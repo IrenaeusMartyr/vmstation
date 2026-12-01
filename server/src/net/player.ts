@@ -297,7 +297,8 @@ export class Player {
     const huds: Record<number, Overlay[]> = {};
 
     if (eye && mob) {
-      const xray = (mob.sight & 16) !== 0 || (mob.sight & 4) !== 0; // SEE_TURFS / SEE_MOBS, close enough for ghosts
+      const sight = mob.viewSight();
+      const xray = (sight & 16) !== 0 || (sight & 4) !== 0; // SEE_TURFS / SEE_MOBS, close enough for ghosts
       const half = this.viewRange;
       const mask = world.visibleMask(eye.x, eye.y, eye.z, half, half, xray);
       const w = half * 2 + 1;
@@ -307,7 +308,7 @@ export class Player {
         this.lastViewRange = half;
         frame.view = { w, h: w };
       }
-      const seeInvis = mob.seeInvisible;
+      const seeInvis = mob.viewSeeInvisible();
       // t-ray: underfloor stuff (level 1, hidden under tiles) near us shows up see-thru
       const tray = mob.trayUntil > Date.now() ? mob.getTurf() : null;
       const trayed = (a: Atom) => !!tray && a.invisibility === 101 && (a as Atom & { level?: number }).level === 1 && Math.max(Math.abs(a.x - tray.x), Math.abs(a.y - tray.y)) <= mob.trayRange;

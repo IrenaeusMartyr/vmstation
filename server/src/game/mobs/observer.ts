@@ -259,6 +259,7 @@ export class Observer extends Mob {
     this.orbiting = null;
     this.pixelX = 0;
     this.pixelY = 0;
+    this.turn = 0;
   }
 
   /** Every tick: stay on the orbit target and go round it (2 seconds a lap), or bob up and down when free */
@@ -287,14 +288,24 @@ export class Observer extends Mob {
     const pos = lap * segs;
     const i = Math.floor(pos);
     const f = pos - i;
-    const corner = (k: number) => [Math.sin((2 * Math.PI * k) / segs) * radius, Math.cos((2 * Math.PI * k) / segs) * radius];
+    // orbit(clockwise = FALSE): starting at the top and going anticlockwise
+    const corner = (k: number) => [-Math.sin((2 * Math.PI * k) / segs) * radius, Math.cos((2 * Math.PI * k) / segs) * radius];
     const [ax, ay] = corner(i);
     const [bx, by] = corner(i + 1);
-    const px = Math.round(ax + (bx - ax) * f);
-    const py = Math.round(ay + (by - ay) * f);
-    if (px !== this.pixelX || py !== this.pixelY) {
+    const dx = ax + (bx - ax) * f;
+    const dy = ay + (by - ay) * f;
+    // The sprite goes round with it, head first: Turn(-90) then SpinAnimation() anticlockwise, so it lies on its
+    // side and turns a full circle each lap. The client turns the pixel offset with the sprite (like a transform),
+    // so the offset is given in the turned frame
+    const spun = pos * (360 / segs);
+    const turn = Math.round((((-90 - spun) % 360) + 360) % 360);
+    const phi = ((90 + spun) * Math.PI) / 180;
+    const px = Math.round(dx * Math.cos(phi) + dy * Math.sin(phi));
+    const py = Math.round(-dx * Math.sin(phi) + dy * Math.cos(phi));
+    if (px !== this.pixelX || py !== this.pixelY || turn !== this.turn) {
       this.pixelX = px;
       this.pixelY = py;
+      this.turn = turn;
     }
   }
 

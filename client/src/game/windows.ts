@@ -111,6 +111,8 @@ class WindowManager {
   }
 
   private render(w: Win) {
+    // A ghost watching: the window shows but its controls don't work (the server ignores them anyway)
+    w.el.classList.toggle("readonly", !!w.pkt.readOnly);
     const fn = renderers.get(w.pkt.kind) ?? renderers.get("generic")!;
     // Keep scroll position across refreshes, otherwise lists jump around every second
     const scroll = w.body.scrollTop;

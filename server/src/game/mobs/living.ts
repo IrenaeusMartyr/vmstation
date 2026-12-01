@@ -364,10 +364,23 @@ export class Living extends Mob {
   // ---- death and revival ----
   override death(gibbed = false) {
     if (this.stat === Stat.Dead) return;
+    // carbon/death(): the death gasp comes before the mob is dead
+    if (!gibbed && this.deathMessage) this.visibleMessage(`<b>${escapeHtml(this.name)}</b> ${this.deathMessage.replace(/their/g, () => {
+      const g = (this as Living & { gender?: string }).gender;
+      return g === "female" ? "her" : g === "male" ? "his" : "their";
+    })}`);
     this.stat = Stat.Dead;
     this.timeOfDeath = Date.now();
-    if (!gibbed && this.deathMessage) this.visibleMessage(`<b>${escapeHtml(this.name)}</b> ${this.deathMessage}`);
     log(LogCategory.Attack, `${this.ckey ?? "npc"}/${this.realName || this.name} died at ${this.x},${this.y},${this.z}`);
+    // living/death(): everything that was happening to the body stops (drugs, nausea, sleep, the shakes), and the
+    // eyes close: blind_eyes(1), so all that's left is the faint view a corpse gets (Human.screens, Player's sight)
+    this.silent = 0;
+    this.jitteriness = 0;
+    this.dizziness = 0;
+    this.unconsciousUntil = 0;
+    this.eyeBlind = Math.max(this.eyeBlind, 1);
+    // reset_perspective(null): stop looking through cameras
+    if (this.eye && this.eye !== this && this.eye !== this.loc) this.eye = null;
     this.stopPulling();
     this.updateMobility();
     this.updateIcon();

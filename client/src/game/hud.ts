@@ -64,6 +64,8 @@ export class Hud {
   els: El[] = [];
   showInventory = true;
   private screens: Phaser.GameObjects.GameObject[] = [];
+  /** steps the animated full screen overlays (the blind vignette) */
+  private screenTimers: Phaser.Time.TimerEvent[] = [];
 
   constructor(scene: MapScene) {
     this.scene = scene;
@@ -95,6 +97,8 @@ export class Hud {
     this.els = [];
     for (const s of this.screens) s.destroy();
     this.screens = [];
+    for (const t of this.screenTimers) t.remove();
+    this.screenTimers = [];
   }
 
   private addEl(e: Omit<El, "objs" | "w" | "h"> & { w?: number; h?: number }): El {
@@ -228,7 +232,10 @@ export class Hud {
     const full = this.viewW() * TILE;
     const fh = this.viewH() * TILE;
     const g = this.scene.add.graphics();
-    if (screens.includes("blind")) g.fillStyle(0x000000, 1).fillRect(0, 0, full, fh);
+    // /obj/screen/fullscreen/blind: screen_full.dmi's blackimageoverlay stretched over the view (update_for_view),
+    // black but for a faint patch around you that now and then opens up a little. It's what the blind, the
+    // unconscious and the dead see
+    if (screens.includes("blind")) this.drawBlind(full, fh);
     else if (screens.includes("crit")) {
       // Dark vignette, the original used passage overlays from screen_full.dmi
       for (let r = 0; r < 6; r++) g.lineStyle(TILE, 0x000000, 0.35).strokeRect(r * TILE * 0.7, r * TILE * 0.7, full - r * TILE * 1.4, fh - r * TILE * 1.4);
@@ -247,6 +254,28 @@ export class Hud {
     this.scene.hudLayer.add(g);
     g.setDepth(-1);
     this.screens.push(g);
+  }
+
+  private drawBlind(full: number, fh: number) {
+    const icon = "icons/mob/screen_full";
+    void loadIcon(icon).then((meta) => {
+      const def = meta?.states.blackimageoverlay;
+      if (!def || !this.data.screens?.includes("blind")) return;
+      const img = this.scene.add.image(0, 0, icon, frameIndex(def, SOUTH, 0));
+      this.scene.hudLayer.add(img);
+      img.setOrigin(0, 0).setDisplaySize(full, fh).setDepth(-1);
+      this.screens.push(img);
+      // Step through the frames with the icon's own delays (deciseconds)
+      const delays = def.delay ?? [];
+      let frame = 0;
+      const step = () => {
+        frame = (frame + 1) % def.frames;
+        if (!img.active) return;
+        img.setFrame(frameIndex(def, SOUTH, frame));
+        this.screenTimers.push(this.scene.time.delayedCall((delays[frame] ?? 1) * 100, step));
+      };
+      if (def.frames > 1) this.screenTimers.push(this.scene.time.delayedCall((delays[0] ?? 1) * 100, step));
+    });
   }
 
   update(_now: number) {}

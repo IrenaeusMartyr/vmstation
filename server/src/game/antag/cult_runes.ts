@@ -476,6 +476,7 @@ export class Rune extends Effect {
     const h = world.spawn<Human>("/mob/living/carbon/human", t);
     h.realName = h.name = p.mob!.name;
     h.alpha = 150;
+    h.seeInvisible = 60; // SEE_INVISIBLE_OBSERVER: a cult ghost sees the other spirits
     equipOutfit(h, "/datum/outfit/ghost_cultist");
     this.ghosts++;
     this.playSound("sound/magic/exit_blood.ogg", 50, true);

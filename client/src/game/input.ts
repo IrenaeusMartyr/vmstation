@@ -62,6 +62,8 @@ class Input {
   }
 
   private down(e: KeyboardEvent) {
+    // A bare Alt press would focus the browser's menu bar and eat the alt click that follows
+    if (e.key === "Alt") e.preventDefault();
     if (e.key === "Escape" && !this.typing()) {
       windows.closeTop();
       return;
@@ -122,6 +124,7 @@ class Input {
   }
 
   private up(e: KeyboardEvent) {
+    if (e.key === "Alt") e.preventDefault();
     const k = this.keyName(e);
     const arrow = this.arrowDir(k);
     const action = arrow ? null : this.actionFor(k);

@@ -186,6 +186,7 @@ function altClick(mob: Mob, target: Atom) {
   // TurfAdjacent(): next to it, unless you see everything anyway (the AI, ghosts)
   if (!mob.adjacent(t) && !mob.isType("/mob/living/silicon/ai") && !mob.isType("/mob/dead")) return;
   mob.listedTurf = mob.listedTurf === t ? null : t;
+  mob.listedTurfSeq++;
   if (mob.client) mob.client.statTick = 19;
 }
 

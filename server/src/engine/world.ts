@@ -518,6 +518,8 @@ class World {
   visibleMessage(source: Atom, msg: string, selfMsg?: string, blindMsg?: string, self?: Mob | null, range = 7) {
     for (const m of this.mobsInView(source, range)) {
       if (!m.client) continue;
+      // viewers(): only those who can see it (the living don't see a ghost point or emote)
+      if (m !== source && m !== self && source.invisibility > m.viewSeeInvisible()) continue;
       if (self && m === self && selfMsg) m.toChat(selfMsg, ChatType.Emote);
       else if (m.isBlind()) {
         if (blindMsg) m.toChat(blindMsg, ChatType.Emote);
@@ -529,8 +531,11 @@ class World {
   audibleMessage(source: Atom, msg: string, range = 7) {
     const c = source.getTurf();
     if (!c) return;
+    // A ghost's audible emotes only reach those who can perceive ghosts
+    const ghostly = (source as Atom & { isMob?(): boolean }).isMob?.() && source.invisibility > 0;
     for (const m of this.mobs) {
       if (!m.client) continue;
+      if (ghostly && m !== source && source.invisibility > m.viewSeeInvisible()) continue;
       const t = m.getTurf();
       if (t && t.z === c.z && Math.abs(t.x - c.x) <= range && Math.abs(t.y - c.y) <= range) m.toChat(msg, ChatType.Emote);
     }
@@ -577,6 +582,8 @@ class World {
     if (!c) return;
     for (const p of this.players) {
       const t = p.eyeTurf();
+      // flick() on something you can't see shows you nothing
+      if (p.mob && p.mob !== near && near.invisibility > p.mob.viewSeeInvisible()) continue;
       if (t && t.z === c.z && Math.abs(t.x - c.x) <= 12 && Math.abs(t.y - c.y) <= 10) p.sendFx(pkt);
     }
   }

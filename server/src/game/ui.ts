@@ -37,8 +37,23 @@ function windowId(host: Atom) {
   return `atom-${host.id}`;
 }
 
+/** A ghost (not an admin ghost) watching a window: it can see everything in view but touch nothing */
+export function isUIObserver(user: Mob) {
+  return user.isType("/mob/dead") && !user.hasUnlimitedAccess();
+}
+
+/** Ghosts can look at any window whose machine is on their screen */
+function observerCanView(user: Mob, host: Atom) {
+  const t = host.getTurf();
+  const eye = (user.eye ?? user).getTurf();
+  if (!t || !eye || t.z !== eye.z) return false;
+  const range = (user.client?.viewRange ?? 7) + 1;
+  return Math.abs(t.x - eye.x) <= range && Math.abs(t.y - eye.y) <= range;
+}
+
 export function canUseUI(user: Mob, host: Atom & UIHost): boolean {
   if (host.destroyed || user.destroyed) return false;
+  if (isUIObserver(user)) return observerCanView(user, host);
   if (host.uiCanUse) return host.uiCanUse(user);
   if (user.hasUnlimitedAccess() && (user.isType("/mob/living/silicon") || user.isType("/mob/dead"))) return true;
   if (user.isType("/mob/dead")) return false;
@@ -49,9 +64,16 @@ export function canUseUI(user: Mob, host: Atom & UIHost): boolean {
 /** Open (or refresh) an atom's window for a user */
 export function openUI(user: Mob, host: Atom & UIHost) {
   const p = user.client;
-  if (!p || !canUseUI(user, host)) return;
+  if (!p || !canUseUI(user, host)) return false;
   const id = windowId(host);
-  const data = host.uiData(user);
+  let data: unknown;
+  try {
+    data = host.uiData(user);
+  } catch (err) {
+    // Some windows are built around a living user (their ID, their hands); a ghost just doesn't get those
+    if (isUIObserver(user)) return false;
+    throw err;
+  }
   const json = JSON.stringify(data);
   let map = openByPlayer.get(p);
   if (!map) {
@@ -60,7 +82,9 @@ export function openUI(user: Mob, host: Atom & UIHost) {
   }
   map.set(id, { id, host, lastJson: json });
   playersWithUI.add(p);
-  p.openWindow({ id, kind: host.uiKind, title: host.uiTitle?.(user) ?? host.name, width: host.uiSize?.[0], height: host.uiSize?.[1], data });
+  const readOnly = isUIObserver(user) || undefined;
+  p.openWindow({ id, kind: host.uiKind, title: host.uiTitle?.(user) ?? host.name, width: host.uiSize?.[0], height: host.uiSize?.[1], data, readOnly });
+  return true;
 }
 
 /** Push fresh data to everyone looking at this host right now */
@@ -69,7 +93,12 @@ export function updateUIs(host: Atom & UIHost) {
   for (const p of playersWithUI) {
     const o = openByPlayer.get(p)?.get(id);
     if (!o || !p.mob) continue;
-    const data = host.uiData(p.mob);
+    let data: unknown;
+    try {
+      data = host.uiData(p.mob);
+    } catch {
+      continue;
+    }
     const json = JSON.stringify(data);
     if (json !== o.lastJson) {
       o.lastJson = json;
@@ -107,6 +136,8 @@ export async function handleUIAction(p: Player, id: string, action: string, para
   const o = openByPlayer.get(p)?.get(id);
   const mob = p.mob;
   if (!o?.host || !mob) return;
+  // Ghosts only watch
+  if (isUIObserver(mob)) return;
   if (!canUseUI(mob, o.host)) {
     closeUI(p, id);
     p.closeWindow(id);
@@ -135,7 +166,13 @@ class UISubsystem extends Subsystem {
           p.closeWindow(o.id);
           continue;
         }
-        const data = o.host.uiData(p.mob);
+        let data: unknown;
+        try {
+          data = o.host.uiData(p.mob);
+        } catch (err) {
+          if (isUIObserver(p.mob)) continue;
+          throw err;
+        }
         const json = JSON.stringify(data);
         if (json !== o.lastJson) {
           o.lastJson = json;

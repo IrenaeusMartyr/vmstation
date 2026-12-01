@@ -6,6 +6,7 @@ import { escapeHtml } from "../engine/atom";
 import type { Atom } from "../engine/atom";
 import { Mob, Stat } from "../engine/mob";
 import { Living } from "./mobs/living";
+import { Item } from "../engine/item";
 import { Observer, ghostize } from "./mobs/observer";
 import { settings } from "../config";
 import { prefsWindowData } from "./preferences";
@@ -86,7 +87,7 @@ export function statTabsFor(p: Player): StatTab[] {
   const t = mob?.listedTurf;
   if (mob && t) {
     if (t.destroyed || !mob.canSee(t)) mob.listedTurf = null;
-    else tabs.push({ name: t.name, lines: [], focus: true, atoms: [t, ...t.contents].filter((a) => a.invisibility <= mob.seeInvisible && a.name && a.icon).map((a) => ({ id: a.id, name: a.name, icon: a.icon, state: a.iconState })) });
+    else tabs.push({ name: t.name, lines: [], focus: mob.listedTurfSeq, atoms: [t, ...t.contents].filter((a) => a.invisibility <= mob.seeInvisible && a.name && a.icon).map((a) => ({ id: a.id, name: a.name, icon: a.icon, state: a.iconState })) });
   }
   return tabs;
 }
@@ -96,6 +97,8 @@ function contextItems(p: Player, target: Atom) {
   const mob = p.mob!;
   const id = target.id;
   const items: { label: string; verb: string; args?: Record<string, unknown> }[] = [{ label: "Examine", verb: "examine", args: { id } }];
+  // verb_pickup(): set src in oview(1), on the floor next to you
+  if (mob instanceof Living && target instanceof Item && !target.anchored && target.loc?.isTurf() && mob.adjacent(target)) items.push({ label: "Pick up", verb: "pickup", args: { id } });
   if (mob instanceof Living && !(target as any).anchored && target !== mob && (target as any).setLoc) items.push({ label: "Pull", verb: "pull", args: { id } });
   items.push({ label: "Point To", verb: "point", args: { id } });
   for (const v of (target as any).contextVerbs?.(mob) ?? []) items.push({ label: v.label, verb: "atomverb", args: { id, name: v.name } });
@@ -160,6 +163,16 @@ addVerb({ name: "succumb", label: "Succumb", category: "IC", available: (p) => p
 const HIDDEN: Verb[] = [
   { name: "examine", label: "Examine", category: "hidden", run: (p, a) => { const t = world.get(Number(a.id)); if (t && p.mob) p.mob.examinate(t); } },
   { name: "pull", label: "Pull", category: "hidden", run: (p, a) => { const t = world.get(Number(a.id)); if (t && p.mob instanceof Living && p.mob.adjacent(t)) p.mob.startPulling(t as any); } },
+  { name: "pickup", label: "Pick up", category: "hidden", run: (p, a) => {
+    // /obj/item/verb/verb_pickup(): an empty active hand picks it up like clicking it would (UnarmedAttack)
+    const t = world.get(Number(a.id));
+    const m = p.mob;
+    if (!(t instanceof Item) || !(m instanceof Living) || !t.loc?.isTurf()) return;
+    if (m.incapacitated() || !m.adjacent(t)) return;
+    if (m.getActiveHeld()) return;
+    world.events.emit("touched", t, m, null);
+    t.attackHand(m);
+  } },
   { name: "point", label: "Point", category: "hidden", run: (p, a) => { const t = world.get(Number(a.id)); if (t && p.mob) pointAt(p.mob, t); } },
   { name: "orbit", label: "Orbit", category: "hidden", run: (p, a) => { const t = world.get(Number(a.id)); if (t && p.mob instanceof Observer) p.mob.orbit(t); } },
   { name: "atomverb", label: "Verb", category: "hidden", run: (p, a) => {

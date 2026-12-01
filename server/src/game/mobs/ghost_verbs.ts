@@ -11,7 +11,7 @@ import { R_SPAWN } from "../../admin/rights";
 import type { Player } from "../../net/player";
 import { addVerb, runVerb } from "../verbs";
 import { saveAll } from "../preferences";
-import { registerUI } from "../ui";
+import { registerUI, openUI, type UIHost } from "../ui";
 import { game } from "../hooks";
 import { SSticker } from "../ticker";
 import { Living } from "./living";
@@ -96,6 +96,9 @@ export function ghostClick(g: Observer, target: Atom) {
     target.attackHand(g);
     return;
   }
+  // Anything with a window shows it to a ghost, who can look but not touch (game/ui.ts keeps the controls dead)
+  const host = target as Atom & Partial<UIHost>;
+  if (typeof host.uiKind === "string" && typeof host.uiData === "function" && openUI(g, host as Atom & UIHost)) return;
   if (p.prefs.inquisitiveGhost !== false) g.examinate(target);
 }
 
