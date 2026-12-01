@@ -50,7 +50,6 @@ function golem(id: string, info: Partial<GolemInfo> & { prefix: string; infoText
     greyscale: true,
     sexes: true,
     hasHair: false,
-    roundstart: false,
     speedMod: 2,
     armor: 55,
     punchDamageLow: 5,

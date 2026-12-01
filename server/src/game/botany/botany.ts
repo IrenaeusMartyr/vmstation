@@ -191,6 +191,15 @@ export class HydroTray extends Machinery {
 
   doHarvest(user: Mob) {
     const s = this.myseed!;
+    // Some plants harvest into something special instead of produce (replica pods grow people)
+    const special = (s as Seed & { harvestSpecial?(tray: HydroTray, user: Mob): boolean }).harvestSpecial;
+    if (special && special.call(s, this, user)) {
+      this.harvest = 0;
+      s.qdel();
+      this.myseed = null;
+      this.updateIcon();
+      return;
+    }
     const n = Math.max(1, Math.round(s.yield * this.yieldmod)) + (this.pollinated ? 1 : 0);
     this.pollinated = false;
     const t = user.getTurf();

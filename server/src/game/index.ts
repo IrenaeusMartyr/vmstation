@@ -78,6 +78,7 @@ import { registerSlimeReactions } from "./reagents/slime_reactions";
 import "./events/events";
 import "./kitchen/kitchen";
 import "./botany/botany";
+import "./botany/replicapod";
 import "./mining/mining";
 import "./objects/janitorial";
 import "./objects/safes_and_gym";

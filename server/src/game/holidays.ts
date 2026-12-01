@@ -10,6 +10,7 @@ import { subtypesOf, resolvedVars, initial } from "../engine/typetree";
 import { settings } from "../config";
 import { Effect } from "./effects/effects";
 import { Human } from "./mobs/human";
+import { roundstartOverrides } from "./mobs/species";
 import { Living } from "./mobs/living";
 import { AntagDatum, Objective, MartyrObjective } from "./antag/antag";
 import { registerEvent, eventHooks, SSevents } from "./events/events";
@@ -103,6 +104,8 @@ export function forceHoliday(name: string) {
   if (h) holidays().set(name, h);
 }
 eventHooks.holidayActive = isHoliday;
+// zombies.dm check_roundstart_eligible(): high-functioning zombies are a character setup choice on Halloween
+roundstartOverrides.zombie = () => isHoliday(HALLOWEEN);
 
 const GREETINGS: Record<string, () => string> = {
   "Birthday of Space Station 13": () => {

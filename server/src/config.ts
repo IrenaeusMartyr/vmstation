@@ -22,7 +22,11 @@ export interface AppSettings {
     /** ALLOW_HOLIDAYS: celebrate real-world holidays (greetings, Christmas trees, holiday events) */
     allowHolidays?: boolean;
     /** Away mission maps (paths under server/data/maps), one gets picked each boot. Empty = no gateway trips */
-    awayMissions: string[]; gatewayDelayMinutes: number };
+    awayMissions: string[]; gatewayDelayMinutes: number;
+    /** ROUNDSTART_RACES: species ids selectable in character setup */
+    roundstartRaces: string[];
+    /** ROUNDSTART_NO_HARD_CHECK: species that existing characters keep even when they're no longer selectable */
+    roundstartNoHardCheck: string[] };
   /** Songs are urls (direct .ogg/.mp3 or youtube). We can't ship copyrighted music, so bring your own */
 }
 export interface JukeboxSong { title: string; url: string; lengthSeconds?: number }
@@ -121,6 +125,8 @@ export function loadSettings(): AppSettings {
       allowHolidays: bool("ALLOW_HOLIDAYS", true),
       awayMissions: list("AWAY_MISSIONS"),
       gatewayDelayMinutes: num("GATEWAY_DELAY_MINUTES", 20),
+      roundstartRaces: list("ROUNDSTART_RACES"),
+      roundstartNoHardCheck: list("ROUNDSTART_NO_HARD_CHECK"),
     },
   };
   // NO dev login in prod. Not even if you ask nicely. Not even if your config says so

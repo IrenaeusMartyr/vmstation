@@ -122,6 +122,8 @@ export function populateLavaland() {
   place("/obj/structure/spawner/lavaland/goliath", 3);
   place("/obj/structure/spawner/lavaland/legion", 2);
   for (const boss of ["dragon", "bubblegum", "colossus", "hierophant", "blood_drunk_miner"]) place(`/mob/living/simple_animal/hostile/megafauna/${boss}`, 1);
+  // The lava dwarfs' hold: their stasis pods, where dead players can join as one
+  place("/obj/effect/mob_spawn/human/lava_dwarf", 1);
   log(LogCategory.Game, `lavaland populated: ${placed.length} tendrils + megafauna`);
 }
 

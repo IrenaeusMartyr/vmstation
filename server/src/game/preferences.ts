@@ -1,10 +1,11 @@
 // Character setup. The client sends a prefs object, we validate EVERYTHING because players
+import { settings } from "../config";
 import type { Player, Preferences } from "../net/player";
 import { defaultPreferences } from "../net/player";
 import type { Human } from "./mobs/human";
 import { randomName } from "./mobs/human";
 import { SKIN_TONES, accessories } from "./mobs/appearance_data";
-import { allSpecies, LIZARD_PARTS, lizardOptions } from "./mobs/species";
+import { LIZARD_PARTS, allSpecies, isRoundstartRace, lizardOptions, roundstartRaces } from "./mobs/species";
 import { GHOST_FORMS } from "./mobs/observer";
 import { jobList, JOBS, equipOutfit } from "./jobs";
 import { world } from "../engine/world";
@@ -42,7 +43,7 @@ export function randomCharacter(base: Preferences): Character {
   const pickOne = <T,>(l: readonly T[]) => l[Math.floor(Math.random() * l.length)];
   const hex = () => "#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0");
   const gender: "male" | "female" = Math.random() < 0.5 ? "male" : "female";
-  const sp = allSpecies().find((s) => s.id === base.species && s.roundstart) ?? allSpecies().find((s) => s.id === "human")!;
+  const sp = roundstartRaces().find((s) => s.id === base.species) ?? allSpecies().find((s) => s.id === "human")!;
   const hairColor = hex();
   return {
     ...characterOf(base),
@@ -88,7 +89,7 @@ export function updatePrefs(p: Player, raw: Record<string, unknown>) {
   if (name) prefs.realName = name;
   if (["male", "female", "plural"].includes(String(raw.gender))) prefs.gender = raw.gender as Preferences["gender"];
   if (typeof raw.age === "number") prefs.age = Math.max(17, Math.min(85, Math.round(raw.age)));
-  const sp = allSpecies().find((s) => s.id === str("species") && s.roundstart);
+  const sp = roundstartRaces().find((s) => s.id === str("species"));
   if (sp) prefs.species = sp.id;
   if (str("skinTone") && SKIN_TONES[str("skinTone")!]) prefs.skinTone = str("skinTone")!;
   for (const [k, kind] of [["hairStyle", "hair"], ["facialHairStyle", "facial_hair"], ["underwear", "underwear"], ["undershirt", "undershirt"], ["socks", "socks"]] as const) {
@@ -193,7 +194,7 @@ export function prefsWindowData(p: Player) {
     slotNames: Array.from({ length: MAX_SAVE_SLOTS }, (_, i) => slots[i]?.realName || `Character${i + 1}`),
     defaultSlot: Number(p.prefs.defaultSlot) || 1,
     preview: previewDoll(p),
-    species: allSpecies().filter((s) => s.roundstart).map((s) => ({ id: s.id, name: s.name })),
+    species: roundstartRaces().map((s) => ({ id: s.id, name: s.name })),
     skinTones: Object.keys(SKIN_TONES),
     hair: ["Bald", ...accessories("hair").map((a) => a.name)],
     facialHair: ["Shaved", ...accessories("facial_hair").map((a) => a.name)],
@@ -229,6 +230,12 @@ export function applyPrefsToHuman(h: Human, p: Player) {
   // be_random_name: a fresh random name every time this character spawns
   h.realName = pr.randomName ? rnd() : pr.realName || rnd();
   h.name = h.realName;
+  // A character whose species isn't a roundstart race any more is reset to human, and saved that way,
+  // unless the species is on the no-hard-check list
+  if (!isRoundstartRace(pr.species) && !settings.game.roundstartNoHardCheck.includes(pr.species)) {
+    pr.species = "human";
+    saveAll(p);
+  }
   h.setSpecies(pr.species);
   h.skinTone = pr.skinTone;
   h.hairStyle = pr.hairStyle;

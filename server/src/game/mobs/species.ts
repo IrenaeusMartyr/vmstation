@@ -7,6 +7,7 @@ import { accessories } from "./appearance_data";
 import { Trait } from "../../engine/traits";
 import { namesFile } from "../strings";
 import { pick } from "../util";
+import { settings } from "../../config";
 
 export interface Species {
   id: string;
@@ -21,7 +22,6 @@ export interface Species {
   sexes: boolean;
   hasHair: boolean;
   hasEyes: boolean;
-  roundstart: boolean;
   /** languages this species knows on top of the mob's language holder (Galactic Common) */
   languages: string[];
   /** Language selected by default, like the ashwalker spawner selecting Draconic */
@@ -79,7 +79,6 @@ function base(over: Partial<Species> & { id: string; name: string }): Species {
     sexes: true,
     hasHair: false,
     hasEyes: true,
-    roundstart: true,
     languages: [],
     attackVerb: "punch",
     attackSounds: PUNCH_SOUNDS,
@@ -177,7 +176,6 @@ add(base({
   greyscale: false,
   sexes: false,
   hasHair: false,
-  roundstart: false,
   languages: [],
 }));
 
@@ -208,7 +206,6 @@ add(base({
   greyscale: false,
   sexes: false,
   hasEyes: false,
-  roundstart: false,
   traits: [Trait.NoBreath, Trait.NoHunger, Trait.RadImmune, Trait.PiercImmune],
   languages: [],
 }));
@@ -219,7 +216,6 @@ add(base({
   greyscale: false,
   sexes: false,
   hasEyes: false,
-  roundstart: false,
   traits: [Trait.NoBreath, Trait.NoCritDamage, Trait.NoDeath],
   speedMod: 1.6,
   punchDamageLow: 4,
@@ -231,7 +227,6 @@ add(base({
   name: "Ash Walker",
   limbsId: "lizard",
   fixedColor: "#a06850",
-  roundstart: false,
   languages: ["draconic"],
   defaultLanguage: "draconic",
   attackVerb: "slash",
@@ -250,7 +245,6 @@ add(base({
   limbsId: "human",
   useSkinTone: true,
   hasHair: true,
-  roundstart: true,
   languages: [],
   // Lava dwarfs, the full tg treatment (issue #54): short, lavaproof, dwarvish, and they run on booze.
   // A sober dwarf is a sad dwarf, and a sad dwarf eventually gets alcohol withdrawal
@@ -292,7 +286,6 @@ add(base({
   greyscale: false,
   sexes: false,
   hasHair: false,
-  roundstart: false,
   // They don't talk, they think at each other (antag/abductor.ts)
   languages: [],
   traits: [Trait.NoHunger, Trait.NoBreath],
@@ -327,4 +320,19 @@ export function getSpecies(id: string): Species {
 
 export function allSpecies(): Species[] {
   return Object.values(SPECIES);
+}
+
+/** check_roundstart_eligible() overrides: a species that's selectable for its own reasons (zombies on Halloween) */
+export const roundstartOverrides: Record<string, () => boolean> = {};
+/** check_roundstart_eligible(): listed in VMSTATION_ROUNDSTART_RACES, or its override says so */
+export function checkRoundstartEligible(s: Species) {
+  return !!roundstartOverrides[s.id]?.() || settings.game.roundstartRaces.includes(s.id);
+}
+/** GLOB.roundstart_races: the species you can pick in character setup. Never empty: humans if nothing else */
+export function roundstartRaces(): Species[] {
+  const list = allSpecies().filter(checkRoundstartEligible);
+  return list.length ? list : [SPECIES.human];
+}
+export function isRoundstartRace(id: string) {
+  return roundstartRaces().some((s) => s.id === id);
 }

@@ -217,7 +217,8 @@ export class Syringe extends ReagentContainer {
         if (target instanceof Human && target.bloodVolume > 0) {
           const n = Math.min(this.reagents.free, this.amountPerTransferFromThis);
           target.bloodVolume -= n;
-          this.reagents.add("/datum/reagent/blood", n, { donor: target.realName, dna: target.dnaUE, bloodType: (target as Human).bloodType });
+          // Who it came from, so a replica pod can grow them back (the original's mind, ckey and cloneable data)
+          this.reagents.add("/datum/reagent/blood", n, { donor: target.realName, dna: target.dnaUE, bloodType: (target as Human).bloodType, ckey: target.ckey ?? null, gender: target.gender, cloneable: !(target as Human & { suiciding?: boolean }).suiciding });
           user.toChat(`<span class='notice'>You take a blood sample from ${escapeHtml(target.name)}.</span>`);
         }
         return;

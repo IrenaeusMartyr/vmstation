@@ -1,6 +1,6 @@
 # Lava Dwarf
 
-Lava dwarfs are stout folk from the lava planet. They were on /tg/station, and now they're on /vm/station as a roundstart species.
+Lava dwarfs are stout folk from the lava planet. They were on /tg/station, and on /vm/station they live on [[Lavaland]]: they aren't in character setup, but once you're dead you can join as one from the **dwarven stasis pods** somewhere on lavaland (click a pod as a ghost; each holds three dwarfs). You start with mining gear and a pickaxe, and you're not part of the station's crew.
 
 ## Traits
 * **Short.** Like, actually short. Your sprite is squished.

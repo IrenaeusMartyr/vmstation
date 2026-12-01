@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 859 ported, 1526 typetree only, 543 not ported, 2928 files.
+Totals: 861 ported, 1524 typetree only, 543 not ported, 2928 files.
 
 ## code
 
@@ -3117,7 +3117,7 @@ Totals: 859 ported, 1526 typetree only, 543 not ported, 2928 files.
 | pumpkin.dm | typetree only | 4 | - |
 | rainbow_bunch.dm | typetree only | 2 | - |
 | random.dm | typetree only | 2 | - |
-| replicapod.dm | typetree only | 1 | - |
+| replicapod.dm | ported | 1 | [src/game/botany/replicapod.ts](../server/src/game/botany/replicapod.ts) |
 | root.dm | typetree only | 8 | - |
 | tea_coffee.dm | typetree only | 8 | - |
 | tobacco.dm | typetree only | 4 | - |
@@ -3533,7 +3533,7 @@ Totals: 859 ported, 1526 typetree only, 543 not ported, 2928 files.
 | squidpeople.dm | typetree only | 3 | - |
 | synths.dm | typetree only | 2 | - |
 | vampire.dm | typetree only | 5 | - |
-| zombies.dm | typetree only | 3 | - |
+| zombies.dm | ported | 3 | [src/game/holidays.ts](../server/src/game/holidays.ts) |
 
 ## code/modules/mob/living/carbon/monkey
 
