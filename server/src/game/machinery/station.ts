@@ -13,7 +13,9 @@ import { registerType } from "../../engine/registry";
 import { initial, typeExists } from "../../engine/typetree";
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
 import { Door, PodDoor, Airlock } from "./doors";
-import { Structure } from "../objects/structures";
+import { Structure, PASSTABLE } from "../objects/structures";
+import type { Trait } from "../../engine/traits";
+import { ghostize } from "../mobs/observer";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Silicon } from "../mobs/silicon";
@@ -701,43 +703,236 @@ export class DryingRack extends SmartFridge {
 }
 registerType("/obj/machinery/smartfridge/drying_rack", DryingRack);
 
-// ---- morgue trays + the crematorium ----
+// ---- morgue trays + the crematorium (structures/morgue.dm) ----
+/** Body containers (morgues and crematoriums) slide a tray out in front of them; closing it takes everything on
+ * the tray inside. Morgues light up by what's in them and beep for a body that can still be cloned */
 export class BodyContainer extends Structure {
   override type = "/obj/structure/bodycontainer";
-  isOpen = false;
-  /** Crematorium id, matches its wall button */
+  connected: Tray | null = null;
+  locked = false;
+  messageCooldown = 0;
+  breakoutTime = 600;
+  /** Crematorium id, matching its igniter button */
   mapId: string | number | null = null;
-  tray(): Turf | null {
-    return this.getTurf()?.getStep(this.dir || 2) ?? null;
+  /** morgue: the cloning alarm */
+  beeper = true;
+  nextBeep = 0;
+  override initialize() {
+    super.initialize();
+    const tray = this.isType("/obj/structure/bodycontainer/crematorium") ? "/obj/structure/tray/c_tray" : this.isType("/obj/structure/bodycontainer/morgue") ? "/obj/structure/tray/m_tray" : null;
+    if (tray) {
+      this.connected = world.spawn<Tray>(tray, this);
+      this.connected.connected = this;
+    }
+    this.updateIcon();
+  }
+  get isOpen() {
+    return !!this.connected && this.connected.loc !== this;
+  }
+  set isOpen(v: boolean) {
+    if (v !== this.isOpen && this.connected) v ? this.open() : this.close();
+  }
+  /** what's inside besides the tray */
+  stored() {
+    return this.contents.filter((c) => c !== this.connected);
+  }
+  override updateIconState() {
+    const crema = this.isType("/obj/structure/bodycontainer/crematorium");
+    if (!this.connected || this.connected.loc !== this) return void (this.iconState = crema ? "crema0" : "morgue0");
+    if (crema) {
+      this.iconState = this.locked ? "crema_active" : this.stored().length ? "crema2" : "crema1";
+      return;
+    }
+    if (!this.isType("/obj/structure/bodycontainer/morgue")) return;
+    if (!this.stored().length) return void (this.iconState = "morgue1");
+    const mobs: Living[] = [];
+    const walk = (a: Atom) => {
+      for (const c of a.contents) {
+        if (c instanceof Living) mobs.push(c);
+        walk(c);
+      }
+    };
+    walk(this);
+    if (!mobs.length) return void (this.iconState = "morgue3");
+    this.iconState = "morgue2";
+    for (const m of mobs) {
+      if (m.client && !(m as Living & { suiciding?: boolean }).suiciding && !m.hasTrait("baddna" as Trait)) {
+        // cloneable
+        this.iconState = "morgue4";
+        if (m.stat === Stat.Dead && this.beeper && world.time > this.nextBeep) {
+          this.playSound("sound/weapons/smg_empty_alarm.ogg", 50, false);
+          this.nextBeep = world.time + 50;
+        }
+        break;
+      }
+    }
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (this.isType("/obj/structure/bodycontainer/morgue")) l.push(`<span class='notice'>The speaker is ${this.beeper ? "enabled" : "disabled"}. Alt-click to toggle it.</span>`);
+    return l;
   }
   override attackHand(user: Mob) {
-    const t = this.tray();
-    if (!t) return false;
-    if (this.isOpen) {
-      // close: everything on the tray slides in
-      for (const c of [...t.contents]) if ((c instanceof Living || c instanceof Item) && !(c as { anchored?: boolean }).anchored) c.forceMove(this);
-    } else for (const c of [...this.contents]) c.forceMove(t);
-    this.isOpen = !this.isOpen;
-    this.playSound("sound/effects/roll.ogg", 5, true);
-    const base = this.isType("/obj/structure/bodycontainer/crematorium") ? "crema" : "morgue";
-    this.iconState = this.isOpen ? `${base}0` : this.contents.length ? `${base}2` : `${base}1`;
-    this.playSound("sound/items/deconstruct.ogg", 30, true);
+    if (this.isType("/obj/structure/bodycontainer/crematorium") && user.isType("/mob/living/silicon/robot")) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} is locked against you.</span>`), true;
+    if (this.locked) return user.toChat("<span class='danger'>It's locked.</span>"), true;
+    if (!this.connected) return user.toChat("That doesn't appear to have a tray."), true;
+    if (this.connected.loc === this) this.open();
+    else this.close();
     return true;
   }
-  /** The crematorium's button (alt click it, or the wall button in the original) */
-  cremate(user: Mob) {
-    if (!this.isType("/obj/structure/bodycontainer/crematorium") || this.isOpen || !this.contents.length) return;
-    this.visibleMessage("<span class='danger'>You hear a roar as the crematorium activates.</span>");
-    for (const c of [...this.contents]) {
-      if (c instanceof Living) log(LogCategory.Attack, `${user.ckey} cremated ${c.ckey ?? "npc"}/${c.name}`);
-      c.qdel();
+  override attackBy(item: Item, user: Mob) {
+    if (item.isType("/obj/item/pen")) {
+      user.client?.openWindow({ id: `textinput:bodylabel${this.id}`, kind: "textinput", title: this.name, width: 300, height: 160, data: { ui: "bodycontainer", action: "label", arg: "text", extra: { box: this.id }, prompt: "What would you like the label to be?", maxLength: 42 } });
+      return true;
     }
-    if (typeExists("/obj/effect/decal/cleanable/ash")) world.spawn("/obj/effect/decal/cleanable/ash", this);
+    return super.attackBy(item, user);
+  }
+  label(user: Mob, text: string) {
+    if (!user.adjacent(this) || user.incapacitated() || !user.getActiveHeld()?.isType("/obj/item/pen")) return;
+    const t = text.replace(/[<>]/g, "").trim().slice(0, 42);
+    const base = String(initial(this.type, "name") ?? this.name);
+    this.name = t ? `${base}- '${t}'` : base;
+  }
+  relaymove(user: Mob) {
+    if (user.stat || !this.loc?.isTurf()) return;
+    if (this.locked) {
+      if (this.messageCooldown <= world.time) {
+        this.messageCooldown = world.time + 50;
+        user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s door won't budge!</span>`);
+      }
+      return;
+    }
+    this.open();
+  }
+  containerResist(user: Living) {
+    if (!this.locked) return this.open();
+    user.visibleMessage("", `<span class='notice'>You lean on the back of ${escapeHtml(this.name)} and start pushing the tray open... (this will take about ${this.breakoutTime / 10} seconds.)</span>`, "<span class='italics'>You hear a metallic creaking from it.</span>");
+    void user.doAfter(this.breakoutTime, this, { needHands: false }).then((ok) => {
+      if (!ok || user.stat !== Stat.Conscious || user.loc !== this) return;
+      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} successfully broke out of ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You successfully break out of ${escapeHtml(this.name)}!</span>`);
+      this.open();
+    });
+  }
+  /** open(): the tray and everything on it slide out in front */
+  open() {
+    this.playSound("sound/items/deconstruct.ogg", 50, true);
+    this.playSound("sound/effects/roll.ogg", 5, true);
+    const t = this.getTurf()?.getStep(this.dir || 2);
+    if (!t) return;
+    if (this.connected) this.connected.dir = this.dir;
+    for (const c of [...this.contents]) c.forceMove(t);
+    this.updateIcon();
+  }
+  /** close(): the tray slides in with everything loose on it (but no ghosts) */
+  close() {
+    this.playSound("sound/effects/roll.ogg", 5, true);
+    this.playSound("sound/items/deconstruct.ogg", 50, true);
+    const t = this.connected?.loc;
+    if (t) for (const c of [...t.contents]) {
+      if (c !== this.connected && (c as { anchored?: boolean }).anchored) continue;
+      if (c.isType("/mob") && !(c instanceof Living)) continue;
+      c.forceMove(this);
+    }
+    this.updateIcon();
   }
   altClick(user: Mob) {
-    if (!this.isType("/obj/structure/bodycontainer/crematorium") || !user.adjacent(this)) return false;
-    this.cremate(user);
+    if (!user.adjacent(this) && !user.isType("/mob/living/silicon")) return false;
+    if (this.isType("/obj/structure/bodycontainer/morgue")) {
+      this.beeper = !this.beeper;
+      user.toChat(`<span class='notice'>You turn the speaker function ${this.beeper ? "on" : "off"}.</span>`);
+      return true;
+    }
+    return false;
+  }
+  /** cremate(): everything inside (but the tray) burns; three seconds later it dings */
+  cremate(user: Mob | null) {
+    if (!this.isType("/obj/structure/bodycontainer/crematorium") || this.locked) return;
+    const conts: Atom[] = [];
+    const walk = (a: Atom) => {
+      for (const c of a.contents) {
+        if (c === this.connected) continue;
+        conts.push(c);
+        walk(c);
+      }
+    };
+    walk(this);
+    if (!conts.length) return this.audibleMessage("<span class='italics'>You hear a hollow crackle.</span>");
+    this.audibleMessage("<span class='italics'>You hear a roar as the crematorium activates.</span>");
+    this.locked = true;
+    this.updateIcon();
+    for (const m of conts) {
+      if (!(m instanceof Living) || m.destroyed) continue;
+      if (m.stat !== Stat.Dead) m.emote("scream");
+      log(LogCategory.Attack, `${user?.ckey ?? "?"} cremated ${m.ckey ?? "npc"}/${m.name}`);
+      m.death(true);
+      if (!m.destroyed) {
+        if (m.client) ghostize(m, false);
+        m.qdel();
+      }
+    }
+    for (const o of conts) if (!o.destroyed && !(o instanceof Living)) o.qdel();
+    // no ash pile-up
+    const front = this.getTurf()?.getStep(this.dir || 2);
+    if (!front?.contents.some((c) => c.isType("/obj/effect/decal/cleanable/ash"))) world.spawn(typeExists("/obj/effect/decal/cleanable/ash/crematorium") ? "/obj/effect/decal/cleanable/ash/crematorium" : "/obj/effect/decal/cleanable/ash", this);
+    this.addTimer(() => {
+      this.locked = false;
+      this.updateIcon();
+      this.playSound("sound/machines/ding.ogg", 50, true);
+    }, 30);
+  }
+  override destroy() {
+    if (this.connected) {
+      this.open();
+      this.connected.connected = null;
+      this.connected.qdel();
+      this.connected = null;
+    }
+    super.destroy();
+  }
+}
+registerUI("bodycontainer", (p, _action, params) => {
+  const b = world.get(Number(params.box));
+  if (b instanceof BodyContainer && p.mob) b.label(p.mob, String(params.text ?? ""));
+});
+
+/** The tray: click it to slide it back in, drag a body (or a body bag) onto it */
+export class Tray extends Structure {
+  override type = "/obj/structure/tray";
+  override density = true;
+  connected: BodyContainer | null = null;
+  override attackHand(user: Mob) {
+    if (this.connected) this.connected.close();
+    else user.toChat("<span class='warning'>That's not connected to anything!</span>");
     return true;
+  }
+  /** MouseDrop_T() */
+  override async mouseDrop(dropped: Atom, user: Mob) {
+    if (!(dropped instanceof Movable) || dropped.anchored || !user.adjacent(this) || !user.adjacent(dropped) || dropped.loc === user) return false;
+    if (dropped instanceof Living ? dropped.buckledTo : !dropped.isType("/obj/structure/closet/body_bag")) return false;
+    if (user.incapacitated() || (user instanceof Living && user.resting)) return false;
+    const t = this.getTurf();
+    if (!t) return false;
+    dropped.forceMove(t);
+    if (user !== dropped) this.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} stuffs ${escapeHtml(dropped.name)} into ${escapeHtml(this.name)}.</span>`);
+    return true;
+  }
+  /** the morgue tray only lets you over it from a table, or with PASSTABLE */
+  override canPass(mover: Movable, target: Turf, from: Turf | null) {
+    if (!this.isType("/obj/structure/tray/m_tray")) return super.canPass(mover, target, from);
+    if (mover.passFlags & PASSTABLE) return true;
+    return !!mover.getTurf()?.contents.some((c) => c.isType("/obj/structure/table"));
+  }
+  override deconstruct() {
+    world.spawn("/obj/item/stack/sheet/metal", this.getTurf(), { amount: 2 });
+    this.qdel();
+  }
+  override destroy() {
+    if (this.connected) {
+      this.connected.connected = null;
+      this.connected.updateIcon();
+      this.connected = null;
+    }
+    super.destroy();
   }
 }
 
@@ -805,6 +1000,7 @@ export class SpaceHeater extends Machinery {
 }
 
 registerType("/obj/machinery/button", Button);
+registerType("/obj/structure/tray", Tray);
 registerType("/obj/machinery/flasher", Flasher);
 registerType("/obj/machinery/door_timer", DoorTimer);
 registerType("/obj/machinery/porta_turret", Turret);
