@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 986 ported, 1414 typetree only, 528 not ported, 2928 files.
+Totals: 992 ported, 1408 typetree only, 528 not ported, 2928 files.
 
 ## code
 
@@ -868,7 +868,7 @@ Totals: 986 ported, 1414 typetree only, 528 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| meteor.dm | typetree only | 1 | - |
+| meteor.dm | ported | 1 | [src/game/gamemodes/meteor.ts](../server/src/game/gamemodes/meteor.ts) |
 | meteors.dm | ported | 10 | [src/game/gamemodes/meteor.ts](../server/src/game/gamemodes/meteor.ts) |
 
 ## code/game/gamemodes/monkey
@@ -2840,7 +2840,7 @@ Totals: 986 ported, 1414 typetree only, 528 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| _event.dm | typetree only | 3 | - |
+| _event.dm | ported | 3 | [src/game/events/round_event.ts](../server/src/game/events/round_event.ts) |
 | abductor.dm | typetree only | 2 | - |
 | alien_infestation.dm | typetree only | 2 | - |
 | anomaly.dm | typetree only | 2 | - |
@@ -2860,7 +2860,7 @@ Totals: 986 ported, 1414 typetree only, 528 not ported, 2928 files.
 | creep_awakening.dm | ported | 2 | [src/game/medical/traumas_special.ts](../server/src/game/medical/traumas_special.ts) |
 | devil.dm | typetree only | 2 | - |
 | disease_outbreak.dm | typetree only | 2 | - |
-| dust.dm | typetree only | 4 | - |
+| dust.dm | ported | 4 | [src/game/events/meteor_events.ts](../server/src/game/events/meteor_events.ts) |
 | electrical_storm.dm | typetree only | 2 | - |
 | fake_virus.dm | typetree only | 1 | - |
 | false_alarm.dm | typetree only | 2 | - |
@@ -2871,10 +2871,10 @@ Totals: 986 ported, 1414 typetree only, 528 not ported, 2928 files.
 | high_priority_bounty.dm | typetree only | 1 | - |
 | immovable_rod.dm | typetree only | 3 | - |
 | ion_storm.dm | typetree only | 3 | - |
-| major_dust.dm | typetree only | 2 | - |
+| major_dust.dm | ported | 2 | [src/game/events/meteor_events.ts](../server/src/game/events/meteor_events.ts) |
 | mass_hallucination.dm | typetree only | 2 | - |
-| meateor_wave.dm | typetree only | 2 | - |
-| meteor_wave.dm | typetree only | 6 | - |
+| meateor_wave.dm | ported | 2 | [src/game/events/meteor_events.ts](../server/src/game/events/meteor_events.ts) |
+| meteor_wave.dm | ported | 6 | [src/game/events/meteor_events.ts](../server/src/game/events/meteor_events.ts) |
 | mice_migration.dm | typetree only | 2 | - |
 | nightmare.dm | typetree only | 2 | - |
 | operative.dm | typetree only | 2 | - |

@@ -88,6 +88,7 @@ import "./research/crossbreeding_more";
 import "./research/xenobio_console";
 import { registerSlimeReactions } from "./reagents/slime_reactions";
 import "./events/events";
+import "./events/meteor_events";
 import "./kitchen/kitchen";
 import "./botany/botany";
 import "./botany/replicapod";

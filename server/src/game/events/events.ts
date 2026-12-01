@@ -7,7 +7,6 @@ import { resolvedVars } from "../../engine/typetree";
 import { Subsystem, Master } from "../../controllers/master";
 import { SSticker } from "../ticker";
 import { priorityAnnounce, minorAnnounce } from "../announce";
-import { spawnMeteors } from "../gamemodes/meteor";
 import { Space } from "../turfs/turfs";
 import { Light } from "../machinery/lights";
 import { Apc } from "../power/power";
@@ -61,11 +60,6 @@ export function registerEvent(e: RoundEvent) {
 }
 
 const EVENTS: RoundEvent[] = [
-  { id: "space_dust", name: "Minor Space Dust", path: "/datum/round_event_control/meteor_wave/dust", fallbackWeight: 200, run: () => spawnMeteors(2) },
-  { id: "meteor_wave", name: "Meteor Wave", path: "/datum/round_event_control/meteor_wave", fallbackWeight: 4, minPlayers: 15, earliest: 25, run: () => {
-    priorityAnnounce("Meteors have been detected on collision course with the station.", "Meteor Alert", "sound/ai/meteors");
-    setTimeout(() => spawnMeteors(rand(6, 12), true), 30_000);
-  } },
   { id: "carp_migration", name: "Carp Migration", path: "/datum/round_event_control/carp_migration", fallbackWeight: 15, minPlayers: 2, run: () => {
     minorAnnounce("Unknown biological entities have been detected near the station, please stand-by.", "Lifesign Alert");
     const spots = [...world.atoms.values()].filter((a) => a.isType("/obj/effect/landmark/carpspawn"));
@@ -220,7 +214,11 @@ class EventSubsystem extends Subsystem {
       return players >= min && minutes >= (e.earliest ?? 0) && (this.counts.get(e.id) ?? 0) < max;
     });
     if (!pool.length) return;
-    const weights = pool.map((e) => (Math.max(0, Number(resolvedVars(e.path).weight ?? e.fallbackWeight)) || e.fallbackWeight) * (eventWeightMods.get(e.path) ?? 1));
+    // The typetree weight wins, including a deliberate 0; the fallback is for events the typetree doesn't give one
+    const weights = pool.map((e) => {
+      const w = resolvedVars(e.path).weight;
+      return Math.max(0, typeof w === "number" ? w : e.fallbackWeight) * (eventWeightMods.get(e.path) ?? 1);
+    });
     let r = Math.random() * weights.reduce((a, b) => a + b, 0);
     let chosen = pool[0];
     for (let i = 0; i < pool.length; i++) {
