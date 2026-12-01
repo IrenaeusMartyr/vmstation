@@ -5,6 +5,7 @@ import { Item } from "../engine/item";
 import type { Mob } from "../engine/mob";
 import type { Atom } from "../engine/atom";
 import { escapeHtml } from "../engine/atom";
+import { resolvedVars } from "../engine/typetree";
 import { registerType, create } from "../engine/registry";
 import { world } from "../engine/world";
 import { typeExists } from "../engine/typetree";
@@ -117,6 +118,15 @@ export class Radio extends Item implements UIHost {
   }
   uiData() {
     return this.radioData();
+  }
+  /** AltClick(): command headsets toggle high-volume mode */
+  altClick(user: Mob) {
+    if (!this.isType("/obj/item/radio/headset") || !user.adjacent(this) && !user.holds(this) || user.incapacitated()) return false;
+    if (resolvedVars(this.type).command) {
+      this.useCommand = !this.useCommand;
+      user.toChat(`<span class='notice'>You toggle high-volume mode ${this.useCommand ? "on" : "off"}.</span>`);
+    }
+    return true;
   }
   radioData() {
     return {
