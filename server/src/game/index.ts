@@ -141,6 +141,7 @@ import "./mecha/weapons";
 import "./mecha/tools";
 import "./mecha/other_tools";
 import "./mecha/medical_tools";
+import "./mecha/models";
 import "./combat/medbeam";
 import "./vehicles/vehicles";
 import "./silicon/upload";

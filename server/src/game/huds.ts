@@ -50,6 +50,8 @@ function hudsOf(viewer: Mob): HudType[] {
   if (viewer instanceof Silicon) return sensorsOn.has(viewer) ? [HudType.Security, HudType.Medical, HudType.DiagnosticBasic] : [];
   if (!(viewer instanceof Human)) return [];
   const out: HudType[] = [];
+  // The Odysseus's pilot sees the medical HUD
+  if (viewer.loc?.isType("/obj/mecha/medical/odysseus") && (viewer.loc as Atom & { occupant?: Mob }).occupant === viewer) out.push(HudType.Medical);
   const g = viewer.slots.glasses;
   const t = g ? initial<number>(g.type, "hudType") : undefined;
   if (t !== undefined && KNOWN_HUDS.includes(t)) out.push(t);

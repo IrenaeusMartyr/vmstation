@@ -700,7 +700,7 @@ export class Mecha extends Obj {
       damageMod /= f;
       deflect *= f;
     }
-    const shield = { blocked: false };
+    const shield = { blocked: false, damage: amount };
     world.events.emit("mechHit", this, attackDir, shield);
     if (shield.blocked) return 0;
     if (prob(this.deflectChance * deflect)) {
@@ -722,12 +722,16 @@ export class Mecha extends Obj {
   }
   /** check_for_internal_damage() */
   checkForInternalDamage(possible: number[], ignoreThreshold = false) {
+    possible = this.filterInternalDamage(possible);
     const low = ignoreThreshold || (this.objIntegrity * 100) / this.maxIntegrity < this.internalDamageThreshold;
     if (prob(20) && low) {
       const fresh = possible.filter((f) => !(this.internalDamage & f));
       if (fresh.length) this.setInternalDamage(pick(fresh));
     }
     if (prob(5) && low && this.equipment.length) pick(this.equipment).qdel();
+  }
+  filterInternalDamage(possible: number[]) {
+    return possible;
   }
   setInternalDamage(flag: number) {
     this.internalDamage |= flag;
@@ -930,6 +934,7 @@ export class Mecha extends Obj {
     if (this.extraActions.includes("zoom")) s += `<b>Zoom: </b>${this.zoomMode ? "Enabled" : "Disabled"}<br>`;
     if (this.extraActions.includes("damtype")) s += `<b>Damtype: </b>${this.meleeDamtype}<br>`;
     if (this.extraActions.includes("phasing")) s += `<b>Phase Modulator: </b>${this.phasing ? "Enabled" : "Disabled"}<br>`;
+    s += this.extraStats();
     if (this.equipment.length) s += `<b>Equipment:</b><div style='margin-left:15px'>${this.equipment.map((eq) => `<div>${eq.equipInfo()}</div>`).join("")}</div>`;
     s += "<hr><b>Electronics</b><br>";
     const radio = (this as Mecha & { radio?: { broadcasting: boolean; listening: boolean; frequency: number } }).radio;
@@ -945,6 +950,10 @@ export class Mecha extends Obj {
     }
     s += "</div>";
     return s;
+  }
+  /** Per-model additions to the stats window (the ripley's hold, the H.O.N.K.'s sound board) */
+  extraStats() {
+    return "";
   }
   showStats(user: Mob) {
     user.client?.openWindow({ id: `mechstats:${this.id}`, kind: "browse", title: `${this.name} data`, width: 420, height: 540, data: { html: this.statsHtml() } });

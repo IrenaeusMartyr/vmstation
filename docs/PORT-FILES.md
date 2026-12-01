@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 970 ported, 1430 typetree only, 528 not ported, 2928 files.
+Totals: 978 ported, 1422 typetree only, 528 not ported, 2928 files.
 
 ## code
 
@@ -1110,12 +1110,12 @@ Totals: 970 ported, 1430 typetree only, 528 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | combat.dm | typetree only | 1 | - |
-| durand.dm | typetree only | 2 | - |
-| gygax.dm | typetree only | 2 | - |
-| honker.dm | typetree only | 1 | - |
-| marauder.dm | typetree only | 3 | - |
-| phazon.dm | typetree only | 1 | - |
-| reticence.dm | typetree only | 1 | - |
+| durand.dm | ported | 2 | [src/game/mecha/models.ts](../server/src/game/mecha/models.ts) |
+| gygax.dm | ported | 2 | [src/game/mecha/models.ts](../server/src/game/mecha/models.ts) |
+| honker.dm | ported | 1 | [src/game/mecha/models.ts](../server/src/game/mecha/models.ts) |
+| marauder.dm | ported | 3 | [src/game/mecha/models.ts](../server/src/game/mecha/models.ts) |
+| phazon.dm | ported | 1 | [src/game/mecha/models.ts](../server/src/game/mecha/models.ts) |
+| reticence.dm | ported | 1 | [src/game/mecha/models.ts](../server/src/game/mecha/models.ts) |
 
 ## code/game/mecha/equipment
 
@@ -1144,14 +1144,14 @@ Totals: 970 ported, 1430 typetree only, 528 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| medical.dm | typetree only | 1 | - |
+| medical.dm | ported | 1 | [src/game/mecha/models.ts](../server/src/game/mecha/models.ts) |
 | odysseus.dm | typetree only | 1 | - |
 
 ## code/game/mecha/working
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| ripley.dm | typetree only | 6 | - |
+| ripley.dm | ported | 6 | [src/game/mecha/models.ts](../server/src/game/mecha/models.ts) |
 | working.dm | typetree only | 1 | - |
 
 ## code/game/objects

@@ -144,8 +144,13 @@ export class MechMiningScanner extends MechEquipment {
 /** collect_ore(): everything loose ore-wise around the ripley goes in the ore box in its hold */
 export function collectOre(m: Mecha) {
   const box = m.cargo.find((c) => c.isType("/obj/structure/ore_box"));
-  if (!box) return;
-  for (const n of world.turfsInRange(m.getTurf()!, 1)) for (const o of [...n.contents]) if (o.isType("/obj/item/stack/ore")) (o as Movable).forceMove(box);
+  const here = m.getTurf();
+  if (!box || !here) return;
+  // Within reach, and in front of it (or underneath)
+  for (const n of world.turfsInRange(here, 1)) {
+    if (n !== here && !(dirTo(m.x, m.y, n.x, n.y) & m.dir)) continue;
+    for (const o of [...n.contents]) if (o.isType("/obj/item/stack/ore")) (o as Movable).forceMove(box);
+  }
 }
 
 export class MechClamp extends MechEquipment {
