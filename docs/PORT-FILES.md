@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1073 ported, 1338 typetree only, 517 not ported, 2928 files.
+Totals: 1074 ported, 1337 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -936,7 +936,7 @@ Totals: 1073 ported, 1338 typetree only, 517 not ported, 2928 files.
 | doppler_array.dm | ported | 3 | [src/game/machinery/science_machines.ts](../server/src/game/machinery/science_machines.ts) |
 | droneDispenser.dm | typetree only | 7 | - |
 | exp_cloner.dm | typetree only | 2 | - |
-| fat_sucker.dm | typetree only | 1 | - |
+| fat_sucker.dm | ported | 1 | [src/game/machinery/fat_sucker.ts](../server/src/game/machinery/fat_sucker.ts) |
 | firealarm.dm | ported | 5 | [src/game/atmos/firealarm.ts](../server/src/game/atmos/firealarm.ts) |
 | flasher.dm | ported | 3 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
 | gulag_item_reclaimer.dm | ported | 1 | [src/game/machinery/gulag.ts](../server/src/game/machinery/gulag.ts) |
