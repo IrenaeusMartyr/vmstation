@@ -164,6 +164,8 @@ export class Intellicard extends Item {
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
     if (!proximity) return;
     if (target instanceof AI || target instanceof AICore) this.transfer(target, user);
+    // Other holders of an AI (exosuit wreckage) handle the card themselves
+    else (target as Atom & { transferAi?(card: Intellicard, user: Mob): void }).transferAi?.(this, user);
   }
   /** Original transfer_ai: AI core -> card, card -> empty core */
   transfer(target: AI | AICore, user: Mob) {

@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 980 ported, 1420 typetree only, 528 not ported, 2928 files.
+Totals: 981 ported, 1419 typetree only, 528 not ported, 2928 files.
 
 ## code
 
@@ -1103,7 +1103,7 @@ Totals: 980 ported, 1420 typetree only, 528 not ported, 2928 files.
 | mecha_defense.dm | ported | 0 | [src/game/mecha/mecha.ts](../server/src/game/mecha/mecha.ts) |
 | mecha_parts.dm | ported | 64 | [src/game/mecha/construction.ts](../server/src/game/mecha/construction.ts) |
 | mecha_topic.dm | ported | 0 | [src/game/mecha/mecha.ts](../server/src/game/mecha/mecha.ts) |
-| mecha_wreckage.dm | typetree only | 15 | - |
+| mecha_wreckage.dm | ported | 15 | [src/game/mecha/wreckage.ts](../server/src/game/mecha/wreckage.ts) |
 
 ## code/game/mecha/combat
 

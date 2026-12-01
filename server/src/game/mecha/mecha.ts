@@ -988,15 +988,21 @@ export class Mecha extends Obj {
   // ---- destruction ----
   override objDestruction(damageType: string) {
     const o = this.occupant;
-    if (o) o.unconscious(this.destructionSleepDuration);
-    this.goOut();
+    // An AI pilot dies with the mech and waits in the wreck to be recovered by an intelliCard
+    const aiPilot = o?.isType("/mob/living/silicon/ai") ? (o as Living) : null;
+    if (aiPilot) this.occupant = null;
+    else {
+      if (o) o.unconscious(this.destructionSleepDuration);
+      this.goOut();
+    }
     const t = this.getTurf();
     for (const c of [...this.cargo]) c.forceMove(t);
     this.cargo = [];
     const wreck = pathVar(resolvedVars(this.type).wreckage);
     if (t && wreck && typeExists(wreck)) {
-      const w = world.spawn<Obj & { crowbarSalvage?: Item[] }>(wreck, t);
-      const salvage: Item[] = [];
+      const w = world.spawn<Obj & { crowbarSalvage?: Movable[]; takeAi?(ai: Living): void }>(wreck, t);
+      if (aiPilot) w.takeAi?.(aiPilot);
+      const salvage: Movable[] = [];
       for (const eq of [...this.equipment]) {
         if (eq.salvageable && prob(30)) {
           eq.detach(w);
@@ -1013,7 +1019,10 @@ export class Mecha extends Obj {
         this.cell = null;
       }
       w.crowbarSalvage = [...(w.crowbarSalvage ?? []), ...salvage];
-    } else for (const eq of [...this.equipment]) eq.qdel();
+    } else {
+      for (const eq of [...this.equipment]) eq.qdel();
+      if (aiPilot) aiPilot.death();
+    }
     // The cabin's air goes back into the room
     const air = airOf(t);
     if (air && this.cabinAir) {
