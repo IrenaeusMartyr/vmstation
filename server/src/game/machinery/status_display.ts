@@ -6,6 +6,7 @@ import type { Overlay } from "@vmstation/shared";
 import { registerType } from "../../engine/registry";
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
 import { SSshuttle } from "../shuttle/emergency";
+import type { Shuttle } from "../shuttle/shuttle";
 import { cargo } from "../cargo/cargo";
 import { escapeHtml } from "../../engine/atom";
 import { addVerb } from "../verbs";
@@ -67,18 +68,41 @@ export class StatusDisplay extends Machinery {
     }
     if (this.isType("/obj/machinery/status_display/supply")) return this.supply();
     if (this.isType("/obj/machinery/status_display/ai")) return this.emotion ? this.showPicture(this.emotion) : this.show("", "");
+    if (this.isType("/obj/machinery/status_display/shuttle")) return this.shuttleDisplay();
     // Evac (and plain ones)
     const s = statusDisplays;
     if (s.friend) return this.showPicture("ai_friend");
     if (s.mode === "blank") return this.show("", "");
     if (s.mode === "message") return this.show(s.message1, s.message2);
     if (s.mode === "alert") return this.showPicture(s.picture);
+    this.emergencyStatus();
+  }
+  /** display_shuttle_status(SSshuttle.emergency) */
+  emergencyStatus() {
     const m = MODE_STR[SSshuttle.mode];
     if (!SSshuttle.emergency) return this.show("shutl?", "");
     if (m) {
       const t = fmt(SSshuttle.timeLeft());
       return this.show(`-${m}-`, t.length > CHARS_PER_LINE ? "error" : t);
     }
+    this.show("", "");
+  }
+  /** shuttle displays: the shuttle they were mapped onto (connect_to_shuttle), or the one named by shuttle_id */
+  shuttleId: string | null = null;
+  shuttle(): Shuttle | null {
+    if (!this.shuttleId) {
+      const area = this.getTurf()?.area;
+      const on = [...SSshuttle.shuttles.values()].find((sh) => sh.area && sh.area === area);
+      if (on) this.shuttleId = on.id;
+    }
+    return this.shuttleId ? SSshuttle.shuttles.get(this.shuttleId) ?? null : null;
+  }
+  shuttleDisplay() {
+    if (!this.shuttleId && !this.shuttle()) return this.show("", "");
+    const sh = this.shuttle();
+    if (!sh) return this.show("shutl?", "");
+    // only the emergency shuttle runs a timer the display can read; the rest show nothing until they do
+    if (sh === SSshuttle.emergency) return this.emergencyStatus();
     this.show("", "");
   }
   supply() {
@@ -98,7 +122,24 @@ export class StatusDisplay extends Machinery {
       if (this.message1) l.push(`\t<tt>${escapeHtml(this.message1)}</tt>`);
       if (this.message2) l.push(`\t<tt>${escapeHtml(this.message2)}</tt>`);
     }
+    if (this.isType("/obj/machinery/status_display/evac")) {
+      if (statusDisplays.mode === "shuttle" && !statusDisplays.friend) l.push(this.examineShuttle(SSshuttle.emergency));
+      else if (!this.message1 && !this.message2) l.push("The display is blank.");
+    } else if (this.isType("/obj/machinery/status_display/shuttle")) {
+      l.push(this.shuttle() || this.shuttleId ? this.examineShuttle(this.shuttle()) : "The display is blank.");
+    } else if (this.isType("/obj/machinery/status_display/supply")) {
+      const sh = SSshuttle.shuttles.get("supply");
+      const msg = cargo.moving ? "In transit" : sh?.currentDock === "supply_home" ? "Docked" : null;
+      l.push(msg ? `The display says:<br>\t<tt>${msg}</tt>` : "The display is blank.");
+    }
     return l;
+  }
+  /** examine_shuttle() */
+  examineShuttle(sh: Shuttle | null) {
+    if (!sh) return "The display says:<br>\t<tt>Shuttle missing!</tt>";
+    let mode = "";
+    if (sh === SSshuttle.emergency && MODE_STR[SSshuttle.mode]) mode = `<br>\t<tt>${MODE_STR[SSshuttle.mode]}: ${fmt(SSshuttle.timeLeft())}</tt>`;
+    return `The display says:<br>\t<tt>${escapeHtml(sh.name)}</tt>${mode}`;
   }
 }
 
