@@ -367,16 +367,18 @@ export class TransformBoard extends BorgUpgrade {
   }
 }
 
-/** AI shells need the AI to remotely pilot a body, which isn't ported: the board refuses with the original's checks */
+/** The AI shell board: turns an empty cyborg into a body the AI can deploy into (silicon/ai_shells.ts) */
 export class AiShellBoard extends BorgUpgrade {
   override type = "/obj/item/borg/upgrade/ai";
   override apply(r: Cyborg, user: Mob) {
-    if (r.client || r.ckey) {
-      user.toChat(`<span class='warning'>Intelligence patterns detected in this ${r.mmi?.isType("/obj/item/mmi/posibrain") ? "positronic brain" : "MMI"}. Aborting.</span>`);
-      return false;
-    }
-    user.toChat("<span class='warning'>No AI is available to link this shell to.</span>");
-    return false;
+    const out = { ok: false };
+    world.events.emit("aiShellBoard", r, user, out);
+    return out.ok;
+  }
+  override deactivate(r: Cyborg) {
+    if (!super.deactivate(r)) return false;
+    if (r.shell) world.events.emit("aiShellUndeploy", r);
+    return true;
   }
 }
 

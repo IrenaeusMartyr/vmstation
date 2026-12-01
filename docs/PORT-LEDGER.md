@@ -262,7 +262,8 @@ Legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | holofloors & light items | holodeck/turfs.dm, lighting.dm /obj/item/light | turfs/turfs.ts, items/light_bulbs.ts | done |
 | condiments & toolboxes | food/condiment.dm, storage/toolbox.dm latches | kitchen/condiments.ts, items/fancy.ts | done |
 | batons & misc melee | melee/misc.dm classic/telescopic/contractor batons, beesword, sabre sheath | combat/melee_misc.ts | done |
-| cyborg maintenance & upgrades | robot.dm attackby/attack_hand/deconstruct/emag, robot_modules.dm lists, robot_upgrades.dm | mobs/silicon.ts, silicon/borg_upgrades.ts | done (AI shells not yet) |
+| cyborg maintenance & upgrades | robot.dm attackby/attack_hand/deconstruct/emag, robot_modules.dm lists, robot_upgrades.dm | mobs/silicon.ts, silicon/borg_upgrades.ts | done |
+| AI shells | robot.dm make_shell/revert_shell/deploy_init/undeploy/attack_ai, ai.dm deploy_to_shell/disconnect_shell, robot_upgrades.dm ai board, robot_parts.dm shell frames, soullink sharedbody | silicon/ai_shells.ts | done: board or frame makes a shell, deploy by button or click, disconnect/reconnect, recall on core damage/EMP/carding/shell death, emag resets, no law uploads or radio keys |
 | mineral walls & floors | wall/mineral_walls.dm, floor/mineral_floor.dm | turfs/mineral_turfs.ts | done |
 | exosuit core, weapons, work tools | mecha.dm, mecha_defense/actions/topic.dm, equipment/weapons, mining_tools, work_tools | mecha/mecha.ts, equipment_base.ts, weapons.ts, tools.ts | done |
 | exosuit utility & medical tools, medbeam | other_tools.dm, medical_tools.dm, guns/misc/medbeam.dm | mecha/other_tools.ts, mecha/medical_tools.ts, combat/medbeam.ts | done |

@@ -90,6 +90,27 @@ export class RobotSuit extends Item {
       user.toChat("<span class='notice'>You put the power cell in the chest.</span>");
       return true;
     }
+    // An AI shell board instead of a brain: a body for the AI to deploy into
+    if (item.isType("/obj/item/borg/upgrade/ai")) {
+      if (this.limbs.size < 6 || !this.cell) return user.toChat(`<span class='warning'>The frame isn't finished: ${[...LIMBS.filter((l) => !this.limbs.has(l)), ...(this.cell ? [] : ["a power cell"])].join(", ")} missing.</span>`), true;
+      const t = this.loc?.isTurf() ? this.loc : null;
+      if (!t) return user.toChat(`<span class='warning'>You cannot install ${escapeHtml(item.name)}, the frame has to be standing on the ground to be perfectly precise!</span>`), true;
+      if (user.unequip(item) === null) return user.toChat(`<span class='warning'>${escapeHtml(item.name)} is stuck to your hand!</span>`), true;
+      item.qdel();
+      const borg = world.spawn<Cyborg>("/mob/living/silicon/robot/shell", t);
+      borg.cell?.qdel();
+      borg.cell = this.cell;
+      this.cell.forceMove(borg);
+      this.cell = null;
+      const ai = [...world.mobs].find((m): m is AI => m instanceof AI && m.stat !== Stat.Dead);
+      if (ai) {
+        borg.laws = { zeroth: ai.laws.zeroth, inherent: [...ai.laws.inherent], supplied: [...ai.laws.supplied], ion: [...ai.laws.ion], hacked: [...(ai.laws.hacked ?? [])] };
+        borg.lawupdate = true;
+      }
+      log(LogCategory.Game, `${user.ckey} built an AI shell`);
+      this.qdel();
+      return true;
+    }
     if (item instanceof Posibrain || item instanceof MMI) {
       if (this.limbs.size < 6 || !this.cell) return user.toChat(`<span class='warning'>The frame isn't finished: ${[...LIMBS.filter((l) => !this.limbs.has(l)), ...(this.cell ? [] : ["a power cell"])].join(", ")} missing.</span>`), true;
       const ck = item instanceof Posibrain ? item.ghostCkey : item.brain?.ownerCkey ?? null;

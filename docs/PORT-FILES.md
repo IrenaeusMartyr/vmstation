@@ -1452,7 +1452,7 @@ Totals: 982 ported, 1418 typetree only, 528 not ported, 2928 files.
 |---|---|---|---|
 | ai_upgrades.dm | typetree only | 2 | - |
 | robot_items.dm | typetree only | 24 | - |
-| robot_parts.dm | ported | 1 | [src/game/silicon/assembly.ts](../server/src/game/silicon/assembly.ts) |
+| robot_parts.dm | ported | 1 | [src/game/silicon/ai_shells.ts](../server/src/game/silicon/ai_shells.ts), [src/game/silicon/assembly.ts](../server/src/game/silicon/assembly.ts) |
 | robot_upgrades.dm | ported | 22 | [src/game/silicon/borg_upgrades.ts](../server/src/game/silicon/borg_upgrades.ts) |
 
 ## code/game/objects/items/stacks
@@ -3566,7 +3566,7 @@ Totals: 982 ported, 1418 typetree only, 528 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| ai.dm | ported | 3 | [src/game/mecha/ai_pilot.ts](../server/src/game/mecha/ai_pilot.ts), [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts) |
+| ai.dm | ported | 3 | [src/game/mecha/ai_pilot.ts](../server/src/game/mecha/ai_pilot.ts), [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts), [src/game/silicon/ai_shells.ts](../server/src/game/silicon/ai_shells.ts) |
 | ai_defense.dm | not ported | 0 | - |
 | death.dm | not ported | 0 | - |
 | examine.dm | not ported | 0 | - |
@@ -3610,7 +3610,7 @@ Totals: 982 ported, 1418 typetree only, 528 not ported, 2928 files.
 | laws.dm | not ported | 0 | - |
 | life.dm | not ported | 0 | - |
 | login.dm | not ported | 0 | - |
-| robot.dm | ported | 16 | [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts) |
+| robot.dm | ported | 16 | [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts), [src/game/silicon/ai_shells.ts](../server/src/game/silicon/ai_shells.ts) |
 | robot_defense.dm | not ported | 0 | - |
 | robot_modules.dm | ported | 22 | [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts) |
 | robot_movement.dm | not ported | 0 | - |

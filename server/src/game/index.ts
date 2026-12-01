@@ -150,6 +150,7 @@ import "./combat/medbeam";
 import "./vehicles/vehicles";
 import "./silicon/upload";
 import "./silicon/borg_upgrades";
+import "./silicon/ai_shells";
 import "./antag/malf";
 import "./antag/brothers";
 import "./antag/xeno";

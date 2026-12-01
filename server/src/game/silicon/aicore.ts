@@ -174,6 +174,8 @@ export class Intellicard extends Item {
       if (this.ai) return user.toChat("<span class='warning'>The card already holds an AI!</span>");
       if (!target.ckey && !target.client) return user.toChat("<span class='warning'>No intelligence patterns detected.</span>");
       if (!target.canBeCarded) return user.toChat("<span class='boldwarning'>Transfer failed.</span>");
+      // If the AI is controlling a borg, force the player back to core
+      target.disconnectShell();
       const t = target.getTurf();
       if (!t) return;
       const core = world.spawn<AICore>("/obj/structure/AIcore/deactivated", t);

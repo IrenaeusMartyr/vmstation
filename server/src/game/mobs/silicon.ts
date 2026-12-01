@@ -159,6 +159,8 @@ export class AI extends Silicon {
   canDominateMechs = false;
   /** The exosuit whose onboard computer it was uploaded to */
   controlledMech: Atom | null = null;
+  /** The cyborg shell it's remotely controlling (silicon/ai_shells.ts) */
+  deployedShell: Cyborg | null = null;
 
   override initialize() {
     super.initialize();
@@ -169,6 +171,21 @@ export class AI extends Silicon {
     this.eye = this.aiEye;
     this.sight = 16 | 8 | 4;
     this.updateIcon();
+    this.addAction({ id: "deploy_shell", name: "Deploy to AI Shell", icon: "icons/mob/actions/actions_AI", state: "ai_shell", use: () => world.events.emit("aiDeployShell", this, null) });
+  }
+  /** disconnect_shell(): damage, EMPs, power loss and carding call the AI back to its core */
+  disconnectShell() {
+    if (!this.deployedShell) return;
+    this.deployedShell.toChat("<span class='danger'>Your remote connection has been reset!</span>");
+    world.events.emit("aiShellUndeploy", this.deployedShell);
+  }
+  override updateHealth() {
+    super.updateHealth();
+    this.disconnectShell();
+  }
+  override empAct(severity: number) {
+    super.empAct(severity);
+    this.disconnectShell();
   }
 
   override updateIconState() {
@@ -261,6 +278,12 @@ export class AI extends Silicon {
   }
 
   override death(gibbed = false) {
+    // sharedbody soullink: the player comes home and the shell dies with the core
+    const shell = this.deployedShell;
+    if (shell) {
+      world.events.emit("aiShellUndeploy", shell);
+      shell.death(gibbed);
+    }
     super.death(gibbed);
     world.broadcast(`<span class='boldannounce'>${escapeHtml(this.name)} has been disabled!</span>`);
   }
@@ -306,6 +329,10 @@ export class Cyborg extends Silicon {
   lockcharge = false;
   /** Syndicate and hacked units ignore the robotics console */
   scrambledCodes = false;
+  /** An AI shell: a body an AI can deploy into, and whether one is in it right now (silicon/ai_shells.ts) */
+  shell = false;
+  deployed = false;
+  mainframe: AI | null = null;
   override canMove() {
     return !this.lockcharge && super.canMove();
   }
@@ -402,6 +429,7 @@ export class Cyborg extends Silicon {
     this.addedModules = [];
     this.ionpulse = false;
     this.transformTo("/obj/item/robot_module");
+    world.events.emit("aiShellRevert", this);
   }
 
   /** Take a module item into the active hand (the borg "inventory" button) */
@@ -488,6 +516,8 @@ export class Cyborg extends Silicon {
       if (this.locked) {
         user.toChat("<span class='notice'>You emag the cover lock.</span>");
         this.locked = false;
+        // A warning to traitors who may not know that emagging AI shells does not slave them
+        if (this.shell) user.toChat(`<span class='boldwarning'>${escapeHtml(this.name)} seems to be controlled remotely! Emagging the interface may not work as expected.</span>`);
       } else user.toChat("<span class='warning'>The cover is already unlocked!</span>");
       return true;
     }
@@ -495,6 +525,13 @@ export class Cyborg extends Silicon {
     if (this.wiresexposed) return user.toChat("<span class='warning'>You must unexpose the wires first!</span>"), false;
     user.toChat(`<span class='notice'>You emag ${escapeHtml(this.name)}'s interface.</span>`);
     this.emagCooldown = Date.now() + 10_000;
+    // AI shells can't be emagged: it looks like a standard reset instead
+    if (this.shell) {
+      user.toChat(`<span class='danger'>${escapeHtml(this.name)} is remotely controlled! Your emag attempt has triggered a system reset instead!</span>`);
+      log(LogCategory.Game, `${user.ckey} attempted to emag an AI shell belonging to ${this.ckey ?? this.mainframe?.ckey}. The shell has been reset as a result.`);
+      this.resetModule();
+      return true;
+    }
     if (this.emagged) return true;
     this.setEmagged(true);
     this.stun(60);
@@ -601,7 +638,9 @@ export class Cyborg extends Silicon {
       return true;
     }
     if (item.isTool("screwdriver") && this.opened && this.cell) {
-      if (this.radio) this.radio.attackBy(item, user);
+      // Prevent AI radio key theft
+      if (this.shell) user.toChat("<span class='warning'>You cannot seem to open the radio compartment!</span>");
+      else if (this.radio) this.radio.attackBy(item, user);
       else user.toChat("<span class='warning'>Unable to locate a radio!</span>");
       return true;
     }
@@ -624,6 +663,8 @@ export class Cyborg extends Silicon {
       if (!this.opened) return user.toChat("<span class='warning'>You need access to the robot's insides to do that!</span>"), true;
       if (this.wiresexposed) return user.toChat("<span class='warning'>You need to close the wire panel to do that!</span>"), true;
       if (!this.cell) return user.toChat("<span class='warning'>You need to install a power cell to do that!</span>"), true;
+      // AI shells always have the laws of the AI
+      if (this.shell) return user.toChat(`<span class='warning'>${e(this.name)} is controlled remotely! You cannot upload new laws this way!</span>`), true;
       if (this.emagged || this.lawupdate) {
         this.visibleMessage(`<b>${e(this.name)}</b> buzzes at ${e(user.name)}.`);
         this.playSound("sound/machines/buzz-sigh.ogg", 50, false);
@@ -682,6 +723,18 @@ export class Cyborg extends Silicon {
     }
     return super.attackBy(item, user);
   }
+  override destroy() {
+    if (this.deployed) world.events.emit("aiShellUndeploy", this);
+    super.destroy();
+  }
+  /** attack_ai(): an AI clicking a free shell deploys into it */
+  override attackAI(user: Mob): boolean {
+    if (this.shell && user instanceof AI && (!this.mainframe || this.mainframe === user)) {
+      world.events.emit("aiDeployShell", user, this);
+      return true;
+    }
+    return super.attackAI(user);
+  }
   /** lawupdate: slaved to an AI, laws can't be uploaded directly */
   lawupdate = false;
   /** attack_hand(): an open cover with the wires tucked away gives up its cell */
@@ -718,6 +771,8 @@ export class Cyborg extends Silicon {
   }
   /** Destroy(): the MMI (and whoever's in it) comes out */
   dropBrain(t: Turf | null) {
+    // A deployed AI goes home rather than out with the brain
+    if (this.deployed) world.events.emit("aiShellUndeploy", this);
     const m = this.mmi;
     if (!m || !t) return;
     this.mmi = null;
