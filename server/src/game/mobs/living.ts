@@ -130,6 +130,8 @@ export class Living extends Mob {
   }
   adjustToxLoss(amount: number, update = true) {
     if (this.hasTrait(Trait.Godmode)) return 0;
+    // TRAIT_TOXIMMUNE (androids): toxins can't hurt them
+    if (amount > 0 && this.hasTrait("toximmune" as Trait)) return 0;
     this.toxLoss = Math.max(0, this.toxLoss + amount);
     if (update) this.updateHealth();
     return amount;

@@ -3,7 +3,7 @@
 import type { Overlay } from "@vmstation/shared";
 import type { Human, SlotName } from "./human";
 import type { Item } from "../../engine/item";
-import { accessories } from "./appearance_data";
+import { accessories, accessoryState } from "./appearance_data";
 import { Trait } from "../../engine/traits";
 import { namesFile } from "../strings";
 import { pick } from "../util";
@@ -327,8 +327,8 @@ export interface MutantPart {
   prefix: string;
   /** layer text in the sprite name, and where it's drawn */
   layers: [string, number][];
-  /** color_src: MUTCOLORS, HAIR or none */
-  color: "mutant" | "hair" | "none";
+  /** color_src: MUTCOLORS, HAIR, none, or a fixed colour (a mushroom's cap) */
+  color: "mutant" | "hair" | "none" | `#${string}`;
   /** hasinner: an uncoloured inside (cat ears) */
   inner?: boolean;
   /** The animated version used while wagging */
@@ -355,13 +355,19 @@ export const MUTANT_PARTS: Record<string, Record<string, MutantPart>> = {
     ears: { kind: "ears", icon: MUTANT_BODYPARTS, prefix: "ears", layers: [["BEHIND", BEHIND], ["FRONT", FRONT]], color: "hair", inner: true, organ: "/obj/item/organ/ears/cat" },
     tail_human: { kind: "tails/human", icon: MUTANT_BODYPARTS, prefix: "tail", layers: [["BEHIND", BEHIND], ["FRONT", FRONT]], color: "hair", wagKind: "tails_animated/human", wagPrefix: "waggingtail", organ: "/obj/item/organ/tail/cat" },
   },
+  mush: {
+    caps: { kind: "caps", icon: MUTANT_BODYPARTS, prefix: "caps", layers: [["ADJ", ADJ]], color: "#ff4b19" },
+  },
+  angel: {
+    wings: { kind: "wings", icon: "icons/mob/wings", prefix: "wings", layers: [["BEHIND", BEHIND], ["ADJ", ADJ], ["FRONT", FRONT]], color: "none", wagPrefix: "wingsopen" },
+  },
   moth: {
     moth_wings: { kind: "moth_wings", icon: "icons/mob/wings", prefix: "moth_wings", layers: [["BEHIND", BEHIND], ["FRONT", FRONT]], color: "none" },
     moth_markings: { kind: "moth_markings", icon: "icons/mob/moth_markings", prefix: "moth_markings", layers: [["ADJ", 2.5]], color: "none" },
   },
 };
 /** default_features */
-export const DEFAULT_FEATURES: Record<string, string> = { tail: "Smooth", snout: "Round", horns: "None", frills: "None", spines: "None", ears: "Cat", tail_human: "Cat", moth_wings: "Plain", moth_markings: "None" };
+export const DEFAULT_FEATURES: Record<string, string> = { tail: "Smooth", snout: "Round", horns: "None", frills: "None", spines: "None", ears: "Cat", tail_human: "Cat", moth_wings: "Plain", moth_markings: "None", caps: "Round", wings: "None" };
 /** Kept for the lizard-only callers */
 export const LIZARD_PARTS = MUTANT_PARTS.lizard;
 /** The choices for a feature in character setup ("None" first, locked ones like Burnt Off left out) */
@@ -372,8 +378,6 @@ export function partOptions(feature: string): { name: string; state: string }[] 
   return [{ name: "None", state: "" }, ...list];
 }
 export const lizardOptions = partOptions;
-/** "Burnt Off" moth wings are locked out of character setup but still drawn */
-const LOCKED_STATES: Record<string, string> = { "Burnt Off": "punished" };
 /** handle_mutant_bodyparts() */
 export function mutantParts(h: Human): Overlay[] {
   const out: Overlay[] = [];
@@ -386,10 +390,12 @@ export function mutantParts(h: Human): Overlay[] {
     // the head-mounted ones go with the head
     if ((feature === "ears" || feature === "snout" || feature === "horns" || feature === "frills") && h.missingLimbs.has("head")) continue;
     if (def.organ && !h.contents.some((c) => c.isType(def.organ!))) continue;
-    const state = accessories(def.kind).find((o) => o.name === name)?.state ?? LOCKED_STATES[name];
+    const state = accessoryState(def.kind, name);
     if (!state || state === "none") continue;
-    const prefix = wagging && def.wagPrefix ? def.wagPrefix : def.prefix;
-    const color = def.color === "mutant" ? (h.mutantColor ?? h.species.fixedColor) : def.color === "hair" ? h.hairColor : undefined;
+    // wagging tails, and angel wings open in flight
+    const open = def.prefix === "wings" ? !!(h as Human & { wingsOpen?: boolean }).wingsOpen : wagging;
+    const prefix = open && def.wagPrefix ? def.wagPrefix : def.prefix;
+    const color = def.color === "mutant" ? (h.mutantColor ?? h.species.fixedColor) : def.color === "hair" ? h.hairColor : def.color.startsWith("#") ? def.color : undefined;
     for (const [layerText, z] of def.layers) {
       out.push({ icon: def.icon, state: `m_${prefix}_${state}_${layerText}`, layer: z, color });
       if (def.inner && layerText === "FRONT") out.push({ icon: def.icon, state: `m_${prefix}inner_${state}_${layerText}`, layer: z + 0.01 });

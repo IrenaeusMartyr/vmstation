@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1025 ported, 1379 typetree only, 524 not ported, 2928 files.
+Totals: 1033 ported, 1371 typetree only, 524 not ported, 2928 files.
 
 ## code
 
@@ -3512,10 +3512,10 @@ Totals: 1025 ported, 1379 typetree only, 524 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | abductors.dm | typetree only | 1 | - |
-| android.dm | typetree only | 1 | - |
-| angel.dm | typetree only | 2 | - |
-| corporate.dm | typetree only | 1 | - |
-| dullahan.dm | typetree only | 7 | - |
+| android.dm | ported | 1 | [src/game/mobs/rare_species.ts](../server/src/game/mobs/rare_species.ts) |
+| angel.dm | ported | 2 | [src/game/mobs/rare_species.ts](../server/src/game/mobs/rare_species.ts) |
+| corporate.dm | ported | 1 | [src/game/mobs/rare_species.ts](../server/src/game/mobs/rare_species.ts) |
+| dullahan.dm | ported | 7 | [src/game/mobs/rare_species.ts](../server/src/game/mobs/rare_species.ts) |
 | ethereal.dm | ported | 1 | [src/game/mobs/ethereal.ts](../server/src/game/mobs/ethereal.ts) |
 | felinid.dm | ported | 1 | [src/game/mobs/felinids_moths.ts](../server/src/game/mobs/felinids_moths.ts) |
 | flypeople.dm | typetree only | 1 | - |
@@ -3524,15 +3524,15 @@ Totals: 1025 ported, 1379 typetree only, 524 not ported, 2928 files.
 | jellypeople.dm | typetree only | 14 | - |
 | lizardpeople.dm | typetree only | 2 | - |
 | mothmen.dm | ported | 1 | [src/game/mobs/felinids_moths.ts](../server/src/game/mobs/felinids_moths.ts) |
-| mushpeople.dm | typetree only | 1 | - |
+| mushpeople.dm | ported | 1 | [src/game/mobs/rare_species.ts](../server/src/game/mobs/rare_species.ts) |
 | plasmamen.dm | typetree only | 1 | - |
 | podpeople.dm | typetree only | 1 | - |
 | shadowpeople.dm | ported | 5 | [src/game/antag/nightmare.ts](../server/src/game/antag/nightmare.ts) |
 | skeletons.dm | typetree only | 1 | - |
-| snail.dm | typetree only | 2 | - |
+| snail.dm | ported | 2 | [src/game/mobs/rare_species.ts](../server/src/game/mobs/rare_species.ts) |
 | squidpeople.dm | typetree only | 3 | - |
-| synths.dm | typetree only | 2 | - |
-| vampire.dm | typetree only | 5 | - |
+| synths.dm | ported | 2 | [src/game/mobs/rare_species.ts](../server/src/game/mobs/rare_species.ts) |
+| vampire.dm | ported | 5 | [src/game/mobs/rare_species.ts](../server/src/game/mobs/rare_species.ts) |
 | zombies.dm | ported | 3 | [src/game/holidays.ts](../server/src/game/holidays.ts) |
 
 ## code/modules/mob/living/carbon/monkey

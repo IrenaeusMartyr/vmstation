@@ -38,6 +38,24 @@ export function accessories(kind: string): Accessory[] {
   return out;
 }
 
+/** The icon state for an accessory by name, locked ones (angel wings, burnt moth wings) included */
+const lockedStates = new Map<string, string | null>();
+export function accessoryState(kind: string, name: string): string | null {
+  const key = `${kind}|${name}`;
+  if (!lockedStates.has(key)) {
+    let found: string | null = null;
+    for (const p of subtypesOf(`/datum/sprite_accessory/${kind}`)) {
+      const v = resolvedVars(p);
+      if (v.name === name && typeof v.iconState === "string") {
+        found = v.iconState;
+        break;
+      }
+    }
+    lockedStates.set(key, found);
+  }
+  return lockedStates.get(key)!;
+}
+
 function stateFor(kind: string, name: string) {
   if (!name || name === "Nude" || name === "Bald" || name === "Shaved") return null;
   return accessories(kind).find((a) => a.name === name)?.state ?? null;
