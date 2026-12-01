@@ -76,6 +76,18 @@ function layersMatch(a: Device, b: Device) {
   return a.type.includes("layer_manifold") || b.type.includes("layer_manifold") || layerOf(a) === layerOf(b);
 }
 
+/** findConnecting(): the device plugged into this one's node in that direction, on the same layer */
+export function findConnecting(d: Device, dir: number): Device | null {
+  if (!nodeDirs(d).includes(dir)) return null;
+  const t = d.getTurf()?.getStep(dir);
+  if (!t) return null;
+  for (const o of t.contents) {
+    if (!(o instanceof Machinery) || o === d || !o.type.startsWith("/obj/machinery/atmospherics/")) continue;
+    if (nodeDirs(o).includes(opp(dir)) && layersMatch(d, o)) return o;
+  }
+  return null;
+}
+
 export const pipenet = {
   /** Component -> the pipeline on each of its nodes (null = nothing plugged in) */
   nodes: new Map<Device, (Pipeline | null)[]>(),

@@ -354,6 +354,16 @@ function areaDeviceName(dev: Machinery & { idTag: string }, kind: "vent pump" | 
 export class VentPump extends Machinery {
   override type = "/obj/machinery/atmospherics/components/unary/vent_pump";
   welded = false;
+  /** AltClick(): ventcrawlers climb in (game/mobs/ventcrawl.ts) */
+  altClick(user: Mob) {
+    const out = { handled: false };
+    world.events.emit("ventAltClick", user, this, out);
+    return out.handled;
+  }
+  /** can_crawl_through() */
+  canCrawlThrough() {
+    return !this.welded;
+  }
   on = true;
   /** 1 = releasing (pipe to room), 0 = siphoning (room to pipe) */
   pumpDirection = 1;
@@ -456,6 +466,16 @@ const toGasId = (g: string) => GAS_PATHS[g] ?? g;
 export class Scrubber extends Machinery {
   override type = "/obj/machinery/atmospherics/components/unary/vent_scrubber";
   welded = false;
+  /** AltClick(): ventcrawlers climb in (game/mobs/ventcrawl.ts) */
+  altClick(user: Mob) {
+    const out = { handled: false };
+    world.events.emit("ventAltClick", user, this, out);
+    return out.handled;
+  }
+  /** can_crawl_through() */
+  canCrawlThrough() {
+    return !this.welded;
+  }
   on = true;
   /** SCRUBBING 1, or 0 to siphon everything */
   scrubbing = 1;

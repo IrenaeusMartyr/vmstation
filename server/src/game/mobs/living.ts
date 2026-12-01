@@ -68,6 +68,8 @@ export class Living extends Mob {
   stasisFrom: import("../../engine/atom").Atom | null = null;
   /** When the stasis began (ms), to move a corpse's time of death up by */
   stasisSince = 0;
+  /** ventcrawler: 0 never, 1 only naked (monkeys, plastic golems), 2 always (mice, xenos) */
+  ventcrawler = 0;
   /** Burning! */
   onFire = false;
   fireStacks = 0;

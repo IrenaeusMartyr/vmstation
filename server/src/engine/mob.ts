@@ -265,8 +265,9 @@ export class Mob extends Movable {
     }
     if (this.loc && !this.loc.isTurf()) {
       // In a locker, a mech, a vent... let it decide
-      (this.loc as any).relaymove?.(this, dir);
-      this.nextStep = now + 500;
+      // It can say how long until the next move (crawling through pipes is as quick as walking)
+      const delay = (this.loc as any).relaymove?.(this, dir);
+      this.nextStep = now + (typeof delay === "number" ? delay : 500);
       return;
     }
     // Ethereal jaunt and friends: drift through walls like a ghost

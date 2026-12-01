@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 927 ported, 1470 typetree only, 531 not ported, 2928 files.
+Totals: 928 ported, 1470 typetree only, 530 not ported, 2928 files.
 
 ## code
 
@@ -3392,7 +3392,7 @@ Totals: 927 ported, 1470 typetree only, 531 not ported, 2928 files.
 | say.dm | not ported | 0 | - |
 | status_procs.dm | not ported | 0 | - |
 | taste.dm | typetree only | 1 | - |
-| ventcrawling.dm | not ported | 0 | - |
+| ventcrawling.dm | ported | 0 | [src/game/mobs/ventcrawl.ts](../server/src/game/mobs/ventcrawl.ts) |
 
 ## code/modules/mob/living/brain
 
