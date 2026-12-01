@@ -41,9 +41,7 @@
   "vars": {
    "name": "Inath-neq, the Resonant Cogwheel",
    "desc": "A humanoid form blazing with blue fire. It radiates an aura of kindness and caring.",
-   "clockworkDesc": {
-    "$raw": "\"One of Ratvar's four generals. Before her current form, Inath-neq was a powerful warrior priestess commanding the Resonant Cogs, a sect of Ratvarian warriors renowned for"
-   },
+   "clockworkDesc": "One of Ratvar's four generals. Before her current form, Inath-neq was a powerful warrior priestess commanding the Resonant Cogs, a sect of Ratvarian warriors renowned for  \ttheir prowess. After a lost battle with Nar'Sian cultists, Inath-neq was struck down and stated in her dying breath,  \t\"The Resonant Cogs shall not fall silent this day, but will come together to form a wheel that shall never stop turning.\" Ratvar, touched by this, granted Inath-neq an eternal body and  \tmerged her soul with those of the Cogs slain with her on the battlefield.",
    "icon": "icons/effects/119x268.dmi",
    "iconState": "inath-neq",
    "pixelX": -59,
@@ -55,9 +53,7 @@
   "vars": {
    "name": "Nezbere, the Brass Eidolon",
    "desc": "A towering colossus clad in nigh-impenetrable brass armor. Its gaze is stern yet benevolent, even upon you.",
-   "clockworkDesc": {
-    "$raw": "\"One of Ratvar's four generals. Nezbere is responsible for the design, testing, and creation of everything in Ratvar's domain, and his loyalty to Ratvar knows no bounds."
-   },
+   "clockworkDesc": "One of Ratvar's four generals. Nezbere is responsible for the design, testing, and creation of everything in Ratvar's domain, and his loyalty to Ratvar knows no bounds.  \tIt is said that Ratvar once asked him to destroy the plans for a weapon Nezbere had made that could have harmed him, and Nezbere responded by not only destroying the plans,  \tbut by taking his own life so that the device could never be replicated. Nezbere's zealotry is unmatched.",
    "icon": "icons/effects/237x321.dmi",
    "iconState": "nezbere",
    "pixelX": -118,
@@ -69,9 +65,7 @@
   "vars": {
    "name": "Nzcrentr, the Eternal Thunderbolt",
    "desc": "A terrifying spiked construct crackling with perpetual lightning.",
-   "clockworkDesc": {
-    "$raw": "\"One of Ratvar's four generals. Before becoming one of Ratvar's generals, Nzcrentr sook out any and all sentient life to slaughter it for sport."
-   },
+   "clockworkDesc": "One of Ratvar's four generals. Before becoming one of Ratvar's generals, Nzcrentr sook out any and all sentient life to slaughter it for sport.  \tNzcrentr was coerced by Ratvar into entering a shell constructed by Nezbere, ostensibly made to grant Nzcrentr more power. In reality, the shell was made to trap and control it.  \tNzcrentr now serves loyally, though even one of Nezbere's finest creations was not enough to totally eliminate its will.",
    "icon": "icons/effects/274x385.dmi",
    "iconState": "nzcrentr",
    "pixelX": -137,
@@ -83,9 +77,7 @@
   "vars": {
    "name": "Sevtug, the Formless Pariah",
    "desc": "A sinister cloud of purple energy. Looking at it gives you a headache.",
-   "clockworkDesc": {
-    "$raw": "\"One of Ratvar's four generals. Sevtug taught him how to manipulate minds and is one of his oldest allies. Sevtug serves Ratvar loyally out of a hope that one day, he will"
-   },
+   "clockworkDesc": "One of Ratvar's four generals. Sevtug taught him how to manipulate minds and is one of his oldest allies. Sevtug serves Ratvar loyally out of a hope that one day, he will  \tbe able to use a moment of weakness in the Justicar to usurp him, but such a day will never come. And so, he serves with dedication, if not necessarily any sort of decorum, never aware he is  \tthe one being made a fool of.",
    "icon": "icons/effects/166x195.dmi",
    "iconState": "sevtug",
    "pixelX": -83,

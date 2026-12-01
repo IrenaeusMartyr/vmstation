@@ -209,6 +209,7 @@ import "./machinery/launchpad";
 import "./religion/nullrod";
 import "./items/plushes";
 import "./mob_spawn";
+import "./ghost_roles";
 import "./machinery/newscaster";
 import "./effects/mapping_helpers";
 import "./machinery/idconsole";

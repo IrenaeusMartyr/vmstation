@@ -67,10 +67,6 @@
   },
   "parent": "/datum/controller"
  },
- "/datum/controller/subsystem/##X": {
-  "vars": {},
-  "parent": "/datum/controller/subsystem"
- },
  "/datum/controller/subsystem/acid": {
   "vars": {},
   "parent": "/datum/controller/subsystem"
@@ -222,10 +218,6 @@
  "/datum/controller/subsystem/processing": {
   "vars": {},
   "parent": "/datum/controller/subsystem"
- },
- "/datum/controller/subsystem/processing/##X": {
-  "vars": {},
-  "parent": "/datum/controller/subsystem/processing"
  },
  "/datum/controller/subsystem/processing/dcs": {
   "vars": {},

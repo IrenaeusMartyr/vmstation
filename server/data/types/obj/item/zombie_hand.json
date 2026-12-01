@@ -2,9 +2,7 @@
  "/obj/item/zombie_hand": {
   "vars": {
    "name": "zombie claw",
-   "desc": {
-    "$raw": "\"A zombie's claw is its primary tool, capable of infecting"
-   },
+   "desc": "A zombie's claw is its primary tool, capable of infecting  \t\thumans, butchering all other living things to  \t\tsustain the zombie, smashing open airlock doors and opening  \t\tchild-safe caps on bottles.",
    "itemFlags": 576,
    "resistanceFlags": 115,
    "icon": "icons/effects/blood.dmi",

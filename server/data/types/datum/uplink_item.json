@@ -31,9 +31,7 @@
  "/datum/uplink_item/ammo/a40mm": {
   "vars": {
    "name": "40mm Grenade",
-   "desc": {
-    "$raw": "\"A 40mm HE grenade for use with the M-90gl's under-barrel grenade launcher."
-   },
+   "desc": "A 40mm HE grenade for use with the M-90gl's under-barrel grenade launcher.  \t\t\tYour teammates will ask you to not shoot these down small hallways.",
    "item": {
     "$type": "/obj/item/ammo_casing/a40mm"
    },
@@ -49,9 +47,7 @@
  "/datum/uplink_item/ammo/bioterror": {
   "vars": {
    "name": "Box of Bioterror Syringes",
-   "desc": {
-    "$raw": "\"A box full of preloaded syringes, containing various chemicals that seize up the victim's motor"
-   },
+   "desc": "A box full of preloaded syringes, containing various chemicals that seize up the victim's motor  \t\t\tand broca systems, making it impossible for them to move or speak for some time.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/bioterror"
    },
@@ -86,9 +82,7 @@
  "/datum/uplink_item/ammo/carbine": {
   "vars": {
    "name": "5.56mm Toploader Magazine",
-   "desc": {
-    "$raw": "\"An additional 30-round 5.56mm magazine; suitable for use with the M-90gl carbine."
-   },
+   "desc": "An additional 30-round 5.56mm magazine; suitable for use with the M-90gl carbine.  \t\t\tThese bullets pack less punch than 7.12x82mm rounds, but they still offer more power than .45 ammo.",
    "item": {
     "$type": "/obj/item/ammo_box/magazine/m556"
    },
@@ -136,9 +130,7 @@
  "/datum/uplink_item/ammo/machinegun/ap": {
   "vars": {
    "name": "7.12x82mm (Armor Penetrating) Box Magazine",
-   "desc": {
-    "$raw": "\"A 50-round magazine of 7.12x82mm ammunition for use in the L6 SAW; equipped with special properties"
-   },
+   "desc": "A 50-round magazine of 7.12x82mm ammunition for use in the L6 SAW; equipped with special properties  \t\t\tto puncture even the most durable armor.",
    "item": {
     "$type": "/obj/item/ammo_box/magazine/mm712x82/ap"
    },
@@ -149,9 +141,7 @@
  "/datum/uplink_item/ammo/machinegun/basic": {
   "vars": {
    "name": "7.12x82mm Box Magazine",
-   "desc": {
-    "$raw": "\"A 50-round magazine of 7.12x82mm ammunition for use with the L6 SAW."
-   },
+   "desc": "A 50-round magazine of 7.12x82mm ammunition for use with the L6 SAW.  \t\t\tBy the time you need to use this, you'll already be standing on a pile of corpses.",
    "item": {
     "$type": "/obj/item/ammo_box/magazine/mm712x82"
    }
@@ -161,9 +151,7 @@
  "/datum/uplink_item/ammo/machinegun/hollow": {
   "vars": {
    "name": "7.12x82mm (Hollow-Point) Box Magazine",
-   "desc": {
-    "$raw": "\"A 50-round magazine of 7.12x82mm ammunition for use in the L6 SAW; equipped with hollow-point tips to help"
-   },
+   "desc": "A 50-round magazine of 7.12x82mm ammunition for use in the L6 SAW; equipped with hollow-point tips to help  \t\t\twith the unarmored masses of crew.",
    "item": {
     "$type": "/obj/item/ammo_box/magazine/mm712x82/hollow"
    }
@@ -173,9 +161,7 @@
  "/datum/uplink_item/ammo/machinegun/incen": {
   "vars": {
    "name": "7.12x82mm (Incendiary) Box Magazine",
-   "desc": {
-    "$raw": "\"A 50-round magazine of 7.12x82mm ammunition for use in the L6 SAW; tipped with a special flammable"
-   },
+   "desc": "A 50-round magazine of 7.12x82mm ammunition for use in the L6 SAW; tipped with a special flammable  \t\t\tmixture that'll ignite anyone struck by the bullet. Some men just want to watch the world burn.",
    "item": {
     "$type": "/obj/item/ammo_box/magazine/mm712x82/incen"
    }
@@ -221,9 +207,7 @@
  "/datum/uplink_item/ammo/pistolap": {
   "vars": {
    "name": "10mm Armour Piercing Magazine",
-   "desc": {
-    "$raw": "\"An additional 8-round 10mm magazine; compatible with the Stechkin Pistol."
-   },
+   "desc": "An additional 8-round 10mm magazine; compatible with the Stechkin Pistol.  \t\t\tThese rounds are less effective at injuring the target but penetrate protective gear.",
    "item": {
     "$type": "/obj/item/ammo_box/magazine/m10mm/ap"
    },
@@ -255,9 +239,7 @@
  "/datum/uplink_item/ammo/pistolfire": {
   "vars": {
    "name": "10mm Incendiary Magazine",
-   "desc": {
-    "$raw": "\"An additional 8-round 10mm magazine; compatible with the Stechkin Pistol."
-   },
+   "desc": "An additional 8-round 10mm magazine; compatible with the Stechkin Pistol.  \t\t\tLoaded with incendiary rounds which inflict little damage, but ignite the target.",
    "item": {
     "$type": "/obj/item/ammo_box/magazine/m10mm/fire"
    },
@@ -273,9 +255,7 @@
  "/datum/uplink_item/ammo/pistolhp": {
   "vars": {
    "name": "10mm Hollow Point Magazine",
-   "desc": {
-    "$raw": "\"An additional 8-round 10mm magazine; compatible with the Stechkin Pistol."
-   },
+   "desc": "An additional 8-round 10mm magazine; compatible with the Stechkin Pistol.  \t\t\tThese rounds are more damaging but ineffective against armour.",
    "item": {
     "$type": "/obj/item/ammo_box/magazine/m10mm/hp"
    },
@@ -291,9 +271,7 @@
  "/datum/uplink_item/ammo/revolver": {
   "vars": {
    "name": ".357 Speed Loader",
-   "desc": {
-    "$raw": "\"A speed loader that contains seven additional .357 Magnum rounds; usable with the Syndicate revolver."
-   },
+   "desc": "A speed loader that contains seven additional .357 Magnum rounds; usable with the Syndicate revolver.  \t\t\tFor when you really need a lot of things dead.",
    "item": {
     "$type": "/obj/item/ammo_box/a357"
    },
@@ -331,9 +309,7 @@
  "/datum/uplink_item/ammo/rocket/hedp": {
   "vars": {
    "name": "84mm HEDP Rocket",
-   "desc": {
-    "$raw": "\"A high-yield HEDP rocket; extremely effective against armored targets, as well as surrounding personnel."
-   },
+   "desc": "A high-yield HEDP rocket; extremely effective against armored targets, as well as surrounding personnel.  \t\t\tStrike fear into the hearts of your enemies.",
    "item": {
     "$type": "/obj/item/ammo_casing/caseless/rocket/hedp"
    },
@@ -376,9 +352,7 @@
  "/datum/uplink_item/ammo/shotgun/dragon": {
   "vars": {
    "name": "12g Dragon's Breath Drum",
-   "desc": {
-    "$raw": "\"An alternative 8-round dragon's breath magazine for use in the Bulldog shotgun."
-   },
+   "desc": "An alternative 8-round dragon's breath magazine for use in the Bulldog shotgun.  \t\t\t'I'm a fire starter, twisted fire starter!'",
    "item": {
     "$type": "/obj/item/ammo_box/magazine/m12g/dragon"
    },
@@ -393,9 +367,7 @@
  "/datum/uplink_item/ammo/shotgun/meteor": {
   "vars": {
    "name": "12g Meteorslug Shells",
-   "desc": {
-    "$raw": "\"An alternative 8-round meteorslug magazine for use in the Bulldog shotgun."
-   },
+   "desc": "An alternative 8-round meteorslug magazine for use in the Bulldog shotgun.              Great for blasting airlocks off their frames and knocking down enemies.",
    "item": {
     "$type": "/obj/item/ammo_box/magazine/m12g/meteor"
    },
@@ -410,9 +382,7 @@
  "/datum/uplink_item/ammo/shotgun/slug": {
   "vars": {
    "name": "12g Slug Drum",
-   "desc": {
-    "$raw": "\"An additional 8-round slug magazine for use with the Bulldog shotgun."
-   },
+   "desc": "An additional 8-round slug magazine for use with the Bulldog shotgun.  \t\t\tNow 8 times less likely to shoot your pals.",
    "cost": 3,
    "item": {
     "$type": "/obj/item/ammo_box/magazine/m12g/slug"
@@ -476,9 +446,7 @@
  "/datum/uplink_item/ammo/sniper/penetrator": {
   "vars": {
    "name": ".50 Penetrator Magazine",
-   "desc": {
-    "$raw": "\"A 5-round magazine of penetrator ammo designed for use with .50 sniper rifles."
-   },
+   "desc": "A 5-round magazine of penetrator ammo designed for use with .50 sniper rifles.  \t\t\tCan pierce walls and multiple enemies.",
    "item": {
     "$type": "/obj/item/ammo_box/magazine/sniper_rounds/penetrator"
    },
@@ -520,9 +488,7 @@
  "/datum/uplink_item/badass/balloon": {
   "vars": {
    "name": "Syndicate Balloon",
-   "desc": {
-    "$raw": "\"For showing that you are THE BOSS: A useless red balloon with the Syndicate logo on it."
-   },
+   "desc": "For showing that you are THE BOSS: A useless red balloon with the Syndicate logo on it.  \t\t\tCan blow the deepest of covers.",
    "item": {
     "$type": "/obj/item/toy/balloon/syndicate"
    },
@@ -551,9 +517,7 @@
  "/datum/uplink_item/badass/costumes/centcom_official": {
   "vars": {
    "name": "CentCom Official Costume",
-   "desc": {
-    "$raw": "\"Ask the crew to \\\"inspect\\\" their nuclear disk and weapons system, and then when they decline, pull out a fully automatic rifle and gun down the Captain."
-   },
+   "desc": "Ask the crew to \"inspect\" their nuclear disk and weapons system, and then when they decline, pull out a fully automatic rifle and gun down the Captain.  \t\t\tRadio headset does not include encryption key. No gun included.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/centcom_costume"
    }
@@ -573,9 +537,7 @@
  "/datum/uplink_item/badass/costumes/obvious_chameleon": {
   "vars": {
    "name": "Broken Chameleon Kit",
-   "desc": {
-    "$raw": "\"A set of items that contain chameleon technology allowing you to disguise as pretty much anything on the station, and more!"
-   },
+   "desc": "A set of items that contain chameleon technology allowing you to disguise as pretty much anything on the station, and more!  \t\t\tPlease note that this kit did NOT pass quality control.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/chameleon/broken"
    }
@@ -585,9 +547,7 @@
  "/datum/uplink_item/badass/syndiecards": {
   "vars": {
    "name": "Syndicate Playing Cards",
-   "desc": {
-    "$raw": "\"A special deck of space-grade playing cards with a mono-molecular edge and metal reinforcement,"
-   },
+   "desc": "A special deck of space-grade playing cards with a mono-molecular edge and metal reinforcement,  \t\t\tmaking them slightly more robust than a normal deck of cards.  \t\t\tYou can also play card games with them or leave them on your victims.",
    "item": {
     "$type": "/obj/item/toy/cards/deck/syndicate"
    },
@@ -599,9 +559,7 @@
  "/datum/uplink_item/badass/syndiecash": {
   "vars": {
    "name": "Syndicate Briefcase Full of Cash",
-   "desc": {
-    "$raw": "\"A secure briefcase containing 5000 space credits. Useful for bribing personnel, or purchasing goods"
-   },
+   "desc": "A secure briefcase containing 5000 space credits. Useful for bribing personnel, or purchasing goods  \t\t\tand services at lucrative prices. The briefcase also feels a little heavier to hold; it has been  \t\t\tmanufactured to pack a little bit more of a punch if your client needs some convincing.",
    "item": {
     "$type": "/obj/item/storage/secure/briefcase/syndie"
    },
@@ -633,9 +591,7 @@
  "/datum/uplink_item/bundles_TC/bulldog": {
   "vars": {
    "name": "Bulldog bundle",
-   "desc": {
-    "$raw": "\"Lean and mean: Optimized for people that want to get up close and personal. Contains the popular"
-   },
+   "desc": "Lean and mean: Optimized for people that want to get up close and personal. Contains the popular  \t\t\tBulldog shotgun, two 12g buckshot drums, and a pair of Thermal imaging goggles.",
    "item": {
     "$type": "/obj/item/storage/backpack/duffelbag/syndie/bulldogbundle"
    },
@@ -651,9 +607,7 @@
  "/datum/uplink_item/bundles_TC/bundle_A": {
   "vars": {
    "name": "Syndi-kit Tactical",
-   "desc": {
-    "$raw": "\"Syndicate Bundles, also known as Syndi-Kits, are specialized groups of items that arrive in a plain box."
-   },
+   "desc": "Syndicate Bundles, also known as Syndi-Kits, are specialized groups of items that arrive in a plain box.  \t\t\tThese items are collectively worth more than 20 telecrystals, but you do not know which specialization  \t\t\tyou will receive. May contain discontinued and/or exotic items.",
    "item": {
     "$type": "/obj/item/storage/box/syndicate/bundle_A"
    },
@@ -669,9 +623,7 @@
  "/datum/uplink_item/bundles_TC/bundle_B": {
   "vars": {
    "name": "Syndi-kit Special",
-   "desc": {
-    "$raw": "\"Syndicate Bundles, also known as Syndi-Kits, are specialized groups of items that arrive in a plain box."
-   },
+   "desc": "Syndicate Bundles, also known as Syndi-Kits, are specialized groups of items that arrive in a plain box.  \t\t\tIn Syndi-kit Special, you will recieve items used by famous syndicate agents of the past. Collectively worth more than 20 telecrystals, the syndicate loves a good throwback.",
    "item": {
     "$type": "/obj/item/storage/box/syndicate/bundle_B"
    },
@@ -703,9 +655,7 @@
  "/datum/uplink_item/bundles_TC/chemical": {
   "vars": {
    "name": "Bioterror bundle",
-   "desc": {
-    "$raw": "\"For the madman: Contains a handheld Bioterror chem sprayer, a Bioterror foam grenade, a box of lethal chemicals, a dart pistol,"
-   },
+   "desc": "For the madman: Contains a handheld Bioterror chem sprayer, a Bioterror foam grenade, a box of lethal chemicals, a dart pistol,  \t\t\tbox of syringes, Donksoft assault rifle, and some riot darts. Remember: Seal suit and equip internals before use.",
    "item": {
     "$type": "/obj/item/storage/backpack/duffelbag/syndie/med/bioterrorbundle"
    },
@@ -721,9 +671,7 @@
  "/datum/uplink_item/bundles_TC/contract_kit": {
   "vars": {
    "name": "Contract Kit",
-   "desc": {
-    "$raw": "\"The Syndicate have offered you the chance to become a contractor, take on kidnapping contracts for TC and cash payouts. Upon purchase,"
-   },
+   "desc": "The Syndicate have offered you the chance to become a contractor, take on kidnapping contracts for TC and cash payouts. Upon purchase,  \t\t\tyou'll be granted your own contract uplink embedded within the supplied tablet computer. Additionally, you'll be granted  \t\t\tstandard contractor gear to help with your mission - comes supplied with the tablet, specialised space suit, chameleon jumpsuit and mask,  \t\t\tagent card, specialised contractor baton, and three randomly selected low cost items. Can include otherwise unobtainable items.",
    "item": {
     "$type": "/obj/item/storage/box/syndicate/contract_kit"
    },
@@ -758,9 +706,7 @@
  "/datum/uplink_item/bundles_TC/firestarter": {
   "vars": {
    "name": "Spetsnaz Pyro bundle",
-   "desc": {
-    "$raw": "\"For systematic suppression of carbon lifeforms in close quarters: Contains a lethal New Russian backpack spray, Elite hardsuit,"
-   },
+   "desc": "For systematic suppression of carbon lifeforms in close quarters: Contains a lethal New Russian backpack spray, Elite hardsuit,  \t\t\tStechkin APS pistol, two magazines, a minibomb and a stimulant syringe.  \t\t\tOrder NOW and comrade Boris will throw in an extra tracksuit.",
    "item": {
     "$type": "/obj/item/storage/backpack/duffelbag/syndie/firestarter"
    },
@@ -776,9 +722,7 @@
  "/datum/uplink_item/bundles_TC/medical": {
   "vars": {
    "name": "Medical bundle",
-   "desc": {
-    "$raw": "\"The support specialist: Aid your fellow operatives with this medical bundle. Contains a tactical medkit,"
-   },
+   "desc": "The support specialist: Aid your fellow operatives with this medical bundle. Contains a tactical medkit,  \t\t\ta Donksoft LMG, a box of riot darts and a pair of magboots to rescue your friends in no-gravity environments.",
    "item": {
     "$type": "/obj/item/storage/backpack/duffelbag/syndie/med/medicalbundle"
    },
@@ -805,9 +749,7 @@
  "/datum/uplink_item/bundles_TC/sniper": {
   "vars": {
    "name": "Sniper bundle",
-   "desc": {
-    "$raw": "\"Elegant and refined: Contains a collapsed sniper rifle in an expensive carrying case,"
-   },
+   "desc": "Elegant and refined: Contains a collapsed sniper rifle in an expensive carrying case,  \t\t\ttwo soporific knockout magazines, a free surplus suppressor, and a sharp-looking tactical turtleneck suit.  \t\t\tWe'll throw in a free red tie if you order NOW.",
    "item": {
     "$type": "/obj/item/storage/briefcase/sniperbundle"
    },
@@ -823,9 +765,7 @@
  "/datum/uplink_item/bundles_TC/surplus": {
   "vars": {
    "name": "Syndicate Surplus Crate",
-   "desc": {
-    "$raw": "\"A dusty crate from the back of the Syndicate warehouse. Rumored to contain a valuable assortment of items,"
-   },
+   "desc": "A dusty crate from the back of the Syndicate warehouse. Rumored to contain a valuable assortment of items,  \t\t\tbut you never know. Contents are sorted to always be worth 50 TC.",
    "item": {
     "$type": "/obj/structure/closet/crate"
    },
@@ -846,9 +786,7 @@
  "/datum/uplink_item/bundles_TC/surplus/super": {
   "vars": {
    "name": "Super Surplus Crate",
-   "desc": {
-    "$raw": "\"A dusty SUPER-SIZED from the back of the Syndicate warehouse. Rumored to contain a valuable assortment of items,"
-   },
+   "desc": "A dusty SUPER-SIZED from the back of the Syndicate warehouse. Rumored to contain a valuable assortment of items,  \t\t\tbut you never know. Contents are sorted to always be worth 125 TC.",
    "cost": 40,
    "playerMinimum": 40,
    "startingCrateValue": 125
@@ -898,9 +836,7 @@
  "/datum/uplink_item/dangerous/bananashield": {
   "vars": {
    "name": "Bananium Energy Shield",
-   "desc": {
-    "$raw": "\"A clown's most powerful defensive weapon, this personal shield provides near immunity to ranged energy attacks"
-   },
+   "desc": "A clown's most powerful defensive weapon, this personal shield provides near immunity to ranged energy attacks  \t\tby bouncing them back at the ones who fired them. It can also be thrown to bounce off of people, slipping them,  \t\tand returning to you even if you miss. WARNING: DO NOT ATTEMPT TO STAND ON SHIELD WHILE DEPLOYED, EVEN IF WEARING ANTI-SLIP SHOES.",
    "item": {
     "$type": "/obj/item/shield/energy/bananium"
    },
@@ -917,9 +853,7 @@
  "/datum/uplink_item/dangerous/bioterror": {
   "vars": {
    "name": "Biohazardous Chemical Sprayer",
-   "desc": {
-    "$raw": "\"A handheld chemical sprayer that allows a wide dispersal of selected chemicals. Especially tailored by the Tiger"
-   },
+   "desc": "A handheld chemical sprayer that allows a wide dispersal of selected chemicals. Especially tailored by the Tiger  \t\t\tCooperative, the deadly blend it comes stocked with will disorient, damage, and disable your foes...  \t\t\tUse with extreme caution, to prevent exposure to yourself and your fellow operatives.",
    "item": {
     "$type": "/obj/item/reagent_containers/spray/chemsprayer/bioterror"
    },
@@ -955,9 +889,7 @@
  "/datum/uplink_item/dangerous/carbine": {
   "vars": {
    "name": "M-90gl Carbine",
-   "desc": {
-    "$raw": "\"A fully-loaded, specialized three-round burst carbine that fires 5.56mm ammunition from a 30 round magazine"
-   },
+   "desc": "A fully-loaded, specialized three-round burst carbine that fires 5.56mm ammunition from a 30 round magazine  \t\t\twith a toggleable 40mm underbarrel grenade launcher.",
    "item": {
     "$type": "/obj/item/gun/ballistic/automatic/m90"
    },
@@ -974,9 +906,7 @@
  "/datum/uplink_item/dangerous/clownsword": {
   "vars": {
    "name": "Bananium Energy Sword",
-   "desc": {
-    "$raw": "\"An energy sword that deals no damage, but will slip anyone it contacts, be it by melee attack, thrown"
-   },
+   "desc": "An energy sword that deals no damage, but will slip anyone it contacts, be it by melee attack, thrown  \timpact, or just stepping on it. Beware friendly fire, as even anti-slip shoes will not protect against it.",
    "item": {
     "$type": "/obj/item/melee/transforming/energy/sword/bananium"
    },
@@ -993,9 +923,7 @@
  "/datum/uplink_item/dangerous/doublesword": {
   "vars": {
    "name": "Double-Bladed Energy Sword",
-   "desc": {
-    "$raw": "\"The double-bladed energy sword does slightly more damage than a standard energy sword and will deflect"
-   },
+   "desc": "The double-bladed energy sword does slightly more damage than a standard energy sword and will deflect  \t\t\tall energy projectiles, but requires two hands to wield.",
    "item": {
     "$type": "/obj/item/twohanded/dualsaber"
    },
@@ -1012,9 +940,7 @@
  "/datum/uplink_item/dangerous/flamethrower": {
   "vars": {
    "name": "Flamethrower",
-   "desc": {
-    "$raw": "\"A flamethrower, fueled by a portion of highly flammable biotoxins stolen previously from Nanotrasen"
-   },
+   "desc": "A flamethrower, fueled by a portion of highly flammable biotoxins stolen previously from Nanotrasen  \t\t\tstations. Make a statement by roasting the filth in their own greed. Use with caution.",
    "item": {
     "$type": "/obj/item/flamethrower/full/tank"
    },
@@ -1031,9 +957,7 @@
  "/datum/uplink_item/dangerous/foammachinegun": {
   "vars": {
    "name": "Toy Machine Gun",
-   "desc": {
-    "$raw": "\"A fully-loaded Donksoft belt-fed machine gun. This weapon has a massive 50-round magazine of devastating"
-   },
+   "desc": "A fully-loaded Donksoft belt-fed machine gun. This weapon has a massive 50-round magazine of devastating  \t\t\triot grade darts, that can briefly incapacitate someone in just one volley.",
    "item": {
     "$type": "/obj/item/gun/ballistic/automatic/l6_saw/toy"
    },
@@ -1053,9 +977,7 @@
  "/datum/uplink_item/dangerous/foampistol": {
   "vars": {
    "name": "Toy Pistol with Riot Darts",
-   "desc": {
-    "$raw": "\"An innocent-looking toy pistol designed to fire foam darts. Comes loaded with riot-grade"
-   },
+   "desc": "An innocent-looking toy pistol designed to fire foam darts. Comes loaded with riot-grade  \t\t\tdarts effective at incapacitating a target.",
    "item": {
     "$type": "/obj/item/gun/ballistic/automatic/toy/pistol/riot"
    },
@@ -1087,9 +1009,7 @@
  "/datum/uplink_item/dangerous/guardian": {
   "vars": {
    "name": "Holoparasites",
-   "desc": {
-    "$raw": "\"Though capable of near sorcerous feats via use of hardlight holograms and nanomachines, they require an"
-   },
+   "desc": "Though capable of near sorcerous feats via use of hardlight holograms and nanomachines, they require an  \t\t\torganic host as a home base and source of fuel. Holoparasites come in various types and share damage with their host.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/guardian"
    },
@@ -1111,9 +1031,7 @@
  "/datum/uplink_item/dangerous/machinegun": {
   "vars": {
    "name": "L6 Squad Automatic Weapon",
-   "desc": {
-    "$raw": "\"A fully-loaded Aussec Armoury belt-fed machine gun."
-   },
+   "desc": "A fully-loaded Aussec Armoury belt-fed machine gun.  \t\t\tThis deadly weapon has a massive 50-round magazine of devastating 7.12x82mm ammunition.",
    "item": {
     "$type": "/obj/item/gun/ballistic/automatic/l6_saw"
    },
@@ -1147,9 +1065,7 @@
  "/datum/uplink_item/dangerous/pistol": {
   "vars": {
    "name": "Stechkin Pistol",
-   "desc": {
-    "$raw": "\"A small, easily concealable handgun that uses 10mm auto rounds in 8-round magazines and is compatible"
-   },
+   "desc": "A small, easily concealable handgun that uses 10mm auto rounds in 8-round magazines and is compatible  \t\t\twith suppressors.",
    "item": {
     "$type": "/obj/item/gun/ballistic/automatic/pistol"
    },
@@ -1165,9 +1081,7 @@
  "/datum/uplink_item/dangerous/powerfist": {
   "vars": {
    "name": "Power Fist",
-   "desc": {
-    "$raw": "\"The power-fist is a metal gauntlet with a built-in piston-ram powered by an external gas supply."
-   },
+   "desc": "The power-fist is a metal gauntlet with a built-in piston-ram powered by an external gas supply. \t\t\tUpon hitting a target, the piston-ram will extend forward to make contact for some serious damage.  \t\t\tUsing a wrench on the piston valve will allow you to tweak the amount of gas used per punch to  \t\t\tdeal extra damage and hit targets further. Use a screwdriver to take out any attached tanks.",
    "item": {
     "$type": "/obj/item/melee/powerfist"
    },
@@ -1189,9 +1103,7 @@
  "/datum/uplink_item/dangerous/rawketlawnchair": {
   "vars": {
    "name": "84mm Rocket Propelled Grenade Launcher",
-   "desc": {
-    "$raw": "\"A reusable rocket propelled grenade launcher preloaded with a low-yield 84mm HE round."
-   },
+   "desc": "A reusable rocket propelled grenade launcher preloaded with a low-yield 84mm HE round.  \t\tGuaranteed to send your target out with a bang or your money back!",
    "item": {
     "$type": "/obj/item/gun/ballistic/rocketlauncher"
    },
@@ -1225,9 +1137,7 @@
  "/datum/uplink_item/dangerous/shield": {
   "vars": {
    "name": "Energy Shield",
-   "desc": {
-    "$raw": "\"An incredibly useful personal shield projector, capable of reflecting energy projectiles and defending"
-   },
+   "desc": "An incredibly useful personal shield projector, capable of reflecting energy projectiles and defending  \t\t\tagainst other attacks. Pair with an Energy Sword for a killer combination.",
    "item": {
     "$type": "/obj/item/shield/energy"
    },
@@ -1244,9 +1154,7 @@
  "/datum/uplink_item/dangerous/shotgun": {
   "vars": {
    "name": "Bulldog Shotgun",
-   "desc": {
-    "$raw": "\"A fully-loaded semi-automatic drum-fed shotgun. Compatible with all 12g rounds. Designed for close"
-   },
+   "desc": "A fully-loaded semi-automatic drum-fed shotgun. Compatible with all 12g rounds. Designed for close  \t\t\tquarter anti-personnel engagements.",
    "item": {
     "$type": "/obj/item/gun/ballistic/shotgun/bulldog"
    },
@@ -1263,9 +1171,7 @@
  "/datum/uplink_item/dangerous/smg": {
   "vars": {
    "name": "C-20r Submachine Gun",
-   "desc": {
-    "$raw": "\"A fully-loaded Scarborough Arms bullpup submachine gun. The C-20r fires .45 rounds with a"
-   },
+   "desc": "A fully-loaded Scarborough Arms bullpup submachine gun. The C-20r fires .45 rounds with a  \t\t\t24-round magazine and is compatible with suppressors.",
    "item": {
     "$type": "/obj/item/gun/ballistic/automatic/c20r"
    },
@@ -1299,9 +1205,7 @@
  "/datum/uplink_item/dangerous/sword": {
   "vars": {
    "name": "Energy Sword",
-   "desc": {
-    "$raw": "\"The energy sword is an edged weapon with a blade of pure energy. The sword is small enough to be"
-   },
+   "desc": "The energy sword is an edged weapon with a blade of pure energy. The sword is small enough to be  \t\t\tpocketed when inactive. Activating it produces a loud, distinctive noise.",
    "item": {
     "$type": "/obj/item/melee/transforming/energy/sword/saber"
    },
@@ -1317,9 +1221,7 @@
  "/datum/uplink_item/dangerous/throwingweapons": {
   "vars": {
    "name": "Box of Throwing Weapons",
-   "desc": {
-    "$raw": "\"A box of shurikens and reinforced bolas from ancient Earth martial arts. They are highly effective"
-   },
+   "desc": "A box of shurikens and reinforced bolas from ancient Earth martial arts. They are highly effective  \t\t\tthrowing weapons. The bolas can knock a target down and the shurikens will embed into limbs.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/throwing_weapons"
    },
@@ -1357,9 +1259,7 @@
  "/datum/uplink_item/device_tools/binary": {
   "vars": {
    "name": "Binary Translator Key",
-   "desc": {
-    "$raw": "\"A key that, when inserted into a radio headset, allows you to listen to and talk with silicon-based lifeforms,"
-   },
+   "desc": "A key that, when inserted into a radio headset, allows you to listen to and talk with silicon-based lifeforms,  \t\t\tsuch as AI units and cyborgs, over their private binary channel. Caution should  \t\t\tbe taken while doing this, as unless they are allied with you, they are programmed to report such intrusions.",
    "item": {
     "$type": "/obj/item/encryptionkey/binary"
    },
@@ -1372,9 +1272,7 @@
  "/datum/uplink_item/device_tools/briefcase_launchpad": {
   "vars": {
    "name": "Briefcase Launchpad",
-   "desc": {
-    "$raw": "\"A briefcase containing a launchpad, a device able to teleport items and people to and from targets up to eight tiles away from the briefcase."
-   },
+   "desc": "A briefcase containing a launchpad, a device able to teleport items and people to and from targets up to eight tiles away from the briefcase.  \t\t\tAlso includes a remote control, disguised as an ordinary folder. Touch the briefcase with the remote to link it.",
    "surplus": 0,
    "item": {
     "$type": "/obj/item/storage/briefcase/launchpad"
@@ -1386,9 +1284,7 @@
  "/datum/uplink_item/device_tools/camera_bug": {
   "vars": {
    "name": "Camera Bug",
-   "desc": {
-    "$raw": "\"Enables you to view all cameras on the main network, set up motion alerts and track a target."
-   },
+   "desc": "Enables you to view all cameras on the main network, set up motion alerts and track a target.  \t\t\tBugging cameras allows you to disable them remotely.",
    "item": {
     "$type": "/obj/item/camera_bug"
    },
@@ -1400,9 +1296,7 @@
  "/datum/uplink_item/device_tools/cutouts": {
   "vars": {
    "name": "Adaptive Cardboard Cutouts",
-   "desc": {
-    "$raw": "\"These cardboard cutouts are coated with a thin material that prevents discoloration and makes the images on them appear more lifelike."
-   },
+   "desc": "These cardboard cutouts are coated with a thin material that prevents discoloration and makes the images on them appear more lifelike.  \t\t\tThis pack contains three as well as a crayon for changing their appearances.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/cutouts"
    },
@@ -1414,9 +1308,7 @@
  "/datum/uplink_item/device_tools/emag": {
   "vars": {
    "name": "Cryptographic Sequencer",
-   "desc": {
-    "$raw": "\"The cryptographic sequencer, electromagnetic card, or emag, is a small card that unlocks hidden functions"
-   },
+   "desc": "The cryptographic sequencer, electromagnetic card, or emag, is a small card that unlocks hidden functions  \t\t\tin electronic devices, subverts intended functions, and easily breaks security mechanisms.",
    "item": {
     "$type": "/obj/item/card/emag"
    },
@@ -1427,9 +1319,7 @@
  "/datum/uplink_item/device_tools/encryptionkey": {
   "vars": {
    "name": "Syndicate Encryption Key",
-   "desc": {
-    "$raw": "\"A key that, when inserted into a radio headset, allows you to listen to all station department channels"
-   },
+   "desc": "A key that, when inserted into a radio headset, allows you to listen to all station department channels  \t\t\tas well as talk on an encrypted Syndicate channel with other agents that have the same key.",
    "item": {
     "$type": "/obj/item/encryptionkey/syndicate"
    },
@@ -1463,9 +1353,7 @@
  "/datum/uplink_item/device_tools/fakenucleardisk": {
   "vars": {
    "name": "Decoy Nuclear Authentication Disk",
-   "desc": {
-    "$raw": "\"It's just a normal disk. Visually it's identical to the real deal, but it won't hold up under closer scrutiny by the Captain."
-   },
+   "desc": "It's just a normal disk. Visually it's identical to the real deal, but it won't hold up under closer scrutiny by the Captain.  \t\t\tDon't try to give this to us to complete your objective, we know better!",
    "item": {
     "$type": "/obj/item/disk/nuclear/fake"
    },
@@ -1477,9 +1365,7 @@
  "/datum/uplink_item/device_tools/frame": {
   "vars": {
    "name": "F.R.A.M.E. PDA Cartridge",
-   "desc": {
-    "$raw": "\"When inserted into a personal digital assistant, this cartridge gives you five PDA viruses which"
-   },
+   "desc": "When inserted into a personal digital assistant, this cartridge gives you five PDA viruses which  \t\t\twhen used cause the targeted PDA to become a new uplink with zero TCs, and immediately become unlocked.  \t\t\tYou will receive the unlock code upon activating the virus, and the new uplink may be charged with  \t\t\ttelecrystals normally.",
    "item": {
     "$type": "/obj/item/cartridge/virus/frame"
    },
@@ -1491,9 +1377,7 @@
  "/datum/uplink_item/device_tools/hacked_module": {
   "vars": {
    "name": "Hacked AI Law Upload Module",
-   "desc": {
-    "$raw": "\"When used with an upload console, this module allows you to upload priority laws to an artificial intelligence."
-   },
+   "desc": "When used with an upload console, this module allows you to upload priority laws to an artificial intelligence.  \t\t\tBe careful with wording, as artificial intelligences may look for loopholes to exploit.",
    "item": {
     "$type": "/obj/item/aiModule/syndicate"
    },
@@ -1515,9 +1399,7 @@
  "/datum/uplink_item/device_tools/magboots": {
   "vars": {
    "name": "Blood-Red Magboots",
-   "desc": {
-    "$raw": "\"A pair of magnetic boots with a Syndicate paintjob that assist with freer movement in space or on-station"
-   },
+   "desc": "A pair of magnetic boots with a Syndicate paintjob that assist with freer movement in space or on-station  \t\t\tduring gravitational generator failures. These reverse-engineered knockoffs of Nanotrasen's  \t\t\t'Advanced Magboots' slow you down in simulated-gravity environments much like the standard issue variety.",
    "item": {
     "$type": "/obj/item/clothing/shoes/magboots/syndie"
    },
@@ -1536,9 +1418,7 @@
  "/datum/uplink_item/device_tools/medgun": {
   "vars": {
    "name": "Medbeam Gun",
-   "desc": {
-    "$raw": "\"A wonder of Syndicate engineering, the Medbeam gun, or Medi-Gun enables a medic to keep his fellow"
-   },
+   "desc": "A wonder of Syndicate engineering, the Medbeam gun, or Medi-Gun enables a medic to keep his fellow  \t\t\toperatives in the fight, even while under fire. Don't cross the streams!",
    "item": {
     "$type": "/obj/item/gun/medbeam"
    },
@@ -1557,9 +1437,7 @@
  "/datum/uplink_item/device_tools/medkit": {
   "vars": {
    "name": "Syndicate Combat Medic Kit",
-   "desc": {
-    "$raw": "\"This first aid kit is a suspicious brown and red. Included is a combat stimulant injector"
-   },
+   "desc": "This first aid kit is a suspicious brown and red. Included is a combat stimulant injector  \t\t\tfor rapid healing, a medical night vision HUD for quick identification of injured personnel,  \t\t\tand other supplies helpful for a field medic.",
    "item": {
     "$type": "/obj/item/storage/firstaid/tactical"
    },
@@ -1592,9 +1470,7 @@
    "item": {
     "$type": "/obj/item/slimepotion/slime/sentience/nuclear"
    },
-   "desc": {
-    "$raw": "\"A potion recovered at great risk by undercover Syndicate operatives and then subsequently modified with Syndicate technology."
-   },
+   "desc": "A potion recovered at great risk by undercover Syndicate operatives and then subsequently modified with Syndicate technology.  \t\t\tUsing it will make any animal sentient, and bound to serve you, as well as implanting an internal radio for communication and an internal ID card for opening doors.",
    "cost": 4,
    "includeModes": [
     {
@@ -1611,9 +1487,7 @@
  "/datum/uplink_item/device_tools/powersink": {
   "vars": {
    "name": "Power Sink",
-   "desc": {
-    "$raw": "\"When screwed to wiring attached to a power grid and activated, this large device lights up and places excessive"
-   },
+   "desc": "When screwed to wiring attached to a power grid and activated, this large device lights up and places excessive  \t\t\tload on the grid, causing a station-wide blackout. The sink is large and cannot be stored in most  \t\t\ttraditional bags and boxes. Caution: Will explode if the powernet contains sufficient amounts of energy.",
    "item": {
     "$type": "/obj/item/powersink"
    },
@@ -1624,9 +1498,7 @@
  "/datum/uplink_item/device_tools/rad_laser": {
   "vars": {
    "name": "Radioactive Microlaser",
-   "desc": {
-    "$raw": "\"A radioactive microlaser disguised as a standard Nanotrasen health analyzer. When used, it emits a"
-   },
+   "desc": "A radioactive microlaser disguised as a standard Nanotrasen health analyzer. When used, it emits a  \t\t\tpowerful burst of radiation, which, after a short delay, can incapacitate all but the most protected  \t\t\tof humanoids. It has two settings: intensity, which controls the power of the radiation,  \t\t\tand wavelength, which controls the delay before the effect kicks in.",
    "item": {
     "$type": "/obj/item/healthanalyzer/rad_laser"
    },
@@ -1637,9 +1509,7 @@
  "/datum/uplink_item/device_tools/singularity_beacon": {
   "vars": {
    "name": "Power Beacon",
-   "desc": {
-    "$raw": "\"When screwed to wiring attached to an electric grid and activated, this large device pulls any"
-   },
+   "desc": "When screwed to wiring attached to an electric grid and activated, this large device pulls any  \t\t\tactive gravitational singularities or tesla balls towards it. This will not work when the engine is still  \t\t\tin containment. Because of its size, it cannot be carried. Ordering this  \t\t\tsends you a small beacon that will teleport the larger beacon to your location upon activation.",
    "item": {
     "$type": "/obj/item/sbeacondrop"
    },
@@ -1650,9 +1520,7 @@
  "/datum/uplink_item/device_tools/soap": {
   "vars": {
    "name": "Syndicate Soap",
-   "desc": {
-    "$raw": "\"A sinister-looking surfactant used to clean blood stains to hide murders and prevent DNA analysis."
-   },
+   "desc": "A sinister-looking surfactant used to clean blood stains to hide murders and prevent DNA analysis.  \t\t\tYou can also drop it underfoot to slip people.",
    "item": {
     "$type": "/obj/item/soap/syndie"
    },
@@ -1664,9 +1532,7 @@
  "/datum/uplink_item/device_tools/stimpack": {
   "vars": {
    "name": "Stimpack",
-   "desc": {
-    "$raw": "\"Stimpacks, the tool of many great heroes, make you nearly immune to stuns and knockdowns for about"
-   },
+   "desc": "Stimpacks, the tool of many great heroes, make you nearly immune to stuns and knockdowns for about  \t\t\t5 minutes after injection.",
    "item": {
     "$type": "/obj/item/reagent_containers/syringe/stimulants"
    },
@@ -1678,9 +1544,7 @@
  "/datum/uplink_item/device_tools/surgerybag": {
   "vars": {
    "name": "Syndicate Surgery Duffel Bag",
-   "desc": {
-    "$raw": "\"The Syndicate surgery duffel bag is a toolkit containing all surgery tools, surgical drapes,"
-   },
+   "desc": "The Syndicate surgery duffel bag is a toolkit containing all surgery tools, surgical drapes,  \t\t\ta Syndicate brand MMI, a straitjacket, and a muzzle.",
    "item": {
     "$type": "/obj/item/storage/backpack/duffelbag/syndie/surgery"
    },
@@ -1691,9 +1555,7 @@
  "/datum/uplink_item/device_tools/suspiciousphone": {
   "vars": {
    "name": "Protocol CRAB-17 Phone",
-   "desc": {
-    "$raw": "\"The Protocol CRAB-17 Phone, a phone borrowed from an unknown third party, it can be used to crash the space market, funneling the losses of the crew to your bank account."
-   },
+   "desc": "The Protocol CRAB-17 Phone, a phone borrowed from an unknown third party, it can be used to crash the space market, funneling the losses of the crew to your bank account. \tThe crew can move their funds to a new banking site though, unless they HODL, in which case they deserve it.",
    "item": {
     "$type": "/obj/item/suspiciousphone"
    },
@@ -1706,9 +1568,7 @@
  "/datum/uplink_item/device_tools/syndietome": {
   "vars": {
    "name": "Syndicate Tome",
-   "desc": {
-    "$raw": "\"Using rare artifacts acquired at great cost, the Syndicate has reverse engineered"
-   },
+   "desc": "Using rare artifacts acquired at great cost, the Syndicate has reverse engineered  \t\t\tthe seemingly magical books of a certain cult. Though lacking the esoteric abilities  \t\t\tof the originals, these inferior copies are still quite useful, being able to provide  \t\t\tboth weal and woe on the battlefield, even if they do occasionally bite off a finger.",
    "item": {
     "$type": "/obj/item/storage/book/bible/syndicate"
    },
@@ -1719,9 +1579,7 @@
  "/datum/uplink_item/device_tools/thermal": {
   "vars": {
    "name": "Thermal Imaging Glasses",
-   "desc": {
-    "$raw": "\"These goggles can be turned to resemble common eyewear found throughout the station."
-   },
+   "desc": "These goggles can be turned to resemble common eyewear found throughout the station.  \t\t\tThey allow you to see organisms through walls by capturing the upper portion of the infrared light spectrum,  \t\t\temitted as heat and light by objects. Hotter objects, such as warm bodies, cybernetic organisms  \t\t\tand artificial intelligence cores emit more of this light than cooler objects like walls and airlocks.",
    "item": {
     "$type": "/obj/item/clothing/glasses/thermal/syndi"
    },
@@ -1732,9 +1590,7 @@
  "/datum/uplink_item/device_tools/toolbox": {
   "vars": {
    "name": "Full Syndicate Toolbox",
-   "desc": {
-    "$raw": "\"The Syndicate toolbox is a suspicious black and red. It comes loaded with a full tool set including a"
-   },
+   "desc": "The Syndicate toolbox is a suspicious black and red. It comes loaded with a full tool set including a  \t\t\tmultitool and combat gloves that are resistant to shocks and heat.",
    "item": {
     "$type": "/obj/item/storage/toolbox/syndicate"
    },
@@ -1757,9 +1613,7 @@
  "/datum/uplink_item/explosives/bioterrorfoam": {
   "vars": {
    "name": "Bioterror Foam Grenade",
-   "desc": {
-    "$raw": "\"A powerful chemical foam grenade which creates a deadly torrent of foam that will mute, blind, confuse,"
-   },
+   "desc": "A powerful chemical foam grenade which creates a deadly torrent of foam that will mute, blind, confuse,  \t\t\tmutate, and irritate carbon lifeforms. Specially brewed by Tiger Cooperative chemical weapons specialists  \t\t\tusing additional spore toxin. Ensure suit is sealed before use.",
    "item": {
     "$type": "/obj/item/grenade/chem_grenade/bioterrorfoam"
    },
@@ -1779,9 +1633,7 @@
  "/datum/uplink_item/explosives/bombanana": {
   "vars": {
    "name": "Bombanana",
-   "desc": {
-    "$raw": "\"A banana with an explosive taste! discard the peel quickly, as it will explode with the force of a Syndicate minibomb"
-   },
+   "desc": "A banana with an explosive taste! discard the peel quickly, as it will explode with the force of a Syndicate minibomb  \t\ta few seconds after the banana is eaten.",
    "item": {
     "$type": "/obj/item/reagent_containers/food/snacks/grown/banana/bombanana"
    },
@@ -1798,9 +1650,7 @@
  "/datum/uplink_item/explosives/buzzkill": {
   "vars": {
    "name": "Buzzkill Grenade Box",
-   "desc": {
-    "$raw": "\"A box with three grenades that release a swarm of angry bees upon activation. These bees indiscriminately attack friend or foe"
-   },
+   "desc": "A box with three grenades that release a swarm of angry bees upon activation. These bees indiscriminately attack friend or foe  \t\t\twith random toxins. Courtesy of the BLF and Tiger Cooperative.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/bee_grenades"
    },
@@ -1820,9 +1670,7 @@
  "/datum/uplink_item/explosives/c4": {
   "vars": {
    "name": "Composition C-4",
-   "desc": {
-    "$raw": "\"C-4 is plastic explosive of the common variety Composition C. You can use it to breach walls, sabotage equipment, or connect"
-   },
+   "desc": "C-4 is plastic explosive of the common variety Composition C. You can use it to breach walls, sabotage equipment, or connect  \t\t\tan assembly to it in order to alter the way it detonates. It can be attached to almost all objects and has a modifiable timer with a  \t\t\tminimum setting of 10 seconds.",
    "item": {
     "$type": "/obj/item/grenade/c4"
    },
@@ -1845,9 +1693,7 @@
  "/datum/uplink_item/explosives/clown_bomb_clownops": {
   "vars": {
    "name": "Clown Bomb",
-   "desc": {
-    "$raw": "\"The Clown bomb is a hilarious device capable of massive pranks. It has an adjustable timer,"
-   },
+   "desc": "The Clown bomb is a hilarious device capable of massive pranks. It has an adjustable timer,  \t\t\twith a minimum of 60 seconds, and can be bolted to the floor with a wrench to prevent  \t\t\tmovement. The bomb is bulky and cannot be moved; upon ordering this item, a smaller beacon will be  \t\t\ttransported to you that will teleport the actual bomb to it upon activation. Note that this bomb can  \t\t\tbe defused, and some crew may attempt to do so.",
    "item": {
     "$type": "/obj/item/sbeacondrop/clownbomb"
    },
@@ -1864,9 +1710,7 @@
  "/datum/uplink_item/explosives/detomatix": {
   "vars": {
    "name": "Detomatix PDA Cartridge",
-   "desc": {
-    "$raw": "\"When inserted into a personal digital assistant, this cartridge gives you four opportunities to"
-   },
+   "desc": "When inserted into a personal digital assistant, this cartridge gives you four opportunities to  \t\t\tdetonate PDAs of crewmembers who have their message feature enabled.  \t\t\tThe concussive effect from the explosion will knock the recipient out for a short period, and deafen them for longer.",
    "item": {
     "$type": "/obj/item/cartridge/virus/syndicate"
    },
@@ -1878,9 +1722,7 @@
  "/datum/uplink_item/explosives/emp": {
   "vars": {
    "name": "EMP Grenades and Implanter Kit",
-   "desc": {
-    "$raw": "\"A box that contains five EMP grenades and an EMP implant with three uses. Useful to disrupt communications,"
-   },
+   "desc": "A box that contains five EMP grenades and an EMP implant with three uses. Useful to disrupt communications,  \t\t\tsecurity's energy weapons and silicon lifeforms when you're in a tight spot.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/emp"
    },
@@ -1908,9 +1750,7 @@
  "/datum/uplink_item/explosives/pizza_bomb": {
   "vars": {
    "name": "Pizza Bomb",
-   "desc": {
-    "$raw": "\"A pizza box with a bomb cunningly attached to the lid. The timer needs to be set by opening the box; afterwards,"
-   },
+   "desc": "A pizza box with a bomb cunningly attached to the lid. The timer needs to be set by opening the box; afterwards,  \t\t\topening the box again will trigger the detonation after the timer has elapsed. Comes with free pizza, for you or your target!",
    "item": {
     "$type": "/obj/item/pizzabox/bomb"
    },
@@ -1933,9 +1773,7 @@
  "/datum/uplink_item/explosives/syndicate_bomb": {
   "vars": {
    "name": "Syndicate Bomb",
-   "desc": {
-    "$raw": "\"The Syndicate bomb is a fearsome device capable of massive destruction. It has an adjustable timer,"
-   },
+   "desc": "The Syndicate bomb is a fearsome device capable of massive destruction. It has an adjustable timer,  \t\t\twith a minimum of 60 seconds, and can be bolted to the floor with a wrench to prevent  \t\t\tmovement. The bomb is bulky and cannot be moved; upon ordering this item, a smaller beacon will be  \t\t\ttransported to you that will teleport the actual bomb to it upon activation. Note that this bomb can  \t\t\tbe defused, and some crew may attempt to do so.  \t\t\tThe bomb core can be pried out and manually detonated with other explosives.",
    "item": {
     "$type": "/obj/item/sbeacondrop/bomb"
    },
@@ -1946,9 +1784,7 @@
  "/datum/uplink_item/explosives/syndicate_detonator": {
   "vars": {
    "name": "Syndicate Detonator",
-   "desc": {
-    "$raw": "\"The Syndicate detonator is a companion device to the Syndicate bomb. Simply press the included button"
-   },
+   "desc": "The Syndicate detonator is a companion device to the Syndicate bomb. Simply press the included button  \t\t\tand an encrypted radio frequency will instruct all live Syndicate bombs to detonate.  \t\t\tUseful for when speed matters or you wish to synchronize multiple bomb blasts. Be sure to stand clear of  \t\t\tthe blast radius before using the detonator.",
    "item": {
     "$type": "/obj/item/syndicatedetonator"
    },
@@ -1967,9 +1803,7 @@
  "/datum/uplink_item/explosives/syndicate_minibomb": {
   "vars": {
    "name": "Syndicate Minibomb",
-   "desc": {
-    "$raw": "\"The minibomb is a grenade with a five-second fuse. Upon detonation, it will create a small hull breach"
-   },
+   "desc": "The minibomb is a grenade with a five-second fuse. Upon detonation, it will create a small hull breach  \t\t\tin addition to dealing high amounts of damage to nearby personnel.",
    "item": {
     "$type": "/obj/item/grenade/syndieminibomb"
    },
@@ -1985,9 +1819,7 @@
  "/datum/uplink_item/explosives/tearstache": {
   "vars": {
    "name": "Teachstache Grenade",
-   "desc": {
-    "$raw": "\"A teargas grenade that launches sticky moustaches onto the face of anyone not wearing a clown or mime mask. The moustaches will"
-   },
+   "desc": "A teargas grenade that launches sticky moustaches onto the face of anyone not wearing a clown or mime mask. The moustaches will  \t\tremain attached to the face of all targets for one minute, preventing the use of breath masks and other such devices.",
    "item": {
     "$type": "/obj/item/grenade/chem_grenade/teargas/moustache"
    },
@@ -2004,9 +1836,7 @@
  "/datum/uplink_item/explosives/virus_grenade": {
   "vars": {
    "name": "Fungal Tuberculosis Grenade",
-   "desc": {
-    "$raw": "\"A primed bio-grenade packed into a compact box. Comes with five Bio Virus Antidote Kit (BVAK)"
-   },
+   "desc": "A primed bio-grenade packed into a compact box. Comes with five Bio Virus Antidote Kit (BVAK)  \t\t\tautoinjectors for rapid application on up to two targets each, a syringe, and a bottle containing  \t\t\tthe BVAK solution.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/tuberculosisgrenade"
    },
@@ -2027,9 +1857,7 @@
  "/datum/uplink_item/explosives/viscerators": {
   "vars": {
    "name": "Viscerator Delivery Grenade",
-   "desc": {
-    "$raw": "\"A unique grenade that deploys a swarm of viscerators upon activation, which will chase down and shred"
-   },
+   "desc": "A unique grenade that deploys a swarm of viscerators upon activation, which will chase down and shred  \t\t\tany non-operatives in the area.",
    "item": {
     "$type": "/obj/item/grenade/spawnergrenade/manhacks"
    },
@@ -2049,9 +1877,7 @@
  "/datum/uplink_item/explosives/x4bag": {
   "vars": {
    "name": "Bag of X-4 explosives",
-   "desc": {
-    "$raw": "\"Contains 3 X-4 shaped plastic explosives. Similar to C4, but with a stronger blast that is directional instead of circular."
-   },
+   "desc": "Contains 3 X-4 shaped plastic explosives. Similar to C4, but with a stronger blast that is directional instead of circular.  \t\t\tX-4 can be placed on a solid surface, such as a wall or window, and it will blast through the wall, injuring anything on the opposite side, while being safer to the user.  \t\t\tFor when you want a controlled explosion that leaves a wider, deeper, hole.",
    "item": {
     "$type": "/obj/item/storage/backpack/duffelbag/syndie/x4"
    },
@@ -2070,9 +1896,7 @@
  "/datum/uplink_item/implants/adrenal": {
   "vars": {
    "name": "Adrenal Implant",
-   "desc": {
-    "$raw": "\"An implant injected into the body, and later activated at the user's will. It will inject a chemical"
-   },
+   "desc": "An implant injected into the body, and later activated at the user's will. It will inject a chemical  \t\t\tcocktail which removes all incapacitating effects, lets the user run faster and has a mild healing effect.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/imp_adrenal"
    },
@@ -2101,9 +1925,7 @@
  "/datum/uplink_item/implants/freedom": {
   "vars": {
    "name": "Freedom Implant",
-   "desc": {
-    "$raw": "\"An implant injected into the body and later activated at the user's will. It will attempt to free the"
-   },
+   "desc": "An implant injected into the body and later activated at the user's will. It will attempt to free the  \t\t\tuser from common restraints such as handcuffs.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/imp_freedom"
    },
@@ -2114,9 +1936,7 @@
  "/datum/uplink_item/implants/macrobomb": {
   "vars": {
    "name": "Macrobomb Implant",
-   "desc": {
-    "$raw": "\"An implant injected into the body, and later activated either manually or automatically upon death."
-   },
+   "desc": "An implant injected into the body, and later activated either manually or automatically upon death.  \t\t\tUpon death, releases a massive explosion that will wipe out everything nearby.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/imp_macrobomb"
    },
@@ -2133,9 +1953,7 @@
  "/datum/uplink_item/implants/microbomb": {
   "vars": {
    "name": "Microbomb Implant",
-   "desc": {
-    "$raw": "\"An implant injected into the body, and later activated either manually or automatically upon death."
-   },
+   "desc": "An implant injected into the body, and later activated either manually or automatically upon death.  \t\t\tThe more implants inside of you, the higher the explosive power.  \t\t\tThis will permanently destroy your body, however.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/imp_microbomb"
    },
@@ -2151,9 +1969,7 @@
  "/datum/uplink_item/implants/radio": {
   "vars": {
    "name": "Internal Syndicate Radio Implant",
-   "desc": {
-    "$raw": "\"An implant injected into the body, allowing the use of an internal Syndicate radio."
-   },
+   "desc": "An implant injected into the body, allowing the use of an internal Syndicate radio.  \t\t\tUsed just like a regular headset, but can be disabled to use external headsets normally and to avoid detection.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/imp_radio"
    },
@@ -2182,9 +1998,7 @@
  "/datum/uplink_item/implants/stealthimplant": {
   "vars": {
    "name": "Stealth Implant",
-   "desc": {
-    "$raw": "\"This one-of-a-kind implant will make you almost invisible if you play your cards right."
-   },
+   "desc": "This one-of-a-kind implant will make you almost invisible if you play your cards right.  \t\t\tOn activation, it will conceal you inside a chameleon cardboard box that is only revealed once someone bumps into it.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/imp_stealth"
    },
@@ -2195,9 +2009,7 @@
  "/datum/uplink_item/implants/storage": {
   "vars": {
    "name": "Storage Implant",
-   "desc": {
-    "$raw": "\"An implant injected into the body, and later activated at the user's will. It will open a small bluespace"
-   },
+   "desc": "An implant injected into the body, and later activated at the user's will. It will open a small bluespace  \t\t\tpocket capable of storing two regular-sized items.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/imp_storage"
    },
@@ -2225,9 +2037,7 @@
  "/datum/uplink_item/implants/uplink": {
   "vars": {
    "name": "Uplink Implant",
-   "desc": {
-    "$raw": "\"An implant injected into the body, and later activated at the user's will. Has no telecrystals and must be charged by the use of physical telecrystals."
-   },
+   "desc": "An implant injected into the body, and later activated at the user's will. Has no telecrystals and must be charged by the use of physical telecrystals.  \t\t\tUndetectable (except via surgery), and excellent for escaping confinement.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/imp_uplink"
    },
@@ -2272,9 +2082,7 @@
  "/datum/uplink_item/race_restricted/syndilamp": {
   "vars": {
    "name": "Extra-Bright Lantern",
-   "desc": {
-    "$raw": "\"We heard that moths such as yourself really like lamps, so we decided to grant you early access to a prototype"
-   },
+   "desc": "We heard that moths such as yourself really like lamps, so we decided to grant you early access to a prototype  \tSyndicate brand \"Extra-Bright Lantern™\". Enjoy.",
    "cost": 2,
    "item": {
     "$type": "/obj/item/flashlight/lantern/syndicate"
@@ -2318,9 +2126,7 @@
  "/datum/uplink_item/role_restricted/blastcannon": {
   "vars": {
    "name": "Blast Cannon",
-   "desc": {
-    "$raw": "\"A highly specialized weapon, the Blast Cannon is actually relatively simple. It contains an attachment for a tank transfer valve mounted to an angled pipe specially constructed"
-   },
+   "desc": "A highly specialized weapon, the Blast Cannon is actually relatively simple. It contains an attachment for a tank transfer valve mounted to an angled pipe specially constructed  \t\t\twithstand extreme pressure and temperatures, and has a mechanical trigger for triggering the transfer valve. Essentially, it turns the explosive force of a bomb into a narrow-angle  \t\t\tblast wave \"projectile\". Aspiring scientists may find this highly useful, as forcing the pressure shockwave into a narrow angle seems to be able to bypass whatever quirk of physics  \t\t\tdisallows explosive ranges above a certain distance, allowing for the device to use the theoretical yield of a transfer valve bomb, instead of the factual yield.",
    "item": {
     "$type": "/obj/item/gun/blastcannon"
    },
@@ -2335,9 +2141,7 @@
  "/datum/uplink_item/role_restricted/brainwash_disk": {
   "vars": {
    "name": "Brainwashing Surgery Program",
-   "desc": {
-    "$raw": "\"A disk containing the procedure to perform a brainwashing surgery, allowing you to implant an objective onto a target."
-   },
+   "desc": "A disk containing the procedure to perform a brainwashing surgery, allowing you to implant an objective onto a target.  \tInsert into an Operating Console to enable the procedure.",
    "item": {
     "$type": "/obj/item/disk/surgery/brainwashing"
    },
@@ -2368,9 +2172,7 @@
  "/datum/uplink_item/role_restricted/clown_bomb": {
   "vars": {
    "name": "Clown Bomb",
-   "desc": {
-    "$raw": "\"The Clown bomb is a hilarious device capable of massive pranks. It has an adjustable timer,"
-   },
+   "desc": "The Clown bomb is a hilarious device capable of massive pranks. It has an adjustable timer,  \t\t\twith a minimum of 60 seconds, and can be bolted to the floor with a wrench to prevent  \t\t\tmovement. The bomb is bulky and cannot be moved; upon ordering this item, a smaller beacon will be  \t\t\ttransported to you that will teleport the actual bomb to it upon activation. Note that this bomb can  \t\t\tbe defused, and some crew may attempt to do so.",
    "item": {
     "$type": "/obj/item/sbeacondrop/clownbomb"
    },
@@ -2384,9 +2186,7 @@
  "/datum/uplink_item/role_restricted/clowncar": {
   "vars": {
    "name": "Clown Car",
-   "desc": {
-    "$raw": "\"The Clown Car is the ultimate transportation method for any worthy clown!"
-   },
+   "desc": "The Clown Car is the ultimate transportation method for any worthy clown!  \t\t\tSimply insert your bikehorn and get in, and get ready to have the funniest ride of your life!  \t\t\tYou can ram any spacemen you come across and stuff them into your car, kidnapping them and locking them inside until  \t\t\tsomeone saves them or they manage to crawl out. Be sure not to ram into any walls or vending machines, as the springloaded seats  \t\t\tare very sensitive. Now with our included lube defense mechanism which will protect you against any angry shitcurity!  \t\t\tPremium features can be unlocked with a cryptographic sequencer!",
    "item": {
     "$type": "/obj/vehicle/sealed/car/clowncar"
    },
@@ -2400,9 +2200,7 @@
  "/datum/uplink_item/role_restricted/concealed_weapon_bay": {
   "vars": {
    "name": "Concealed Weapon Bay",
-   "desc": {
-    "$raw": "\"A modification for non-combat mechas that allows them to equip one piece of equipment designed for combat mechs."
-   },
+   "desc": "A modification for non-combat mechas that allows them to equip one piece of equipment designed for combat mechs.  \t\t\tIt also hides the equipped weapon from plain sight.  \t\t\tOnly one can fit on a mecha.",
    "item": {
     "$type": "/obj/item/mecha_parts/concealed_weapon_bay"
    },
@@ -2417,9 +2215,7 @@
  "/datum/uplink_item/role_restricted/explosive_hot_potato": {
   "vars": {
    "name": "Exploding Hot Potato",
-   "desc": {
-    "$raw": "\"A potato rigged with explosives. On activation, a special mechanism is activated that prevents it from being dropped."
-   },
+   "desc": "A potato rigged with explosives. On activation, a special mechanism is activated that prevents it from being dropped.  \t\t\tThe only way to get rid of it if you are holding it is to attack someone else with it, causing it to latch to that person instead.",
    "item": {
     "$type": "/obj/item/hot_potato/syndicate"
    },
@@ -2437,9 +2233,7 @@
  "/datum/uplink_item/role_restricted/ez_clean_bundle": {
   "vars": {
    "name": "EZ Clean Grenade Bundle",
-   "desc": {
-    "$raw": "\"A box with three cleaner grenades using the trademark Waffle Co. formula. Serves as a cleaner and causes acid damage to anyone standing nearby."
-   },
+   "desc": "A box with three cleaner grenades using the trademark Waffle Co. formula. Serves as a cleaner and causes acid damage to anyone standing nearby.  \t\t\tThe acid only affects carbon-based creatures.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/ez_clean"
    },
@@ -2454,9 +2248,7 @@
  "/datum/uplink_item/role_restricted/gorillacubes": {
   "vars": {
    "name": "Box of Gorilla Cubes",
-   "desc": {
-    "$raw": "\"A box with three Waffle Co. brand gorilla cubes. Eat big to get big."
-   },
+   "desc": "A box with three Waffle Co. brand gorilla cubes. Eat big to get big.  \t\t\tCaution: Product may rehydrate when exposed to water.",
    "item": {
     "$type": "/obj/item/storage/box/gorillacubes"
    },
@@ -2471,9 +2263,7 @@
  "/datum/uplink_item/role_restricted/haunted_magic_eightball": {
   "vars": {
    "name": "Haunted Magic Eightball",
-   "desc": {
-    "$raw": "\"Most magic eightballs are toys with dice inside. Although identical in appearance to the harmless toys, this occult device reaches into the spirit world to find its answers."
-   },
+   "desc": "Most magic eightballs are toys with dice inside. Although identical in appearance to the harmless toys, this occult device reaches into the spirit world to find its answers.  \t\t\tBe warned, that spirits are often capricious or just little assholes. To use, simply speak your question aloud, then begin shaking.",
    "item": {
     "$type": "/obj/item/toy/eightball/haunted"
    },
@@ -2488,9 +2278,7 @@
  "/datum/uplink_item/role_restricted/his_grace": {
   "vars": {
    "name": "His Grace",
-   "desc": {
-    "$raw": "\"An incredibly dangerous weapon recovered from a station overcome by the grey tide. Once activated, He will thirst for blood and must be used to kill to sate that thirst."
-   },
+   "desc": "An incredibly dangerous weapon recovered from a station overcome by the grey tide. Once activated, He will thirst for blood and must be used to kill to sate that thirst.  \tHis Grace grants gradual regeneration and complete stun immunity to His wielder, but be wary: if He gets too hungry, He will become impossible to drop and eventually kill you if not fed.  \tHowever, if left alone for long enough, He will fall back to slumber.  \tTo activate His Grace, simply unlatch Him.",
    "item": {
     "$type": "/obj/item/his_grace"
    },
@@ -2505,9 +2293,7 @@
  "/datum/uplink_item/role_restricted/magillitis_serum": {
   "vars": {
    "name": "Magillitis Serum Autoinjector",
-   "desc": {
-    "$raw": "\"A single-use autoinjector which contains an experimental serum that causes rapid muscular growth in Hominidae."
-   },
+   "desc": "A single-use autoinjector which contains an experimental serum that causes rapid muscular growth in Hominidae.  \t\t\tSide-affects may include hypertrichosis, violent outbursts, and an unending affinity for bananas.",
    "item": {
     "$type": "/obj/item/reagent_containers/hypospray/magillitis"
    },
@@ -2522,9 +2308,7 @@
  "/datum/uplink_item/role_restricted/mimery": {
   "vars": {
    "name": "Guide to Advanced Mimery Series",
-   "desc": {
-    "$raw": "\"The classical two part series on how to further hone your mime skills. Upon studying the series, the user should be able to make 3x1 invisible walls, and shoot bullets out of their fingers."
-   },
+   "desc": "The classical two part series on how to further hone your mime skills. Upon studying the series, the user should be able to make 3x1 invisible walls, and shoot bullets out of their fingers.  \t\t\tObviously only works for Mimes.",
    "cost": 12,
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/mimery"
@@ -2584,9 +2368,7 @@
  "/datum/uplink_item/role_restricted/pressure_mod": {
   "vars": {
    "name": "Kinetic Accelerator Pressure Mod",
-   "desc": {
-    "$raw": "\"A modification kit which allows Kinetic Accelerators to do greatly increased damage while indoors."
-   },
+   "desc": "A modification kit which allows Kinetic Accelerators to do greatly increased damage while indoors.  \t\t\tOccupies 35% mod capacity.",
    "item": {
     "$type": "/obj/item/borg/upgrade/modkit/indoors"
    },
@@ -2601,9 +2383,7 @@
  "/datum/uplink_item/role_restricted/reverse_bear_trap": {
   "vars": {
    "name": "Reverse Bear Trap",
-   "desc": {
-    "$raw": "\"An ingenious execution device worn on (or forced onto) the head. Arming it starts a 1-minute kitchen timer mounted on the bear trap. When it goes off, the trap's jaws will"
-   },
+   "desc": "An ingenious execution device worn on (or forced onto) the head. Arming it starts a 1-minute kitchen timer mounted on the bear trap. When it goes off, the trap's jaws will  \tviolently open, instantly killing anyone wearing it by tearing their jaws in half. To arm, attack someone with it while they're not wearing headgear, and you will force it onto their  \thead after three seconds uninterrupted.",
    "cost": 5,
    "item": {
     "$type": "/obj/item/reverse_bear_trap"
@@ -2617,9 +2397,7 @@
  "/datum/uplink_item/role_restricted/reverse_revolver": {
   "vars": {
    "name": "Reverse Revolver",
-   "desc": {
-    "$raw": "\"A revolver that always fires at its user. \\\"Accidentally\\\" drop your weapon, then watch as the greedy corporate pigs blow their own brains all over the wall."
-   },
+   "desc": "A revolver that always fires at its user. \"Accidentally\" drop your weapon, then watch as the greedy corporate pigs blow their own brains all over the wall.  \tThe revolver itself is actually real. Only clumsy people, and clowns, can fire it normally. Comes in a box of hugs. Honk.",
    "cost": 14,
    "item": {
     "$type": "/obj/item/storage/box/hug/reverse_revolver"
@@ -2633,9 +2411,7 @@
  "/datum/uplink_item/role_restricted/spider_injector": {
   "vars": {
    "name": "Australicus Slime Mutator",
-   "desc": {
-    "$raw": "\"Crikey mate, it's been a wild travel from the Australicus sector but we've managed to get"
-   },
+   "desc": "Crikey mate, it's been a wild travel from the Australicus sector but we've managed to get  \t\t\tsome special spider extract from the giant spiders down there. Use this injector on a gold slime core  \t\t\tto create a few of the same type of spiders we found on the planets over there. They're a bit tame until you  \t\t\talso give them a bit of sentience though.",
    "item": {
     "$type": "/obj/item/reagent_containers/syringe/spider_extract"
    },
@@ -2657,9 +2433,7 @@
  "/datum/uplink_item/stealthy_tools/agent_card": {
   "vars": {
    "name": "Agent Identification Card",
-   "desc": {
-    "$raw": "\"Agent cards prevent artificial intelligences from tracking the wearer, and can copy access"
-   },
+   "desc": "Agent cards prevent artificial intelligences from tracking the wearer, and can copy access  \t\t\tfrom other identification cards. The access is cumulative, so scanning one card does not erase the  \t\t\taccess gained from another. In addition, they can be forged to display a new assignment and name.  \t\t\tThis can be done an unlimited amount of times. Some Syndicate areas and devices can only be accessed  \t\t\twith these cards.",
    "item": {
     "$type": "/obj/item/card/id/syndicate"
    },
@@ -2670,9 +2444,7 @@
  "/datum/uplink_item/stealthy_tools/ai_detector": {
   "vars": {
    "name": "Artificial Intelligence Detector",
-   "desc": {
-    "$raw": "\"A functional multitool that turns red when it detects an artificial intelligence watching it, and can be"
-   },
+   "desc": "A functional multitool that turns red when it detects an artificial intelligence watching it, and can be  \t\t\tactivated to display their exact viewing location and nearby security camera blind spots. Knowing when  \t\t\tan artificial intelligence is watching you is useful for knowing when to maintain cover, and finding nearby  \t\t\tblind spots can help you identify escape routes.",
    "item": {
     "$type": "/obj/item/multitool/ai_detect"
    },
@@ -2683,9 +2455,7 @@
  "/datum/uplink_item/stealthy_tools/chameleon": {
   "vars": {
    "name": "Chameleon Kit",
-   "desc": {
-    "$raw": "\"A set of items that contain chameleon technology allowing you to disguise as pretty much anything on the station, and more!"
-   },
+   "desc": "A set of items that contain chameleon technology allowing you to disguise as pretty much anything on the station, and more!  \t\t\tDue to budget cuts, the shoes don't provide protection against slipping.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/chameleon"
    },
@@ -2701,9 +2471,7 @@
  "/datum/uplink_item/stealthy_tools/chameleon_proj": {
   "vars": {
    "name": "Chameleon Projector",
-   "desc": {
-    "$raw": "\"Projects an image across a user, disguising them as an object scanned with it, as long as they don't"
-   },
+   "desc": "Projects an image across a user, disguising them as an object scanned with it, as long as they don't  \t\t\tmove the projector from their hand. Disguised users move slowly, and projectiles pass over them.",
    "item": {
     "$type": "/obj/item/chameleon"
    },
@@ -2714,9 +2482,7 @@
  "/datum/uplink_item/stealthy_tools/codespeak_manual": {
   "vars": {
    "name": "Codespeak Manual",
-   "desc": {
-    "$raw": "\"Syndicate agents can be trained to use a series of codewords to convey complex information, which sounds like random concepts and drinks to anyone listening."
-   },
+   "desc": "Syndicate agents can be trained to use a series of codewords to convey complex information, which sounds like random concepts and drinks to anyone listening.  \t\t\tThis manual teaches you this Codespeak. You can also hit someone else with the manual in order to teach them. This is the deluxe edition, which has unlimited uses.",
    "item": {
     "$type": "/obj/item/codespeak_manual/unlimited"
    },
@@ -2727,9 +2493,7 @@
  "/datum/uplink_item/stealthy_tools/combatbananashoes": {
   "vars": {
    "name": "Combat Banana Shoes",
-   "desc": {
-    "$raw": "\"While making the wearer immune to most slipping attacks like regular combat clown shoes, these shoes"
-   },
+   "desc": "While making the wearer immune to most slipping attacks like regular combat clown shoes, these shoes  \t\tcan generate a large number of synthetic banana peels as the wearer walks, slipping up would-be pursuers. They also  \t\tsqueak significantly louder.",
    "item": {
     "$type": "/obj/item/clothing/shoes/clown_shoes/banana_shoes/combat"
    },
@@ -2746,9 +2510,7 @@
  "/datum/uplink_item/stealthy_tools/emplight": {
   "vars": {
    "name": "EMP Flashlight",
-   "desc": {
-    "$raw": "\"A small, self-recharging, short-ranged EMP device disguised as a working flashlight."
-   },
+   "desc": "A small, self-recharging, short-ranged EMP device disguised as a working flashlight.  \t\t\tUseful for disrupting headsets, cameras, doors, lockers and borgs during stealth operations.  \t\t\tAttacking a target with this flashlight will direct an EM pulse at it and consumes a charge.",
    "item": {
     "$type": "/obj/item/flashlight/emp"
    },
@@ -2771,9 +2533,7 @@
  "/datum/uplink_item/stealthy_tools/mulligan": {
   "vars": {
    "name": "Mulligan",
-   "desc": {
-    "$raw": "\"Screwed up and have security on your tail? This handy syringe will give you a completely new identity"
-   },
+   "desc": "Screwed up and have security on your tail? This handy syringe will give you a completely new identity  \t\t\tand appearance.",
    "item": {
     "$type": "/obj/item/reagent_containers/syringe/mulligan"
    },
@@ -2793,9 +2553,7 @@
  "/datum/uplink_item/stealthy_tools/smugglersatchel": {
   "vars": {
    "name": "Smuggler's Satchel",
-   "desc": {
-    "$raw": "\"This satchel is thin enough to be hidden in the gap between plating and tiling; great for stashing"
-   },
+   "desc": "This satchel is thin enough to be hidden in the gap between plating and tiling; great for stashing  \t\t\tyour stolen goods. Comes with a crowbar, a floor tile and some contraband inside.",
    "item": {
     "$type": "/obj/item/storage/backpack/satchel/flat/with_tools"
    },
@@ -2807,9 +2565,7 @@
  "/datum/uplink_item/stealthy_tools/syndigaloshes": {
   "vars": {
    "name": "No-Slip Chameleon Shoes",
-   "desc": {
-    "$raw": "\"These shoes will allow the wearer to run on wet floors and slippery objects without falling down."
-   },
+   "desc": "These shoes will allow the wearer to run on wet floors and slippery objects without falling down.  \t\t\tThey do not work on heavily lubricated surfaces.",
    "item": {
     "$type": "/obj/item/clothing/shoes/chameleon/noslip"
    },
@@ -2849,9 +2605,7 @@
  "/datum/uplink_item/stealthy_weapons/combatglovesplus": {
   "vars": {
    "name": "Combat Gloves Plus",
-   "desc": {
-    "$raw": "\"A pair of gloves that are fireproof and shock resistant, however unlike the regular Combat Gloves this one uses nanotechnology"
-   },
+   "desc": "A pair of gloves that are fireproof and shock resistant, however unlike the regular Combat Gloves this one uses nanotechnology  \t\t\tto learn the abilities of krav maga to the wearer.",
    "item": {
     "$type": "/obj/item/clothing/gloves/krav_maga/combatglovesplus"
    },
@@ -2891,9 +2645,7 @@
  "/datum/uplink_item/stealthy_weapons/crossbow": {
   "vars": {
    "name": "Miniature Energy Crossbow",
-   "desc": {
-    "$raw": "\"A short bow mounted across a tiller in miniature."
-   },
+   "desc": "A short bow mounted across a tiller in miniature.  \tSmall enough to fit into a pocket or slip into a bag unnoticed.  \tIt will synthesize and fire bolts tipped with a debilitating  \ttoxin that will damage and disorient targets, causing them to  \tslur as if inebriated. It can produce an infinite number  \tof bolts, but takes time to automatically recharge after each shot.",
    "item": {
     "$type": "/obj/item/gun/energy/kinetic_accelerator/crossbow"
    },
@@ -2910,9 +2662,7 @@
  "/datum/uplink_item/stealthy_weapons/dart_pistol": {
   "vars": {
    "name": "Dart Pistol",
-   "desc": {
-    "$raw": "\"A miniaturized version of a normal syringe gun. It is very quiet when fired and can fit into any"
-   },
+   "desc": "A miniaturized version of a normal syringe gun. It is very quiet when fired and can fit into any  \t\t\tspace a small item can.",
    "item": {
     "$type": "/obj/item/gun/syringe/syndicate"
    },
@@ -2924,9 +2674,7 @@
  "/datum/uplink_item/stealthy_weapons/dehy_carp": {
   "vars": {
    "name": "Dehydrated Space Carp",
-   "desc": {
-    "$raw": "\"Looks like a plush toy carp, but just add water and it becomes a real-life space carp! Activate in"
-   },
+   "desc": "Looks like a plush toy carp, but just add water and it becomes a real-life space carp! Activate in  \t\t\tyour hand before use so it knows not to kill you.",
    "item": {
     "$type": "/obj/item/toy/plush/carpplushie/dehy_carp"
    },
@@ -2948,9 +2696,7 @@
  "/datum/uplink_item/stealthy_weapons/martialarts": {
   "vars": {
    "name": "Martial Arts Scroll",
-   "desc": {
-    "$raw": "\"This scroll contains the secrets of an ancient martial arts technique. You will master unarmed combat,"
-   },
+   "desc": "This scroll contains the secrets of an ancient martial arts technique. You will master unarmed combat,  \t\t\tdeflecting all ranged weapon fire, but you also refuse to use dishonorable ranged weaponry.",
    "item": {
     "$type": "/obj/item/book/granter/martial/carp"
    },
@@ -2970,9 +2716,7 @@
  "/datum/uplink_item/stealthy_weapons/origami_kit": {
   "vars": {
    "name": "Boxed Origami Kit",
-   "desc": {
-    "$raw": "\"This box contains a guide on how to craft masterful works of origami, allowing you to transform normal pieces of paper into"
-   },
+   "desc": "This box contains a guide on how to craft masterful works of origami, allowing you to transform normal pieces of paper into  \t\t\tperfectly aerodynamic (and potentially lethal) paper airplanes.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/origami_bundle"
    },
@@ -2989,9 +2733,7 @@
  "/datum/uplink_item/stealthy_weapons/romerol_kit": {
   "vars": {
    "name": "Romerol",
-   "desc": {
-    "$raw": "\"A highly experimental bioterror agent which creates dormant nodules to be etched into the grey matter of the brain."
-   },
+   "desc": "A highly experimental bioterror agent which creates dormant nodules to be etched into the grey matter of the brain.  \t\t\tOn death, these nodules take control of the dead body, causing limited revivification,  \t\t\talong with slurred speech, aggression, and the ability to infect others with this agent.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/romerol"
    },
@@ -3003,9 +2745,7 @@
  "/datum/uplink_item/stealthy_weapons/sleepy_pen": {
   "vars": {
    "name": "Sleepy Pen",
-   "desc": {
-    "$raw": "\"A syringe disguised as a functional pen, filled with a potent mix of drugs, including a"
-   },
+   "desc": "A syringe disguised as a functional pen, filled with a potent mix of drugs, including a  \t\t\tstrong anesthetic and a chemical that prevents the target from speaking.  \t\t\tThe pen holds one dose of the mixture, and can be refilled with any chemicals. Note that before the target  \t\t\tfalls asleep, they will be able to move and act.",
    "item": {
     "$type": "/obj/item/pen/sleepy"
    },
@@ -3057,9 +2797,7 @@
  "/datum/uplink_item/suits/hardsuit": {
   "vars": {
    "name": "Syndicate Hardsuit",
-   "desc": {
-    "$raw": "\"The feared suit of a Syndicate nuclear agent. Features slightly better armoring and a built in jetpack"
-   },
+   "desc": "The feared suit of a Syndicate nuclear agent. Features slightly better armoring and a built in jetpack  \t\t\tthat runs off standard atmospheric tanks. Toggling the suit in and out of  \t\t\tcombat mode will allow you all the mobility of a loose fitting uniform without sacrificing armoring.  \t\t\tAdditionally the suit is collapsible, making it small enough to fit within a backpack.  \t\t\tNanotrasen crew who spot these suits are known to panic.",
    "item": {
     "$type": "/obj/item/clothing/suit/space/hardsuit/syndi"
    },
@@ -3075,9 +2813,7 @@
  "/datum/uplink_item/suits/hardsuit/elite": {
   "vars": {
    "name": "Elite Syndicate Hardsuit",
-   "desc": {
-    "$raw": "\"An upgraded, elite version of the Syndicate hardsuit. It features fireproofing, and also"
-   },
+   "desc": "An upgraded, elite version of the Syndicate hardsuit. It features fireproofing, and also  \t\t\tprovides the user with superior armor and mobility compared to the standard Syndicate hardsuit.",
    "item": {
     "$type": "/obj/item/clothing/suit/space/hardsuit/syndi/elite"
    },
@@ -3097,9 +2833,7 @@
  "/datum/uplink_item/suits/hardsuit/shielded": {
   "vars": {
    "name": "Shielded Syndicate Hardsuit",
-   "desc": {
-    "$raw": "\"An upgraded version of the standard Syndicate hardsuit. It features a built-in energy shielding system."
-   },
+   "desc": "An upgraded version of the standard Syndicate hardsuit. It features a built-in energy shielding system.  \t\t\tThe shields can handle up to three impacts within a short duration and will rapidly recharge while not under fire.",
    "item": {
     "$type": "/obj/item/clothing/suit/space/hardsuit/shielded/syndi"
    },
@@ -3119,9 +2853,7 @@
  "/datum/uplink_item/suits/space_suit": {
   "vars": {
    "name": "Syndicate Space Suit",
-   "desc": {
-    "$raw": "\"This red and black Syndicate space suit is less encumbering than Nanotrasen variants,"
-   },
+   "desc": "This red and black Syndicate space suit is less encumbering than Nanotrasen variants,  \t\t\tfits inside bags, and has a weapon slot. Nanotrasen crew members are trained to report red space suit  \t\t\tsightings, however.",
    "item": {
     "$type": "/obj/item/storage/box/syndie_kit/space"
    },
@@ -3161,9 +2893,7 @@
  "/datum/uplink_item/support/gygax": {
   "vars": {
    "name": "Dark Gygax Exosuit",
-   "desc": {
-    "$raw": "\"A lightweight exosuit, painted in a dark scheme. Its speed and equipment selection make it excellent"
-   },
+   "desc": "A lightweight exosuit, painted in a dark scheme. Its speed and equipment selection make it excellent  \t\t\tfor hit-and-run style attacks. Features an incendiary carbine, flash bang launcher, teleporter, ion thrusters and a Tesla energy array.",
    "item": {
     "$type": "/obj/mecha/combat/gygax/dark/loaded"
    },
@@ -3190,9 +2920,7 @@
  "/datum/uplink_item/support/mauler": {
   "vars": {
    "name": "Mauler Exosuit",
-   "desc": {
-    "$raw": "\"A massive and incredibly deadly military-grade exosuit. Features long-range targeting, thrust vectoring"
-   },
+   "desc": "A massive and incredibly deadly military-grade exosuit. Features long-range targeting, thrust vectoring  \t\t\tand deployable smoke. Comes equipped with an LMG, scattershot carbine, missile rack, an antiprojectile armor booster and a Tesla energy array.",
    "item": {
     "$type": "/obj/mecha/combat/marauder/mauler/loaded"
    },
@@ -3203,9 +2931,7 @@
  "/datum/uplink_item/support/reinforcement": {
   "vars": {
    "name": "Reinforcements",
-   "desc": {
-    "$raw": "\"Call in an additional team member. They won't come with any gear, so you'll have to save some telecrystals"
-   },
+   "desc": "Call in an additional team member. They won't come with any gear, so you'll have to save some telecrystals  \t\t\tto arm them as well.",
    "item": {
     "$type": "/obj/item/antag_spawner/nuke_ops"
    },
@@ -3223,9 +2949,7 @@
  "/datum/uplink_item/support/reinforcement/assault_borg": {
   "vars": {
    "name": "Syndicate Assault Cyborg",
-   "desc": {
-    "$raw": "\"A cyborg designed and programmed for systematic extermination of non-Syndicate personnel."
-   },
+   "desc": "A cyborg designed and programmed for systematic extermination of non-Syndicate personnel.  \t\t\tComes equipped with a self-resupplying LMG, a grenade launcher, energy sword, emag, pinpointer, flash and crowbar.",
    "item": {
     "$type": "/obj/item/antag_spawner/nuke_ops/borg_tele/assault"
    },
@@ -3238,9 +2962,7 @@
  "/datum/uplink_item/support/reinforcement/medical_borg": {
   "vars": {
    "name": "Syndicate Medical Cyborg",
-   "desc": {
-    "$raw": "\"A combat medical cyborg. Has limited offensive potential, but makes more than up for it with its support capabilities."
-   },
+   "desc": "A combat medical cyborg. Has limited offensive potential, but makes more than up for it with its support capabilities.  \t\t\tIt comes equipped with a nanite hypospray, a medical beamgun, combat defibrillator, full surgical kit including an energy saw, an emag, pinpointer and flash.  \t\t\tThanks to its organ storage bag, it can perform surgery as well as any humanoid.",
    "item": {
     "$type": "/obj/item/antag_spawner/nuke_ops/borg_tele/medical"
    },
@@ -3253,9 +2975,7 @@
  "/datum/uplink_item/support/reinforcement/saboteur_borg": {
   "vars": {
    "name": "Syndicate Saboteur Cyborg",
-   "desc": {
-    "$raw": "\"A streamlined engineering cyborg, equipped with covert modules. Also incapable of leaving the welder in the shuttle."
-   },
+   "desc": "A streamlined engineering cyborg, equipped with covert modules. Also incapable of leaving the welder in the shuttle.  \t\t\tAside from regular Engineering equipment, it comes with a special destination tagger that lets it traverse disposals networks.  \t\t\tIts chameleon projector lets it disguise itself as a Nanotrasen cyborg, on top it has thermal vision and a pinpointer.",
    "item": {
     "$type": "/obj/item/antag_spawner/nuke_ops/borg_tele/saboteur"
    },

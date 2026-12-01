@@ -198,9 +198,7 @@
  "/datum/spellbook_entry/item/guardian": {
   "vars": {
    "name": "Guardian Deck",
-   "desc": {
-    "$raw": "\"A deck of guardian tarot cards, capable of binding a personal guardian to your body. There are multiple types of guardian available, but all of them will transfer some amount of damage to you."
-   },
+   "desc": "A deck of guardian tarot cards, capable of binding a personal guardian to your body. There are multiple types of guardian available, but all of them will transfer some amount of damage to you.  \tIt would be wise to avoid buying these with anything capable of causing you to swap bodies with others.",
    "itemPath": {
     "$type": "/obj/item/guardiancreator/choose/wizard"
    },
@@ -211,9 +209,7 @@
  "/datum/spellbook_entry/item/hugbottle": {
   "vars": {
    "name": "Bottle of Tickles",
-   "desc": {
-    "$raw": "\"A bottle of magically infused fun, the smell of which will"
-   },
+   "desc": "A bottle of magically infused fun, the smell of which will  \t\tattract adorable extradimensional beings when broken. These beings  \t\tare similar to slaughter demons, but they do not permamently kill  \t\ttheir victims, instead putting them in an extradimensional hugspace,  \t\tto be released on the demon's death. Chaotic, but not ultimately  \t\tdamaging. The crew's reaction to the other hand could be very  \t\tdestructive.",
    "itemPath": {
     "$type": "/obj/item/antag_spawner/slaughter_demon/laughter"
    },

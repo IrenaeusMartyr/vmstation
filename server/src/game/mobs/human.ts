@@ -155,6 +155,8 @@ export class Human extends Carbon {
   facialHairColor = "#000000";
   eyeColor = "#000000";
   underwear = "Nude";
+  /** mob/living faction: humans are neutral, syndicate ghost roles add "Syndicate" */
+  faction: string[] = ["neutral"];
   undershirt = "Nude";
   socks = "Nude";
   /** Limbs that got chopped off / are prosthetics (mobs/limbs.ts) */

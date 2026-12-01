@@ -34,9 +34,7 @@
  "/obj/item/cautery/alien": {
   "vars": {
    "name": "alien cautery",
-   "desc": {
-    "$raw": "\"Why would bloodless aliens have a tool to stop bleeding?"
-   },
+   "desc": "Why would bloodless aliens have a tool to stop bleeding?  \t\tUnless...",
    "icon": "icons/obj/abductor.dmi",
    "toolspeed": 0.25
   },

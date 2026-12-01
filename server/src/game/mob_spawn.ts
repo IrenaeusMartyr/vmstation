@@ -11,7 +11,10 @@ import { resolvedVars, typeExists } from "../engine/typetree";
 import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
 import { Observer } from "./mobs/observer";
-import { equipOutfit } from "./jobs";
+import { equipOutfit, jobList } from "./jobs";
+import type { Atom } from "../engine/atom";
+import type { Item } from "../engine/item";
+import { randomHairStyle, randomFacialHairStyle, randomSkinTone } from "./mobs/appearance_data";
 import { SSticker } from "./ticker";
 import { pick } from "./util";
 import { log, LogCategory } from "../log";
@@ -29,10 +32,24 @@ world.events.on("setSpecies", (m: Mob, id: string) => {
 
 const OUTFIT_SLOTS = ["uniform", "rHand", "lHand", "suit", "shoes", "gloves", "ears", "glasses", "mask", "head", "belt", "rPocket", "lPocket", "back", "id", "neck", "suitStore"];
 
+/** Anything a ghost can click to become something: mob spawners, swarmer shells, construct chassis */
+export type GhostSpawner = Atom & { flavourText?: string };
 /** GLOB.mob_spawners: the ghost role spawners waiting for someone, by name (the Spawners Menu) */
-const SPAWNERS = new Map<string, Set<MobSpawn>>();
-export function mobSpawners(): Map<string, MobSpawn[]> {
-  const out = new Map<string, MobSpawn[]>();
+const SPAWNERS = new Map<string, Set<GhostSpawner>>();
+/** LAZYADD(GLOB.mob_spawners[name], src) */
+export function registerSpawner(a: GhostSpawner) {
+  let set = SPAWNERS.get(a.name);
+  if (!set) SPAWNERS.set(a.name, (set = new Set()));
+  set.add(a);
+}
+export function unregisterSpawner(a: GhostSpawner) {
+  for (const [name, set] of SPAWNERS) {
+    if (!set.delete(a)) continue;
+    if (!set.size) SPAWNERS.delete(name);
+  }
+}
+export function mobSpawners(): Map<string, GhostSpawner[]> {
+  const out = new Map<string, GhostSpawner[]>();
   for (const [name, set] of SPAWNERS) {
     const live = [...set].filter((s) => !s.destroyed && s.loc);
     if (live.length) out.set(name, live);
@@ -63,23 +80,39 @@ export class MobSpawn extends Obj {
   ghostUsable = true;
   /** banType: the role ban that keeps you out */
   banType = "lavaland";
+  /** objectives: given as a custom antagonist's objectives (hotel staff and the like) */
+  objectives: unknown = null;
+  antagonistType: unknown = null;
+  // mob_spawn/human
+  disablePda = true;
+  disableSensors = true;
+  idJob: string | null = null;
+  idAccess: string | null = null;
+  idAccessList: unknown = null;
+  hairStyle: string | null = null;
+  facialHairStyle: string | null = null;
+  skinTone: string | null = null;
   created = false;
   override initialize() {
     super.initialize();
     // Spawned mid-round (a legion dying, a crate opened): corpses appear right away
     if (this.instant || (this.roundstart && SSticker.phase === "playing")) this.addTimer(() => this.create(null), 1);
-    else if (this.ghostUsable && !this.roundstart) {
-      let set = SPAWNERS.get(this.name);
-      if (!set) SPAWNERS.set(this.name, (set = new Set()));
-      set.add(this);
-    }
+    else if (this.ghostUsable && !this.roundstart) registerSpawner(this);
   }
   override destroy() {
-    const set = SPAWNERS.get(this.name);
-    set?.delete(this);
-    if (set && !set.size) SPAWNERS.delete(this.name);
+    unregisterSpawner(this);
+    // Sleepers and pods leave their empty shell behind
+    const leaves = this.leaves();
+    const t = this.getTurf();
+    if (leaves && t && typeExists(leaves) && !world.loading) world.spawn(leaves, t).dir = this.dir;
     super.destroy();
   }
+  /** What's left when the spawner is used up (an empty sleeper) */
+  leaves(): string | null {
+    return null;
+  }
+  /** special(): what a particular role does to its new body, after the player is in it */
+  special(_m: Living, _player: import("../net/player").Player | null) {}
   /** Map-loaded spawners: roundstart ones (corpses) fire straight away */
   lateInitialize() {
     if (this.roundstart && !this.created) this.create(null);
@@ -125,7 +158,10 @@ export class MobSpawn extends Obj {
     if (player) {
       player.setMob(m);
       if (this.showFlavour) m.toChat(this.flavourText);
+      const objectives = Array.isArray(this.objectives) ? this.objectives.map(String) : this.objectives ? [String(this.objectives)] : [];
+      if (objectives.length) (m as Living & { memory?: string }).memory = objectives.map((o, i) => `<b>Objective #${i + 1}</b>: ${o}`).join("<br>");
       if (this.assignedrole && m instanceof Human) m.job = this.assignedrole;
+      this.special(m, player);
     }
     if (this.uses > 0) this.uses--;
     if (!this.permanent && !this.uses) this.qdel();
@@ -139,6 +175,10 @@ export class MobSpawn extends Obj {
       if (id) m.setSpecies(SPECIES_ALIASES[id] ?? id);
     }
     m.underwear = m.undershirt = m.socks = "Nude";
+    // Hair and skin: the mapper's, or random
+    m.hairStyle = this.hairStyle ?? randomHairStyle(m.gender);
+    m.facialHairStyle = this.facialHairStyle ?? randomFacialHairStyle(m.gender);
+    m.skinTone = this.skinTone ?? randomSkinTone();
     const outfit = pathOf(v.outfit);
     if (outfit && typeExists(outfit) && outfit !== "/datum/outfit") equipOutfit(m, outfit);
     // Per-spawner slot overrides (uniform = /obj/item/clothing/under/... and so on)
@@ -155,6 +195,20 @@ export class MobSpawn extends Obj {
       m.equipToSlot(world.spawn(p, m), slot, true);
     }
     if (v.husk) m.husked = true;
+    // Corpse PDAs stay out of the messenger list, and suit sensors off so the crew monitor doesn't find ruins
+    if (this.disablePda) for (const pda of m.allItems().filter((i) => i.isType("/obj/item/pda"))) (pda as Item & { hidden?: boolean }).hidden = true;
+    if (this.disableSensors && m.slots.w_uniform) (m.slots.w_uniform as Item & { sensorMode?: number }).sensorMode = 0;
+    const id = m.slots.wear_id as (Item & { access?: number[]; assignment?: string; registeredName?: string; updateLabel?(): void }) | null;
+    if (id?.isType("/obj/item/card/id")) {
+      if (this.idAccess) {
+        const job = jobList().find((j) => j.title === this.idAccess);
+        if (job) id.access = [...job.access];
+      }
+      if (Array.isArray(this.idAccessList)) id.access = [...new Set([...(id.access ?? []), ...this.idAccessList.map(Number)])];
+      if (this.idJob) id.assignment = this.idJob;
+      id.registeredName = m.realName;
+      id.updateLabel?.();
+    }
     m.updateIcon();
   }
 }

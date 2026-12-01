@@ -12,9 +12,7 @@
  "/obj/structure/signpost/exit": {
   "vars": {
    "name": "exit",
-   "desc": {
-    "$raw": "\"Make sure to bring all your belongings with you when you"
-   },
+   "desc": "Make sure to bring all your belongings with you when you  \t\texit the area.",
    "question": "Leave? You might never come back."
   },
   "parent": "/obj/structure/signpost"

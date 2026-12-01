@@ -2,9 +2,7 @@
  "/obj/effect/countdown": {
   "vars": {
    "name": "countdown",
-   "desc": {
-    "$raw": "\"We're leaving together\\n"
-   },
+   "desc": "We're leaving together\n \t\tBut still it's farewell\n \t\tAnd maybe we'll come back\n \t\tTo Earth, who can tell?",
    "invisibility": 60,
    "anchored": true,
    "layer": 6,

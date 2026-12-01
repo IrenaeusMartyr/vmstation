@@ -4856,9 +4856,7 @@
  "/datum/reagent/romerol": {
   "vars": {
    "name": "Romerol",
-   "description": {
-    "$raw": "\"Romerol is a highly experimental bioterror agent"
-   },
+   "description": "Romerol is a highly experimental bioterror agent  \t\twhich causes dormant nodules to be etched into the grey matter of  \t\tthe subject. These nodules only become active upon death of the  \t\thost, upon which, the secondary structures activate and take control  \t\tof the host body.",
    "color": "#123524",
    "metabolizationRate": 1e+31,
    "canSynth": false,

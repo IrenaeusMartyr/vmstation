@@ -100,9 +100,7 @@
    "name": "mysterious scroll",
    "martialname": "sleeping carp",
    "desc": "A scroll filled with strange markings. It seems to be drawings of some sort of martial art.",
-   "greet": {
-    "$raw": "\"<span class='sciradio'>You have learned the ancient martial art of the Sleeping Carp! Your hand-to-hand combat has become much more effective, and you are now able to deflect any projectiles"
-   },
+   "greet": "<span class='sciradio'>You have learned the ancient martial art of the Sleeping Carp! Your hand-to-hand combat has become much more effective, and you are now able to deflect any projectiles  \tdirected toward you. However, you are also unable to use any ranged weaponry. You can learn more about your newfound art by using the Recall Teachings verb in the Sleeping Carp tab.</span>",
    "icon": "icons/obj/wizard.dmi",
    "iconState": "scroll2",
    "remarks": [
@@ -147,9 +145,7 @@
    "name": "frayed scroll",
    "martialname": "plasma fist",
    "desc": "An aged and frayed scrap of paper written in shifting runes. There are hand-drawn illustrations of pugilism.",
-   "greet": {
-    "$raw": "\"<span class='boldannounce'>You have learned the ancient martial art of Plasma Fist. Your combos are extremely hard to pull off, but include some of the most deadly moves ever seen including"
-   },
+   "greet": "<span class='boldannounce'>You have learned the ancient martial art of Plasma Fist. Your combos are extremely hard to pull off, but include some of the most deadly moves ever seen including  \tthe plasma fist, which when pulled off will make someone violently explode.</span>",
    "icon": "icons/obj/wizard.dmi",
    "iconState": "scroll2",
    "remarks": [

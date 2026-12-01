@@ -48,3 +48,20 @@ export const facialHairState = (n: string) => stateFor("facial_hair", n);
 export function underwearState(n: string) {
   return stateFor("underwear", n) ?? stateFor("undershirt", n) ?? stateFor("socks", n);
 }
+
+const pickOne = <T,>(l: readonly T[]): T => l[Math.floor(Math.random() * l.length)];
+/** random_hair_style(gender): any style for that gender (or for everyone) */
+export function randomHairStyle(gender: string) {
+  const list = accessories("hair").filter((a) => !a.gender || a.gender === gender || a.gender === "neuter" || gender === "plural");
+  return list.length ? pickOne(list).name : "Bald";
+}
+/** random_facial_hair_style(gender): men get a random one, women are shaved */
+export function randomFacialHairStyle(gender: string) {
+  if (gender === "female") return "Shaved";
+  const list = accessories("facial_hair").filter((a) => !a.gender || a.gender === gender || a.gender === "neuter");
+  return list.length ? pickOne(list).name : "Shaved";
+}
+/** random_skin_tone() */
+export function randomSkinTone() {
+  return pickOne(Object.keys(SKIN_TONES));
+}

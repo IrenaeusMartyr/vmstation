@@ -39,11 +39,12 @@ test("playable species, the dwarf portal and replica pods", async () => {
   const portal = world.spawn<any>("/obj/machinery/migrant_spawner", at(1));
   assert.equal(portal instanceof MigrantSpawner, true);
   const ghost = world.spawn<any>("/mob/dead/observer", at(1));
-  const base: any = { ckey: "deadguy", mob: ghost, prefs: { ...joinerPlayer.prefs, species: "human", realName: "Bob", randomName: false }, setMob(m: any) { if (base.mob?.client === player) base.mob.client = null; base.mob = m; m.client = player; m.ckey = base.ckey; } };
+  const base: any = { roleBans: new Map(), openWindow() {}, ckey: "deadguy", mob: ghost, prefs: { ...joinerPlayer.prefs, species: "human", realName: "Bob", randomName: false }, setMob(m: any) { if (base.mob?.client === player) base.mob.client = null; base.mob = m; m.client = player; m.ckey = base.ckey; } };
   const player: any = new Proxy(base, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => ((o[k] = v), true) });
   ghost.client = player;
   (world.players as Set<any>).add(player);
   portal.attackGhost(ghost);
+  portal.becomeBy(player);
   const dwarf = player.mob;
   assert.ok(dwarf.speciesId === "dwarf" && dwarf.stat === Stat.Conscious, "a living dwarf");
   assert.notEqual(dwarf.realName, "Bob", "with a dwarvish name");

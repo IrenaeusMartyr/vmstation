@@ -351,8 +351,18 @@
    "icon": "icons/obj/terminals.dmi",
    "iconState": "dorm_available",
    "shuttleId": "colony_drop",
-   "desc": {
-    "$raw": "\"Allows a deployable expedition base to be dropped from the station to a designated mining location. It can also"
+   "desc": "Allows a deployable expedition base to be dropped from the station to a designated mining location. It can also  interface with the mining shuttle at the landing site if a mobile beacon is also deployed.",
+   "launchWarning": true,
+   "turrets": [],
+   "reqOneAccess": [
+    31,
+    32,
+    19,
+    47
+   ],
+   "clockwork": true,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/auxillary_base"
    }
   },
   "parent": "/obj/machinery/computer"
@@ -914,9 +924,7 @@
    },
    "requestonly": false,
    "contraband": false,
-   "safetyWarning": {
-    "$raw": "\"For safety reasons, the automated supply shuttle"
-   },
+   "safetyWarning": "For safety reasons, the automated supply shuttle  \t\tcannot transport live organisms, human remains, classified nuclear weaponry,  \t\thoming beacons or machinery housing any form of artificial intelligence.",
    "blockadeWarning": "Bluespace instability detected. Shuttle movement impossible.",
    "lightColor": "#E2853D"
   },
@@ -925,9 +933,7 @@
  "/obj/machinery/computer/cargo/express": {
   "vars": {
    "name": "express supply console",
-   "desc": {
-    "$raw": "\"This console allows the user to purchase a package"
-   },
+   "desc": "This console allows the user to purchase a package  \t\twith 1/40th of the delivery time: made possible by NanoTrasen's new \"1500mm Orbital Railgun\". \t\tAll sales are near instantaneous - please choose carefully",
    "iconScreen": "supply_express",
    "circuit": {
     "$type": "/obj/item/circuitboard/computer/cargo/express"

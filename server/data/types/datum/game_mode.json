@@ -69,9 +69,7 @@
    "recommendedEnemies": 4,
    "rerollFriendly": 1,
    "announceSpan": "green",
-   "announceText": {
-    "$raw": "\"Alien changelings have infiltrated the crew!\\n"
-   },
+   "announceText": "Alien changelings have infiltrated the crew!\n \t<span class='green'>Changelings</span>: Accomplish the objectives assigned to you.\n \t<span class='notice'>Crew</span>: Root out and eliminate the changeling menace.",
    "changelings": []
   },
   "parent": "/datum/game_mode"
@@ -101,9 +99,7 @@
     "Captain"
    ],
    "announceSpan": "brass",
-   "announceText": {
-    "$raw": "\"Servants of Ratvar are trying to summon the Justiciar!\\n"
-   },
+   "announceText": "Servants of Ratvar are trying to summon the Justiciar!\n \t<span class='brass'>Servants</span>: Construct defenses to protect the Ark. Sabotage the station!\n \t<span class='notice'>Crew</span>: Stop the servants before they can summon the Clockwork Justiciar.",
    "servantsToServe": []
   },
   "parent": "/datum/game_mode"
@@ -132,9 +128,7 @@
    "recommendedEnemies": 4,
    "enemyMinimumAge": 14,
    "announceSpan": "cult",
-   "announceText": {
-    "$raw": "\"Some crew members are trying to start a cult to Nar'Sie!\\n"
-   },
+   "announceText": "Some crew members are trying to start a cult to Nar'Sie!\n \t<span class='cult'>Cultists</span>: Carry out Nar'Sie's will.\n \t<span class='notice'>Crew</span>: Prevent the cult from expanding and drive it out.",
    "finished": 0,
    "acolytesNeeded": 10,
    "acolytesSurvived": 0,
@@ -166,9 +160,7 @@
    "numModifier": 0,
    "objectiveCount": 2,
    "minimumDevils": 1,
-   "announceText": {
-    "$raw": "\"There are devils onboard the station!\\n"
-   }
+   "announceText": "There are devils onboard the station!\n \t\t+\t<span class='danger'>Devils</span>: Purchase souls and tempt the crew to sin!\n \t\t+\t<span class='notice'>Crew</span>: Resist the lure of sin and remain pure!"
   },
   "parent": "/datum/game_mode"
  },
@@ -186,9 +178,7 @@
    "devilTargetList": [],
    "devilLateJoiningList": [],
    "minimumDevils": 3,
-   "announceText": {
-    "$raw": "\"There are devil agents onboard the station, trying to outbid each other!\\n"
-   }
+   "announceText": "There are devil agents onboard the station, trying to outbid each other!\n \t\t+\t<span class='danger'>Devils</span>: Purchase souls and interfere with your rivals!\n \t\t+\t<span class='notice'>Crew</span>: Resist the lure of sin and remain pure!"
   },
   "parent": "/datum/game_mode/devil"
  },
@@ -263,9 +253,7 @@
    "antagFlag": "Operative",
    "enemyMinimumAge": 14,
    "announceSpan": "danger",
-   "announceText": {
-    "$raw": "\"Syndicate forces are approaching the station in an attempt to destroy it!\\n"
-   },
+   "announceText": "Syndicate forces are approaching the station in an attempt to destroy it!\n \t<span class='danger'>Operatives</span>: Secure the nuclear authentication disk and use your nuke to destroy the station.\n \t<span class='notice'>Crew</span>: Defend the nuclear authentication disk and ensure that it leaves with you on the emergency shuttle.",
    "nukesLeft": 1,
    "preNukeops": [],
    "operativeAntagDatumType": {
@@ -282,9 +270,7 @@
    "name": "clown ops",
    "configTag": "clownops",
    "announceSpan": "danger",
-   "announceText": {
-    "$raw": "\"Clown empire forces are approaching the station in an attempt to HONK it!\\n"
-   },
+   "announceText": "Clown empire forces are approaching the station in an attempt to HONK it!\n \t<span class='danger'>Operatives</span>: Secure the nuclear authentication disk and use your bananium fission explosive to HONK the station.\n \t<span class='notice'>Crew</span>: Defend the nuclear authentication disk and ensure that it leaves with you on the emergency shuttle.",
    "operativeAntagDatumType": {
     "$type": "/datum/antagonist/nukeop/clownop"
    },
@@ -339,9 +325,7 @@
    "recommendedEnemies": 3,
    "enemyMinimumAge": 14,
    "announceSpan": "Revolution",
-   "announceText": {
-    "$raw": "\"Some crewmembers are attempting a coup!\\n"
-   },
+   "announceText": "Some crewmembers are attempting a coup!\n \t<span class='danger'>Revolutionaries</span>: Expand your cause and overthrow the heads of staff by execution or otherwise.\n \t<span class='notice'>Crew</span>: Prevent the revolutionaries from taking over the station.",
    "finished": 0,
    "checkCounter": 0,
    "maxHeadrevs": 3,
@@ -403,9 +387,7 @@
    "rerollFriendly": 1,
    "enemyMinimumAge": 0,
    "announceSpan": "danger",
-   "announceText": {
-    "$raw": "\"There are Syndicate agents on the station!\\n"
-   },
+   "announceText": "There are Syndicate agents on the station!\n \t<span class='danger'>Traitors</span>: Accomplish your objectives.\n \t<span class='notice'>Crew</span>: Do not let the traitors succeed!",
    "preTraitors": [],
    "traitorsPossible": 4,
    "numModifier": 0,
@@ -425,9 +407,7 @@
     "Cyborg"
    ],
    "announceSpan": "danger",
-   "announceText": {
-    "$raw": "\"There are Syndicate agents and Blood Brothers on the station!\\n"
-   },
+   "announceText": "There are Syndicate agents and Blood Brothers on the station!\n \t<span class='danger'>Traitors</span>: Accomplish your objectives.\n \t<span class='danger'>Blood Brothers</span>: Accomplish your objectives.\n \t<span class='notice'>Crew</span>: Do not let the traitors or brothers succeed!",
    "preBrotherTeams": [],
    "traitorsRequired": false
   },
@@ -472,9 +452,7 @@
    "antagDatum": {
     "$type": "/datum/antagonist/traitor/internal_affairs"
    },
-   "announceText": {
-    "$raw": "\"There are Nanotrasen Internal Affairs Agents trying to kill each other!\\n"
-   }
+   "announceText": "There are Nanotrasen Internal Affairs Agents trying to kill each other!\n \t<span class='danger'>IAA</span>: Eliminate your targets and protect yourself!\n \t<span class='notice'>Crew</span>: Stop the IAA agents before they can cause too much mayhem."
   },
   "parent": "/datum/game_mode/traitor"
  },
@@ -491,9 +469,7 @@
    "enemyMinimumAge": 14,
    "roundEndsWithAntagDeath": 1,
    "announceSpan": "danger",
-   "announceText": {
-    "$raw": "\"There is a space wizard attacking the station!\\n"
-   },
+   "announceText": "There is a space wizard attacking the station!\n \t<span class='danger'>Wizard</span>: Accomplish your objectives and cause mayhem on the station.\n \t<span class='notice'>Crew</span>: Eliminate the wizard before they can succeed!",
    "finished": 0
   },
   "parent": "/datum/game_mode"

@@ -245,9 +245,7 @@
  "/obj/structure/fluff/empty_sleeper/nanotrasen": {
   "vars": {
    "name": "broken hypersleep chamber",
-   "desc": {
-    "$raw": "\"A Nanotrasen hypersleep chamber - this one appears broken."
-   },
+   "desc": "A Nanotrasen hypersleep chamber - this one appears broken.  \t\tThere are exposed bolts for easy disassembly using a wrench.",
    "iconState": "sleeper-o"
   },
   "parent": "/obj/structure/fluff/empty_sleeper"

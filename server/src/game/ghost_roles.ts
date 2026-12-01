@@ -1,0 +1,370 @@
+// Ghost role spawners, ported from game/objects/structures/ghost_role_spawners.dm, the alive spawners in
+// awaymissions/corpse.dm, ruins/lavaland_ruin_code.dm (the syndicate base), ruins/objects_and_mobs/ash_walker_den.dm
+// and antagonists/ashwalker and antagonists/pirate. Each one is a sleeper, egg or pod a ghost clicks to become someone,
+// with its own name, backstory and what it leaves behind
+import { world } from "../engine/world";
+import { escapeHtml } from "../engine/atom";
+import type { Mob } from "../engine/mob";
+import { Stat } from "../engine/mob";
+import { registerType } from "../engine/registry";
+import { typeExists } from "../engine/typetree";
+import type { Player } from "../net/player";
+import { MobSpawn } from "./mob_spawn";
+import { Human } from "./mobs/human";
+import { Living } from "./mobs/living";
+import { getSpecies } from "./mobs/species";
+import { notifyGhosts } from "./mobs/observer";
+import { AntagDatum, Objective } from "./antag/antag";
+import { Structure } from "./objects/structures";
+import { addMoodEvent } from "./mood";
+import { jsonStrings } from "./strings";
+import { pick, rand, prob } from "./util";
+import { log, LogCategory } from "../log";
+import { registerUI } from "./ui";
+
+const e = escapeHtml;
+const areaOf = (a: { getTurf(): { area: { name: string } } | null }) => a.getTurf()?.area.name ?? null;
+
+// ---- lifebringers: the seed vault's terrarium ----
+export class SeedVaultSpawn extends MobSpawn {
+  override type = "/obj/effect/mob_spawn/human/seed_vault";
+  override special(m: Living) {
+    const name = pick(["Tomato", "Potato", "Broccoli", "Carrot", "Ambrosia", "Pumpkin", "Ivy", "Kudzu", "Banana", "Moss", "Flower", "Bloom", "Root", "Bark", "Glowshroom", "Petal", "Leaf", "Venus", "Sprout", "Cocoa", "Strawberry", "Citrus", "Oak", "Cactus", "Pepper", "Juniper"]);
+    m.realName = m.name = name;
+    // You're a plant, partner
+    if (m instanceof Human) {
+      m.underwear = "Nude";
+      m.updateIcon();
+    }
+  }
+  override leaves() {
+    return "/obj/structure/fluff/empty_terrarium";
+  }
+}
+
+// ---- ash walkers: eggs from the nest ----
+/** datum/team/ashwalkers: everyone from one nest, sworn to protect it */
+export class AshWalkerTeam {
+  nest: AshWalkerNest | null;
+  constructor(nest: AshWalkerNest | null) {
+    this.nest = nest;
+  }
+}
+class ProtectNestObjective extends Objective {
+  explanation: string;
+  team: AshWalkerTeam;
+  constructor(owner: AntagDatum, team: AshWalkerTeam) {
+    super(owner);
+    this.team = team;
+    this.explanation = `Protect ${team.nest?.name ?? "the nest"} at all costs.`;
+  }
+  check() {
+    return !!this.team.nest && !this.team.nest.destroyed;
+  }
+}
+/** datum/antagonist/ashwalker: no greeting, no round end report, just the nest to protect */
+export class AshWalkerAntag extends AntagDatum {
+  override id = "ashwalker";
+  override name = "Ash Walker";
+  override showRoundendReport = false;
+  team: AshWalkerTeam;
+  constructor(body: Human, team: AshWalkerTeam) {
+    super(body);
+    this.team = team;
+    this.objectives.push(new ProtectNestObjective(this, team));
+  }
+}
+
+export class AshWalkerEgg extends MobSpawn {
+  override type = "/obj/effect/mob_spawn/human/ash_walker";
+  team: AshWalkerTeam | null = null;
+  override initialize() {
+    super.initialize();
+    const a = areaOf(this);
+    if (a && !world.loading) notifyGhosts(`An ash walker egg is ready to hatch in the ${e(a)}.`, { source: this, action: "attack", ignoreKey: "ashwalker" });
+  }
+  override special(m: Living) {
+    m.realName = m.name = getSpecies("lizard").randomName?.((m as Human).gender ?? "male") ?? m.name;
+    m.toChat("<b>Drag the corpses of men and beasts to your nest. It will absorb them to create more of your kind. Don't leave your nest undefended, protect it with your life. Glory to the Necropolis!</b>");
+    m.grantLanguage("draconic");
+    m.selectedLanguage = "draconic";
+    if (m instanceof Human) {
+      new AshWalkerAntag(m, this.team ?? new AshWalkerTeam(null)).onGain();
+      m.underwear = "Nude";
+      m.updateIcon();
+    }
+  }
+}
+
+/** The nest: it pulls in anything dead or unconscious beside it, and every two bodies is another egg */
+const ASH_WALKER_SPAWN_THRESHOLD = 2;
+export class AshWalkerNest extends Structure {
+  override type = "/obj/structure/lavaland/ash_walker";
+  meatCounter = 6;
+  team!: AshWalkerTeam;
+  override initialize() {
+    super.initialize();
+    this.team = new AshWalkerTeam(this);
+    const tick = () => {
+      if (this.destroyed) return;
+      this.consume();
+      this.spawnMob();
+      this.addTimer(tick, 10);
+    };
+    this.addTimer(tick, 10);
+  }
+  consume() {
+    const t = this.getTurf();
+    if (!t) return;
+    for (const n of world.turfsInRange(t, 1)) {
+      for (const h of [...n.contents]) {
+        if (!(h instanceof Living) || h.stat === Stat.Conscious || h.destroyed) continue;
+        this.visibleMessage(`<span class='warning'>Serrated tendrils eagerly pull ${e(h.name)} to ${e(this.name)}, tearing the body apart as its blood seeps over the eggs.</span>`);
+        this.playSound("sound/magic/demon_consume.ogg", 100, true);
+        // Everything they had drops to the floor
+        if (h instanceof Human) for (const i of h.allItems()) {
+          h.unequip(i, true);
+          i.forceMove(n);
+        }
+        this.meatCounter += h.isType("/mob/living/simple_animal/hostile/megafauna") ? 20 : 1;
+        h.gib();
+        this.objIntegrity = Math.min(this.objIntegrity + this.maxIntegrity * 0.05, this.maxIntegrity);
+        for (const m of world.mobsInView(this, 5)) {
+          if (!(m instanceof Living)) continue;
+          addMoodEvent(m, "oogabooga", (m as Human).antags?.has("ashwalker") ? "sacrifice_good" : "sacrifice_bad");
+        }
+      }
+    }
+  }
+  spawnMob() {
+    if (this.meatCounter < ASH_WALKER_SPAWN_THRESHOLD) return;
+    const t = this.getTurf();
+    if (!t) return;
+    const spots = world.neighbours(t, true).filter((n) => !n.density);
+    const egg = world.spawn<AshWalkerEgg>("/obj/effect/mob_spawn/human/ash_walker", spots.length ? pick(spots) : t);
+    egg.team = this.team;
+    this.visibleMessage("<span class='danger'>One of the eggs swells to an unnatural size and tumbles free. It's ready to hatch!</span>");
+    this.meatCounter -= ASH_WALKER_SPAWN_THRESHOLD;
+  }
+  override deconstruct(disassembled = true) {
+    const t = this.getTurf();
+    if (t) {
+      const spots = world.neighbours(t, true);
+      if (typeExists("/obj/item/assembly/signaler/anomaly")) world.spawn("/obj/item/assembly/signaler/anomaly", spots.length ? pick(spots) : t);
+      if (typeExists("/obj/effect/collapse")) world.spawn("/obj/effect/collapse", t);
+    }
+    super.deconstruct(disassembled);
+  }
+}
+
+// ---- the Wish Granter's victims ----
+export class ExileSpawn extends MobSpawn {
+  override type = "/obj/effect/mob_spawn/human/exile";
+  override special(m: Living) {
+    m.realName = m.name = `Wish Granter's Victim (${rand(1, 999)})`;
+    const gender = (m as Human).gender;
+    m.toChat(pick([
+      "<b>You wished to kill, and kill you did. You've lost track of how many, but the spark of excitement that murder once held has winked out. You feel only regret.</b>",
+      "<b>You wished for unending wealth, but no amount of money was worth this existence. Maybe charity might redeem your soul?</b>",
+      `<b>You wished for power. Little good it did you, cast out of the light. You are the ${gender === "male" ? "king" : "queen"} of a hell that holds no subjects. You feel only remorse.</b>`,
+      "<b>You wished for immortality, even as your friends lay dying behind you. No matter how many times you cast yourself into the lava, you awaken in this room again within a few days. There is no escape.</b>",
+    ]));
+  }
+  override leaves() {
+    return "/obj/structure/fluff/empty_sleeper";
+  }
+}
+
+// ---- the stranded hermit ----
+export class HermitSpawn extends MobSpawn {
+  override type = "/obj/effect/mob_spawn/human/hermit";
+  /** The backstory's own clothes, on top of the hermit outfit */
+  extraOutfit: Record<string, string> = {};
+  override initialize() {
+    super.initialize();
+    switch (rand(1, 4)) {
+      case 1:
+        this.flavourText += `you were a ${pick(["arms dealer", "shipwright", "docking manager"])}'s assistant on a small trading station several sectors from here. Raiders attacked, and there was only one pod left when you got to the escape bay. You took it and launched it alone, and the crowd of terrified faces crowding at the airlock door as your pod's engines burst to life and sent you to this hell are forever branded into your memory.</b>`;
+        this.extraOutfit = { w_uniform: "/obj/item/clothing/under/misc/assistantformal" };
+        break;
+      case 2:
+        this.flavourText += "you're an exile from the Tiger Cooperative. Their technological fanaticism drove you to question the power and beliefs of the Exolitics, and they saw you as a heretic and subjected you to hours of horrible torture. You were hours away from execution when a high-ranking friend of yours in the Cooperative managed to secure you a pod, scrambled its destination's coordinates, and launched it. You awoke from stasis when you landed and have been surviving - barely - ever since.</b>";
+        this.extraOutfit = { w_uniform: "/obj/item/clothing/under/rank/prisoner", shoes: "/obj/item/clothing/shoes/sneakers/orange" };
+        break;
+      case 3:
+        this.flavourText += "you were a doctor on one of Nanotrasen's space stations, but you left behind that damn corporation's tyranny and everything it stood for. From a metaphorical hell to a literal one, you find yourself nonetheless missing the recycled air and warm floors of what you left behind... but you'd still rather be here than there.</b>";
+        this.extraOutfit = { w_uniform: "/obj/item/clothing/under/rank/medical/doctor", wear_suit: "/obj/item/clothing/suit/toggle/labcoat", back: "/obj/item/storage/backpack/medic" };
+        break;
+      default:
+        this.flavourText += "you were always joked about by your friends for \"not playing with a full deck\", as they so <i>kindly</i> put it. It seems that they were right when you, on a tour at one of Nanotrasen's state-of-the-art research facilities, were in one of the escape pods alone and saw the red button. It was big and shiny, and it caught your eye. You pressed it, and after a terrifying and fast ride for days, you landed here. You've had time to wisen up since then, and you think that your old friends wouldn't be laughing now.</b>";
+    }
+  }
+  override equip(m: Living) {
+    super.equip(m);
+    if (!(m instanceof Human)) return;
+    for (const [slot, path] of Object.entries(this.extraOutfit)) {
+      if (!typeExists(path)) continue;
+      const old = m.slots[slot as keyof Human["slots"]];
+      if (old) {
+        m.unequip(old, true);
+        old.qdel();
+      }
+      m.equipToSlot(world.spawn(path, m), slot as never, true);
+    }
+  }
+  override leaves() {
+    return "/obj/structure/fluff/empty_cryostasis_sleeper";
+  }
+}
+
+// ---- the escaped prisoner ----
+export class PrisonerSpawn extends MobSpawn {
+  override type = "/obj/effect/mob_spawn/human/prisoner_transport";
+  override initialize() {
+    super.initialize();
+    const crime = pick(["murder", "larceny", "embezzlement", "unionization", "dereliction of duty", "kidnapping", "gross incompetence", "grand theft", "collaboration with the Syndicate", "worship of a forbidden deity", "interspecies relations", "mutiny"]);
+    this.flavourText += `${crime}. but regardless of that, it seems like your crime doesn't matter now. You don't know where you are, but you know that it's out to kill you, and you're not going to lose this opportunity. Find a way to get out of this mess and back to where you rightfully belong - your ${pick(["house", "apartment", "spaceship", "station"])}</b>.`;
+  }
+  override special(m: Living) {
+    // Nanotrasen Prisoner #Lavaland-(numbers)
+    m.realName = m.name = `NTP #LL-0${rand(111, 999)}`;
+  }
+  override leaves() {
+    return "/obj/structure/fluff/empty_sleeper/syndicate";
+  }
+}
+
+// ---- hotel staff ----
+export class HotelStaffSpawn extends MobSpawn {
+  override type = "/obj/effect/mob_spawn/human/hotel_staff";
+  override leaves() {
+    return "/obj/structure/fluff/empty_sleeper/syndicate";
+  }
+}
+
+// ---- the ancient station's crew ----
+export class OldCrewSpawn extends MobSpawn {
+  override type = "/obj/effect/mob_spawn/human/oldsec";
+  override leaves() {
+    return "/obj/structure/showcase/machinery/oldpod/used";
+  }
+}
+
+// ---- the lavaland syndicate base ----
+export class LavalandSyndicateSpawn extends MobSpawn {
+  override type = "/obj/effect/mob_spawn/human/lavaland_syndicate";
+  override initialize() {
+    super.initialize();
+    // comms/space: only a 10% chance of a real agent, otherwise an NPC syndie
+    if (this.isType("/obj/effect/mob_spawn/human/lavaland_syndicate/comms/space") && prob(90)) {
+      const t = this.getTurf();
+      if (t) world.spawn("/mob/living/simple_animal/hostile/syndicate/ranged", t);
+      this.addTimer(() => this.qdel(), 1);
+    }
+  }
+  override special(m: Living) {
+    m.grantLanguage("codespeak");
+  }
+  override equip(m: Living) {
+    super.equip(m);
+    // post_equip: H.faction |= ROLE_SYNDICATE
+    const f = (m as Living & { faction?: string[] }).faction;
+    if (f && !f.includes("Syndicate")) f.push("Syndicate");
+  }
+}
+
+/** Syndicate operatives (the battlecruiser): faction syndicate from their outfit */
+export class SyndicateSpawn extends MobSpawn {
+  override type = "/obj/effect/mob_spawn/human/syndicate";
+  override equip(m: Living) {
+    super.equip(m);
+    const f = (m as Living & { faction?: string[] }).faction;
+    if (f && !f.includes("Syndicate")) f.push("Syndicate");
+  }
+}
+
+// ---- space pirates ----
+class LootObjective extends Objective {
+  explanation = "Acquire valuable loot and store it in designated area.";
+  check() {
+    return this.completed;
+  }
+}
+export class PirateAntag extends AntagDatum {
+  override id = "pirate";
+  override name = "Space Pirate";
+  override greet() {
+    this.body?.toChat("<span class='boldannounce'>You are a Space Pirate!</span>");
+    this.body?.toChat("<B>The station refused to pay for your protection, protect the ship, siphon the credits from the station and raid it for even more loot.</B>");
+    this.objectives.forEach((o, i) => this.body?.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
+    this.greeted = true;
+  }
+}
+export class PirateSpawn extends MobSpawn {
+  override type = "/obj/effect/mob_spawn/human/pirate";
+  rank = "Mate";
+  override initialize() {
+    super.initialize();
+    if (this.isType("/obj/effect/mob_spawn/human/pirate/captain")) this.rank = "Captain";
+    else if (this.isType("/obj/effect/mob_spawn/human/pirate/gunner")) this.rank = "Gunner";
+  }
+  override special(m: Living) {
+    const names = jsonStrings<{ beginnings: string[]; endings: string[] }>("pirates.json");
+    m.realName = m.name = `${this.rank} ${pick(names.beginnings)}${pick(names.endings)}`;
+    if (m instanceof Human) {
+      const a = new PirateAntag(m);
+      a.objectives.push(new LootObjective(a));
+      a.onGain();
+      a.greet();
+    }
+  }
+  override leaves() {
+    return "/obj/structure/showcase/machinery/oldpod/used";
+  }
+}
+
+// ---- alive spawners from corpse.dm ----
+/** The space doctor loses the radio and PDA, so they don't bother the station */
+export class AliveDoctorSpawn extends MobSpawn {
+  override type = "/obj/effect/mob_spawn/human/doctor/alive";
+  override equip(m: Living) {
+    super.equip(m);
+    if (!(m instanceof Human)) return;
+    for (const i of m.allItems()) if (i.isType("/obj/item/pda") || i.isType("/obj/item/radio/headset")) {
+      m.unequip(i, true);
+      i.qdel();
+    }
+  }
+}
+/** The ghost bar: a patron can climb back into cryosleep, which deletes them */
+export class BarPatronSpawn extends MobSpawn {
+  override type = "/obj/effect/mob_spawn/human/alive/space_bar_patron";
+  override attackHand(user: Mob) {
+    user.client?.openWindow({ id: `alert:barpatron${this.id}`, kind: "alert", title: "", width: 360, height: 150, data: { message: "Return to cryosleep? (Warning, Your mob will be deleted!)", buttons: ["Yes", "No"], ui: "barpatron", action: "despawn", arg: "answer", extra: { spawner: this.id } } });
+    return true;
+  }
+}
+registerUI("barpatron", (p: Player, action, params) => {
+  const s = world.get(Number(params.spawner));
+  const user = p.mob;
+  if (action !== "despawn" || params.answer !== "Yes" || !(s instanceof BarPatronSpawn) || !user || !user.adjacent(s)) return;
+  user.visibleMessage(`<span class='notice'>${e(user.name)} climbs back into cryosleep...</span>`);
+  log(LogCategory.Game, `${p.ckey} went back into cryosleep at the space bar`);
+  user.qdel();
+});
+
+registerType("/obj/effect/mob_spawn/human/seed_vault", SeedVaultSpawn);
+registerType("/obj/effect/mob_spawn/human/ash_walker", AshWalkerEgg);
+registerType("/obj/structure/lavaland/ash_walker", AshWalkerNest);
+registerType("/obj/effect/mob_spawn/human/exile", ExileSpawn);
+registerType("/obj/effect/mob_spawn/human/hermit", HermitSpawn);
+registerType("/obj/effect/mob_spawn/human/prisoner_transport", PrisonerSpawn);
+registerType("/obj/effect/mob_spawn/human/hotel_staff", HotelStaffSpawn);
+registerType("/obj/effect/mob_spawn/human/oldsec", OldCrewSpawn);
+registerType("/obj/effect/mob_spawn/human/oldeng", OldCrewSpawn);
+registerType("/obj/effect/mob_spawn/human/oldsci", OldCrewSpawn);
+registerType("/obj/effect/mob_spawn/human/lavaland_syndicate", LavalandSyndicateSpawn);
+registerType("/obj/effect/mob_spawn/human/syndicate", SyndicateSpawn);
+registerType("/obj/effect/mob_spawn/human/pirate", PirateSpawn);
+registerType("/obj/effect/mob_spawn/human/doctor/alive", AliveDoctorSpawn);
+registerType("/obj/effect/mob_spawn/human/alive/space_bar_patron", BarPatronSpawn);

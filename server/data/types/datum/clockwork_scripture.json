@@ -394,9 +394,7 @@
   "vars": {
    "descname": "Trap, Damage to Healing",
    "name": "Vitality Matrix",
-   "desc": {
-    "$raw": "\"Places a sigil that drains life from any living non-Servants that cross it, producing Vitality. Servants that cross it, however, will be healed using existing Vitality."
-   },
+   "desc": "Places a sigil that drains life from any living non-Servants that cross it, producing Vitality. Servants that cross it, however, will be healed using existing Vitality.  \tDead Servants can be revived by this sigil at a cost of 150 Vitality.",
    "invocations": [
     "Divinity, siphon their essence...",
     "...for this shell to consume."
@@ -474,9 +472,7 @@
     "$type": "/obj/effect/proc_holder/slab/hateful_manacles"
    },
    "slabOverlay": "hateful_manacles",
-   "rangedMessage": {
-    "$raw": "\"<span class='neovgre_small'><i>You charge the clockwork slab with divine energy.</i>\\n"
-   },
+   "rangedMessage": "<span class='neovgre_small'><i>You charge the clockwork slab with divine energy.</i>\n \t<b>Left-click a target within melee range to shackle!\n \tClick your slab to cancel.</b></span>",
    "timeoutTime": 200,
    "important": true,
    "quickbind": true,
@@ -498,9 +494,7 @@
    "rangedType": {
     "$type": "/obj/effect/proc_holder/slab/judicial"
    },
-   "rangedMessage": {
-    "$raw": "\"<span class='neovgre_small'><i>You charge the clockwork slab with judicial force.</i>\\n"
-   },
+   "rangedMessage": "<span class='neovgre_small'><i>You charge the clockwork slab with judicial force.</i>\n \t<b>Left-click a target to place a Judicial Marker!\n \tClick your slab to cancel.</b></span>",
    "timeoutTime": 50
   },
   "parent": "/datum/clockwork_scripture/ranged_ability"
@@ -524,9 +518,7 @@
    "rangedType": {
     "$type": "/obj/effect/proc_holder/slab/kindle"
    },
-   "rangedMessage": {
-    "$raw": "\"<span class='brass'><i>You charge the clockwork slab with divine energy.</i>\\n"
-   },
+   "rangedMessage": "<span class='brass'><i>You charge the clockwork slab with divine energy.</i>\n \t<b>Left-click a target within melee range to stun!\n \tClick your slab to cancel.</b></span>",
    "timeoutTime": 150,
    "important": true,
    "quickbind": true,
@@ -548,9 +540,7 @@
    "rangedType": {
     "$type": "/obj/effect/proc_holder/slab/vanguard"
    },
-   "rangedMessage": {
-    "$raw": "\"<span class='inathneq_small'><i>You charge the clockwork slab with defensive strength.</i>\\n"
-   },
+   "rangedMessage": "<span class='inathneq_small'><i>You charge the clockwork slab with defensive strength.</i>\n \t<b>Left-click a fellow Servant or yourself to grant Vanguard!\n \tClick your slab to cancel.</b></span>",
    "timeoutTime": 50
   },
   "parent": "/datum/clockwork_scripture/ranged_ability"
@@ -576,9 +566,7 @@
    "rangedType": {
     "$type": "/obj/effect/proc_holder/slab/compromise"
    },
-   "rangedMessage": {
-    "$raw": "\"<span class='inathneq_small'><i>You charge the clockwork slab with healing power.</i>\\n"
-   }
+   "rangedMessage": "<span class='inathneq_small'><i>You charge the clockwork slab with healing power.</i>\n \t<b>Left-click a fellow Servant or yourself to heal!\n \tClick your slab to cancel.</b></span>"
   },
   "parent": "/datum/clockwork_scripture/ranged_ability"
  },
@@ -586,9 +574,7 @@
   "vars": {
    "descname": "Teleport Gate",
    "name": "Spatial Gateway",
-   "desc": {
-    "$raw": "\"Tears open a miniaturized gateway in spacetime to any conscious servant that can transport objects or creatures to its destination."
-   },
+   "desc": "Tears open a miniaturized gateway in spacetime to any conscious servant that can transport objects or creatures to its destination.  \tEach servant assisting in the invocation adds one additional use and four additional seconds to the gateway's uses and duration.",
    "invocations": [
     "Spatial Gateway...",
     "...activate!"
@@ -610,9 +596,7 @@
   "vars": {
    "descname": "Self Stun Immunity",
    "name": "Vanguard",
-   "desc": {
-    "$raw": "\"Provides twenty seconds of stun immunity. At the end of the twenty seconds, the invoker is knocked down for the equivalent of 25% of all stuns they absorbed."
-   },
+   "desc": "Provides twenty seconds of stun immunity. At the end of the twenty seconds, the invoker is knocked down for the equivalent of 25% of all stuns they absorbed.  \tExcessive absorption will cause unconsciousness.",
    "invocations": [
     "Shield me...",
     "...from darkness!"

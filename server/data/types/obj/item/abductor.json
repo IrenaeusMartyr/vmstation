@@ -39,9 +39,7 @@
  "/obj/item/abductor/mind_device": {
   "vars": {
    "name": "mental interface device",
-   "desc": {
-    "$raw": "\"A dual-mode tool for directly communicating with sentient brains. It can be used to send a direct message to a target,"
-   },
+   "desc": "A dual-mode tool for directly communicating with sentient brains. It can be used to send a direct message to a target,  \t\t\tor to send a command to a test subject with a charged gland.",
    "iconState": "mind_device_message",
    "itemState": "silencer",
    "mode": 1

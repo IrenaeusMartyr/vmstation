@@ -14,7 +14,8 @@ import { registerType } from "../../engine/registry";
 import { HostileAnimal } from "../mobs/simple";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
-import { Observer } from "../mobs/observer";
+import { Observer, notifyGhosts } from "../mobs/observer";
+import { registerSpawner, unregisterSpawner } from "../mob_spawn";
 import { Machinery } from "../machinery/machinery";
 import { registerUI } from "../ui";
 import { registerEvent } from "../events/events";
@@ -190,6 +191,21 @@ registerUI("swarmer", (p, action, params) => {
 /** The dormant shell a ghost wakes up */
 export class SwarmerShell extends Obj {
   override type = "/obj/effect/mob_spawn/swarmer";
+  flavourText = "<b>You are a swarmer, a weapon of a long dead civilization. Until further orders from your original masters are received, you must continue to consume and replicate.</b>";
+  override initialize() {
+    super.initialize();
+    registerSpawner(this);
+    const a = this.getTurf()?.area;
+    if (a && !world.loading) notifyGhosts(`A swarmer shell has been created in ${e(a.name)}.`, { sound: "sound/effects/bin_close.ogg", source: this, action: "attack", ignoreKey: "swarmer" });
+  }
+  override destroy() {
+    unregisterSpawner(this);
+    super.destroy();
+  }
+  override attackHand(user: Mob) {
+    user.toChat("<span class='notice'>Picking up the swarmer may cause it to activate. You should be careful about this.</span>");
+    return super.attackHand(user);
+  }
   override attackGhost(user: Mob) {
     const player = [...world.players].find((p) => p.mob === user);
     if (!player || !(user instanceof Observer)) return false;
@@ -248,7 +264,6 @@ registerEvent({
     const gateway = [...world.atoms.values()].find((a) => a.isType("/obj/machinery/gateway/centerstation") && a.z === world.stationZ);
     if (!gateway) return;
     world.spawn("/obj/effect/mob_spawn/swarmer", gateway.getTurf());
-    for (const p of world.players) if (p.mob instanceof Observer) p.toChat("<span class='ghostalert'>A swarmer shell has appeared at the station's gateway. Click it to become a swarmer.</span>");
     if (prob(25)) priorityAnnounce("Our long-range sensors have detected an odd signal emanating from your station's gateway. We recommend immediate investigation of your gateway, as something may have come through.", "Central Command High-Priority Update", null);
   },
 });

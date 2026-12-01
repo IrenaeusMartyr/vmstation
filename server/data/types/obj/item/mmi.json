@@ -40,9 +40,7 @@
    "successMessage": "<span class='notice'>The positronic brain pings, and its lights start flashing. Success!</span>",
    "failMessage": "<span class='notice'>The positronic brain buzzes quietly, and the golden lights fade away. Perhaps you could try again?</span>",
    "newRole": "Positronic Brain",
-   "welcomeMessage": {
-    "$raw": "\"<span class='warning'>ALL PAST LIVES ARE FORGOTTEN.</span>\\n"
-   },
+   "welcomeMessage": "<span class='warning'>ALL PAST LIVES ARE FORGOTTEN.</span>\n \t<b>You are a positronic brain, brought into existence aboard Space Station 13.\n \tAs a synthetic intelligence, you answer to all crewmembers and the AI.\n \tRemember, the purpose of your existence is to serve the crew and the station. Above all else, do no harm.</b>",
    "newMobMessage": "<span class='notice'>The positronic brain chimes quietly.</span>",
    "deadMessage": "<span class='deadsay'>It appears to be completely inactive. The reset light is blinking.</span>",
    "rechargeMessage": "<span class='warning'>The positronic brain isn't ready to activate again yet! Give it some time to recharge.</span>"
@@ -53,9 +51,7 @@
   "vars": {
    "name": "soul vessel",
    "desc": "A heavy brass cube, three inches to a side, with a single protruding cogwheel.",
-   "clockworkDesc": {
-    "$raw": "\"A soul vessel, an ancient relic that can attract the souls of the damned or simply rip a mind from an unconscious or dead human.\\n"
-   },
+   "clockworkDesc": "A soul vessel, an ancient relic that can attract the souls of the damned or simply rip a mind from an unconscious or dead human.\n \t<span class='brass'>If active, can serve as a positronic brain, placable in cyborg shells or clockwork construct shells.</span>",
    "icon": "icons/obj/clockwork_objects.dmi",
    "iconState": "soul_vessel",
    "reqAccess": [],
@@ -64,9 +60,7 @@
    "successMessage": "<span class='brass'>The cogwheel's rotation smooths out as the soul vessel activates.</span>",
    "failMessage": "<span class='warning'>The cogwheel creaks and grinds to a halt. Maybe you could try again?</span>",
    "newRole": "Soul Vessel",
-   "welcomeMessage": {
-    "$raw": "\"<span class='warning'>ALL PAST LIVES ARE FORGOTTEN.</span>\\n"
-   },
+   "welcomeMessage": "<span class='warning'>ALL PAST LIVES ARE FORGOTTEN.</span>\n \t<b>You are a soul vessel - a clockwork mind created by Ratvar, the Clockwork Justiciar.\n \tYou answer to Ratvar and his servants. It is your discretion as to whether or not to answer to anyone else.\n \tThe purpose of your existence is to further the goals of the servants and Ratvar himself. Above all else, serve Ratvar.</b>",
    "newMobMessage": "<span class='brass'>The soul vessel emits a jet of steam before its cogwheel smooths out.</span>",
    "deadMessage": "<span class='deadsay'>Its cogwheel, scratched and dented, lies motionless.</span>",
    "rechargeMessage": "<span class='warning'>The soul vessel's internal geis capacitor is still recharging!</span>",

@@ -9,10 +9,11 @@ import type { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { defineType } from "../../engine/typetree";
-import { Machinery } from "../machinery/machinery";
 import { Organ } from "../medical/organs";
 import { Human } from "../mobs/human";
-import { Observer } from "../mobs/observer";
+import { notifyGhosts } from "../mobs/observer";
+import { MobSpawn } from "../mob_spawn";
+import type { Living } from "../mobs/living";
 import { boozePower } from "../reagents/effects";
 import { mineralScanPulse } from "../items/scanners";
 import { applyPrefsToHuman } from "../preferences";
@@ -235,23 +236,39 @@ defineType("/obj/item/sword_hilt", "/obj/item", {
 });
 
 // ---- The strange portal (ruins/lavalandruin_code/dwarfruin.dm) ----
-defineType("/obj/machinery/migrant_spawner", "/obj/machinery", {
+// A ghost role spawner like the others (mob_spawn.ts): it's in the Spawners Menu, asks "Become a dwarf?", and every
+// use takes one of its spawns. It stays when it runs out, waiting for a new dormitory to make room
+const ARRIVAL = "<span class='notice'>You have arrived. After a journey from The Mountainhomes into the forbidding beyond. Your harsh trek has finally ended. A new chapter of Dwarven history begins at this place 'Koganusan' -Boatmurdered- Strike the Earth.<br><br>There's been rumors of a station occupied by Humans nearby. It's dangerous to fight them, so you probably shouldn't invade unless they really provoke you.<br>The rest of lavaland is rightfully the Dwarven peoples', and you should forge your own path for the empire, be it friendly or hostile.</span>";
+export const DWARF_OBJECTIVE = "Make claim to these hellish lands, constructing a great fortress and mining the rock for its precious metals, in the name of the Dwarven people!";
+defineType("/obj/machinery/migrant_spawner", "/obj/effect/mob_spawn/human", {
   name: "strange portal",
   desc: "A strange portal that acts as a gateway between this world and another. Strange pixelated images fade in and out inside the frame.",
   icon: `${DWARF_ICONS}/obj/device.dmi`,
   iconState: "dorfportal",
   anchored: true,
   density: false,
-  usePower: 0,
+  mobName: "a dwarf",
+  mobType: "/mob/living/carbon/human",
+  roundstart: false,
+  death: false,
+  random: true,
+  permanent: true,
+  uses: 6,
+  flavourText: ARRIVAL,
+  assignedrole: "Dwarf",
+  objectives: [DWARF_OBJECTIVE],
 });
 
-const ARRIVAL = "<span class='notice'>You have arrived. After a journey from The Mountainhomes into the forbidding beyond. Your harsh trek has finally ended. A new chapter of Dwarven history begins at this place 'Koganusan' -Boatmurdered- Strike the Earth.<br><br>There's been rumors of a station occupied by Humans nearby. It's dangerous to fight them, so you probably shouldn't invade unless they really provoke you.<br>The rest of lavaland is rightfully the Dwarven peoples', and you should forge your own path for the empire, be it friendly or hostile.</span>";
-export const DWARF_OBJECTIVE = "Make claim to these hellish lands, constructing a great fortress and mining the rock for its precious metals, in the name of the Dwarven people!";
-
-export class MigrantSpawner extends Machinery {
+export class MigrantSpawner extends MobSpawn {
   override type = "/obj/machinery/migrant_spawner";
-  spawnsLeft = 6;
   dorfGear = "/datum/outfit/dorf";
+  /** spawns_left */
+  get spawnsLeft() {
+    return this.uses;
+  }
+  set spawnsLeft(n: number) {
+    this.uses = n;
+  }
 
   override initialize() {
     super.initialize();
@@ -261,41 +278,29 @@ export class MigrantSpawner extends Machinery {
 
   /** notify_ghosts: the fortress has room */
   ghostMessage() {
-    for (const p of world.players) {
-      if (p.mob instanceof Observer) p.toChat(`<span class='ghostalert'>A dwarven fortress is ready for a new wave of migrants. Click the ${e(this.name)} at ${e(this.getTurf()?.area.name ?? "lavaland")} to migrate.</span>`);
-    }
+    notifyGhosts("A dwarven fortress is ready for a new wave of migrants.", { source: this, action: "attack", header: "Migrants wanted" });
   }
 
   override attackGhost(user: Mob): boolean {
     if (SSticker.phase !== "playing") return false;
-    if (!this.spawnsLeft) {
+    if (!this.uses) {
       user.toChat("There's no more room at the fortress for new migrants! Wait for them to build a new dormitory.");
       return true;
     }
-    const player = [...world.players].find((p) => p.mob === user);
-    if (!player) return false;
-    this.spawnsLeft--;
-    this.spawnDorf(player);
-    return true;
+    return super.attackGhost(user);
   }
 
-  spawnDorf(player: import("../../net/player").Player): Human | null {
-    const t = this.getTurf();
-    if (!t) return null;
-    const m = world.spawn<Human>("/mob/living/carbon/human", t);
-    // prefs.copy_to(): their own character, then made a dwarf
+  // The body is set up once the player's in it: their own character (prefs.copy_to), made a dwarf
+  override equip() {}
+  override special(m: Living, player: import("../../net/player").Player | null) {
+    if (!(m instanceof Human) || !player) return;
     applyPrefsToHuman(m, player);
     m.setSpecies("dwarf");
-    player.setMob(m);
     equipOutfit(m, this.dorfGear);
     m.realName = m.name = getSpecies("dwarf").randomName!(m.gender);
-    m.toChat(ARRIVAL);
-    m.job = "Dwarf";
-    (m as Human & { memory?: string }).memory = `Objective: ${DWARF_OBJECTIVE}`;
     m.toChat(`<b>Objective #1</b>: ${e(DWARF_OBJECTIVE)}`);
     dwarfList.add(m);
     log(LogCategory.Game, `${player.ckey} migrated through ${this.name} as ${m.realName}`);
-    return m;
   }
 
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {

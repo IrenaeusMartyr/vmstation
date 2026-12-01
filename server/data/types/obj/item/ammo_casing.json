@@ -1435,9 +1435,7 @@
  "/obj/item/ammo_casing/shotgun/ion": {
   "vars": {
    "name": "ion shell",
-   "desc": {
-    "$raw": "\"An advanced shotgun shell which uses a subspace ansible crystal to produce an effect similar to a standard ion rifle."
-   },
+   "desc": "An advanced shotgun shell which uses a subspace ansible crystal to produce an effect similar to a standard ion rifle.  \tThe unique properties of the crystal split the pulse into a spread of individually weaker bolts.",
    "iconState": "ionshell",
    "projectileType": {
     "$type": "/obj/item/projectile/ion/weak"
@@ -1474,9 +1472,7 @@
  "/obj/item/ammo_casing/shotgun/pulseslug": {
   "vars": {
    "name": "pulse slug",
-   "desc": {
-    "$raw": "\"A delicate device which can be loaded into a shotgun. The primer acts as a button which triggers the gain medium and fires a powerful"
-   },
+   "desc": "A delicate device which can be loaded into a shotgun. The primer acts as a button which triggers the gain medium and fires a powerful  \tenergy blast. While the heat and power drain limit it to one use, it can still allow an operator to engage targets that ballistic ammunition  \twould have difficulty with.",
    "iconState": "pshell",
    "projectileType": {
     "$type": "/obj/item/projectile/beam/pulse/shotgun"

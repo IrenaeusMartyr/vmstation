@@ -127,6 +127,8 @@ export class HijackObjective extends Objective {
 export class AntagDatum {
   id = "antag";
   name = "Antagonist";
+  /** show_roundend_report: some roles (ash walkers) don't get a round end section */
+  showRoundendReport = true;
   roleColor = "#ff0000";
   objectives: Objective[] = [];
   body: Human | null;
@@ -185,7 +187,7 @@ world.events.on("roundStart", () => (allAntags.length = 0));
 export function antagReport(): string {
   if (!allAntags.length) return "";
   const groups = new Map<string, AntagDatum[]>();
-  for (const a of allAntags) groups.set(a.name, [...(groups.get(a.name) ?? []), a]);
+  for (const a of allAntags) if (a.showRoundendReport) groups.set(a.name, [...(groups.get(a.name) ?? []), a]);
   let html = "";
   for (const [name, list] of groups) html += `<h3>The ${escapeHtml(name)}s were:</h3>${list.map((a) => a.report()).join("<br><br>")}`;
   return html;

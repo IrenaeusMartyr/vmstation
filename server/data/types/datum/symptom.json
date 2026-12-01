@@ -37,9 +37,7 @@
    "symptomDelayMax": 90,
    "chems": false,
    "explosionPower": 1,
-   "thresholdDesc": {
-    "$raw": "\"<b>Resistance 9:</b> Doubles the intensity of the effect, but reduces its frequency.<br>"
-   }
+   "thresholdDesc": "<b>Resistance 9:</b> Doubles the intensity of the effect, but reduces its frequency.<br> \t\t\t\t\t  <b>Stage Speed 8:</b> Increases explosion radius when the host is wet.<br> \t\t\t\t\t  <b>Transmission 8:</b> Additionally synthesizes chlorine trifluoride and napalm inside the host."
   },
   "parent": "/datum/symptom"
  },
@@ -57,9 +55,7 @@
    "symptomDelayMin": 14,
    "symptomDelayMax": 30,
    "paralysis": false,
-   "thresholdDesc": {
-    "$raw": "\"<b>Stage Speed 8:</b> Additionally synthesizes pancuronium and sodium thiopental inside the host.<br>"
-   }
+   "thresholdDesc": "<b>Stage Speed 8:</b> Additionally synthesizes pancuronium and sodium thiopental inside the host.<br> \t\t\t\t\t  <b>Transmission 8:</b> Doubles the damage caused by the symptom."
   },
   "parent": "/datum/symptom"
  },
@@ -97,9 +93,7 @@
    "baseMessageChance": 15,
    "symptomDelayMin": 10,
    "symptomDelayMax": 30,
-   "thresholdDesc": {
-    "$raw": "\"<b>Stage Speed 8:</b> Causes choking more frequently.<br>"
-   }
+   "thresholdDesc": "<b>Stage Speed 8:</b> Causes choking more frequently.<br> \t\t\t\t\t  <b>Stealth 4:</b> The symptom remains hidden until active."
   },
   "parent": "/datum/symptom"
  },
@@ -117,9 +111,7 @@
    "symptomDelayMin": 10,
    "symptomDelayMax": 30,
    "brainDamage": false,
-   "thresholdDesc": {
-    "$raw": "\"<b>Resistance 6:</b> Causes brain damage over time.<br>"
-   }
+   "thresholdDesc": "<b>Resistance 6:</b> Causes brain damage over time.<br> \t\t\t\t\t  <b>Transmission 6:</b> Increases confusion duration.<br> \t\t\t\t\t  <b>Stealth 4:</b> The symptom remains hidden until active."
   },
   "parent": "/datum/symptom"
  },
@@ -137,9 +129,7 @@
    "symptomDelayMin": 2,
    "symptomDelayMax": 15,
    "infective": false,
-   "thresholdDesc": {
-    "$raw": "\"<b>Resistance 3:</b> Host will drop small items when coughing.<br>"
-   }
+   "thresholdDesc": "<b>Resistance 3:</b> Host will drop small items when coughing.<br> \t\t\t\t\t  <b>Resistance 10:</b> Occasionally causes coughing fits that stun the host.<br> \t\t\t\t\t  <b>Stage Speed 6:</b> Increases cough frequency.<br> \t\t\t\t\t  <b>If Airborne:</b> Coughing will infect bystanders.<br> \t\t\t\t\t  <b>Stealth 4:</b> The symptom remains hidden until active."
   },
   "parent": "/datum/symptom"
  },
@@ -156,9 +146,7 @@
    "baseMessageChance": 100,
    "symptomDelayMin": 25,
    "symptomDelayMax": 80,
-   "thresholdDesc": {
-    "$raw": "\"<b>Resistance 9:</b> Causes permanent deafness, instead of intermittent.<br>"
-   }
+   "thresholdDesc": "<b>Resistance 9:</b> Causes permanent deafness, instead of intermittent.<br> \t\t\t\t\t  <b>Stealth 4:</b> The symptom remains hidden until active."
   },
   "parent": "/datum/symptom"
  },
@@ -189,9 +177,7 @@
    "baseMessageChance": 50,
    "symptomDelayMin": 15,
    "symptomDelayMax": 40,
-   "thresholdDesc": {
-    "$raw": "\"<b>Transmission 6:</b> Also causes druggy vision.<br>"
-   }
+   "thresholdDesc": "<b>Transmission 6:</b> Also causes druggy vision.<br> \t\t\t\t\t  <b>Stealth 4:</b> The symptom remains hidden until active."
   },
   "parent": "/datum/symptom"
  },
@@ -209,9 +195,7 @@
    "symptomDelayMin": 10,
    "symptomDelayMax": 30,
    "unsafe": false,
-   "thresholdDesc": {
-    "$raw": "\"<b>Resistance 5:</b> Increases fever intensity, fever can overheat and harm the host.<br>"
-   }
+   "thresholdDesc": "<b>Resistance 5:</b> Increases fever intensity, fever can overheat and harm the host.<br> \t\t\t\t\t  <b>Resistance 10:</b> Further increases fever intensity."
   },
   "parent": "/datum/symptom"
  },
@@ -229,9 +213,7 @@
    "symptomDelayMin": 20,
    "symptomDelayMax": 75,
    "infective": false,
-   "thresholdDesc": {
-    "$raw": "\"<b>Stage Speed 4:</b> Increases the intensity of the flames.<br>"
-   }
+   "thresholdDesc": "<b>Stage Speed 4:</b> Increases the intensity of the flames.<br> \t\t\t\t\t  <b>Stage Speed 8:</b> Further increases flame intensity.<br> \t\t\t\t\t  <b>Transmission 8:</b> Host will spread the virus through skin flakes when bursting into flame.<br> \t\t\t\t\t  <b>Stealth 4:</b> The symptom remains hidden until active."
   },
   "parent": "/datum/symptom"
  },
@@ -250,9 +232,7 @@
    "symptomDelayMax": 6,
    "chems": false,
    "zombie": false,
-   "thresholdDesc": {
-    "$raw": "\"<b>Stage Speed 7:</b> Synthesizes Heparin and Lipolicide inside the host, causing increased bleeding and hunger.<br>"
-   }
+   "thresholdDesc": "<b>Stage Speed 7:</b> Synthesizes Heparin and Lipolicide inside the host, causing increased bleeding and hunger.<br> \t\t\t\t\t  <b>Stealth 5:</b> The symptom remains hidden until active."
   },
   "parent": "/datum/symptom"
  },
@@ -271,9 +251,7 @@
    "symptomDelayMax": 60,
    "bleed": false,
    "pain": false,
-   "thresholdDesc": {
-    "$raw": "\"<b>Resistance 7:</b> Host will bleed profusely during necrosis.<br>"
-   }
+   "thresholdDesc": "<b>Resistance 7:</b> Host will bleed profusely during necrosis.<br> \t\t\t\t\t  <b>Transmission 8:</b> Causes extreme pain to the host, weakening it."
   },
   "parent": "/datum/symptom"
  },
@@ -292,9 +270,7 @@
    "symptomDelayMin": 60,
    "symptomDelayMax": 120,
    "noReset": false,
-   "thresholdDesc": {
-    "$raw": "\"<b>Resistance 8:</b> Causes two harmful mutations at once.<br>"
-   }
+   "thresholdDesc": "<b>Resistance 8:</b> Causes two harmful mutations at once.<br> \t\t\t\t\t  <b>Stage Speed 10:</b> Increases mutation frequency.<br> \t\t\t\t\t  <b>Stealth 5:</b> The mutations persist even if the virus is cured."
   },
   "parent": "/datum/symptom"
  },
@@ -312,9 +288,7 @@
    "symptomDelayMin": 25,
    "symptomDelayMax": 90,
    "fakeHealthy": false,
-   "thresholdDesc": {
-    "$raw": "\"<b>Stage Speed 7:</b> Increases the amount of hallucinations.<br>"
-   }
+   "thresholdDesc": "<b>Stage Speed 7:</b> Increases the amount of hallucinations.<br> \t\t\t\t\t  <b>Stealth 4:</b> The virus mimics positive symptoms.."
   },
   "parent": "/datum/symptom"
  },
@@ -331,9 +305,7 @@
    "baseMessageChance": 100,
    "symptomDelayMin": 15,
    "symptomDelayMax": 30,
-   "thresholdDesc": {
-    "$raw": "\"<b>Stage Speed 6:</b> Headaches will cause severe pain, that weakens the host.<br>"
-   }
+   "thresholdDesc": "<b>Stage Speed 6:</b> Headaches will cause severe pain, that weakens the host.<br> \t\t\t\t\t  <b>Stage Speed 9:</b> Headaches become less frequent but far more intense, preventing any action from the host.<br> \t\t\t\t\t  <b>Stealth 4:</b> Reduces headache frequency until later stages."
   },
   "parent": "/datum/symptom"
  },
@@ -350,9 +322,7 @@
    "symptomDelayMin": 1,
    "symptomDelayMax": 1,
    "passiveMessage": "",
-   "thresholdDesc": {
-    "$raw": "\"<b>Stage Speed 6:</b> Doubles healing speed.<br>"
-   }
+   "thresholdDesc": "<b>Stage Speed 6:</b> Doubles healing speed.<br> \t\t\t\t\t  <b>Stealth 4:</b> Healing will no longer be visible to onlookers."
   },
   "parent": "/datum/symptom"
  },
@@ -366,9 +336,7 @@
    "level": 7,
    "foodConversion": false,
    "desc": "The virus rapidly breaks down any foreign chemicals in the bloodstream.",
-   "thresholdDesc": {
-    "$raw": "\"<b>Resistance 7:</b> Increases chem removal speed.<br>"
-   }
+   "thresholdDesc": "<b>Resistance 7:</b> Increases chem removal speed.<br> \t\t\t\t\t  <b>Stage Speed 6:</b> Consumed chemicals nourish the host."
   },
   "parent": "/datum/symptom/heal"
  },
@@ -384,9 +352,7 @@
    "passiveMessage": "<span class='notice'>The pain from your wounds makes you feel oddly sleepy...</span>",
    "deathgasp": false,
    "activeComa": false,
-   "thresholdDesc": {
-    "$raw": "\"<b>Stealth 2:</b> Host appears to die when falling into a coma.<br>"
-   }
+   "thresholdDesc": "<b>Stealth 2:</b> Host appears to die when falling into a coma.<br> \t\t\t\t\t  <b>Stage Speed 7:</b> Increases healing speed."
   },
   "parent": "/datum/symptom/heal"
  },
@@ -414,12 +380,8 @@
    "level": 7,
    "tripleMetabolism": false,
    "reducedHunger": false,
-   "desc": {
-    "$raw": "\"The virus causes the host's metabolism to accelerate rapidly, making them process chemicals twice as fast,"
-   },
-   "thresholdDesc": {
-    "$raw": "\"<b>Stealth 3:</b> Reduces hunger rate.<br>"
-   }
+   "desc": "The virus causes the host's metabolism to accelerate rapidly, making them process chemicals twice as fast, \t but also causing increased hunger.",
+   "thresholdDesc": "<b>Stealth 3:</b> Reduces hunger rate.<br> \t\t\t\t\t  <b>Stage Speed 10:</b> Chemical metabolization is tripled instead of doubled."
   },
   "parent": "/datum/symptom/heal"
  },
@@ -434,9 +396,7 @@
    "level": 8,
    "passiveMessage": "<span class='notice'>You feel an odd attraction to plasma.</span>",
    "tempRate": 1,
-   "thresholdDesc": {
-    "$raw": "\"<b>Transmission 6:</b> Increases temperature adjustment rate.<br>"
-   }
+   "thresholdDesc": "<b>Transmission 6:</b> Increases temperature adjustment rate.<br> \t\t\t\t\t  <b>Stage Speed 7:</b> Increases healing speed."
   },
   "parent": "/datum/symptom/heal"
  },
@@ -453,9 +413,7 @@
    "symptomDelayMax": 1,
    "passiveMessage": "<span class='notice'>Your skin glows faintly for a moment.</span>",
    "cellularDamage": false,
-   "thresholdDesc": {
-    "$raw": "\"<b>Transmission 6:</b> Additionally heals cellular damage.<br>"
-   }
+   "thresholdDesc": "<b>Transmission 6:</b> Additionally heals cellular damage.<br> \t\t\t\t\t  <b>Resistance 7:</b> Increases healing speed."
   },
   "parent": "/datum/symptom/heal"
  },
@@ -470,9 +428,7 @@
    "level": 6,
    "passiveMessage": "<span class='notice'>You miss the feeling of starlight on your skin.</span>",
    "nearspacePenalty": 0.3,
-   "thresholdDesc": {
-    "$raw": "\"<b>Stage Speed 6:</b> Increases healing speed.<br>"
-   }
+   "thresholdDesc": "<b>Stage Speed 6:</b> Increases healing speed.<br> \t\t\t\t\t  <b>Transmission 6:</b> Removes penalty for only being close to space."
   },
   "parent": "/datum/symptom/heal"
  },
@@ -487,9 +443,7 @@
    "level": 6,
    "passiveMessage": "<span class='notice'>Your skin feels oddly dry...</span>",
    "absorptionCoeff": 1,
-   "thresholdDesc": {
-    "$raw": "\"<b>Resistance 5:</b> Water is consumed at a much slower rate.<br>"
-   }
+   "thresholdDesc": "<b>Resistance 5:</b> Water is consumed at a much slower rate.<br> \t\t\t\t\t  <b>Stage Speed 7:</b> Increases healing speed."
   },
   "parent": "/datum/symptom/heal"
  },
@@ -519,9 +473,7 @@
    "symptomDelayMin": 5,
    "symptomDelayMax": 25,
    "scratch": false,
-   "thresholdDesc": {
-    "$raw": "\"<b>Transmission 6:</b> Increases frequency of itching.<br>"
-   }
+   "thresholdDesc": "<b>Transmission 6:</b> Increases frequency of itching.<br> \t\t\t\t\t  <b>Stage Speed 7:</b> The host will scrath itself when itching, causing superficial damage."
   },
   "parent": "/datum/symptom"
  },
@@ -539,9 +491,7 @@
    "purgeAlcohol": false,
    "traumaHealMild": false,
    "traumaHealSevere": false,
-   "thresholdDesc": {
-    "$raw": "\"<b>Resistance 6:</b> Heals minor brain traumas.<br>"
-   }
+   "thresholdDesc": "<b>Resistance 6:</b> Heals minor brain traumas.<br> \t\t\t\t\t  <b>Resistance 9:</b> Heals severe brain traumas.<br> \t\t\t\t\t  <b>Transmission 8:</b> Purges alcohol in the bloodstream."
   },
   "parent": "/datum/symptom"
  },
@@ -558,9 +508,7 @@
    "symptomDelayMin": 1,
    "symptomDelayMax": 1,
    "reverseBoost": false,
-   "thresholdDesc": {
-    "$raw": "\"<b>Transmission 5:</b> Increases the virus' growth rate while nanites are present.<br>"
-   }
+   "thresholdDesc": "<b>Transmission 5:</b> Increases the virus' growth rate while nanites are present.<br> \t\t\t\t\t  <b>Stage Speed 7:</b> Increases the replication boost."
   },
   "parent": "/datum/symptom"
  },
@@ -577,9 +525,7 @@
    "symptomDelayMin": 1,
    "symptomDelayMax": 1,
    "reverseBoost": false,
-   "thresholdDesc": {
-    "$raw": "\"<b>Stage Speed 5:</b> Increases the virus' growth rate while nanites are present.<br>"
-   }
+   "thresholdDesc": "<b>Stage Speed 5:</b> Increases the virus' growth rate while nanites are present.<br> \t\t\t\t\t  <b>Resistance 7:</b> Severely increases the rate at which the nanites are destroyed."
   },
   "parent": "/datum/symptom"
  },
@@ -598,9 +544,7 @@
    "sleepLevel": 0,
    "sleepyTicks": 0,
    "stamina": false,
-   "thresholdDesc": {
-    "$raw": "\"<b>Transmission 7:</b> Also relaxes the muscles, weakening and slowing the host.<br>"
-   }
+   "thresholdDesc": "<b>Transmission 7:</b> Also relaxes the muscles, weakening and slowing the host.<br> \t\t\t\t\t  <b>Resistance 10:</b> Causes narcolepsy more often, increasing the chance of the host falling asleep."
   },
   "parent": "/datum/symptom"
  },
@@ -680,9 +624,7 @@
    "symptomDelayMin": 10,
    "symptomDelayMax": 30,
    "unsafe": false,
-   "thresholdDesc": {
-    "$raw": "\"<b>Stage Speed 5:</b> Increases cooling speed; the host can fall below safe temperature levels.<br>"
-   }
+   "thresholdDesc": "<b>Stage Speed 5:</b> Increases cooling speed; the host can fall below safe temperature levels.<br> \t\t\t\t\t  <b>Stage Speed 10:</b> Further increases cooling speed."
   },
   "parent": "/datum/symptom"
  },
@@ -698,9 +640,7 @@
    "severity": 1,
    "symptomDelayMin": 5,
    "symptomDelayMax": 35,
-   "thresholdDesc": {
-    "$raw": "\"<b>Transmission 9:</b> Increases sneezing range, spreading the virus over a larger area.<br>"
-   }
+   "thresholdDesc": "<b>Transmission 9:</b> Increases sneezing range, spreading the virus over a larger area.<br> \t\t\t\t\t  <b>Stealth 4:</b> The symptom remains hidden until active."
   },
   "parent": "/datum/symptom"
  },
@@ -732,9 +672,7 @@
  "/datum/symptom/viralevolution": {
   "vars": {
    "name": "Viral evolutionary acceleration",
-   "desc": {
-    "$raw": "\"The virus quickly adapts to spread as fast as possible both outside and inside a host."
-   },
+   "desc": "The virus quickly adapts to spread as fast as possible both outside and inside a host.  \tThis, however, makes the virus easier to spot, and less able to fight off a cure.",
    "stealth": -2,
    "resistance": -3,
    "stageSpeed": 5,
@@ -757,9 +695,7 @@
    "symptomDelayMin": 25,
    "symptomDelayMax": 80,
    "removeEyes": false,
-   "thresholdDesc": {
-    "$raw": "\"<b>Resistance 12:</b> Weakens extraocular muscles, eventually leading to complete detachment of the eyes.<br>"
-   }
+   "thresholdDesc": "<b>Resistance 12:</b> Weakens extraocular muscles, eventually leading to complete detachment of the eyes.<br> \t\t\t\t\t  <b>Stealth 4:</b> The symptom remains hidden until active."
   },
   "parent": "/datum/symptom"
  },
@@ -777,9 +713,7 @@
    "symptomDelayMin": 60,
    "symptomDelayMax": 120,
    "scrambleLanguage": false,
-   "thresholdDesc": {
-    "$raw": "\"<b>Transmission 14:</b> The host's language center of the brain is damaged, leading to complete inability to speak or understand any language.<br>"
-   }
+   "thresholdDesc": "<b>Transmission 14:</b> The host's language center of the brain is damaged, leading to complete inability to speak or understand any language.<br> \t\t\t\t\t  <b>Stage Speed 7:</b> Changes voice more often.<br> \t\t\t\t\t  <b>Stealth 3:</b> The symptom remains hidden until active."
   },
   "parent": "/datum/symptom"
  },
@@ -798,9 +732,7 @@
    "symptomDelayMax": 80,
    "vomitBlood": false,
    "projVomit": 0,
-   "thresholdDesc": {
-    "$raw": "\"<b>Resistance 7:</b> Host will vomit blood, causing internal damage.<br>"
-   }
+   "thresholdDesc": "<b>Resistance 7:</b> Host will vomit blood, causing internal damage.<br> \t\t\t\t\t  <b>Transmission 7:</b> Host will projectile vomit, increasing vomiting range.<br> \t\t\t\t\t  <b>Stealth 4:</b> The symptom remains hidden until active."
   },
   "parent": "/datum/symptom"
  },
@@ -824,9 +756,7 @@
  "/datum/symptom/youth": {
   "vars": {
    "name": "Eternal Youth",
-   "desc": {
-    "$raw": "\"The virus becomes symbiotically connected to the cells in the host's body, preventing and reversing aging."
-   },
+   "desc": "The virus becomes symbiotically connected to the cells in the host's body, preventing and reversing aging.  \tThe virus, in turn, becomes more resistant, spreads faster, and is harder to spot, although it doesn't thrive as well without a host.",
    "stealth": 3,
    "resistance": 4,
    "stageSpeed": 4,

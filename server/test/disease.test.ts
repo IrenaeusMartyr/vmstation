@@ -24,5 +24,5 @@ test("diseases spread and get cured", async () => {
   assert.equal(diseasesOf(h).length, 0, "cured");
   const d = world.spawn<any>("/mob/living/carbon/human", floor);
   d.setSpecies("dwarf");
-  assert.equal(d.scaleY, 0.8, "dwarves are short");
+  assert.ok(d.species.limbsIcon?.includes("dwarf"), "dwarves are short (their own body sprites)");
 });

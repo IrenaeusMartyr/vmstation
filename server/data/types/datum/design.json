@@ -9892,9 +9892,7 @@
  "/datum/design/nanites/meltdown": {
   "vars": {
    "name": "Meltdown",
-   "desc": {
-    "$raw": "\"Causes an internal meltdown inside the nanites, causing internal burns inside the host as well as rapidly destroying the nanite population."
-   },
+   "desc": "Causes an internal meltdown inside the nanites, causing internal burns inside the host as well as rapidly destroying the nanite population. \t\t\tSets the nanites' safety threshold to 0 when activated.",
    "id": "meltdown_nanites",
    "programType": {
     "$type": "/datum/nanite_program/meltdown"
@@ -9964,9 +9962,7 @@
  "/datum/design/nanites/mitosis": {
   "vars": {
    "name": "Mitosis",
-   "desc": {
-    "$raw": "\"The nanites gain the ability to self-replicate, using bluespace to power the process, instead of drawing from a template. This rapidly speeds up the replication rate,"
-   },
+   "desc": "The nanites gain the ability to self-replicate, using bluespace to power the process, instead of drawing from a template. This rapidly speeds up the replication rate, \t\t\tbut it causes occasional software errors due to faulty copies. Not compatible with cloud sync.",
    "id": "mitosis_nanites",
    "programType": {
     "$type": "/datum/nanite_program/mitosis"
@@ -10106,9 +10102,7 @@
  "/datum/design/nanites/purging_advanced": {
   "vars": {
    "name": "Selective Blood Purification",
-   "desc": {
-    "$raw": "\"The nanites purge toxins and dangerous chemicals from the host's bloodstream, while ignoring beneficial chemicals."
-   },
+   "desc": "The nanites purge toxins and dangerous chemicals from the host's bloodstream, while ignoring beneficial chemicals.  \t\t\tThe added processing power required to analyze the chemicals severely increases the nanite consumption rate.",
    "id": "purging_plus_nanites",
    "programType": {
     "$type": "/datum/nanite_program/purging_advanced"
@@ -10164,9 +10158,7 @@
  "/datum/design/nanites/regenerative_advanced": {
   "vars": {
    "name": "Bio-Reconstruction",
-   "desc": {
-    "$raw": "\"The nanites manually repair and replace organic cells, acting much faster than normal regeneration."
-   },
+   "desc": "The nanites manually repair and replace organic cells, acting much faster than normal regeneration.  \t\t\tHowever, this program cannot detect the difference between harmed and unharmed, causing it to consume nanites even if it has no effect.",
    "id": "regenerative_plus_nanites",
    "programType": {
     "$type": "/datum/nanite_program/regenerative_advanced"
@@ -10390,9 +10382,7 @@
  "/datum/design/nanites/spreading": {
   "vars": {
    "name": "Infective Exo-Locomotion",
-   "desc": {
-    "$raw": "\"The nanites gain the ability to survive for brief periods outside of the human body, as well as the ability to start new colonies without an integration process;"
-   },
+   "desc": "The nanites gain the ability to survive for brief periods outside of the human body, as well as the ability to start new colonies without an integration process;  \t\t\tresulting in an extremely infective strain of nanites.",
    "id": "spreading_nanites",
    "programType": {
     "$type": "/datum/nanite_program/spreading"
@@ -13127,9 +13117,7 @@
  "/datum/design/surgery/ligament_hook": {
   "vars": {
    "name": "Ligament Hook",
-   "desc": {
-    "$raw": "\"A surgical procedure which reshapes the connections between torso and limbs, making it so limbs can be attached manually if severed."
-   },
+   "desc": "A surgical procedure which reshapes the connections between torso and limbs, making it so limbs can be attached manually if severed.  \tHowever this weakens the connection, making them easier to detach as well.",
    "id": "surgery_ligament_hook",
    "surgery": {
     "$type": "/datum/surgery/advanced/bioware/ligament_hook"
@@ -13141,9 +13129,7 @@
  "/datum/design/surgery/ligament_reinforcement": {
   "vars": {
    "name": "Ligament Reinforcement",
-   "desc": {
-    "$raw": "\"A surgical procedure which adds a protective tissue and bone cage around the connections between the torso and limbs, preventing dismemberment."
-   },
+   "desc": "A surgical procedure which adds a protective tissue and bone cage around the connections between the torso and limbs, preventing dismemberment.  \tHowever, the nerve connections as a result are more easily interrupted, making it easier to disable limbs with damage.",
    "id": "surgery_ligament_reinforcement",
    "surgery": {
     "$type": "/datum/surgery/advanced/bioware/ligament_reinforcement"

@@ -11637,9 +11637,7 @@
  "/obj/item/reagent_containers/glass/beaker/bluespace": {
   "vars": {
    "name": "bluespace beaker",
-   "desc": {
-    "$raw": "\"A bluespace beaker, powered by experimental bluespace technology"
-   },
+   "desc": "A bluespace beaker, powered by experimental bluespace technology  \t\tand Element Cuban combined with the Compound Pete. Can hold up to  \t\t300 units.",
    "iconState": "beakerbluespace",
    "materials": {
     "/datum/material/glass": 5000,
@@ -11769,9 +11767,7 @@
  "/obj/item/reagent_containers/glass/beaker/noreact": {
   "vars": {
    "name": "cryostasis beaker",
-   "desc": {
-    "$raw": "\"A cryostasis beaker that allows for chemical storage without"
-   },
+   "desc": "A cryostasis beaker that allows for chemical storage without  \t\treactions. Can hold up to 50 units.",
    "iconState": "beakernoreact",
    "materials": {
     "/datum/material/iron": 3000

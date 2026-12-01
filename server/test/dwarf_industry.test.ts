@@ -29,10 +29,11 @@ test("the dwarf fortress and its industry", async () => {
   const ghost = world.spawn<any>("/mob/dead/observer", at(0));
   const prefs = { species: "human", gender: "male", age: 30, realName: "Bob", randomName: false, skinTone: "caucasian1", hairStyle: "Bald", hairColor: "#000", facialHairStyle: "Shaved", facialHairColor: "#000", eyeColor: "#000", underwear: "Nude", undershirt: "Nude", socks: "Nude", backpack: "Backpack", features: {} };
   const said: string[] = [];
-  const base: any = { ckey: "urist", mob: ghost, prefs, setMob(m: any) { base.mob = m; m.client = player; m.ckey = base.ckey; } };
+  const base: any = { roleBans: new Map(), openWindow() {}, ckey: "urist", mob: ghost, prefs, setMob(m: any) { base.mob = m; m.client = player; m.ckey = base.ckey; } };
   const player: any = new Proxy(base, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => ((o[k] = v), true) });
   (world.players as Set<any>).add(player);
   portal.attackGhost(ghost);
+  portal.becomeBy(player);
   const dwarf = player.mob;
   dwarf.forceMove(at(0));
   dwarf.toChat = (m: string) => said.push(m);

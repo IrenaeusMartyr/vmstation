@@ -175,7 +175,7 @@
    "iconState": "mania_motor_antennae",
    "cultistMessage": "Your head is filled with a burst of static.",
    "servantOfRatvarMessages": {
-    "$raw": "list(\"\\\"Who broke this.\\\"\" = TRUE, \"\\\"Did you break these off YOURSELF?\\\"\" = TRUE, \"\\\"Why did we give this to such simpletons, anyway?\\\"\" = TRUE,  \"\\\"At least we can use these for something - unlike you.\\\"\" = TRUE)"
+    "$raw": "list(\"\\\"Who broke this.\\\"\" = TRUE, \"\\\"Did you break these off YOURSELF?\\\"\" = TRUE, \"\\\"Why did we give this to such simpletons, anyway?\\\"\" = TRUE,  \t\"\\\"At least we can use these for something - unlike you.\\\"\" = TRUE)"
    }
   },
   "parent": "/obj/item/clockwork/component/geis_capacitor"
@@ -203,7 +203,7 @@
    "componentId": "hierophant_ansible",
    "cultistMessage": "\"Gur obff fnlf vg'f abg ntnvafg gur ehyrf gb-xvyy lbh.\"",
    "servantOfRatvarMessages": {
-    "$raw": "list(\"\\\"Exile is such a bore. There's nothing I can hunt in here.\\\"\" = TRUE, \"\\\"What's keeping you? I want to go kill something.\\\"\" = TRUE,  \"\\\"HEHEHEHEHEHEH!\\\"\" = FALSE, \"\\\"If I killed you fast enough, do you think the boss would notice?\\\"\" = TRUE)"
+    "$raw": "list(\"\\\"Exile is such a bore. There's nothing I can hunt in here.\\\"\" = TRUE, \"\\\"What's keeping you? I want to go kill something.\\\"\" = TRUE,  \t\"\\\"HEHEHEHEHEHEH!\\\"\" = FALSE, \"\\\"If I killed you fast enough, do you think the boss would notice?\\\"\" = TRUE)"
    },
    "messageSpan": "nzcrentr"
   },
@@ -250,7 +250,7 @@
    "iconState": "replication_plate",
    "cultistMessage": "The plate shudders in your hands, as though trying to get away.",
    "servantOfRatvarMessages": {
-    "$raw": "list(\"\\\"Put this in a slab and get back to work.\\\"\" = FALSE, \"\\\"Worse servants than you have held these.\\\"\" = TRUE,  \"\\\"It would be wise to protect these better, friend.\\\"\" = TRUE)"
+    "$raw": "list(\"\\\"Put this in a slab and get back to work.\\\"\" = FALSE, \"\\\"Worse servants than you have held these.\\\"\" = TRUE,  \t\"\\\"It would be wise to protect these better, friend.\\\"\" = TRUE)"
    },
    "wClass": 3
   },
@@ -346,9 +346,7 @@
   "vars": {
    "name": "integration cog",
    "desc": "A small cogwheel that fits in the palm of your hand.",
-   "clockworkDesc": {
-    "$raw": "\"A small cogwheel that can be inserted into an open APC to siphon power from it passively.<br>"
-   },
+   "clockworkDesc": "A small cogwheel that can be inserted into an open APC to siphon power from it passively.<br> \t<span class='brass'>It can be used on a locked APC to open its cover!</span><br> \t<span class='brass'>Siphons <b>5 W</b> of power per second while in an APC.</span>",
    "iconState": "wall_gear",
    "wClass": 1,
    "itemFlags": 128
@@ -402,9 +400,7 @@
   "vars": {
    "name": "clockwork slab",
    "desc": "A strange metal tablet. A clock in the center turns around and around.",
-   "clockworkDesc": {
-    "$raw": "\"A link between you and the Celestial Derelict. It contains information, recites scripture, and is your most vital tool as a Servant.<br>"
-   },
+   "clockworkDesc": "A link between you and the Celestial Derelict. It contains information, recites scripture, and is your most vital tool as a Servant.<br> \tIt can be used to link traps and triggers by attacking them with the slab. Keep in mind that traps linked with one another will activate in tandem!",
    "iconState": "dread_ipad",
    "lefthandFile": "icons/mob/inhands/antag/clockwork_lefthand.dmi",
    "righthandFile": "icons/mob/inhands/antag/clockwork_righthand.dmi",

@@ -169,9 +169,6 @@ def logical_lines(text):
                 out.append(buf)
                 buf = None
             continue
-        while line.endswith("\\") and not line.endswith("\\\\"):
-            line = line[:-1]
-            break
         if '{"' in line and '"}' not in line.split('{"', 1)[1]:
             buf = line
             continue

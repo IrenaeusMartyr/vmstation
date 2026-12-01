@@ -2,9 +2,7 @@
  "/obj/machinery/shuttle_manipulator": {
   "vars": {
    "name": "shuttle manipulator",
-   "desc": {
-    "$raw": "\"I shall be telling this with a sigh\\n"
-   },
+   "desc": "I shall be telling this with a sigh\n \t\tSomewhere ages and ages hence:\n \t\tTwo roads diverged in a wood, and I,\n \t\tI took the one less traveled by,\n \t\tAnd that has made all the difference.",
    "icon": "icons/obj/machines/shuttle_manipulator.dmi",
    "iconState": "holograph_on",
    "density": true

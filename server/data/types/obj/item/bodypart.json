@@ -220,9 +220,7 @@
  "/obj/item/bodypart/l_arm": {
   "vars": {
    "name": "left arm",
-   "desc": {
-    "$raw": "\"Did you know that the word 'sinister' stems originally from the"
-   },
+   "desc": "Did you know that the word 'sinister' stems originally from the  \t\tLatin 'sinestra' (left hand), because the left hand was supposed to  \t\tbe possessed by the devil? This arm appears to be possessed by no  \t\tone though.",
    "iconState": "default_human_l_arm",
    "attackVerb": [
     "slapped",
@@ -309,9 +307,7 @@
  "/obj/item/bodypart/l_leg": {
   "vars": {
    "name": "left leg",
-   "desc": {
-    "$raw": "\"Some athletes prefer to tie their left shoelaces first for good"
-   },
+   "desc": "Some athletes prefer to tie their left shoelaces first for good  \t\tluck. In this instance, it probably would not have helped.",
    "iconState": "default_human_l_leg",
    "attackVerb": [
     "kicked",
@@ -401,9 +397,7 @@
  "/obj/item/bodypart/r_arm": {
   "vars": {
    "name": "right arm",
-   "desc": {
-    "$raw": "\"Over 87% of humans are right handed. That figure is much lower"
-   },
+   "desc": "Over 87% of humans are right handed. That figure is much lower  \t\tamong humans missing their right arm.",
    "iconState": "default_human_r_arm",
    "attackVerb": [
     "slapped",
@@ -490,9 +484,7 @@
  "/obj/item/bodypart/r_leg": {
   "vars": {
    "name": "right leg",
-   "desc": {
-    "$raw": "\"You put your right leg in, your right leg out. In, out, in, out,"
-   },
+   "desc": "You put your right leg in, your right leg out. In, out, in, out,  \t\tshake it all about. And apparently then it detaches.\n \t\tThe hokey pokey has certainly changed a lot since space colonisation.",
    "iconState": "default_human_r_leg",
    "attackVerb": [
     "kicked",

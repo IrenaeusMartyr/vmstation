@@ -12,7 +12,8 @@ import { resolvedVars } from "../../engine/typetree";
 import { Human, type SlotName } from "./human";
 import { Living } from "./living";
 import { speciesBase, addSpecies, type Species } from "./species";
-import { MobSpawn } from "../mob_spawn";
+import { MobSpawn, registerSpawner, unregisterSpawner } from "../mob_spawn";
+import { notifyGhosts } from "./observer";
 import { Structure } from "../objects/structures";
 import { Stack } from "../items/items";
 import type { Projectile } from "../combat/weapons";
@@ -676,8 +677,11 @@ export class GolemShellSpawn extends MobSpawn {
       this.owner = creator;
       this.flavourText = `<span class='big bold'>You are a Golem.</span><b> You move slowly, but are highly resistant to heat and cold as well as blunt trauma. You are unable to wear clothes, but can still use most tools. Serve ${e(creator.name)}, and assist them in completing their goals at any cost.</b>`;
     }
+    // The spawners list goes by name, so the shell re-registers under its new one
+    unregisterSpawner(this);
+    registerSpawner(this);
     const area = this.getTurf()?.area;
-    if (area) for (const p of world.players) if (p.mob?.isType("/mob/dead")) p.toChat(`<span class='ghostalert'>A ${e(g?.prefix ?? "")} golem shell has been completed in ${e(area.name)}. Click it to play as a golem.</span>`);
+    if (area) notifyGhosts(`A ${e(g?.prefix ?? "")} golem shell has been completed in the ${e(area.name)}.`, { source: this, action: "attack", ignoreKey: "golem" });
   }
   override equip(m: Living) {
     super.equip(m);
@@ -705,6 +709,12 @@ export class GolemShellSpawn extends MobSpawn {
     if (!isGolem(user) || !this.canTransfer || !this.uses) return super.attackHand(user);
     const p = [...world.players].find((x) => x.mob === user);
     if (!p) return true;
+    p.openWindow({ id: `alert:golemswap${this.id}`, kind: "alert", title: "", width: 360, height: 150, data: { message: `Transfer your soul to ${this.name}? (Warning, your old body will die!)`, buttons: ["Yes", "No"], ui: "golemswap", action: "swap", arg: "answer", extra: { shell: this.id } } });
+    return true;
+  }
+  transferInto(user: Mob) {
+    const p = [...world.players].find((x) => x.mob === user);
+    if (!p || this.destroyed || this.uses <= 0) return true;
     log(LogCategory.Game, `${user.ckey} golem-swapped into ${this.name}`);
     user.visibleMessage(`<span class='notice'>A faint light leaves ${e(user.name)}, moving to ${e(this.name)} and animating it!</span>`, `<span class='notice'>You leave your old body behind, and transfer into ${e(this.name)}!</span>`);
     this.showFlavour = false;
@@ -731,3 +741,8 @@ registerType("/obj/item/golem_shell", GolemShell);
 registerType("/obj/item/golem_shell/servant", ServantGolemShell);
 registerType("/obj/effect/mob_spawn/human/golem", GolemShellSpawn);
 registerType("/obj/structure/cloth_pile", ClothPile);
+
+registerUI("golemswap", (p, action, params) => {
+  const s = world.get(Number(params.shell));
+  if (action === "swap" && params.answer === "Yes" && s instanceof GolemShellSpawn && p.mob && isGolem(p.mob)) s.transferInto(p.mob);
+});

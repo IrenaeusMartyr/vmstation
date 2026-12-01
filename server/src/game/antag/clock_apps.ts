@@ -13,7 +13,8 @@ import { registerType } from "../../engine/registry";
 import { Structure } from "../objects/structures";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
-import { Observer } from "../mobs/observer";
+import { Observer, notifyGhosts } from "../mobs/observer";
+import { registerSpawner, unregisterSpawner } from "../mob_spawn";
 import { Cyborg } from "../mobs/silicon";
 import { HostileAnimal } from "../mobs/simple";
 import type { Projectile } from "../combat/weapons";
@@ -877,6 +878,14 @@ export class ConstructChassis extends ClockworkItem {
   creationMessage = "<span class='brass'>The chassis shudders and hums to life!</span>";
   constructType = "";
   infiniteResources = true;
+  /** The spawners menu shows the construct's description */
+  get flavourText() {
+    return this.constructDesc;
+  }
+  override destroy() {
+    unregisterSpawner(this);
+    super.destroy();
+  }
   override initialize() {
     super.initialize();
     if (this.isType("/obj/item/clockwork/construct_chassis/clockwork_marauder")) {
@@ -891,8 +900,10 @@ export class ConstructChassis extends ClockworkItem {
       this.constructType = "/mob/living/simple_animal/drone/cogscarab";
       if (clockState.servantsActive) this.infiniteResources = false;
     }
-    if (this.constructType && !world.loading) {
-      for (const p of world.players) if (p.mob instanceof Observer) p.toChat(`<span class='ghostalert'>A ${e(this.constructName)} chassis has been created in ${e(this.getTurf()?.area.name ?? "somewhere")}! (Click it to take control.)</span>`);
+    if (this.constructType) {
+      registerSpawner(this);
+      const a = this.getTurf()?.area;
+      if (a && !world.loading) notifyGhosts(`A ${e(this.constructName)} chassis has been created in ${e(a.name)}!`, { sound: "sound/magic/clockwork/fellowship_armory.ogg", source: this, action: "attack", ignoreKey: "construct" });
     }
   }
   override examine(user: Mob) {

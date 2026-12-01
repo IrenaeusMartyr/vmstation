@@ -426,9 +426,7 @@
  "/obj/item/paper/fluff/awaymissions/centcom/gateway_memo": {
   "vars": {
    "name": "Memo to XCC-P5831 QM",
-   "info": {
-    "$raw": "\"<b>From: XCC-P5831 Management Office</b><br>"
-   }
+   "info": "<b>From: XCC-P5831 Management Office</b><br> \t<b>To: Rolf Ingram, XCC-P5831 Quartermaster</b><br> \tHey, Rolf, once you pack that gateway into the ferry hangar, <i>make absolutely sure</i>  \tto deactivate it! As you may know, SS13 has recently got its network up and running,  \twhich means that until we get this gate shipped off to the next colonization staging  \tarea, they'll be able to hop straight in here if its hooked up on our end.<br> \tObviously, that's something I'd very much rather avoid. Our forensics and medical  \tteams never did figure out what happened that last time... and I can't wrap my head  \taround it myself. Why would a shuttle full of evacuees all snap and beat each other  \tto death the moment they reached safety?<br> \t- D. Cereza"
   },
   "parent": "/obj/item/paper/fluff/awaymissions/centcom"
  },
@@ -584,7 +582,7 @@
  "/obj/item/paper/fluff/awaymissions/snowdin/mining": {
   "vars": {
    "name": "Assignment Notice",
-   "info": "This cold-ass planet is the new-age equivalent of striking gold. Huge deposits of plasma and literal streams of plasma run through the caverns under all this ice and we're here to mine it all.\n\t Nanotrasen pays by the pound, so get minin' boys!"
+   "info": "This cold-ass planet is the new-age equivalent of striking gold. Huge deposits of plasma and literal streams of plasma run through the caverns under all this ice and we're here to mine it all.\t Nanotrasen pays by the pound, so get minin' boys!"
   },
   "parent": "/obj/item/paper/fluff/awaymissions/snowdin"
  },
@@ -1067,54 +1065,42 @@
  "/obj/item/paper/fluff/ruins/oldstation/protogun": {
   "vars": {
    "name": "K14 Energy Gun Report",
-   "info": {
-    "$raw": "\"<b>*K14-Multiphase Energy Gun*</b><br><br>The K14 Prototype Energy Gun is the first Energy Rifle that has been successfully been able to not only hold a larger ammo charge"
-   }
+   "info": "<b>*K14-Multiphase Energy Gun*</b><br><br>The K14 Prototype Energy Gun is the first Energy Rifle that has been successfully been able to not only hold a larger ammo charge  \tthan other gun models, but is capable of swapping between different energy projectile types on command with no incidents.<br><br>The weapon still suffers several drawbacks, its alternative,  \tnon laser fire mode, can only fire one round before exhausting the energy cell, the weapon also remains prohibitively expensive, nonetheless NT Market Research fully believe this weapon  \twill form the backbone of our Energy weapon catalogue.<br><br>The K14 is expected to undergo revision to fix the ammo issues, the K15 is expected to replace the 'stun' setting with a  \t'disable' setting in an attempt to bypass the ammo issues."
   },
   "parent": "/obj/item/paper/fluff/ruins/oldstation"
  },
  "/obj/item/paper/fluff/ruins/oldstation/protohealth": {
   "vars": {
    "name": "Health Analyser Report",
-   "info": {
-    "$raw": "\"<b>*Health Analyser*</b><br><br>The portable Health Analyser is essentially a handheld variant of a health analyser. Years of research have concluded with this device which is"
-   }
+   "info": "<b>*Health Analyser*</b><br><br>The portable Health Analyser is essentially a handheld variant of a health analyser. Years of research have concluded with this device which is  \tcapable of diagnosing even the most critical, obscure or technical injuries any humanoid entity is suffering in an easy to understand format that even a non-trained health professional  \tcan understand.<br><br>The health analyser is expected to go into full production as standard issue medical kit."
   },
   "parent": "/obj/item/paper/fluff/ruins/oldstation"
  },
  "/obj/item/paper/fluff/ruins/oldstation/protoinv": {
   "vars": {
    "name": "Laboratory Inventory",
-   "info": {
-    "$raw": "\"<b>*Inventory*</b><br><br>(1) Prototype Hardsuit<br><br>(1)Health Analyser<br><br>(1)Prototype Energy Gun<br><br>(1)Singularity Generation Disk<br><br><b>DO NOT REMOVE WITHOUT"
-   }
+   "info": "<b>*Inventory*</b><br><br>(1) Prototype Hardsuit<br><br>(1)Health Analyser<br><br>(1)Prototype Energy Gun<br><br>(1)Singularity Generation Disk<br><br><b>DO NOT REMOVE WITHOUT  \tTHE CAPTAIN AND RESEARCH DIRECTOR'S AUTHORISATION</b>"
   },
   "parent": "/obj/item/paper/fluff/ruins/oldstation"
  },
  "/obj/item/paper/fluff/ruins/oldstation/protosing": {
   "vars": {
    "name": "Singularity Generator",
-   "info": {
-    "$raw": "\"<b>*Singularity Generator*</b><br><br>Modern power generation typically comes in two forms, a Fusion Generator or a Fission Generator. Fusion provides the best space to power"
-   }
+   "info": "<b>*Singularity Generator*</b><br><br>Modern power generation typically comes in two forms, a Fusion Generator or a Fission Generator. Fusion provides the best space to power  \tratio, and is typically seen on military or high security ships and stations, however Fission reactors require the usage of expensive, and rare, materials in its construction. Fission generators are massive and bulky, and require a large reserve of uranium to power, however they are extremely cheap to operate and oft need little maintenance once  \toperational.<br><br>The Singularity aims to alter this, a functional Singularity is essentially a controlled Black Hole, a Black Hole that generates far more power than Fusion or Fission  \tgenerators can ever hope to produce. "
   },
   "parent": "/obj/item/paper/fluff/ruins/oldstation"
  },
  "/obj/item/paper/fluff/ruins/oldstation/protosuit": {
   "vars": {
    "name": "B01-RIG Hardsuit Report",
-   "info": {
-    "$raw": "\"<b>*Prototype Hardsuit*</b><br><br>The B01-RIG Hardsuit is a prototype powered exoskeleton. Based off a recovered pre-void war era united Earth government powered military"
-   }
+   "info": "<b>*Prototype Hardsuit*</b><br><br>The B01-RIG Hardsuit is a prototype powered exoskeleton. Based off a recovered pre-void war era united Earth government powered military  \texosuit, the RIG Hardsuit is a breakthrough in Hardsuit technology, and is the first post-void war era Hardsuit that can be safely used by an operator.<br><br>The B01 however suffers  \ta myriad of constraints. It is slow and bulky to move around, it lacks any significant armor plating against direct attacks and its internal heads up display is unfinished,   \tresulting in the user being unable to see long distances.<br><br>The B01 is unlikely to see any form of mass production, but will serve as a base for future Hardsuit developments."
   },
   "parent": "/obj/item/paper/fluff/ruins/oldstation"
  },
  "/obj/item/paper/fluff/ruins/oldstation/report": {
   "vars": {
    "name": "Crew Reawakening Report",
-   "info": {
-    "$raw": "\"Artificial Program's report to surviving crewmembers.<br><br>Crew were placed into cryostasis on March 10th, 2445.<br><br>Crew were awoken from cryostasis around June, 2557.<br><br>"
-   }
+   "info": "Artificial Program's report to surviving crewmembers.<br><br>Crew were placed into cryostasis on March 10th, 2445.<br><br>Crew were awoken from cryostasis around June, 2557.<br><br>  \t<b>SIGNIFICANT EVENTS OF NOTE</b><br>1: The primary radiation detectors were taken offline after 112 years due to power failure, secondary radiation detectors showed no residual  \tradiation on station. Deduction, primarily detector was malfunctioning and was producing a radiation signal when there was none.<br><br>2: A data burst from a nearby Nanotrasen Space  \tStation was received, this data burst contained research data that has been uploaded to our RnD labs.<br><br>3: Unknown invasion force has occupied Delta station."
   },
   "parent": "/obj/item/paper/fluff/ruins/oldstation"
  },
@@ -1276,17 +1262,13 @@
  },
  "/obj/item/paper/guides/antag/nuke_instructions": {
   "vars": {
-   "info": {
-    "$raw": "\"How to break into a Nanotrasen self-destruct terminal and remove its plutonium core:<br>"
-   }
+   "info": "How to break into a Nanotrasen self-destruct terminal and remove its plutonium core:<br> \t<ul> \t<li>Use a screwdriver with a very thin tip (provided) to unscrew the terminal's front panel</li> \t<li>Dislodge and remove the front panel with a crowbar</li> \t<li>Cut the inner metal plate with a welding tool</li> \t<li>Pry off the inner plate with a crowbar to expose the radioactive core</li> \t<li>Use the core container to remove the plutonium core; the container will take some time to seal</li> \t<li>???</li> \t</ul>"
   },
   "parent": "/obj/item/paper/guides/antag"
  },
  "/obj/item/paper/guides/antag/supermatter_sliver": {
   "vars": {
-   "info": {
-    "$raw": "\"How to safely extract a supermatter sliver:<br>"
-   }
+   "info": "How to safely extract a supermatter sliver:<br> \t<ul> \t<li>Approach an active supermatter crystal with radiation shielded personal protective equipment. DO NOT MAKE PHYSICAL CONTACT.</li> \t<li>Use a supermatter scalpel (provided) to slice off a sliver of the crystal.</li> \t<li>Use supermatter extraction tongs (also provided) to safely pick up the sliver you sliced off.</li> \t<li>Physical contact of any object with the sliver will dust the object, as well as yourself.</li> \t<li>Use the tongs to place the sliver into the provided container, which will take some time to seal.</li> \t<li>Get the hell out before the crystal delaminates.</li> \t<li>???</li> \t</ul>"
   },
   "parent": "/obj/item/paper/guides/antag"
  },
@@ -1407,17 +1389,13 @@
  "/obj/item/paper/pamphlet/centcom/visitor_info": {
   "vars": {
    "name": "Visitor Info Pamphlet",
-   "info": {
-    "$raw": "\"<b> XCC-P5831 Visitor Information </b><br>"
-   }
+   "info": "<b> XCC-P5831 Visitor Information </b><br> \tGreetings, visitor, to  XCC-P5831! As you may know, this outpost was once  \tused as Nanotrasen's CENTRAL COMMAND STATION, organizing and coordinating company  \tprojects across the vastness of space. <br> \tSince the completion of the much more efficient CC-A5831 on March 8, 2553, XCC-P5831 no longer  \tacts as NT's base of operations but still plays a very important role its corporate affairs;  \tserving as a supply and repair depot, as well as being host to its most important legal proceedings \tand the thrilling pay-per-view broadcasts of <i>PLASTEEL CHEF</i> and <i>THUNDERDOME LIVE</i>.<br>  \tWe hope you enjoy your stay!"
   },
   "parent": "/obj/item/paper/pamphlet/centcom"
  },
  "/obj/item/paper/pamphlet/gateway": {
   "vars": {
-   "info": {
-    "$raw": "\"<b>Welcome to the Nanotrasen Gateway project...</b><br>"
-   }
+   "info": "<b>Welcome to the Nanotrasen Gateway project...</b><br> \t\t\tCongratulations! If you're reading this, you and your superiors have decided that you're  \t\t\tready to commit to a life spent colonising the rolling hills of far away worlds. You  \t\t\tmust be ready for a lifetime of adventure, a little bit of hard work, and an award  \t\t\twinning dental plan- but that's not all the Nanotrasen Gateway project has to offer.<br> \t\t\t<br>Because we care about you, we feel it is only fair to make sure you know the risks  \t\t\tbefore you commit to joining the Nanotrasen Gateway project. All away destinations have  \t\t\tbeen fully scanned by a Nanotrasen expeditionary team, and are certified to be 100% safe.  \t\t\tWe've even left a case of space beer along with the basic materials you'll need to expand  \t\t\tNanotrasen's operational area and start your new life.<br><br> \t\t\t<b>Gateway Operation Basics</b><br> \t\t\tAll Nanotrasen approved Gateways operate on the same basic principals. They operate off  \t\t\tarea equipment power as you would expect, and without this supply, it cannot safely function,  \t\t\tcausinng it to reject all attempts at operation.<br><br> \t\t\tOnce it is correctly setup, and once it has enough power to operate, the Gateway will begin  \t\t\tsearching for an output location. The amount of time this takes is variable, but the Gateway  \t\t\tinterface will give you an estimate accurate to the minute. Power loss will not interrupt the  \t\t\tsearching process. Influenza will not interrupt the searching process. Temporal anomalies  \t\t\tmay cause the estimate to be inaccurate, but will not interrupt the searching process.<br><br>  \t\t\t<b>Life On The Other Side</b><br> \t\t\tOnce you have traversed the Gateway, you may experience some disorientation. Do not panic.  \t\t\tThis is a normal side effect of travelling vast distances in a short period of time. You should  \t\t\tsurvey the immediate area, and attempt to locate your complimentary case of space beer. Our  \t\t\texpeditionary teams have ensured the complete safety of all away locations, but in a small  \t\t\tnumber of cases, the Gateway they have established may not be immediately obvious.  \t\t\tDo not panic if you cannot locate the return Gateway. Begin colonisation of the destination.  \t\t\t<br><br><b>A New World</b><br> \t\t\tAs a participant in the Nanotrasen Gateway Project, you will be on the frontiers of space.  \t\t\tThough complete safety is assured, participants are advised to prepare for inhospitable  \t\t\tenvirons."
   },
   "parent": "/obj/item/paper/pamphlet"
  },
@@ -1481,14 +1459,8 @@
   "vars": {
    "name": "The Ark And You: A Primer On Servitude",
    "color": "#DAAA18",
-   "info": {
-    "$raw": "\"<b>DON'T PANIC.</b><br><br>"
-   }
+   "info": "<b>DON'T PANIC.</b><br><br> \tHere's a quick primer on what you should know here. \t<ol> \t<li>You're in a place called Reebe right now. The crew can't get here normally.</li> \t<li>In the north is your base camp, with supplies, consoles, and the Ark. In the south is an inaccessible area that the crew can walk between  \tonce they arrive (more on that later.) Everything between that space is an open area.</li> \t<li>Your job as a servant is to build fortifications and defenses to protect the Ark and your base once the Ark activates. You can do this  \thowever you like, but work with your allies and coordinate your efforts.</li> \t<li>Once the Ark activates, the station will be alerted. Portals to Reebe will open up in nearly every room. When they take these portals,  \tthe crewmembers will arrive in the area that you can't access, but can get through it freely - whereas you can't. Treat this as the \"spawn\" of the  \tcrew and defend it accordingly.</li> \t</ol> \t<hr> \tHere is the layout of Reebe, from left to right: \t<ul> \t<li><b>Dressing Room:</b> Contains clothing, a dresser, and a mirror. There are spare slabs and absconders here.</li> \t<li><b>Listening Station:</b> Contains intercoms, a telecomms relay, and a list of frequencies.</li> \t<li><b>Ark Chamber:</b> Houses the Ark.</li> \t<li><b>Observation Room:</b> Contains five camera observers. These can be used to watch the station through its cameras, as well as to teleport down  \tto most areas. To do this, use the Warp action while hovering over the tile you want to warp to.</li> \t<li><b>Infirmary:</b> Contains sleepers and basic medical supplies for superficial wounds. The sleepers can consume Vitality to heal any occupants.  \tThis room is generally more useful during the preparation phase; when defending the Ark, scripture is more useful.</li> \t</ul> \t<hr> \t<h2>Things that have changed:</h2> \t<ul> \tCLOCKCULTCHANGELOG \t</ul> \t<hr> \t<b>Good luck!</b>"
   },
   "parent": "/obj/item/paper"
- },
- "/obj/item/paper/servant_primer/CLOCKCULTCHANGELOG": {
-  "vars": {},
-  "parent": "/obj/item/paper/servant_primer"
  }
 }

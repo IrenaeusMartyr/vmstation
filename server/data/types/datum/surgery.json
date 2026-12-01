@@ -42,9 +42,7 @@
  "/datum/surgery/advanced/bioware/ligament_hook": {
   "vars": {
    "name": "Ligament Hook",
-   "desc": {
-    "$raw": "\"A surgical procedure which reshapes the connections between torso and limbs, making it so limbs can be attached manually if severed."
-   },
+   "desc": "A surgical procedure which reshapes the connections between torso and limbs, making it so limbs can be attached manually if severed.  \tHowever this weakens the connection, making them easier to detach as well.",
    "steps": [
     {
      "$type": "/datum/surgery_step/incise"
@@ -78,9 +76,7 @@
  "/datum/surgery/advanced/bioware/ligament_reinforcement": {
   "vars": {
    "name": "Ligament Reinforcement",
-   "desc": {
-    "$raw": "\"A surgical procedure which adds a protective tissue and bone cage around the connections between the torso and limbs, preventing dismemberment."
-   },
+   "desc": "A surgical procedure which adds a protective tissue and bone cage around the connections between the torso and limbs, preventing dismemberment.  \tHowever, the nerve connections as a result are more easily interrupted, making it easier to disable limbs with damage.",
    "steps": [
     {
      "$type": "/datum/surgery_step/incise"

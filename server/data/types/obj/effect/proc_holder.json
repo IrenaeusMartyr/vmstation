@@ -1693,9 +1693,7 @@
  "/obj/effect/proc_holder/spell/targeted/lichdom": {
   "vars": {
    "name": "Bind Soul",
-   "desc": {
-    "$raw": "\"A dark necromantic pact that can forever bind your soul to an"
-   },
+   "desc": "A dark necromantic pact that can forever bind your soul to an  \titem of your choosing. So long as both your body and the item remain  \tintact and on the same plane you can revive from death, though the time  \tbetween reincarnations grows steadily with use, along with the weakness  \tthat the new skeleton body will experience upon 'birth'. Note that  \tbecoming a lich destroys all internal organs except the brain.",
    "school": "necromancy",
    "chargeMax": 10,
    "clothesReq": false,
