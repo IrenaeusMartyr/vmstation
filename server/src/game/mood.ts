@@ -2,6 +2,7 @@
 // Mood events (description, mood_change, timeout, hidden) come from the /datum/mood_event types in the
 // typetree. Each living mob with a mood sums its events into a mood level 1-9; sanity drifts toward
 // what the mood allows, and low sanity slows you and brings crit closer. Click the mood icon to read it.
+import { etherealCharge } from "./mobs/ethereal_charge";
 import { world } from "../engine/world";
 import type { Mob } from "../engine/mob";
 import { Stat } from "../engine/mob";
@@ -167,6 +168,14 @@ export class MoodComponent {
 
   handleNutrition() {
     const o = this.owner;
+    // HandleCharge(): ethereals feel their battery
+    if (o instanceof Human && o.speciesId === "ethereal") {
+      const c = etherealCharge(o);
+      if (c <= 20) this.addEvent("charge", "decharged");
+      else if (c <= 50) this.addEvent("charge", "lowpower");
+      else if (c <= 75) this.clearEvent("charge");
+      else this.addEvent("charge", "charged");
+    }
     if (!(o instanceof Human) || o.hasTrait(Trait.NoHunger)) return;
     const n = o.nutrition;
     // NUTRITION_LEVEL_FULL 550, WELL_FED 450, FED 350, HUNGRY 250, STARVING 150

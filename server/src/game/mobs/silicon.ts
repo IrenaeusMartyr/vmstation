@@ -817,6 +817,9 @@ export class RechargeStation extends Machinery {
       c.cell?.give(500);
       c.adjustBruteLoss(-2);
       c.adjustFireLoss(-2);
+    } else if (c instanceof Living) {
+      // COMSIG_PROCESS_BORGCHARGER_OCCUPANT: two stock capacitors' worth (ethereals charge off it)
+      world.events.emit("borgChargerOccupant", c, 200, 0);
     }
     return undefined;
   }

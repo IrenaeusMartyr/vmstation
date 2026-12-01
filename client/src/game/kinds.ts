@@ -270,6 +270,7 @@ registerWindow("prefs", (c) => {
         h("h3", null, "Skin Tone"), pick("Skin tone", "skinTone", d.skinTones, p.skinTone), br(),
         h("h3", null, "Eye Color"), colour("eyeColor", p.eyeColor),
         p.species === "lizard" || p.species === "squid" ? h("div", null, h("h3", null, "Mutant Color"), colour("mutantColor", p.mutantColor ?? "#66cc66")) : "",
+        p.species === "ethereal" ? h("div", null, h("h3", null, "Ethereal Color"), pick("Ethereal color", "mutantColor", d.etherealColors ?? [], p.mutantColor ?? "#97ee63")) : "",
       ),
       h("td", { valign: "top", width: "21%" },
         h("h3", null, "Hair Style"), pick("Hair", "hairStyle", d.hair, p.hairStyle), br(), colour("hairColor", p.hairColor), br(),

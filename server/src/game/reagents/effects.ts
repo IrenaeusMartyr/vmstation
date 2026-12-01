@@ -19,6 +19,7 @@ import { OpenTurf } from "../turfs/turfs";
 import { log, LogCategory } from "../../log";
 import { Stat } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
+import { isEthereal, etherealStomach } from "../mobs/ethereal_charge";
 
 const REM = 0.5;
 
@@ -187,6 +188,16 @@ E("consumable/tea", { life: (m) => { m.dizziness = Math.max(0, m.dizziness - 2);
 E("consumable/space_cola", { life: (m) => { m.dizziness = Math.max(0, m.dizziness - 2); } });
 // NUKA COLA NERF (issue list). The original gave a big speed boost + jitters. now its just a sugar rush, no free sprint
 E("consumable/nuka_cola", { life: (m) => { m.jitteriness = Math.max(m.jitteriness, 5); m.dizziness += 1; m.adjustStaminaLoss(-1); if (prob(5)) m.toChat("<span class='notice'>You feel a bit too wired.</span>"); } });
+// Ethereal blood: food for them, a nasty shock for anyone else
+E("consumable/liquidelectricity", {
+  touch: (m, method, vol) => { if (method === INGEST || method === INJECT || method === PATCH) etherealStomach(m)?.adjustCharge(vol * REM); },
+  life: (m) => {
+    if (prob(25) && !isEthereal(m)) {
+      m.electrocuteAct(rand(10, 15), "Liquid Electricity in their body", 1);
+      m.playSound("sparks", 50, true);
+    }
+  },
+});
 E("consumable/sugar", { overdose: (m) => { if (prob(10)) m.unconscious(20); } });
 E("consumable/nutriment", { life: (m) => { if (prob(50)) m.adjustBruteLoss(-0.5); } });
 E("consumable/sodiumchloride", { overdose: (m) => { m.adjustToxLoss(0.5); } });

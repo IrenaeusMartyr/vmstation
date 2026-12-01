@@ -1,4 +1,5 @@
 // Character setup. The client sends a prefs object, we validate EVERYTHING because players
+import { ETHEREAL_COLOR_LIST } from "./mobs/ethereal_charge";
 import { settings } from "../config";
 import type { Player, Preferences } from "../net/player";
 import { defaultPreferences } from "../net/player";
@@ -204,6 +205,7 @@ export function prefsWindowData(p: Player) {
     preview: previewDoll(p),
     species: roundstartRaces().map((s) => ({ id: s.id, name: s.name })),
     skinTones: Object.keys(SKIN_TONES),
+    etherealColors: Object.entries(ETHEREAL_COLOR_LIST).map(([name, id]) => ({ id, name })),
     hair: ["Bald", ...accessories("hair").map((a) => a.name)],
     facialHair: ["Shaved", ...accessories("facial_hair").map((a) => a.name)],
     underwear: ["Nude", ...accessories("underwear").map((a) => a.name)],

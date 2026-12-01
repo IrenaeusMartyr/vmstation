@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1022 ported, 1382 typetree only, 524 not ported, 2928 files.
+Totals: 1023 ported, 1381 typetree only, 524 not ported, 2928 files.
 
 ## code
 
@@ -3516,7 +3516,7 @@ Totals: 1022 ported, 1382 typetree only, 524 not ported, 2928 files.
 | angel.dm | typetree only | 2 | - |
 | corporate.dm | typetree only | 1 | - |
 | dullahan.dm | typetree only | 7 | - |
-| ethereal.dm | typetree only | 1 | - |
+| ethereal.dm | ported | 1 | [src/game/mobs/ethereal.ts](../server/src/game/mobs/ethereal.ts) |
 | felinid.dm | typetree only | 1 | - |
 | flypeople.dm | typetree only | 1 | - |
 | golems.dm | ported | 33 | [src/game/mobs/golems.ts](../server/src/game/mobs/golems.ts) |
@@ -4718,7 +4718,7 @@ Totals: 1022 ported, 1382 typetree only, 524 not ported, 2928 files.
 | liver.dm | ported | 6 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
 | lungs.dm | typetree only | 5 | - |
 | organ_internal.dm | ported | 2 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
-| stomach.dm | ported | 4 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
+| stomach.dm | ported | 4 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts), [src/game/mobs/ethereal.ts](../server/src/game/mobs/ethereal.ts) |
 | tails.dm | typetree only | 3 | - |
 | tongue.dm | typetree only | 10 | - |
 | vocal_cords.dm | typetree only | 5 | - |

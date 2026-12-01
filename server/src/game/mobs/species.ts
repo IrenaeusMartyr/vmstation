@@ -81,6 +81,18 @@ export interface Species {
   qualifiesForCommand?: boolean;
   /** Original random_name: species with their own naming scheme */
   randomName?(gender: string): string;
+  /** attack_type: what their punches do (ethereals burn) */
+  attackType?: "brute" | "burn";
+  /** siemens_coeff: how much of a shock gets through */
+  siemensCoeff?: number;
+  /** mutantstomach: the stomach a body of this species gets */
+  mutantStomach?: string;
+  /** The body colour, when it isn't fixed or the mutant colour (an ethereal's glow) */
+  bodyColor?(h: Human): string | undefined;
+  /** COMSIG_ATOM_EMP_ACT on the body */
+  onEmp?(h: Human, severity: number): void;
+  /** COMSIG_ATOM_EMAG_ACT on the body: return true if something happened */
+  onEmag?(h: Human, user: import("../../engine/mob").Mob | null): boolean;
 }
 
 const PUNCH_SOUNDS = ["sound/weapons/punch1.ogg", "sound/weapons/punch2.ogg", "sound/weapons/punch3.ogg", "sound/weapons/punch4.ogg"];

@@ -570,6 +570,7 @@ export class Living extends Mob {
   /** electrocute_act(): returns the damage dealt, or false if it didn't take */
   electrocuteAct(shockDamage: number, source: { name: string } | string, siemensCoeff = 1, safety = false, override = false, teslaShock = false, illusion = false, stun = true): number | false {
     void safety, stun;
+    world.events.emit("electrocuteAct", this, shockDamage, siemensCoeff, illusion);
     shockDamage *= siemensCoeff;
     if (teslaShock && (this as Living & { teslaIgnore?: boolean }).teslaIgnore) return false;
     if (this.hasTrait(Trait.ShockImmune)) return false;

@@ -246,6 +246,7 @@ import "./items/geiger";
 import "./easter";
 import "./holidays";
 import "./mobs/golems";
+import "./mobs/ethereal";
 import "./antag/ninja";
 import "./antag/sentient_disease";
 import "./antag/clockcult";

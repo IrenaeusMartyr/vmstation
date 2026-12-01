@@ -1,4 +1,5 @@
 // Light fixtures and switches. The client does the actual lighting, we just say who glows how much
+import { isEthereal, etherealStomach } from "../mobs/ethereal_charge";
 import { Machinery } from "./machinery";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
@@ -73,6 +74,18 @@ export class Light extends Machinery {
   override attackHand(user: Mob) {
     if (this.status === LIGHT_EMPTY) {
       user.toChat("<span class='warning'>There is no " + this.fitting + " in this light!</span>");
+      return true;
+    }
+    // Ethereals drink the power through the fitting instead of pulling the bulb
+    if (this.on && isEthereal(user)) {
+      user.toChat(`<span class='notice'>You start channeling some power through the ${this.fitting} into your body.</span>`);
+      void user.doAfter(50, this).then((ok) => {
+        if (!ok) return;
+        const s = etherealStomach(user);
+        if (!s) return user.toChat(`<span class='warning'>You can't receive charge from the ${this.fitting}!</span>`);
+        user.toChat(`<span class='notice'>You receive some charge from the ${this.fitting}.</span>`);
+        s.adjustCharge(5);
+      });
       return true;
     }
     if (this.on && user instanceof Living && !((user as any).slots?.gloves?.heatProtection)) {

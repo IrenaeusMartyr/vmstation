@@ -173,7 +173,7 @@ export class Human extends Carbon {
       }
       siemensCoeff = Math.max(siemensCoeff, 0);
     } else if (!safety && gloves) siemensCoeff *= gloves.siemensCoefficient;
-    siemensCoeff *= (this.species as { siemensCoeff?: number }).siemensCoeff ?? 1;
+    siemensCoeff *= this.species.siemensCoeff ?? 1;
     return super.electrocuteAct(shockDamage, source, siemensCoeff, safety, override, teslaShock, illusion, stun);
   }
 
@@ -274,12 +274,22 @@ export class Human extends Carbon {
     this.updateIcon();
   }
 
+  override empAct(severity: number) {
+    super.empAct(severity);
+    this.species.onEmp?.(this, severity);
+  }
+  override emagAct(user: Mob | null): boolean {
+    return this.species.onEmag?.(this, user) ?? super.emagAct(user);
+  }
+
   /** The DNA vault's per-person changes to species values (S.burnmod, S.armor) */
   burnModOverride: number | null = null;
+  /** An ethereal's charge-dependent brutemod */
+  bruteModOverride: number | null = null;
   speciesArmorOverride: number | null = null;
   /** species/apply_damage: the species' brute and burn modifiers */
   override applyDamage(amount: number, kind: DamageKind = "brute", zone: string | null = null, blocked = 0): number {
-    if (kind === "brute") amount *= this.species.bruteMod;
+    if (kind === "brute") amount *= this.bruteModOverride ?? this.species.bruteMod;
     else if (kind === "burn" || kind === "fire") amount *= this.burnModOverride ?? this.species.burnMod;
     return super.applyDamage(amount, kind, zone, blocked);
   }
@@ -529,7 +539,7 @@ export class Human extends Carbon {
   override buildOverlays(): Overlay[] {
     const o: Overlay[] = [];
     const sp = this.species;
-    const skin = sp.useSkinTone ? skinToneHex(this.skinTone) : sp.useMutantColor ? (this.mutantColor ?? sp.fixedColor) : (sp.fixedColor ?? undefined);
+    const skin = sp.bodyColor ? sp.bodyColor(this) : sp.useSkinTone ? skinToneHex(this.skinTone) : sp.useMutantColor ? (this.mutantColor ?? sp.fixedColor) : (sp.fixedColor ?? undefined);
     const g = this.gender === "female" && sp.sexes ? "f" : "m";
     if (this.husked) {
       o.push({ icon: "icons/mob/human", state: "husk", layer: 1 });
@@ -759,7 +769,7 @@ export class Human extends Carbon {
       return true;
     }
     if (user.hasTrait(Trait.Hulk)) damage += 15;
-    this.attackedUnarmed(user, damage, `has ${verb}ed`, pick(sp.attackSounds));
+    this.attackedUnarmed(user, damage, `has ${verb}ed`, pick(sp.attackSounds), sp.attackType ?? "brute");
     // spec_unarmedattacked() and friends (golems: game/mobs/golems.ts)
     if (user instanceof Human) world.events.emit("humanPunched", user, this);
     if (damage >= sp.punchStunThreshold && this.stat !== Stat.Dead) {
