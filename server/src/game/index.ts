@@ -352,6 +352,7 @@ import "./reagents/addiction";
 import { loadEmotes } from "./emotes";
 import { loadJobs, JOBS } from "./jobs";
 import "../admin/admin";
+import "../admin/one_click";
 import { Human } from "./mobs/human";
 
 registerType("/datum", Datum);

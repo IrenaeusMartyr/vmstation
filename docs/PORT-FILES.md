@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1019 ported, 1383 typetree only, 526 not ported, 2928 files.
+Totals: 1021 ported, 1382 typetree only, 525 not ported, 2928 files.
 
 ## code
 
@@ -384,7 +384,7 @@ Totals: 1019 ported, 1383 typetree only, 526 not ported, 2928 files.
 | ductnet.dm | typetree only | 1 | - |
 | embedding_behavior.dm | typetree only | 1 | - |
 | emotes.dm | typetree only | 1 | - |
-| ert.dm | typetree only | 8 | - |
+| ert.dm | ported | 8 | [src/admin/one_click.ts](../server/src/admin/one_click.ts) |
 | explosion.dm | ported | 1 | [src/game/explosion.ts](../server/src/game/explosion.ts) |
 | forced_movement.dm | typetree only | 1 | - |
 | holocall.dm | ported | 19 | [src/game/silicon/holopad.ts](../server/src/game/silicon/holopad.ts) |
@@ -1823,7 +1823,7 @@ Totals: 1019 ported, 1383 typetree only, 526 not ported, 2928 files.
 | map_template_loadverb.dm | not ported | 0 | - |
 | mapping.dm | typetree only | 2 | - |
 | maprotation.dm | not ported | 0 | - |
-| one_click_antag.dm | not ported | 0 | - |
+| one_click_antag.dm | ported | 0 | [src/admin/one_click.ts](../server/src/admin/one_click.ts) |
 | onlyone.dm | not ported | 0 | - |
 | panicbunker.dm | not ported | 0 | - |
 | playsound.dm | not ported | 0 | - |
