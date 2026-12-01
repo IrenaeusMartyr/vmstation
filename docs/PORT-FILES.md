@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1096 ported, 1315 typetree only, 517 not ported, 2928 files.
+Totals: 1097 ported, 1314 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -1551,7 +1551,7 @@ Totals: 1096 ported, 1315 typetree only, 517 not ported, 2928 files.
 | ghost_role_spawners.dm | ported | 33 | [src/game/ghost_roles.ts](../server/src/game/ghost_roles.ts), [src/game/mob_spawn.ts](../server/src/game/mob_spawn.ts), [src/game/mobs/golems.ts](../server/src/game/mobs/golems.ts) |
 | girders.dm | ported | 5 | [src/game/antag/cult_structures.ts](../server/src/game/antag/cult_structures.ts), [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 | grille.dm | ported | 4 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
-| guillotine.dm | typetree only | 1 | - |
+| guillotine.dm | ported | 1 | [src/game/objects/guillotine.ts](../server/src/game/objects/guillotine.ts) |
 | guncase.dm | ported | 3 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | headpike.dm | ported | 2 | [src/game/objects/small_structures.ts](../server/src/game/objects/small_structures.ts) |
 | hivebot.dm | typetree only | 1 | - |

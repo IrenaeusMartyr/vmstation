@@ -17,6 +17,7 @@ Welcome to /vm/station!
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix your hair in the mirror.
 - **rscadd** space is space again: no walking through the void. push off a wall or lattice and drift until you hit something, or strap on a jetpack and turn it on to fly around.
+- Ported the guillotine: strap someone in, pull the lever, and a sharp blade takes the head to applause; whetstones sharpen it.
 - Ported the bar table that throws off non-bar staff, the large trash bin that empties into a trash bag, paper frame walls and doors (knock, tear, patch with paper, burn), the puddle, and the geyser started with a reinforced plunger.
 - Morgues and crematoriums now work like the original: a real tray slides out and back, bodies can be dragged onto it, morgues light up by what they hold and beep for a body that can still be cloned, labels can be written with a pen, and the crematorium locks while it burns.
 - Ported the head on a spear, the sacrificial altar, the healing fountain, the loom, away-mission signposts, the spirit board and the life candle.
