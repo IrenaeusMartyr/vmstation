@@ -111,6 +111,7 @@ import "./medical/medical_tools";
 import "./mobs/ventcrawl";
 import "./items/misc_tools";
 import "./items/service_items";
+import "./items/secure_storage";
 import "./machinery/pod_control";
 import "./religion/religion";
 import "./disease/disease";

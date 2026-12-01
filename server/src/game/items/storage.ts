@@ -41,6 +41,8 @@ export class Storage extends Item implements UIHost {
   rustleSound = true;
   /** STR.silent: no "you put X into Y" messages or rustling (syndicate duffel bags) */
   silentStorage = false;
+  /** STR.locked: nothing can see inside or use it (lockboxes, secure briefcases, safes) */
+  locked = false;
   uiKind = "storage";
   uiSize: [number, number] = [300, 180];
 
@@ -68,6 +70,7 @@ export class Storage extends Item implements UIHost {
       if (c.cant_hold) this.cantHold = c.cant_hold as string[];
       if (c.rustle_sound !== undefined) this.rustleSound = !!c.rustle_sound;
       if (c.silent !== undefined) this.silentStorage = !!c.silent;
+      if (c.locked !== undefined) this.locked = !!c.locked;
     }
   }
 
@@ -82,6 +85,10 @@ export class Storage extends Item implements UIHost {
   canInsert(item: Item, user: Mob | null, silent = false): boolean {
     if (item === this || item.holds(this)) return false;
     const say = (m: string) => !silent && user?.toChat(`<span class='warning'>${m}</span>`);
+    if (this.locked) {
+      say(`${escapeHtml(this.name)} seems to be locked!`);
+      return false;
+    }
     if (this.contents.length >= this.storageSlots) {
       say(`${escapeHtml(this.name)} is full, make some space!`);
       return false;
@@ -154,7 +161,7 @@ export class Storage extends Item implements UIHost {
   /** on_alt_click(): open it wherever it is, as long as you can reach it */
   altClick(user: Mob) {
     if (!user.isType("/mob/living") || (!user.adjacent(this) && !user.holds(this)) || user.incapacitated()) return false;
-    if ((this as Storage & { locked?: boolean }).locked) {
+    if (this.locked) {
       user.toChat(`<span class='warning'>${escapeHtml(this.name)} seems to be locked!</span>`);
       return true;
     }
@@ -167,6 +174,10 @@ export class Storage extends Item implements UIHost {
   viewers = new Set<Mob>();
   openStorage(user: Mob) {
     if (!this.uiCanUse(user)) return;
+    if (this.locked) {
+      user.toChat(`<span class='warning'>${escapeHtml(this.name)} seems to be locked!</span>`);
+      return;
+    }
     user.viewingStorage = this;
     this.viewers.add(user);
     user.updateHud();
@@ -223,6 +234,7 @@ export class Storage extends Item implements UIHost {
     };
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (this.locked) return false;
     const item = this.contents.find((c) => c.id === Number(params.id)) as Item | undefined;
     if (!item) return false;
     if (action === "take") {
@@ -254,6 +266,7 @@ export class Storage extends Item implements UIHost {
   }
   async dumpInto(dest: Atom, user: Mob) {
     if (!this.contents.length) return;
+    if (this.locked) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} seems to be locked!</span>`);
     this.playSound("rustle", 50, true, -5);
     if (dest instanceof Storage) {
       // Bag to bag takes a moment, and only what fits goes across
@@ -275,6 +288,7 @@ export class Storage extends Item implements UIHost {
   }
   runContextVerb(user: Mob, name: string) {
     if (name !== "dump" || !user.adjacent(this)) return;
+    if (this.locked) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} seems to be locked!</span>`);
     const t = user.getTurf();
     for (const c of [...this.contents]) c.forceMove(t);
     updateUIs(this);

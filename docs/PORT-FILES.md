@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 938 ported, 1460 typetree only, 530 not ported, 2928 files.
+Totals: 940 ported, 1458 typetree only, 530 not ported, 2928 files.
 
 ## code
 
@@ -1498,8 +1498,8 @@ Totals: 938 ported, 1460 typetree only, 530 not ported, 2928 files.
 | briefcase.dm | typetree only | 3 | - |
 | fancy.dm | typetree only | 21 | - |
 | firstaid.dm | typetree only | 29 | - |
-| lockbox.dm | typetree only | 8 | - |
-| secure.dm | typetree only | 5 | - |
+| lockbox.dm | ported | 8 | [src/game/items/secure_storage.ts](../server/src/game/items/secure_storage.ts) |
+| secure.dm | ported | 5 | [src/game/items/secure_storage.ts](../server/src/game/items/secure_storage.ts) |
 | storage.dm | ported | 1 | [src/game/items/storage.ts](../server/src/game/items/storage.ts) |
 | toolbox.dm | typetree only | 16 | - |
 | uplink_kits.dm | typetree only | 23 | - |
