@@ -69,6 +69,7 @@ export class Tendril extends Structure {
     if (t) {
       world.spawn("/obj/structure/closet/crate/necropolis/tendril", t);
       t.visibleMessage("<span class='boldannounce'>The tendril writhes in fury as the earth around it begins to crack and break apart!</span>");
+      t.playSound("sound/effects/tendril_destroyed.ogg", 200, false, 50);
       log(LogCategory.Game, `a necropolis tendril was destroyed at ${t.x},${t.y},${t.z}`);
     }
     super.objDestruction(damageType);

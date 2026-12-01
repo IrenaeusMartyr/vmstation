@@ -227,20 +227,32 @@ export class Hud {
       this.draw(el, "icons/mob/actions/backgrounds", "bg_default");
       this.draw(el, a.icon, a.state, { depth: 2 });
     });
-    // full screen stuff: blind, crit, blurry
+    // The fullscreen overlays (obj/screen/fullscreen), stretched over the view like update_for_view() did, in the
+    // original's layer order: impaired and high, then damage (brute, oxy), then blind and crit vision, then crit
     const screens = d.screens ?? [];
     const full = this.viewW() * TILE;
     const fh = this.viewH() * TILE;
     const g = this.scene.add.graphics();
-    // /obj/screen/fullscreen/blind: screen_full.dmi's blackimageoverlay stretched over the view (update_for_view),
-    // black but for a faint patch around you that now and then opens up a little. It's what the blind, the
-    // unconscious and the dead see
-    if (screens.includes("blind")) this.drawBlind(full, fh);
-    else if (screens.includes("crit")) {
-      // Dark vignette, the original used passage overlays from screen_full.dmi
-      for (let r = 0; r < 6; r++) g.lineStyle(TILE, 0x000000, 0.35).strokeRect(r * TILE * 0.7, r * TILE * 0.7, full - r * TILE * 1.4, fh - r * TILE * 1.4);
-    }
-    if (screens.includes("blurry")) g.fillStyle(0x777777, 0.25).fillRect(0, 0, full, fh);
+    const sev = (name: string) => {
+      const s = screens.find((x) => x.startsWith(`${name}:`));
+      return s === undefined ? null : s.slice(name.length + 1);
+    };
+    const FULL = "icons/mob/screen_full";
+    const impaired = screens.filter((x) => x.startsWith("impaired:")).map((x) => Number(x.slice(9))).sort((a, b) => b - a)[0];
+    if (impaired) this.drawFull(FULL, `impairedoverlay${impaired}`, full, fh, -1.6);
+    if (screens.includes("high")) this.drawFull("icons/mob/screen_gen", "druggy", full, fh, -1.6, true);
+    const brute = sev("brute");
+    if (brute !== null) this.drawFull(FULL, `brutedamageoverlay${brute}`, full, fh, -1.5);
+    const oxy = sev("oxy");
+    if (oxy !== null) this.drawFull(FULL, `oxydamageoverlay${oxy}`, full, fh, -1.5);
+    if (screens.includes("blind")) this.drawFull(FULL, "blackimageoverlay", full, fh, -1.4);
+    const critvision = sev("critvision");
+    if (critvision !== null) this.drawFull(FULL, `oxydamageoverlay${critvision}`, full, fh, -1.4);
+    const crit = sev("crit");
+    if (crit !== null) this.drawFull(FULL, `passage${crit}`, full, fh, -1.3);
+    // eye_blurry: a gaussian blur over the game world (the plane masters' filter), not the HUD
+    const blur = sev("blurry");
+    this.setBlur(blur === null ? 0 : Math.min(3, Math.max(0.6, Number(blur) * 0.1)));
     if (screens.includes("drunk")) g.fillStyle(0x553311, 0.12).fillRect(0, 0, full, fh);
     // Weather overhead (the original drew weather_effects.dmi over the whole area)
     const WEATHER: Record<string, [number, number]> = { light_ash: [0x3a2a20, 0.18], ash_storm: [0x2a1a10, 0.55], rad_storm: [0x33ff33, 0.22], lava: [0xff6611, 0.25], light_snow: [0xeeeeff, 0.15], snow_storm: [0xffffff, 0.45], acid_rain: [0x88ff44, 0.3] };
@@ -256,26 +268,40 @@ export class Hud {
     this.screens.push(g);
   }
 
-  private drawBlind(full: number, fh: number) {
-    const icon = "icons/mob/screen_full";
+  /** One fullscreen overlay, animated with the icon's own frame delays. tiled: screen_loc WEST,SOUTH to EAST,NORTH */
+  private drawFull(icon: string, state: string, full: number, fh: number, depth: number, tiled = false) {
     void loadIcon(icon).then((meta) => {
-      const def = meta?.states.blackimageoverlay;
-      if (!def || !this.data.screens?.includes("blind")) return;
-      const img = this.scene.add.image(0, 0, icon, frameIndex(def, SOUTH, 0));
+      const def = meta?.states[state];
+      if (!def) return;
+      const img = tiled
+        ? this.scene.add.tileSprite(0, 0, full, fh, icon, frameIndex(def, SOUTH, 0))
+        : this.scene.add.image(0, 0, icon, frameIndex(def, SOUTH, 0)).setDisplaySize(full, fh);
       this.scene.hudLayer.add(img);
-      img.setOrigin(0, 0).setDisplaySize(full, fh).setDepth(-1);
+      img.setOrigin(0, 0).setDepth(depth);
       this.screens.push(img);
-      // Step through the frames with the icon's own delays (deciseconds)
       const delays = def.delay ?? [];
       let frame = 0;
       const step = () => {
         frame = (frame + 1) % def.frames;
         if (!img.active) return;
         img.setFrame(frameIndex(def, SOUTH, frame));
-        this.screenTimers.push(this.scene.time.delayedCall((delays[frame] ?? 1) * 100, step));
+        this.screenTimers.push(this.scene.time.delayedCall(Math.max(50, (delays[frame] ?? 1) * 100), step));
       };
-      if (def.frames > 1) this.screenTimers.push(this.scene.time.delayedCall((delays[0] ?? 1) * 100, step));
+      if (def.frames > 1) this.screenTimers.push(this.scene.time.delayedCall(Math.max(50, (delays[0] ?? 1) * 100), step));
     });
+  }
+
+  private blurFx: Phaser.FX.Blur | null = null;
+  private blurStrength = 0;
+  private setBlur(strength: number) {
+    if (strength === this.blurStrength) return;
+    this.blurStrength = strength;
+    const cam = this.scene.cameras.main;
+    if (this.blurFx) {
+      cam.postFX.remove(this.blurFx);
+      this.blurFx = null;
+    }
+    if (strength > 0 && cam.postFX) this.blurFx = cam.postFX.addBlur(1, 2, 2, strength);
   }
 
   update(_now: number) {}

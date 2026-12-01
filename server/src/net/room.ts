@@ -10,6 +10,9 @@ import { Player, VIEW_HALF_W, VIEW_HALF_H } from "./player";
 import { handleInput } from "./input";
 import { log, info, LogCategory } from "../log";
 import { Master } from "../controllers/master";
+
+/** SSparallax/Initialize(): planet_x_offset and planet_y_offset, rand(100, 160) for the round */
+const PLANET = { planetX: 100 + Math.floor(Math.random() * 61), planetY: 100 + Math.floor(Math.random() * 61) };
 import { game } from "../game/hooks";
 
 /** players by ckey, survives disconnects so you can reconnect to your body */
@@ -83,6 +86,7 @@ export class StationRoom extends Room {
       tickMs: Master.tickMs,
       changelogUrl: "/changelog",
       motd: settings.server.motd,
+      parallax: { ...PLANET, stationZ: world.stationZ },
     };
     client.send(S2C.hello, hello);
     log(LogCategory.Access, `${player.ckey} connected (${player.ip})`);

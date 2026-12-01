@@ -54,6 +54,7 @@ interface Power {
 }
 
 export class Changeling extends AntagDatum {
+  override greetSound = "sound/ambience/antag/ling_aler";
   override id = "changeling";
   override name = "Changeling";
   override roleColor = "#800080";

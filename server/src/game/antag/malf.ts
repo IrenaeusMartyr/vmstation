@@ -233,7 +233,7 @@ world.events.on("preClick", (mob: Mob, target: Atom, pre: { handled: boolean }) 
     if (!(target instanceof Machinery) || target instanceof Apc) return mob.toChat("<span class='warning'>That's not a machine you can overload.</span>");
     m.spend("overload");
     target.visibleMessage(`<span class='danger'>${escapeHtml(target.name)} makes a loud, rising electronic whine!</span>`);
-    target.playSound("sound/machines/airalarm.ogg", 80, true);
+    mob.client?.sendSound({ file: "sound/effects/sparks4", volume: 50 }); // playsound_local(user, "sparks")
     log(LogCategory.Attack, `malf AI ${m.ckey} overloaded ${target.name} at ${target.x},${target.y}`);
     setTimeout(() => {
       const t = target.getTurf();

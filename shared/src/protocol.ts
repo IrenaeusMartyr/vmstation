@@ -42,6 +42,8 @@ export interface Appearance {
   opaque?: boolean;
   /** light this thing emits, used by the client lighting pass */
   light?: { range: number; power: number; color: string };
+  /** lights carried in its direct contents, which shine from its tile (light_source top_atom) */
+  lights?: { range: number; power: number; color: string }[];
 }
 
 export interface AtomSnapshot extends Appearance {
@@ -219,6 +221,9 @@ export interface HelloPacket {
   tickMs: number;
   changelogUrl: string;
   motd: string;
+  /** SSparallax: where this round's planet hangs (its layer moves with the view from here), and the station's z
+   *  (the planet only shows over station levels) */
+  parallax?: { planetX: number; planetY: number; stationZ: number };
 }
 
 // ---- client -> server ----
@@ -275,7 +280,8 @@ export const C2S = {
 
 /** Visual effects that don't need an atom: flashes, emotes over heads, damage numbers, item attack anims */
 export interface FxPacket {
-  kind: "attack" | "flick" | "shake" | "flash" | "beam" | "speech";
+  /** splash: the title screen over the view, fading out (obj/screen/splash, for latejoiners arriving) */
+  kind: "attack" | "flick" | "shake" | "flash" | "beam" | "speech" | "splash";
   id?: number;
   target?: number;
   icon?: string;

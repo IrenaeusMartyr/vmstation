@@ -216,7 +216,6 @@ export class Toilet extends Structure {
       if (!this.open) return user.toChat("<span class='warning'>You need to lift the lid first!</span>"), true;
       user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} gives ${escapeHtml(victim.name)} a swirlie!</span>`, undefined, undefined, user);
       victim.adjustOxyLoss(5);
-      this.playSound("sound/effects/splash.ogg", 50, true);
       log(LogCategory.Attack, `${user.ckey} gave ${victim.ckey ?? victim.name} a swirlie`);
       return true;
     }

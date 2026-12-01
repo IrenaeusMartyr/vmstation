@@ -65,7 +65,7 @@ test("ghost views, death and clicking", async () => {
   assert.ok(corpse.jitteriness === 0 && corpse.dizziness === 0, "the body stops shaking");
   assert.ok(corpse.viewSeeInvisible() >= 60 && (corpse.viewSight() & 16), "a corpse sees ghosts and through walls");
   assert.ok(frame(dp)?.add?.some((s: any) => s.id === ghost.id), "and the ghost is in its view");
-  assert.ok(corpse.screens().includes("blind"), "behind the blind vignette");
+  assert.ok(!corpse.screens().includes("blind"), "no blind overlay on the dead (reload_fullscreen)");
 
   // Orbiting: the ghost turns as it goes round
   ghost.orbit(living);

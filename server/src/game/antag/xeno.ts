@@ -164,7 +164,6 @@ export class Alien extends Living {
       const t = this.getTurf()!;
       const proj = typeExists("/obj/item/projectile/bullet/neurotoxin") ? "/obj/item/projectile/bullet/neurotoxin" : "/obj/item/projectile/energy/electrode";
       fireProjectile(proj, t, target, this);
-      this.playSound("sound/effects/alien_spitacid.ogg", 50, true);
       this.changeNextMove(10);
       return;
     }

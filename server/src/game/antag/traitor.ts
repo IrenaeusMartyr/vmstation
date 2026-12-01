@@ -109,6 +109,8 @@ world.events.on("pdaRingtone", (pda: Pda, user: Mob, text: string, result: { han
 });
 
 export class Traitor extends AntagDatum {
+  override greetSound = "sound/ambience/antag/tatoralert";
+  override failSound = "sound/ambience/ambifailure";
   override id = "traitor";
   override name = "Traitor";
   uplink: Uplink | null = null;

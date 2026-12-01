@@ -98,7 +98,7 @@ export class ToggleSuit extends Clothing {
   override type = "/obj/item/clothing/suit/toggle";
   suittoggled = false;
   togglename = "buttons";
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this) || user.incapacitated()) return false;
     this.suitToggle(user);
     return true;
@@ -350,7 +350,7 @@ export class BreathMask extends Clothing {
   override attackSelf(user: Mob) {
     adjustMask(this, user);
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this) && this.loc !== user) return false;
     adjustMask(this, user);
     return true;

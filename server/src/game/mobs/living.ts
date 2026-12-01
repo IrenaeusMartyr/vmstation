@@ -64,6 +64,10 @@ export class Living extends Mob {
   eyeBlind = 0;
   eyeBlurry = 0;
   earDeaf = 0;
+  /** STATUS_EFFECT_STASIS: what's holding us (a stasis unit). Life stops while it does (machinery/stasis.ts) */
+  stasisFrom: import("../../engine/atom").Atom | null = null;
+  /** When the stasis began (ms), to move a corpse's time of death up by */
+  stasisSince = 0;
   /** Burning! */
   onFire = false;
   fireStacks = 0;
@@ -246,6 +250,7 @@ export class Living extends Mob {
   override incapacitated(ignoreRestraints = false) {
     const now = Date.now();
     if (this.stat !== Stat.Conscious) return true;
+    if (this.stasisFrom) return true;
     if (this.stunnedUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now) return true;
     if (!ignoreRestraints && this.restrained()) return true;
     return false;
@@ -255,6 +260,7 @@ export class Living extends Mob {
     if (!super.canMove()) return false;
     const now = Date.now();
     if (this.stunnedUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now) return false;
+    if (this.stasisFrom) return false;
     if (this.pulledBy && (this.pulledBy as Living).grabState >= GRAB_AGGRESSIVE) return false;
     return true;
   }
@@ -447,6 +453,14 @@ export class Living extends Mob {
     if (t) world.spawn("/obj/effect/decal/cleanable/ash", t);
     if (this.client) this.ghostize(false);
     this.qdel();
+  }
+
+  /** Life() in stasis: handle_fire() is all that still happens */
+  stasisLife(seconds: number) {
+    if (this.destroyed || !this.onFire) return;
+    this.adjustFireStacks(-0.1 * seconds);
+    if (this.onFire) this.adjustFireLoss(this.fireStacks * 0.5 + 1);
+    else this.updateIcon();
   }
 
   // ---- life ----

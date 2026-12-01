@@ -71,8 +71,8 @@ export class CryoCell extends OccupantMachine {
     }
     // All better? Pop them out, warm them up a bit so they don't freeze on the floor
     if (o.stat !== Stat.Dead && o.health >= o.maxHealth && o.cloneLoss <= 0) {
-      this.say("Patient fully restored.");
-      this.playSound("sound/machines/ding.ogg", 50, false);
+      this.say("Patient fully restored. Auto ejecting patient now.");
+      this.playSound("sound/machines/cryo_warning.ogg", 100, false); // Bug the doctors
       o.bodytemperature = 290;
       this.on = false;
       this.open();

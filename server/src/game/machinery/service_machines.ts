@@ -130,7 +130,6 @@ export class TicketButton extends Button {
   }
   override attackHand(user: Mob) {
     if (this.stat & BROKEN) return false;
-    this.playSound("sound/machines/button.ogg", 30, true);
     if (Date.now() < this.cooldownUntil) return true;
     this.cooldownUntil = Date.now() + 1000;
     this.machine()?.increment();

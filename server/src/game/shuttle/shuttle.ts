@@ -60,6 +60,10 @@ export class DockingPort extends Obj {
 }
 
 export const docks = new Map<string, DockingPort>();
+/** /obj/docking_port/stationary: a spot shuttles dock at, which stays put while they come and go */
+function isStationaryPort(a: import("../../engine/atom").Atom) {
+  return a instanceof DockingPort && a.isType("/obj/docking_port/stationary");
+}
 
 interface Tile {
   /** Offset from the mobile port in the shuttle's own (template) frame */
@@ -125,7 +129,8 @@ export class Shuttle {
       const [ox, oy] = this.worldPos(tile);
       const t = world.turfAt(ox, oy, this.z);
       if (!t) continue;
-      cargo.push({ tile, type: t.type, vars: { dir: t.dir, decals: (t as any).decals }, area: t.area, things: [...t.contents] as Movable[], air: airOf(t)?.copy() ?? null });
+      // Stationary docking ports belong to the spot, not the shuttle
+      cargo.push({ tile, type: t.type, vars: { dir: t.dir, decals: (t as any).decals }, area: t.area, things: t.contents.filter((c) => !isStationaryPort(c)) as Movable[], air: airOf(t)?.copy() ?? null });
     }
     // 2. Put the old spot back the way it was
     for (const c of cargo) {
@@ -133,9 +138,14 @@ export class Shuttle {
       const t = world.turfAt(ox, oy, this.z);
       if (!t) continue;
       const under = this.underlying.get(`${ox},${oy}`);
+      const ports = t.contents.filter(isStationaryPort);
       for (const m of c.things) m.loc = null;
       t.contents = [];
       const fresh = t.changeTurf(under?.type ?? "/turf/open/space");
+      for (const p of ports) {
+        p.loc = fresh;
+        if (!fresh.contents.includes(p)) fresh.contents.push(p);
+      }
       setArea(fresh, under?.area ?? world.getArea("/area/space"));
     }
     // 3. Land at the new spot
@@ -147,6 +157,7 @@ export class Shuttle {
       this.underlying.set(`${nx},${ny}`, { type: t.type, area: t.area });
       // Anything standing where we land gets crushed. The original gibbed mobs too. Don't stand in the dock
       for (const thing of [...t.contents] as Movable[]) {
+        if (isStationaryPort(thing)) continue;
         if (thing instanceof Living) {
           thing.toChat("<span class='userdanger'>You are crushed by the arriving shuttle!</span>");
           log(LogCategory.Attack, `${thing.ckey ?? "npc"}/${thing.name} was crushed by shuttle ${this.id}`);
@@ -231,7 +242,7 @@ export class Shuttle {
         const t = world.turfAt(x, y, sh.z);
         if (!t) continue;
         sh.underlying.set(`${x},${y}`, { type: t.type, area: t.area });
-        for (const thing of [...t.contents]) thing.qdel();
+        for (const thing of [...t.contents]) if (!isStationaryPort(thing)) thing.qdel();
         let fresh = t;
         if (turfDef && !turfDef.type.startsWith("/turf/template_noop") && typeExists(turfDef.type)) {
           fresh = t.changeTurf(turfDef.type, { ...(turfDef.vars ?? {}), dir: rotateDir(Number(turfDef.vars?.dir ?? 2), sh.angle) });
@@ -276,6 +287,33 @@ function setArea(t: Turf, area: Area) {
   }
   t.area = area;
   area.turfs.push(t);
+}
+
+/**
+ * hyperspace_sound(): the engines winding up, flying and winding down. Heard from the nearest engine by anyone
+ * within the shuttle's size, and as a distant rumble from two and a half times that
+ */
+export function hyperspaceSound(sh: Shuttle, phase: "begin" | "progress" | "end") {
+  const turfs = sh.turfs();
+  if (!turfs.length) return;
+  const xs = turfs.map((t) => t.x);
+  const ys = turfs.map((t) => t.y);
+  const range = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) + 1;
+  const longRange = range * 2.5;
+  const engines = turfs.flatMap((t) => t.contents.filter((c) => c.isType("/obj/structure/shuttle/engine")));
+  const distant = engines[0] ?? turfs.flatMap((t) => t.contents.filter((c) => c.isType("/obj/machinery/door")))[0] ?? turfs[0];
+  const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+  for (const p of world.players) {
+    const m = p.mob;
+    const t = m?.getTurf();
+    if (!m || !t || t.z !== sh.z) continue;
+    const far = dist(t, distant);
+    if (far <= range) {
+      let src = distant;
+      for (const e of engines) if (dist(t, e) < dist(t, src)) src = e;
+      p.sendSound({ file: `sound/effects/hyperspace_${phase}`, volume: 100, x: src.x, y: src.y });
+    } else if (far <= longRange) p.sendSound({ file: `sound/effects/hyperspace_${phase}_distance`, volume: 100, x: distant.x, y: distant.y });
+  }
 }
 
 /** hyperspace. Shuttles sit here while flying */

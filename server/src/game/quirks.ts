@@ -230,7 +230,7 @@ const B: Record<string, Behaviour> = {
   "Deaf": { onProcess: (h) => void (h.earDeaf = Math.max(h.earDeaf, 3)) },
   "Nearsighted": {
     onSpawn: (h) => { const g = spawnAt(h, "/obj/item/clothing/glasses/regular"); if (!h.equipToSlot(g, "glasses" as never)) h.putInHands(g); },
-    onProcess: (h) => { const g = h.getSlot("glasses"); if (!g?.isType("/obj/item/clothing/glasses/regular")) h.eyeBlurry = Math.max(h.eyeBlurry, 2); },
+    // TRAIT_NEARSIGHT: the impaired overlay unless the glasses correct it (update_nearsighted_effects, below)
   },
   "Nyctophobia": {
     onProcess: (h) => {
@@ -428,4 +428,12 @@ world.events.on("jobEquipped", (h: Mob) => {
 // a species change resets food likes; the food quirks apply on top again
 world.events.on("foodPrefsReset", (h: Human) => {
   for (const q of HELD.get(h) ?? []) if (["Vegetarian", "Ananas Affinity", "Ananas Aversion", "Deviant Tastes"].includes(q.def.name)) B[q.def.name].add!(h, q);
+});
+
+// update_nearsighted_effects(): blurry edges without vision-correcting glasses
+world.events.on("humanScreens", (h: Human, out: string[]) => {
+  if (h.stat === Stat.Dead || !h.quirks.includes("Nearsighted")) return;
+  const g = h.getSlot("glasses");
+  if (g && Number(resolvedVars(g.type).visionCorrection ?? 0)) return;
+  out.push("impaired:1");
 });

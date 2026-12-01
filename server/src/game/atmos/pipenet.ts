@@ -332,7 +332,6 @@ export class Valve extends Component {
   override attackHand(user: Mob) {
     if (this.stat & BROKEN) return false;
     this.on = !this.on;
-    this.playSound("sound/effects/gasp.ogg", 0, false);
     user.visibleMessage(`${escapeHtml(user.name)} ${this.on ? "opens" : "closes"} ${escapeHtml(this.name)}.`, `<span class='notice'>You ${this.on ? "open" : "close"} ${escapeHtml(this.name)}.</span>`);
     log(LogCategory.Game, `${user.ckey} ${this.on ? "opened" : "closed"} ${this.name} at ${this.x},${this.y}`);
     this.updateIcon();

@@ -106,7 +106,10 @@ class MobsSubsystem extends Subsystem {
         continue;
       }
       try {
-        m.life(2);
+        // IS_IN_STASIS(): the body is held still, only fire keeps burning
+        const frozen = m as typeof m & { stasisFrom?: unknown; stasisLife?(s: number): void };
+        if (frozen.stasisFrom) frozen.stasisLife?.(2);
+        else m.life(2);
       } catch (e) {
         console.warn(`life() threw an error on ${m}: ${(e as Error).stack}`);
       }

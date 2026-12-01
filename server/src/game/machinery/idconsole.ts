@@ -200,7 +200,6 @@ export class IdConsole extends Computer implements UIHost {
         if (!this.editable().has(a)) return false;
         m.access = m.access.filter((x) => x !== a);
         if (params.on) m.access.push(a);
-        this.playSound("sound/machines/terminal_button0" + (1 + Math.floor(Math.random() * 8)) + ".ogg", 50, false);
         return true;
       }
       case "region": {

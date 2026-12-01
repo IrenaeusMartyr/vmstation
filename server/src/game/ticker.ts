@@ -151,7 +151,8 @@ class TickerSubsystem extends Subsystem {
     p.toChat(`<b>You are the ${escapeHtml(title)}.</b><br><b>As the ${escapeHtml(title)} you answer directly to ${escapeHtml(job.supervisors)}. Special circumstances may change this.</b>`);
     if (latejoin) {
       world.events.emit("latejoin", h, job);
-      world.events.emit("announceArrival", h, title, job.isHead);
+      // QueueAnnounce(): held until the arrivals shuttle docks (shuttle/arrivals.ts)
+      world.events.emit("queueArrivalAnnounce", h, title, job.isHead);
     }
     p.send(S2C.lobby, this.lobbyPacket(p));
     return h;
@@ -232,6 +233,9 @@ export function randomTip() {
 export function reboot(reason: string) {
   log(LogCategory.Game, `rebooting: ${reason}`);
   world.broadcast(`<span class='boldannounce'>Rebooting world...</span>`);
+  // SSticker/Shutdown(): a jingle as the world goes down (round_end_sound, or one of these)
+  const jingle = pick(["newroundsexy", "apcdestroyed", "bangindonk", "leavingtg", "its_only_game", "yeehaw", "disappointed", "scrunglartiy"]);
+  for (const p of world.players) p.sendSound({ file: `sound/roundend/${jingle}`, volume: 100 });
   for (const p of world.players) p.send(S2C.kicked, { reason: "reboot", reconnect: true });
   setTimeout(() => process.exit(77), 1500);
 }

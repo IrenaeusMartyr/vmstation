@@ -175,7 +175,8 @@ export function spawnPointFor(title: string, latejoin: boolean): Turf | null {
       return m.getTurf();
     }
   }
-  const arrivals = [...world.areas.values()].filter((a) => a.type.startsWith("/area/shuttle/arrival") && a.turfs.some((t) => t.z === world.stationZ));
+  // Wherever the shuttle is right now, docked or out in hyperspace
+  const arrivals = [...world.areas.values()].filter((a) => a.type.startsWith("/area/shuttle/arrival") && a.turfs.length);
   const seats = arrivals.flatMap((a) => a.turfs).filter((t) => clear(t) && t.contents.some((c) => c.isType("/obj/structure/chair")));
   if (seats.length) return pick(seats);
   const arrivalFloor = arrivals.flatMap((a) => a.turfs).filter(clear);

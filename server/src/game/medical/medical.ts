@@ -156,6 +156,7 @@ export class Defibrillator extends Item {
 
   override emagAct(user: Mob | null) {
     this.safety = !this.safety;
+    this.playSound(this.safety ? "sound/machines/defib_saftyOn.ogg" : "sound/machines/defib_saftyOff.ogg", 50, false);
     user?.toChat(`<span class='warning'>You silently ${this.safety ? "enable" : "disable"} ${escapeHtml(this.name)}'s safety protocols with the cryptographic sequencer.</span>`);
     this.updateIcon();
     return true;
@@ -203,6 +204,7 @@ export class Paddles extends Item {
       this.playSound("sound/machines/defib_zap.ogg", 50, true);
       log(LogCategory.Attack, `${user.ckey} zapped ${target.ckey ?? "npc"}/${target.name} with emagged defib paddles`);
       unit.cooldown = Date.now() + 5000;
+      unit.addTimer(() => unit.playSound("sound/machines/defib_ready.ogg", 50, false), 50); // recharge(): ready again
       unit.updateIcon();
       return;
     }
@@ -229,6 +231,7 @@ export class Paddles extends Item {
     this.busy = false;
     if (!ok || target.stat !== Stat.Dead || !unit.cell.use(1000)) return;
     unit.cooldown = Date.now() + 5000;
+    unit.addTimer(() => unit.playSound("sound/machines/defib_ready.ogg", 50, false), 50); // recharge(): ready again
     unit.updateIcon();
     target.visibleMessage(`<span class='warning'>${escapeHtml(target.name)}'s body convulses a bit.</span>`);
     this.playSound("sound/machines/defib_zap.ogg", 50, true);

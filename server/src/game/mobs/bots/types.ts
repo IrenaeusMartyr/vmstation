@@ -23,6 +23,10 @@ const cheb = (a: Atom, b: Atom) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - 
 
 // ---- securitron / beepsky ----
 export class Secbot extends Bot {
+  /** What it shouts when it spots a criminal */
+  alertSounds() {
+    return ["sound/voice/beepsky/criminal.ogg", "sound/voice/beepsky/justice.ogg", "sound/voice/beepsky/freeze.ogg"];
+  }
   override type = "/mob/living/simple_animal/bot/secbot";
   override accessJob = "Detective";
   override radioChannel = "Security";
@@ -73,7 +77,7 @@ export class Secbot extends Bot {
         this.target = m;
         this.oldTarget = m.name;
         this.announce(`Level ${level} infraction alert!`);
-        this.playSound(pick(["sound/voice/beepsky/criminal.ogg", "sound/voice/beepsky/justice.ogg", "sound/voice/beepsky/freeze.ogg"]), 50, false);
+        this.playSound(pick(this.alertSounds()), 50, false);
         this.visibleMessage(`<b>${escapeHtml(this.name)}</b> points at ${escapeHtml(m.name)}!`);
         this.mode = BotMode.Hunt;
         this.path = [];
@@ -220,7 +224,7 @@ export class Medbot extends Bot {
       if (!(m instanceof Carbon) || m.stat === Stat.Dead || this.ignore.has(m.id) || !this.treatment(m)) continue;
       this.patient = m;
       if (Date.now() > this.lastNewPatientSpeak + 30_000) {
-        this.announce(pick(["Hey, " + m.name + "! Hold on, I'm coming.", "Wait " + m.name + "! I want to help!", m.name + ", you appear to be injured!"]));
+        this.voiced({ [`Hey, ${m.name}! Hold on, I'm coming.`]: "coming", [`Wait ${m.name}! I want to help!`]: "help", [`${m.name}, you appear to be injured!`]: "injured" });
         this.lastNewPatientSpeak = Date.now();
       }
       this.mode = BotMode.Healing;
@@ -228,10 +232,22 @@ export class Medbot extends Bot {
     }
     return false;
   }
+  /** speak() a line and play its recording (the messagevoice lists) */
+  voiced(lines: Record<string, string>) {
+    const msg = pick(Object.keys(lines));
+    this.announce(msg);
+    this.playSound(`sound/voice/medbot/${lines[msg]}.ogg`, 50);
+  }
   botAction() {
     if (this.injecting) return;
+    // Idle chatter
+    if (!this.patient && Math.random() < 0.01) {
+      this.voiced({ "Radar, put a mask on!": "radar", "There's always a catch, and I'm the best there is.": "catch", "I knew it, I should've been a plastic surgeon.": "surgeon", "What kind of medbay is this? Everyone's dropping like flies.": "flies", "Delicious!": "delicious" });
+    }
     if (this.mode === BotMode.Healing || this.patient) {
       const p = this.patient;
+      // Lost them
+      if (p && !p.destroyed && p.stat === Stat.Dead) this.voiced({ "No! Stay with me!": "no", "Live, damnit! LIVE!": "live", "I...I've never lost a patient before. Not today, I mean.": "lost" });
       if (!p || p.destroyed || p.stat === Stat.Dead || !this.treatment(p) || this.frustration > 8) {
         if (p && this.frustration > 8) this.ignore.add(p.id);
         this.patient = null;
@@ -271,7 +287,7 @@ export class Medbot extends Bot {
       p.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} injects ${escapeHtml(p.name)} with its syringe!</span>`, `<span class='userdanger'>${escapeHtml(this.name)} injects you with its syringe!</span>`, undefined, p);
       log(LogCategory.Attack, `${this.name} injected ${p.ckey ?? p.name} with ${chem}${this.botEmagged ? " (emagged)" : ""}`);
       if (!this.treatment(p)) {
-        this.announce(pick(["All patched up!", "An apple a day keeps me away.", "Feel better soon!"]));
+        this.voiced({ "All patched up!": "patchedup", "An apple a day keeps me away.": "apple", "Feel better soon!": "feelbetter" });
         this.patient = null;
         this.mode = BotMode.Idle;
       }
@@ -293,6 +309,7 @@ export class Medbot extends Bot {
   override dropParts() {
     const t = this.getTurf();
     for (const p of ["/obj/item/storage/firstaid", "/obj/item/healthanalyzer"]) if (t && typeExists(p)) world.spawn(p, t);
+    if (this.botEmagged && Math.random() < 0.25) this.playSound("sound/voice/medbot/insult.ogg", 50);
   }
 }
 
@@ -491,6 +508,9 @@ export class Firebot extends Bot {
   extinguishPeople = true;
   extinguishFires = true;
   private lastSpray = 0;
+  private speechCooldown = 0;
+  private detectedCooldown = 0;
+  private lastTarget: Atom | null = null;
   baseState() {
     return "firebot";
   }
@@ -501,6 +521,20 @@ export class Firebot extends Bot {
     const burning = this.extinguishPeople ? world.mobsInView(this, 7).find((m) => m instanceof Living && (m.onFire || this.botEmagged) && m !== this) : undefined;
     const hot = this.extinguishFires ? [...world.turfsInRange(this, 6)].find((t) => t.contents.some((c) => c.isType("/obj/effect/hotspot"))) : undefined;
     this.target = burning ?? hot ?? null;
+    // Idle chatter
+    if (!this.target && Math.random() < 0.01) {
+      const lines: Record<string, string> = { "No fires detected.": "nofires", "Only you can prevent station fires.": "onlyyou", "Temperature nominal.": "tempnominal", "Keep it cool.": "keepitcool" };
+      const msg = pick(Object.keys(lines));
+      this.announce(msg);
+      this.playSound(`sound/voice/firebot/${lines[msg]}.ogg`, 50);
+    }
+    // scan(): a new fire
+    if (this.target && this.target !== this.lastTarget && Date.now() > this.detectedCooldown) {
+      this.announce("Fire detected!");
+      this.playSound("sound/voice/firebot/detected.ogg", 50);
+      this.detectedCooldown = Date.now() + 30_000;
+    }
+    this.lastTarget = this.target;
     if (!this.target) {
       if (this.autoPatrol) this.patrolStep();
       return;
@@ -508,6 +542,12 @@ export class Firebot extends Bot {
     if (cheb(this, this.target) <= 2) {
       if (Date.now() - this.lastSpray < 1500) return;
       this.lastSpray = Date.now();
+      if (Date.now() > this.speechCooldown) {
+        const person = this.target.isType("/mob/living/carbon/human");
+        this.announce(person ? "Stop, drop and roll!" : "Extinguishing!");
+        this.playSound(person ? "sound/voice/firebot/stopdropnroll.ogg" : "sound/voice/firebot/extinguishing.ogg", 50);
+        this.speechCooldown = Date.now() + 30_000;
+      }
       this.iconState = "firebot1_use";
       this.addTimer(() => this.updateIcon(), 10);
       this.playSound("sound/effects/extinguish.ogg", 75, true);
@@ -524,7 +564,6 @@ export class Firebot extends Bot {
           this.addTimer(() => w.destroyed || w.qdel(), 10);
         }
       }
-      if (burning) this.announce(pick(["Fire detected! Extinguishing!", "Stop, drop and roll!", "No fires on my watch!"]));
       return;
     }
     this.moveTo(this.target, 2);
@@ -555,6 +594,16 @@ export class Honkbot extends Bot {
   }
   override updateIconState() {
     this.iconState = "honkbot";
+  }
+  override emagAct(user: Mob | null) {
+    const was = this.botEmagged;
+    const r = super.emagAct(user);
+    if (!was && this.botEmagged) {
+      user?.toChat(`<span class='danger'>You short out ${escapeHtml(this.name)}'s sound control system. It gives out an evil laugh!!</span>`);
+      this.audibleMessage(`<span class='danger'>${escapeHtml(this.name)} gives out an evil laugh!</span>`);
+      this.playSound("sound/machines/honkbot_evil_laugh.ogg", 75, true);
+    }
+    return r;
   }
   botAction() {
     // Finds someone, honks at them, sometimes slips them with a banana peel's worth of comedy

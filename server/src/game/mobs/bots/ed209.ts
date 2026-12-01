@@ -15,6 +15,9 @@ import { Stat } from "../../../engine/mob";
 const cheb = (a: Atom, b: Atom) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
 export class ED209 extends Secbot {
+  override alertSounds() {
+    return ["sound/voice/ed209_20sec.ogg", "sound/voice/edplaceholder.ogg"];
+  }
   override type = "/mob/living/simple_animal/bot/ed209";
   /** "" for the real deal, "b" or "r" for the lasertag editions */
   lasercolor = "";

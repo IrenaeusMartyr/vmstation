@@ -47,6 +47,24 @@ export function tileCenter(x: number, y: number) {
   return { x: (x - 1) * TILE + TILE / 2, y: -(y - 1) * TILE - TILE / 2 };
 }
 
+/** PARALLAX_LOOP_TIME: 2.5 seconds for a speed 1 layer to stream a whole 480 pixels past in hyperspace */
+const PARALLAX_LOOP_TIME_MS = 2500;
+/** PLANE_SPACE: space turfs */
+const PLANE_SPACE = -95;
+/** LIGHTING_HEIGHT: the lights' height off the floor on the pseudo z axis */
+const LIGHTING_HEIGHT = 1;
+/** A turf's four corners as offsets into the corner grid: [right?, below?] */
+const CORNER_OFFSETS: [number, number][] = [[0, 0], [1, 0], [0, 1], [1, 1]];
+/** parse_light_color(): the colour's channels as 0..1 (no colour is white) */
+function lightRgb(color: string | undefined): [number, number, number] {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color ?? "");
+  if (!m) return [1, 1, 1];
+  let h = m[1];
+  if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+  const n = parseInt(h, 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
+
 export class MapScene extends Phaser.Scene {
   atoms = new Map<number, AtomView>();
   tiles = new Map<string, Set<number>>();
@@ -62,7 +80,9 @@ export class MapScene extends Phaser.Scene {
   private huds = new Map<number, Overlay[]>();
   private mask!: Phaser.GameObjects.Graphics;
   private light!: Phaser.GameObjects.RenderTexture;
-  private lightBrush!: Phaser.GameObjects.Image;
+  /** One pixel per lighting corner, stretched over the view with linear filtering: the original's corner gradient */
+  private lightCorners!: Phaser.Textures.CanvasTexture;
+  private lightImage!: Phaser.GameObjects.Image;
   private lastLight = 0;
   /** Something that can change the lighting happened since the last redraw */
   private lightDirty = true; // ugly fix but it should work *IRENAEUS*
@@ -88,11 +108,12 @@ export class MapScene extends Phaser.Scene {
     this.mask = this.add.graphics();
     this.worldLayer.add(this.mask);
     this.mask.setDepth(99000);
-    // Lighting: a dark render texture with holes cut out where lights are
-    this.makeLightBrush();
+    // Lighting: the original's lighting plane, multiplied over the world (BLEND_MULTIPLY), one colour per corner
     this.light = this.add.renderTexture(0, 0, (this.viewW + 4) * TILE, (this.viewH + 4) * TILE).setOrigin(0, 0);
+    this.light.setBlendMode(Phaser.BlendModes.MULTIPLY);
     this.worldLayer.add(this.light);
     this.light.setDepth(15000);
+    this.makeLightCorners();
     this.hud = new Hud(this);
     this.input.mouse?.disableContextMenu();
     this.input.on("pointerdown", (p: Phaser.Input.Pointer) => this.onPointerDown(p));
@@ -102,24 +123,30 @@ export class MapScene extends Phaser.Scene {
     mapHooks.ready(this);
   }
 
-  private makeLightBrush() {
-    const size = 256;
-    const tex = this.textures.createCanvas("lightbrush", size, size)!;
-    const ctx = tex.getContext();
-    const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-    g.addColorStop(0, "rgba(255,255,255,1)");
-    g.addColorStop(0.5, "rgba(255,255,255,0.75)");
-    g.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, size, size);
-    tex.refresh();
-    this.lightBrush = this.make.image({ key: "lightbrush", add: false });
+  private glow: Phaser.GameObjects.Image | null = null;
+  private glowImage() {
+    if (this.glow) return this.glow;
+    const icon = "icons/mob/screen_full";
+    const meta = metaNow(icon);
+    const def = meta?.states.nightvision;
+    if (!def) {
+      void loadIcon(icon);
+      return null;
+    }
+    this.glow = this.make.image({ key: icon, frame: frameIndex(def, SOUTH, 0), add: false }).setOrigin(0, 0).setBlendMode(Phaser.BlendModes.ADD);
+    return this.glow;
+  }
+
+  private makeLightCorners() {
+    this.lightCorners = this.textures.createCanvas("lightcorners", this.viewW + 5, this.viewH + 5)!;
+    this.lightImage = this.make.image({ key: "lightcorners", add: false }).setOrigin(0, 0).setScale(TILE);
   }
 
   setViewSize(w: number, h: number) {
     this.viewW = w;
     this.viewH = h;
     this.light.resize((w + 4) * TILE, (h + 4) * TILE);
+    this.lightCorners.setSize(w + 5, h + 5);
     this.layoutCameras();
   }
 
@@ -299,6 +326,8 @@ export class MapScene extends Phaser.Scene {
     const emissive = (l.plane ?? 0) >= 15;
     const sprite = this.make.sprite({ x: 0, y: 0, add: false });
     sprite.setOrigin(0, 1);
+    // The space plane is see-through: the parallax behind it is the starfield (parallax_white/parallax planes)
+    if (main && s.plane === PLANE_SPACE) sprite.setVisible(false);
     const px = (main ? s.px ?? 0 : (s.px ?? 0) + (l.px ?? 0)) - TILE / 2;
     const py = TILE / 2 - (main ? s.py ?? 0 : (s.py ?? 0) + (l.py ?? 0));
     sprite.setPosition(px, py);
@@ -383,11 +412,123 @@ export class MapScene extends Phaser.Scene {
   private followCamera() {
     const cam = this.cameras.main;
     const f = this.eye.follow !== undefined ? this.atoms.get(this.eye.follow) : undefined;
-    if (f) cam.centerOn(f.container.x, f.container.y);
-    else if (this.eye.x) {
+    let cx: number | null = null;
+    let cy = 0;
+    if (f) {
+      cx = f.container.x;
+      cy = f.container.y;
+    } else if (this.eye.x) {
       const c = tileCenter(this.eye.x, this.eye.y);
-      cam.centerOn(c.x, c.y);
+      cx = c.x;
+      cy = c.y;
     }
+    if (cx === null) return;
+    cam.centerOn(cx, cy);
+    this.updateParallax(cx, cy);
+  }
+
+  // ---- parallax (_onclick/hud/parallax.dm) ----
+  /** This round's planet position and the station z, from the hello packet */
+  parallaxInfo: { planetX: number; planetY: number; stationZ: number } | null = null;
+  private parallaxLayers: { sprite: Phaser.GameObjects.TileSprite | Phaser.GameObjects.Image; speed: number; planet: boolean }[] = [];
+  private parallaxLoading = false;
+  /** Hyperspace: the way the stars stream past, and since when */
+  private hyperspace: { dx: number; dy: number; since: number } | null = null;
+
+  setParallax(info: { planetX: number; planetY: number; stationZ: number } | undefined) {
+    this.parallaxInfo = info ?? null;
+  }
+  /**
+   * create_parallax(): at the default preference, layer_1 (speed 0.6), layer_2 (1) and the planet (3, only over a
+   * station level). They sit behind the space plane, which is see-through here, so stars show only where space is.
+   * Each layer shifts `speed` pixels per tile the view moves, so they drift slowly against the station; the planet's
+   * offset is absolute, from the round's planet position. On a shuttle in hyperspace they stream past, a layer's
+   * whole 480 pixels every PARALLAX_LOOP_TIME / speed
+   */
+  private updateParallax(cx: number, cy: number) {
+    if (!this.parallaxLayers.length) {
+      if (this.parallaxLoading) return;
+      this.parallaxLoading = true;
+      const icon = "icons/effects/parallax";
+      void loadIcon(icon).then((meta) => {
+        if (!meta) return;
+        const add = (state: string, speed: number, planet: boolean) => {
+          const def = meta.states[state];
+          if (!def) return;
+          const frame = frameIndex(def, SOUTH, 0);
+          const sprite = planet ? this.add.image(0, 0, icon, frame) : this.add.tileSprite(0, 0, this.viewW * TILE, this.viewH * TILE, icon, frame);
+          sprite.setOrigin(0, 0);
+          // layers add onto each other over black; the planet is drawn over them as it is
+          if (!planet) sprite.setBlendMode(Phaser.BlendModes.ADD);
+          this.worldLayer.add(sprite);
+          sprite.setDepth(-1e9 + speed);
+          this.parallaxLayers.push({ sprite, speed, planet });
+        };
+        add("layer1", 0.6, false);
+        add("layer2", 1, false);
+        add("planet", 3, true);
+      });
+      return;
+    }
+    const w = this.viewW * TILE;
+    const h = this.viewH * TILE;
+    const left = cx - w / 2;
+    const top = cy - h / 2;
+    // The view's position in tiles (BYOND x east, y north)
+    const tx = cx / TILE;
+    const ty = -cy / TILE;
+    this.updateHyperspace();
+    const now = performance.now();
+    for (const l of this.parallaxLayers) {
+      if (l.planet) {
+        const img = l.sprite as Phaser.GameObjects.Image;
+        const info = this.parallaxInfo;
+        img.setVisible(!!info && this.eye.z === info.stationZ && !this.hyperspace);
+        if (!info) continue;
+        // offset = -(pos - planet_offset) * speed pixels, from the view's bottom left corner (CENTER-7)
+        const ox = -(tx - info.planetX) * l.speed;
+        const oy = -(ty - info.planetY) * l.speed;
+        img.setPosition(left + ox, top + h - 480 - oy);
+        continue;
+      }
+      const ts = l.sprite as Phaser.GameObjects.TileSprite;
+      if (ts.width !== w || ts.height !== h) ts.setSize(w, h);
+      ts.setPosition(left, top);
+      let px = tx * l.speed;
+      let py = -ty * l.speed;
+      if (this.hyperspace) {
+        const t = (now - this.hyperspace.since) / ((PARALLAX_LOOP_TIME_MS / l.speed) / 480);
+        px += this.hyperspace.dx * t;
+        py += this.hyperspace.dy * t;
+      }
+      ts.setTilePosition(px, py);
+    }
+  }
+  /** set_parallax_movedir(): in hyperspace (transit space around the view) the stars stream past */
+  private updateHyperspace() {
+    let dir: "ns" | "ew" | null = null;
+    // Any transit turf in sight will do: the view's on a shuttle in hyperspace
+    const vis = this.visible;
+    if (vis) {
+      outer: for (let row = 0; row < vis.h; row += 2) {
+        for (let col = 0; col < vis.w; col += 2) {
+          const tids = this.tiles.get(this.tileKey(vis.x0 + col, vis.y0 - row));
+          if (!tids) continue;
+          for (const id of tids) {
+            const st = this.atoms.get(id)?.snap.state ?? "";
+            if (st.startsWith("speedspace_ns")) { dir = "ns"; break outer; }
+            if (st.startsWith("speedspace_ew")) { dir = "ew"; break outer; }
+          }
+        }
+      }
+    }
+    if (!dir) {
+      this.hyperspace = null;
+      return;
+    }
+    const dx = dir === "ew" ? 1 : 0;
+    const dy = dir === "ns" ? -1 : 0;
+    if (!this.hyperspace || this.hyperspace.dx !== dx || this.hyperspace.dy !== dy) this.hyperspace = { dx, dy, since: performance.now() };
   }
 
   /** Black out tiles we can't see (behind walls) */
@@ -413,82 +554,122 @@ export class MapScene extends Phaser.Scene {
     m.fillRect(left + w, top, TILE * 3, h);
   }
 
-  /** Cheap lighting. darkness everywhere that's not fullbright, then erase circles around light sources */
+  /**
+   * The original's lighting (modules/lighting): every light lights the corners of the turfs it can see, by
+   * LUM_FALLOFF (1 - sqrt(dx² + dy² + LIGHTING_HEIGHT) / range) times its power and colour. Turfs with something
+   * opaque on them give no corners of their own, so walls are lit only through their neighbours'. A corner brighter
+   * than 1 in any channel is scaled down, everything rounds to 1/64, and each turf blends its four corners across
+   * itself. The result multiplies the world: unlit is black, full light is untouched. Turfs without dynamic
+   * lighting (space, fullbright areas) stay fully lit. lighting_alpha (night vision, ghost darkness) lets some of
+   * the world through the dark.
+   */
   drawLighting() {
     const vis = this.visible;
     const rt = this.light;
     rt.clear();
+    rt.setVisible(this.lightingOn && !!vis && this.lightingAlpha > 0);
     if (!vis || !this.lightingOn) return;
+    rt.setAlpha(this.lightingAlpha / 255);
     const ox = (vis.x0 - 3) * TILE;
     const oy = -(vis.y0 + 2) * TILE;
     rt.setPosition(ox, oy);
-    const darkness = 0.88 * (this.lightingAlpha / 255);
-    for (let row = -2; row < vis.h + 2; row++) {
-      for (let col = -2; col < vis.w + 2; col++) {
-        const x = vis.x0 + col;
-        const y = vis.y0 - row;
-        const ids = this.tiles.get(this.tileKey(x, y));
-        let lit = false;
-        if (ids) for (const id of ids) {
-          const a = this.atoms.get(id);
-          if (a?.snap.turf && a.snap.fullbright) lit = true;
-        }
-        if (!lit) rt.fill(0x000000, darkness, (x - 1) * TILE - ox, -y * TILE - oy, TILE, TILE);
-      }
-    }
-    // Only the view and a margin as wide as the biggest light matter: lights further out can't reach it
+    // The tiles under the texture, and their corner grid (corner i,j sits at pixel i*TILE, j*TILE of the texture)
+    const X0 = vis.x0 - 2;
+    const YT = vis.y0 + 2;
+    const N = vis.w + 4;
+    const M = vis.h + 4;
+    const CW = N + 1;
+    const CH = M + 1;
+    const lr = new Float32Array(CW * CH);
+    const lg = new Float32Array(CW * CH);
+    const lb = new Float32Array(CW * CH);
+    // Lights further out than the biggest range can't reach the view
     const MARGIN = 9;
-    const minX = vis.x0 - MARGIN, maxX = vis.x0 + vis.w + MARGIN, maxY = vis.y0 + MARGIN, minY = vis.y0 - vis.h - MARGIN;
-    const near: AtomView[] = [];
+    const minX = X0 - MARGIN, maxX = X0 + N + MARGIN, maxY = YT + MARGIN, minY = YT - M - MARGIN;
+    const opaque = new Set<string>();
+    const fullbright = new Set<string>();
+    const sources: { x: number; y: number; range: number; power: number; color: string }[] = [];
     for (let y = minY; y <= maxY; y++) {
       for (let x = minX; x <= maxX; x++) {
         const ids = this.tiles.get(this.tileKey(x, y));
-        if (ids) for (const id of ids) {
-          const a = this.atoms.get(id);
-          if (a) near.push(a);
+        if (!ids) continue;
+        for (const id of ids) {
+          const v = this.atoms.get(id);
+          if (!v) continue;
+          const sn = v.snap;
+          if (sn.opaque) opaque.add(this.tileKey(sn.x, sn.y));
+          if (sn.turf && sn.fullbright) fullbright.add(this.tileKey(sn.x, sn.y));
+          if (sn.light && sn.light.range > 0) sources.push({ x: sn.x, y: sn.y, ...sn.light });
+          for (const l of sn.lights ?? []) if (l.range > 0) sources.push({ x: sn.x, y: sn.y, ...l });
         }
       }
     }
-    // Which tiles block light (walls, closed doors, opaque windows)
-    const opaque = new Set<string>();
-    for (const v of near) if (v.snap.opaque) opaque.add(this.tileKey(v.snap.x, v.snap.y));
-    const brush = this.lightBrush;
-    const litTiles = new Set<string>();
-    const touched = new Set<string>();
-    for (const v of near) {
-      const l = v.snap.light;
-      if (!l || l.range <= 0) continue;
-      const size = (l.range * 2 + 1) * TILE * 1.1;
-      brush.setDisplaySize(size, size);
-      brush.setAlpha(Math.min(1, 0.55 + l.power * 0.45));
-      // Lighting is per tile, like BYOND's: the light sits on its tile, so it lines up with the shadows below
-      const c = tileCenter(v.snap.x, v.snap.y);
-      rt.erase(brush, c.x - ox, c.y - oy);
-      // Shadows: every tile in range that the light can actually see. Walls themselves get lit, what's behind them doesn't
-      const lx = v.snap.x;
-      const ly = v.snap.y;
-      const r = Math.ceil(l.range);
-      for (let dy = -r; dy <= r; dy++) {
-        for (let dx = -r; dx <= r; dx++) {
-          const k = this.tileKey(lx + dx, ly + dy);
-          touched.add(k);
-          if (!litTiles.has(k) && this.lineOfLight(lx, ly, lx + dx, ly + dy, opaque)) litTiles.add(k);
+    for (const src of sources) {
+      if (!src.power) continue;
+      const [cr, cg, cb] = lightRgb(src.color);
+      const R = Math.ceil(src.range);
+      const div = Math.max(1, src.range);
+      const done = new Set<number>();
+      for (let dy = -R; dy <= R; dy++) {
+        for (let dx = -R; dx <= R; dx++) {
+          const tx = src.x + dx;
+          const ty = src.y + dy;
+          const key = this.tileKey(tx, ty);
+          // get_corners(): nothing from opaque turfs or turfs without dynamic lighting
+          if (opaque.has(key) || fullbright.has(key)) continue;
+          // view(range, source_turf)
+          if (!this.lineOfLight(src.x, src.y, tx, ty, opaque)) continue;
+          for (const [hx, hy] of CORNER_OFFSETS) {
+            const i = tx - X0 + hx;
+            const j = YT - ty + hy;
+            if (i < 0 || j < 0 || i >= CW || j >= CH) continue;
+            const ci = j * CW + i;
+            if (done.has(ci)) continue;
+            done.add(ci);
+            // corner position relative to the light: corners sit half a tile off the turf centres
+            const cx = tx + (hx ? 0.5 : -0.5) - src.x;
+            const cy = ty + (hy ? -0.5 : 0.5) - src.y;
+            const lum = (1 - Math.min(1, Math.max(0, Math.sqrt(cx * cx + cy * cy + LIGHTING_HEIGHT) / div))) * src.power;
+            if (lum === 0) continue;
+            lr[ci] += lum * cr;
+            lg[ci] += lum * cg;
+            lb[ci] += lum * cb;
+          }
         }
       }
     }
-    // Put the darkness back on tiles a brush leaked onto through a wall
-    for (const k of touched) {
-      if (litTiles.has(k)) continue;
+    // lighting_corner/update_objects(): scale so no channel goes over 1, round to 1/64
+    const ctx = this.lightCorners.getContext();
+    const img = ctx.createImageData(CW, CH);
+    const round = (v: number) => Math.round(Math.max(0, v) * 64) / 64;
+    for (let ci = 0; ci < CW * CH; ci++) {
+      const mx = Math.max(lr[ci], lg[ci], lb[ci]);
+      const f = mx > 1 ? 1 / mx : 1;
+      img.data[ci * 4] = round(lr[ci] * f) * 255;
+      img.data[ci * 4 + 1] = round(lg[ci] * f) * 255;
+      img.data[ci * 4 + 2] = round(lb[ci] * f) * 255;
+      img.data[ci * 4 + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    this.lightCorners.refresh();
+    this.lightCorners.setFilter(Phaser.Textures.FilterMode.LINEAR);
+    // Stretch the corners over the tiles: pixel centres land on the corners, linear filtering blends between them
+    rt.draw(this.lightImage, -TILE / 2, -TILE / 2);
+    // see_through_darkness: the human HUD adds screen_full.dmi's "nightvision" glow onto the lighting plane, so
+    // the dark right around you (and around your body once you're dead) isn't quite pitch black
+    if (this.hud.data.kind === "human") {
+      const glow = this.glowImage();
+      if (glow) {
+        glow.setDisplaySize(vis.w * TILE, vis.h * TILE);
+        rt.draw(glow, 2 * TILE, 2 * TILE);
+      } else this.lightDirty = true;
+    }
+    // No lighting object here: full brightness
+    for (const k of fullbright) {
       const [x, y] = k.split(",").map(Number);
-      if (this.isFullbright(x, y)) continue;
-      rt.fill(0x000000, darkness, (x - 1) * TILE - ox, -y * TILE - oy, TILE, TILE);
+      if (x < X0 || x >= X0 + N || y > YT || y <= YT - M) continue;
+      rt.fill(0xffffff, 1, (x - 1) * TILE - ox, -y * TILE - oy, TILE, TILE);
     }
-  }
-
-  private isFullbright(x: number, y: number) {
-    const ids = this.tiles.get(this.tileKey(x, y));
-    if (ids) for (const id of ids) if (this.atoms.get(id)?.snap.fullbright) return true;
-    return false;
   }
 
   /** Walk a line from the light to the tile. Any opaque tile in between (not counting the ends) blocks it */
@@ -517,6 +698,20 @@ export class MapScene extends Phaser.Scene {
 
   // ---- fx ----
   fx(f: FxPacket) {
+    if (f.kind === "splash") {
+      // obj/screen/splash: the title screen over the view, fading away as you arrive
+      const host = this.game.canvas.parentElement;
+      if (!host) return;
+      const el = document.createElement("div");
+      el.style.cssText = "position:absolute; inset:0; pointer-events:none; z-index:5; background:#000 url(/assets/icons/default_title.png) no-repeat 0 0 / 500% 400%; image-rendering:pixelated; opacity:1";
+      host.append(el);
+      requestAnimationFrame(() => {
+        el.style.transition = `opacity ${f.duration ?? 3000}ms linear`;
+        el.style.opacity = "0";
+      });
+      setTimeout(() => el.remove(), (f.duration ?? 3000) + 100);
+      return;
+    }
     if (f.kind === "flash") {
       // White screen that fades out, over everything (hud camera)
       const g = this.add.rectangle(0, 0, this.viewW * TILE, this.viewH * TILE, 0xffffff, 1).setOrigin(0, 0);

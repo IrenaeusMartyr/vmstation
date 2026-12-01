@@ -245,6 +245,8 @@ registerUI("paicard", (p, action, params) => {
     pai.card = card;
     card.pai = pai;
     card.requesting = 0;
+    // setPersonality()
+    card.playSound("sound/effects/pai_boot.ogg", 50, true);
     ghost.setMob(pai);
     PAI_CANDIDATES.delete(c.ckey);
     pai.toChat("<b>You are a pAI!</b> You live in a little card. Serve your master, follow your directive, and press the Software button to pick your form and spend your RAM.");

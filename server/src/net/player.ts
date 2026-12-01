@@ -11,6 +11,7 @@ import type { AdminRank } from "../config";
 import { rightsOf } from "../admin/rights";
 import { log, LogCategory } from "../log";
 import { game } from "../game/hooks";
+import { soundFile } from "../engine/sound_files";
 
 export const VIEW_HALF_W = 7; // 15x15 like the original config. DEFAULT_VIEW 15x15
 export const VIEW_HALF_H = 7;
@@ -195,6 +196,7 @@ export class Player {
   }
 
   sendSound(pkt: SoundPacket) {
+    if (pkt.file && !pkt.url) pkt = { ...pkt, file: soundFile(pkt.file) };
     this.send(S2C.sound, pkt);
   }
 
@@ -424,6 +426,7 @@ export class Player {
       if (!mob.isType("/mob/dead")) this.viewRange = VIEW_HALF_W;
       this.inLobby = false;
       mob.possessedBy(this);
+      world.events.emit("mobLogin", mob, this);
       log(LogCategory.Game, `${this.ckey} took control of ${mob.name} (${mob.type})`);
     }
     this.resetView();

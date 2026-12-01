@@ -87,7 +87,6 @@ export class Paper extends Item implements UIHost {
         const x = Math.max(0, Math.min(100, Number(params.x) || 50));
         const y = Math.max(0, Math.min(100, Number(params.y) || 50));
         this.stamps.push({ state: `paper_${held.iconState}`, x, y, rot: Math.round(Math.random() * 30 - 15) });
-        this.playSound("sound/items/stamp.ogg", 30, true);
         user.toChat(`<span class='notice'>You stamp the paper with ${escapeHtml(held.name)}.</span>`);
         this.updateIcon();
         return true;

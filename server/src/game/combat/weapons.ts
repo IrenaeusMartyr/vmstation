@@ -826,6 +826,9 @@ export class Grenade extends Item {
           if (!(ears?.isType?.("/obj/item/clothing/ears/earmuffs")) && d <= 4) {
             m.earDeaf = Math.max(m.earDeaf, 15);
             m.knockdown(d <= 1 ? 200 : 60);
+            // soundbang_act(): the ringing
+            m.toChat("<span class='warning'>Your ears start to ring!</span>");
+            m.client?.sendSound({ file: "sound/weapons/flash_ring", volume: 100 });
           }
         }
       }

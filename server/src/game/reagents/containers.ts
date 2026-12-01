@@ -277,7 +277,6 @@ export class Hypospray extends ReagentContainer {
     logChem(user, target, "injected (hypo)", this.reagents);
     this.reagents.reaction(target, INJECT, Math.min(1, this.amountPerTransferFromThis / Math.max(1, this.reagents.total)));
     this.reagents.transferTo(target.reagents, this.amountPerTransferFromThis, 1, INJECT);
-    this.playSound("sound/items/hypospray.ogg", 50, true);
     if (this.isType("/obj/item/reagent_containers/hypospray/medipen")) {
       this.iconState = `${this.iconState.replace(/0$/, "")}0`;
       this.updateIcon();

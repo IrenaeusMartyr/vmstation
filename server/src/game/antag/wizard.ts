@@ -130,7 +130,11 @@ export const SPELLS: Spell[] = [
   { id: "mutate", name: "Mutate", desc: "Causes you to turn into a hulk and gain laser vision for a short while.", cost: 1, cooldown: 40, icon: "mutate", invocation: "BIRUZ BENNAR",
     cast(u) { u.traits.add(Trait.Hulk); u.addTimer(() => u.traits.delete(Trait.Hulk), 300); u.toChat("<span class='notice'>You feel strong!</span>"); } },
   { id: "jaunt", name: "Ethereal Jaunt", desc: "Turns your form ethereal, temporarily making you invisible and able to pass through walls.", cost: 2, cooldown: 30, icon: "jaunt", invocation: "",
-    cast(u) { u.invisibility = 60; u.density = false; u.traits.add(Trait.Jaunting); u.addTimer(() => { u.invisibility = 0; u.density = true; u.traits.delete(Trait.Jaunting); }, 50); } },
+    cast(u) {
+      u.playSound("sound/magic/ethereal_enter.ogg", 50, true);
+      u.invisibility = 60; u.density = false; u.traits.add(Trait.Jaunting);
+      u.addTimer(() => { u.invisibility = 0; u.density = true; u.traits.delete(Trait.Jaunting); u.playSound("sound/magic/ethereal_exit.ogg", 50, true); }, 50);
+    } },
   // ---- the rest of the 2019 spellbook ----
   { id: "repulse", name: "Repulse", desc: "This spell throws everything around the user away.", cost: 2, cooldown: 40, icon: "repulse", invocation: "GITTAH WEIGH",
     cast(u) {

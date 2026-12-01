@@ -87,11 +87,16 @@ export class Atom extends Datum {
   get maptext() { return this._maptext; }
   set maptext(v: string | null) { if (v !== this._maptext) { this._maptext = v; this.changed(); } }
   get lightRange() { return this._lightRange; }
-  set lightRange(v: number) { if (v !== this._lightRange) { this._lightRange = v || 0; this.changed(); } }
+  set lightRange(v: number) { if (v !== this._lightRange) { this._lightRange = v || 0; this.lightChanged(); } }
   get lightPower() { return this._lightPower; }
-  set lightPower(v: number) { if (v !== this._lightPower) { this._lightPower = v; this.changed(); } }
+  set lightPower(v: number) { if (v !== this._lightPower) { this._lightPower = v; this.lightChanged(); } }
   get lightColor() { return this._lightColor; }
-  set lightColor(v: string) { if (v !== this._lightColor) { this._lightColor = v || "#ffffff"; this.changed(); } }
+  set lightColor(v: string) { if (v !== this._lightColor) { this._lightColor = v || "#ffffff"; this.lightChanged(); } }
+  /** A light changed: ours, and the holder's too when we're carried (it shines from the holder, see appearance()) */
+  lightChanged() {
+    this.changed();
+    if (this.loc && !this.loc.isTurf()) this.loc.changed();
+  }
   get overlays() { return this._overlays; }
 
   /** Something visual changed, tell the netcode */
@@ -134,6 +139,14 @@ export class Atom extends Datum {
     if (this.maptext) a.maptext = this.maptext;
     if (this.opacity) a.opaque = true;
     if (this.lightRange > 0) a.light = { range: this.lightRange, power: this.lightPower, color: this.lightColor };
+    // light_source top_atom: a light in something's direct contents (a held flashlight, a lit PDA in a pocket)
+    // shines from its holder's tile. Anything deeper (a flashlight in a backpack) gives no light
+    if (!this.isTurf()) {
+      for (const c of this.contents) {
+        if (c.lightRange <= 0 || c.lightPower === 0) continue;
+        (a.lights ??= []).push({ range: c.lightRange, power: c.lightPower, color: c.lightColor });
+      }
+    }
     return a;
   }
 

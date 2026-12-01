@@ -64,6 +64,29 @@ function ghostSight(mob: Mob, html: string) {
   for (const g of deadWith("ghostSight", world.mobsInView(mob, 7))) g.toChat(`${followLink(mob)} ${html}`);
 }
 
+/** The emotes whose get_sound() picks in code: screams and laughs by gender, claps with both arms */
+function emoteSound(def: EmoteDef, mob: Mob): string | null {
+  const h = mob as Mob & { gender?: string; species?: { id: string }; miming?: boolean; missingLimbs?: Set<string> };
+  const human = mob.isType("/mob/living/carbon/human");
+  switch (def.path) {
+    case "/datum/emote/living/carbon/human/scream": {
+      if (!human || h.miming) return null;
+      if (h.species?.id !== "human" && h.species?.id !== "felinid") return null;
+      if (h.gender === "female") return `sound/voice/human/femalescream_${pick(["1", "2", "3", "4", "5"])}.ogg`;
+      if (Math.random() < 0.01) return "sound/voice/human/wilhelm_scream.ogg";
+      return `sound/voice/human/malescream_${pick(["1", "2", "3", "4", "5", "6"])}.ogg`;
+    }
+    case "/datum/emote/living/carbon/clap":
+      if (!human) return null;
+      if (h.missingLimbs?.has("l_arm") || h.missingLimbs?.has("r_arm")) return null;
+      return `sound/misc/clap${pick(["1", "2", "3", "4"])}.ogg`;
+    case "/datum/emote/living/laugh":
+      if (!human || h.species?.id !== "human" || h.miming) return null;
+      return h.gender === "female" ? "sound/voice/human/womanlaugh.ogg" : pick(["sound/voice/human/manlaugh1.ogg", "sound/voice/human/manlaugh2.ogg"]);
+  }
+  return def.sound;
+}
+
 export function runEmote(mob: Mob, act: string, intentional = true) {
   const [rawKey, ...rest] = act.trim().split(/\s+/);
   const key = rawKey.toLowerCase();
@@ -105,10 +128,7 @@ export function runEmote(mob: Mob, act: string, intentional = true) {
   if (def.kind === 2) mob.audibleMessage(html);
   else mob.visibleMessage(html);
   ghostSight(mob, html);
-  let sound = def.sound;
-  if (key === "scream" && mob.isType("/mob/living/carbon/human")) {
-    sound = (mob as any).gender === "female" ? "sound/voice/human/femalescream_" + pick(["1", "2", "3", "4", "5"]) + ".ogg" : "sound/voice/human/malescream_" + pick(["1", "2", "3", "4", "5"]) + ".ogg";
-  }
+  const sound = emoteSound(def, mob);
   // The client does a lil spin animation for flips
   if (key === "flip") world.fx({ kind: "flick", id: mob.id, state: "flip", duration: 400 }, mob);
   // Ghosts make no sound

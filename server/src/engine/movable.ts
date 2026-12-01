@@ -134,6 +134,11 @@ export class Movable extends Atom {
     }
     this.loc = dest;
     if (dest) dest.contents.push(this);
+    // A carried light shines from whoever carries it now
+    if (this.lightRange > 0) {
+      if (old && !old.isTurf()) old.changed();
+      if (dest && !dest.isTurf()) dest.changed();
+    }
     if (!glide) this.glideMs = 0;
     this.lastMoveTime = Date.now();
     this.moveVersion++;

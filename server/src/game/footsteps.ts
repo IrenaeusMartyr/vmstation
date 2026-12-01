@@ -101,5 +101,9 @@ export function playFootstep(m: Living) {
 }
 
 world.events.on("mobMoved", (m: Mob) => {
-  if (m instanceof Living && !m.destroyed) playFootstep(m);
+  if (!(m instanceof Living) || m.destroyed) return;
+  playFootstep(m);
+  // gibs/Crossed(): squelch
+  const t = m.loc as Turf | null;
+  if (t?.isTurf() && hasGravity(t) && t.contents.some((c) => c.isType("/obj/effect/decal/cleanable/blood/gibs"))) t.playSound("sound/effects/gib_step.ogg", m.hasTrait("light_step" as never) ? 20 : 50, true);
 });

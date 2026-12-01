@@ -139,7 +139,6 @@ export class Vending extends Machinery implements UIHost {
     }
     r.amount--;
     this.say(pick(["Thank you for shopping!", "Thank you for your business!", "Enjoy!"]));
-    this.playSound("sound/machines/machine_vend.ogg", 50, true);
     const item = world.spawn<Item>(r.path, this.getTurf());
     user.putInHands(item);
     log(LogCategory.Economy, `${user.ckey} vended ${r.name} from ${this.name}`);

@@ -62,6 +62,7 @@ class SummonObjective extends Objective {
 }
 
 export class Cultist extends AntagDatum {
+  override greetSound = "sound/ambience/antag/bloodcult";
   override id = "cultist";
   override name = "Cultist";
   override roleColor = "#960000";

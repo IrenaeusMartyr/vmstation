@@ -4,7 +4,7 @@ import { Subsystem, Master } from "../../controllers/master";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import { NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
-import { Shuttle, DockingPort, docks } from "./shuttle";
+import { Shuttle, DockingPort, docks, hyperspaceSound } from "./shuttle";
 import { priorityAnnounce, security } from "../announce";
 import { info, log, LogCategory } from "../../log";
 import { Living } from "../mobs/living";
@@ -42,6 +42,8 @@ class ShuttleSubsystem extends Subsystem {
   /** The station map's json says which shuttle templates to use (cargo_box etc) */
   mapShuttles: Record<string, string> = {};
   transitZ = 0;
+  /** sound_played: the engines have spun up for this launch */
+  soundPlayed = false;
   autoCallAfterDs = 2.5 * 60 * 60 * 10;
 
   override init() {
@@ -152,7 +154,13 @@ class ShuttleSubsystem extends Subsystem {
         for (const h of [...this.hostileEnvironments]) if (h.destroyed) this.hostileEnvironments.delete(h);
         // Something hostile on the station: the shuttle stays put
         if (this.hostileEnvironments.size && world.time >= this.timerEnd) this.timerEnd = world.time + 100;
+        // REV UP THOSE ENGINES: the warm-up with four seconds left, synced to the launch
+        if (this.timerEnd - world.time <= 50 && !this.soundPlayed) {
+          this.soundPlayed = true;
+          hyperspaceSound(this.emergency, "begin");
+        }
         if (world.time >= this.timerEnd) {
+          hyperspaceSound(this.emergency, "progress");
           this.moveToTransit(this.emergency);
           this.mode = "escape";
           this.timerEnd = world.time + ESCAPE_TIME;
@@ -161,6 +169,10 @@ class ShuttleSubsystem extends Subsystem {
         }
         break;
       case "escape":
+        if (this.soundPlayed && this.timerEnd - world.time <= 5) {
+          this.soundPlayed = false;
+          hyperspaceSound(this.emergency, "end");
+        }
         if (world.time >= this.timerEnd) {
           this.moveToDock(this.emergency, "emergency_away");
           this.mode = "endgame";

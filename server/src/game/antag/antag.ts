@@ -146,11 +146,15 @@ export class AntagDatum {
     log(LogCategory.Game, `${this.ckey}/${this.body?.realName} became ${this.name}`);
   }
 
+  /** The alert each antagonist's greet() plays (traitors and brothers, changelings, cultists, nuke ops); most have none */
+  greetSound: string | null = null;
+  failSound: string | null = null;
+
   greet() {
     const lines = [`<span class='big bold' style='color:${this.roleColor}'>You are the ${escapeHtml(this.name)}!</span>`];
     this.objectives.forEach((o, i) => lines.push(`<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanation)}`));
     this.body?.toChat(lines.join("<br>"), ChatType.Info);
-    this.body?.client?.sendSound({ file: "sound/ambience/antag/tatoralert", volume: 70 });
+    if (this.greetSound) this.body?.client?.sendSound({ file: this.greetSound, volume: 100 });
     this.body?.client?.notify("You are an antagonist!", this.name);
     this.greeted = true;
   }
@@ -163,6 +167,8 @@ export class AntagDatum {
       return `<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanation)} ${ok ? "<span class='good' style='color:#3a3'>Success!</span>" : "<span class='bad' style='color:#d33'>Fail.</span>"}`;
     });
     const won = this.objectives.every((o) => o.check());
+    // A traitor who failed hears it (roundend_report: SEND_SOUND ambifailure)
+    if (!won && this.failSound) this.body?.client?.sendSound({ file: this.failSound, volume: 100 });
     return `${who} was a ${escapeHtml(this.name)}.<br>${objs.join("<br>")}<br>${won ? `<span style='color:#3a3'><b>The ${escapeHtml(this.name)} was successful!</b></span>` : `<span style='color:#d33'><b>The ${escapeHtml(this.name)} has failed!</b></span>`}`;
   }
 

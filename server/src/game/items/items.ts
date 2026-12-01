@@ -20,7 +20,7 @@ import { Trait } from "../../engine/traits";
 import { ChatType } from "@vmstation/shared";
 import { DATA } from "../../config";
 import { readJson } from "../../util/json";
-import { parentOf } from "../../engine/typetree";
+import { parentOf, resolvedVars } from "../../engine/typetree";
 import path from "node:path";
 
 // ---- clothing ----
@@ -61,6 +61,35 @@ export class Clothing extends Item {
     const v: { name: string; label: string }[] = [];
     if (this.isType("/obj/item/clothing/under") && this.hasSensor) v.push({ name: "sensors", label: "Toggle Suit Sensors" });
     return v;
+  }
+  /** weldingvisortoggle() / visor_toggling(): welding helmets, masks and goggles flip their visor up and down */
+  weldingVisorToggle(user: Mob) {
+    if (user.incapacitated()) return false;
+    const v = resolvedVars(this.type);
+    this.up = !this.up;
+    this.iconState = `${String(v.iconState ?? this.iconState).replace(/up$/, "")}${this.up ? "up" : ""}`;
+    const toggles = Number(v.visorVarsToToggle ?? 3);
+    if (toggles & 1) this.flashProtect ^= Number(v.flashProtect ?? 0); // VISOR_FLASHPROTECT
+    if (toggles & 2) this.tint ^= Number(v.tint ?? 0); // VISOR_TINT
+    user.toChat(`<span class='notice'>You adjust ${escapeHtml(this.name)} ${this.up ? "up" : "down"}.</span>`);
+    if (user.holds(this)) {
+      user.updateIcon();
+      user.updateHud();
+    }
+    return true;
+  }
+  isWeldingVisor() {
+    return this.isType("/obj/item/clothing/head/welding") || this.isType("/obj/item/clothing/mask/gas/welding") || this.isType("/obj/item/clothing/glasses/welding");
+  }
+  override attackSelf(user: Mob) {
+    if (this.isWeldingVisor()) return void this.weldingVisorToggle(user);
+    return super.attackSelf(user);
+  }
+  /** The welding hard hat flips its screen with alt click */
+  altClick(user: Mob) {
+    if (!this.isType("/obj/item/clothing/head/hardhat/weldhat") || !user.adjacent(this)) return false;
+    this.weldingVisorToggle(user);
+    return true;
   }
   runContextVerb(user: Mob, name: string) {
     if (name === "sensors" && user.holds(this)) {

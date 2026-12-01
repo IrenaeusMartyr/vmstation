@@ -138,6 +138,7 @@ mapHooks.ready = (s) => {
   scene = s;
   scene.events.on("contextmenu", (pos: { x: number; y: number }) => (contextPos = pos));
   if (hello) scene.setViewSize(hello.viewWidth, hello.viewHeight);
+  if (hello) scene.setParallax(hello.parallax);
   for (const f of pendingFrames.splice(0)) scene.applyFrame(f);
   chat.onBubble = (id, text, type) => scene?.speechBubble(id, text, type === ChatType.Radio ? "#7fff7f" : type === ChatType.Whisper ? "#aaaaaa" : "#ffffff");
 };
@@ -150,6 +151,7 @@ net.on(S2C.hello, (d: HelloPacket) => {
     .filter(([label, url]) => label === "Changelog" || url)
     .map(([label, url]) => h("button", { class: label === "Report a Bug" ? "bug" : "", onclick: () => (url ? openLink(url) : void showChangelog()) }, label)));
   scene?.setViewSize(d.viewWidth, d.viewHeight);
+  scene?.setParallax(d.parallax);
   scene?.clearAll();
   maybeShowChangelog();
 });

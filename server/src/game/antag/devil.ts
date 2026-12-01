@@ -247,7 +247,6 @@ export class Devil extends AntagDatum {
     for (const k of [this.bane, this.ban, this.obligation, this.banish]) m.toChat(e(LAW[k]));
     m.toChat("<span class='warning'>Remember, the crew can research your weaknesses if they find out your devil name.</span><br>");
     this.objectives.forEach((o, i) => m.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
-    m.client?.sendSound({ file: "sound/ambience/antag/tatoralert", volume: 70 });
     this.greeted = true;
   }
   forgeObjectives(n: number) {

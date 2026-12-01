@@ -499,3 +499,49 @@ world.events.on("eyesFlashed", (m: Mob, damage: number) => {
   }
 });
 registerType("/obj/item/mmi", MMI);
+
+// heart/on_life(): the heartbeat in your ears. Slow once you're in crit, fast while you're shaking, quiet otherwise
+const BEAT_NONE = 0;
+const BEAT_FAST = 1;
+const BEAT_SLOW = 2;
+const HEALTH_THRESHOLD_FULLCRIT = -30;
+const beats = new WeakMap<Human, number>();
+world.events.on("lifeEnvironment", (m: Mob) => {
+  if (!(m instanceof Human) || !m.client || m.stat === Stat.Dead) return;
+  const heart = getOrgan(m, "heart");
+  if (!heart || heart.stopped) return;
+  let beat = beats.get(m) ?? BEAT_NONE;
+  const play = (file: string) => m.client?.sendSound({ file, volume: 40, loop: true, channel: "heartbeat" });
+  const stop = () => m.client?.sendSound({ file: "", volume: 0, channel: "heartbeat", stop: true });
+  if (m.health <= m.critThreshold && beat !== BEAT_SLOW) {
+    beat = BEAT_SLOW;
+    play("sound/health/slowbeat");
+    m.toChat("<span class='notice'>You feel your heart slow down...</span>");
+  }
+  if (beat === BEAT_SLOW && m.health > m.critThreshold) {
+    stop();
+    beat = BEAT_NONE;
+  }
+  if (m.jitteriness) {
+    if (m.health > HEALTH_THRESHOLD_FULLCRIT && (!beat || beat === BEAT_SLOW)) {
+      play("sound/health/fastbeat");
+      beat = BEAT_FAST;
+    }
+  } else if (beat === BEAT_FAST) {
+    stop();
+    beat = BEAT_NONE;
+  }
+  beats.set(m, beat);
+});
+// human/death() stops the heartbeat channel; forget the beat so a revived heart starts fresh
+world.events.on("mobDeath", (m: Mob) => {
+  if (m instanceof Human) beats.delete(m);
+});
+
+// eyes/on_life(): damaged eyes blur the edges of your sight (a failed pair blinds you, see isBlind)
+world.events.on("humanScreens", (h: Human, out: string[]) => {
+  if (h.stat === Stat.Dead) return;
+  const eyes = getOrgan(h, "eyes");
+  if (!eyes || eyes.failing || eyes.damage <= 20) return;
+  out.push(eyes.damage > 30 ? "impaired:2" : "impaired:1");
+});

@@ -38,6 +38,8 @@ export interface RoundEvent {
   wizard?: boolean;
   /** holidayID: only happens on that holiday (game/holidays.ts) */
   holiday?: string;
+  /** canSpawnEvent(): extra conditions */
+  canSpawn?(): boolean;
 }
 /** game/holidays.ts tells us what's being celebrated */
 export const eventHooks = { holidayActive: (_name: string) => false };
@@ -109,7 +111,8 @@ const EVENTS: RoundEvent[] = [
       m.toChat(`<span class='userdanger'>You hear something crackle in your ears... ${escapeHtml(law)} ...LAWS UPDATED</span>`);
       log(LogCategory.Game, `ion storm gave ${m.name} the law: ${law}`);
     }
-    if (prob(50)) minorAnnounce("Ion storm detected near the station. Please check all AI-controlled equipment for errors.", "Anomaly Alert");
+    // ION_RANDOM: announced a third of the time
+    if (prob(33)) priorityAnnounce("Ion storm detected near the station. Please check all AI-controlled equipment for errors.", "Anomaly Alert", "sound/ai/ionstorm");
   } },
   { id: "brand_intelligence", name: "Brand Intelligence", path: "/datum/round_event_control/brand_intelligence", fallbackWeight: 5, minPlayers: 15, run: () => {
     const vendors = [...world.instancesOf(Vending)] as Vending[];
@@ -164,8 +167,10 @@ const EVENTS: RoundEvent[] = [
   { id: "bureaucratic_error", name: "Bureaucratic Error", path: "/datum/round_event_control/bureaucratic_error", fallbackWeight: 5, run: () => {
     priorityAnnounce("A recent bureaucratic error in the Organic Resources Department may result in personnel shortages in some departments and redundant staffing in others.", "Paperwork Mishap Alert", null);
   } },
-  { id: "aurora_caelus", name: "Aurora Caelus", path: "/datum/round_event_control/aurora_caelus", fallbackWeight: 1, run: () => {
-    priorityAnnounce("[Station Name]: A harmless cloud of ions is approaching your station, and will exhaust their energy battering the hull. Nanotrasen has approved a short break for all employees to relax and observe this very rare event.", "Nanotrasen Meteorology Division", "sound/ai/aurora_caelus");
+  // Needs the STARLIGHT config flag, which the original's game_options leaves off, so it never comes up by itself
+  { id: "aurora_caelus", name: "Aurora Caelus", path: "/datum/round_event_control/aurora_caelus", fallbackWeight: 1, canSpawn: () => false, run: () => {
+    priorityAnnounce("[Station Name]: A harmless cloud of ions is approaching your station, and will exhaust their energy battering the hull. Nanotrasen has approved a short break for all employees to relax and observe this very rare event. During this time, starlight will be bright but gentle, shifting between quiet green and blue colors. Any staff who would like to view these lights for themselves may proceed to the area nearest to them with viewing ports to open space. We hope you enjoy the lights.", "Nanotrasen Meteorology Division", "sound/misc/notice2");
+    for (const p of world.players) if (p.mob && p.mob.z === world.stationZ) p.sendSound({ file: "sound/ambience/aurora_caelus", volume: 20 });
   } },
 ];
 
@@ -205,6 +210,7 @@ class EventSubsystem extends Subsystem {
     const pool = EVENTS.filter((e) => {
       if (!!e.wizard !== this.wizardMode) return false;
       if (e.holiday && !eventHooks.holidayActive(e.holiday)) return false;
+      if (e.canSpawn && !e.canSpawn()) return false;
       const v = resolvedVars(e.path);
       const min = Number(v.minPlayers ?? e.minPlayers ?? 0);
       const max = Number(v.maxOccurrences ?? e.maxOccurrences ?? 20);

@@ -8,6 +8,7 @@ import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import type { Atom } from "../../engine/atom";
+import { hasGravity } from "../power/gravity";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
@@ -114,7 +115,6 @@ export class Grille extends Structure {
     user.changeNextMove(8);
     user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} hits ${escapeHtml(this.name)}.</span>`);
     if (!this.shock(user, 70)) this.takeDamage(rand(5, 10), "brute", "melee");
-    this.playSound("sound/effects/grillehit.ogg", 80, true);
     return true;
   }
   override objBreak() {
@@ -324,7 +324,6 @@ export class Table extends Structure implements Smoothable {
       dropped.forceMove(t);
       dropped.knockdown(40);
       dropped.adjustBruteLoss(5);
-      this.playSound("sound/effects/tableslam.ogg", 90, true);
       user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} slams ${escapeHtml(dropped.name)} onto ${escapeHtml(this.name)}!</span>`);
       log(LogCategory.Attack, `${user.ckey} tableslammed ${dropped.ckey ?? "npc"}/${dropped.name}`);
       user.stopPulling();
@@ -393,6 +392,11 @@ export class Chair extends Structure {
   override canBuckle = true;
   override density = false;
   buckleLying = false;
+  /** office chairs and roller beds: Moved() rolls along, given gravity */
+  override afterMove(oldLoc: Atom | null, dir: number) {
+    super.afterMove(oldLoc, dir);
+    if ((this.isType("/obj/structure/chair/office") || this.isType("/obj/structure/bed/roller")) && hasGravity(this.getTurf())) this.playSound("sound/effects/roll.ogg", 100, true);
+  }
   /** Stools don't have backs so they draw under you */
   override buildingMaterial = "/obj/item/stack/sheet/metal";
   override buildingAmount = 1;
@@ -416,7 +420,6 @@ export class Chair extends Structure {
     m.dir = this.dir;
     if (this.buckleLying) m.setResting(true, true);
     m.visibleMessage(m === user ? `${escapeHtml(m.name)} buckles themself to ${escapeHtml(this.name)}.` : `${escapeHtml(user.name)} buckles ${escapeHtml(m.name)} to ${escapeHtml(this.name)}!`);
-    this.playSound("sound/effects/buckle.ogg", 50, true);
     m.updateHud();
     return true;
   }
@@ -470,10 +473,6 @@ export class Chair extends Structure {
       return true;
     }
     return false;
-  }
-
-  override afterMove(oldLoc: Atom | null, dir: number) {
-    super.afterMove(oldLoc, dir);
   }
 
   contextVerbs() {

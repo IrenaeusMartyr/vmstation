@@ -376,7 +376,6 @@ export class CommsConsole extends Computer implements UIHost {
         return true;
       }
       case "setstat":
-        this.playSound("sound/machines/terminal_button01.ogg", 50, false);
         this.postStatus(String(params.statdisp), String(params.alert ?? ""));
         return true;
       case "setmsg1":

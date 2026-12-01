@@ -96,6 +96,8 @@ export class Obj extends Movable {
 
   /** Take damage. Returns how much was actually taken */
   takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType = "melee", sound = true): number {
+    // Explosions, fire and acid wear things down silently (they pass sound_effect = 0 in the original)
+    if (sound && flag !== "bomb" && flag !== "fire" && flag !== "acid") this.playAttackSound(amount, damageType);
     if (this.resistanceFlags & INDESTRUCTIBLE) return 0;
     if (amount < this.damageDeflection && damageType === "brute") return 0;
     const armor = this.armor?.[flag] ?? 0;
@@ -105,6 +107,12 @@ export class Obj extends Movable {
     if (this.integrityFailure && this.objIntegrity <= this.integrityFailure) this.objBreak();
     if (this.objIntegrity <= 0) this.objDestruction(damageType);
     return dealt;
+  }
+
+  /** play_attack_sound(): the clang (or glass knock, or squelch) of something getting hit */
+  playAttackSound(amount: number, damageType: "brute" | "burn") {
+    const f = attackSoundFor(this, amount, damageType);
+    if (f) this.playSound(f[0], f[1], true);
   }
 
   repairDamage(amount: number) {
@@ -131,7 +139,6 @@ export class Obj extends Movable {
       user.doAttackAnimation(this);
       user.changeNextMove(8);
       this.visibleMessage(`<span class='danger'>${user.name} has hit ${this.name} with ${item.name}!</span>`);
-      if (item.hitsound) this.playSound(item.hitsound, 50);
       this.takeDamage(item.force, item.damtype === "fire" ? "burn" : "brute", "melee");
       return true;
     }
@@ -144,4 +151,58 @@ export class Obj extends Movable {
     else if (severity === 2) this.takeDamage(Math.random() * 60 + 60, "brute", "bomb");
     else this.takeDamage(Math.random() * 30 + 10, "brute", "bomb");
   }
+}
+
+// ---- play_attack_sound() and its overrides, by type ----
+type SoundPick = [string, number] | null;
+const isBroken = (o: Obj) => !!((o as Obj & { stat?: number }).stat! & 1) || !!(o as Obj & { broken?: boolean }).broken;
+const smashOrTap = (hit: string, vol: number) => (amount: number, burn: boolean, burnSound: SoundPick = ["sound/items/welder.ogg", 100]): SoundPick =>
+  burn ? burnSound : amount ? [hit, vol] : ["sound/weapons/tap.ogg", 50];
+const glassy = (vol: number, shatteredVol = vol) => (o: Obj, burn: boolean): SoundPick =>
+  burn ? ["sound/items/welder.ogg", 100] : isBroken(o) ? ["sound/effects/hit_on_shattered_glass.ogg", shatteredVol] : ["sound/effects/glasshit.ogg", vol];
+/** Most specific first */
+const ATTACK_SOUNDS: [string, (o: Obj, amount: number, burn: boolean) => SoundPick][] = [
+  ["/obj/structure/bed/nest", (_o, _a, burn) => (burn ? ["sound/items/welder.ogg", 100] : ["sound/effects/attackblob.ogg", 100])],
+  ["/obj/structure/blob", (_o, a, burn) => smashOrTap("sound/effects/attackblob.ogg", 50)(a, burn)],
+  ["/obj/structure/alien", (_o, a, burn) => (burn ? (a ? ["sound/items/welder.ogg", 100] : null) : smashOrTap("sound/effects/attackblob.ogg", 100)(a, burn))],
+  ["/obj/structure/swarmer", (_o, _a, burn) => (burn ? ["sound/items/welder.ogg", 100] : ["sound/weapons/egloves.ogg", 80])],
+  ["/obj/structure/projected_forcefield", () => ["sound/weapons/egloves.ogg", 80]],
+  ["/obj/structure/holosign", () => ["sound/weapons/egloves.ogg", 80]],
+  ["/obj/machinery/power/floodlight", () => ["sound/effects/glasshit.ogg", 75]],
+  ["/obj/machinery/power/solar_control", (o, _a, burn) => glassy(75, 70)(o, burn)],
+  ["/obj/machinery/power/solar", (o, _a, burn) => glassy(90, 60)(o, burn)],
+  ["/obj/machinery/computer", (o, _a, burn) => glassy(75, 70)(o, burn)],
+  ["/obj/machinery/newscaster", (o, _a, burn) => glassy(90, 100)(o, burn)],
+  ["/obj/structure/fireaxecabinet", (o, _a, burn) => glassy(90, 90)(o, burn)],
+  ["/obj/machinery/light", (o, _a, burn) => {
+    if (burn) return ["sound/items/welder.ogg", 100];
+    const status = (o as Obj & { status?: number }).status;
+    return status === 1 ? ["sound/weapons/smash.ogg", 50] : status === 2 ? ["sound/effects/hit_on_shattered_glass.ogg", 90] : ["sound/effects/glasshit.ogg", 90];
+  }],
+  ["/obj/structure/destructible/clockwork/taunting_trail", () => ["sound/items/welder.ogg", 50]],
+  ["/obj/machinery/field/containment", () => ["sound/effects/empulse.ogg", 75]],
+  ["/obj/structure/emergency_shield", () => ["sound/effects/empulse.ogg", 75]],
+  ["/obj/machinery/shieldwall", () => ["sound/effects/empulse.ogg", 75]],
+  ["/obj/structure/energy_net", () => ["sound/weapons/slash.ogg", 80]],
+  ["/obj/durand_shield", () => ["sound/mecha/mech_shield_deflect.ogg", 100]],
+  ["/obj/structure/spacevine", (_o, a, burn) => smashOrTap("sound/weapons/slash.ogg", 50)(a, burn)],
+  ["/obj/structure/glowshroom", (_o, a, burn) => (burn && a ? ["sound/items/welder.ogg", 100] : null)],
+  // the stickiness of the web mutes everything but fire
+  ["/obj/structure/spider", (_o, _a, burn) => (burn ? ["sound/items/welder.ogg", 100] : null)],
+  ["/obj/structure/foamedmetal", () => ["sound/weapons/tap.ogg", 100]],
+  ["/obj/structure/displaycase", (_o, _a, burn) => (burn ? ["sound/items/welder.ogg", 100] : ["sound/effects/glasshit.ogg", 75])],
+  ["/obj/structure/sign/barsign", (_o, _a, burn) => (burn ? ["sound/items/welder.ogg", 100] : ["sound/effects/glasshit.ogg", 75])],
+  ["/obj/structure/rack", (_o, a, burn) => smashOrTap("sound/items/dodgeball.ogg", 80)(a, burn, ["sound/items/welder.ogg", 40])],
+  ["/obj/structure/curtain", (_o, a, burn) => smashOrTap("sound/weapons/slash.ogg", 80)(a, burn, ["sound/items/welder.ogg", 80])],
+  ["/obj/structure/window", (o, a, burn) => smashOrTap(String((o as Obj & { hitsound?: unknown }).hitsound || "sound/effects/glasshit.ogg"), 75)(a, burn)],
+  ["/obj/machinery/door/window", (_o, _a, burn) => (burn ? ["sound/items/welder.ogg", 100] : ["sound/effects/glasshit.ogg", 90])],
+  ["/obj/machinery/door", (o, a, burn) => (!burn && (o as Obj & { glass?: boolean }).glass ? ["sound/effects/glasshit.ogg", 90] : smashOrTap("sound/weapons/smash.ogg", 50)(a, burn))],
+  ["/obj/structure/mirror", () => ["sound/effects/hit_on_shattered_glass.ogg", 70]],
+  ["/obj/structure/grille", (_o, a, burn) => smashOrTap("sound/effects/grillehit.ogg", 80)(a, burn, ["sound/items/welder.ogg", 80])],
+  ["/obj/structure/sign", (_o, a, burn) => smashOrTap("sound/weapons/slash.ogg", 80)(a, burn)],
+];
+function attackSoundFor(o: Obj, amount: number, damageType: "brute" | "burn"): SoundPick {
+  const burn = damageType === "burn";
+  for (const [path, f] of ATTACK_SOUNDS) if (o.isType(path)) return f(o, amount, burn);
+  return smashOrTap("sound/weapons/smash.ogg", 50)(amount, burn);
 }

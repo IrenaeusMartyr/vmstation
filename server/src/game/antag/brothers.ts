@@ -13,6 +13,7 @@ import { shuffle } from "../util";
 import { ChatType } from "@vmstation/shared";
 
 export class BloodBrother extends AntagDatum {
+  override greetSound = "sound/ambience/antag/tatoralert";
   override id = "brother";
   override name = "Blood Brother";
   team: BloodBrother[] = [];

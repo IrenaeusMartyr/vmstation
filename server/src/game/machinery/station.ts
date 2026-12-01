@@ -40,7 +40,6 @@ export class Button extends Machinery {
     if (!this.allowed(user)) return user.toChat("<span class='warning'>Access denied.</span>"), true;
     this.iconState = this.iconState.replace(/(-p)?$/, "-p");
     setTimeout(() => (this.iconState = this.iconState.replace(/-p$/, "")), 1000);
-    this.playSound("sound/machines/button.ogg", 30, true);
     if (this.isType("/obj/machinery/button/flasher")) {
       for (const f of machinesWithId(this, Flasher)) f.flash();
       return true;
@@ -556,6 +555,7 @@ export class BodyContainer extends Structure {
       for (const c of [...t.contents]) if ((c instanceof Living || c instanceof Item) && !(c as { anchored?: boolean }).anchored) c.forceMove(this);
     } else for (const c of [...this.contents]) c.forceMove(t);
     this.isOpen = !this.isOpen;
+    this.playSound("sound/effects/roll.ogg", 5, true);
     const base = this.isType("/obj/structure/bodycontainer/crematorium") ? "crema" : "morgue";
     this.iconState = this.isOpen ? `${base}0` : this.contents.length ? `${base}2` : `${base}1`;
     this.playSound("sound/items/deconstruct.ogg", 30, true);
@@ -565,7 +565,6 @@ export class BodyContainer extends Structure {
   cremate(user: Mob) {
     if (!this.isType("/obj/structure/bodycontainer/crematorium") || this.isOpen || !this.contents.length) return;
     this.visibleMessage("<span class='danger'>You hear a roar as the crematorium activates.</span>");
-    this.playSound("sound/effects/fire.ogg", 50, true);
     for (const c of [...this.contents]) {
       if (c instanceof Living) log(LogCategory.Attack, `${user.ckey} cremated ${c.ckey ?? "npc"}/${c.name}`);
       c.qdel();

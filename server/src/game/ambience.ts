@@ -41,16 +41,26 @@ export function enteredArea(m: Living, oldLoc: Atom | null) {
   if (!p?.connected) return;
   const area = m.getTurf()?.area;
   if (!area || oldLoc?.getTurf()?.area === area) return;
-  if (!shipHum.has(p)) {
-    shipHum.add(p);
-    p.sendSound({ file: "sound/ambience/shipambience", volume: 35, channel: "buzz", loop: true });
-  }
+  startShipHum(p);
   const sounds = area.ambientsounds;
   if (!sounds?.length || !prob(35)) return;
   if ((playedUntil.get(p) ?? 0) > Date.now()) return;
   p.sendSound({ file: strip(pick(sounds)), volume: 25, channel: "ambience" });
   playedUntil.set(p, Date.now() + 60_000);
 }
+
+/** The ship hum, if this client isn't hearing it yet (client.ambience_playing) */
+function startShipHum(p: Player) {
+  if (shipHum.has(p)) return;
+  shipHum.add(p);
+  p.sendSound({ file: "sound/ambience/shipambience", volume: 35, channel: "buzz", loop: true });
+}
+
+// Spawning in places you in an area before your client is attached, so area/Entered never saw you: start the hum
+// as you take control of a living body, like it would for anyone walking in
+world.events.on("mobLogin", (m: Mob, p: Player) => {
+  if (m instanceof Living && p.connected) startShipHum(p);
+});
 
 world.events.on("mobMoved", (m: Mob, old: Atom | null) => {
   if (m instanceof Living && m.client) enteredArea(m, old);

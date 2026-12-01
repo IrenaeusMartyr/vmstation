@@ -261,7 +261,6 @@ export class Lathe extends Machinery implements UIHost {
     for (const want = Math.max(1, Math.min(10, Number(params.count) || 1)); count < want && this.canBuild(d); count++) for (const [m, n] of Object.entries(d.materials)) this.storedMaterials.set(m, (this.storedMaterials.get(m) ?? 0) - Number(n));
     world.events.emit("latheMaterials", this, "built", -count, d.name, d.materials);
     this.busy = true;
-    this.playSound("sound/machines/terminal_processing.ogg", 30, true);
     this.addTimer(() => {
       for (let i = 0; i < count; i++) world.spawn(d.buildPath, this.getTurf());
       this.busy = false;
@@ -306,7 +305,6 @@ export class DestructiveAnalyzer extends Machinery {
     station.points += value;
     user.toChat(`<span class='notice'>${escapeHtml(this.name)} destroys ${escapeHtml(item.name)}, yielding ${Math.round(value)} research points.</span>`);
     for (const n of boostWithPath(item.type)) user.toChat(`<span class='notice'>The analysis reveals new research: ${escapeHtml(n.name)}.</span>`);
-    this.playSound("sound/machines/terminal_processing.ogg", 30, true);
     return true;
   }
 }

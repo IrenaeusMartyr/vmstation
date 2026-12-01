@@ -518,7 +518,8 @@ export class Human extends Carbon {
   }
 
   override isBlind() {
-    return this.eyeBlind > 0 || this.hasTrait(Trait.Blind);
+    // become_blind(EYES_COVERED): a tint of 3 or more (blindfolds) blinds you
+    return this.eyeBlind > 0 || this.hasTrait(Trait.Blind) || this.totalTint() >= 3;
   }
 
   // ---- appearance ----
@@ -880,18 +881,50 @@ export class Human extends Carbon {
     return out;
   }
 
+  /**
+   * The fullscreen overlays (client.screen fullscreens), as "name" or "name:severity" for the client to draw from
+   * screen_full.dmi. The dead keep only what's show_when_dead (reload_fullscreen), which is none of these: a corpse
+   * sees the world, darkness and all, through the human HUD's see_through_darkness glow
+   */
   screens(): string[] {
     const out: string[] = [];
-    if (this.stat === Stat.Unconscious || this.stat === Stat.Dead) out.push("blind");
-    else if (this.stat === Stat.SoftCrit) out.push("crit");
-    if (this.isBlind()) out.push("blind");
-    if (this.eyeBlurry) out.push("blurry");
+    if (this.stat !== Stat.Dead) {
+      if (this.stat === Stat.Unconscious || this.isBlind()) out.push("blind");
+      // update_damage_hud()
+      const h = this.health;
+      if (h <= this.critThreshold) {
+        const sev = h >= -20 && h <= -10 ? 1 : h >= -30 && h <= -20 ? 2 : h >= -40 && h <= -30 ? 3 : h >= -50 && h <= -40 ? 4 : h >= -60 && h <= -50 ? 6 : h >= -70 && h <= -60 ? 7 : h >= -90 && h <= -70 ? 8 : h >= -95 && h <= -90 ? 9 : h < -95 ? 10 : 0;
+        // Not in full crit yet: the edges close in (crit/vision)
+        if (!(h <= -30 && this.stat >= Stat.Unconscious)) {
+          const vsev = h >= -8 && h <= -4 ? 5 : h >= -12 && h <= -8 ? 6 : h >= -16 && h <= -12 ? 7 : h >= -20 && h <= -16 ? 8 : h >= -24 && h <= -20 ? 9 : h < -24 ? 10 : 4;
+          out.push(`critvision:${vsev}`);
+        }
+        out.push(`crit:${sev}`);
+      }
+      const oxy = this.oxyLoss;
+      if (oxy) out.push(`oxy:${oxy >= 10 && oxy <= 20 ? 1 : oxy <= 25 && oxy > 20 ? 2 : oxy <= 30 && oxy > 25 ? 3 : oxy <= 35 && oxy > 30 ? 4 : oxy <= 40 && oxy > 35 ? 5 : oxy <= 45 && oxy > 40 ? 6 : oxy > 45 ? 7 : 0}`);
+      const hurt = this.bruteLoss + this.fireLoss;
+      if (hurt) out.push(`brute:${hurt >= 5 && hurt <= 15 ? 1 : hurt <= 30 && hurt > 15 ? 2 : hurt <= 45 && hurt > 30 ? 3 : hurt <= 70 && hurt > 45 ? 4 : hurt <= 85 && hurt > 70 ? 5 : hurt > 85 ? 6 : 0}`);
+      // update_tint(): a welding visor down darkens everything but a slit
+      const tint = this.totalTint();
+      if (tint >= 2 && tint < 3) out.push("impaired:2");
+      // set_drugginess()
+      if (((this as Human & { druggy?: number }).druggy ?? 0) > 0) out.push("high");
+    }
+    if (this.eyeBlurry) out.push(`blurry:${this.eyeBlurry}`);
     if (this.drunkenness > 20) out.push("drunk");
     // client colours (the Monochromacy quirk)
     for (const c of this.clientColours) out.push(c);
     // Weather overhead and friends (game/weather.ts)
     world.events.emit("humanScreens", this, out);
     return out;
+  }
+
+  /** get_total_tint(): head, mask and glasses */
+  totalTint() {
+    let t = 0;
+    for (const slot of ["head", "wear_mask", "glasses"] as const) t += Number((this.slots[slot] as (Item & { tint?: number }) | null)?.tint ?? 0);
+    return t;
   }
 
   override statTabs() {

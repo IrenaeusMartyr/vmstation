@@ -34,6 +34,7 @@ class NukeObjective extends Objective {
 }
 
 export class NukeOp extends AntagDatum {
+  override greetSound = "sound/ambience/antag/ops";
   override id = "nukeop";
   override name = "Nuclear Operative";
   leader = false;
@@ -100,7 +101,6 @@ export class Nuke extends Machinery implements UIHost {
           this.authorized = false;
         } else if (k === "E") {
           this.authorized = !!this.disk && this.typedCode === nukeState.code;
-          if (!this.authorized) this.playSound("sound/machines/nuke/general_beep.ogg", 50, false);
           this.typedCode = "";
         } else if (/^\d$/.test(k) && this.typedCode.length < 5) this.typedCode += k;
         return true;
