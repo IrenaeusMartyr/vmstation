@@ -132,6 +132,12 @@ export class Living extends Mob {
     if (this.hasTrait(Trait.Godmode)) return 0;
     // TRAIT_TOXIMMUNE (androids): toxins can't hurt them
     if (amount > 0 && this.hasTrait("toximmune" as Trait)) return 0;
+    // TRAIT_TOXINLOVER (jellypeople): damage becomes healing and healing becomes damage, paid for in jelly
+    if (this.hasTrait("toxinlover" as Trait)) {
+      amount = -amount;
+      const b = this as Living & { bloodVolume?: number };
+      if (typeof b.bloodVolume === "number") b.bloodVolume = Math.max(0, b.bloodVolume - (amount > 0 ? 5 * amount : amount));
+    }
     this.toxLoss = Math.max(0, this.toxLoss + amount);
     if (update) this.updateHealth();
     return amount;
