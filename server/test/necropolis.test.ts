@@ -11,7 +11,8 @@ test("necropolis", async () => {
   const { SSnecropolis } = await import("../src/game/mining/necropolis");
   await bootGame();
   const tendrils = [...SSnecropolis.tendrils];
-  assert.ok(tendrils.length >= 3, `tendrils: ${tendrils.length}`);
+  // How many depends on the cave rolls (anywhere from one to a dozen), as in the original
+  assert.ok(tendrils.length >= 1, `tendrils: ${tendrils.length}`);
   const t = tendrils[0] as any;
   SSnecropolis.fire();
   assert.ok(t.spawned.length >= 1, "spawned a mob");
