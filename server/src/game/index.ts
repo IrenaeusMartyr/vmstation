@@ -41,6 +41,7 @@ import "./atmos/breathing";
 import "./atmos/machines";
 import "./atmos/airalarm";
 import "./atmos/firealarm";
+import "./machinery/firelock_frame";
 import "./atmos/incinerator";
 import "./atmos/pipes";
 import { buildPipenets } from "./atmos/pipenet";
