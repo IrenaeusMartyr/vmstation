@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 946 ported, 1452 typetree only, 530 not ported, 2928 files.
+Totals: 948 ported, 1450 typetree only, 530 not ported, 2928 files.
 
 ## code
 
@@ -2646,7 +2646,7 @@ Totals: 946 ported, 1452 typetree only, 530 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | chameleon.dm | ported | 20 | [src/game/items/chameleon.ts](../server/src/game/items/chameleon.ts) |
-| clothing.dm | ported | 2 | [src/game/items/items.ts](../server/src/game/items/items.ts) |
+| clothing.dm | ported | 2 | [src/game/items/items.ts](../server/src/game/items/items.ts), [src/game/items/uniforms.ts](../server/src/game/items/uniforms.ts) |
 
 ## code/modules/clothing/ears
 
@@ -2679,11 +2679,11 @@ Totals: 946 ported, 1452 typetree only, 530 not ported, 2928 files.
 | beanie.dm | typetree only | 17 | - |
 | collectable.dm | typetree only | 21 | - |
 | hardhat.dm | typetree only | 10 | - |
-| helmet.dm | ported | 27 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
+| helmet.dm | ported | 27 | [src/game/items/uniforms.ts](../server/src/game/items/uniforms.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
 | jobs.dm | typetree only | 24 | - |
 | misc.dm | typetree only | 55 | - |
 | misc_special.dm | typetree only | 12 | - |
-| soft_caps.dm | typetree only | 13 | - |
+| soft_caps.dm | ported | 13 | [src/game/items/uniforms.ts](../server/src/game/items/uniforms.ts) |
 
 ## code/modules/clothing/masks
 
@@ -2756,8 +2756,8 @@ Totals: 946 ported, 1452 typetree only, 530 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| _under.dm | ported | 1 | [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
-| accessories.dm | typetree only | 29 | - |
+| _under.dm | ported | 1 | [src/game/items/uniforms.ts](../server/src/game/items/uniforms.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
+| accessories.dm | ported | 29 | [src/game/items/uniforms.ts](../server/src/game/items/uniforms.ts) |
 | color.dm | typetree only | 21 | - |
 | costume.dm | typetree only | 34 | - |
 | miscellaneous.dm | typetree only | 14 | - |

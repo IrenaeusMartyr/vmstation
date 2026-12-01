@@ -585,7 +585,11 @@ export class Human extends Carbon {
       // worn_overlays(): extra layers an item draws on top of itself (the cult's shield aura)
       for (const extra of (item as Item & { wornOverlays?(): Overlay[] }).wornOverlays?.() ?? []) o.push(extra);
       const worn = item.wornOverlay(dmiPath((item as any).alternateWornIcon || WORN_ICON[slot] || "icons/mob/mob"), layer);
-      if (slot === "w_uniform" && (item as any).itemColor) worn.state = (item as any).wornIconState ?? (item as any).itemColor;
+      if (slot === "w_uniform") {
+        // item_color (or the icon state), with _d when it's worn rolled down
+        const base = (item as any).wornIconState ?? (item as any).itemColor ?? worn.state;
+        worn.state = (item as Item & { uniformState?(b: string): string }).uniformState?.(base) ?? base;
+      }
       o.push(worn);
     }
 

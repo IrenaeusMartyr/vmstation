@@ -115,6 +115,7 @@ import "./items/service_items";
 import "./items/secure_storage";
 import "./items/pet_carrier";
 import "./items/vape";
+import "./items/uniforms";
 import "./machinery/pod_control";
 import "./religion/religion";
 import "./disease/disease";

@@ -208,6 +208,10 @@ class TickerSubsystem extends Subsystem {
     lines.push(`<p>Survivors: ${alive}, Casualties: ${dead}</p>`);
     if (this.mode) lines.push(this.mode.report?.() ?? "");
     lines.push(antagReport());
+    // Other parts of the round add their sections (medal commendations, ...)
+    const extra: string[] = [];
+    world.events.emit("roundEndReport", extra);
+    if (extra.length) lines.push(`<p>${extra.join("<br>")}</p>`);
     lines.push("</div>");
     return lines.join("");
   }
