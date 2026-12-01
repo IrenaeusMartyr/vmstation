@@ -3940,8 +3940,8 @@ Totals: 1097 ported, 1314 typetree only, 517 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | clipboard.dm | ported | 1 | [src/game/items/office.ts](../server/src/game/items/office.ts) |
-| contract.dm | ported | 11 | [src/game/antag/devil.ts](../server/src/game/antag/devil.ts) |
-| filingcabinet.dm | ported | 7 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
+| contract.dm | ported | 11 | [src/game/antag/devil.ts](../server/src/game/antag/devil.ts), [src/game/objects/record_cabinets.ts](../server/src/game/objects/record_cabinets.ts) |
+| filingcabinet.dm | ported | 7 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts), [src/game/objects/record_cabinets.ts](../server/src/game/objects/record_cabinets.ts) |
 | folders.dm | ported | 9 | [src/game/items/office.ts](../server/src/game/items/office.ts) |
 | handlabeler.dm | ported | 3 | [src/game/items/gadgets.ts](../server/src/game/items/gadgets.ts) |
 | paper.dm | ported | 4 | [src/game/items/paperwork.ts](../server/src/game/items/paperwork.ts) |

@@ -960,6 +960,9 @@ registerUI("infernalcontract", (p, _action, params) => {
 /** The lawyer's employment contract can win a soul back */
 world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
   if (!item.isType("/obj/item/paper/contract/employment") || !(target instanceof Human) || ownsSoul(target)) return;
+  // only the contract with your own name on it (M.mind == target)
+  const bound = (item as Item & { targetCkey?: string | null; targetName?: string }).targetName;
+  if (bound !== undefined && bound !== target.realName) return;
   out.handled = true;
   const job = (user as Human).job ?? "";
   const back = job === "Lawyer" ? true : job === "Head of Personnel" || job === "CentCom Commander" ? prob(25) : prob(5);
