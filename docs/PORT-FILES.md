@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 998 ported, 1402 typetree only, 528 not ported, 2928 files.
+Totals: 999 ported, 1401 typetree only, 528 not ported, 2928 files.
 
 ## code
 
@@ -2225,7 +2225,7 @@ Totals: 998 ported, 1402 typetree only, 528 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| morph.dm | typetree only | 3 | - |
+| morph.dm | ported | 3 | [src/game/mobs/animals/morph.ts](../server/src/game/mobs/animals/morph.ts) |
 | morph_antag.dm | typetree only | 1 | - |
 
 ## code/modules/antagonists/nightmare

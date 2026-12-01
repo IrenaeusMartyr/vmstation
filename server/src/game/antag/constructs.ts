@@ -314,16 +314,16 @@ export class Construct extends HostileAnimal {
     return out;
   }
   /** Clicking a construct or shade you can mend repairs it */
-  unarmedAttackSpecial(target: Atom): boolean {
+  override unarmedAttackSpecial(target: Atom): boolean {
     // Artificers also mend the cult's structures
     const structure = target as Atom & { cultRepairable?: boolean; cultRepair?(by: Living): void };
     if (this.canRepairConstructs && structure.cultRepairable && !this.holy) {
       structure.cultRepair?.(this);
       return true;
     }
-    if (!this.canRepairConstructs || !(target instanceof Construct || target instanceof Shade)) return false;
-    if (target === (this as Atom) && !this.canRepairSelf) return false;
-    if (target instanceof Construct && target.holy !== this.holy) return false;
+    if (!this.canRepairConstructs || !(target instanceof Construct || target instanceof Shade)) return super.unarmedAttackSpecial(target);
+    if (target === (this as Atom) && !this.canRepairSelf) return super.unarmedAttackSpecial(target);
+    if (target instanceof Construct && target.holy !== this.holy) return super.unarmedAttackSpecial(target);
     const t = target as Living;
     if (t.health >= t.maxHealth) {
       this.toChat(target === (this as Atom) ? "<span class='cult'>You cannot repair your own dents, as you have none!</span>" : `<span class='cult'>You cannot repair <b>${e(t.name)}'s</b> dents, as they have none!</span>`);

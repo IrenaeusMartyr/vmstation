@@ -189,6 +189,7 @@ import "./machinery/requests";
 import "./machinery/message_server";
 import "./mobs/animals/farm";
 import "./mobs/animals/pets";
+import "./mobs/animals/morph";
 import "./mobs/animals/spiders";
 import "./mobs/animals/parrot";
 import "./mining/mobs";

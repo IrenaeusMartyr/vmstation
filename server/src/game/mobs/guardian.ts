@@ -294,11 +294,11 @@ export class Guardian extends HostileAnimal {
     }
     return false;
   }
-  unarmedAttackSpecial(t: Atom): boolean {
+  override unarmedAttackSpecial(t: Atom): boolean {
     if (t === this.summoner && !this.deployed) return true;
     if (!(t instanceof Living)) {
       if (!this.deployed) return true;
-      return false;
+      return super.unarmedAttackSpecial(t);
     }
     this.changeNextMove(8);
     this.strike(t);

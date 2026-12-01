@@ -1,0 +1,201 @@
+// The morph, from code/modules/antagonists/morph/morph.dm. A shapeshifting pile of flesh: shift-click anything to
+// look exactly like it (once every five seconds, and anyone close enough who examines it notices something off),
+// shift-click itself to change back. Disguised it moves faster but can't eat or bite. It eats items, and corpses to
+// heal. When it dies it spits out everything it swallowed.
+import { world } from "../../../engine/world";
+import { escapeHtml as e } from "../../../engine/atom";
+import type { Atom } from "../../../engine/atom";
+import { Movable } from "../../../engine/movable";
+import { Item } from "../../../engine/item";
+import { Obj } from "../../../engine/obj";
+import { Mob, Stat } from "../../../engine/mob";
+import type { Appearance } from "@vmstation/shared";
+import { ALL_DIRS } from "@vmstation/shared";
+import { registerType } from "../../../engine/registry";
+import { HostileAnimal } from "../simple";
+import { Living } from "../living";
+import { AntagDatum } from "../../antag/antag";
+import { registerEvent } from "../../events/events";
+import { pollGhosts } from "../../ghost_poll";
+import { landmarks } from "../../jobs";
+import { messageAdmins } from "../../announce";
+import { log, LogCategory } from "../../../log";
+import { pick, prob } from "../../util";
+
+/** MORPH_COOLDOWN, in milliseconds */
+const MORPH_COOLDOWN = 5000;
+
+export const MORPH_PLAYSTYLE = "<span class='big bold'>You are a morph,</span></b> an abomination of science created primarily with changeling cells. You may take the form of anything nearby by shift-clicking it. This process will alert any nearby observers, and can only be performed once every five seconds. While morphed, you move faster, but do less damage. In addition, anyone within three tiles will note an uncanny wrongness if examining you. You can attack any item or dead creature to consume it - creatures will restore your health. Finally, you can restore yourself to your original form while morphed by shift-clicking yourself.</b>";
+
+export class Morph extends HostileAnimal {
+  override type = "/mob/living/simple_animal/hostile/morph";
+  morphed = false;
+  meleeDamageDisguised = 0;
+  eatWhileDisguised = false;
+  form: Movable | null = null;
+  morphTime = 0;
+  private baseSpeed = 2;
+  override initialize() {
+    super.initialize();
+    this.faction = ["hostile"];
+    this.wander = 0;
+    this.visionRange = this.baseVisionRange = 1;
+  }
+
+  /** The disguise is the copied thing's whole look, name and all */
+  override appearance(): Appearance {
+    const f = this.form;
+    if (!this.morphed || !f || f.destroyed) return super.appearance();
+    const a = { ...f.appearance(), dir: f.dir };
+    a.alpha = Math.max(a.alpha ?? 255, 150);
+    delete (a as { px?: number }).px;
+    delete (a as { py?: number }).py;
+    return a;
+  }
+  override examine(user: Mob): string[] {
+    if (!this.morphed || !this.form || this.form.destroyed) return super.examine(user);
+    const l = this.form.examine(user);
+    if (Math.max(Math.abs(user.x - this.x), Math.abs(user.y - this.y)) <= 3) l.push("<span class='warning'>It doesn't look quite right...</span>");
+    return l;
+  }
+
+  /** allowed(): objects and mobs, but no effects, screen objects or other morphs */
+  allowed(a: Atom): a is Movable {
+    return a instanceof Movable && (a instanceof Obj || a instanceof Mob) && !a.isType("/obj/effect") && !a.isType("/obj/singularity") && !(a instanceof Morph);
+  }
+
+  shiftClickOn(a: Atom): boolean {
+    if (this.morphTime > Date.now() || this.stat) {
+      this.toChat("<span class='warning'>Your chameleon skin is still repairing itself!</span>");
+      return false;
+    }
+    if (a === this) this.restore();
+    else if (this.allowed(a)) this.assume(a);
+    else return false;
+    return true;
+  }
+
+  assume(target: Movable) {
+    if (this.morphed) return this.toChat("<span class='warning'>You must restore to your original form first!</span>");
+    this.morphed = true;
+    this.form = target;
+    this.visibleMessage(`<span class='warning'>${e(this.name)} suddenly twists and changes shape, becoming a copy of ${e(target.name)}!</span>`, `<span class='notice'>You twist your body and assume the form of ${e(target.name)}.</span>`);
+    // Morphed is weaker, and faster
+    this.meleeDamageLower = this.meleeDamageUpper = this.meleeDamageDisguised;
+    this.speed = 0;
+    this.morphTime = Date.now() + MORPH_COOLDOWN;
+    this.changed();
+  }
+
+  restore() {
+    if (!this.morphed) return this.toChat("<span class='warning'>You're already in your normal form!</span>");
+    this.morphed = false;
+    this.form = null;
+    this.visibleMessage("<span class='warning'>" + e(this.name) + " suddenly collapses in on itself, dissolving into a pile of green flesh!</span>", "<span class='notice'>You reform to your normal body.</span>");
+    this.meleeDamageLower = this.meleeDamageUpper = 20;
+    this.speed = this.baseSpeed;
+    this.morphTime = Date.now() + MORPH_COOLDOWN;
+    this.changed();
+  }
+
+  /** eat(): swallow it whole */
+  eat(a: Movable) {
+    if (this.morphed && !this.eatWhileDisguised) {
+      this.toChat("<span class='warning'>You can not eat anything while you are disguised!</span>");
+      return false;
+    }
+    if (a.loc === this) return false;
+    this.visibleMessage(`<span class='warning'>${e(this.name)} swallows ${e(a.name)} whole!</span>`);
+    a.forceMove(this);
+    return true;
+  }
+
+  /** AttackingTarget(): corpses heal it, items just vanish, the living get bitten */
+  async eatOrAttack(target: Atom): Promise<boolean> {
+    if (this.morphed && !this.meleeDamageDisguised) {
+      this.toChat("<span class='warning'>You can not attack while disguised!</span>");
+      return true;
+    }
+    if (target instanceof Living && target.stat === Stat.Dead) {
+      if ((await this.doAfter(30, target)) && this.eat(target)) {
+        this.adjustBruteLoss(-50);
+        this.updateHealth();
+      }
+      return true;
+    }
+    if (target instanceof Item && !target.anchored) {
+      if (await this.doAfter(20, target)) this.eat(target);
+      return true;
+    }
+    return false;
+  }
+  override unarmedAttackSpecial(target: Atom): boolean {
+    if (this.morphed && !this.meleeDamageDisguised) {
+      this.toChat("<span class='warning'>You can not attack while disguised!</span>");
+      return true;
+    }
+    if ((target instanceof Living && target.stat === Stat.Dead) || (target instanceof Item && !target.anchored)) {
+      void this.eatOrAttack(target);
+      return true;
+    }
+    return super.unarmedAttackSpecial(target);
+  }
+  override attackTarget(t: Living) {
+    if (t.stat === Stat.Dead) return void this.eatOrAttack(t);
+    if (this.morphed && !this.meleeDamageDisguised) return;
+    super.attackTarget(t);
+  }
+  /** Aggro(), automated only: drop the disguise to fight */
+  override aggro() {
+    super.aggro();
+    if (!this.client && this.morphed) this.restore();
+  }
+  override loseAggro() {
+    super.loseAggro();
+    this.visionRange = 1;
+    // AIShouldSleep(): with nothing to do, disguise as something nearby
+    if (!this.client && !this.morphed && this.morphTime <= Date.now() && prob(10)) {
+      const things = [...world.inRange(this, 7)].filter((a): a is Movable => this.allowed(a) && a !== this);
+      if (things.length) this.assume(pick(things));
+    }
+  }
+  override death(gibbed = false) {
+    if (this.morphed) {
+      this.visibleMessage(`<span class='warning'>${e(this.name)} twists and dissolves into a pile of green flesh!</span>`, "<span class='userdanger'>Your skin ruptures! Your flesh breaks apart! No disguise can ward off de--</span>");
+      this.restore();
+    }
+    this.barfContents();
+    super.death(gibbed);
+  }
+  barfContents() {
+    const t = this.getTurf();
+    for (const a of [...this.contents]) {
+      if (!(a instanceof Movable) || a === (this as unknown as Movable)) continue;
+      a.forceMove(t);
+      if (prob(90)) a.step(pick(ALL_DIRS));
+    }
+  }
+}
+registerType("/mob/living/simple_animal/hostile/morph", Morph);
+
+/** /datum/antagonist/morph: it does nothing! (Besides tracking) */
+export class MorphAntag extends AntagDatum {
+  override id = "morph";
+  override name = "Morph";
+}
+
+/** Spawn Morph: admin only (weight 0) */
+registerEvent({ id: "morph", name: "Spawn Morph", path: "/datum/round_event_control/morph", fallbackWeight: 0, maxOccurrences: 1, run: () => void (async () => {
+  const candidates = await pollGhosts("Do you want to play as a morph?", 30);
+  if (!candidates.length) return;
+  const spawns = landmarks("/obj/effect/landmark/xeno_spawn");
+  if (!spawns.length) return log(LogCategory.Game, "morph event: no xeno_spawn landmarks");
+  const p = pick(candidates);
+  const m = world.spawn<Morph>("/mob/living/simple_animal/hostile/morph", pick(spawns).getTurf());
+  p.setMob(m);
+  new MorphAntag(null, p.ckey).onGain();
+  m.toChat(MORPH_PLAYSTYLE);
+  m.client?.sendSound({ file: "sound/magic/mutate", volume: 100 });
+  messageAdmins(`${e(p.ckey)} has been made into a morph by an event.`);
+  log(LogCategory.Game, `${p.ckey} was spawned as a morph by an event.`);
+})() });

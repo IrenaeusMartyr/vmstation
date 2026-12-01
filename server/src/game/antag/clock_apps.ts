@@ -988,7 +988,7 @@ export class ClockworkMob extends HostileAnimal {
     return "";
   }
   /** Players swing at whatever they click */
-  unarmedAttackSpecial(target: Atom): boolean {
+  override unarmedAttackSpecial(target: Atom): boolean {
     if (Date.now() - this.lastHit < 800) return true;
     this.lastHit = Date.now();
     this.doAttackAnimation?.(target);
@@ -1002,7 +1002,7 @@ export class ClockworkMob extends HostileAnimal {
       this.playSound(this.attackSound ?? "sound/weapons/bladeslice.ogg", 50, true);
       return true;
     }
-    return false;
+    return super.unarmedAttackSpecial(target);
   }
 }
 export class Marauder extends ClockworkMob {
@@ -1013,9 +1013,10 @@ export class Marauder extends ClockworkMob {
   shieldHealth = 3;
   shieldRegen = 0;
   /** speed: added to the move delay (slower when badly hurt, faster under Ratvar) */
-  speed = 0;
+  override speed = 0;
   override movementDelay() {
-    return Math.max(0.5, super.movementDelay() + this.speed);
+    // the simple animal delay counts speed from 1; the marauder's counts from 0
+    return Math.max(0.5, super.movementDelay() + 1);
   }
   override updateValues() {
     if (clockState.ratvarAwakens) {

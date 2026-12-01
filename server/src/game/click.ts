@@ -54,6 +54,8 @@ export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
     return;
   }
   if (params.shift) {
+    // ShiftClickOn(): some mobs have their own (the morph's disguises)
+    if ((mob as Mob & { shiftClickOn?(t: Atom): boolean }).shiftClickOn?.(target)) return;
     mob.examinate(target);
     return;
   }

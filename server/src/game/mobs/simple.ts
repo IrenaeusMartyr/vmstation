@@ -10,6 +10,8 @@ import { registerType } from "../../engine/registry";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import { resolvedVars } from "../../engine/typetree";
+import { Obj } from "../../engine/obj";
+import type { Trait } from "../../engine/traits";
 import { world } from "../../engine/world";
 import { Subsystem, Master } from "../../controllers/master";
 import { pick, prob, rand } from "../util";
@@ -59,6 +61,50 @@ export class SimpleAnimal extends Living {
 
   override hasHands() {
     return this.dextrous;
+  }
+
+  /** speed: movement delay, where the default of 1 moves like a running human */
+  speed = 1;
+  override movementDelay() {
+    return Math.max(0.5, super.movementDelay() + this.speed - 1);
+  }
+
+  /** obj_damage: how hard it hits objects (0 = it only nuzzles them) */
+  objDamage = 0;
+  /** environment_smash: smashes walls and the like as it goes */
+  environmentSmash = 0;
+  /**
+   * UnarmedAttack() -> attack_animal(): a player-controlled animal without hands attacks (or nuzzles) whatever it
+   * clicks. Dextrous animals use their hands instead. Returns true when it handled the click
+   */
+  unarmedAttackSpecial(target: Atom): boolean {
+    if (this.dextrous || this.stat !== Stat.Conscious) return false;
+    this.faceAtom(target);
+    if (target instanceof Living) {
+      if (target === this) return true;
+      if (!this.meleeDamageUpper) {
+        this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} ${escapeHtml(this.friendlyVerb)} ${escapeHtml(target.name)}!</span>`);
+        return true;
+      }
+      if (this.hasTrait("pacifism" as Trait)) {
+        this.toChat(`<span class='warning'>You don't want to hurt ${escapeHtml(target.name)}!</span>`);
+        return true;
+      }
+      target.attackedUnarmed(this, rand(this.meleeDamageLower, this.meleeDamageUpper), this.attacktext, this.attackSound ?? "sound/weapons/punch1.ogg");
+      return true;
+    }
+    if (target instanceof Obj && !target.isType("/obj/item")) {
+      this.changeNextMove(8);
+      if (!this.meleeDamageUpper && !this.objDamage) {
+        this.visibleMessage(`<b>${escapeHtml(this.name)}</b> ${escapeHtml(this.friendlyVerb)} ${escapeHtml(target.name)}.`);
+        return true;
+      }
+      // attack_generic(): the obj_damage if it has one, otherwise its bite
+      this.doAttackAnimation(target);
+      target.takeDamage(this.objDamage || rand(this.meleeDamageLower, this.meleeDamageUpper), "brute", "melee", !this.environmentSmash);
+      return true;
+    }
+    return false;
   }
 
   override updateHealth() {
@@ -173,8 +219,8 @@ export const combatHooks: { fireProjectile: ((type: string, from: Turf, target: 
 export class HostileAnimal extends SimpleAnimal {
   override type = "/mob/living/simple_animal/hostile";
   target: Living | null = null;
-  objDamage = 40;
-  environmentSmash = 1;
+  override objDamage = 40;
+  override environmentSmash = 1;
   moveToDelay = 3;
   visionRange = 9;
   /** Once something catches our eye, we look further (Aggro()) */
