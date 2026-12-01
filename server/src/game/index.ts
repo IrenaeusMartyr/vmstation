@@ -276,6 +276,7 @@ import "./items/mode_tools";
 import "./items/clothing_extras";
 import "./items/emp_reactions";
 import "./machinery/windoor_assembly";
+import "./objects/small_structures";
 import "./medical/limbgrower";
 import "./mobs/embedding";
 import "./mobs/zombies";
