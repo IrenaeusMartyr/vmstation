@@ -207,10 +207,13 @@ export class Storage extends Item implements UIHost {
   override entered(thing: Movable, oldLoc: Atom | null) {
     super.entered(thing, oldLoc);
     this.refreshViewers();
+    // on_enter_storage(): the sabre's sheath and the like
+    world.events.emit("storageInserted", this, thing);
   }
   override exited(thing: Movable, newLoc: Atom | null) {
     super.exited(thing, newLoc);
     this.refreshViewers();
+    world.events.emit("storageRemoved", this, thing);
   }
   override onLocChanged(old: Atom | null) {
     super.onLocChanged(old);

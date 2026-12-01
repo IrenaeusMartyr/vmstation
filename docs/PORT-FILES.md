@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 954 ported, 1444 typetree only, 530 not ported, 2928 files.
+Totals: 955 ported, 1443 typetree only, 530 not ported, 2928 files.
 
 ## code
 
@@ -1443,7 +1443,7 @@ Totals: 954 ported, 1444 typetree only, 530 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | energy.dm | typetree only | 13 | - |
-| misc.dm | typetree only | 11 | - |
+| misc.dm | ported | 11 | [src/game/combat/melee_misc.ts](../server/src/game/combat/melee_misc.ts) |
 | transforming.dm | ported | 1 | [src/game/items/gear.ts](../server/src/game/items/gear.ts) |
 
 ## code/game/objects/items/robot

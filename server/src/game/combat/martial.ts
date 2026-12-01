@@ -779,6 +779,12 @@ const ART_CTORS: Record<string, () => MartialArt> = {
 };
 export const newArt = (id: string) => ART_CTORS[id]?.() ?? null;
 
+/** check_block(): their art and throw mode give them a chance to block a hit */
+export function martialBlocks(D: Mob) {
+  const def = arts.get(D as Human);
+  return !!def && !!def.blockChance && D.throwMode && !D.incapacitated() && def.canUse(D as Human) && prob(def.blockChance);
+}
+
 // ---- the hooks ----
 world.events.on("martialAttack", (A: Mob, D: Human, intent: Intent, out: { handled: boolean }) => {
   if (!(A instanceof Human)) return;
