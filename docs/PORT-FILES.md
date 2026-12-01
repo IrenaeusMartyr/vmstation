@@ -1371,7 +1371,7 @@ Totals: 941 ported, 1457 typetree only, 530 not ported, 2928 files.
 | pressureplates.dm | typetree only | 1 | - |
 | quantum_keycard.dm | typetree only | 1 | - |
 | reverse_bear_trap.dm | typetree only | 1 | - |
-| scanners.dm | ported | 7 | [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts), [src/game/items/scanners.ts](../server/src/game/items/scanners.ts), [src/game/medical/medical.ts](../server/src/game/medical/medical.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts), [src/game/research/nanite_machines.ts](../server/src/game/research/nanite_machines.ts) |
+| scanners.dm | ported | 7 | [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts), [src/game/genetics/sequence_scanner.ts](../server/src/game/genetics/sequence_scanner.ts), [src/game/items/scanners.ts](../server/src/game/items/scanners.ts), [src/game/medical/medical.ts](../server/src/game/medical/medical.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts), [src/game/research/nanite_machines.ts](../server/src/game/research/nanite_machines.ts) |
 | sensor_device.dm | ported | 1 | [src/game/medical/medical_tools.ts](../server/src/game/medical/medical_tools.ts) |
 | swapper.dm | typetree only | 1 | - |
 | taperecorder.dm | ported | 4 | [src/game/items/gadgets.ts](../server/src/game/items/gadgets.ts) |

@@ -257,6 +257,7 @@ import "./objects/artstuff";
 import "./items/office";
 import "./genetics/mutations";
 import "./genetics/console";
+import "./genetics/sequence_scanner";
 import "./mobs/bots/bot";
 import "./mobs/bots/types";
 import "./mobs/bots/construction";
