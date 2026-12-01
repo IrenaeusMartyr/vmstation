@@ -80,9 +80,21 @@ export class Cable extends Obj {
     const t = this.getTurf();
     if (!t) return;
     let dirs = 0;
+    // connect_wire(): a cable under an SMES never links to the one under its terminal (and the other way round),
+    // or the SMES's input and output would be one powernet
+    const underSmes = t.contents.find((c) => c instanceof Smes) as Smes | undefined;
+    const underTerm = underSmes ? undefined : (t.contents.find((c) => c instanceof Terminal) as Terminal | undefined);
     for (const d of CARDINALS) {
       const n = t.getStep(d);
-      if (n && n.contents.some((c) => c instanceof Cable && !c.destroyed)) dirs |= d;
+      if (!n || !n.contents.some((c) => c instanceof Cable && !c.destroyed)) continue;
+      if (underSmes) {
+        const term = n.contents.find((c) => c instanceof Terminal) as Terminal | undefined;
+        if (term && (!term.master || term.master === underSmes)) continue;
+      } else if (underTerm) {
+        const smes = n.contents.find((c) => c instanceof Smes) as Smes | undefined;
+        if (smes && (!smes.terminal || smes.terminal === underTerm)) continue;
+      }
+      dirs |= d;
     }
     this.linkedDirs = dirs;
     this.node = t.contents.some((c) => c instanceof PowerMachine && c.connectsToCable());
@@ -157,6 +169,11 @@ export class CableCoil extends Stack {
     if (!t || !t.isType("/turf/open")) return;
     if ((t as any).intact && !t.isType("/turf/open/floor/plating") && !t.isType("/turf/open/space")) {
       user.toChat("<span class='warning'>You can't lay cable there unless the floor tiles are removed!</span>");
+      return;
+    }
+    // turf/open/space/can_have_cabling(): only on a catwalk
+    if (t.isType("/turf/open/space") && !t.contents.some((c) => c.isType("/obj/structure/lattice/catwalk"))) {
+      user.toChat("<span class='warning'>You can't lay cable there without a catwalk!</span>");
       return;
     }
     if (t.contents.some((c) => c instanceof Cable)) {
@@ -567,25 +584,6 @@ export class Smes extends PowerMachine implements UIHost {
 }
 
 // ---- generators ----
-export class SolarPanel extends PowerMachine {
-  override type = "/obj/machinery/power/solar";
-  sunfrac = 1;
-  override initialize() {
-    super.initialize();
-    this.icon = "goon/icons/obj/power";
-    this.iconState = "sp_base";
-    this.updateIcon();
-  }
-  override buildOverlays(): Overlay[] {
-    return [{ icon: this.icon, state: this.stat & BROKEN ? "solar_panel-b" : "solar_panel", layer: 0.1 }];
-  }
-  powerTick() {
-    if (this.stat & BROKEN) return;
-    // The sun rotates around the station in the original. Here it shines a little unevenly instead
-    this.addAvail(1500 * this.sunfrac * (0.6 + 0.4 * Math.abs(Math.sin(world.time / 6000))));
-  }
-}
-
 export class Pacman extends PowerMachine {
   override type = "/obj/machinery/power/port_gen";
   sheets = 0;
@@ -707,7 +705,7 @@ class PowerSubsystem extends Subsystem {
     const secs = this.wait / 10;
     // Generators first so their power is there next tick, then smes, then apcs
     for (const a of [...world.instancesOf(PowerMachine)]) {
-      if (a instanceof SolarPanel || a instanceof Pacman || (a as any).generatesPower) (a as any).powerTick(secs);
+      if (a instanceof Pacman || (a as any).generatesPower) (a as any).powerTick(secs);
     }
     for (const a of [...world.instancesOf(Smes)]) a.powerTick(secs);
     for (const a of [...world.instancesOf(Apc)]) a.powerTick(secs);
@@ -728,7 +726,6 @@ registerType("/obj/machinery/power", PowerMachine);
 registerType("/obj/machinery/power/terminal", Terminal);
 registerType("/obj/machinery/power/apc", Apc);
 registerType("/obj/machinery/power/smes", Smes);
-registerType("/obj/machinery/power/solar", SolarPanel);
 registerType("/obj/machinery/power/port_gen", Pacman);
 void NOPOWER;
 void ({} as Turf);

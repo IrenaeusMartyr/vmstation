@@ -35,3 +35,6 @@ See [[Hacking]]. Wear insulated gloves.
 
 [[Category:Guides]]
 [[Category:Books]]
+
+## Solars
+Each corner of the station has a solar array and a solar control room. Panels only make power once a **solar control console** on the same cable has found them: lay cable along the array's catwalk to join the rows to the console's line, then press **Search for devices** on the console. Set **Auto** tracking if a tracker was found, otherwise point the panels at the sun by hand or use **Timed** rotation. A panel facing the sun squarely makes 1500 W; anything solid between it and the sun shades it completely. The arrays charge their own SMES, which feeds the station.
